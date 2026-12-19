@@ -418,7 +418,7 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 func (r *docReader) param(p phpdoc.Type) (Type, error) {
 	spec := ParamSpec{ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: p.Optional()}
 	if name := p.Name(); !name.IsNil() {
-		spec.Name = strings.TrimPrefix(name.Text(), string(rune(token.CharDollar)))
+		spec.Name = name.VariableName()
 	}
 	if inner := p.Inner(); !inner.IsNil() {
 		t, err := r.read(inner)
@@ -436,7 +436,7 @@ func (r *docReader) conditional(t phpdoc.Type) (Type, error) {
 	var out [conditionParts]Type
 	subject := t.Subject()
 	if subject.Kind() == phpdoc.KindVariable {
-		out[conditionSubject] = r.a.ParamRef(strings.TrimPrefix(subject.Text(), string(rune(token.CharDollar))))
+		out[conditionSubject] = r.a.ParamRef(subject.VariableName())
 	} else {
 		s, err := r.read(subject)
 		if err != nil {

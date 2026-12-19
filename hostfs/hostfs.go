@@ -1,6 +1,7 @@
 package hostfs
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -10,13 +11,20 @@ import (
 )
 
 const (
+	UNCPrefix       = `\\`
 	opOpen          = "open"
 	opRead          = "read"
 	opReadDirectory = "readdir"
 	opStat          = "stat"
+	errReading      = "reading %s: %w"
+	errListing      = "listing %s: %w"
 )
 
 type host struct{}
+
+func ReadError(name string, err error) error { return fmt.Errorf(errReading, name, err) }
+
+func ListError(dir string, err error) error { return fmt.Errorf(errListing, dir, err) }
 
 func OS() fs.FS { return host{} }
 

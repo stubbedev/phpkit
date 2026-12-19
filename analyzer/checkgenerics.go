@@ -10,13 +10,7 @@ import (
 	"github.com/stubbedev/php-parser-go/types"
 )
 
-const (
-	classIterator          = "Iterator"
-	classIteratorAggregate = "IteratorAggregate"
-	classGenerator         = "Generator"
-)
-
-var iterableClasses = [...]string{types.ClassTraversable, classIterator, classIteratorAggregate, classGenerator}
+var iterableClasses = [...]string{token.TextTraversable, token.TextIterator, token.TextIteratorAggregate, token.TextGenerator}
 
 func generic(c codex.ClassLike) bool {
 	for t := range c.Templates() {

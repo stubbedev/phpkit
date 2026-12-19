@@ -29,7 +29,6 @@ const (
 	recordSeparator  = "\n"
 	scriptFile       = "script.php"
 	scriptMode       = 0o644
-	phpExtension     = token.TextSourceExtension
 	autoloadFile     = "autoload.php"
 	minCorpusFiles   = 100
 	maxResultLine    = 1 << 30
@@ -121,7 +120,7 @@ func Corpus(t testing.TB) []string {
 	t.Helper()
 	var files []string
 	_ = filepath.WalkDir(VendorDir(), func(path string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && strings.HasSuffix(path, phpExtension) {
+		if err == nil && !d.IsDir() && strings.HasSuffix(path, token.TextSourceExtension) {
 			files = append(files, path)
 		}
 		return nil

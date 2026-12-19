@@ -16,9 +16,7 @@ import (
 )
 
 const (
-	memberSeparator = token.TextDoubleColon
-	variablePrefix  = string(rune(token.CharDollar))
-	defineArgs      = 2
+	defineArgs = 2
 )
 
 type named struct {
@@ -122,36 +120,22 @@ func (s *scanner) issue(at ast.Span, message string) {
 	s.f.issues = append(s.f.issues, issueRecord{message: s.intern(message), span: at})
 }
 
-func (s *scanner) declared(id ast.Identifier) string {
-	if r, ok := s.names.Lookup(id.ID()); ok {
-		return r.Name
-	}
-	return id.Span().Text(s.src)
-}
-
-func (s *scanner) resolved(n ast.Name) string {
-	if r, ok := s.names.Lookup(n.ID()); ok {
-		return r.Name
-	}
-	return n.Span().Text(s.src)
-}
-
 func (s *scanner) nameList(ns ast.Nodes[ast.Name]) list {
 	first := len(s.f.names)
 	for _, n := range ns.All() {
-		s.f.names = append(s.f.names, s.intern(s.resolved(n)))
+		s.f.names = append(s.f.names, s.intern(names.NameOf(s.names, n, s.src)))
 	}
 	return s.since(first, len(s.f.names))
 }
 
 func (s *scanner) class(d symbols.ClassDecl) {
-	name := s.declared(d.Name)
+	name := names.NameOf(s.names, d.Name, s.src)
 	r := classRecord{kind: d.Kind, name: s.intern(name), span: d.Span, nameSpan: d.Name.Span()}
 	_, _, r.flags = symbols.Modifiers(d.Modifiers)
 	s.clearScope()
 	s.scope.self = name
 	if !d.Parent.IsNil() {
-		s.scope.parent = s.resolved(d.Parent)
+		s.scope.parent = names.NameOf(s.names, d.Parent, s.src)
 		r.parent = s.intern(s.scope.parent)
 	}
 	interfaces := d.Implements
@@ -189,7 +173,7 @@ func (s *scanner) traitUses(members ast.Nodes[ast.Member]) (list, list) {
 	for _, m := range members.All() {
 		if use, ok := ast.As[ast.TraitUse](m); ok {
 			for _, n := range use.Traits().All() {
-				s.f.names = append(s.f.names, s.intern(s.resolved(n)))
+				s.f.names = append(s.f.names, s.intern(names.NameOf(s.names, n, s.src)))
 			}
 			if doc, ok := s.parse(&s.paramDoc, use.Doc()); ok {
 				s.inherit(doc, useTag)
@@ -206,7 +190,7 @@ func (s *scanner) traitUses(members ast.Nodes[ast.Member]) (list, list) {
 		for _, a := range use.Adaptations().All() {
 			r := adaptationRecord{method: s.intern(a.Method().Span().Text(s.src)), insteadOf: s.nameList(a.InsteadOf())}
 			if !a.Trait().IsNil() {
-				r.trait = s.intern(s.resolved(a.Trait()))
+				r.trait = s.intern(names.NameOf(s.names, a.Trait(), s.src))
 			}
 			if !a.Alias().IsNil() {
 				r.alias = s.intern(a.Alias().Span().Text(s.src))
@@ -349,7 +333,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	if f.Name().IsNil() {
 		return
 	}
-	name := s.declared(f.Name())
+	name := names.NameOf(s.names, f.Name(), s.src)
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span, r.body = s.intern(name), f.Span(), s.bodyFlags(f.Body())
 	s.f.functions = append(s.f.functions, r)
@@ -359,7 +343,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) list {
 	first := len(s.f.params)
 	for _, p := range ps.All() {
-		name := strings.TrimPrefix(p.Var().Span().Text(s.src), variablePrefix)
+		name := ast.VariableName(s.src, p.Var())
 		_, _, flags := symbols.Modifiers(p.Modifiers())
 		r := paramRecord{name: s.intern(name), span: p.Span(), native: s.native(p.Type()), def: s.value(p.Default())}
 		if p.Modifiers().Len() > 0 {
@@ -407,7 +391,7 @@ func (s *scanner) property(p ast.Property) {
 	}
 	for _, item := range p.Items().All() {
 		s.f.members = append(s.f.members, memberRecord{
-			kind: symbols.Property, name: s.intern(strings.TrimPrefix(item.Var().Span().Text(s.src), variablePrefix)),
+			kind: symbols.Property, name: s.intern(ast.VariableName(s.src, item.Var())),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
 			visibility: vis, setVisibility: set, flags: flags, docFlags: docs,
 		})
@@ -445,7 +429,7 @@ func (s *scanner) constants(c ast.Const) {
 			continue
 		}
 		s.f.constants = append(s.f.constants, constantRecord{
-			name: s.intern(s.declared(item.Name())), value: s.value(item.Value()), docType: docType, span: c.Span(), nameSpan: item.Name().Span(),
+			name: s.intern(names.NameOf(s.names, item.Name(), s.src)), value: s.value(item.Value()), docType: docType, span: c.Span(), nameSpan: item.Name().Span(),
 		})
 	}
 }
@@ -465,7 +449,7 @@ func (s *scanner) define(c ast.Call) {
 		return
 	}
 	s.f.constants = append(s.f.constants, constantRecord{
-		name:  s.intern(strings.TrimPrefix(s.arena.Type(name).Literal(), string(rune(token.CharBackslash)))),
+		name:  s.intern(lexer.TrimLeadingSeparator(s.arena.Type(name).Literal())),
 		value: s.value(args.At(1).Value()), span: c.Span(), nameSpan: args.At(0).Value().Span(),
 	})
 }

@@ -68,7 +68,7 @@ func stepped(e ast.Expr) (ast.Variable, bool) {
 }
 
 func (a *Analyzer) step(v ast.Variable, s *scope) {
-	name := variableName(v, a.src.Text)
+	name := ast.VariableName(a.src.Text, v)
 	current, ok := s.get(name)
 	if !ok {
 		return
@@ -91,11 +91,11 @@ func (a *Analyzer) extracts(e ast.Expr) bool {
 		return false
 	}
 	callee := c.Callee().Span().Text(a.src.Text)
-	if len(callee) < len(functionExtract) || !strings.EqualFold(callee[len(callee)-len(functionExtract):], functionExtract) {
+	if len(callee) < len(token.TextExtract) || !strings.EqualFold(callee[len(callee)-len(token.TextExtract):], token.TextExtract) {
 		return false
 	}
 	name, _, ok := a.calledFunction(e)
-	return ok && name == functionExtract
+	return ok && name == token.TextExtract
 }
 
 func (a *Analyzer) link(as ast.Assign, s *scope) {
@@ -107,7 +107,7 @@ func (a *Analyzer) link(as ast.Assign, s *scope) {
 	if !ok {
 		return
 	}
-	ti, si := s.find(variableName(target, a.src.Text)), s.find(variableName(source, a.src.Text))
+	ti, si := s.find(ast.VariableName(a.src.Text, target)), s.find(ast.VariableName(a.src.Text, source))
 	if ti < 0 || si < 0 {
 		return
 	}

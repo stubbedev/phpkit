@@ -5,7 +5,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/symbols"
+	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
@@ -32,5 +34,5 @@ func TestExpand(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(lineExpanded, k.Name(), l.Name(), show(declared), show(cb.Expand(a, declared))))
 		}
 	}
-	golden(t, expandGolden, strings.Join(lines, newline)+newline)
+	golden.Check(t, expandGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }

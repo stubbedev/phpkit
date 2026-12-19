@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -22,7 +23,6 @@ const (
 	errTemp     = "creating a temporary file for %s: %w"
 	errWrite    = "writing %s: %w"
 	errRename   = "renaming %s to %s: %w"
-	errRead     = "reading %s: %w"
 	errShort    = "reading %s: %d bytes are no gzip stream"
 	errOpenTag  = "reading %s: it does not start with %s"
 )
@@ -63,7 +63,7 @@ func PHP(fsys fs.FS, names ...string) (string, error) {
 	for i, name := range names {
 		data, err := fs.ReadFile(fsys, name)
 		if err != nil {
-			return token.TextNone, fmt.Errorf(errRead, name, err)
+			return token.TextNone, hostfs.ReadError(name, err)
 		}
 		if len(data) < sizeTrailer {
 			return token.TextNone, fmt.Errorf(errShort, name, len(data))
@@ -77,19 +77,19 @@ func PHP(fsys fs.FS, names ...string) (string, error) {
 	buf := make([]byte, copyBuffer)
 	for i, data := range files {
 		if err := r.Reset(bytes.NewReader(data)); err != nil {
-			return token.TextNone, fmt.Errorf(errRead, names[i], err)
+			return token.TextNone, hostfs.ReadError(names[i], err)
 		}
 		if i > 0 {
 			var tag [len(token.TextOpenTag)]byte
 			if _, err := io.ReadFull(&r, tag[:]); err != nil {
-				return token.TextNone, fmt.Errorf(errRead, names[i], err)
+				return token.TextNone, hostfs.ReadError(names[i], err)
 			}
 			if string(tag[:]) != token.TextOpenTag {
 				return token.TextNone, fmt.Errorf(errOpenTag, names[i], token.TextOpenTag)
 			}
 		}
 		if _, err := io.CopyBuffer(&out, &r, buf); err != nil {
-			return token.TextNone, fmt.Errorf(errRead, names[i], err)
+			return token.TextNone, hostfs.ReadError(names[i], err)
 		}
 	}
 	return out.String(), nil

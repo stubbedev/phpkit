@@ -12,13 +12,6 @@ import (
 	"github.com/stubbedev/php-parser-go/types"
 )
 
-const (
-	thisVariable       = "this"
-	variablePrefix     = string(rune(token.CharDollar))
-	memberSeparator    = token.TextDoubleColon
-	namespaceSeparator = string(rune(token.CharBackslash))
-)
-
 type Input struct {
 	Tree  *ast.File
 	Src   string
@@ -189,10 +182,6 @@ func (a *Analyzer) silence(cs codeSet) codeSet {
 
 func (a *Analyzer) reports(cs codeSet) bool { return a.quiet == 0 && a.enabled.intersects(cs) }
 
-func variableName(v ast.Variable, src string) string {
-	return strings.TrimPrefix(v.Span().Text(src), variablePrefix)
-}
-
 func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 	if t.IsNil() {
 		t = a.arena.Mixed(types.MixedAny)
@@ -238,11 +227,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 }
 
 func (a *Analyzer) classDecl(decl symbols.ClassDecl) {
-	name := decl.Name.Span().Text(a.src.Text)
-	if r, ok := a.src.Names.Lookup(decl.Name.ID()); ok {
-		name = r.Name
-	}
-	k, ok := a.cb.Class(name)
+	k, ok := a.cb.Class(names.NameOf(a.src.Names, decl.Name, a.src.Text))
 	if !ok || k.Decl().File() != a.file {
 		return
 	}
@@ -274,9 +259,9 @@ func (a *Analyzer) method(k codex.Class, m ast.Method) {
 	switch {
 	case f.static:
 	case k.Decl().Kind() == symbols.Trait:
-		s.set(thisVariable, types.Type{})
+		s.set(token.TextThis, types.Type{})
 	default:
-		s.set(thisVariable, a.ownType(k))
+		s.set(token.TextThis, a.ownType(k))
 	}
 	for _, p := range a.lookupParams(k, look) {
 		s.set(p.name, a.paramType(p.typ, p.flags))
@@ -372,7 +357,7 @@ func (d docScope) Template(name string) (types.Type, bool) {
 
 func (f *function) templateOwner() string {
 	if f.inClass {
-		return f.class.Name() + memberSeparator + f.member.Name()
+		return f.class.Name() + token.TextDoubleColon + f.member.Name()
 	}
 	return f.member.Name()
 }
@@ -393,7 +378,7 @@ func (a *Analyzer) inlineVars(st ast.Stmt, out []written) []written {
 		if err != nil {
 			continue
 		}
-		out = append(out, written{strings.TrimPrefix(t.Variable.Text(a.src.Text), variablePrefix), typ})
+		out = append(out, written{t.VariableName(a.src.Text), typ})
 	}
 	return out
 }

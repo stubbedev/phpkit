@@ -11,7 +11,6 @@ import (
 )
 
 const (
-	classArrayAccess        = "ArrayAccess"
 	methodOffsetGet         = "offsetGet"
 	methodOffsetSet         = "offsetSet"
 	conversionInterpolation = "interpolation"
@@ -84,7 +83,7 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 		return false
 	case types.KindNamed:
 		k, ok := a.cb.Class(atom.Class())
-		return !ok || k.Extends(classArrayAccess)
+		return !ok || k.Extends(token.TextArrayAccess)
 	case types.KindIntersection:
 		for i := range atom.Len() {
 			if a.offsetAccessible(atom.At(i)) {

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -14,6 +15,7 @@ const (
 	decimal          = 10
 	anyBase          = 0
 	minDirnameLevels = 1
+	keyBuffer        = 64
 )
 
 var functions = map[string]func([]Value) (Value, bool){
@@ -85,11 +87,7 @@ func (e *Evaluator) assignment(s ast.Stmt) (string, ast.Expr, bool) {
 	if !ok {
 		return token.TextNone, ast.Expr{}, false
 	}
-	return e.variableName(v), assign.Value(), true
-}
-
-func (e *Evaluator) variableName(v ast.Variable) string {
-	return strings.TrimPrefix(v.Span().Text(e.src), string(rune(token.CharDollar)))
+	return ast.VariableName(e.src, v), assign.Value(), true
 }
 
 func (e *Evaluator) forget(n ast.Node) {
@@ -99,11 +97,11 @@ func (e *Evaluator) forget(n ast.Node) {
 	ast.Walk(n, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindVariable:
-			delete(e.vars, e.variableName(ast.Narrow[ast.Variable](n)))
+			delete(e.vars, ast.VariableName(e.src, ast.Narrow[ast.Variable](n)))
 		case ast.KindInclude, ast.KindEval, ast.KindVariableVariable:
 			clear(e.vars)
 		case ast.KindCall:
-			if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && scopeWriters[strings.ToLower(e.globalName(fetch.Name()))] {
+			if e.writesScope(ast.Narrow[ast.Call](n)) {
 				clear(e.vars)
 			}
 		}
@@ -131,7 +129,7 @@ func (e *Evaluator) Eval(x ast.Expr) (Value, bool) {
 	case ast.KindArray:
 		return e.array(ast.Narrow[ast.Array](x))
 	case ast.KindVariable:
-		v, ok := e.vars[e.variableName(ast.Narrow[ast.Variable](x))]
+		v, ok := e.vars[ast.VariableName(e.src, ast.Narrow[ast.Variable](x))]
 		return v, ok
 	}
 	return Value{}, false
@@ -153,7 +151,7 @@ func (e *Evaluator) literal(lit ast.Literal) (Value, bool) {
 func (e *Evaluator) magic(m ast.MagicConst) (Value, bool) {
 	switch m.Token() {
 	case token.DirConst:
-		return pathValue(currentDir), true
+		return pathValue(token.TextCurrentDir), true
 	case token.FileConst:
 		return Value{kind: ThisFile}, true
 	case token.NamespaceConst:
@@ -166,7 +164,7 @@ func (e *Evaluator) globalName(n ast.Name) string {
 	if r, ok := e.names.Lookup(n.ID()); ok {
 		return r.Effective()
 	}
-	return strings.TrimPrefix(n.Span().Text(e.src), string(rune(token.CharBackslash)))
+	return lexer.TrimLeadingSeparator(n.Span().Text(e.src))
 }
 
 func (e *Evaluator) constant(fetch ast.ConstFetch) (Value, bool) {
@@ -179,7 +177,7 @@ func (e *Evaluator) constant(fetch ast.ConstFetch) (Value, bool) {
 	case strings.EqualFold(name, token.TextNull):
 		return Value{}, true
 	case name == token.TextDirectorySeparator:
-		return stringValue(separator), true
+		return stringValue(token.TextPathSeparator), true
 	}
 	ref := Part{PartConstant, name}
 	if r, ok := e.names.Lookup(fetch.Name().ID()); ok {
@@ -232,12 +230,27 @@ func concat(left, right Value) (Value, bool) {
 	return composite(left, right)
 }
 
-func (e *Evaluator) call(c ast.Call) (Value, bool) {
+func (e *Evaluator) callee(c ast.Call, dst []byte) ([]byte, bool) {
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return dst, false
+	}
+	return token.AppendLowerASCII(dst, e.globalName(fetch.Name())), true
+}
+
+func (e *Evaluator) writesScope(c ast.Call) bool {
+	var buf [keyBuffer]byte
+	key, ok := e.callee(c, buf[:0])
+	return ok && scopeWriters[string(key)]
+}
+
+func (e *Evaluator) call(c ast.Call) (Value, bool) {
+	var buf [keyBuffer]byte
+	key, ok := e.callee(c, buf[:0])
 	if !ok {
 		return Value{}, false
 	}
-	fn, ok := functions[strings.ToLower(e.globalName(fetch.Name()))]
+	fn, ok := functions[string(key)]
 	if !ok {
 		return Value{}, false
 	}

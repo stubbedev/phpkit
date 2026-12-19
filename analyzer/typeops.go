@@ -122,7 +122,7 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
-	lifted, ok := a.cb.Lift(a.arena, named, types.ClassTraversable)
+	lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable)
 	if !ok || lifted.Len() < 2 {
 		return a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
 	}
@@ -300,7 +300,7 @@ func (a *Analyzer) widenFloats(t types.Type) types.Type {
 func (a *Analyzer) callableName(t types.Type) bool {
 	switch t.Kind() {
 	case types.KindStringLit:
-		if strings.Contains(t.Literal(), memberSeparator) {
+		if strings.Contains(t.Literal(), token.TextDoubleColon) {
 			return true
 		}
 		_, ok := a.cb.Function(t.Literal())
@@ -326,7 +326,7 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t.StringFlags() == 0 }
 
 func isStringable(t types.Type) bool {
-	return t.Kind() == types.KindNamed && strings.EqualFold(t.Class(), types.ClassStringable)
+	return t.Kind() == types.KindNamed && strings.EqualFold(t.Class(), token.TextStringable)
 }
 
 func (a *Analyzer) convertible(named types.Type) bool {
@@ -335,7 +335,7 @@ func (a *Analyzer) convertible(named types.Type) bool {
 }
 
 func convertsItself(k codex.Class) bool {
-	if k.Extends(types.ClassStringable) {
+	if k.Extends(token.TextStringable) {
 		return true
 	}
 	_, ok := k.Method(token.TextToString)

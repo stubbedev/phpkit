@@ -98,7 +98,7 @@ func (x *Index) evaluation(order precedence) evaluation {
 }
 
 func (x *Index) ConstantValue(name string) (string, bool) {
-	return x.evaluation(x.precedence()).constantValue(strings.TrimPrefix(name, classSeparator))
+	return x.evaluation(x.precedence()).constantValue(lexer.TrimLeadingSeparator(name))
 }
 
 func (e evaluation) constantValue(name string) (string, bool) {
@@ -166,7 +166,7 @@ func (e evaluation) value(file string, parts []consteval.Part) (string, bool) {
 
 func dirJoin(dir, rel string) string {
 	joined := filepath.Join(dir, rel)
-	if strings.HasSuffix(rel, pathSeparator) && !os.IsPathSeparator(joined[len(joined)-1]) {
+	if strings.HasSuffix(rel, token.TextPathSeparator) && !os.IsPathSeparator(joined[len(joined)-1]) {
 		joined += string(filepath.Separator)
 	}
 	return joined

@@ -5,22 +5,23 @@ package hostfs
 import (
 	"path/filepath"
 	"strings"
+
+	"github.com/stubbedev/php-parser-go/token"
 )
 
 const (
-	root    = string(filepath.Separator)
-	rootDir = "."
+	root = string(filepath.Separator)
 )
 
 func Name(abs string) string {
 	if abs == root {
-		return rootDir
+		return token.TextCurrentDir
 	}
 	return strings.TrimPrefix(abs, root)
 }
 
 func Abs(name string) string {
-	if name == rootDir {
+	if name == token.TextCurrentDir {
 		return root
 	}
 	return root + name

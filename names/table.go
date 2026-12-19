@@ -75,6 +75,13 @@ func (t *Table) Lookup(id ast.NodeID) (Resolved, bool) {
 	return t.resolved(t.entries[i]), true
 }
 
+func NameOf[V ast.View[V]](t *Table, n V, src string) string {
+	if r, ok := t.Lookup(n.ID()); ok {
+		return r.Name
+	}
+	return n.Span().Text(src)
+}
+
 func (t *Table) Len() int { return len(t.entries) }
 
 func (t *Table) All() iter.Seq2[ast.NodeID, Resolved] {

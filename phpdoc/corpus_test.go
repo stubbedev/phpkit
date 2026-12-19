@@ -15,7 +15,6 @@ import (
 
 const (
 	errorContext         = 20
-	newline              = string(rune(token.CharNewline))
 	carriageReturn       = string(rune(token.CharCarriageReturn))
 	quotedCRLF           = `\r\n`
 	quotedNewline        = `\n`
@@ -112,11 +111,11 @@ func TestCorpusDocsReadTheSameWithEveryLineBreak(t *testing.T) {
 		tree, err := parser.Parse(src, token.Latest)
 		tree = treetest.Keep(t, tree, err)
 		for doc := range tree.Docs() {
-			lf := strings.ReplaceAll(doc.Doc.Text(src), token.TextCRLF, newline)
+			lf := strings.ReplaceAll(doc.Doc.Text(src), token.TextCRLF, token.TextNewline)
 			d.Parse(lf, ast.Span{End: uint32(len(lf))})
 			want := reading(&d, lf)
 			for _, brk := range []string{token.TextCRLF, carriageReturn} {
-				variant := strings.ReplaceAll(lf, newline, brk)
+				variant := strings.ReplaceAll(lf, token.TextNewline, brk)
 				d.Parse(variant, ast.Span{End: uint32(len(variant))})
 				if got := reading(&d, variant); got != want {
 					t.Errorf(errLineBreaks, path, brk, got, want)

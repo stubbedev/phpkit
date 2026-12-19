@@ -73,9 +73,9 @@ func withLineBreakVariants(sources map[string]string) map[string]string {
 	all := make(map[string]string, len(sources)*(len(lineBreakVariants)+1))
 	for path, src := range sources {
 		all[path] = src
-		lf := strings.ReplaceAll(src, token.TextCRLF, newline)
+		lf := strings.ReplaceAll(src, token.TextCRLF, token.TextNewline)
 		for suffix, brk := range lineBreakVariants {
-			all[path+suffix] = strings.ReplaceAll(lf, newline, brk)
+			all[path+suffix] = strings.ReplaceAll(lf, token.TextNewline, brk)
 		}
 	}
 	return all

@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	memberSep    = string(rune(token.CharColon)) + string(rune(token.CharColon))
 	publicMethod = token.TextPublic + space + token.TextFunction + space
 )
 
@@ -107,7 +106,7 @@ func buildOverlays(b base, fm functionMap, g groups, stubs []*decl) ([]*decl, ov
 		if o.used[key] {
 			continue
 		}
-		class, method, isMethod := strings.Cut(key, memberSep)
+		class, method, isMethod := strings.Cut(key, token.TextDoubleColon)
 		if !isMethod {
 			o.function(key, nil)
 			continue
@@ -157,7 +156,7 @@ func (o *overlays) class(key string, stub *class) {
 			continue
 		}
 		if _, ok := declaredMember(cl, symbols.Property, m.name); ok {
-			d.class.members = append(d.class.members, member{kind: symbols.Property, name: m.name, text: token.TextPublic + space + variable + m.name + statementEnd, tags: m.tags})
+			d.class.members = append(d.class.members, member{kind: symbols.Property, name: m.name, text: token.TextPublic + space + token.TextVariablePrefix + m.name + statementEnd, tags: m.tags})
 		}
 	}
 }
@@ -183,7 +182,7 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 		o.stats.missing++
 		return
 	}
-	key := strings.ToLower(cl.Name()) + memberSep + name
+	key := strings.ToLower(cl.Name()) + token.TextDoubleColon + name
 	c := o.callable(m, key, stub, publicMethod)
 	if len(c.tags) == 0 {
 		return
@@ -201,7 +200,7 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 func (o *overlays) callable(m codex.Member, key string, stub *callable, head string) callable {
 	c := callable{name: m.Name(), head: head + lexer.LastSegment(m.Name()), tail: emptyBody, base: m}
 	for p := range m.Params() {
-		next := param{name: p.Name(), text: variable + p.Name(), variadic: p.Flags()&symbols.Variadic != 0}
+		next := param{name: p.Name(), text: token.TextVariablePrefix + p.Name(), variadic: p.Flags()&symbols.Variadic != 0}
 		if next.variadic {
 			next.text = token.TextEllipsis + next.text
 		}
@@ -280,7 +279,7 @@ func match(from, to []param) []int {
 }
 
 func namespaceOf(name string) string {
-	if namespace, _, ok := strings.CutLast(name, nsSep); ok {
+	if namespace, _, ok := strings.CutLast(name, token.TextNamespaceSeparator); ok {
 		return namespace
 	}
 	return token.TextNone

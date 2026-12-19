@@ -28,8 +28,9 @@ const (
 )
 
 var (
-	ErrStale   = errors.New(msgStale)
-	ErrCorrupt = errors.New(msgCorrupt)
+	ErrStale        = errors.New(msgStale)
+	ErrCorrupt      = errors.New(msgCorrupt)
+	ErrBodyChecksum = fmt.Errorf(errBodyChecksum, ErrCorrupt)
 )
 
 var Castagnoli = crc32.MakeTable(crc32.Castagnoli)

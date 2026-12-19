@@ -59,7 +59,7 @@ const (
 	shapePostDec    = "x--"
 	shapeCast       = "cast"
 	shapeInstanceOf = token.TextInstanceOf
-	shapeLines      = string(rune(token.CharNewline))
+	shapeLines      = token.TextNewline
 
 	assignPlus       = "Plus"
 	assignMinus      = "Minus"

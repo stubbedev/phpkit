@@ -20,7 +20,7 @@ const (
 	functionKeyExists      = "key_exists"
 	functionMethodExists   = "method_exists"
 	functionPropertyExists = "property_exists"
-	calledSuffix           = string(rune(token.CharLeftParen)) + string(rune(token.CharRightParen))
+	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
 	strictArgument         = 2
@@ -61,7 +61,7 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		}
 		a.refine(cond, s, refinement{to: a.arena.Mixed(kind), exact: true})
 		if v, ok := ast.As[ast.Variable](cond); ok {
-			s.when(variableName(v, a.src.Text), truthy)
+			s.when(ast.VariableName(a.src.Text, v), truthy)
 		}
 	}
 }
@@ -102,9 +102,9 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if !ok {
 		return
 	}
-	name := variableName(v, a.src.Text)
+	name := ast.VariableName(a.src.Text, v)
 	i := s.find(name)
-	if i < 0 || name == thisVariable && s.vars[i].typ.IsNil() {
+	if i < 0 || name == token.TextThis && s.vars[i].typ.IsNil() {
 		return
 	}
 	if changed := a.refined(s.vars[i].typ, r); !changed.IsNil() {
@@ -148,7 +148,7 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	name := variableName(v, a.src.Text)
+	name := ast.VariableName(a.src.Text, v)
 	if i := s.find(name); i >= 0 {
 		s.vars[i].maybe = false
 		return
@@ -175,7 +175,7 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 	if !pathable(e) {
 		return token.TextNone, false
 	}
-	return strings.TrimPrefix(e.Span().Text(a.src.Text), variablePrefix), true
+	return strings.TrimPrefix(e.Span().Text(a.src.Text), token.TextVariablePrefix), true
 }
 
 func pathable(e ast.Expr) bool {
@@ -528,7 +528,7 @@ func (a *Analyzer) objectPath(object ast.Expr) (string, bool) {
 	if object.Kind() != ast.KindVariable && !pathable(object) {
 		return token.TextNone, false
 	}
-	return strings.TrimPrefix(object.Span().Text(a.src.Text), variablePrefix), true
+	return strings.TrimPrefix(object.Span().Text(a.src.Text), token.TextVariablePrefix), true
 }
 
 func (a *Analyzer) propertyExists(object, member ast.Expr, s *scope) {
@@ -566,7 +566,7 @@ func (a *Analyzer) requireKey(array ast.Expr, key types.Type, s *scope) {
 	if !ok || !literalKey(key) {
 		return
 	}
-	name := variableName(v, a.src.Text)
+	name := ast.VariableName(a.src.Text, v)
 	i := s.find(name)
 	if i < 0 || s.vars[i].typ.IsNil() {
 		return

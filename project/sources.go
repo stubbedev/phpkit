@@ -5,23 +5,16 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"unsafe"
 
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/internal/parallel"
+	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
-)
-
-const (
-	phpExtension   = token.TextSourceExtension
-	pathSeparator  = token.TextPathSeparator
-	classSeparator = string(rune(token.CharBackslash))
 )
 
 type Workspace struct {
@@ -49,13 +42,13 @@ func (w Workspace) Sources() ([]string, error) {
 			if skip[hostfs.Key(p)] {
 				return false
 			}
-			if !dir && hostfs.HasSuffix(p, phpExtension) {
+			if !dir && hostfs.HasSuffix(p, token.TextSourceExtension) {
 				files = append(files, strings.Clone(p))
 			}
 			return true
 		})
 		if err != nil {
-			return fmt.Errorf(errWalking, root, err)
+			return hostfs.ListError(root, err)
 		}
 		return nil
 	}
@@ -89,17 +82,10 @@ func within(dir, p string) bool {
 func (x *Index) Parse(fsys fs.FS, files []string) error {
 	tables := make([]*symbols.Table, len(files))
 	errs := make([]error, len(files))
-	var next atomic.Int64
-	var workers sync.WaitGroup
-	for range min(runtime.GOMAXPROCS(0), len(files)) {
-		workers.Go(func() {
-			r := hostfs.NewReader(fsys)
-			for i := next.Add(1) - 1; i < int64(len(files)); i = next.Add(1) - 1 {
-				tables[i], errs[i] = build(r, files[i], x.version)
-			}
-		})
-	}
-	workers.Wait()
+	parallel.For(len(files), 1, func(int) func(int) {
+		r := hostfs.NewReader(fsys)
+		return func(i int) { tables[i], errs[i] = build(r, files[i], x.version) }
+	})
 	for i, t := range tables {
 		if t != nil {
 			x.Set(files[i], t)
@@ -111,11 +97,11 @@ func (x *Index) Parse(fsys fs.FS, files []string) error {
 func build(r *hostfs.Reader, name string, version token.Version) (*symbols.Table, error) {
 	data, err := r.Read(name)
 	if err != nil {
-		return nil, fmt.Errorf(errReading, name, err)
+		return nil, hostfs.ReadError(name, err)
 	}
 	table, err := symbols.Parse(unsafe.String(unsafe.SliceData(data), len(data)), version) //nolint:gosec // symbols.Parse keeps no part of the source, and the buffer is not reused before it returns
 	if err != nil {
-		return nil, fmt.Errorf(errParsing, name, err)
+		return nil, parser.FileError(name, err)
 	}
 	return table, nil
 }

@@ -20,7 +20,6 @@ const (
     }`
 	phpParsesClean     = "ok"
 	lineMessage        = "%d: %s"
-	newline            = string(rune(token.CharNewline))
 	carriageReturn     = string(rune(token.CharCarriageReturn))
 	mismatchShown      = 15
 	errMismatch        = "%s\n    PHP: %s\n    us:  %s"
@@ -28,7 +27,7 @@ const (
 )
 
 func lineOf(src string, offset uint32) int {
-	return strings.Count(src[:offset], newline) + 1
+	return strings.Count(src[:offset], token.TextNewline) + 1
 }
 
 func describe(src string, errs []ast.Error) string {
@@ -51,7 +50,7 @@ func compareWithPHP(t *testing.T, php phpref.PHP, sources map[string]string) {
 	}
 	sort.Strings(mismatches)
 	if len(mismatches) > 0 {
-		t.Errorf(errDisagreeWithPHP, len(mismatches), len(sources), php.Version, strings.Join(mismatches[:min(mismatchShown, len(mismatches))], newline))
+		t.Errorf(errDisagreeWithPHP, len(mismatches), len(sources), php.Version, strings.Join(mismatches[:min(mismatchShown, len(mismatches))], token.TextNewline))
 	}
 }
 

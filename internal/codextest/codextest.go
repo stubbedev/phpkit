@@ -185,11 +185,6 @@ func Sources(tb testing.TB, dir string) []string {
 	return out
 }
 
-func LoadComposer(tb testing.TB, root string, dirs []string, version token.Version) (*codex.Codebase, []File) {
-	tb.Helper()
-	return Composer(tb, root).Load(tb, version, dirs)
-}
-
 func closeTree(tb testing.TB, tree *ast.File) {
 	tb.Helper()
 	if err := tree.Close(); err != nil {

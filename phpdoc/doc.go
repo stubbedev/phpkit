@@ -35,6 +35,10 @@ type Tag struct {
 	Description ast.Span
 }
 
+func (t *Tag) VariableName(src string) string {
+	return strings.TrimPrefix(t.Variable.Text(src), token.TextVariablePrefix)
+}
+
 type Doc struct {
 	src         string
 	Span        ast.Span

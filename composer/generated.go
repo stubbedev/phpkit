@@ -66,13 +66,13 @@ func (g generated) evaluate(file string, read func(tree *ast.File, src string, t
 	name := filepath.Join(g.dir, file)
 	src, err := hostfs.ReadString(g.fsys, name)
 	if err != nil {
-		return fmt.Errorf(errReading, name, err)
+		return hostfs.ReadError(name, err)
 	}
 	var readErr error
 	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
 		readErr = read(tree, src, names.Resolve(tree, src))
 	}); err != nil {
-		return fmt.Errorf(errParsing, name, err)
+		return parser.FileError(name, err)
 	}
 	return readErr
 }

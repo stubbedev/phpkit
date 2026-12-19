@@ -189,9 +189,9 @@ func (a *Arena) rangeMinus(x, r Range) Type {
 
 func (c *Checker) iterableParts(dst *Arena, x Type) [2]Type {
 	key, value := x.Key(), x.Value()
-	traversable := dst.Named(ClassTraversable, Exact)
+	traversable := dst.Named(token.TextTraversable, Exact)
 	if !key.IsNil() || !value.IsNil() {
-		traversable = dst.Named(ClassTraversable, Exact, c.orMixed(key), c.orMixed(value))
+		traversable = dst.Named(token.TextTraversable, Exact, c.orMixed(key), c.orMixed(value))
 	}
 	return [2]Type{dst.Array(key, value, MaybeEmpty), traversable}
 }

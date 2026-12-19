@@ -70,7 +70,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindGlobal:
 		for _, v := range ast.Narrow[ast.Global](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
-				name := variableName(variable, a.src.Text)
+				name := ast.VariableName(a.src.Text, variable)
 				s.set(name, a.global(name))
 			}
 		}
@@ -79,12 +79,12 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if !v.Default().IsNil() {
 				a.expr(v.Default(), s)
 			}
-			s.set(variableName(v.Var(), a.src.Text), a.arena.Mixed(types.MixedAny))
+			s.set(ast.VariableName(a.src.Text, v.Var()), a.arena.Mixed(types.MixedAny))
 		}
 	case ast.KindUnset:
 		for _, v := range ast.Narrow[ast.Unset](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
-				s.unset(variableName(variable, a.src.Text))
+				s.unset(ast.VariableName(a.src.Text, variable))
 				continue
 			}
 			a.unsetOffset(v, s)
@@ -135,8 +135,8 @@ func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {
 	if !ok {
 		return token.TextNone, false, false
 	}
-	name := variableName(v, a.src.Text)
-	return name, truthy, name != thisVariable
+	name := ast.VariableName(a.src.Text, v)
+	return name, truthy, name != token.TextThis
 }
 
 func (a *Analyzer) assigns(st ast.Stmt, name string) bool {
@@ -151,7 +151,7 @@ func (a *Analyzer) assigns(st ast.Stmt, name string) bool {
 		switch n.Kind() {
 		case ast.KindAssign:
 			v, ok := ast.As[ast.Variable](ast.Narrow[ast.Assign](n).Target())
-			found = ok && variableName(v, a.src.Text) == name
+			found = ok && ast.VariableName(a.src.Text, v) == name
 		case ast.KindUnset, ast.KindList:
 			found = true
 		}
@@ -241,7 +241,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	for _, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, states)
 		if !c.Var().IsNil() {
-			branch.set(variableName(c.Var(), a.src.Text), a.caught(c))
+			branch.set(ast.VariableName(a.src.Text, c.Var()), a.caught(c))
 		}
 		a.block(c.Body().Stmts(), branch)
 		a.absorb(after, branch)

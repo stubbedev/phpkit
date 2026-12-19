@@ -140,7 +140,7 @@ func prepare[E Targeted](exts []E) targets[E] {
 	var t targets[E]
 	for _, e := range exts {
 		for _, c := range e.Callees() {
-			key := string(token.AppendLowerASCII(nil, c.Name))
+			key := token.ToLowerASCII(c.Name)
 			if c.Class == token.TextNone {
 				if t.functions == nil {
 					t.functions = map[string][]E{}

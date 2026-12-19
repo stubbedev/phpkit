@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/project"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -40,5 +41,5 @@ func TestBuiltins(t *testing.T) {
 			t.Fatalf(errBuiltinKind, kind)
 		}
 	}
-	golden(t, builtinsGolden, strings.Join(d, newline)+newline)
+	golden.Check(t, builtinsGolden, strings.Join(d, token.TextNewline)+token.TextNewline)
 }

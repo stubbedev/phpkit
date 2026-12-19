@@ -20,7 +20,6 @@ const (
 	generatorDir = "gen"
 	schemaFile   = "schema.go"
 	outputPath   = "nodes_generated.go"
-	parentDir    = ".."
 	outputMode   = 0o644
 	maxFlags     = 7
 

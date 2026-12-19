@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/stubbedev/php-parser-go/token"
 )
 
 func TestNodesAreGeneratedFromTheSchema(t *testing.T) {
@@ -12,7 +14,7 @@ func TestNodesAreGeneratedFromTheSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join(parentDir, outputPath))
+	got, err := os.ReadFile(filepath.Join(token.TextParentDir, outputPath))
 	if err != nil {
 		t.Fatal(err)
 	}

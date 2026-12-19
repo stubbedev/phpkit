@@ -24,7 +24,7 @@ var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.ArrayCast: func(a *types.Arena) types.Type {
 		return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
 	},
-	token.ObjectCast: func(a *types.Arena) types.Type { return a.Named(classStdClass, types.Exact) },
+	token.ObjectCast: func(a *types.Arena) types.Type { return a.Named(token.TextStdClass, types.Exact) },
 	token.UnsetCast:  (*types.Arena).Null,
 	token.VoidCast:   (*types.Arena).Void,
 }
@@ -167,10 +167,10 @@ func (a *Analyzer) global(name string) types.Type {
 }
 
 func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
-	name := variableName(v, a.src.Text)
+	name := ast.VariableName(a.src.Text, v)
 	got, ok := s.get(name)
 	switch {
-	case !ok && name == thisVariable:
+	case !ok && name == token.TextThis:
 		return types.Type{}
 	case !ok && superglobals[name]:
 		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.MaybeEmpty)
@@ -208,7 +208,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	switch target.Kind() {
 	case ast.KindVariable:
-		s.set(variableName(ast.Narrow[ast.Variable](target), a.src.Text), value)
+		s.set(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target)), value)
 	case ast.KindArray, ast.KindList:
 		a.destructure(target, value, s)
 	case ast.KindPropertyFetch:
@@ -228,11 +228,11 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.rec.expr(target, value)
 			}
 			if r, ok := root(target); ok {
-				s.forget(variableName(r, a.src.Text))
+				s.forget(ast.VariableName(a.src.Text, r))
 			}
 			return
 		}
-		name := variableName(v, a.src.Text)
+		name := ast.VariableName(a.src.Text, v)
 		current, _ := s.get(name)
 		if d.Dim().IsNil() {
 			a.offsetWrite(d, current.typ, types.Type{}, value)
@@ -709,7 +709,7 @@ var offsetCallCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArgu
 
 func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFetch, key, value types.Type) (types.Type, bool) {
 	k, ok := a.cb.Class(object.Class())
-	if !ok || !k.Extends(classArrayAccess) {
+	if !ok || !k.Extends(token.TextArrayAccess) {
 		return types.Type{}, false
 	}
 	look, ok := k.Method(method)
@@ -762,7 +762,7 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 	if !bound.IsNil() {
 		return bound, true
 	}
-	this, ok := s.get(thisVariable)
+	this, ok := s.get(token.TextThis)
 	return this.typ, ok
 }
 
@@ -770,10 +770,10 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	inner := a.fresh()
 	if bound && !c.Static() {
-		inner.set(thisVariable, this)
+		inner.set(token.TextThis, this)
 	}
 	for _, use := range c.Uses().All() {
-		name := variableName(use.Var(), a.src.Text)
+		name := ast.VariableName(a.src.Text, use.Var())
 		v, ok := s.get(name)
 		switch {
 		case use.ByRef():
@@ -786,7 +786,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	}
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
-			s.set(variableName(use.Var(), a.src.Text), types.Type{})
+			s.set(ast.VariableName(a.src.Text, use.Var()), types.Type{})
 		}
 	}
 	mark := len(a.typeBuf)
@@ -805,7 +805,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner := a.clone(s)
 	inner.exited = false
 	if bound && !f.Static() {
-		inner.set(thisVariable, this)
+		inner.set(token.TextThis, this)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -824,7 +824,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	mark := len(a.typeBuf)
 	for _, p := range ps.All() {
 		t := a.native(p.Type())
-		name := variableName(p.Var(), a.src.Text)
+		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(t, variadic(p)))
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
 			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil() || p.Variadic(),

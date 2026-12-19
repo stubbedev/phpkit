@@ -154,7 +154,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 		return nil, errors.Join(fmt.Errorf(errDecodingTree, h.nodes, err), f.Close())
 	}
 	if crc32.Update(crc32.Checksum(diags, cache.Castagnoli), cache.Castagnoli, block) != h.body {
-		return nil, errors.Join(fmt.Errorf(errBodyChecksum, ErrCorrupt), f.Close())
+		return nil, errors.Join(cache.ErrBodyChecksum, f.Close())
 	}
 	f.Errors, f.Warnings = decodeDiagnostics(diags, int(h.errors), int(h.warnings))
 	return f, nil

@@ -1,11 +1,11 @@
 package codex_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/phpdoc"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -23,7 +23,7 @@ const (
 type plainScope struct{}
 
 func (plainScope) Class(name string, _ uint32) string {
-	return strings.TrimPrefix(name, string(rune(token.CharBackslash)))
+	return lexer.TrimLeadingSeparator(name)
 }
 func (plainScope) Template(string) (types.Type, bool) { return types.Type{}, false }
 func (plainScope) Alias(string) (types.Type, bool)    { return types.Type{}, false }

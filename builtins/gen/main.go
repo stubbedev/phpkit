@@ -28,7 +28,6 @@ const (
 	stubsDir           = "stubs"
 	stubExtension      = ".php.gz"
 	metaPath           = "releases_generated.go"
-	dirMode            = 0o750
 	dockerBuild        = "build"
 	dockerRun          = "run"
 	quietFlag          = "--quiet"
@@ -37,7 +36,6 @@ const (
 	interactiveFlag    = "--interactive"
 	stdinContext       = "-"
 	constantPrefix     = "PHP"
-	versionDot         = "."
 	extensionSeparator = ","
 	dockerfileName     = "Dockerfile"
 	dockerfileTemplate = `FROM php:{{.}}-cli
@@ -69,7 +67,6 @@ var releases = [...]release{
 }
 `
 	errReadScript    = "reading the reflection script: %w"
-	errCreate        = "creating %s: %w"
 	errCompress      = "compressing the PHP %s stubs: %w"
 	errWrite         = "writing %s: %w"
 	errFormat        = "formatting %s: %w"
@@ -124,8 +121,8 @@ func run() error {
 	if err := errors.Join(errs...); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(stubsDir, dirMode); err != nil {
-		return fmt.Errorf(errCreate, stubsDir, err)
+	if err := genfile.MkdirAll(stubsDir); err != nil {
+		return err
 	}
 	for v, r := range results {
 		compressed, err := genfile.Gzip(r.stubs)
@@ -164,7 +161,7 @@ func reflect(v token.Version, script []byte) (generated, error) {
 	if err != nil {
 		return generated{}, err
 	}
-	g := generated{Constant: constantPrefix + strings.ReplaceAll(v.String(), versionDot, token.TextNone), stubs: stubs}
+	g := generated{Constant: constantPrefix + v.Digits(), stubs: stubs}
 	if err := json.Unmarshal(raw, &g.Meta); err != nil {
 		return generated{}, fmt.Errorf(errRelease, v, err)
 	}

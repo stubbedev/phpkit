@@ -27,8 +27,6 @@ const (
 	fnArrayReplaceAll = "array_replace_recursive"
 
 	msgNotStatic = "not a value that can be read without running it"
-	errReading   = "reading %s: %w"
-	errParsing   = "parsing %s: %w"
 	errAt        = "%s: %s: %w"
 	errNoClass   = "finding %s: %w"
 	errNoMethod  = "%s: %s has no method %s"
@@ -43,10 +41,6 @@ type File struct {
 	Names *names.Table
 	eval  consteval.Evaluator
 }
-
-func ReadError(name string, err error) error { return fmt.Errorf(errReading, name, err) }
-
-func ParseError(name string, err error) error { return fmt.Errorf(errParsing, name, err) }
 
 func MissingClass(class string) error { return fmt.Errorf(errNoClass, class, fs.ErrNotExist) }
 
@@ -68,18 +62,18 @@ func OpenClass(fsys fs.FS, autoload *composer.Autoload, class string) (*File, er
 func Open(fsys fs.FS, name string) (*File, error) {
 	src, err := hostfs.ReadString(fsys, name)
 	if err != nil {
-		return nil, ReadError(name, err)
+		return nil, hostfs.ReadError(name, err)
 	}
 	tree, err := parser.Parse(src, token.Latest)
 	if err != nil {
-		return nil, ParseError(name, err)
+		return nil, parser.FileError(name, err)
 	}
 	return newFile(name, src, tree), nil
 }
 
 func Inspect(name, src string, use func(*File)) error {
 	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) { use(newFile(name, src, tree)) }); err != nil {
-		return ParseError(name, err)
+		return parser.FileError(name, err)
 	}
 	return nil
 }
@@ -99,7 +93,7 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 		return func(i int) {
 			data, err := r.Read(paths[i])
 			if err != nil {
-				out[i].err = ReadError(paths[i], err)
+				out[i].err = hostfs.ReadError(paths[i], err)
 				return
 			}
 			if interesting(data) {
@@ -284,7 +278,7 @@ func (f *File) Is(x ast.Expr, name string) bool {
 }
 
 func (f *File) Variable(v ast.Variable) string {
-	return strings.TrimPrefix(v.Span().Text(f.Src), token.TextVariablePrefix)
+	return ast.VariableName(f.Src, v)
 }
 
 func (f *File) IsThis(x ast.Expr) bool {

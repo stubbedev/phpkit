@@ -164,7 +164,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*T
 		return nil, fmt.Errorf(errDecodingBody, len(body), err)
 	}
 	if crc32.Checksum(body, cache.Castagnoli) != h.body {
-		return nil, fmt.Errorf(errBodyChecksum, ErrCorrupt)
+		return nil, cache.ErrBodyChecksum
 	}
 	return h.table(body, version, mode), nil
 }

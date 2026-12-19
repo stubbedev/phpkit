@@ -12,10 +12,7 @@ import (
 )
 
 const (
-	phpExtension   = token.TextSourceExtension
-	pathSeparator  = token.TextPathSeparator
-	classSeparator = string(rune(token.CharBackslash))
-	pearSeparator  = string(rune(token.CharUnderscore))
+	pearSeparator = string(rune(token.CharUnderscore))
 )
 
 func (a *Autoload) Candidates(class string) iter.Seq[string] {
@@ -27,14 +24,14 @@ func (a *Autoload) Candidates(class string) iter.Seq[string] {
 		if a.authoritative {
 			return
 		}
-		logical := strings.ReplaceAll(class, classSeparator, pathSeparator) + phpExtension
+		logical := strings.ReplaceAll(class, token.TextNamespaceSeparator, token.TextPathSeparator) + token.TextSourceExtension
 		for sub := class; ; {
-			last := strings.LastIndex(sub, classSeparator)
+			last := strings.LastIndex(sub, token.TextNamespaceSeparator)
 			if last < 0 {
 				break
 			}
 			sub = sub[:last]
-			if i, ok := a.psr4At[sub+classSeparator]; ok && !yieldAll(yield, a.psr4[i].dirs, logical[last+1:]) {
+			if i, ok := a.psr4At[sub+token.TextNamespaceSeparator]; ok && !yieldAll(yield, a.psr4[i].dirs, logical[last+1:]) {
 				return
 			}
 		}
@@ -61,9 +58,9 @@ func yieldAll(yield func(string) bool, dirs []string, file string) bool {
 }
 
 func psr0Path(class string) string {
-	last := strings.LastIndex(class, classSeparator) + 1
-	return strings.ReplaceAll(class[:last], classSeparator, pathSeparator) +
-		strings.ReplaceAll(class[last:], pearSeparator, pathSeparator) + phpExtension
+	last := strings.LastIndex(class, token.TextNamespaceSeparator) + 1
+	return strings.ReplaceAll(class[:last], token.TextNamespaceSeparator, token.TextPathSeparator) +
+		strings.ReplaceAll(class[last:], pearSeparator, token.TextPathSeparator) + token.TextSourceExtension
 }
 
 func (a *Autoload) ClassesAt(file string) []string {
@@ -108,10 +105,10 @@ func (a *Autoload) ClassesAt(file string) []string {
 }
 
 func cutExtension(file string) (string, bool) {
-	if !hostfs.HasSuffix(file, phpExtension) {
+	if !hostfs.HasSuffix(file, token.TextSourceExtension) {
 		return token.TextNone, false
 	}
-	return file[:len(file)-len(phpExtension)], true
+	return file[:len(file)-len(token.TextSourceExtension)], true
 }
 
 func segmentsWithin(dir, file string) ([]string, bool) {
@@ -119,7 +116,7 @@ func segmentsWithin(dir, file string) ([]string, bool) {
 	if !ok {
 		return nil, false
 	}
-	return strings.Split(filepath.ToSlash(rel), pathSeparator), true
+	return strings.Split(filepath.ToSlash(rel), token.TextPathSeparator), true
 }
 
 func psr4Class(prefix, dir, stem string) (string, bool) {
@@ -128,7 +125,7 @@ func psr4Class(prefix, dir, stem string) (string, bool) {
 		return token.TextNone, false
 	}
 	if !slices.ContainsFunc(segments, func(s string) bool { return !lexer.IsLabel(s) }) {
-		return prefix + strings.Join(segments, classSeparator), true
+		return prefix + strings.Join(segments, token.TextNamespaceSeparator), true
 	}
 	return token.TextNone, false
 }
@@ -148,7 +145,7 @@ func psr0Classes(dir, stem string) iter.Seq[string] {
 			}
 			class := strings.Join(segments[split:], pearSeparator)
 			if split > 0 {
-				class = strings.Join(segments[:split], classSeparator) + classSeparator + class
+				class = strings.Join(segments[:split], token.TextNamespaceSeparator) + token.TextNamespaceSeparator + class
 			}
 			if !yield(class) {
 				return

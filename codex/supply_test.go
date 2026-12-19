@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -57,5 +58,5 @@ func TestSuppliedClasses(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(lineSupplied, op, file))
 		lines = append(lines, w.describe(supplyFactory)...)
 	}
-	golden(t, supplyGolden, strings.Join(lines, newline)+newline)
+	golden.Check(t, supplyGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }

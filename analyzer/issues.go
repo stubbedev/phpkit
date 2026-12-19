@@ -416,7 +416,7 @@ func (s subject) String() string {
 	case !s.value.IsNil():
 		return s.value.String()
 	case s.class != token.TextNone:
-		return s.class + memberSeparator + s.name
+		return s.class + token.TextDoubleColon + s.name
 	}
 	return s.name
 }
@@ -480,9 +480,8 @@ var superglobals = map[string]bool{
 }
 
 const (
-	enumName      = "name"
-	enumValue     = "value"
-	classStdClass = "stdClass"
-	argv          = "argv"
-	argc          = "argc"
+	enumName  = "name"
+	enumValue = "value"
+	argv      = "argv"
+	argc      = "argc"
 )

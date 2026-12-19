@@ -2,7 +2,6 @@ package consteval
 
 import (
 	"maps"
-	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/token"
@@ -34,9 +33,9 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 		if it.vars == nil {
 			it.vars = map[string]Value{}
 		}
-		it.vars[e.variableName(value)] = item.Value
+		it.vars[ast.VariableName(e.src, value)] = item.Value
 		if hasKey {
-			it.vars[e.variableName(key)] = item.Key
+			it.vars[ast.VariableName(e.src, key)] = item.Key
 		}
 		out = append(out, it)
 	}
@@ -58,8 +57,7 @@ func (e *Evaluator) writes(body ast.Node) bool {
 			op := ast.Narrow[ast.Unary](n).Op()
 			found = found || op == token.Increment || op == token.Decrement
 		case kind == ast.KindCall:
-			fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee())
-			found = found || ok && scopeWriters[strings.ToLower(e.globalName(fetch.Name()))]
+			found = found || e.writesScope(ast.Narrow[ast.Call](n))
 		}
 		return !found
 	})

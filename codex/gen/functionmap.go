@@ -14,22 +14,21 @@ import (
 )
 
 const (
-	functionMapPrefix   = "resources/functionMap"
-	functionMapBase     = functionMapPrefix + phpExtension
-	functionMapDelta    = functionMapPrefix + "_php%sdelta" + phpExtension
-	deltaNew            = "new"
-	deltaOld            = "old"
-	alternativeMarker   = "'"
-	writeOnlyPrefix     = "w_"
-	readWritePrefix     = "rw_"
-	readOnlyPrefix      = "r_"
-	optionalSuffix      = "="
-	errMapValue         = "%s does not return a constant array"
-	errMapEntry         = "%s: entry %q is not a signature"
-	errMapSignature     = "%s: entry %q: %w"
-	errMapParam         = "parameter %s => %s is not a name and a type"
-	msgNoReturn         = "no return type"
-	errParseFunctionMap = "parsing %s: %w"
+	functionMapPrefix = "resources/functionMap"
+	functionMapBase   = functionMapPrefix + token.TextSourceExtension
+	functionMapDelta  = functionMapPrefix + "_php%sdelta" + token.TextSourceExtension
+	deltaNew          = "new"
+	deltaOld          = "old"
+	alternativeMarker = "'"
+	writeOnlyPrefix   = "w_"
+	readWritePrefix   = "rw_"
+	readOnlyPrefix    = "r_"
+	optionalSuffix    = "="
+	errMapValue       = "%s does not return a constant array"
+	errMapEntry       = "%s: entry %q is not a signature"
+	errMapSignature   = "%s: entry %q: %w"
+	errMapParam       = "parameter %s => %s is not a name and a type"
+	msgNoReturn       = "no return type"
 )
 
 var errNoReturn = errors.New(msgNoReturn)
@@ -59,7 +58,7 @@ func readFunctionMap(files genfile.Files) (functionMap, error) {
 		return nil, err
 	}
 	for v := token.PHP74; v <= target; v++ {
-		name := fmt.Sprintf(functionMapDelta, strings.ReplaceAll(v.String(), versionDot, token.TextNone))
+		name := fmt.Sprintf(functionMapDelta, v.Digits())
 		delta, err := evalFile(files, name)
 		if err != nil {
 			return nil, err
@@ -98,7 +97,7 @@ func evalFile(files genfile.Files, name string) (consteval.Value, error) {
 		value, found = consteval.Returned(tree, string(src), names.Resolve(tree, string(src)))
 	})
 	if err != nil {
-		return consteval.Value{}, fmt.Errorf(errParseFunctionMap, name, err)
+		return consteval.Value{}, parser.FileError(name, err)
 	}
 	if !found || value.Kind() != consteval.Array {
 		return consteval.Value{}, fmt.Errorf(errMapValue, name)

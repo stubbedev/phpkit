@@ -63,6 +63,7 @@ const (
 	featureCatchWithoutVariable = "catching an exception without a variable"
 
 	errParsing         = "parsing %d bytes of PHP: %w"
+	errFile            = "parsing %s: %w"
 	errUpdating        = "updating a document to %d bytes of PHP: %w"
 	errReplaceOutside  = "replacing bytes %d to %d of a %d-byte document: the range is outside it"
 	errAllocatingToken = "allocating %d tokens: %w"

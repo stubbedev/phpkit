@@ -52,11 +52,20 @@ const (
 )
 
 func (v Version) String() string {
-	major, minor := 8, int(v-PHP80)
+	major, minor := v.parts()
+	return major + versionSeparator + minor
+}
+
+func (v Version) Digits() string {
+	major, minor := v.parts()
+	return major + minor
+}
+
+func (v Version) parts() (major, minor string) {
 	if v == PHP74 {
-		major, minor = 7, 4
+		return strconv.Itoa(7), strconv.Itoa(4)
 	}
-	return strconv.Itoa(major) + versionSeparator + strconv.Itoa(minor)
+	return strconv.Itoa(8), strconv.Itoa(int(v - PHP80))
 }
 
 type Kind uint8

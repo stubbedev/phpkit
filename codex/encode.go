@@ -25,7 +25,6 @@ const (
 	errEncoding       = "writing a codex file of %d classes: %w"
 	errDecodingHeader = "reading a codex file header: %w"
 	errDecodingBody   = "reading %d bytes of a codex file: %w"
-	errBodyChecksum   = "checksum mismatch: %w"
 )
 
 var (
@@ -175,7 +174,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 		return nil, fmt.Errorf(errDecodingBody, len(body), err)
 	}
 	if crc32.Checksum(body, cache.Castagnoli) != h.body {
-		return nil, fmt.Errorf(errBodyChecksum, ErrCorrupt)
+		return nil, cache.ErrBodyChecksum
 	}
 	return unpack(h.layout, body, version, mode), nil
 }

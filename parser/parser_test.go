@@ -43,7 +43,6 @@ const (
 	programNamePrefix = "p"
 	syntaxFixture     = "../ast/testdata/syntax.php"
 	space             = string(rune(token.CharSpace))
-	leftParen         = string(rune(token.CharLeftParen))
 	rightParen        = string(rune(token.CharRightParen))
 	semicolon         = string(rune(token.CharSemicolon))
 
@@ -85,7 +84,6 @@ const (
 	deepOperand        = "1;"
 	deepVariable       = "a;"
 	realisticOperand   = "1"
-	dollar             = string(rune(token.CharDollar))
 	leftBrace          = string(rune(token.CharLeftBrace))
 	leftBracket        = string(rune(token.CharLeftBracket))
 	panicMessage       = "boom"
@@ -601,8 +599,8 @@ func TestDocBeforeIsTheDocCommentRightBeforeAToken(t *testing.T) {
 
 func TestDeepNestingIsAnErrorNotACrash(t *testing.T) {
 	for _, src := range []string{
-		assignStart + strings.Repeat(leftParen, deepNesting) + deepOperand,
-		openTagSpace + strings.Repeat(dollar, deepNesting) + deepVariable,
+		assignStart + strings.Repeat(token.TextLeftParen, deepNesting) + deepOperand,
+		openTagSpace + strings.Repeat(token.TextVariablePrefix, deepNesting) + deepVariable,
 		openTagSpace + strings.Repeat(leftBrace, deepNesting),
 		assignStart + strings.Repeat(leftBracket, deepNesting),
 	} {
@@ -611,7 +609,7 @@ func TestDeepNestingIsAnErrorNotACrash(t *testing.T) {
 			t.Errorf(errDeepNesting, src, errs)
 		}
 	}
-	if errs := mustParse(t, assignStart+strings.Repeat(leftParen, realisticNesting)+realisticOperand+strings.Repeat(rightParen, realisticNesting)+semicolon, token.Latest).Errors; len(errs) != 0 {
+	if errs := mustParse(t, assignStart+strings.Repeat(token.TextLeftParen, realisticNesting)+realisticOperand+strings.Repeat(rightParen, realisticNesting)+semicolon, token.Latest).Errors; len(errs) != 0 {
 		t.Errorf(errRealisticNesting, errs)
 	}
 }
@@ -795,10 +793,10 @@ func grouping(src string, e ast.Expr) string {
 	}
 	left, right := grouping(src, b.Left()), grouping(src, b.Right())
 	if b.Left().Kind() == ast.KindBinary {
-		left = leftParen + left + rightParen
+		left = token.TextLeftParen + left + rightParen
 	}
 	if b.Right().Kind() == ast.KindBinary {
-		right = leftParen + right + rightParen
+		right = token.TextLeftParen + right + rightParen
 	}
 	return left + space + b.Op().Text() + space + right
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -12,7 +13,6 @@ import (
 const (
 	functionAssert          = "assert"
 	functionFunctionExists  = "function_exists"
-	functionDefined         = "defined"
 	functionClassExists     = "class_exists"
 	functionInterfaceExists = "interface_exists"
 	functionTraitExists     = "trait_exists"
@@ -34,7 +34,7 @@ const (
 var guardKeys = [...]string{functionGuard: guardFunctionKey, constantGuard: guardConstantKey, classGuard: guardClassKey}
 
 var guards = map[string]guard{
-	functionFunctionExists: functionGuard, functionDefined: constantGuard, functionClassExists: classGuard,
+	functionFunctionExists: functionGuard, token.TextDefined: constantGuard, functionClassExists: classGuard,
 	functionInterfaceExists: classGuard, functionTraitExists: classGuard, functionEnumExists: classGuard,
 }
 
@@ -42,7 +42,7 @@ const foldBuffer = 64
 
 func appendGuardKey(dst []byte, g guard, name string) []byte {
 	dst = append(dst, guardKeys[g]...)
-	name = strings.TrimPrefix(name, namespaceSeparator)
+	name = lexer.TrimLeadingSeparator(name)
 	if g == constantGuard {
 		return append(dst, name...)
 	}

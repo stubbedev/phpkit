@@ -37,7 +37,6 @@ const (
 	flagSeparator  = ","
 	partSeparator  = " "
 	paramSeparator = "; "
-	lineSeparator  = "\n"
 	sourceSuffix   = " "
 	scribble       = 'x'
 	foldedUser     = `app\user`
@@ -160,7 +159,7 @@ func TestBuild(t *testing.T) {
 	got := describe(build(t, sample), sample)
 	want := casefile.Strings(t, buildCases)
 	if !slices.Equal(got, want) {
-		t.Errorf(errBuild, strings.Join(got, lineSeparator), strings.Join(want, lineSeparator))
+		t.Errorf(errBuild, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
 	}
 	if c, ok := build(t, sample).Class(foldedUser); !ok || c.Name() != userClass {
 		t.Errorf(errClassLookup, ok, c.Name())

@@ -57,6 +57,8 @@ func (t Type) Text() string {
 	return t.Span().Text(t.d.src)
 }
 
+func (t Type) VariableName() string { return strings.TrimPrefix(t.Text(), token.TextVariablePrefix) }
+
 func (t Type) has(f flag) bool { return t.node().flags&f != 0 }
 
 var (

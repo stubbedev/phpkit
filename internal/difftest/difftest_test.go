@@ -1,7 +1,6 @@
 package difftest_test
 
 import (
-	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,13 +9,12 @@ import (
 	"github.com/stubbedev/php-parser-go/analyzer"
 	"github.com/stubbedev/php-parser-go/internal/codextest"
 	"github.com/stubbedev/php-parser-go/internal/difftest"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/internal/phpref"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
 const (
-	updateFlag      = "update"
-	updateUsage     = "rewrite the golden file and the thresholds from the current output"
 	reportEnvVar    = "PHPSTAN_REPORT"
 	sampleDir       = "testdata/sample"
 	sampleReport    = "testdata/sample.json"
@@ -25,18 +23,14 @@ const (
 	thresholdsFile  = "testdata/thresholds.txt"
 	thresholdMargin = 0.02
 	unexpectedLimit = 200
-	goldenMode      = 0o600
 	sectionBreak    = "\n"
 	msgNoReport     = "no PHPStan report to compare with (set " + reportEnvVar + " to the JSON PHPStan writes over the paths in " + pathsFile + ")"
 	msgMetrics      = "the analyzer against PHPStan:\n%s"
 	msgUnexpected   = "%d issues PHPStan does not report, the first %d:\n%s"
 	msgUnmapped     = "PHPStan identifiers with no analyzer code:\n%s"
-	errMismatch     = "output differs from %s:\n got:\n%s\nwant:\n%s"
 	errOutside      = "%s is outside the corpus %s"
 	phpstanPHP      = token.PHP84
 )
-
-var update = flag.Bool(updateFlag, false, updateUsage)
 
 func TestSample(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
@@ -49,13 +43,7 @@ func TestSample(t *testing.T) {
 	got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
 		difftest.FormatIssues(result.Unexpected, unexpectedLimit) + sectionBreak +
 		difftest.FormatUnmapped(result.Unmapped)
-	if *update {
-		writeFile(t, sampleGolden, got)
-		return
-	}
-	if want := readFile(t, sampleGolden); got != want {
-		t.Errorf(errMismatch, sampleGolden, got, want)
-	}
+	golden.Check(t, sampleGolden, got)
 	metrics := result.Metrics()
 	thresholds, err := difftest.ParseThresholds(difftest.FormatThresholds(metrics, thresholdMargin))
 	if err != nil {
@@ -86,7 +74,7 @@ func TestPHPStan(t *testing.T) {
 	for i := range findings {
 		findings[i].Path = relative(t, root, findings[i].Path)
 	}
-	cb, files := codextest.LoadComposer(t, root, strings.Fields(readFile(t, pathsFile)), phpstanPHP)
+	cb, files := codextest.Composer(t, root).Load(t, phpstanPHP, strings.Fields(readFile(t, pathsFile)))
 	issues := difftest.Analyze(analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)), files)
 	for i := range issues {
 		issues[i].Path = relative(t, root, issues[i].Path)
@@ -96,8 +84,8 @@ func TestPHPStan(t *testing.T) {
 	t.Logf(msgMetrics, difftest.FormatMetrics(metrics))
 	t.Logf(msgUnexpected, len(result.Unexpected), min(unexpectedLimit, len(result.Unexpected)), difftest.FormatIssues(result.Unexpected, unexpectedLimit))
 	t.Logf(msgUnmapped, difftest.FormatUnmapped(result.Unmapped))
-	if *update {
-		writeFile(t, thresholdsFile, difftest.FormatThresholds(metrics, thresholdMargin))
+	if golden.Updating() {
+		golden.Check(t, thresholdsFile, difftest.FormatThresholds(metrics, thresholdMargin))
 		return
 	}
 	thresholds, err := difftest.ParseThresholds(readFile(t, thresholdsFile))
@@ -139,11 +127,4 @@ func readFile(t *testing.T, path string) string {
 		t.Fatal(err)
 	}
 	return string(data)
-}
-
-func writeFile(t *testing.T, path, content string) {
-	t.Helper()
-	if err := os.WriteFile(path, []byte(content), goldenMode); err != nil {
-		t.Fatal(err)
-	}
 }

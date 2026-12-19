@@ -46,6 +46,13 @@ var memberKindNames = [numMemberKinds]string{Method: nameMethod, Property: nameP
 
 func (k MemberKind) String() string { return memberKindNames[k] }
 
+func (k MemberKind) CompareName(x, y string) int {
+	if k == Method {
+		return token.CompareFoldASCII(x, y)
+	}
+	return strings.Compare(x, y)
+}
+
 type Visibility uint8
 
 const (

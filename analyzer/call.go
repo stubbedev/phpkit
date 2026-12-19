@@ -126,7 +126,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		v, isVariable := ast.As[ast.Variable](arg.Value())
 		switch {
 		case isVariable && d.byRef(i, at.name):
-			at.variable = variableName(v, a.src.Text)
+			at.variable = ast.VariableName(a.src.Text, v)
 			at.typ = a.reference(v, at.variable, s)
 		case d.byRef(i, at.name):
 			outer := a.silence(offsetCodes)
@@ -649,7 +649,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 func (a *Analyzer) valueDeclared(callable types.Type, at ast.Span) declared {
 	for i := range callable.NumAtoms() {
 		atom := callable.Atom(i)
-		if atom.Kind() != types.KindStringLit || strings.Contains(atom.Literal(), memberSeparator) {
+		if atom.Kind() != types.KindStringLit || strings.Contains(atom.Literal(), token.TextDoubleColon) {
 			continue
 		}
 		if fn, ok := a.cb.Function(atom.Literal()); ok {
@@ -843,7 +843,7 @@ func (a *Analyzer) reassign(target ast.Expr, t types.Type, s *scope) {
 		return
 	}
 	if v, ok := ast.As[ast.Variable](target); ok {
-		if name := variableName(v, a.src.Text); name != thisVariable {
+		if name := ast.VariableName(a.src.Text, v); name != token.TextThis {
 			s.set(name, t)
 		}
 	}
@@ -1128,7 +1128,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if ref.Late == types.Exact && a.src.In.Self != token.TextNone && classKeyword(c.Class(), a.src.Text) && k.Extends(a.src.In.Self) {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
 	}
-	if this, ok := s.get(thisVariable); ok && ref.Late == types.Exact && k.Extends(a.src.In.Self) {
+	if this, ok := s.get(token.TextThis); ok && ref.Late == types.Exact && k.Extends(a.src.In.Self) {
 		receiver = this.typ
 	}
 	d := a.declaredMethod(StaticCall, k, receiver, name, c.Span())
@@ -1184,7 +1184,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if t, ok := a.viaMixin(access{kind: propertyAccess, name: name, at: at}, k, receiver); ok {
 		return t, true
 	}
-	if _, magic := k.Method(token.TextGet); !magic && !open(k) && !strings.EqualFold(k.Name(), classStdClass) {
+	if _, magic := k.Method(token.TextGet); !magic && !open(k) && !strings.EqualFold(k.Name(), token.TextStdClass) {
 		a.report(member(NonExistentProperty, at, k.Name(), name))
 	}
 	return types.Type{}, false
@@ -1281,7 +1281,7 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.T
 	if !ok || !isVariable {
 		return
 	}
-	x := access{kind: propertyWrite, name: variableName(v, a.src.Text), at: p.Span(), value: value, object: p.Class()}
+	x := access{kind: propertyWrite, name: ast.VariableName(a.src.Text, v), at: p.Span(), value: value, object: p.Class()}
 	t, _ := a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x)
 	if a.rec != nil {
 		a.rec.expr(p.Expr(), t)
@@ -1289,13 +1289,13 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.T
 }
 
 func (a *Analyzer) enumProperty(k codex.Class, name string) (types.Type, bool) {
-	if !k.Extends(codex.ClassUnitEnum) {
+	if !k.Extends(token.TextUnitEnum) {
 		return types.Type{}, false
 	}
 	switch {
 	case name == enumName:
 		return a.arena.String(types.NonEmpty), true
-	case name == enumValue && k.Extends(codex.ClassBackedEnum):
+	case name == enumValue && k.Extends(token.TextBackedEnum):
 		return a.expand(a.arena.Operator(types.ValueOf, a.arena.Named(k.Name(), types.Exact))), true
 	}
 	return types.Type{}, false
@@ -1307,7 +1307,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	if !ok || !isVariable {
 		return types.Type{}
 	}
-	t, _ := a.property(k, a.arena.Named(k.Name(), types.Exact), variableName(v, a.src.Text), p.Span())
+	t, _ := a.property(k, a.arena.Named(k.Name(), types.Exact), ast.VariableName(a.src.Text, v), p.Span())
 	return t
 }
 

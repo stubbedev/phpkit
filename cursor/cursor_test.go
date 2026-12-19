@@ -24,7 +24,7 @@ const (
 	receiverCallCases     = "receiver_calls.txt"
 	cursorMarker          = "|"
 	altCursorMarker       = "‸"
-	sourcePrefix          = token.TextOpenTag + string(rune(token.CharNewline))
+	sourcePrefix          = token.TextOpenTag + token.TextNewline
 	callKindFunction      = "function"
 	callKindMethod        = "method"
 	callKindStatic        = "static"

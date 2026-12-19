@@ -12,11 +12,7 @@ import (
 
 const (
 	functionCompact        = "compact"
-	functionExtract        = "extract"
 	functionGetDefinedVars = "get_defined_vars"
-	functionFuncGetArgs    = "func_get_args"
-	functionFuncGetArg     = "func_get_arg"
-	functionFuncNumArgs    = "func_num_args"
 	ignoredPrefix          = "_"
 )
 
@@ -56,7 +52,7 @@ func (u *variableUses) visit(n ast.Node) bool {
 		u.opaque = true
 	case ast.KindClosure:
 		for _, use := range ast.Narrow[ast.Closure](n).Uses().All() {
-			u.readName(variableName(use.Var(), u.a.src.Text))
+			u.readName(ast.VariableName(u.a.src.Text, use.Var()))
 		}
 		return false
 	case ast.KindFunctionDecl:
@@ -81,9 +77,9 @@ func (u *variableUses) call(c ast.Call) {
 	}
 	var buf [foldBuffer]byte
 	switch string(token.AppendLowerASCII(buf[:0], name)) {
-	case functionExtract, functionGetDefinedVars:
+	case token.TextExtract, functionGetDefinedVars:
 		u.opaque = true
-	case functionFuncGetArgs, functionFuncGetArg, functionFuncNumArgs:
+	case token.TextFuncGetArgs, token.TextFuncGetArg, token.TextFuncNumArgs:
 		u.args = true
 	case functionCompact:
 		for _, arg := range args.Args().All() {
@@ -97,7 +93,7 @@ func (u *variableUses) call(c ast.Call) {
 }
 
 func (u *variableUses) variable(v ast.Variable) {
-	name := variableName(v, u.a.src.Text)
+	name := ast.VariableName(u.a.src.Text, v)
 	i := u.entry(name)
 	for _, id := range u.writes {
 		if id == v.ID() {
@@ -135,7 +131,7 @@ func (a *Analyzer) unused(body ast.Block) {
 			if v.param && !u.args && a.enabled.has(UnusedParameter) && !a.overridesAncestor() && !a.contracted() {
 				a.report(named(UnusedParameter, v.written, v.name))
 			}
-		case v.write && v.name != thisVariable && !superglobals[v.name]:
+		case v.write && v.name != token.TextThis && !superglobals[v.name]:
 			a.report(named(UnusedVariable, v.written, v.name))
 		}
 	}
@@ -166,16 +162,7 @@ func (a *Analyzer) overridesAncestor() bool {
 		if strings.EqualFold(ancestor.Name(), k.Name()) {
 			continue
 		}
-		if declares(ancestor, a.fn.subject.name) {
-			return true
-		}
-	}
-	return false
-}
-
-func declares(c codex.ClassLike, method string) bool {
-	for m := range c.Members() {
-		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), method) {
+		if declaresMember(ancestor, symbols.Method, a.fn.subject.name) {
 			return true
 		}
 	}

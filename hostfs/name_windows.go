@@ -4,28 +4,28 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/stubbedev/php-parser-go/token"
 )
 
 const (
-	uncPrefix  = `\\`
 	uncElement = "UNC"
-	slash      = "/"
 	volumeRoot = `\`
 )
 
 func Name(abs string) string {
 	volume := filepath.VolumeName(abs)
 	rest := filepath.ToSlash(abs[len(volume):])
-	if share, ok := strings.CutPrefix(volume, uncPrefix); ok {
+	if share, ok := strings.CutPrefix(volume, UNCPrefix); ok {
 		volume = path.Join(uncElement, filepath.ToSlash(share))
 	}
-	return path.Join(volume, strings.TrimPrefix(rest, slash))
+	return path.Join(volume, strings.TrimPrefix(rest, token.TextPathSeparator))
 }
 
 func Abs(name string) string {
-	first, rest, _ := strings.Cut(name, slash)
+	first, rest, _ := strings.Cut(name, token.TextPathSeparator)
 	if first == uncElement {
-		return uncPrefix + filepath.FromSlash(rest)
+		return UNCPrefix + filepath.FromSlash(rest)
 	}
 	return filepath.Join(first+volumeRoot, filepath.FromSlash(rest))
 }

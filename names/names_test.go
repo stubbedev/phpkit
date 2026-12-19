@@ -34,7 +34,6 @@ const (
 	fallbackNote    = " or global "
 	describeFormat  = "%s -> %s %s%s"
 	wantSeparator   = "\n\t"
-	nameSeparator   = string(rune(token.CharBackslash))
 	whitespace      = " \t\n"
 	expectedNames   = 4
 	classSource     = "<?php\nnamespace A;\n/** first */\nuse B\\C;\nuse D\\E as F;\n/** after */\nclass G {}\nnamespace H { /** braced */ }\n"
@@ -162,7 +161,7 @@ func TestResolvedNamesAreWellFormedOnTheCorpus(t *testing.T) {
 		tree, err := parser.Parse(src, token.Latest)
 		tree = treetest.Keep(t, tree, err)
 		for id, r := range names.Resolve(tree, src).All() {
-			if r.Name == token.TextNone || strings.HasPrefix(r.Name, nameSeparator) || strings.ContainsAny(r.Name, whitespace) {
+			if r.Name == token.TextNone || strings.HasPrefix(r.Name, token.TextNamespaceSeparator) || strings.ContainsAny(r.Name, whitespace) {
 				t.Errorf(errMalformed, path, tree.Node(id).Kind(), tree.Node(id).Span().Text(src), r.Name)
 			}
 		}

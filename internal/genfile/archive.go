@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -38,7 +39,6 @@ const (
 	errCacheRead    = "reading the cached %s: %w"
 	errCreate       = "creating %s: %w"
 	errRemove       = "removing the stale %s: %w"
-	errList         = "listing %s: %w"
 	reportFile      = "%s %d bytes\n"
 	errTooLarge     = "%s is larger than %d bytes"
 	errMissing      = "%s %s has no %s"
@@ -56,7 +56,7 @@ type Archive struct {
 
 type Files map[string][]byte
 
-func mkdirAll(dir string) error {
+func MkdirAll(dir string) error {
 	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return fmt.Errorf(errCreate, dir, err)
 	}
@@ -78,12 +78,12 @@ func Compress(sources map[string]string, suffix string) (Files, error) {
 }
 
 func WriteDir(dir string, files Files, log io.Writer) error {
-	if err := mkdirAll(dir); err != nil {
+	if err := MkdirAll(dir); err != nil {
 		return err
 	}
 	existing, err := os.ReadDir(dir)
 	if err != nil {
-		return fmt.Errorf(errList, dir, err)
+		return hostfs.ListError(dir, err)
 	}
 	for _, e := range existing {
 		if _, keep := files[e.Name()]; !keep {
@@ -128,7 +128,7 @@ func (a Archive) bytes(ctx context.Context, cacheDir string) (_ []byte, err erro
 	if cacheDir == token.TextNone {
 		return a.fetch(ctx)
 	}
-	if err := mkdirAll(cacheDir); err != nil {
+	if err := MkdirAll(cacheDir); err != nil {
 		return nil, err
 	}
 	root, err := os.OpenRoot(cacheDir)

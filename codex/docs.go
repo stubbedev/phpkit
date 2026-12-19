@@ -3,7 +3,6 @@ package codex
 import (
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/internal/packed"
@@ -66,14 +65,10 @@ func docFlags(doc *phpdoc.Doc) DocFlags {
 	return flags
 }
 
-func (s *scanner) variableName(t *phpdoc.Tag) string {
-	return strings.TrimPrefix(t.Variable.Text(s.src), variablePrefix)
-}
-
 func (s *scanner) bestTag(doc *phpdoc.Doc, kind phpdoc.TagKind, variable string) (*phpdoc.Tag, bool) {
 	var best *phpdoc.Tag
 	for t := range doc.TagsOf(kind) {
-		if t.Type.IsNil() || variable != textAnyName && s.variableName(t) != variable {
+		if t.Type.IsNil() || variable != textAnyName && t.VariableName(s.src) != variable {
 			continue
 		}
 		if best == nil || prefixRank[t.Prefix] > prefixRank[best.Prefix] {
@@ -110,7 +105,7 @@ type templateOwner struct {
 func (s *scanner) ownerText(o templateOwner) string {
 	s.owner = append(s.owner[:0], o.class...)
 	if o.class != token.TextNone && o.member != token.TextNone {
-		s.owner = append(s.owner, memberSeparator...)
+		s.owner = append(s.owner, token.TextDoubleColon...)
 	}
 	s.owner = append(s.owner, o.member...)
 	return packed.Text(s.owner)
@@ -186,7 +181,7 @@ func (s *scanner) assertions(doc *phpdoc.Doc) list {
 				continue
 			}
 			s.f.asserts = append(s.f.asserts, assertRecord{
-				target: s.intern(s.variableName(t)), typ: id, kind: k.kind, negated: t.Flags&phpdoc.TagNegated != 0,
+				target: s.intern(t.VariableName(s.src)), typ: id, kind: k.kind, negated: t.Flags&phpdoc.TagNegated != 0,
 				equality: t.Flags&phpdoc.TagEquality != 0,
 			})
 		}
@@ -198,7 +193,7 @@ func (s *scanner) pseudoMembers(doc *phpdoc.Doc) {
 	for _, p := range pseudoProperties {
 		for t := range doc.TagsOf(p.tag) {
 			s.f.members = append(s.f.members, memberRecord{
-				kind: symbols.Property, name: s.intern(s.variableName(t)), span: t.Span, nameSpan: t.Variable,
+				kind: symbols.Property, name: s.intern(t.VariableName(s.src)), span: t.Span, nameSpan: t.Variable,
 				docType: s.docType(t.Type), origin: p.origin,
 			})
 		}
@@ -215,7 +210,7 @@ func (s *scanner) pseudoMethod(t *phpdoc.Tag) {
 	}
 	first := len(s.f.params)
 	for p := range t.Type.Elems() {
-		param := paramRecord{name: s.intern(strings.TrimPrefix(p.Name().Text(), variablePrefix)), span: p.Span()}
+		param := paramRecord{name: s.intern(p.Name().VariableName()), span: p.Span()}
 		if inner := p.Inner(); !inner.IsNil() {
 			param.docType = s.docType(inner)
 		}

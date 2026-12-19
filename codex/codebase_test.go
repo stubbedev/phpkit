@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/internal/codextest"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -68,7 +69,7 @@ func TestCodebase(t *testing.T) {
 		}
 		lines = append(lines, describeClass(k)...)
 	}
-	golden(t, projectGolden, strings.Join(lines, newline)+newline)
+	golden.Check(t, projectGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
 
 const errNoClass = "class %s is not in the codebase"
@@ -109,7 +110,7 @@ func TestConcurrentLookups(t *testing.T) {
 					return
 				}
 				if got := describeClass(k); !slices.Equal(got, want[i]) {
-					t.Errorf(errConcurrent, g, classes[i], diff(strings.Join(got, newline), strings.Join(want[i], newline)))
+					t.Errorf(errConcurrent, g, classes[i], golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline)))
 				}
 			}
 		})

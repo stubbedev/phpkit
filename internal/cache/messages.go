@@ -6,6 +6,7 @@ const (
 	errByteOrder      = "written in another byte order: %w"
 	errFormat         = "format %d, want %d: %w"
 	errHeaderChecksum = "header checksum mismatch: %w"
+	errBodyChecksum   = "checksum mismatch: %w"
 	errSchema         = "written by another build: %w"
 	errVersion        = "parsed for PHP %s, want %s: %w"
 	errMode           = "parsed in mode %d, want %d: %w"

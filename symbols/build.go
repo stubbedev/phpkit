@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/php-parser-go/consteval"
 	"github.com/stubbedev/php-parser-go/internal/intern"
 	"github.com/stubbedev/php-parser-go/internal/packed"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/token"
@@ -19,8 +20,6 @@ import (
 const (
 	pairArgs   = 2
 	callBuffer = 64
-	currentDir = token.TextCurrentDir
-	parentDir  = token.TextParentDir
 )
 
 var calls = map[string]func(*builder, ast.Call){
@@ -275,23 +274,9 @@ func (b *builder) internFrom(start int, appended []byte) text {
 	return text{at: at, length: length}
 }
 
-func (b *builder) declared(id ast.Identifier) text {
-	if r, ok := b.names.Lookup(id.ID()); ok {
-		return b.internString(r.Name)
-	}
-	return b.internString(id.Span().Text(b.src))
-}
-
-func (b *builder) resolved(n ast.Name) string {
-	if r, ok := b.names.Lookup(n.ID()); ok {
-		return r.Name
-	}
-	return n.Span().Text(b.src)
-}
-
 func (b *builder) addName(n ast.Name) {
 	if !n.IsNil() {
-		b.t.names = append(packed.Reserve(b.t.names, 1), b.internString(b.resolved(n)))
+		b.t.names = append(packed.Reserve(b.t.names, 1), b.internString(names.NameOf(b.names, n, b.src)))
 	}
 }
 
@@ -311,7 +296,7 @@ func (b *builder) class(p ClassDecl) {
 	if p.Name.IsNil() {
 		return
 	}
-	r := classRecord{kind: p.Kind, name: b.declared(p.Name), span: p.Span, nameSpan: p.Name.Span(), doc: p.Doc, backing: b.typeText(p.Backing)}
+	r := classRecord{kind: p.Kind, name: b.internString(names.NameOf(b.names, p.Name, b.src)), span: p.Span, nameSpan: p.Name.Span(), doc: p.Doc, backing: b.typeText(p.Backing)}
 	_, _, r.flags = Modifiers(p.Modifiers)
 	first := len(b.t.names)
 	b.addName(p.Parent)
@@ -398,7 +383,7 @@ func (b *builder) variable(v ast.Variable) text {
 	if v.IsNil() {
 		return text{}
 	}
-	return b.internString(strings.TrimPrefix(v.Span().Text(b.src), string(rune(token.CharDollar))))
+	return b.internString(ast.VariableName(b.src, v))
 }
 
 func (b *builder) method(m ast.Method) {
@@ -479,7 +464,7 @@ func (b *builder) function(f ast.FunctionDecl) {
 	}
 	params := b.params(f.Params())
 	b.t.functions = append(packed.Reserve(b.t.functions, 1), functionRecord{
-		name: b.declared(f.Name()), typ: b.typeText(f.ReturnType()), params: params,
+		name: b.internString(names.NameOf(b.names, f.Name(), b.src)), typ: b.typeText(f.ReturnType()), params: params,
 		span: f.Span(), nameSpan: f.Name().Span(), doc: f.Doc(), flags: flags,
 	})
 }
@@ -490,7 +475,7 @@ func (b *builder) constants(c ast.Const) {
 			continue
 		}
 		b.t.constants = append(packed.Reserve(b.t.constants, 1), constantRecord{
-			name: b.declared(item.Name()), span: c.Span(), nameSpan: item.Name().Span(), doc: c.Doc(), value: spanOf(item.Value()), parts: b.valueParts(item.Value()),
+			name: b.internString(names.NameOf(b.names, item.Name(), b.src)), span: c.Span(), nameSpan: item.Name().Span(), doc: c.Doc(), value: spanOf(item.Value()), parts: b.valueParts(item.Value()),
 		})
 	}
 }
@@ -521,7 +506,7 @@ func (b *builder) nameArg(c ast.Call, i int) (string, bool) {
 		return token.TextNone, false
 	}
 	s, ok := v.Text()
-	return strings.TrimPrefix(s, string(rune(token.CharBackslash))), ok
+	return lexer.TrimLeadingSeparator(s), ok
 }
 
 func (b *builder) define(c ast.Call) {
@@ -604,7 +589,7 @@ func PathBaseOf(s string) PathBase {
 		return FromIncludePath
 	case filepath.IsAbs(s) || os.IsPathSeparator(s[0]):
 		return Absolute
-	case under(s, currentDir) || under(s, parentDir):
+	case under(s, token.TextCurrentDir) || under(s, token.TextParentDir):
 		return FromWorkingDir
 	}
 	return FromIncludePath

@@ -11,6 +11,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/internal/treetest"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
@@ -108,9 +109,9 @@ func TestIncrementalInvalidation(t *testing.T) {
 		}
 		for _, name := range slices.Sorted(maps.Keys(declared)) {
 			if got, want := incremental.describe(name), fresh.describe(name); !slices.Equal(got, want) {
-				t.Errorf(errStateDiffers, op, step[1], name, diff(strings.Join(got, newline), strings.Join(want, newline)))
+				t.Errorf(errStateDiffers, op, step[1], name, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
 			}
 		}
 	}
-	golden(t, incrementalGolden, strings.Join(lines, newline)+newline)
+	golden.Check(t, incrementalGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }

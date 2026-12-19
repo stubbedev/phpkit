@@ -47,7 +47,7 @@ func Installed(fsys fs.FS, vendorDir string) ([]Package, error) {
 	name := filepath.Join(dir, installedFile)
 	data, err := hostfs.ReadFile(fsys, name)
 	if err != nil {
-		return nil, fmt.Errorf(errReading, name, err)
+		return nil, hostfs.ReadError(name, err)
 	}
 	var list installed
 	if err := json.Unmarshal(data, &list); err != nil {

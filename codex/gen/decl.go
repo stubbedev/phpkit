@@ -12,25 +12,21 @@ import (
 
 const (
 	space        = string(rune(token.CharSpace))
-	newline      = string(rune(token.CharNewline))
 	indent       = space + space + space + space
 	listSep      = string(rune(token.CharComma)) + space
 	statementEnd = string(rune(token.CharSemicolon))
 	emptyBody    = space + openBrace + closeBrace
 	openBrace    = string(rune(token.CharLeftBrace))
 	closeBrace   = string(rune(token.CharRightBrace))
-	openParen    = string(rune(token.CharLeftParen))
 	closeParen   = string(rune(token.CharRightParen))
 	typeSep      = string(rune(token.CharColon)) + space
 	assign       = space + string(rune(token.CharEquals)) + space
-	nsSep        = string(rune(token.CharBackslash))
-	variable     = string(rune(token.CharDollar))
 	ampersand    = string(rune(token.CharAmpersand))
-	docOpen      = token.TextDocCommentStart + newline
+	docOpen      = token.TextDocCommentStart + token.TextNewline
 	docLine      = space + asterisk + space + string(rune(token.CharAt))
 	asterisk     = string(rune(token.CharAsterisk))
-	docClose     = space + token.TextBlockCommentEnd + newline
-	fileStart    = token.TextOpenTag + newline
+	docClose     = space + token.TextBlockCommentEnd + token.TextNewline
+	fileStart    = token.TextOpenTag + token.TextNewline
 )
 
 type role uint8
@@ -108,7 +104,7 @@ func (p *printer) file(decls []*decl) {
 	for _, d := range decls {
 		if prev == nil || d.namespace != prev.namespace || !slices.Equal(d.uses, prev.uses) {
 			if prev != nil {
-				p.b.WriteString(closeBrace + newline)
+				p.b.WriteString(closeBrace + token.TextNewline)
 			}
 			p.open(d)
 		}
@@ -116,23 +112,23 @@ func (p *printer) file(decls []*decl) {
 		prev = d
 	}
 	if prev != nil {
-		p.b.WriteString(closeBrace + newline)
+		p.b.WriteString(closeBrace + token.TextNewline)
 	}
 }
 
 func (p *printer) open(d *decl) {
-	p.b.WriteString(newline + token.TextNamespace + space)
+	p.b.WriteString(token.TextNewline + token.TextNamespace + space)
 	if d.namespace != token.TextNone {
 		p.b.WriteString(d.namespace + space)
 	}
-	p.b.WriteString(openBrace + newline)
+	p.b.WriteString(openBrace + token.TextNewline)
 	for _, u := range d.uses {
-		p.b.WriteString(u + newline)
+		p.b.WriteString(u + token.TextNewline)
 	}
 }
 
 func (p *printer) decl(d *decl) {
-	p.b.WriteString(newline)
+	p.b.WriteString(token.TextNewline)
 	switch {
 	case d.class != nil:
 		p.class(d.class)
@@ -145,31 +141,31 @@ func (p *printer) decl(d *decl) {
 
 func (p *printer) class(c *class) {
 	p.docs(token.TextNone, c.tags, nil)
-	p.b.WriteString(c.header + newline + openBrace + newline)
+	p.b.WriteString(c.header + token.TextNewline + openBrace + token.TextNewline)
 	for i := range c.members {
 		p.member(indent, &c.members[i])
 	}
 	for i := range c.methods {
 		p.callable(indent, &c.methods[i])
 	}
-	p.b.WriteString(closeBrace + newline)
+	p.b.WriteString(closeBrace + token.TextNewline)
 }
 
 func (p *printer) member(prefix string, m *member) {
 	p.docs(prefix, m.tags, nil)
-	p.b.WriteString(prefix + m.text + newline)
+	p.b.WriteString(prefix + m.text + token.TextNewline)
 }
 
 func (p *printer) callable(prefix string, c *callable) {
 	p.docs(prefix, c.tags, c.params)
-	p.b.WriteString(prefix + c.head + openParen)
+	p.b.WriteString(prefix + c.head + token.TextLeftParen)
 	for i, param := range c.params {
 		if i > 0 {
 			p.b.WriteString(listSep)
 		}
 		p.b.WriteString(param.text)
 	}
-	p.b.WriteString(closeParen + c.tail + newline)
+	p.b.WriteString(closeParen + c.tail + token.TextNewline)
 }
 
 func (p *printer) docs(prefix string, tags []tag, params []param) {
@@ -193,10 +189,10 @@ func (p *printer) docs(prefix string, tags []tag, params []param) {
 			p.b.WriteString(space + t.text)
 		}
 		if t.role == roleParam || t.role == roleOut {
-			p.b.WriteString(space + variable + params[t.index].name)
+			p.b.WriteString(space + token.TextVariablePrefix + params[t.index].name)
 		}
 		p.spans = append(p.spans, tagSpan{start: start, end: p.b.Len(), tag: t})
-		p.b.WriteString(newline)
+		p.b.WriteString(token.TextNewline)
 	}
 	p.b.WriteString(prefix + docClose)
 }

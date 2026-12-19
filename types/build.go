@@ -3,6 +3,8 @@ package types
 import (
 	"math"
 	"strings"
+
+	"github.com/stubbedev/php-parser-go/token"
 )
 
 const (
@@ -145,7 +147,7 @@ func (a *Arena) ClassStringLit(class string) Type {
 func (a *Arena) Resource(s ResourceState) Type { return a.add(node{kind: KindResource, aux: uint8(s)}) }
 
 func (a *Arena) Class(class string) Type {
-	if strings.EqualFold(class, ClassClosure) {
+	if strings.EqualFold(class, token.TextClosure) {
 		return a.Callable(CallableSpec{Form: Closure})
 	}
 	return a.Named(class, Exact)

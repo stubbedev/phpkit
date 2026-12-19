@@ -16,7 +16,7 @@ import (
 
 const (
 	separator    = token.CharBackslash
-	triviaStarts = string(rune(token.CharSpace)) + string(rune(token.CharTab)) + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab)) + string(rune(token.CharFormFeed)) + string(rune(token.CharSlash)) + string(rune(token.CharHash))
+	triviaStarts = string(rune(token.CharSpace)) + string(rune(token.CharTab)) + token.TextNewline + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab)) + string(rune(token.CharFormFeed)) + string(rune(token.CharSlash)) + string(rune(token.CharHash))
 	bitsPerWord  = 64
 	fieldEnd     = 0
 )
@@ -161,7 +161,7 @@ func (r *resolver) topLevel(s ast.Stmt) {
 func (r *resolver) use(u ast.Use) {
 	prefix := token.TextNone
 	if p := u.Prefix(); !p.IsNil() {
-		prefix = strings.TrimPrefix(r.canonical(p.Span().Text(r.src)), string(separator))
+		prefix = lexer.TrimLeadingSeparator(r.canonical(p.Span().Text(r.src)))
 	}
 	for _, item := range u.Items().All() {
 		if item.IsNil() || item.Name().IsNil() {
@@ -173,7 +173,7 @@ func (r *resolver) use(u ast.Use) {
 		if prefix != token.TextNone {
 			r.out = append(append(r.out, prefix...), separator)
 		}
-		r.out = append(r.out, strings.TrimPrefix(r.canonical(name.Span().Text(r.src)), string(separator))...)
+		r.out = append(r.out, lexer.TrimLeadingSeparator(r.canonical(name.Span().Text(r.src)))...)
 		r.text = append(r.text, byte(sym))
 		key := len(r.text)
 		if a := item.Alias(); !a.IsNil() {

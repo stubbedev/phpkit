@@ -10,12 +10,8 @@ import (
 )
 
 const (
-	ClassClosure     = "Closure"
-	ClassTraversable = "Traversable"
-	ClassStringable  = "Stringable"
-
 	wordNonNull   = "nonnull"
-	wordThis      = string(rune(token.CharDollar)) + "this"
+	wordThis      = token.TextVariablePrefix + token.TextThis
 	floatPoint    = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
 	decimal       = 10
 	floatFormat   = 'f'
@@ -335,7 +331,7 @@ func (t Type) appendCallable(b []byte) []byte {
 	case t.Form() == Closure && t.Pure():
 		word = phpdoc.KeywordPureClosure
 	case t.Form() == Closure:
-		word = ClassClosure
+		word = token.TextClosure
 	case t.Pure():
 		word = phpdoc.KeywordPureCallable
 	}

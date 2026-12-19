@@ -1,7 +1,6 @@
 package codex_test
 
 import (
-	"flag"
 	"fmt"
 	"iter"
 	"os"
@@ -11,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/internal/treetest"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
@@ -20,17 +20,12 @@ import (
 )
 
 const (
-	updateFlag   = "update"
-	updateUsage  = "rewrite the golden files from the current output"
 	scanDir      = "testdata/scan"
 	sourceGlob   = "*.php"
 	goldenExt    = ".txt"
-	sourceExt    = ".php"
-	newline      = "\n"
 	listSep      = ", "
 	flagSep      = ","
 	indent       = "  "
-	errMismatch  = "output differs from %s:\n%s"
 	errGlob      = "no sources in %s"
 	lineClass    = "%s %s [%s] doc=%s parent=%q interfaces=%v traits=%v backing=%s"
 	lineTemplate = "%stemplate %s of %s = %s variance=%d"
@@ -45,11 +40,7 @@ const (
 	lineConstant = "const %s value=%s doc-type=%s"
 	lineIssue    = "issue %q: %s"
 	textNone     = "-"
-	diffLine     = "line %d:\n got %s\nwant %s\n"
-	diffLength   = "got %d lines, want %d\n"
 )
-
-var update = flag.Bool(updateFlag, false, updateUsage)
 
 var (
 	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
@@ -178,38 +169,7 @@ func TestScan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := strings.Join(describe(scan(t, string(src)), string(src)), newline) + newline
-		golden(t, strings.TrimSuffix(path, sourceExt)+goldenExt, got)
+		got := strings.Join(describe(scan(t, string(src)), string(src)), token.TextNewline) + token.TextNewline
+		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, got)
 	}
-}
-
-func golden(tb testing.TB, path, got string) {
-	tb.Helper()
-	if *update {
-		if err := os.WriteFile(path, []byte(got), 0o600); err != nil {
-			tb.Fatal(err)
-		}
-		return
-	}
-	want, err := os.ReadFile(path)
-	if err != nil {
-		tb.Fatal(err)
-	}
-	if got != string(want) {
-		tb.Errorf(errMismatch, path, diff(got, string(want)))
-	}
-}
-
-func diff(got, want string) string {
-	g, w := strings.Split(got, newline), strings.Split(want, newline)
-	var b strings.Builder
-	for i := range min(len(g), len(w)) {
-		if g[i] != w[i] {
-			fmt.Fprintf(&b, diffLine, i+1, g[i], w[i])
-		}
-	}
-	if len(g) != len(w) {
-		fmt.Fprintf(&b, diffLength, len(g), len(w))
-	}
-	return b.String()
 }

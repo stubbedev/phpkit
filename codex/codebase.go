@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/builtins"
 	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/project"
@@ -22,13 +23,9 @@ import (
 )
 
 const (
-	errSupplied          = "codex: parsing the supplied source of %s at %s: %v"
-	errSuppliedElsewhere = "codex: the source supplied at %s does not declare %s"
-	ownClass             = -1
-	keyBuffer            = 128
-	classSeparator       = string(rune(token.CharBackslash))
-	ClassUnitEnum        = "UnitEnum"
-	ClassBackedEnum      = "BackedEnum"
+	errSupplied = "codex: parsing the supplied source of %s at %s: %v"
+	ownClass    = -1
+	keyBuffer   = 128
 )
 
 type classMap = map[string]*class
@@ -38,25 +35,24 @@ type source struct {
 	aliases []string
 }
 
-type ClassSource func(name string) (path, src string, ok bool)
-
 type Codebase struct {
-	index    *project.Index
-	builtins *File
-	version  token.Version
-	supply   ClassSource
-	supplies []string
-	files    map[string]source
-	read     atomic.Pointer[classMap]
-	mu       sync.Mutex
-	dirty    classMap
-	misses   int
-	users    map[string][]*class
-	visiting []string
-	parents  []*class
-	scratch  []resolved
-	owners   []owner
-	checkers sync.Pool
+	index     *project.Index
+	builtins  *File
+	version   token.Version
+	supplying bool
+	supplies  []string
+	supplied  map[string]*File
+	files     map[string]source
+	read      atomic.Pointer[classMap]
+	mu        sync.Mutex
+	dirty     classMap
+	misses    int
+	users     map[string][]*class
+	visiting  []string
+	parents   []*class
+	scratch   []resolved
+	owners    []owner
+	checkers  sync.Pool
 }
 
 func New(index *project.Index, version token.Version) *Codebase {
@@ -76,10 +72,11 @@ func (c *Codebase) Set(path string, f *File) []string {
 	return c.retrySupply(c.invalidateAll(old, now))
 }
 
-func (c *Codebase) SupplyClasses(s ClassSource) {
+func (c *Codebase) SupplyClasses(s project.ClassSource) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.supply = s
+	c.index.SupplyClasses(s)
+	c.supplying = s != nil
 	c.retrySupply(nil)
 }
 
@@ -88,6 +85,7 @@ func (c *Codebase) retrySupply(changed []string) []string {
 		changed = c.invalidate(key, changed)
 	}
 	c.supplies = c.supplies[:0]
+	clear(c.supplied)
 	return changed
 }
 
@@ -110,7 +108,7 @@ func (c *Codebase) aliasKeys(path string) []string {
 	}
 	var keys []string
 	for a := range t.Aliases() {
-		keys = append(keys, string(token.AppendLowerASCII(nil, a.Name())))
+		keys = append(keys, token.ToLowerASCII(a.Name()))
 	}
 	return keys
 }
@@ -120,7 +118,7 @@ func (c *Codebase) invalidateAll(sources ...source) []string {
 	for _, s := range sources {
 		if s.file != nil {
 			for i := range s.file.classes {
-				changed = c.invalidate(string(token.AppendLowerASCII(nil, s.file.str(s.file.classes[i].name))), changed)
+				changed = c.invalidate(token.ToLowerASCII(s.file.str(s.file.classes[i].name)), changed)
 			}
 		}
 		for _, key := range s.aliases {
@@ -212,9 +210,15 @@ func constantSpan(r *constantRecord) ast.Span { return r.span }
 func (c *Codebase) decl(name string) (ClassLike, bool) {
 	d, ok := c.index.Class(name)
 	if !ok {
-		return c.supplied(name)
+		if c.supplying {
+			c.supplies = append(c.supplies, token.ToLowerASCII(name))
+		}
+		return ClassLike{}, false
 	}
 	f, ok := c.file(d.Path)
+	if !ok {
+		f, ok = c.suppliedFile(name, d.Path)
+	}
 	if !ok {
 		return ClassLike{}, false
 	}
@@ -222,26 +226,25 @@ func (c *Codebase) decl(name string) (ClassLike, bool) {
 	return ClassLike{f, uint32(i)}, ok
 }
 
-func (c *Codebase) supplied(name string) (ClassLike, bool) {
-	if c.supply == nil {
-		return ClassLike{}, false
-	}
-	c.supplies = append(c.supplies, string(token.AppendLowerASCII(nil, name)))
-	path, src, ok := c.supply(name)
+func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
+	src, ok := c.index.Supplied(path)
 	if !ok {
-		return ClassLike{}, false
+		return nil, false
+	}
+	c.supplies = append(c.supplies, token.ToLowerASCII(name))
+	key := hostfs.Key(path)
+	if f, ok := c.supplied[key]; ok {
+		return f, true
 	}
 	f, err := scanSupplied(src, c.version)
 	if err != nil {
 		panic(fmt.Sprintf(errSupplied, name, path, err))
 	}
-	c.files[hostfs.Key(path)] = source{file: f}
-	for k := range f.Classes() {
-		if strings.EqualFold(k.Name(), name) {
-			return k, true
-		}
+	if c.supplied == nil {
+		c.supplied = map[string]*File{}
 	}
-	panic(fmt.Sprintf(errSuppliedElsewhere, path, name))
+	c.supplied[key] = f
+	return f, true
 }
 
 func scanSupplied(src string, version token.Version) (*File, error) {
@@ -314,7 +317,7 @@ type Class struct {
 }
 
 func (c *Codebase) Class(name string) (Class, bool) {
-	name = strings.TrimPrefix(name, classSeparator)
+	name = lexer.TrimLeadingSeparator(name)
 	var buf [keyBuffer]byte
 	key := token.AppendLowerASCII(buf[:0], name)
 	if cl, ok := (*c.read.Load())[string(key)]; ok && !cl.stale.Load() {
@@ -383,7 +386,7 @@ func (c *Codebase) dependency(user *class, name string) *class {
 
 func (c *Codebase) link(cl *class) {
 	if declName := cl.decl.Name(); !strings.EqualFold(declName, cl.key) {
-		c.depend(cl, string(token.AppendLowerASCII(nil, declName)))
+		c.depend(cl, token.ToLowerASCII(declName))
 	}
 	base := len(c.parents)
 	defer func() { c.parents = c.parents[:base] }()
@@ -446,9 +449,9 @@ func implicitInterfaces(decl ClassLike) []string {
 		return nil
 	}
 	if decl.Backing().IsNil() {
-		return []string{ClassUnitEnum}
+		return []string{token.TextUnitEnum}
 	}
-	return []string{ClassBackedEnum}
+	return []string{token.TextBackedEnum}
 }
 
 func (cl *class) addAncestor(p *class, args list) bool {
@@ -522,10 +525,7 @@ func compareMember(kind symbols.MemberKind, name string, r *resolved) int {
 	if c := cmp.Compare(r.kind, kind); c != 0 {
 		return c
 	}
-	if kind == symbols.Method {
-		return token.CompareFoldASCII(r.name, name)
-	}
-	return strings.Compare(r.name, name)
+	return kind.CompareName(r.name, name)
 }
 
 func compareResolved(a, b resolved) int { return compareMember(b.kind, b.name, &a) }

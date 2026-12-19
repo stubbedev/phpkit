@@ -119,7 +119,7 @@ const (
 	KeywordStringAndStringable     = "__stringandstringable"
 	KeywordStringNotStringable     = "__stringnotstringable"
 	KeywordClosure                 = "closure"
-	KeywordQualifiedClosure        = string(rune(token.CharBackslash)) + KeywordClosure
+	KeywordQualifiedClosure        = token.TextNamespaceSeparator + KeywordClosure
 	KeywordPureClosure             = "pure-closure"
 )
 

@@ -26,7 +26,6 @@ const (
     echo $path, "\t", base64_encode(implode("\n", $lines)), "\n";`
 	msgNoLocalPHP    = "needs a local PHP %s or later to load the corpus"
 	msgDecoding      = "decoding the result for %s: %v"
-	lineSeparator    = "\n"
 	spanFormat       = "%d-%d"
 	nikicOnly        = "  nikic only: "
 	oursOnly         = "  ours only:  "
@@ -77,7 +76,7 @@ func NikicMisreads(src string, version token.Version) bool {
 }
 
 func LineDiff(src, got, want string) string {
-	g, w := strings.Split(got, lineSeparator), strings.Split(want, lineSeparator)
+	g, w := strings.Split(got, token.TextNewline), strings.Split(want, token.TextNewline)
 	gs, ws := map[string]bool{}, map[string]bool{}
 	for _, l := range g {
 		gs[l] = true
@@ -96,7 +95,7 @@ func LineDiff(src, got, want string) string {
 			out = append(out, oursOnly+l+excerptSeparator+excerpt(src, l))
 		}
 	}
-	return strings.Join(out, lineSeparator)
+	return strings.Join(out, token.TextNewline)
 }
 
 func excerpt(src, line string) string {

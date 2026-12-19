@@ -1,0 +1,18 @@
+at the start:
+  Zoo\DogFactory class=none classes= table=false supplied=false
+  Zoo\CatFactory class=none classes= table=false supplied=false
+with the source:
+  Zoo\DogFactory class=generated/DogFactory.php classes=generated/DogFactory.php table=true supplied=true
+  Zoo\CatFactory class=none classes= table=false supplied=false
+after declaring Zoo\DogFactory:
+  Zoo\DogFactory class=Zoo/DogFactory.php classes=Zoo/DogFactory.php table=true supplied=false
+  Zoo\CatFactory class=none classes= table=false supplied=false
+after removing it:
+  Zoo\DogFactory class=generated/DogFactory.php classes=generated/DogFactory.php table=true supplied=true
+  Zoo\CatFactory class=none classes= table=false supplied=false
+after removing Zoo\Dog:
+  Zoo\DogFactory class=none classes= table=false supplied=false
+  Zoo\CatFactory class=none classes= table=false supplied=false
+without the source:
+  Zoo\DogFactory class=none classes= table=false supplied=false
+  Zoo\CatFactory class=none classes= table=false supplied=false

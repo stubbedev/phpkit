@@ -68,11 +68,11 @@ func (a *Analyzer) writeBack(f ast.Foreach, element types.Type, s *scope) {
 	if !ok {
 		return
 	}
-	array, ok := s.get(variableName(subject, a.src.Text))
+	array, ok := s.get(ast.VariableName(a.src.Text, subject))
 	if !ok || !a.allOf(array.typ, isArray) {
 		return
 	}
-	written, _ := s.get(variableName(value, a.src.Text))
+	written, _ := s.get(ast.VariableName(a.src.Text, value))
 	size := types.MaybeEmpty
 	if a.allOf(array.typ, types.Type.NonEmpty) {
 		size = types.NonEmptySize
@@ -80,10 +80,10 @@ func (a *Analyzer) writeBack(f ast.Foreach, element types.Type, s *scope) {
 	key, _ := a.keyValue(array.typ)
 	elements := a.join(element, written.typ)
 	if a.allOf(array.typ, types.Type.IsList) {
-		s.set(variableName(subject, a.src.Text), a.arena.List(a.orMixed(elements), size))
+		s.set(ast.VariableName(a.src.Text, subject), a.arena.List(a.orMixed(elements), size))
 		return
 	}
-	s.set(variableName(subject, a.src.Text), a.arena.Array(key, a.orMixed(elements), size))
+	s.set(ast.VariableName(a.src.Text, subject), a.arena.Array(key, a.orMixed(elements), size))
 }
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {

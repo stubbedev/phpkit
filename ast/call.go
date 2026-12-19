@@ -3,11 +3,16 @@ package ast
 import (
 	"strings"
 
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
 func FunctionName(src string, call Call) string {
 	return ClassName(src, call.Callee())
+}
+
+func VariableName(src string, v Variable) string {
+	return strings.TrimPrefix(v.Span().Text(src), token.TextVariablePrefix)
 }
 
 func ArgsOf(n Node) ArgList {
@@ -29,7 +34,7 @@ func ClassName(src string, e Expr) string {
 	if !ok {
 		return token.TextNone
 	}
-	return strings.TrimPrefix(name.Name().Span().Text(src), string(token.CharBackslash))
+	return lexer.TrimLeadingSeparator(name.Name().Span().Text(src))
 }
 
 func MethodName(src string, call Expr) string {

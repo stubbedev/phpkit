@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -37,7 +38,7 @@ func (a *Analyzer) scopeName() string {
 }
 
 func rootNamespace(name string) string {
-	root, _, nested := strings.Cut(strings.TrimPrefix(name, namespaceSeparator), namespaceSeparator)
+	root, _, nested := strings.Cut(lexer.TrimLeadingSeparator(name), token.TextNamespaceSeparator)
 	if !nested {
 		return token.TextNone
 	}

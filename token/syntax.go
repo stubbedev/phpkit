@@ -74,6 +74,7 @@ const (
 	TextDollarOpenCurlyBraces  = "${"
 	TextVariablePrefix         = string(rune(CharDollar))
 	TextNamespaceSeparator     = string(rune(CharBackslash))
+	TextLeftParen              = string(rune(CharLeftParen))
 	TextObjectOperator         = "->"
 	TextNullsafeObjectOperator = "?->"
 	TextEllipsis               = "..."
@@ -253,4 +254,21 @@ const (
 	TextExtract            = "extract"
 	TextParseStr           = "parse_str"
 	TextDirectorySeparator = "DIRECTORY_SEPARATOR"
+)
+
+const (
+	TextStdClass          = "stdClass"
+	TextClosure           = "Closure"
+	TextTraversable       = "Traversable"
+	TextIterator          = "Iterator"
+	TextIteratorAggregate = "IteratorAggregate"
+	TextGenerator         = "Generator"
+	TextStringable        = "Stringable"
+	TextArrayAccess       = "ArrayAccess"
+	TextCountable         = "Countable"
+	TextUnitEnum          = "UnitEnum"
+	TextBackedEnum        = "BackedEnum"
+	TextDateTime          = "DateTime"
+	TextDateTimeImmutable = "DateTimeImmutable"
+	TextDateInterval      = "DateInterval"
 )

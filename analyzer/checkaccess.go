@@ -67,18 +67,11 @@ func (a *Analyzer) visible(q visibilityQuery, v symbols.Visibility) bool {
 
 func declaresMember(c codex.ClassLike, kind symbols.MemberKind, name string) bool {
 	for m := range c.Members() {
-		if m.Kind() == kind && memberNamed(kind, m.Name(), name) {
+		if m.Kind() == kind && kind.CompareName(m.Name(), name) == 0 {
 			return true
 		}
 	}
 	return false
-}
-
-func memberNamed(kind symbols.MemberKind, x, y string) bool {
-	if kind == symbols.Method {
-		return strings.EqualFold(x, y)
-	}
-	return x == y
 }
 
 func (a *Analyzer) hidden(q visibilityQuery, v symbols.Visibility, magic string) bool {
@@ -122,7 +115,7 @@ func (a *Analyzer) staticAccess(k codex.Class, look codex.Lookup, at ast.Span, s
 	case vantageUnknown:
 		return
 	case vantageClass:
-		if _, this := s.get(thisVariable); this && a.fn.class.Extends(k.Name()) {
+		if _, this := s.get(token.TextThis); this && a.fn.class.Extends(k.Name()) {
 			return
 		}
 	}
@@ -150,7 +143,7 @@ func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Ex
 
 func (a *Analyzer) initializing(object ast.Expr) bool {
 	v, ok := ast.As[ast.Variable](object)
-	if !ok || variableName(v, a.src.Text) != thisVariable {
+	if !ok || ast.VariableName(a.src.Text, v) != token.TextThis {
 		return true
 	}
 	name := a.fn.subject.name

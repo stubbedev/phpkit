@@ -36,10 +36,9 @@ const (
 	allocRuns             = 5
 	maxStackBytes         = 8 << 20
 	openTagAndSpace       = token.TextOpenTag + string(rune(token.CharSpace))
-	openTagAndNewline     = token.TextOpenTag + string(rune(token.CharNewline))
+	openTagAndNewline     = token.TextOpenTag + token.TextNewline
 	semicolon             = string(rune(token.CharSemicolon))
 	space                 = string(rune(token.CharSpace))
-	newline               = string(rune(token.CharNewline))
 	carriageReturn        = string(rune(token.CharCarriageReturn))
 
 	errTokenGap    = "%s %q: token %s [%d,%d) doesn't continue at %d"
@@ -158,7 +157,7 @@ func TestDenseCodeGrowsTheTokensOnceOrTwice(t *testing.T) {
 		growth float64
 	}{
 		{growthUniform, openTagAndSpace + dense, 1},
-		{growthSparseThenDense, openTagAndNewline + token.TextBlockCommentStart + strings.Repeat(space, sparseCommentSpaces) + token.TextBlockCommentEnd + newline + dense, 2},
+		{growthSparseThenDense, openTagAndNewline + token.TextBlockCommentStart + strings.Repeat(space, sparseCommentSpaces) + token.TextBlockCommentEnd + token.TextNewline + dense, 2},
 	} {
 		fits := openTagAndSpace + strings.Repeat(space, len(tc.src))
 		base := testing.AllocsPerRun(allocRuns, func() { Lex(fits, token.Latest) })

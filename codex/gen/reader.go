@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/consteval"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/phpdoc"
@@ -26,7 +27,6 @@ const (
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
 	errSyntax          = "%s:%d: %s"
-	errParseStub       = "parsing %s: %w"
 )
 
 var tagRoles = [...]role{
@@ -68,7 +68,7 @@ func readStubs(path, src string) ([]*decl, error) {
 		}
 	})
 	if err != nil {
-		return nil, fmt.Errorf(errParseStub, path, err)
+		return nil, parser.FileError(path, err)
 	}
 	return r.out, syntax
 }
@@ -137,7 +137,7 @@ func (r *reader) define(s ast.ExprStmt) {
 	if !ok {
 		return
 	}
-	r.add(strings.TrimPrefix(name, nsSep), &decl{other: &member{kind: symbols.Constant, text: r.text(s)}})
+	r.add(lexer.TrimLeadingSeparator(name), &decl{other: &member{kind: symbols.Constant, text: r.text(s)}})
 }
 
 func (r *reader) class(d symbols.ClassDecl) {
@@ -213,7 +213,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}
 		b.WriteString(statementEnd)
 		first := p.Items().At(0)
-		c.members = append(c.members, member{kind: symbols.Property, name: strings.TrimPrefix(r.text(first.Var()), variable), text: b.String(), tags: r.tags(p.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), tags: r.tags(p.Doc(), nil)})
 	case ast.KindClassConst:
 		k := ast.Narrow[ast.ClassConst](m)
 		if !r.available(k.Attrs()) {
@@ -304,7 +304,7 @@ func (r *reader) param(p ast.Param) param {
 	if !p.Default().IsNil() {
 		b.WriteString(assign + r.text(p.Default()))
 	}
-	return param{name: strings.TrimPrefix(r.text(p.Var()), variable), text: b.String(), variadic: p.Variadic()}
+	return param{name: ast.VariableName(r.src, p.Var()), text: b.String(), variadic: p.Variadic()}
 }
 
 func (r *reader) attributes(groups ast.Nodes[ast.AttributeGroup], name string) iter.Seq[ast.Attribute] {

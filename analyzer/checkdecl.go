@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -204,7 +205,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 func (a *Analyzer) marked(groups ast.Nodes[ast.AttributeGroup], class string) bool {
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
-			if r, ok := codex.ClassNamed(attr.Name(), a.src); ok && strings.EqualFold(strings.TrimPrefix(r.Name, namespaceSeparator), class) {
+			if r, ok := codex.ClassNamed(attr.Name(), a.src); ok && strings.EqualFold(lexer.TrimLeadingSeparator(r.Name), class) {
 				return true
 			}
 		}
@@ -236,7 +237,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 			continue
 		}
 		owner := look.Declaring().Name()
-		if decl.Kind() == symbols.Enum && (strings.EqualFold(owner, codex.ClassUnitEnum) || strings.EqualFold(owner, codex.ClassBackedEnum)) {
+		if decl.Kind() == symbols.Enum && (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) {
 			continue
 		}
 		if !a.implemented(k, look.Name()) {

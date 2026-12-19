@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -65,7 +66,7 @@ func TestEncodeRoundTrips(t *testing.T) {
 		}
 		got, want := describe(decoded, src), describe(f, src)
 		if !slices.Equal(got, want) {
-			t.Errorf(errDecodedDiffers, path, diff(strings.Join(got, newline), strings.Join(want, newline)))
+			t.Errorf(errDecodedDiffers, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
 		}
 		if again := encode(t, decoded, src); !bytes.Equal(again, encode(t, f, src)) {
 			t.Errorf(errDecodedDiffers, path, again)
@@ -108,7 +109,7 @@ func TestScanKeepsNoPartOfTheSource(t *testing.T) {
 			buf[i] = scribble
 		}
 		if got, want := describe(f, src), describe(scan(t, src), src); !slices.Equal(got, want) {
-			t.Errorf(errSourceChanged, path, diff(strings.Join(got, newline), strings.Join(want, newline)))
+			t.Errorf(errSourceChanged, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
 		}
 	}
 }

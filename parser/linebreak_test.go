@@ -33,10 +33,10 @@ func shape(tb testing.TB, src string) ([]ast.Kind, int, int) {
 
 func TestCorpusParsesTheSameWithEveryLineBreak(t *testing.T) {
 	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
-		lf := strings.ReplaceAll(src, token.TextCRLF, newline)
+		lf := strings.ReplaceAll(src, token.TextCRLF, token.TextNewline)
 		kinds, errs, docs := shape(t, lf)
 		for _, brk := range []string{token.TextCRLF, carriageReturn} {
-			gotKinds, gotErrs, gotDocs := shape(t, strings.ReplaceAll(lf, newline, brk))
+			gotKinds, gotErrs, gotDocs := shape(t, strings.ReplaceAll(lf, token.TextNewline, brk))
 			if !slices.Equal(gotKinds, kinds) || gotErrs != errs || gotDocs != docs {
 				t.Errorf(errLineBreaks, path, brk, len(gotKinds), gotErrs, gotDocs, len(kinds), errs, docs)
 			}

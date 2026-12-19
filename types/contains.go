@@ -334,7 +334,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	case KindEnumCase:
 		return c.h.Extends(x.Class(), y.Class())
 	case KindCallable:
-		return x.Form() == Closure && c.h.Extends(ClassClosure, y.Class())
+		return x.Form() == Closure && c.h.Extends(token.TextClosure, y.Class())
 	case KindNamed:
 	default:
 		return false
@@ -425,7 +425,7 @@ func (c *Checker) inIterable(y, x Type) bool {
 	case KindIterable:
 		return c.contains(y.Key(), x.Key()) && c.contains(y.Value(), x.Value())
 	case KindNamed:
-		lifted, ok := c.h.Lift(c.scratch, x, ClassTraversable)
+		lifted, ok := c.h.Lift(c.scratch, x, token.TextTraversable)
 		if !ok {
 			return false
 		}
@@ -543,7 +543,7 @@ func (c *Checker) inCallable(y, x Type) bool {
 	switch x.Kind() {
 	case KindCallable:
 	case KindNamed:
-		closure := strings.EqualFold(x.Class(), ClassClosure)
+		closure := strings.EqualFold(x.Class(), token.TextClosure)
 		if y.Form() == Closure && !closure || y.Pure() || y.HasSignature() {
 			return false
 		}

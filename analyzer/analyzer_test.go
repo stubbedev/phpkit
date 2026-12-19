@@ -2,9 +2,7 @@ package analyzer_test
 
 import (
 	"bytes"
-	"flag"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -15,16 +13,14 @@ import (
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
 	"github.com/stubbedev/php-parser-go/internal/codextest"
+	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
 const (
-	updateFlag     = "update"
-	updateUsage    = "rewrite the golden files from the current output"
 	testdata       = "testdata"
 	goldenExt      = ".txt"
-	newline        = "\n"
 	lineIssue      = "%s:%d:%d %s %s"
 	lineLevel      = "level %d: %s"
 	lineType       = "%d:%d %s => %s"
@@ -46,12 +42,6 @@ const (
 	errUnknownCode = "unknown code %q in %s"
 	errFiltered    = "the baseline leaves %d issues, want %d"
 )
-
-var update = flag.Bool(updateFlag, false, updateUsage)
-
-func input(f codextest.File) analyzer.Input {
-	return analyzer.Input{Tree: f.Tree, Src: f.Src, Names: f.Names, Scan: f.Scan}
-}
 
 func configured(t *testing.T, level, extra string) analyzer.Config {
 	t.Helper()
@@ -77,7 +67,7 @@ func issueLines(a *analyzer.Analyzer, files []codextest.File) []string {
 	var lines []string
 	for _, f := range files {
 		positions := ast.NewLines(f.Src)
-		for _, issue := range a.File(input(f)).Issues() {
+		for _, issue := range a.File(f.Input()).Issues() {
 			line, col := positions.Position(issue.Span.Start)
 			lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 		}
@@ -85,30 +75,12 @@ func issueLines(a *analyzer.Analyzer, files []codextest.File) []string {
 	return lines
 }
 
-func golden(t *testing.T, name, got string) {
-	t.Helper()
-	path := filepath.Join(testdata, name)
-	if *update {
-		if err := os.WriteFile(path, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-	want, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf(errMismatch, path, got, want)
-	}
-}
-
 func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
 			cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
 			a := analyzer.New(cb, configured(t, c[1], c[2]))
-			golden(t, c[0]+goldenExt, strings.Join(issueLines(a, files), newline))
+			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
 		})
 	}
 }
@@ -121,7 +93,7 @@ func TestLevels(t *testing.T) {
 		seen := map[analyzer.Code]bool{}
 		var reported []string
 		for _, f := range files {
-			for _, issue := range a.File(input(f)).Issues() {
+			for _, issue := range a.File(f.Input()).Issues() {
 				if !seen[issue.Code] {
 					seen[issue.Code] = true
 					reported = append(reported, issue.Code.String())
@@ -130,7 +102,7 @@ func TestLevels(t *testing.T) {
 		}
 		lines = append(lines, fmt.Sprintf(lineLevel, level, strings.Join(reported, listSeparator)))
 	}
-	golden(t, levelsGolden, strings.Join(lines, newline))
+	golden.Check(t, filepath.Join(testdata, levelsGolden), strings.Join(lines, token.TextNewline))
 }
 
 func TestBaseline(t *testing.T) {
@@ -138,19 +110,19 @@ func TestBaseline(t *testing.T) {
 	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
 	var b analyzer.Baseline
 	for _, f := range files {
-		b.Add(filepath.Base(f.Path), a.File(input(f)).Issues())
+		b.Add(filepath.Base(f.Path), a.File(f.Input()).Issues())
 	}
 	var out bytes.Buffer
 	if _, err := b.WriteTo(&out); err != nil {
 		t.Fatal(err)
 	}
-	golden(t, baselineGolden, out.String())
+	golden.Check(t, filepath.Join(testdata, baselineGolden), out.String())
 	read, err := analyzer.ReadBaseline(&out)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range files {
-		issues := a.File(input(f)).Issues()
+		issues := a.File(f.Input()).Issues()
 		if left := read.Filter(filepath.Base(f.Path), issues); len(left) != 0 {
 			t.Errorf(errFiltered, len(left), 0)
 		}
@@ -168,7 +140,7 @@ func TestInspect(t *testing.T) {
 	var lines []string
 	for _, f := range files {
 		dst := types.NewArena()
-		result := a.Inspect(input(f), dst)
+		result := a.Inspect(f.Input(), dst)
 		positions := ast.NewLines(f.Src)
 		for id := range f.Tree.NumNodes() {
 			n := f.Tree.Node(ast.NodeID(id))
@@ -193,7 +165,7 @@ func TestInspect(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 		}
 	}
-	golden(t, inspectGolden, strings.Join(lines, newline))
+	golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(lines, token.TextNewline))
 }
 
 func scopeText(vars []analyzer.Variable) string {
@@ -279,7 +251,6 @@ const (
 	extGlobal      = "tool"
 	extHookPrefix  = "hook_"
 	extSeparator   = `\`
-	extMember      = "::"
 	extListJoin    = "|"
 	extNoCaller    = "main"
 	extTotalIssues = "%d issues, %d after the baseline"
@@ -299,7 +270,7 @@ func (dumper) ReturnType(c analyzer.Call) (types.Type, bool) {
 	caller := c.Caller.Name
 	switch {
 	case c.Caller.Class != token.TextNone && caller != token.TextNone:
-		caller = c.Caller.Class + extMember + caller
+		caller = c.Caller.Class + token.TextDoubleColon + caller
 	case caller == token.TextNone:
 		caller = extNoCaller
 	}
@@ -384,7 +355,7 @@ func TestExtensions(t *testing.T) {
 	var b analyzer.Baseline
 	total := 0
 	for _, f := range files {
-		issues := a.File(input(f)).Issues()
+		issues := a.File(f.Input()).Issues()
 		total += len(issues)
 		b.Add(filepath.Base(f.Path), issues)
 	}
@@ -398,8 +369,8 @@ func TestExtensions(t *testing.T) {
 	}
 	left := 0
 	for _, f := range files {
-		left += len(read.Filter(filepath.Base(f.Path), a.File(input(f)).Issues()))
+		left += len(read.Filter(filepath.Base(f.Path), a.File(f.Input()).Issues()))
 	}
 	lines = append(lines, fmt.Sprintf(extTotalIssues, total, left))
-	golden(t, extProject+goldenExt, strings.Join(lines, newline))
+	golden.Check(t, filepath.Join(testdata, extProject+goldenExt), strings.Join(lines, token.TextNewline))
 }

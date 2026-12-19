@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	phpExtension    = ".php"
 	stubExtension   = ".stub"
 	phpstanStubsDir = "stubs/"
 	stormMapFile    = "PhpStormStubsMap.php"
@@ -27,7 +26,6 @@ const (
 	listSeparator   = ","
 	groupSpace      = "-"
 	otherGroup      = "other"
-	versionDot      = "."
 	phpstanStubs    = "Memcached,Redis,ReflectionAttribute,ReflectionClassConstant,ReflectionFunctionAbstract," +
 		"ReflectionMethod,ReflectionParameter,ReflectionProperty,ReflectionType,iterable,ArrayObject,WeakReference," +
 		"SensitiveParameterValue,ImagickPixel,PDOStatement,date,ibm_db2,mysqli,zip,dom,spl,SplObjectStorage,Exception," +
@@ -46,7 +44,9 @@ func keepPHPStan(rel string) bool {
 	return rel == genfile.LicenseFile || strings.HasPrefix(rel, functionMapPrefix) || strings.HasPrefix(rel, phpstanStubsDir)
 }
 
-func keepStorm(rel string) bool { return rel == genfile.LicenseFile || path.Ext(rel) == phpExtension }
+func keepStorm(rel string) bool {
+	return rel == genfile.LicenseFile || path.Ext(rel) == token.TextSourceExtension
+}
 
 func groupName(dir string) string { return strings.ToLower(strings.ReplaceAll(dir, space, groupSpace)) }
 
@@ -169,7 +169,7 @@ func readExtensions(files genfile.Files) ([]*decl, error) {
 	seen := newPresence()
 	paths := slices.Sorted(func(yield func(string) bool) {
 		for p := range files {
-			if path.Ext(p) == phpExtension && !yield(p) {
+			if path.Ext(p) == token.TextSourceExtension && !yield(p) {
 				return
 			}
 		}

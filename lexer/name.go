@@ -13,3 +13,7 @@ func LastSegment(name string) string {
 }
 
 func IsLabel(s string) bool { return s != token.TextNone && labelEndAt(s, 0) == len(s) }
+
+func TrimLeadingSeparator(name string) string {
+	return strings.TrimPrefix(name, token.TextNamespaceSeparator)
+}

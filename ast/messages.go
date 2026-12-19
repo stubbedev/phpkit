@@ -18,5 +18,4 @@ const (
 	errDecodingHeader      = "reading a syntax tree header: %w"
 	errDecodingDiagnostics = "reading %d bytes of diagnostics: %w"
 	errDecodingTree        = "reading a syntax tree of %d nodes: %w"
-	errBodyChecksum        = "checksum mismatch: %w"
 )

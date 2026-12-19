@@ -79,7 +79,7 @@ func (cur cursor) useSlot(n ast.Use) (NameSlot, bool, bool) {
 			slot.Partial = partial
 			return slot, true, true
 		}
-		slot.Partial = prefix.Span().Text(cur.src) + string(token.CharBackslash)
+		slot.Partial = prefix.Span().Text(cur.src) + token.TextNamespaceSeparator
 	}
 	for _, item := range n.Items().All() {
 		if item.Name().IsNil() {

@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -48,8 +49,6 @@ const (
 	generatedDir     = "composer"
 	homePlaceholder  = "{$home}"
 	userHome         = "~"
-	slash            = string(rune(token.CharSlash))
-	uncPrefix        = string(rune(token.CharBackslash)) + string(rune(token.CharBackslash))
 )
 
 var envReference = regexp.MustCompile(envReferencePattern)
@@ -108,7 +107,7 @@ func (l loader) expand(p, base string) string {
 func isSeparator(c byte) bool { return c == token.CharSlash || c == token.CharBackslash }
 
 func isAbsolute(p string) bool {
-	return strings.HasPrefix(p, slash) || strings.HasPrefix(p, uncPrefix) || (len(p) > 1 && p[1] == token.CharColon)
+	return strings.HasPrefix(p, token.TextPathSeparator) || strings.HasPrefix(p, hostfs.UNCPrefix) || (len(p) > 1 && p[1] == token.CharColon)
 }
 
 func resolve(base, p string) string {
@@ -190,7 +189,7 @@ func (a *Autoload) IncludePaths() []string { return append([]string(nil), a.incl
 func (a *Autoload) Extra() json.RawMessage { return slices.Clone(a.extra) }
 
 func (a *Autoload) AddPSR4(prefix string, dirs ...string) error {
-	if prefix != token.TextNone && !strings.HasSuffix(prefix, classSeparator) {
+	if prefix != token.TextNone && !strings.HasSuffix(prefix, token.TextNamespaceSeparator) {
 		return fmt.Errorf(errPrefix, prefix, ErrRule)
 	}
 	clean := make([]string, len(dirs))
@@ -208,7 +207,7 @@ func (a *Autoload) AddClassMap(class, file string) error {
 	if !filepath.IsAbs(file) {
 		return fmt.Errorf(errRelativeFile, file, class, ErrRule)
 	}
-	a.mapClass(strings.TrimPrefix(class, classSeparator), filepath.Clean(file))
+	a.mapClass(lexer.TrimLeadingSeparator(class), filepath.Clean(file))
 	return nil
 }
 

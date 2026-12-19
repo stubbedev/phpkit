@@ -61,6 +61,8 @@ type input struct {
 	mode    lexer.Mode
 }
 
+func FileError(name string, err error) error { return fmt.Errorf(errFile, name, err) }
+
 func Parse(src string, version token.Version) (*ast.File, error) {
 	return run(input{src, version, lexer.ModeFile})
 }

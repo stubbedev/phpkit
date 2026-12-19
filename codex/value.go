@@ -82,7 +82,7 @@ func LiteralType(a *types.Arena, lit ast.Literal, src string) types.Type {
 }
 
 func KeywordConstant(a *types.Arena, name string) (types.Type, bool) {
-	name = strings.TrimPrefix(name, classSeparator)
+	name = lexer.TrimLeadingSeparator(name)
 	switch {
 	case strings.EqualFold(name, token.TextTrue):
 		return a.True(), true

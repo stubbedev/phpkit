@@ -15,9 +15,7 @@ const (
 )
 
 const (
-	errReading      = "reading %s: %w"
 	errDecoding     = "decoding %s: %w"
-	errParsing      = "parsing %s: %w"
 	errNotMap       = "%s does not return a constant array: %w"
 	errEntry        = "%s: entry %q: %w"
 	errNotAbsolute  = "project dir %s is not an absolute path"

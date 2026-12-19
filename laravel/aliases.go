@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/consteval"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -277,7 +278,7 @@ func literal(f *phpfile.File, x ast.Expr) (Aliases, error) {
 		if !isText || !isClass {
 			return nil, f.NotStatic(x.Node())
 		}
-		aliases[alias] = strings.TrimPrefix(class, token.TextNamespaceSeparator)
+		aliases[alias] = lexer.TrimLeadingSeparator(class)
 	}
 	return aliases, nil
 }

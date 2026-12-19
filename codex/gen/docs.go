@@ -46,7 +46,7 @@ func (r *reader) tags(at ast.Span, params []param) []tag {
 		}
 		switch next.role {
 		case roleParam, roleOut:
-			name := strings.TrimPrefix(t.Variable.Text(r.src), variable)
+			name := t.VariableName(r.src)
 			next.index = slices.IndexFunc(params, func(p param) bool { return p.name == name })
 			if t.Type.IsNil() || next.index < 0 {
 				continue
@@ -81,7 +81,7 @@ func (d docText) qualify(s ast.Span) string {
 	var found []ast.Span
 	for n := range d.doc.Names() {
 		at := n.Span()
-		if at.Start >= s.Start && at.End <= s.End && !strings.HasPrefix(n.Text(), nsSep) && !slices.Contains(d.skip, n.Text()) {
+		if at.Start >= s.Start && at.End <= s.End && !strings.HasPrefix(n.Text(), token.TextNamespaceSeparator) && !slices.Contains(d.skip, n.Text()) {
 			found = append(found, at)
 		}
 	}
@@ -90,7 +90,7 @@ func (d docText) qualify(s ast.Span) string {
 	at := s.Start
 	for _, n := range found {
 		b.WriteString(d.src[at:n.Start])
-		b.WriteString(nsSep + d.resolve(n.Text(d.src), n.Start))
+		b.WriteString(token.TextNamespaceSeparator + d.resolve(n.Text(d.src), n.Start))
 		at = n.End
 	}
 	b.WriteString(d.src[at:s.End])
@@ -98,7 +98,7 @@ func (d docText) qualify(s ast.Span) string {
 }
 
 func collapse(text string) string {
-	lines := strings.Split(text, newline)
+	lines := strings.Split(text, token.TextNewline)
 	for i := range lines {
 		line := strings.TrimLeft(lines[i], lineTrim)
 		if i > 0 {
@@ -116,9 +116,9 @@ func renameVariables(text string, from, to []string) string {
 		if t.Kind != token.Variable {
 			continue
 		}
-		name := strings.TrimPrefix(t.Text(text), variable)
+		name := strings.TrimPrefix(t.Text(text), token.TextVariablePrefix)
 		if i := slices.Index(from, name); i >= 0 {
-			b.WriteString(text[at:t.Start] + variable + to[i])
+			b.WriteString(text[at:t.Start] + token.TextVariablePrefix + to[i])
 			at = int(t.End)
 		}
 	}

@@ -8,8 +8,8 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
@@ -50,15 +50,16 @@ const (
 	errSubstituted = "%s with T as %s: got %s, want %s"
 	errIntersect   = "%s and %s: got %s, want %s"
 	errSubtract    = "%s without %s: got %s, want %s"
-	backslash      = string(rune(token.CharBackslash))
 )
 
 type scope struct{ a *types.Arena }
 
-func (scope) Class(name string, _ uint32) string { return strings.TrimPrefix(name, backslash) }
-func (scope) Self() string                       { return selfClass }
-func (scope) Parent() string                     { return parentClass }
-func (scope) Alias(string) (types.Type, bool)    { return types.Type{}, false }
+func (scope) Class(name string, _ uint32) string {
+	return lexer.TrimLeadingSeparator(name)
+}
+func (scope) Self() string                    { return selfClass }
+func (scope) Parent() string                  { return parentClass }
+func (scope) Alias(string) (types.Type, bool) { return types.Type{}, false }
 
 func (s scope) Template(name string) (types.Type, bool) {
 	if !slices.Contains(strings.Fields(templateNames), name) {

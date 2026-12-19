@@ -35,7 +35,6 @@ const (
 	fallbackMark    = "?"
 	minComparedFile = 100
 	maxShownDiffs   = 5
-	lineSeparator   = "\n"
 	lineFormat      = "%d-%d %s"
 	errMismatch     = "%s on PHP %s:\n%s"
 	skipNoNikic     = "nikic/php-parser isn't installed in the corpus"
@@ -61,7 +60,7 @@ func resolvedLines(src string, version token.Version) (string, bool) {
 		lines = append(lines, line)
 	}
 	sort.Strings(lines)
-	return strings.Join(lines, lineSeparator), true
+	return strings.Join(lines, token.TextNewline), true
 }
 
 func TestResolvedNamesMatchPHPParser(t *testing.T) {

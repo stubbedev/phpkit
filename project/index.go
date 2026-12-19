@@ -3,13 +3,13 @@ package project
 import (
 	"hash/maphash"
 	"slices"
-	"strings"
 	"sync"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/builtins"
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -28,6 +28,7 @@ type Index struct {
 	projectDirs  []string
 	graph        *links
 	graphLock    sync.Mutex
+	supply       supplies
 }
 
 const builtinsFile fileID = 0
@@ -83,6 +84,7 @@ func (x *Index) Set(path string, t *symbols.Table) {
 	x.ids[hostfs.Key(path)] = id
 	x.declare(id)
 	x.graph = nil
+	x.forgetSupplied()
 }
 
 func (x *Index) indexed(path string) (indexed, bool) {
@@ -124,6 +126,7 @@ func (x *Index) Remove(path string) {
 	x.files[id] = indexed{}
 	x.unused = append(x.unused, id)
 	x.graph = nil
+	x.forgetSupplied()
 }
 
 func (x *Index) SetLoadOrder(files []string) {
@@ -132,8 +135,11 @@ func (x *Index) SetLoadOrder(files []string) {
 }
 
 func (x *Index) Table(path string) (*symbols.Table, bool) {
-	f, ok := x.indexed(path)
-	return f.table, ok
+	if f, ok := x.indexed(path); ok {
+		return f.table, true
+	}
+	c, ok := x.suppliedAt(path)
+	return c.table, ok
 }
 
 func (x *Index) Len() int { return len(x.ids) }
@@ -142,7 +148,7 @@ func (x *Index) AutoloadFile(class string) (string, bool) {
 	if x.autoload == nil {
 		return token.TextNone, false
 	}
-	for candidate := range x.autoload.Candidates(strings.TrimPrefix(class, classSeparator)) {
+	for candidate := range x.autoload.Candidates(lexer.TrimLeadingSeparator(class)) {
 		if f, ok := x.indexed(candidate); ok {
 			return f.path, true
 		}
@@ -238,11 +244,18 @@ func choose[S located](decls []Decl[S], p policy[S], order precedence) (Decl[S],
 const lookupBuffer = 8
 
 func (x *Index) Classes(name string) []Decl[symbols.ClassSymbol] {
-	return x.declarations().classes.appendMatches(nil, x.files, strings.TrimPrefix(name, classSeparator))
+	name = lexer.TrimLeadingSeparator(name)
+	if decls := x.declarations().classes.appendMatches(nil, x.files, name); len(decls) > 0 {
+		return decls
+	}
+	if d, ok := x.supplied(name); ok {
+		return []Decl[symbols.ClassSymbol]{d}
+	}
+	return nil
 }
 
 func (x *Index) Class(name string) (Decl[symbols.ClassSymbol], bool) {
-	return x.class(strings.TrimPrefix(name, classSeparator), nil)
+	return x.class(lexer.TrimLeadingSeparator(name), nil)
 }
 
 func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymbol], bool) {
@@ -251,7 +264,10 @@ func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymb
 		autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
 		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, alwaysRuns[symbols.ClassSymbol]}, x.precedence())
 	}
-	return x.aliased(name, seen)
+	if d, ok := x.aliased(name, seen); ok {
+		return d, true
+	}
+	return x.supplied(name)
 }
 
 func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSymbol], bool) {
@@ -272,25 +288,25 @@ func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSy
 }
 
 func (x *Index) Aliases(name string) []Decl[symbols.AliasSymbol] {
-	return x.declarations().aliases.appendMatches(nil, x.files, strings.TrimPrefix(name, classSeparator))
+	return x.declarations().aliases.appendMatches(nil, x.files, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Functions(name string) []Decl[symbols.FunctionSymbol] {
-	return x.declarations().functions.appendMatches(nil, x.files, strings.TrimPrefix(name, classSeparator))
+	return x.declarations().functions.appendMatches(nil, x.files, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Function(name string) (Decl[symbols.FunctionSymbol], bool) {
 	var buf [lookupBuffer]Decl[symbols.FunctionSymbol]
-	return choose(x.declarations().functions.appendMatches(buf[:0], x.files, strings.TrimPrefix(name, classSeparator)), functionPolicy, x.precedence())
+	return choose(x.declarations().functions.appendMatches(buf[:0], x.files, lexer.TrimLeadingSeparator(name)), functionPolicy, x.precedence())
 }
 
 func (x *Index) Constants(name string) []Decl[symbols.ConstantSymbol] {
-	return x.appendConstants(nil, strings.TrimPrefix(name, classSeparator))
+	return x.appendConstants(nil, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Constant(name string) (Decl[symbols.ConstantSymbol], bool) {
 	var buf [lookupBuffer]Decl[symbols.ConstantSymbol]
-	return choose(x.appendConstants(buf[:0], strings.TrimPrefix(name, classSeparator)), constantPolicy, x.precedence())
+	return choose(x.appendConstants(buf[:0], lexer.TrimLeadingSeparator(name)), constantPolicy, x.precedence())
 }
 
 func (x *Index) appendConstants(dst []Decl[symbols.ConstantSymbol], name string) []Decl[symbols.ConstantSymbol] {

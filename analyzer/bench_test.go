@@ -22,9 +22,9 @@ const (
 
 type analysis func(a *analyzer.Analyzer, f codextest.File)
 
-func analyzeFile(a *analyzer.Analyzer, f codextest.File) { a.File(input(f)) }
+func analyzeFile(a *analyzer.Analyzer, f codextest.File) { a.File(f.Input()) }
 
-func inspectFile(a *analyzer.Analyzer, f codextest.File) { a.Inspect(input(f), types.NewArena()) }
+func inspectFile(a *analyzer.Analyzer, f codextest.File) { a.Inspect(f.Input(), types.NewArena()) }
 
 func BenchmarkAnalyze(b *testing.B) { benchProjects(b, analyzeFile) }
 
@@ -52,7 +52,7 @@ func benchProjects(b *testing.B, run analysis) {
 		if err != nil {
 			b.Fatal(err)
 		}
-		cb, files := codextest.LoadComposer(b, phpref.CorpusDir(), strings.Fields(string(paths)), token.PHP84)
+		cb, files := codextest.Composer(b, phpref.CorpusDir()).Load(b, token.PHP84, strings.Fields(string(paths)))
 		benchAnalyze(b, cb, files, run)
 	})
 }

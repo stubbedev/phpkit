@@ -175,6 +175,12 @@ Composer's `ClassLoader`: `AddPSR4(prefix, dirs...)` and
 added rules; like `SetLoadOrder`, they change the index the way `Set`
 does.
 
+`Index.SupplyClasses(source)` takes a `project.ClassSource`, which gives
+the path and PHP source of a class no file declares, such as one a
+framework generates; `Class`, `Classes` and `Table` then find it there,
+and `Supplied(path)` returns the source. A supplied class is asked for
+on first lookup and asked for again after any `Set` or `Remove`.
+
 Paths are absolute native paths (`/srv/app` or `C:\app`), and files are
 read through an `fs.FS` that names them as `hostfs.Name` does;
 `hostfs.OS()` is the host's own, on Linux, macOS and Windows alike.
@@ -494,8 +500,9 @@ A method a class lacks resolves through extensions, then `@mixin`, then
 `__call` or `__callStatic` with their declared return type. Members
 found on one part of an intersection bind `static` to the whole
 intersection, and `$obj[...]` on `ArrayAccess` goes through `offsetGet`
-and `offsetSet`. `Codebase.SupplyClasses` supplies the source of classes
-the index does not know, such as generated ones, on demand.
+and `offsetSet`. `Codebase.SupplyClasses` gives the codebase and its
+index the same `project.ClassSource`, so generated classes resolve on
+demand and both agree on where each class is declared.
 
 ```go
 a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
@@ -558,9 +565,9 @@ autoload)` runs once per installation: it finds the modules
 files, and reads their `etc/di.xml` preferences and
 `etc/extension_attributes.xml`. Factories, proxies, interceptors,
 extension attributes and search results only exist after
-`setup:di:compile`; `app.Generate(index, app.Referenced(index, sources))`
-returns the PHP sources of those the project refers to and the index
-lacks, under `generated/code`, to index like any other file.
+`setup:di:compile`; `codebase.SupplyClasses(app.Classes(index))` writes
+the source of each one the moment it is looked up and no file declares
+it, at its path under `generated/code`.
 `magento.Extensions(codebase, app)` types `ObjectManager::get` and
 `create` by their class argument and its preference, and the magic
 `getX`, `setX`, `unsX` and `hasX` methods of `DataObject` subclasses.
@@ -628,12 +635,21 @@ lacks, from php-stubs/wordpress-stubs and phpstan-wordpress's
 constants, to index under `wordpress.Scheme` paths, with
 `wordpress.WooCommerce` and `wordpress.WPCLI` for those stubs; a project
 that contains core gets none, and `Site.Excludes()` lists the core files
-WordPress never loads with the rest. `wordpress.Extensions(codebase,
+WordPress never loads with the rest. For a project with core,
+`index.SetLoadOrder(site.LoadOrder())` starts from core's `index.php`, so
+constants such as `ABSPATH` resolve to the definition that runs first.
+`wordpress.Extensions(codebase,
 site)` types `get_post()`, `get_posts()`, `current_time()`,
 `wpdb::get_results()` and others by their arguments, narrows after
 `is_wp_error()`, ends the flow at `wp_die()`, types documented filters,
-and `shortcode_atts`, `wp_slash`, `trailingslashit`, `wp_parse_url` and
-`esc_sql` by their arguments. `go generate ./plugins/wordpress` fetches
+`shortcode_atts`, `wp_slash`, `trailingslashit`, `wp_parse_url` and
+`esc_sql` by their arguments, and `global $wpdb`, `$wp_query`, `$post`
+and the other core globals as the stubs declare them. Like
+phpstan-wordpress, it reports `add_action` and `add_filter` callbacks
+whose parameters do not fit `$accepted_args` (`HookArguments`,
+`arguments.count`), actions that return a value (`ActionReturn`,
+`return.void`) and filters that return nothing (`FilterReturn`,
+`return.missing`). `go generate ./plugins/wordpress` fetches
 the pinned, checksummed stub releases again.
 
 `plugins/doctrine` adapts the analyzer to Doctrine ORM and MongoDB ODM
@@ -655,12 +671,20 @@ module, theme and profile by its `*.info.yml`, the services of every
 `*.services.yml`, the entity types of `#[ContentEntityType]`,
 `#[ConfigEntityType]` and their annotations, and the hooks of `*.api.php`
 files. Composer does not autoload extensions, so `site.Sources(fsys)`
-lists what Drupal loads itself to index beside the workspace.
+lists what Drupal loads itself to index beside the workspace, and
+`site.Register(autoload)` adds each extension's `Drupal\{name}\` and
+`Drupal\Tests\{name}\` namespaces to the autoloader as Drupal does.
 `drupal.Extensions(codebase, site)` types `\Drupal::service()` and
 container `get()` by service id, `getStorage()` and its `load()`,
 `loadMultiple()` and `create()` by entity type, entity queries, and
-fields read as properties of content entities; `site.Filter` removes
-unused-parameter issues from hook implementations.
+fields read as properties of content entities. Hook implementations,
+functions named after an `*.api.php` hook and methods with `#[Hook]` in
+an extension's `src/Hook`, implement Drupal's contract, so their unused
+parameters are not reported. `\Drupal` calls from instance methods of
+classes that can use dependency injection are reported
+(`DependencyInjection`, `globalDrupalDependencyInjection.useDependencyInjection`),
+with phpstan-drupal's exceptions for tests, entities, typed data and
+stream wrappers.
 
 `plugins/symfony` adapts the analyzer to a Symfony app.
 `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`
