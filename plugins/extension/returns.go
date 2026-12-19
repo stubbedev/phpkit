@@ -15,14 +15,31 @@ func (r Return) Callees() []analyzer.Callee { return r.On }
 func (r Return) ReturnType(c analyzer.Call) (types.Type, bool) { return r.Of(c) }
 
 func ReturnTypes(groups ...[]Return) []analyzer.ReturnTypeExtension {
+	return flatten(groups, func(r Return) analyzer.ReturnTypeExtension { return r })
+}
+
+type Check struct {
+	On  []analyzer.Callee
+	Run func(c analyzer.Call)
+}
+
+func (k Check) Callees() []analyzer.Callee { return k.On }
+
+func (k Check) CheckCall(c analyzer.Call) { k.Run(c) }
+
+func Checks(groups ...[]Check) []analyzer.CallCheckExtension {
+	return flatten(groups, func(k Check) analyzer.CallCheckExtension { return k })
+}
+
+func flatten[T, E any](groups [][]T, as func(T) E) []E {
 	n := 0
 	for _, g := range groups {
 		n += len(g)
 	}
-	out := make([]analyzer.ReturnTypeExtension, 0, n)
+	out := make([]E, 0, n)
 	for _, g := range groups {
-		for _, r := range g {
-			out = append(out, r)
+		for _, x := range g {
+			out = append(out, as(x))
 		}
 	}
 	return out

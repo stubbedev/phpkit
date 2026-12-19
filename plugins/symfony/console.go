@@ -50,31 +50,63 @@ type console struct {
 	complete bool
 }
 
+var inputGetters = [...][]analyzer.Callee{
+	argumentInput: {{Class: classInput, Name: getArgumentMethod}},
+	optionInput:   {{Class: classInput, Name: getOptionMethod}},
+}
+
 func (r *resolver) consoleReturns() []extension.Return {
-	return []extension.Return{
-		{On: []analyzer.Callee{{Class: classInput, Name: getArgumentMethod}}, Of: r.consoleInput(argumentInput)},
-		{On: []analyzer.Callee{{Class: classInput, Name: getOptionMethod}}, Of: r.consoleInput(optionInput)},
+	out := make([]extension.Return, len(inputGetters))
+	for kind, on := range inputGetters {
+		out[kind] = extension.Return{On: on, Of: r.consoleInput(inputKind(kind))}
 	}
+	return out
+}
+
+func (r *resolver) consoleChecks() []extension.Check {
+	out := make([]extension.Check, len(inputGetters))
+	for kind, on := range inputGetters {
+		out[kind] = extension.Check{On: on, Run: r.checkInput(inputKind(kind))}
+	}
+	return out
+}
+
+func (r *resolver) inputOf(c analyzer.Call) (*console, int, bool) {
+	cmd, ok := r.consoleOf(c.Caller.Class)
+	if !ok {
+		return nil, 0, false
+	}
+	i, ok := extension.Argument(c, 0, paramName)
+	if !ok || c.Args[i].Kind() != types.KindStringLit {
+		return nil, 0, false
+	}
+	return cmd, i, true
+}
+
+func (r *resolver) checkInput(kind inputKind) func(analyzer.Call) {
+	return func(c analyzer.Call) {
+		cmd, i, ok := r.inputOf(c)
+		if !ok || !cmd.complete {
+			return
+		}
+		if name := c.Args[i].Literal(); !cmd.defines(kind, name) {
+			c.Report(undefinedInputs[kind], i, c.Caller.Class, name)
+		}
+	}
+}
+
+func (cmd *console) defines(kind inputKind, name string) bool {
+	_, ok := cmd.inputs[kind][name]
+	return ok
 }
 
 func (r *resolver) consoleInput(kind inputKind) func(analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
-		cmd, ok := r.consoleOf(c.Caller.Class)
+		cmd, i, ok := r.inputOf(c)
 		if !ok {
 			return types.Type{}, false
 		}
-		i, ok := extension.Argument(c, 0, paramName)
-		if !ok || c.Args[i].Kind() != types.KindStringLit {
-			return types.Type{}, false
-		}
-		name := c.Args[i].Literal()
-		in, ok := cmd.inputs[kind][name]
-		if !ok {
-			if cmd.complete {
-				c.Report(undefinedInputs[kind], i, c.Caller.Class, name)
-			}
-			return types.Type{}, false
-		}
+		in := cmd.inputs[kind][c.Args[i].Literal()]
 		if in.typ.IsNil() {
 			return types.Type{}, false
 		}

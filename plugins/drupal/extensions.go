@@ -89,7 +89,8 @@ func Extensions(cb *codex.Codebase, site *Site) analyzer.Extensions {
 	}
 	return analyzer.Extensions{
 		Properties:  []analyzer.PropertiesExtension{r},
-		ReturnTypes: append([]analyzer.ReturnTypeExtension{newInjection(cb)}, extension.ReturnTypes(returns)...),
+		ReturnTypes: extension.ReturnTypes(returns),
+		Checks:      []analyzer.CallCheckExtension{newInjection(cb)},
 		Contracts:   []analyzer.ContractExtension{&site.hooks},
 	}
 }

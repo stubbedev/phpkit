@@ -61,7 +61,8 @@ func Extensions(cb *codex.Codebase, m *Mapping) analyzer.Extensions {
 	updates := r.builderUpdates()
 	return analyzer.Extensions{
 		Methods: []analyzer.MethodsExtension{r}, PropertyTypes: []analyzer.PropertyTypeExtension{r},
-		ReturnTypes: extension.ReturnTypes(r.checks(), r.repositoryReturns(), updates, r.queryReturns()),
+		ReturnTypes: extension.ReturnTypes(r.repositoryReturns(), updates, r.queryReturns()),
+		Checks:      extension.Checks(r.checks()),
 		SelfOuts:    extension.SelfOuts(updates),
 	}
 }

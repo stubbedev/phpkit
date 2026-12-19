@@ -65,6 +65,10 @@ BlogController.php:67 $header = $request->headers->get('referer') => string|null
 BlogController.php:68 $headerDefault = $request->headers->get('accept', 'text/html') => string|null
 BlogController.php:69 $body = $request->getContent() => string|resource
 BlogController.php:70 $stream = $request->getContent(true) => string|resource
+BlogController.php:76 $optional = $container->get('app.optional') => object|null
+BlogController.php:81 $other = $this->container->get('app.other') => mixed
+BlogController.php:83 $flagged = $container->get('app.flagged') => object|null
+BlogController.php:85 $unguarded = $container->get('app.flagged') => object|null
 Integration.php:16 $envelope = $bus->dispatch(new SendEmail('a')) => Symfony\Component\Messenger\Envelope
 Integration.php:17 $handled = $envelope->last(HandledStamp::class) => Symfony\Component\Messenger\Stamp\StampInterface|null
 Integration.php:18 $stamps = $envelope->all(HandledStamp::class) => array

@@ -7,7 +7,6 @@ import (
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
 )
 
 const (
@@ -46,11 +45,10 @@ func newInjection(cb *codex.Codebase) injection {
 
 func (i injection) Callees() []analyzer.Callee { return i.on }
 
-func (i injection) ReturnType(c analyzer.Call) (types.Type, bool) {
+func (i injection) CheckCall(c analyzer.Call) {
 	if c.Kind == analyzer.StaticCall && strings.EqualFold(c.Callee.Class, classDrupal) && i.injectable(c.Caller) {
 		c.Report(DependencyInjection, analyzer.WholeCall)
 	}
-	return types.Type{}, false
 }
 
 func (i injection) injectable(caller analyzer.Callee) bool {

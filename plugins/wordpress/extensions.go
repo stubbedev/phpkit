@@ -17,7 +17,8 @@ const (
 
 func Extensions(cb *codex.Codebase, site *Site) analyzer.Extensions {
 	out := analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes(stringReturns(), hookCallbacks{cb}.returns(), []extension.Return{
+		Checks: extension.Checks(hookCallbacks{cb}.checks(), hookDocChecks()),
+		ReturnTypes: extension.ReturnTypes(stringReturns(), []extension.Return{
 			{On: extension.Callees(token.TextNone, applyFilters), Of: site.filtered(passed)},
 			{On: extension.Callees(token.TextNone, applyFiltersRef, applyFiltersOld), Of: site.filtered(firstItem)},
 		}),

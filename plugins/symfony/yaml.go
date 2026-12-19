@@ -19,7 +19,12 @@ const (
 )
 
 func (app *App) readServicesYAML(path, src string, aliases map[string]string) error {
-	doc := yaml.Parse(src)
+	var err error
+	yaml.Read(src, func(doc yaml.Node) { err = app.servicesYAML(path, doc, aliases) })
+	return err
+}
+
+func (app *App) servicesYAML(path string, doc yaml.Node, aliases map[string]string) error {
 	if doc.Kind != yaml.Map && doc.Kind != yaml.Null {
 		return fmt.Errorf(errYAML, path)
 	}

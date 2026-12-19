@@ -3,11 +3,13 @@ package wordpress
 import (
 	"strings"
 
+	"github.com/stubbedev/php-parser-go/analyzer"
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/phpdoc"
+	"github.com/stubbedev/php-parser-go/plugins/extension"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -16,7 +18,40 @@ const (
 	applyFilters    = "apply_filters"
 	applyFiltersRef = "apply_filters_ref_array"
 	applyFiltersOld = "apply_filters_deprecated"
+	doAction        = "do_action"
+	hookNameArgs    = 1
+
+	codeHookParamCount = "wordpress-hook-param-count"
+	fmtHookParamCount  = "expected %d @param tags, found %d"
+	idParamTagCount    = "paramTag.count"
+	paramTagLine       = string(rune(token.CharAsterisk)) + string(rune(token.CharSpace)) + phpdoc.TextParamTag + string(rune(token.CharSpace))
 )
+
+var HookParamCount = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeHookParamCount, Format: fmtHookParamCount, PHPStan: idParamTagCount})
+
+func hookDocChecks() []extension.Check {
+	return []extension.Check{{On: extension.Callees(token.TextNone, applyFilters, doAction), Run: checkHookDoc}}
+}
+
+func checkHookDoc(c analyzer.Call) {
+	in := c.File()
+	doc, ok := hookDoc(in, c.Span().Start)
+	if !ok {
+		return
+	}
+	tags := strings.Count(doc.Text(in.Src), paramTagLine)
+	if params := len(c.Args) - hookNameArgs; tags != 0 && params != tags {
+		c.Report(HookParamCount, analyzer.WholeCall, params, tags)
+	}
+}
+
+func hookDoc(in analyzer.Input, at uint32) (ast.Span, bool) {
+	d, ok := in.Tree.LastDoc(at)
+	if !ok || strings.IndexByte(in.Src[d.Next:at], token.CharNewline) >= 0 {
+		return ast.Span{}, false
+	}
+	return d.Doc, true
+}
 
 type documented struct {
 	hook string

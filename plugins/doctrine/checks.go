@@ -48,28 +48,27 @@ var (
 	dqlClass          = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeDQL, Format: msgDQLClass, PHPStan: idDQL})
 )
 
-func (r *resolver) checks() []extension.Return {
-	return []extension.Return{
-		{On: extension.Callees(classObjectRepository, methodFindBy), Of: r.criteria(findByArgument, true)},
-		{On: extension.Callees(classObjectRepository, methodFindOneBy), Of: r.criteria(findOneByArgument, true)},
-		{On: extension.Callees(classEntityRepository, methodCount), Of: r.criteria(countArgument, false)},
-		{On: []analyzer.Callee{{Class: classObjectRepository}}, Of: r.magicField},
-		{On: extension.Callees(classQueryBuilder, methodFrom), Of: r.fromClass},
-		{On: extension.Callees(classEntityManager, methodCreateQuery), Of: r.dqlClasses},
+func (r *resolver) checks() []extension.Check {
+	return []extension.Check{
+		{On: extension.Callees(classObjectRepository, methodFindBy), Run: r.criteria(findByArgument, true)},
+		{On: extension.Callees(classObjectRepository, methodFindOneBy), Run: r.criteria(findOneByArgument, true)},
+		{On: extension.Callees(classEntityRepository, methodCount), Run: r.criteria(countArgument, false)},
+		{On: []analyzer.Callee{{Class: classObjectRepository}}, Run: r.magicField},
+		{On: extension.Callees(classQueryBuilder, methodFrom), Run: r.fromClass},
+		{On: extension.Callees(classEntityManager, methodCreateQuery), Run: r.dqlClasses},
 	}
 }
 
-func (r *resolver) criteria(code analyzer.Code, ordered bool) func(analyzer.Call) (types.Type, bool) {
-	return func(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) criteria(code analyzer.Code, ordered bool) func(analyzer.Call) {
+	return func(c analyzer.Call) {
 		o, ok := r.owner(c.Receiver)
 		if !ok {
-			return types.Type{}, false
+			return
 		}
 		r.reportFields(c, code, o.model, criteriaArg, paramCriteria)
 		if ordered {
 			r.reportFields(c, code, o.model, orderByArg, paramOrderBy)
 		}
-		return types.Type{}, false
 	}
 }
 
@@ -89,31 +88,30 @@ func (r *resolver) reportFields(c analyzer.Call, code analyzer.Code, m *model, p
 	}
 }
 
-func (r *resolver) magicField(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) magicField(c analyzer.Call) {
 	at := magicPrefix(c.Callee.Name)
 	if at < 0 {
-		return types.Type{}, false
+		return
 	}
 	o, ok := r.owner(c.Receiver)
 	if !ok || o.model.manager == odm && !magicMethods[at].odm {
-		return types.Type{}, false
+		return
 	}
 	k, ok := r.cb.Class(c.Callee.Class)
 	if !ok {
-		return types.Type{}, false
+		return
 	}
 	if _, declared := k.Method(c.Callee.Name); declared {
-		return types.Type{}, false
+		return
 	}
 	rest := c.Callee.Name[len(magicMethods[at].prefix):]
 	if o.model.hasField(rest) {
-		return types.Type{}, false
+		return
 	}
 	name := string(token.LowerASCII(rest[0])) + rest[1:]
 	if col, mapped := o.model.column(name); mapped && col.link == toMany || r.unmapped(o.model, name) {
 		c.Report(magicFinder, analyzer.WholeCall, c.Callee.Class, c.Callee.Name, o.model.class, name)
 	}
-	return types.Type{}, false
 }
 
 func (r *resolver) unmapped(m *model, name string) bool {
@@ -133,21 +131,20 @@ func (r *resolver) unmapped(m *model, name string) bool {
 	return parsed && decl.Kind() == symbols.Class
 }
 
-func (r *resolver) fromClass(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) fromClass(c analyzer.Call) {
 	i, ok := extension.Argument(c, fromArg, paramFrom)
 	if !ok {
-		return types.Type{}, false
+		return
 	}
 	if class, ok := extension.Text(c.Args[i]); ok {
 		r.reportClass(c, i, class)
 	}
-	return types.Type{}, false
 }
 
-func (r *resolver) dqlClasses(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) dqlClasses(c analyzer.Call) {
 	i, ok := extension.Argument(c, dqlArg, paramDQL)
 	if !ok || c.Args[i].Kind() != types.KindStringLit {
-		return types.Type{}, false
+		return
 	}
 	introduced := false
 	for word := range strings.FieldsSeq(c.Args[i].Literal()) {
@@ -156,7 +153,6 @@ func (r *resolver) dqlClasses(c analyzer.Call) (types.Type, bool) {
 		}
 		introduced = strings.EqualFold(word, dqlFrom) || strings.EqualFold(word, dqlJoin)
 	}
-	return types.Type{}, false
 }
 
 func (r *resolver) reportClass(c analyzer.Call, arg int, class string) {

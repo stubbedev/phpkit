@@ -71,18 +71,15 @@ type hookCallbacks struct {
 	cb *codex.Codebase
 }
 
-func (h hookCallbacks) returns() []extension.Return {
-	return []extension.Return{
-		{On: extension.Callees(token.TextNone, addAction), Of: h.checked(actionReturns)},
-		{On: extension.Callees(token.TextNone, addFilter), Of: h.checked(filterReturns)},
+func (h hookCallbacks) checks() []extension.Check {
+	return []extension.Check{
+		{On: extension.Callees(token.TextNone, addAction), Run: h.checked(actionReturns)},
+		{On: extension.Callees(token.TextNone, addFilter), Run: h.checked(filterReturns)},
 	}
 }
 
-func (h hookCallbacks) checked(rule returnRule) func(analyzer.Call) (types.Type, bool) {
-	return func(c analyzer.Call) (types.Type, bool) {
-		h.check(c, rule)
-		return types.Type{}, false
-	}
+func (h hookCallbacks) checked(rule returnRule) func(analyzer.Call) {
+	return func(c analyzer.Call) { h.check(c, rule) }
 }
 
 func (h hookCallbacks) check(c analyzer.Call, rule returnRule) {

@@ -27,6 +27,8 @@ func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 	r.messages = r.messageTypes()
 	return analyzer.Extensions{
 		ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.httpReturns(), r.consoleReturns(), r.formReturns(), r.messengerReturns()),
+		Checks:      extension.Checks(r.containerChecks(), r.consoleChecks()),
+		Guards:      []analyzer.GuardingExtension{&serviceGuards{r: r}},
 	}
 }
 

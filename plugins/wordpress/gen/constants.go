@@ -57,9 +57,10 @@ func constantsSource(bootstrap, neon string) (string, error) {
 	err := parser.Inspect(bootstrap, target, func(tree *ast.File) {
 		resolved := names.Resolve(tree, bootstrap)
 		index := project.New(nil, target)
-		index.Set(bootstrapPath, symbols.Build(tree, bootstrap, resolved))
+		table := symbols.Build(tree, bootstrap, resolved)
+		index.Set(bootstrapPath, table)
 		cb := codex.New(index, target)
-		scan := codex.Scan(tree, bootstrap, resolved)
+		scan := codex.Scan(tree, bootstrap, resolved, table)
 		cb.Set(bootstrapPath, scan)
 		arena := types.NewArena()
 		result := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)).

@@ -17,6 +17,7 @@ import (
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/plugins/wordpress"
+	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -135,7 +136,8 @@ func TestStubsScanCleanly(t *testing.T) {
 			for _, e := range tree.Errors {
 				t.Errorf(errStubIssue, s.Path, e.Message, e.Span)
 			}
-			for issue := range codex.Scan(tree, s.Source, names.Resolve(tree, s.Source)).Issues() {
+			resolved := names.Resolve(tree, s.Source)
+			for issue := range codex.Scan(tree, s.Source, resolved, symbols.Build(tree, s.Source, resolved)).Issues() {
 				t.Errorf(errStubIssue, s.Path, issue.Message(), issue.Span())
 			}
 		})

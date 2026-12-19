@@ -36,7 +36,7 @@ func readServices(files reader, paths []string) (map[string]service, error) {
 		if err != nil {
 			return nil, err
 		}
-		parseServices(strings.Clone(src), services)
+		yaml.Read(strings.Clone(src), func(doc yaml.Node) { parseServices(doc, services) })
 	}
 	for id := range services {
 		if s, ok := resolveService(services, id, 0); ok {
@@ -68,8 +68,8 @@ func resolveService(raw map[string]service, id string, depth int) (service, bool
 	return service{class: s.class, factory: s.factory}, true
 }
 
-func parseServices(src string, out map[string]service) {
-	services, ok := yaml.Parse(src).Get(extension.ServicesKey)
+func parseServices(doc yaml.Node, out map[string]service) {
+	services, ok := doc.Get(extension.ServicesKey)
 	if !ok {
 		return
 	}

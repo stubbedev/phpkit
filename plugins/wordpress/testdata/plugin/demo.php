@@ -124,4 +124,41 @@ function demo_hooks(): void
     add_filter('the_content', function (string $content): void {
     });
     add_action('init', 'demo_init_callback', 10, $GLOBALS['n']);
+    add_action('init', [new Demo\Settings(), 'terms']);
+}
+
+function demo_documented_hooks(int $id): void
+{
+    /**
+     * Fires after the demo is saved.
+     *
+     * @param int $id The post ID.
+     */
+    do_action('demo_saved', $id);
+    /**
+     * Fires with a count the call does not pass.
+     *
+     * @param int $id    The post ID.
+     * @param int $count The count.
+     */
+    do_action('demo_counted', $id);
+    /** @param int $id The post ID. */
+    do_action('demo_inline', $id, 2);
+    /**
+     * Documents the statement before.
+     *
+     * @param int $id The post ID.
+     */
+    $unrelated = $id;
+    do_action('demo_unrelated', $id, 2);
+    /**
+     * Filters the demo count.
+     *
+     * @param int $count The count.
+     */
+    $count = apply_filters('demo_filtered', $id, 3);
+    /**
+     * Fires without documented parameters.
+     */
+    do_action('demo_bare', $id, $count);
 }

@@ -14,5 +14,9 @@ type resolver struct {
 
 func Extensions(cb *codex.Codebase) analyzer.Extensions {
 	r := &resolver{cb: cb}
-	return analyzer.Extensions{ReturnTypes: extension.ReturnTypes(r.mockReturns()), Specifiers: extension.Specifiers(r.assertRules())}
+	return analyzer.Extensions{
+		ReturnTypes:  extension.ReturnTypes(r.mockReturns()),
+		Specifiers:   extension.Specifiers(r.assertRules()),
+		Declarations: []analyzer.DeclarationExtension{newProviders(cb)},
+	}
 }

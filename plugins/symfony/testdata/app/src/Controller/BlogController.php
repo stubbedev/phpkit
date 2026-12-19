@@ -69,4 +69,19 @@ final class BlogController extends AbstractController
         $body = $request->getContent();
         $stream = $request->getContent(true);
     }
+
+    public function guarded(ContainerInterface $container, bool $flag): void
+    {
+        if ($container->has('app.optional')) {
+            $optional = $container->get('app.optional');
+        }
+        if (!$this->container->has('app.other')) {
+            return;
+        }
+        $other = $this->container->get('app.other');
+        if ($flag && $container->has('app.flagged')) {
+            $flagged = $container->get('app.flagged');
+        }
+        $unguarded = $container->get('app.flagged');
+    }
 }

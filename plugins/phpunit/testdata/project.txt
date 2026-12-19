@@ -52,3 +52,11 @@ MocksTest.php:32 $found = $built->find(1) => App\Invoice|null
 MocksTest.php:33 $either = $both->now() => int
 MocksTest.php:34 $static = self::createStub(Invoices::class) => PHPUnit\Framework\MockObject\Stub&App\Invoices
 MocksTest.php:35 $unknown = $this->createMock($this->name()) => PHPUnit\Framework\MockObject\MockObject
+ProvidersTest.php:24:5 phpunit-data-provider-method @dataProvider missing related method not found
+ProvidersTest.php:24:5 phpunit-data-provider-class @dataProvider Tests\Absent::numbers related class not found
+ProvidersTest.php:24:5 phpunit-data-provider-method @dataProvider Tests\Cases::absent related method not found
+ProvidersTest.php:29:5 phpunit-data-provider-public @dataProvider hidden related method must be public
+ProvidersTest.php:34:5 phpunit-data-provider-static @dataProvider instance related method must be static in PHPUnit 10 and newer
+ProvidersTest.php:39:5 phpunit-data-provider-return @dataProvider scalar related method returns int, which is not iterable
+ProvidersTest.php:50:7 phpunit-data-provider-static @dataProvider instance related method must be static in PHPUnit 10 and newer
+ProvidersTest.php:51:7 phpunit-data-provider-method @dataProvider Tests\Cases::absent related method not found

@@ -44,6 +44,8 @@ demo.php:98 $prefix = $wpdb->prefix => string
 demo.php:99 $queried = $wp_query->get_queried_object_id() => int
 demo.php:100 $rules = $wp_rewrite => WP_Rewrite
 demo.php:101 $other = $unknown_global => mixed
+demo.php:152 $unrelated = $id => int
+demo.php:159 $count = apply_filters('demo_filtered', $id, 3) => int
 demo.php:20:14 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
 demo.php:69:28 invalid-argument argument $data of esc_sql expects string|array<string, string>, array{a: string, b: 1} given
 demo.php:88:12 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
@@ -52,5 +54,8 @@ demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepte
 demo.php:117:24 wordpress-hook-arguments callback expects 0 parameters, $accepted_args is set to 2
 demo.php:121:24 wordpress-action-return action callback returns int but should not return anything
 demo.php:124:31 wordpress-filter-return filter callback return statement is missing
+demo.php:144:5 wordpress-hook-param-count expected 1 @param tags, found 2
+demo.php:146:5 wordpress-hook-param-count expected 2 @param tags, found 1
+demo.php:159:14 wordpress-hook-param-count expected 2 @param tags, found 1
 includes/class-settings.php:16 $term = apply_filters('demo_settings_term', null) => WP_Term|null
 includes/class-settings.php:17 $label = apply_filters('demo_title', 'fallback') => string

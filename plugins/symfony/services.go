@@ -2,6 +2,7 @@ package symfony
 
 import (
 	"github.com/stubbedev/php-parser-go/analyzer"
+	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/plugins/extension"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -17,17 +18,28 @@ const (
 	codePrivateService = "symfony-private-service"
 	idPrivateService   = "symfonyContainer.privateService"
 	msgPrivateService  = `service "%s" is private`
+	codeUnknownService = "symfony-unknown-service"
+	idUnknownService   = "symfonyContainer.serviceNotFound"
+	msgUnknownService  = `service "%s" is not registered in the container`
+	topicService       = "symfony.service"
 )
 
-var privateService = analyzer.RegisterCode(analyzer.CodeSpec{Name: codePrivateService, Format: msgPrivateService, PHPStan: idPrivateService})
+var (
+	privateService = analyzer.RegisterCode(analyzer.CodeSpec{Name: codePrivateService, Format: msgPrivateService, PHPStan: idPrivateService})
+	unknownService = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownService, Format: msgUnknownService, PHPStan: idUnknownService})
+)
+
+var (
+	serviceGetters = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}
+	serviceHassers = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: hasMethod}, {Class: classAbstractController, Name: hasMethod}}
+)
 
 var privateAccessors = [...]string{classTestContainer, classOldSubscriber, classServiceSubscriber, classServiceLocator}
 
 func (r *resolver) containerReturns() []extension.Return {
 	return []extension.Return{
-		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}, Of: r.checkPrivate},
-		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}, Of: r.get},
-		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: hasMethod}, {Class: classAbstractController, Name: hasMethod}}, Of: r.has},
+		{On: serviceGetters, Of: r.get},
+		{On: serviceHassers, Of: r.has},
 		{On: []analyzer.Callee{
 			{Class: classContainer, Name: getParameterMethod},
 			{Class: classAbstractController, Name: getParameterMethod},
@@ -61,22 +73,54 @@ func (r *resolver) get(c analyzer.Call) (types.Type, bool) {
 	return t, true
 }
 
-func (r *resolver) checkPrivate(c analyzer.Call) (types.Type, bool) {
-	if !r.app.compiled || r.parameterBag(c) {
-		return types.Type{}, false
+func (r *resolver) containerChecks() []extension.Check {
+	return []extension.Check{{On: serviceGetters, Run: r.checkService}}
+}
+
+func (r *resolver) checkService(c analyzer.Call) {
+	if !r.app.compiled {
+		return
 	}
 	i, ok := extension.Argument(c, 0, paramID)
 	if !ok {
-		return types.Type{}, false
+		return
 	}
 	id, ok := extension.Text(c.Args[i])
 	if !ok {
-		return types.Type{}, false
+		return
 	}
-	if _, private := r.app.private[id]; private && !r.reachesPrivate(c) {
+	_, private := r.app.private[id]
+	_, known := r.app.services[id]
+	if known && !private || r.parameterBag(c) {
+		return
+	}
+	if private && !r.reachesPrivate(c) {
 		c.Report(privateService, i, id)
 	}
-	return types.Type{}, false
+	if !known && !c.Guarded(serviceGuard(id)) {
+		c.Report(unknownService, analyzer.WholeCall, id)
+	}
+}
+
+func serviceGuard(id string) analyzer.Guard { return analyzer.Guard{Topic: topicService, Subject: id} }
+
+type serviceGuards struct {
+	r   *resolver
+	out [1]analyzer.Guard
+}
+
+func (*serviceGuards) Callees() []analyzer.Callee { return serviceHassers }
+
+func (g *serviceGuards) Guards(c analyzer.Call, when codex.AssertKind) []analyzer.Guard {
+	if when != codex.AssertsIfTrue {
+		return nil
+	}
+	id, ok := textArg(c, paramID)
+	if !ok || g.r.parameterBag(c) {
+		return nil
+	}
+	g.out[0] = serviceGuard(id)
+	return g.out[:]
 }
 
 func (r *resolver) reachesPrivate(c analyzer.Call) bool {
