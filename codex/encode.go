@@ -2,7 +2,6 @@ package codex
 
 import (
 	"fmt"
-	"hash/crc32"
 	"io"
 	"reflect"
 	"sync"
@@ -75,7 +74,7 @@ type header struct {
 func (h *header) bytes() []byte { return packed.Of(h) }
 
 func (h *header) checksum() uint32 {
-	return crc32.Checksum(h.bytes()[:headerSummed], cache.Castagnoli)
+	return cache.Checksum(h.bytes()[:headerSummed])
 }
 
 func (h *header) intact() bool { return h.sum == h.checksum() }
@@ -149,7 +148,7 @@ func (f *File) Encode(w io.Writer, src string) error {
 	h := header{
 		Header: fileFormat.Header(cache.Source{Text: src, Version: f.version, Mode: f.mode}),
 		layout: layoutOf(&f.records, len(f.text), &f.arena),
-		body:   crc32.Checksum(f.body, cache.Castagnoli),
+		body:   cache.Checksum(f.body),
 	}
 	h.sum = h.checksum()
 	if _, err := w.Write(h.bytes()); err != nil {
@@ -173,7 +172,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 	if err := cache.ReadFull(r, body); err != nil {
 		return nil, fmt.Errorf(errDecodingBody, len(body), err)
 	}
-	if crc32.Checksum(body, cache.Castagnoli) != h.body {
+	if cache.Checksum(body) != h.body {
 		return nil, cache.ErrBodyChecksum
 	}
 	return unpack(h.layout, body, version, mode), nil

@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"hash/crc32"
 	"io"
 	"reflect"
 	"runtime"
@@ -69,7 +68,7 @@ type header struct {
 func (h *header) bytes() []byte { return packed.Of(h) }
 
 func (h *header) checksum() uint32 {
-	return crc32.Checksum(h.bytes()[:headerSummed], cache.Castagnoli)
+	return cache.Checksum(h.bytes()[:headerSummed])
 }
 
 func (h *header) intact() bool { return h.sum == h.checksum() }
@@ -99,9 +98,9 @@ func (f *File) Encode(w io.Writer, src string) error {
 	buf := make([]byte, headerSize, headerSize+h.diagnosticsSize())
 	buf = appendDiagnostics(buf, f.Errors, f.Warnings)
 	sections := [...][]byte{packed.Bytes(f.nodes), packed.Bytes(f.extra), packed.Bytes(f.docs)}
-	h.body = crc32.Checksum(buf[headerSize:], cache.Castagnoli)
+	h.body = cache.Checksum(buf[headerSize:])
 	for _, section := range sections {
-		h.body = crc32.Update(h.body, cache.Castagnoli, section)
+		h.body = cache.Update(h.body, section)
 	}
 	h.sum = h.checksum()
 	copy(buf, h.bytes())
@@ -153,7 +152,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 	if err := cache.ReadFull(r, block); err != nil {
 		return nil, errors.Join(fmt.Errorf(errDecodingTree, h.nodes, err), f.Close())
 	}
-	if crc32.Update(crc32.Checksum(diags, cache.Castagnoli), cache.Castagnoli, block) != h.body {
+	if cache.Update(cache.Checksum(diags), block) != h.body {
 		return nil, errors.Join(cache.ErrBodyChecksum, f.Close())
 	}
 	f.Errors, f.Warnings = decodeDiagnostics(diags, int(h.errors), int(h.warnings))

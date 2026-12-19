@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"runtime/debug"
 	"strings"
+	"sync"
 	"unsafe"
 
 	"github.com/stubbedev/php-parser-go/lexer"
@@ -33,7 +34,11 @@ var (
 	ErrBodyChecksum = fmt.Errorf(errBodyChecksum, ErrCorrupt)
 )
 
-var Castagnoli = crc32.MakeTable(crc32.Castagnoli)
+var castagnoli = sync.OnceValue(func() *crc32.Table { return crc32.MakeTable(crc32.Castagnoli) })
+
+func Checksum(b []byte) uint32 { return crc32.Checksum(b, castagnoli()) }
+
+func Update(crc uint32, b []byte) uint32 { return crc32.Update(crc, castagnoli(), b) }
 
 type Source struct {
 	Text    string
@@ -99,7 +104,7 @@ func (h *Header) Check(f Format, src Source, intact func() bool) error {
 //nolint:gosec // The checksums only read the source.
 func SourceHash(src string) uint64 {
 	b := unsafe.Slice(unsafe.StringData(src), len(src))
-	return uint64(crc32.Checksum(b, Castagnoli))<<32 | uint64(crc32.ChecksumIEEE(b))
+	return uint64(Checksum(b))<<32 | uint64(crc32.ChecksumIEEE(b))
 }
 
 func ReadFull(r io.Reader, buf []byte) error {

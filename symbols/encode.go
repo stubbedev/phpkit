@@ -2,7 +2,6 @@ package symbols
 
 import (
 	"fmt"
-	"hash/crc32"
 	"io"
 	"reflect"
 	"sync"
@@ -64,7 +63,7 @@ type header struct {
 func (h *header) bytes() []byte { return packed.Of(h) }
 
 func (h *header) checksum() uint32 {
-	return crc32.Checksum(h.bytes()[:headerSummed], cache.Castagnoli)
+	return cache.Checksum(h.bytes()[:headerSummed])
 }
 
 func (h *header) intact() bool { return h.sum == h.checksum() }
@@ -137,7 +136,7 @@ func (t *Table) Encode(w io.Writer, src string) error {
 	parts := records.sections()
 	sections := append(parts[:], packed.TextBytes(t.text))
 	for _, s := range sections {
-		h.body = crc32.Update(h.body, cache.Castagnoli, s)
+		h.body = cache.Update(h.body, s)
 	}
 	h.sum = h.checksum()
 	if _, err := w.Write(h.bytes()); err != nil {
@@ -163,7 +162,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*T
 	if err := cache.ReadFull(r, body); err != nil {
 		return nil, fmt.Errorf(errDecodingBody, len(body), err)
 	}
-	if crc32.Checksum(body, cache.Castagnoli) != h.body {
+	if cache.Checksum(body) != h.body {
 		return nil, cache.ErrBodyChecksum
 	}
 	return h.table(body, version, mode), nil
