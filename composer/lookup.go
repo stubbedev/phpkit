@@ -64,7 +64,7 @@ func psr0Path(class string) string {
 }
 
 func (a *Autoload) ClassesAt(file string) []string {
-	classes := slices.Clone(a.classesByFile[hostfs.Key(file)])
+	classes := slices.Clone(a.classesIn(file))
 	slices.Sort(classes)
 	stem, ok := cutExtension(file)
 	if !ok {

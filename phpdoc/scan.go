@@ -83,9 +83,7 @@ func isIdentStart(c byte) bool {
 		c == token.CharUnderscore || c == token.CharBackslash || c >= utf8Start
 }
 
-func isDigit(c byte) bool { return c >= token.CharDigitZero && c <= token.CharDigitNine }
-
-func isIdentPart(c byte) bool { return isIdentStart(c) || isDigit(c) }
+func isIdentPart(c byte) bool { return isIdentStart(c) || token.IsDigit(c) }
 
 func isHorizontalSpace(c byte) bool { return c == token.CharSpace || c == token.CharTab }
 
@@ -152,7 +150,7 @@ func (s *scanner) scan() tokKind {
 		s.at++
 		s.ident()
 		return tokVariable
-	case isDigit(c), c == token.CharMinus && isDigit(s.peekByte(1)):
+	case token.IsDigit(c), c == token.CharMinus && token.IsDigit(s.peekByte(1)):
 		return s.number()
 	case c == token.CharSingleQuote || c == token.CharDoubleQuote:
 		s.quoted(c)
@@ -194,7 +192,7 @@ func (s *scanner) number() tokKind {
 		c := s.src[s.at]
 		switch {
 		case isIdentPart(c) && c != token.CharBackslash:
-		case c == token.CharDot && isDigit(s.peekByte(1)):
+		case c == token.CharDot && token.IsDigit(s.peekByte(1)):
 			kind = tokFloat
 		default:
 			return kind

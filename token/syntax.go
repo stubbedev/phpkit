@@ -87,6 +87,7 @@ const (
 	TextPathSeparator          = "/"
 	TextCurrentDir             = "."
 	TextParentDir              = ".."
+	TextParentDirPrefix        = TextParentDir + TextPathSeparator
 	TextSourceExtension        = ".php"
 	TextHaltCompiler           = "__halt_compiler"
 	TextDie                    = "die"

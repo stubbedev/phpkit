@@ -119,9 +119,18 @@ func arrayKey(k Value) Value {
 }
 
 func canonicalInt(s string) (int64, bool) {
-	n, err := strconv.ParseInt(s, decimal, 64)
-	if err != nil || strconv.FormatInt(n, decimal) != s {
+	digits := s
+	if digits != token.TextNone && digits[0] == token.CharMinus {
+		digits = digits[1:]
+	}
+	if digits == token.TextNone || (digits[0] == token.CharDigitZero && len(s) > 1) {
 		return 0, false
 	}
-	return n, true
+	for i := range len(digits) {
+		if !token.IsDigit(digits[i]) {
+			return 0, false
+		}
+	}
+	n, err := strconv.ParseInt(s, decimal, 64)
+	return n, err == nil
 }

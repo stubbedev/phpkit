@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -91,7 +92,7 @@ func (g generated) array(file string) (consteval.Value, error) {
 
 func (g generated) path(v consteval.Value) (string, bool) {
 	if p, ok := v.Path(); ok {
-		return filepath.Join(g.dir, p), true
+		return joinClean(g.dir, p), true
 	}
 	if s, ok := v.Text(); ok && isAbsolute(s) {
 		return resolve(g.dir, s), true
@@ -128,7 +129,9 @@ func (g generated) classMap(a *Autoload) error {
 	if err != nil {
 		return err
 	}
-	for _, item := range m.Items() {
+	items := m.Items()
+	a.classMap = make(map[string]string, len(items))
+	for _, item := range items {
 		class, ok := item.Key.Text()
 		file, isPath := g.path(item.Value)
 		if !ok || !isPath {
@@ -193,4 +196,20 @@ func (g generated) authoritative() (bool, error) {
 		return nil
 	})
 	return found, err
+}
+
+func joinClean(dir, rel string) string {
+	for strings.HasPrefix(rel, token.TextParentDirPrefix) {
+		dir, rel = filepath.Dir(dir), rel[len(token.TextParentDirPrefix):]
+	}
+	switch rel {
+	case token.TextCurrentDir:
+		return dir
+	case token.TextParentDir:
+		return filepath.Dir(dir)
+	}
+	if os.IsPathSeparator(dir[len(dir)-1]) {
+		return dir + filepath.FromSlash(rel)
+	}
+	return dir + string(filepath.Separator) + filepath.FromSlash(rel)
 }

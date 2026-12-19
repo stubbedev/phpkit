@@ -45,6 +45,7 @@
 `return PHP_EOL;` `parts constant "PHP_EOL"`
 `return f();` unknown
 `return ['a' => 1, 'b', 5 => 'c', 'd', '7' => 'e', 'a' => 2, '07' => 'f', true => 'g', null => 'h'];` `["a" => 2, 0 => "b", 5 => "c", 6 => "d", 7 => "e", "07" => "f", 1 => "g", "" => "h"]`
+`return ['0' => 'a', '-0' => 'b', '-5' => 'c', '-' => 'd', '9223372036854775808' => 'e', 'A\\B' => 'f'];` `[0 => "a", "-0" => "b", -5 => "c", "-" => "d", "9223372036854775808" => "e", "A\\B" => "f"]`
 `return array(array());` `[0 => []]`
 `return [...$x];` unknown
 `return [&$x];` unknown

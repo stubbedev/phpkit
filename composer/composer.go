@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/lexer"
@@ -70,6 +71,7 @@ type Autoload struct {
 	psr0Fallback  []string
 	classMap      map[string]string
 	classesByFile map[string][]string
+	indexFiles    sync.Once
 	classPaths    []string
 	files         []string
 	includePaths  []string
@@ -146,7 +148,7 @@ func Load(host Host, dir string) (*Autoload, error) {
 	}
 	a := &Autoload{
 		dir: root, vendorDir: l.setting(vendor, root), extra: m.Extra,
-		psr4At: map[string]int{}, classMap: map[string]string{}, classesByFile: map[string][]string{},
+		psr4At: map[string]int{}, classMap: map[string]string{},
 	}
 	switch err := a.readGenerated(host.FS, filepath.Join(a.vendorDir, generatedDir)); {
 	case errors.Is(err, errNotGenerated):
@@ -212,6 +214,10 @@ func (a *Autoload) AddClassMap(class, file string) error {
 }
 
 func (a *Autoload) mapClass(class, file string) {
+	if a.classesByFile == nil {
+		a.classMap[class] = file
+		return
+	}
 	if old, ok := a.classMap[class]; ok {
 		key := hostfs.Key(old)
 		a.classesByFile[key] = slices.DeleteFunc(a.classesByFile[key], func(c string) bool { return c == class })
@@ -219,6 +225,18 @@ func (a *Autoload) mapClass(class, file string) {
 	a.classMap[class] = file
 	key := hostfs.Key(file)
 	a.classesByFile[key] = append(a.classesByFile[key], class)
+}
+
+func (a *Autoload) classesIn(file string) []string {
+	a.indexFiles.Do(func() {
+		byFile := make(map[string][]string, len(a.classMap))
+		for class, file := range a.classMap {
+			key := hostfs.Key(file)
+			byFile[key] = append(byFile[key], class)
+		}
+		a.classesByFile = byFile
+	})
+	return a.classesByFile[hostfs.Key(file)]
 }
 
 func (a *Autoload) addPSR4(prefix string, dirs []string) {

@@ -2,6 +2,8 @@ package token
 
 import "cmp"
 
+func IsDigit(c byte) bool { return c >= CharDigitZero && c <= CharDigitNine }
+
 func AppendLowerASCII[S ~string | ~[]byte](dst []byte, s S) []byte {
 	start := len(dst)
 	dst = append(dst, s...)
