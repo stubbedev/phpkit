@@ -1,0 +1,9 @@
+# A symbol kind, two names, the lookup key of the first and whether the two name the same symbol.
+class `Foo\Bar` `foo\bar` `foo\bar` true
+function `Foo\strlen` `FOO\STRLEN` `foo\strlen` true
+constant `Foo\BAR` `foo\BAR` `foo\BAR` true
+constant `Foo\BAR` `Foo\bar` `foo\BAR` false
+constant `BAR` `bar` `BAR` false
+constant `TRUE` `true` `true` true
+constant `Null` `NULL` `null` true
+constant `Foo\TRUE` `foo\true` `foo\TRUE` false

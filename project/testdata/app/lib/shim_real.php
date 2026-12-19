@@ -1,0 +1,1 @@
+<?php function shim_fn() {} class ShimClass {}

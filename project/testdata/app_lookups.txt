@@ -17,3 +17,5 @@
 "constant namespace folds" const app\Version helpers.php
 "constant name does not" const App\VERSION none
 "global constant" const POLY polyfill.php
+"guarded function yields" function shim_fn lib/shim_real.php
+"guarded class yields" class ShimClass lib/shim_real.php

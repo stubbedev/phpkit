@@ -1,0 +1,41 @@
+---
+# comment
+plain: value # trailing
+quoted: 'it''s'
+double: "a \"b\" \\c"
+empty:
+tilde: ~
+tagged: !php/const FOO
+literal: |
+  line one
+  line two
+folded: >
+  folded
+after: 1
+flow_seq: [a, 'b', "c", [d, e]]
+flow_map: { class: Foo\Bar, arguments: ['@x', '%y%'], nested: { k: v } }
+multi: [
+    one,
+    two
+  ]
+broken: { a b }
+seq:
+  - one
+  - 'two'
+  -
+    nested: map
+  - key: value
+    other: thing
+  - - inner
+    - list
+  - [x, y]
+map:
+  deep:
+    deeper: yes
+  sibling: no
+ odd: indent
+	tab: x
+"quoted key": 1
+'single key': 2
+url: http://example.com
+time: 12:30

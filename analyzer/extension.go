@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
@@ -34,6 +35,7 @@ type Call struct {
 	from     *Analyzer
 	at       ast.Span
 	args     []argument
+	scope    *scope
 }
 
 const (
@@ -44,18 +46,61 @@ const (
 const errUnformatted = "analyzer: %s is not a registered code and cannot be reported by an extension"
 
 func (c Call) Report(code Code, arg int, values ...any) {
-	if codeTable[code].shape != shapeFormatted {
-		panic(fmt.Sprintf(errUnformatted, code))
-	}
-	a := c.from
-	if a.quiet > 0 || !a.enabled.has(code) {
-		return
-	}
 	at := c.at
 	if arg != WholeCall {
 		at = c.args[arg].span
 	}
+	c.from.reportFormatted(code, at, values)
+}
+
+func (c Call) Span() ast.Span { return c.at }
+
+func (c Call) File() Input { return c.from.input() }
+
+func (c Call) Guarded(g Guard) bool {
+	var buf [foldBuffer]byte
+	return c.scope.has(appendGuardKey(buf[:0], g))
+}
+
+func (a *Analyzer) reportFormatted(code Code, at ast.Span, values []any) {
+	if codeTable[code].shape != shapeFormatted {
+		panic(fmt.Sprintf(errUnformatted, code))
+	}
+	if a.quiet > 0 || !a.enabled.has(code) {
+		return
+	}
 	a.report(Issue{Code: code, Span: at, name: fmt.Sprintf(codeTable[code].format, values...)})
+}
+
+func (a *Analyzer) input() Input {
+	return Input{Tree: a.tree, Src: a.src.Text, Names: a.src.Names, Scan: a.file}
+}
+
+type DeclarationKind uint8
+
+const (
+	ClassDeclaration DeclarationKind = iota
+	MethodDeclaration
+	FunctionDeclaration
+)
+
+type Declaration struct {
+	Kind   DeclarationKind
+	Class  codex.Class
+	Member codex.Member
+	Node   ast.Node
+	from   *Analyzer
+}
+
+func (d Declaration) Report(code Code, at ast.Span, values ...any) {
+	d.from.reportFormatted(code, at, values)
+}
+
+func (d Declaration) File() Input { return d.from.input() }
+
+type Guard struct {
+	Topic   string
+	Subject string
 }
 
 type Narrowing struct {
@@ -114,6 +159,20 @@ type SelfOutExtension interface {
 	SelfOut(c Call) (types.Type, bool)
 }
 
+type CallCheckExtension interface {
+	Targeted
+	CheckCall(c Call)
+}
+
+type GuardingExtension interface {
+	Targeted
+	Guards(c Call, when codex.AssertKind) []Guard
+}
+
+type DeclarationExtension interface {
+	CheckDeclaration(d Declaration)
+}
+
 type Extensions struct {
 	ReturnTypes   []ReturnTypeExtension
 	Specifiers    []TypeSpecifyingExtension
@@ -124,6 +183,9 @@ type Extensions struct {
 	PropertyTypes []PropertyTypeExtension
 	Globals       []GlobalsExtension
 	Contracts     []ContractExtension
+	Checks        []CallCheckExtension
+	Guards        []GuardingExtension
+	Declarations  []DeclarationExtension
 }
 
 type hooked[E any] struct {
@@ -187,28 +249,46 @@ func (t *targets[E]) appendCalled(out []E, kind CallKind, k codex.Class, lower [
 	return t.appendMatching(out, k, lower)
 }
 
+type numbered struct {
+	CallCheckExtension
+	n int
+}
+
 type hooks struct {
 	returns       targets[ReturnTypeExtension]
 	specifiers    targets[TypeSpecifyingExtension]
+	guards        targets[GuardingExtension]
 	closures      targets[ClosureThisExtension]
 	selfOuts      targets[SelfOutExtension]
+	checks        targets[numbered]
 	methods       []MethodsExtension
 	properties    []PropertiesExtension
 	propertyTypes []PropertyTypeExtension
 	globals       []GlobalsExtension
 	contracts     []ContractExtension
+	declarations  []DeclarationExtension
 	lower         []byte
 	matched       []ReturnTypeExtension
 	noted         []TypeSpecifyingExtension
+	guarding      []GuardingExtension
 	bound         []ClosureThisExtension
 	outs          []SelfOutExtension
+	checking      []numbered
+	ran           []int
+	ranFrom       int
 	names         []string
 }
 
 func newHooks(e Extensions) hooks {
+	checks := make([]numbered, len(e.Checks))
+	for i, c := range e.Checks {
+		checks[i] = numbered{c, i}
+	}
 	return hooks{
-		returns: prepare(e.ReturnTypes), specifiers: prepare(e.Specifiers), closures: prepare(e.ClosureThis), selfOuts: prepare(e.SelfOuts),
+		returns: prepare(e.ReturnTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
+		selfOuts: prepare(e.SelfOuts), checks: prepare(checks),
 		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,
+		declarations: e.Declarations,
 	}
 }
 
@@ -225,8 +305,53 @@ func (a *Analyzer) hookCall(c Call, args []argument, at ast.Span) Call {
 		h.names = append(h.names, arg.name)
 	}
 	c.Args, c.Names = a.typeBuf[typed:len(a.typeBuf):len(a.typeBuf)], h.names[named:len(h.names):len(h.names)]
-	c.Arena, c.Caller, c.from, c.at, c.args = a.arena, a.caller(), a, at, args
+	c.Arena, c.Caller, c.from, c.at, c.args, c.scope = a.arena, a.caller(), a, at, args, a.callScope
 	return c
+}
+
+type callFrame struct {
+	scope *scope
+	ran   int
+}
+
+func (a *Analyzer) enterCall(s *scope) callFrame {
+	outer := callFrame{a.callScope, a.hooks.ranFrom}
+	a.callScope, a.hooks.ranFrom = s, len(a.hooks.ran)
+	return outer
+}
+
+func (a *Analyzer) leaveCall(outer callFrame) {
+	a.hooks.ran = a.hooks.ran[:a.hooks.ranFrom]
+	a.callScope, a.hooks.ranFrom = outer.scope, outer.ran
+}
+
+func (a *Analyzer) checkCall(c Call, k codex.Class, args []argument, at ast.Span) {
+	h := &a.hooks
+	if a.quiet > 0 || !h.checks.hooked(c.Kind) {
+		return
+	}
+	mark := len(h.checking)
+	defer func() { h.checking = h.checking[:mark] }()
+	h.checking = h.checks.appendCalled(h.checking, c.Kind, k, h.lowered(c.Callee.Name))
+	if len(h.checking) == mark {
+		return
+	}
+	c = a.hookCall(c, args, at)
+	defer a.dropCall(c)
+	for _, e := range h.checking[mark:] {
+		if slices.Contains(h.ran[h.ranFrom:], e.n) {
+			continue
+		}
+		h.ran = append(h.ran, e.n)
+		e.CheckCall(c)
+	}
+}
+
+func (a *Analyzer) checkDeclaration(d Declaration) {
+	d.from = a
+	for _, e := range a.hooks.declarations {
+		e.CheckDeclaration(d)
+	}
 }
 
 func (a *Analyzer) dropCall(c Call) {

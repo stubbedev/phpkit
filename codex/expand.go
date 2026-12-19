@@ -36,7 +36,7 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, depth int) (typ
 	case types.KindAlias:
 		return c.alias(atom.Class(), atom.Name())
 	case types.KindClassConst:
-		return c.classConst(dst, atom.Class(), atom.Name())
+		return c.classConst(dst, atom)
 	case types.KindOperator:
 		return c.operator(dst, atom, depth)
 	case types.KindNamed:
@@ -53,18 +53,16 @@ func (c *Codebase) namedConstant(atom types.Type) (types.Type, bool) {
 	if _, ok := c.index.Class(name); ok {
 		return types.Type{}, false
 	}
-	k, ok := c.namespacedConstant(name)
-	if !ok || k.Type().IsNil() {
-		return types.Type{}, false
-	}
-	return k.Type(), true
+	return c.constantType(name, lexer.LastSegment(name))
 }
 
-func (c *Codebase) namespacedConstant(name string) (Constant, bool) {
-	if k, ok := c.Constant(name); ok {
-		return k, true
+func (c *Codebase) constantType(candidates ...string) (types.Type, bool) {
+	for _, name := range candidates {
+		if k, ok := c.Constant(name); ok {
+			return k.Type(), !k.Type().IsNil()
+		}
 	}
-	return c.Constant(lexer.LastSegment(name))
+	return types.Type{}, false
 }
 
 func constantShaped(name string) bool {
@@ -102,13 +100,14 @@ func matches(pattern, name string) bool {
 	return len(name) >= len(before)+len(after) && strings.HasPrefix(name, before) && strings.HasSuffix(name, after)
 }
 
-func (c *Codebase) classConst(dst *types.Arena, class, pattern string) (types.Type, bool) {
-	if class == token.TextNone {
-		k, ok := c.namespacedConstant(pattern)
-		if !ok || k.Type().IsNil() {
-			return types.Type{}, false
-		}
-		return k.Type(), true
+func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bool) {
+	class, pattern := atom.Class(), atom.Name()
+	switch {
+	case class != token.TextNone:
+	case atom.Fallback():
+		return c.constantType(pattern, lexer.LastSegment(pattern))
+	default:
+		return c.constantType(pattern)
 	}
 	k, ok := c.Class(class)
 	if !ok {

@@ -87,6 +87,7 @@ type builder struct {
 
 type guard struct {
 	body ast.Span
+	sym  names.Symbol
 	name string
 }
 
@@ -208,8 +209,9 @@ func (b *builder) runs(n ast.Node) {
 	case ast.KindIf:
 		i := ast.Narrow[ast.If](n)
 		b.guardWhenUndefined(i.Cond(), i.Then().Span())
-		if name, ok := b.definedName(i.Cond()); ok && !i.Else().IsNil() {
-			b.guards = append(b.guards, guard{i.Else().Span(), name})
+		if g, ok := b.checked(i.Cond()); ok && !i.Else().IsNil() {
+			g.body = i.Else().Span()
+			b.guards = append(b.guards, g)
 		}
 	case ast.KindElseIf:
 		e := ast.Narrow[ast.ElseIf](n)
@@ -220,8 +222,9 @@ func (b *builder) runs(n ast.Node) {
 		case token.BooleanAnd, token.And:
 			b.guardWhenUndefined(bin.Left(), bin.Right().Span())
 		case token.BooleanOr, token.Or:
-			if name, ok := b.definedName(bin.Left()); ok {
-				b.guards = append(b.guards, guard{bin.Right().Span(), name})
+			if g, ok := b.checked(bin.Left()); ok {
+				g.body = bin.Right().Span()
+				b.guards = append(b.guards, g)
 			}
 		}
 	}
@@ -231,8 +234,9 @@ func (b *builder) guardWhenUndefined(cond ast.Expr, body ast.Span) {
 	switch cond.Kind() {
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](cond.Node())
-		if name, ok := b.definedName(u.Operand()); ok && u.Op() == token.Bang {
-			b.guards = append(b.guards, guard{body, name})
+		if g, ok := b.checked(u.Operand()); ok && u.Op() == token.Bang {
+			g.body = body
+			b.guards = append(b.guards, g)
 		}
 	case ast.KindBinary:
 		bin := ast.Narrow[ast.Binary](cond.Node())
@@ -243,21 +247,27 @@ func (b *builder) guardWhenUndefined(cond ast.Expr, body ast.Span) {
 	}
 }
 
-func (b *builder) definedName(e ast.Expr) (string, bool) {
+func (b *builder) checked(e ast.Expr) (guard, bool) {
 	c, ok := ast.As[ast.Call](e)
 	if !ok || c.Args().Args().Len() == 0 {
-		return token.TextNone, false
+		return guard{}, false
 	}
-	if name, ok := b.callee(c); !ok || !strings.EqualFold(name, token.TextDefined) {
-		return token.TextNone, false
+	callee, ok := b.callee(c)
+	if !ok {
+		return guard{}, false
 	}
-	return b.nameArg(c, 0)
+	sym, ok := ExistenceCheck(callee)
+	if !ok {
+		return guard{}, false
+	}
+	name, ok := b.nameArg(c, 0)
+	return guard{sym: sym, name: name}, ok
 }
 
-func (b *builder) guarded(at ast.Span, name string) bool {
+func (b *builder) guarded(at ast.Span, sym names.Symbol, name string) bool {
 	found := false
 	b.guards = slices.DeleteFunc(b.guards, func(g guard) bool {
-		found = found || g.body.Start <= at.Start && at.End <= g.body.End && g.name == name
+		found = found || g.body.Start <= at.Start && at.End <= g.body.End && g.sym == sym && names.SameName(sym, g.name, name)
 		return g.body.End <= at.Start
 	})
 	return found
@@ -296,8 +306,12 @@ func (b *builder) class(p ClassDecl) {
 	if p.Name.IsNil() {
 		return
 	}
-	r := classRecord{kind: p.Kind, name: b.internString(names.NameOf(b.names, p.Name, b.src)), span: p.Span, nameSpan: p.Name.Span(), doc: p.Doc, backing: b.typeText(p.Backing)}
+	name := names.NameOf(b.names, p.Name, b.src)
+	r := classRecord{kind: p.Kind, name: b.internString(name), span: p.Span, nameSpan: p.Name.Span(), doc: p.Doc, backing: b.typeText(p.Backing)}
 	_, _, r.flags = Modifiers(p.Modifiers)
+	if b.guarded(p.Span, names.Class, name) {
+		r.flags |= Guarded
+	}
 	first := len(b.t.names)
 	b.addName(p.Parent)
 	b.nameList(p.Extends)
@@ -458,13 +472,17 @@ func (b *builder) function(f ast.FunctionDecl) {
 	if f.Name().IsNil() {
 		return
 	}
+	name := names.NameOf(b.names, f.Name(), b.src)
 	var flags Flags
 	if f.ByRef() {
 		flags |= ByRef
 	}
+	if b.guarded(f.Span(), names.Function, name) {
+		flags |= Guarded
+	}
 	params := b.params(f.Params())
 	b.t.functions = append(packed.Reserve(b.t.functions, 1), functionRecord{
-		name: b.internString(names.NameOf(b.names, f.Name(), b.src)), typ: b.typeText(f.ReturnType()), params: params,
+		name: b.internString(name), typ: b.typeText(f.ReturnType()), params: params,
 		span: f.Span(), nameSpan: f.Name().Span(), doc: f.Doc(), flags: flags,
 	})
 }
@@ -516,7 +534,7 @@ func (b *builder) define(c ast.Call) {
 	}
 	args := c.Args().Args()
 	var flags Flags
-	if b.guarded(c.Span(), name) {
+	if b.guarded(c.Span(), names.Constant, name) {
 		flags |= Guarded
 	}
 	b.t.constants = append(packed.Reserve(b.t.constants, 1), constantRecord{

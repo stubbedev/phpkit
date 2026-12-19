@@ -99,7 +99,12 @@ func (s *scanner) constFetch(fetch ast.ConstFetch) types.Type {
 	if t, ok := KeywordConstant(s.arena, text); ok {
 		return t
 	}
-	if r, ok := s.names.Lookup(fetch.Name().ID()); ok {
+	r, ok := s.names.Lookup(fetch.Name().ID())
+	switch {
+	case !ok:
+	case r.Fallback:
+		return s.arena.FallbackConstant(r.Name)
+	default:
 		return s.arena.ClassConst(token.TextNone, r.Name)
 	}
 	return s.arena.ClassConst(token.TextNone, text)

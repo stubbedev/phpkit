@@ -91,6 +91,12 @@ function make(string $class, int $times = 1 << 2): object
 const VERSION = '1.' . '2', DEBUG = false;
 
 define('App\ROOT', __DIR__ . '/root');
+define(__NAMESPACE__ . '\HOME', 'home');
+$prefix = 'App\LEVEL_';
+define($prefix . 'LOW', 1);
+foreach (['ONE' => 1, 'TWO' => 2] as $name => $value) {
+    define(__NAMESPACE__ . '\\' . $name, $value);
+}
 
 /** @var non-empty-list<int> */
 const PRIMES = [2, 3, 5];

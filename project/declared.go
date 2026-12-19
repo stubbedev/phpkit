@@ -3,9 +3,8 @@ package project
 import (
 	"hash/maphash"
 
-	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
 )
 
 type Decl[S any] struct {
@@ -15,33 +14,7 @@ type Decl[S any] struct {
 
 type named interface{ Name() string }
 
-type keyFold uint8
-
-const (
-	foldName keyFold = iota
-	foldNamespace
-)
-
 const keyBuffer = 256
-
-func (k keyFold) foldedLength(name string) int {
-	if k == foldNamespace {
-		return len(name) - len(lexer.LastSegment(name))
-	}
-	return len(name)
-}
-
-func (k keyFold) appendKey(dst []byte, name string) []byte {
-	upTo := k.foldedLength(name)
-	return append(token.AppendLowerASCII(dst, name[:upTo]), name[upTo:]...)
-}
-
-func (k keyFold) key(name string) string { return string(k.appendKey(nil, name)) }
-
-func (k keyFold) equal(a, b string) bool {
-	upTo := k.foldedLength(a)
-	return len(a) == len(b) && upTo == k.foldedLength(b) && token.EqualFoldASCII(a[:upTo], b[:upTo]) && a[upTo:] == b[upTo:]
-}
 
 type fileID uint32
 
@@ -56,7 +29,7 @@ type declEntry struct {
 }
 
 type declared[S named] struct {
-	fold    keyFold
+	sym     names.Symbol
 	seed    maphash.Seed
 	count   func(*symbols.Table) uint32
 	symbol  func(*symbols.Table, uint32) S
@@ -65,8 +38,8 @@ type declared[S named] struct {
 	free    entryRef
 }
 
-func newDeclared[S named](fold keyFold, seed maphash.Seed, count func(*symbols.Table) uint32, symbol func(*symbols.Table, uint32) S) declared[S] {
-	return declared[S]{fold: fold, seed: seed, count: count, symbol: symbol, heads: map[uint64]entryRef{}}
+func newDeclared[S named](sym names.Symbol, seed maphash.Seed, count func(*symbols.Table) uint32, symbol func(*symbols.Table, uint32) S) declared[S] {
+	return declared[S]{sym: sym, seed: seed, count: count, symbol: symbol, heads: map[uint64]entryRef{}}
 }
 
 func (d *declared[S]) addAll(files []indexed, file fileID) {
@@ -85,7 +58,7 @@ func (d *declared[S]) removeAll(files []indexed, file fileID) {
 
 func (d *declared[S]) hash(name string) uint64 {
 	var buf [keyBuffer]byte
-	return maphash.Bytes(d.seed, d.fold.appendKey(buf[:0], name))
+	return maphash.Bytes(d.seed, names.AppendKey(buf[:0], d.sym, name))
 }
 
 func (d *declared[S]) entry(r entryRef) *declEntry { return &d.entries[r-1] }
@@ -145,7 +118,7 @@ func (d *declared[S]) appendMatches(dst []Decl[S], files []indexed, name string)
 	for r := d.heads[d.hash(name)]; r != endOfList; r = d.entry(r).next {
 		e := d.entry(r)
 		f := files[e.file]
-		if s := d.symbol(f.table, e.symbol); d.fold.equal(s.Name(), name) {
+		if s := d.symbol(f.table, e.symbol); names.SameName(d.sym, s.Name(), name) {
 			dst = append(dst, Decl[S]{f.path, s})
 		}
 	}

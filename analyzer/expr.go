@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -46,6 +47,13 @@ func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	return t
 }
 
+func (a *Analyzer) magicConst(k token.Kind) types.Type {
+	if k == token.ClassConst && a.fn.inClass && a.fn.class.Decl().Kind() != symbols.Trait {
+		return a.arena.ClassStringLit(a.fn.class.Name())
+	}
+	return codex.MagicConstType(a.arena, k)
+}
+
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	ar := a.arena
 	switch e.Kind() {
@@ -55,7 +63,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.interpolated(ast.Narrow[ast.InterpolatedString](e).Parts(), s)
 		return ar.String(0)
 	case ast.KindMagicConst:
-		return codex.MagicConstType(ar, ast.Narrow[ast.MagicConst](e).Token())
+		return a.magicConst(ast.Narrow[ast.MagicConst](e).Token())
 	case ast.KindVariable:
 		return a.variable(ast.Narrow[ast.Variable](e), s)
 	case ast.KindVariableVariable:

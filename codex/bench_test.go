@@ -24,10 +24,11 @@ func BenchmarkScanBuiltins(b *testing.B) {
 	}
 	defer tree.Close()
 	resolved := names.Resolve(tree, src)
+	table := symbols.Build(tree, src, resolved)
 	b.SetBytes(int64(len(src)))
 	b.ReportAllocs()
 	for b.Loop() {
-		codex.Scan(tree, src, resolved)
+		codex.Scan(tree, src, resolved, table)
 	}
 }
 

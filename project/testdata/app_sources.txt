@@ -4,6 +4,8 @@ helpers.php
 lib/conditional.php
 lib/inc.php
 lib/one.php
+lib/shim_guarded.php
+lib/shim_real.php
 lib/sibling.php
 lib/two.php
 polyfill.php

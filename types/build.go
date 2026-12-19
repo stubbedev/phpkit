@@ -171,6 +171,12 @@ func (a *Arena) ClassConst(class, pattern string) Type {
 	return a.add(a.pair(KindClassConst, class, pattern))
 }
 
+func (a *Arena) FallbackConstant(name string) Type {
+	n := a.pair(KindClassConst, token.TextNone, name)
+	n.flags = flagFallback
+	return a.add(n)
+}
+
 func (a *Arena) Alias(class, name string) Type { return a.add(a.pair(KindAlias, class, name)) }
 
 func (a *Arena) Template(name, owner string, bound Type) Type {

@@ -169,8 +169,9 @@ func scanInto(index *project.Index, cb *codex.Codebase, path, src string) (*code
 	var f *codex.File
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		resolved := names.Resolve(tree, src)
-		index.Set(path, symbols.Build(tree, src, resolved))
-		f = codex.Scan(tree, src, resolved)
+		table := symbols.Build(tree, src, resolved)
+		index.Set(path, table)
+		f = codex.Scan(tree, src, resolved, table)
 		cb.Set(path, f)
 	})
 	return f, err

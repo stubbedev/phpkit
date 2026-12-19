@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -23,6 +24,9 @@ const (
 	classAllocRuns  = 100
 	errClassAllocs  = "Class(%s, %d) allocates %v times, want at most %d"
 	namespaceCases  = "namespace_at.txt"
+	keyCases        = "keys.txt"
+	errKey          = "%s %q: key %q, want %q"
+	errSameName     = "SameName(%s, %q, %q) = %t, want %t"
 	resolveTag      = "resolve"
 	wantTag         = "want"
 	symbolClass     = "class"
@@ -123,6 +127,25 @@ func TestClassResolvesWhereItIsWritten(t *testing.T) {
 		}
 		if got := testing.AllocsPerRun(classAllocRuns, func() { table.Class(name, at) }); got > float64(allocs) {
 			t.Errorf(errClassAllocs, name, at, got, allocs)
+		}
+	}
+}
+
+func TestKeys(t *testing.T) {
+	symbols := map[string]names.Symbol{}
+	for sym, name := range symbolNames {
+		symbols[name] = names.Symbol(sym)
+	}
+	for _, c := range casefile.Fixed(t, keyCases, 5) {
+		sym, x, y, key, same := symbols[c[0]], c[1], c[2], c[3], c[4] == strconv.FormatBool(true)
+		if got := names.Key(sym, x); got != key {
+			t.Errorf(errKey, c[0], x, got, key)
+		}
+		if got := names.SameName(sym, x, y); got != same {
+			t.Errorf(errSameName, c[0], x, y, got, same)
+		}
+		if got := string(names.AppendKey(nil, sym, y)) == key; got != same {
+			t.Errorf(errSameName, c[0], x, y, got, same)
 		}
 	}
 }

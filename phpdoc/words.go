@@ -43,6 +43,7 @@ const (
 	prefixPHPStan = "phpstan-"
 	prefixPhan    = "phan-"
 
+	TextParamTag      = string(rune(token.CharAt)) + nameParam
 	TextUnion         = string(rune(token.CharVerticalBar))
 	TextIntersection  = string(rune(token.CharAmpersand))
 	TextListSeparator = string(rune(token.CharComma)) + string(rune(token.CharSpace))

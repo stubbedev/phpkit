@@ -50,4 +50,8 @@ function App\wide public/public [] doc= origin=0 native=App\A|App\B|App\C|App\D|
 const App\VERSION value='1.2' doc-type=-
 const App\DEBUG value=false doc-type=-
 const App\ROOT value=non-empty-string doc-type=-
+const App\HOME value='home' doc-type=-
+const App\LEVEL_LOW value=1 doc-type=-
+const App\ONE value=- doc-type=-
+const App\TWO value=- doc-type=-
 const App\PRIMES value=list{0: 2, 1: 3, 2: 5} doc-type=non-empty-list<int>

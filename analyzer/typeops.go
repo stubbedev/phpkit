@@ -307,8 +307,60 @@ func (a *Analyzer) callableName(t types.Type) bool {
 		return ok
 	case types.KindString:
 		return true
+	case types.KindShape:
+		return a.callableArray(t)
 	}
 	return false
+}
+
+const (
+	callableTarget = iota
+	callableMethod
+	callableArrayLen
+)
+
+func (a *Analyzer) callableArray(shape types.Type) bool {
+	if shape.Len() != callableArrayLen || shape.Unsealed() {
+		return false
+	}
+	var parts [callableArrayLen]types.Type
+	for item := range shape.Elems() {
+		key := item.Key()
+		if item.Optional() || key.Kind() != types.KindIntLit || key.IntValue() < callableTarget || key.IntValue() > callableMethod {
+			return false
+		}
+		parts[key.IntValue()] = item.Value()
+	}
+	method := parts[callableMethod]
+	if method.Kind() != types.KindStringLit {
+		return false
+	}
+	kind, class, ok := callTarget(parts[callableTarget])
+	if !ok {
+		return false
+	}
+	k, ok := a.cb.Class(class)
+	if !ok {
+		return false
+	}
+	look, ok := k.Method(method.Literal())
+	if !ok {
+		_, magic := k.Method(magicCalls[kind])
+		return magic
+	}
+	return a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility())
+}
+
+func callTarget(t types.Type) (CallKind, string, bool) {
+	switch t.Kind() {
+	case types.KindNamed:
+		return MethodCall, t.Class(), true
+	case types.KindClassStringLit:
+		return StaticCall, t.Class(), true
+	case types.KindStringLit:
+		return StaticCall, t.Literal(), true
+	}
+	return StaticCall, token.TextNone, false
 }
 
 func isConditional(t types.Type) bool { return t.Kind() == types.KindConditional }

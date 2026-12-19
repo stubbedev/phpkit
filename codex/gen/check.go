@@ -32,7 +32,8 @@ func scan(src string) (*codex.File, []ast.Error, error) {
 	var syntax []ast.Error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		syntax = tree.Errors
-		f = codex.Scan(tree, src, names.Resolve(tree, src))
+		resolved := names.Resolve(tree, src)
+		f = codex.Scan(tree, src, resolved, symbols.Build(tree, src, resolved))
 	})
 	return f, syntax, err
 }

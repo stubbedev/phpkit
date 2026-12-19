@@ -1,7 +1,9 @@
 package yaml
 
 import (
+	"slices"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -24,7 +26,6 @@ const (
 	nullMark       = "~"
 	docStart       = "---"
 	space          = " "
-	blank          = " \t"
 	carriageReturn = "\r"
 	escapedQuote   = "''"
 	quoteText      = "'"
@@ -67,28 +68,68 @@ type textLine struct {
 }
 
 type parser struct {
-	lines []textLine
-	at    int
+	rest  string
+	line  textLine
+	more  bool
+	items []Item
+	open  []Item
 }
 
-func Parse(src string) Node {
-	p := parser{lines: make([]textLine, 0, strings.Count(src, token.TextNewline)+1)}
-	for raw := range strings.SplitSeq(src, token.TextNewline) {
+var parsers = sync.Pool{New: func() any { return new(parser) }}
+
+func Read(src string, use func(Node)) {
+	p := parsers.Get().(*parser)
+	use(p.parse(src))
+	p.release()
+	parsers.Put(p)
+}
+
+func (p *parser) release() {
+	clear(p.items)
+	clear(p.open[:cap(p.open)])
+	p.rest, p.line = token.TextNone, textLine{}
+}
+
+func (p *parser) parse(src string) Node {
+	n := strings.Count(src, token.TextNewline) + 1
+	p.items, p.open, p.rest = slices.Grow(p.items[:0], n), slices.Grow(p.open[:0], n), src
+	p.advance()
+	if !p.more {
+		return Node{}
+	}
+	return p.block(p.line.indent)
+}
+
+func (p *parser) advance() {
+	for p.rest != token.TextNone {
+		raw := p.rest
+		if end := strings.IndexByte(raw, token.CharNewline); end >= 0 {
+			raw, p.rest = raw[:end], raw[end+1:]
+		} else {
+			p.rest = token.TextNone
+		}
 		raw = strings.TrimRight(raw, carriageReturn)
 		text := strings.TrimLeft(raw, space)
 		if text == token.TextNone || text[0] == comment || text == docStart {
 			continue
 		}
-		p.lines = append(p.lines, textLine{len(raw) - len(text), raw[len(raw)-len(text):]})
+		p.line, p.more = textLine{len(raw) - len(text), text}, true
+		return
 	}
-	if len(p.lines) == 0 {
-		return Node{}
-	}
-	return p.block(p.lines[0].indent)
+	p.more = false
+}
+
+func (p *parser) push(it Item) { p.open = append(p.open, it) }
+
+func (p *parser) close(kind Kind, from int) Node {
+	start := len(p.items)
+	p.items = append(p.items, p.open[from:]...)
+	p.open = p.open[:from]
+	return Node{Kind: kind, Items: p.items[start:len(p.items):len(p.items)]}
 }
 
 func (p *parser) block(indent int) Node {
-	if p.at < len(p.lines) && isSeqItem(p.lines[p.at].text) {
+	if p.more && isSeqItem(p.line.text) {
 		return p.sequence(indent)
 	}
 	return p.mapping(indent)
@@ -99,88 +140,69 @@ func isSeqItem(text string) bool {
 }
 
 func (p *parser) sequence(indent int) Node {
-	size := p.siblings(indent)
-	n := Node{Kind: Seq, Items: make([]Item, 0, size)}
-	for p.at < len(p.lines) && p.lines[p.at].indent == indent && isSeqItem(p.lines[p.at].text) {
-		line := p.lines[p.at]
-		rest := strings.TrimLeft(line.text[1:], blank)
+	from := len(p.open)
+	for p.more && p.line.indent == indent && isSeqItem(p.line.text) {
+		line := p.line
+		rest := strings.TrimLeft(line.text[1:], token.TextBlanks)
 		if rest == token.TextNone {
-			p.at++
-			n.Items = append(n.Items, Item{Value: p.child(indent)})
+			p.advance()
+			p.push(Item{Value: p.child(indent)})
 			continue
 		}
 		if _, _, keyed := splitKey(rest); !keyed && !isSeqItem(rest) {
-			p.at++
-			n.Items = append(n.Items, Item{Value: p.inline(stripComment(rest), indent)})
+			p.advance()
+			p.push(Item{Value: p.inline(stripComment(rest), indent)})
 			continue
 		}
-		p.lines[p.at] = textLine{indent + len(line.text) - len(rest), rest}
-		n.Items = append(n.Items, Item{Value: p.block(p.lines[p.at].indent)})
+		p.line = textLine{indent + len(line.text) - len(rest), rest}
+		p.push(Item{Value: p.block(p.line.indent)})
 	}
-	return n
+	return p.close(Seq, from)
 }
 
 func (p *parser) mapping(indent int) Node {
-	size := p.siblings(indent)
-	n := Node{Kind: Map, Items: make([]Item, 0, size)}
-	for p.at < len(p.lines) && p.lines[p.at].indent == indent {
-		key, value, ok := splitKey(p.lines[p.at].text)
+	from := len(p.open)
+	for p.more && p.line.indent == indent {
+		key, value, ok := splitKey(p.line.text)
 		if !ok {
-			p.at++
+			p.advance()
 			p.skipDeeper(indent)
 			continue
 		}
-		p.at++
+		p.advance()
 		switch {
 		case value == token.TextNone:
-			n.Items = append(n.Items, Item{Key: key, Value: p.child(indent)})
+			p.push(Item{Key: key, Value: p.child(indent)})
 		case value == literal || value == folded || strings.HasPrefix(value, literal) || strings.HasPrefix(value, folded):
 			p.skipDeeper(indent)
-			n.Items = append(n.Items, Item{Key: key, Value: Node{Kind: Quoted}})
+			p.push(Item{Key: key, Value: Node{Kind: Quoted}})
 		default:
-			n.Items = append(n.Items, Item{Key: key, Value: p.inline(value, indent)})
+			p.push(Item{Key: key, Value: p.inline(value, indent)})
 		}
 	}
-	return n
-}
-
-func (p *parser) siblings(indent int) int {
-	n := 0
-	for _, l := range p.lines[p.at:] {
-		if l.indent < indent {
-			break
-		}
-		if l.indent == indent {
-			n++
-		}
-	}
-	return n
+	return p.close(Map, from)
 }
 
 func (p *parser) child(indent int) Node {
-	if p.at >= len(p.lines) {
-		return Node{}
-	}
-	next := p.lines[p.at]
-	if next.indent > indent || next.indent == indent && isSeqItem(next.text) {
-		return p.block(next.indent)
+	if p.more && (p.line.indent > indent || p.line.indent == indent && isSeqItem(p.line.text)) {
+		return p.block(p.line.indent)
 	}
 	return Node{}
 }
 
 func (p *parser) skipDeeper(indent int) {
-	for p.at < len(p.lines) && p.lines[p.at].indent > indent {
-		p.at++
+	for p.more && p.line.indent > indent {
+		p.advance()
 	}
 }
 
 func (p *parser) inline(value string, indent int) Node {
 	if value[0] == flowSeqOpen || value[0] == flowMapOpen {
-		for !balanced(value) && p.at < len(p.lines) && p.lines[p.at].indent > indent {
-			value += space + p.lines[p.at].text
-			p.at++
+		for !balanced(value) && p.more && p.line.indent > indent {
+			value += space + p.line.text
+			p.advance()
 		}
-		n, _ := flow(value)
+		n, _ := p.flow(value)
 		return n
 	}
 	p.skipDeeper(indent)
@@ -217,8 +239,8 @@ func quotedEnd(s string) int {
 	return len(s) - 1
 }
 
-func flow(s string) (Node, string) {
-	s = strings.TrimLeft(s, blank)
+func (p *parser) flow(s string) (Node, string) {
+	s = strings.TrimLeft(s, token.TextBlanks)
 	if s == token.TextNone {
 		return Node{}, s
 	}
@@ -227,34 +249,36 @@ func flow(s string) (Node, string) {
 		end := flowScalarEnd(s)
 		return scalarNode(strings.TrimSpace(s[:end])), s[end:]
 	}
-	n := Node{Kind: Seq}
+	kind := Seq
 	if open == flowMapOpen {
-		n.Kind = Map
+		kind = Map
 	}
+	from := len(p.open)
 	rest := s[1:]
 	for {
-		rest = strings.TrimLeft(rest, blank)
+		rest = strings.TrimLeft(rest, token.TextBlanks)
 		if rest == token.TextNone {
-			return n, rest
+			return p.close(kind, from), rest
 		}
 		if rest[0] == flowSeqClose || rest[0] == flowMapClose {
-			return n, rest[1:]
+			return p.close(kind, from), rest[1:]
 		}
 		if rest[0] == flowSep {
 			rest = rest[1:]
 			continue
 		}
 		var item Item
-		if n.Kind == Map {
+		if kind == Map {
 			colon := flowScalarEnd(rest)
 			if colon >= len(rest) || rest[colon] != keyEnd {
+				p.open = p.open[:from]
 				return Node{Kind: Opaque}, token.TextNone
 			}
 			item.Key = unquote(strings.TrimSpace(rest[:colon]))
 			rest = rest[colon+1:]
 		}
-		item.Value, rest = flow(rest)
-		n.Items = append(n.Items, item)
+		item.Value, rest = p.flow(rest)
+		p.push(item)
 	}
 }
 
@@ -266,7 +290,7 @@ func flowScalarEnd(s string) int {
 		case flowSep, flowSeqClose, flowMapClose:
 			return i
 		case keyEnd:
-			if i+1 == len(s) || strings.IndexByte(blank, s[i+1]) >= 0 {
+			if i+1 == len(s) || strings.IndexByte(token.TextBlanks, s[i+1]) >= 0 {
 				return i
 			}
 		}
@@ -283,7 +307,7 @@ func splitKey(text string) (string, string, bool) {
 		at = quotedEnd(text) + 1
 	}
 	for i := at; i < len(text); i++ {
-		if text[i] != keyEnd || i+1 < len(text) && strings.IndexByte(blank, text[i+1]) < 0 {
+		if text[i] != keyEnd || i+1 < len(text) && strings.IndexByte(token.TextBlanks, text[i+1]) < 0 {
 			continue
 		}
 		return unquote(strings.TrimSpace(text[:i])), stripComment(strings.TrimSpace(text[i+1:])), true
@@ -302,7 +326,7 @@ func stripComment(value string) string {
 				i += quotedEnd(value)
 			}
 		case comment:
-			if strings.IndexByte(blank, value[i-1]) >= 0 {
+			if strings.IndexByte(token.TextBlanks, value[i-1]) >= 0 {
 				return strings.TrimSpace(value[:i])
 			}
 		}

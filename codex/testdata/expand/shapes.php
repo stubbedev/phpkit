@@ -13,6 +13,8 @@ class Shapes
     const NAME = 'shapes';
     const NAMES = ['a' => 1, 'b' => 2];
     const LIMIT = self::STATUS_ON;
+    const UNQUALIFIED = GLOBAL_LIMIT;
+    const QUALIFIED = \E\GLOBAL_LIMIT;
 
     /** @return Point */
     public function point() {}
@@ -31,6 +33,12 @@ class Shapes
 
     /** @return self::LIMIT */
     public function limit() {}
+
+    /** @return self::UNQUALIFIED */
+    public function unqualified() {}
+
+    /** @return self::QUALIFIED */
+    public function qualified() {}
 
     /** @return Suit::Hearts|Suit::* */
     public function suit() {}

@@ -83,6 +83,7 @@ const (
 	TextIsNotEqualAlternative  = "<>"
 	TextCRLF                   = "\r\n"
 	TextNewline                = string(rune(CharNewline))
+	TextBlanks                 = string(rune(CharSpace)) + string(rune(CharTab))
 	TextPathSeparator          = "/"
 	TextCurrentDir             = "."
 	TextParentDir              = ".."

@@ -141,9 +141,16 @@ A table is walked by index without allocating: `NumClasses`/`ClassAt`,
 `NumMembers`/`MemberAt`, `NumExtends`/`ExtendsAt`,
 `NumImplements`/`ImplementsAt` and `NumTraits`/`TraitAt` on a class, and
 `NumParams`/`ParamAt` on a method or function. Indexes count from 0
-within their owner, and one past the end panics. A `define()` that only
-runs while the constant is undefined, inside `if (!defined('X'))` or
-after `defined('X') ||`, has the `Guarded` flag.
+within their owner, and one past the end panics. A declaration that only
+runs while its name is undefined has the `Guarded` flag: a `define()`
+inside `if (!defined('X'))` or after `defined('X') ||`, a function inside
+`if (!function_exists('f'))` and a class inside `if (!class_exists('C'))`
+(or `interface_exists`, `trait_exists`, `enum_exists`).
+`symbols.ExistenceCheck` names the kind of symbol such a function checks.
+Constant names compare as PHP compares them: the namespace without case,
+the name with case, except `true`, `false` and `null`; `names.Key` and
+`names.SameName` apply that rule, and the same one without case for
+classes and functions, wherever a name is looked up.
 
 ## Projects
 
@@ -157,7 +164,8 @@ else the earliest file in Composer's `files` list, else the declaration
 that runs first from the scripts `SetLoadOrder` names (`index.php` for
 WordPress), following their includes where they occur, else the only
 declaration that runs unconditionally: a `define()` guarded by
-`!defined()` only provides a default. A name made by `class_alias()` leads to the original
+`!defined()`, a function guarded by `!function_exists()` and a class
+guarded by `!class_exists()` only provide a default. A name made by `class_alias()` leads to the original
 class. `ConstantValue` gives the string a constant holds once the files
 it depends on are known. `Includes` and `IncludedBy` follow `require` and
 `include` between files the way PHP resolves them: constants from other
@@ -489,12 +497,23 @@ type of declared properties for a receiver; a `GlobalsExtension` types
 `global $x`; a `ContractExtension` marks functions that implement an
 outside contract, so their unused parameters are not reported; a
 `SelfOutExtension` gives a receiver's type after a call, alongside
-`@phpstan-self-out`. A `Call` carries argument names and the enclosing
-class and function. Plugins register their own issue codes with
-`analyzer.RegisterCode` at package initialization; a hook reports one
-through `Call.Report`, and it follows levels, severities, suppression
-comments and baselines like a built-in code. Without extensions the
-analysis pays nothing for them.
+`@phpstan-self-out`. A `CallCheckExtension` checks the calls it names
+and only reports: every check registered for a callee runs once per call,
+whatever extension types the call and in whichever order they are
+registered. A `GuardingExtension` turns a call in a condition into
+`Guard` facts, such as `$container->has('x')` into a known service
+`x`, which hold where the condition does (in the branch, or after an
+early return on its negation); a hook asks `Call.Guarded(guard)`. A
+`DeclarationExtension` checks each class, method and function the file
+declares, given as a `Declaration` with its kind, codex class or member
+and tree node, and reports through `Declaration.Report` at a span it
+chooses. A `Call` carries argument names, the enclosing class and
+function, `Span()` and `File()`, the `Input` being analysed, so a hook
+can read the source and doc comments around the call. Plugins register
+their own issue codes with `analyzer.RegisterCode` at package
+initialization; a hook reports one through `Call.Report`, and it follows
+levels, severities, suppression comments and baselines like a built-in
+code. Without extensions the analysis pays nothing for them.
 
 A method a class lacks resolves through extensions, then `@mixin`, then
 `__call` or `__callStatic` with their declared return type. Members
@@ -587,7 +606,15 @@ Laravel's `$this->mock()` are `MockInterface&X` from `X::class`, `'A, B'`,
 prophesied class's methods are `MethodProphecy`. webmozart/assert's
 `Assert::*` and beberlei/assert's `Assertion::*` checks, with their
 `nullOr*`, `all*` and `allNullOr*` forms, narrow the asserted value.
-Data providers, `@covers` and `Assert::that()` chains are not checked.
+Like phpstan-phpunit, the data providers a test names with
+`@dataProvider`, `#[DataProvider]` or `#[DataProviderExternal]` are
+checked: a class or method that does not exist
+(`phpunit.dataProviderClass`, `phpunit.dataProviderMethod`), a method
+that is not public (`phpunit.dataProviderPublic`) or, with PHPUnit 10
+and newer, not static (`phpunit.dataProviderStatic`), and a declared
+return type that cannot be iterable (`phpunit-data-provider-return`,
+which PHPStan does not report). `@covers` and `Assert::that()` chains are
+not checked.
 
 `plugins/cakephp` adapts the analyzer to a CakePHP app.
 `cakephp.Discover(fsys, autoload, sources)` reads, once per project and
@@ -650,8 +677,10 @@ and the other core globals as the stubs declare them. Like
 phpstan-wordpress, it reports `add_action` and `add_filter` callbacks
 whose parameters do not fit `$accepted_args` (`HookArguments`,
 `arguments.count`), actions that return a value (`ActionReturn`,
-`return.void`) and filters that return nothing (`FilterReturn`,
-`return.missing`). `go generate ./plugins/wordpress` fetches
+`return.void`), filters that return nothing (`FilterReturn`,
+`return.missing`), and `apply_filters()` and `do_action()` calls whose
+doc comment documents another number of `@param` tags than the call
+passes (`HookParamCount`, `paramTag.count`). `go generate ./plugins/wordpress` fetches
 the pinned, checksummed stub releases again.
 
 `plugins/doctrine` adapts the analyzer to Doctrine ORM and MongoDB ODM
@@ -715,7 +744,9 @@ non-null defaults. Like phpstan-symfony, it reports arguments and
 options a command does not define when its whole definition is known
 (`symfonyConsole.argumentNotFound`, `symfonyConsole.optionNotFound`), and
 `get()` of private services outside service subscribers and tests
-(`symfonyContainer.privateService`).
+(`symfonyContainer.privateService`) and, with a compiled container,
+`get()` of services it does not register unless a `has()` of the same id
+guards the call (`symfonyContainer.serviceNotFound`).
 
 `plugins/laminas` gives Laminas and Mezzio their service types, as
 slam/phpstan-laminas-framework does for PHPStan.

@@ -1,0 +1,5 @@
+# A constant looked up in the expand project, then the name of the declaration found, or - for none.
+GLOBAL_LIMIT GLOBAL_LIMIT
+LOOP_ONE LOOP_ONE
+LOOP_TWO LOOP_TWO
+LOOP_THREE -

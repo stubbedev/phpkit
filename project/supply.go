@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/symbols"
 )
 
@@ -55,7 +56,7 @@ func (x *Index) suppliedAt(path string) (suppliedClass, bool) {
 func (x *Index) supplied(name string) (Decl[symbols.ClassSymbol], bool) {
 	s := &x.supply
 	var buf [keyBuffer]byte
-	key := foldName.appendKey(buf[:0], name)
+	key := names.AppendKey(buf[:0], names.Class, name)
 	s.mu.Lock()
 	source := s.source
 	got, seen := s.byName[string(key)]
@@ -86,7 +87,7 @@ func (x *Index) supplyClass(source ClassSource, name string) suppliedClass {
 		panic(fmt.Sprintf(errSupplied, name, path, err))
 	}
 	for i := range table.NumClasses() {
-		if c := table.ClassAt(i); foldName.equal(c.Name(), name) {
+		if c := table.ClassAt(i); names.SameName(names.Class, c.Name(), name) {
 			return suppliedClass{decl: Decl[symbols.ClassSymbol]{path, c}, table: table, src: src, ok: true}
 		}
 	}

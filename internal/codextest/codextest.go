@@ -85,8 +85,9 @@ func (b *Builder) parse(path, src string) File {
 		b.tb.Fatal(err)
 	}
 	resolved := names.Resolve(tree, src)
-	b.Index.Set(path, symbols.Build(tree, src, resolved))
-	scan := codex.Scan(tree, src, resolved)
+	table := symbols.Build(tree, src, resolved)
+	b.Index.Set(path, table)
+	scan := codex.Scan(tree, src, resolved, table)
 	b.Codebase.Set(path, scan)
 	return File{Path: path, Src: src, Tree: tree, Names: resolved, Scan: scan}
 }

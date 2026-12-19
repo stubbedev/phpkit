@@ -55,3 +55,6 @@ if (PHP_VERSION_ID > 80000 && !defined('GUARDED_AND')) define('GUARDED_AND', 5);
 if (!defined('GUARDED_ELSEIF')) {} elseif (!defined('GUARDED_ELSEIF')) { define('GUARDED_ELSEIF', 7); }
 foreach (['LOOP_C' => 8] as $name => $value) { if (!defined($name)) define($name, $value); }
 function defaults() { if (!defined('IN_FUNCTION')) { define('IN_FUNCTION', 9); } define('AFTER_GUARD', 10); }
+if (!function_exists('App\guarded_helper')) { function guarded_helper() {} }
+if (!\class_exists(GuardedClass::class)) { final class GuardedClass {} }
+if (!function_exists('App\other_helper')) { function unguarded_helper() {} }

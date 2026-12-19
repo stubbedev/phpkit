@@ -223,3 +223,20 @@ final class Typed
         return $this;
     }
 }
+
+class Listener
+{
+    private function hidden(): void
+    {
+    }
+}
+
+function subscribe(callable $listener): void
+{
+}
+
+function arrayCallables(): void
+{
+    subscribe([new Listener(), 'hidden']);
+    subscribe([new Listener(), 'missing']);
+}

@@ -262,7 +262,7 @@ type dumper struct{}
 
 func (dumper) Callees() []analyzer.Callee { return []analyzer.Callee{{Name: extDump}} }
 
-func (dumper) ReturnType(c analyzer.Call) (types.Type, bool) {
+func (dumper) CheckCall(c analyzer.Call) {
 	parts := make([]string, len(c.Args))
 	for i, arg := range c.Args {
 		parts[i] = arg.String()
@@ -275,7 +275,75 @@ func (dumper) ReturnType(c analyzer.Call) (types.Type, bool) {
 		caller = extNoCaller
 	}
 	c.Report(dumpCode, analyzer.WholeCall, strings.Join(parts, listSeparator), caller, strings.Join(c.Names, extListJoin))
-	return types.Type{}, false
+}
+
+const (
+	extHas          = `Ext\has`
+	extNeed         = `Ext\need`
+	extTopic        = "ext"
+	extLegacy       = "legacy"
+	extAuditCode    = "ext-audit"
+	extAuditID      = "ext.audit"
+	extAuditFormat  = "audited %s"
+	extNeedCode     = "ext-need"
+	extNeedID       = "ext.need"
+	extNeedFormat   = "%s is not guarded"
+	extLegacyCode   = "ext-legacy"
+	extLegacyID     = "ext.legacy"
+	extLegacyFormat = "declared %s"
+)
+
+var (
+	auditCode  = analyzer.RegisterCode(analyzer.CodeSpec{Name: extAuditCode, Format: extAuditFormat, PHPStan: extAuditID})
+	needCode   = analyzer.RegisterCode(analyzer.CodeSpec{Name: extNeedCode, Format: extNeedFormat, PHPStan: extNeedID})
+	legacyCode = analyzer.RegisterCode(analyzer.CodeSpec{Name: extLegacyCode, Format: extLegacyFormat, PHPStan: extLegacyID})
+)
+
+type audit struct{}
+
+func (audit) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: extContainer, Name: extMake}, {Class: extContainer}, {Class: extContainer, Name: extMake}}
+}
+
+func (audit) CheckCall(c analyzer.Call) {
+	at := c.Span()
+	c.Report(auditCode, analyzer.WholeCall, c.File().Src[at.Start:at.End])
+}
+
+type needs struct{}
+
+func (needs) Callees() []analyzer.Callee { return []analyzer.Callee{{Name: extNeed}} }
+
+func (needs) CheckCall(c analyzer.Call) {
+	if name := c.Args[0].Literal(); !c.Guarded(analyzer.Guard{Topic: extTopic, Subject: name}) {
+		c.Report(needCode, 0, name)
+	}
+}
+
+func (needs) Guards(c analyzer.Call, when codex.AssertKind) []analyzer.Guard {
+	if when != codex.AssertsIfTrue {
+		return nil
+	}
+	return []analyzer.Guard{{Topic: extTopic, Subject: c.Args[0].Literal()}}
+}
+
+type guards struct{ needs }
+
+func (guards) Callees() []analyzer.Callee { return []analyzer.Callee{{Name: extHas}} }
+
+type legacy struct{}
+
+func (legacy) CheckDeclaration(d analyzer.Declaration) {
+	var name string
+	switch d.Kind {
+	case analyzer.ClassDeclaration:
+		name = d.Class.Name()
+	case analyzer.MethodDeclaration, analyzer.FunctionDeclaration:
+		name = d.Member.Name()
+	}
+	if strings.Contains(strings.ToLower(name), extLegacy) {
+		d.Report(legacyCode, d.Node.Span(), name)
+	}
 }
 
 type refiner struct{}
@@ -341,7 +409,10 @@ func TestExtensions(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Severities[analyzer.UnusedParameter] = analyzer.Error
 	cfg.Extensions = analyzer.Extensions{
-		ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}, dumper{}, specials{}},
+		ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}, specials{}},
+		Checks:        []analyzer.CallCheckExtension{dumper{}, audit{}, needs{}},
+		Guards:        []analyzer.GuardingExtension{guards{}},
+		Declarations:  []analyzer.DeclarationExtension{legacy{}},
 		Specifiers:    []analyzer.TypeSpecifyingExtension{nonNull{}},
 		SelfOuts:      []analyzer.SelfOutExtension{resetter{}},
 		Methods:       []analyzer.MethodsExtension{magic{}, flags{}},

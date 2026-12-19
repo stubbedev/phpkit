@@ -275,21 +275,21 @@ type DocComment struct {
 }
 
 func (f *File) DocBefore(off uint32) (Span, bool) {
-	f.checkOpen()
-	d, ok := LastDoc(f.docs, off)
-	runtime.KeepAlive(f)
+	d, ok := f.LastDoc(off)
 	if !ok || d.Next != off {
 		return Span{}, false
 	}
 	return d.Doc, true
 }
 
-func LastDoc(docs []DocComment, at uint32) (DocComment, bool) {
-	i, _ := slices.BinarySearchFunc(docs, at+1, func(d DocComment, at uint32) int { return cmp.Compare(d.Next, at) })
+func (f *File) LastDoc(at uint32) (DocComment, bool) {
+	f.checkOpen()
+	defer runtime.KeepAlive(f)
+	i, _ := slices.BinarySearchFunc(f.docs, at+1, func(d DocComment, at uint32) int { return cmp.Compare(d.Next, at) })
 	if i == 0 {
 		return DocComment{}, false
 	}
-	return docs[i-1], true
+	return f.docs[i-1], true
 }
 
 func (f *File) Clean() bool {

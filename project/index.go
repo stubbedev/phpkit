@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -49,10 +50,10 @@ func New(autoload *composer.Autoload, version token.Version) *Index {
 		ids:       map[string]fileID{},
 		files:     []indexed{builtinsFile: {path: builtins.Path}},
 		decls: declarations{
-			classes:   newDeclared(foldName, seed, (*symbols.Table).NumClasses, (*symbols.Table).ClassAt),
-			aliases:   newDeclared(foldName, seed, (*symbols.Table).NumAliases, (*symbols.Table).AliasAt),
-			functions: newDeclared(foldName, seed, (*symbols.Table).NumFunctions, (*symbols.Table).FunctionAt),
-			constants: newDeclared(foldNamespace, seed, (*symbols.Table).NumConstants, (*symbols.Table).ConstantAt),
+			classes:   newDeclared(names.Class, seed, (*symbols.Table).NumClasses, (*symbols.Table).ClassAt),
+			aliases:   newDeclared(names.Class, seed, (*symbols.Table).NumAliases, (*symbols.Table).AliasAt),
+			functions: newDeclared(names.Function, seed, (*symbols.Table).NumFunctions, (*symbols.Table).FunctionAt),
+			constants: newDeclared(names.Constant, seed, (*symbols.Table).NumConstants, (*symbols.Table).ConstantAt),
 		},
 	}
 	if autoload != nil {
@@ -160,7 +161,9 @@ func notAutoloaded() (string, bool) { return token.TextNone, false }
 
 func alwaysRuns[S any](S) bool { return true }
 
-func runsUnlessDefined(c symbols.ConstantSymbol) bool { return c.Flags()&symbols.Guarded == 0 }
+type flagged interface{ Flags() symbols.Flags }
+
+func unguarded[S flagged](s S) bool { return s.Flags()&symbols.Guarded == 0 }
 
 type located interface{ Span() ast.Span }
 
@@ -171,8 +174,8 @@ type policy[S located] struct {
 
 var (
 	aliasPolicy    = policy[symbols.AliasSymbol]{notAutoloaded, alwaysRuns[symbols.AliasSymbol]}
-	functionPolicy = policy[symbols.FunctionSymbol]{notAutoloaded, alwaysRuns[symbols.FunctionSymbol]}
-	constantPolicy = policy[symbols.ConstantSymbol]{notAutoloaded, runsUnlessDefined}
+	functionPolicy = policy[symbols.FunctionSymbol]{notAutoloaded, unguarded[symbols.FunctionSymbol]}
+	constantPolicy = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol]}
 )
 
 type precedence struct {
@@ -262,7 +265,7 @@ func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymb
 	var classes [lookupBuffer]Decl[symbols.ClassSymbol]
 	if decls := x.declarations().classes.appendMatches(classes[:0], x.files, name); len(decls) > 0 {
 		autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
-		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, alwaysRuns[symbols.ClassSymbol]}, x.precedence())
+		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, unguarded[symbols.ClassSymbol]}, x.precedence())
 	}
 	if d, ok := x.aliased(name, seen); ok {
 		return d, true
@@ -276,7 +279,7 @@ func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSy
 	if !ok {
 		return Decl[symbols.ClassSymbol]{}, false
 	}
-	key := foldName.key(name)
+	key := names.Key(names.Class, name)
 	if seen[key] {
 		return Decl[symbols.ClassSymbol]{}, false
 	}

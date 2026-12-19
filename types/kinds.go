@@ -172,4 +172,5 @@ const (
 	flagHasSignature
 	flagTruthy
 	flagTemplate
+	flagFallback
 )

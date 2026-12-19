@@ -306,3 +306,44 @@ function objectIsset(mixed $job): mixed
 {
     return is_object($job) && isset($job->connection) ? $job->connection : null;
 }
+
+class Listener
+{
+    public function handle(): void
+    {
+    }
+
+    public static function boot(): void
+    {
+    }
+
+    private function hidden(): void
+    {
+    }
+
+    public function register(): void
+    {
+        subscribe([$this, 'hidden']);
+        subscribe([__CLASS__, 'boot']);
+    }
+}
+
+class Forwarding
+{
+    public function __call(string $name, array $arguments): mixed
+    {
+        return null;
+    }
+}
+
+function subscribe(callable $listener): void
+{
+}
+
+function arrayCallables(): void
+{
+    subscribe([new Listener(), 'handle']);
+    subscribe([Listener::class, 'boot']);
+    subscribe(['Precision\Listener', 'boot']);
+    subscribe([new Forwarding(), 'anything']);
+}

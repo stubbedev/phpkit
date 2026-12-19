@@ -249,7 +249,10 @@ func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
 
 func scanSupplied(src string, version token.Version) (*File, error) {
 	var f *File
-	err := parser.Inspect(src, version, func(t *ast.File) { f = Scan(t, src, names.Resolve(t, src)) })
+	err := parser.Inspect(src, version, func(t *ast.File) {
+		resolved := names.Resolve(t, src)
+		f = Scan(t, src, resolved, symbols.Build(t, src, resolved))
+	})
 	return f, err
 }
 
@@ -277,8 +280,8 @@ func (c *Codebase) Constant(name string) (Constant, bool) {
 	}
 	i, _ := at(f.constants, constantSpan, d.Symbol.Span())
 	for ; i < len(f.constants) && f.constants[i].span == d.Symbol.Span(); i++ {
-		if f.constants[i].nameSpan == d.Symbol.NameSpan() {
-			return Constant{f, uint32(i)}, true
+		if k := (Constant{f, uint32(i)}); k.NameSpan() == d.Symbol.NameSpan() && k.Name() == d.Symbol.Name() {
+			return k, true
 		}
 	}
 	return Constant{}, false

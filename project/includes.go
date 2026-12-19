@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/php-parser-go/consteval"
 	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -102,7 +103,7 @@ func (x *Index) ConstantValue(name string) (string, bool) {
 }
 
 func (e evaluation) constantValue(name string) (string, bool) {
-	key := foldNamespace.key(name)
+	key := names.Key(names.Constant, name)
 	if e.seen[key] {
 		return token.TextNone, false
 	}

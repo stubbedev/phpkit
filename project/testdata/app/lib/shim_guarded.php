@@ -1,0 +1,1 @@
+<?php if (!function_exists('shim_fn')) { function shim_fn() {} } if (!class_exists('ShimClass')) { class ShimClass {} }

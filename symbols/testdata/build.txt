@@ -13,9 +13,12 @@
 `enum App\Status [] extends [] implements [Contracts\Jsonable] traits [] backing "string" doc ""`
 `  case Active public/public [] "" () = 'a'`
 `  constant DEFAULT public/public [] "" () = self::Active`
+`class App\GuardedClass [final,guarded] extends [] implements [] traits [] backing "" doc ""`
 `function App\helper [] "void" (array $a [byref] = )`
 `function App\load [] "" ()`
 `function App\defaults [] "" ()`
+`function App\guarded_helper [guarded] "" ()`
+`function App\unguarded_helper [] "" ()`
 `const App\VERSION = '1.0' at "VERSION" [text:1.0] []`
 `const App\DEBUG = false at "DEBUG" [text:] []`
 `const LEGACY = 1 at "'LEGACY'" [text:1] []`

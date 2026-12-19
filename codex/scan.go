@@ -1,6 +1,8 @@
 package codex
 
 import (
+	"cmp"
+	"slices"
 	"strings"
 	"sync"
 
@@ -13,10 +15,6 @@ import (
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
-)
-
-const (
-	defineArgs = 2
 )
 
 type named struct {
@@ -44,6 +42,9 @@ type scanner struct {
 	scope    scope
 	visit    func(ast.Node) bool
 	base     base
+	table    *symbols.Table
+	defines  []uint32
+	next     int
 }
 
 var scanners = sync.Pool{New: func() any {
@@ -52,10 +53,16 @@ var scanners = sync.Pool{New: func() any {
 	return s
 }}
 
-func Scan(tree *ast.File, src string, table *names.Table) *File {
+func Scan(tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()
-	s.src, s.names = src, table
+	s.src, s.names, s.table = src, resolved, table
+	for i := range table.NumConstants() {
+		s.defines = append(s.defines, i)
+	}
+	slices.SortStableFunc(s.defines, func(x, y uint32) int {
+		return cmp.Compare(table.ConstantAt(x).Span().Start, table.ConstantAt(y).Span().Start)
+	})
 	ast.Walk(tree.Program(), s.visit)
 	return s.finish(tree.Version, tree.Mode)
 }
@@ -70,7 +77,7 @@ func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
 func (s *scanner) release() {
 	s.interned.Reset()
 	s.arena.Reset()
-	s.src, s.names = token.TextNone, nil
+	s.src, s.names, s.table, s.defines, s.next = token.TextNone, nil, nil, s.defines[:0], 0
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], asserts: s.f.asserts[:0],
@@ -435,21 +442,22 @@ func (s *scanner) constants(c ast.Const) {
 }
 
 func (s *scanner) define(c ast.Call) {
-	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
-	if !ok || c.Args().Args().Len() < defineArgs {
+	at := c.Span()
+	for s.next < len(s.defines) && s.defined(s.next).Span().Start < at.Start {
+		s.next++
+	}
+	first := s.next
+	for s.next < len(s.defines) && s.defined(s.next).Span() == at {
+		s.next++
+	}
+	if first == s.next {
 		return
 	}
-	r, ok := s.names.Lookup(fetch.Name().ID())
-	if !ok || !strings.EqualFold(r.Effective(), token.TextDefine) {
-		return
+	value := s.value(c.Args().Args().At(1).Value())
+	for i := first; i < s.next; i++ {
+		k := s.defined(i)
+		s.f.constants = append(s.f.constants, constantRecord{name: s.intern(k.Name()), value: value, span: at, nameSpan: k.NameSpan()})
 	}
-	args := c.Args().Args()
-	name := s.value(args.At(0).Value())
-	if name == 0 || s.arena.Type(name).Kind() != types.KindStringLit {
-		return
-	}
-	s.f.constants = append(s.f.constants, constantRecord{
-		name:  s.intern(lexer.TrimLeadingSeparator(s.arena.Type(name).Literal())),
-		value: s.value(args.At(1).Value()), span: c.Span(), nameSpan: args.At(0).Value().Span(),
-	})
 }
+
+func (s *scanner) defined(i int) symbols.ConstantSymbol { return s.table.ConstantAt(s.defines[i]) }

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/internal/casefile"
 	"github.com/stubbedev/php-parser-go/internal/codextest"
 	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/token"
@@ -15,6 +16,9 @@ import (
 )
 
 const (
+	constantCases = "constants.txt"
+	errConstant   = "Constant(%s) found %s, want %s"
+	noConstant    = "-"
 	projectDir    = "testdata/project"
 	projectGolden = "testdata/project.txt"
 	lineCodeClass = "class %s"
@@ -33,6 +37,19 @@ func codebase(tb testing.TB, dir string) (*codex.Codebase, []string) {
 		}
 	}
 	return cb, classes
+}
+
+func TestConstants(t *testing.T) {
+	cb, _ := codebase(t, expandDir)
+	for _, c := range casefile.Fixed(t, constantCases, 2) {
+		got := noConstant
+		if k, ok := cb.Constant(c[0]); ok {
+			got = k.Name()
+		}
+		if got != c[1] {
+			t.Errorf(errConstant, c[0], got, c[1])
+		}
+	}
 }
 
 func describeClass(k codex.Class) []string {

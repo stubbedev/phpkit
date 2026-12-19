@@ -16,6 +16,8 @@
 1 too-few-arguments "app.php" "App\\Account::deposit expects at least 1 arguments, 0 given"
 1 too-many-arguments "app.php" "App\\Account::deposit expects at most 1 arguments, 2 given"
 1 invalid-argument "app.php" "argument $amount of App\\Account::deposit expects int, 'ten' given"
+1 invalid-argument "app.php" "argument $listener of App\\subscribe expects callable, list{0: App\\Listener, 1: 'hidden'} given"
+1 invalid-argument "app.php" "argument $listener of App\\subscribe expects callable, list{0: App\\Listener, 1: 'missing'} given"
 1 invalid-argument "app.php" "argument $pairs of App\\numbers expects App\\Pairs<int, int>, App\\Pairs<int, string> given"
 1 possibly-invalid-argument "app.php" "argument $amount of App\\Account::deposit expects int, int|string given"
 1 invalid-return-statement "app.php" "App\\Typed::ints returns $this(App\\Typed<T>), declared App\\Typed<int>"

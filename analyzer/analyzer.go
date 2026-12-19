@@ -42,6 +42,7 @@ type Analyzer struct {
 	quiet        int
 	silent       codeSet
 	closureThis  types.Type
+	callScope    *scope
 	receiverOut  types.Type
 	unknownFrom  int
 	visitUnknown func(types.Type) bool
@@ -195,7 +196,7 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 func (a *Analyzer) declaration(n ast.Node) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok {
 		if !decl.Name.IsNil() {
-			a.classDecl(decl)
+			a.classDecl(n, decl)
 		}
 		return true
 	}
@@ -214,6 +215,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		if fn.Span() != fd.Span() {
 			continue
 		}
+		a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
 		a.functionGenerics(fn)
 		a.docblockSignature(fn, memberHead(fn))
 		s := a.fresh()
@@ -226,7 +228,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	}
 }
 
-func (a *Analyzer) classDecl(decl symbols.ClassDecl) {
+func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	k, ok := a.cb.Class(names.NameOf(a.src.Names, decl.Name, a.src.Text))
 	if !ok || k.Decl().File() != a.file {
 		return
@@ -234,6 +236,7 @@ func (a *Analyzer) classDecl(decl symbols.ClassDecl) {
 	outer := a.src.In
 	a.src.In = codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}
 	a.declarations(k, decl)
+	a.declarationHooks(k, n, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
@@ -242,6 +245,22 @@ func (a *Analyzer) classDecl(decl symbols.ClassDecl) {
 		a.method(k, method)
 	}
 	a.src.In = outer
+}
+
+func (a *Analyzer) declarationHooks(k codex.Class, n ast.Node, members ast.Nodes[ast.Member]) {
+	if len(a.hooks.declarations) == 0 {
+		return
+	}
+	a.checkDeclaration(Declaration{Kind: ClassDeclaration, Class: k, Node: n})
+	for _, m := range members.All() {
+		method, ok := ast.As[ast.Method](m)
+		if !ok {
+			continue
+		}
+		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
+			a.checkDeclaration(Declaration{Kind: MethodDeclaration, Class: k, Member: look.Member(), Node: method.Node()})
+		}
+	}
 }
 
 func (a *Analyzer) method(k codex.Class, m ast.Method) {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -607,6 +608,7 @@ func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typeOf func(in
 }
 
 func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
+	defer a.leaveCall(a.enterCall(s))
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
 		callable := a.expr(c.Callee(), s)
@@ -618,7 +620,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	fn, name, ok := a.function(fetch.Name())
 	if !ok {
 		a.args(c.Args(), s)
-		if !guarded(s, functionGuard, name) {
+		if !guarded(s, names.Function, name) {
 			a.report(named(NonExistentFunction, fetch.Span(), name))
 		}
 		return types.Type{}
@@ -636,14 +638,21 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	params := a.memberParams(fn)
 	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, c.Span())
+	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
+	call.Returns = a.functionReturn(call, args, c.Span())
+	a.checkCall(call, codex.Class{}, args, c.Span())
+	return call.Returns
+}
+
+func (a *Analyzer) functionReturn(c Call, args []argument, at ast.Span) types.Type {
 	if a.hooks.returns.functions == nil {
-		return t
+		return c.Returns
 	}
-	exts := a.hooks.returns.functions[string(a.hooks.lowered(fn.Name()))]
+	exts := a.hooks.returns.functions[string(a.hooks.lowered(c.Callee.Name))]
 	if len(exts) == 0 {
-		return t
+		return c.Returns
 	}
-	return a.dynamicReturn(exts, Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}, args, c.Span())
+	return a.dynamicReturn(exts, c, args, at)
 }
 
 func (a *Analyzer) valueDeclared(callable types.Type, at ast.Span) declared {
@@ -717,7 +726,7 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (codex.ClassRef, codex.Class, b
 		return codex.ClassRef{}, codex.Class{}, false
 	}
 	k, found := a.cb.Class(r.Name)
-	if !found && !guarded(s, classGuard, r.Name) {
+	if !found && !guarded(s, names.Class, r.Name) {
 		a.report(named(NonExistentClass, ref.Span(), r.Name))
 	}
 	return r, k, found
@@ -810,6 +819,7 @@ func (a *Analyzer) receivers(object types.Type, out []types.Type) []types.Type {
 }
 
 func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
+	defer a.leaveCall(a.enterCall(s))
 	object := a.expr(m.Object(), s)
 	name, ok := memberName(m.Name(), a.src.Text)
 	if !ok {
@@ -993,7 +1003,7 @@ func (a *Analyzer) onObject(atom types.Type, x access, s *scope) (types.Type, bo
 	}
 	k, ok := a.cb.Class(atom.Class())
 	if !ok {
-		if !guarded(s, classGuard, atom.Class()) {
+		if !guarded(s, names.Class, atom.Class()) {
 			a.report(named(NonExistentClass, x.at, atom.Class()))
 		}
 		return types.Type{}, false
@@ -1020,7 +1030,7 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 	for _, e := range a.hooks.methods {
 		if callable, ok := e.Method(a.arena, x); ok {
 			call.Returns = a.callValue(callable, args, at, subject{class: x.Class.Name(), name: x.Name})
-			return a.returnHooks(call, x.Class, args, at), true
+			return a.methodHooks(call, x.Class, args, at), true
 		}
 	}
 	if t, ok := a.viaMixin(access{kind: methodAccess, name: x.Name, args: args, at: at}, x.Class, x.Receiver); ok {
@@ -1034,7 +1044,7 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 		return types.Type{}, false
 	}
 	call.Returns = a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: x.Receiver, class: x.Class}))
-	t := a.returnHooks(call, x.Class, args, at)
+	t := a.methodHooks(call, x.Class, args, at)
 	return t, !t.IsNil()
 }
 
@@ -1053,10 +1063,16 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		a.receiverOut = a.expand(a.bind(out, binds, c))
 	}
 	a.selfOutHooks(call, k, args, at)
-	return a.returnHooks(call, k, args, at)
+	return a.methodHooks(call, k, args, at)
 }
 
-func (a *Analyzer) returnHooks(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
+func (a *Analyzer) methodHooks(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
+	c.Returns = a.methodReturn(c, k, args, at)
+	a.checkCall(c, k, args, at)
+	return c.Returns
+}
+
+func (a *Analyzer) methodReturn(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
 	h := &a.hooks
 	if h.returns.methods == nil {
 		return c.Returns
@@ -1118,6 +1134,7 @@ func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) d
 func open(k codex.Class) bool { return k.Decl().Kind() == symbols.Trait }
 
 func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
+	defer a.leaveCall(a.enterCall(s))
 	ref, k, ok := a.class(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
 	if !ok || !named {
@@ -1350,7 +1367,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 	}
 	k, found := a.cb.Constant(name)
 	if !found {
-		if !guarded(s, constantGuard, name) {
+		if !guarded(s, names.Constant, name) {
 			a.report(named(NonExistentConstant, c.Span(), name))
 		}
 		return types.Type{}

@@ -93,7 +93,8 @@ func scan(tb testing.TB, src string) *codex.File {
 	tb.Helper()
 	tree, err := parser.Parse(src, token.Latest)
 	tree = treetest.Keep(tb, tree, err)
-	return codex.Scan(tree, src, names.Resolve(tree, src))
+	resolved := names.Resolve(tree, src)
+	return codex.Scan(tree, src, resolved, symbols.Build(tree, src, resolved))
 }
 
 type description []string

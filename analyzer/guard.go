@@ -6,54 +6,44 @@ import (
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/php-parser-go/names"
+	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
 const (
-	functionAssert          = "assert"
-	functionFunctionExists  = "function_exists"
-	functionClassExists     = "class_exists"
-	functionInterfaceExists = "interface_exists"
-	functionTraitExists     = "trait_exists"
-	functionEnumExists      = "enum_exists"
-	guardFunctionKey        = "\\function\\"
-	guardConstantKey        = "\\constant\\"
-	guardClassKey           = "\\class\\"
+	functionAssert     = "assert"
+	guardFunctionTopic = "function"
+	guardConstantTopic = "constant"
+	guardClassTopic    = "class"
+	guardMark          = token.CharBackslash
 )
 
-type guard uint8
-
-const (
-	noGuard guard = iota
-	functionGuard
-	constantGuard
-	classGuard
-)
-
-var guardKeys = [...]string{functionGuard: guardFunctionKey, constantGuard: guardConstantKey, classGuard: guardClassKey}
-
-var guards = map[string]guard{
-	functionFunctionExists: functionGuard, token.TextDefined: constantGuard, functionClassExists: classGuard,
-	functionInterfaceExists: classGuard, functionTraitExists: classGuard, functionEnumExists: classGuard,
-}
+var guardTopics = [...]string{names.Function: guardFunctionTopic, names.Constant: guardConstantTopic, names.Class: guardClassTopic}
 
 const foldBuffer = 64
 
-func appendGuardKey(dst []byte, g guard, name string) []byte {
-	dst = append(dst, guardKeys[g]...)
-	name = lexer.TrimLeadingSeparator(name)
-	if g == constantGuard {
-		return append(dst, name...)
-	}
-	return token.AppendLowerASCII(dst, name)
+func appendTopic(dst []byte, topic string) []byte {
+	return append(append(append(dst, guardMark), topic...), guardMark)
 }
 
-func guardKey(g guard, name string) string { return string(appendGuardKey(nil, g, name)) }
+func appendGuardKey(dst []byte, g Guard) []byte {
+	return append(appendTopic(dst, g.Topic), g.Subject...)
+}
 
-func guarded(s *scope, g guard, name string) bool {
+func appendBuiltinKey(dst []byte, sym names.Symbol, name string) []byte {
+	return names.AppendKey(appendTopic(dst, guardTopics[sym]), sym, lexer.TrimLeadingSeparator(name))
+}
+
+func guardKey(sym names.Symbol, name string) string {
 	var buf [foldBuffer]byte
-	return s.has(appendGuardKey(buf[:0], g, name))
+	return string(appendBuiltinKey(buf[:0], sym, name))
+}
+
+func guarded(s *scope, sym names.Symbol, name string) bool {
+	var buf [foldBuffer]byte
+	return s.has(appendBuiltinKey(buf[:0], sym, name))
 }
 
 func (a *Analyzer) calledFunction(e ast.Expr) (string, ast.ArgList, bool) {
@@ -77,8 +67,8 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 	if !ok || args.Args().Len() == 0 {
 		return
 	}
-	g := guards[name]
-	if g == noGuard {
+	g, ok := symbols.ExistenceCheck(name)
+	if !ok {
 		return
 	}
 	arg := args.Args().At(0).Value()
@@ -100,7 +90,7 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) silencedArguments(name string) codeSet {
-	if guards[name] == classGuard {
+	if sym, ok := symbols.ExistenceCheck(name); ok && sym == names.Class {
 		return classCodes
 	}
 	return codeSet{}
