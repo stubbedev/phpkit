@@ -617,8 +617,10 @@ without running PHP, the components and container definitions of a Yii
 `ArrayHelper::merge`) with each application class's core components, or
 the DI definitions of a Yii 3 app's `config/.merge-plan.php`, and from
 the sources the `behaviors()`, query classes and relation getters.
-`yii.Extensions(codebase, app)` types `Yii::$app->x` and `get('x')` as
-the configured class, `getIdentity()` as the identity class,
+`yii.Extensions(codebase, app)` types `Yii::$app` as the concrete
+application classes it declares, never null, `Yii::$app->x` and
+`get('x')` as the configured class, `getIdentity()` and
+`$user->identity` as the identity class,
 `Yii::createObject()`, `Yii::$container->get()` and PSR containers by
 the class or id asked for, `find()`, relations, `one()` and `all()` with
 the model bound, relation getters and other getters read as properties,
@@ -662,7 +664,15 @@ generics, the magic `findByField`, `findOneByField` and `countByField`
 for mapped fields, and the results of queries built from
 `createQueryBuilder()` or `select()->from()`, selected fields as shapes
 of their column types. Queries with functions, joined selections or
-`indexBy` keep their declared types.
+`indexBy` keep their declared types. To-many associations read as
+`Collection<int, Target>`, and builder calls such as `select()` and
+`from()` change a `QueryBuilder` variable also when called as
+statements. Like phpstan-doctrine, it reports criteria and order fields
+an entity lacks in `findBy()`, `findOneBy()` and `count()`
+(`doctrine.findByArgument` and its variants), magic finders for unknown
+or to-many fields (`method.notFound`), and undefined classes in DQL and
+`from()` (`doctrine.dql`). Fields declared in traits or classes without
+discovered mappings are not reported.
 
 `plugins/drupal` adapts the analyzer to a Drupal site, as phpstan-drupal
 does for PHPStan. `drupal.Discover(fsys, autoload)` reads once, without
@@ -696,11 +706,16 @@ app's sources the console arguments and options of `configure()` and
 `#[Argument]`/`#[Option]` parameters, form types' `data_class`, and
 `#[AsMessageHandler]` handlers. `symfony.Extensions(codebase, app)`
 types container and `AbstractController` `get()` by service id,
-parameters by their values, `getArgument()` and `getOption()` by their
-definitions, forms by their data, `HandleTrait::handle()` by the
+parameters by their values, `getArgument()` and `getOption()` by the
+definitions of the command they are called in, required arguments
+nullable in `interact()` and `initialize()`, forms by their data, `HandleTrait::handle()` by the
 handler's return, envelopes' stamps, `dispatch()`, `deserialize()`,
 `denormalize()` and `CacheInterface::get()`, and request bags with
-non-null defaults.
+non-null defaults. Like phpstan-symfony, it reports arguments and
+options a command does not define when its whole definition is known
+(`symfonyConsole.argumentNotFound`, `symfonyConsole.optionNotFound`), and
+`get()` of private services outside service subscribers and tests
+(`symfonyContainer.privateService`).
 
 `plugins/laminas` gives Laminas and Mezzio their service types, as
 slam/phpstan-laminas-framework does for PHPStan.
