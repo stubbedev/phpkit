@@ -2,6 +2,7 @@ package magento_test
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -19,16 +20,18 @@ const (
 	fixture         = "testdata/app"
 	analysedDir     = "app/code/Vendor/Shop/Service"
 	typesGolden     = "testdata/app.txt"
+	classesInput    = "testdata/classes.in"
 	generatedGolden = "testdata/generated.txt"
 	lineSource      = "// %s\n%s"
+	lineDeclared    = "// %s declared in %s\n"
+	lineMissing     = "// %s missing\n"
 )
 
 type workspace struct {
-	project   codextest.Project
-	builder   *codextest.Builder
-	analysed  []codextest.File
-	app       *magento.App
-	generated []magento.Source
+	project  codextest.Project
+	builder  *codextest.Builder
+	analysed []codextest.File
+	app      *magento.App
 }
 
 func load(tb testing.TB) *workspace {
@@ -45,10 +48,7 @@ func load(tb testing.TB) *workspace {
 		tb.Fatal(err)
 	}
 	w.app = app
-	w.generated = app.Generate(w.builder.Index, app.Referenced(w.builder.Index, p.Sources))
-	for _, s := range w.generated {
-		w.builder.Declare(s.Path, s.Src)
-	}
+	w.builder.Codebase.SupplyClasses(app.Classes(w.builder.Index))
 	return w
 }
 
@@ -63,15 +63,31 @@ func TestExtensions(t *testing.T) {
 	golden.Check(t, typesGolden, codextest.Report(analyzer.New(w.builder.Codebase, configured(w)), w.analysed, codextest.Base))
 }
 
-func TestGenerate(t *testing.T) {
+func classNames(tb testing.TB) []string {
+	tb.Helper()
+	in, err := os.ReadFile(classesInput)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return strings.Fields(string(in))
+}
+
+func TestClasses(t *testing.T) {
 	w := load(t)
+	index := w.builder.Index
 	var out strings.Builder
-	for _, s := range w.generated {
-		rel, err := filepath.Rel(w.project.Root, s.Path)
-		if err != nil {
-			t.Fatal(err)
+	for _, name := range classNames(t) {
+		d, ok := index.Class(name)
+		if !ok {
+			fmt.Fprintf(&out, lineMissing, name)
+			continue
 		}
-		fmt.Fprintf(&out, lineSource, filepath.ToSlash(rel), s.Src)
+		rel := codextest.Rel(t, w.project.Root, d.Path)
+		if src, ok := index.Supplied(d.Path); ok {
+			fmt.Fprintf(&out, lineSource, rel, src)
+			continue
+		}
+		fmt.Fprintf(&out, lineDeclared, name, rel)
 	}
 	golden.Check(t, generatedGolden, out.String())
 }
@@ -91,14 +107,18 @@ func BenchmarkDiscover(b *testing.B) {
 	}
 }
 
-func BenchmarkGenerate(b *testing.B) {
+func BenchmarkClasses(b *testing.B) {
 	w := load(b)
+	names := classNames(b)
 	index := project.New(w.project.Autoload, token.Latest)
 	if err := index.Parse(w.project.FS, w.project.Sources); err != nil {
 		b.Fatal(err)
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		w.app.Generate(index, w.app.Referenced(index, w.project.Sources))
+		index.SupplyClasses(w.app.Classes(index))
+		for _, name := range names {
+			index.Class(name)
+		}
 	}
 }

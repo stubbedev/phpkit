@@ -91,3 +91,37 @@ function demo_issues(int $id): string
 add_action('init', function (): void {
 });
 add_filter('the_title', fn(string $title): string => strtoupper($title), 10, 1);
+
+function demo_globals(): string
+{
+    global $wpdb, $wp_query, $wp_rewrite, $unknown_global;
+    $prefix = $wpdb->prefix;
+    $queried = $wp_query->get_queried_object_id();
+    $rules = $wp_rewrite;
+    $other = $unknown_global;
+    return $prefix;
+}
+
+function demo_init_callback(): void
+{
+}
+
+function demo_hooks(): void
+{
+    add_action('save_post', function (int $id, WP_Post $post): void {
+    }, 10, 2);
+    add_action('save_post', function (int $id, WP_Post $post): void {
+    });
+    add_filter('the_title', fn(string $title, int $id): string => $title . $id, 10, 3);
+    add_filter('the_title', fn(string $title, int $id = 0): string => $title . $id, 10, 2);
+    add_action('init', 'demo_init_callback', 10, 2);
+    add_action('init', 'demo_init_callback');
+    add_action('init', function (...$args): void {
+    }, 10, 5);
+    add_action('init', function (): int {
+        return 1;
+    });
+    add_filter('the_content', function (string $content): void {
+    });
+    add_action('init', 'demo_init_callback', 10, $GLOBALS['n']);
+}

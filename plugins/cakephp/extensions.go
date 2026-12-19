@@ -29,6 +29,8 @@ const (
 	findAllByPrefix  = "findAllBy"
 	accessorPrefix   = "_get"
 	magicArguments   = "args"
+	paramAlias       = "alias"
+	paramName        = "name"
 )
 
 type resolver struct {
@@ -54,9 +56,9 @@ func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 			{On: extension.Callees(classAssociation, findMethod), Of: r.associationFind},
 			{On: extension.Callees(classAssociation, getTargetMethod), Of: r.associationTarget},
 			{On: extension.Callees(classLocatorAware, fetchTableMethod), Of: r.fetchTable},
-			{On: extension.Callees(classLocator, getMethod), Of: r.registered(tables)},
-			{On: extension.Callees(classController, loadComponent), Of: r.registered(components)},
-			{On: extension.Callees(classView, loadHelper), Of: r.registered(helpers)},
+			{On: extension.Callees(classLocator, getMethod), Of: r.registered(tables, paramAlias)},
+			{On: extension.Callees(classController, loadComponent), Of: r.registered(components, paramName)},
+			{On: extension.Callees(classView, loadHelper), Of: r.registered(helpers, paramName)},
 		}),
 		Methods:    []analyzer.MethodsExtension{r},
 		Properties: []analyzer.PropertiesExtension{r},
@@ -130,12 +132,13 @@ func (r *resolver) associationTarget(c analyzer.Call) (types.Type, bool) {
 	return c.Arena.Named(k.Name(), types.Exact), true
 }
 
-func (r *resolver) registered(in registry) func(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) registered(in registry, param string) func(c analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
-		if len(c.Args) == 0 || c.Args[0].Kind() != types.KindStringLit {
+		name := extension.ArgNamed(c, 0, param)
+		if name.Kind() != types.KindStringLit {
 			return types.Type{}, false
 		}
-		class, ok := r.lookup(in, c.Args[0].Literal())
+		class, ok := r.lookup(in, name.Literal())
 		if !ok {
 			return types.Type{}, false
 		}
@@ -144,8 +147,8 @@ func (r *resolver) registered(in registry) func(c analyzer.Call) (types.Type, bo
 }
 
 func (r *resolver) fetchTable(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) > 0 && c.Args[0].Kind() != types.KindNull {
-		return r.registered(tables)(c)
+	if alias := extension.ArgNamed(c, 0, paramAlias); !alias.IsNil() && alias.Kind() != types.KindNull {
+		return r.registered(tables, paramAlias)(c)
 	}
 	k, ok := r.cb.Class(c.Callee.Class)
 	if !ok {

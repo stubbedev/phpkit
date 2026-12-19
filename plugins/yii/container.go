@@ -11,13 +11,15 @@ const (
 	createObjectMethod = "createObject"
 	getMethod          = "get"
 	getIdentityMethod  = "getIdentity"
+	appProperty        = "app"
+	identityProperty   = "identity"
 )
 
 func (r *resolver) containerReturns() []extension.Return {
 	return []extension.Return{
 		{On: []analyzer.Callee{{Class: classBaseYii, Name: createObjectMethod}, {Class: classContainer, Name: getMethod}, {Class: extension.ClassPsrContainer, Name: getMethod}}, Of: r.instance},
 		{On: extension.Callees(classModule, getMethod), Of: r.located},
-		{On: extension.Callees(classWebUser, getIdentityMethod), Of: r.identity},
+		{On: extension.Callees(classWebUser, getIdentityMethod), Of: func(c analyzer.Call) (types.Type, bool) { return r.signedIn(c.Arena) }},
 	}
 }
 
@@ -77,10 +79,10 @@ func (r *resolver) located(c analyzer.Call) (types.Type, bool) {
 	return c.Arena.Import(t), true
 }
 
-func (r *resolver) identity(c analyzer.Call) (types.Type, bool) {
+func (r *resolver) signedIn(dst *types.Arena) (types.Type, bool) {
 	t, ok := r.objects(r.app.identities)
 	if !ok {
 		return types.Type{}, false
 	}
-	return c.Arena.Union(c.Arena.Import(t), c.Arena.Null()), true
+	return dst.Union(dst.Import(t), dst.Null()), true
 }

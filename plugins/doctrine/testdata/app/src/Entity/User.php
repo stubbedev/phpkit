@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'users')]
 class User extends Timestamped
 {
+    use HasSlug;
+
     #[ORM\Column(length: 180)]
     private string $email;
 
@@ -32,6 +34,9 @@ class User extends Timestamped
     /** @var Collection<int, Post> */
     #[ORM\OneToMany(targetEntity: Post::class, mappedBy: 'author')]
     private Collection $posts;
+
+    #[ORM\ManyToMany(targetEntity: Tag::class)]
+    public Collection $tags;
 
     #[ORM\OneToOne]
     private ?Profile $profile = null;

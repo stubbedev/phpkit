@@ -21,6 +21,10 @@ const (
 	queryPrepare   = "prepare"
 	queryExecute   = "execute"
 	pluginArgument = "arguments"
+	paramID        = "id"
+	paramName      = "name"
+	paramMode      = "parametersOrQueryMode"
+	paramPrototype = "resultPrototype"
 	modeArg        = 1
 	prototypeArg   = 2
 )
@@ -48,7 +52,8 @@ func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 	}
 	return analyzer.Extensions{
 		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: methodGet}, {Class: classServiceLocator, Name: methodBuild}}, Of: r.containerGet},
+			{On: extension.Callees(extension.ClassPsrContainer, methodGet), Of: r.containerGet(paramID)},
+			{On: extension.Callees(classServiceLocator, methodBuild), Of: r.containerGet(paramName)},
 			{On: pluginCallees, Of: r.pluginGet},
 			{On: extension.Callees(classDbAdapter, methodQuery), Of: dbQuery},
 		}),
@@ -57,12 +62,14 @@ func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 	}
 }
 
-func (r resolver) containerGet(c analyzer.Call) (types.Type, bool) {
-	name, ok := extension.Text(extension.Arg(c, 0))
-	if !ok {
-		return types.Type{}, false
+func (r resolver) containerGet(param string) func(analyzer.Call) (types.Type, bool) {
+	return func(c analyzer.Call) (types.Type, bool) {
+		name, ok := extension.Text(extension.ArgNamed(c, 0, param))
+		if !ok {
+			return types.Type{}, false
+		}
+		return r.service(c.Arena, r.managerOf(c.Callee.Class), name)
 	}
-	return r.service(c.Arena, r.managerOf(c.Callee.Class), name)
 }
 
 func (r resolver) managerOf(class string) section {
@@ -79,7 +86,7 @@ func (r resolver) managerOf(class string) section {
 }
 
 func (r resolver) pluginGet(c analyzer.Call) (types.Type, bool) {
-	name, ok := extension.Text(extension.Arg(c, 0))
+	name, ok := extension.Text(extension.ArgNamed(c, 0, paramName))
 	s, hosted := r.hostOf(c.Callee.Class)
 	if !ok || !hosted {
 		return types.Type{}, false
@@ -192,16 +199,17 @@ func (r resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Typ
 
 func dbQuery(c analyzer.Call) (types.Type, bool) {
 	dst := c.Arena
-	if len(c.Args) <= modeArg {
+	mode := extension.ArgNamed(c, modeArg, paramMode)
+	if mode.IsNil() {
 		return dst.Named(classDbStatement, types.Exact), true
 	}
-	switch mode := c.Args[modeArg]; {
+	switch {
 	case mode.Kind() == types.KindStringLit && mode.Literal() == queryPrepare:
 		return dst.Named(classDbStatement, types.Exact), true
 	case mode.Kind() == types.KindStringLit && mode.Literal() == queryExecute, parameters(mode):
 		set := dst.Named(classDbResultSet, types.Exact)
-		if len(c.Args) > prototypeArg && c.Args[prototypeArg].Kind() == types.KindNamed {
-			set = dst.Import(c.Args[prototypeArg])
+		if prototype := extension.ArgNamed(c, prototypeArg, paramPrototype); prototype.Kind() == types.KindNamed {
+			set = dst.Import(prototype)
 		}
 		return dst.Union(set, dst.Named(classDbResult, types.Exact)), true
 	}

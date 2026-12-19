@@ -6,11 +6,11 @@ import (
 	"io/fs"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/internal/genfile"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -32,6 +32,7 @@ const (
 	stylesFile  = "wp-admin/load-styles.php"
 	setupFile   = "wp-admin/setup-config.php"
 	sampleFile  = "wp-config-sample.php"
+	indexFile   = "index.php"
 )
 
 var standalone = [...]string{
@@ -51,12 +52,13 @@ type pkg struct {
 	pkg    Packages
 	marker string
 	files  []string
+	entry  string
 }
 
 var packages = [...]pkg{
-	{Core, token.TextPathSeparator + coreMarker, []string{stubfile.Core, stubfile.Constants}},
-	{WooCommerce, token.TextPathSeparator + wooMarker, []string{stubfile.WooCommerce}},
-	{WPCLI, token.TextPathSeparator + cliMarker, []string{stubfile.WPCLI}},
+	{Core, token.TextPathSeparator + coreMarker, []string{stubfile.Core, stubfile.Constants}, indexFile},
+	{WooCommerce, token.TextPathSeparator + wooMarker, []string{stubfile.WooCommerce}, token.TextNone},
+	{WPCLI, token.TextPathSeparator + cliMarker, []string{stubfile.WPCLI}, token.TextNone},
 }
 
 type Stub struct {
@@ -65,20 +67,26 @@ type Stub struct {
 }
 
 type Site struct {
-	present  Packages
-	excluded []string
-	hooks    map[string]types.Type
-	arena    *types.Arena
+	present   Packages
+	excluded  []string
+	loadOrder []string
+	hooks     map[string]types.Type
+	arena     *types.Arena
 }
 
 func Discover(fsys fs.FS, sources []string) (*Site, error) {
 	s := &Site{hooks: map[string]types.Type{}, arena: types.NewArena()}
 	var h hookScanner
+	var entries []string
 	for _, p := range sources {
 		slashed := filepath.ToSlash(p)
 		for _, k := range packages {
-			if strings.HasSuffix(slashed, k.marker) {
-				s.present |= k.pkg
+			if !strings.HasSuffix(slashed, k.marker) {
+				continue
+			}
+			s.present |= k.pkg
+			if k.entry != token.TextNone {
+				entries = append(entries, filepath.Join(p[:len(p)-len(k.marker)], k.entry))
 			}
 		}
 		for _, suffix := range standalone {
@@ -88,10 +96,15 @@ func Discover(fsys fs.FS, sources []string) (*Site, error) {
 		}
 		src, err := hostfs.ReadString(fsys, p)
 		if err != nil {
-			return nil, phpfile.ReadError(p, err)
+			return nil, hostfs.ReadError(p, err)
 		}
 		if err := h.scan(s, p, src); err != nil {
 			return nil, err
+		}
+	}
+	for _, entry := range entries {
+		if slices.Contains(sources, entry) {
+			s.loadOrder = append(s.loadOrder, entry)
 		}
 	}
 	s.arena.Freeze()
@@ -99,6 +112,8 @@ func Discover(fsys fs.FS, sources []string) (*Site, error) {
 }
 
 func (s *Site) Excludes() []string { return s.excluded }
+
+func (s *Site) LoadOrder() []string { return s.loadOrder }
 
 func (s *Site) Stubs(want Packages) ([]Stub, error) {
 	var out []Stub

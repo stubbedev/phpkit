@@ -28,5 +28,5 @@ class Post
     private $author;
 
     /** @ORM\ManyToMany(targetEntity=Tag::class) */
-    private $tags;
+    public $tags;
 }

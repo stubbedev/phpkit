@@ -6,7 +6,10 @@ wp-content/plugins/demo/demo.php:12 $objects = $db->get_results('SELECT 1') => l
 wp-content/plugins/demo/demo.php:13 $arrays = $db->get_results('SELECT 1', ARRAY_A) => list<array>
 wp-content/plugins/demo/demo.php:14 $title = apply_filters('the_title', null, $id) => string
 wp-content/plugins/demo/demo.php:15 $count = apply_filters('demo_count', 3) => int
-wp-content/plugins/demo/demo.php:20 $result = wp_insert_post(['post_title' => 'x'], true) => int<1, max>|WP_Error
-wp-content/plugins/demo/demo.php:22 $message = $result->get_error_message() => string
-wp-content/plugins/demo/demo.php:25 $id = $result => int<1, max>
-wp-content/plugins/demo/demo.php:34 $title = $post->post_title => string
+wp-content/plugins/demo/demo.php:16 $root = ABSPATH => non-empty-string
+wp-content/plugins/demo/demo.php:17 $includes = ABSPATH . WPINC => non-empty-string
+wp-content/plugins/demo/demo.php:18 $database = DB_NAME => 'wordpress'
+wp-content/plugins/demo/demo.php:23 $result = wp_insert_post(['post_title' => 'x'], true) => int<1, max>|WP_Error
+wp-content/plugins/demo/demo.php:25 $message = $result->get_error_message() => string
+wp-content/plugins/demo/demo.php:28 $id = $result => int<1, max>
+wp-content/plugins/demo/demo.php:37 $title = $post->post_title => string

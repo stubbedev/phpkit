@@ -12,13 +12,16 @@ application.php:19 $identity = Yii::$app->user->getIdentity() => app\models\User
 application.php:20 $charged = Yii::$app->payments->charge('ten') => bool
 application.php:21 $balance = Yii::$app->payments->balance => int
 application.php:22 $limit = Yii::$app->payments->limit => 
-application.php:27 $created = Yii::createObject(Payments::class) => app\components\Payments
-application.php:28 $named = Yii::createObject('app\components\Payments') => app\components\Payments
-application.php:29 $configured = Yii::createObject(['class' => Payments::class, 'currency' => 'EUR']) => app\components\Payments
-application.php:30 $aliased = Yii::createObject('paymentGateway') => app\components\Payments
-application.php:31 $fromContainer = Yii::$container->get('paymentGateway') => app\components\Payments
-application.php:32 $mailer = Yii::$container->get(\yii\mail\MailerInterface::class) => yii\mail\MailerInterface
-application.php:33 $missing = Yii::$container->get('nothing') => object
+application.php:23 $app = Yii::$app => yii\console\Application|yii\web\Application
+application.php:24 $signedIn = Yii::$app->user->identity => app\models\User|null
+application.php:25 $requestOf = Yii::$app->request => yii\console\Request|yii\web\Request
+application.php:30 $created = Yii::createObject(Payments::class) => app\components\Payments
+application.php:31 $named = Yii::createObject('app\components\Payments') => app\components\Payments
+application.php:32 $configured = Yii::createObject(['class' => Payments::class, 'currency' => 'EUR']) => app\components\Payments
+application.php:33 $aliased = Yii::createObject('paymentGateway') => app\components\Payments
+application.php:34 $fromContainer = Yii::$container->get('paymentGateway') => app\components\Payments
+application.php:35 $mailer = Yii::$container->get(\yii\mail\MailerInterface::class) => yii\mail\MailerInterface
+application.php:36 $missing = Yii::$container->get('nothing') => object
 application.php:20:44 invalid-argument argument $cents of app\components\Payments::charge expects int, 'ten' given
 records.php:10 $query = Order::find() => yii\db\ActiveQuery<app\models\Order>
 records.php:11 $filtered = Order::find()->where(['id' => 1]) => yii\db\ActiveQuery<app\models\Order>

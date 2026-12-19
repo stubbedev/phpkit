@@ -31,6 +31,9 @@ Catalog.php:70 $interceptedLabel = $this->intercepted->getLabel() => string
 Catalog.php:71 $productMagic = $this->productFactory->create()->setName('x') => Magento\Catalog\Model\Product
 Catalog.php:72 $getter = $thing->get() => mixed
 Catalog.php:73 $plain = (new \Vendor\Shop\Model\Plain())->setColor('x') => 
+Catalog.php:78 $stock = $stocks->create() => Vendor\Shop\Model\Stock
+Catalog.php:79 $proxy = $this->objectManager->get(\Vendor\Shop\Model\Thing\Proxy::class) => Vendor\Shop\Model\Thing\Proxy
+Catalog.php:80 $label = $proxy->getLabel() => string
 Catalog.php:42:32 invalid-argument argument $stockItem of Magento\Catalog\Api\Data\ProductExtension::setStockItem expects Vendor\Shop\Api\Data\StockInterface, 'none' given
 Catalog.php:43:20 non-existent-method method Magento\Catalog\Api\Data\ProductExtension::getColour() does not exist
 Catalog.php:69:18 too-many-arguments Vendor\Shop\Model\Thing::setColor expects at most 1 arguments, 2 given

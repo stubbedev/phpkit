@@ -5,8 +5,8 @@ namespace Laminas\Mvc\Controller\Plugin;
 class Params extends AbstractPlugin
 {
     /**
-     * @param string $param
-     * @return mixed
+     * @param string|null $param
+     * @return ($param is null ? static : mixed)
      */
     public function __invoke($param = null, mixed $default = null)
     {

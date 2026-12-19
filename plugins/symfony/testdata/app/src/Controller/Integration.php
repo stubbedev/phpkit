@@ -19,6 +19,7 @@ function integration(MessageBusInterface $bus, EventDispatcherInterface $events,
     $event = $events->dispatch(new SendEmail('b'));
     $one = $serializer->deserialize('{}', Post::class, 'json');
     $many = $serializer->deserialize('[]', Post::class . '[]', 'json');
+    $nested = $serializer->deserialize('[]', Post::class . '[][]', format: 'json');
     $denormalized = $denormalizer->denormalize([], Post::class);
     $cached = $cache->get('key', fn (): int => 42);
     echo $handled->getResult();

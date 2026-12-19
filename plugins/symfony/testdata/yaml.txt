@@ -2,8 +2,10 @@ QueryBus.php:15 $post = $this->handle(new FindPost(1)) => App\Entity\Post
 QueryBus.php:16 $sent = $this->handle(new SendEmail('a@b.c')) => bool
 QueryBus.php:17 $urgent = $this->handle(new UrgentEmail()) => null
 QueryBus.php:18 $other = $this->handle(new \stdClass()) => mixed
+DynamicCommand.php:22 $target = $input->getArgument('target') => mixed
+DynamicCommand.php:23 $mode = $input->getOption('mode') => string|null
 ExportCommand.php:23 $target = $input->getArgument('target') => list<string>
-ExportCommand.php:24 $format = $input->getOption('format') => mixed
+ExportCommand.php:24 $format = $input->getOption('format') => string|null
 GreetCommand.php:21 $name = $input->getArgument('full-name') => string
 GreetCommand.php:22 $place = $input->getArgument('place') => string|null
 GreetCommand.php:23 $extra = $input->getArgument('extra-names') => list<string>
@@ -12,18 +14,23 @@ GreetCommand.php:25 $isPolite = $input->getOption('polite') => bool|null
 GreetCommand.php:26 $word = $input->getOption('greeting') => string
 GreetCommand.php:27 $times = $input->getOption('times') => string|null
 GreetCommand.php:28 $labels = $input->getOption('tags') => list<string>
-ImportCommand.php:27 $file = $input->getArgument('file') => string
-ImportCommand.php:28 $limit = $input->getArgument('limit') => 10|string
-ImportCommand.php:29 $tags = $input->getArgument('tags') => list<string>
-ImportCommand.php:30 $command = $input->getArgument('command') => string
-ImportCommand.php:31 $unknown = $input->getArgument('unknown') => mixed
-ImportCommand.php:32 $dryRun = $input->getOption('dry-run') => bool
-ImportCommand.php:33 $format = $input->getOption('format') => mixed
-ImportCommand.php:34 $only = $input->getOption('only') => list<string>
-ImportCommand.php:35 $color = $input->getOption('color') => bool|null
-ImportCommand.php:36 $level = $input->getOption('level') => string|null
-ImportCommand.php:37 $help = $input->getOption('help') => bool
-ImportCommand.php:38 $ansi = $input->getOption('ansi') => bool|null
+ImportCommand.php:27 $early = $input->getArgument('file') => string|null
+ImportCommand.php:28 $earlyLimit = $input->getArgument('limit') => 10|string
+ImportCommand.php:29 $missingOption = $input->getOption('nope') => mixed
+ImportCommand.php:34 $file = $input->getArgument('file') => string
+ImportCommand.php:35 $limit = $input->getArgument('limit') => 10|string
+ImportCommand.php:36 $tags = $input->getArgument('tags') => list<string>
+ImportCommand.php:37 $command = $input->getArgument('command') => string
+ImportCommand.php:38 $unknown = $input->getArgument('unknown') => mixed
+ImportCommand.php:39 $dryRun = $input->getOption('dry-run') => bool
+ImportCommand.php:40 $format = $input->getOption('format') => string
+ImportCommand.php:41 $only = $input->getOption('only') => list<string>
+ImportCommand.php:42 $color = $input->getOption('color') => bool|null
+ImportCommand.php:43 $level = $input->getOption('level') => string|null
+ImportCommand.php:44 $help = $input->getOption('help') => bool
+ImportCommand.php:45 $ansi = $input->getOption('ansi') => bool|null
+ImportCommand.php:29:44 symfony-undefined-option command App\Command\ImportCommand does not define option "nope"
+ImportCommand.php:38:40 symfony-undefined-argument command App\Command\ImportCommand does not define argument "unknown"
 BlogController.php:21 $mailer = $this->container->get('app.mailer') => App\Service\Mailer
 BlogController.php:22 $alias = $this->container->get('app.mail') => App\Service\Mailer
 BlogController.php:23 $byClass = $this->container->get(Mailer::class) => App\Service\Mailer
@@ -67,6 +74,11 @@ Integration.php:18 $stamps = $envelope->all(HandledStamp::class) => list<Symfony
 Integration.php:19 $event = $events->dispatch(new SendEmail('b')) => App\Message\SendEmail
 Integration.php:20 $one = $serializer->deserialize('{}', Post::class, 'json') => App\Entity\Post
 Integration.php:21 $many = $serializer->deserialize('[]', Post::class . '[]', 'json') => array<App\Entity\Post>
-Integration.php:22 $denormalized = $denormalizer->denormalize([], Post::class) => App\Entity\Post
-Integration.php:23 $cached = $cache->get('key', fn (): int => 42) => int
-Integration.php:24:10 possibly-null-method-call method getResult() called on Symfony\Component\Messenger\Stamp\HandledStamp|null, which might be null
+Integration.php:22 $nested = $serializer->deserialize('[]', Post::class . '[][]', format: 'json') => array<array<App\Entity\Post>>
+Integration.php:23 $denormalized = $denormalizer->denormalize([], Post::class) => App\Entity\Post
+Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => int
+Integration.php:25:10 possibly-null-method-call method getResult() called on Symfony\Component\Messenger\Stamp\HandledStamp|null, which might be null
+Locator.php:10 $public = $container->get('app.mailer') => App\Service\Mailer
+Locator.php:11 $private = $container->get('app.clock') => App\Service\Clock
+Locator.php:12 $unknown = $container->get('app.unknown') => object|null
+Locator.php:14 $guarded = $container->get('app.optional') => object|null

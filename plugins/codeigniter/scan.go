@@ -13,7 +13,7 @@ import (
 const (
 	appNamespaceConst = "APP_NAMESPACE"
 	returnTypeNeedle  = token.TextVariablePrefix + returnTypeProp
-	createTableNeedle = createTable + string(rune(token.CharLeftParen))
+	createTableNeedle = createTable + token.TextLeftParen
 	addField          = "addField"
 	createTable       = "createTable"
 	typeOption        = "type"

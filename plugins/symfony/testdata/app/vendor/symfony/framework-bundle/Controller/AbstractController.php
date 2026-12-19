@@ -4,9 +4,15 @@ namespace Symfony\Bundle\FrameworkBundle\Controller;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Contracts\Service\ServiceSubscriberInterface;
 
-abstract class AbstractController
+abstract class AbstractController implements ServiceSubscriberInterface
 {
+    public static function getSubscribedServices(): array
+    {
+        return [];
+    }
+
     protected ContainerInterface $container;
 
     protected function getParameter(string $name): array|bool|string|int|float|\UnitEnum|null

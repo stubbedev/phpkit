@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
@@ -58,7 +57,7 @@ func (h *hookScanner) scan(s *Site, path, src string) error {
 	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
 		h.record(s, src, fileScope{names: names.Resolve(tree, src)})
 	}); err != nil {
-		return phpfile.ParseError(path, err)
+		return parser.FileError(path, err)
 	}
 	return nil
 }

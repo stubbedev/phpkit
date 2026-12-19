@@ -9,20 +9,20 @@ import (
 )
 
 type resolver struct {
-	cb        *codex.Codebase
-	app       *App
-	arena     *types.Arena
-	services  extension.Memo[types.Type]
-	arguments map[string]types.Type
-	options   map[string]types.Type
-	forms     map[string]types.Type
-	messages  map[string]types.Type
-	lower     []byte
+	cb       *codex.Codebase
+	app      *App
+	arena    *types.Arena
+	services extension.Memo[types.Type]
+	commands map[string][]int
+	consoles map[string]*console
+	forms    map[string]types.Type
+	messages map[string]types.Type
+	lower    []byte
 }
 
 func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 	r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.Memo[types.Type]{}}
-	r.arguments, r.options = r.inputTypes()
+	r.commands, r.consoles = commandIndex(app.commands), map[string]*console{}
 	r.forms = r.formTypes()
 	r.messages = r.messageTypes()
 	return analyzer.Extensions{
@@ -44,7 +44,9 @@ func (r *resolver) inherited(k codex.Class, in map[string]types.Type) (types.Typ
 	return types.Type{}, false
 }
 
-func textArg(c analyzer.Call, i int) (string, bool) { return extension.Text(extension.Arg(c, i)) }
+func textArg(c analyzer.Call, param string) (string, bool) {
+	return extension.Text(extension.ArgNamed(c, 0, param))
+}
 
 func (r *resolver) intConstant(class, name string) (int64, bool) {
 	k, ok := r.cb.Class(class)

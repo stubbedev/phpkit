@@ -19,6 +19,9 @@ const (
 	componentFactory   = "createComponent"
 	componentPath      = "-"
 	throwArg           = 1
+	paramName          = "name"
+	paramThrow         = "throw"
+	paramValue         = "value"
 	inlineAtoms        = 8
 )
 
@@ -42,7 +45,7 @@ func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 }
 
 func (r resolver) service(c analyzer.Call) (types.Type, bool) {
-	name, ok := extension.Text(extension.Arg(c, 0))
+	name, ok := extension.Text(extension.ArgNamed(c, 0, paramName))
 	if !ok {
 		return types.Type{}, false
 	}
@@ -66,14 +69,15 @@ func (r resolver) service(c analyzer.Call) (types.Type, bool) {
 }
 
 func (r resolver) component(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 || c.Args[0].Kind() != types.KindStringLit || c.Receiver.Kind() != types.KindNamed {
+	name := extension.ArgNamed(c, 0, paramName)
+	if name.Kind() != types.KindStringLit || c.Receiver.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
-	t, ok := r.child(c.Arena, c.Receiver, c.Args[0].Literal())
+	t, ok := r.child(c.Arena, c.Receiver, name.Literal())
 	if !ok {
 		return types.Type{}, false
 	}
-	if strings.EqualFold(c.Callee.Name, methodGetComponent) && len(c.Args) > throwArg && c.Args[throwArg].Kind() != types.KindTrue {
+	if throw := extension.ArgNamed(c, throwArg, paramThrow); strings.EqualFold(c.Callee.Name, methodGetComponent) && !throw.IsNil() && throw.Kind() != types.KindTrue {
 		t = c.Arena.Union(t, c.Arena.Null())
 	}
 	return t, true
@@ -103,15 +107,16 @@ func (r resolver) child(dst *types.Arena, owner types.Type, path string) (types.
 }
 
 func falseToNull(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 || c.Args[0].IsNil() {
+	value := extension.ArgNamed(c, 0, paramValue)
+	if value.IsNil() {
 		return types.Type{}, false
 	}
 	dst := c.Arena
 	var buf [inlineAtoms]types.Type
 	parts := buf[:0]
 	falsy := false
-	for i := range c.Args[0].NumAtoms() {
-		switch atom := c.Args[0].Atom(i); atom.Kind() {
+	for i := range value.NumAtoms() {
+		switch atom := value.Atom(i); atom.Kind() {
 		case types.KindFalse:
 			falsy = true
 		case types.KindBool:
@@ -122,7 +127,7 @@ func falseToNull(c analyzer.Call) (types.Type, bool) {
 		}
 	}
 	if !falsy {
-		return dst.Import(c.Args[0]), true
+		return dst.Import(value), true
 	}
 	return dst.Union(append(parts, dst.Null())...), true
 }

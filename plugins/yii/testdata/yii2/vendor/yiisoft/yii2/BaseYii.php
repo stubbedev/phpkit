@@ -6,7 +6,7 @@ use yii\di\Container;
 class BaseYii
 {
     /**
-     * @var \yii\console\Application|\yii\web\Application the application instance
+     * @var \yii\console\Application|\yii\web\Application|\yii\base\Application the application instance
      */
     public static $app;
 

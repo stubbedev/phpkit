@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/internal/xmlattr"
-	"github.com/stubbedev/php-parser-go/phpfile"
+	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -32,6 +32,8 @@ const (
 	xmlType             = "type"
 	xmlNullable         = "nullable"
 	xmlEnumType         = "enum-type"
+	xmlTargetEntity     = "target-entity"
+	xmlTargetDocument   = "target-document"
 	xmlRepositoryClass  = "repository-class"
 	xmlODMRoot          = "doctrine-mongo-mapping"
 )
@@ -54,7 +56,7 @@ func (m *Mapping) readXML(path, src string) error {
 			return nil
 		}
 		if err != nil {
-			return phpfile.ParseError(path, err)
+			return parser.FileError(path, err)
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
@@ -109,6 +111,11 @@ func readXMLField(t xml.StartElement, kind roleKind, namespace string) field {
 			f.link = toMany
 		}
 		f.name = xmlattr.Value(t, token.TextNone, xmlFieldAttr)
+		target := xmlattr.Value(t, token.TextNone, xmlTargetEntity)
+		if target == token.TextNone {
+			target = xmlattr.Value(t, token.TextNone, xmlTargetDocument)
+		}
+		f.target = qualifyClass(namespace, target)
 	}
 	return f
 }

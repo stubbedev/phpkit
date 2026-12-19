@@ -17,6 +17,7 @@ type resolver struct {
 	app      *App
 	arena    *types.Arena
 	props    extension.Members[types.Type]
+	refined  extension.Members[types.Type]
 	methods  extension.Members[types.Type]
 	attached map[string][]codex.Class
 	services extension.Members[types.Type]
@@ -27,18 +28,45 @@ type resolver struct {
 
 func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
 	r := &resolver{
-		cb: cb, app: app, arena: types.NewArena(), props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+		cb: cb, app: app, arena: types.NewArena(), props: extension.Members[types.Type]{}, refined: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
 		attached: map[string][]codex.Class{}, services: extension.Members[types.Type]{}, getters: extension.Members[types.Type]{},
 		finds: extension.Memo[types.Type]{}, models: extension.Memo[types.Type]{},
 	}
 	return analyzer.Extensions{
 		ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.recordReturns()),
 		Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+		PropertyTypes: []analyzer.PropertyTypeExtension{r},
 	}
 }
 
 func (r *resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
 	return extension.Imported(dst, r.props.Get(x.Class.Name(), x.Name, func() types.Type { return r.property(x.Class, x.Name) }))
+}
+
+func (r *resolver) PropertyType(dst *types.Arena, x analyzer.MemberAccess, declared types.Type) (types.Type, bool) {
+	switch {
+	case x.Name == appProperty && x.Class.Extends(classBaseYii):
+		return extension.Imported(dst, r.refined.Get(x.Class.Name(), x.Name, func() types.Type { return r.application(declared) }))
+	case x.Name == identityProperty && x.Class.Extends(classWebUser):
+		return r.signedIn(dst)
+	}
+	return types.Type{}, false
+}
+
+func (r *resolver) application(declared types.Type) types.Type {
+	atoms := make([]types.Type, 0, declared.NumAtoms())
+	for atom := range declared.Atoms() {
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		if k, ok := r.cb.Class(atom.Class()); ok && k.Extends(classApplication) && k.Decl().Flags()&symbols.Abstract == 0 {
+			atoms = append(atoms, r.arena.Import(atom))
+		}
+	}
+	if len(atoms) == 0 {
+		return types.Type{}
+	}
+	return r.arena.Union(atoms...)
 }
 
 func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

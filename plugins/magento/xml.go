@@ -13,7 +13,6 @@ import (
 
 	"github.com/stubbedev/php-parser-go/hostfs"
 	"github.com/stubbedev/php-parser-go/internal/xmlattr"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -26,8 +25,6 @@ const (
 	forAttr        = "for"
 	typeAttr       = "type"
 	codeAttr       = "code"
-	xsiSpace       = "xsi"
-	objectType     = "object"
 	xmlInteger     = "integer"
 	xmlBoolean     = "boolean"
 	xmlDouble      = "double"
@@ -49,7 +46,7 @@ func readXML(fsys fs.FS, path string, read func(*xml.Decoder) error) error {
 		return nil
 	}
 	if err != nil {
-		return phpfile.ReadError(path, err)
+		return hostfs.ReadError(path, err)
 	}
 	if err := read(xml.NewDecoder(bytes.NewReader(data))); err != nil {
 		return fmt.Errorf(errDecoding, path, err)
@@ -71,24 +68,9 @@ func tokens(d *xml.Decoder, visit func(xml.Token)) error {
 }
 
 func (c *config) di(d *xml.Decoder) error {
-	object := false
 	return tokens(d, func(t xml.Token) {
-		switch t := t.(type) {
-		case xml.StartElement:
-			object = xmlattr.Value(t, xsiSpace, typeAttr) == objectType
-			if t.Name.Local == preferenceTag {
-				c.preferences = append(c.preferences, preference{of: className(xmlattr.Value(t, token.TextNone, forAttr)), typ: className(xmlattr.Value(t, token.TextNone, typeAttr))})
-				c.referenced = append(c.referenced, c.preferences[len(c.preferences)-1].typ)
-			}
-		case xml.CharData:
-			if !object {
-				return
-			}
-			if name := className(string(bytes.TrimSpace(t))); name != token.TextNone {
-				c.referenced = append(c.referenced, name)
-			}
-		case xml.EndElement:
-			object = false
+		if start, ok := t.(xml.StartElement); ok && start.Name.Local == preferenceTag {
+			c.preferences = append(c.preferences, preference{of: className(xmlattr.Value(start, token.TextNone, forAttr)), typ: className(xmlattr.Value(start, token.TextNone, typeAttr))})
 		}
 	})
 }

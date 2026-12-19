@@ -20,6 +20,9 @@ function application(): void
     $charged = Yii::$app->payments->charge('ten');
     $balance = Yii::$app->payments->balance;
     $limit = Yii::$app->payments->limit;
+    $app = Yii::$app;
+    $signedIn = Yii::$app->user->identity;
+    $requestOf = Yii::$app->request;
 }
 
 function container(): void

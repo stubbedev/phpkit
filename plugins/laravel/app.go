@@ -28,7 +28,7 @@ const (
 	sessionDriver   = "session"
 	coreAliases     = "registerCoreContainerAliases"
 	facadeAccessor  = "getFacadeAccessor"
-	macroNeedle     = macroMethod + string(rune(token.CharLeftParen))
+	macroNeedle     = macroMethod + token.TextLeftParen
 	castsNeedle     = castsName
 	relationNeedle  = token.TextVariablePrefix + token.TextThis + token.TextObjectOperator
 	hasRelation     = "has"

@@ -12,6 +12,9 @@ function factories(Request $request, ResponseFactory $responses): void
     $admin = User::factory()->admin()->create();
     $many = User::factory()->count(3)->create();
     $counted = User::factory(2)->create();
+    $namedCount = User::factory(count: 2)->create();
+    $stateOnly = User::factory(state: ['name' => 'a'])->create();
+    $namedTimes = User::factory()->count(count: 3)->create();
     $route = $request->route('user')->id;
     $current = $request->route();
     $table = $responses->table([]);

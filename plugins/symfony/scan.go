@@ -21,6 +21,11 @@ const (
 	defaultDefinition      = "getDefaultInputDefinition"
 	addArgumentMethod      = "addArgument"
 	addOptionMethod        = "addOption"
+	setDefinitionMethod    = "setDefinition"
+	addArgumentsMethod     = "addArguments"
+	addOptionsMethod       = "addOptions"
+	setArgumentsMethod     = "setArguments"
+	setOptionsMethod       = "setOptions"
 	dataClassKey           = "data_class"
 	paramName              = "name"
 	paramMode              = "mode"
@@ -43,6 +48,8 @@ const (
 )
 
 var needles = [...]string{argumentWord, optionWord, dataClassKey, handlerWord}
+
+var definitionSetters = [...]string{setDefinitionMethod, addArgumentsMethod, addOptionsMethod, setArgumentsMethod, setOptionsMethod}
 
 type inputKind uint8
 
@@ -75,9 +82,14 @@ type mode struct {
 	flags []string
 }
 
+type definition struct {
+	inputs   []input
+	complete bool
+}
+
 type command struct {
 	class      string
-	inputs     []input
+	definition definition
 	attributed bool
 }
 
@@ -104,7 +116,7 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 			return true
 		}
 		if strings.EqualFold(m.Name().Span().Text(f.Src), defaultDefinition) {
-			app.defaults = readInputs(f, app.arena, m.Body().Node(), app.defaults)
+			app.defaults = readInputs(f, app.arena, m.Body().Node())
 		}
 		return false
 	})
@@ -139,56 +151,87 @@ func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbol
 			continue
 		}
 		switch {
-		case strings.EqualFold(name, configureMethod):
-			if inputs := readInputs(f, app.arena, m.Body().Node(), nil); len(inputs) > 0 {
-				app.commands = append(app.commands, command{class: class, inputs: inputs})
-			}
 		case strings.EqualFold(name, token.TextInvoke):
-			if inputs := attributedInputs(f, app.arena, m.Params()); len(inputs) > 0 {
-				app.commands = append(app.commands, command{class: class, inputs: inputs, attributed: true})
+			if d := attributedInputs(f, app.arena, m.Params()); len(d.inputs) > 0 {
+				app.commands = append(app.commands, command{class: class, definition: d, attributed: true})
 			}
 		case strings.EqualFold(name, configureOptionsMethod):
 			if data, ok := dataClass(f, m.Body().Node()); ok {
 				app.forms[token.ToLowerASCII(class)] = strings.Clone(data)
 			}
+		default:
+			if d := readInputs(f, app.arena, m.Body().Node()); strings.EqualFold(name, configureMethod) || len(d.inputs) > 0 || !d.complete {
+				app.commands = append(app.commands, command{class: class, definition: d})
+			}
 		}
 	}
 }
 
-func readInputs(f *phpfile.File, dst *types.Arena, body ast.Node, out []input) []input {
+func readInputs(f *phpfile.File, dst *types.Arena, body ast.Node) definition {
+	d := definition{complete: true}
+	add := func(kind inputKind, list ast.ArgList) {
+		in, ok := readInput(f, dst, kind, list)
+		if !ok {
+			d.complete = false
+			return
+		}
+		d.inputs = append(d.inputs, in)
+	}
 	ast.Walk(body, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindMethodCall:
 			call := ast.Narrow[ast.MethodCall](n)
 			switch {
 			case f.Is(call.Name(), addArgumentMethod):
-				out = appendInput(f, dst, out, argumentInput, call.Args())
+				add(argumentInput, call.Args())
 			case f.Is(call.Name(), addOptionMethod):
-				out = appendInput(f, dst, out, optionInput, call.Args())
+				add(optionInput, call.Args())
+			case setsDefinition(f, call):
+				d.complete = d.complete && literalDefinition(call.Args())
 			}
 		case ast.KindNew:
 			created := ast.Narrow[ast.New](n)
 			class := f.ClassName(created.Class())
 			for kind, shape := range inputShapes {
 				if strings.EqualFold(class, shape.class) {
-					out = appendInput(f, dst, out, inputKind(kind), created.Args())
+					add(inputKind(kind), created.Args())
 				}
 			}
 		}
 		return true
 	})
-	return out
+	return d
 }
 
-func appendInput(f *phpfile.File, dst *types.Arena, out []input, kind inputKind, list ast.ArgList) []input {
+func setsDefinition(f *phpfile.File, call ast.MethodCall) bool {
+	for _, name := range definitionSetters {
+		if f.Is(call.Name(), name) {
+			return true
+		}
+	}
+	return false
+}
+
+func literalDefinition(list ast.ArgList) bool {
+	for _, a := range list.Args().All() {
+		switch a.Value().Kind() {
+		case ast.KindNew, ast.KindArray:
+			return !a.Unpack()
+		}
+		return false
+	}
+	return false
+}
+
+func readInput(f *phpfile.File, dst *types.Arena, kind inputKind, list ast.ArgList) (input, bool) {
 	shape := inputShapes[kind]
 	nameArg, ok := argument(f, list, 0, paramName)
 	if !ok {
-		return out
+		return input{}, false
 	}
 	name, ok := f.Literal(nameArg)
 	if !ok {
-		return out
+		return input{}, false
 	}
 	in := input{kind: kind, name: strings.Clone(strings.TrimPrefix(name, optionPrefix))}
 	if x, ok := argument(f, list, shape.modeAt, paramMode); ok {
@@ -199,11 +242,11 @@ func appendInput(f *phpfile.File, dst *types.Arena, out []input, kind inputKind,
 		v, known := f.Eval(x)
 		if !known {
 			in.value = types.Type{}
-			return append(out, in)
+			return in, true
 		}
 		in.value = constant(dst, v)
 	}
-	return append(out, in)
+	return in, true
 }
 
 func argument(f *phpfile.File, list ast.ArgList, at int, name string) (ast.Expr, bool) {
@@ -296,8 +339,8 @@ func (app *App) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast
 	}
 }
 
-func attributedInputs(f *phpfile.File, dst *types.Arena, params ast.Nodes[ast.Param]) []input {
-	var out []input
+func attributedInputs(f *phpfile.File, dst *types.Arena, params ast.Nodes[ast.Param]) definition {
+	d := definition{complete: true}
 	for _, p := range params.All() {
 		for _, g := range p.Attrs().All() {
 			for _, a := range g.Attrs().All() {
@@ -314,18 +357,21 @@ func attributedInputs(f *phpfile.File, dst *types.Arena, params ast.Nodes[ast.Pa
 				default:
 					continue
 				}
-				out = append(out, attributedInput(f, dst, kind, p, a))
+				in, ok := attributedInput(f, dst, kind, p, a)
+				d.inputs = append(d.inputs, in)
+				d.complete = d.complete && ok
 			}
 		}
 	}
-	return out
+	return d
 }
 
-func attributedInput(f *phpfile.File, dst *types.Arena, kind inputKind, p ast.Param, a ast.Attribute) input {
+func attributedInput(f *phpfile.File, dst *types.Arena, kind inputKind, p ast.Param, a ast.Attribute) (input, bool) {
 	in := input{kind: kind, mode: mode{given: true}, value: dst.Null()}
+	named := true
 	if x, ok := argument(f, a.Args(), attributeNameAt, paramName); ok {
-		name, _ := f.Literal(x)
-		in.name = strings.Clone(name)
+		name, literal := f.Literal(x)
+		in.name, named = strings.Clone(name), literal
 	}
 	if in.name == token.TextNone {
 		in.name = kebab(f.Variable(p.Var()))
@@ -347,7 +393,7 @@ func attributedInput(f *phpfile.File, dst *types.Arena, kind inputKind, p ast.Pa
 		if array {
 			in.mode.flags = append(in.mode.flags, flagIsArray)
 		}
-		return in
+		return in, named
 	}
 	switch {
 	case strings.EqualFold(typeName, token.TextBool):
@@ -360,7 +406,7 @@ func attributedInput(f *phpfile.File, dst *types.Arena, kind inputKind, p ast.Pa
 	default:
 		in.mode.flags = append(in.mode.flags, flagValueRequired)
 	}
-	return in
+	return in, named
 }
 
 func paramType(f *phpfile.File, t ast.Type) (string, bool) {

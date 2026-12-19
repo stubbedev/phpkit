@@ -2,6 +2,8 @@ QueryBus.php:15 $post = $this->handle(new FindPost(1)) => mixed
 QueryBus.php:16 $sent = $this->handle(new SendEmail('a@b.c')) => mixed
 QueryBus.php:17 $urgent = $this->handle(new UrgentEmail()) => mixed
 QueryBus.php:18 $other = $this->handle(new \stdClass()) => mixed
+DynamicCommand.php:22 $target = $input->getArgument('target') => mixed
+DynamicCommand.php:23 $mode = $input->getOption('mode') => mixed
 ExportCommand.php:23 $target = $input->getArgument('target') => mixed
 ExportCommand.php:24 $format = $input->getOption('format') => mixed
 GreetCommand.php:21 $name = $input->getArgument('full-name') => mixed
@@ -12,18 +14,21 @@ GreetCommand.php:25 $isPolite = $input->getOption('polite') => mixed
 GreetCommand.php:26 $word = $input->getOption('greeting') => mixed
 GreetCommand.php:27 $times = $input->getOption('times') => mixed
 GreetCommand.php:28 $labels = $input->getOption('tags') => mixed
-ImportCommand.php:27 $file = $input->getArgument('file') => mixed
-ImportCommand.php:28 $limit = $input->getArgument('limit') => mixed
-ImportCommand.php:29 $tags = $input->getArgument('tags') => mixed
-ImportCommand.php:30 $command = $input->getArgument('command') => mixed
-ImportCommand.php:31 $unknown = $input->getArgument('unknown') => mixed
-ImportCommand.php:32 $dryRun = $input->getOption('dry-run') => mixed
-ImportCommand.php:33 $format = $input->getOption('format') => mixed
-ImportCommand.php:34 $only = $input->getOption('only') => mixed
-ImportCommand.php:35 $color = $input->getOption('color') => mixed
-ImportCommand.php:36 $level = $input->getOption('level') => mixed
-ImportCommand.php:37 $help = $input->getOption('help') => mixed
-ImportCommand.php:38 $ansi = $input->getOption('ansi') => mixed
+ImportCommand.php:27 $early = $input->getArgument('file') => mixed
+ImportCommand.php:28 $earlyLimit = $input->getArgument('limit') => mixed
+ImportCommand.php:29 $missingOption = $input->getOption('nope') => mixed
+ImportCommand.php:34 $file = $input->getArgument('file') => mixed
+ImportCommand.php:35 $limit = $input->getArgument('limit') => mixed
+ImportCommand.php:36 $tags = $input->getArgument('tags') => mixed
+ImportCommand.php:37 $command = $input->getArgument('command') => mixed
+ImportCommand.php:38 $unknown = $input->getArgument('unknown') => mixed
+ImportCommand.php:39 $dryRun = $input->getOption('dry-run') => mixed
+ImportCommand.php:40 $format = $input->getOption('format') => mixed
+ImportCommand.php:41 $only = $input->getOption('only') => mixed
+ImportCommand.php:42 $color = $input->getOption('color') => mixed
+ImportCommand.php:43 $level = $input->getOption('level') => mixed
+ImportCommand.php:44 $help = $input->getOption('help') => mixed
+ImportCommand.php:45 $ansi = $input->getOption('ansi') => mixed
 BlogController.php:21 $mailer = $this->container->get('app.mailer') => mixed
 BlogController.php:22 $alias = $this->container->get('app.mail') => mixed
 BlogController.php:23 $byClass = $this->container->get(Mailer::class) => mixed
@@ -66,6 +71,11 @@ Integration.php:18 $stamps = $envelope->all(HandledStamp::class) => array
 Integration.php:19 $event = $events->dispatch(new SendEmail('b')) => object
 Integration.php:20 $one = $serializer->deserialize('{}', Post::class, 'json') => mixed
 Integration.php:21 $many = $serializer->deserialize('[]', Post::class . '[]', 'json') => mixed
-Integration.php:22 $denormalized = $denormalizer->denormalize([], Post::class) => mixed
-Integration.php:23 $cached = $cache->get('key', fn (): int => 42) => mixed
-Integration.php:24:10 non-existent-method method Symfony\Component\Messenger\Stamp\StampInterface::getResult() does not exist
+Integration.php:22 $nested = $serializer->deserialize('[]', Post::class . '[][]', format: 'json') => mixed
+Integration.php:23 $denormalized = $denormalizer->denormalize([], Post::class) => mixed
+Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => mixed
+Integration.php:25:10 non-existent-method method Symfony\Component\Messenger\Stamp\StampInterface::getResult() does not exist
+Locator.php:10 $public = $container->get('app.mailer') => object|null
+Locator.php:11 $private = $container->get('app.clock') => object|null
+Locator.php:12 $unknown = $container->get('app.unknown') => object|null
+Locator.php:14 $guarded = $container->get('app.optional') => object|null

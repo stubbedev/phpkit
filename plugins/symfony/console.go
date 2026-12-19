@@ -1,14 +1,21 @@
 package symfony
 
 import (
+	"strings"
+
 	"github.com/stubbedev/php-parser-go/analyzer"
+	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/plugins/extension"
+	"github.com/stubbedev/php-parser-go/symbols"
+	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
 const (
 	getArgumentMethod = "getArgument"
 	getOptionMethod   = "getOption"
+	interactMethod    = "interact"
+	initializeMethod  = "initialize"
 	flagRequired      = "REQUIRED"
 	flagOptional      = "OPTIONAL"
 	flagIsArray       = "IS_ARRAY"
@@ -17,46 +24,142 @@ const (
 	flagValueOptional = "VALUE_OPTIONAL"
 	flagValueIsArray  = "VALUE_IS_ARRAY"
 	flagNegatable     = "VALUE_NEGATABLE"
+
+	codeUndefinedArgument = "symfony-undefined-argument"
+	codeUndefinedOption   = "symfony-undefined-option"
+	idArgumentNotFound    = "symfonyConsole.argumentNotFound"
+	idOptionNotFound      = "symfonyConsole.optionNotFound"
+	msgUndefinedArgument  = `command %s does not define argument "%s"`
+	msgUndefinedOption    = `command %s does not define option "%s"`
 )
+
+var undefinedInputs = [...]analyzer.Code{
+	argumentInput: analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedArgument, Format: msgUndefinedArgument, PHPStan: idArgumentNotFound}),
+	optionInput:   analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedOption, Format: msgUndefinedOption, PHPStan: idOptionNotFound}),
+}
 
 var implicitModes = [...]string{argumentInput: flagOptional, optionInput: flagValueNone}
 
+type consoleInput struct {
+	typ   types.Type
+	early bool
+}
+
+type console struct {
+	inputs   [len(inputShapes)]map[string]consoleInput
+	complete bool
+}
+
 func (r *resolver) consoleReturns() []extension.Return {
 	return []extension.Return{
-		{On: []analyzer.Callee{{Class: classInput, Name: getArgumentMethod}}, Of: func(c analyzer.Call) (types.Type, bool) { return lookup(c, r.arguments) }},
-		{On: []analyzer.Callee{{Class: classInput, Name: getOptionMethod}}, Of: func(c analyzer.Call) (types.Type, bool) { return lookup(c, r.options) }},
+		{On: []analyzer.Callee{{Class: classInput, Name: getArgumentMethod}}, Of: r.consoleInput(argumentInput)},
+		{On: []analyzer.Callee{{Class: classInput, Name: getOptionMethod}}, Of: r.consoleInput(optionInput)},
 	}
 }
 
-func lookup(c analyzer.Call, defined map[string]types.Type) (types.Type, bool) {
-	name, ok := textArg(c, 0)
-	if !ok {
-		return types.Type{}, false
-	}
-	return extension.Imported(c.Arena, defined[name])
-}
-
-func (r *resolver) inputTypes() (arguments, options map[string]types.Type) {
-	defined := [...]map[string]types.Type{argumentInput: {}, optionInput: {}}
-	add := func(in input) {
-		t := r.inputType(in)
-		seen, ok := defined[in.kind][in.name]
-		if ok && !types.Equal(seen, t) {
-			t = types.Type{}
+func (r *resolver) consoleInput(kind inputKind) func(analyzer.Call) (types.Type, bool) {
+	return func(c analyzer.Call) (types.Type, bool) {
+		cmd, ok := r.consoleOf(c.Caller.Class)
+		if !ok {
+			return types.Type{}, false
 		}
-		defined[in.kind][in.name] = t
-	}
-	for _, in := range r.app.defaults {
-		add(in)
-	}
-	for _, cmd := range r.app.commands {
-		if k, ok := r.cb.Class(cmd.class); cmd.attributed || ok && k.Extends(classCommand) {
-			for _, in := range cmd.inputs {
-				add(in)
+		i, ok := extension.Argument(c, 0, paramName)
+		if !ok || c.Args[i].Kind() != types.KindStringLit {
+			return types.Type{}, false
+		}
+		name := c.Args[i].Literal()
+		in, ok := cmd.inputs[kind][name]
+		if !ok {
+			if cmd.complete {
+				c.Report(undefinedInputs[kind], i, c.Caller.Class, name)
 			}
+			return types.Type{}, false
+		}
+		if in.typ.IsNil() {
+			return types.Type{}, false
+		}
+		t := c.Arena.Import(in.typ)
+		if in.early && (strings.EqualFold(c.Caller.Name, interactMethod) || strings.EqualFold(c.Caller.Name, initializeMethod)) {
+			return c.Arena.Union(t, c.Arena.Null()), true
+		}
+		return t, true
+	}
+}
+
+func commandIndex(commands []command) map[string][]int {
+	index := make(map[string][]int, len(commands))
+	for i, cmd := range commands {
+		key := token.ToLowerASCII(cmd.class)
+		index[key] = append(index[key], i)
+	}
+	return index
+}
+
+func (r *resolver) consoleOf(class string) (*console, bool) {
+	if class == token.TextNone {
+		return nil, false
+	}
+	if cmd, ok := r.consoles[string(r.lowered(class))]; ok {
+		return cmd, cmd != nil
+	}
+	var cmd *console
+	if k, ok := r.cb.Class(class); ok {
+		cmd = r.console(k)
+	}
+	r.consoles[token.ToLowerASCII(class)] = cmd
+	return cmd, cmd != nil
+}
+
+func (r *resolver) console(k codex.Class) *console {
+	command := k.Extends(classCommand)
+	cmd := &console{complete: r.app.defaults.complete && len(r.app.defaults.inputs) > 0}
+	for kind := range cmd.inputs {
+		cmd.inputs[kind] = map[string]consoleInput{}
+	}
+	found := command
+	for decl := range extension.Declarations(k) {
+		if strings.EqualFold(decl.Name(), classCommand) {
+			continue
+		}
+		configured := false
+		for _, at := range r.commands[string(r.lowered(decl.Name()))] {
+			def := r.app.commands[at]
+			if !def.attributed && !command {
+				continue
+			}
+			found, configured = true, configured || !def.attributed
+			cmd.complete = cmd.complete && def.definition.complete
+			r.define(cmd, def.definition.inputs)
+		}
+		if !configured && command && declaresConfigure(decl) {
+			cmd.complete = false
 		}
 	}
-	return defined[argumentInput], defined[optionInput]
+	if !found {
+		return nil
+	}
+	r.define(cmd, r.app.defaults.inputs)
+	return cmd
+}
+
+func declaresConfigure(decl codex.ClassLike) bool {
+	for m := range decl.Members() {
+		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), configureMethod) {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *resolver) define(cmd *console, inputs []input) {
+	for _, in := range inputs {
+		if _, seen := cmd.inputs[in.kind][in.name]; seen {
+			continue
+		}
+		f, ok := r.modeOf(in)
+		early := ok && in.kind == argumentInput && f.has(flagRequired) && !f.has(flagIsArray)
+		cmd.inputs[in.kind][in.name] = consoleInput{typ: r.inputType(in), early: early}
+	}
 }
 
 type flags struct {

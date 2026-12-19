@@ -177,6 +177,21 @@ namespace Vendor\Shop\Model\Plain;
 class Proxy extends \Vendor\Shop\Model\Plain implements \Magento\Framework\ObjectManager\NoninterceptableInterface
 {
 }
+// generated/code/Vendor/Shop/Model/StockFactory.php
+<?php
+
+namespace Vendor\Shop\Model;
+
+class StockFactory
+{
+    public function __construct(\Magento\Framework\ObjectManagerInterface $objectManager, string $instanceName = \Vendor\Shop\Model\Stock::class)
+    {
+    }
+
+    public function create(array $data = []): \Vendor\Shop\Model\Stock
+    {
+    }
+}
 // generated/code/Vendor/Shop/Model/ThingFactory.php
 <?php
 
@@ -200,3 +215,14 @@ namespace Vendor\Shop\Model\Thing;
 class Interceptor extends \Vendor\Shop\Model\Thing implements \Magento\Framework\Interception\InterceptorInterface
 {
 }
+// generated/code/Vendor/Shop/Model/Thing/Proxy.php
+<?php
+
+namespace Vendor\Shop\Model\Thing;
+
+class Proxy extends \Vendor\Shop\Model\Thing implements \Magento\Framework\ObjectManager\NoninterceptableInterface
+{
+}
+// Vendor\Shop\Model\Thing declared in app/code/Vendor/Shop/Model/Thing.php
+// Vendor\Shop\Model\MissingFactory missing
+// Vendor\Shop\Api\Data\StockInterface\Interceptor missing

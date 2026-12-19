@@ -21,6 +21,7 @@ class HomePresenter extends Presenter
     {
         $poll = $this->getComponent('poll');
         $maybe = $this->getComponent('poll', false);
+        $namedMaybe = $this->getComponent(throw: false, name: 'poll');
         $form = $this['signInForm'];
         $byOffset = $this->offsetGet('signInForm');
         $vote = $this->getComponent('poll-vote');

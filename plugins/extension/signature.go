@@ -11,7 +11,7 @@ const inlineParams = 8
 func Param(dst *types.Arena, p codex.Param, typ types.Type) types.Type {
 	flags := p.Flags()
 	return dst.Param(types.ParamSpec{
-		Type: typ, Name: p.Name(), ByRef: flags&symbols.ByRef != 0, Variadic: flags&symbols.Variadic != 0, Optional: flags&symbols.Optional != 0,
+		Type: typ, Default: dst.Import(p.Default()), Name: p.Name(), ByRef: flags&symbols.ByRef != 0, Variadic: flags&symbols.Variadic != 0, Optional: flags&symbols.Optional != 0,
 	})
 }
 

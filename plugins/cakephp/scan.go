@@ -12,7 +12,7 @@ import (
 
 const (
 	tableNeedle     = `\Model\Table`
-	columnNeedle    = addColumnMethod + string(rune(token.CharLeftParen))
+	columnNeedle    = addColumnMethod + token.TextLeftParen
 	addBehavior     = "addBehavior"
 	setEntityClass  = "setEntityClass"
 	setTable        = "setTable"

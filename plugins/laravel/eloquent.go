@@ -209,7 +209,7 @@ func (r *resolver) castType(cast string) types.Type {
 		return of(r)
 	}
 	switch {
-	case k.Extends(codex.ClassUnitEnum):
+	case k.Extends(token.TextUnitEnum):
 		return r.arena.Named(k.Name(), types.Exact)
 	case k.Extends(classCastsAttributes):
 		return r.concreteArg(r.arena.Named(k.Name(), types.Exact), classCastsAttributes)

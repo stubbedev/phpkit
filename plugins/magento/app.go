@@ -44,7 +44,6 @@ type preference struct {
 type config struct {
 	preferences []preference
 	extensions  []extension
-	referenced  []string
 }
 
 type module struct {
@@ -56,7 +55,6 @@ type App struct {
 	generated   string
 	preferences map[string]string
 	attributes  map[string][]attribute
-	referenced  []string
 }
 
 func Discover(fsys fs.FS, autoload *composer.Autoload) (*App, error) {
@@ -94,9 +92,7 @@ func (app *App) merge(c config) {
 	for _, e := range c.extensions {
 		key := token.ToLowerASCII(e.of)
 		app.attributes[key] = append(app.attributes[key], e.attributes...)
-		app.referenced = append(app.referenced, extensionInterfaceOf(e.of))
 	}
-	app.referenced = append(app.referenced, c.referenced...)
 }
 
 func registrations(fsys fs.FS, root string, autoload *composer.Autoload) ([]string, error) {
@@ -104,13 +100,13 @@ func registrations(fsys fs.FS, root string, autoload *composer.Autoload) ([]stri
 	code := filepath.Join(root, appDir, codeDir)
 	vendors, err := fs.ReadDir(fsys, hostfs.Name(code))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return nil, phpfile.ReadError(code, err)
+		return nil, hostfs.ReadError(code, err)
 	}
 	for _, vendor := range vendors {
 		dir := filepath.Join(code, vendor.Name())
 		modules, err := fs.ReadDir(fsys, hostfs.Name(dir))
 		if err != nil {
-			return nil, phpfile.ReadError(dir, err)
+			return nil, hostfs.ReadError(dir, err)
 		}
 		for _, m := range modules {
 			paths = append(paths, filepath.Join(dir, m.Name(), registration))
@@ -131,7 +127,7 @@ func readModule(fsys fs.FS, path string) (module, error) {
 		return module{}, nil
 	}
 	if err != nil {
-		return module{}, phpfile.ReadError(path, err)
+		return module{}, hostfs.ReadError(path, err)
 	}
 	name, err := registered(path, src)
 	if err != nil || name == token.TextNone {

@@ -12,6 +12,7 @@ class ArticlesController extends AppController
         $table = $this->Articles;
         $default = $this->fetchTable();
         $users = $this->fetchTable('Users');
+        $namedUsers = $this->fetchTable(options: [], alias: 'Users');
         $posts = $this->fetchTable('Blog.Posts');
         $located = $this->getTableLocator()->get('Comments');
         $registry = TableRegistry::getTableLocator()->get('Tags');

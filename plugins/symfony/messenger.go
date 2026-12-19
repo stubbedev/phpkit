@@ -17,6 +17,8 @@ const (
 	deserializeMethod = "deserialize"
 	denormalizeMethod = "denormalize"
 	collectionSuffix  = "[]"
+	paramTargetType   = "type"
+	paramStamp        = "stampFqcn"
 )
 
 func (r *resolver) messengerReturns() []extension.Return {
@@ -104,7 +106,7 @@ func (r *resolver) handle(c analyzer.Call) (types.Type, bool) {
 }
 
 func (r *resolver) stamp(c analyzer.Call) types.Type {
-	class, ok := textArg(c, 0)
+	class, ok := textArg(c, paramStamp)
 	if !ok {
 		return types.Type{}
 	}
@@ -140,18 +142,21 @@ func dispatched(c analyzer.Call) (types.Type, bool) {
 }
 
 func (r *resolver) deserialized(c analyzer.Call) (types.Type, bool) {
-	class, ok := textArg(c, 1)
+	class, ok := extension.Text(extension.ArgNamed(c, 1, paramTargetType))
 	if !ok {
 		return types.Type{}, false
 	}
-	element, many := strings.CutSuffix(class, collectionSuffix)
-	k, ok := r.cb.Class(element)
+	depth := 0
+	for element, ok := strings.CutSuffix(class, collectionSuffix); ok; element, ok = strings.CutSuffix(class, collectionSuffix) {
+		class, depth = element, depth+1
+	}
+	k, ok := r.cb.Class(class)
 	if !ok {
 		return types.Type{}, false
 	}
 	t := c.Arena.Named(k.Name(), types.Exact)
-	if many {
-		return c.Arena.Array(c.Arena.ArrayKey(), t, types.MaybeEmpty), true
+	for range depth {
+		t = c.Arena.Array(c.Arena.ArrayKey(), t, types.MaybeEmpty)
 	}
 	return t, true
 }

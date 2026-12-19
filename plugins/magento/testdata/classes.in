@@ -1,0 +1,16 @@
+Magento\Catalog\Api\Data\ProductExtension
+Magento\Catalog\Api\Data\ProductExtensionFactory
+Magento\Catalog\Api\Data\ProductExtensionInterface
+Magento\Catalog\Api\Data\ProductSearchResults
+Magento\Catalog\Api\Data\ProductSearchResultsInterfaceFactory
+Magento\Catalog\Model\ProductFactory
+Magento\Catalog\Model\Product\Proxy
+Vendor\Shop\Api\Data\StockExtensionInterface
+Vendor\Shop\Model\Plain\Proxy
+Vendor\Shop\Model\StockFactory
+Vendor\Shop\Model\ThingFactory
+Vendor\Shop\Model\Thing\Interceptor
+Vendor\Shop\Model\Thing\Proxy
+Vendor\Shop\Model\Thing
+Vendor\Shop\Model\MissingFactory
+Vendor\Shop\Api\Data\StockInterface\Interceptor

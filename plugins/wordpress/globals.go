@@ -33,7 +33,9 @@ var globals = sync.OnceValue(func() globalTypes {
 	return g
 })
 
-func Global(dst *types.Arena, name string) (types.Type, bool) {
+type coreGlobals struct{}
+
+func (coreGlobals) Global(dst *types.Arena, name string) (types.Type, bool) {
 	t, ok := globals().byName[name]
 	if !ok {
 		return types.Type{}, false

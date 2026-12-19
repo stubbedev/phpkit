@@ -18,6 +18,7 @@ const (
 	attrClass      = "class"
 	attrAlias      = "alias"
 	attrAbstract   = "abstract"
+	attrPublic     = "public"
 	attrName       = "name"
 	attrHandles    = "handles"
 	attrMethod     = "method"
@@ -98,6 +99,9 @@ func (app *App) readServices(s *xmlScanner, aliases map[string]string) {
 		if abstract, _ := attr(t.attrs, attrAbstract); abstract == token.TextTrue {
 			s.skipElement(t)
 			continue
+		}
+		if public, _ := attr(t.attrs, attrPublic); public != token.TextTrue {
+			app.private[strings.Clone(id)] = struct{}{}
 		}
 		if target, ok := attr(t.attrs, attrAlias); ok {
 			aliases[strings.Clone(id)] = strings.Clone(target)

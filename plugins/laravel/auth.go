@@ -11,6 +11,9 @@ const (
 	authFunction = "auth"
 	userMethod   = "user"
 	routeMethod  = "route"
+	paramGuard   = "guard"
+	paramName    = "name"
+	paramParam   = "param"
 	guardMethod  = guardKey
 )
 
@@ -25,18 +28,20 @@ func (r *resolver) authReturns() []extension.Return {
 }
 
 func (r *resolver) authHelper(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 {
+	name := extension.ArgNamed(c, 0, paramGuard)
+	if name.IsNil() {
 		return types.Type{}, false
 	}
-	return r.namedGuard(c.Arena, c.Args[0])
+	return r.namedGuard(c.Arena, name)
 }
 
 func (r *resolver) guard(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 {
+	name := extension.ArgNamed(c, 0, paramName)
+	if name.IsNil() {
 		g, ok := r.app.defaultGuardOf()
 		return guardType(c.Arena, g), ok
 	}
-	return r.namedGuard(c.Arena, c.Args[0])
+	return r.namedGuard(c.Arena, name)
 }
 
 func (r *resolver) namedGuard(dst *types.Arena, name types.Type) (types.Type, bool) {
@@ -68,8 +73,8 @@ func (r *resolver) guardUser(c analyzer.Call) (types.Type, bool) {
 
 func (r *resolver) requestUser(c analyzer.Call) (types.Type, bool) {
 	g, ok := r.app.defaultGuardOf()
-	if len(c.Args) > 0 && c.Args[0].Kind() == types.KindStringLit {
-		g, ok = r.app.guardOf(c.Args[0].Literal())
+	if name := extension.ArgNamed(c, 0, paramGuard); name.Kind() == types.KindStringLit {
+		g, ok = r.app.guardOf(name.Literal())
 	}
 	return user(c.Arena, g, ok)
 }
@@ -82,7 +87,7 @@ func user(dst *types.Arena, g guard, ok bool) (types.Type, bool) {
 }
 
 func (r *resolver) route(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 {
+	if extension.ArgNamed(c, 0, paramParam).IsNil() {
 		return types.Type{}, false
 	}
 	return c.Arena.Mixed(types.MixedAny), true

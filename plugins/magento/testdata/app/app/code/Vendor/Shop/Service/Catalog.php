@@ -72,4 +72,11 @@ class Catalog
         $getter = $thing->get();
         $plain = (new \Vendor\Shop\Model\Plain())->setColor('x');
     }
+
+    public function lazy(\Vendor\Shop\Model\StockFactory $stocks): void
+    {
+        $stock = $stocks->create();
+        $proxy = $this->objectManager->get(\Vendor\Shop\Model\Thing\Proxy::class);
+        $label = $proxy->getLabel();
+    }
 }

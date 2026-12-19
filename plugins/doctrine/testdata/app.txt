@@ -2,6 +2,29 @@ ArticleRepository.php:6:1 missing-template-parameter Doctrine\ODM\MongoDB\Reposi
 PostRepository.php:10 $found = $this->findBy(['views' => 100]) => list<App\Entity\Post>
 PostRepository.php:11 $one = $this->find(1) => App\Entity\Post|null
 PostRepository.php:6:1 missing-template-parameter Doctrine\ORM\EntityRepository is generic but its type arguments are not given
+checks.php:10 $users = $em->getRepository(User::class) => App\Repository\UserRepository
+checks.php:11 $known = $users->findBy(['email' => 'a', 'slug' => 's', 'posts' => 1], ['createdAt' => 'DESC']) => list<App\Entity\User>
+checks.php:12 $unknownField = $users->findBy(['password' => 'x']) => list<App\Entity\User>
+checks.php:13 $unknownOrder = $users->findOneBy(['email' => 'a'], ['missing' => 'ASC']) => App\Entity\User|null
+checks.php:14 $named = $users->findOneBy(orderBy: ['nope' => 'ASC'], criteria: ['email' => 'a']) => App\Entity\User|null
+checks.php:15 $counted = $users->count(['ghost' => 1]) => int<0, max>
+checks.php:16 $embedded = $users->findBy(['address.city' => 'x']) => list<App\Entity\User>
+checks.php:17 $bySlug = $users->findBySlug('s') => mixed
+checks.php:18 $userTags = $user->tags => Doctrine\Common\Collections\Collection<int, App\Entity\Tag>
+checks.php:19 $postTags = $post->tags => Doctrine\Common\Collections\Collection<int, App\Entity\Tag>
+checks.php:20 $firstTag = $user->tags->first() => false|App\Entity\Tag
+checks.php:25 $valid = $em->createQuery('SELECT u FROM App\Entity\User u JOIN u.posts p') => Doctrine\ORM\Query
+checks.php:26 $missing = $em->createQuery('SELECT g FROM App\Entity\Ghost g') => Doctrine\ORM\Query
+checks.php:27 $builder = $em->createQueryBuilder()->select('g')->from('App\Entity\Ghost', 'g') => Doctrine\ORM\QueryBuilder
+checks.php:32 $qb = $em->createQueryBuilder() => Doctrine\ORM\QueryBuilder<null, null, null>
+checks.php:35 $result = $qb->getQuery()->getResult() => list<App\Entity\Post>
+checks.php:37 $reset = $qb->getQuery()->getResult() => mixed
+checks.php:12:36 doctrine-find-by-argument call to method App\Repository\UserRepository::findBy(): entity App\Entity\User does not have a field named $password
+checks.php:13:57 doctrine-find-one-by-argument call to method App\Repository\UserRepository::findOneBy(): entity App\Entity\User does not have a field named $missing
+checks.php:14:32 doctrine-find-one-by-argument call to method App\Repository\UserRepository::findOneBy(): entity App\Entity\User does not have a field named $nope
+checks.php:15:30 doctrine-count-argument call to method App\Repository\UserRepository::count(): entity App\Entity\User does not have a field named $ghost
+checks.php:26:33 doctrine-dql DQL: class App\Entity\Ghost is not defined
+checks.php:27:61 doctrine-dql DQL: class App\Entity\Ghost is not defined
 dbal.php:11 $connection = $em->getConnection() => Doctrine\DBAL\Connection
 dbal.php:12 $row = $connection->fetchAssociative('SELECT 1') => false|array<string, mixed>
 dbal.php:13 $value = $connection->fetchOne('SELECT 1') => mixed
@@ -93,4 +116,7 @@ repositories.php:61 $articleCount = $articles->countByTitle('x') => mixed
 repositories.php:62 $profiles = $em->getRepository(Profile::class) => Doctrine\ORM\EntityRepository<App\Entity\Profile>
 repositories.php:63 $byAge = $profiles->findByAge(30) => list<App\Entity\Profile>
 repositories.php:64 $byUnmapped = $profiles->findByUnmapped('x') => mixed
+repositories.php:50:18 doctrine-magic-finder method App\Repository\UserRepository::findByPassword() does not exist: entity App\Entity\User does not have a field named $password
+repositories.php:51:16 doctrine-magic-finder method App\Repository\UserRepository::findByPosts() does not exist: entity App\Entity\User does not have a field named $posts
 repositories.php:55:16 too-many-arguments App\Repository\PostRepository::countByTitle expects at most 1 arguments, 2 given
+repositories.php:64:19 doctrine-magic-finder method Doctrine\ORM\EntityRepository::findByUnmapped() does not exist: entity App\Entity\Profile does not have a field named $unmapped

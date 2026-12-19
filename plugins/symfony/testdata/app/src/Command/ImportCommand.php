@@ -22,6 +22,13 @@ final class ImportCommand extends Command
             ->addOption('level', null, mode: InputOption::VALUE_OPTIONAL);
     }
 
+    protected function interact(InputInterface $input, OutputInterface $output): void
+    {
+        $early = $input->getArgument('file');
+        $earlyLimit = $input->getArgument('limit');
+        $missingOption = $input->getOption('nope');
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $file = $input->getArgument('file');

@@ -16,6 +16,9 @@ function guards(Request $request, Request $req): void
     $token = auth('api');
     $unknown = auth('nope');
     $requested = $req->user('admin');
+    $namedHelper = auth(guard: 'admin')->user();
+    $namedGuard = Auth::guard(name: 'admin');
+    $namedRequest = $req->user(guard: 'admin');
     auth()->login($admin);
     auth()->missing();
     Auth::user()->isAdmin();

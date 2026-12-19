@@ -58,6 +58,7 @@ class Home
         $filteredPost = $incoming->getPost('name', FILTER_VALIDATE_INT);
         $server = $incoming->getServer();
         $time = $incoming->getServer('REQUEST_TIME');
+        $namedTime = $incoming->getServer(flags: null, index: 'REQUEST_TIME');
         $host = $incoming->getServer('HTTP_HOST');
     }
 }

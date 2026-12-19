@@ -1,40 +1,41 @@
 ArticlesController.php:12 $table = $this->Articles => App\Model\Table\ArticlesTable
 ArticlesController.php:13 $default = $this->fetchTable() => App\Model\Table\ArticlesTable
 ArticlesController.php:14 $users = $this->fetchTable('Users') => App\Model\Table\UsersTable
-ArticlesController.php:15 $posts = $this->fetchTable('Blog.Posts') => Blog\Model\Table\PostsTable
-ArticlesController.php:16 $located = $this->getTableLocator()->get('Comments') => App\Model\Table\CommentsTable
-ArticlesController.php:17 $registry = TableRegistry::getTableLocator()->get('Tags') => App\Model\Table\TagsTable
-ArticlesController.php:18 $unknown = $this->fetchTable('Nothing') => Cake\ORM\Table
-ArticlesController.php:19 $query = $this->Articles->find() => Cake\ORM\Query\SelectQuery<App\Model\Entity\Article>
-ArticlesController.php:20 $first = $this->Articles->find()->where(['id' => 1])->first() => App\Model\Entity\Article|null
-ArticlesController.php:21 $firstOrFail = $this->Articles->find('published')->firstOrFail() => App\Model\Entity\Article
-ArticlesController.php:22 $all = $this->Articles->find()->all() => Cake\Datasource\ResultSetInterface<array-key, App\Model\Entity\Article>
-ArticlesController.php:23 $list = $this->Articles->find()->toArray() => array<App\Model\Entity\Article>
-ArticlesController.php:24 $one = $this->Articles->get(1) => App\Model\Entity\Article
-ArticlesController.php:25 $fresh = $this->Articles->newEmptyEntity() => App\Model\Entity\Article
-ArticlesController.php:26 $many = $this->Articles->newEntities([]) => array<App\Model\Entity\Article>
-ArticlesController.php:27 $saved = $this->Articles->save($fresh) => false|App\Model\Entity\Article
-ArticlesController.php:28 $remark = $users->Articles->get(1) => App\Model\Entity\Article
-ArticlesController.php:29 $remarks = $this->fetchTable('Comments')->get(2) => App\Model\Entity\Remark
-ArticlesController.php:30 $address = $this->fetchTable('Addresses')->get(3) => App\Model\Entity\Address
-ArticlesController.php:31 $category = $this->fetchTable('Categories')->get(4) => App\Model\Entity\Category
-ArticlesController.php:32 $post = $posts->get(5) => Blog\Model\Entity\Post
-ArticlesController.php:33 $flash = $this->Flash => Cake\Controller\Component\FlashComponent
-ArticlesController.php:34 $loaded = $this->loadComponent('Flash') => Cake\Controller\Component\FlashComponent
-ArticlesController.php:35 $title = $one->title => string
-ArticlesController.php:36 $upper = $one->title_upper => string
-ArticlesController.php:37 $body = $one->body => string|null
-ArticlesController.php:38 $published = $one->published => bool
-ArticlesController.php:39 $rating = $one->rating => string|null
-ArticlesController.php:40 $created = $one->created => Cake\I18n\DateTime
-ArticlesController.php:41 $author = $one->author => App\Model\Entity\User|null
-ArticlesController.php:42 $comments = $one->comments => list<App\Model\Entity\Remark>
-ArticlesController.php:43 $labels = $one->labels => list<App\Model\Entity\Tag>
-ArticlesController.php:44 $cover = $one->cover => App\Model\Entity\Category|null
-ArticlesController.php:45 $slug = $category->slug => string
-ArticlesController.php:46 $publishedOn = $category->published_on => Cake\I18n\Date|null
-ArticlesController.php:47 $nothing = $one->nothing => 
-ArticlesController.php:49:9 non-existent-method method Cake\ORM\Query\SelectQuery::notAQueryMethod() does not exist
+ArticlesController.php:15 $namedUsers = $this->fetchTable(options: [], alias: 'Users') => App\Model\Table\UsersTable
+ArticlesController.php:16 $posts = $this->fetchTable('Blog.Posts') => Blog\Model\Table\PostsTable
+ArticlesController.php:17 $located = $this->getTableLocator()->get('Comments') => App\Model\Table\CommentsTable
+ArticlesController.php:18 $registry = TableRegistry::getTableLocator()->get('Tags') => App\Model\Table\TagsTable
+ArticlesController.php:19 $unknown = $this->fetchTable('Nothing') => Cake\ORM\Table
+ArticlesController.php:20 $query = $this->Articles->find() => Cake\ORM\Query\SelectQuery<App\Model\Entity\Article>
+ArticlesController.php:21 $first = $this->Articles->find()->where(['id' => 1])->first() => App\Model\Entity\Article|null
+ArticlesController.php:22 $firstOrFail = $this->Articles->find('published')->firstOrFail() => App\Model\Entity\Article
+ArticlesController.php:23 $all = $this->Articles->find()->all() => Cake\Datasource\ResultSetInterface<array-key, App\Model\Entity\Article>
+ArticlesController.php:24 $list = $this->Articles->find()->toArray() => array<App\Model\Entity\Article>
+ArticlesController.php:25 $one = $this->Articles->get(1) => App\Model\Entity\Article
+ArticlesController.php:26 $fresh = $this->Articles->newEmptyEntity() => App\Model\Entity\Article
+ArticlesController.php:27 $many = $this->Articles->newEntities([]) => array<App\Model\Entity\Article>
+ArticlesController.php:28 $saved = $this->Articles->save($fresh) => false|App\Model\Entity\Article
+ArticlesController.php:29 $remark = $users->Articles->get(1) => App\Model\Entity\Article
+ArticlesController.php:30 $remarks = $this->fetchTable('Comments')->get(2) => App\Model\Entity\Remark
+ArticlesController.php:31 $address = $this->fetchTable('Addresses')->get(3) => App\Model\Entity\Address
+ArticlesController.php:32 $category = $this->fetchTable('Categories')->get(4) => App\Model\Entity\Category
+ArticlesController.php:33 $post = $posts->get(5) => Blog\Model\Entity\Post
+ArticlesController.php:34 $flash = $this->Flash => Cake\Controller\Component\FlashComponent
+ArticlesController.php:35 $loaded = $this->loadComponent('Flash') => Cake\Controller\Component\FlashComponent
+ArticlesController.php:36 $title = $one->title => string
+ArticlesController.php:37 $upper = $one->title_upper => string
+ArticlesController.php:38 $body = $one->body => string|null
+ArticlesController.php:39 $published = $one->published => bool
+ArticlesController.php:40 $rating = $one->rating => string|null
+ArticlesController.php:41 $created = $one->created => Cake\I18n\DateTime
+ArticlesController.php:42 $author = $one->author => App\Model\Entity\User|null
+ArticlesController.php:43 $comments = $one->comments => list<App\Model\Entity\Remark>
+ArticlesController.php:44 $labels = $one->labels => list<App\Model\Entity\Tag>
+ArticlesController.php:45 $cover = $one->cover => App\Model\Entity\Category|null
+ArticlesController.php:46 $slug = $category->slug => string
+ArticlesController.php:47 $publishedOn = $category->published_on => Cake\I18n\Date|null
+ArticlesController.php:48 $nothing = $one->nothing => 
+ArticlesController.php:50:9 non-existent-method method Cake\ORM\Query\SelectQuery::notAQueryMethod() does not exist
 UsersController.php:12 $posts = $this->Posts => Blog\Model\Table\PostsTable
 UsersController.php:13 $fetched = $this->fetchTable() => Blog\Model\Table\PostsTable
 UsersController.php:14 $users = $this->Users => 

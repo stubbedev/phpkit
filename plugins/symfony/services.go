@@ -12,10 +12,20 @@ const (
 	getParameterMethod = "getParameter"
 	hasParameterMethod = "hasParameter"
 	nullOnInvalid      = "NULL_ON_INVALID_REFERENCE"
+	paramID            = "id"
+
+	codePrivateService = "symfony-private-service"
+	idPrivateService   = "symfonyContainer.privateService"
+	msgPrivateService  = `service "%s" is private`
 )
+
+var privateService = analyzer.RegisterCode(analyzer.CodeSpec{Name: codePrivateService, Format: msgPrivateService, PHPStan: idPrivateService})
+
+var privateAccessors = [...]string{classTestContainer, classOldSubscriber, classServiceSubscriber, classServiceLocator}
 
 func (r *resolver) containerReturns() []extension.Return {
 	return []extension.Return{
+		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}, Of: r.checkPrivate},
 		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}, Of: r.get},
 		{On: []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: hasMethod}, {Class: classAbstractController, Name: hasMethod}}, Of: r.has},
 		{On: []analyzer.Callee{
@@ -36,7 +46,7 @@ func (r *resolver) get(c analyzer.Call) (types.Type, bool) {
 	if r.parameterBag(c) {
 		return r.getParameter(c)
 	}
-	id, ok := textArg(c, 0)
+	id, ok := textArg(c, paramID)
 	if !ok {
 		return types.Type{}, false
 	}
@@ -49,6 +59,37 @@ func (r *resolver) get(c analyzer.Call) (types.Type, bool) {
 		return c.Arena.Union(t, c.Arena.Null()), true
 	}
 	return t, true
+}
+
+func (r *resolver) checkPrivate(c analyzer.Call) (types.Type, bool) {
+	if !r.app.compiled || r.parameterBag(c) {
+		return types.Type{}, false
+	}
+	i, ok := extension.Argument(c, 0, paramID)
+	if !ok {
+		return types.Type{}, false
+	}
+	id, ok := extension.Text(c.Args[i])
+	if !ok {
+		return types.Type{}, false
+	}
+	if _, private := r.app.private[id]; private && !r.reachesPrivate(c) {
+		c.Report(privateService, i, id)
+	}
+	return types.Type{}, false
+}
+
+func (r *resolver) reachesPrivate(c analyzer.Call) bool {
+	receiver := c.Callee.Class
+	if c.Receiver.Kind() == types.KindNamed {
+		receiver = c.Receiver.Class()
+	}
+	for _, class := range privateAccessors {
+		if r.cb.Extends(receiver, class) {
+			return true
+		}
+	}
+	return r.cb.Extends(c.Caller.Class, classServiceSubscriber) || r.cb.Extends(receiver, classContainer) && r.cb.Extends(c.Caller.Class, classKernelTestCase)
 }
 
 func (r *resolver) service(id string) types.Type {
@@ -64,7 +105,7 @@ func (r *resolver) has(c analyzer.Call) (types.Type, bool) {
 	if r.parameterBag(c) {
 		return r.hasParameter(c)
 	}
-	id, ok := textArg(c, 0)
+	id, ok := textArg(c, paramID)
 	if !ok {
 		return types.Type{}, false
 	}
@@ -81,7 +122,7 @@ func (app *App) answer(dst *types.Arena, known bool) (types.Type, bool) {
 }
 
 func (r *resolver) getParameter(c analyzer.Call) (types.Type, bool) {
-	name, ok := textArg(c, 0)
+	name, ok := textArg(c, paramName)
 	if !ok {
 		return types.Type{}, false
 	}
@@ -89,7 +130,7 @@ func (r *resolver) getParameter(c analyzer.Call) (types.Type, bool) {
 }
 
 func (r *resolver) hasParameter(c analyzer.Call) (types.Type, bool) {
-	name, ok := textArg(c, 0)
+	name, ok := textArg(c, paramName)
 	if !ok {
 		return types.Type{}, false
 	}

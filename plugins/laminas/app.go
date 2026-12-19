@@ -129,7 +129,7 @@ func (r *reader) autoloaded(dir string) error {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil
 		}
-		return phpfile.ReadError(dir, err)
+		return hostfs.ReadError(dir, err)
 	}
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {

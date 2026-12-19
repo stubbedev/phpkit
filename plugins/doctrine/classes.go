@@ -38,6 +38,7 @@ const (
 	classEntityManager      = `Doctrine\ORM\EntityManagerInterface`
 	classEntityRepository   = `Doctrine\ORM\EntityRepository`
 	classQueryBuilder       = `Doctrine\ORM\QueryBuilder`
+	classCollection         = `Doctrine\Common\Collections\Collection`
 	classAbstractQuery      = `Doctrine\ORM\AbstractQuery`
 	classQuery              = `Doctrine\ORM\Query`
 	classDocumentRepository = `Doctrine\ODM\MongoDB\Repository\DocumentRepository`
@@ -46,6 +47,8 @@ const (
 	argType            = "type"
 	argNullable        = "nullable"
 	argEnumType        = "enumType"
+	argTargetEntity    = "targetEntity"
+	argTargetDocument  = "targetDocument"
 )
 
 type roleKind uint8

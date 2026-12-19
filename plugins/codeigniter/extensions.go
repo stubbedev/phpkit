@@ -35,6 +35,9 @@ const (
 	wordSeparators  = "_-"
 	componentArg    = 0
 	aliasArg        = 1
+	paramName       = "name"
+	paramComponent  = "component"
+	paramAlias      = "alias"
 )
 
 var serviceClasses = [...]string{classAppServices, classServices}
@@ -87,10 +90,7 @@ func (r *resolver) config(name string) (string, bool) {
 
 func (r *resolver) named(resolve func(string) (string, bool)) func(c analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
-		if len(c.Args) == 0 {
-			return types.Type{}, false
-		}
-		return r.resolved(c.Arena, resolve, c.Args[0])
+		return r.resolved(c.Arena, resolve, extension.ArgNamed(c, 0, paramName))
 	}
 }
 
@@ -107,23 +107,25 @@ func (r *resolver) resolved(dst *types.Arena, resolve func(string) (string, bool
 }
 
 func (r *resolver) factory(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) <= aliasArg || c.Args[componentArg].Kind() != types.KindStringLit {
+	component, alias := extension.ArgNamed(c, componentArg, paramComponent), extension.ArgNamed(c, aliasArg, paramAlias)
+	if component.Kind() != types.KindStringLit || alias.IsNil() {
 		return types.Type{}, false
 	}
-	switch strings.ToLower(c.Args[componentArg].Literal()) {
+	switch strings.ToLower(component.Literal()) {
 	case componentModels, componentModel:
-		return r.resolved(c.Arena, r.model, c.Args[aliasArg])
+		return r.resolved(c.Arena, r.model, alias)
 	case componentConfig:
-		return r.resolved(c.Arena, r.config, c.Args[aliasArg])
+		return r.resolved(c.Arena, r.config, alias)
 	}
 	return types.Type{}, false
 }
 
 func (r *resolver) service(c analyzer.Call) (types.Type, bool) {
-	if len(c.Args) == 0 || c.Args[0].Kind() != types.KindStringLit {
+	name := extension.ArgNamed(c, 0, paramName)
+	if name.Kind() != types.KindStringLit {
 		return types.Type{}, false
 	}
-	look, ok := r.serviceMethod(c.Args[0].Literal())
+	look, ok := r.serviceMethod(name.Literal())
 	if !ok {
 		return c.Arena.Null(), true
 	}

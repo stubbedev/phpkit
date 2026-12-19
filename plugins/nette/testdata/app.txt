@@ -17,26 +17,28 @@ services.php:45 $unicode = $value => string
 services.php:48 $account = $value => App\Model\Account
 services.php:51 $numericInt = $value => int|numeric-string
 services.php:54 $arrayList = $value => list
-services.php:57 $email = $text => string
-services.php:60 $asserted = $value => float
-services.php:65 $nullable = Helpers::falseToNull($found) => int|null
-services.php:66 $flagged = Helpers::falseToNull($flag) => true|null
-services.php:67 $kept = Helpers::falseToNull($plain) => string
-services.php:72 $name = $account->name => string
-services.php:73 $isActive = $account->active => bool
-services.php:74 $none = $account->missing => 
-services.php:75 $login = $account->onLogin($account) => void
-services.php:76 $element = $html->setHref('/') => Nette\Utils\Html
-services.php:77 $added = Html::el('div')->addClass('x') => Nette\Utils\Html
-services.php:78 $attribute = $html->getHref() => mixed
-services.php:79 $crate = $html->anything => mixed
-services.php:80 $column = $row->title => mixed
-services.php:81 $field = $active->title => mixed
+services.php:57 $namedOrder = $key => int
+services.php:60 $email = $text => string
+services.php:63 $asserted = $value => float
+services.php:68 $nullable = Helpers::falseToNull($found) => int|null
+services.php:69 $flagged = Helpers::falseToNull($flag) => true|null
+services.php:70 $kept = Helpers::falseToNull($plain) => string
+services.php:75 $name = $account->name => string
+services.php:76 $isActive = $account->active => bool
+services.php:77 $none = $account->missing => 
+services.php:78 $login = $account->onLogin($account) => void
+services.php:79 $element = $html->setHref('/') => Nette\Utils\Html
+services.php:80 $added = Html::el('div')->addClass('x') => Nette\Utils\Html
+services.php:81 $attribute = $html->getHref() => mixed
+services.php:82 $crate = $html->anything => mixed
+services.php:83 $column = $row->title => mixed
+services.php:84 $field = $active->title => mixed
 HomePresenter.php:22 $poll = $this->getComponent('poll') => App\Presentation\Home\PollControl
 HomePresenter.php:23 $maybe = $this->getComponent('poll', false) => App\Presentation\Home\PollControl|null
-HomePresenter.php:24 $form = $this['signInForm'] => Nette\Forms\Form
-HomePresenter.php:25 $byOffset = $this->offsetGet('signInForm') => Nette\Forms\Form
-HomePresenter.php:26 $vote = $this->getComponent('poll-vote') => Nette\Forms\Form
-HomePresenter.php:27 $field = $this->getComponent('signInForm-email') => Nette\Forms\Controls\BaseControl
-HomePresenter.php:28 $unknown = $this->getComponent('nothing') => Nette\ComponentModel\IComponent
-HomePresenter.php:29 $started = $this->onStartup($this) => void
+HomePresenter.php:24 $namedMaybe = $this->getComponent(throw: false, name: 'poll') => App\Presentation\Home\PollControl|null
+HomePresenter.php:25 $form = $this['signInForm'] => Nette\Forms\Form
+HomePresenter.php:26 $byOffset = $this->offsetGet('signInForm') => Nette\Forms\Form
+HomePresenter.php:27 $vote = $this->getComponent('poll-vote') => Nette\Forms\Form
+HomePresenter.php:28 $field = $this->getComponent('signInForm-email') => Nette\Forms\Controls\BaseControl
+HomePresenter.php:29 $unknown = $this->getComponent('nothing') => Nette\ComponentModel\IComponent
+HomePresenter.php:30 $started = $this->onStartup($this) => void

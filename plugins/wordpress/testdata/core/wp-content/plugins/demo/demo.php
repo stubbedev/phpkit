@@ -13,6 +13,9 @@ function demo_core(int $id, wpdb $db): void
     $arrays = $db->get_results('SELECT 1', ARRAY_A);
     $title = apply_filters('the_title', null, $id);
     $count = apply_filters('demo_count', 3);
+    $root = ABSPATH;
+    $includes = ABSPATH . WPINC;
+    $database = DB_NAME;
 }
 
 function demo_core_errors(): int

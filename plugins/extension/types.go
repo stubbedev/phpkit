@@ -16,6 +16,23 @@ func Arg(c analyzer.Call, i int) types.Type {
 	return c.Args[i]
 }
 
+func Argument(c analyzer.Call, position int, name string) (int, bool) {
+	for i, n := range c.Names {
+		if n == name || n == token.TextNone && i == position {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+func ArgNamed(c analyzer.Call, position int, name string) types.Type {
+	i, ok := Argument(c, position, name)
+	if !ok {
+		return types.Type{}
+	}
+	return c.Args[i]
+}
+
 func Text(t types.Type) (string, bool) {
 	switch t.Kind() {
 	case types.KindStringLit:

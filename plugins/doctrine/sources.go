@@ -135,6 +135,8 @@ func (f *field) apply(namespace string, a arg) {
 		f.nullable = a.v.kind == boolValue && a.v.truth
 	case argEnumType:
 		f.enum = a.v.className(namespace)
+	case argTargetEntity, argTargetDocument:
+		f.target = a.v.className(namespace)
 	}
 }
 

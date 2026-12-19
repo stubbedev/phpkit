@@ -42,5 +42,6 @@ Home.php:57 $post = $incoming->getPost('name') => string|array|null
 Home.php:58 $filteredPost = $incoming->getPost('name', FILTER_VALIDATE_INT) => mixed
 Home.php:59 $server = $incoming->getServer() => array<string, mixed>
 Home.php:60 $time = $incoming->getServer('REQUEST_TIME') => int|null
-Home.php:61 $host = $incoming->getServer('HTTP_HOST') => string|null
+Home.php:61 $namedTime = $incoming->getServer(flags: null, index: 'REQUEST_TIME') => int|null
+Home.php:62 $host = $incoming->getServer('HTTP_HOST') => string|null
 Home.php:54:9 non-existent-method method App\Entities\News::missingMethod() does not exist

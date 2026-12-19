@@ -1,6 +1,6 @@
-AlbumController.php:11 $params = $this->params() => mixed
+AlbumController.php:11 $params = $this->params() => Laminas\Mvc\Controller\Plugin\Params
 AlbumController.php:12 $id = $this->params('id') => mixed
-AlbumController.php:13 $route = $this->params()->fromRoute('id') => 
+AlbumController.php:13 $route = $this->params()->fromRoute('id') => mixed
 AlbumController.php:14 $redirect = $this->redirect() => Laminas\Mvc\Controller\Plugin\Redirect
 AlbumController.php:15 $target = $this->redirect()->toRoute('home') => string
 AlbumController.php:16 $user = $this->currentUser() => string|null
@@ -38,3 +38,4 @@ services.php:63 $executed = $db->query('SELECT 1', 'execute') => Laminas\Db\Adap
 services.php:64 $bound = $db->query('SELECT ?', [1]) => Laminas\Db\Adapter\Driver\ResultInterface|Laminas\Db\ResultSet\ResultSet
 services.php:65 $contained = $db->query('SELECT ?', $parameters) => Laminas\Db\Adapter\Driver\ResultInterface|Laminas\Db\ResultSet\ResultSet
 services.php:66 $custom = $db->query('SELECT 1', 'execute', $prototype) => Laminas\Db\Adapter\Driver\ResultInterface|Laminas\Db\ResultSet\ResultSetInterface
+services.php:67 $namedPrototype = $db->query('SELECT 1', resultPrototype: $prototype, parametersOrQueryMode: 'execute') => Laminas\Db\Adapter\Driver\ResultInterface|Laminas\Db\ResultSet\ResultSetInterface

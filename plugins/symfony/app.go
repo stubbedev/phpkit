@@ -37,17 +37,18 @@ type App struct {
 	arena      *types.Arena
 	compiled   bool
 	services   map[string]string
+	private    map[string]struct{}
 	autowired  []string
 	parameters map[string]types.Type
 	commands   []command
-	defaults   []input
+	defaults   definition
 	forms      map[string]string
 	handlers   []handler
 }
 
 func Discover(p Project) (*App, error) {
 	app := &App{
-		arena: types.NewArena(), services: map[string]string{},
+		arena: types.NewArena(), services: map[string]string{}, private: map[string]struct{}{},
 		parameters: map[string]types.Type{}, forms: map[string]string{},
 	}
 	aliases := map[string]string{}
@@ -86,7 +87,7 @@ func (app *App) readConfig(p Project, aliases map[string]string) error {
 	}
 	src, err := hostfs.ReadString(p.FS, path)
 	if err != nil {
-		return phpfile.ReadError(path, err)
+		return hostfs.ReadError(path, err)
 	}
 	app.compiled = true
 	app.readContainer(src, aliases)
@@ -99,7 +100,7 @@ func compiledContainer(fsys fs.FS, dir string) (string, error) {
 		return token.TextNone, nil
 	}
 	if err != nil {
-		return token.TextNone, phpfile.ReadError(dir, err)
+		return token.TextNone, hostfs.ReadError(dir, err)
 	}
 	for _, e := range entries {
 		if !e.IsDir() && strings.HasSuffix(e.Name(), containerSuffix) {
@@ -115,7 +116,7 @@ func (app *App) readServicesFile(fsys fs.FS, path string, aliases map[string]str
 		return nil
 	}
 	if err != nil {
-		return phpfile.ReadError(path, err)
+		return hostfs.ReadError(path, err)
 	}
 	return app.readServicesYAML(path, src, aliases)
 }

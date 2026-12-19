@@ -1,24 +1,9 @@
-web/core/modules/node/node.module:5:27 filtered unused-parameter parameter $node is never read
-web/core/modules/node/node.module:5:60 filtered unused-parameter parameter $account is never read
 web/core/modules/node/node.module:9:26 unused-parameter parameter $nodes is never read
 web/core/modules/node/node.module:9:34 unused-parameter parameter $title is never read
-web/core/modules/node/src/Hook/NodeCron.php:10:23 filtered unused-parameter parameter $ignored is never read
 web/core/modules/node/src/Hook/NodeCron.php:13:25 unused-parameter parameter $reported is never read
-web/core/modules/node/src/Hook/NodeHooks.php:11:26 filtered unused-parameter parameter $node is never read
-web/core/modules/node/src/Hook/NodeHooks.php:11:59 filtered unused-parameter parameter $account is never read
 web/core/modules/node/src/Hook/NodeHooks.php:15:47 unused-parameter parameter $unused is never read
-web/core/profiles/minimal/minimal.profile:3:60 filtered unused-parameter parameter $form_state is never read
-web/core/profiles/minimal/minimal.profile:3:73 filtered unused-parameter parameter $form_id is never read
 web/core/themes/stark/stark.theme:4 $variables['title'] = t('Stark') => string
-web/core/themes/stark/stark.theme:3:45 filtered unused-parameter parameter $hook is never read
-web/modules/custom/mymod/mymod.install:3:24 filtered unused-parameter parameter $is_syncing is never read
 web/modules/custom/mymod/mymod.module:13 $form['#title'] = t('Node') => string
-web/modules/custom/mymod/mymod.module:6:30 filtered unused-parameter parameter $entity is never read
-web/modules/custom/mymod/mymod.module:9:28 filtered unused-parameter parameter $entity is never read
-web/modules/custom/mymod/mymod.module:12:45 filtered unused-parameter parameter $form_state is never read
-web/modules/custom/mymod/mymod.module:12:77 filtered unused-parameter parameter $form_id is never read
-web/modules/custom/mymod/mymod.module:16:35 filtered unused-parameter parameter $form_state is never read
-web/modules/custom/mymod/mymod.module:16:67 filtered unused-parameter parameter $form_id is never read
 web/modules/custom/mymod/mymod.module:19:23 unused-parameter parameter $unused is never read
 web/modules/custom/mymod/src/Usage/entities.php:11 $nodeStorage = \Drupal::entityTypeManager()->getStorage('node') => Drupal\node\NodeStorage<Drupal\node\Entity\Node>
 web/modules/custom/mymod/src/Usage/entities.php:12 $userStorage = $manager->getStorage('user') => Drupal\Core\Entity\Sql\SqlContentEntityStorage<Drupal\user\Entity\User>
@@ -54,6 +39,13 @@ web/modules/custom/mymod/src/Usage/fields.php:21 $node->field_tags = 'new' => 'n
 web/modules/custom/mymod/src/Usage/fields.php:22 $anyEntity = $entity->field_x => Drupal\Core\Field\FieldItemListInterface
 web/modules/custom/mymod/src/Usage/fields.php:23 $noFields = $config->field_x => 
 web/modules/custom/mymod/src/Usage/fields.php:23:15 non-existent-property property Drupal\Core\Config\Entity\ConfigEntityInterface::$field_x does not exist
+web/modules/custom/mymod/src/Usage/injection.php:10 $greeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:15 $config = \Drupal::service('config.factory') => Drupal\Core\Config\ConfigFactory
+web/modules/custom/mymod/src/Usage/injection.php:24 $traitGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:34 $enumGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:43 $entityGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:49 $functionGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:10:16 drupal-dependency-injection \Drupal calls should be avoided in classes, use dependency injection instead
 web/modules/custom/mymod/src/Usage/queries.php:8 $query = $manager->getStorage('node')->getQuery() => Drupal\Core\Entity\Query\QueryInterface<Drupal\node\Entity\Node>
 web/modules/custom/mymod/src/Usage/queries.php:9 $ids = $query->accessCheck(TRUE)->condition('status', 1)->execute() => array<int, string>
 web/modules/custom/mymod/src/Usage/queries.php:10 $count = $manager->getStorage('node')->getQuery()->accessCheck(FALSE)->count()->execute() => int

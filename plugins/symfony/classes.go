@@ -2,6 +2,11 @@ package symfony
 
 const (
 	classContainer          = `Symfony\Component\DependencyInjection\ContainerInterface`
+	classServiceLocator     = `Symfony\Component\DependencyInjection\ServiceLocator`
+	classOldSubscriber      = `Symfony\Component\DependencyInjection\ServiceSubscriberInterface`
+	classServiceSubscriber  = `Symfony\Contracts\Service\ServiceSubscriberInterface`
+	classTestContainer      = `Symfony\Bundle\FrameworkBundle\Test\TestContainer`
+	classKernelTestCase     = `Symfony\Bundle\FrameworkBundle\Test\KernelTestCase`
 	classParameterBag       = `Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface`
 	classContainerBag       = `Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface`
 	classAbstractController = `Symfony\Bundle\FrameworkBundle\Controller\AbstractController`

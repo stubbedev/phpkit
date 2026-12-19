@@ -19,6 +19,7 @@ const (
 	factoriesNamespace = `Database\Factories\`
 	factorySuffix      = "Factory"
 	countMethod        = "count"
+	paramCount         = "count"
 	timesMethod        = "times"
 	createMethod       = "create"
 	makeMethod         = "make"
@@ -44,7 +45,7 @@ func (r *resolver) modelFactory(c analyzer.Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	model := c.Arena.Named(k.Name(), types.Exact)
-	if len(c.Args) > 0 && c.Args[0].Kind() != types.KindNull {
+	if count := extension.ArgNamed(c, 0, paramCount); !count.IsNil() && count.Kind() != types.KindNull {
 		return c.Arena.Named(factory, types.Exact, model, c.Arena.Int()), true
 	}
 	return c.Arena.Named(factory, types.Exact, model), true
@@ -80,7 +81,7 @@ func (r *resolver) declaredFactory(k codex.Class) string {
 
 func (r *resolver) countFactory(c analyzer.Call) (types.Type, bool) {
 	model, ok := r.factoryModel(c.Receiver)
-	if !ok || len(c.Args) > 0 && c.Args[0].Kind() == types.KindNull {
+	if !ok || extension.ArgNamed(c, 0, paramCount).Kind() == types.KindNull {
 		return types.Type{}, false
 	}
 	return c.Arena.Named(c.Receiver.Class(), types.Exact, c.Arena.Import(model), c.Arena.Int()), true

@@ -72,6 +72,7 @@ func load(tb testing.TB, fx fixture) loaded {
 		tb.Fatal(err)
 	}
 	b := codextest.NewBuilder(tb, nil, token.Latest)
+	b.Index.SetLoadOrder(site.LoadOrder())
 	for _, s := range stubs {
 		b.Declare(s.Path, s.Source)
 	}
@@ -102,11 +103,19 @@ func TestGlobals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	l := load(t, fixtures[0])
+	globals := wordpress.Extensions(l.cb, l.site).Globals
 	arena := types.NewArena()
 	var lines []string
 	for name := range strings.Lines(string(in)) {
 		name = strings.TrimSpace(name)
-		typ, ok := wordpress.Global(arena, name)
+		var typ types.Type
+		ok := false
+		for _, g := range globals {
+			if typ, ok = g.Global(arena, name); ok {
+				break
+			}
+		}
 		lines = append(lines, fmt.Sprintf(lineGlobal, name, typ, ok))
 	}
 	golden.Check(t, filepath.Join(testdata, globalsGolden), strings.Join(lines, token.TextNewline))

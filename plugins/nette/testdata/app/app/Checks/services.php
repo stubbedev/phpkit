@@ -53,6 +53,9 @@ function validators(mixed $value, string $text, int|string $key): void
     if (Arrays::isList($value)) {
         $arrayList = $value;
     }
+    if (Validators::is(expected: 'int', value: $key)) {
+        $namedOrder = $key;
+    }
     if (Validators::isEmail($text)) {
         $email = $text;
     }

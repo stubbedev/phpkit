@@ -28,6 +28,18 @@ func ReturnTypes(groups ...[]Return) []analyzer.ReturnTypeExtension {
 	return out
 }
 
+type selfOut struct{ Return }
+
+func (s selfOut) SelfOut(c analyzer.Call) (types.Type, bool) { return s.Of(c) }
+
+func SelfOuts(rs []Return) []analyzer.SelfOutExtension {
+	out := make([]analyzer.SelfOutExtension, len(rs))
+	for i, r := range rs {
+		out[i] = selfOut{r}
+	}
+	return out
+}
+
 func Callees(class string, names ...string) []analyzer.Callee {
 	out := make([]analyzer.Callee, len(names))
 	for i, name := range names {

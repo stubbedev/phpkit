@@ -1,19 +1,27 @@
 package drupal
 
 import (
-	"slices"
+	"bytes"
+	"errors"
+	"fmt"
+	"io/fs"
+	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/analyzer"
 	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/consteval"
+	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
 const (
 	hookDeclaration     = "function hook_"
-	hookAttribute       = "Drupal\\Core\\Hook\\Attribute\\Hook"
+	hookAttributeName   = "Hook"
+	hookAttribute       = "Drupal\\Core\\Hook\\Attribute\\" + hookAttributeName
+	hookDir             = "Hook"
 	hookMethodArg       = "method"
+	memberKeyBuffer     = 128
 	templateImplementer = "template"
 	hookSeparator       = token.CharUnderscore
 	wildcard            = token.TextNone
@@ -23,6 +31,7 @@ type hookSet struct {
 	implementers map[string]bool
 	exact        map[string]bool
 	patterns     [][]string
+	methods      map[string]bool
 }
 
 func readHooks(files reader, apis []string, exts []Extension) (hookSet, error) {
@@ -134,101 +143,84 @@ func matchHook(pattern []string, name string) bool {
 	return false
 }
 
-func (s *Site) Filter(in analyzer.Input, issues []analyzer.Issue) []analyzer.Issue {
-	var hooks []ast.Span
-	scanned := false
-	var kept []analyzer.Issue
-	for i, issue := range issues {
-		drop := false
-		if issue.Code == analyzer.UnusedParameter {
-			if !scanned {
-				hooks, scanned = s.hookSpans(in), true
-			}
-			drop = within(hooks, issue.Span)
-		}
-		switch {
-		case drop && kept == nil:
-			kept = append(make([]analyzer.Issue, 0, len(issues)-1), issues[:i]...)
-		case !drop && kept != nil:
-			kept = append(kept, issue)
-		}
+func (h *hookSet) Contracted(fn analyzer.Callee) bool {
+	if fn.Class == token.TextNone {
+		return h.implements(fn.Name)
 	}
-	if kept == nil {
-		return issues
-	}
-	return kept
+	var buf [memberKeyBuffer]byte
+	return h.methods[string(appendMemberKey(buf[:0], fn.Class, fn.Name))]
 }
 
-func within(spans []ast.Span, x ast.Span) bool {
-	for _, s := range spans {
-		if s.Start <= x.Start && x.End <= s.End {
+func appendMemberKey(dst []byte, class, method string) []byte {
+	dst = append(token.AppendLowerASCII(dst, class), token.TextDoubleColon...)
+	return token.AppendLowerASCII(dst, method)
+}
+
+func hookClassFiles(fsys fs.FS, exts []Extension) ([]string, error) {
+	var out []string
+	for _, e := range exts {
+		dir := filepath.Join(e.Dir, srcDir, hookDir)
+		err := hostfs.Walk(fsys, dir, func(p string, isDir bool) bool {
+			if !isDir && hostfs.HasSuffix(p, token.TextSourceExtension) {
+				out = append(out, strings.Clone(p))
+			}
 			return true
+		})
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf(errWalking, dir, err)
 		}
 	}
-	return false
+	return out, nil
 }
 
-func (s *Site) hookSpans(in analyzer.Input) []ast.Span {
-	var spans []ast.Span
-	ast.Walk(in.Tree.Program().Node(), func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindFunctionDecl:
-			fn := ast.Narrow[ast.FunctionDecl](n)
-			if s.hooks.implements(fn.Name().Span().Text(in.Src)) {
-				spans = append(spans, n.Span())
+func (h *hookSet) readClasses(files reader, paths []string) error {
+	h.methods = map[string]bool{}
+	return phpfile.Scan(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }, func(f *phpfile.File) {
+		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+			decl, ok := ast.As[ast.ClassDecl](n)
+			if !ok {
+				return true
+			}
+			if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
+				h.addMethods(f, r.Name, decl)
 			}
 			return false
-		case ast.KindClassDecl:
-			spans = appendHookMethods(spans, in, ast.Narrow[ast.ClassDecl](n))
-			return false
-		}
-		return true
+		})
 	})
-	return spans
 }
 
-func appendHookMethods(spans []ast.Span, in analyzer.Input, class ast.ClassDecl) []ast.Span {
-	var invoked []string
-	for attr := range hookAttributes(in, class.Attrs()) {
-		invoked = append(invoked, invokedMethod(in, attr))
+func (h *hookSet) addMethods(f *phpfile.File, class string, decl ast.ClassDecl) {
+	for attr := range hookAttributes(f, decl.Attrs()) {
+		h.methods[string(appendMemberKey(nil, class, invokedMethod(f, attr)))] = true
 	}
-	for _, m := range class.Members().All() {
+	for _, m := range decl.Members().All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok {
 			continue
 		}
-		name := method.Name().Span().Text(in.Src)
-		hooked := slices.ContainsFunc(invoked, func(m string) bool { return strings.EqualFold(m, name) })
-		for range hookAttributes(in, method.Attrs()) {
-			hooked = true
-		}
-		if hooked {
-			spans = append(spans, method.Span())
+		for range hookAttributes(f, method.Attrs()) {
+			h.methods[string(appendMemberKey(nil, class, method.Name().Span().Text(f.Src)))] = true
 		}
 	}
-	return spans
 }
 
-func invokedMethod(in analyzer.Input, attr ast.Attribute) string {
-	eval := consteval.New(in.Src, in.Names)
+func invokedMethod(f *phpfile.File, attr ast.Attribute) string {
 	for _, arg := range attr.Args().Args().All() {
-		if arg.Name().IsNil() || arg.Name().Span().Text(in.Src) != hookMethodArg {
+		if arg.Name().IsNil() || arg.Name().Span().Text(f.Src) != hookMethodArg {
 			continue
 		}
-		if v, ok := eval.Eval(arg.Value()); ok {
-			if name, ok := v.Text(); ok {
-				return name
-			}
+		if name, ok := f.Text(arg.Value()); ok {
+			return name
 		}
 	}
 	return token.TextInvoke
 }
 
-func hookAttributes(in analyzer.Input, groups ast.Nodes[ast.AttributeGroup]) func(func(ast.Attribute) bool) {
+func hookAttributes(f *phpfile.File, groups ast.Nodes[ast.AttributeGroup]) func(func(ast.Attribute) bool) {
 	return func(yield func(ast.Attribute) bool) {
 		for _, group := range groups.All() {
 			for _, attr := range group.Attrs().All() {
-				r, ok := in.Names.Lookup(attr.Name().ID())
+				r, ok := f.Names.Lookup(attr.Name().ID())
 				if ok && r.Name == hookAttribute && !yield(attr) {
 					return
 				}

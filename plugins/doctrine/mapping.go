@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -32,6 +31,7 @@ type field struct {
 	name     string
 	typ      constRef
 	enum     string
+	target   string
 	link     link
 	nullable bool
 }
@@ -61,7 +61,7 @@ func Discover(fsys fs.FS, sources []string) (*Mapping, error) {
 func (m *Mapping) read(fsys fs.FS, path string) error {
 	src, err := hostfs.ReadString(fsys, path)
 	if err != nil {
-		return phpfile.ReadError(path, err)
+		return hostfs.ReadError(path, err)
 	}
 	if hostfs.HasSuffix(path, xmlExtension) {
 		return m.readXML(path, src)

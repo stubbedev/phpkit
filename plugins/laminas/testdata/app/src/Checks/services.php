@@ -64,4 +64,5 @@ function database(Adapter $db, ParameterContainer $parameters, ResultSetInterfac
     $bound = $db->query('SELECT ?', [1]);
     $contained = $db->query('SELECT ?', $parameters);
     $custom = $db->query('SELECT 1', 'execute', $prototype);
+    $namedPrototype = $db->query('SELECT 1', resultPrototype: $prototype, parametersOrQueryMode: 'execute');
 }

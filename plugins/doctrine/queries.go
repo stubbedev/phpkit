@@ -50,15 +50,20 @@ const (
 	stateLen
 )
 
-func (r *resolver) queryReturns() []extension.Return {
+func (r *resolver) builderUpdates() []extension.Return {
 	return []extension.Return{
-		{On: extension.Callees(classEntityRepository, methodCreateQueryBuilder), Of: r.repositoryBuilder},
-		{On: extension.Callees(classEntityManager, methodCreateQueryBuilder), Of: r.emptyBuilder},
 		{On: extension.Callees(classQueryBuilder, methodSelect), Of: r.selectFields},
 		{On: extension.Callees(classQueryBuilder, methodAddSelect), Of: r.addSelect},
 		{On: extension.Callees(classQueryBuilder, methodFrom), Of: r.from},
 		{On: extension.Callees(classQueryBuilder, methodIndexBy, methodAdd, methodResetDQLPart, methodResetDQLParts), Of: r.forget},
 		{On: extension.Callees(classQueryBuilder, methodJoin, methodInnerJoin, methodLeftJoin), Of: r.join},
+	}
+}
+
+func (r *resolver) queryReturns() []extension.Return {
+	return []extension.Return{
+		{On: extension.Callees(classEntityRepository, methodCreateQueryBuilder), Of: r.repositoryBuilder},
+		{On: extension.Callees(classEntityManager, methodCreateQueryBuilder), Of: r.emptyBuilder},
 		{On: extension.Callees(classQueryBuilder, methodGetQuery), Of: r.query},
 		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: r.result(resultModeArg, listOf)},
 		{On: extension.Callees(classAbstractQuery, methodExecute), Of: r.result(executeModeArg, listOf)},

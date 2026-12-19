@@ -1,7 +1,6 @@
 package assert
 
 import (
-	"github.com/stubbedev/php-parser-go/builtins"
 	"github.com/stubbedev/php-parser-go/phpdoc"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -78,7 +77,7 @@ func (r *resolver) webmozart() library {
 			is(checkIsIterable, token.TextIterable), is(checkIsTraversable, token.TextIterable),
 			is(checkIsList, phpdoc.KeywordList), is(checkIsNonEmptyList, phpdoc.KeywordNonEmptyList),
 			given(checkIsMap, stringMap(types.MaybeEmpty)), given(checkIsNonEmptyMap, stringMap(types.NonEmptySize)),
-			given(checkIsCountable, orArray(builtins.ClassCountable)), given(checkIsArrayAccessible, orArray(builtins.ClassArrayAccess)),
+			given(checkIsCountable, orArray(token.TextCountable)), given(checkIsArrayAccessible, orArray(token.TextArrayAccess)),
 			is(checkTrue, token.TextTrue), is(checkFalse, token.TextFalse), is(checkNull, token.TextNull),
 			isNot(checkNotFalse, token.TextFalse), isNot(checkNotNull, token.TextNull),
 			is(checkNotEmpty, phpdoc.KeywordNonEmptyMixed), is(checkIsEmpty, phpdoc.KeywordEmpty),

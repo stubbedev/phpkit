@@ -13,7 +13,6 @@ import (
 
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/token"
 )
 
@@ -84,9 +83,9 @@ type Extension struct {
 	Dir  string
 }
 
-type Namespace struct {
-	Prefix string
-	Dir    string
+type namespace struct {
+	prefix string
+	dir    string
 }
 
 type Site struct {
@@ -123,6 +122,13 @@ func Discover(fsys fs.FS, autoload *composer.Autoload) (*Site, error) {
 	if s.hooks, err = readHooks(files, found.apis, s.extensions); err != nil {
 		return nil, err
 	}
+	hookClasses, err := hookClassFiles(fsys, s.extensions)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.hooks.readClasses(files, hookClasses); err != nil {
+		return nil, err
+	}
 	return s, nil
 }
 
@@ -131,7 +137,7 @@ type reader struct{ r *hostfs.Reader }
 func (r reader) read(path string) (string, error) {
 	data, err := r.r.Read(path)
 	if err != nil {
-		return token.TextNone, phpfile.ReadError(path, err)
+		return token.TextNone, hostfs.ReadError(path, err)
 	}
 	return unsafe.String(unsafe.SliceData(data), len(data)), nil //nolint:gosec
 }
@@ -142,31 +148,40 @@ func (s *Site) Extensions() []Extension { return slices.Clone(s.extensions) }
 
 func (s *Site) Files() []string { return slices.Clone(s.files) }
 
-func (s *Site) Namespaces() []Namespace {
-	out := make([]Namespace, 0, 2*len(s.extensions)+len(coreTestNamespaces))
+func (s *Site) namespaces() []namespace {
+	out := make([]namespace, 0, 2*len(s.extensions)+len(coreTestNamespaces))
 	for _, e := range s.extensions {
 		out = append(out,
-			Namespace{Prefix: namespaceRoot + e.Name + token.TextNamespaceSeparator, Dir: filepath.Join(e.Dir, srcDir)},
-			Namespace{Prefix: testsNamespace + e.Name + token.TextNamespaceSeparator, Dir: filepath.Join(e.Dir, testsDir, srcDir)},
+			namespace{prefix: namespaceRoot + e.Name + token.TextNamespaceSeparator, dir: filepath.Join(e.Dir, srcDir)},
+			namespace{prefix: testsNamespace + e.Name + token.TextNamespaceSeparator, dir: filepath.Join(e.Dir, testsDir, srcDir)},
 		)
 	}
 	for _, name := range coreTestNamespaces {
-		out = append(out, Namespace{Prefix: namespaceRoot + name + token.TextNamespaceSeparator, Dir: s.path(coreDir, testsDir, drupalDir, name)})
+		out = append(out, namespace{prefix: namespaceRoot + name + token.TextNamespaceSeparator, dir: s.path(coreDir, testsDir, drupalDir, name)})
 	}
 	return out
 }
 
+func (s *Site) Register(autoload *composer.Autoload) error {
+	for _, ns := range s.namespaces() {
+		if err := autoload.AddPSR4(ns.prefix, ns.dir); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *Site) Sources(fsys fs.FS) ([]string, error) {
 	files := slices.Clone(s.files)
-	for _, ns := range s.Namespaces() {
-		err := hostfs.Walk(fsys, ns.Dir, func(p string, dir bool) bool {
+	for _, ns := range s.namespaces() {
+		err := hostfs.Walk(fsys, ns.dir, func(p string, dir bool) bool {
 			if !dir && hostfs.HasSuffix(p, token.TextSourceExtension) {
 				files = append(files, strings.Clone(p))
 			}
 			return true
 		})
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return nil, fmt.Errorf(errWalking, ns.Dir, err)
+			return nil, fmt.Errorf(errWalking, ns.dir, err)
 		}
 	}
 	slices.Sort(files)

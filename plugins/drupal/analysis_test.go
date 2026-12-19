@@ -14,16 +14,16 @@ import (
 )
 
 const (
-	fixture       = "testdata/site"
-	analysisFile  = "testdata/analysis.txt"
-	siteFile      = "testdata/site.txt"
-	usageDir      = "web/modules/custom/mymod/src/Usage"
-	hooksDir      = "web/core/modules/node/src/Hook"
-	lineRoot      = "root %s"
-	lineExtension = "extension %s %s"
-	lineFile      = "file %s"
-	lineNamespace = "namespace %s %s"
-	lineSource    = "source %s"
+	fixture        = "testdata/site"
+	analysisFile   = "testdata/analysis.txt"
+	siteFile       = "testdata/site.txt"
+	usageDir       = "web/modules/custom/mymod/src/Usage"
+	hooksDir       = "web/core/modules/node/src/Hook"
+	lineRoot       = "root %s"
+	lineExtension  = "extension %s %s"
+	lineFile       = "file %s"
+	lineSource     = "source %s"
+	fieldSeparator = " "
 )
 
 func discover(tb testing.TB) (codextest.Project, *drupal.Site) {
@@ -31,6 +31,9 @@ func discover(tb testing.TB) (codextest.Project, *drupal.Site) {
 	p := codextest.Composer(tb, fixture)
 	site, err := drupal.Discover(p.FS, p.Autoload)
 	if err != nil {
+		tb.Fatal(err)
+	}
+	if err := site.Register(p.Autoload); err != nil {
 		tb.Fatal(err)
 	}
 	return p, site
@@ -69,10 +72,7 @@ func configured(cb *codex.Codebase, site *drupal.Site) analyzer.Config {
 
 func TestExtensions(t *testing.T) {
 	l := load(t)
-	filter := func(f codextest.File, issues []analyzer.Issue) []analyzer.Issue {
-		return l.site.Filter(f.Input(), issues)
-	}
-	report := codextest.ReportFiltered(analyzer.New(l.cb, configured(l.cb, l.site)), l.files, codextest.Relative(t, l.root), filter)
+	report := codextest.Report(analyzer.New(l.cb, configured(l.cb, l.site)), l.files, codextest.Relative(t, l.root))
 	golden.Check(t, analysisFile, report)
 }
 
@@ -86,15 +86,12 @@ func TestDiscover(t *testing.T) {
 	for _, f := range site.Files() {
 		lines = append(lines, fmt.Sprintf(lineFile, path(f)))
 	}
-	for _, ns := range site.Namespaces() {
-		lines = append(lines, fmt.Sprintf(lineNamespace, ns.Prefix, path(ns.Dir)))
-	}
 	sources, err := site.Sources(p.FS)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, s := range sources {
-		lines = append(lines, fmt.Sprintf(lineSource, path(s)))
+		lines = append(lines, fmt.Sprintf(lineSource, strings.Join(append([]string{path(s)}, p.Autoload.ClassesAt(s)...), fieldSeparator)))
 	}
 	golden.Check(t, siteFile, strings.Join(lines, token.TextNewline))
 }

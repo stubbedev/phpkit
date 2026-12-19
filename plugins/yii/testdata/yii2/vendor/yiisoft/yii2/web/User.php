@@ -3,6 +3,7 @@ namespace yii\web;
 
 /**
  * @property-read string|int|null $id
+ * @property IdentityInterface|null $identity
  */
 class User extends \yii\base\Component
 {

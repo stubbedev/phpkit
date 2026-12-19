@@ -19,6 +19,8 @@ const (
 	serverArgc       = "argc"
 	indexArg         = 0
 	filterArg        = 1
+	paramIndex       = "index"
+	paramFilter      = "filter"
 )
 
 func requestReturns() []extension.Return {
@@ -36,11 +38,12 @@ var serverItems = map[string]func(a *types.Arena) types.Type{
 }
 
 func filtered(c analyzer.Call) bool {
-	return len(c.Args) > filterArg && c.Args[filterArg].Kind() != types.KindNull
+	filter := extension.ArgNamed(c, filterArg, paramFilter)
+	return !filter.IsNil() && filter.Kind() != types.KindNull
 }
 
-func whole(c analyzer.Call) bool {
-	return len(c.Args) == 0 || c.Args[indexArg].Kind() == types.KindNull
+func whole(index types.Type) bool {
+	return index.IsNil() || index.Kind() == types.KindNull
 }
 
 func keyed(a *types.Arena) types.Type {
@@ -49,13 +52,14 @@ func keyed(a *types.Arena) types.Type {
 
 func input(c analyzer.Call) (types.Type, bool) {
 	a := c.Arena
+	index := extension.ArgNamed(c, indexArg, paramIndex)
 	switch {
 	case filtered(c):
 		return types.Type{}, false
-	case whole(c):
+	case whole(index):
 		return keyed(a), true
 	}
-	switch c.Args[indexArg].Kind() {
+	switch index.Kind() {
 	case types.KindArray, types.KindList, types.KindShape:
 		return keyed(a), true
 	case types.KindString, types.KindStringLit:
@@ -66,13 +70,13 @@ func input(c analyzer.Call) (types.Type, bool) {
 
 func server(c analyzer.Call) (types.Type, bool) {
 	a := c.Arena
+	index := extension.ArgNamed(c, indexArg, paramIndex)
 	switch {
 	case filtered(c):
 		return types.Type{}, false
-	case whole(c):
+	case whole(index):
 		return keyed(a), true
 	}
-	index := c.Args[indexArg]
 	if index.Kind() != types.KindStringLit {
 		return types.Type{}, false
 	}

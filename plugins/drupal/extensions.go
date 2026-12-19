@@ -87,7 +87,11 @@ func Extensions(cb *codex.Codebase, site *Site) analyzer.Extensions {
 			Of: func(c analyzer.Call) (types.Type, bool) { return r.handlerReturn(c, handler(h)) },
 		})
 	}
-	return analyzer.Extensions{Properties: []analyzer.PropertiesExtension{r}, ReturnTypes: extension.ReturnTypes(returns)}
+	return analyzer.Extensions{
+		Properties:  []analyzer.PropertiesExtension{r},
+		ReturnTypes: append([]analyzer.ReturnTypeExtension{newInjection(cb)}, extension.ReturnTypes(returns)...),
+		Contracts:   []analyzer.ContractExtension{&site.hooks},
+	}
 }
 
 func (r *resolver) serviceReturn(c analyzer.Call) (types.Type, bool) {

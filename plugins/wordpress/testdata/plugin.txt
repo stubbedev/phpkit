@@ -40,8 +40,17 @@ demo.php:80 $found = $query->get_posts() => array<int|WP_Post>
 demo.php:81 $option = get_option('demo') => mixed
 demo.php:82 $minutes = HOUR_IN_SECONDS => 3600
 demo.php:87 $post = get_post($id) => WP_Post|null
+demo.php:98 $prefix = $wpdb->prefix => string
+demo.php:99 $queried = $wp_query->get_queried_object_id() => int
+demo.php:100 $rules = $wp_rewrite => WP_Rewrite
+demo.php:101 $other = $unknown_global => mixed
 demo.php:20:14 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
 demo.php:69:28 invalid-argument argument $data of esc_sql expects string|array<string, string>, array{a: string, b: 1} given
 demo.php:88:12 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
+demo.php:113:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
+demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3
+demo.php:117:24 wordpress-hook-arguments callback expects 0 parameters, $accepted_args is set to 2
+demo.php:121:24 wordpress-action-return action callback returns int but should not return anything
+demo.php:124:31 wordpress-filter-return filter callback return statement is missing
 includes/class-settings.php:16 $term = apply_filters('demo_settings_term', null) => WP_Term|null
 includes/class-settings.php:17 $label = apply_filters('demo_title', 'fallback') => string

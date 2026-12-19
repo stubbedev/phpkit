@@ -9,7 +9,6 @@ import (
 
 	"github.com/stubbedev/php-parser-go/composer"
 	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/phpfile"
 	"github.com/stubbedev/php-parser-go/plugins/extension"
 	"github.com/stubbedev/php-parser-go/token"
 )
@@ -61,7 +60,7 @@ func (d *discovery) dir(dir string) error {
 		return nil
 	}
 	if err != nil {
-		return phpfile.ReadError(dir, err)
+		return hostfs.ReadError(dir, err)
 	}
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {
@@ -85,7 +84,7 @@ func (d *discovery) file(path string) error {
 	d.seen[path] = true
 	src, err := hostfs.ReadString(d.fsys, path)
 	if err != nil {
-		return phpfile.ReadError(path, err)
+		return hostfs.ReadError(path, err)
 	}
 	entries := parseNeon(src)
 	for i, e := range entries {

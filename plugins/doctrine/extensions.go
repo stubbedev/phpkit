@@ -12,9 +12,10 @@ import (
 )
 
 type column struct {
-	name string
-	typ  types.Type
-	link link
+	name   string
+	typ    types.Type
+	link   link
+	target string
 }
 
 type model struct {
@@ -57,7 +58,12 @@ func Extensions(cb *codex.Codebase, m *Mapping) analyzer.Extensions {
 		}
 	}
 	r.scalar = r.arena.Union(r.arena.Bool(), r.arena.Float(), r.arena.Int(), r.arena.String(0), r.arena.Null())
-	return analyzer.Extensions{Methods: []analyzer.MethodsExtension{r}, ReturnTypes: extension.ReturnTypes(r.repositoryReturns(), r.queryReturns())}
+	updates := r.builderUpdates()
+	return analyzer.Extensions{
+		Methods: []analyzer.MethodsExtension{r}, PropertyTypes: []analyzer.PropertyTypeExtension{r},
+		ReturnTypes: extension.ReturnTypes(r.checks(), r.repositoryReturns(), updates, r.queryReturns()),
+		SelfOuts:    extension.SelfOuts(updates),
+	}
 }
 
 func (r *resolver) lookup(index map[string]int, class string) (*model, bool) {
@@ -107,7 +113,7 @@ func (r *resolver) appendColumns(out []column, k codex.Class, e entity) []column
 		if slices.ContainsFunc(out, func(c column) bool { return c.name == f.name }) {
 			continue
 		}
-		out = append(out, column{name: f.name, typ: r.columnType(k, f), link: f.link})
+		out = append(out, column{name: f.name, typ: r.columnType(k, f), link: f.link, target: r.canonical(f.target)})
 	}
 	return out
 }

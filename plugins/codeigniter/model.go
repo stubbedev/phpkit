@@ -2,7 +2,6 @@ package codeigniter
 
 import (
 	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/builtins"
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/plugins/extension"
 	"github.com/stubbedev/php-parser-go/token"
@@ -80,7 +79,7 @@ func (r *resolver) arrayRow(k codex.Class) types.Type {
 func (r *resolver) objectRow(k codex.Class) types.Type {
 	items := r.columns(k)
 	if items == nil {
-		return r.arena.Named(builtins.ClassStdClass, types.Exact)
+		return r.arena.Named(token.TextStdClass, types.Exact)
 	}
 	return r.arena.ObjectShape(items, false)
 }

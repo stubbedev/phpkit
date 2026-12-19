@@ -8,9 +8,12 @@ auth.php:15 $default = Auth::guard()->user() => App\Models\User|null
 auth.php:16 $token = auth('api') => Illuminate\Contracts\Auth\Guard<App\Models\User>
 auth.php:17 $unknown = auth('nope') => Illuminate\Contracts\Auth\Guard
 auth.php:18 $requested = $req->user('admin') => App\Models\Admin|null
-auth.php:19:19 possibly-invalid-argument argument $user of Illuminate\Contracts\Auth\Factory::login expects Illuminate\Contracts\Auth\Authenticatable, App\Models\Admin|null given
-auth.php:20:5 non-existent-method method Illuminate\Contracts\Auth\Factory::missing() does not exist
-auth.php:21:5 possibly-null-method-call method isAdmin() called on App\Models\User|null, which might be null
+auth.php:19 $namedHelper = auth(guard: 'admin')->user() => App\Models\Admin|null
+auth.php:20 $namedGuard = Auth::guard(name: 'admin') => Illuminate\Contracts\Auth\StatefulGuard<App\Models\Admin>
+auth.php:21 $namedRequest = $req->user(guard: 'admin') => App\Models\Admin|null
+auth.php:22:19 possibly-invalid-argument argument $user of Illuminate\Contracts\Auth\Factory::login expects Illuminate\Contracts\Auth\Authenticatable, App\Models\Admin|null given
+auth.php:23:5 non-existent-method method Illuminate\Contracts\Auth\Factory::missing() does not exist
+auth.php:24:5 possibly-null-method-call method isAdmin() called on App\Models\User|null, which might be null
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11 $missing = $disk->assertGone('a') => 
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse
@@ -52,10 +55,13 @@ factories.php:11 $one = User::factory()->create() => App\Models\User
 factories.php:12 $admin = User::factory()->admin()->create() => App\Models\User
 factories.php:13 $many = User::factory()->count(3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
 factories.php:14 $counted = User::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
-factories.php:15 $route = $request->route('user')->id => 
-factories.php:16 $current = $request->route() => Illuminate\Routing\Route|null
-factories.php:17 $table = $responses->table([]) => string
-factories.php:18 $profile = Profile::factory()->create() => App\Models\Profile
-factories.php:19 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
+factories.php:15 $namedCount = User::factory(count: 2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:16 $stateOnly = User::factory(state: ['name' => 'a'])->create() => App\Models\User
+factories.php:17 $namedTimes = User::factory()->count(count: 3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:18 $route = $request->route('user')->id => 
+factories.php:19 $current = $request->route() => Illuminate\Routing\Route|null
+factories.php:20 $table = $responses->table([]) => string
+factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile
+factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
 macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager

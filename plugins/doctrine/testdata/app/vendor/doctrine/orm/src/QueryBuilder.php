@@ -46,6 +46,11 @@ class QueryBuilder
     }
 
     /** @return $this */
+    public function add(string $dqlPartName, mixed $dqlPart, bool $append = false): static
+    {
+        return $this;
+    }
+
     public function indexBy(string $alias, string $indexBy): static
     {
         return $this;

@@ -1,7 +1,7 @@
 package doctrine
 
 import (
-	"github.com/stubbedev/php-parser-go/builtins"
+	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
@@ -47,12 +47,12 @@ func numericType(a *types.Arena) types.Type  { return a.String(types.Numeric) }
 func boolType(a *types.Arena) types.Type     { return a.Bool() }
 func mixedType(a *types.Arena) types.Type    { return a.Mixed(types.MixedAny) }
 func resourceType(a *types.Arena) types.Type { return a.Resource(types.AnyResource) }
-func dateType(a *types.Arena) types.Type     { return a.Named(builtins.ClassDateTime, types.Exact) }
+func dateType(a *types.Arena) types.Type     { return a.Named(token.TextDateTime, types.Exact) }
 func immutableType(a *types.Arena) types.Type {
-	return a.Named(builtins.ClassDateTimeImmutable, types.Exact)
+	return a.Named(token.TextDateTimeImmutable, types.Exact)
 }
 
-func intervalType(a *types.Arena) types.Type   { return a.Named(builtins.ClassDateInterval, types.Exact) }
+func intervalType(a *types.Arena) types.Type   { return a.Named(token.TextDateInterval, types.Exact) }
 func bigintType(a *types.Arena) types.Type     { return a.Union(a.Int(), a.String(types.Numeric)) }
 func stringListType(a *types.Arena) types.Type { return a.List(a.String(0), types.MaybeEmpty) }
 func listType(a *types.Arena) types.Type       { return a.List(a.Mixed(types.MixedAny), types.MaybeEmpty) }

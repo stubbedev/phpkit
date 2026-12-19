@@ -4,8 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/builtins"
-	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
 )
 
@@ -43,7 +42,7 @@ func floatCast(a *types.Arena, _ []string) types.Type  { return a.Float() }
 func boolCast(a *types.Arena, _ []string) types.Type   { return a.Bool() }
 func stringCast(a *types.Arena, _ []string) types.Type { return a.String(0) }
 func objectCast(a *types.Arena, _ []string) types.Type {
-	return a.Named(builtins.ClassStdClass, types.Exact)
+	return a.Named(token.TextStdClass, types.Exact)
 }
 func arrayCast(a *types.Arena, _ []string) types.Type { return mixedArray(a) }
 func csvCast(a *types.Arena, _ []string) types.Type   { return a.List(a.String(0), types.MaybeEmpty) }
@@ -61,7 +60,7 @@ func enumCast(a *types.Arena, params []string) types.Type {
 	if len(params) > 0 {
 		return a.Named(params[0], types.Exact)
 	}
-	return a.Named(codex.ClassUnitEnum, types.Exact)
+	return a.Named(token.TextUnitEnum, types.Exact)
 }
 
 func mixedArray(a *types.Arena) types.Type {

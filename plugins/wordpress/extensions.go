@@ -17,11 +17,12 @@ const (
 
 func Extensions(cb *codex.Codebase, site *Site) analyzer.Extensions {
 	out := analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes(stringReturns(), []extension.Return{
+		ReturnTypes: extension.ReturnTypes(stringReturns(), hookCallbacks{cb}.returns(), []extension.Return{
 			{On: extension.Callees(token.TextNone, applyFilters), Of: site.filtered(passed)},
 			{On: extension.Callees(token.TextNone, applyFiltersRef, applyFiltersOld), Of: site.filtered(firstItem)},
 		}),
 		Specifiers: extension.Specifiers([]*extension.Assertion{errorAssertion(assertError, false), errorAssertion(assertNotError, true)}),
+		Globals:    []analyzer.GlobalsExtension{coreGlobals{}},
 	}
 	if site.present&Core != 0 {
 		r := newRefined(cb)
