@@ -299,3 +299,64 @@ func qualifyGlobal(typ string) string {
 }
 
 func globalName(name string, _ uint32) string { return name }
+
+type versioned struct {
+	common []*decl
+	only   [target + 1][]*decl
+}
+
+func buildVersioned(b base, fms *functionMaps, g groups, stubs []*decl, n narrower, rep *report) (versioned, error) {
+	var built [target + 1][]*decl
+	var rendered [target + 1]map[identity]string
+	for back := range target - token.PHP74 + 1 {
+		v := target - back
+		into := &report{}
+		if v == target {
+			into = rep
+		}
+		decls, stats := buildOverlays(b, fms[v], g, stubs)
+		files, err := validateAll(decls, into)
+		if err != nil {
+			return versioned{}, err
+		}
+		for i, d := range decls {
+			into.narrowed += n.filter(d, files[i])
+		}
+		built[v] = prune(decls, &stats)
+		into.overlay = stats
+		rendered[v] = make(map[identity]string, len(built[v]))
+		for _, d := range built[v] {
+			var p printer
+			p.file([]*decl{d})
+			rendered[v][d.identity()] = p.b.String()
+		}
+	}
+	shared := func(d *decl) bool {
+		text := rendered[target][d.identity()]
+		for v := range target {
+			if other, ok := rendered[v][d.identity()]; !ok || other != text {
+				return false
+			}
+		}
+		return true
+	}
+	var out versioned
+	for _, d := range built[target] {
+		if shared(d) {
+			out.common = append(out.common, d)
+		}
+	}
+	for v := token.PHP74; v <= target; v++ {
+		for _, d := range built[v] {
+			if !shared(d) {
+				out.only[v] = append(out.only[v], d)
+			}
+		}
+		rep.versioned += len(out.only[v])
+	}
+	return out, nil
+}
+
+type identity struct{ group, key string }
+
+func (d *decl) identity() identity { return identity{d.group, d.key} }

@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
@@ -48,7 +49,9 @@ type mapEntry struct {
 
 type functionMap map[string]mapEntry
 
-func readFunctionMap(files genfile.Files) (functionMap, error) {
+type functionMaps [target + 1]functionMap
+
+func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 	base, err := evalFile(files, functionMapBase)
 	if err != nil {
 		return nil, err
@@ -57,6 +60,7 @@ func readFunctionMap(files genfile.Files) (functionMap, error) {
 	if err := m.add(functionMapBase, base, overloaded); err != nil {
 		return nil, err
 	}
+	var out functionMaps
 	for v := token.PHP74; v <= target; v++ {
 		name := fmt.Sprintf(functionMapDelta, v.Digits())
 		delta, err := evalFile(files, name)
@@ -79,11 +83,14 @@ func readFunctionMap(files genfile.Files) (functionMap, error) {
 		if err := m.add(name, added, overloaded); err != nil {
 			return nil, err
 		}
+		out[v] = maps.Clone(m)
 	}
-	for name := range overloaded {
-		delete(m, name)
+	for _, m := range out {
+		for name := range overloaded {
+			delete(m, name)
+		}
 	}
-	return m, nil
+	return &out, nil
 }
 
 func evalFile(files genfile.Files, name string) (consteval.Value, error) {

@@ -4,6 +4,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"path"
 	"slices"
 	"sync"
 
@@ -17,9 +18,10 @@ import (
 )
 
 const (
-	coreStubs     = "stubs/core.php"
-	functionStubs = "stubs/functions/*.php.gz"
-	errBuiltins   = "scanning the embedded PHP %s %s: %v"
+	coreStubs    = "stubs/core.php"
+	functionsDir = "stubs/functions"
+	stubsPattern = "*.php.gz"
+	errBuiltins  = "scanning the embedded PHP %s %s: %v"
 )
 
 //go:embed stubs
@@ -53,15 +55,19 @@ func scanBuiltins(v token.Version) *File {
 		ast.Walk(t.Program(), s.visit)
 	})
 	s.markBase()
-	functions, err := fs.Glob(stubs, functionStubs)
-	if err != nil {
-		panic(fmt.Sprintf(errBuiltins, v, functionStubs, err))
+	var functions []string
+	for _, pattern := range [...]string{path.Join(functionsDir, stubsPattern), path.Join(functionsDir, v.String(), stubsPattern)} {
+		matched, err := fs.Glob(stubs, pattern)
+		if err != nil {
+			panic(fmt.Sprintf(errBuiltins, v, pattern, err))
+		}
+		functions = append(functions, matched...)
 	}
 	overlay, err := genfile.PHP(stubs, functions...)
 	if err != nil {
-		panic(fmt.Sprintf(errBuiltins, v, functionStubs, err))
+		panic(fmt.Sprintf(errBuiltins, v, functionsDir, err))
 	}
-	s.scanSource(v, functionStubs, overlay)
+	s.scanSource(v, functionsDir, overlay)
 	s.overlay()
 	core, err := stubs.ReadFile(coreStubs)
 	if err != nil {

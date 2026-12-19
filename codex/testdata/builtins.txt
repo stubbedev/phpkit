@@ -1,7 +1,10 @@
-# What the builtin is, then its name: the base declaration with every overlay merged into it.
-class "Ds\\Pair"
-class ArrayAccess
-function array_filter
-function explode
-function mb_strlen
-function preg_match
+# The PHP version, what the builtin is, then its name: the base declaration with every overlay
+# for that version merged into it.
+latest class "Ds\\Pair"
+latest class ArrayAccess
+latest function array_filter
+latest function explode
+latest function mb_strlen
+latest function preg_match
+8.4 function chr
+8.5 function chr

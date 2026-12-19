@@ -13,21 +13,26 @@ import (
 
 const (
 	generatedGlob = "*" + gzExtension
+	versionedGlob = "*/" + generatedGlob
 	errNoFiles    = "no generated stubs in %s"
 	errAt         = "%s at %d: %s"
 )
 
 func TestGeneratedStubsParseAndScanCleanly(t *testing.T) {
 	for _, dir := range [...]string{defaultFunctions, defaultExtensions} {
-		paths, err := filepath.Glob(filepath.Join(token.TextParentDir, dir, generatedGlob))
-		if err != nil {
-			t.Fatal(err)
+		var paths []string
+		for _, pattern := range [...]string{generatedGlob, versionedGlob} {
+			matched, err := filepath.Glob(filepath.Join(token.TextParentDir, dir, pattern))
+			if err != nil {
+				t.Fatal(err)
+			}
+			paths = append(paths, matched...)
 		}
 		if len(paths) == 0 {
 			t.Fatalf(errNoFiles, dir)
 		}
 		for _, path := range paths {
-			t.Run(filepath.Join(dir, filepath.Base(path)), func(t *testing.T) {
+			t.Run(path, func(t *testing.T) {
 				src := decompress(t, path)
 				f, syntax, err := scan(src)
 				if err != nil {

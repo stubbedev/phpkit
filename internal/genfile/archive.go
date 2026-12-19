@@ -81,23 +81,43 @@ func WriteDir(dir string, files Files, log io.Writer) error {
 	if err := MkdirAll(dir); err != nil {
 		return err
 	}
+	direct, nested := Files{}, map[string]Files{}
+	for name, data := range files {
+		sub, rest, ok := strings.Cut(name, string(rune(token.CharSlash)))
+		if !ok {
+			direct[name] = data
+			continue
+		}
+		if nested[sub] == nil {
+			nested[sub] = Files{}
+		}
+		nested[sub][rest] = data
+	}
 	existing, err := os.ReadDir(dir)
 	if err != nil {
 		return hostfs.ListError(dir, err)
 	}
 	for _, e := range existing {
-		if _, keep := files[e.Name()]; !keep {
-			if err := os.Remove(filepath.Join(dir, e.Name())); err != nil {
-				return fmt.Errorf(errRemove, e.Name(), err)
-			}
+		_, keepFile := direct[e.Name()]
+		_, keepDir := nested[e.Name()]
+		if keepFile && !e.IsDir() || keepDir && e.IsDir() {
+			continue
+		}
+		if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+			return fmt.Errorf(errRemove, e.Name(), err)
 		}
 	}
-	for _, name := range slices.Sorted(maps.Keys(files)) {
-		path := filepath.Join(dir, name)
-		if err := Write(path, files[name]); err != nil {
+	for _, sub := range slices.Sorted(maps.Keys(nested)) {
+		if err := WriteDir(filepath.Join(dir, sub), nested[sub], log); err != nil {
 			return err
 		}
-		fmt.Fprintf(log, reportFile, path, len(files[name]))
+	}
+	for _, name := range slices.Sorted(maps.Keys(direct)) {
+		path := filepath.Join(dir, name)
+		if err := Write(path, direct[name]); err != nil {
+			return err
+		}
+		fmt.Fprintf(log, reportFile, path, len(direct[name]))
 	}
 	return nil
 }
