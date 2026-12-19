@@ -482,6 +482,7 @@ var bitwiseOps = [token.NumKinds]func(x, y int64) int64{
 }
 
 func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
+	l, r = a.expand(l), a.expand(r)
 	switch {
 	case a.allOf(l, isString) && a.allOf(r, isString):
 		return a.arena.String(0)
@@ -538,16 +539,35 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 		kr, vr := a.keyValue(r)
 		return ar.Array(ar.Union(kl, kr), ar.Union(vl, vr), types.MaybeEmpty)
 	}
-	switch {
-	case a.allOf(l, isInt) && a.allOf(r, isInt):
-		if op == token.Plus || op == token.Minus {
-			return a.rangeSum(op, l, r)
-		}
-		return ar.Int()
-	case a.allOf(l, isNumber) && a.allOf(r, isNumber) && (a.anyOf(l, isFloat) || a.anyOf(r, isFloat)):
-		return ar.Float()
+	l, r = a.asNumber(l), a.asNumber(r)
+	if !a.allOf(l, isNumber) || !a.allOf(r, isNumber) {
+		return ar.Union(ar.Int(), ar.Float())
 	}
-	return ar.Union(ar.Int(), ar.Float())
+	var ints, floats types.Type
+	if li, ri := a.filter(l, isInt), a.filter(r, isInt); li.Kind() != types.KindNever && ri.Kind() != types.KindNever {
+		ints = ar.Int()
+		if op == token.Plus || op == token.Minus {
+			ints = a.rangeSum(op, li, ri)
+		}
+	}
+	if a.anyOf(l, isFloat) || a.anyOf(r, isFloat) {
+		floats = ar.Float()
+	}
+	return ar.Union(ints, floats)
+}
+
+func (a *Analyzer) asNumber(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindNull, types.KindFalse:
+			return a.arena.IntLit(0), true
+		case types.KindTrue:
+			return a.arena.IntLit(1), true
+		case types.KindBool:
+			return a.arena.IntRange(types.Range{Min: 0, Max: 1, HasMin: true, HasMax: true}), true
+		}
+		return types.Type{}, false
+	})
 }
 
 func (a *Analyzer) rangeSum(op token.Kind, l, r types.Type) types.Type {
@@ -621,6 +641,9 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	case token.Tilde:
 		if operand.Kind() == types.KindIntLit {
 			return ar.IntLit(^operand.IntValue())
+		}
+		if a.allOf(operand, isString) {
+			return ar.String(0)
 		}
 		return ar.Int()
 	}

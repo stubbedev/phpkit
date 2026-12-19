@@ -26,5 +26,9 @@ app.php:214:10 non-existent-property property object::$field does not exist
 app.php:223:9 invalid-return-statement App\Typed::ints returns $this(App\Typed<T>), declared App\Typed<int>
 app.php:240:15 invalid-argument argument $listener of App\subscribe expects callable, list{0: App\Listener, 1: 'hidden'} given
 app.php:241:15 invalid-argument argument $listener of App\subscribe expects callable, list{0: App\Listener, 1: 'missing'} given
+corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
+corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
+corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
+corpus.php:33:18 non-existent-property property object::$name does not exist
 keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given

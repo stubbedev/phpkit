@@ -85,12 +85,12 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 	case xk == KindInt && intKinds.has(yk):
 		return dst.rangeOrNever(intersectRanges(x.Range(), y.Range())), true
 	case xk == KindString && yk == KindString:
-		return dst.String(normalFlags(x.StringFlags() | y.StringFlags())), true
+		return dst.flaggedString(x.StringFlags() | y.StringFlags()), true
 	case xk == KindCallable && yk == KindString:
 		if x.Pure() || x.HasSignature() || x.Form() == Closure {
 			return dst.Never(), true
 		}
-		return dst.String(normalFlags(y.StringFlags() | CallableString)), true
+		return dst.flaggedString(y.StringFlags() | CallableString), true
 	case xk == KindClassString && yk == KindClassString:
 		return c.intersectClassStrings(dst, x, y), true
 	case xk == KindNamed && yk == KindNamed:
@@ -320,4 +320,11 @@ func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool
 		dst.parts = append(dst.parts, t)
 	}
 	return true
+}
+
+func (a *Arena) flaggedString(f StringFlags) Type {
+	if f&(Numeric|CallableString) == Numeric|CallableString {
+		return a.Never()
+	}
+	return a.String(f)
 }

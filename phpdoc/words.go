@@ -38,6 +38,7 @@ const (
 	nameInternal              = "internal"
 	nameImmutable             = "immutable"
 	namePure                  = "pure"
+	nameConsistentConstructor = "consistent-constructor"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"

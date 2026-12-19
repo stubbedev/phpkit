@@ -256,6 +256,8 @@ func scanSupplied(src string, version token.Version) (*File, error) {
 	return f, err
 }
 
+func (c *Codebase) Builtin(f *File) bool { return f == c.builtins }
+
 func (c *Codebase) Function(name string) (Member, bool) {
 	d, ok := c.index.Function(name)
 	if !ok {

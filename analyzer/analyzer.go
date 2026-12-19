@@ -143,6 +143,7 @@ func (a *Analyzer) run(in Input) {
 var (
 	silencedByIsset = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty).union(offsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument)
+	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement)
 	classCodes      = codes(NonExistentClass)
 )

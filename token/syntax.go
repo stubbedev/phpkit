@@ -267,6 +267,7 @@ const (
 	TextStringable        = "Stringable"
 	TextArrayAccess       = "ArrayAccess"
 	TextCountable         = "Countable"
+	TextThrowable         = "Throwable"
 	TextUnitEnum          = "UnitEnum"
 	TextBackedEnum        = "BackedEnum"
 	TextDateTime          = "DateTime"

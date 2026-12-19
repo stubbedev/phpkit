@@ -43,3 +43,7 @@ function preg_match public/public [] doc= origin=0 native=false|int doc-type=fal
   param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{0: string, 1: int<-1, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{0: string|null, 1: int<-1, max>}> : array<string>))) default=null
   param $flags [optional] native=int doc-type=TFlags out=- default=0
   param $offset [optional] native=int doc-type=- out=- default=0
+function chr public/public [] doc= origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
+  param $codepoint [] native=int doc-type=- out=- default=-
+function chr public/public [] doc= origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
+  param $codepoint [] native=int doc-type=int<0, 255> out=- default=-

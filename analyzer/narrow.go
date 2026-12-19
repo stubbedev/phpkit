@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math"
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
@@ -20,6 +21,8 @@ const (
 	functionKeyExists      = "key_exists"
 	functionMethodExists   = "method_exists"
 	functionPropertyExists = "property_exists"
+	functionArrayPop       = "array_pop"
+	functionArrayShift     = "array_shift"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
@@ -54,7 +57,7 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		a.narrowCall(cond, s, truthy)
 	case ast.KindAssign:
 		a.narrow(ast.Narrow[ast.Assign](cond).Target(), s, truthy)
-	case ast.KindVariable, ast.KindPropertyFetch:
+	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		kind := types.MixedFalsy
 		if truthy {
 			kind = types.MixedTruthy
@@ -91,7 +94,7 @@ func (a *Analyzer) refined(t types.Type, r refinement) types.Type {
 func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if key, ok := a.pathOf(target); ok {
 		a.quiet++
-		current := a.expr(target, s)
+		current := a.orMixed(a.expr(target, s))
 		a.quiet--
 		if changed := a.refined(current, r); !changed.IsNil() {
 			s.narrowPath(key, changed)
@@ -193,6 +196,9 @@ func pathable(e ast.Expr) bool {
 			return false
 		}
 		inner = d.Array()
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](e)
+		return p.Name().Kind() == ast.KindVariable && (p.Class().Kind() == ast.KindConstFetch || p.Class().Kind() == ast.KindName)
 	default:
 		return false
 	}
@@ -241,8 +247,13 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		}
 		return
 	case token.IsIdentical, token.IsNotIdentical:
-	case token.IsEqual, token.IsNotEqual, token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
+	case token.IsEqual, token.IsNotEqual:
 		a.narrowCount(b, s, truthy)
+		return
+	case token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
+		if !a.narrowCount(b, s, truthy) {
+			a.narrowRange(b, s, truthy)
+		}
 		return
 	default:
 		return
@@ -317,6 +328,44 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 		a.refine(target, s, refinement{to: a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize), exact: true})
 	}
 	return true
+}
+
+func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
+	op, target, bound := b.Op(), assigned(b.Left()), b.Right()
+	if !a.narrowable(target) {
+		op, target, bound = flipped[op], assigned(b.Right()), b.Left()
+		if !a.narrowable(target) {
+			return
+		}
+	}
+	if !truthy {
+		op = negated[op]
+	}
+	a.quiet++
+	n, current := a.expr(bound, s), a.expr(target, s)
+	a.quiet--
+	if n.Kind() != types.KindIntLit || !a.allOf(current, isInt) {
+		return
+	}
+	r, ok := rangeTo(op, n.IntValue())
+	if !ok {
+		return
+	}
+	a.refine(target, s, refinement{to: a.arena.IntRange(r), exact: true})
+}
+
+func rangeTo(op token.Kind, limit int64) (types.Range, bool) {
+	switch op {
+	case token.LessThan:
+		return types.Range{Max: limit - 1, HasMax: true}, limit != math.MinInt64
+	case token.IsSmallerOrEqual:
+		return types.Range{Max: limit, HasMax: true}, true
+	case token.GreaterThan:
+		return types.Range{Min: limit + 1, HasMin: true}, limit != math.MaxInt64
+	case token.IsGreaterOrEqual:
+		return types.Range{Min: limit, HasMin: true}, true
+	}
+	return types.Range{}, false
 }
 
 func (a *Analyzer) counted(e ast.Expr) (ast.Expr, bool) {
@@ -547,8 +596,13 @@ func (a *Analyzer) propertyExists(object, member ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
-	if base, name, ok := a.memberNamed(object, member, s); ok {
-		s.narrowPath(base+pathSeparator+name+calledSuffix, types.Type{})
+	base, name, ok := a.memberNamed(object, member, s)
+	if !ok {
+		return
+	}
+	s.narrowPath(base+pathSeparator+name+calledSuffix, types.Type{})
+	if strings.EqualFold(name, token.TextToString) {
+		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
 	}
 }
 

@@ -19,6 +19,7 @@ use App\Contracts\Repository as Repo;
  * @method list<Row> rows(Where $where = null)
  * @deprecated
  * @psalm-immutable
+ * @phpstan-consistent-constructor
  */
 final class Collection extends Base implements Repo, Countable
 {

@@ -47,6 +47,8 @@ non-empty-list<int> list<int|string> non-empty-list<int>
 "array{a: int}" "array<int, int>" never
 class-string<Base> class-string<Child> class-string<Child>
 callable string callable-string
+callable numeric-string never
+numeric-string callable-string never
 "iterable<int, string>" "array<int|string, string|int>" "array<int, string>"
 Box<int|string> Box<int|bool> Box<int>
 Suit Suit::Hearts Suit::Hearts

@@ -121,6 +121,17 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 	return key, ar.Union(a.entryColumn(mark, entries, entryValue)...)
 }
 
+func (a *Analyzer) iterable(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindArray, types.KindIterable, types.KindList, types.KindShape:
+		return true
+	case types.KindNamed:
+		_, ok := a.cb.Lift(a.arena, atom, token.TextTraversable)
+		return ok
+	}
+	return false
+}
+
 func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
 	lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable)
 	if !ok || lifted.Len() < 2 {
@@ -201,7 +212,7 @@ func (a *Analyzer) lenient(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch {
 		case (isUnknown(atom) || unboundTemplate(atom)) && a.strict&StrictMixed == 0, plainArray(atom), unresolved(atom), atom.Kind() == types.KindArrayKey,
-			atom.Kind() == types.KindCallable && !atom.HasSignature():
+			atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
 			return a.arena.Never(), true
 		case atom.Kind() == types.KindNamed && atom.Len() > 0:
 			return a.lenientArgs(atom)
@@ -274,6 +285,10 @@ func (a *Analyzer) looseCallables(t types.Type) types.Type {
 
 func unboundTemplate(t types.Type) bool { return isTemplate(t) && isUnknown(t.Bound()) }
 
+func plainClosure(t types.Type) bool {
+	return t.Kind() == types.KindNamed && t.Len() == 0 && strings.EqualFold(t.Class(), token.TextClosure)
+}
+
 func unresolved(t types.Type) bool {
 	return t.Kind() == types.KindClassConst || t.Kind() == types.KindAlias
 }
@@ -335,6 +350,10 @@ func (a *Analyzer) callableArray(shape types.Type) bool {
 	if method.Kind() != types.KindStringLit {
 		return false
 	}
+	switch parts[callableTarget].Kind() {
+	case types.KindObject, types.KindObjectShape, types.KindString, types.KindClassString:
+		return true
+	}
 	kind, class, ok := callTarget(parts[callableTarget])
 	if !ok {
 		return false
@@ -371,8 +390,27 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 		return (a.anyOf(declared, isStringable) || !a.strictTypes && a.anyOf(declared, isPlainString)) && a.convertible(atom)
 	case types.KindClassString:
 		return anyObject(atom.Of()) && a.anyOf(declared, func(d types.Type) bool { return d.Kind() == types.KindClassString && anyObject(d.Of()) })
+	case types.KindShape:
+		return a.anyOf(declared, func(d types.Type) bool {
+			return d.Kind() == types.KindShape && !d.Unsealed() && !d.IsList() && a.check.Contains(d, a.keysOf(atom, d))
+		})
 	}
 	return false
+}
+
+func (a *Analyzer) keysOf(given, declared types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range given.Len() {
+		item := given.At(i)
+		for j := range declared.Len() {
+			if types.Equal(item.Key(), declared.At(j).Key()) {
+				a.typeBuf = append(a.typeBuf, item)
+				break
+			}
+		}
+	}
+	return a.arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:]})
 }
 
 func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t.StringFlags() == 0 }

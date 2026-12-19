@@ -266,6 +266,11 @@ function explode(string $separator, string $string, int $limit = PHP_INT_MAX): a
 /** @return int<0, max> */
 function strlen(string $string): int {}
 
+/**
+ * @return ($start is int ? ($end is int ? ($step is int ? non-empty-list<int> : non-empty-list<int|float>) : non-empty-list<int|float|string>) : non-empty-list<int|float|string>)
+ */
+function range(string|int|float $start, string|int|float $end, int|float $step = 1): array {}
+
 /** @phpstan-assert-if-true int $value */
 function is_int(mixed $value): bool {}
 
@@ -301,6 +306,68 @@ function is_callable(mixed $value, bool $syntax_only = false, &$callable_name = 
 
 /** @phpstan-assert-if-true resource $value */
 function is_resource(mixed $value): bool {}
+
+/** @phpstan-assert-if-true class-string $class */
+function class_exists(string $class, bool $autoload = true): bool {}
+
+/** @phpstan-assert-if-true class-string $interface */
+function interface_exists(string $interface, bool $autoload = true): bool {}
+
+/** @phpstan-assert-if-true class-string $trait */
+function trait_exists(string $trait, bool $autoload = true): bool {}
+
+/** @phpstan-assert-if-true class-string $enum */
+function enum_exists(string $enum, bool $autoload = true): bool {}
+
+class ReflectionClass implements Reflector, Stringable
+{
+    /**
+     * @template TAttribute of object
+     * @param class-string<TAttribute>|string|null $name
+     * @return list<ReflectionAttribute<TAttribute>>
+     */
+    public function getAttributes(?string $name = null, int $flags = 0): array {}
+}
+
+class ReflectionClassConstant implements Reflector, Stringable
+{
+    /**
+     * @template TAttribute of object
+     * @param class-string<TAttribute>|string|null $name
+     * @return list<ReflectionAttribute<TAttribute>>
+     */
+    public function getAttributes(?string $name = null, int $flags = 0): array {}
+}
+
+abstract class ReflectionFunctionAbstract implements Reflector, Stringable
+{
+    /**
+     * @template TAttribute of object
+     * @param class-string<TAttribute>|string|null $name
+     * @return list<ReflectionAttribute<TAttribute>>
+     */
+    public function getAttributes(?string $name = null, int $flags = 0): array {}
+}
+
+class ReflectionParameter implements Reflector, Stringable
+{
+    /**
+     * @template TAttribute of object
+     * @param class-string<TAttribute>|string|null $name
+     * @return list<ReflectionAttribute<TAttribute>>
+     */
+    public function getAttributes(?string $name = null, int $flags = 0): array {}
+}
+
+class ReflectionProperty implements Reflector, Stringable
+{
+    /**
+     * @template TAttribute of object
+     * @param class-string<TAttribute>|string|null $name
+     * @return list<ReflectionAttribute<TAttribute>>
+     */
+    public function getAttributes(?string $name = null, int $flags = 0): array {}
+}
 
 interface UnitEnum
 {

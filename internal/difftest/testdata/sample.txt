@@ -128,6 +128,7 @@ recall    offsetAccess.nonOffsetAccessible        0 / 0       100.0%
 recall    binaryOp.invalid                        0 / 0       100.0%
 recall    echo.nonString                          0 / 0       100.0%
 recall    cast.string                             0 / 0       100.0%
+recall    encapsedStringPart.nonString            0 / 0       100.0%
 recall    generator.valueType                     0 / 0       100.0%
 recall    parameter.phpDocType                    0 / 0       100.0%
 recall    return.phpDocType                       0 / 0       100.0%

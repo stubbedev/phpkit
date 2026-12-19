@@ -20,6 +20,7 @@ const (
 var docFlagOf = [...]DocFlags{
 	phpdoc.TagDeprecated: Deprecated, phpdoc.TagInternal: Internal, phpdoc.TagFinal: Final,
 	phpdoc.TagImmutable: Immutable, phpdoc.TagReadonly: Readonly, phpdoc.TagPure: Pure,
+	phpdoc.TagConsistentConstructor: ConsistentConstructor,
 }
 
 var prefixRank = [...]uint8{phpdoc.NoPrefix: 0, phpdoc.Phan: 1, phpdoc.Psalm: 2, phpdoc.PHPStan: 3}

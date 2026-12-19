@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/php-parser-go/internal/caseversion"
 	"github.com/stubbedev/php-parser-go/internal/golden"
 	"github.com/stubbedev/php-parser-go/project"
 	"github.com/stubbedev/php-parser-go/token"
@@ -21,10 +22,16 @@ const (
 )
 
 func TestBuiltins(t *testing.T) {
-	cb := codex.New(project.New(nil, token.Latest), token.Latest)
+	codebases := map[token.Version]*codex.Codebase{}
 	var d description
-	for _, c := range casefile.Fixed(t, builtinCases, 2) {
-		switch kind, name := c[0], c[1]; kind {
+	for _, c := range casefile.Fixed(t, builtinCases, 3) {
+		v := caseversion.Read(t, c[0])
+		cb, ok := codebases[v]
+		if !ok {
+			cb = codex.New(project.New(nil, v), v)
+			codebases[v] = cb
+		}
+		switch kind, name := c[1], c[2]; kind {
 		case builtinClass:
 			k, ok := cb.Class(name)
 			if !ok {

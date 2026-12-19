@@ -3,6 +3,7 @@ package difftest
 import (
 	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/php-parser-go/analyzer"
 )
@@ -66,7 +67,8 @@ func Compare(ours []Issue, theirs []Finding) Result {
 		r.found(findings, matchOf)
 	}
 	slices.SortFunc(r.Unexpected, func(a, b Issue) int {
-		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Lines.First, b.Lines.First), cmp.Compare(a.Code, b.Code))
+		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Lines.First, b.Lines.First), cmp.Compare(a.Code, b.Code),
+			cmp.Compare(a.Lines.Last, b.Lines.Last), strings.Compare(a.Message, b.Message))
 	})
 	return r
 }

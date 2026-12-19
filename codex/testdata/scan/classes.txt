@@ -1,4 +1,4 @@
-class App\Collection [final] doc=deprecated,immutable parent="App\\Base" interfaces=[App\Contracts\Repository Countable] traits=[App\HasItems App\HasKeys] backing=-
+class App\Collection [final] doc=deprecated,immutable,consistent-constructor parent="App\\Base" interfaces=[App\Contracts\Repository Countable] traits=[App\HasItems App\HasKeys] backing=-
   template TModel of App\Model = - variance=1
   template TKey of array-key = int variance=0
   inherit 0 App\Base<TModel>

@@ -81,6 +81,7 @@ const (
 	idBinaryOpInvalid             = "binaryOp.invalid"
 	idEchoNonString               = "echo.nonString"
 	idCastString                  = "cast.string"
+	idEncapsedStringPart          = "encapsedStringPart.nonString"
 	idGeneratorValueType          = "generator.valueType"
 	idParameterPhpDocType         = "parameter.phpDocType"
 	idReturnPhpDocType            = "return.phpDocType"
@@ -184,6 +185,7 @@ var phpstanIdentifiers = []identifier{
 	{idBinaryOpInvalid, []Code{InvalidOperand}},
 	{idEchoNonString, []Code{ArrayToStringConversion}},
 	{idCastString, []Code{ArrayToStringConversion}},
+	{idEncapsedStringPart, []Code{ArrayToStringConversion}},
 	{idGeneratorValueType, []Code{InvalidYield}},
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},
 	{idReturnPhpDocType, []Code{MismatchingDocblockReturnType}},

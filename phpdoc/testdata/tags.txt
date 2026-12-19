@@ -31,3 +31,4 @@
 "@psalm-immutable" `immutable prefix=1`
 "@readonly" `readonly`
 "@phpstan-pure" `pure prefix=2`
+"@phpstan-consistent-constructor" `consistent-constructor prefix=2`

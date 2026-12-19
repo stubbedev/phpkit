@@ -19,6 +19,7 @@ const (
 	Immutable
 	Readonly
 	Pure
+	ConsistentConstructor
 )
 
 type BodyFlags uint8
