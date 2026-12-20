@@ -48,3 +48,17 @@ function ranges($chars, int $i): string
     }
     return '';
 }
+
+function lines(string $path): int
+{
+    $count = 0;
+    foreach (preg_split('/\n/', file_get_contents($path)) as $line) {
+        $count += strlen($line);
+    }
+    return $count;
+}
+
+function unbuffered(): string
+{
+    return ob_get_clean();
+}

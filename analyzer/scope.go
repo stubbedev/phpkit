@@ -10,6 +10,7 @@ import (
 
 const (
 	extractedKey  = "\\extract\\"
+	bufferKey     = "\\ob_get_level\\"
 	pathSeparator = token.TextObjectOperator
 	dimOpen       = string(rune(token.CharLeftBracket))
 )
@@ -111,6 +112,13 @@ func within(rest string) bool {
 func (s *scope) extracted() bool { return s.find(extractedKey) >= 0 }
 
 func (s *scope) extract() { s.put(variable{name: extractedKey, path: true}) }
+
+func (s *scope) buffering() (types.Type, bool) {
+	v, ok := s.get(bufferKey)
+	return v.typ, ok
+}
+
+func (s *scope) buffer(level types.Type) { s.put(variable{name: bufferKey, typ: level, path: true}) }
 
 func (s *scope) unlink(name string) {
 	if len(s.facts) == 0 {

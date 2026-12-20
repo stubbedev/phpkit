@@ -131,6 +131,12 @@ var builtinReturns = map[string]builtinReturn{
 	functionVersionCompare:      versionCompare,
 	functionStrWordCount:        strWordCount,
 	functionRandomInt:           randomInt,
+	functionObGetClean:          buffered,
+	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
+	functionJSONDecode:          jsonThrowing(jsonDecodeFlagsArg),
+	functionObGetFlush:          buffered,
+	functionObGetContents:       buffered,
+	functionObGetLength:         buffered,
 }
 
 type builtinReturning struct{}
@@ -532,6 +538,18 @@ func implode(c Call) (types.Type, bool) {
 }
 
 const (
+	functionObStart        = "ob_start"
+	functionObGetClean     = "ob_get_clean"
+	functionObGetFlush     = "ob_get_flush"
+	functionObEndClean     = "ob_end_clean"
+	functionObEndFlush     = "ob_end_flush"
+	functionObGetContents  = "ob_get_contents"
+	functionObGetLength    = "ob_get_length"
+	functionJSONEncode     = "json_encode"
+	functionJSONDecode     = "json_decode"
+	constantJSONThrow      = "JSON_THROW_ON_ERROR"
+	jsonEncodeFlagsArg     = 1
+	jsonDecodeFlagsArg     = 3
 	functionGetenv         = "getenv"
 	functionPathinfo       = "pathinfo"
 	functionStrSplit       = "str_split"
@@ -667,4 +685,21 @@ func randomInt(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return c.Arena.IntRange(types.Range{Min: low, Max: high, HasMin: true, HasMax: true}), true
+}
+
+func buffered(c Call) (types.Type, bool) {
+	level, ok := c.scope.buffering()
+	if !ok || !c.from.check.Contains(c.Arena.IntRange(types.Range{Min: 1, HasMin: true}), level) {
+		return types.Type{}, false
+	}
+	return c.Arena.Benevolent(c.Returns), true
+}
+
+func jsonThrowing(flagsArg int) builtinReturn {
+	return func(c Call) (types.Type, bool) {
+		if flagsArg >= len(c.args) || !c.from.containsConstant(c.args[flagsArg].value, constantJSONThrow) {
+			return types.Type{}, false
+		}
+		return c.from.without(c.Returns, types.KindFalse), true
+	}
 }

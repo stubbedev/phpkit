@@ -45,6 +45,13 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if a.extracts(e) {
 		s.extract()
 	}
+	if delta, ok := a.bufferDelta(e); ok {
+		level, known := s.buffering()
+		if !known {
+			level = a.arena.IntRange(types.Range{HasMin: true})
+		}
+		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
+	}
 	if throwPoint(e) {
 		a.mayThrow(s)
 	}
@@ -314,4 +321,17 @@ func returnsNothing(t types.Type) bool {
 		return true
 	}
 	return false
+}
+
+var bufferDeltas = map[string]int64{
+	functionObStart: 1, functionObGetClean: -1, functionObGetFlush: -1, functionObEndClean: -1, functionObEndFlush: -1,
+}
+
+func (a *Analyzer) bufferDelta(e ast.Expr) (int64, bool) {
+	name, _, ok := a.calledFunction(e)
+	if !ok {
+		return 0, false
+	}
+	delta, ok := bufferDeltas[name]
+	return delta, ok
 }

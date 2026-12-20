@@ -267,3 +267,27 @@ function counted(array $items): int
     }
     return $count;
 }
+
+/**
+ * @param resource $stream
+ */
+function display($stream, bool $normalize): string
+{
+    $display = stream_get_contents($stream);
+    if ($normalize) {
+        $display = str_replace(PHP_EOL, "\n", $display);
+    }
+    return $display;
+}
+
+function buffered(): string
+{
+    ob_start();
+    echo 'text';
+    return ob_get_clean();
+}
+
+function encoded(mixed $value, int $options): string
+{
+    return json_encode($value, $options | JSON_THROW_ON_ERROR);
+}

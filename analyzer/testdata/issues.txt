@@ -34,6 +34,9 @@ arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled exp
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
 arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
 arrays.php:46:17 invalid-array-access offset int read on false|list<string>
+arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, false|string given
+arrays.php:55:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
+arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns false|string, declared string
 comparisons.php:11:9 impossible-condition $count < 0 is always false
 comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true

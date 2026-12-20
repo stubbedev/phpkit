@@ -28,6 +28,7 @@ type argument struct {
 	unpack   bool
 	lambda   bool
 	span     ast.Span
+	value    ast.Expr
 	variable string
 }
 
@@ -139,7 +140,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	mark := len(a.argBuf)
 	lambdas := false
 	for i, arg := range list.Args().All() {
-		at := argument{unpack: arg.Unpack(), span: arg.Span()}
+		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value()}
 		if !arg.Name().IsNil() {
 			at.name = arg.Name().Span().Text(a.src.Text)
 		}

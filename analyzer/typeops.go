@@ -144,6 +144,9 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 	if isUnknown(t) {
 		return types.Type{}, types.Type{}
 	}
+	if iterable := a.filter(t, func(atom types.Type) bool { return a.iterable(atom) || isUnknown(atom) }); iterable.Kind() != types.KindNever {
+		t = iterable
+	}
 	return a.keyValue(t)
 }
 

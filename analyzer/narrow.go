@@ -868,3 +868,18 @@ func (a *Analyzer) calleeReturn(e ast.Expr) (types.Type, bool) {
 	fn, _, found := a.function(fetch.Name())
 	return fn.Type(), found
 }
+
+func (a *Analyzer) containsConstant(e ast.Expr, name string) bool {
+	switch e.Kind() {
+	case ast.KindConstFetch:
+		fetch := ast.Narrow[ast.ConstFetch](e)
+		if r, ok := a.src.Names.Lookup(fetch.Name().ID()); ok {
+			return r.Global() == name || r.Name == name
+		}
+		return fetch.Name().Span().Text(a.src.Text) == name
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		return b.Op() == token.BitwiseOr && (a.containsConstant(b.Left(), name) || a.containsConstant(b.Right(), name))
+	}
+	return false
+}
