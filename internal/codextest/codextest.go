@@ -139,7 +139,7 @@ func Composer(tb testing.TB, dir string) Project {
 		tb.Fatal(err)
 	}
 	fsys := hostfs.OS()
-	autoload, err := composer.Load(composer.Host{FS: fsys, LookupEnv: noEnv}, root)
+	autoload, err := composer.Load(composer.Host{FS: fsys}, root)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -192,8 +192,6 @@ func closeTree(tb testing.TB, tree *ast.File) {
 		tb.Error(err)
 	}
 }
-
-func noEnv(string) (string, bool) { return token.TextNone, false }
 
 func SlashPaths(text string, paths ...string) string {
 	for _, p := range paths {

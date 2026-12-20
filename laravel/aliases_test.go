@@ -89,8 +89,7 @@ func pairs(fields []string) laravel.Aliases {
 }
 
 func discover(fsys fstest.MapFS) (laravel.Aliases, error) {
-	host := composer.Host{FS: fsys, LookupEnv: func(string) (string, bool) { return token.TextNone, false }}
-	a, err := composer.Load(host, hostfstest.Path(projectName))
+	a, err := composer.Load(composer.Host{FS: fsys}, hostfstest.Path(projectName))
 	if err != nil {
 		return nil, err
 	}
@@ -138,7 +137,7 @@ func TestSourceDeclaresEveryAlias(t *testing.T) {
 func TestCorpusFacadesResolve(t *testing.T) {
 	phpref.Corpus(t)
 	fsys := hostfs.OS()
-	a, err := composer.Load(composer.Host{FS: fsys, LookupEnv: func(string) (string, bool) { return token.TextNone, false }}, phpref.CorpusDir())
+	a, err := composer.Load(composer.Host{FS: fsys}, phpref.CorpusDir())
 	if err != nil {
 		t.Fatal(err)
 	}

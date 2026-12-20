@@ -116,7 +116,7 @@ func settingEnv(key string) string {
 }
 
 func (l *locator) rawEnvSetting(key string, fallback settingDefault) (string, error) {
-	if v, ok := l.env(settingEnv(key)); ok {
+	if v, ok := l.env.get(settingEnv(key)); ok {
 		return v, nil
 	}
 	v, ok, err := l.configured(key)
@@ -184,7 +184,7 @@ func (l *locator) defaultDataDir() (string, error) {
 	if err != nil {
 		return token.TextNone, err
 	}
-	if _, ok := l.env(homeEnv); ok {
+	if _, ok := l.env.truthy(homeEnv); ok {
 		return home, nil
 	}
 	return l.platformDataDir(home), nil
@@ -195,7 +195,7 @@ func (l *locator) defaultCacheDir() (string, error) {
 	if err != nil {
 		return token.TextNone, err
 	}
-	if _, ok := l.env(homeEnv); ok {
+	if _, ok := l.env.truthy(homeEnv); ok {
 		return filepath.Join(home, cacheSubdir), nil
 	}
 	return l.platformCacheDir(home), nil

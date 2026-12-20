@@ -14,6 +14,7 @@ const (
 	GlobalConfigFile = globalConfigFile
 	ManifestEnv      = manifestEnv
 	HomeEnv          = homeEnv
+	EnvAssign        = envAssign
 )
 
 const PharScheme = pharScheme

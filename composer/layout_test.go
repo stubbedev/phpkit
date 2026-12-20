@@ -93,7 +93,7 @@ func (r *recordingFS) Open(name string) (fs.File, error) {
 func loadRecorded(t *testing.T, name string, files fstest.MapFS, env map[string]string, layout composer.Layout) (*composer.Autoload, []string) {
 	t.Helper()
 	rec := &recordingFS{fsys: files}
-	a, err := composer.Load(composer.Host{FS: rec, LookupEnv: lookupEnv(env)}, projectDir)
+	a, err := composer.Load(composer.Host{FS: rec, Environ: environ(env)}, projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}

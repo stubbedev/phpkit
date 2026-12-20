@@ -19,10 +19,14 @@ const (
 	shareDir       = "share"
 )
 
-func (l *locator) userDir() (string, bool) { return l.env(userHomeEnv) }
+func envKey(name string) string { return name }
+
+func (l *locator) userDir() (string, bool) { return l.env.truthy(userHomeEnv) }
+
+func (l *locator) userDirectory() (string, bool) { return l.env.get(userHomeEnv) }
 
 func (l *locator) envValue(name string) string {
-	v, _ := l.env(name)
+	v, _ := l.env.get(name)
 	return v
 }
 
@@ -32,7 +36,7 @@ func (l *locator) defaultHome() homeLookup {
 	if !ok {
 		return h
 	}
-	xdg, ok := l.env(xdgConfigEnv)
+	xdg, ok := l.env.truthy(xdgConfigEnv)
 	if !ok {
 		xdg = filepath.Join(user, xdgConfigDir)
 	}
@@ -51,7 +55,7 @@ func (l *locator) platformDataDir(home string) string {
 	if home == filepath.Join(user, legacyHomeDir) {
 		return home
 	}
-	data, ok := l.env(xdgDataEnv)
+	data, ok := l.env.truthy(xdgDataEnv)
 	if !ok {
 		data = filepath.Join(user, localDir, shareDir)
 	}

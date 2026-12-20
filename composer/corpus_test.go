@@ -36,7 +36,7 @@ func TestCandidatesMatchComposer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := composer.Load(composer.Host{FS: hostfs.OS(), LookupEnv: func(string) (string, bool) { return token.TextNone, false }}, root)
+	a, err := composer.Load(composer.Host{FS: hostfs.OS()}, root)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -22,7 +22,7 @@ const (
 func indexCorpus(tb testing.TB) *project.Index {
 	tb.Helper()
 	fsys := hostfs.OS()
-	a, err := composer.Load(composer.Host{FS: fsys, LookupEnv: noEnv}, phpref.CorpusDir())
+	a, err := composer.Load(composer.Host{FS: fsys}, phpref.CorpusDir())
 	if err != nil {
 		tb.Fatal(err)
 	}

@@ -7,3 +7,5 @@
 "xdg data dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.local/share/composer/deps manifest "" HOME /home/u
 "xdg data dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /xd/composer/deps manifest "" HOME /home/u XDG_DATA_HOME /xd
 "legacy data dir" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.composer/deps manifest "" HOME /home/u
+"zero composer home" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" HOME /home/u COMPOSER_HOME 0
+"zero xdg config home" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} xdg manifest "" HOME /home/u XDG_CONFIG_HOME 0

@@ -81,7 +81,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if !filepath.IsAbs(dir) {
 		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
 	}
-	l := &locator{host: host, dir: filepath.Clean(dir)}
+	l := &locator{host: host, env: parseEnviron(host.Environ), dir: filepath.Clean(dir)}
 	name, fromEnv := l.manifestName()
 	m, err := readManifest(host.FS, name)
 	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
@@ -100,6 +100,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 
 type locator struct {
 	host           Host
+	env            environment
 	dir            string
 	manifest       manifest
 	homeResolved   bool
@@ -112,16 +113,11 @@ type locator struct {
 }
 
 func (l *locator) manifestName() (string, bool) {
-	v, _ := l.host.LookupEnv(manifestEnv)
+	v, _ := l.env.get(manifestEnv)
 	if v = strings.Trim(v, phpTrimmed); v != token.TextNone {
 		return resolve(l.dir, v), true
 	}
 	return filepath.Join(l.dir, defaultManifest), false
-}
-
-func (l *locator) env(name string) (string, bool) {
-	v, ok := l.host.LookupEnv(name)
-	return v, ok && v != token.TextNone
 }
 
 func (l *locator) home() (string, bool) {
@@ -132,7 +128,7 @@ func (l *locator) home() (string, bool) {
 }
 
 func (l *locator) lookupHome() homeLookup {
-	if v, ok := l.env(homeEnv); ok {
+	if v, ok := l.env.truthy(homeEnv); ok {
 		return homeLookup{dir: resolve(l.dir, l.expandPath(v)), found: true}
 	}
 	return l.defaultHome()
@@ -140,7 +136,7 @@ func (l *locator) lookupHome() homeLookup {
 
 func (l *locator) expandPath(p string) string {
 	if rest, ok := strings.CutPrefix(p, userHome); ok && rest != token.TextNone && isSeparator(rest[0]) {
-		if user, ok := l.userDir(); ok {
+		if user, ok := l.userDirectory(); ok {
 			return user + rest
 		}
 		return p

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -16,9 +17,11 @@ import (
 )
 
 type Host struct {
-	FS        fs.FS
-	LookupEnv func(name string) (string, bool)
+	FS      fs.FS
+	Environ []string
 }
+
+func OSHost() Host { return Host{FS: hostfs.OS(), Environ: os.Environ()} }
 
 type Source uint8
 

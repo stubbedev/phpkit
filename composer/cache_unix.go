@@ -21,7 +21,7 @@ func (l *locator) platformCacheDir(home string) string {
 			return l.cacheProbe
 		}
 	}
-	cache, ok := l.env(xdgCacheEnv)
+	cache, ok := l.env.truthy(xdgCacheEnv)
 	if !ok {
 		cache = filepath.Join(user, xdgCacheDir)
 	}

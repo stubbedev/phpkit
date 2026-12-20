@@ -119,7 +119,7 @@ const (
 var projectDir = hostfstest.Path(projectName)
 
 func host(fsys fstest.MapFS, vars map[string]string) composer.Host {
-	return composer.Host{FS: hostFiles(fsys), LookupEnv: lookupEnv(vars)}
+	return composer.Host{FS: hostFiles(fsys), Environ: environ(vars)}
 }
 
 func hostFiles(fsys fstest.MapFS) fstest.MapFS {
@@ -130,14 +130,15 @@ func hostFiles(fsys fstest.MapFS) fstest.MapFS {
 	return files
 }
 
-func lookupEnv(vars map[string]string) func(string) (string, bool) {
-	return func(name string) (string, bool) {
-		v, ok := vars[name]
+func environ(vars map[string]string) []string {
+	out := make([]string, 0, len(vars))
+	for name, v := range vars {
 		if strings.HasPrefix(v, token.TextPathSeparator) {
 			v = hostfstest.Path(v)
 		}
-		return v, ok
+		out = append(out, name+composer.EnvAssign+v)
 	}
+	return out
 }
 
 func abs(p string) string {

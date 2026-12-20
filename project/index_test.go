@@ -101,8 +101,6 @@ const (
 	errOutlived   = "a long name outlived its file"
 )
 
-func noEnv(string) (string, bool) { return token.TextNone, false }
-
 var projectDir = hostfstest.Path(projectName)
 
 type lookup func(*project.Index, string) (string, bool)
@@ -175,7 +173,7 @@ func index(t *testing.T, version token.Version, dir string, excludes []string) (
 func indexAutoloaded(t *testing.T, version token.Version, dir string, excludes []string) (*project.Index, *composer.Autoload, []string) {
 	t.Helper()
 	root := rooted(load(t, dir))
-	a, err := composer.Load(composer.Host{FS: root, LookupEnv: noEnv}, projectDir)
+	a, err := composer.Load(composer.Host{FS: root}, projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -274,7 +272,7 @@ func TestParseReportsUnreadableFiles(t *testing.T) {
 
 func TestVendorOutsideTheProject(t *testing.T) {
 	fsys := hostfstest.FS(load(t, vendorOutsideDir))
-	a, err := composer.Load(composer.Host{FS: fsys, LookupEnv: noEnv}, projectDir)
+	a, err := composer.Load(composer.Host{FS: fsys}, projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}

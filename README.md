@@ -74,7 +74,7 @@ const version = token.PHP84
 func main() {
 	root, cursorFile := os.Args[1], os.Args[2]
 	fsys := hostfs.OS()
-	autoload, err := composer.Load(composer.Host{FS: fsys, LookupEnv: os.LookupEnv}, root)
+	autoload, err := composer.Load(composer.OSHost(), root)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -292,7 +292,7 @@ if driver, ok := value.Lookup("default"); ok {
 ## Composer
 
 ```go
-autoload, err := composer.Load(composer.Host{FS: hostfs.OS(), LookupEnv: os.LookupEnv}, root)
+autoload, err := composer.Load(composer.OSHost(), root)
 if err != nil {
 	return err
 }

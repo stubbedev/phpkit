@@ -4,3 +4,5 @@ appdata /Users/u/AppData/Roaming/Composer/config.json `{"config": {"vendor-dir":
 "home alias" /unused/config.json {} `{"config": {"vendor-dir": "$HOME/deps"}}` /Users/u/deps manifest "" USERPROFILE /Users/u
 percent /unused/config.json {} `{"config": {"vendor-dir": "%SHARED%\\deps"}}` /srv/deps manifest "" SHARED /srv
 backslashes /unused/config.json {} `{"config": {"vendor-dir": "lib\\deps"}}` lib/deps manifest ""
+"empty home alias" /unused/config.json {} `{"config": {"vendor-dir": "$HOME/deps"}}` /Users/u/deps manifest "" HOME "" USERPROFILE /Users/u
+"empty user profile" /unused/config.json {} `{"config": {"vendor-dir": "~/deps"}}` /deps manifest "" USERPROFILE ""

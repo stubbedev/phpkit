@@ -1,6 +1,9 @@
 package composer
 
-import "path/filepath"
+import (
+	"path/filepath"
+	"strings"
+)
 
 const (
 	userProfileEnv  = "USERPROFILE"
@@ -10,24 +13,28 @@ const (
 	numHomeProbes   = 0
 )
 
-func (l *locator) userDir() (string, bool) {
-	if v, ok := l.env(userHomeEnv); ok {
+func envKey(name string) string { return strings.ToUpper(name) }
+
+func (l *locator) userDirectory() (string, bool) {
+	if v, ok := l.env.get(userHomeEnv); ok {
 		return v, true
 	}
-	return l.env(userProfileEnv)
+	return l.env.get(userProfileEnv)
 }
 
 func (l *locator) envValue(name string) string {
 	if name == userHomeEnv {
-		v, _ := l.userDir()
-		return v
+		if v, ok := l.env.truthy(userHomeEnv); ok {
+			return v
+		}
+		name = userProfileEnv
 	}
-	v, _ := l.env(name)
+	v, _ := l.env.get(name)
 	return v
 }
 
 func (l *locator) defaultHome() homeLookup {
-	appData, ok := l.env(appDataEnv)
+	appData, ok := l.env.truthy(appDataEnv)
 	if !ok {
 		return homeLookup{}
 	}
@@ -37,7 +44,7 @@ func (l *locator) defaultHome() homeLookup {
 func (l *locator) platformDataDir(home string) string { return home }
 
 func (l *locator) platformCacheDir(home string) string {
-	if local, ok := l.env(localAppDataEnv); ok {
+	if local, ok := l.env.truthy(localAppDataEnv); ok {
 		return filepath.Join(local, appDataHomeDir)
 	}
 	return filepath.Join(home, cacheSubdir)
