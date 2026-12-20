@@ -175,7 +175,7 @@ func Sources(tb testing.TB, dir string) []string {
 	var out []string
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && strings.HasSuffix(path, token.TextSourceExtension) {
-			out = append(out, path)
+			out = append(out, filepath.ToSlash(path))
 		}
 		return err
 	})

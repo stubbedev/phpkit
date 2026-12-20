@@ -186,7 +186,7 @@ func TestScan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := strings.Join(describe(scan(t, path, string(src)), string(src)), token.TextNewline) + token.TextNewline
+		got := strings.Join(describe(scan(t, filepath.ToSlash(path), string(src)), string(src)), token.TextNewline) + token.TextNewline
 		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, got)
 	}
 }
