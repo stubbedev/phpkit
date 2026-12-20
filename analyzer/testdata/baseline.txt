@@ -381,6 +381,7 @@
 1 non-existent-class "unknownancestors.php" "class App\\UnknownAncestors\\MissingParent does not exist"
 1 undefined-variable "unknowncallee.php" "variable $absent is not defined"
 1 undefined-variable "unknowncallee.php" "variable $undefined is not defined"
+1 non-existent-function "unknowncallee.php" "function Safe\\preg_match does not exist"
 1 non-existent-method "unknowncallee.php" "method App\\UnknownCallee\\Plain::missing() does not exist"
 1 too-many-arguments "unknowncallee.php" "App\\UnknownCallee\\Plain::__construct expects at most 0 arguments, 1 given"
 5 possibly-invalid-argument "unknownsummary.php" "argument $string of strlen expects string, string|null given"

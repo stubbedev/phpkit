@@ -15,3 +15,9 @@ function method(Plain $plain): void
 {
     $plain->missing($absent);
 }
+
+function compared(): void
+{
+    if (1 === \Safe\preg_match('/x/', 's')) {
+    }
+}

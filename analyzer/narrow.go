@@ -1177,7 +1177,10 @@ func (a *Analyzer) calleeReturn(e ast.Expr) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	fn, _, found := a.function(fetch.Name())
-	return fn.Type(), found
+	if !found {
+		return types.Type{}, false
+	}
+	return fn.Type(), true
 }
 
 func (a *Analyzer) containsConstant(e ast.Expr, name string) bool {

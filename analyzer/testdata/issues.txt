@@ -498,6 +498,7 @@ unknowncallee.php:11:22 undefined-variable variable $undefined is not defined
 unknowncallee.php:11:12 too-many-arguments App\UnknownCallee\Plain::__construct expects at most 0 arguments, 1 given
 unknowncallee.php:16:21 undefined-variable variable $absent is not defined
 unknowncallee.php:16:5 non-existent-method method App\UnknownCallee\Plain::missing() does not exist
+unknowncallee.php:21:15 non-existent-function function Safe\preg_match does not exist
 unknownsummary.php:23:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
