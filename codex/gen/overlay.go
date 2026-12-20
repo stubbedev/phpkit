@@ -231,6 +231,9 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, head str
 			c.tags = append(c.tags, tag{role: r, index: at, name: name, text: qualifyGlobal(p.typ)})
 		}
 	}
+	if benevolent(entry.returns) {
+		c.tags = slices.DeleteFunc(c.tags, func(t tag) bool { return t.role == roleReturn })
+	}
 	if entry.returns != token.TextNone && !c.has(roleReturn, 0) {
 		c.tags = append(c.tags, tag{role: roleReturn, name: phpdoc.TagReturn.String(), text: qualifyGlobal(entry.returns)})
 	}
@@ -360,3 +363,7 @@ func buildVersioned(b base, fms *functionMaps, g groups, stubs []*decl, n narrow
 type identity struct{ group, key string }
 
 func (d *decl) identity() identity { return identity{d.group, d.key} }
+
+func benevolent(t string) bool {
+	return len(t) > len(phpdoc.KeywordBenevolent) && strings.EqualFold(t[:len(phpdoc.KeywordBenevolent)], phpdoc.KeywordBenevolent)
+}
