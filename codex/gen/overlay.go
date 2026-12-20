@@ -247,9 +247,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	}
 	entry := o.src.fm[key]
 	o.used[key] = true
-	if entry.pure {
-		c.tags = append(c.tags, tag{kind: phpdoc.TagPure, role: roleTail, name: phpdoc.TagPure.String()})
-	}
+	c.tags = append(c.tags, purityTags(entry.purity, c.params)...)
 	if entry.kind == overloadedEntry {
 		return c
 	}
@@ -469,4 +467,22 @@ func (d *decl) identity() identity { return identity{d.group, d.key} }
 
 func benevolent(t string) bool {
 	return len(t) > len(phpdoc.KeywordBenevolent) && strings.EqualFold(t[:len(phpdoc.KeywordBenevolent)], phpdoc.KeywordBenevolent)
+}
+
+func purityTags(p purity, params []param) []tag {
+	if p.pure() {
+		return []tag{{role: roleTail, name: phpdoc.TagPure.String()}}
+	}
+	var out []tag
+	for _, flagged := range []struct {
+		kind  phpdoc.TagKind
+		names []string
+	}{{phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable}, {phpdoc.TagPureUnlessParameterPassed, p.unlessPassed}} {
+		for _, name := range flagged.names {
+			if slices.ContainsFunc(params, func(q param) bool { return q.name == name }) {
+				out = append(out, tag{role: roleTail, name: flagged.kind.String(), text: token.TextVariablePrefix + name})
+			}
+		}
+	}
+	return out
 }

@@ -22,6 +22,8 @@ const (
 	functionMapDelta  = functionMapPrefix + "_php%sdelta" + token.TextSourceExtension
 	functionMetadata  = "resources/functionMetadata" + token.TextSourceExtension
 	metadataEffects   = "effects"
+	metadataCallables = "pureUnlessCallableIsImpureParameters"
+	metadataPassed    = "pureUnlessParameterPassedParameters"
 	errMetadata       = "%s: entry %q is not an array of effects"
 	deltaNew          = "new"
 	deltaOld          = "old"
@@ -60,7 +62,17 @@ type mapEntry struct {
 	returns string
 	params  []mapParam
 	changed []int
-	pure    bool
+	purity  purity
+}
+
+type purity struct {
+	effectFree     bool
+	unlessCallable []string
+	unlessPassed   []string
+}
+
+func (p purity) pure() bool {
+	return p.effectFree && len(p.unlessCallable) == 0 && len(p.unlessPassed) == 0
 }
 
 func (e mapEntry) changes(index int) bool { return slices.Contains(e.changed, index) }
@@ -109,7 +121,7 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		}
 		out[v] = maps.Clone(m)
 	}
-	pure, err := readPure(files)
+	purities, err := readPurity(files)
 	if err != nil {
 		return nil, err
 	}
@@ -120,9 +132,9 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 				m[name] = e
 			}
 		}
-		for _, name := range pure {
+		for name, p := range purities {
 			e := m[name]
-			e.pure = true
+			e.purity = p
 			m[name] = e
 		}
 	}
@@ -139,12 +151,12 @@ func changedParams(before, after mapEntry) []int {
 	return out
 }
 
-func readPure(files genfile.Files) ([]string, error) {
+func readPurity(files genfile.Files) (map[string]purity, error) {
 	src, ok := files[functionMetadata]
 	if !ok {
 		return nil, phpstan.Missing(functionMetadata)
 	}
-	var pure []string
+	purities := map[string]purity{}
 	var bad error
 	err := parser.Inspect(string(src), target, func(tree *ast.File) {
 		for s := range tree.Program().TopLevel() {
@@ -164,8 +176,8 @@ func readPure(files genfile.Files) ([]string, error) {
 					bad = fmt.Errorf(errMetadata, functionMetadata, item.Key().Span().Text(string(src)))
 					return
 				}
-				if effectless(spec, string(src)) {
-					pure = append(pure, strings.ToLower(key))
+				if p := purityOf(spec, string(src)); p.effectFree {
+					purities[strings.ToLower(key)] = p
 				}
 			}
 		}
@@ -173,17 +185,40 @@ func readPure(files genfile.Files) ([]string, error) {
 	if err != nil {
 		return nil, parser.FileError(functionMetadata, err)
 	}
-	return pure, bad
+	return purities, bad
 }
 
-func effectless(spec ast.Array, src string) bool {
-	if spec.Items().Len() != 1 {
-		return false
+func purityOf(spec ast.Array, src string) purity {
+	var p purity
+	for _, item := range spec.Items().All() {
+		name, ok := literalText(item.Key(), src)
+		values, isArray := ast.As[ast.Array](item.Value())
+		if !ok || !isArray {
+			return purity{}
+		}
+		switch name {
+		case metadataEffects:
+			p.effectFree = values.Items().Len() == 0
+		case metadataCallables:
+			p.unlessCallable = flaggedParams(values, src)
+		case metadataPassed:
+			p.unlessPassed = flaggedParams(values, src)
+		default:
+			return purity{}
+		}
 	}
-	item := spec.Items().At(0)
-	name, ok := literalText(item.Key(), src)
-	effects, isArray := ast.As[ast.Array](item.Value())
-	return ok && name == metadataEffects && isArray && effects.Items().Len() == 0
+	return p
+}
+
+func flaggedParams(values ast.Array, src string) []string {
+	var out []string
+	for _, item := range values.Items().All() {
+		name, ok := literalText(item.Key(), src)
+		if ok && strings.EqualFold(item.Value().Span().Text(src), token.TextTrue) {
+			out = append(out, name)
+		}
+	}
+	return out
 }
 
 func literalText(e ast.Expr, src string) (string, bool) {

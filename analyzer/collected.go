@@ -341,20 +341,20 @@ func (a *Analyzer) impureAt() {
 	}
 }
 
-func (a *Analyzer) collectCall(e ast.Expr, targets []declared) {
+func (a *Analyzer) collectCall(e ast.Expr, targets []declared, args []argument) {
 	if a.fn.effects != nil && !a.fn.effects.impure {
-		a.dependOn(e, targets)
+		a.dependOn(e, targets, args)
 	}
 	a.possiblyUnused(e, targets)
 }
 
-func (a *Analyzer) dependOn(e ast.Expr, targets []declared) {
+func (a *Analyzer) dependOn(e ast.Expr, targets []declared, args []argument) {
 	eff := a.fn.effects
 	if len(targets) == 0 || slices.ContainsFunc(targets, a.opaque) {
 		eff.impure = true
 		return
 	}
-	if !slices.ContainsFunc(targets, func(d declared) bool { return !noImpurePoint(d.member) }) {
+	if !slices.ContainsFunc(targets, func(d declared) bool { return !a.noImpurePoint(d, args) }) {
 		eff.accept(e.ID())
 		return
 	}
@@ -400,15 +400,22 @@ func (a *Analyzer) constructed(n ast.New, k codex.Class) {
 	}
 	targets := []declared{{member: ctor.Member(), look: ctor, class: k, name: k.Name(), kind: MethodCall, ok: true}}
 	if a.fn.effects != nil && !a.fn.effects.impure {
-		a.dependOn(n.Expr(), targets)
+		a.dependOn(n.Expr(), targets, nil)
 	}
 	if !classKeyword(n.Class(), a.src.Text) {
 		a.possiblyUnused(n.Expr(), targets)
 	}
 }
 
-func noImpurePoint(m codex.Member) bool {
-	return m.Doc()&codex.Pure != 0 && (constructor(m) || m.Type().Kind() != types.KindVoid)
+func (a *Analyzer) noImpurePoint(d declared, args []argument) bool {
+	m := d.member
+	if !constructor(m) && m.Type().Kind() == types.KindVoid {
+		return false
+	}
+	if d.kind == FunctionCall && a.cb.Builtin(m.File()) {
+		return a.pureCall(m, args)
+	}
+	return m.Doc()&codex.Pure != 0
 }
 
 func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {

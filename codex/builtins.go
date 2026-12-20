@@ -210,6 +210,7 @@ func (s *scanner) overlayMember(into *memberRecord, stub memberRecord) {
 		if from.out != 0 {
 			param.out = from.out
 		}
+		param.docFlags |= from.docFlags
 	}
 }
 

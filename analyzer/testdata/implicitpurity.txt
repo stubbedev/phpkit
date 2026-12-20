@@ -1,8 +1,14 @@
+builtins.php:39:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+builtins.php:41:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+builtins.php:42:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
 lambdathrows.php:28:5 too-wide-throws-type App\LambdaThrows\L::thrower never throws RuntimeException, so it can be removed from the @throws tag
 overrides.php:57:9 void-return-value App\Overrides\Square::nothing returns 2, but its return type is void
 unions.php:31:5 possibly-null-method-call method m() called on App\UnionReceivers\A|null, which might be null
+builtins.php:35:5 unused-pure-result calling mapped on its own has no effect: it is pure and its result is not used
+builtins.php:37:5 unused-pure-result calling filtered on its own has no effect: it is pure and its result is not used
+builtins.php:38:5 unused-pure-result calling filteredPlain on its own has no effect: it is pure and its result is not used
 calls.php:7:5 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 calls.php:8:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 calls.php:9:5 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used

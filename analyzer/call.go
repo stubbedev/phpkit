@@ -1158,7 +1158,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), []declared{d})
+	a.collectCall(c.Expr(), []declared{d}, args)
 	defer a.dropArguments(args)
 	a.impure(fn, args, c.Span())
 	a.pureCalled(c.Expr(), d, args)
@@ -1571,7 +1571,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if !resolved || nullable && !m.Nullsafe() {
 		methods = nil
 	}
-	a.collectCall(m.Expr(), methods)
+	a.collectCall(m.Expr(), methods, args)
 	if object.NumAtoms() == 1 {
 		a.pureCalled(m.Expr(), d, args)
 	}
@@ -1982,7 +1982,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), []declared{d})
+	a.collectCall(c.Expr(), []declared{d}, args)
 	defer a.dropArguments(args)
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {
