@@ -144,6 +144,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		return
 	}
 	s.vars[i].typ = changed
+	a.guarded(s, name, changed)
 	switch types.Truthiness(changed) {
 	case types.AlwaysTruthy:
 		s.when(name, true)

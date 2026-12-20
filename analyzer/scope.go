@@ -27,8 +27,14 @@ type fact struct {
 	subject  string
 	variable string
 	typ      types.Type
+	guard    types.Type
 	truthy   bool
 	narrows  bool
+}
+
+type guard struct {
+	subject string
+	typ     types.Type
 }
 
 type scope struct {
@@ -142,12 +148,38 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 	return facts
 }
 
-func correlate(facts []fact, own, other *scope) []fact {
+func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
+	mark := len(a.guards)
+	defer func() { a.guards = a.guards[:mark] }()
+	for _, subject := range own.vars {
+		if subject.path || subject.maybe || isUnknown(subject.typ) {
+			continue
+		}
+		theirs, ok := other.get(subject.name)
+		if !ok || theirs.maybe || isUnknown(theirs.typ) || types.Equal(subject.typ, theirs.typ) {
+			continue
+		}
+		only := a.check.Subtract(a.arena, subject.typ, theirs.typ, &a.cases)
+		if only.Kind() != types.KindNever && a.check.Intersect(a.arena, only, theirs.typ).Kind() == types.KindNever {
+			a.guards = append(a.guards, guard{subject.name, only})
+		}
+	}
+	guards := a.guards[mark:]
 	for _, v := range own.vars {
 		if v.path || v.maybe {
 			continue
 		}
-		if o, ok := other.get(v.name); ok && !o.maybe {
+		o, ok := other.get(v.name)
+		defined := ok && !o.maybe
+		if defined && types.Equal(o.typ, v.typ) {
+			continue
+		}
+		for _, g := range guards {
+			if f := (fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: defined}); g.subject != v.name && !slices.Contains(facts, f) {
+				facts = append(facts, f)
+			}
+		}
+		if defined {
 			continue
 		}
 		for _, subject := range own.vars {
@@ -169,11 +201,27 @@ func correlate(facts []fact, own, other *scope) []fact {
 
 func (s *scope) when(subject string, truthy bool) {
 	for _, f := range s.facts {
-		if f.subject != subject || f.truthy != truthy {
+		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
 			continue
 		}
 		if i := s.find(f.variable); i >= 0 && (s.vars[i].maybe || f.narrows) {
 			s.vars[i].typ, s.vars[i].maybe = f.typ, false
+		}
+	}
+}
+
+func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
+	for _, f := range s.facts {
+		if f.subject != subject || f.guard.IsNil() || !a.check.Contains(f.guard, t) {
+			continue
+		}
+		i := s.find(f.variable)
+		switch {
+		case i < 0:
+		case s.vars[i].maybe:
+			s.vars[i].typ, s.vars[i].maybe = f.typ, false
+		case f.narrows && !s.vars[i].typ.IsNil():
+			s.vars[i].typ = a.check.Intersect(a.arena, s.vars[i].typ, f.typ)
 		}
 	}
 }
@@ -223,7 +271,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	if len(dst.facts) > 0 {
 		dst.facts = slices.DeleteFunc(dst.facts, func(f fact) bool { return !slices.Contains(src.facts, f) })
 	}
-	dst.facts = correlate(correlate(dst.facts, dst, src), src, dst)
+	dst.facts = a.correlate(a.correlate(dst.facts, dst, src), src, dst)
 	kept := dst.vars[:0]
 	for _, v := range dst.vars {
 		other, ok := src.get(v.name)

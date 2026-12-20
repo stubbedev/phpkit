@@ -36,3 +36,51 @@ function early(?int $code): int
     }
     return 0;
 }
+
+/** @param list<string> $lines */
+function indented(?string $type, array $lines): string
+{
+    if (null !== $type) {
+        $type = sprintf('[%s] ', $type);
+        $indentation = str_repeat(' ', strlen($type));
+    }
+    $out = '';
+    foreach ($lines as $line) {
+        if (null !== $type) {
+            $out .= $indentation . $line;
+        }
+    }
+    return $out;
+}
+
+function wrapped(string $text, int $length, int $width): int
+{
+    if ($length >= $width) {
+        $text = preg_replace_callback('/\s+$/', static fn (array $match): string => '', $text);
+        $length = 0;
+    }
+    if ($length) {
+        return count(explode(" ", $text));
+    }
+    return 0;
+}
+
+final class Reference
+{
+}
+
+/** @param array<string, array> $tags */
+function described(bool $lazy, ?string $fallback, array $tags): string
+{
+    $help = $tags[0]['help'] ?? null;
+    if ($lazy) {
+        $reference = new Reference();
+        $help ??= $fallback;
+    } else {
+        $reference = null;
+    }
+    if ($help && $reference) {
+        return str_replace('%', '%%', $help);
+    }
+    return '';
+}
