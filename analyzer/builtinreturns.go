@@ -126,6 +126,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionMin:                 minMax,
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
+	functionCallUserFunc:        callUserFunc,
 	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
 	functionFscanf:              scanned{}.returns,
 	functionPathinfo:            pathinfo,
@@ -556,6 +557,7 @@ const (
 	jsonEncodeFlagsArg     = 1
 	jsonDecodeFlagsArg     = 3
 	functionGetenv         = "getenv"
+	functionCallUserFunc   = "call_user_func"
 	functionSscanf         = "sscanf"
 	functionFscanf         = "fscanf"
 	scanfPattern           = `%(\d*)(\[[^\]]+\]|[cdeEfosux]{1})`
@@ -643,6 +645,16 @@ func scanfValue(ar *types.Arena, length, specifier string) types.Type {
 		return ar.String(types.NonFalsy)
 	}
 	return ar.String(types.NonEmpty)
+}
+
+func callUserFunc(c Call) (types.Type, bool) {
+	if len(c.args) == 0 || c.args[0].unpack {
+		return types.Type{}, false
+	}
+	callable := c.Args[0]
+	c.from.quiet++
+	defer func() { c.from.quiet-- }()
+	return c.from.callValue(callable, c.args[1:], c.at, subject{value: callable}), true
 }
 
 func pathinfo(c Call) (types.Type, bool) {

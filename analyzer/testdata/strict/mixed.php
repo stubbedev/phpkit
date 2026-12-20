@@ -128,6 +128,17 @@ final class Mixing
         return 0;
     }
 
+    public function called(callable $factory): string
+    {
+        return call_user_func($factory);
+    }
+
+    /** @param callable(): mixed $factory */
+    public function calledMixed(callable $factory): string
+    {
+        return call_user_func($factory);
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
