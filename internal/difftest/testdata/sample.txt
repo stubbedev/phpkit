@@ -95,6 +95,7 @@ precision mixed-method-call                       0 / 0       100.0%
 precision mixed-property-access                   0 / 0       100.0%
 precision mixed-array-access                      0 / 0       100.0%
 precision mixed-iterator                          0 / 0       100.0%
+precision mixed-conversion                        0 / 0       100.0%
 precision all                                    18 / 18      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -174,7 +175,10 @@ recall    offsetAccess.nonOffsetAccessible        0 / 0       100.0%
 recall    binaryOp.invalid                        0 / 0       100.0%
 recall    assignOp.invalid                        0 / 0       100.0%
 recall    echo.nonString                          0 / 0       100.0%
+recall    print.nonString                         0 / 0       100.0%
 recall    cast.string                             0 / 0       100.0%
+recall    cast.int                                0 / 0       100.0%
+recall    cast.double                             0 / 0       100.0%
 recall    encapsedStringPart.nonString            0 / 0       100.0%
 recall    generator.valueType                     0 / 0       100.0%
 recall    parameter.phpDocType                    0 / 0       100.0%

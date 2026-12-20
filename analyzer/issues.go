@@ -121,6 +121,7 @@ const (
 	MixedPropertyAccess
 	MixedArrayAccess
 	MixedIterator
+	MixedConversion
 	numCodes
 )
 
@@ -232,6 +233,7 @@ const (
 	codeMixedPropertyAccess                    = "mixed-property-access"
 	codeMixedArrayAccess                       = "mixed-array-access"
 	codeMixedIterator                          = "mixed-iterator"
+	codeMixedConversion                        = "mixed-conversion"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -334,6 +336,7 @@ const (
 	psalmAlreadyCaught                          = ""
 	psalmCircularTypeAlias                      = ""
 	psalmMixedIterator                          = ""
+	psalmMixedConversion                        = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -405,6 +408,7 @@ const (
 	msgNeverReturnStatement          = "%s should never return, but has a return statement"
 	msgUnknownParamTag               = "@param references $%s, which is not a parameter"
 	msgInvalidIterator               = "foreach over %s, which is not iterable"
+	msgMixedConversion               = "%s cannot convert %s"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall           = "invoking %s, which is not callable"
 	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
@@ -568,6 +572,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedPropertyAccess:                    {codeMixedPropertyAccess, psalmMixedPropertyFetch, mixedLevel, shapeNameType, msgInvalidPropertyAccess},
 	MixedArrayAccess:                       {codeMixedArrayAccess, psalmMixedArrayAccess, mixedLevel, shapeNameType, msgInvalidArrayAccess},
 	MixedIterator:                          {codeMixedIterator, psalmMixedIterator, mixedLevel, shapeName, msgInvalidIterator},
+	MixedConversion:                        {codeMixedConversion, psalmMixedConversion, mixedLevel, shapeNameType, msgMixedConversion},
 }
 
 const (

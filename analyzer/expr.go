@@ -131,6 +131,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
+		case token.IntCast:
+			a.convertsMixed(operand, conversionIntCast, c.Span())
+		case token.FloatCast:
+			a.convertsMixed(operand, conversionFloatCast, c.Span())
 		case token.ArrayCast:
 			return a.arrayCast(operand)
 		}

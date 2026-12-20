@@ -259,3 +259,10 @@ function unionedMixed(mixed $explicit, array $keys, array $results, bool $pick):
     }
     return $found;
 }
+
+function convertedMixed(mixed $value): string
+{
+    echo $value;
+    $number = (int) $value + (float) $value;
+    return "{$number}" . (string) $value;
+}

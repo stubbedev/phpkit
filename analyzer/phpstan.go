@@ -81,6 +81,9 @@ const (
 	idBinaryOpInvalid             = "binaryOp.invalid"
 	idAssignOpInvalid             = "assignOp.invalid"
 	idEchoNonString               = "echo.nonString"
+	idPrintNonString              = "print.nonString"
+	idCastInt                     = "cast.int"
+	idCastDouble                  = "cast.double"
 	idCastString                  = "cast.string"
 	idEncapsedStringPart          = "encapsedStringPart.nonString"
 	idGeneratorValueType          = "generator.valueType"
@@ -245,9 +248,12 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetNonAccessible, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{idBinaryOpInvalid, []Code{InvalidOperand}},
 	{idAssignOpInvalid, []Code{InvalidOperand}},
-	{idEchoNonString, []Code{ArrayToStringConversion}},
-	{idCastString, []Code{ArrayToStringConversion}},
-	{idEncapsedStringPart, []Code{ArrayToStringConversion}},
+	{idEchoNonString, []Code{ArrayToStringConversion, MixedConversion}},
+	{idPrintNonString, []Code{ArrayToStringConversion, MixedConversion}},
+	{idCastString, []Code{ArrayToStringConversion, MixedConversion}},
+	{idCastInt, []Code{MixedConversion}},
+	{idCastDouble, []Code{MixedConversion}},
+	{idEncapsedStringPart, []Code{ArrayToStringConversion, MixedConversion}},
 	{idGeneratorValueType, []Code{InvalidYield}},
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},
 	{idReturnPhpDocType, []Code{MismatchingDocblockReturnType}},

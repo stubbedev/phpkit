@@ -95,6 +95,7 @@ precision mixed-method-call 1.000
 precision mixed-property-access 1.000
 precision mixed-array-access 1.000
 precision mixed-iterator 1.000
+precision mixed-conversion 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.958
@@ -174,8 +175,11 @@ recall offsetAccess.nonOffsetAccessible 0.683
 recall binaryOp.invalid 0.837
 recall assignOp.invalid 0.666
 recall echo.nonString 0.000
-recall cast.string 0.250
-recall encapsedStringPart.nonString 0.052
+recall print.nonString 0.000
+recall cast.string 0.875
+recall cast.int 0.750
+recall cast.double 0.666
+recall encapsedStringPart.nonString 0.736
 recall generator.valueType 0.000
 recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
@@ -240,4 +244,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.907
+recall all 0.911

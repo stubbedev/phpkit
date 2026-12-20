@@ -17,6 +17,8 @@ const (
 	methodOffsetSet         = "offsetSet"
 	conversionInterpolation = "interpolation"
 	conversionCast          = "(string)"
+	conversionIntCast       = "(int)"
+	conversionFloatCast     = "(float)"
 	numericStart            = "0123456789+-."
 )
 
@@ -66,7 +68,7 @@ func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type 
 
 func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 	a.implicitToString(t)
-	if isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
+	if a.convertsMixed(t, context, at) || isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
 		return
 	}
 	t = a.toCheck(t, a.stringable)
@@ -81,6 +83,14 @@ func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 		return
 	}
 	a.report(typed(ArrayToStringConversion, at, context, t))
+}
+
+func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool {
+	if !a.checkedMixed(t) {
+		return false
+	}
+	a.report(typed(MixedConversion, at, context, t))
+	return true
 }
 
 func (a *Analyzer) interpolated(parts ast.Nodes[ast.Expr], s *scope) {
