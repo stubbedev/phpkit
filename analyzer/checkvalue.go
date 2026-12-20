@@ -253,20 +253,49 @@ func (a *Analyzer) generalArrayLacks(atom, offset, key types.Type, lists bool) b
 
 func (a *Analyzer) keyTypeExcludes(keyType, key types.Type) bool {
 	for atom := range keyType.Atoms() {
-		switch atom.Kind() {
-		case types.KindInt, types.KindIntLit, types.KindStringLit:
-			if a.check.Contains(atom, key) {
-				return false
-			}
-		case types.KindString:
-			if atom.StringFlags() != 0 || key.Kind() == types.KindStringLit {
-				return false
-			}
-		default:
+		if !a.keyAtomExcludes(atom, key) {
 			return false
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) keyAtomExcludes(atom, key types.Type) bool {
+	switch atom.Kind() {
+	case types.KindInt, types.KindIntLit, types.KindStringLit:
+		return !a.check.Contains(atom, key)
+	case types.KindString:
+		return a.stringKeyExcludes(atom, key)
+	case types.KindClassString:
+		return a.classStringKeyExcludes(atom, key)
+	case types.KindTemplate:
+		bound := a.expand(atom.Bound())
+		return !bound.IsNil() && a.keyTypeExcludes(bound, key)
+	}
+	return false
+}
+
+func (a *Analyzer) stringKeyExcludes(atom, key types.Type) bool {
+	flags := atom.StringFlags()
+	switch {
+	case key.Kind() == types.KindIntLit:
+		return flags&(types.Numeric|types.DecimalInt) == 0
+	case flags&types.CallableString != 0:
+		return false
+	}
+	return !a.check.Contains(atom, key)
+}
+
+func (a *Analyzer) classStringKeyExcludes(atom, key types.Type) bool {
+	if atom.Filter() != types.AnyClass {
+		return false
+	}
+	name, ok := key.StringValue()
+	if !ok {
+		return true
+	}
+	k, known := a.classNamed(name)
+	return !known || !a.check.Contains(atom, a.arena.ClassStringLit(k.Name()))
 }
 
 func constant(e ast.Expr) bool {

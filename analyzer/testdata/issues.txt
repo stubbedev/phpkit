@@ -261,6 +261,34 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+offsetkeys.php:5:36 undefined-array-index offset '' does not exist on array<non-empty-string, int>
+offsetkeys.php:7:36 undefined-array-index offset 'abc' does not exist on array<numeric-string, int>
+offsetkeys.php:9:36 undefined-array-index offset 'abc' does not exist on array<class-string, int>
+offsetkeys.php:9:106 undefined-array-index offset 1 does not exist on array<class-string, int>
+offsetkeys.php:14:36 undefined-array-index offset 'abc' does not exist on array<T, int>
+offsetkeys.php:19:52 undefined-array-index offset 1 does not exist on array<T, int>
+offsetkeys.php:21:36 undefined-array-index offset 'ABC' does not exist on array<string, int>
+offsetkeys.php:21:68 undefined-array-index offset 1 does not exist on array<string, int>
+offsetkeys.php:23:36 undefined-array-index offset '0' does not exist on array<non-falsy-string, int>
+offsetkeys.php:23:50 undefined-array-index offset '' does not exist on array<non-falsy-string, int>
+offsetkeys.php:25:50 undefined-array-index offset 1 does not exist on array<literal-string, int>
+offsetkeys.php:27:36 undefined-array-index offset 11 does not exist on array<int<0, 10>, int>
+offsetkeys.php:27:63 undefined-array-index offset -1 does not exist on array<int<0, 10>, int>
+offsetkeys.php:29:37 undefined-array-index offset 0 does not exist on array<int<1, max>, int>
+offsetkeys.php:31:37 undefined-array-index offset 'c' does not exist on array<'a'|'b', int>
+offsetkeys.php:33:37 undefined-array-index offset '0' does not exist on array<non-falsy-string, int>
+offsetkeys.php:35:37 undefined-array-index offset 'abc' does not exist on array<string, int>
+offsetkeys.php:39:37 undefined-array-index offset '' does not exist on array<int|non-empty-string, int>
+offsetkeys.php:43:37 undefined-array-index offset 'stdClass' does not exist on array<class-string<App\OffsetKeys\Known>, int>
+offsetkeys.php:43:91 undefined-array-index offset 1 does not exist on array<class-string<App\OffsetKeys\Known>, int>
+offsetkeys.php:45:37 undefined-array-index offset 'y' does not exist on array<'x'|int<0, 10>, int>
+offsetkeys.php:45:63 undefined-array-index offset 12 does not exist on array<'x'|int<0, 10>, int>
+offsetkeys.php:47:37 undefined-array-index offset '' does not exist on array<non-empty-string, int>
+offsetkeys.php:47:50 undefined-array-index offset 'Ab' does not exist on array<non-empty-string, int>
+offsetkeys.php:51:36 undefined-array-index offset 1 does not exist on array<non-empty-string, int>
+offsetkeys.php:53:36 undefined-array-index offset 1 does not exist on array<callable-string, int>
+offsetkeys.php:60:48 undefined-array-index offset 'x' does not exist on array<decimal-int-string, int>
+offsetkeys.php:62:36 undefined-array-index offset 1 does not exist on array<non-decimal-int-string, int>
 offsetproperties.php:16:9 invalid-property-assignment-value property $list of App\OffsetProperties\Registry expects list<int>|null, non-empty-array<int<0, max>, int> given
 offsetproperties.php:17:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<int<0, max>|string, int> given
 offsetproperties.php:18:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<string, 'x'|int> given

@@ -108,6 +108,7 @@ values.php:123:33 undefined-array-index offset '1' does not exist on list<string
 values.php:123:45 undefined-array-index offset true does not exist on list<string>
 values.php:124:10 undefined-array-index offset 7 does not exist on array<int<0, 5>, string>
 values.php:125:10 undefined-array-index offset -1 does not exist on array<int<0, max>|string, string>
+values.php:126:10 undefined-array-index offset '' does not exist on array<non-empty-string, string>
 values.php:127:10 possibly-undefined-array-index offset 1|'x' might not exist on array<int, string>
 values.php:149:14 undefined-array-index offset 'q' does not exist on list<string>
 access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
