@@ -498,7 +498,7 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 				values = append(values, v)
 			}
 		}
-		return a.arena.List(a.arena.Union(append(values, a.orMixed(value))...), types.NonEmptySize)
+		return a.arena.BoundedList(a.appendedBound(array), a.arena.Union(append(values, a.orMixed(value))...), types.NonEmptySize)
 	}
 	return a.withElement(array, a.arena.IntRange(types.Range{HasMin: true}), value)
 }
@@ -546,6 +546,18 @@ func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	}
 	spec.Items = append(items, ar.ShapeItem(ar.IntLit(slices.Max(indexes)), value, overwrites))
 	return ar.Shape(spec)
+}
+
+func (a *Analyzer) appendedBound(lists types.Type) types.Type {
+	if lists.IsNil() || !a.allOf(lists, func(t types.Type) bool { return !t.KeyBound().IsNil() }) {
+		return types.Type{}
+	}
+	bound, _ := intBounds(a.arena.ListKey(lists))
+	if bound.Max == math.MaxInt64 {
+		return types.Type{}
+	}
+	bound.Max++
+	return a.arena.IntRange(bound)
 }
 
 func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {

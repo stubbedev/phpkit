@@ -136,6 +136,9 @@ func arrayReverse(c Call) (types.Type, bool) {
 	if preserve {
 		return c.kept(a, a.nonEmpty), true
 	}
+	if a.list {
+		return c.Arena.BoundedList(a.listKey, a.value, sizeOf(a.nonEmpty)), true
+	}
 	return c.renumbered(a, a.nonEmpty), true
 }
 
@@ -144,10 +147,22 @@ func arrayMap(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	a, ok := c.arrayAt(1)
-	if !ok || !a.nonEmpty {
+	if !ok {
 		return types.Type{}, false
 	}
-	return c.from.check.Intersect(c.Arena, c.Returns, c.Arena.Array(c.Arena.ArrayKey(), c.Arena.Mixed(types.MixedAny), types.NonEmptySize)), true
+	mapped := c.Returns
+	if a.nonEmpty {
+		mapped = c.from.check.Intersect(c.Arena, mapped, c.Arena.Array(c.Arena.ArrayKey(), c.Arena.Mixed(types.MixedAny), types.NonEmptySize))
+	}
+	if !a.list {
+		return mapped, true
+	}
+	return c.Arena.Map(mapped, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindList {
+			return types.Type{}, false
+		}
+		return c.Arena.BoundedList(a.listKey, atom.Value(), sizeOf(atom.NonEmpty())), true
+	}), true
 }
 
 func arraySplice(c Call) (types.Type, bool) {
@@ -312,7 +327,30 @@ func arrayMerge(c Call) (types.Type, bool) {
 			return casts[token.ArrayCast](c.Arena), true
 		}
 	}
-	return types.Type{}, false
+	return c.mergedBoundedLists()
+}
+
+func (c Call) mergedBoundedLists() (types.Type, bool) {
+	if len(c.args) != len(c.Args) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+		return types.Type{}, false
+	}
+	keys := make([]types.Type, 0, len(c.Args))
+	values := make([]types.Type, 0, len(c.Args))
+	general, nonEmpty := false, false
+	for _, t := range c.Args {
+		if t.IsNil() || !c.from.allOf(t, types.Type.IsList) {
+			return types.Type{}, false
+		}
+		general = general || c.from.anyOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindList })
+		nonEmpty = nonEmpty || c.from.allOf(t, types.Type.NonEmpty)
+		key, value := c.from.keyValue(t)
+		keys, values = append(keys, key), append(values, value)
+	}
+	bound, ok := intBounds(c.Arena.Union(keys...))
+	if !general || !ok || !bound.HasMax {
+		return types.Type{}, false
+	}
+	return c.Arena.BoundedList(c.Arena.IntRange(bound), c.Arena.Union(values...), sizeOf(nonEmpty)), true
 }
 
 func mergeable(atom types.Type) bool {

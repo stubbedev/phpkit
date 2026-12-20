@@ -40,3 +40,9 @@ function absorbed(bool $c, array $list): void
     $s = $c ? $list : range(1, 100);
     echo $s[150];
 }
+
+function mappedPopped(): void { $r = range(1, 100); array_pop($r); $m = array_map(fn (int $x): string => (string) $x, $r); echo $m[99]; echo $m[100]; }
+function mergedRanges(): void { $r = array_merge(range(1, 10), range(1, 20)); echo $r[19]; echo $r[20]; echo $r[29]; }
+function reversedKept(): void { $r = array_reverse(range(1, 100), true); echo $r[100]; }
+/** @param list<int> $l */
+function appendedLoop(array $l): void { $r = range(1, 100); foreach ($l as $x) { $r[] = $x; } echo $r[102]; }

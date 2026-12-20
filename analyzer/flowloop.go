@@ -319,7 +319,12 @@ func (a *Analyzer) widened(before, after types.Type) types.Type {
 	was, okBefore := intBounds(before)
 	now, okAfter := intBounds(after)
 	if !okBefore || !okAfter {
-		return a.arena.GeneralizeSpecific(after)
+		return a.arena.GeneralizeSpecific(a.arena.Map(after, func(atom types.Type) (types.Type, bool) {
+			if atom.KeyBound().IsNil() || a.anyOf(before, func(was types.Type) bool { return types.Equal(was, atom) }) {
+				return types.Type{}, false
+			}
+			return a.arena.Unbounded(atom), true
+		}))
 	}
 	var r types.Range
 	if was.HasMin && now.HasMin && now.Min >= was.Min {
