@@ -134,7 +134,7 @@ func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
 		case !ok:
 		case p.Doc()&codex.PureUnlessParameterPassed != 0:
 			return false
-		case p.Doc()&codex.PureUnlessCallableIsImpure != 0 && !a.allOf(arg.typ, pureCallback):
+		case p.Doc()&codex.PureUnlessCallableIsImpure != 0 && !a.allOf(arg.typ, a.pureCallback):
 			return false
 		}
 	}
@@ -205,7 +205,13 @@ func writesProperty(target ast.Expr) bool {
 	return found
 }
 
-func pureCallback(t types.Type) bool { return t.Kind() == types.KindNull || pureCallable(t) }
+func (a *Analyzer) pureCallback(t types.Type) bool {
+	if t.Kind() == types.KindNull || pureCallable(t) {
+		return true
+	}
+	c, ok := a.namedCallee(t)
+	return ok && c.member.Doc()&codex.Pure != 0
+}
 
 func pureCallable(t types.Type) bool { return t.Kind() == types.KindCallable && t.Pure() }
 

@@ -1,6 +1,13 @@
 builtins.php:39:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 builtins.php:41:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
 builtins.php:42:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+builtins.php:43:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+callablenames.php:28:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+callablenames.php:29:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+callablenames.php:31:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+callablenames.php:32:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+callablenames.php:34:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+callablenames.php:35:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
 lambdathrows.php:28:5 too-wide-throws-type App\LambdaThrows\L::thrower never throws RuntimeException, so it can be removed from the @throws tag

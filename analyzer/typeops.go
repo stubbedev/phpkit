@@ -582,34 +582,55 @@ func (a *Analyzer) nameFits(declared, name types.Type) bool {
 	return a.check.Contains(declared, a.lenient(a.callableFrom(types.AnyCallable, a.memberParams(fn), returns)))
 }
 
-func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
+type namedCallee struct {
+	member codex.Member
+	class  codex.Class
+	look   codex.Lookup
+}
+
+func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 	switch atom.Kind() {
 	case types.KindStringLit:
-		fn, ok := a.cb.Function(atom.Literal())
-		if !ok {
-			return types.Type{}, false
+		if class, method, ok := strings.Cut(atom.Literal(), token.TextDoubleColon); ok {
+			return a.namedMethod(class, method)
 		}
-		return a.callableFrom(types.AnyCallable, a.memberParams(fn), a.expand(fn.Type())), true
+		fn, ok := a.cb.Function(atom.Literal())
+		return namedCallee{member: fn}, ok
 	case types.KindShape:
 		target, method, ok := callableParts(atom)
 		if !ok {
-			return types.Type{}, false
+			return namedCallee{}, false
 		}
 		_, class, ok := callTarget(target)
 		if !ok {
-			return types.Type{}, false
+			return namedCallee{}, false
 		}
-		k, ok := a.classNamed(class)
-		if !ok {
-			return types.Type{}, false
-		}
-		look, ok := k.Method(method.Literal())
-		if !ok {
-			return types.Type{}, false
-		}
-		return a.callableFrom(types.AnyCallable, a.lookupParams(k, look), a.expand(look.Type(a.arena))), true
+		return a.namedMethod(class, method.Literal())
 	}
-	return types.Type{}, false
+	return namedCallee{}, false
+}
+
+func (a *Analyzer) namedMethod(class, method string) (namedCallee, bool) {
+	k, ok := a.classNamed(class)
+	if !ok {
+		return namedCallee{}, false
+	}
+	look, ok := k.Method(method)
+	if !ok {
+		return namedCallee{}, false
+	}
+	return namedCallee{member: look.Member(), class: k, look: look}, true
+}
+
+func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
+	c, ok := a.namedCallee(atom)
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case c.class == (codex.Class{}):
+		return a.callableFrom(types.AnyCallable, a.memberParams(c.member), a.expand(c.member.Type())), true
+	}
+	return a.callableFrom(types.AnyCallable, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena))), true
 }
 
 const (
