@@ -676,7 +676,26 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 72:16 $grouped => array<int, array{row: string}>
 72:5 $written = $grouped => array<int, array{row: string}>
 72:5 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int?, $row: string?
+79:16 null => null
+79:9 scope $this: $this(Inspect\Language\Named)
+86:14 $all => array<Inspect\Language\Named>
+87:13 $named => Inspect\Language\Named
+87:13 $named->name() => string|null
+87:32 $key => array-key
+87:13 $named->name() === $key => bool
+88:24 $named => Inspect\Language\Named
+88:24 $named->name() => string
+88:13 $matched = $named->name() => string
+88:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+89:27 $key => string
+89:13 $matchedKey = $key => string
+89:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string, $matchedKey: string?
+87:38 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+87:9 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+86:5 scope $all: array<Inspect\Language\Named>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
+language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

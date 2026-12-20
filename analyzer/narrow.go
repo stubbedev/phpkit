@@ -371,6 +371,9 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		value := a.expr(pair[1], s)
 		a.quiet--
 		if !literal(value) {
+			if positive && !isUnknown(value) {
+				a.refine(pair[0], s, refinement{to: value})
+			}
 			continue
 		}
 		a.comparedTruth(pair[0], value, s, positive)

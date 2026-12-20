@@ -71,3 +71,22 @@ function nestedWrites(array $rows): void
     }
     $written = $grouped;
 }
+
+final class Named
+{
+    public function name(): ?string
+    {
+        return null;
+    }
+}
+
+/** @param array<Named> $all */
+function matchedNames(array $all): void
+{
+    foreach ($all as $key => $named) {
+        if ($named->name() === $key) {
+            $matched = $named->name();
+            $matchedKey = $key;
+        }
+    }
+}
