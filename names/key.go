@@ -1,8 +1,8 @@
 package names
 
 import (
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func foldedLength(sym Symbol, name string) int {

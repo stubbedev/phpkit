@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

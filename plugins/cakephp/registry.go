@@ -3,8 +3,8 @@ package cakephp
 import (
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/plugins/extension"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

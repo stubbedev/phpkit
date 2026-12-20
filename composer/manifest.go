@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/phpkit/hostfs"
 )
 
 type manifest struct {

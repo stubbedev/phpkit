@@ -3,8 +3,8 @@ package project
 import (
 	"hash/maphash"
 
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/symbols"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/symbols"
 )
 
 type Decl[S any] struct {

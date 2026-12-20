@@ -1,6 +1,6 @@
 package lexer
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 // LexSource lexes src as a file, or, when it has no open tag at all, as a
 // snippet of code: an editor may hold PHP without `<?php`, and its names

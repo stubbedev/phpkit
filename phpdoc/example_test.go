@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const resolvesTo = "is"

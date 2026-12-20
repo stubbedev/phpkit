@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/internal/codextest"
-	"github.com/stubbedev/php-parser-go/internal/golden"
-	"github.com/stubbedev/php-parser-go/plugins/yii"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins/yii"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

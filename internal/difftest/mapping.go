@@ -3,7 +3,7 @@ package difftest
 import (
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
+	"github.com/stubbedev/phpkit/analyzer"
 )
 
 var identifiers, codesByIdentifier, mappedCodes = func() ([]string, map[string][]analyzer.Code, []analyzer.Code) {

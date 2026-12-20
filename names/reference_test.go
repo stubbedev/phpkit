@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/phpref"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/phpref"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

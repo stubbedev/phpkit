@@ -3,11 +3,11 @@ package analyzer
 import (
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 var usageCodes = codes(DeprecatedUsage, InternalUsage)

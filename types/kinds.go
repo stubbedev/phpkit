@@ -1,6 +1,6 @@
 package types
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 const falsyDigit = string(rune(token.CharDigitZero))
 

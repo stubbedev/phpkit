@@ -3,7 +3,7 @@ package extension
 import (
 	"iter"
 
-	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/phpkit/codex"
 )
 
 func Declarations(k codex.Class) iter.Seq[codex.ClassLike] {

@@ -4,12 +4,12 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/casefile"
-	"github.com/stubbedev/php-parser-go/internal/edittest"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/edittest"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

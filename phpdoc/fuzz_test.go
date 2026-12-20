@@ -3,9 +3,9 @@ package phpdoc_test
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/internal/casefile"
-	"github.com/stubbedev/php-parser-go/phpdoc"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/phpdoc"
 )
 
 const (

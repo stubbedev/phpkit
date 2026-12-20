@@ -3,8 +3,8 @@ package parser
 import (
 	"fmt"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func (p *parser) attributes() ast.Nodes[ast.AttributeGroup] {

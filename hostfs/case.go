@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func Key(p string) string {

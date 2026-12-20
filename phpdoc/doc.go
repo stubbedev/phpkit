@@ -4,8 +4,8 @@ import (
 	"iter"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type TagFlags uint8

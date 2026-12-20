@@ -3,12 +3,12 @@ package nette
 import (
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/plugins/extension"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (

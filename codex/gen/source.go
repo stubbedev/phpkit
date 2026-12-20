@@ -1,6 +1,6 @@
 package main
 
-import "github.com/stubbedev/php-parser-go/internal/genfile"
+import "github.com/stubbedev/phpkit/internal/genfile"
 
 const (
 	phpstanRepo    = "phpstan/phpstan-src"

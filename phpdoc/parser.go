@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/phpkit/ast"
 )
 
 type parser struct {

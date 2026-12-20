@@ -1,4 +1,4 @@
-module github.com/stubbedev/php-parser-go
+module github.com/stubbedev/phpkit
 
 go 1.27.5
 

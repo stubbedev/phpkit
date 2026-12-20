@@ -7,13 +7,13 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/internal/cache"
-	"github.com/stubbedev/php-parser-go/internal/packed"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/cache"
+	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (

@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/consteval"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (

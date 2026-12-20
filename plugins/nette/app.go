@@ -7,10 +7,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/plugins/extension"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

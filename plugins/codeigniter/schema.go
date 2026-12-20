@@ -3,7 +3,7 @@ package codeigniter
 import (
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (

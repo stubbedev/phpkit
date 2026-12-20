@@ -5,8 +5,8 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/lexer"
 )
 
 type Symbol uint8

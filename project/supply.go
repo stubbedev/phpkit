@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/symbols"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/symbols"
 )
 
 type ClassSource func(name string) (path, src string, ok bool)

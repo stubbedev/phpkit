@@ -3,7 +3,7 @@ package token
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/casefile"
 )
 
 const (

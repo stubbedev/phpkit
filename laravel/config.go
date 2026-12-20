@@ -3,7 +3,7 @@ package laravel
 import (
 	"path/filepath"
 
-	"github.com/stubbedev/php-parser-go/composer"
+	"github.com/stubbedev/phpkit/composer"
 )
 
 func ConfigPaths(autoload *composer.Autoload, frameworkDir, name string) [2]string {

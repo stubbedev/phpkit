@@ -10,10 +10,10 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/internal/golden"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

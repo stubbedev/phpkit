@@ -5,8 +5,8 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/stubbedev/php-parser-go/internal/cache"
-	"github.com/stubbedev/php-parser-go/internal/packed"
+	"github.com/stubbedev/phpkit/internal/cache"
+	"github.com/stubbedev/phpkit/internal/packed"
 )
 
 type Packed struct {

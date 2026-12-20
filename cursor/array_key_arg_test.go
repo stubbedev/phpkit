@@ -3,8 +3,8 @@ package cursor_test
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/cursor"
-	"github.com/stubbedev/php-parser-go/internal/casefile"
+	"github.com/stubbedev/phpkit/cursor"
+	"github.com/stubbedev/phpkit/internal/casefile"
 )
 
 const (

@@ -8,8 +8,8 @@ import (
 
 	memory "github.com/stubbedev/memory-go"
 
-	"github.com/stubbedev/php-parser-go/internal/offheap"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/offheap"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type Builder struct {

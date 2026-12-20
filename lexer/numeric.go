@@ -1,6 +1,6 @@
 package lexer
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 func IsNumeric(s string) bool {
 	i := skipNumericSpace(s, 0)

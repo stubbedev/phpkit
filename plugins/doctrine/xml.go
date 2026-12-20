@@ -6,9 +6,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/internal/xmlattr"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/xmlattr"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

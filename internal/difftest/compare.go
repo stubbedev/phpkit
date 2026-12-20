@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
+	"github.com/stubbedev/phpkit/analyzer"
 )
 
 type Lines struct {

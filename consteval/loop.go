@@ -3,8 +3,8 @@ package consteval
 import (
 	"maps"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 )
 
 var scopeBreakers = map[ast.Kind]bool{

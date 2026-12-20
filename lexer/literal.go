@@ -1,6 +1,6 @@
 package lexer
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 func literalCloser(kind token.Kind) (token.Kind, bool) {
 	switch kind {

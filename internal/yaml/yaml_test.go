@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/golden"
-	"github.com/stubbedev/php-parser-go/internal/yaml"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/internal/yaml"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

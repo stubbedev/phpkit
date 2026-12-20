@@ -1,7 +1,7 @@
 package cursor
 
 import (
-	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/phpkit/ast"
 )
 
 func MemberAccessAt(root ast.Node, off uint32) ast.Expr {

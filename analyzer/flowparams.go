@@ -1,6 +1,6 @@
 package analyzer
 
-import "github.com/stubbedev/php-parser-go/types"
+import "github.com/stubbedev/phpkit/types"
 
 func (a *Analyzer) decided(native, doc, def types.Type) types.Type {
 	t := a.described(native, doc)

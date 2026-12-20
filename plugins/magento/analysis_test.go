@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/internal/codextest"
-	"github.com/stubbedev/php-parser-go/internal/golden"
-	"github.com/stubbedev/php-parser-go/plugins/magento"
-	"github.com/stubbedev/php-parser-go/project"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins/magento"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

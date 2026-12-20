@@ -9,12 +9,12 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/internal/parallel"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/parallel"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type Workspace struct {

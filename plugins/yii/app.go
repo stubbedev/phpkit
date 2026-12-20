@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/plugins/extension"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/plugins/extension"
 )
 
 var ErrNotYii = errors.New(msgNotYii)

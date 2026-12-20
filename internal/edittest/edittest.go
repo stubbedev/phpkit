@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/phpref"
+	"github.com/stubbedev/phpkit/internal/phpref"
 )
 
 const (

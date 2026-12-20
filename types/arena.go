@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/internal/intern"
-	"github.com/stubbedev/php-parser-go/internal/packed"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/intern"
+	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type ID uint32

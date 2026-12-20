@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type Checkpoint struct {

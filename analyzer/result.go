@@ -4,8 +4,8 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type Result struct {

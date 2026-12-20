@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 var interned = kinds(KindIntLit, KindStringLit, KindClassStringLit)

@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/consteval"
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type step struct {

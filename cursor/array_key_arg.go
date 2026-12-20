@@ -1,7 +1,7 @@
 package cursor
 
 import (
-	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/phpkit/ast"
 )
 
 // ArrayKeyArgAt reads the call argument at offset off when it is an array

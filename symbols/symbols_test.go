@@ -12,17 +12,17 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/consteval"
-	"github.com/stubbedev/php-parser-go/internal/casefile"
-	"github.com/stubbedev/php-parser-go/internal/phpref"
-	"github.com/stubbedev/php-parser-go/internal/treetest"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/phpref"
+	"github.com/stubbedev/phpkit/internal/treetest"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

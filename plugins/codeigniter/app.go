@@ -5,9 +5,9 @@ import (
 	"io/fs"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/phpfile"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type App struct {

@@ -1,4 +1,4 @@
-# php-parser-go
+# phpkit
 
 A Go library that reads and understands PHP without running it: lexer,
 fault-tolerant parser, name resolution, a project index that finds
@@ -11,7 +11,7 @@ PHP 7.4 and 8.0 to 8.6, version by version, with `short_open_tag` off. CI
 checks both against real PHP binaries over the Laravel and Symfony sources.
 
 ```sh
-go get github.com/stubbedev/php-parser-go
+go get github.com/stubbedev/phpkit
 ```
 
 ## Packages
@@ -53,17 +53,17 @@ import (
 	"log"
 	"os"
 
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/names"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/project"
-	"github.com/stubbedev/php-parser-go/symbols"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const version = token.PHP84

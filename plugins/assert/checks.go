@@ -1,9 +1,9 @@
 package assert
 
 import (
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/plugins/extension"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type resolver struct {

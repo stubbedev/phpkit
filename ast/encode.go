@@ -10,10 +10,10 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/stubbedev/php-parser-go/internal/cache"
-	"github.com/stubbedev/php-parser-go/internal/packed"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/cache"
+	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

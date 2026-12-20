@@ -3,7 +3,7 @@ package treetest
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/phpkit/ast"
 )
 
 const msgWrongKind = "got a %s node, want %T"

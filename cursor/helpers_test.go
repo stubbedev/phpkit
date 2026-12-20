@@ -3,10 +3,10 @@ package cursor_test
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/internal/treetest"
-	"github.com/stubbedev/php-parser-go/parser"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/treetest"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func mustParse(tb testing.TB, src string, version token.Version) *ast.File {

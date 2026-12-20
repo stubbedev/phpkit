@@ -1,8 +1,8 @@
 package assert
 
 import (
-	"github.com/stubbedev/php-parser-go/phpdoc"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

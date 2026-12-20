@@ -3,8 +3,8 @@ package ast
 import (
 	"iter"
 
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func (f *File) ReturnedArray() (Array, bool) {

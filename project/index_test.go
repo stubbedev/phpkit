@@ -9,13 +9,13 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/stubbedev/php-parser-go/builtins"
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/internal/casefile"
-	"github.com/stubbedev/php-parser-go/internal/caseversion"
-	"github.com/stubbedev/php-parser-go/internal/hostfstest"
-	"github.com/stubbedev/php-parser-go/project"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/caseversion"
+	"github.com/stubbedev/phpkit/internal/hostfstest"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

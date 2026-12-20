@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/golden"
+	"github.com/stubbedev/phpkit/internal/golden"
 )
 
 const (

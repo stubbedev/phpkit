@@ -1,9 +1,9 @@
 package extension
 
 import (
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/codex"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type Narrow func(a *types.Arena, args []types.Type) (types.Type, bool)

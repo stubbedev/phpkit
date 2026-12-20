@@ -3,7 +3,7 @@ package composer
 import (
 	"path/filepath"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

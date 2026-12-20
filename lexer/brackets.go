@@ -1,6 +1,6 @@
 package lexer
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 var closingKinds = map[token.Kind]token.Kind{
 	token.LeftParen:   token.RightParen,

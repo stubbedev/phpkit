@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/internal/genfile"
+	"github.com/stubbedev/phpkit/internal/genfile"
 )
 
 const (

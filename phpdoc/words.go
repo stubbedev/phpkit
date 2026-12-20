@@ -1,6 +1,6 @@
 package phpdoc
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 const (
 	utf8Start = 0x80

@@ -13,13 +13,13 @@ import (
 	"sync"
 	"text/template"
 
-	"github.com/stubbedev/php-parser-go/internal/genfile"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
 	containerCommand   = "docker"
-	imagePrefix        = "php-parser-go-builtins:"
+	imagePrefix        = "phpkit-builtins:"
 	phpBinary          = "php"
 	stdinScript        = "--"
 	scriptName         = "reflect.php"
@@ -50,7 +50,7 @@ RUN . /etc/os-release \
 
 package builtins
 
-import "github.com/stubbedev/php-parser-go/token"
+import "github.com/stubbedev/phpkit/token"
 
 const (
 	extensionSeparator = {{printf "%q" .Separator}}

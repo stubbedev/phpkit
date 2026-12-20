@@ -10,12 +10,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/consteval"
-	"github.com/stubbedev/php-parser-go/lexer"
-	"github.com/stubbedev/php-parser-go/phpfile"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

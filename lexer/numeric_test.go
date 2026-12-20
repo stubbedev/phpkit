@@ -3,8 +3,8 @@ package lexer_test
 import (
 	"testing"
 
-	"github.com/stubbedev/php-parser-go/internal/casefile"
-	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/lexer"
 )
 
 const (

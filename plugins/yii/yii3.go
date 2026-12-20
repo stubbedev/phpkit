@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/composer"
-	"github.com/stubbedev/php-parser-go/consteval"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/consteval"
 )
 
 const (

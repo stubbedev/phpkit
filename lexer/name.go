@@ -3,7 +3,7 @@ package lexer
 import (
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // LastSegment returns what follows the last `\` of a name as written:

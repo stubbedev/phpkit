@@ -1,9 +1,9 @@
 package laravel
 
 import (
-	"github.com/stubbedev/php-parser-go/analyzer"
-	discovery "github.com/stubbedev/php-parser-go/laravel"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/analyzer"
+	discovery "github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const macroClosureArg = 1

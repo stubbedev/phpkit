@@ -5,8 +5,8 @@ package composer
 import (
 	"path/filepath"
 
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

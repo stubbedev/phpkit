@@ -7,7 +7,7 @@ import (
 
 	memory "github.com/stubbedev/memory-go"
 
-	"github.com/stubbedev/php-parser-go/internal/offheap"
+	"github.com/stubbedev/phpkit/internal/offheap"
 )
 
 const (

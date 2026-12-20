@@ -3,7 +3,7 @@ package consteval
 import (
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type PartKind uint8

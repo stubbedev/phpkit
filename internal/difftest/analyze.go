@@ -1,9 +1,9 @@
 package difftest
 
 import (
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/ast"
-	"github.com/stubbedev/php-parser-go/internal/codextest"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/codextest"
 )
 
 func Analyze(a *analyzer.Analyzer, files []codextest.File) []Issue {

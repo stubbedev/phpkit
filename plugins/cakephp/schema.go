@@ -1,6 +1,6 @@
 package cakephp
 
-import "github.com/stubbedev/php-parser-go/types"
+import "github.com/stubbedev/phpkit/types"
 
 const (
 	typeInteger       = "integer"

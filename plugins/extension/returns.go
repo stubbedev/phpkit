@@ -1,8 +1,8 @@
 package extension
 
 import (
-	"github.com/stubbedev/php-parser-go/analyzer"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type Return struct {

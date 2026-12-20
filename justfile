@@ -1,4 +1,4 @@
-# php-parser-go dev tasks.
+# phpkit dev tasks.
 
 # List all recipes with their descriptions.
 default:

@@ -4,7 +4,7 @@ import (
 	"html"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (

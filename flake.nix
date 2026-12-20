@@ -1,5 +1,5 @@
 {
-  description = "php-parser-go - a lossless PHP lexer and fault-tolerant parser in Go";
+  description = "phpkit - read and understand PHP without running it, in Go";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

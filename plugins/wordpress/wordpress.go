@@ -9,11 +9,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/php-parser-go/hostfs"
-	"github.com/stubbedev/php-parser-go/internal/genfile"
-	"github.com/stubbedev/php-parser-go/plugins/wordpress/internal/stubfile"
-	"github.com/stubbedev/php-parser-go/token"
-	"github.com/stubbedev/php-parser-go/types"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 //go:generate go run ./gen

@@ -4,7 +4,7 @@ import (
 	"iter"
 	"math"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type Type struct {

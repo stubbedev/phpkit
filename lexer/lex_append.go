@@ -3,7 +3,7 @@ package lexer
 import (
 	"slices"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // AppendLex is Lex, appending the tokens to dst: a caller that lexes many

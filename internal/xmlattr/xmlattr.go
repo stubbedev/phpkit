@@ -3,7 +3,7 @@ package xmlattr
 import (
 	"encoding/xml"
 
-	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/phpkit/token"
 )
 
 func Value(t xml.StartElement, space, local string) string {
