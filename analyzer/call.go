@@ -1873,6 +1873,7 @@ const (
 	methodAccess accessKind = iota
 	staticMethodAccess
 	propertyAccess
+	staticPropertyAccess
 	propertyWrite
 )
 
@@ -1885,10 +1886,11 @@ type accessCodes struct {
 }
 
 var accessCodesOf = [...]accessCodes{
-	methodAccess:       {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
-	staticMethodAccess: {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
-	propertyAccess:     {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
-	propertyWrite:      {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	methodAccess:         {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	staticMethodAccess:   {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	propertyAccess:       {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	staticPropertyAccess: {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	propertyWrite:        {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
 }
 
 type access struct {
@@ -1914,7 +1916,7 @@ func (x access) has(k codex.Class) bool {
 	switch x.kind {
 	case methodAccess, staticMethodAccess:
 		_, ok = k.Method(x.name)
-	case propertyAccess, propertyWrite:
+	case propertyAccess, staticPropertyAccess, propertyWrite:
 		_, ok = k.Property(x.name)
 	}
 	return ok
@@ -1924,7 +1926,7 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 	switch x.kind {
 	case methodAccess, staticMethodAccess:
 		return a.callMethod(callKindOf[x.kind], k, receiver, x.name, x.args, x.at)
-	case propertyAccess:
+	case propertyAccess, staticPropertyAccess:
 		return a.property(k, receiver, x.name, x.at)
 	case propertyWrite:
 		return a.writeProperty(k, receiver, x)
@@ -2570,6 +2572,9 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
+	if isVariable && target.receiver.NumAtoms() > 1 {
+		return a.onObjects(target.receiver, false, p.Span(), access{kind: staticPropertyAccess, name: ast.VariableName(a.src.Text, v), at: p.Span()}, s)
+	}
 	if !isVariable {
 		return types.Type{}
 	}

@@ -253,6 +253,8 @@
 1 invalid-argument "spread.php" "argument $counts of App\\Spread\\Target::many expects int, 'a' given"
 1 invalid-argument "spread.php" "argument $label of App\\Spread\\Target::pair expects string, 2 given"
 1 invalid-argument "spread.php" "argument $label of App\\Spread\\Target::pair expects string, int given"
+1 invalid-return-statement "staticnullable.php" "App\\StaticNullable\\resolved returns int, declared string"
+3 possibly-null-property-access "staticnullable.php" "property $count read on App\\StaticNullable\\Counter|null, which might be null"
 1 unused-pure-result "staticunionpurity.php" "calling pure on its own has no effect: it is pure and its result is not used"
 1 invalid-argument "templatekeyarguments.php" "argument $entries of App\\TemplateKeyArguments\\Bag::entries expects array<TKey, mixed>, array<int, mixed> given"
 1 invalid-argument "templatekeyarguments.php" "argument $pairs of App\\TemplateKeyArguments\\Bag::pairs expects iterable<TKey, mixed>, array given"
