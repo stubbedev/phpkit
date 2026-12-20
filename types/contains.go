@@ -496,6 +496,9 @@ func (c *Checker) benevolent(key, other Type) bool {
 }
 
 func (c *Checker) benevolentGiven(key, declared Type) bool {
+	if key.Kind() == KindTemplate {
+		return c.accepting && c.benevolent(key, declared)
+	}
 	if key.Kind() != KindArrayKey {
 		return false
 	}
