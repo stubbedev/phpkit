@@ -667,12 +667,12 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	case token.Plus, token.Minus, token.Asterisk, token.Pow:
 		return a.arithmetic(op, l, r)
 	case token.Slash:
-		a.throwsAnything()
+		a.divisionThrows(r)
 		return ar.Union(ar.Int(), ar.Float())
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
 	case token.Percent:
-		a.throwsAnything()
+		a.divisionThrows(r)
 		return ar.Int()
 	case token.ShiftLeft, token.ShiftRight:
 		return ar.Int()

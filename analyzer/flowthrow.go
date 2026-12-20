@@ -1,6 +1,9 @@
 package analyzer
 
 import (
+	"strconv"
+	"strings"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
@@ -269,6 +272,29 @@ func (a *Analyzer) convertedThrows(t types.Type) {
 	if !a.inert(t) {
 		a.throwsAnything()
 	}
+}
+
+func (a *Analyzer) divisionThrows(divisor types.Type) {
+	if !a.allOf(divisor, nonZero) {
+		a.throwsType(a.arena.Named(token.TextDivisionByZero, types.Exact), false)
+	}
+}
+
+func nonZero(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindFloat, types.KindFloatLit, types.KindTrue:
+		return true
+	case types.KindInt, types.KindIntLit:
+		r := atom.Range()
+		return r.HasMin && r.Min > 0 || r.HasMax && r.Max < 0
+	case types.KindStringLit:
+		if !numericText(atom.Literal()) {
+			return false
+		}
+		n, err := strconv.ParseInt(strings.TrimSpace(atom.Literal()), 10, 64)
+		return err != nil || n != 0
+	}
+	return false
 }
 
 func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
