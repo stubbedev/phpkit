@@ -11,3 +11,5 @@ mixed.php:167:9 mixed-method-call method call() called on mixed
 mixed.php:168:18 mixed-property-access property $read read on mixed
 mixed.php:168:32 mixed-array-access offset 'offset' read on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
+throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has parameter $error with no type
+throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable

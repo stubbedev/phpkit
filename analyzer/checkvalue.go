@@ -530,7 +530,7 @@ func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
 var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)
 
 func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
-	if isUnknown(t) || !a.reports(throwCodes) {
+	if a.uncheckedMixed(t) || !a.reports(throwCodes) {
 		return
 	}
 	t = a.expand(t)
@@ -541,7 +541,7 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	fits, misses := 0, 0
 	for atom := range t.Atoms() {
 		switch {
-		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever, unboundTemplate(atom):
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, a.uncheckedMixed(atom), atom.Kind() == types.KindNever, unboundTemplate(atom):
 		case a.throwable(atom):
 			fits++
 		default:
