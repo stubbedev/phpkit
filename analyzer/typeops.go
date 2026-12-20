@@ -281,7 +281,7 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 func (a *Analyzer) lenient(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch {
-		case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom), unresolved(atom), atom.Kind() == types.KindArrayKey,
+		case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom) && a.uncheckedMixed(atom.Value()), unresolved(atom), atom.Kind() == types.KindArrayKey,
 			atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
 			return a.arena.Never(), true
 		case atom.Kind() == types.KindNamed && atom.Len() > 0:

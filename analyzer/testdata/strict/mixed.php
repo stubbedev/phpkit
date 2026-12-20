@@ -108,6 +108,18 @@ final class Mixing
         return '';
     }
 
+    /** @param list<string> $names */
+    public function names(array $names): int
+    {
+        return count($names);
+    }
+
+    /** @param mixed[] $declared */
+    public function declaredArray(array $declared): int
+    {
+        return $this->names($declared);
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
