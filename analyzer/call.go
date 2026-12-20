@@ -614,7 +614,12 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 		if isUnknown(value) {
 			value = limit
 		}
-		value = a.filter(value, func(atom types.Type) bool { return isTemplate(atom) || a.check.Contains(limit, atom) })
+		value = a.filter(value, func(atom types.Type) bool {
+			if isTemplate(atom) {
+				atom = a.expand(atom.Bound())
+			}
+			return !isUnknown(atom) && a.check.Contains(limit, atom)
+		})
 	}
 	if value.Kind() == types.KindNever {
 		return

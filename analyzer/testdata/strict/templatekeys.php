@@ -25,4 +25,33 @@ final class TemplateKeys
     {
         return self::keyed($counts) + self::named($counts);
     }
+
+    /**
+     * @template TKey of array-key = array-key
+     * @template TValue = mixed
+     *
+     * @param array<TKey, TValue>|\Traversable<TKey, TValue>|object $items
+     * @return array<TKey, TValue>
+     */
+    public static function from($items): array
+    {
+        return [];
+    }
+
+    /**
+     * @template TKey
+     * @template TValue
+     *
+     * @param iterable<TKey, TValue> $items
+     */
+    public static function size($items): int
+    {
+        return self::counted(self::from($items));
+    }
+
+    /** @param array<array-key, mixed> $items */
+    private static function counted(array $items): int
+    {
+        return count($items);
+    }
 }
