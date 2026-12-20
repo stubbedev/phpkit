@@ -104,3 +104,48 @@ function classStrings(string $class): bool
 {
     return is_a($class, Box::class, true);
 }
+
+/**
+ * @param array<int, string> $byNumber
+ * @param array<string, string> $byName
+ * @param array<'a'|'b', string> $letters
+ * @param list<string> $list
+ * @param array<int<0, 5>, string> $small
+ * @param array<string, string>|list<string> $merged
+ * @param array<non-empty-string, string> $named
+ * @param array<int, string>|array{x: string} $mixed
+ */
+function generalOffsets(array $byNumber, array $byName, array $letters, array $list, array $small, array $merged, array $named, array $mixed, bool $flag): void
+{
+    echo $byNumber['x'], $byNumber[true], $byNumber['1'], $byNumber[null];
+    echo $byName[1], $byName['1'], $byName['x'];
+    echo $letters['c'], $letters['a'];
+    echo $list[-1], $list['a'], $list['1'], $list[true], $list[0];
+    echo $small[7], $small[3];
+    echo $merged[-1], $merged['x'], $merged['1'];
+    echo $named[''], $mixed['x'];
+    echo $byNumber[$flag ? 'x' : 1];
+}
+
+/**
+ * @param array<int, string> $byNumber
+ * @param list<string> $list
+ */
+function requiredOffsets(array $byNumber, array $list): void
+{
+    if (array_key_exists('x', $byNumber)) {
+        echo $byNumber['x'];
+    }
+    if (isset($list[-1])) {
+        echo $list[-1];
+    }
+    if (isset($list[true])) {
+        echo $list[true];
+    }
+    if (array_key_exists('1', $list)) {
+        echo $list['1'];
+    }
+    if (!empty($list['q'])) {
+        echo $list['q'];
+    }
+}

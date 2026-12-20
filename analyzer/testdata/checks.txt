@@ -97,6 +97,19 @@ values.php:88:5 invalid-yield Checks\Values\produce yields 'key', declared int
 values.php:91:1 missing-iterable-value-type Checks\Values\replaced has parameter $many with no value type in iterable type array
 values.php:94:17 invalid-argument argument $string of strlen expects string, array<string> given
 values.php:95:17 possibly-invalid-argument argument $string of strlen expects string, string|null given
+values.php:120:10 undefined-array-index offset 'x' does not exist on array<int, string>
+values.php:120:59 undefined-array-index offset null does not exist on array<int, string>
+values.php:121:10 undefined-array-index offset 1 does not exist on array<string, string>
+values.php:121:22 undefined-array-index offset '1' does not exist on array<string, string>
+values.php:122:10 undefined-array-index offset 'c' does not exist on array<'a'|'b', string>
+values.php:123:10 undefined-array-index offset -1 does not exist on list<string>
+values.php:123:21 undefined-array-index offset 'a' does not exist on list<string>
+values.php:123:33 undefined-array-index offset '1' does not exist on list<string>
+values.php:123:45 undefined-array-index offset true does not exist on list<string>
+values.php:124:10 undefined-array-index offset 7 does not exist on array<int<0, 5>, string>
+values.php:125:10 undefined-array-index offset -1 does not exist on array<int<0, max>|string, string>
+values.php:127:10 possibly-undefined-array-index offset 1|'x' might not exist on array<int, string>
+values.php:149:14 undefined-array-index offset 'q' does not exist on list<string>
 access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
 access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used

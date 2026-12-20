@@ -328,9 +328,10 @@ rangekeys.php:44:10 undefined-array-index offset 200 does not exist on non-empty
 rangekeys.php:49:10 undefined-array-index offset 1006 does not exist on non-empty-list<int<-5, 1000>>
 rangekeys.php:92:13 redundant-condition $k < 100 is always true
 rangekeys.php:97:9 impossible-condition $last > 99 is always false
+rangemore.php:5:74 undefined-array-index offset 150 does not exist on non-empty-array<200|int<0, 99>, int<1, 100>>
 rangemore.php:11:75 undefined-array-index offset 100 does not exist on list<int<1, 100>>
 rangemore.php:12:77 undefined-array-index offset 100 does not exist on list<int<1, 100>>
-rangemore.php:26:47 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
+rangemore.php:26:47 undefined-array-index offset '100' does not exist on non-empty-list<int<1, 100>>
 rangemore.php:26:63 undefined-array-index offset 'a' does not exist on non-empty-list<int<1, 100>>
 rangemore.php:29:80 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:33:60 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>

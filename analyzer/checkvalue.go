@@ -171,11 +171,26 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	if key.IsNil() {
 		return
 	}
+	raw := key
 	key = a.arena.CastKey(key)
 	if !a.allOf(key, literalKey) || !key.IsUnion() && !constant(d.Dim()) {
 		return
 	}
 	found, missing, maybe := false, false, false
+	if generalArrays(atoms) {
+		found, missing = a.generalArrayPresence(atoms, raw)
+	} else {
+		found, missing, maybe = a.readPresence(atoms, key)
+	}
+	switch {
+	case missing && !found && !maybe:
+		a.report(typed(UndefinedArrayIndex, d.Span(), raw.String(), array))
+	case missing || maybe:
+		a.report(typed(PossiblyUndefinedArrayIndex, d.Span(), raw.String(), array))
+	}
+}
+
+func (a *Analyzer) readPresence(atoms []types.Type, key types.Type) (found, missing, maybe bool) {
 	for _, atom := range atoms {
 		switch atom.Kind() {
 		case types.KindShape:
@@ -198,12 +213,60 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 			found = true
 		}
 	}
-	switch {
-	case missing && !found && !maybe:
-		a.report(typed(UndefinedArrayIndex, d.Span(), key.String(), array))
-	case missing || maybe:
-		a.report(typed(PossiblyUndefinedArrayIndex, d.Span(), key.String(), array))
+	return found, missing, maybe
+}
+
+func generalArrays(atoms []types.Type) bool {
+	return !slices.ContainsFunc(atoms, func(atom types.Type) bool {
+		return atom.Kind() != types.KindArray && atom.Kind() != types.KindList
+	})
+}
+
+func onlyLists(atoms []types.Type) bool {
+	return !slices.ContainsFunc(atoms, func(atom types.Type) bool { return atom.Kind() != types.KindList })
+}
+
+func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (found, missing bool) {
+	lists := onlyLists(atoms)
+	for offset := range raw.Atoms() {
+		key := a.arena.CastKey(offset)
+		if slices.ContainsFunc(atoms, func(atom types.Type) bool { return !a.generalArrayLacks(atom, offset, key, lists) }) {
+			found = true
+		} else {
+			missing = true
+		}
 	}
+	return found, missing
+}
+
+func (a *Analyzer) generalArrayLacks(atom, offset, key types.Type, lists bool) bool {
+	if atom.Kind() == types.KindArray {
+		return a.keyTypeExcludes(atom.Key(), key)
+	}
+	natural := key.Kind() == types.KindIntLit && key.IntValue() >= 0
+	if lists && offset.Kind() != types.KindIntLit || !natural {
+		return true
+	}
+	bound := atom.KeyBound()
+	return !bound.IsNil() && !a.check.Contains(bound, key)
+}
+
+func (a *Analyzer) keyTypeExcludes(keyType, key types.Type) bool {
+	for atom := range keyType.Atoms() {
+		switch atom.Kind() {
+		case types.KindInt, types.KindIntLit, types.KindStringLit:
+			if a.check.Contains(atom, key) {
+				return false
+			}
+		case types.KindString:
+			if atom.StringFlags() != 0 || key.Kind() == types.KindStringLit {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func constant(e ast.Expr) bool {

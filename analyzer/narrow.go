@@ -212,11 +212,11 @@ func mayBeArray(t types.Type) bool {
 
 func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 	a.define(e, s)
-	if d, ok := ast.As[ast.ArrayDimFetch](e); ok && d.Dim().Kind() == ast.KindLiteral {
+	if d, ok := ast.As[ast.ArrayDimFetch](e); ok && !d.Dim().IsNil() && constant(d.Dim()) {
 		a.quiet++
-		key := a.arena.CastKey(a.expr(d.Dim(), s))
+		offset := a.expr(d.Dim(), s)
 		a.quiet--
-		a.requireKey(d.Array(), key, s)
+		a.requireKey(d.Array(), offset, s)
 	}
 	null := a.arena.Null()
 	for ; pathable(e); e = inner(e) {
@@ -948,13 +948,13 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 		}
 	case functionArrayKeyExists, functionKeyExists:
 		a.quiet++
-		key := a.arena.CastKey(a.expr(needle, s))
+		offset := a.expr(needle, s)
 		array := a.expr(haystack, s)
 		a.quiet--
 		if !array.IsNil() {
 			a.refineNonEmpty(haystack, s)
 		}
-		a.requireKey(haystack, key, s)
+		a.requireKey(haystack, offset, s)
 	case functionPropertyExists:
 		a.propertyExists(needle, haystack, s)
 	case functionMethodExists:
@@ -1054,9 +1054,13 @@ func (a *Analyzer) methodGuarded(object ast.Expr, name string, s *scope) bool {
 	return s.has(a.keyBuf)
 }
 
-func (a *Analyzer) requireKey(array ast.Expr, key types.Type, s *scope) {
+func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 	v, ok := ast.As[ast.Variable](array)
-	if !ok || !literalKey(key) {
+	if !ok || offset.IsNil() {
+		return
+	}
+	key := a.arena.CastKey(offset)
+	if !literalKey(key) {
 		return
 	}
 	name := ast.VariableName(a.src.Text, v)
@@ -1067,6 +1071,10 @@ func (a *Analyzer) requireKey(array ast.Expr, key types.Type, s *scope) {
 	holding := a.filter(s.vars[i].typ, func(atom types.Type) bool {
 		return (a.offsetAccessible(atom) || a.maybeOffsetAccessible(atom)) && (!isString(atom) || key.Kind() != types.KindStringLit)
 	})
+	if atoms := slices.Collect(holding.Atoms()); generalArrays(atoms) {
+		lists := onlyLists(atoms)
+		holding = a.filter(holding, func(atom types.Type) bool { return !a.generalArrayLacks(atom, offset, key, lists) })
+	}
 	s.vars[i].typ = a.arena.Map(holding, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindShape {
 			return types.Type{}, false
