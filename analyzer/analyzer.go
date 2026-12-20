@@ -301,12 +301,17 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	}
 	outer, outerClass := a.src.In, a.declaring
 	a.src.In, a.declaring = enclosing(k), k
-	a.declarations(k, decl)
+	trait := k.Decl().Kind() == symbols.Trait
 	contexts := []codex.Class{k}
-	if k.Decl().Kind() == symbols.Trait {
+	if trait {
 		contexts = a.traitUsers(k)
 	}
+	mark := len(a.issues)
+	a.declarations(k, decl, contexts)
 	a.classMissingTypes(k, contexts)
+	if trait {
+		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
+	}
 	a.classVariance(k)
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
@@ -323,7 +328,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
 		}
 	}
-	if k.Decl().Kind() == symbols.Trait {
+	if trait {
 		a.traitBodies(k, decl, contexts)
 	} else {
 		a.methodBodies(k, codex.Class{}, decl)
@@ -389,16 +394,23 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 
 func traitIssues(issues []Issue, passes []int, mark int) []Issue {
 	var out []Issue
-	for _, issue := range issues {
-		if slices.ContainsFunc(out, func(other Issue) bool {
-			return other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
-		}) {
-			continue
-		}
+	for _, issue := range distinctIssues(issues) {
 		if consensusCodes.has(issue.Code) && !everyPass(issues, passes, mark, issue) {
 			continue
 		}
 		out = append(out, issue)
+	}
+	return out
+}
+
+func distinctIssues(issues []Issue) []Issue {
+	var out []Issue
+	for _, issue := range issues {
+		if !slices.ContainsFunc(out, func(other Issue) bool {
+			return other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
+		}) {
+			out = append(out, issue)
+		}
 	}
 	return out
 }

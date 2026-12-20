@@ -237,6 +237,8 @@
 1 already-caught "throwpoints.php" "LogicException is already caught by an earlier catch, so this one never runs"
 1 already-caught "throwpoints.php" "RuntimeException is already caught by an earlier catch, so this one never runs"
 1 already-caught "throwpoints.php" "Throwable is already caught by an earlier catch, so this one never runs"
+1 non-existent-class "traitdeclarations.php" "class App\\TraitDeclarations\\Absent does not exist"
+1 missing-type-arguments "traitdeclarations.php" "ArrayAccess is generic but its type arguments are not given"
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Direct::$items type with no value type in iterable type array"
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Direct::keep has parameter $values with no value type in iterable type array"
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Direct::take has parameter $values with no value type in iterable type array"

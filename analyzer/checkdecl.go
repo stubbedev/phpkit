@@ -29,8 +29,14 @@ func memberHead(m codex.Member) ast.Span {
 	return ast.Span{Start: m.Span().Start, End: max(m.Span().Start, m.NameSpan().End)}
 }
 
-func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl) {
-	if !a.reports(declarationCodes) || k.Decl().Kind() == symbols.Trait {
+func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts []codex.Class) {
+	if !a.reports(declarationCodes) {
+		return
+	}
+	for _, in := range contexts {
+		a.memberDeclarations(k.Decl(), in)
+	}
+	if k.Decl().Kind() == symbols.Trait {
 		return
 	}
 	head := headOf(k.Decl())
@@ -39,29 +45,39 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl) {
 	a.unimplemented(k, head)
 	a.enumCases(k)
 	for m := range k.Decl().Members() {
-		switch {
-		case m.Origin() != codex.Declared:
+		if m.Origin() != codex.Declared {
 			a.memberGenerics(k, m, head)
 			a.knownClasses(m, head)
-		case m.Kind() == symbols.Method:
-			look, ok := k.Method(m.Name())
-			if !ok {
-				continue
-			}
-			a.overrides(k, look, memberHead(m))
-			a.docblockSignature(m, memberHead(m))
-			a.memberGenerics(k, m, memberHead(m))
-			a.knownClasses(m, memberHead(m))
-		case m.Kind() == symbols.Property:
-			if m.Flags()&symbols.Promoted == 0 {
-				a.memberGenerics(k, m, memberHead(m))
-			}
-			a.knownClasses(m, memberHead(m))
 		}
 	}
 	for _, member := range decl.Members.All() {
 		if method, ok := ast.As[ast.Method](member); ok && a.marked(method.Attrs(), classOverride) {
 			a.overrideAttribute(k, method)
+		}
+	}
+}
+
+func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
+	for m := range decl.Members() {
+		switch {
+		case m.Origin() != codex.Declared:
+		case m.Kind() == symbols.Method:
+			look, ok := in.Method(m.Name())
+			if !ok || look.Member() != m {
+				continue
+			}
+			a.overrides(in, look, memberHead(m))
+			a.docblockSignature(m, memberHead(m))
+			a.memberGenerics(in, m, memberHead(m))
+			a.knownClasses(m, memberHead(m))
+		case m.Kind() == symbols.Property:
+			if look, ok := in.Property(m.Name()); !ok || look.Member() != m {
+				continue
+			}
+			if m.Flags()&symbols.Promoted == 0 {
+				a.memberGenerics(in, m, memberHead(m))
+			}
+			a.knownClasses(m, memberHead(m))
 		}
 	}
 }
