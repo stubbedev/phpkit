@@ -82,10 +82,28 @@ never|int int
 array-key|int|string array-key
 list<int>|list<string> list<int|string>
 "list<int>|array<string, int>" "array<int<0, max>|string, int>"
-"array{a: int}|array{a: string, b: bool}" "array{a: int|string, b?: bool}"
+"array{a: int}|array{a: string, b: bool}" "array{a: int}|array{a: string, b: bool}"
+"array{a: int}|array{a: int, b: bool}" "array{a: int, b?: bool}"
+"array{a: int}|array{a: string, b?: bool}" "array{a: int}|array{a: string, b?: bool}"
+"array{a: int, b: int}|array{a: string, b: string}" "array{a: int, b: int}|array{a: string, b: string}"
+"array{a: 1}|array{a: 2}" "array{a: 1}|array{a: 2}"
+"array{a: 1, b: int}|array{a: 2, b: int}" "array{a: 1|2, b: int}"
+"array{a: int|string}|array{a: int|bool}" "array{a: bool|int|string}"
+"array{'a'}|array{'b'}" "array{0: 'a'}|array{0: 'b'}"
+"array{kind: 'a', a: int}|array{kind: 'b', a: string}" "array{kind: 'a', a: int}|array{kind: 'b', a: string}"
+"list{0: int, 1: int}|list{0: string}" "list{0: int, 1: int}|list{0: string}"
+"list{0: int, 1: int}|list{0: int}" "list{0: int, 1?: int}"
+"list{0: int, 1: string}|list{0: int, 1: string, 2: bool}|list{0: int}" "list{0: int, 1?: string, 2?: bool}"
+"list{0: int, 1: int, 2: int}|list{0: string}" "list{0: int, 1: int, 2: int}|list{0: string}"
+"array{}|array{a: 1}|array{a?: 1, b: 2}" "array{a?: 1, b?: 2}"
+"array{a: 1}|array{a?: 1, b: 2}" "array{a: 1}|array{a?: 1, b: 2}"
+"array{a: int, ...}|array{b: string, ...}" array
+"array{a: int, ...<string, int>}|array{a: string}" "array{a: string}|array{a: int, ...<string, int>}"
+"array{a: int, ...<string, int>}|array{a: positive-int}" "array{a: int, ...<string, int>}"
+"array{a: int, ...<string, int>}|array{b: int}" "array{a?: int, ...<string, int>}"
 "array{}|array{a: int}" "array{}|array{a: int}"
 array{}|list<int> list<int>
-"array{a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, 9: int, a: bool}|array{9: string, j: int, k: int, l: int, m: int, n: int, o: int, p: int, a: string, j: float}" "array{a: int|string, b?: int, c?: int, d?: int, e?: int, f?: int, g?: int, h?: int, 9: int|string, j?: int, k?: int, l?: int, m?: int, n?: int, o?: int, p?: int}"
+"array{a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, 9: int}|array{9: string, b: int, c: int, d: int, e: int, f: int, g: int, h: int, a: int}" "array{9: int|string, b: int, c: int, d: int, e: int, f: int, g: int, h: int, a: int}"
 Foo<int>|Foo<string> Foo<int|string>
 object|Foo object
 Foo|Foo Foo
