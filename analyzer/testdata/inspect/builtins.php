@@ -139,3 +139,9 @@ function mappedNonEmpty(array $names): void
 {
     $mapped = array_map(fn (string $name): mixed => $name, $names);
 }
+
+function callableMethod(callable $callback): string
+{
+    $class = is_string($callback[0]) ? $callback[0] : $callback[0]::class;
+    return "{$class}@{$callback[1]}";
+}

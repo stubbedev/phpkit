@@ -115,6 +115,9 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		if changed := a.refined(current, r); !changed.IsNil() {
 			s.narrowPath(key, changed)
 		}
+		if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
+			a.refineContainer(d, s)
+		}
 		return
 	}
 	v, ok := ast.As[ast.Variable](target)
@@ -137,6 +140,33 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	case types.AlwaysFalsy:
 		s.when(name, false)
 	}
+}
+
+func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, s *scope) {
+	a.quiet++
+	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
+	a.quiet--
+	if isUnknown(container) || a.allOf(container, isArray) || !a.anyOf(container, mayBeArray) {
+		return
+	}
+	a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
+}
+
+func (a *Analyzer) offsetContainers(intKey bool) types.Type {
+	ar := a.arena
+	accessible := ar.Union(ar.Array(ar.ArrayKey(), ar.Mixed(types.MixedAny), types.MaybeEmpty), ar.Named(token.TextArrayAccess, types.Exact), ar.Null())
+	if intKey {
+		return ar.Union(accessible, ar.String(0))
+	}
+	return accessible
+}
+
+func mayBeArray(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindCallable, types.KindIterable:
+		return true
+	}
+	return isArray(t)
 }
 
 func (a *Analyzer) isSet(e ast.Expr, s *scope) {

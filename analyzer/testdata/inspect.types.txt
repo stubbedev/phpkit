@@ -382,8 +382,23 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
 140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
 140:5 scope $names: non-empty-array<int, string>
+145:24 $callback => callable
+145:34 0 => 0
+145:14 is_string($callback[0]) => bool
+145:40 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+145:50 0 => 0
+145:40 $callback[0] => string
+145:55 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+145:65 0 => 0
+145:55 $callback[0] => mixed
+145:5 scope $callback: callable
+146:23 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+146:33 1 => 1
+146:12 "{$class}@{$callback[1]}" => string
+146:5 scope $callback: callable-string|(callable&ArrayAccess)|(callable&array), $class: 
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
+builtins.php:145:24 invalid-array-access offset 0 read on callable
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
