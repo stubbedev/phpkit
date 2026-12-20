@@ -363,26 +363,30 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	if value.IsNil() {
 		value = ar.Mixed(types.MixedAny)
 	}
-	if literalKey(key) && (array.IsNil() || array.Kind() == types.KindNull) {
-		return a.withItem(ar.Shape(types.ShapeSpec{}), key, value)
+	if array.IsNil() {
+		return a.vivified(key, value)
 	}
-	if array.IsNil() || array.Kind() == types.KindNull {
-		return ar.Array(key, value, types.NonEmptySize)
+	return ar.Map(array, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case vivifies(atom):
+			return a.vivified(key, value), true
+		case isObject(atom):
+			return atom, true
+		case isString(atom):
+			return ar.String(types.NonEmpty), true
+		case atom.Kind() == types.KindShape && !atom.Unsealed() && literalKey(key):
+			return a.withItem(atom, key, value), true
+		}
+		k, v := a.keyValue(atom)
+		return ar.Array(ar.Union(k, key), ar.Union(v, value), types.NonEmptySize), true
+	})
+}
+
+func (a *Analyzer) vivified(key, value types.Type) types.Type {
+	if literalKey(key) {
+		return a.withItem(a.arena.Shape(types.ShapeSpec{}), key, value)
 	}
-	if rest := a.filter(array, func(atom types.Type) bool { return !vivifies(atom) }); !types.Equal(rest, array) && rest.Kind() != types.KindNever {
-		return ar.Union(a.withElement(rest, key, value), a.withElement(types.Type{}, key, value))
-	}
-	if a.allOf(array, isObject) {
-		return array
-	}
-	if a.allOf(array, isString) {
-		return ar.String(types.NonEmpty)
-	}
-	if array.Kind() == types.KindShape && !array.Unsealed() && literalKey(key) {
-		return a.withItem(array, key, value)
-	}
-	k, v := a.keyValue(array)
-	return ar.Array(ar.Union(k, key), ar.Union(v, value), types.NonEmptySize)
+	return a.arena.Array(key, value, types.NonEmptySize)
 }
 
 func vivifies(atom types.Type) bool {

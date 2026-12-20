@@ -918,6 +918,17 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 117:21 (array) $anything => array
 117:5 $anythingList = (array) $anything => array
 117:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|list{0: int}
+123:5 $tokens => list<string|array{0: int, 1: string, 2: int}>
+123:13 $at => int
+123:5 $tokens[$at] => string|array{0: int, 1: string, 2: int}
+123:18 1 => 1
+123:5 $tokens[$at][1] => string
+123:23 $text => string
+123:5 $tokens[$at][1] = $text => string
+123:5 scope $tokens: list<string|array{0: int, 1: string, 2: int}>, $at: int, $text: string
+124:16 $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
+124:5 $written = $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
+124:5 scope $tokens: non-empty-array<int, string|array{0: int, 1: string, 2: int}>, $at: int, $text: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

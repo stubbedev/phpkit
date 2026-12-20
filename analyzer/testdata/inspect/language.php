@@ -116,3 +116,10 @@ function castToArray(string|array $needles, ?int $count, mixed $anything): void
     $countList = (array) $count;
     $anythingList = (array) $anything;
 }
+
+/** @param list<string|array{int, string, int}> $tokens */
+function nestedElementWrite(array $tokens, int $at, string $text): void
+{
+    $tokens[$at][1] = $text;
+    $written = $tokens;
+}
