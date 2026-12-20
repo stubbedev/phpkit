@@ -352,19 +352,23 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true
+	a.returnedValue(t, r.Span())
+}
+
+func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() {
 		return
 	}
 	declared := a.declaredReturn()
 	switch declared.Kind() {
 	case types.KindVoid:
-		a.report(Issue{Code: VoidReturnValue, Span: r.Span(), subject: a.fn.subject, types: [2]types.Type{t, declared}})
+		a.report(Issue{Code: VoidReturnValue, Span: at, subject: a.fn.subject, types: [2]types.Type{t, declared}})
 		return
 	case types.KindNever:
-		a.report(named(NeverReturnStatement, r.Span(), a.fn.subject.String()))
+		a.report(named(NeverReturnStatement, at, a.fn.subject.String()))
 		return
 	}
-	issue := Issue{Span: r.Span(), subject: a.fn.subject, types: [2]types.Type{t, declared}}
+	issue := Issue{Span: at, subject: a.fn.subject, types: [2]types.Type{t, declared}}
 	switch a.accepts(declared, t) {
 	case acceptsNone:
 		issue.Code = InvalidReturnStatement

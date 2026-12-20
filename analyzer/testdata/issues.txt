@@ -237,6 +237,13 @@ printfthrows.php:133:14 dead-catch ValueError is caught, but the try block never
 printfthrows.php:141:14 dead-catch ValueError is caught, but the try block never throws it
 printfthrows.php:143:14 dead-catch ArgumentCountError is caught, but the try block never throws it
 printfthrows.php:161:14 dead-catch ArgumentCountError is caught, but the try block never throws it
+propertyhooks.php:8:13 invalid-return-statement App\PropertyHooks\Box::blockGet returns 'x', declared int
+propertyhooks.php:13:16 invalid-return-statement App\PropertyHooks\Box::arrowGet returns 'x', declared int
+propertyhooks.php:17:16 invalid-property-assignment-value property $arrowSet of App\PropertyHooks\Box expects int, 'x' given
+propertyhooks.php:22:38 invalid-argument argument $string of strlen expects string, int given
+propertyhooks.php:34:13 missing-return-statement App\PropertyHooks\Box::missing can end without returning int
+propertyhooks.php:41:16 undefined-variable variable $nope is not defined
+propertyhooks.php:45:39 invalid-return-statement App\PropertyHooks\Box::promoted returns 'y', declared int
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used

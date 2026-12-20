@@ -654,7 +654,7 @@ func (a *Analyzer) declares(declared []types.Type, thrown types.Type) bool {
 
 func (a *Analyzer) current() (codex.Member, bool) {
 	switch {
-	case a.inClosure():
+	case a.inClosure(), a.fn.inClass && a.fn.member == (codex.Member{}):
 		return codex.Member{}, false
 	case a.fn.inClass:
 		look, ok := a.fn.class.Method(a.fn.subject.name)

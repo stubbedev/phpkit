@@ -65,8 +65,6 @@ const (
 	anonymousPrefix    = "class@anonymous"
 	anonymousSeparator = string(token.CharColon)
 	noProperty         = ""
-	hookGet            = "get"
-	hookSet            = "set"
 )
 
 func anonymousName(path string, start uint32) string {
@@ -606,14 +604,14 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 		}
 		throws := s.throwsSomething(doc)
 		switch name := h.Name().Span().Text(s.src); {
-		case strings.EqualFold(name, hookGet):
+		case strings.EqualFold(name, token.TextHookGet):
 			if docFlags(doc)&Impure != 0 {
 				flags |= ImpureGetHook
 			}
 			if throws {
 				flags |= ThrowingGetHook
 			}
-		case strings.EqualFold(name, hookSet) && throws:
+		case strings.EqualFold(name, token.TextHookSet) && throws:
 			flags |= ThrowingSetHook
 		}
 	}

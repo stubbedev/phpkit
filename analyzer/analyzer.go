@@ -368,6 +368,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 			a.method(k, trait, method)
 		}
 	}
+	a.propertyHookBodies(k, trait, decl.Members)
 }
 
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, MatchNotExhaustive)
