@@ -1313,17 +1313,33 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 }
 
 func (a *Analyzer) classOfType(t types.Type) (classTarget, bool) {
-	object, _ := a.classObject(t)
-	target := classTarget{receiver: object, late: types.Static, dynamic: true, classString: !isObject(t)}
-	switch object.Kind() {
-	case types.KindNamed:
+	target := a.classesOfType(t)
+	if object := target.receiver; object.NumAtoms() == 1 && object.Kind() == types.KindNamed {
 		k, ok := a.classNamed(object.Class())
 		target.class = k
 		return target, ok
-	case types.KindObject:
-		return target, false
 	}
-	return classTarget{}, false
+	return target, false
+}
+
+func (a *Analyzer) classesOfType(t types.Type) classTarget {
+	resolved := a.allOf(t, func(atom types.Type) bool {
+		object, _ := a.classObject(atom)
+		return isNull(atom) || !object.IsNil()
+	})
+	if !resolved || a.allOf(t, isNull) {
+		return classTarget{}
+	}
+	return classTarget{
+		receiver: a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+			if isNull(atom) {
+				return atom, true
+			}
+			object, _ := a.classObject(atom)
+			return object, true
+		}),
+		late: types.Static, dynamic: true, classString: !a.allOf(t, isObject),
+	}
 }
 
 func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
@@ -1376,6 +1392,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	if !ok || target.dynamic {
 		a.throwsAnything()
 		a.args(n.Args(), s)
+		if a.anyOf(target.receiver, isNull) {
+			return types.Type{}
+		}
 		return target.receiver
 	}
 	k, late := target.class, target.late
@@ -1559,7 +1578,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.args(m.Args(), s)
 		return types.Type{}
 	}
-	d := a.methodDeclared(object, name, m.Span())
+	d := a.methodDeclared(MethodCall, object, name, m.Span())
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
 	a.calledThrows(m.Expr(), d, args)
@@ -1638,18 +1657,24 @@ type accessKind uint8
 
 const (
 	methodAccess accessKind = iota
+	staticMethodAccess
 	propertyAccess
 	propertyWrite
 )
+
+var callKindOf = [...]CallKind{methodAccess: MethodCall, staticMethodAccess: StaticCall}
+
+func (k accessKind) calls() bool { return k == methodAccess || k == staticMethodAccess }
 
 type accessCodes struct {
 	null, possiblyNull, invalid, missing Code
 }
 
 var accessCodesOf = [...]accessCodes{
-	methodAccess:   {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod},
-	propertyAccess: {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
-	propertyWrite:  {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
+	methodAccess:       {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod},
+	staticMethodAccess: {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod},
+	propertyAccess:     {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
+	propertyWrite:      {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
 }
 
 type access struct {
@@ -1665,7 +1690,7 @@ type access struct {
 func (x access) has(k codex.Class) bool {
 	var ok bool
 	switch x.kind {
-	case methodAccess:
+	case methodAccess, staticMethodAccess:
 		_, ok = k.Method(x.name)
 	case propertyAccess, propertyWrite:
 		_, ok = k.Property(x.name)
@@ -1675,8 +1700,8 @@ func (x access) has(k codex.Class) bool {
 
 func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.Type, bool) {
 	switch x.kind {
-	case methodAccess:
-		return a.callMethod(k, receiver, x.name, x.args, x.at)
+	case methodAccess, staticMethodAccess:
+		return a.callMethod(callKindOf[x.kind], k, receiver, x.name, x.args, x.at)
 	case propertyAccess:
 		return a.property(k, receiver, x.name, x.at)
 	case propertyWrite:
@@ -1724,7 +1749,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			if loose {
 				continue
 			}
-			if a.strict&StrictMaybes != 0 && (x.kind != methodAccess || a.onlyObject(object)) {
+			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || a.onlyObject(object)) {
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
 			}
 			return types.Type{}
@@ -1835,12 +1860,12 @@ func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, boo
 	return k, ok
 }
 
-func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, name string, args []argument, at ast.Span) (types.Type, bool) {
+func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type, name string, args []argument, at ast.Span) (types.Type, bool) {
 	look, ok := k.Method(name)
 	if !ok {
-		return a.missingMethod(MethodCall, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, at)
+		return a.missingMethod(kind, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, at)
 	}
-	return a.callLookup(MethodCall, k, look, receiver, args, at), true
+	return a.callLookup(kind, k, look, receiver, args, at), true
 }
 
 var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextCallStatic}
@@ -1928,7 +1953,7 @@ func (a *Analyzer) selfOutHooks(c Call, k codex.Class, args []argument, at ast.S
 	}
 }
 
-func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) declared {
+func (a *Analyzer) methodDeclared(kind CallKind, object types.Type, name string, at ast.Span) declared {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
@@ -1937,7 +1962,7 @@ func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) d
 			a.typeBuf = slices.AppendSeq(a.typeBuf, atom.Elems())
 		}
 	}
-	first := declared{name: name, at: at, kind: MethodCall}
+	first := declared{name: name, at: at, kind: kind}
 	for _, atom := range a.typeBuf[mark:] {
 		if atom.Kind() != types.KindNamed {
 			continue
@@ -1946,7 +1971,7 @@ func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) d
 		if !ok {
 			continue
 		}
-		d := a.declaredMethod(MethodCall, k, atom, name, at)
+		d := a.declaredMethod(kind, k, atom, name, at)
 		if d.ok {
 			return d
 		}
@@ -1963,6 +1988,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
 	target, ok := a.class(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
+	if named && target.receiver.NumAtoms() > 1 {
+		return a.staticCallOnObjects(c, target.receiver, name, s)
+	}
 	if !ok || !named {
 		a.args(c.Args(), s)
 		return types.Type{}
@@ -2002,6 +2030,21 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	a.staticStateWritten(k, look.Member(), s)
 	return t
+}
+
+func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, objects types.Type, name string, s *scope) types.Type {
+	d := a.methodDeclared(StaticCall, objects, name, c.Span())
+	a.noteCall(c.Expr(), d)
+	args := a.arguments(c.Args(), s, d)
+	a.calledThrows(c.Expr(), d, args)
+	defer a.dropArguments(args)
+	if c.Args().RestPlaceholder() {
+		return a.firstClass()
+	}
+	if d.ok {
+		a.staticAccess(d.class, d.look, c.Span(), s)
+	}
+	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span()}, s)
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {

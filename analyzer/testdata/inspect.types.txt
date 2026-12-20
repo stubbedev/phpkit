@@ -963,6 +963,42 @@ classexpr.php:58:10 non-existent-class-constant constant Inspect\ClassExpr\Widge
 classexpr.php:60:10 non-existent-property property Inspect\ClassExpr\Widget::$missing does not exist
 classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:16 1 => 1
+9:9 scope 
+17:16 '' => ''
+17:9 scope 
+31:18 $object => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+31:18 $object::next() => int|string
+31:5 $onObjects = $object::next() => int|string
+31:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null
+32:19 $nullable => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null
+32:19 $nullable::next() => int|string
+32:5 $onNullable = $nullable::next() => int|string
+32:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string
+33:17 $partly => Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter
+33:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string
+34:23 $either => class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>
+34:23 $either::next() => int|string
+34:5 $onClassStrings = $either::next() => int|string
+34:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: 
+35:16 $maybe => class-string<Inspect\ClassUnion\Counter>|null
+35:16 $maybe::next() => int
+35:5 $onMaybe = $maybe::next() => int
+35:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string
+36:24 $object => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+36:20 new $object() => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+36:5 $fromObjects = new $object() => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+36:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string, $onMaybe: int
+37:29 $either => class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>
+37:25 new $either() => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+37:5 $fromClassStrings = new $either() => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+37:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string, $onMaybe: int, $fromObjects: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+38:22 $maybe => class-string<Inspect\ClassUnion\Counter>|null
+38:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string, $onMaybe: int, $fromObjects: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $fromClassStrings: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
+classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
+classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
+classunion.php:35:16 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|null, which might be null
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
 35:31 $mask => int<0, 7>

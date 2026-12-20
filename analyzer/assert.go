@@ -164,7 +164,7 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 		if !ok {
 			return Link{}, false
 		}
-		d := a.methodDeclared(a.expr(m.Object(), s), name, m.Span())
+		d := a.methodDeclared(MethodCall, a.expr(m.Object(), s), name, m.Span())
 		if d.class == (codex.Class{}) {
 			return Link{}, false
 		}
