@@ -1,7 +1,9 @@
 class App\Shape
+  anonymous path= start=0 ok=false
 class App\Base
   method name public declared-in=App\Base type=static(App\Base) params=()
   property counts protected declared-in=App\Base type=array<string, int> params=()
+  anonymous path= start=0 ok=false
 class class@anonymoustestdata/scan/anonymous.php:240
   ancestor App\Base<>
   ancestor App\Shape<>
@@ -12,6 +14,9 @@ class class@anonymoustestdata/scan/anonymous.php:240
   property id private declared-in=class@anonymoustestdata/scan/anonymous.php:240 type=int params=()
   property items public declared-in=class@anonymoustestdata/scan/anonymous.php:240 type=list<int> params=()
   property label public declared-in=class@anonymoustestdata/scan/anonymous.php:240 type=string params=()
+  anonymous path=testdata/scan/anonymous.php start=240 ok=true
 class class@anonymoustestdata/scan/anonymous.php:527
   method id public declared-in=class@anonymoustestdata/scan/anonymous.php:527 type=int params=()
+  anonymous path=testdata/scan/anonymous.php start=527 ok=true
 class App\After
+  anonymous path= start=0 ok=false

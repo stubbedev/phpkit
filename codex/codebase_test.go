@@ -3,6 +3,7 @@ package codex_test
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -95,6 +96,8 @@ const errNoClass = "class %s is not in the codebase"
 const (
 	anonymousSource = "testdata/scan/anonymous.php"
 	anonymousGolden = "testdata/anonymous.txt"
+	lineAnonymous   = "  anonymous path=%s start=%d ok=%t"
+	errAnonymous    = "AnonymousClassName(%s, %d) = %s, want %s"
 )
 
 func TestAnonymousClasses(t *testing.T) {
@@ -111,6 +114,11 @@ func TestAnonymousClasses(t *testing.T) {
 			t.Fatalf(errNoClass, c.Name())
 		}
 		lines = append(lines, describeClass(k)...)
+		path, start, anonymous := codex.ParseAnonymousClassName(c.Name())
+		lines = append(lines, fmt.Sprintf(lineAnonymous, path, start, anonymous))
+		if built := codex.AnonymousClassName(path, start); anonymous && built != c.Name() {
+			t.Errorf(errAnonymous, path, start, built, c.Name())
+		}
 	}
 	golden.Check(t, anonymousGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
@@ -157,4 +165,29 @@ func TestConcurrentLookups(t *testing.T) {
 		})
 	}
 	wg.Wait()
+}
+
+const (
+	traitUsersDir    = "testdata/traitusers"
+	traitUsersGolden = "testdata/traitusers.txt"
+	traitUsersTrait  = `Users\Inner`
+	traitUsersOnly   = "a.php"
+	lineTraitUsers   = "%s:"
+	lineTraitUser    = "  %s %s"
+	stepTraitAll     = "everywhere"
+	stepTraitWithin  = "within " + traitUsersOnly
+)
+
+func TestTraitUsers(t *testing.T) {
+	cb, _ := codextest.Load(t, traitUsersDir)
+	var lines []string
+	describe := func(step string, users []codex.TraitUser) {
+		lines = append(lines, fmt.Sprintf(lineTraitUsers, step))
+		for _, u := range users {
+			lines = append(lines, fmt.Sprintf(lineTraitUser, filepath.Base(u.Path), u.Class.Name()))
+		}
+	}
+	describe(stepTraitAll, cb.TraitUsers(traitUsersTrait))
+	describe(stepTraitWithin, cb.TraitUsersWithin(traitUsersTrait, func(path string) bool { return filepath.Base(path) == traitUsersOnly }))
+	golden.Check(t, traitUsersGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }

@@ -378,7 +378,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, MatchNotExhaustive)
 
 func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
-	users := a.cb.TraitUsers(trait.Name(), a.analysed)
+	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)
 	out := make([]codex.Class, len(users))
 	for i, u := range users {
 		out[i] = a.cb.Declared(u.Class)

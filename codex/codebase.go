@@ -219,7 +219,7 @@ func memberSpan(r *memberRecord) ast.Span     { return r.span }
 func constantSpan(r *constantRecord) ast.Span { return r.span }
 
 func (c *Codebase) decl(name string) (ClassLike, bool) {
-	if path, start, ok := anonymousAt(name); ok {
+	if path, start, ok := ParseAnonymousClassName(name); ok {
 		return c.anonymous(name, path, start)
 	}
 	d, ok := c.index.Class(name)
@@ -1057,7 +1057,11 @@ type TraitUser struct {
 	Class ClassLike
 }
 
-func (c *Codebase) TraitUsers(trait string, within func(path string) bool) []TraitUser {
+func (c *Codebase) TraitUsers(trait string) []TraitUser {
+	return c.TraitUsersWithin(trait, func(string) bool { return true })
+}
+
+func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool) []TraitUser {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var out []TraitUser

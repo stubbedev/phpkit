@@ -1,0 +1,5 @@
+everywhere:
+  a.php Users\First
+  b.php Users\Second
+within a.php:
+  a.php Users\First

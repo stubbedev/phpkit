@@ -68,11 +68,11 @@ const (
 	noProperty         = ""
 )
 
-func anonymousName(path string, start uint32) string {
+func AnonymousClassName(path string, start uint32) string {
 	return anonymousPrefix + path + anonymousSeparator + strconv.FormatUint(uint64(start), 10)
 }
 
-func anonymousAt(name string) (string, uint32, bool) {
+func ParseAnonymousClassName(name string) (string, uint32, bool) {
 	rest, ok := strings.CutPrefix(name, anonymousPrefix)
 	if !ok {
 		return token.TextNone, 0, false
@@ -164,7 +164,7 @@ func (s *scanner) node(n ast.Node) bool {
 	case ast.KindNew:
 		if c := ast.Narrow[ast.New](n).Anonymous(); !c.IsNil() {
 			decl, _ := symbols.ClassDeclOf(c.Node())
-			s.class(decl, anonymousName(s.path, decl.Span.Start), ast.Span{Start: decl.Span.Start, End: decl.Span.Start})
+			s.class(decl, AnonymousClassName(s.path, decl.Span.Start), ast.Span{Start: decl.Span.Start, End: decl.Span.Start})
 		}
 	case ast.KindFunctionDecl:
 		s.function(ast.Narrow[ast.FunctionDecl](n))

@@ -446,7 +446,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 }
 
 func (a *Analyzer) traitUser(k codex.Class, trait codex.ClassLike) (codex.ClassLike, bool) {
-	users := a.cb.TraitUsers(trait.Name(), a.analysed)
+	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)
 	brings := func(c codex.ClassLike) bool {
 		return slices.ContainsFunc(users, func(u codex.TraitUser) bool { return u.Class == c })
 	}
