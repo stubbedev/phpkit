@@ -26,6 +26,7 @@ type argument struct {
 	name     string
 	typ      types.Type
 	unpack   bool
+	lambda   bool
 	span     ast.Span
 	variable string
 }
@@ -129,34 +130,58 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil()
 }
 
+func isLambda(e ast.Expr) bool {
+	k := e.Kind()
+	return k == ast.KindClosure || k == ast.KindArrowFunction
+}
+
 func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument {
 	mark := len(a.argBuf)
+	lambdas := false
 	for i, arg := range list.Args().All() {
 		at := argument{unpack: arg.Unpack(), span: arg.Span()}
 		if !arg.Name().IsNil() {
 			at.name = arg.Name().Span().Text(a.src.Text)
 		}
-		if k := arg.Value().Kind(); k == ast.KindClosure || k == ast.KindArrowFunction {
-			a.closureThis = a.boundThis(d, i, at.name, a.argBuf[mark:])
-		}
-		v, isVariable := ast.As[ast.Variable](arg.Value())
-		switch {
-		case isVariable && a.readsReference(d, i, at.name):
-			at.variable = ast.VariableName(a.src.Text, v)
-			at.typ = a.expr(arg.Value(), s)
-		case isVariable && d.byRef(i, at.name):
-			at.variable = ast.VariableName(a.src.Text, v)
-			at.typ = a.reference(v, at.variable, s)
-		case d.byRef(i, at.name):
-			outer := a.silence(offsetCodes)
-			at.typ = a.expr(arg.Value(), s)
-			a.silent = outer
-		default:
-			at.typ = a.expr(arg.Value(), s)
+		if isLambda(arg.Value()) {
+			lambdas, at.lambda = true, true
+		} else {
+			a.argument(&at, arg, i, s, d)
 		}
 		a.argBuf = append(a.argBuf, at)
 	}
-	return a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
+	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
+	if !lambdas {
+		return args
+	}
+	for i, arg := range list.Args().All() {
+		if !isLambda(arg.Value()) {
+			continue
+		}
+		a.closureThis = a.boundThis(d, i, args[i].name, args)
+		a.closureParams = a.expectedParams(d, i, args[i].name, args)
+		a.argument(&args[i], arg, i, s, d)
+		a.closureParams = nil
+	}
+	return args
+}
+
+func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declared) {
+	v, isVariable := ast.As[ast.Variable](arg.Value())
+	switch {
+	case isVariable && a.readsReference(d, i, at.name):
+		at.variable = ast.VariableName(a.src.Text, v)
+		at.typ = a.expr(arg.Value(), s)
+	case isVariable && d.byRef(i, at.name):
+		at.variable = ast.VariableName(a.src.Text, v)
+		at.typ = a.reference(v, at.variable, s)
+	case d.byRef(i, at.name):
+		outer := a.silence(offsetCodes)
+		at.typ = a.expr(arg.Value(), s)
+		a.silent = outer
+	default:
+		at.typ = a.expr(arg.Value(), s)
+	}
 }
 
 func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) types.Type {
@@ -185,6 +210,65 @@ func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) t
 		}
 	}
 	return a.expand(a.bind(this, binds, c))
+}
+
+func (a *Analyzer) expectedParams(d declared, i int, name string, args []argument) []types.Type {
+	if !d.ok {
+		return nil
+	}
+	c := callee{params: a.declaredParams(d), receiver: d.receiver}
+	j, ok := c.paramIndex(i, name)
+	if !ok {
+		return nil
+	}
+	if d.kind != FunctionCall && !d.receiver.IsNil() {
+		c.class = d.class
+	}
+	var binds []bound
+	for k, arg := range args {
+		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
+			a.infer(q.typ, arg.typ, &binds)
+		}
+	}
+	expected, ok := signatureOf(c.params[j].typ)
+	if !ok {
+		return nil
+	}
+	params := make([]types.Type, expected.Len())
+	for k := range expected.Len() {
+		param := expected.At(k).ParamType()
+		if sharesTemplate(param, expected.Return()) {
+			continue
+		}
+		params[k] = a.expand(a.bind(param, binds, c))
+	}
+	return params
+}
+
+func signatureOf(t types.Type) (types.Type, bool) {
+	for atom := range t.Atoms() {
+		if atom.Kind() == types.KindCallable && atom.HasSignature() {
+			return atom, true
+		}
+	}
+	return types.Type{}, false
+}
+
+func sharesTemplate(t, other types.Type) bool {
+	if !types.HasTemplate(t) || !types.HasTemplate(other) {
+		return false
+	}
+	shared := false
+	t.Walk(func(x types.Type) bool {
+		if x.Kind() == types.KindTemplate {
+			other.Walk(func(y types.Type) bool {
+				shared = shared || y.Kind() == types.KindTemplate && sameTemplate(x, y)
+				return !shared
+			})
+		}
+		return !shared
+	})
+	return shared
 }
 
 func (a *Analyzer) closureThisOf(d declared, i int) types.Type {
@@ -272,7 +356,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if a.anyOf(want, isConditional) {
 				want = a.conditionals(want, c, matched, binds)
 			}
-			want = a.bindArgument(want, binds, c)
+			if m.arg.lambda {
+				want = a.bind(want, binds, c)
+			} else {
+				want = a.bindArgument(want, binds, c)
+			}
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, types: [2]types.Type{want, m.arg.typ}}
 			switch a.accepts(a.templateBounds(want), m.arg.typ) {
 			case acceptsNone:

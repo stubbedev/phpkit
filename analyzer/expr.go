@@ -890,9 +890,14 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
+	expected := a.closureParams
+	a.closureParams = nil
 	mark := len(a.typeBuf)
-	for _, p := range ps.All() {
+	for i, p := range ps.All() {
 		t := a.native(p.Type())
+		if t.IsNil() && i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) && !types.HasTemplate(expected[i]) {
+			t = expected[i]
+		}
 		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(t, variadic(p)))
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{

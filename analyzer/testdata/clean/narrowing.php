@@ -188,3 +188,37 @@ function nullsafe(?Request $request, mixed $value): string
     }
     return $request?->psr()->method() ?? '';
 }
+
+final class Generator
+{
+    /** @var callable|int */
+    private $count;
+
+    /**
+     * @param callable|int $count
+     */
+    public function __construct($count)
+    {
+        $this->count = $count;
+    }
+
+    public function count(): int
+    {
+        if (is_callable($count = $this->count)) {
+            $this->count = $count();
+        }
+        return $this->count;
+    }
+
+    /**
+     * @param array<int, Generator|\stdClass> $items
+     */
+    public function each(array $items): void
+    {
+        foreach ($items as $item) {
+            if ($item instanceof static) {
+                $item->count();
+            }
+        }
+    }
+}

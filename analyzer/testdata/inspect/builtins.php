@@ -105,4 +105,18 @@ function arrays(array $list, array $map, array $filled, array $rows, string $pat
     $dice = random_int(1, 6);
     $largest = max($filled);
     $pieces = explode($path, 'a,b');
+    $doubled = array_map(fn ($value) => $value * 2, $map);
+    $same = transform($path, fn ($text) => $text);
+}
+
+/**
+ * @template TValue
+ * @template TReturn
+ * @param TValue $value
+ * @param callable(TValue): TReturn $callback
+ * @return TReturn
+ */
+function transform($value, callable $callback)
+{
+    return $callback($value);
 }

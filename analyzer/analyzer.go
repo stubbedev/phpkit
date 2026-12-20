@@ -32,30 +32,31 @@ type Analyzer struct {
 	strict     Strictness
 	hooks      hooks
 
-	tree         *ast.File
-	doc          phpdoc.Doc
-	src          codex.Source
-	file         *codex.File
-	issues       []Issue
-	pragmas      pragmas
-	rec          *inspection
-	strictTypes  bool
-	fn           function
-	quiet        int
-	silent       codeSet
-	closureThis  types.Type
-	declaring    codex.Class
-	callScope    *scope
-	receiverOut  types.Type
-	chained      bool
-	shorted      bool
-	unknownFrom  int
-	visitUnknown func(types.Type) bool
-	outs         []written
-	learned      []fact
-	declared     []written
-	exits        []exit
-	flow         flow
+	tree          *ast.File
+	doc           phpdoc.Doc
+	src           codex.Source
+	file          *codex.File
+	issues        []Issue
+	pragmas       pragmas
+	rec           *inspection
+	strictTypes   bool
+	fn            function
+	quiet         int
+	silent        codeSet
+	closureThis   types.Type
+	closureParams []types.Type
+	declaring     codex.Class
+	callScope     *scope
+	receiverOut   types.Type
+	chained       bool
+	shorted       bool
+	unknownFrom   int
+	visitUnknown  func(types.Type) bool
+	outs          []written
+	learned       []fact
+	declared      []written
+	exits         []exit
+	flow          flow
 
 	spare      []*scope
 	params     []parameter
