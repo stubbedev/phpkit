@@ -65,6 +65,7 @@ type bound struct {
 
 type declared struct {
 	member   codex.Member
+	callable types.Type
 	look     codex.Lookup
 	class    codex.Class
 	receiver types.Type
@@ -98,10 +99,41 @@ func (a *Analyzer) declaredParams(d declared) []parameter {
 
 func (d declared) byRef(i int, name string) bool {
 	if !d.ok {
-		return true
+		return callableByRef(d.callable, i, name)
 	}
 	p, ok := d.param(i, name)
 	return ok && p.Flags()&symbols.ByRef != 0
+}
+
+func callableByRef(callable types.Type, i int, name string) bool {
+	for atom := range callable.Atoms() {
+		if p, ok := callableParam(atom, i, name); ok && p.ByRef() {
+			return true
+		}
+	}
+	return false
+}
+
+func callableParam(atom types.Type, i int, name string) (types.Type, bool) {
+	if atom.Kind() != types.KindCallable || !atom.HasSignature() {
+		return types.Type{}, false
+	}
+	n := atom.Len()
+	if name != token.TextNone {
+		for j := range n {
+			if p := atom.At(j); p.Name() == name {
+				return p, true
+			}
+		}
+		return types.Type{}, false
+	}
+	switch {
+	case i < n:
+		return atom.At(i), true
+	case n > 0 && atom.At(n-1).Variadic():
+		return atom.At(n - 1), true
+	}
+	return types.Type{}, false
 }
 
 func (d declared) param(i int, name string) (codex.Param, bool) {
@@ -888,7 +920,7 @@ func (a *Analyzer) valueDeclared(callable types.Type, at ast.Span) declared {
 			return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: true}
 		}
 	}
-	return declared{}
+	return declared{callable: callable}
 }
 
 func (a *Analyzer) dynamicReturn(exts []ReturnTypeExtension, c Call, args []argument, at ast.Span) types.Type {
