@@ -1062,6 +1062,24 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 417:14 $memcached->get('key') => mixed
 417:5 $value = $memcached->get('key') => mixed
 417:5 scope $memcached: Memcached
+423:25 $numbers => list<float|int>
+423:59 $carry => float|int
+423:68 $number => float|int
+423:59 $carry + $number => float|int
+423:35 fn ($carry, $number) => $carry + $number => pure-Closure(float|int $carry, float|int $number): (float|int)
+423:77 0 => 0
+423:12 array_reduce($numbers, fn ($carry, $number) => $carry + $number, 0) => float|int
+423:5 $sum = array_reduce($numbers, fn ($carry, $number) => $carry + $number, 0) => float|int
+423:5 scope $numbers: list<float|int>
+424:27 $numbers => list<float|int>
+424:92 $carry => float|int
+424:101 $number => float|int
+424:92 $carry + $number => float|int
+424:37 fn (float|int $carry, float|int $number): float|int => $carry + $number => pure-Closure(float|int $carry, float|int $number): (float|int)
+424:110 0 => 0
+424:14 array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0) => float|int
+424:5 $typed = array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0) => float|int
+424:5 scope $numbers: list<float|int>, $sum: float|int
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

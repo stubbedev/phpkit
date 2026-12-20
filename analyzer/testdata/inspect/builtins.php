@@ -416,3 +416,10 @@ function cached(\Memcached $memcached): void
 {
     $value = $memcached->get('key');
 }
+
+/** @param list<float|int> $numbers */
+function reducedNumbers(array $numbers): void
+{
+    $sum = array_reduce($numbers, fn ($carry, $number) => $carry + $number, 0);
+    $typed = array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0);
+}
