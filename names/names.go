@@ -21,16 +21,7 @@ const (
 	fieldEnd     = 0
 )
 
-var (
-	enclosingClass = set(token.TextSelf, token.TextParent, token.TextStatic)
-	builtinConsts  = set(token.TextTrue, token.TextFalse, token.TextNull)
-	builtinTypes   = map[string]token.Version{
-		token.TextArray: token.PHP74, token.TextCallable: token.PHP74, token.TextBool: token.PHP74, token.TextInt: token.PHP74,
-		token.TextFloat: token.PHP74, token.TextString: token.PHP74, token.TextIterable: token.PHP74, token.TextVoid: token.PHP74,
-		token.TextObject: token.PHP74, token.TextNull: token.PHP80, token.TextFalse: token.PHP80, token.TextMixed: token.PHP80,
-		token.TextNever: token.PHP81, token.TextTrue: token.PHP82,
-	}
-)
+var builtinConsts = set(token.TextTrue, token.TextFalse, token.TextNull)
 
 var startsTrivia = func() (table [256]bool) {
 	for i := range len(triviaStarts) {
@@ -321,7 +312,7 @@ func (r *resolver) typeName(name ast.Name) {
 		return
 	}
 	text := r.canonical(name.Span().Text(r.src))
-	if name.Token() == token.Identifier && (r.isOneOf(text, enclosingClass) || r.isBuiltinType(text)) {
+	if name.Token() == token.Identifier && (token.IsClassFetchWord(text) || token.IsBuiltinType(text, r.version)) {
 		return
 	}
 	r.resolveText(name, text, Class)
@@ -334,7 +325,7 @@ func (r *resolver) reference(name ast.Name, sym Symbol) {
 	text := r.canonical(name.Span().Text(r.src))
 	if name.Token() == token.Identifier {
 		switch {
-		case sym == Class && r.isOneOf(text, enclosingClass):
+		case sym == Class && token.IsClassFetchWord(text):
 			return
 		case sym == Constant && r.isOneOf(text, builtinConsts):
 			return
@@ -347,11 +338,6 @@ func (r *resolver) resolveText(name ast.Name, text string, sym Symbol) {
 	ref := reference{text: text, form: name.Token(), sym: sym, at: name.Span().Start}
 	res, fallback := r.scoped.resolve(r.scopes.at(ref.at), ref)
 	r.add(name.ID(), sym, Reference, fallback, res)
-}
-
-func (r *resolver) isBuiltinType(text string) bool {
-	since, ok := builtinTypes[string(r.aliasKey(text, Class))]
-	return ok && since <= r.version
 }
 
 func (r *resolver) isOneOf(text string, words map[string]struct{}) bool {

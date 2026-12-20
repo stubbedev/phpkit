@@ -315,8 +315,12 @@ func TestSubtract(t *testing.T) {
 
 func TestGeneralize(t *testing.T) {
 	a := types.NewArena()
-	for _, c := range casefile.Fixed(t, generalizeCases, 2) {
-		if got, want := a.Generalize(mustConvert(t, a, c[0])), mustConvert(t, a, c[1]); !types.Equal(got, want) {
+	for _, c := range casefile.Fixed(t, generalizeCases, 3) {
+		from := mustConvert(t, a, c[0])
+		if got, want := a.Generalize(from), mustConvert(t, a, c[1]); !types.Equal(got, want) {
+			t.Errorf(errGot, c[0], got, want)
+		}
+		if got, want := a.GeneralizeLessSpecific(from), mustConvert(t, a, c[2]); !types.Equal(got, want) {
 			t.Errorf(errGot, c[0], got, want)
 		}
 	}

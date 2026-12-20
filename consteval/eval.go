@@ -307,7 +307,7 @@ func className(table *names.Table, x ast.Expr) (string, bool) {
 		return token.TextNone, false
 	}
 	r, ok := table.Lookup(class.Name().ID())
-	if !ok || strings.EqualFold(r.Name, token.TextSelf) || strings.EqualFold(r.Name, token.TextStatic) || strings.EqualFold(r.Name, token.TextParent) {
+	if !ok || token.IsClassFetchWord(r.Name) {
 		return token.TextNone, false
 	}
 	return r.Name, true

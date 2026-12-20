@@ -558,8 +558,4 @@
 "<?php $this->\nreturn $x;"
 "<?php $this->\nif ($x) {}"
 "<?php Foo::\nreturn $x;"
-"<?php class A { case X; }"
-"<?php trait T { case X = 1; }"
-"<?php interface I {\n#[A]\ncase X;\n}"
-"<?php new class { case X; };"
 "<?php enum E: string implements I { case X = 'x'; const Y = self::X; }"

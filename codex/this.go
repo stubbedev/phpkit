@@ -1,8 +1,6 @@
 package codex
 
 import (
-	"strings"
-
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -26,7 +24,7 @@ func ClassKeyword(e ast.Expr, src string) bool {
 		return false
 	}
 	text := fetch.Name().Span().Text(src)
-	return strings.EqualFold(text, token.TextSelf) || strings.EqualFold(text, token.TextStatic) || strings.EqualFold(text, token.TextParent)
+	return token.IsClassFetchWord(text)
 }
 
 func ThisOperands(n ast.Node, src Source, use func(ast.Expr, ThisUse)) {

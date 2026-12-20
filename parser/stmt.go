@@ -24,6 +24,12 @@ func (p *parser) startsMember(k token.Kind) bool {
 }
 
 func (p *parser) block() ast.Block {
+	b := p.braced()
+	p.innerStatements(b.Stmts())
+	return b
+}
+
+func (p *parser) braced() ast.Block {
 	start := p.start()
 	if !p.expect(token.LeftBrace) {
 		return ast.Block{}
@@ -294,6 +300,7 @@ func (p *parser) altBody(ends ...token.Kind) ast.Stmt {
 	start := p.start()
 	p.next()
 	stmts := p.statements(isAlternativeEnd(ends...))
+	p.innerStatements(stmts)
 	return p.b.AddBlock(ast.BlockData{Stmts: stmts, Span: p.span(start)}).Stmt()
 }
 
@@ -330,17 +337,17 @@ func (p *parser) ifStmt() ast.Stmt {
 		d.Span = p.span(start)
 		return p.b.AddIf(d).Stmt()
 	}
-	d.Then = p.statement()
+	d.Then = p.innerStatement()
 	for p.peek() == token.ElseIf {
 		elseStart := p.start()
 		p.next()
 		cond := p.parenthesized()
-		body := p.statement()
+		body := p.innerStatement()
 		elseIfs.Add(p.b.AddElseIf(ast.ElseIfData{Cond: cond, Body: body, Span: p.span(elseStart)}))
 	}
 	d.ElseIfs = elseIfs.Finish()
 	if p.accept(token.Else) {
-		d.Else = p.statement()
+		d.Else = p.innerStatement()
 	}
 	d.Span = p.span(start)
 	return p.b.AddIf(d).Stmt()
@@ -348,7 +355,7 @@ func (p *parser) ifStmt() ast.Stmt {
 
 func (p *parser) loopBody(end token.Kind) ast.Stmt {
 	if p.peek() != token.Colon {
-		return p.statement()
+		return p.innerStatement()
 	}
 	body := p.altBody(end)
 	p.closeAlternative(end)
@@ -366,7 +373,7 @@ func (p *parser) whileStmt() ast.Stmt {
 func (p *parser) doWhile() ast.Stmt {
 	start := p.start()
 	p.next()
-	body := p.statement()
+	body := p.innerStatement()
 	p.expect(token.While)
 	cond := p.parenthesized()
 	p.endStatement()
@@ -470,6 +477,7 @@ func (p *parser) switchStmt() ast.Stmt {
 			p.unexpected(expectedKind(token.Colon))
 		}
 		c.Stmts = p.statements(isAlternativeEnd(token.Case, token.Default, token.EndSwitch))
+		p.innerStatements(c.Stmts)
 		c.Span = p.span(caseStart)
 		cases.Add(p.b.AddCase(c))
 	}
@@ -506,9 +514,9 @@ func (p *parser) catch() ast.Catch {
 	p.next()
 	p.expect(token.LeftParen)
 	types := ast.StartNodes[ast.Name](p.b)
-	types.Add(p.name())
+	types.Add(p.catchType())
 	for p.accept(token.BitwiseOr) {
-		types.Add(p.name())
+		types.Add(p.catchType())
 	}
 	d := ast.CatchData{Types: types.Finish()}
 	if p.peek() == token.Variable {
@@ -548,7 +556,7 @@ func (p *parser) declare() ast.Stmt {
 	case p.peek() == token.Semicolon || p.peek() == token.CloseTag:
 		p.endStatement()
 	default:
-		d.Body = p.statement()
+		d.Body = p.innerStatement()
 	}
 	d.Span = p.span(start)
 	return p.b.AddDeclare(d).Stmt()
@@ -598,8 +606,11 @@ func nestedNamespaceMessage(ns ast.Namespace) string {
 }
 
 func namespaceKeyword(ns ast.Namespace) ast.Span {
-	start := ns.Span().Start
-	return ast.Span{Start: start, End: start + uint32(len(token.Namespace.Text()))}
+	return keywordSpan(ns.Span().Start, token.Namespace)
+}
+
+func keywordSpan(start uint32, k token.Kind) ast.Span {
+	return ast.Span{Start: start, End: start + uint32(len(k.Text()))}
 }
 
 func (p *parser) namespace() ast.Stmt {
@@ -611,7 +622,7 @@ func (p *parser) namespace() ast.Stmt {
 	}
 	if p.peek() == token.LeftBrace {
 		d.Braced = true
-		d.Stmts = p.block().Stmts()
+		d.Stmts = p.braced().Stmts()
 	} else {
 		p.endStatement()
 	}
@@ -666,4 +677,33 @@ func (p *parser) useItem(start uint32, kind token.Kind, name ast.Name) ast.UseIt
 	}
 	d.Span = p.span(start)
 	return p.b.AddUseItem(d)
+}
+
+func (p *parser) catchType() ast.Name {
+	n := p.name()
+	p.classReferenceName(n)
+	return n
+}
+
+var topLevelKeywords = map[ast.Kind]token.Kind{ast.KindUse: token.Use, ast.KindNamespace: token.Namespace, ast.KindConst: token.Const}
+
+func (p *parser) innerStatement() ast.Stmt {
+	s := p.statement()
+	p.innerStatementOnly(s)
+	return s
+}
+
+func (p *parser) innerStatements(stmts ast.Nodes[ast.Stmt]) {
+	for _, s := range stmts.All() {
+		p.innerStatementOnly(s)
+	}
+}
+
+func (p *parser) innerStatementOnly(s ast.Stmt) {
+	keyword, topLevel := topLevelKeywords[s.Kind()]
+	if !topLevel {
+		return
+	}
+	span := keywordSpan(s.Span().Start, keyword)
+	p.errorAt(span, msgSyntaxError+quoted(span.Text(p.src)))
 }

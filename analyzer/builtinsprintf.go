@@ -387,7 +387,7 @@ func (p printfCall) constant(formats []printfFormat) (types.Type, bool) {
 	combinations := len(formats)
 	for i := range p.count {
 		value, ok := p.value(i)
-		if !ok {
+		if !ok || isUnknown(value) {
 			return types.Type{}, false
 		}
 		for atom := range value.Atoms() {

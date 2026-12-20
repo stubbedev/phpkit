@@ -1,15 +1,20 @@
-# A type, then the type with its literals widened to their base types.
-1 int
-1.5 float
-'a' string
-true bool
-1|'a'|true int|string|bool
-"array{a: 1, b: 'x'}" "non-empty-array<string, int|string>"
-"list{1, 2}" non-empty-list<int>
-"array{a?: 1}" "array<string, int>"
-array{} list<never>
-list<1|2> list<int>
-Box<1> Box<int>
-"array{a: array{b: 1}}" "non-empty-array<string, non-empty-array<string, int>>"
-int int
-Foo::class Foo::class
+# A type, the type with its literals widened to their base types, then the type also stripped of
+# integer ranges and string refinements.
+1 int int
+1.5 float float
+'a' string string
+true bool bool
+1|'a'|true int|string|bool int|string|bool
+"array{a: 1, b: 'x'}" "non-empty-array<string, int|string>" "non-empty-array<string, int|string>"
+"list{1, 2}" non-empty-list<int> non-empty-list<int>
+"array{a?: 1}" "array<string, int>" "array<string, int>"
+array{} list<never> list<never>
+list<1|2> list<int> list<int>
+Box<1> Box<int> Box<int>
+"array{a: array{b: 1}}" "non-empty-array<string, non-empty-array<string, int>>" "non-empty-array<string, non-empty-array<string, int>>"
+int int int
+Foo::class Foo::class Foo::class
+non-falsy-string non-falsy-string string
+lowercase-string&numeric-string lowercase-string&numeric-string string
+"int<0, max>" "int<0, max>" int
+"list<int<1, 5>>" "list<int<1, 5>>" list<int>

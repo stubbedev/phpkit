@@ -111,7 +111,7 @@ const (
 	concatenationOn80   = "1 . ((2 + 3) << 4)"
 
 	minNestedLists      = 2
-	parenthesizedSource = "<?php $a = (1 ? 2 : 3) ? 4 : 5; $b = 1 ? 2 : 3 ? 4 : 5; $c = (($d)); $e = ($f)->g; if ((($h) && $i)) {} $j = clone ( /* c */ $k )->l;"
+	parenthesizedSource = "<?php $a = (1 ? 2 : 3) ? 4 : 5; $b = 1 ?: 2 ?: 3; $c = (($d)); $e = ($f)->g; if ((($h) && $i)) {} $j = clone ( /* c */ $k )->l;"
 
 	missingArgumentSource = "<?php f(/* none yet */, $b, c: $c);"
 	missingArgumentCount  = 3

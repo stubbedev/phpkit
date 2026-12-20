@@ -35,3 +35,5 @@ function dropped_from_future(): int {}
 
 #[\JetBrains\PhpStorm\Internal\PhpStormStubsElementAvailable(to: '9.0')]
 function kept_to_future(): int {}
+
+class object {}

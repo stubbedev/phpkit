@@ -80,7 +80,7 @@ func constantsSource(bootstrap, neon string) (string, error) {
 				return false
 			}
 			if slices.Contains(dynamic, name.Literal()) {
-				b.WriteString(varDoc + arena.Generalize(result.TypeOf(args.At(1).Value().ID())).String() + varDocEnd)
+				b.WriteString(varDoc + arena.GeneralizeLessSpecific(result.TypeOf(args.At(1).Value().ID())).String() + varDocEnd)
 			}
 			value := args.At(1).Value().Span().Text(bootstrap)
 			if v, ok := ints.eval(args.At(1).Value(), bootstrap); ok {

@@ -29,10 +29,10 @@
 "<?php Foo::BAR[0]; FOO[0]; 'abc'->x; [1]->x; 'f'();" 7.4
 "<?php #[A] function f() {}" 7.4
 "<?php use \\A\\B, C\\D; use \\E\\{F, G\\H}; try {} catch (\\A\\B | C\\D $e) {} class X extends \\A\\B implements C\\D { use \\T\\U { \\T\\U::m insteadof V; } public function f(\\A $a, ?\\B\\C $b): \\D { return new \\A\\B instanceof namespace\\C; } }" 7.4
-"<?php class A { case X; }" 8.1
-"<?php trait T { case X = 1; }" 8.1
-"<?php interface I { #[A] case X; }" 8.1
-"<?php new class { case X; };" 8.1
+"<?php class A { case X; }" never
+"<?php trait T { case X = 1; }" never
+"<?php interface I { #[A] case X; }" never
+"<?php new class { case X; };" never
 "<?php enum E: int { case X = 1; }" 8.1
 "<?php class A { const case = 1; function case() {} } A::case; A::case();" 7.4
 "<?php function f(A&B $x) {}" 8.1
@@ -56,3 +56,11 @@
 "<?php try { } finally { }" 7.4
 "<?php class C { public $a { GET => 1; set { } } }" 8.4
 "<?php class A extends B\\self implements \\C\\parent { static function __constructs() {} function __construct(...$a) {} }" 7.4
+"<?php $a ?: 1 ?: 3; ($a ? 1 : 2) ? 3 : 4; $a ? 1 : (2 ?: 3); $a ? $b ? 1 : 2 : 3;" 7.4
+"<?php echo \\self::class, namespace\\self::f(); new namespace\\self;" 7.4
+"<?php class A extends int {} echo \\self(), \\parent;" 7.4
+"<?php namespace A { use B; const X = 1; function f(): void {} }" 7.4
+"<?php function f($a, ...$b) {} f(...$a, ...$b);" 7.4
+"<?php f(...$a, b: 1);" 8.1
+"<?php abstract class C { abstract public $a { get; } } interface I { public $a { get; set; } }" 8.4
+"<?php class C { public $a { set($v) {} get => 1; } }" 8.4

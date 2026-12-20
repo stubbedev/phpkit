@@ -29,6 +29,18 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
+func (a *Arena) GeneralizeLessSpecific(t Type) Type { return a.Map(t, a.generalizedLessSpecific) }
+
+func (a *Arena) generalizedLessSpecific(atom Type) (Type, bool) {
+	switch atom.Kind() {
+	case KindInt:
+		return a.Int(), true
+	case KindString:
+		return a.String(0), true
+	}
+	return a.generalized(atom)
+}
+
 func (a *Arena) GeneralizeSpecific(t Type) Type { return a.Map(t, a.generalizedSpecific) }
 
 func (a *Arena) generalizedSpecific(atom Type) (Type, bool) {

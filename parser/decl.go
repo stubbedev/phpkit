@@ -2,8 +2,10 @@ package parser
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -161,6 +163,11 @@ func (p *parser) params() ast.Nodes[ast.Param] {
 	}
 	list := params.Finish()
 	p.expect(token.RightParen)
+	for i, param := range list.All() {
+		if param.Variadic() && i < list.Len()-1 {
+			p.errorAt(param.Span(), msgVariadicNotLast)
+		}
+	}
 	return list
 }
 
@@ -227,6 +234,7 @@ func (p *parser) typeDecl() ast.Type {
 	start := p.start()
 	if p.accept(token.Question) {
 		inner := p.namedType()
+		p.standaloneType(inner)
 		return p.b.AddNullableType(ast.NullableTypeData{Inner: inner, Span: p.span(start)}).Type()
 	}
 	first := p.typeAtom()
@@ -237,7 +245,11 @@ func (p *parser) typeDecl() ast.Type {
 		for p.accept(token.BitwiseOr) {
 			types.Add(p.typeAtom())
 		}
-		union := p.b.AddUnionType(ast.UnionTypeData{Types: types.Finish(), Span: p.span(start)}).Type()
+		members := types.Finish()
+		for _, t := range members.All() {
+			p.standaloneType(t)
+		}
+		union := p.b.AddUnionType(ast.UnionTypeData{Types: members, Span: p.span(start)}).Type()
 		p.requires(token.PHP80, start, featureUnionTypes)
 		return union
 	case grouped:
@@ -287,8 +299,49 @@ func (p *parser) namedType() ast.Type {
 		name = p.b.AddName(ast.NameData{Span: p.span(start), Token: k})
 	default:
 		name = p.name()
+		p.qualifiedTypeName(name)
 	}
 	return p.b.AddNamedType(ast.NamedTypeData{Name: name, Span: p.span(start)}).Type()
+}
+
+var standaloneTypes = [...]string{token.TextVoid, token.TextNever}
+
+func (p *parser) standaloneType(t ast.Type) {
+	named, ok := ast.As[ast.NamedType](t)
+	if !ok || named.Name().Token() != token.Identifier {
+		return
+	}
+	text := named.Span().Text(p.src)
+	for _, word := range standaloneTypes {
+		if token.EqualFoldASCII(text, word) && token.IsBuiltinType(word, p.version) {
+			p.errorAt(named.Span(), fmt.Sprintf(msgStandaloneType, word))
+		}
+	}
+}
+
+func (p *parser) qualifiedTypeName(n ast.Name) {
+	word, ok := p.qualifiedWord(n)
+	switch {
+	case !ok:
+	case token.IsClassFetchWord(word):
+		p.classReferenceName(n)
+	case token.IsReservedClassName(word, p.version):
+		p.errorAt(n.Span(), fmt.Sprintf(msgQualifiedType, quoted(token.ToLowerASCII(word))))
+	}
+}
+
+func (p *parser) qualifiedWord(n ast.Name) (string, bool) {
+	if n.Token() != token.NameFullyQualified && n.Token() != token.NameRelative {
+		return token.TextNone, false
+	}
+	text := n.Span().Text(p.src)
+	return lexer.LastSegment(text), strings.Count(text, token.TextNamespaceSeparator) == 1
+}
+
+func (p *parser) classReferenceName(n ast.Name) {
+	if word, ok := p.qualifiedWord(n); ok && n.Token() == token.NameFullyQualified && token.IsClassFetchWord(word) {
+		p.errorAt(n.Span(), fmt.Sprintf(msgInvalidClassName, quoted(n.Span().Text(p.src))))
+	}
 }
 
 func (p *parser) names() ast.Nodes[ast.Name] {
@@ -333,7 +386,7 @@ func (p *parser) classDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 	p.checkModifiers(d.Modifiers, onClass)
 	p.expect(token.Class)
 	d.Name = p.identifier()
-	p.reservedClassName(d.Name.Span(), roleClass)
+	p.declaredClassName(d.Name, roleClass)
 	p.classTail(&d)
 	d.Span = p.span(start)
 	return p.b.AddClassDecl(d).Stmt()
@@ -349,6 +402,7 @@ func (p *parser) classTail(d *ast.ClassDeclData) {
 	}
 	d.Members = p.members()
 	p.staticMagicMethods(d.Members)
+	p.classMembers(d.Members, hooksNeedBodies)
 }
 
 func (p *parser) declaredNames(role string) ast.Nodes[ast.Name] {
@@ -360,14 +414,15 @@ func (p *parser) declaredNames(role string) ast.Nodes[ast.Name] {
 }
 
 func (p *parser) reservedName(n ast.Name, role string) {
-	if n.Token() == token.Identifier {
-		p.reservedClassName(n.Span(), role)
+	p.classReferenceName(n)
+	if text := n.Span().Text(p.src); n.Token() == token.Identifier && (token.EqualFoldASCII(text, token.TextSelf) || token.EqualFoldASCII(text, token.TextParent)) {
+		p.errorAt(n.Span(), fmt.Sprintf(msgReservedClassName, quoted(text), role))
 	}
 }
 
-func (p *parser) reservedClassName(span ast.Span, role string) {
-	if text := span.Text(p.src); token.EqualFoldASCII(text, token.TextSelf) || token.EqualFoldASCII(text, token.TextParent) {
-		p.errorAt(span, fmt.Sprintf(msgReservedClassName, quoted(text), role))
+func (p *parser) declaredClassName(name ast.Identifier, role string) {
+	if text := name.Span().Text(p.src); token.IsReservedClassName(text, p.version) {
+		p.errorAt(name.Span(), fmt.Sprintf(msgReservedClassName, quoted(text), role))
 	}
 }
 
@@ -409,7 +464,7 @@ func (p *parser) anonymousClass() ast.ClassDecl {
 func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.InterfaceDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
-	p.reservedClassName(d.Name.Span(), roleInterface)
+	p.declaredClassName(d.Name, roleInterface)
 	if p.accept(token.Extends) {
 		d.Extends = p.declaredNames(roleInterface)
 	}
@@ -417,6 +472,7 @@ func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.A
 	if p.version >= token.PHP80 {
 		p.staticMagicMethods(d.Members)
 	}
+	p.classMembers(d.Members, hooksMayBeAbstract)
 	d.Span = p.span(start)
 	return p.b.AddInterfaceDecl(d).Stmt()
 }
@@ -424,9 +480,10 @@ func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.A
 func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.TraitDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
-	p.reservedClassName(d.Name.Span(), roleTrait)
+	p.declaredClassName(d.Name, roleTrait)
 	d.Members = p.members()
 	p.staticMagicMethods(d.Members)
+	p.classMembers(d.Members, hooksNeedBodies)
 	d.Span = p.span(start)
 	return p.b.AddTraitDecl(d).Stmt()
 }
@@ -434,7 +491,7 @@ func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 func (p *parser) enumDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.EnumDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
-	p.reservedClassName(d.Name.Span(), roleEnum)
+	p.declaredClassName(d.Name, roleEnum)
 	if p.accept(token.Colon) {
 		d.BackingType = p.typeDecl()
 	}
@@ -625,8 +682,11 @@ func (p *parser) hook() ast.PropertyHook {
 	if p.peek() == token.LeftParen {
 		paramsStart := p.start()
 		d.Params = p.params()
-		if p.isHook(d.Name, token.TextHookGet) {
+		switch {
+		case p.isHook(d.Name, token.TextHookGet):
 			p.errorAt(p.span(paramsStart), msgGetHookParams)
+		case p.isHook(d.Name, token.TextHookSet) && d.Params.Len() != 1:
+			p.errorAt(p.span(paramsStart), msgSetHookParams)
 		}
 	}
 	if !d.Name.IsNil() && !p.isHook(d.Name, token.TextHookGet) && !p.isHook(d.Name, token.TextHookSet) {
@@ -651,7 +711,7 @@ func (p *parser) isHook(name ast.Identifier, hook string) bool {
 
 func (p *parser) traitUse(start uint32, doc ast.Span) ast.Member {
 	p.next()
-	d := ast.TraitUseData{Doc: doc, Traits: p.names()}
+	d := ast.TraitUseData{Doc: doc, Traits: p.classNames()}
 	if p.accept(token.LeftBrace) {
 		adaptations := ast.StartNodes[ast.TraitAdaptation](p.b)
 		for p.peek() != token.RightBrace && p.peek() != eof {
@@ -673,12 +733,13 @@ func (p *parser) adaptation() ast.TraitAdaptation {
 	var d ast.TraitAdaptationData
 	if n := p.nameTokens(); n > 0 && p.peekAt(n) == token.DoubleColon {
 		d.Trait = p.name()
+		p.classReferenceName(d.Trait)
 		p.next()
 	}
 	d.Method = p.memberName()
 	switch {
 	case p.accept(token.InsteadOf):
-		d.InsteadOf = p.names()
+		d.InsteadOf = p.classNames()
 	case p.expect(token.As):
 		if k := p.peek(); isModifier(k) && k != token.Var {
 			d.Modifier = p.modifier()
@@ -691,4 +752,54 @@ func (p *parser) adaptation() ast.TraitAdaptation {
 	p.expect(token.Semicolon)
 	d.Span = p.span(start)
 	return p.b.AddTraitAdaptation(d)
+}
+
+func (p *parser) classNames() ast.Nodes[ast.Name] {
+	names := p.names()
+	for _, n := range names.All() {
+		p.classReferenceName(n)
+	}
+	return names
+}
+
+type memberScope uint8
+
+const (
+	hooksNeedBodies memberScope = iota
+	hooksMayBeAbstract
+)
+
+func (p *parser) classMembers(members ast.Nodes[ast.Member], bodies memberScope) {
+	for _, m := range members.All() {
+		switch m.Kind() {
+		case ast.KindEnumCase:
+			p.errorAt(m.Span(), msgCaseOutsideEnum)
+		case ast.KindProperty:
+			prop := ast.Narrow[ast.Property](m)
+			if bodies == hooksNeedBodies && !hasAbstract(prop.Modifiers()) {
+				p.hookBodies(prop.Hooks())
+			}
+		case ast.KindMethod:
+			for _, param := range ast.Narrow[ast.Method](m).Params().All() {
+				p.hookBodies(param.Hooks())
+			}
+		}
+	}
+}
+
+func (p *parser) hookBodies(hooks ast.Nodes[ast.PropertyHook]) {
+	for _, h := range hooks.All() {
+		if h.Body().IsNil() && !h.Name().IsNil() {
+			p.errorAt(h.Name().Span(), msgHookWithoutBody)
+		}
+	}
+}
+
+func hasAbstract(mods ast.Nodes[ast.Modifier]) bool {
+	for _, m := range mods.All() {
+		if m.Token() == token.Abstract {
+			return true
+		}
+	}
+	return false
 }

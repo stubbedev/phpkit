@@ -3,6 +3,8 @@
 const ABSPATH = '/';
 /** @var string */
 const WP_CONTENT_DIR = sprintf('%swp-content', ABSPATH);
+/** @var string */
+const WP_PLUGIN_DIR = sprintf('%s/plugins', WP_CONTENT_DIR);
 /** @var bool */
 const WP_DEBUG = true;
 const MINUTE_IN_SECONDS = 60;

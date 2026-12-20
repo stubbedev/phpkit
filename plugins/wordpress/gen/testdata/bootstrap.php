@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 define('ABSPATH', '/');
 define('WP_CONTENT_DIR', sprintf('%swp-content', ABSPATH));
+define('WP_PLUGIN_DIR', sprintf('%s/plugins', WP_CONTENT_DIR));
 define('WP_DEBUG', true);
 define('MINUTE_IN_SECONDS', 60);
 define('HOUR_IN_SECONDS', 60 * MINUTE_IN_SECONDS);

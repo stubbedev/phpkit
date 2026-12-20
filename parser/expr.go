@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -218,7 +219,26 @@ func (p *parser) ternary(cond ast.Expr, start uint32) ast.Expr {
 		p.expect(token.Colon)
 	}
 	els := p.exprBP(bpTernary + 1)
+	if shape, nested := nestedTernary(cond, then); nested && p.version >= token.PHP80 {
+		p.errorAt(p.span(start), fmt.Sprintf(msgNestedTernary, shape))
+	}
 	return p.b.AddTernary(ast.TernaryData{Cond: cond, Then: then, Else: els, Span: p.span(start)}).Expr()
+}
+
+func nestedTernary(cond, then ast.Expr) (string, bool) {
+	inner, ok := ast.As[ast.Ternary](cond)
+	if !ok || cond.Parenthesized() {
+		return token.TextNone, false
+	}
+	switch innerShort, outerShort := inner.Then().IsNil(), then.IsNil(); {
+	case !innerShort && !outerShort:
+		return ternaryNested, true
+	case !innerShort:
+		return ternaryShortOuter, true
+	case !outerShort:
+		return ternaryShortInner, true
+	}
+	return token.TextNone, false
 }
 
 func (p *parser) assignment(target ast.Expr, start uint32) ast.Expr {
@@ -579,6 +599,9 @@ func (p *parser) memberAccessName() ast.Expr {
 
 func (p *parser) staticMember(class ast.Expr, start uint32) ast.Expr {
 	nameStart := p.start()
+	if fetch, ok := ast.As[ast.ConstFetch](class); ok && p.peek() != token.Class {
+		p.classReferenceName(fetch.Name())
+	}
 	if p.keywordStartsNextStatement() || p.classStartsNextStatement() {
 		return p.missingClassMember(class, start, nameStart)
 	}
@@ -703,7 +726,7 @@ func (p *parser) args() ast.ArgList {
 	start := p.start()
 	p.expect(token.LeftParen)
 	args := ast.StartNodes[ast.Arg](p.b)
-	rest := false
+	rest, named, unpacked := false, false, false
 	for p.peek() != token.RightParen && p.peek() != eof {
 		if p.peek() == token.Ellipsis && p.peekAt(1) == token.RightParen {
 			restStart := p.start()
@@ -716,7 +739,20 @@ func (p *parser) args() ast.ArgList {
 			rest = true
 			break
 		}
-		args.Add(p.arg())
+		arg := p.arg()
+		switch {
+		case !arg.Name().IsNil():
+			if unpacked && p.version < token.PHP81 {
+				p.errorAt(arg.Span(), msgNamedAfterUnpack)
+			}
+			named = true
+		case arg.Unpack():
+			if named {
+				p.errorAt(arg.Span(), msgUnpackAfterNamed)
+			}
+			unpacked = true
+		}
+		args.Add(arg)
 		if !p.accept(token.Comma) {
 			break
 		}
@@ -905,6 +941,7 @@ func (p *parser) classReference() ast.Expr {
 	switch k := p.peek(); {
 	case p.nameTokens() > 0:
 		e = p.constFetch(start)
+		p.classReferenceName(ast.Narrow[ast.ConstFetch](e).Name())
 	case k == token.Static:
 		p.next()
 		e = p.keywordFetch(start, token.Static)

@@ -9,3 +9,6 @@
 "<?php namespace Foo \\ Bar;" 7.4 7.4
 "<?php /* never closed" 7.4 7.4
 "<?php interface I { static function __construct(); }" 7.4 7.4
+"<?php class mixed {} function f(): \\mixed {}" 7.4 7.4
+"<?php class never {} function f(): \\never {}" 7.4 8.0
+"<?php $a ? 1 : 2 ?: 3; $a ?: 1 ? 2 : 3;" 7.4 7.4
