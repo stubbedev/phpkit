@@ -2,7 +2,7 @@
 "class" class App\User src/User.php
 "class folded" class \app\USER src/User.php
 "misplaced class" class App\Other src/Misplaced.php
-"duplicate class" class Dup none
+"duplicate class" class Dup lib/two.php
 "conditional class" class Cond lib/conditional.php
 "alias" class UserAlias src/User.php
 "alias of alias" class UserAlias2 src/User.php

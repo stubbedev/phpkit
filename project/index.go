@@ -3,6 +3,7 @@ package project
 import (
 	"hash/maphash"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -168,15 +169,23 @@ func unguarded[S flagged](s S) bool { return s.Flags()&symbols.Guarded == 0 }
 type located interface{ Span() ast.Span }
 
 type policy[S located] struct {
-	autoloaded    func() (string, bool)
-	unconditional func(S) bool
+	autoloaded func() (string, bool)
+	undecided  func([]Decl[S]) (Decl[S], bool)
 }
 
 var (
-	aliasPolicy    = policy[symbols.AliasSymbol]{notAutoloaded, alwaysRuns[symbols.AliasSymbol]}
-	functionPolicy = policy[symbols.FunctionSymbol]{notAutoloaded, unguarded[symbols.FunctionSymbol]}
-	constantPolicy = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol]}
+	aliasPolicy    = policy[symbols.AliasSymbol]{notAutoloaded, onlyWhere(alwaysRuns[symbols.AliasSymbol])}
+	functionPolicy = policy[symbols.FunctionSymbol]{notAutoloaded, onlyWhere(unguarded[symbols.FunctionSymbol])}
+	constantPolicy = policy[symbols.ConstantSymbol]{notAutoloaded, onlyWhere(unguarded[symbols.ConstantSymbol])}
 )
+
+func onlyWhere[S any](keep func(S) bool) func([]Decl[S]) (Decl[S], bool) {
+	return func(decls []Decl[S]) (Decl[S], bool) { return only(decls, keep) }
+}
+
+func lastPath[S any](decls []Decl[S]) (Decl[S], bool) {
+	return slices.MaxFunc(decls, func(a, b Decl[S]) int { return strings.Compare(a.Path, b.Path) }), true
+}
 
 type precedence struct {
 	loadOrder map[string]int
@@ -241,7 +250,7 @@ func choose[S located](decls []Decl[S], p policy[S], order precedence) (Decl[S],
 			return d, true
 		}
 	}
-	return only(decls, p.unconditional)
+	return p.undecided(decls)
 }
 
 const lookupBuffer = 8
@@ -265,7 +274,7 @@ func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymb
 	var classes [lookupBuffer]Decl[symbols.ClassSymbol]
 	if decls := x.declarations().classes.appendMatches(classes[:0], x.files, name); len(decls) > 0 {
 		autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
-		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, unguarded[symbols.ClassSymbol]}, x.precedence())
+		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, lastPath[symbols.ClassSymbol]}, x.precedence())
 	}
 	if d, ok := x.aliased(name, seen); ok {
 		return d, true
