@@ -295,6 +295,9 @@ func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) t
 }
 
 func (a *Analyzer) expectedParams(d declared, i int, name string, args []argument) []types.Type {
+	if params, ok := a.extendedParams(d, i, args); ok {
+		return params
+	}
 	if !d.ok {
 		return nil
 	}
@@ -361,24 +364,36 @@ func (a *Analyzer) closureThisOf(d declared, i int) types.Type {
 }
 
 func (a *Analyzer) extendedThis(d declared, i int, prior []argument) (types.Type, bool) {
-	h := &a.hooks
-	if !h.closures.hooked(d.kind) || d.kind != FunctionCall && d.class == (codex.Class{}) {
-		return types.Type{}, false
+	return extendedClosure(a, &a.hooks.closures, &a.hooks.bound, d, prior, func(e ClosureThisExtension, c Call) (types.Type, bool) {
+		return e.ClosureThis(c, i)
+	})
+}
+
+func (a *Analyzer) extendedParams(d declared, i int, prior []argument) ([]types.Type, bool) {
+	return extendedClosure(a, &a.hooks.closureParams, &a.hooks.typing, d, prior, func(e ClosureParamsExtension, c Call) ([]types.Type, bool) {
+		return e.ClosureParams(c, i)
+	})
+}
+
+func extendedClosure[E Targeted, R any](a *Analyzer, t *targets[E], buf *[]E, d declared, prior []argument, ask func(E, Call) (R, bool)) (R, bool) {
+	var none R
+	if !t.hooked(d.kind) || d.kind != FunctionCall && d.class == (codex.Class{}) {
+		return none, false
 	}
-	hooked := len(h.bound)
-	defer func() { h.bound = h.bound[:hooked] }()
-	h.bound = h.closures.appendCalled(h.bound, d.kind, d.class, h.lowered(d.name))
-	if len(h.bound) == hooked {
-		return types.Type{}, false
+	hooked := len(*buf)
+	defer func() { *buf = (*buf)[:hooked] }()
+	*buf = t.appendCalled(*buf, d.kind, d.class, a.hooks.lowered(d.name))
+	if len(*buf) == hooked {
+		return none, false
 	}
 	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: d.receiver}, prior, d.at)
 	defer a.dropCall(c)
-	for _, e := range h.bound[hooked:] {
-		if t, ok := e.ClosureThis(c, i); ok {
-			return t, true
+	for _, e := range (*buf)[hooked:] {
+		if r, ok := ask(e, c); ok {
+			return r, true
 		}
 	}
-	return types.Type{}, false
+	return none, false
 }
 
 func (a *Analyzer) reference(v ast.Variable, name string, s *scope) types.Type {

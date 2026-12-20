@@ -148,6 +148,11 @@ type ClosureThisExtension interface {
 	ClosureThis(c Call, arg int) (types.Type, bool)
 }
 
+type ClosureParamsExtension interface {
+	Targeted
+	ClosureParams(c Call, arg int) ([]types.Type, bool)
+}
+
 type MemberAccess struct {
 	Class    codex.Class
 	Receiver types.Type
@@ -198,6 +203,7 @@ type Extensions struct {
 	ParameterOuts []ParameterOutExtension
 	Specifiers    []TypeSpecifyingExtension
 	ClosureThis   []ClosureThisExtension
+	ClosureParams []ClosureParamsExtension
 	SelfOuts      []SelfOutExtension
 	Methods       []MethodsExtension
 	Properties    []PropertiesExtension
@@ -216,6 +222,7 @@ func Join(sets ...Extensions) Extensions {
 		out.ParameterOuts = append(out.ParameterOuts, s.ParameterOuts...)
 		out.Specifiers = append(out.Specifiers, s.Specifiers...)
 		out.ClosureThis = append(out.ClosureThis, s.ClosureThis...)
+		out.ClosureParams = append(out.ClosureParams, s.ClosureParams...)
 		out.SelfOuts = append(out.SelfOuts, s.SelfOuts...)
 		out.Methods = append(out.Methods, s.Methods...)
 		out.Properties = append(out.Properties, s.Properties...)
@@ -301,6 +308,7 @@ type hooks struct {
 	specifiers    targets[TypeSpecifyingExtension]
 	guards        targets[GuardingExtension]
 	closures      targets[ClosureThisExtension]
+	closureParams targets[ClosureParamsExtension]
 	selfOuts      targets[SelfOutExtension]
 	checks        targets[numbered]
 	methods       []MethodsExtension
@@ -315,6 +323,7 @@ type hooks struct {
 	noted         []TypeSpecifyingExtension
 	guarding      []GuardingExtension
 	bound         []ClosureThisExtension
+	typing        []ClosureParamsExtension
 	outs          []SelfOutExtension
 	checking      []numbered
 	ran           []int
@@ -330,6 +339,7 @@ func newHooks(e Extensions) hooks {
 	}
 	return hooks{
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
+		closureParams: prepare(e.ClosureParams),
 		selfOuts: prepare(e.SelfOuts), checks: prepare(checks),
 		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,
 		declarations: e.Declarations,

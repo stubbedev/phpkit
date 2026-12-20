@@ -282,3 +282,15 @@ function sortedByLength(array $names): void
         return $compared;
     });
 }
+
+/** @param array<int, string> $names */
+function callbackParameters(array $names): void
+{
+    $kept = array_filter($names, fn ($name) => $name !== '');
+    $byKey = array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY);
+    $byBoth = array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH);
+    $found = array_find($names, fn ($name, $position) => $position > strlen($name));
+    array_walk($names, function ($name, $position, $prefix): void {
+        $labelled = $prefix . $position . $name;
+    }, '#');
+}

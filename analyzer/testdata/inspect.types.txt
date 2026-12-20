@@ -704,6 +704,58 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
         return $compared;
     }) => true
 280:5 scope $names: list<string>
+289:26 $names => array<int, string>
+289:48 $name => string
+289:58 '' => ''
+289:48 $name !== '' => bool
+289:34 fn ($name) => $name !== '' => Closure(string $name): bool
+289:13 array_filter($names, fn ($name) => $name !== '') => array<int, string>
+289:5 $kept = array_filter($names, fn ($name) => $name !== '') => array<int, string>
+289:5 scope $names: array<int, string>
+290:27 $names => array<int, string>
+290:53 $position => int
+290:65 0 => 0
+290:53 $position > 0 => bool
+290:35 fn ($position) => $position > 0 => Closure(int $position): bool
+290:68 ARRAY_FILTER_USE_KEY => 2
+290:14 array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
+290:5 $byKey = array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
+290:5 scope $names: array<int, string>, $kept: array<int, string>
+291:28 $names => array<int, string>
+291:61 $position => int
+291:80 $name => string
+291:73 strlen($name) => int<0, max>
+291:61 $position > strlen($name) => bool
+291:36 fn ($name, $position) => $position > strlen($name) => Closure(string $name, int $position): bool
+291:88 ARRAY_FILTER_USE_BOTH => 1
+291:15 array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
+291:5 $byBoth = array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
+291:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>
+292:25 $names => array<int, string>
+292:58 $position => int
+292:77 $name => string
+292:70 strlen($name) => int<0, max>
+292:58 $position > strlen($name) => bool
+292:33 fn ($name, $position) => $position > strlen($name) => Closure(string $name, int $position): bool
+292:14 array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
+292:5 $found = array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
+292:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>
+293:16 $names => array<int, string>
+294:21 $prefix => '#'
+294:31 $position => int
+294:21 $prefix . $position => non-empty-string
+294:43 $name => string
+294:21 $prefix . $position . $name => string
+294:9 $labelled = $prefix . $position . $name => string
+294:9 scope $name: string, $position: int, $prefix: '#'
+293:24 function ($name, $position, $prefix): void {
+        $labelled = $prefix . $position . $name;
+    } => Closure(string $name, int $position, '#' $prefix): void
+295:8 '#' => '#'
+293:5 array_walk($names, function ($name, $position, $prefix): void {
+        $labelled = $prefix . $position . $name;
+    }, '#') => true
+293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
