@@ -328,6 +328,18 @@ function trait_exists(string $trait, bool $autoload = true): bool {}
 /** @phpstan-assert-if-true class-string $enum */
 function enum_exists(string $enum, bool $autoload = true): bool {}
 
+class DateTime implements DateTimeInterface
+{
+    /** @return static */
+    public static function createFromInterface(DateTimeInterface $object): DateTime {}
+}
+
+class DateTimeImmutable implements DateTimeInterface
+{
+    /** @return static */
+    public static function createFromInterface(DateTimeInterface $object): DateTimeImmutable {}
+}
+
 class ReflectionClass implements Reflector, Stringable
 {
     /**

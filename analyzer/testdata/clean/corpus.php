@@ -379,3 +379,11 @@ class HostMatcher
         return $this->matchHost ? $lowered . '.' . $path : $path;
     }
 }
+
+class Moment extends \DateTime
+{
+    public static function fromInterface(\DateTimeInterface $date): static
+    {
+        return static::createFromInterface($date);
+    }
+}
