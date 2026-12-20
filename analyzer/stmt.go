@@ -314,7 +314,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true
-	if a.fn.returns.IsNil() || !a.reports(returnCodes) || a.generator() {
+	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() {
 		return
 	}
 	declared := a.declaredReturn()
@@ -339,7 +339,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 }
 
 func (a *Analyzer) emptyReturn(r ast.Return) {
-	if a.fn.returns.IsNil() || a.generator() {
+	if a.fn.returns.IsNil() || !a.checksReturns() {
 		return
 	}
 	declared := a.declaredReturn()

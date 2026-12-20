@@ -91,6 +91,7 @@ type function struct {
 	returns   types.Type
 	declared  types.Type
 	body      ast.Block
+	closure   bool
 	generator generator
 	exits     int
 	exit      *scope
@@ -101,6 +102,7 @@ type generator uint8
 const (
 	generatorUnknown generator = iota
 	generatorNo
+	generatorNested
 	generatorYes
 )
 
@@ -467,14 +469,26 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	a.fn = outer
 }
 
-func (a *Analyzer) generator() bool {
+func (a *Analyzer) generator() bool { return a.generatorKind() == generatorYes }
+
+func (a *Analyzer) checksReturns() bool {
+	switch a.generatorKind() {
+	case generatorNo:
+		return true
+	case generatorNested:
+		return a.fn.closure
+	}
+	return false
+}
+
+func (a *Analyzer) generatorKind() generator {
 	if a.fn.generator == generatorUnknown {
 		a.fn.generator = generatorNo
-		if mayYield(a.fn.body.Span().Text(a.src.Text)) && generates(a.fn.body.Node()) {
-			a.fn.generator = generatorYes
+		if mayYield(a.fn.body.Span().Text(a.src.Text)) {
+			a.fn.generator = generates(a.fn.body.Node())
 		}
 	}
-	return a.fn.generator == generatorYes
+	return a.fn.generator
 }
 
 func mayYield(text string) bool {
@@ -487,16 +501,30 @@ func mayYield(text string) bool {
 	return false
 }
 
-func generates(n ast.Node) bool {
+func generates(n ast.Node) generator {
+	if yields(n, func(c ast.Node) bool {
+		switch c.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+			return c.ID() == n.ID()
+		}
+		return !isDeclaration(c)
+	}) {
+		return generatorYes
+	}
+	if yields(n, func(ast.Node) bool { return true }) {
+		return generatorNested
+	}
+	return generatorNo
+}
+
+func yields(n ast.Node, enters func(ast.Node) bool) bool {
 	found := false
 	ast.Walk(n, func(c ast.Node) bool {
 		switch c.Kind() {
 		case ast.KindYield, ast.KindYieldFrom:
 			found = true
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-			return c.ID() == n.ID()
 		}
-		return !found && !isDeclaration(c)
+		return !found && enters(c)
 	})
 	return found
 }

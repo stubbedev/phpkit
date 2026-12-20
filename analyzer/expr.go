@@ -984,7 +984,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	params := a.signature(c.Params(), inner)
 	returns := a.native(c.ReturnType())
 	f := a.fn
-	f.returns, f.subject = returns, subject{name: token.TextFunction}
+	f.returns, f.subject, f.closure = returns, subject{name: token.TextFunction}, true
 	a.body(f, c.Body(), inner)
 	end := make([]types.Type, len(cl.refs))
 	for i, ref := range cl.refs {
