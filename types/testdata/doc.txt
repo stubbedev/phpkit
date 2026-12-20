@@ -38,6 +38,9 @@ Closure Closure
 pure-callable pure-callable
 class-string class-string
 class-string<Foo> class-string<Foo>
+class-string<*> class-string<mixed>
+"array<*>" array<mixed>
+"list<covariant int>" list<int>
 interface-string interface-string
 Foo::class Foo::class
 Foo::BAR Foo::BAR

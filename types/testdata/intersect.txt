@@ -46,6 +46,8 @@ non-empty-list<int> list<int|string> non-empty-list<int>
 "array{a: int, b?: string}" "array<string, int>" "array{a: int}"
 "array{a: int}" "array<int, int>" never
 class-string<Base> class-string<Child> class-string<Child>
+class-string<mixed> class-string class-string
+class-string<mixed> class-string<Child> class-string<Child>
 callable string callable-string
 callable numeric-string never
 numeric-string callable-string never

@@ -19,6 +19,8 @@ scalar int|bool|string yes
 string Foo::class yes
 class-string<Base> Child::class yes
 class-string<Child> Base::class no
+class-string<mixed> class-string yes
+class-string<Base> class-string no
 Base Child yes
 Child Base no
 object Child yes

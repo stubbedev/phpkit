@@ -407,7 +407,7 @@ func (c *Checker) inClassString(y, x Type) bool {
 			return false
 		}
 		of := y.Of()
-		return of.IsNil() || !x.Of().IsNil() && c.contains(of, x.Of())
+		return of.IsNil() || isMixed(of) || !x.Of().IsNil() && c.contains(of, x.Of())
 	}
 	return false
 }

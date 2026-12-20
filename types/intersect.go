@@ -41,6 +41,8 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 
 func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 	switch {
+	case x.Kind() == KindClassString && y.Kind() == KindClassString:
+		return c.intersectClassStrings(dst, x, y)
 	case c.contains(y, x):
 		return dst.Import(x)
 	case c.contains(x, y):
@@ -111,8 +113,6 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		return dst.flaggedString(y.StringFlags() | CallableString), true
 	case xk == KindCallable && yk == KindNamed && strings.EqualFold(y.Class(), token.TextClosure):
 		return dst.Import(y), true
-	case xk == KindClassString && yk == KindClassString:
-		return c.intersectClassStrings(dst, x, y), true
 	case xk == KindNamed && yk == KindNamed:
 		return c.intersectNamed(dst, x, y)
 	case listLike.has(xk) && listLike.has(yk):
@@ -170,11 +170,18 @@ func (c *Checker) intersectClassStrings(dst *Arena, x, y Type) Type {
 	case y.Filter() != AnyClass && y.Filter() != filter:
 		return dst.Never()
 	}
-	of := c.intersect(dst, x.Of(), y.Of())
+	of := c.intersect(dst, constrainingOf(x), constrainingOf(y))
 	if of.Kind() == KindNever {
 		return of
 	}
 	return dst.ClassString(filter, of)
+}
+
+func constrainingOf(classString Type) Type {
+	if of := classString.Of(); !isMixed(of) {
+		return of
+	}
+	return Type{}
 }
 
 func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {

@@ -327,7 +327,21 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 	if len(args) < spec.min || len(args) > spec.max {
 		return Type{}, fmt.Errorf(errArguments, word, spec.min, spec.max, len(args))
 	}
+	for i, arg := range args {
+		args[i] = r.unprojected(arg)
+	}
 	return spec.build(r.a, args), nil
+}
+
+func (r *docReader) unprojected(arg Type) Type {
+	_, inner, projected := arg.Projection()
+	switch {
+	case !projected:
+		return arg
+	case inner.IsNil():
+		return r.a.ExplicitMixed()
+	}
+	return inner
 }
 
 func firstElem(t phpdoc.Type) phpdoc.Type {
