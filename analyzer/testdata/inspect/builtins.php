@@ -265,3 +265,11 @@ function splitLimits(string $subject, ?int $nullable, int $limit): void
     $unlimited = preg_split('/,/', $subject, $nullable);
     $limited = preg_split('/,/', $subject, $limit);
 }
+
+function writtenReferences(\PDOStatement $statement, string $id, string $file): void
+{
+    $statement->bindParam(':id', $id);
+    $bound = $id;
+    getimagesize($file, $info);
+    $imageInfo = $info;
+}

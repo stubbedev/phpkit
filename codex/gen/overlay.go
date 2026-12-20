@@ -233,18 +233,21 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, head str
 	if entry.pure {
 		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagPure.String()})
 	}
+	baseParams := slices.Collect(m.Params())
 	fmParams := make([]param, len(entry.params))
 	for i, p := range entry.params {
 		fmParams[i] = param{name: p.name, variadic: p.variadic}
 	}
 	for i, at := range match(fmParams, c.params) {
 		p := entry.params[i]
-		r, name := roleParam, phpdoc.TagParam.String()
-		if p.out {
-			r, name = roleOut, phpdoc.TagParamOut.String()
-		}
-		if at >= 0 && p.typ != token.TextNone && !c.has(r, at) {
-			c.tags = append(c.tags, tag{role: r, index: at, name: name, text: qualifyGlobal(p.typ)})
+		switch {
+		case at < 0:
+		case p.writeOnly:
+			if !c.has(roleOut, at) && baseParams[at].Out().IsNil() {
+				c.tags = append(c.tags, tag{role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
+			}
+		case p.typ != token.TextNone && !c.has(roleParam, at):
+			c.tags = append(c.tags, tag{role: roleParam, index: at, name: phpdoc.TagParam.String(), text: qualifyGlobal(p.typ)})
 		}
 	}
 	if benevolent(entry.returns) {

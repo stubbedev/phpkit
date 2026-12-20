@@ -670,6 +670,21 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 266:16 preg_split('/,/', $subject, $limit) => false|list<string>
 266:5 $limited = preg_split('/,/', $subject, $limit) => false|list<string>
 266:5 scope $subject: string, $nullable: int|null, $limit: int, $unlimited: mixed
+271:5 $statement => PDOStatement
+271:27 ':id' => ':id'
+271:34 $id => string
+271:5 $statement->bindParam(':id', $id) => bool
+271:5 scope $statement: PDOStatement, $id: string, $file: string
+272:14 $id => mixed
+272:5 $bound = $id => mixed
+272:5 scope $statement: PDOStatement, $id: mixed, $file: string
+273:18 $file => string
+273:25 $info => mixed
+273:5 getimagesize($file, $info) => false|array{0: int<0, max>, 1: int<0, max>, 2: int, 3: string, mime: string, channels?: int, bits?: int}
+273:5 scope $statement: PDOStatement, $id: mixed, $file: string, $bound: mixed
+274:18 $info => mixed
+274:5 $imageInfo = $info => mixed
+274:5 scope $statement: PDOStatement, $id: mixed, $file: string, $bound: mixed, $info: mixed
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

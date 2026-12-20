@@ -212,6 +212,7 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordNoReturn:                (*Arena).Never,
 	phpdoc.KeywordNoreturn:                (*Arena).Never,
 	token.TextMixed:                       func(a *Arena) Type { return a.ExplicitMixed() },
+	phpdoc.KeywordImplicitMixed:           func(a *Arena) Type { return a.Mixed(MixedAny) },
 	phpdoc.KeywordNonEmptyMixed:           mixedOf(MixedTruthy),
 	phpdoc.KeywordEmpty:                   mixedOf(MixedFalsy),
 	token.TextObject:                      (*Arena).Object,

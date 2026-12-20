@@ -39,11 +39,11 @@ const (
 var errNoReturn = errors.New(msgNoReturn)
 
 type mapParam struct {
-	name     string
-	typ      string
-	byRef    bool
-	out      bool
-	variadic bool
+	name      string
+	typ       string
+	byRef     bool
+	writeOnly bool
+	variadic  bool
 }
 
 type mapEntry struct {
@@ -227,7 +227,7 @@ func readMapParam(name, typ string) mapParam {
 	name, p.byRef = strings.CutPrefix(name, string(rune(token.CharAmpersand)))
 	name, p.variadic = strings.CutPrefix(name, token.TextEllipsis)
 	if p.byRef {
-		name, p.out = strings.CutPrefix(name, writeOnlyPrefix)
+		name, p.writeOnly = strings.CutPrefix(name, writeOnlyPrefix)
 		name = strings.TrimPrefix(strings.TrimPrefix(name, readWritePrefix), readOnlyPrefix)
 	}
 	p.name = name
