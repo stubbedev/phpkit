@@ -240,33 +240,52 @@ func shapeEntry(shape, key types.Type) (types.Type, bool) {
 }
 
 func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
-	if isUnknown(l) || isUnknown(r) || l.Kind() == types.KindNever || r.Kind() == types.KindNever || !a.enabled.has(InvalidOperand) {
+	if l.IsNil() || r.IsNil() || l.Kind() == types.KindNever || r.Kind() == types.KindNever || !a.enabled.has(InvalidOperand) {
 		return
 	}
+	mixed := a.checkedMixed(l) || a.checkedMixed(r)
+	if !mixed && (isUnknown(l) || isUnknown(r)) {
+		return
+	}
+	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
 	switch op {
 	case token.Dot:
+		if mixed {
+			a.report(invalid)
+			return
+		}
 		l, r = a.toCheck(l, a.stringable), a.toCheck(r, a.stringable)
 		if a.strict&StrictMaybes != 0 && (a.anyOf(l, isArray) || a.anyOf(r, isArray)) || !a.anyOf(l, a.stringable) || !a.anyOf(r, a.stringable) {
-			a.report(Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}})
+			invalid.types = [2]types.Type{l, r}
+			a.report(invalid)
 		}
 		return
 	case token.Plus:
-		if a.allOf(l, isArray) && a.allOf(r, isArray) {
+		if !mixed && a.allOf(l, isArray) && a.allOf(r, isArray) {
 			return
 		}
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
-		if a.anyOf(l, isString) && a.anyOf(r, isString) {
+		if !mixed && a.anyOf(l, isString) && a.anyOf(r, isString) {
 			return
 		}
 	case token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
 	default:
 		return
 	}
+	if mixed {
+		a.report(invalid)
+		return
+	}
 	l, r = a.toCheck(l, a.arithmeticOperand), a.toCheck(r, a.arithmeticOperand)
 	if a.anyOf(l, a.arithmeticOperand) && a.anyOf(r, a.arithmeticOperand) {
 		return
 	}
-	a.report(Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}})
+	invalid.types = [2]types.Type{l, r}
+	a.report(invalid)
+}
+
+func (a *Analyzer) checkedMixed(t types.Type) bool {
+	return isUnknown(t) && !a.uncheckedMixed(t)
 }
 
 func (a *Analyzer) arithmeticOperand(atom types.Type) bool {

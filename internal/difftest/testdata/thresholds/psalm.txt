@@ -169,7 +169,7 @@ recall InvalidOperand 0.000
 recall PossiblyInvalidOperand 0.000
 recall PossiblyNullOperand 0.000
 recall PossiblyFalseOperand 0.000
-recall MixedOperand 0.000
+recall MixedOperand 0.880
 recall MismatchingDocblockParamType 0.000
 recall MismatchingDocblockReturnType 0.000
 recall InvalidEnumCaseValue 0.000
@@ -194,4 +194,4 @@ recall MixedFunctionCall 0.000
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.263
+recall all 0.321

@@ -79,6 +79,7 @@ const (
 	idOffsetNotFound              = "offsetAccess.notFound"
 	idOffsetNonAccessible         = "offsetAccess.nonOffsetAccessible"
 	idBinaryOpInvalid             = "binaryOp.invalid"
+	idAssignOpInvalid             = "assignOp.invalid"
 	idEchoNonString               = "echo.nonString"
 	idCastString                  = "cast.string"
 	idEncapsedStringPart          = "encapsedStringPart.nonString"
@@ -243,6 +244,7 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetNotFound, []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}},
 	{idOffsetNonAccessible, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{idBinaryOpInvalid, []Code{InvalidOperand}},
+	{idAssignOpInvalid, []Code{InvalidOperand}},
 	{idEchoNonString, []Code{ArrayToStringConversion}},
 	{idCastString, []Code{ArrayToStringConversion}},
 	{idEncapsedStringPart, []Code{ArrayToStringConversion}},

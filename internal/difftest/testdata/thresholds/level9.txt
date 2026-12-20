@@ -171,7 +171,8 @@ recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.454
 recall offsetAccess.nonOffsetAccessible 0.683
-recall binaryOp.invalid 0.027
+recall binaryOp.invalid 0.837
+recall assignOp.invalid 0.666
 recall echo.nonString 0.000
 recall cast.string 0.250
 recall encapsedStringPart.nonString 0.052
@@ -239,4 +240,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.900
+recall all 0.907

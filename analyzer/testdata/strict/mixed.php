@@ -237,3 +237,10 @@ function iteratedMixed(mixed $groups): int
     }
     return $width;
 }
+
+function joinedMixed(mixed $value, string $text): string
+{
+    $text .= '?' . $value;
+    $value .= 'x';
+    return $text;
+}
