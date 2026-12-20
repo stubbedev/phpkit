@@ -50,7 +50,7 @@ func (a *Analyzer) inheritsGeneric(decl codex.ClassLike, name string, head ast.S
 }
 
 func (a *Analyzer) memberGenerics(k codex.Class, m codex.Member, at ast.Span) {
-	if !a.enabled.has(MissingTemplateParameter) {
+	if !a.enabled.has(MissingTypeArguments) {
 		return
 	}
 	switch m.Kind() {
@@ -75,7 +75,7 @@ func (a *Analyzer) memberGenerics(k codex.Class, m codex.Member, at ast.Span) {
 }
 
 func (a *Analyzer) functionGenerics(fn codex.Member) {
-	if a.enabled.has(MissingTemplateParameter) {
+	if a.enabled.has(MissingTypeArguments) {
 		a.signatureGenerics(fn, memberHead(fn))
 	}
 	a.knownClasses(fn, memberHead(fn))
@@ -98,7 +98,7 @@ func (a *Analyzer) typeGenerics(t types.Type, where subject, at ast.Span) {
 	a.typeBuf = a.bareGenerics(t, a.typeBuf)
 	for i, g := range a.typeBuf[mark:] {
 		if !seenClass(a.typeBuf[mark:mark+i], g.Class()) {
-			a.report(Issue{Code: MissingTemplateParameter, Span: at, subject: where, name: g.Class()})
+			a.report(Issue{Code: MissingTypeArguments, Span: at, subject: where, name: g.Class()})
 		}
 	}
 }

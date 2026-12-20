@@ -73,6 +73,7 @@ const (
 	MismatchingDocblockReturnType
 	InvalidEnumCaseValue
 	MissingTemplateParameter
+	MissingTypeArguments
 	MissingIterableValueType
 	MissingParameterType
 	MissingReturnType
@@ -178,6 +179,7 @@ const (
 	codeMismatchingDocblockReturnType          = "mismatching-docblock-return-type"
 	codeInvalidEnumCaseValue                   = "invalid-enum-case-value"
 	codeMissingTemplateParameter               = "missing-template-parameter"
+	codeMissingTypeArguments                   = "missing-type-arguments"
 	codeMissingIterableValueType               = "missing-iterable-value-type"
 	codeMissingParameterType                   = "missing-parameter-type"
 	codeMissingReturnType                      = "missing-return-type"
@@ -278,6 +280,7 @@ const (
 	psalmMismatchingDocblockReturnType          = "MismatchingDocblockReturnType"
 	psalmInvalidEnumCaseValue                   = "InvalidEnumCaseValue"
 	psalmMissingTemplateParameter               = "MissingTemplateParam"
+	psalmMissingTypeArguments                   = ""
 	psalmMissingIterableValueType               = ""
 	psalmMissingParameterType                   = "MissingParamType"
 	psalmMissingReturnType                      = "MissingReturnType"
@@ -502,6 +505,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockReturnType:          {codeMismatchingDocblockReturnType, psalmMismatchingDocblockReturnType, 2, shapeReturn, msgMismatchingDocblockReturnType},
 	InvalidEnumCaseValue:                   {codeInvalidEnumCaseValue, psalmInvalidEnumCaseValue, 0, shapeNameType, msgInvalidEnumCaseValue},
 	MissingTemplateParameter:               {codeMissingTemplateParameter, psalmMissingTemplateParameter, 6, shapeName, msgMissingTemplateParameter},
+	MissingTypeArguments:                   {codeMissingTypeArguments, psalmMissingTypeArguments, 6, shapeName, msgMissingTemplateParameter},
 	MissingIterableValueType:               {codeMissingIterableValueType, psalmMissingIterableValueType, 6, shapeSubjectNameType, msgMissingIterableValueType},
 	MissingParameterType:                   {codeMissingParameterType, psalmMissingParameterType, 6, shapeSubjectName, msgMissingParameterType},
 	MissingReturnType:                      {codeMissingReturnType, psalmMissingReturnType, 6, shapeName, msgMissingReturnType},

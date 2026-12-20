@@ -17,7 +17,7 @@ const classOverride = "Override"
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, NonExistentClass, InvalidThrowsTag)
+		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 

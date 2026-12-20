@@ -49,6 +49,7 @@ precision invalid-yield                           0 / 0       100.0%
 precision mismatching-docblock-param-type         0 / 0       100.0%
 precision mismatching-docblock-return-type        0 / 0       100.0%
 precision missing-template-parameter              0 / 0       100.0%
+precision missing-type-arguments                  0 / 0       100.0%
 precision missing-iterable-value-type             1 / 1       100.0%
 precision missing-parameter-type                  0 / 0       100.0%
 precision missing-return-type                     0 / 0       100.0%

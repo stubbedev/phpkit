@@ -247,7 +247,7 @@ var phpstanIdentifiers = []identifier{
 	{idGeneratorValueType, []Code{InvalidYield}},
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},
 	{idReturnPhpDocType, []Code{MismatchingDocblockReturnType}},
-	{idMissingGenerics, []Code{MissingTemplateParameter}},
+	{idMissingGenerics, []Code{MissingTemplateParameter, MissingTypeArguments}},
 	{idMissingIterableValue, []Code{MissingIterableValueType}},
 	{idMissingParameter, []Code{MissingParameterType}},
 	{idMissingReturn, []Code{MissingReturnType}},
