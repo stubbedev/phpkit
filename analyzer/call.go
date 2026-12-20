@@ -383,6 +383,12 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	for _, m := range matched {
 		a.infer(m.param.typ, m.arg.typ, &binds)
 	}
+	for i, arg := range args {
+		if p, ok := c.paramFor(i, arg.name); ok && arg.unpack && p.flags&symbols.Variadic != 0 {
+			_, value := a.keyValue(a.filter(arg.typ, a.iterable))
+			a.infer(p.typ, value, &binds)
+		}
+	}
 	for _, p := range c.params {
 		if !p.def.IsNil() && !slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == p.name }) {
 			a.infer(p.typ, a.expand(p.def), &binds)

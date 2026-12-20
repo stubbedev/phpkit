@@ -102,6 +102,22 @@ function copied(array $assoc): array
 }
 
 /**
+ * @param list<string> $names
+ */
+function width(array $names): int
+{
+    return count($names);
+}
+
+/**
+ * @param array<string, array{commands: list<string>}> $namespaces
+ */
+function namespaceWidth(array $namespaces): int
+{
+    return width(array_merge(...array_values(array_map(static fn ($namespace) => $namespace['commands'], $namespaces))));
+}
+
+/**
  * @template TKey of array-key
  * @template TValue
  */
