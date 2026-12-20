@@ -171,4 +171,23 @@ final class Mixing
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
         return $this->name($value);
     }
+
+    /** @param list<mixed> $declared */
+    public function arrowInferred(array $declared, array $values): bool
+    {
+        return array_all($declared, fn ($value): bool => $this->name($value) !== '')
+            && array_all($values, fn ($value): bool => $this->name($value) !== '');
+    }
+
+    public function castExplicit(mixed $value, $untyped): string
+    {
+        $cast = (array) $value;
+        $plain = (array) $untyped;
+        return $this->name($cast[0]) . $this->name($plain[0]);
+    }
+
+    public function offsetOfExplicit(): string
+    {
+        return $this->name($this->options->option('a')[0]);
+    }
 }

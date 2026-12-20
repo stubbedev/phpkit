@@ -3,6 +3,8 @@ mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter 
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type
 mixed.php:147:5 missing-parameter-type App\Strict\Mixing::widest has parameter $width with no type
 mixed.php:169:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
+mixed.php:176:5 missing-iterable-value-type App\Strict\Mixing::arrowInferred has parameter $values with no value type in iterable type array
+mixed.php:182:5 missing-parameter-type App\Strict\Mixing::castExplicit has parameter $untyped with no type
 mixed.php:25:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:32:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, non-empty-mixed given
 mixed.php:44:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, nonnull given
@@ -21,4 +23,7 @@ mixed.php:154:9 invalid-return-statement App\Strict\Mixing::widestMixed returns 
 mixed.php:161:26 possibly-invalid-argument argument $array of array_pop expects array, false|list<string> given
 mixed.php:166:26 invalid-argument argument $array of array_pop expects array, mixed given
 mixed.php:166:9 invalid-return-statement App\Strict\Mixing::poppedMixed returns mixed, declared string
+mixed.php:178:70 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
+mixed.php:186:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
+mixed.php:191:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 templatekeys.php:26:51 invalid-argument argument $counts of App\Strict\TemplateKeys::named expects array<string, int>, array<TKey, int> given

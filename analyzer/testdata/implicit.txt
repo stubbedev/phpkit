@@ -1,6 +1,7 @@
 mixed.php:24:5 missing-parameter-type App\Implicit\Names::untyped has parameter $value with no type
 mixed.php:21:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:26:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
+mixed.php:32:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:119:13 invalid-return-statement function returns mixed, declared int
 mixed.php:129:9 invalid-return-statement App\Implicit\Streams::dynamic returns mixed, declared string
 mixed.php:156:40 invalid-argument argument $string of mb_substr expects string, mixed given

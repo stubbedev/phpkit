@@ -32,6 +32,9 @@ var casts = [token.NumKinds]func(*types.Arena) types.Type{
 }
 
 func (a *Analyzer) arrayCast(operand types.Type) types.Type {
+	if operand.Explicit() {
+		return a.explicitMixedArray()
+	}
 	if isUnknown(operand) {
 		return casts[token.ArrayCast](a.arena)
 	}
@@ -46,6 +49,10 @@ func (a *Analyzer) arrayCast(operand types.Type) types.Type {
 		}
 		return casts[token.ArrayCast](a.arena), true
 	})
+}
+
+func (a *Analyzer) explicitMixedArray() types.Type {
+	return a.arena.Array(a.arena.ArrayKey(), a.arena.ExplicitMixed(), types.MaybeEmpty)
 }
 
 func (a *Analyzer) exprs(es ast.Nodes[ast.Expr], s *scope) {
@@ -230,7 +237,7 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 	case !ok && name == token.TextThis:
 		return types.Type{}
 	case !ok && superglobals[name]:
-		return a.arena.Array(a.arena.ArrayKey(), a.arena.ExplicitMixed(), types.MaybeEmpty)
+		return a.explicitMixedArray()
 	case !ok && s.extracted():
 		return types.Type{}
 	case !ok:
@@ -1017,6 +1024,11 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, t)
+		case types.KindMixed:
+			if !atom.Explicit() {
+				return types.Type{}
+			}
+			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
 		default:
 			return types.Type{}
 		}
@@ -1191,7 +1203,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	for i, p := range ps.All() {
 		t := a.native(p.Type())
 		local := t
-		if i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) {
+		if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
 			if t.IsNil() {
 				t = expected[i]
 			}

@@ -1084,8 +1084,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 116:5 $countList = (array) $count => array{}|list{0: int}
 116:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>
 117:29 $anything => mixed
-117:21 (array) $anything => array
-117:5 $anythingList = (array) $anything => array
+117:21 (array) $anything => array<mixed>
+117:5 $anythingList = (array) $anything => array<mixed>
 117:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|list{0: int}
 123:5 $tokens => list<string|array{0: int, 1: string, 2: int}>
 123:13 $at => int
@@ -1370,6 +1370,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 288:17 '{' => '{'
 288:25 $requiredHost => non-empty-mixed
 288:39 0 => 0
+288:25 $requiredHost[0] => mixed
 288:17 '{' !== $requiredHost[0] => bool
 288:44 $requiredHost => non-empty-mixed
 288:62 $host => string
