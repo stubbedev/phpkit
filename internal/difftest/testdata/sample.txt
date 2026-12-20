@@ -69,6 +69,8 @@ precision possibly-invalid-throw                  0 / 0       100.0%
 precision invalid-unary-operand                   0 / 0       100.0%
 precision non-nullable-coalesce                   0 / 0       100.0%
 precision absent-coalesced-offset                 0 / 0       100.0%
+precision invalid-param-default                   0 / 0       100.0%
+precision invalid-property-default                0 / 0       100.0%
 precision all                                    11 / 11      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -181,6 +183,8 @@ recall    unaryOp.invalid                         0 / 0       100.0%
 recall    nullCoalesce.variable                   0 / 0       100.0%
 recall    nullCoalesce.offset                     0 / 0       100.0%
 recall    nullCoalesce.expr                       0 / 0       100.0%
+recall    parameter.defaultValue                  0 / 0       100.0%
+recall    property.defaultValue                   0 / 0       100.0%
 recall    all                                    11 / 11      100.0%
 
 

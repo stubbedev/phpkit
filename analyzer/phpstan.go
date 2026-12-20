@@ -114,6 +114,8 @@ const (
 	idNullCoalesceVariable        = "nullCoalesce.variable"
 	idNullCoalesceOffset          = "nullCoalesce.offset"
 	idNullCoalesceExpr            = "nullCoalesce.expr"
+	idParameterDefaultValue       = "parameter.defaultValue"
+	idPropertyDefaultValue        = "property.defaultValue"
 )
 
 type identifier struct {
@@ -246,6 +248,8 @@ var phpstanIdentifiers = []identifier{
 	{idNullCoalesceVariable, []Code{NonNullableCoalesce}},
 	{idNullCoalesceOffset, []Code{NonNullableCoalesce, AbsentCoalescedOffset}},
 	{idNullCoalesceExpr, []Code{NonNullableCoalesce}},
+	{idParameterDefaultValue, []Code{InvalidParamDefault}},
+	{idPropertyDefaultValue, []Code{InvalidPropertyDefault}},
 }
 
 var identifierCodes = func() map[string]codeSet {

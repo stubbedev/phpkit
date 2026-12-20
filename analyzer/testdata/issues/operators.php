@@ -36,3 +36,16 @@ function coalesce(array $row, string $text, ?string $maybe): string
     echo strtolower($text) ?? 'call';
     return $undefined ?? 'undefined';
 }
+
+class Defaults
+{
+    /** @var non-empty-array<int, string> */
+    public array $environments = [];
+
+    public float $ratio = 1;
+
+    /** @param int $depth */
+    public function flatten($depth = INF, int $count = 0, ?string $name = null): void
+    {
+    }
+}

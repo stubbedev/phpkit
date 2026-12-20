@@ -335,3 +335,28 @@ func hasParam(params ast.Nodes[ast.Param], name, src string) bool {
 	}
 	return false
 }
+
+func (a *Analyzer) defaults(where subject, declared types.Type, p codex.Param) {
+	def := a.expand(a.arena.Import(p.Default()))
+	if def.IsNil() || def.Kind() == types.KindNull || !a.enabled.has(InvalidParamDefault) || isUnknown(declared) || unresolved(def) {
+		return
+	}
+	if a.accepts(a.templateBounds(declared), def) != acceptsAll {
+		a.report(Issue{Code: InvalidParamDefault, Span: p.Span(), subject: where, name: p.Name(), types: [2]types.Type{def, declared}})
+	}
+}
+
+func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
+	def := a.expand(a.arena.Import(m.Value()))
+	if def.IsNil() || !a.enabled.has(InvalidPropertyDefault) || m.Native().IsNil() && def.Kind() == types.KindNull || unresolved(def) {
+		return
+	}
+	declared := m.Type()
+	if look, ok := k.Property(m.Name()); ok && look.Member().Span() == m.Span() {
+		declared = look.Type(a.arena)
+	}
+	if isUnknown(declared) || a.accepts(a.templateBounds(declared), def) == acceptsAll {
+		return
+	}
+	a.report(Issue{Code: InvalidPropertyDefault, Span: memberHead(m), subject: subject{name: k.Name()}, name: m.Name(), types: [2]types.Type{def, declared}})
+}

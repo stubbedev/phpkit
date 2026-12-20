@@ -93,6 +93,8 @@ const (
 	InvalidUnaryOperand
 	NonNullableCoalesce
 	AbsentCoalescedOffset
+	InvalidParamDefault
+	InvalidPropertyDefault
 	numCodes
 )
 
@@ -177,6 +179,8 @@ const (
 	codeInvalidUnaryOperand                    = "invalid-unary-operand"
 	codeNonNullableCoalesce                    = "non-nullable-coalesce"
 	codeAbsentCoalescedOffset                  = "absent-coalesced-offset"
+	codeInvalidParamDefault                    = "invalid-param-default"
+	codeInvalidPropertyDefault                 = "invalid-property-default"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -256,6 +260,8 @@ const (
 	psalmInvalidUnaryOperand                    = "InvalidOperand"
 	psalmNonNullableCoalesce                    = "TypeDoesNotContainNull"
 	psalmAbsentCoalescedOffset                  = "TypeDoesNotContainType"
+	psalmInvalidParamDefault                    = "InvalidParamDefault"
+	psalmInvalidPropertyDefault                 = "InvalidPropertyAssignmentValue"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -334,6 +340,8 @@ const (
 	msgInvalidUnaryOperand           = "unary %s on %s"
 	msgNonNullableCoalesce           = "%s on the left side of ?? is always set and never null"
 	msgAbsentCoalescedOffset         = "%s on the left side of ?? never exists"
+	msgInvalidParamDefault           = "the default of $%s of %s is %s, which %s does not accept"
+	msgInvalidPropertyDefault        = "the default of property $%s of %s is %s, which %s does not accept"
 )
 
 type shape uint8
@@ -439,6 +447,8 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
 	NonNullableCoalesce:                    {codeNonNullableCoalesce, psalmNonNullableCoalesce, 1, shapeName, msgNonNullableCoalesce},
 	AbsentCoalescedOffset:                  {codeAbsentCoalescedOffset, psalmAbsentCoalescedOffset, 1, shapeName, msgAbsentCoalescedOffset},
+	InvalidParamDefault:                    {codeInvalidParamDefault, psalmInvalidParamDefault, 2, shapeArgument, msgInvalidParamDefault},
+	InvalidPropertyDefault:                 {codeInvalidPropertyDefault, psalmInvalidPropertyDefault, 3, shapeArgument, msgInvalidPropertyDefault},
 }
 
 const (

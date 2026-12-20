@@ -69,6 +69,8 @@ precision possibly-invalid-throw 0.000
 precision invalid-unary-operand 0.500
 precision non-nullable-coalesce 0.666
 precision absent-coalesced-offset 0.666
+precision invalid-param-default 0.857
+precision invalid-property-default 0.000
 precision all 0.963
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -181,4 +183,6 @@ recall unaryOp.invalid 0.500
 recall nullCoalesce.variable 0.000
 recall nullCoalesce.offset 0.666
 recall nullCoalesce.expr 0.666
+recall parameter.defaultValue 0.857
+recall property.defaultValue 0.000
 recall all 0.867

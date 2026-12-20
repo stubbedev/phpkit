@@ -20,7 +20,7 @@ const (
 	whereMagicProperty  = "has PHPDoc tag @property for property $"
 )
 
-var missingTypeCodes = codes(MissingIterableValueType, MissingParameterType, MissingReturnType, MissingPropertyType)
+var missingTypeCodes = codes(MissingIterableValueType, MissingParameterType, MissingReturnType, MissingPropertyType, InvalidParamDefault, InvalidPropertyDefault)
 
 type missingType struct {
 	where subject
@@ -50,8 +50,12 @@ func (a *Analyzer) classMissingTypes(k codex.Class) {
 			}
 			if look, ok := k.Method(m.Name()); ok && look.Member().Span() == m.Span() {
 				a.methodMissingTypes(look, subject{class: k.Name(), name: m.Name()}, memberHead(m))
+				for i := range m.NumParams() {
+					a.defaults(subject{class: k.Name(), name: m.Name()}, look.ParamType(a.arena, i), m.Param(i))
+				}
 			}
 		case m.Kind() == symbols.Property && m.Flags()&symbols.Promoted == 0:
+			a.propertyDefault(k, m)
 			typ := m.Type()
 			if look, ok := k.Property(m.Name()); ok && look.Member().Span() == m.Span() {
 				typ = look.Type(a.arena)
@@ -81,6 +85,7 @@ func (a *Analyzer) functionMissingTypes(fn codex.Member) {
 	where, at := subject{name: fn.Name()}, memberHead(fn)
 	for p := range fn.Params() {
 		a.parameterMissingTypes(p, p.Type(), where, at)
+		a.defaults(where, p.Type(), p)
 	}
 	a.returnMissingTypes(fn.Native(), fn.Type(), where, at)
 }
