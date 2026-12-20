@@ -99,3 +99,23 @@ func sideEffectFree(n ast.Node) bool {
 	})
 	return free
 }
+
+func (a *Analyzer) resultUse(e ast.Expr, d declared) {
+	noDiscard := d.member.Doc()&codex.NoDiscard != 0
+	switch {
+	case noDiscard && e.ID() == a.flow.statement:
+		a.report(named(DiscardedResult, e.Span(), d.name))
+	case !noDiscard && e.ID() == a.flow.voided:
+		a.report(named(UselessVoidCast, e.Span(), d.name))
+	}
+}
+
+func (a *Analyzer) noDiscardTarget(m codex.Member, returns ast.Type, subject string) {
+	if m.Doc()&codex.NoDiscard == 0 || returns.IsNil() {
+		return
+	}
+	switch m.Native().Kind() {
+	case types.KindVoid, types.KindNever:
+		a.report(named(InvalidNoDiscard, returns.Span(), subject))
+	}
+}

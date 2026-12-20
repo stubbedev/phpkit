@@ -44,7 +44,7 @@ const (
 
 var (
 	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
-	docFlagNames = [...]string{docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor}
+	docFlagNames = [...]string{docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard}
 )
 
 const (
@@ -63,6 +63,8 @@ const (
 	docReadonly              = "readonly"
 	docPure                  = "pure"
 	docConsistentConstructor = "consistent-constructor"
+	docImpure                = "impure"
+	docNoDiscard             = "no-discard"
 )
 
 func setNames(set uint16, words []string) string {

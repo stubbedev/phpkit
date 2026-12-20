@@ -102,6 +102,9 @@ const (
 	MissingRequiredAncestor
 	DisallowedSubtype
 	UnusedPureResult
+	DiscardedResult
+	UselessVoidCast
+	InvalidNoDiscard
 	numCodes
 )
 
@@ -195,6 +198,9 @@ const (
 	codeMissingRequiredAncestor                = "missing-required-ancestor"
 	codeDisallowedSubtype                      = "disallowed-subtype"
 	codeUnusedPureResult                       = "unused-pure-result"
+	codeDiscardedResult                        = "discarded-result"
+	codeUselessVoidCast                        = "useless-void-cast"
+	codeInvalidNoDiscard                       = "invalid-no-discard"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -283,6 +289,9 @@ const (
 	psalmMissingRequiredAncestor                = "InvalidExtendClass"
 	psalmDisallowedSubtype                      = "InvalidExtendClass"
 	psalmUnusedPureResult                       = "UnusedFunctionCall"
+	psalmDiscardedResult                        = "UnusedFunctionCall"
+	psalmUselessVoidCast                        = "UnusedFunctionCall"
+	psalmInvalidNoDiscard                       = "InvalidAttribute"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -370,6 +379,9 @@ const (
 	msgMissingRequiredAncestor       = "%s %s requires %s to %s %s, but it does not"
 	msgDisallowedSubtype             = "%s is not allowed to be a subtype of sealed %s"
 	msgUnusedPureResult              = "calling %s on its own has no effect: it is pure and its result is not used"
+	msgDiscardedResult               = "the result of %s is discarded, but it is marked #[\\NoDiscard]"
+	msgUselessVoidCast               = "%s allows discarding its result, so the (void) cast is not needed"
+	msgInvalidNoDiscard              = "#[\\NoDiscard] cannot be used on %s, which returns nothing"
 )
 
 type shape uint8
@@ -484,6 +496,9 @@ var codeTable = [MaxCodes]codeInfo{
 	MissingRequiredAncestor:                {codeMissingRequiredAncestor, psalmMissingRequiredAncestor, 2, shapeFormatted, msgMissingRequiredAncestor},
 	DisallowedSubtype:                      {codeDisallowedSubtype, psalmDisallowedSubtype, 0, shapeFormatted, msgDisallowedSubtype},
 	UnusedPureResult:                       {codeUnusedPureResult, psalmUnusedPureResult, 4, shapeName, msgUnusedPureResult},
+	DiscardedResult:                        {codeDiscardedResult, psalmDiscardedResult, 0, shapeName, msgDiscardedResult},
+	UselessVoidCast:                        {codeUselessVoidCast, psalmUselessVoidCast, 0, shapeName, msgUselessVoidCast},
+	InvalidNoDiscard:                       {codeInvalidNoDiscard, psalmInvalidNoDiscard, 0, shapeName, msgInvalidNoDiscard},
 }
 
 const (

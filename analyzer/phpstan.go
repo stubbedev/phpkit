@@ -125,6 +125,15 @@ const (
 	idInterfaceDisallowedSubtype  = "interface.disallowedSubtype"
 	idEnumDisallowedSubtype       = "enum.disallowedSubtype"
 	idFunctionResultUnused        = "function.resultUnused"
+	idFunctionResultDiscarded     = "function.resultDiscarded"
+	idMethodResultDiscarded       = "method.resultDiscarded"
+	idStaticResultDiscarded       = "staticMethod.resultDiscarded"
+	idCallableResultDiscarded     = "callable.resultDiscarded"
+	idFunctionInVoidCast          = "function.inVoidCast"
+	idMethodInVoidCast            = "method.inVoidCast"
+	idStaticMethodInVoidCast      = "staticMethod.inVoidCast"
+	idCallableInVoidCast          = "callable.inVoidCast"
+	idAttributeTarget             = "attribute.target"
 	idMethodResultUnused          = "method.resultUnused"
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 )
@@ -272,6 +281,15 @@ var phpstanIdentifiers = []identifier{
 	{idFunctionResultUnused, []Code{UnusedPureResult}},
 	{idMethodResultUnused, []Code{UnusedPureResult}},
 	{idStaticMethodResultUnused, []Code{UnusedPureResult}},
+	{idFunctionResultDiscarded, []Code{DiscardedResult}},
+	{idMethodResultDiscarded, []Code{DiscardedResult}},
+	{idStaticResultDiscarded, []Code{DiscardedResult}},
+	{idCallableResultDiscarded, []Code{DiscardedResult}},
+	{idFunctionInVoidCast, []Code{UselessVoidCast}},
+	{idMethodInVoidCast, []Code{UselessVoidCast}},
+	{idStaticMethodInVoidCast, []Code{UselessVoidCast}},
+	{idCallableInVoidCast, []Code{UselessVoidCast}},
+	{idAttributeTarget, []Code{InvalidNoDiscard}},
 }
 
 var identifierCodes = func() map[string]codeSet {

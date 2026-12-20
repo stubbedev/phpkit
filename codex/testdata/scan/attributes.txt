@@ -1,0 +1,4 @@
+class Scan\Attributes\Locks [final] doc= parent="" interfaces=[] traits=[] backing=-
+  method acquire public/public [] doc=no-discard origin=0 native=bool doc-type=- value=- self-out=- throws=
+function Scan\Attributes\mustUse public/public [] doc=no-discard origin=0 native=int doc-type=- value=- self-out=- throws=
+function Scan\Attributes\old public/public [] doc=deprecated origin=0 native=void doc-type=- value=- self-out=- throws=

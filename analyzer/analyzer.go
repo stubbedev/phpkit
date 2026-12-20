@@ -225,6 +225,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 			continue
 		}
 		a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
+		a.noDiscardTarget(fn, fd.ReturnType(), fn.Name())
 		a.functionGenerics(fn)
 		a.functionMissingTypes(fn)
 		a.memberTemplateArguments(fn, memberHead(fn))
@@ -259,6 +260,9 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			continue
 		}
 		a.unknownParamTags(method.Doc(), method.Params(), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
+		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
+			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
+		}
 		if !method.Body().IsNil() {
 			a.method(k, method)
 		}

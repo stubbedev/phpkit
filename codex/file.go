@@ -10,7 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-type DocFlags uint8
+type DocFlags uint16
 
 const (
 	Deprecated DocFlags = 1 << iota
@@ -21,6 +21,7 @@ const (
 	Pure
 	ConsistentConstructor
 	Impure
+	NoDiscard
 )
 
 type BodyFlags uint8

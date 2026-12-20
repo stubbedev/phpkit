@@ -18,6 +18,7 @@ type flow struct {
 	evaluated []evaluation
 	last      ast.NodeID
 	statement ast.NodeID
+	voided    ast.NodeID
 	unused    []ast.NodeID
 	unusedAt  int
 	catches   []catching

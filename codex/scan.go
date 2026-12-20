@@ -303,6 +303,7 @@ type signature struct {
 	name    ast.Identifier
 	owner   templateOwner
 	doc     ast.Span
+	attrs   ast.Nodes[ast.AttributeGroup]
 	params  ast.Nodes[ast.Param]
 	returns ast.Type
 	byRef   bool
@@ -321,10 +322,13 @@ func (s *scanner) callable(sig signature) memberRecord {
 	}
 	r.params = s.params(sig.params, doc, hasDoc)
 	r.native = s.native(sig.returns)
+	r.docFlags = s.attributeFlags(sig.attrs)
 	if !hasDoc {
 		return r
 	}
-	r.docFlags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
+	var flags DocFlags
+	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
+	r.docFlags |= flags
 	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
 		r.docType = s.docType(t.Type)
 	}
@@ -341,7 +345,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 func (s *scanner) method(m ast.Method) {
 	name := m.Name().Span().Text(s.src)
 	r := s.callable(signature{
-		name: m.Name(), owner: templateOwner{class: s.scope.self, member: name}, doc: m.Doc(),
+		name: m.Name(), owner: templateOwner{class: s.scope.self, member: name}, doc: m.Doc(), attrs: m.Attrs(),
 		params: m.Params(), returns: m.ReturnType(), byRef: m.ByRef(),
 	})
 	r.span, r.body = m.Span(), s.bodyFlags(m.Body())
@@ -384,7 +388,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 		return
 	}
 	name := names.NameOf(s.names, f.Name(), s.src)
-	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
+	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span, r.body = s.intern(name), f.Span(), s.bodyFlags(f.Body())
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
@@ -504,3 +508,19 @@ func (s *scanner) define(c ast.Call) {
 }
 
 func (s *scanner) defined(i int) symbols.ConstantSymbol { return s.table.ConstantAt(s.defines[i]) }
+
+var attributeFlagOf = map[string]DocFlags{
+	token.ToLowerASCII(token.TextNoDiscard):       NoDiscard,
+	token.ToLowerASCII(token.TextDeprecatedClass): Deprecated,
+}
+
+func (s *scanner) attributeFlags(groups ast.Nodes[ast.AttributeGroup]) DocFlags {
+	var flags DocFlags
+	for _, g := range groups.All() {
+		for _, attr := range g.Attrs().All() {
+			name := lexer.TrimLeadingSeparator(names.NameOf(s.names, attr.Name(), s.src))
+			flags |= attributeFlagOf[token.ToLowerASCII(name)]
+		}
+	}
+	return flags
+}

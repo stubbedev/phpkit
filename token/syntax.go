@@ -280,6 +280,8 @@ const (
 	TextIteratorAggregate = "IteratorAggregate"
 	TextGenerator         = "Generator"
 	TextStringable        = "Stringable"
+	TextNoDiscard         = "NoDiscard"
+	TextDeprecatedClass   = "Deprecated"
 	TextArrayAccess       = "ArrayAccess"
 	TextCountable         = "Countable"
 	TextThrowable         = "Throwable"

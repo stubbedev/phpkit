@@ -31,11 +31,14 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 }
 
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
-	a.flow.statement = 0
+	a.flow.statement, a.flow.voided = 0, 0
 	switch st.Kind() {
 	case ast.KindExprStmt:
 		e := ast.Narrow[ast.ExprStmt](st).Expr()
 		a.flow.statement = e.ID()
+		if c, ok := ast.As[ast.Cast](e); ok && c.Token() == token.VoidCast {
+			a.flow.voided = c.Operand().ID()
+		}
 		outer := a.flow.unusedAt
 		a.flow.unusedAt = len(a.flow.unused)
 		a.flow.unused = discarded(e, a.flow.unused)
