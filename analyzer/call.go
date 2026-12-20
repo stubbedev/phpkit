@@ -804,10 +804,10 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	defer a.dropArguments(args)
-	if c.Args().RestPlaceholder() {
-		return a.firstClass()
-	}
 	params := a.memberParams(fn)
+	if c.Args().RestPlaceholder() {
+		return a.closureFrom(params, a.expand(fn.Type()))
+	}
 	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, c.Span())
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, c.Span())
@@ -1085,7 +1085,11 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	args := a.arguments(m.Args(), s, d)
 	defer a.dropArguments(args)
 	if m.Args().RestPlaceholder() {
-		return a.firstClass()
+		if !d.ok || d.class == (codex.Class{}) {
+			return a.firstClass()
+		}
+		c := callee{receiver: d.receiver, class: d.class}
+		return a.closureFrom(a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
 	}
 	if a.methodGuarded(m.Object(), name, s) {
 		outer := a.silence(codes(NonExistentMethod))
@@ -1294,7 +1298,7 @@ func (a *Analyzer) onObject(atom types.Type, x access, s *scope) (types.Type, bo
 		return types.Type{}, false
 	}
 	receiver := atom
-	if atom.Kind() == types.KindEnumCase {
+	if atom.Kind() == types.KindEnumCase && x.kind != propertyAccess {
 		receiver = a.arena.Named(atom.Class(), types.Exact)
 	}
 	return a.member(x, k, receiver)
@@ -1454,7 +1458,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	a.staticAccess(k, look, c.Span(), s)
 	if c.Args().RestPlaceholder() {
-		return a.firstClass()
+		return a.closureFrom(a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
 	}
 	return a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 }
@@ -1473,6 +1477,30 @@ func (a *Analyzer) closureOf(callable types.Type) types.Type {
 	}
 	return a.withElems(callable, func(params []types.Type) types.Type {
 		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return()})
+	})
+}
+
+func (a *Analyzer) closureFrom(params []parameter, returns types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, p := range params {
+		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
+			Type: a.orMixed(a.unbound(p.typ)), Name: p.name, ByRef: p.flags&symbols.ByRef != 0,
+			Variadic: p.flags&symbols.Variadic != 0, Optional: p.flags&symbols.Optional != 0,
+		}))
+	}
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: a.typeBuf[mark:], Return: a.orMixed(a.unbound(a.branches(returns)))})
+}
+
+func (a *Analyzer) unbound(t types.Type) types.Type {
+	if t.IsNil() || !types.HasTemplate(t) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !isTemplate(atom) {
+			return types.Type{}, false
+		}
+		return a.orMixed(atom.Bound()), true
 	})
 }
 
@@ -1507,7 +1535,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		a.memberUsed(k, look, at)
 		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.propertyType(k, look, receiver)), true
 	}
-	if t, ok := a.enumProperty(k, name); ok {
+	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
 	}
 	for _, e := range a.hooks.properties {
@@ -1625,17 +1653,34 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.T
 	}
 }
 
-func (a *Analyzer) enumProperty(k codex.Class, name string) (types.Type, bool) {
+func (a *Analyzer) enumProperty(k codex.Class, receiver types.Type, name string) (types.Type, bool) {
 	if !k.Extends(token.TextUnitEnum) {
 		return types.Type{}, false
 	}
+	cases := receiver
+	if receiver.Kind() != types.KindEnumCase {
+		cases = a.arena.Named(k.Name(), types.Exact)
+	}
 	switch {
 	case name == enumName:
-		return a.arena.String(types.NonEmpty), true
+		return a.caseNames(k, cases), true
 	case name == enumValue && k.Extends(token.TextBackedEnum):
-		return a.expand(a.arena.Operator(types.ValueOf, a.arena.Named(k.Name(), types.Exact))), true
+		return a.expand(a.arena.Operator(types.ValueOf, cases)), true
 	}
 	return types.Type{}, false
+}
+
+func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
+	if cases.Kind() != types.KindEnumCase {
+		all, ok := a.cases.Cases(a.arena, k.Name())
+		if !ok || late(cases) {
+			return a.arena.String(types.NonEmpty)
+		}
+		cases = all
+	}
+	return a.arena.Map(cases, func(atom types.Type) (types.Type, bool) {
+		return a.arena.StringLit(atom.Name()), true
+	})
 }
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
