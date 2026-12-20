@@ -1,0 +1,9 @@
+# A platform, a constant name, then the value the platform gives it as the test shows it.
+unix DIRECTORY_SEPARATOR `"/"`
+unix PATH_SEPARATOR `":"`
+unix PHP_EOL `"\n"`
+windows DIRECTORY_SEPARATOR `"\\"`
+windows PATH_SEPARATOR `";"`
+windows PHP_EOL `"\r\n"`
+unix PHP_OS unknown
+unix directory_separator unknown

@@ -20,3 +20,4 @@
 `` `Str::snake('FooBar', '-')` `"foo-bar"`
 `` `Str::slug('café')` `unknown`
 `` `realpath(storage_path('framework/views'))` `false`
+`` `DIRECTORY_SEPARATOR . PATH_SEPARATOR . PHP_EOL` `"/:\n"`

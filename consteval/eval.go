@@ -32,15 +32,22 @@ type Options struct {
 var symbolicFunctions = Functions{token.TextDirname: dirnameBuiltin}
 
 func Symbolic() Options {
-	return Options{File: Value{kind: ThisFile}, Functions: symbolicFunctions, Constant: constantReference}
+	return Options{File: Value{kind: ThisFile}, Functions: symbolicFunctions, Constant: symbolicConstant}
 }
 
-func constantReference(r names.Resolved) (Value, bool) {
+func symbolicConstant(r names.Resolved) (Value, bool) {
+	if r.Effective() == token.TextDirectorySeparator {
+		return StringValue(platformTexts[Unix].directorySeparator), true
+	}
+	return constantReference(r), true
+}
+
+func constantReference(r names.Resolved) Value {
 	kind := PartConstant
 	if r.Fallback {
 		kind = PartConstantOrGlobal
 	}
-	return Value{kind: Composite, parts: &[]Part{{kind, r.Name}}}, true
+	return Value{kind: Composite, parts: &[]Part{{kind, r.Name}}}
 }
 
 type Evaluator struct {
@@ -286,8 +293,6 @@ func knownConstant(name string) (Value, bool) {
 		return BoolValue(false), true
 	case strings.EqualFold(name, token.TextNull):
 		return Value{}, true
-	case name == token.TextDirectorySeparator:
-		return StringValue(token.TextPathSeparator), true
 	}
 	return Value{}, false
 }

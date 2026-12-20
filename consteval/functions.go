@@ -72,9 +72,10 @@ func Strict(minArgs, maxArgs int, call func(args []Value) Value) Function {
 type Host struct {
 	Realpath func(path string) (string, error)
 	Hostname func() (string, error)
+	Platform Platform
 }
 
-func OSHost() Host { return Host{Realpath: realpath, Hostname: os.Hostname} }
+func OSHost() Host { return Host{Realpath: realpath, Hostname: os.Hostname, Platform: hostPlatform()} }
 
 func realpath(path string) (string, error) {
 	abs, err := filepath.Abs(path)

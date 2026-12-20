@@ -303,10 +303,14 @@ cannot run comes back as an `Unknown` value, and an array that may hold entries
 it cannot list reports `Complete() == false`:
 
 ```go
+host := consteval.OSHost()
 opts := consteval.Options{
 	File:      consteval.StringValue(path),
-	Functions: consteval.Builtins(consteval.OSHost()),
+	Functions: consteval.Builtins(host),
 	Constant: func(r names.Resolved) (consteval.Value, bool) {
+		if v, ok := host.Platform.Constant(r.Effective()); ok {
+			return v, true
+		}
 		return builtins.Constant(token.PHP84, r.Effective())
 	},
 }
@@ -314,6 +318,8 @@ e := consteval.New(src, resolved, opts)
 value, returned := e.Run(tree)
 ```
 
+The host's `Platform` gives `DIRECTORY_SEPARATOR`, `PATH_SEPARATOR` and
+`PHP_EOL`, which the stubs leave unknown.
 `laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the
 `base_path` family, `storage_path` and the `Str` helpers for Laravel config
 files.

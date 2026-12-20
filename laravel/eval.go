@@ -61,8 +61,16 @@ func (e Environment) Options(file string) consteval.Options {
 	return consteval.Options{
 		File:      consteval.StringValue(file),
 		Functions: functions,
-		Constant:  func(r names.Resolved) (consteval.Value, bool) { return builtins.Constant(e.Version, r.Effective()) },
+		Constant:  e.constant,
 	}
+}
+
+func (e Environment) constant(r names.Resolved) (consteval.Value, bool) {
+	name := r.Effective()
+	if v, ok := e.Host.Platform.Constant(name); ok {
+		return v, true
+	}
+	return builtins.Constant(e.Version, name)
 }
 
 func (e Environment) helpers() consteval.Functions {
