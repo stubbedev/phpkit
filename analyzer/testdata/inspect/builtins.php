@@ -396,3 +396,18 @@ function reindexes(array $map, array $full, array $shape, array $lists, string $
     sort($lists[$key]);
     $nested = $lists[$key];
 }
+
+/** @method string getCode() */
+final class TextCoded extends \Exception
+{
+}
+
+function errorCodes(\Exception $exception, \Throwable $throwable, \LogicException $logic, \PDOException $pdo, TextCoded $text, \UnexpectedValueException|\Error $either): void
+{
+    $loose = $exception->getCode();
+    $anyThrowable = $throwable->getCode();
+    $integer = $logic->getCode();
+    $database = $pdo->getCode();
+    $tagged = $text->getCode();
+    $joined = $either->getCode();
+}
