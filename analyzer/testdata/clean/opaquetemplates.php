@@ -136,3 +136,27 @@ final class Items
         });
     }
 }
+
+/**
+ * @template TValue
+ * @template TArgs
+ * @param TValue|\Closure(TArgs): TValue $value
+ * @param TArgs ...$args
+ * @return TValue
+ */
+function evaluate($value, ...$args)
+{
+    return $value instanceof \Closure ? $value(...$args) : $value;
+}
+
+/**
+ * @template TValue
+ * @template TDefault
+ * @param TValue $value
+ * @param TDefault|callable(TValue): TDefault $default
+ */
+function fallback($value, $default = null): mixed
+{
+    return $value ?? evaluate($default);
+}
+

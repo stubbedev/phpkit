@@ -716,7 +716,7 @@ func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
 func sameShape(param, atom types.Type) (types.Type, bool) {
 	for i := range param.NumAtoms() {
 		p := param.Atom(i)
-		if p.Kind() == types.KindTemplate || !types.HasTemplate(p) || p.Kind() != atom.Kind() {
+		if p.Kind() == types.KindTemplate || !types.HasTemplate(p) || p.Kind() != atom.Kind() || !infersFrom(p, atom) {
 			continue
 		}
 		if p.Kind() != types.KindNamed || strings.EqualFold(p.Class(), atom.Class()) {
@@ -726,10 +726,14 @@ func sameShape(param, atom types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
+func infersFrom(param, atom types.Type) bool {
+	return param.Kind() != types.KindCallable || param.Form() != types.Closure || atom.Form() == types.Closure
+}
+
 func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 	for i := range arg.NumAtoms() {
 		atom := arg.Atom(i)
-		if atom.Kind() != types.KindCallable || !atom.HasSignature() || !param.HasSignature() {
+		if atom.Kind() != types.KindCallable || !atom.HasSignature() || !param.HasSignature() || !infersFrom(param, atom) {
 			continue
 		}
 		outer := a.contravariant
