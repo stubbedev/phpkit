@@ -1,0 +1,21 @@
+# Name, error ("" or environment), composer.json, path of a file next to it ("" for none), fixture under tls/ with its
+# contents ("" for empty), then environment variables and values. Unless disable-tls is true, Composer's HttpDownloader
+# refuses a cafile it cannot read or whose first CERTIFICATE block openssl_x509_parse() rejects, and a capath that is
+# not a readable directory.
+valid "" `{"config": {"cafile": "ca.pem"}}` ca.pem ca.pem
+"trusted label" "" `{"config": {"cafile": "ca.pem"}}` ca.pem trusted.pem
+"text before the certificate" "" `{"config": {"cafile": "ca.pem"}}` ca.pem prefixed.pem
+"key before the certificate" "" `{"config": {"cafile": "ca.pem"}}` ca.pem key_first.pem
+"absolute cafile" "" `{"config": {"cafile": "/etc/ca.pem"}}` /etc/ca.pem ca.pem
+"empty setting" "" `{"config": {"cafile": ""}}` "" ""
+"tls disabled" "" `{"config": {"cafile": "missing.pem", "disable-tls": true}}` "" ""
+"only a key" environment `{"config": {"cafile": "ca.pem"}}` ca.pem key.pem
+"text" environment `{"config": {"cafile": "ca.pem"}}` ca.pem text.pem
+"corrupt certificate" environment `{"config": {"cafile": "ca.pem"}}` ca.pem corrupt.pem
+"empty cafile" environment `{"config": {"cafile": "ca.pem"}}` ca.pem ""
+"missing cafile" environment `{"config": {"cafile": "missing.pem"}}` ca.pem ca.pem
+"cafile is a directory" environment `{"config": {"cafile": "certs"}}` certs/ca.pem ca.pem
+"env cafile" environment {} ca.pem text.pem COMPOSER_CAFILE ca.pem
+capath "" `{"config": {"capath": "certs"}}` certs/ca.pem ca.pem
+"missing capath" environment `{"config": {"capath": "missing"}}` "" ""
+"capath is a file" environment `{"config": {"capath": "ca.pem"}}` ca.pem ca.pem

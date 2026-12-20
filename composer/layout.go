@@ -40,6 +40,8 @@ type Layout struct {
 	GlobalConfig string
 	globalAuth   string
 	localAuth    string
+	cafile       string
+	capath       string
 	probes       probes
 }
 
@@ -53,7 +55,7 @@ func (l Layout) Lock() string {
 }
 
 func (l Layout) Inputs() []string {
-	inputs := make([]string, 0, 4+numProbes+int(numGenerated))
+	inputs := make([]string, 0, 6+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
 	for _, probe := range l.probes {
 		if probe != token.TextNone {
@@ -61,6 +63,11 @@ func (l Layout) Inputs() []string {
 		}
 	}
 	inputs = append(inputs, l.GlobalConfig, l.globalAuth, l.localAuth)
+	for _, optional := range [...]string{l.cafile, l.capath} {
+		if optional != token.TextNone {
+			inputs = append(inputs, optional)
+		}
+	}
 	maps := mapsDir(l.VendorDir)
 	for f := range numGenerated {
 		inputs = append(inputs, f.in(maps))
@@ -111,7 +118,10 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err := l.evaluateComposer(); err != nil {
 		return Layout{}, m, err
 	}
-	layout := Layout{Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global, globalAuth: l.globalAuth, localAuth: l.localAuth}
+	layout := Layout{
+		Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global,
+		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath,
+	}
 	copy(layout.probes[:], l.probed)
 	return layout, m, nil
 }
@@ -132,6 +142,8 @@ type locator struct {
 	global     string
 	globalAuth string
 	localAuth  string
+	cafile     string
+	capath     string
 	evaluating []string
 }
 

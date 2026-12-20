@@ -273,7 +273,7 @@ func (l *locator) evaluateComposer() error {
 		return err
 	}
 	if disabled != true {
-		if err := l.evaluate(keyCafile, keyCapath); err != nil {
+		if err := l.checkTLS(); err != nil {
 			return err
 		}
 	}

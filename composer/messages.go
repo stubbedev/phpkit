@@ -3,29 +3,35 @@ package composer
 import "errors"
 
 var (
-	ErrFormat       = errors.New(msgFormat)
-	ErrRule         = errors.New(msgRule)
-	ErrManifestDir  = errors.New(msgManifestDir)
-	ErrSetting      = errors.New(msgSetting)
-	ErrEnvironment  = errors.New(msgEnvironment)
-	ErrSchema       = errors.New(msgSchema)
-	ErrConfigSource = errors.New(msgConfigSource)
-	errNotGenerated = errors.New(msgNotGenerated)
-	errNotPHPArray  = errors.New(msgNotPHPArray)
-	errMissingField = errors.New(msgMissingField)
+	ErrFormat         = errors.New(msgFormat)
+	ErrRule           = errors.New(msgRule)
+	ErrManifestDir    = errors.New(msgManifestDir)
+	ErrSetting        = errors.New(msgSetting)
+	ErrEnvironment    = errors.New(msgEnvironment)
+	ErrSchema         = errors.New(msgSchema)
+	ErrConfigSource   = errors.New(msgConfigSource)
+	errNotGenerated   = errors.New(msgNotGenerated)
+	errNotPHPArray    = errors.New(msgNotPHPArray)
+	errMissingField   = errors.New(msgMissingField)
+	errNotCertificate = errors.New(msgNotCertificate)
+	errNotDirectory   = errors.New(msgNotDirectory)
+	errNotReadable    = errors.New(msgNotReadable)
 )
 
 const (
-	msgFormat       = "not in the form Composer writes"
-	msgNotGenerated = "no generated autoload maps"
-	msgRule         = "not a rule Composer's ClassLoader accepts"
-	msgManifestDir  = "a directory where Composer needs a composer.json"
-	msgSetting      = "not a config setting phpkit evaluates as Composer does"
-	msgEnvironment  = "an environment Composer refuses to run in"
-	msgSchema       = "a composer.json that does not match Composer's JSON schema"
-	msgConfigSource = "a config file Composer cannot merge"
-	msgNotPHPArray  = "not a JSON object or array"
-	msgMissingField = "no such field"
+	msgFormat         = "not in the form Composer writes"
+	msgNotGenerated   = "no generated autoload maps"
+	msgRule           = "not a rule Composer's ClassLoader accepts"
+	msgManifestDir    = "a directory where Composer needs a composer.json"
+	msgSetting        = "not a config setting phpkit evaluates as Composer does"
+	msgEnvironment    = "an environment Composer refuses to run in"
+	msgSchema         = "a composer.json that does not match Composer's JSON schema"
+	msgConfigSource   = "a config file Composer cannot merge"
+	msgNotPHPArray    = "not a JSON object or array"
+	msgMissingField   = "no such field"
+	msgNotCertificate = "no certificate OpenSSL can parse"
+	msgNotDirectory   = "not a directory"
+	msgNotReadable    = "not a readable file"
 )
 
 const (
@@ -52,6 +58,7 @@ const (
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"
 	errResolving       = "resolving %s: %w"
+	errCAFile          = "config setting %s: %w, which Composer's HTTP downloader refuses: %w"
 	errAuthEntry       = "config setting %s holds %s for %s, which Composer cannot load as credentials: %w"
 	errAuthDomains     = "config setting %s is not an array, which Composer needs to load %s: %w"
 )

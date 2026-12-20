@@ -33,6 +33,8 @@ const (
 	errUnknownError     = "unknown error %q"
 	symlinkTree         = "symlink_tree.txt"
 	credentialCases     = "credentials.txt"
+	tlsCases            = "tls.txt"
+	tlsFixtures         = "tls"
 	errCredentialLoaded = "%s / %s: %v"
 	symlinkLayoutCases  = "symlink_layouts.txt"
 	entryFile           = "file"
@@ -248,5 +250,24 @@ func TestCredentials(t *testing.T) {
 		if _, err := composer.Load(h, projectDir); err != nil {
 			t.Errorf(errCredentialLoaded, c[1], c[2], err)
 		}
+	}
+}
+
+func TestTLS(t *testing.T) {
+	for _, c := range envCases(t, tlsCases, 5) {
+		name := c.fields[0]
+		fsys := fstest.MapFS{composer.ManifestFile: file(c.fields[2])}
+		if p := c.fields[3]; p != token.TextNone {
+			contents := token.TextNone
+			if f := c.fields[4]; f != token.TextNone {
+				contents = fixture(t, path.Join(tlsFixtures, f))
+			}
+			fsys[p] = file(contents)
+		}
+		if c.fields[1] != token.TextNone {
+			checkLocateError(t, name, locateError(t, c.fields[1]), host(fsys, c.env))
+			continue
+		}
+		checkInputs(t, name, fsys, c.env)
 	}
 }
