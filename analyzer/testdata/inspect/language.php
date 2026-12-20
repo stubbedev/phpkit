@@ -137,3 +137,14 @@ function alwaysThrowing(): void
         throw new \RuntimeException($message);
     };
 }
+
+final class LoadedTable
+{
+    private static array $rows;
+
+    public static function rows(string $path): int
+    {
+        self::$rows ??= require $path;
+        return count(self::$rows);
+    }
+}

@@ -1020,8 +1020,16 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         throw new \RuntimeException($message);
     } => Closure(string $message): never
 136:5 scope 
+147:9 self::$rows => array
+147:33 $path => string
+147:9 self::$rows ??= require $path => mixed
+147:9 scope $path: string
+148:22 self::$rows => array
+148:16 count(self::$rows) => int<0, max>
+148:9 scope $path: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
+language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

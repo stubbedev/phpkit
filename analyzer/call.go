@@ -1934,17 +1934,23 @@ func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value 
 		if !ok {
 			return value
 		}
-		look, ok := k.Property(name)
-		if !ok {
+		if stored, ok = a.nativelyStored(k, name, stored); !ok {
 			return value
 		}
-		native := look.Member().Native()
-		if native.IsNil() {
-			return value
-		}
-		stored = a.check.Intersect(a.arena, stored, a.expand(a.arena.Import(native)))
 	}
 	return stored
+}
+
+func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) (types.Type, bool) {
+	look, ok := k.Property(name)
+	if !ok {
+		return types.Type{}, false
+	}
+	native := look.Member().Native()
+	if native.IsNil() {
+		return types.Type{}, false
+	}
+	return a.check.Intersect(a.arena, value, a.expand(a.arena.Import(native))), true
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.Type, s *scope) {
@@ -1953,14 +1959,20 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.T
 	if !ok || !isVariable {
 		return
 	}
-	x := access{kind: propertyWrite, name: ast.VariableName(a.src.Text, v), at: p.Span(), value: value, object: p.Class()}
+	name := ast.VariableName(a.src.Text, v)
+	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Class()}
 	t, _ := a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x)
 	if a.rec != nil {
 		a.rec.expr(p.Expr(), t)
 	}
-	if key, ok := a.pathOf(p.Expr()); ok {
-		s.setPath(key, value)
+	key, ok := a.pathOf(p.Expr())
+	if !ok {
+		return
 	}
+	if stored, ok := a.nativelyStored(k, name, value); ok {
+		value = stored
+	}
+	s.setPath(key, value)
 }
 
 func (a *Analyzer) enumProperty(k codex.Class, receiver types.Type, name string) (types.Type, bool) {
