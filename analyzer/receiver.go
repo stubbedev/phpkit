@@ -131,7 +131,7 @@ type ownCall struct {
 func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	var own ownWrites
 	class := a.fn.class
-	if a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
+	if a.fn.lambda || a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
 		own.unknown = true
 		return own
 	}

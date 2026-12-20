@@ -108,6 +108,7 @@ type function struct {
 	declared  types.Type
 	body      ast.Block
 	closure   bool
+	lambda    bool
 	generator generator
 	exits     int
 	exit      *scope
