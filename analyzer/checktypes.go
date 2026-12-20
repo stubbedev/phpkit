@@ -159,7 +159,7 @@ func valueless(t types.Type, out []types.Type) []types.Type {
 			out = valueless(item.Value(), out)
 		}
 	case types.KindNamed:
-		if t.Len() == 0 && strings.EqualFold(t.Class(), token.TextTraversable) {
+		if bareTraversable(t) {
 			out = append(out, t)
 		}
 		for arg := range t.Elems() {
@@ -170,6 +170,17 @@ func valueless(t types.Type, out []types.Type) []types.Type {
 			out = valueless(p.ParamType(), out)
 		}
 		out = valueless(t.Return(), out)
+	case types.KindIntersection:
+		for part := range t.Elems() {
+			if bareTraversable(part) {
+				out = append(out, t)
+				break
+			}
+		}
 	}
 	return out
+}
+
+func bareTraversable(t types.Type) bool {
+	return t.Kind() == types.KindNamed && t.Len() == 0 && strings.EqualFold(t.Class(), token.TextTraversable)
 }

@@ -63,6 +63,7 @@
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations::nested has parameter $shape with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations::nested return type with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Undocumented::__construct has parameter $conditions with no value type in iterable type array"
+1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\intersected has parameter $items with no value type in iterable type Countable&Traversable"
 1 missing-parameter-type "missingtypes.php" "App\\MissingTypes\\Declarations::__construct has parameter $noType with no type"
 1 missing-parameter-type "missingtypes.php" "App\\MissingTypes\\Declarations::nested has parameter $missing with no type"
 1 missing-property-type "missingtypes.php" "property App\\MissingTypes\\Declarations::$untyped has no type"

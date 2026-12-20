@@ -68,3 +68,7 @@ class Undocumented extends Node
         parent::__construct($attributes);
     }
 }
+
+function intersected(int|(\Countable&\Traversable) $items): void
+{
+}

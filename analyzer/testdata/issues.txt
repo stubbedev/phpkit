@@ -67,6 +67,7 @@ missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations h
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
+missingtypes.php:72:1 missing-iterable-value-type App\MissingTypes\intersected has parameter $items with no value type in iterable type Countable&Traversable
 operators.php:11:10 invalid-unary-operand unary + on string
 operators.php:12:10 invalid-unary-operand unary - on non-empty-string
 operators.php:16:10 invalid-operand - on 1 and string
