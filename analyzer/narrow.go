@@ -1073,8 +1073,9 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 	if !changed {
 		return types.Type{}, false
 	}
-	items := a.typeBuf[mark:]
-	return a.arena.Shape(types.ShapeSpec{Items: items, List: shape.IsList(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()}), true
+	spec := shape.Spec()
+	spec.Items = a.typeBuf[mark:]
+	return a.arena.Shape(spec), true
 }
 
 func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {

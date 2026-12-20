@@ -2165,11 +2165,53 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 497:9 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
 496:31 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
 496:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}?
+504:17 'a' => 'a'
+504:24 $i => int
+504:28 'b' => 'b'
+504:35 $i => int
+504:16 ['a' => $i, 'b' => $i] => array{a: int, b: int}
+504:5 $literal = ['a' => $i, 'b' => $i] => array{a: int, b: int}
+504:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool
+505:9 $literal => array{a: int, b: int}
+505:23 'b' => 'b'
+505:30 $i => int
+505:34 'a' => 'a'
+505:41 $i => int
+505:22 ['b' => $i, 'a' => $i] => array{b: int, a: int}
+505:9 $literal === ['b' => $i, 'a' => $i] => false
+505:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}
+508:30 $declared => array{a: int, b: int}
+508:14 array_key_first($declared) => 'a'|'b'
+508:5 $first = array_key_first($declared) => 'a'|'b'
+508:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}
+509:15 $c => bool
+509:21 'a' => 'a'
+509:28 $i => int
+509:32 'b' => 'b'
+509:39 $i => int
+509:20 ['a' => $i, 'b' => $i] => array{a: int, b: int}
+509:46 'b' => 'b'
+509:53 $i => int
+509:57 'a' => 'a'
+509:64 $i => int
+509:45 ['b' => $i, 'a' => $i] => array{b: int, a: int}
+509:15 $c ? ['a' => $i, 'b' => $i] : ['b' => $i, 'a' => $i] => array{b: int, a: int}
+509:5 $either = $c ? ['a' => $i, 'b' => $i] : ['b' => $i, 'a' => $i] => array{b: int, a: int}
+509:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b'
+510:33 $either => array{b: int, a: int}
+510:17 array_key_first($either) => 'a'|'b'
+510:5 $anyFirst = array_key_first($either) => 'a'|'b'
+510:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}
+511:30 $literal => array{a: int, b: int}
+511:14 array_key_first($literal) => 'a'
+511:5 $known = array_key_first($literal) => 'a'
+511:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}, $anyFirst: 'a'|'b'
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
+language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string

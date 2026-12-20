@@ -153,7 +153,7 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		}
 		return dst.mixedWithout(x, removed)
 	case xk == KindShape && !x.NonEmpty() && isEmptyShape(r):
-		spec := shapeSpec(dst.Import(x))
+		spec := dst.Import(x).Spec()
 		spec.NonEmpty = true
 		return dst.Shape(spec)
 	case (xk == KindArray || xk == KindList) && !x.NonEmpty() && isEmptyShape(r):

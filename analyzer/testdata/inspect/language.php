@@ -497,3 +497,16 @@ function nonEmptyShapes(array $either, array $optional): void
         $counted = $optional;
     }
 }
+
+/** @param array{a: int, b: int} $declared */
+function keyOrder(array $declared, int $i, bool $c): void
+{
+    $literal = ['a' => $i, 'b' => $i];
+    if ($literal === ['b' => $i, 'a' => $i]) {
+        $reordered = $literal;
+    }
+    $first = array_key_first($declared);
+    $either = $c ? ['a' => $i, 'b' => $i] : ['b' => $i, 'a' => $i];
+    $anyFirst = array_key_first($either);
+    $known = array_key_first($literal);
+}

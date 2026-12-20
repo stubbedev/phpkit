@@ -428,7 +428,7 @@ const (
 )
 
 func (c Call) edgeItem(t types.Type, at edge) (types.Type, bool) {
-	if at == anyEdge || t.Kind() != types.KindShape || t.Unsealed() || t.Len() == 0 {
+	if at == anyEdge || t.Kind() != types.KindShape || t.Unsealed() || t.Len() == 0 || !t.KeyOrderKnown() {
 		return types.Type{}, false
 	}
 	item := t.At(0)

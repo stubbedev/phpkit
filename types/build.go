@@ -34,12 +34,13 @@ type FloatRange struct {
 }
 
 type ShapeSpec struct {
-	Items     []Type
-	List      bool
-	Unsealed  bool
-	NonEmpty  bool
-	RestKey   Type
-	RestValue Type
+	Items         []Type
+	List          bool
+	Unsealed      bool
+	NonEmpty      bool
+	UnorderedKeys bool
+	RestKey       Type
+	RestValue     Type
 }
 
 type ParamSpec struct {
@@ -347,11 +348,20 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 	if s.NonEmpty && !slices.ContainsFunc(s.Items, func(item Type) bool { return !item.Optional() }) {
 		n.flags |= flagNonEmpty
 	}
+	if s.UnorderedKeys && n.flags&flagListShape == 0 && len(s.Items) > 1 {
+		n.flags |= flagUnorderedKeys
+	}
 	return a.withList(n, s.Items)
 }
 
-func shapeSpec(shape Type) ShapeSpec {
-	return ShapeSpec{Items: slices.Collect(shape.Elems()), List: shape.IsList(), Unsealed: shape.Unsealed(), NonEmpty: shape.has(flagNonEmpty), RestKey: shape.Key(), RestValue: shape.Value()}
+func (t Type) Spec() ShapeSpec {
+	return ShapeSpec{Items: slices.Collect(t.Elems()), List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), RestKey: t.Key(), RestValue: t.Value()}
+}
+
+func (a *Arena) forgetKeyOrder(shape Type) Type {
+	spec := shape.Spec()
+	spec.UnorderedKeys = true
+	return a.Shape(spec)
 }
 
 func (a *Arena) ObjectShape(items []Type, unsealed bool) Type {

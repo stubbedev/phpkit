@@ -26,12 +26,15 @@ func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
 }
 
 func (a *Arena) possiblyEmpty(shape Type) Type {
-	spec := shapeSpec(shape)
+	spec := shape.Spec()
 	spec.NonEmpty = false
 	return a.Shape(spec)
 }
 
 func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
+	if bigger.KeyOrderKnown() && smaller.KeyOrderKnown() && !sharesKeyOrder(bigger, smaller) {
+		return a.unionSealed(a.forgetKeyOrder(bigger), a.forgetKeyOrder(smaller))
+	}
 	index := a.indexItems(smaller)
 	defer a.release(index)
 	matched, differing := 0, 0
@@ -50,6 +53,10 @@ func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
 	switch {
 	case matched != smaller.Len():
 		return Type{}, false
+	case differing == 0 && !sharesKeyOrder(bigger, smaller) && bigger.KeyOrderKnown():
+		return a.mergeShapes(smaller, bigger), true
+	case differing == 0 && !sharesKeyOrder(bigger, smaller):
+		return a.mergeShapes(bigger, smaller), true
 	case differing == 0 && bigger.NonEmpty() && !smaller.NonEmpty():
 		return smaller, true
 	case differing == 0:

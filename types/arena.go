@@ -123,9 +123,10 @@ func (a *Arena) hash(n node) uint64 {
 	if listed {
 		c = 0
 	}
-	h := mix(0, uint64(n.kind)|uint64(n.aux)<<auxShift|uint64(n.flags)<<flagsShift|uint64(n.a)<<halfWord)
-	h = mix(h, uint64(n.b)|uint64(c)<<halfWord)
-	h = mix(h, uint64(n.d)|uint64(n.e)<<halfWord)
+	h := mix(0, uint64(n.kind)|uint64(n.aux)<<auxShift|uint64(n.flags)<<flagsShift)
+	h = mix(h, uint64(n.a)|uint64(n.b)<<halfWord)
+	h = mix(h, uint64(c)|uint64(n.d)<<halfWord)
+	h = mix(h, uint64(n.e))
 	if listed {
 		for _, id := range a.list(n) {
 			h = mix(h, uint64(id))

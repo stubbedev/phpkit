@@ -586,7 +586,7 @@ func (c *Checker) inShape(y, x Type) bool {
 	}
 	switch x.Kind() {
 	case KindShape:
-		if y.IsList() && !x.IsList() {
+		if y.IsList() && !x.IsList() || y.KeyOrderKnown() && x.KeyOrderKnown() && !sharesKeyOrder(y, x) || ordersKeys(y) && !x.KeyOrderKnown() {
 			return false
 		}
 		return c.shapeItemsIn(y, x)
@@ -622,13 +622,11 @@ func (c *Checker) restParams(shape Type) (Type, Type) {
 }
 
 func findItem(shape, key Type) (Type, bool) {
-	for at := range shape.Len() {
-		item := shape.At(at)
-		if Equal(item.Key(), key) {
-			return item, true
-		}
+	at, ok := keyPosition(shape, key)
+	if !ok {
+		return Type{}, false
 	}
-	return Type{}, false
+	return shape.At(at), true
 }
 
 func (c *Checker) shapeItemsIn(y, x Type) bool {

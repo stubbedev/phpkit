@@ -295,7 +295,7 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 		t := dst.ShapeItem(item.Key(), v, item.Optional())
 		dst.parts = append(dst.parts, t)
 	}
-	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty() || container.NonEmpty()}
+	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty() || container.NonEmpty(), UnorderedKeys: !shape.KeyOrderKnown()}
 	if spec.Unsealed && !restless(shape) {
 		restKey, restValue := c.restParams(shape)
 		spec.RestValue = c.intersect(dst, restValue, value)
@@ -307,12 +307,23 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 }
 
 func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
+	if x.KeyOrderKnown() && y.KeyOrderKnown() && !sharesKeyOrder(x, y) {
+		return dst.Never()
+	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	if !c.intersectItems(dst, x, y, true) || !c.intersectItems(dst, y, x, false) {
 		return dst.Never()
 	}
-	spec := ShapeSpec{Items: dst.parts[mark:], List: x.IsList() || y.IsList(), Unsealed: x.Unsealed() && y.Unsealed(), NonEmpty: x.NonEmpty() || y.NonEmpty()}
+	items := dst.parts[mark:]
+	spec := ShapeSpec{Items: items, List: x.IsList() || y.IsList(), Unsealed: x.Unsealed() && y.Unsealed(), NonEmpty: x.NonEmpty() || y.NonEmpty()}
+	switch {
+	case x.KeyOrderKnown() && listsKeys(x, items):
+	case y.KeyOrderKnown() && listsKeys(y, items):
+		inKeyOrder(items, shapeKeys(y))
+	default:
+		spec.UnorderedKeys = true
+	}
 	if spec.Unsealed && !restless(x) && !restless(y) {
 		kx, vx := c.restParams(x)
 		ky, vy := c.restParams(y)

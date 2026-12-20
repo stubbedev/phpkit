@@ -457,7 +457,7 @@ func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
 	if !replaced {
 		items = append(items, a.arena.ShapeItem(key, value, false))
 	}
-	return a.arena.Shape(types.ShapeSpec{Items: items, List: isList(items)})
+	return a.arena.Shape(types.ShapeSpec{Items: items, List: isList(items), UnorderedKeys: !shape.KeyOrderKnown()})
 }
 
 func (a *Analyzer) appended(array, value types.Type) types.Type {

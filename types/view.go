@@ -261,6 +261,8 @@ func (t Type) ByRef() bool    { return t.has(flagByRef) }
 func (t Type) Variadic() bool { return t.has(flagVariadic) }
 func (t Type) Unsealed() bool { return t.has(flagUnsealed) }
 
+func (t Type) KeyOrderKnown() bool { return !t.has(flagUnorderedKeys) }
+
 func (t Type) Fallback() bool { return t.has(flagFallback) }
 
 func (t Type) Explicit() bool { return t.Kind() == KindMixed && t.has(flagExplicit) }

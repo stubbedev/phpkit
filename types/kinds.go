@@ -175,7 +175,7 @@ const (
 	numOperators
 )
 
-type flag uint16
+type flag uint32
 
 const (
 	flagNonEmpty flag = 1 << iota
@@ -194,4 +194,5 @@ const (
 	flagExplicit
 	flagOversized
 	flagInstance
+	flagUnorderedKeys
 )
