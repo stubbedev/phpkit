@@ -1021,7 +1021,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
 		t := a.native(p.Type())
-		if t.IsNil() && i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) && !types.HasTemplate(expected[i]) {
+		if t.IsNil() && i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) {
 			t = expected[i]
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
