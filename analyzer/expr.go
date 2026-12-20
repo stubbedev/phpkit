@@ -462,6 +462,9 @@ func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
 }
 
 func (a *Analyzer) appended(array, value types.Type) types.Type {
+	if !array.IsNil() && a.allOf(array, appendsItem) {
+		return a.arena.Map(array, func(shape types.Type) (types.Type, bool) { return a.withAppended(shape, a.orMixed(value)), true })
+	}
 	if plainArray(array) && !array.IsList() {
 		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize)
 	}
@@ -476,6 +479,51 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 		return a.arena.List(a.arena.Union(append(values, a.orMixed(value))...), types.NonEmptySize)
 	}
 	return a.withElement(array, a.arena.IntRange(types.Range{HasMin: true}), value)
+}
+
+func appendsItem(atom types.Type) bool {
+	if atom.Kind() != types.KindShape || atom.Unsealed() || atom.Len() >= arrayCountLimit {
+		return false
+	}
+	for item := range atom.Elems() {
+		if key := item.Key(); key.Kind() == types.KindIntLit && key.IntValue() == math.MaxInt64 {
+			return false
+		}
+	}
+	return true
+}
+
+func nextIndexes(shape types.Type) []int64 {
+	next := int64(0)
+	for item := range shape.Elems() {
+		if key := item.Key(); !item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
+			next = key.IntValue() + 1
+		}
+	}
+	indexes := []int64{next}
+	for item := range shape.Elems() {
+		if key := item.Key(); item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
+			indexes = append(indexes, key.IntValue()+1)
+		}
+	}
+	return indexes
+}
+
+func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
+	ar := a.arena
+	spec := shape.Spec()
+	indexes := nextIndexes(shape)
+	items := make([]types.Type, 0, len(spec.Items)+1)
+	overwrites := false
+	for _, item := range spec.Items {
+		if key := item.Key(); key.Kind() == types.KindIntLit && slices.Contains(indexes, key.IntValue()) {
+			item = ar.ShapeItem(key, ar.Union(item.Value(), value), overwrites)
+			overwrites = true
+		}
+		items = append(items, item)
+	}
+	spec.Items = append(items, ar.ShapeItem(ar.IntLit(slices.Max(indexes)), value, overwrites))
+	return ar.Shape(spec)
 }
 
 func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {

@@ -544,3 +544,29 @@ function unsetsUntyped(array $untyped): void
     unset($untyped[0]);
     $kept = $untyped;
 }
+
+/**
+ * @param array{0: 1, 1?: 2, 2?: 3} $optional
+ * @param array{0: 1, 5?: 2} $gapped
+ * @param array{a: int} $named
+ */
+function appends(bool $first, bool $second, array $optional, array $gapped, array $named): void
+{
+    $maybe = [1];
+    if ($first) {
+        $maybe[] = 'x';
+    }
+    $appended = $maybe;
+    $built = [];
+    if ($first) {
+        $built[] = 1;
+    }
+    if ($second) {
+        $built[] = 2;
+    }
+    $collected = $built;
+    $optional[] = 'x';
+    $gapped[] = 'x';
+    $named[] = 'x';
+    $after = [$optional, $gapped, $named];
+}

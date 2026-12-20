@@ -1922,7 +1922,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 209:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
 210:10 $lists => non-empty-array<string, list<int>>
 210:17 $key => string
-210:10 $lists[$key] => non-empty-list<1|2|3>
+210:10 $lists[$key] => array{3, 1, 2}
 210:5 sort($lists[$key]) => true
 210:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
 211:15 $lists => non-empty-array<string, list<int>>
@@ -2522,6 +2522,52 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 545:13 $untyped => array
 545:5 $kept = $untyped => array
 545:5 scope $untyped: array
+555:15 1 => 1
+555:14 [1] => array{1}
+555:5 $maybe = [1] => array{1}
+555:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}
+556:9 $first => bool
+557:20 'x' => 'x'
+557:9 $maybe[] = 'x' => 'x'
+557:9 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1}
+556:17 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1}
+556:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1}
+559:17 $maybe => list{0: 1, 1?: 'x'}
+559:5 $appended = $maybe => list{0: 1, 1?: 'x'}
+559:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}
+560:14 [] => array{}
+560:5 $built = [] => array{}
+560:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}
+561:9 $first => bool
+562:20 1 => 1
+562:9 $built[] = 1 => 1
+562:9 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1, 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
+561:17 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1, 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
+561:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
+564:9 $second => bool
+565:20 2 => 2
+565:9 $built[] = 2 => 2
+565:9 scope $first: bool, $second: true, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{1}
+564:18 scope $first: bool, $second: true, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{1}
+564:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{1}
+567:18 $built => array{}|array{2}|list{0: 1, 1?: 2}
+567:5 $collected = $built => array{}|array{2}|list{0: 1, 1?: 2}
+567:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}
+568:19 'x' => 'x'
+568:5 $optional[] = 'x' => 'x'
+568:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+569:17 'x' => 'x'
+569:5 $gapped[] = 'x' => 'x'
+569:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+570:16 'x' => 'x'
+570:5 $named[] = 'x' => 'x'
+570:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+571:15 $optional => array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}
+571:26 $gapped => array{0: 1, 5?: 2, 6: 'x'}
+571:35 $named => array{a: int, 0: 'x'}
+571:14 [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
+571:5 $after = [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
+571:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int, 0: 'x'}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
