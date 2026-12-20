@@ -505,12 +505,6 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	for _, m := range matched {
 		a.infer(m.param.typ, m.arg.typ, &binds)
 	}
-	for i, arg := range args {
-		if p, ok := c.paramFor(i, arg.name); ok && arg.unpack && p.flags&symbols.Variadic != 0 {
-			_, value := a.keyValue(a.filter(arg.typ, a.iterable))
-			a.infer(p.typ, value, &binds)
-		}
-	}
 	a.inferDefaults(c, func(name string) bool {
 		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
 	}, &binds)
@@ -549,7 +543,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	for _, m := range matched {
-		if m.param.flags&symbols.ByRef == 0 || m.param.written.IsNil() {
+		if m.param.flags&symbols.ByRef == 0 || m.param.written.IsNil() || m.arg.unpack {
 			continue
 		}
 		path, pathed := a.pathOf(m.arg.value)
@@ -654,6 +648,7 @@ func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
 	for i, arg := range args {
 		if arg.unpack {
 			unpacked = true
+			a.pairUnpacked(c, arg, i)
 			continue
 		}
 		given++
@@ -669,6 +664,73 @@ func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
 		a.report(Issue{Code: TooManyArguments, Span: at, subject: c.subject, counts: [2]int{len(c.params), given}})
 	}
 	return a.pairs[mark:]
+}
+
+func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
+	spread := arg
+	spread.variable = token.TextNone
+	shapes := a.allOf(arg.typ, func(atom types.Type) bool { return atom.Kind() == types.KindShape })
+	if !shapes {
+		a.pairSpread(c, spread, at, a.spreadValue(arg.typ))
+		return
+	}
+	n := -1
+	for atom := range arg.typ.Atoms() {
+		if atom.Unsealed() {
+			n = 0
+			break
+		}
+		if n < 0 || atom.Len() < n {
+			n = atom.Len()
+		}
+	}
+	if n == 0 {
+		if at == 0 && types.Truthiness(arg.typ) == types.AlwaysTruthy {
+			a.pairSpread(c, spread, at, a.spreadValue(arg.typ))
+		}
+		return
+	}
+	for k := range n {
+		mark := len(a.typeBuf)
+		name, common, optional := token.TextNone, true, false
+		for atom := range arg.typ.Atoms() {
+			item := atom.At(k)
+			a.typeBuf = append(a.typeBuf, item.Value())
+			optional = item.Optional()
+			key, isString := item.Key().StringValue()
+			switch {
+			case len(a.typeBuf) == mark+1:
+				name, common = key, isString
+			case !isString || key != name:
+				common = false
+			}
+		}
+		value := a.arena.Union(a.typeBuf[mark:]...)
+		a.typeBuf = a.typeBuf[:mark]
+		if !common {
+			name = token.TextNone
+		}
+		if optional && name == token.TextNone {
+			continue
+		}
+		spread.name = name
+		a.pairSpread(c, spread, at+k, value)
+	}
+}
+
+func (a *Analyzer) spreadValue(t types.Type) types.Type {
+	_, value := a.keyValue(a.filter(t, a.iterable))
+	return value
+}
+
+func (a *Analyzer) pairSpread(c callee, spread argument, at int, value types.Type) {
+	if value.Kind() == types.KindNever {
+		return
+	}
+	spread.typ = value
+	if p, ok := c.paramFor(at, spread.name); ok {
+		a.pairs = append(a.pairs, pairing{p, spread, at + 1})
+	}
 }
 
 func (c callee) paramFor(i int, name string) (parameter, bool) {

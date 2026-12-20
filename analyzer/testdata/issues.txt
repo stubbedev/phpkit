@@ -196,6 +196,10 @@ returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but it
 returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty
 returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
 returns.php:41:19 void-result-used the result of write is used, but it returns void
+spread.php:20:28 invalid-argument argument $count of App\Spread\Target::pair expects int, string given
+spread.php:26:28 invalid-argument argument $label of App\Spread\Target::pair expects string, int given
+spread.php:31:28 invalid-argument argument $label of App\Spread\Target::pair expects string, 2 given
+spread.php:37:57 invalid-argument argument $counts of App\Spread\Target::many expects int, 'a' given
 templates.php:31:5 unresolvable-template-type App\Templates\Box::unless cannot infer its template type TUnless from the arguments
 templates.php:34:5 unused-pure-result calling getAttributes on its own has no effect: it is pure and its result is not used
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map

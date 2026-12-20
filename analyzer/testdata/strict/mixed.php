@@ -190,4 +190,9 @@ final class Mixing
     {
         return $this->name($this->options->option('a')[0]);
     }
+
+    public function forwarded(): string
+    {
+        return $this->name(...func_get_args());
+    }
 }
