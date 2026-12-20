@@ -633,6 +633,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	if !ok {
 		callable := a.expr(c.Callee(), s)
 		a.invocable(callable, c.Callee().Span())
+		if c.Args().RestPlaceholder() {
+			return a.closureOf(callable)
+		}
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		t := a.callValue(callable, args, c.Span(), subject{value: callable})
 		a.dropArguments(args)
@@ -1266,6 +1269,15 @@ func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
 	}
 	self, ok := a.classNamed(a.src.In.Self)
 	return ok && self.Extends(k.Name())
+}
+
+func (a *Analyzer) closureOf(callable types.Type) types.Type {
+	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
+		return a.firstClass()
+	}
+	return a.withElems(callable, func(params []types.Type) types.Type {
+		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return()})
+	})
 }
 
 func (a *Analyzer) firstClass() types.Type {

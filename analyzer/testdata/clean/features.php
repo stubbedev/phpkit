@@ -95,3 +95,9 @@ function shelters(): void
     covariantShelter($cats);
     anyShelter($cats);
 }
+
+/** @param callable(string): int $measure */
+function firstClassOfValue(callable $measure): \Closure
+{
+    return $measure(...);
+}
