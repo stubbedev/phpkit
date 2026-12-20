@@ -736,7 +736,7 @@ func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
 func sameShape(param, atom types.Type) (types.Type, bool) {
 	for i := range param.NumAtoms() {
 		p := param.Atom(i)
-		if p.Kind() == types.KindTemplate || !types.HasTemplate(p) || p.Kind() != atom.Kind() || !infersFrom(p, atom) {
+		if p.Kind() == types.KindTemplate || !types.HasTemplate(p) || !sameKind(p, atom) || !infersFrom(p, atom) {
 			continue
 		}
 		if p.Kind() != types.KindNamed || strings.EqualFold(p.Class(), atom.Class()) {
@@ -744,6 +744,14 @@ func sameShape(param, atom types.Type) (types.Type, bool) {
 		}
 	}
 	return types.Type{}, false
+}
+
+func sameKind(param, atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindArray, types.KindList, types.KindShape:
+		return param.Kind() == types.KindIterable || param.Kind() == types.KindArray || param.Kind() == atom.Kind()
+	}
+	return param.Kind() == atom.Kind()
 }
 
 func infersFrom(param, atom types.Type) bool {

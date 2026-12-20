@@ -112,3 +112,23 @@ class Settings implements \ArrayAccess
     }
 }
 
+
+/**
+ * @template TWrapValue
+ * @param iterable<array-key, TWrapValue>|TWrapValue $value
+ * @return list<TWrapValue>
+ */
+function wrapped($value): array
+{
+    return is_iterable($value) ? array_values([...$value]) : [$value];
+}
+
+/**
+ * @param \Closure|array<callable> $benchmarkables
+ */
+function measured(\Closure|array $benchmarkables): void
+{
+    foreach (wrapped($benchmarkables) as $callback) {
+        $callback();
+    }
+}
