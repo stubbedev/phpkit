@@ -64,3 +64,42 @@ function caughtAround(int $value): string
     }
     return $name;
 }
+
+enum Suit
+{
+    case Hearts;
+    case Spades;
+}
+
+function suitName(Suit $suit): string
+{
+    try {
+        return match ($suit) {
+            Suit::Hearts => 'hearts',
+            Suit::Spades => 'spades',
+        };
+    } catch (\UnhandledMatchError $e) {
+        return 'unknown';
+    }
+}
+
+function withDefault(int $value): string
+{
+    try {
+        return match ($value) {
+            1 => 'one',
+            default => 'many',
+        };
+    } catch (\UnhandledMatchError $e) {
+        return 'none';
+    }
+}
+
+/** @throws \UnhandledMatchError */
+function flag(bool $value): int
+{
+    return match ($value) {
+        true => 1,
+        false => 0,
+    };
+}

@@ -198,8 +198,10 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 		if ast.Narrow[ast.Binary](e).Op() == token.Pipe {
 			a.throwsAnything()
 		}
-	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindPropertyFetch, ast.KindMatch:
+	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindPropertyFetch:
 		a.throwsAnything()
+	case ast.KindMatch:
+		a.matchThrows(ast.Narrow[ast.Match](e), mark)
 	}
 }
 
