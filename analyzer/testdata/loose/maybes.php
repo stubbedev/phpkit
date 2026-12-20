@@ -93,3 +93,16 @@ final class Arguments
         $this->flag($count);
     }
 }
+
+final class Offsets
+{
+    /** @param list<string>|false $parts */
+    public function first($parts, int $number, Shape $shape, callable $call, Circle $circle): string
+    {
+        $part = $parts[0];
+        $digit = $number[0];
+        $item = $shape[0];
+        $called = $call[0];
+        return $circle[0];
+    }
+}

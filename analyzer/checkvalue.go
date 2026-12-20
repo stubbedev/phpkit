@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -107,6 +108,17 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 	return true
 }
 
+func (a *Analyzer) maybeOffsetAccessible(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindCallable:
+		return atom.Form() != types.Closure
+	case types.KindNamed:
+		k, ok := a.classNamed(atom.Class())
+		return ok && k.Decl().Flags()&symbols.Final == 0
+	}
+	return false
+}
+
 type presence uint8
 
 const (
@@ -123,11 +135,18 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(array, a.typeBuf)
 	atoms := a.typeBuf[mark:]
+	accessible, inaccessible := 0, 0
 	for _, atom := range atoms {
-		if !a.offsetAccessible(atom) {
-			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
-			return
+		switch {
+		case a.offsetAccessible(atom), a.strict&StrictMaybes == 0 && a.maybeOffsetAccessible(atom):
+			accessible++
+		default:
+			inaccessible++
 		}
+	}
+	if inaccessible > 0 && (a.strict&StrictMaybes != 0 || accessible == 0) {
+		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+		return
 	}
 	if key.IsNil() {
 		return
