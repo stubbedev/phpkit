@@ -802,6 +802,7 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	if value.IsNil() {
 		return
 	}
+	value = a.arena.WithoutInstances(value)
 	if limit := a.expand(template.Bound()); !limit.IsNil() && !isUnknown(limit) && !types.HasTemplate(limit) {
 		if isUnknown(value) {
 			value = limit
@@ -1489,7 +1490,7 @@ func constructorArgs(n ast.New) ast.ArgList {
 
 func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
-	object := a.arena.Named(k.Name(), late)
+	object := a.instanceOf(k, late)
 	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
 	defer a.dropArguments(args)
 	switch {
@@ -1521,7 +1522,14 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 		}
 		a.typeBuf = append(a.typeBuf, value)
 	}
-	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
+	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) instanceOf(k codex.Class, late types.Late, args ...types.Type) types.Type {
+	if late != types.Exact || k.Decl().Kind() != symbols.Class || k.Decl().Flags()&symbols.Abstract != 0 {
+		return a.arena.Named(k.Name(), late, args...)
+	}
+	return a.arena.Instance(k.Name(), args...)
 }
 
 func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object types.Type, args []argument, at ast.Span) []bound {

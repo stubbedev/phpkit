@@ -193,4 +193,5 @@ const (
 	flagBenevolent
 	flagExplicit
 	flagOversized
+	flagInstance
 )

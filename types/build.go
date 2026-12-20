@@ -221,9 +221,31 @@ func (a *Arena) Class(class string) Type {
 }
 
 func (a *Arena) Named(class string, late Late, args ...Type) Type {
+	return a.named(class, late, 0, args)
+}
+
+func (a *Arena) Instance(class string, args ...Type) Type {
+	return a.named(class, Exact, flagInstance, args)
+}
+
+func (a *Arena) named(class string, late Late, f flag, args []Type) Type {
 	n := a.textNode(KindNamed, class)
-	n.aux = uint8(late)
+	n.aux, n.flags = uint8(late), f
 	return a.withList(n, args)
+}
+
+func (a *Arena) WithoutInstances(t Type) Type { return a.Map(t, a.withoutInstance) }
+
+func (a *Arena) withoutInstance(atom Type) (Type, bool) {
+	if atom.Kind() != KindNamed || !atom.Instance() {
+		return Type{}, false
+	}
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for arg := range atom.Elems() {
+		a.parts = append(a.parts, a.WithoutInstances(arg))
+	}
+	return a.Named(atom.Class(), atom.Late(), a.parts[mark:]...), true
 }
 
 func (a *Arena) pair(k Kind, first, second string) node {

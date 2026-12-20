@@ -186,6 +186,8 @@ nestedtries.php:59:14 dead-catch Exception is caught, but the try block never th
 nestedtries.php:71:14 dead-catch Throwable is caught, but the try block never throws it
 nestedtries.php:83:14 dead-catch App\NestedTries\Denied is caught, but the try block never throws it
 nestedtries.php:89:1 too-wide-throws-type App\NestedTries\caughtInside never throws Exception, so it can be removed from the @throws tag
+newinstanceof.php:34:9 impossible-condition $base instanceof Child is always false
+newinstanceof.php:37:9 impossible-condition $base instanceof Marker is always false
 nodiscard.php:17:21 invalid-no-discard #[\NoDiscard] cannot be used on App\NoDiscard\nothing, which returns nothing
 nodiscard.php:32:5 discarded-result the result of App\NoDiscard\mustUse is discarded, but it is marked #[\NoDiscard]
 nodiscard.php:34:12 useless-void-cast App\NoDiscard\mayDrop allows discarding its result, so the (void) cast is not needed
@@ -281,6 +283,9 @@ throwinstance.php:17:14 dead-catch RuntimeException is caught, but the try block
 throwinstance.php:25:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwinstance.php:41:14 dead-catch InvalidArgumentException is caught, but the try block never throws it
 throwinstance.php:58:18 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
+throwinstance.php:69:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
+throwinstance.php:87:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
+throwinstance.php:96:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwpoints.php:10:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
 throwpoints.php:19:14 dead-catch ArithmeticError is caught, but the try block never throws it
 throwpoints.php:28:14 dead-catch DivisionByZeroError is caught, but the try block never throws it

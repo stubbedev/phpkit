@@ -403,7 +403,7 @@ func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
 	for i := range y.Len() {
 		a.parts = append(a.parts, a.Union(y.At(i), x.At(i)))
 	}
-	return a.Named(y.Class(), y.Late(), a.parts[mark:]...), true
+	return a.named(y.Class(), y.Late(), y.n().flags&x.n().flags&flagInstance, a.parts[mark:]), true
 }
 
 func size(nonEmpty bool) Size {

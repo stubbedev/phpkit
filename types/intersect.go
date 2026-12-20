@@ -197,18 +197,18 @@ func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {
 		}
 		dst.parts = append(dst.parts, arg)
 	}
-	return dst.Named(x.Class(), x.Late(), dst.parts[mark:]...), true
+	return dst.named(x.Class(), x.Late(), (x.n().flags|y.n().flags)&flagInstance, dst.parts[mark:]), true
 }
 
 func (c *Checker) overlaps(x, y Type) bool {
 	xk, yk := x.Kind(), y.Kind()
 	switch {
 	case xk == KindNamed && yk == KindNamed:
-		return c.mayShare(x.Class(), y.Class())
+		return c.mayShare(x, y)
 	case xk == KindNamed:
-		return !c.h.Final(x.Class()) && overlapKinds.has(yk)
+		return !c.final(x) && overlapKinds.has(yk)
 	case yk == KindNamed:
-		return !c.h.Final(y.Class()) && overlapKinds.has(xk)
+		return !c.final(y) && overlapKinds.has(xk)
 	case xk == KindCallable:
 		return overlapKinds.has(yk) || arrayKinds.has(yk)
 	case yk == KindCallable:
@@ -217,18 +217,20 @@ func (c *Checker) overlaps(x, y Type) bool {
 	return overlapKinds.has(xk) && overlapKinds.has(yk)
 }
 
-func (c *Checker) mayShare(x, y string) bool {
-	fx, fy := c.h.Filter(x), c.h.Filter(y)
+func (c *Checker) mayShare(x, y Type) bool {
+	fx, fy := c.h.Filter(x.Class()), c.h.Filter(y.Class())
 	switch {
 	case fx == InterfaceOnly && fy == InterfaceOnly:
 		return true
 	case fx == InterfaceOnly:
-		return !c.h.Final(y)
+		return !c.final(y)
 	case fy == InterfaceOnly:
-		return !c.h.Final(x)
+		return !c.final(x)
 	}
 	return fx == numClassFilters || fy == numClassFilters
 }
+
+func (c *Checker) final(t Type) bool { return t.Instance() || c.h.Final(t.Class()) }
 
 func (c *Checker) intersectArrays(dst *Arena, x, y Type) Type {
 	xk, yk := x.Kind(), y.Kind()

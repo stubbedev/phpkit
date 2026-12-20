@@ -27,7 +27,6 @@ type throwOrigin uint8
 
 const (
 	thrownDirectly throwOrigin = iota
-	thrownInstance
 	thrownTagged
 	thrownImplicitly
 )
@@ -298,14 +297,10 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 		}
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
-		thrown, ok := a.evaluatedType(operand, mark)
-		switch {
-		case !ok:
-			a.throwsAnything()
-		case operand.Kind() == ast.KindNew && a.instance(thrown):
-			a.throwsType(thrown, thrownInstance)
-		default:
+		if thrown, ok := a.evaluatedType(operand, mark); ok {
 			a.throwsType(thrown, thrownDirectly)
+		} else {
+			a.throwsAnything()
 		}
 	case ast.KindArrayDimFetch:
 		if !a.inertOperand(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark, s) {
@@ -500,21 +495,10 @@ func (a *Analyzer) caughtIn(caught types.Type, cl catchClause, points []throwPoi
 }
 
 func (a *Analyzer) overlaps(t types.Type, p throwPoint) bool {
-	switch {
-	case !p.without.IsNil() && a.check.Contains(p.without, t):
+	if !p.without.IsNil() && a.check.Contains(p.without, t) {
 		return false
-	case p.origin == thrownInstance:
-		return a.check.Contains(t, p.typ)
 	}
 	return a.check.Intersect(a.arena, t, p.typ).Kind() != types.KindNever
-}
-
-func (a *Analyzer) instance(object types.Type) bool {
-	if object.Kind() != types.KindNamed || object.Late() != types.Exact {
-		return false
-	}
-	_, known := a.classNamed(object.Class())
-	return known
 }
 
 func (a *Analyzer) tooWideThrows(points []throwPoint) {

@@ -60,3 +60,39 @@ function nested(): void
     } catch (Failure $e) {
     }
 }
+
+function builtFirst(): void
+{
+    $e = new Failure();
+    try {
+        throw $e;
+    } catch (SpecificFailure $caught) {
+    }
+}
+
+function builtInside(): void
+{
+    try {
+        $e = new Failure();
+        throw $e;
+    } catch (SpecificFailure $caught) {
+    }
+}
+
+function eitherBuilt(bool $which): void
+{
+    $e = $which ? new Failure() : new \RuntimeException();
+    try {
+        throw $e;
+    } catch (SpecificFailure $caught) {
+    }
+}
+
+function cloned(): void
+{
+    $e = clone new Failure();
+    try {
+        throw $e;
+    } catch (SpecificFailure $caught) {
+    }
+}
