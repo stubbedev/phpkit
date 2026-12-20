@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -286,7 +287,59 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 	if !pathable(e) {
 		return token.TextNone, false
 	}
-	return strings.TrimPrefix(e.Span().Text(a.src.Text), token.TextVariablePrefix), true
+	return a.pathKey(e), true
+}
+
+func (a *Analyzer) pathKey(e ast.Expr) string {
+	a.keyBuf = a.appendPath(a.keyBuf[:0], e)
+	if text := strings.TrimPrefix(e.Span().Text(a.src.Text), token.TextVariablePrefix); text == string(a.keyBuf) {
+		return text
+	}
+	return string(a.keyBuf)
+}
+
+func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
+	switch e.Kind() {
+	case ast.KindVariable:
+		return append(b, ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))...)
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](e)
+		return append(append(a.appendPath(b, p.Object()), pathSeparator...), p.Name().Span().Text(a.src.Text)...)
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](e)
+		return append(a.appendOperand(append(a.appendPath(b, d.Array()), dimOpen...), d.Dim()), token.CharRightBracket)
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		b = append(append(a.appendPath(b, m.Object()), pathSeparator...), m.Name().Span().Text(a.src.Text)...)
+		b = append(b, token.CharLeftParen)
+		for i, arg := range m.Args().Args().All() {
+			if i > 0 {
+				b = append(b, phpdoc.TextListSeparator...)
+			}
+			b = a.appendOperand(b, arg.Value())
+		}
+		return append(b, token.CharRightParen)
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](e)
+		return a.appendOperand(append(append(b, p.Class().Span().Text(a.src.Text)...), token.TextDoubleColon...), p.Name())
+	}
+	return a.appendOperand(b, e)
+}
+
+func (a *Analyzer) appendOperand(b []byte, e ast.Expr) []byte {
+	switch e.Kind() {
+	case ast.KindBinary:
+		bin := ast.Narrow[ast.Binary](e)
+		b = append(append(a.appendOperand(b, bin.Left()), token.CharSpace), bin.Op().Text()...)
+		return a.appendOperand(append(b, token.CharSpace), bin.Right())
+	case ast.KindUnary:
+		u := ast.Narrow[ast.Unary](e)
+		return a.appendOperand(append(b, u.Op().Text()...), u.Operand())
+	case ast.KindClassConstFetch:
+		c := ast.Narrow[ast.ClassConstFetch](e)
+		return append(append(append(b, c.Class().Span().Text(a.src.Text)...), token.TextDoubleColon...), c.Name().Span().Text(a.src.Text)...)
+	}
+	return append(b, e.Span().Text(a.src.Text)...)
 }
 
 func pathable(e ast.Expr) bool {
@@ -912,7 +965,7 @@ func (a *Analyzer) objectPath(object ast.Expr) (string, bool) {
 	if object.Kind() != ast.KindVariable && !pathable(object) {
 		return token.TextNone, false
 	}
-	return strings.TrimPrefix(object.Span().Text(a.src.Text), token.TextVariablePrefix), true
+	return a.pathKey(object), true
 }
 
 func (a *Analyzer) propertyExists(object, member ast.Expr, s *scope) {

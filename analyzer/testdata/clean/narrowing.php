@@ -417,3 +417,38 @@ function nextFormat(int $ms): int
     }
     return $total;
 }
+
+final class Spaced
+{
+    private ?\stdClass $item = null;
+
+    /** @var array<string, ?\stdClass> */
+    private array $items = [];
+
+    /** @var array<int, ?\stdClass> */
+    private array $list = [];
+
+    public function item(): \stdClass
+    {
+        if ($this -> item === null) {
+            throw new \LogicException();
+        }
+        return $this->item;
+    }
+
+    public function entry(string $key): \stdClass
+    {
+        if (!isset($this -> items[ $key ])) {
+            throw new \LogicException();
+        }
+        return $this->items[$key];
+    }
+
+    public function next(int $index): \stdClass
+    {
+        if (!isset($this->list[$index+1])) {
+            throw new \LogicException();
+        }
+        return $this->list[$index + 1];
+    }
+}
