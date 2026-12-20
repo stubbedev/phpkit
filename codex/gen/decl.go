@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -40,6 +41,7 @@ const (
 )
 
 type tag struct {
+	kind    phpdoc.TagKind
 	role    role
 	index   int
 	name    string

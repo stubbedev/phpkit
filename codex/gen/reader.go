@@ -63,8 +63,8 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 	r := &reader{version: version, src: src}
 	var syntax error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
-		if len(tree.Errors) > 0 {
-			e := tree.Errors[0]
+		if i := slices.IndexFunc(tree.Errors, func(e ast.Error) bool { return !reservedFunctionName(src, e) }); i >= 0 {
+			e := tree.Errors[i]
 			syntax = fmt.Errorf(errSyntax, path, e.Start, e.Message)
 			return
 		}
@@ -79,6 +79,19 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 		return nil, parser.FileError(path, err)
 	}
 	return r.out, syntax
+}
+
+func reservedFunctionName(src string, e ast.Error) bool {
+	var prev token.Kind
+	for _, t := range lexer.Lex(src[:e.End], target) {
+		switch {
+		case t.Start == e.Start:
+			return prev == token.Function && t.Kind != token.Identifier && t.Kind.IsSemiReserved()
+		case !t.Kind.IsTrivia():
+			prev = t.Kind
+		}
+	}
+	return false
 }
 
 func (r *reader) text(n interface{ Span() ast.Span }) string { return n.Span().Text(r.src) }

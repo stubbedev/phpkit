@@ -94,11 +94,19 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	if err != nil {
 		return err
 	}
-	g, err := readGroups(jb)
+	g, err := readStormMap(jb)
 	if err != nil {
 		return err
 	}
-	exts, err := readExtensions(jb)
+	present, err := builtinPresence()
+	if err != nil {
+		return err
+	}
+	throws, err := readStormThrows(jb, g, present)
+	if err != nil {
+		return err
+	}
+	exts, err := readExtensions(jb, present)
 	if err != nil {
 		return err
 	}
@@ -134,7 +142,7 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	for i, d := range exts {
 		rep.narrowed += n.filter(d, extFiles[i])
 	}
-	overlays, err := buildVersioned(newBase(scanned...), g, inputs{fms: fms, docs: docs, stubs: stubs}, n, &rep)
+	overlays, err := buildVersioned(newBase(scanned...), g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs}, n, &rep)
 	if err != nil {
 		return err
 	}

@@ -39,7 +39,7 @@ func (r *reader) tags(at ast.Span, params []param) []tag {
 		if t.Kind == phpdoc.TagOther || t.Kind == phpdoc.TagRemoved {
 			continue
 		}
-		next := tag{role: tagRoles[t.Kind], name: t.Name.Text(r.src)}
+		next := tag{kind: t.Kind, role: tagRoles[t.Kind], name: t.Name.Text(r.src)}
 		end := t.Span.End
 		if t.Description.End > t.Description.Start {
 			end = t.Description.Start

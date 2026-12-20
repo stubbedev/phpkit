@@ -84,15 +84,16 @@ func prune(decls []*decl, stats *overlayStats) []*decl {
 }
 
 type sources struct {
-	fm    functionMap
-	docs  php8Docs
-	stubs []*decl
+	fm     functionMap
+	docs   php8Docs
+	throws functionThrows
+	stubs  []*decl
 }
 
 type overlays struct {
 	base    base
 	src     sources
-	groups  groups
+	groups  stormMap
 	ranker  narrower
 	used    map[string]bool
 	classes map[string]*decl
@@ -101,7 +102,7 @@ type overlays struct {
 	err     error
 }
 
-func buildOverlays(b base, g groups, src sources, n narrower) ([]*decl, overlayStats, error) {
+func buildOverlays(b base, g stormMap, src sources, n narrower) ([]*decl, overlayStats, error) {
 	o := &overlays{base: b, src: src, groups: g, ranker: n, used: map[string]bool{}, classes: map[string]*decl{}}
 	for _, d := range src.stubs {
 		switch {
@@ -111,13 +112,9 @@ func buildOverlays(b base, g groups, src sources, n narrower) ([]*decl, overlayS
 			o.class(d.key, d.class)
 		}
 	}
-	keys := slices.Collect(maps.Keys(src.fm))
-	for key := range src.docs {
-		if _, ok := src.fm[key]; !ok {
-			keys = append(keys, key)
-		}
-	}
+	keys := slices.Concat(slices.Collect(maps.Keys(src.fm)), slices.Collect(maps.Keys(src.docs)), slices.Collect(maps.Keys(src.throws)))
 	slices.Sort(keys)
+	keys = slices.Compact(keys)
 	for _, key := range keys {
 		if o.used[key] {
 			continue
@@ -245,10 +242,13 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	if stub != nil {
 		c.tags = stubTags(stub, c.params)
 	}
+	if !slices.ContainsFunc(c.tags, func(t tag) bool { return t.kind == phpdoc.TagThrows }) {
+		c.tags = append(c.tags, o.src.throws[key]...)
+	}
 	entry := o.src.fm[key]
 	o.used[key] = true
 	if entry.pure {
-		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagPure.String()})
+		c.tags = append(c.tags, tag{kind: phpdoc.TagPure, role: roleTail, name: phpdoc.TagPure.String()})
 	}
 	if entry.kind == overloadedEntry {
 		return c
@@ -274,7 +274,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		}
 		fmAt[at] = i
 		if p := entry.params[i]; p.writeOnly && !c.has(roleOut, at) && baseParams[at].Out().IsNil() {
-			c.tags = append(c.tags, tag{role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
+			c.tags = append(c.tags, tag{kind: phpdoc.TagParamOut, role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
 		}
 	}
 	for at, i := range fmAt {
@@ -287,7 +287,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		}
 		text, fromFM := o.rank(owner, tagText(doc, roleParam, at), fmType, changed)
 		if text != token.TextNone && (!fromFM || !writeOnly) {
-			c.tags = append(c.tags, tag{role: roleParam, index: at, name: phpdoc.TagParam.String(), text: text})
+			c.tags = append(c.tags, tag{kind: phpdoc.TagParam, role: roleParam, index: at, name: phpdoc.TagParam.String(), text: text})
 		}
 	}
 	text, fromFM := o.rank(owner, tagText(doc, roleReturn, 0), entry.returns, false)
@@ -295,7 +295,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		c.tags = slices.DeleteFunc(c.tags, func(t tag) bool { return t.role == roleReturn })
 	}
 	if text != token.TextNone && !c.has(roleReturn, 0) {
-		c.tags = append(c.tags, tag{role: roleReturn, name: phpdoc.TagReturn.String(), text: text})
+		c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: text})
 	}
 	return c
 }
@@ -394,12 +394,13 @@ type versioned struct {
 }
 
 type inputs struct {
-	fms   *functionMaps
-	docs  [target + 1]php8Docs
-	stubs []*decl
+	fms    *functionMaps
+	docs   [target + 1]php8Docs
+	throws [target + 1]functionThrows
+	stubs  []*decl
 }
 
-func buildVersioned(b base, g groups, in inputs, n narrower, rep *report) (versioned, error) {
+func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (versioned, error) {
 	var built [target + 1][]*decl
 	var rendered [target + 1]map[identity]string
 	for back := range target - token.PHP74 + 1 {
@@ -408,7 +409,7 @@ func buildVersioned(b base, g groups, in inputs, n narrower, rep *report) (versi
 		if v == target {
 			into = rep
 		}
-		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], stubs: in.stubs}, n)
+		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs}, n)
 		if err != nil {
 			return versioned{}, err
 		}

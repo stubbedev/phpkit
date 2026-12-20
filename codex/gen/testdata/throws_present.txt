@@ -1,0 +1,5 @@
+# Functions the reflection stubs declare; the others are left to the extension stubs.
+present_thrower
+present_namespaced
+present_silent
+present_since_eight

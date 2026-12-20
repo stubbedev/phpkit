@@ -195,8 +195,8 @@ func (n narrower) prefers(owner, outer, inner string) (bool, error) {
 		params: []param{{name: probeOuter, text: token.TextVariablePrefix + probeOuter}, {name: probeInner, text: token.TextVariablePrefix + probeInner}},
 		tail:   emptyBody,
 		tags: []tag{
-			{role: roleParam, index: 0, name: phpdoc.TagParam.String(), text: outer},
-			{role: roleParam, index: 1, name: phpdoc.TagParam.String(), text: inner},
+			{kind: phpdoc.TagParam, role: roleParam, index: 0, name: phpdoc.TagParam.String(), text: outer},
+			{kind: phpdoc.TagParam, role: roleParam, index: 1, name: phpdoc.TagParam.String(), text: inner},
 		},
 	}
 	d := &decl{fn: &c}

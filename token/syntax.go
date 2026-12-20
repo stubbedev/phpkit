@@ -295,7 +295,6 @@ const (
 	TextJSONException     = "JsonException"
 	TextRuntimeException  = "RuntimeException"
 	TextSodiumException   = "SodiumException"
-	TextRequestParseBody  = "RequestParseBodyException"
 	TextFilterFailed      = "Filter\\FilterFailedException"
 	TextRoundingMode      = "RoundingMode"
 	TextException         = "Exception"

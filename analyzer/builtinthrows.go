@@ -12,120 +12,42 @@ import (
 )
 
 const (
-	functionIntdiv                 = "intdiv"
-	functionRange                  = "range"
-	functionRound                  = "round"
-	functionTriggerError           = "trigger_error"
-	functionUnserialize            = "unserialize"
-	functionPrintf                 = "printf"
-	functionFprintf                = "fprintf"
-	functionVprintf                = "vprintf"
-	functionVfprintf               = "vfprintf"
-	functionFilterInput            = "filter_input"
-	functionFilterVarArray         = "filter_var_array"
-	functionFilterInputArray       = "filter_input_array"
-	functionJSONValidate           = "json_validate"
-	functionAssertOptions          = "assert_options"
-	functionEasterDate             = "easter_date"
-	functionGetCalledClass         = "get_called_class"
-	functionMbHTTPInput            = "mb_http_input"
-	functionMbHTTPOutput           = "mb_http_output"
-	functionMbInternalEncoding     = "mb_internal_encoding"
-	functionPcntlGetCPUAffinity    = "pcntl_getcpuaffinity"
-	functionPcntlSetCPUAffinity    = "pcntl_setcpuaffinity"
-	functionRequestParseBody       = "request_parse_body"
-	functionSodiumBoxKeypair       = "sodium_crypto_box_keypair"
-	functionSodiumGenerichashInit  = "sodium_crypto_generichash_init"
-	functionSodiumIpcryptKeygen    = "sodium_crypto_ipcrypt_keygen"
-	functionSodiumIpcryptNdKeygen  = "sodium_crypto_ipcrypt_nd_keygen"
-	functionSodiumIpcryptNdxKeygen = "sodium_crypto_ipcrypt_ndx_keygen"
-	functionSodiumIpcryptPfxKeygen = "sodium_crypto_ipcrypt_pfx_keygen"
-	functionSodiumKemKeypair       = "sodium_crypto_kem_keypair"
-	functionSodiumMlkemKeypair     = "sodium_crypto_kem_mlkem768_keypair"
-	functionSodiumKxKeypair        = "sodium_crypto_kx_keypair"
-	functionSodiumSignKeypair      = "sodium_crypto_sign_keypair"
-	functionSodiumShake128Init     = "sodium_crypto_xof_shake128_init"
-	functionSodiumShake256Init     = "sodium_crypto_xof_shake256_init"
-	functionSodiumTurbo128Init     = "sodium_crypto_xof_turboshake128_init"
-	functionSodiumTurbo256Init     = "sodium_crypto_xof_turboshake256_init"
-	functionSplAutoloadRegister    = "spl_autoload_register"
-	functionTextdomain             = "textdomain"
-	functionUopzAddFunction        = "uopz_add_function"
-	functionUopzDelFunction        = "uopz_del_function"
-	constantFilterThrow            = "FILTER_THROW_ON_FAILURE"
-	operatorLowerThan              = "<"
-	operatorLt                     = "lt"
-	operatorLe                     = "le"
-	operatorGreaterThan            = ">"
-	operatorGt                     = "gt"
-	operatorGe                     = "ge"
-	operatorAssign                 = "="
-	operatorEq                     = "eq"
-	operatorDiamond                = "<>"
-	operatorNe                     = "ne"
-	roundingModeMin                = 1
-	roundingModeMax                = 8
-	jsonEncodeFlagsAt              = 1
-	jsonDecodeFlagsAt              = 3
-	versionOperatorAt              = 2
-	roundModeAt                    = 2
-	splitLengthAt                  = 1
-	assertDescriptionAt            = 1
-	unserializeOptionsAt           = 1
-	optionAllowedClasses           = "allowed_classes"
-	optionMaxDepth                 = "max_depth"
-	classNameHighByte              = 0x80
+	functionIntdiv           = "intdiv"
+	functionRange            = "range"
+	functionRound            = "round"
+	functionTriggerError     = "trigger_error"
+	functionUnserialize      = "unserialize"
+	functionPrintf           = "printf"
+	functionFprintf          = "fprintf"
+	functionVprintf          = "vprintf"
+	functionVfprintf         = "vfprintf"
+	functionFilterInput      = "filter_input"
+	functionFilterVarArray   = "filter_var_array"
+	functionFilterInputArray = "filter_input_array"
+	constantFilterThrow      = "FILTER_THROW_ON_FAILURE"
+	operatorLowerThan        = "<"
+	operatorLt               = "lt"
+	operatorLe               = "le"
+	operatorGreaterThan      = ">"
+	operatorGt               = "gt"
+	operatorGe               = "ge"
+	operatorAssign           = "="
+	operatorEq               = "eq"
+	operatorDiamond          = "<>"
+	operatorNe               = "ne"
+	roundingModeMin          = 1
+	roundingModeMax          = 8
+	jsonEncodeFlagsAt        = 1
+	jsonDecodeFlagsAt        = 3
+	versionOperatorAt        = 2
+	roundModeAt              = 2
+	splitLengthAt            = 1
+	assertDescriptionAt      = 1
+	unserializeOptionsAt     = 1
+	optionAllowedClasses     = "allowed_classes"
+	optionMaxDepth           = "max_depth"
+	classNameHighByte        = 0x80
 )
-
-var builtinThrowTags = map[string][]string{
-	functionArrayChunk:             {token.TextValueError},
-	functionArrayCombine:           {token.TextValueError},
-	functionAssertOptions:          {token.TextValueError},
-	functionGetClass:               {token.TextTypeError, token.TextError},
-	functionIntdiv:                 {token.TextDivisionByZero, token.TextArithmeticError},
-	functionJSONDecode:             {token.TextValueError},
-	functionJSONValidate:           {token.TextValueError},
-	functionMin:                    {token.TextValueError},
-	functionMax:                    {token.TextValueError},
-	functionSprintf:                {token.TextValueError, token.TextArgumentCount},
-	functionPrintf:                 {token.TextValueError, token.TextArgumentCount},
-	functionFprintf:                {token.TextValueError, token.TextArgumentCount},
-	functionVsprintf:               {token.TextValueError},
-	functionVprintf:                {token.TextValueError},
-	functionVfprintf:               {token.TextValueError},
-	functionRange:                  {token.TextValueError},
-	functionRound:                  {token.TextValueError},
-	functionStrSplit:               {token.TextValueError},
-	functionTriggerError:           {token.TextValueError},
-	functionUnserialize:            {token.TextTypeError, token.TextValueError},
-	functionVersionCompare:         {token.TextValueError},
-	functionEasterDate:             {token.TextValueError},
-	functionGetCalledClass:         {token.TextError},
-	functionMbHTTPInput:            {token.TextValueError},
-	functionMbHTTPOutput:           {token.TextValueError},
-	functionMbInternalEncoding:     {token.TextValueError},
-	functionPcntlGetCPUAffinity:    {token.TextValueError},
-	functionPcntlSetCPUAffinity:    {token.TextTypeError, token.TextValueError},
-	functionRequestParseBody:       {token.TextRequestParseBody},
-	functionSodiumBoxKeypair:       {token.TextSodiumException},
-	functionSodiumGenerichashInit:  {token.TextSodiumException},
-	functionSodiumIpcryptKeygen:    {token.TextSodiumException},
-	functionSodiumIpcryptNdKeygen:  {token.TextSodiumException},
-	functionSodiumIpcryptNdxKeygen: {token.TextSodiumException},
-	functionSodiumIpcryptPfxKeygen: {token.TextSodiumException},
-	functionSodiumKemKeypair:       {token.TextSodiumException},
-	functionSodiumMlkemKeypair:     {token.TextSodiumException},
-	functionSodiumKxKeypair:        {token.TextSodiumException},
-	functionSodiumSignKeypair:      {token.TextSodiumException},
-	functionSodiumShake128Init:     {token.TextSodiumException},
-	functionSodiumShake256Init:     {token.TextSodiumException},
-	functionSodiumTurbo128Init:     {token.TextSodiumException},
-	functionSodiumTurbo256Init:     {token.TextSodiumException},
-	functionSplAutoloadRegister:    {token.TextTypeError},
-	functionTextdomain:             {token.TextValueError},
-	functionUopzAddFunction:        {token.TextRuntimeException},
-	functionUopzDelFunction:        {token.TextRuntimeException},
-}
 
 var versionOperators = []string{
 	operatorLowerThan, operatorLt, token.TextIsSmallerOrEqual, operatorLe, operatorGreaterThan, operatorGt,
@@ -169,27 +91,31 @@ var builtinThrows = map[string]builtinThrow{
 }
 
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument) {
-	declared := a.thrownClasses(builtinThrowTags[fn.Name()])
+	declared := a.thrownType(fn)
 	if throws, ok := builtinThrows[fn.Name()]; ok {
 		a.extensionThrows(throws, thrownCall{from: a, args: args, declared: declared})
 		return
 	}
 	switch {
-	case !declared.IsNil():
-		a.throwsType(declared, thrownTagged)
+	case tagged(fn):
+		if !declared.IsNil() {
+			a.throwsType(declared, thrownTagged)
+		}
 	case len(args) > 0 || requiredParams(fn) > 0:
 		a.throwsAnything()
 	}
 }
 
-func (a *Analyzer) thrownClasses(names []string) types.Type {
-	if len(names) == 0 {
-		return types.Type{}
-	}
+func (a *Analyzer) thrownType(m codex.Member) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for _, name := range names {
-		a.typeBuf = append(a.typeBuf, a.arena.Named(name, types.Exact))
+	for t := range m.Throws() {
+		if t = a.expand(a.arena.Import(t)); t.Kind() != types.KindVoid {
+			a.typeBuf = append(a.typeBuf, t)
+		}
+	}
+	if len(a.typeBuf) == mark {
+		return types.Type{}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
 }

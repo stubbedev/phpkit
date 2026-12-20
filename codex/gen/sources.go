@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/genfile"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -50,21 +51,22 @@ func keepStorm(rel string) bool {
 
 func groupName(dir string) string { return strings.ToLower(strings.ReplaceAll(dir, space, groupSpace)) }
 
-type groups struct {
+type stormMap struct {
 	classes, functions map[string]string
 }
 
-func (g groups) class(key string) string    { return lookupGroup(g.classes, key) }
-func (g groups) function(key string) string { return lookupGroup(g.functions, key) }
+func (m stormMap) class(key string) string    { return lookupGroup(m.classes, key) }
+func (m stormMap) function(key string) string { return lookupGroup(m.functions, key) }
 
-func lookupGroup(m map[string]string, key string) string {
-	if g, ok := m[key]; ok {
-		return g
+func lookupGroup(files map[string]string, key string) string {
+	if file, ok := files[key]; ok {
+		dir, _, _ := strings.Cut(file, token.TextPathSeparator)
+		return groupName(dir)
 	}
 	return otherGroup
 }
 
-func readGroups(files genfile.Files) (groups, error) {
+func readStormMap(files genfile.Files) (stormMap, error) {
 	src := string(files[stormMapFile])
 	maps := map[string]map[string]string{stormClasses: {}, stormFunctions: {}}
 	var bad error
@@ -88,22 +90,61 @@ func readGroups(files genfile.Files) (groups, error) {
 						bad = fmt.Errorf(errStormEntry, stormMapFile, entry.Key.Kind(), entry.Value.Kind())
 						continue
 					}
-					dir, _, _ := strings.Cut(file, token.TextPathSeparator)
-					into[strings.ToLower(key)] = groupName(dir)
+					into[strings.ToLower(key)] = file
 				}
 			}
 			return false
 		})
 	})
 	if err := errors.Join(err, bad); err != nil {
-		return groups{}, err
+		return stormMap{}, err
 	}
 	for name, m := range maps {
 		if len(m) == 0 {
-			return groups{}, fmt.Errorf(errStormMap, storm.Repo, storm.Version, stormMapFile, name)
+			return stormMap{}, fmt.Errorf(errStormMap, storm.Repo, storm.Version, stormMapFile, name)
 		}
 	}
-	return groups{classes: maps[stormClasses], functions: maps[stormFunctions]}, nil
+	return stormMap{classes: maps[stormClasses], functions: maps[stormFunctions]}, nil
+}
+
+type functionThrows map[string][]tag
+
+func readStormThrows(files genfile.Files, m stormMap, present presence) ([target + 1]functionThrows, error) {
+	var out [target + 1]functionThrows
+	var stubFiles []string
+	for key, file := range m.functions {
+		if present.functions[key] {
+			stubFiles = append(stubFiles, file)
+		}
+	}
+	slices.Sort(stubFiles)
+	stubFiles = slices.Compact(stubFiles)
+	for v := token.PHP74; v <= target; v++ {
+		out[v] = functionThrows{}
+		for _, file := range stubFiles {
+			src, ok := files[file]
+			if !ok {
+				return out, storm.Missing(file)
+			}
+			decls, err := readStubs(file, string(src), v)
+			if err != nil {
+				return out, err
+			}
+			for _, d := range decls {
+				if d.fn == nil || !present.functions[d.key] || m.functions[d.key] != file || out[v][d.key] != nil {
+					continue
+				}
+				if throws := throwsTags(d.fn.tags); len(throws) > 0 {
+					out[v][d.key] = throws
+				}
+			}
+		}
+	}
+	return out, nil
+}
+
+func throwsTags(tags []tag) []tag {
+	return slices.DeleteFunc(slices.Clone(tags), func(t tag) bool { return t.kind != phpdoc.TagThrows })
 }
 
 type presence struct {
@@ -161,11 +202,7 @@ func readPHPStanStubs(files genfile.Files) ([]*decl, error) {
 	return out, nil
 }
 
-func readExtensions(files genfile.Files) ([]*decl, error) {
-	present, err := builtinPresence()
-	if err != nil {
-		return nil, err
-	}
+func readExtensions(files genfile.Files, present presence) ([]*decl, error) {
 	seen := newPresence()
 	paths := slices.Sorted(func(yield func(string) bool) {
 		for p := range files {

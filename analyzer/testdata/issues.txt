@@ -303,6 +303,8 @@ throwpoints.php:218:14 dead-catch Exception is caught, but the try block never t
 throwpoints.php:232:14 already-caught RuntimeException is already caught by an earlier catch, so this one never runs
 throwpoints.php:241:14 already-caught LogicException is already caught by an earlier catch, so this one never runs
 throwpoints.php:241:32 already-caught Throwable is already caught by an earlier catch, so this one never runs
+throwpoints.php:249:14 dead-catch RuntimeException is caught, but the try block never throws it
+throwpoints.php:258:14 dead-catch RuntimeException is caught, but the try block never throws it
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition

@@ -241,3 +241,39 @@ function throwableTwice(): void
     } catch (\LogicException | \Throwable $e) {
     }
 }
+
+function stubbedThrows(string $data): string
+{
+    try {
+        return hash('sha256', $data);
+    } catch (\RuntimeException $e) {
+        return '';
+    }
+}
+
+function stubbedNamespacedThrows(): int
+{
+    try {
+        return random_int(1, 6);
+    } catch (\RuntimeException $e) {
+        return 0;
+    }
+}
+
+function stubbedThrowsCaught(): int
+{
+    try {
+        return random_int(1, 6);
+    } catch (\Random\RandomException $e) {
+        return 0;
+    }
+}
+
+function untaggedBuiltin(string $data): int
+{
+    try {
+        return strlen($data);
+    } catch (\RuntimeException $e) {
+        return 0;
+    }
+}
