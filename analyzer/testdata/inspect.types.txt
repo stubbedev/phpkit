@@ -658,11 +658,24 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
 258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
 258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
+265:29 '/,/' => '/,/'
+265:36 $subject => string
+265:46 $nullable => int|null
+265:18 preg_split('/,/', $subject, $nullable) => mixed
+265:5 $unlimited = preg_split('/,/', $subject, $nullable) => mixed
+265:5 scope $subject: string, $nullable: int|null, $limit: int
+266:27 '/,/' => '/,/'
+266:34 $subject => string
+266:44 $limit => int
+266:16 preg_split('/,/', $subject, $limit) => false|list<string>
+266:5 $limited = preg_split('/,/', $subject, $limit) => false|list<string>
+266:5 scope $subject: string, $nullable: int|null, $limit: int, $unlimited: mixed
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
+builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>

@@ -57,6 +57,7 @@ const (
 	pregSplitNoEmpty       = 1
 	pregSplitOffsetCapture = 4
 	countCharsString       = 3
+	pregSplitLimitArg      = 2
 	pregSplitFlagsArg      = 3
 	pregSplitSubjectArg    = 1
 	mbEncodingArg          = 1
@@ -327,6 +328,11 @@ func countChars(c Call) (types.Type, bool) {
 
 func pregSplit(c Call) (types.Type, bool) {
 	ar := c.Arena
+	for _, at := range [...]int{pregSplitLimitArg, pregSplitFlagsArg} {
+		if at < len(c.Args) && !c.from.allOf(c.Args[at], func(t types.Type) bool { return isInt(t) || isString(t) }) {
+			return ar.Mixed(types.MixedAny), true
+		}
+	}
 	var flags int64
 	if len(c.Args) > pregSplitFlagsArg {
 		f, ok := c.intArg(pregSplitFlagsArg)

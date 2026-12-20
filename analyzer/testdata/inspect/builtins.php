@@ -259,3 +259,9 @@ function contained(Shortcut $option, ?string $text): void
         $cast = $text;
     }
 }
+
+function splitLimits(string $subject, ?int $nullable, int $limit): void
+{
+    $unlimited = preg_split('/,/', $subject, $nullable);
+    $limited = preg_split('/,/', $subject, $limit);
+}
