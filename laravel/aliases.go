@@ -85,7 +85,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (st
 	if err != nil {
 		return nil, err
 	}
-	dir, err := frameworkDir(packages)
+	dir, err := FrameworkDir(packages)
 	if err != nil {
 		return nil, err
 	}
@@ -116,10 +116,10 @@ func Framework(fsys fs.FS, autoload *composer.Autoload) (string, error) {
 	if err != nil {
 		return token.TextNone, err
 	}
-	return frameworkDir(packages)
+	return FrameworkDir(packages)
 }
 
-func frameworkDir(packages []composer.Package) (string, error) {
+func FrameworkDir(packages []composer.Package) (string, error) {
 	i := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == frameworkPackage })
 	if i < 0 {
 		return token.TextNone, ErrNotLaravel

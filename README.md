@@ -424,7 +424,9 @@ index.Set(laravel.Path, aliasTable)
 `laravel.Providers` the service providers package discovery registers (from
 `bootstrap/cache/packages.php` when it exists), `laravel.DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
-fillable, guarded, casts and relations.
+fillable, guarded, casts and relations. `laravel.Framework` finds the
+`laravel/framework` directory; `laravel.FrameworkDir` does the same over
+packages already read with `composer.Installed`.
 
 ## Types
 

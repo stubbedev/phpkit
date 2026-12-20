@@ -173,3 +173,36 @@ func TestCorpusFacadesResolve(t *testing.T) {
 		t.Errorf(errRoute, d, ok)
 	}
 }
+
+const (
+	installedFile    = "vendor/composer/installed.json"
+	noPackagesFile   = "no_packages.json"
+	frameworkFixture = "vendor/laravel/framework"
+	errFramework     = "%s: FrameworkDir = %q, %v; want %q, %v"
+)
+
+func TestFrameworkDir(t *testing.T) {
+	for _, c := range [...]struct {
+		replaced    string
+		replacement string
+		dir         string
+		err         error
+	}{
+		{token.TextNone, token.TextNone, filepath.Join(hostfstest.Path(projectName), filepath.FromSlash(frameworkFixture)), nil},
+		{installedFile, noPackagesFile, token.TextNone, laravel.ErrNotLaravel},
+	} {
+		fsys := fixture(t, c.replaced, c.replacement)
+		a, err := load(t, fsys)
+		if err != nil {
+			t.Fatal(err)
+		}
+		packages, err := composer.Installed(fsys, a.VendorDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		dir, err := laravel.FrameworkDir(packages)
+		if dir != c.dir || !errors.Is(err, c.err) {
+			t.Errorf(errFramework, c.replacement, dir, err, c.dir, c.err)
+		}
+	}
+}
