@@ -188,6 +188,8 @@ const (
 	TagPureUnlessParameterPassed
 	TagAllowPrivateMutation
 	TagReadonlyAllowPrivateMutation
+	TagAllMethodsPure
+	TagAllMethodsImpure
 	numTagKinds
 )
 
@@ -244,6 +246,8 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagPureUnlessParameterPassed:       {namePureUnlessParameterPassed, []string{namePureUnlessParameterPassed}, (*parser).variableTag, plainOrPHPStan},
 	TagAllowPrivateMutation:            {nameAllowPrivateMutation, []string{nameAllowPrivateMutation}, (*parser).noGrammar, notPrefixed},
 	TagReadonlyAllowPrivateMutation:    {nameReadonlyAllowPrivateMutation, []string{nameReadonlyAllowPrivateMutation}, (*parser).noGrammar, notPrefixed},
+	TagAllMethodsPure:                  {nameAllMethodsPure, []string{nameAllMethodsPure}, (*parser).noGrammar, notPrefixed},
+	TagAllMethodsImpure:                {nameAllMethodsImpure, []string{nameAllMethodsImpure}, (*parser).noGrammar, notPrefixed},
 }
 
 var tagNames = func() map[string]tagName {

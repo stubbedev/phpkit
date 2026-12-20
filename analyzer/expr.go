@@ -466,14 +466,15 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 	return a.withElement(array, a.arena.IntRange(types.Range{HasMin: true}), value)
 }
 
-func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
-	var items ast.Nodes[ast.ArrayItem]
+func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {
 	if arr, ok := ast.As[ast.Array](target); ok {
-		items = arr.Items()
-	} else {
-		items = ast.Narrow[ast.List](target).Items()
+		return arr.Items()
 	}
-	for i, item := range items.All() {
+	return ast.Narrow[ast.List](target).Items()
+}
+
+func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
+	for i, item := range destructuredItems(target).All() {
 		if item.IsNil() {
 			continue
 		}

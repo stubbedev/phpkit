@@ -52,12 +52,15 @@ const (
 	namePureUnlessParameterPassed       = "pure-unless-parameter-passed"
 	nameAllowPrivateMutation            = "allow-private-mutation"
 	nameReadonlyAllowPrivateMutation    = "readonly-allow-private-mutation"
+	nameAllMethodsPure                  = "all-methods-pure"
+	nameAllMethodsImpure                = "all-methods-impure"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"
 	prefixPhan    = "phan-"
 
 	TextParamTag      = string(rune(token.CharAt)) + nameParam
+	TextThrowsTag     = string(rune(token.CharAt)) + nameThrows
 	TextUnion         = string(rune(token.CharVerticalBar))
 	TextIntersection  = string(rune(token.CharAmpersand))
 	TextListSeparator = string(rune(token.CharComma)) + string(rune(token.CharSpace))

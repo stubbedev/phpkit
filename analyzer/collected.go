@@ -1,0 +1,431 @@
+package analyzer
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+type callableKey struct {
+	class, name string
+}
+
+func functionCallable(name string) callableKey {
+	return callableKey{name: strings.ToLower(lexer.TrimLeadingSeparator(name))}
+}
+
+func methodCallable(class, name string) callableKey {
+	return callableKey{class: strings.ToLower(lexer.TrimLeadingSeparator(class)), name: strings.ToLower(name)}
+}
+
+type declaration struct {
+	key          callableKey
+	dependencies []callableKey
+	possiblyPure bool
+}
+
+type unusedCall struct {
+	issue  Issue
+	callee callableKey
+}
+
+type collectedFile struct {
+	declarations []declaration
+	calls        []unusedCall
+}
+
+type effects struct {
+	calls        int
+	accepted     []ast.NodeID
+	dependencies []callableKey
+	impure       bool
+}
+
+func (e *effects) accept(call ast.NodeID) {
+	if !slices.Contains(e.accepted, call) {
+		e.accepted = append(e.accepted, call)
+	}
+}
+
+func (e *effects) depend(call ast.NodeID, dependency callableKey) {
+	e.accept(call)
+	if !slices.Contains(e.dependencies, dependency) {
+		e.dependencies = append(e.dependencies, dependency)
+	}
+}
+
+func (a *Analyzer) Collected(file *codex.File) []Issue {
+	f := a.collected[file.Path()]
+	if f == nil {
+		return nil
+	}
+	pure := a.pureCallables()
+	var issues []Issue
+	for _, c := range f.calls {
+		if pure[c.callee] {
+			issues = append(issues, c.issue)
+		}
+	}
+	return issues
+}
+
+func (a *Analyzer) pureCallables() map[callableKey]bool {
+	if a.pure != nil {
+		return a.pure
+	}
+	declared := map[callableKey]int{}
+	for _, f := range a.collected {
+		for _, d := range f.declarations {
+			declared[d.key]++
+		}
+	}
+	a.pure = map[callableKey]bool{}
+	for changed := true; changed; {
+		changed = false
+		for _, f := range a.collected {
+			for _, d := range f.declarations {
+				if a.pure[d.key] || !d.possiblyPure || declared[d.key] > 1 {
+					continue
+				}
+				if !slices.ContainsFunc(d.dependencies, func(k callableKey) bool { return !a.pure[k] }) {
+					a.pure[d.key] = true
+					changed = true
+				}
+			}
+		}
+	}
+	return a.pure
+}
+
+func (a *Analyzer) collectedFile() *collectedFile {
+	path := a.file.Path()
+	f := a.collected[path]
+	if f == nil {
+		f = &collectedFile{}
+		a.collected[path] = f
+	}
+	return f
+}
+
+func (a *Analyzer) declare(key callableKey, e *effects) {
+	d := declaration{key: key}
+	if e != nil && !e.impure && len(e.accepted) == e.calls {
+		d.dependencies, d.possiblyPure = e.dependencies, true
+	}
+	f := a.collectedFile()
+	f.declarations = append(f.declarations, d)
+}
+
+func (a *Analyzer) functionEffects(fn codex.Member, body ast.Block) *effects {
+	if !possiblyPure(fn) || !mayHaveSideEffects(fn) {
+		return nil
+	}
+	return a.bodyEffects(body, a.localTarget)
+}
+
+func (a *Analyzer) methodEffects(k codex.Class, m codex.Member, body ast.Block) *effects {
+	if k.Decl().Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || overrides(k, m.Name()) {
+		return nil
+	}
+	if !constructor(m) {
+		if !mayHaveSideEffects(m) {
+			return nil
+		}
+		return a.bodyEffects(body, a.localTarget)
+	}
+	return a.bodyEffects(body, func(e ast.Expr) bool { return a.localTarget(e) || a.thisProperty(e) })
+}
+
+func constructor(m codex.Member) bool { return strings.EqualFold(m.Name(), token.TextConstructor) }
+
+func takesReference(m codex.Member) bool {
+	for p := range m.Params() {
+		if p.Flags()&symbols.ByRef != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func possiblyPure(m codex.Member) bool {
+	if m.Doc()&(codex.Pure|codex.Impure) != 0 || m.NumAssertions() > 0 || takesReference(m) {
+		return false
+	}
+	for t := range m.Throws() {
+		if t.Kind() != types.KindVoid {
+			return false
+		}
+	}
+	return true
+}
+
+func mayHaveSideEffects(m codex.Member) bool {
+	returns := m.Type()
+	if returns.Kind() == types.KindVoid {
+		return slices.ContainsFunc(slices.Collect(m.Params()), callablePure)
+	}
+	return returns.Kind() != types.KindNamed || returns.Late() != types.This
+}
+
+func overrides(k codex.Class, name string) bool {
+	for ancestor := range k.Ancestors() {
+		if ancestor.DeclaresMethod(name) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *effects {
+	if body.IsNil() || strings.Contains(body.Span().Text(a.src.Text), phpdoc.TextThrowsTag) {
+		return nil
+	}
+	e := &effects{}
+	ast.Walk(body, func(n ast.Node) bool {
+		if !e.impure {
+			e.impure = !a.possiblyPureNode(n, assignable)
+		}
+		switch n.Kind() {
+		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+			e.calls++
+		}
+		return !e.impure
+	})
+	if e.impure {
+		return nil
+	}
+	return e
+}
+
+func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) bool {
+	switch n.Kind() {
+	case ast.KindBlock, ast.KindExprStmt, ast.KindReturn, ast.KindIf, ast.KindElseIf, ast.KindWhile, ast.KindDoWhile, ast.KindFor,
+		ast.KindSwitch, ast.KindCase, ast.KindBreak, ast.KindContinue, ast.KindNop, ast.KindTry, ast.KindCatch,
+		ast.KindLiteral, ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindArray, ast.KindArrayItem, ast.KindList,
+		ast.KindTernary, ast.KindCast, ast.KindInstanceOf, ast.KindIsset, ast.KindEmpty, ast.KindPropertyFetch, ast.KindArrayDimFetch,
+		ast.KindArg, ast.KindArgList, ast.KindName, ast.KindIdentifier, ast.KindIdentifierExpr, ast.KindStringPart, ast.KindMatchArm:
+		return true
+	case ast.KindInterpolatedString:
+		return ast.Narrow[ast.InterpolatedString](n).Token() != token.Backtick
+	case ast.KindVariable:
+		return !superglobals[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))]
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](n)
+		return !as.ByRef() && assignable(as.Target()) && safeDivision(compoundOps[as.Op()], as.Value())
+	case ast.KindUnary:
+		u := ast.Narrow[ast.Unary](n)
+		return u.Op() != token.Increment && u.Op() != token.Decrement || assignable(u.Operand())
+	case ast.KindPostfix:
+		return assignable(ast.Narrow[ast.Postfix](n).Operand())
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](n)
+		return b.Op() != token.Pipe && safeDivision(binaryOp(b.Op()), b.Right())
+	case ast.KindForeach:
+		f := ast.Narrow[ast.Foreach](n)
+		return (f.Key().IsNil() || assignable(f.Key())) && assignable(f.Value())
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](n).Arms().All() {
+			if arm.Conds().Len() == 0 {
+				return true
+			}
+		}
+		return false
+	case ast.KindCall:
+		c := ast.Narrow[ast.Call](n)
+		return c.Callee().Kind() == ast.KindConstFetch && !partial(c.Args())
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](n)
+		return m.Name().Kind() == ast.KindIdentifierExpr && !partial(m.Args())
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](n)
+		return a.namedClass(c.Class()) && c.Name().Kind() == ast.KindIdentifierExpr && !partial(c.Args())
+	case ast.KindNew:
+		nw := ast.Narrow[ast.New](n)
+		_, named := codex.ClassOf(nw.Class(), a.src)
+		return nw.Anonymous().IsNil() && named && !classKeyword(nw.Class(), a.src.Text)
+	}
+	return false
+}
+
+func partial(args ast.ArgList) bool {
+	if args.RestPlaceholder() {
+		return true
+	}
+	for _, arg := range args.Args().All() {
+		if arg.Placeholder() {
+			return true
+		}
+	}
+	return false
+}
+
+func safeDivision(op token.Kind, divisor ast.Expr) bool {
+	if op != token.Slash && op != token.Percent {
+		return true
+	}
+	l, ok := ast.As[ast.Literal](divisor)
+	return ok && (l.Token() == token.IntegerLiteral || l.Token() == token.FloatLiteral)
+}
+
+func (a *Analyzer) namedClass(ref ast.Expr) bool {
+	_, named := codex.ClassOf(ref, a.src)
+	return named || classKeyword(ref, a.src.Text)
+}
+
+func (a *Analyzer) localTarget(e ast.Expr) bool {
+	for e.Kind() == ast.KindArrayDimFetch {
+		e = ast.Narrow[ast.ArrayDimFetch](e).Array()
+	}
+	switch e.Kind() {
+	case ast.KindVariable:
+		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
+		return !superglobals[name] && name != token.TextThis
+	case ast.KindList, ast.KindArray:
+		return a.destructures(e)
+	}
+	return false
+}
+
+func (a *Analyzer) destructures(e ast.Expr) bool {
+	free := true
+	for _, item := range destructuredItems(e).All() {
+		if item.IsNil() {
+			continue
+		}
+		i := ast.Narrow[ast.ArrayItem](item)
+		free = free && !i.ByRef() && a.localTarget(i.Value())
+	}
+	return free
+}
+
+func (a *Analyzer) thisProperty(e ast.Expr) bool {
+	for e.Kind() == ast.KindArrayDimFetch {
+		e = ast.Narrow[ast.ArrayDimFetch](e).Array()
+	}
+	p, ok := ast.As[ast.PropertyFetch](e)
+	return ok && !p.Nullsafe() && isThis(p.Object(), a.src.Text) && p.Name().Kind() == ast.KindIdentifierExpr
+}
+
+func (a *Analyzer) impureAt() {
+	if a.fn.effects != nil {
+		a.fn.effects.impure = true
+	}
+}
+
+func (a *Analyzer) collectCall(e ast.Expr, d declared) {
+	if a.fn.effects != nil && !a.fn.effects.impure {
+		a.dependOn(e, d)
+	}
+	a.possiblyUnused(e, d)
+}
+
+func (a *Analyzer) dependOn(e ast.Expr, d declared) {
+	eff := a.fn.effects
+	if !d.ok || d.kind != FunctionCall && a.cb.Builtin(d.member.File()) || takesReference(d.member) {
+		eff.impure = true
+		return
+	}
+	if noImpurePoint(d.member) {
+		eff.accept(e.ID())
+		return
+	}
+	key, ok := a.callTarget(e, d)
+	if !ok {
+		eff.impure = true
+		return
+	}
+	eff.depend(e.ID(), key)
+}
+
+func (a *Analyzer) constructed(n ast.New, k codex.Class) {
+	ctor, hasCtor := k.Method(token.TextConstructor)
+	if !hasCtor {
+		if a.fn.effects != nil && !a.cb.Builtin(k.Decl().File()) {
+			a.fn.effects.accept(n.ID())
+		}
+		return
+	}
+	d := declared{member: ctor.Member(), look: ctor, class: k, name: k.Name(), kind: MethodCall, ok: true}
+	if a.fn.effects != nil && !a.fn.effects.impure {
+		a.dependOn(n.Expr(), d)
+	}
+	if !classKeyword(n.Class(), a.src.Text) {
+		a.possiblyUnused(n.Expr(), d)
+	}
+}
+
+func noImpurePoint(m codex.Member) bool {
+	return m.Doc()&codex.Pure != 0 && (constructor(m) || m.Type().Kind() != types.KindVoid)
+}
+
+func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
+	if a.cb.Builtin(d.member.File()) {
+		return callableKey{}, false
+	}
+	if d.kind == FunctionCall {
+		return functionCallable(d.member.Name()), true
+	}
+	declaring := d.look.Declaring()
+	if declaring.Kind() == symbols.Trait {
+		return callableKey{}, false
+	}
+	key := methodCallable(declaring.Name(), d.member.Name())
+	switch e.Kind() {
+	case ast.KindMethodCall:
+		return key, exactTarget(d.member, declaring) || final(d.class.Decl())
+	case ast.KindNew:
+		return key, constructor(d.member)
+	}
+	return key, true
+}
+
+func exactTarget(m codex.Member, declaring codex.ClassLike) bool {
+	return m.Visibility() == symbols.Private || m.Flags()&symbols.Final != 0 || final(declaring)
+}
+
+func final(c codex.ClassLike) bool {
+	return c.Flags()&symbols.Final != 0 || c.Kind() == symbols.Enum
+}
+
+func (a *Analyzer) possiblyUnused(e ast.Expr, d declared) {
+	if !d.ok || e.ID() != a.flow.statement || a.inTrait() || a.fn.trait != (codex.Class{}) || !a.reportable(UnusedPureResult, e.Span()) {
+		return
+	}
+	if e.Kind() != ast.KindNew && (partial(callArgs(e)) || constructor(d.member)) {
+		return
+	}
+	if c, ok := ast.As[ast.StaticCall](e); ok && (!a.namedClass(c.Class()) || a.lateOverridable(c, d)) {
+		return
+	}
+	key, ok := a.callTarget(e, d)
+	if !ok {
+		return
+	}
+	f := a.collectedFile()
+	if slices.ContainsFunc(f.calls, func(c unusedCall) bool { return c.issue.Span == e.Span() }) {
+		return
+	}
+	issue := named(UnusedPureResult, e.Span(), d.name)
+	issue.Severity = a.severities[UnusedPureResult]
+	f.calls = append(f.calls, unusedCall{issue: issue, callee: key})
+}
+
+func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {
+	fetch, ok := ast.As[ast.ConstFetch](c.Class())
+	if !ok || !strings.EqualFold(fetch.Name().Span().Text(a.src.Text), token.TextStatic) {
+		return false
+	}
+	return !exactTarget(d.member, d.look.Declaring()) && !final(d.class.Decl())
+}
+
+func singleObject(object types.Type, d declared) declared {
+	d.ok = d.ok && object.NumAtoms() == 1 && object.Kind() == types.KindNamed
+	return d
+}

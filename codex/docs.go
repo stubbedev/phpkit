@@ -23,6 +23,7 @@ var docFlagOf = [...]DocFlags{
 	phpdoc.TagImmutable: Immutable, phpdoc.TagReadonly: Readonly, phpdoc.TagPure: Pure,
 	phpdoc.TagConsistentConstructor: ConsistentConstructor, phpdoc.TagImpure: Impure,
 	phpdoc.TagAllowPrivateMutation: AllowPrivateMutation, phpdoc.TagReadonlyAllowPrivateMutation: Readonly | AllowPrivateMutation,
+	phpdoc.TagAllMethodsPure: AllMethodsPure, phpdoc.TagAllMethodsImpure: AllMethodsImpure,
 }
 
 var paramDocFlagOf = [...]struct {

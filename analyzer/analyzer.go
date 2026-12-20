@@ -86,6 +86,8 @@ type Analyzer struct {
 	signed         []parameter
 	patterns       map[string]*pcre.Pattern
 	analysed       func(path string) bool
+	collected      map[string]*collectedFile
+	pure           map[callableKey]bool
 }
 
 type function struct {
@@ -107,6 +109,7 @@ type function struct {
 	gotos     []jumped
 	statics   []staticVar
 	closures  []closureSite
+	effects   *effects
 }
 
 type jumped struct {
@@ -129,7 +132,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
-		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed,
+		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
 	}
 	if a.analysed == nil {
 		a.analysed = func(string) bool { return true }
@@ -168,6 +171,8 @@ func (a *Analyzer) run(in Input) {
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	clear(a.signatures)
 	a.signed = a.signed[:0]
+	delete(a.collected, in.Scan.Path())
+	a.pure = nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = a.declaresStrictTypes(in.Tree, in.Src)
 	for i := range in.Scan.Issues() {
@@ -200,14 +205,15 @@ var (
 )
 
 func (a *Analyzer) report(i Issue) {
-	if a.quiet > 0 || !a.enabled.has(i.Code) || a.silent.has(i.Code) || a.pragmas.suppress(i.Code, i.Span) {
-		return
-	}
-	if a.repeated(i) {
+	if !a.reportable(i.Code, i.Span) || a.repeated(i) {
 		return
 	}
 	i.Severity = a.severities[i.Code]
 	a.issues = append(a.issues, i)
+}
+
+func (a *Analyzer) reportable(c Code, at ast.Span) bool {
+	return a.quiet == 0 && a.enabled.has(c) && !a.silent.has(c) && !a.pragmas.suppress(c, at)
 }
 
 const repeatWindow = 4
@@ -279,8 +285,10 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		for p := range fn.Params() {
 			s.set(p.Name(), a.paramType(a.decided(a.arena.Import(p.Native()), a.arena.Import(p.Type()), p.Default()), p.Flags()))
 		}
-		a.body(function{subject: subject{name: fn.Name()}, member: fn, returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0}, fd.Body(), s)
+		effects := a.functionEffects(fn, fd.Body())
+		a.body(function{subject: subject{name: fn.Name()}, member: fn, returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, effects: effects}, fd.Body(), s)
 		a.release(s)
+		a.declare(functionCallable(fn.Name()), effects)
 		return
 	}
 }
@@ -434,8 +442,15 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if !ok {
 		return
 	}
+	own := trait == (codex.Class{}) && k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
+	if own {
+		f.effects = a.methodEffects(k, f.member, m.Body())
+	}
 	a.body(f, m.Body(), s)
 	a.release(s)
+	if own {
+		a.declare(methodCallable(k.Name(), f.member.Name()), f.effects)
+	}
 }
 
 func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *scope, bool) {

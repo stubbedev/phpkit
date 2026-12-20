@@ -180,6 +180,9 @@ func (a *Analyzer) closeThrows(f throwFrame) {
 func (a *Analyzer) throwsAnything() { a.flow.anything = true }
 
 func (a *Analyzer) throwsType(t types.Type, origin throwOrigin) {
+	if origin != thrownImplicitly {
+		a.impureAt()
+	}
 	if !settled(t) {
 		a.throwsAnything()
 		return
@@ -379,6 +382,9 @@ func (a *Analyzer) inert(t types.Type) bool {
 }
 
 func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
+	if !a.inert(iterated) {
+		a.impureAt()
+	}
 	if !a.inert(iterated) || !plainTarget(f.Value()) || !f.Key().IsNil() && !plainTarget(f.Key()) {
 		a.throwsAnything()
 	}
@@ -390,6 +396,7 @@ func (a *Analyzer) implicitToString(t types.Type) {
 	if !a.inert(t) {
 		a.throwsAnything()
 		a.impurity = true
+		a.impureAt()
 	}
 }
 

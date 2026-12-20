@@ -518,14 +518,14 @@ func implicitInterfaces(decl ClassLike, version token.Version) []string {
 		return []string{token.TextUnitEnum}
 	case decl.Kind() == symbols.Enum:
 		return []string{token.TextBackedEnum}
-	case version >= token.PHP80 && declaresMethod(decl, token.TextToString):
+	case version >= token.PHP80 && decl.DeclaresMethod(token.TextToString):
 		return []string{token.TextStringable}
 	}
 	return nil
 }
 
-func declaresMethod(decl ClassLike, name string) bool {
-	for m := range decl.Members() {
+func (c ClassLike) DeclaresMethod(name string) bool {
+	for m := range c.Members() {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
 			return true
 		}

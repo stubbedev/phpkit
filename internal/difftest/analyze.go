@@ -9,12 +9,20 @@ import (
 func Analyze(a *analyzer.Analyzer, files []codextest.File) []Issue {
 	var issues []Issue
 	for _, f := range files {
-		positions := ast.NewLines(f.Src)
-		for _, issue := range a.File(f.Input()).Issues() {
-			first, _ := positions.Position(issue.Span.Start)
-			last, _ := positions.Position(issue.Span.End)
-			issues = append(issues, Issue{Path: f.Path, Lines: Lines{first + 1, last + 1}, Code: issue.Code, Message: issue.Message()})
-		}
+		issues = appendIssues(issues, f, a.File(f.Input()).Issues())
+	}
+	for _, f := range files {
+		issues = appendIssues(issues, f, a.Collected(f.Scan))
+	}
+	return issues
+}
+
+func appendIssues(issues []Issue, f codextest.File, found []analyzer.Issue) []Issue {
+	positions := ast.NewLines(f.Src)
+	for _, issue := range found {
+		first, _ := positions.Position(issue.Span.Start)
+		last, _ := positions.Position(issue.Span.End)
+		issues = append(issues, Issue{Path: f.Path, Lines: Lines{first + 1, last + 1}, Code: issue.Code, Message: issue.Message()})
 	}
 	return issues
 }

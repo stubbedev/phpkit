@@ -1,0 +1,22 @@
+declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
+calls.php:7:5 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
+calls.php:8:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
+calls.php:9:5 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
+calls.php:10:5 unused-pure-result calling viaStatic on its own has no effect: it is pure and its result is not used
+calls.php:11:5 unused-pure-result calling lower on its own has no effect: it is pure and its result is not used
+calls.php:12:5 unused-pure-result calling useFn on its own has no effect: it is pure and its result is not used
+calls.php:13:5 unused-pure-result calling half on its own has no effect: it is pure and its result is not used
+calls.php:15:5 unused-pure-result calling matched on its own has no effect: it is pure and its result is not used
+calls.php:16:5 unused-pure-result calling counted on its own has no effect: it is pure and its result is not used
+calls.php:17:5 unused-pure-result calling made on its own has no effect: it is pure and its result is not used
+calls.php:18:5 unused-pure-result calling itself on its own has no effect: it is pure and its result is not used
+calls.php:25:5 unused-pure-result calling cast on its own has no effect: it is pure and its result is not used
+calls.php:27:5 unused-pure-result calling viaHidden on its own has no effect: it is pure and its result is not used
+calls.php:28:5 unused-pure-result calling first on its own has no effect: it is pure and its result is not used
+calls.php:29:5 unused-pure-result calling caught on its own has no effect: it is pure and its result is not used
+calls.php:31:5 unused-pure-result calling App\Implicit\helper on its own has no effect: it is pure and its result is not used
+calls.php:33:5 unused-pure-result calling App\Implicit\Point on its own has no effect: it is pure and its result is not used
+calls.php:34:5 unused-pure-result calling App\Implicit\Assigned on its own has no effect: it is pure and its result is not used
+calls.php:37:5 unused-pure-result calling sget on its own has no effect: it is pure and its result is not used
+calls.php:38:5 unused-pure-result calling late on its own has no effect: it is pure and its result is not used
+declarations.php:129:9 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used

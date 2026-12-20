@@ -23,6 +23,8 @@ const (
 	Impure
 	NoDiscard
 	AllowPrivateMutation
+	AllMethodsPure
+	AllMethodsImpure
 )
 
 type ParamDocFlags uint16

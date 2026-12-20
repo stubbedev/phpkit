@@ -75,11 +75,19 @@ func configured(t *testing.T, level, extra string) analyzer.Config {
 func issueLines(a *analyzer.Analyzer, files []codextest.File) []string {
 	var lines []string
 	for _, f := range files {
-		positions := ast.NewLines(f.Src)
-		for _, issue := range a.File(f.Input()).Issues() {
-			line, col := positions.Position(issue.Span.Start)
-			lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
-		}
+		lines = appendIssues(lines, f, a.File(f.Input()).Issues())
+	}
+	for _, f := range files {
+		lines = appendIssues(lines, f, a.Collected(f.Scan))
+	}
+	return lines
+}
+
+func appendIssues(lines []string, f codextest.File, issues []analyzer.Issue) []string {
+	positions := ast.NewLines(f.Src)
+	for _, issue := range issues {
+		line, col := positions.Position(issue.Span.Start)
+		lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 	}
 	return lines
 }

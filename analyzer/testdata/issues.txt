@@ -327,3 +327,8 @@ variance.php:21:5 invalid-template-variance template type TValue is declared cov
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
+memberasserts.php:45:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
+memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
+memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
+nodiscard.php:32:5 unused-pure-result calling App\NoDiscard\mustUse on its own has no effect: it is pure and its result is not used
+nodiscard.php:35:5 unused-pure-result calling acquire on its own has no effect: it is pure and its result is not used

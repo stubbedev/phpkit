@@ -216,6 +216,7 @@ recall enum.disallowedSubtype 0.000
 recall function.resultUnused 0.000
 recall method.resultUnused 0.000
 recall staticMethod.resultUnused 0.000
+recall new.resultUnused 0.000
 recall function.resultDiscarded 0.000
 recall method.resultDiscarded 0.000
 recall staticMethod.resultDiscarded 0.000
