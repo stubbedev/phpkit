@@ -349,14 +349,14 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		}
 	}
 	if !body.IsNil() {
-		ast.Walk(body, func(n ast.Node) bool {
+		WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			scanThis(n)
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
 				if lambdaByRef(n) {
 					flags |= WritesAnyProperty
 				}
-				ast.Walk(n, func(c ast.Node) bool {
+				WalkOwnCode(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
 						return false
 					}

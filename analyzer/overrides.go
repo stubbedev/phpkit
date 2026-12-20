@@ -107,7 +107,7 @@ func addName(names []string, name string) []string {
 }
 
 func (b *bodyScan) walk(root ast.Node, closure bool) {
-	ast.Walk(root, func(n ast.Node) bool {
+	codex.WalkOwnCode(root, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindFunctionDecl:
 			return false

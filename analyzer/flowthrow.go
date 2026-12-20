@@ -224,7 +224,7 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 	m := ctor.Member()
 	throws, extended := builtinMemberThrow(ctor)
 	switch {
-	case a.invokesCallback(constructorArgs(n), declared{member: m}):
+	case a.invokesCallback(codex.ConstructorArgs(n), declared{member: m}):
 		a.throwsAnything()
 	case a.cb.Builtin(m.File()) && extended:
 		a.extensionThrows(throws, thrownCall{from: a, args: args})

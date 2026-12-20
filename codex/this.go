@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -68,11 +69,32 @@ func ThisOperands(n ast.Node, src Source, use func(ast.Expr, ThisUse)) {
 	case ast.KindNew:
 		created := ast.Narrow[ast.New](e)
 		if _, self := SelfNamed(created.Class(), src); !self && !ClassKeyword(created.Class(), src.Text) {
-			letOut(created.Args())
+			letOut(ConstructorArgs(created))
 		}
 	case ast.KindAssign:
 		if as := ast.Narrow[ast.Assign](e); as.Op() == token.Equals && !as.ByRef() && as.Target().Kind() == ast.KindStaticPropertyFetch && IsThis(as.Value(), src.Text) {
 			use(as.Value(), ThisLetOut)
 		}
 	}
+}
+
+func ConstructorArgs(n ast.New) ast.ArgList {
+	if anonymous := n.Anonymous(); !anonymous.IsNil() {
+		return anonymous.Args()
+	}
+	return n.Args()
+}
+
+func WalkOwnCode(root ast.Node, enter func(ast.Node) bool) {
+	var own func(ast.Node) bool
+	own = func(n ast.Node) bool {
+		if _, ok := symbols.ClassDeclOf(n); !ok || n.ID() == root.ID() {
+			return enter(n)
+		}
+		if decl, ok := ast.As[ast.ClassDecl](n); ok && !decl.Args().IsNil() {
+			ast.Walk(decl.Args(), own)
+		}
+		return false
+	}
+	ast.Walk(root, own)
 }

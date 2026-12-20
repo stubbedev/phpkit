@@ -1556,17 +1556,10 @@ func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) ty
 	return a.construct(n, k, types.Exact, types.Type{}, s)
 }
 
-func constructorArgs(n ast.New) ast.ArgList {
-	if anonymous := n.Anonymous(); !anonymous.IsNil() {
-		return anonymous.Args()
-	}
-	return n.Args()
-}
-
 func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property types.Type, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	object := a.instanceOf(k, late)
-	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
+	args := a.arguments(codex.ConstructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
 	defer a.dropArguments(args)
 	switch {
 	case late != types.Exact:
