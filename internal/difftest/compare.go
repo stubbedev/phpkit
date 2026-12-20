@@ -36,6 +36,7 @@ type Result struct {
 	precision  map[analyzer.Code]Ratio
 	recall     map[string]Ratio
 	Unexpected []Issue
+	Missed     []Finding
 	Unmapped   map[string]int
 }
 
@@ -70,6 +71,7 @@ func Compare(ours []Issue, theirs []Finding) Result {
 		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Lines.First, b.Lines.First), cmp.Compare(a.Code, b.Code),
 			cmp.Compare(a.Lines.Last, b.Lines.Last), strings.Compare(a.Message, b.Message))
 	})
+	slices.SortFunc(r.Missed, compareFindings)
 	return r
 }
 
@@ -98,6 +100,8 @@ func (r *Result) found(findings []Finding, matchOf []int) {
 		q.Total++
 		if matchOf[j] >= 0 {
 			q.Matched++
+		} else {
+			r.Missed = append(r.Missed, f)
 		}
 		r.recall[f.Identifier] = q
 	}

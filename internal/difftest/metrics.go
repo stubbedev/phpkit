@@ -160,3 +160,11 @@ func FormatIssues(issues []Issue, limit int) string {
 	}
 	return b.String()
 }
+
+func FormatFindings(findings []Finding, limit int) string {
+	var b strings.Builder
+	for _, f := range findings[:min(limit, len(findings))] {
+		fmt.Fprintf(&b, issueLine, f.Path, f.Line, f.Identifier, f.Message)
+	}
+	return b.String()
+}

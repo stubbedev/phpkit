@@ -22,11 +22,12 @@ const (
 	pathsFile       = "testdata/paths.txt"
 	thresholdsFile  = "testdata/thresholds.txt"
 	thresholdMargin = 0.02
-	unexpectedLimit = 200
+	listLimit       = 1000
 	sectionBreak    = "\n"
 	msgNoReport     = "no PHPStan report to compare with (set " + reportEnvVar + " to the JSON PHPStan writes over the paths in " + pathsFile + ")"
 	msgMetrics      = "the analyzer against PHPStan:\n%s"
 	msgUnexpected   = "%d issues PHPStan does not report, the first %d:\n%s"
+	msgMissed       = "%d issues PHPStan reports that the analyzer does not, the first %d:\n%s"
 	msgUnmapped     = "PHPStan identifiers with no analyzer code:\n%s"
 	errOutside      = "%s is outside the corpus %s"
 	phpstanPHP      = token.PHP84
@@ -41,7 +42,8 @@ func TestSample(t *testing.T) {
 	}
 	result := difftest.Compare(issues, findings)
 	got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
-		difftest.FormatIssues(result.Unexpected, unexpectedLimit) + sectionBreak +
+		difftest.FormatIssues(result.Unexpected, listLimit) + sectionBreak +
+		difftest.FormatFindings(result.Missed, listLimit) + sectionBreak +
 		difftest.FormatUnmapped(result.Unmapped)
 	golden.Check(t, sampleGolden, got)
 	metrics := result.Metrics()
@@ -82,7 +84,8 @@ func TestPHPStan(t *testing.T) {
 	result := difftest.Compare(issues, findings)
 	metrics := result.Metrics()
 	t.Logf(msgMetrics, difftest.FormatMetrics(metrics))
-	t.Logf(msgUnexpected, len(result.Unexpected), min(unexpectedLimit, len(result.Unexpected)), difftest.FormatIssues(result.Unexpected, unexpectedLimit))
+	t.Logf(msgUnexpected, len(result.Unexpected), min(listLimit, len(result.Unexpected)), difftest.FormatIssues(result.Unexpected, listLimit))
+	t.Logf(msgMissed, len(result.Missed), min(listLimit, len(result.Missed)), difftest.FormatFindings(result.Missed, listLimit))
 	t.Logf(msgUnmapped, difftest.FormatUnmapped(result.Unmapped))
 	if golden.Updating() {
 		golden.Check(t, thresholdsFile, difftest.FormatThresholds(metrics, thresholdMargin))

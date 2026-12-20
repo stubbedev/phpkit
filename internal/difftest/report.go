@@ -49,9 +49,11 @@ func ParseReport(r io.Reader) ([]Finding, error) {
 			findings = append(findings, Finding{Path: path, Line: m.Line, Identifier: m.Identifier, Message: m.Message})
 		}
 	}
-	slices.SortFunc(findings, func(a, b Finding) int {
-		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Line, b.Line),
-			cmp.Compare(a.Identifier, b.Identifier), cmp.Compare(a.Message, b.Message))
-	})
+	slices.SortFunc(findings, compareFindings)
 	return slices.Compact(findings), nil
+}
+
+func compareFindings(a, b Finding) int {
+	return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Line, b.Line),
+		cmp.Compare(a.Identifier, b.Identifier), cmp.Compare(a.Message, b.Message))
 }
