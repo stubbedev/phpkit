@@ -1885,6 +1885,14 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string
 296:16 null => null
 296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed?, $requiredHost: empty|non-empty-mixed?, $hostMatches: array<string>?, $first: mixed?
+302:19 $value => mixed
+302:13 clone $value => object
+302:5 $copy = clone $value => object
+302:5 scope $value: mixed, $either: int|stdClass
+303:21 $either => int|stdClass
+303:15 clone $either => stdClass
+303:5 $object = clone $either => stdClass
+303:5 scope $value: mixed, $either: int|stdClass, $copy: object
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

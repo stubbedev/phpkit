@@ -296,3 +296,9 @@ final class HostMatches
         return null;
     }
 }
+
+function cloned(mixed $value, \stdClass|int $either): void
+{
+    $copy = clone $value;
+    $object = clone $either;
+}

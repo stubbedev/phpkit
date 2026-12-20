@@ -166,7 +166,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindClone:
 		c := ast.Narrow[ast.Clone](e)
 		a.args(c.Args(), s)
-		return a.expr(c.Operand(), s)
+		cloned := a.expr(c.Operand(), s)
+		if cloned.IsNil() {
+			return cloned
+		}
+		return a.check.Intersect(ar, cloned, ar.Object())
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
 		outer := a.flow.throwing
