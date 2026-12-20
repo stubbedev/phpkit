@@ -149,6 +149,8 @@
 1 too-wide-throws-type "nestedtries.php" "App\\NestedTries\\caughtInside never throws Exception, so it can be removed from the @throws tag"
 1 impossible-condition "newinstanceof.php" "$base instanceof Child is always false"
 1 impossible-condition "newinstanceof.php" "$base instanceof Marker is always false"
+1 non-existent-class "newmissing.php" "class App\\NewMissing\\Absent does not exist"
+2 non-existent-class "newmissing.php" "class App\\NewMissing\\Missing does not exist"
 1 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Closed::__construct expects at most 0 arguments, 1 given"
 1 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Closed::__construct expects at most 0 arguments, 2 given"
 3 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Plain::__construct expects at most 0 arguments, 1 given"

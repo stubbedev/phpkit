@@ -1410,6 +1410,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	case target.dynamic:
 		return a.newDynamic(n, target, s)
 	case !ok:
+		a.unknownInstantiated(target.source, n.Span(), s)
 		a.throwsAnything()
 		a.args(n.Args(), s)
 		return target.receiver
@@ -1424,6 +1425,17 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	t := a.construct(n, k, late, property, s)
 	a.constructed(n, k)
 	return t
+}
+
+func (a *Analyzer) unknownInstantiated(t types.Type, at ast.Span, s *scope) {
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindStringLit {
+			continue
+		}
+		if _, known := a.classNamed(atom.Literal()); !known && !guarded(s, names.Class, atom.Literal()) {
+			a.report(named(NonExistentClass, at, atom.Literal()))
+		}
+	}
 }
 
 func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Type {
