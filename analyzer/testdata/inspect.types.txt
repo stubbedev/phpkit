@@ -866,6 +866,67 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 333:13 array_merge($headers, $headers) => list<string>
 333:5 $kept = array_merge($headers, $headers) => list<string>
 333:5 scope $headers: list<string>, $header: string, $extra: mixed, $split: array, $loose: array
+344:28 $sealed => array{a: int, b: string}
+344:15 array_values($sealed) => array{int|string, int|string}
+344:5 $values = array_values($sealed) => array{int|string, int|string}
+344:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool
+345:24 $sealed => array{a: int, b: string}
+345:13 array_keys($sealed) => array{'a'|'b', 'a'|'b'}
+345:5 $keys = array_keys($sealed) => array{'a'|'b', 'a'|'b'}
+345:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}
+346:27 $optional => array{a?: int, b?: string}
+346:14 array_values($optional) => list{0?: int|string, 1?: int|string}
+346:5 $maybe = array_values($optional) => list{0?: int|string, 1?: int|string}
+346:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}
+347:26 $unsealed => array{a: int, ...<string>}
+347:13 array_values($unsealed) => list{int, ...<string>}
+347:5 $rest = array_values($unsealed) => list{int, ...<string>}
+347:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}
+348:28 $unsealed => array{a: int, ...<string>}
+348:17 array_keys($unsealed) => list{'a', ...}
+348:5 $restKeys = array_keys($unsealed) => list{'a', ...}
+348:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}
+349:30 'x' => 'x'
+349:37 1 => 1
+349:40 'y' => 'y'
+349:47 'two' => 'two'
+349:29 ['x' => 1, 'y' => 'two'] => array{x: 1, y: 'two'}
+349:16 array_values(['x' => 1, 'y' => 'two']) => array{1, 'two'}
+349:5 $literal = array_values(['x' => 1, 'y' => 'two']) => array{1, 'two'}
+349:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}
+350:32 'x' => 'x'
+350:39 1 => 1
+350:42 5 => 5
+350:47 'two' => 'two'
+350:31 ['x' => 1, 5 => 'two'] => array{x: 1, 5: 'two'}
+350:20 array_keys(['x' => 1, 5 => 'two']) => array{'x', 5}
+350:5 $literalKeys = array_keys(['x' => 1, 5 => 'two']) => array{'x', 5}
+350:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}
+351:30 $flag => bool
+351:39 'x' => 'x'
+351:46 1 => 1
+351:49 'z' => 'z'
+351:56 3 => 3
+351:38 ['x' => 1, 'z' => 3] => array{x: 1, z: 3}
+351:62 'x' => 'x'
+351:69 1 => 1
+351:72 'y' => 'y'
+351:79 'two' => 'two'
+351:86 'z' => 'z'
+351:93 3 => 3
+351:61 ['x' => 1, 'y' => 'two', 'z' => 3] => array{x: 1, y: 'two', z: 3}
+351:30 $flag ? ['x' => 1, 'z' => 3] : ['x' => 1, 'y' => 'two', 'z' => 3] => array{x: 1, y?: 'two', z: 3}
+351:17 array_values($flag ? ['x' => 1, 'z' => 3] : ['x' => 1, 'y' => 'two', 'z' => 3]) => list{0: 1, 1: 3|'two', 2?: 3}
+351:5 $windowed = array_values($flag ? ['x' => 1, 'z' => 3] : ['x' => 1, 'y' => 'two', 'z' => 3]) => list{0: 1, 1: 3|'two', 2?: 3}
+351:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}, $literalKeys: array{'x', 5}
+352:28 $listed => list{0: int, 1?: string}
+352:17 array_keys($listed) => list{0: 0, 1?: 1}
+352:5 $listKeys = array_keys($listed) => list{0: 0, 1?: 1}
+352:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}, $literalKeys: array{'x', 5}, $windowed: list{0: 1, 1: 3|'two', 2?: 3}
+353:32 $listed => list{0: int, 1?: string}
+353:19 array_values($listed) => list{0: int, 1?: string}
+353:5 $listValues = array_values($listed) => list{0: int, 1?: string}
+353:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}, $literalKeys: array{'x', 5}, $windowed: list{0: 1, 1: 3|'two', 2?: 3}, $listKeys: list{0: 0, 1?: 1}
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

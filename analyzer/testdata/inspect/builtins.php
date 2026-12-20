@@ -332,3 +332,23 @@ function mergedHeaders(array $headers, string $header, mixed $extra): void
     $loose = array_merge($headers, $extra);
     $kept = array_merge($headers, $headers);
 }
+
+/**
+ * @param array{a: int, b: string} $sealed
+ * @param array{a?: int, b?: string} $optional
+ * @param array{a: int, ...<string>} $unsealed
+ * @param list{int, 1?: string} $listed
+ */
+function positions(array $sealed, array $optional, array $unsealed, array $listed, bool $flag): void
+{
+    $values = array_values($sealed);
+    $keys = array_keys($sealed);
+    $maybe = array_values($optional);
+    $rest = array_values($unsealed);
+    $restKeys = array_keys($unsealed);
+    $literal = array_values(['x' => 1, 'y' => 'two']);
+    $literalKeys = array_keys(['x' => 1, 5 => 'two']);
+    $windowed = array_values($flag ? ['x' => 1, 'z' => 3] : ['x' => 1, 'y' => 'two', 'z' => 3]);
+    $listKeys = array_keys($listed);
+    $listValues = array_values($listed);
+}

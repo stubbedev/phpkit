@@ -505,23 +505,82 @@ func arrayPad(c Call) (types.Type, bool) {
 }
 
 func arrayValues(c Call) (types.Type, bool) {
-	a, ok := c.arrayAt(0)
-	if !ok {
-		return types.Type{}, false
-	}
-	return c.Arena.List(a.value, sizeOf(a.nonEmpty)), true
+	return c.positioned(func(atom types.Type) types.Type {
+		if atom.Kind() == types.KindShape {
+			return c.shapePositions(atom, types.Type.Value, atom.Value())
+		}
+		_, value := c.from.keyValue(atom)
+		return c.Arena.List(value, sizeOf(atom.NonEmpty()))
+	})
 }
 
 func arrayKeys(c Call) (types.Type, bool) {
-	a, ok := c.arrayAt(0)
-	if !ok || len(c.Args) > 1 {
+	if len(c.Args) > 1 {
 		return types.Type{}, false
 	}
-	key := a.key
-	if a.list {
-		key = a.listKey
+	return c.positioned(func(atom types.Type) types.Type {
+		switch atom.Kind() {
+		case types.KindShape:
+			return c.shapePositions(atom, types.Type.Key, atom.Key())
+		case types.KindList:
+			return c.Arena.List(c.Arena.ListKey(atom), sizeOf(atom.NonEmpty()))
+		}
+		key, _ := c.from.keyValue(atom)
+		return c.Arena.List(key, sizeOf(atom.NonEmpty()))
+	})
+}
+
+func (c Call) positioned(of func(atom types.Type) types.Type) (types.Type, bool) {
+	t, ok := c.arg(0)
+	if !ok || !c.from.allOf(t, isArray) {
+		return types.Type{}, false
 	}
-	return c.Arena.List(key, sizeOf(a.nonEmpty)), true
+	return c.Arena.Map(t, func(atom types.Type) (types.Type, bool) { return of(atom), true }), true
+}
+
+func (c Call) shapePositions(shape types.Type, part func(types.Type) types.Type, rest types.Type) types.Type {
+	ar, n := c.Arena, shape.Len()
+	parts := make([]types.Type, n)
+	for i := range n {
+		parts[i] = part(shape.At(i))
+	}
+	spec := types.ShapeSpec{Items: make([]types.Type, n), List: true, Unsealed: shape.Unsealed()}
+	if spec.Unsealed {
+		spec.RestKey, spec.RestValue = listKey(ar), rest
+	}
+	if !shape.KeyOrderKnown() {
+		if spec.Unsealed {
+			parts = append(parts, c.from.orMixed(rest))
+		}
+		each := ar.Union(parts...)
+		required := n
+		for i := range n {
+			if shape.At(i).Optional() {
+				required--
+			}
+		}
+		for i := range n {
+			spec.Items[i] = ar.ShapeItem(ar.IntLit(int64(i)), each, i >= required)
+		}
+		return ar.Shape(spec)
+	}
+	if shape.IsList() {
+		for i := range n {
+			spec.Items[i] = ar.ShapeItem(ar.IntLit(int64(i)), parts[i], shape.At(i).Optional())
+		}
+		return ar.Shape(spec)
+	}
+	optional := func(i int) bool { return i < n && shape.At(i).Optional() }
+	last := 0
+	for i := range n {
+		for optional(last) {
+			last++
+		}
+		end := min(last, n-1)
+		spec.Items[i] = ar.ShapeItem(ar.IntLit(int64(i)), ar.Union(parts[i:end+1]...), last >= n)
+		last++
+	}
+	return ar.Shape(spec)
 }
 
 func arrayFlip(c Call) (types.Type, bool) {
