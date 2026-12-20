@@ -31,6 +31,7 @@ const (
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
 	errOpened           = "%s: Load opened %q, inputs %q"
+	errEnvRead          = "%s: Locate read %+v, EnvInputs %+v"
 	errInputsSource     = "%s: source %s with every input present"
 	errLocateFailure    = "%s: %v, want %v"
 	errUnknownError     = "unknown error %q"
@@ -135,8 +136,44 @@ func TestInputs(t *testing.T) {
 	}
 }
 
+type recordingEnv struct {
+	env  composer.Environment
+	read composer.EnvInputs
+}
+
+func (r *recordingEnv) Lookup(name string) (string, bool) {
+	r.read.Names = append(r.read.Names, name)
+	return r.env.Lookup(name)
+}
+
+func (r *recordingEnv) HasPrefix(prefix string) bool {
+	r.read.Prefixes = append(r.read.Prefixes, prefix)
+	return r.env.HasPrefix(prefix)
+}
+
+func distinct(names []string) []string {
+	slices.Sort(names)
+	return slices.Compact(names)
+}
+
+func checkEnvInputs(t *testing.T, name string, fsys fstest.MapFS, env map[string]string) {
+	t.Helper()
+	h := host(fsys, env)
+	rec := &recordingEnv{env: h.Environ}
+	h.Environ = rec
+	layout, err := composer.Locate(h, projectDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := composer.EnvInputs{Names: distinct(rec.read.Names), Prefixes: distinct(rec.read.Prefixes)}
+	if got := layout.EnvInputs(); !slices.Equal(got.Names, read.Names) || !slices.Equal(got.Prefixes, read.Prefixes) {
+		t.Errorf(errEnvRead, name, read, got)
+	}
+}
+
 func checkInputs(t *testing.T, name string, fsys fstest.MapFS, env map[string]string) {
 	t.Helper()
+	checkEnvInputs(t, name, fsys, env)
 	layout := locate(t, fsys, env)
 	inputs := layout.Inputs()
 	files := hostFiles(fsys)

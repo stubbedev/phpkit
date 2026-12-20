@@ -19,11 +19,13 @@ import (
 
 type Host struct {
 	FS         fs.FS
-	Environ    []string
+	Environ    Environment
 	PasswdHome func() (string, error)
 }
 
-func OSHost() Host { return Host{FS: hostfs.OS(), Environ: os.Environ(), PasswdHome: passwdHome} }
+func OSHost() Host {
+	return Host{FS: hostfs.OS(), Environ: Environ(os.Environ()), PasswdHome: passwdHome}
+}
 
 func passwdHome() (string, error) {
 	u, err := user.Current()

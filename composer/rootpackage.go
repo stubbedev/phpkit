@@ -67,7 +67,7 @@ type rootVersion struct {
 	known bool
 }
 
-func projectRootVersion(env environment) rootVersion {
+func projectRootVersion(env *envReads) rootVersion {
 	v, ok := env.truthy(rootVersionEnv)
 	if !ok {
 		return rootVersion{}

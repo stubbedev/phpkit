@@ -4,6 +4,7 @@ package composer
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
@@ -62,13 +63,15 @@ func (l *locator) platformDirs() (factoryDirs, error) {
 	return factoryDirs{home: home, cache: cache, data: data + xdgComposerDir}, nil
 }
 
-func (l *locator) useXdg() bool {
-	for name := range l.env {
-		if strings.HasPrefix(name, xdgPrefix) {
-			return true
-		}
+func (r *envReads) hasPrefix(prefix string) bool {
+	if !slices.Contains(r.prefixes, prefix) {
+		r.prefixes = append(r.prefixes, prefix)
 	}
-	return l.isDir(xdgSystemDir)
+	return r.env.HasPrefix(prefix)
+}
+
+func (l *locator) useXdg() bool {
+	return l.env.hasPrefix(xdgPrefix) || l.isDir(xdgSystemDir)
 }
 
 func (l *locator) homeDir(user string, xdg bool) string {

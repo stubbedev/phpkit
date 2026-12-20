@@ -17,7 +17,7 @@ func Host(tb testing.TB, fsys fs.FS) composer.Host {
 	tb.Helper()
 	return composer.Host{
 		FS:         fsys,
-		Environ:    []string{composer.HomeEnv + string(rune(token.CharEquals)) + tb.TempDir()},
+		Environ:    composer.Environ([]string{composer.HomeEnv + string(rune(token.CharEquals)) + tb.TempDir()}),
 		PasswdHome: func() (string, error) { return token.TextNone, errNoPasswd },
 	}
 }

@@ -43,6 +43,8 @@ type Layout struct {
 	capath         string
 	globalManifest string
 	probes         probes
+	envNames       string
+	envPrefixes    string
 }
 
 type probes [numProbes]string
@@ -75,6 +77,10 @@ func (l Layout) Inputs() []string {
 	return inputs
 }
 
+func (l Layout) EnvInputs() EnvInputs {
+	return EnvInputs{Names: unpackEnvNames(l.envNames), Prefixes: unpackEnvNames(l.envPrefixes)}
+}
+
 func Locate(host Host, dir string) (Layout, error) {
 	layout, _, err := locate(host, dir)
 	return layout, err
@@ -88,7 +94,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, manifest{}, err
 	}
-	l := &locator{host: host, env: parseEnviron(host.Environ), dir: dir}
+	l := &locator{host: host, env: &envReads{env: host.Environ}, dir: dir}
 	name, fromEnv, err := l.manifestName()
 	if err != nil {
 		return Layout{}, manifest{}, err
@@ -127,6 +133,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath, globalManifest: l.globalManifest,
 	}
 	copy(layout.probes[:], l.probed)
+	layout.envNames, layout.envPrefixes = l.env.packed()
 	return layout, m, nil
 }
 
@@ -138,7 +145,7 @@ type factoryDirs struct {
 
 type locator struct {
 	host           Host
-	env            environment
+	env            *envReads
 	dir            string
 	manifest       manifest
 	config         config

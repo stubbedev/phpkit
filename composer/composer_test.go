@@ -134,7 +134,7 @@ func withEnv(fsys fs.FS, vars map[string]string) composer.Host {
 	maps.Copy(env, vars)
 	passwd, found := env[passwdVar]
 	delete(env, passwdVar)
-	return composer.Host{FS: fsys, Environ: environ(env), PasswdHome: func() (string, error) {
+	return composer.Host{FS: fsys, Environ: composer.Environ(environ(env)), PasswdHome: func() (string, error) {
 		if !found {
 			return token.TextNone, errNoPasswd
 		}

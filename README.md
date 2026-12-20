@@ -339,13 +339,20 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
   as Composer does.
 - `OSHost` reads the process environment and the passwd entry; a `Host` built
-  by hand supplies its own, so a load does not depend on the machine.
+  by hand supplies its own (`Environ` parses a `KEY=value` list), so a load
+  does not depend on the machine.
 - `Layout.GlobalConfig` is the global `config.json` Composer reads, present or
   not. Where Composer refuses to run, with neither `COMPOSER_HOME` nor `HOME`
   (`APPDATA` on Windows) or no user directory for a `~/` path, `Locate` and
   `Load` fail with `ErrEnvironment`.
 - `Layout.Inputs()` lists every path `Load` reads or probes, present or not, in
   the order it opens them; `Autoload.Layout()` gives the layout `Load` used.
+- `Layout.EnvInputs()` lists the environment variables the layout was resolved
+  from, sorted: `Names` are those looked up, including ones config values
+  reference as `$VAR` or `%VAR%` and the Windows home variables, and
+  `Prefixes` (`XDG_`) are those whose mere presence under any name was
+  checked. A cache keyed on those names, their values and the set of names
+  with each prefix is valid for the layout.
 - `Candidates` does not touch the disk; the first that exists is the file.
 - Rules added with `AddPSR4` or `AddClassMap` change the index as `Set` does.
 
