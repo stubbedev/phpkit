@@ -179,6 +179,8 @@ ast.Walk(tree.Program(), func(n ast.Node) bool {
   `catch` or code outside `namespace {}`, are entries in `File.Errors` too.
 - `parser.Inspect(src, version, use)` lends a tree for one read without
   copying it, and closes it when `use` returns. Do not keep its nodes.
+- `parser.InspectTokens(src, version, dst, use)` also hands `use` the tokens
+  `lexer.Lex` returns, appended to `dst`, so a reader of both lexes once.
 - With the version unknown, `parser.GrammarsBetween(token.PHP74,
   token.Latest).Parse(src)` tries newer grammars first; `tree.Version`
   says which parsed cleanly.

@@ -30,7 +30,7 @@ func (r *reader) read(toks []lexer.Token) {
 			continue
 		}
 		switch tok.Kind {
-		case token.OpenTag:
+		case token.OpenTag, token.Whitespace:
 		case token.Comment:
 			p.unterminated(tok)
 		case token.DocComment:

@@ -82,7 +82,20 @@ func Inspect(src string, version token.Version, use func(*ast.File)) error {
 	if err != nil {
 		return err
 	}
-	return w.inspect(in, all, use)
+	return w.inspect(in, all, all[:0], use)
+}
+
+// InspectTokens is Inspect that also hands use the tokens of src, the ones
+// lexer.Lex returns, lexing them once for both: it appends them to dst, which
+// stays the caller's after use returns.
+func InspectTokens(src string, version token.Version, dst []lexer.Token, use func(*ast.File, []lexer.Token)) error {
+	in := input{src, version, lexer.ModeFile}
+	w, buf, err := takeTokens(src)
+	if err != nil {
+		return err
+	}
+	all := lexer.AppendLex(dst, src, version)[len(dst):]
+	return w.inspect(in, all, buf, func(f *ast.File) { use(f, all) })
 }
 
 type workspace struct {
@@ -153,12 +166,20 @@ func run(in input) (*ast.File, error) {
 }
 
 func lex(in input) (*workspace, []lexer.Token, error) {
-	w := takeWorkspace()
-	buf, err := w.tokens.room(len(in.src) + tokenSlack)
+	w, buf, err := takeTokens(in.src)
 	if err != nil {
-		return nil, nil, fmt.Errorf(errParsing, len(in.src), err)
+		return nil, nil, err
 	}
 	return w, lexers[in.mode](buf, in.src, in.version), nil
+}
+
+func takeTokens(src string) (*workspace, []lexer.Token, error) {
+	w := takeWorkspace()
+	buf, err := w.tokens.room(len(src) + tokenSlack)
+	if err != nil {
+		return nil, nil, fmt.Errorf(errParsing, len(src), err)
+	}
+	return w, buf, nil
 }
 
 func (w *workspace) parse(in input, all, toks []lexer.Token, inc *increment) (*ast.File, error) {
@@ -171,9 +192,9 @@ func (w *workspace) parse(in input, all, toks []lexer.Token, inc *increment) (*a
 	return file, nil
 }
 
-func (w *workspace) inspect(in input, all []lexer.Token, use func(*ast.File)) error {
+func (w *workspace) inspect(in input, all, toks []lexer.Token, use func(*ast.File)) error {
 	defer w.release()
-	err := w.b.View(w.build(in, all, all[:0], nil), func(file *ast.File) {
+	err := w.b.View(w.build(in, all, toks, nil), func(file *ast.File) {
 		w.p.describe(file, in.mode)
 		use(file)
 	})

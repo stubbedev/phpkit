@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -40,6 +41,7 @@ const (
 	errLentEncoding    = "%.40q: the lent tree encodes differently"
 	errLentDiags       = "%.40q: lent %v %v %v, want %v %v %v"
 	errReadAfterClose  = "%.40q: reading the tree after Inspect returned: %v"
+	errLentTokens      = "%.40q: lent %d tokens unlike the lexer's %d"
 )
 
 func encode(tb testing.TB, tree *ast.File, src string) []byte {
@@ -143,30 +145,45 @@ func TestInspectLendsTheTreeParseReturns(t *testing.T) {
 	for _, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
 		sources = append(sources, src)
 	}
+	var tokens []lexer.Token
+	inspectors := []func(string, func(*ast.File)) error{
+		func(src string, use func(*ast.File)) error { return Inspect(src, token.Latest, use) },
+		func(src string, use func(*ast.File)) error {
+			return InspectTokens(src, token.Latest, tokens[:0], func(f *ast.File, got []lexer.Token) {
+				if want := lexer.Lex(src, token.Latest); !slices.Equal(got, want) {
+					t.Errorf(errLentTokens, src, len(got), len(want))
+				}
+				tokens = got
+				use(f)
+			})
+		},
+	}
 	for _, src := range sources {
 		tree, err := Parse(src, token.Latest)
 		tree = treetest.Keep(t, tree, err)
 		want := encode(t, tree, src)
-		var lent *ast.File
-		err = Inspect(src, token.Latest, func(f *ast.File) {
-			lent = f
-			if got := encode(t, f, src); !bytes.Equal(got, want) {
-				t.Errorf(errLentEncoding, src)
-			}
-			if !reflect.DeepEqual(f.Errors, tree.Errors) || !reflect.DeepEqual(f.Warnings, tree.Warnings) || f.Shebang != tree.Shebang {
-				t.Errorf(errLentDiags, src, f.Errors, f.Warnings, f.Shebang, tree.Errors, tree.Warnings, tree.Shebang)
-			}
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		func() {
-			defer func() {
-				if r := recover(); r != ast.ClosedMessage {
-					t.Errorf(errReadAfterClose, src, r)
+		for _, inspect := range inspectors {
+			var lent *ast.File
+			err = inspect(src, func(f *ast.File) {
+				lent = f
+				if got := encode(t, f, src); !bytes.Equal(got, want) {
+					t.Errorf(errLentEncoding, src)
 				}
+				if !reflect.DeepEqual(f.Errors, tree.Errors) || !reflect.DeepEqual(f.Warnings, tree.Warnings) || f.Shebang != tree.Shebang {
+					t.Errorf(errLentDiags, src, f.Errors, f.Warnings, f.Shebang, tree.Errors, tree.Warnings, tree.Shebang)
+				}
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			func() {
+				defer func() {
+					if r := recover(); r != ast.ClosedMessage {
+						t.Errorf(errReadAfterClose, src, r)
+					}
+				}()
+				lent.Program().Stmts()
 			}()
-			lent.Program().Stmts()
-		}()
+		}
 	}
 }
