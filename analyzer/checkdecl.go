@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
 	"github.com/stubbedev/php-parser-go/lexer"
+	"github.com/stubbedev/php-parser-go/phpdoc"
 	"github.com/stubbedev/php-parser-go/symbols"
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -308,4 +309,29 @@ func (a *Analyzer) mismatched(native, doc types.Type) bool {
 		return a.orMixed(atom.Bound()), true
 	})
 	return a.accepts(a.arena.Import(native), doc) == acceptsNone
+}
+
+func (a *Analyzer) unknownParamTags(doc ast.Span, params ast.Nodes[ast.Param], at ast.Span) {
+	if doc.End == doc.Start || !a.enabled.has(UnknownParamTag) {
+		return
+	}
+	a.doc.Parse(a.src.Text, doc)
+	for t := range a.doc.TagsOf(phpdoc.TagParam) {
+		if t.Variable.End == t.Variable.Start {
+			continue
+		}
+		name := t.VariableName(a.src.Text)
+		if !hasParam(params, name, a.src.Text) {
+			a.report(named(UnknownParamTag, at, name))
+		}
+	}
+}
+
+func hasParam(params ast.Nodes[ast.Param], name, src string) bool {
+	for _, p := range params.All() {
+		if ast.VariableName(src, p.Var()) == name {
+			return true
+		}
+	}
+	return false
 }

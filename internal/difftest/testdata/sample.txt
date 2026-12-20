@@ -59,6 +59,7 @@ precision void-result-used                        0 / 0       100.0%
 precision void-return-value                       0 / 0       100.0%
 precision empty-return-statement                  0 / 0       100.0%
 precision never-return-statement                  0 / 0       100.0%
+precision unknown-param-tag                       0 / 0       100.0%
 precision all                                    11 / 11      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -155,6 +156,7 @@ recall    staticMethod.void                       0 / 0       100.0%
 recall    return.void                             0 / 0       100.0%
 recall    return.empty                            0 / 0       100.0%
 recall    return.never                            0 / 0       100.0%
+recall    parameter.notFound                      0 / 0       100.0%
 recall    all                                    11 / 11      100.0%
 
 

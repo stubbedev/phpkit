@@ -221,6 +221,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
 		a.functionGenerics(fn)
 		a.functionMissingTypes(fn)
+		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.docblockSignature(fn, memberHead(fn))
 		s := a.fresh()
 		for p := range fn.Params() {
@@ -245,10 +246,13 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.declarationHooks(k, n, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
-		if !ok || method.Body().IsNil() {
+		if !ok {
 			continue
 		}
-		a.method(k, method)
+		a.unknownParamTags(method.Doc(), method.Params(), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
+		if !method.Body().IsNil() {
+			a.method(k, method)
+		}
 	}
 	a.src.In, a.declaring = outer, outerClass
 }

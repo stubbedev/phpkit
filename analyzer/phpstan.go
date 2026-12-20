@@ -98,6 +98,7 @@ const (
 	idReturnVoid                  = "return.void"
 	idReturnEmpty                 = "return.empty"
 	idReturnNever                 = "return.never"
+	idParameterNotFound           = "parameter.notFound"
 )
 
 type identifier struct {
@@ -214,6 +215,7 @@ var phpstanIdentifiers = []identifier{
 	{idReturnVoid, []Code{VoidReturnValue}},
 	{idReturnEmpty, []Code{EmptyReturn}},
 	{idReturnNever, []Code{NeverReturnStatement}},
+	{idParameterNotFound, []Code{UnknownParamTag}},
 }
 
 var identifierCodes = func() map[string]codeSet {

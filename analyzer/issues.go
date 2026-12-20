@@ -83,6 +83,7 @@ const (
 	VoidReturnValue
 	EmptyReturn
 	NeverReturnStatement
+	UnknownParamTag
 	numCodes
 )
 
@@ -157,6 +158,7 @@ const (
 	codeVoidReturnValue                        = "void-return-value"
 	codeEmptyReturn                            = "empty-return-statement"
 	codeNeverReturnStatement                   = "never-return-statement"
+	codeUnknownParamTag                        = "unknown-param-tag"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -226,6 +228,7 @@ const (
 	psalmVoidReturnValue                        = "InvalidReturnStatement"
 	psalmEmptyReturn                            = "InvalidReturnStatement"
 	psalmNeverReturnStatement                   = "NoValue"
+	psalmUnknownParamTag                        = "InvalidDocblock"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -294,6 +297,7 @@ const (
 	msgVoidReturnValue               = "%s returns %s, but its return type is %s"
 	msgEmptyReturn                   = "%s should return %s, but the return statement is empty"
 	msgNeverReturnStatement          = "%s should never return, but has a return statement"
+	msgUnknownParamTag               = "@param references $%s, which is not a parameter"
 )
 
 type shape uint8
@@ -389,6 +393,7 @@ var codeTable = [MaxCodes]codeInfo{
 	VoidReturnValue:                        {codeVoidReturnValue, psalmVoidReturnValue, 3, shapeReturn, msgVoidReturnValue},
 	EmptyReturn:                            {codeEmptyReturn, psalmEmptyReturn, 3, shapeNameType, msgEmptyReturn},
 	NeverReturnStatement:                   {codeNeverReturnStatement, psalmNeverReturnStatement, 0, shapeName, msgNeverReturnStatement},
+	UnknownParamTag:                        {codeUnknownParamTag, psalmUnknownParamTag, 2, shapeName, msgUnknownParamTag},
 }
 
 const (
