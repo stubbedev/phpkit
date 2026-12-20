@@ -166,14 +166,21 @@ func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
 	if !ok || !a.known(operand) || stored(i.Operand()) {
 		return types.MaybeTruthy
 	}
-	ref, ok := codex.ClassOf(i.Class(), a.src)
-	if !ok {
+	if ref, ok := codex.ClassOf(i.Class(), a.src); ok {
+		if _, ok := a.classNamed(ref.Name); !ok {
+			return types.MaybeTruthy
+		}
+		return a.relation(operand, a.arena.Named(ref.Name, ref.Late))
+	}
+	class, _ := a.evaluatedType(i.Class(), mark)
+	object, certain := a.classObject(class)
+	if object.IsNil() {
 		return types.MaybeTruthy
 	}
-	if _, ok := a.classNamed(ref.Name); !ok {
-		return types.MaybeTruthy
+	if truth := a.relation(operand, object); truth != types.AlwaysTruthy || certain {
+		return truth
 	}
-	return a.relation(operand, a.arena.Named(ref.Name, ref.Late))
+	return types.MaybeTruthy
 }
 
 func (a *Analyzer) relation(t, against types.Type) types.Truth {

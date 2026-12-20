@@ -1281,19 +1281,66 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	return t
 }
 
-func (a *Analyzer) class(ref ast.Expr, s *scope) (codex.ClassRef, codex.Class, bool) {
+type classTarget struct {
+	receiver    types.Type
+	class       codex.Class
+	late        types.Late
+	dynamic     bool
+	classString bool
+}
+
+func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 	r, ok := codex.ClassOf(ref, a.src)
-	if !ok {
-		if !classKeyword(ref, a.src.Text) {
-			a.expr(ref, s)
+	if ok {
+		k, found := a.classNamed(r.Name)
+		if !found {
+			if !guarded(s, names.Class, r.Name) {
+				a.report(named(NonExistentClass, ref.Span(), r.Name))
+			}
+			return classTarget{receiver: a.arena.Named(r.Name, r.Late), late: r.Late}, false
 		}
-		return codex.ClassRef{}, codex.Class{}, false
+		return classTarget{receiver: a.arena.Named(k.Name(), r.Late), class: k, late: r.Late}, true
 	}
-	k, found := a.classNamed(r.Name)
-	if !found && !guarded(s, names.Class, r.Name) {
-		a.report(named(NonExistentClass, ref.Span(), r.Name))
+	if classKeyword(ref, a.src.Text) {
+		return classTarget{}, false
 	}
-	return r, k, found
+	return a.classOfType(a.expr(ref, s))
+}
+
+func (a *Analyzer) classOfType(t types.Type) (classTarget, bool) {
+	object, _ := a.classObject(t)
+	target := classTarget{receiver: object, late: types.Static, dynamic: true, classString: !isObject(t)}
+	switch object.Kind() {
+	case types.KindNamed:
+		k, ok := a.classNamed(object.Class())
+		target.class = k
+		return target, ok
+	case types.KindObject:
+		return target, false
+	}
+	return classTarget{}, false
+}
+
+func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
+	if t.IsNil() || t.NumAtoms() != 1 {
+		return types.Type{}, false
+	}
+	switch t.Kind() {
+	case types.KindNamed, types.KindObject:
+		return t, false
+	case types.KindClassString:
+		if t.Of().IsNil() {
+			return a.arena.Object(), false
+		}
+		return t.Of(), false
+	case types.KindClassStringLit:
+		return a.arena.Named(t.Class(), types.Exact), true
+	case types.KindStringLit:
+		if k, ok := a.classNamed(t.Literal()); ok {
+			return a.arena.Named(k.Name(), types.Exact), true
+		}
+	}
+	return types.Type{}, false
 }
 
 func classKeyword(e ast.Expr, src string) bool {
@@ -1320,22 +1367,20 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	if anonymous := n.Anonymous(); !anonymous.IsNil() {
 		return a.newAnonymous(n, anonymous, s)
 	}
-	ref, k, ok := a.class(n.Class(), s)
-	if !ok {
+	target, ok := a.class(n.Class(), s)
+	if !ok || target.dynamic {
 		a.throwsAnything()
 		a.args(n.Args(), s)
-		if ref.Name == token.TextNone {
-			return types.Type{}
-		}
-		return a.arena.Named(ref.Name, ref.Late)
+		return target.receiver
 	}
-	a.instantiable(k, ref.Late, n.Span())
+	k, late := target.class, target.late
+	a.instantiable(k, late, n.Span())
 	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
-	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
+	if late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
 		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
 	}
-	return a.construct(n, k, ref.Late, s)
+	return a.construct(n, k, late, s)
 }
 
 func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) types.Type {
@@ -1899,7 +1944,7 @@ func open(k codex.Class) bool { return k.Decl().Kind() == symbols.Trait }
 
 func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
-	target, ok := a.staticTarget(c.Class(), s)
+	target, ok := a.class(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
 	if !ok || !named {
 		a.args(c.Args(), s)
@@ -1939,37 +1984,6 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	a.staticStateWritten(k, look.Member(), s)
 	return t
-}
-
-type staticTarget struct {
-	receiver    types.Type
-	class       codex.Class
-	late        types.Late
-	classString bool
-}
-
-func (a *Analyzer) staticTarget(ref ast.Expr, s *scope) (staticTarget, bool) {
-	if _, named := codex.ClassOf(ref, a.src); named || classKeyword(ref, a.src.Text) {
-		r, k, ok := a.class(ref, s)
-		if !ok {
-			return staticTarget{}, false
-		}
-		return staticTarget{receiver: a.arena.Named(k.Name(), r.Late), class: k, late: r.Late}, true
-	}
-	t := a.expr(ref, s)
-	if t.IsNil() || t.NumAtoms() != 1 {
-		return staticTarget{}, false
-	}
-	target := staticTarget{receiver: t, late: types.Static}
-	if t.Kind() == types.KindClassString {
-		target.receiver, target.classString = t.Of(), true
-	}
-	if target.receiver.IsNil() || target.receiver.Kind() != types.KindNamed {
-		return staticTarget{}, false
-	}
-	k, ok := a.classNamed(target.receiver.Class())
-	target.class = k
-	return target, ok
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
@@ -2194,14 +2208,15 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.Type, s *scope) {
-	_, k, ok := a.class(p.Class(), s)
+	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !ok || !isVariable {
 		return
 	}
+	k := target.class
 	name := ast.VariableName(a.src.Text, v)
 	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Class()}
-	t, _ := a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x)
+	t := a.memberOf(target, func() (types.Type, bool) { return a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x) })
 	if a.rec != nil {
 		a.rec.expr(p.Expr(), t)
 	}
@@ -2249,16 +2264,16 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 }
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
-	ref, k, ok := a.class(p.Class(), s)
+	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !ok || !isVariable {
 		return types.Type{}
 	}
-	late := ref.Late
-	if late == types.Exact && strings.EqualFold(p.Class().Span().Text(a.src.Text), token.TextSelf) {
-		late = types.Static
+	k, receiver := target.class, target.receiver
+	if target.late == types.Exact && strings.EqualFold(p.Class().Span().Text(a.src.Text), token.TextSelf) {
+		receiver = a.arena.Named(k.Name(), types.Static)
 	}
-	t, _ := a.property(k, a.arena.Named(k.Name(), late), ast.VariableName(a.src.Text, v), p.Span())
+	t := a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, ast.VariableName(a.src.Text, v), p.Span()) })
 	if key, ok := a.pathOf(p.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ
@@ -2272,27 +2287,41 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) {
 		return a.classOfObject(a.expr(c.Class(), s))
 	}
-	ref, k, ok := a.class(c.Class(), s)
+	target, ok := a.class(c.Class(), s)
 	if !ok || !named {
 		return types.Type{}
 	}
+	k := target.class
 	if strings.EqualFold(name, token.TextClass) {
-		if ref.Late != types.Exact {
-			return a.arena.ClassString(types.AnyClass, a.arena.Named(k.Name(), ref.Late))
+		if target.late != types.Exact {
+			return a.arena.ClassString(types.AnyClass, target.receiver)
 		}
 		return a.arena.ClassStringLit(k.Name())
 	}
 	if _, isCase := k.Case(name); isCase {
 		return a.arena.EnumCase(k.Name(), name)
 	}
+	return a.memberOf(target, func() (types.Type, bool) { return a.classConstant(k, name, c.Span()) })
+}
+
+func (a *Analyzer) classConstant(k codex.Class, name string, at ast.Span) (types.Type, bool) {
 	look, found := k.Constant(name)
 	if !found {
-		a.report(member(NonExistentClassConstant, c.Span(), k.Name(), name))
-		return types.Type{}
+		a.report(member(NonExistentClassConstant, at, k.Name(), name))
+		return types.Type{}, false
 	}
-	a.constantAccess(k, look, c.Span())
-	a.memberUsed(k, look, c.Span())
-	return a.expand(look.Type(a.arena))
+	a.constantAccess(k, look, at)
+	a.memberUsed(k, look, at)
+	return a.expand(look.Type(a.arena)), true
+}
+
+func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool)) types.Type {
+	if target.classString {
+		a.quiet++
+		defer func() { a.quiet-- }()
+	}
+	t, _ := fetch()
+	return t
 }
 
 func (a *Analyzer) classOfObject(object types.Type) types.Type {

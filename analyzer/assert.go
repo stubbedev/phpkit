@@ -169,12 +169,12 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 		return Link{Kind: MethodCall, Callee: d.callee()}, true
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](e)
-		_, k, ok := a.class(c.Class(), s)
+		target, ok := a.class(c.Class(), s)
 		name, named := memberName(c.Name(), a.src.Text)
 		if !ok || !named {
 			return Link{}, false
 		}
-		return Link{Kind: StaticCall, Callee: Callee{Class: k.Name(), Name: name}}, true
+		return Link{Kind: StaticCall, Callee: Callee{Class: target.class.Name(), Name: name}}, true
 	}
 	fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](e).Callee())
 	if !ok {

@@ -831,16 +831,24 @@ func literal(t types.Type) bool {
 }
 
 func (a *Analyzer) narrowInstanceOf(i ast.InstanceOf, s *scope, truthy bool) {
-	ref, ok := codex.ClassOf(i.Class(), a.src)
-	if !ok {
-		return
-	}
-	class := a.arena.Named(ref.Name, ref.Late)
-	if truthy {
+	class, certain := a.instanceOfClass(i.Class(), s)
+	switch {
+	case class.IsNil():
+	case truthy:
 		a.refine(i.Operand(), s, refinement{to: class})
-	} else {
+	case certain:
 		a.refine(i.Operand(), s, refinement{removed: class})
 	}
+}
+
+func (a *Analyzer) instanceOfClass(e ast.Expr, s *scope) (types.Type, bool) {
+	if ref, ok := codex.ClassOf(e, a.src); ok {
+		return a.arena.Named(ref.Name, ref.Late), true
+	}
+	a.quiet++
+	t := a.expr(e, s)
+	a.quiet--
+	return a.classObject(t)
 }
 
 func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope) {

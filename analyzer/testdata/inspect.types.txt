@@ -871,6 +871,98 @@ builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge ex
 24:5 scope 
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:16 new static() => static(Inspect\ClassExpr\Widget)
+13:9 scope 
+22:16 Widget::class => Inspect\ClassExpr\Widget::class
+22:5 $literal = Widget::class => Inspect\ClassExpr\Widget::class
+22:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed
+23:23 $widget => Inspect\ClassExpr\Widget
+23:19 new $widget() => Inspect\ClassExpr\Widget
+23:5 $fromObject = new $widget() => Inspect\ClassExpr\Widget
+23:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class
+24:28 $class => class-string<Inspect\ClassExpr\Widget>
+24:24 new $class() => Inspect\ClassExpr\Widget
+24:5 $fromClassString = new $class() => Inspect\ClassExpr\Widget
+24:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget
+25:24 $literal => Inspect\ClassExpr\Widget::class
+25:20 new $literal() => Inspect\ClassExpr\Widget
+25:5 $fromLiteral = new $literal() => Inspect\ClassExpr\Widget
+25:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget
+26:22 $widget => Inspect\ClassExpr\Widget
+26:22 $widget::SIZE => 3
+26:5 $constOnObject = $widget::SIZE => 3
+26:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget
+27:27 $class => class-string<Inspect\ClassExpr\Widget>
+27:27 $class::SIZE => 3
+27:5 $constOnClassString = $class::SIZE => 3
+27:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3
+28:25 $widget => Inspect\ClassExpr\Widget
+28:25 $widget::$count => int
+28:5 $propertyOnObject = $widget::$count => int
+28:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3
+29:30 $class => class-string<Inspect\ClassExpr\Widget>
+29:30 $class::$count => int
+29:5 $propertyOnClassString = $class::$count => int
+29:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int
+30:13 $literal => Inspect\ClassExpr\Widget::class
+30:13 $literal::make() => Inspect\ClassExpr\Widget
+30:5 $made = $literal::make() => Inspect\ClassExpr\Widget
+30:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int
+31:22 $name => string
+31:9 class_exists($name) => bool
+32:24 $name => class-string
+32:20 new $name() => object
+32:9 $guessed = new $name() => object
+32:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: class-string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget
+31:30 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: class-string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget
+31:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget
+34:9 $any => mixed
+34:25 $widget => Inspect\ClassExpr\Widget
+34:9 $any instanceof $widget => bool
+35:29 $any => Inspect\ClassExpr\Widget
+35:9 $narrowedByObject = $any => Inspect\ClassExpr\Widget
+35:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?
+34:34 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?
+34:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?
+37:9 $any => mixed
+37:25 $literal => Inspect\ClassExpr\Widget::class
+37:9 $any instanceof $literal => bool
+38:30 $any => Inspect\ClassExpr\Widget
+38:9 $narrowedByLiteral = $any => Inspect\ClassExpr\Widget
+38:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?
+37:35 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?
+40:23 $any => mixed
+40:9 $notLiteral = $any => mixed
+40:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?
+39:12 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?
+37:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?
+42:9 $any => mixed
+42:9 $any instanceof Widget => bool
+43:27 $any => Inspect\ClassExpr\Widget
+43:9 $narrowedByName = $any => Inspect\ClassExpr\Widget
+43:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed?
+42:33 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed?
+45:21 $any => mixed
+45:9 $notNamed = $any => mixed
+45:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed?
+44:12 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed?
+42:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed?
+58:10 $widget => Inspect\ClassExpr\Widget
+58:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+59:10 $class => class-string<Inspect\ClassExpr\Widget>
+59:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+60:10 $widget => Inspect\ClassExpr\Widget
+60:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+61:10 $class => class-string<Inspect\ClassExpr\Widget>
+61:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+62:9 $gadget => Inspect\ClassExpr\Gadget
+62:28 $widget => Inspect\ClassExpr\Widget
+62:9 $gadget instanceof $widget => false
+62:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+classexpr.php:58:10 non-existent-class-constant constant Inspect\ClassExpr\Widget::MISSING does not exist
+classexpr.php:60:10 non-existent-property property Inspect\ClassExpr\Widget::$missing does not exist
+classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always false
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
 35:31 $mask => int<0, 7>
