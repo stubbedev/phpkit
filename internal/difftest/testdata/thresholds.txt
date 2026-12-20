@@ -1,7 +1,7 @@
 precision invalid-docblock 0.000
 precision undefined-variable 0.000
 precision possibly-undefined-variable 0.333
-precision non-existent-class 0.973
+precision non-existent-class 0.980
 precision non-existent-function 0.000
 precision non-existent-method 0.929
 precision non-existent-property 0.869
@@ -10,7 +10,7 @@ precision non-existent-constant 0.000
 precision too-few-arguments 0.000
 precision too-many-arguments 0.000
 precision invalid-argument 0.980
-precision possibly-invalid-argument 0.905
+precision possibly-invalid-argument 0.922
 precision invalid-return-statement 0.911
 precision possibly-invalid-return-statement 0.942
 precision null-method-call 0.000
@@ -31,7 +31,7 @@ precision inaccessible-class-constant 0.000
 precision static-call-to-instance-method 0.000
 precision readonly-property-write 0.000
 precision invalid-property-assignment-value 0.000
-precision possibly-invalid-property-assignment-value 0.885
+precision possibly-invalid-property-assignment-value 0.911
 precision abstract-instantiation 0.000
 precision interface-instantiation 0.000
 precision enum-instantiation 0.000
@@ -78,7 +78,7 @@ precision possibly-invalid-array-offset 0.888
 precision missing-required-ancestor 0.000
 precision disallowed-subtype 0.000
 precision unused-pure-result 0.000
-precision all 0.964
+precision all 0.967
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000
