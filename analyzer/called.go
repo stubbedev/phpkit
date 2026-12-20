@@ -1,0 +1,120 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+type walking struct {
+	class   codex.Class
+	trait   codex.Class
+	members ast.Nodes[ast.Member]
+}
+
+type calledKey struct {
+	class string
+	at    uint32
+}
+
+type calledExit struct {
+	from, to uint32
+}
+
+func isThis(e ast.Expr, src string) bool {
+	v, ok := ast.As[ast.Variable](e)
+	return ok && ast.VariableName(src, v) == token.TextThis
+}
+
+func runsExactly(d declared) bool {
+	return d.member.Visibility() == symbols.Private || d.member.Flags()&symbols.Final != 0 || d.class.Decl().Flags()&symbols.Final != 0
+}
+
+func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
+	if !d.ok {
+		return
+	}
+	exactly := !late || runsExactly(d)
+	if a.fn.exit != nil && d.member.Body()&codex.WritesThis != 0 {
+		a.writes = append(a.writes, token.TextThis)
+	}
+	exit := a.calledExitOf(d, exactly)
+	if exit.to > exit.from {
+		s.forget(token.TextThis)
+	}
+	for _, w := range a.calledPaths[exit.from:exit.to] {
+		if a.fn.exit != nil {
+			a.writes = append(a.writes, w.variable)
+		}
+		if !w.typ.IsNil() {
+			s.setPath(w.variable, w.typ)
+		}
+	}
+}
+
+func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
+	if !exactly || d.member.Flags()&symbols.Static != 0 || a.walking.class != d.class {
+		return calledExit{}
+	}
+	key := calledKey{class: d.class.Name(), at: d.member.Span().Start}
+	if exit, ok := a.called[key]; ok {
+		return exit
+	}
+	a.called[key] = calledExit{}
+	for _, m := range a.walking.members.All() {
+		if method, ok := ast.As[ast.Method](m); ok && method.Span() == d.member.Span() && !method.Body().IsNil() {
+			exit := a.walkCalled(method)
+			a.called[key] = exit
+			return exit
+		}
+	}
+	return calledExit{}
+}
+
+func (a *Analyzer) walkCalled(method ast.Method) calledExit {
+	f, s, ok := a.methodEntry(a.walking.class, a.walking.trait, method)
+	if !ok {
+		return calledExit{}
+	}
+	exit := a.fresh()
+	exit.exited = true
+	f.exit = exit
+	mark, rec := len(a.writes), a.rec
+	a.rec = nil
+	a.quiet++
+	a.body(f, method.Body(), s)
+	a.quiet--
+	a.rec = rec
+	a.absorb(exit, s)
+	from := len(a.calledPaths)
+	for _, key := range a.writes[mark:] {
+		if slices.ContainsFunc(a.calledPaths[from:], func(w written) bool { return w.variable == key }) {
+			continue
+		}
+		w := written{variable: key}
+		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) {
+			w.typ = v.typ
+		}
+		a.calledPaths = append(a.calledPaths, w)
+	}
+	a.writes = a.writes[:mark]
+	a.release(s)
+	a.release(exit)
+	return calledExit{from: uint32(from), to: uint32(len(a.calledPaths))}
+}
+
+func (a *Analyzer) exitThrough(s *scope) {
+	if a.fn.exit != nil {
+		a.absorb(a.fn.exit, s)
+	}
+}
+
+func (a *Analyzer) wroteProperty(p ast.PropertyFetch, key string) {
+	if a.fn.exit != nil && isThis(p.Object(), a.src.Text) {
+		a.writes = append(a.writes, key)
+	}
+}

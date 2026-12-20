@@ -61,18 +61,22 @@ type Analyzer struct {
 	exits         []exit
 	flow          flow
 
-	spare      []*scope
-	params     []parameter
-	pairs      []pairing
-	argBuf     []argument
-	typeBuf    []types.Type
-	keyBuf     []byte
-	expanded   map[types.Type]types.Type
-	asserting  map[ast.NodeID]asserting
-	signatures map[signatureKey][]parameter
-	signed     []parameter
-	patterns   map[string]*pcre.Pattern
-	analysed   func(path string) bool
+	spare       []*scope
+	params      []parameter
+	pairs       []pairing
+	argBuf      []argument
+	typeBuf     []types.Type
+	keyBuf      []byte
+	expanded    map[types.Type]types.Type
+	asserting   map[ast.NodeID]asserting
+	called      map[calledKey]calledExit
+	walking     walking
+	calledPaths []written
+	writes      []string
+	signatures  map[signatureKey][]parameter
+	signed      []parameter
+	patterns    map[string]*pcre.Pattern
+	analysed    func(path string) bool
 }
 
 type function struct {
@@ -89,6 +93,7 @@ type function struct {
 	body      ast.Block
 	generator generator
 	exits     int
+	exit      *scope
 }
 
 type generator uint8
@@ -104,7 +109,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
-		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, signatures: map[signatureKey][]parameter{},
+		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed,
 	}
 	a.visitUnknown = a.collectUnknown
@@ -134,6 +139,8 @@ func (a *Analyzer) run(in Input) {
 	a.anonymous = a.anonymous[:0]
 	clear(a.expanded)
 	clear(a.asserting)
+	clear(a.called)
+	a.calledPaths = a.calledPaths[:0]
 	a.hooks.noted = a.hooks.noted[:0]
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	clear(a.signatures)
@@ -288,6 +295,9 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 }
 
 func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
+	outer := a.walking
+	a.walking = walking{class: k, trait: trait, members: decl.Members}
+	defer func() { a.walking = outer }()
 	for _, m := range decl.Members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
 			a.method(k, trait, method)
@@ -381,6 +391,15 @@ func (a *Analyzer) declarationHooks(k codex.Class, n ast.Node, members ast.Nodes
 }
 
 func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
+	f, s, ok := a.methodEntry(k, trait, m)
+	if !ok {
+		return
+	}
+	a.body(f, m.Body(), s)
+	a.release(s)
+}
+
+func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *scope, bool) {
 	name := m.Name().Span().Text(a.src.Text)
 	declaring := k
 	look, ok := k.Method(name)
@@ -389,7 +408,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		look, ok = trait.Method(name)
 	}
 	if !ok {
-		return
+		return function{}, nil, false
 	}
 	_, _, flags := symbols.Modifiers(m.Modifiers())
 	f := function{
@@ -407,8 +426,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	for _, p := range a.lookupParams(declaring, look) {
 		s.set(p.name, a.paramType(p.typ, p.flags))
 	}
-	a.body(f, m.Body(), s)
-	a.release(s)
+	return f, s, true
 }
 
 func (a *Analyzer) requiredThis(trait codex.ClassLike) types.Type {

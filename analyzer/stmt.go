@@ -305,12 +305,14 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	if r.Value().IsNil() {
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
+		a.exitThrough(s)
 		s.exited = true
 		a.emptyReturn(r)
 		return
 	}
 	t := a.expr(r.Value(), s)
 	a.flow.returned = append(a.flow.returned, t)
+	a.exitThrough(s)
 	s.exited = true
 	if a.fn.returns.IsNil() || !a.reports(returnCodes) || a.generator() {
 		return

@@ -1138,6 +1138,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if d.ok && d.member.Body()&codex.WritesThis != 0 {
 		a.forgetState(m.Object(), s)
 	}
+	if isThis(m.Object(), a.src.Text) {
+		a.calledOnThis(d, true, s)
+	}
 	if key, ok := a.pathOf(m.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ
@@ -1481,7 +1484,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if forwarding && classKeyword(c.Class(), a.src.Text) {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
 	}
-	if this, ok := s.get(token.TextThis); ok && forwarding {
+	this, onThis := s.get(token.TextThis)
+	onThis = onThis && forwarding
+	if onThis {
 		receiver = this.typ
 	}
 	d := a.declaredMethod(StaticCall, k, receiver, name, c.Span())
@@ -1498,7 +1503,11 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if c.Args().RestPlaceholder() {
 		return a.closureFrom(a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
 	}
-	return a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+	if onThis {
+		a.calledOnThis(d, ref.Late == types.Static, s)
+	}
+	return t
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
@@ -1672,6 +1681,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 	}
 	if key, ok := a.pathOf(p.Expr()); ok {
 		s.setPath(key, value)
+		a.wroteProperty(p, key)
 	}
 }
 

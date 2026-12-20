@@ -1,0 +1,69 @@
+<?php
+
+namespace App\CalledMethods;
+
+final class Socket
+{
+    public function send(): void
+    {
+    }
+}
+
+class Client
+{
+    private ?Socket $socket = null;
+
+    public function sometimes(bool $open): void
+    {
+        $this->maybeOpen($open);
+        $this->socket->send();
+    }
+
+    public function closed(): void
+    {
+        $this->socket = new Socket();
+        $this->closeThrough();
+        $this->socket->send();
+    }
+
+    public function overridable(): void
+    {
+        $this->open();
+        $this->socket->send();
+    }
+
+    public function guarded(): void
+    {
+        $this->ensureOpen();
+        $this->socket->send();
+    }
+
+    private function maybeOpen(bool $open): void
+    {
+        if ($open) {
+            $this->socket = new Socket();
+        }
+    }
+
+    private function closeThrough(): void
+    {
+        $this->close();
+    }
+
+    private function close(): void
+    {
+        $this->socket = null;
+    }
+
+    protected function open(): void
+    {
+        $this->socket = new Socket();
+    }
+
+    private function ensureOpen(): void
+    {
+        if ($this->socket === null) {
+            throw new \RuntimeException();
+        }
+    }
+}

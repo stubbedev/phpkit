@@ -37,6 +37,10 @@ arrays.php:46:17 invalid-array-access offset int read on false|list<string>
 arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, false|string given
 arrays.php:55:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns false|string, declared string
+calledmethods.php:19:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:26:9 null-method-call method send() called on null
+calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:38:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 comparisons.php:11:9 impossible-condition $count < 0 is always false
 comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true
@@ -134,7 +138,7 @@ purity.php:23:5 unused-pure-result calling add on its own has no effect: it is p
 purity.php:26:10 undefined-variable variable $list is not defined
 purity.php:55:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 purity.php:56:5 unused-pure-result calling App\Purity\matched on its own has no effect: it is pure and its result is not used
-remembered.php:31:16 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
+remembered.php:31:16 null-method-call method code() called on null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist
 requirements.php:25:16 non-existent-method method App\Requirements\Bad::save() does not exist
