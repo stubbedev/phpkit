@@ -404,3 +404,10 @@ final class Storage
         self::$shared = new \SplObjectStorage();
     }
 }
+
+function truthyOrEmpty(mixed $data): void
+{
+    $data = $data ?: '';
+    $known = '' !== $data ? 1 : 2;
+    $joined = $data;
+}

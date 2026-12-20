@@ -146,7 +146,7 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		return c.stringComplement(dst, x, r)
 	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull && x.Subtracted().IsNil():
 		return dst.Mixed(MixedNonNull)
-	case xk == KindMixed && subtractable.has(rk):
+	case xk == KindMixed && subtractable.has(rk) && c.inMixed(x.Mixed(), r):
 		removed := dst.Import(r)
 		if earlier := x.Subtracted(); !earlier.IsNil() {
 			removed = dst.Union(dst.Import(earlier), removed)

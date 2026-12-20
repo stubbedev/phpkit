@@ -11,6 +11,8 @@ bool true|false never
 ?int null int
 int|string|null null int|string
 string '' non-empty-string
+non-empty-mixed '' non-empty-mixed
+empty 'a' empty
 non-empty-string '0' non-falsy-string
 string 'a' string
 'a'|'b' 'a' 'b'

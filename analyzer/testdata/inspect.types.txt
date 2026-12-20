@@ -2023,6 +2023,22 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 404:25 new \SplObjectStorage() => SplObjectStorage
 404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage
 404:9 scope $this: $this(Inspect\Language\Storage)
+410:13 $data => mixed
+410:22 '' => ''
+410:13 $data ?: '' => ''|non-empty-mixed
+410:5 $data = $data ?: '' => ''|non-empty-mixed
+410:5 scope $data: mixed
+411:14 '' => ''
+411:21 $data => ''|non-empty-mixed
+411:14 '' !== $data => bool
+411:29 1 => 1
+411:33 2 => 2
+411:14 '' !== $data ? 1 : 2 => 1|2
+411:5 $known = '' !== $data ? 1 : 2 => 1|2
+411:5 scope $data: ''|non-empty-mixed
+412:15 $data => ''|non-empty-mixed
+412:5 $joined = $data => ''|non-empty-mixed
+412:5 scope $data: ''|non-empty-mixed, $known: 1|2
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
