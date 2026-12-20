@@ -1893,6 +1893,14 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 303:15 clone $either => stdClass
 303:5 $object = clone $either => stdClass
 303:5 scope $value: mixed, $either: int|stdClass, $copy: object
+309:26 $key => string
+309:32 $counts => array<string, int>
+309:9 array_key_exists($key, $counts) => bool
+310:18 $counts => non-empty-array<string, int>
+310:9 $found = $counts => non-empty-array<string, int>
+310:9 scope $counts: non-empty-array<string, int>, $key: string
+309:42 scope $counts: non-empty-array<string, int>, $key: string
+309:5 scope $counts: array<string, int>, $key: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

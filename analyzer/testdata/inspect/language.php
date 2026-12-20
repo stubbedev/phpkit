@@ -302,3 +302,11 @@ function cloned(mixed $value, \stdClass|int $either): void
     $copy = clone $value;
     $object = clone $either;
 }
+
+/** @param array<string, int> $counts */
+function keyExists(array $counts, string $key): void
+{
+    if (array_key_exists($key, $counts)) {
+        $found = $counts;
+    }
+}

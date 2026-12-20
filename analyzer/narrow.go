@@ -910,7 +910,11 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 	case functionArrayKeyExists, functionKeyExists:
 		a.quiet++
 		key := a.arena.CastKey(a.expr(needle, s))
+		array := a.expr(haystack, s)
 		a.quiet--
+		if !array.IsNil() {
+			a.refineNonEmpty(haystack, s)
+		}
 		a.requireKey(haystack, key, s)
 	case functionPropertyExists:
 		a.propertyExists(needle, haystack, s)
