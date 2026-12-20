@@ -3,6 +3,7 @@ package laravel_test
 import (
 	"errors"
 	"maps"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -16,12 +17,13 @@ import (
 )
 
 const (
-	providerCases         = "providers.txt"
-	defaultProviderCases  = "default_providers.txt"
-	configuredAliasCases  = "configured_aliases.txt"
-	packagesCacheVariable = "APP_PACKAGES_CACHE"
-	errProviders          = "%s:\n got %v\nwant %v"
-	errNoDefaults         = "no default providers in the corpus"
+	providerCases          = "providers.txt"
+	defaultProviderCases   = "default_providers.txt"
+	configuredAliasCases   = "configured_aliases.txt"
+	packagesCachePathCases = "packages_cache_path.txt"
+	errProviders           = "%s:\n got %v\nwant %v"
+	errPackagesCachePath   = "%s: PackagesCachePath = %s, want %s"
+	errNoDefaults          = "no default providers in the corpus"
 )
 
 func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, want T, equal func(T, T) bool) {
@@ -38,12 +40,16 @@ func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, wa
 	}
 }
 
+func packagesCacheEnv(value string) func(string) (string, bool) {
+	return func(key string) (string, bool) {
+		return value, key == laravel.PackagesCacheVariable && value != token.TextNone
+	}
+}
+
 func TestProviders(t *testing.T) {
 	for _, c := range casefile.Read(t, providerCases) {
 		name, cache, wantErr, want := c[0], c[3], wantErrors[c[4]], c[5:]
-		env := func(key string) (string, bool) {
-			return cache, key == packagesCacheVariable && cache != token.TextNone
-		}
+		env := packagesCacheEnv(cache)
 		fsys := fixture(t, c[1], c[2])
 		a, err := load(t, fsys)
 		var got []string
@@ -51,6 +57,15 @@ func TestProviders(t *testing.T) {
 			got, err = laravel.Providers(fsys, a, env)
 		}
 		checkResult(t, name, got, err, wantErr, want, slices.Equal)
+	}
+}
+
+func TestPackagesCachePath(t *testing.T) {
+	for _, c := range casefile.Fixed(t, packagesCachePathCases, 3) {
+		name, raw, want := c[0], c[1], c[2]
+		if got := filepath.ToSlash(laravel.PackagesCachePath(projectName, packagesCacheEnv(raw))); got != want {
+			t.Errorf(errPackagesCachePath, name, got, want)
+		}
 	}
 }
 

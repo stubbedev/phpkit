@@ -15,7 +15,7 @@ import (
 
 const (
 	PackagesCache         = "bootstrap/cache/packages.php"
-	packagesCacheVariable = "APP_PACKAGES_CACHE"
+	PackagesCacheVariable = "APP_PACKAGES_CACHE"
 	absolutePathPrefixes  = token.TextPathSeparator + token.TextNamespaceSeparator
 	providersKey          = "providers"
 	ClassDefaultProviders = `Illuminate\Support\DefaultProviders`
@@ -39,7 +39,7 @@ func Providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (s
 }
 
 func packageManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (string, bool), packages []composer.Package) ([]laravelExtra, error) {
-	f, err := phpfile.Open(fsys, packagesCachePath(autoload.Dir(), env))
+	f, err := phpfile.Open(fsys, PackagesCachePath(autoload.Dir(), env))
 	if errors.Is(err, fs.ErrNotExist) {
 		return discoveredPackages(autoload.Extra(), packages)
 	}
@@ -50,8 +50,8 @@ func packageManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (
 	return manifest, errors.Join(err, f.Close())
 }
 
-func packagesCachePath(root string, env func(string) (string, bool)) string {
-	raw, set := env(packagesCacheVariable)
+func PackagesCachePath(root string, env func(name string) (string, bool)) string {
+	raw, set := env(PackagesCacheVariable)
 	if !set {
 		return filepath.Join(root, PackagesCache)
 	}

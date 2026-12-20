@@ -1,0 +1,9 @@
+# Name, the APP_PACKAGES_CACHE variable ("" leaves it unset), the path Laravel reads the package manifest from in the project.
+"unset" "" proj/bootstrap/cache/packages.php
+"null" null proj/bootstrap/cache/packages.php
+"parenthesised null" (null) proj/bootstrap/cache/packages.php
+"relative to the base path" storage/packages.php proj/storage/packages.php
+"quoted" "'storage/packages.php'" proj/storage/packages.php
+"absolute" /var/cache/packages.php /var/cache/packages.php
+"backslash absolute" \cache\packages.php \cache\packages.php
+"empty is the base path" empty proj

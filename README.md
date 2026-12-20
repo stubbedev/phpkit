@@ -422,7 +422,8 @@ index.Set(laravel.Path, aliasTable)
 
 `laravel.ConfiguredAliases` is `config('app.aliases')` alone,
 `laravel.Providers` the service providers package discovery registers (from
-`bootstrap/cache/packages.php` when it exists), `laravel.DefaultProviders`
+the manifest at `laravel.PackagesCachePath` when it exists, which is
+`bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it), `laravel.DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
 fillable, guarded, casts and relations. `laravel.Framework` finds the
 `laravel/framework` directory; `laravel.FrameworkDir` does the same over
