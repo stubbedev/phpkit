@@ -21,6 +21,8 @@ const (
 	functionKeyExists      = "key_exists"
 	functionMethodExists   = "method_exists"
 	functionPropertyExists = "property_exists"
+	functionIsA            = "is_a"
+	functionIsSubclassOf   = "is_subclass_of"
 	functionArrayPop       = "array_pop"
 	functionArrayShift     = "array_shift"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
@@ -28,6 +30,7 @@ const (
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
 	strictArgument         = 2
+	allowStringArgument    = 2
 )
 
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
@@ -739,7 +742,43 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 		a.propertyExists(needle, haystack, s)
 	case functionMethodExists:
 		a.methodExists(needle, haystack, s)
+	case functionIsA, functionIsSubclassOf:
+		a.narrowSubclass(name == functionIsSubclassOf, args, s)
 	}
+}
+
+func (a *Analyzer) narrowSubclass(stringsByDefault bool, args ast.ArgList, s *scope) {
+	list := args.Args()
+	a.quiet++
+	class, ok := a.isATarget(a.expr(list.At(1).Value(), s))
+	allowString := stringsByDefault
+	if list.Len() > allowStringArgument {
+		allowString = a.expr(list.At(allowStringArgument).Value(), s).Kind() != types.KindFalse
+	}
+	a.quiet--
+	if !ok {
+		return
+	}
+	if allowString {
+		class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
+	}
+	a.refine(list.At(0).Value(), s, refinement{to: class})
+}
+
+func (a *Analyzer) isATarget(t types.Type) (types.Type, bool) {
+	switch t.Kind() {
+	case types.KindClassStringLit:
+		return a.arena.Named(t.Class(), types.Exact), true
+	case types.KindStringLit:
+		if k, ok := a.classNamed(t.Literal()); ok {
+			return a.arena.Named(k.Name(), types.Exact), true
+		}
+	case types.KindClassString:
+		if of := t.Of(); !of.IsNil() {
+			return of, true
+		}
+	}
+	return types.Type{}, false
 }
 
 func (a *Analyzer) memberNamed(object, member ast.Expr, s *scope) (string, string, bool) {

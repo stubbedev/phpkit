@@ -464,6 +464,39 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 176:27 $value => string
 176:35 $filter => int
 176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string, $raw: string, $array: false
+181:24 $class => string
+181:32 \BackedEnum::class => BackedEnum::class
+181:9 is_subclass_of($class, \BackedEnum::class) => bool
+182:22 $class => class-string<BackedEnum>
+182:9 $enumClass = $class => class-string<BackedEnum>
+182:9 scope $class: class-string<BackedEnum>, $object: object, $other: string
+181:53 scope $class: class-string<BackedEnum>, $object: object, $other: string
+181:5 scope $class: string, $object: object, $other: string
+184:24 $object => object
+184:33 \BackedEnum::class => BackedEnum::class
+184:9 is_subclass_of($object, \BackedEnum::class) => bool
+185:17 $object => BackedEnum
+185:9 $enum = $object => BackedEnum
+185:9 scope $class: string, $object: BackedEnum, $other: string, $enumClass: class-string<BackedEnum>?
+184:54 scope $class: string, $object: BackedEnum, $other: string, $enumClass: class-string<BackedEnum>?
+184:5 scope $class: string, $object: object, $other: string, $enumClass: class-string<BackedEnum>?
+187:14 $other => string
+187:22 \BackedEnum::class => BackedEnum::class
+187:42 true => true
+187:9 is_a($other, \BackedEnum::class, true) => bool
+188:18 $other => class-string<BackedEnum>
+188:9 $named = $other => class-string<BackedEnum>
+188:9 scope $class: string, $object: object, $other: class-string<BackedEnum>, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?
+187:49 scope $class: string, $object: object, $other: class-string<BackedEnum>, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?
+187:5 scope $class: string, $object: object, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?
+190:14 $object => object
+190:23 \Countable::class => Countable::class
+190:9 is_a($object, \Countable::class) => bool
+191:22 $object => Countable
+191:9 $countable = $object => Countable
+191:9 scope $class: string, $object: Countable, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
+190:43 scope $class: string, $object: Countable, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
+190:5 scope $class: string, $object: object, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

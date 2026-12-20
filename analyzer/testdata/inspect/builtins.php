@@ -175,3 +175,19 @@ function filtered(string $value, int $number, array $values, int $filter): void
     $array = filter_var($values, FILTER_VALIDATE_INT);
     $dynamic = filter_var($value, $filter);
 }
+
+function subclassed(string $class, object $object, string $other): void
+{
+    if (is_subclass_of($class, \BackedEnum::class)) {
+        $enumClass = $class;
+    }
+    if (is_subclass_of($object, \BackedEnum::class)) {
+        $enum = $object;
+    }
+    if (is_a($other, \BackedEnum::class, true)) {
+        $named = $other;
+    }
+    if (is_a($object, \Countable::class)) {
+        $countable = $object;
+    }
+}
