@@ -1,0 +1,524 @@
+package analyzer
+
+import (
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	functionArraySlice          = "array_slice"
+	functionArrayReverse        = "array_reverse"
+	functionArraySplice         = "array_splice"
+	functionArrayUnique         = "array_unique"
+	functionArrayCombine        = "array_combine"
+	functionArrayFill           = "array_fill"
+	functionArrayFillKeys       = "array_fill_keys"
+	functionArrayChunk          = "array_chunk"
+	functionArrayColumn         = "array_column"
+	functionArrayReplace        = "array_replace"
+	functionArrayRand           = "array_rand"
+	functionArrayChangeKeyCase  = "array_change_key_case"
+	functionArrayCountValues    = "array_count_values"
+	functionArraySum            = "array_sum"
+	functionArrayProduct        = "array_product"
+	functionArrayDiff           = "array_diff"
+	functionArrayDiffKey        = "array_diff_key"
+	functionArrayDiffAssoc      = "array_diff_assoc"
+	functionArrayIntersect      = "array_intersect"
+	functionArrayIntersectKey   = "array_intersect_key"
+	functionArrayIntersectAssoc = "array_intersect_assoc"
+	functionArrayFind           = "array_find"
+	functionArrayFindKey        = "array_find_key"
+	functionArrayFirst          = "array_first"
+	functionArrayLast           = "array_last"
+	functionArrayPad            = "array_pad"
+	functionArrayValues         = "array_values"
+	functionArrayKeys           = "array_keys"
+	functionCurrent             = "current"
+	functionPos                 = "pos"
+	functionReset               = "reset"
+	functionEnd                 = "end"
+	functionNext                = "next"
+	functionPrev                = "prev"
+	functionKey                 = "key"
+	functionMin                 = "min"
+	functionMax                 = "max"
+)
+
+const (
+	caseUpper = 1
+)
+
+type arrayArg struct {
+	key, value     types.Type
+	list, nonEmpty bool
+}
+
+func (c Call) arrayAt(i int) (arrayArg, bool) {
+	t, ok := c.arg(i)
+	if !ok || !c.from.allOf(t, isArray) {
+		return arrayArg{}, false
+	}
+	key, value := c.from.keyValue(t)
+	return arrayArg{key: key, value: value, list: c.from.allOf(t, types.Type.IsList), nonEmpty: c.from.allOf(t, types.Type.NonEmpty)}, true
+}
+
+func (c Call) flagAt(i int) (set, ok bool) {
+	if i >= len(c.Args) {
+		return false, true
+	}
+	switch c.Args[i].Kind() {
+	case types.KindTrue:
+		return true, true
+	case types.KindFalse, types.KindNull:
+		return false, true
+	}
+	return false, false
+}
+
+func sizeOf(nonEmpty bool) types.Size {
+	if nonEmpty {
+		return types.NonEmptySize
+	}
+	return types.MaybeEmpty
+}
+
+func (c Call) kept(a arrayArg, nonEmpty bool) types.Type {
+	key := a.key
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	return c.Arena.Array(key, a.value, sizeOf(nonEmpty))
+}
+
+func (c Call) renumbered(a arrayArg, nonEmpty bool) types.Type {
+	if a.list || c.from.allOf(a.key, isInt) {
+		return c.Arena.List(a.value, sizeOf(nonEmpty))
+	}
+	key := c.Arena.Map(a.key, func(atom types.Type) (types.Type, bool) {
+		if isInt(atom) {
+			return c.Arena.Int(), true
+		}
+		return types.Type{}, false
+	})
+	return c.Arena.Array(key, a.value, sizeOf(nonEmpty))
+}
+
+func arraySlice(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	preserve, known := c.flagAt(3)
+	if !ok || !known {
+		return types.Type{}, false
+	}
+	if preserve {
+		return c.kept(a, false), true
+	}
+	return c.renumbered(a, false), true
+}
+
+func arrayReverse(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	preserve, known := c.flagAt(1)
+	if !ok || !known {
+		return types.Type{}, false
+	}
+	if preserve {
+		return c.kept(a, a.nonEmpty), true
+	}
+	return c.renumbered(a, a.nonEmpty), true
+}
+
+func arraySplice(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.List(a.value, types.MaybeEmpty), true
+}
+
+func arrayKeptFirst(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.kept(a, false), true
+}
+
+func arrayUnique(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.kept(a, a.nonEmpty), true
+}
+
+func arrayCombine(c Call) (types.Type, bool) {
+	keys, okKeys := c.arrayAt(0)
+	values, okValues := c.arrayAt(1)
+	if !okKeys || !okValues {
+		return types.Type{}, false
+	}
+	combined := c.Arena.Array(c.keyOf(keys.value), values.value, sizeOf(keys.nonEmpty && values.nonEmpty))
+	return c.withFalse(combined), true
+}
+
+func (c Call) withFalse(t types.Type) types.Type {
+	if c.from.anyOf(c.Returns, func(atom types.Type) bool { return atom.Kind() == types.KindFalse }) {
+		return c.Arena.Union(t, c.Arena.False())
+	}
+	return t
+}
+
+func arrayFill(c Call) (types.Type, bool) {
+	value, ok := c.arg(2)
+	if !ok {
+		return types.Type{}, false
+	}
+	count, counted := c.intArg(1)
+	size := sizeOf(counted && count > 0)
+	if start, ok := c.intArg(0); ok && start == 0 {
+		return c.Arena.List(value, size), true
+	}
+	return c.Arena.Array(c.Arena.Int(), value, size), true
+}
+
+func arrayFillKeys(c Call) (types.Type, bool) {
+	keys, ok := c.arrayAt(0)
+	value, okValue := c.arg(1)
+	if !ok || !okValue {
+		return types.Type{}, false
+	}
+	return c.Arena.Array(c.keyOf(keys.value), value, sizeOf(keys.nonEmpty)), true
+}
+
+func arrayChunk(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	preserve, known := c.flagAt(2)
+	if !ok || !known {
+		return types.Type{}, false
+	}
+	chunk := c.Arena.List(a.value, types.NonEmptySize)
+	if preserve {
+		chunk = c.kept(a, true)
+	}
+	return c.Arena.List(chunk, sizeOf(a.nonEmpty)), true
+}
+
+func arrayColumn(c Call) (types.Type, bool) {
+	rows, ok := c.arg(0)
+	column, okColumn := c.arg(1)
+	if !ok || !okColumn || !c.from.allOf(rows, isArray) {
+		return types.Type{}, false
+	}
+	_, row := c.from.keyValue(rows)
+	values, ok := c.columnOf(row, column)
+	if !ok {
+		return types.Type{}, false
+	}
+	if len(c.Args) < 3 || c.Args[2].Kind() == types.KindNull {
+		return c.Arena.List(values, types.MaybeEmpty), true
+	}
+	index, okIndex := c.arg(2)
+	if !okIndex {
+		return types.Type{}, false
+	}
+	keys, ok := c.columnOf(row, index)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.Array(c.keyOf(keys), values, types.MaybeEmpty), true
+}
+
+func (c Call) columnOf(row, column types.Type) (types.Type, bool) {
+	if column.Kind() == types.KindNull {
+		return row, true
+	}
+	key := c.keyOf(column)
+	var buf [4]types.Type
+	parts := buf[:0]
+	for atom := range row.Atoms() {
+		switch atom.Kind() {
+		case types.KindShape:
+			if found, ok := shapeItem(atom, key); ok {
+				parts = append(parts, found)
+				continue
+			}
+			if literalKey(key) && !atom.Unsealed() {
+				continue
+			}
+			_, v := c.from.keyValue(atom)
+			parts = append(parts, v)
+		case types.KindArray, types.KindList:
+			parts = append(parts, atom.Value())
+		default:
+			return types.Type{}, false
+		}
+		if len(parts) == len(buf) {
+			return types.Type{}, false
+		}
+	}
+	return c.Arena.Union(parts...), true
+}
+
+func arrayReplace(c Call) (types.Type, bool) {
+	var keys, values [4]types.Type
+	nonEmpty := false
+	for i := range c.Args {
+		if i == len(keys) {
+			return types.Type{}, false
+		}
+		a, ok := c.arrayAt(i)
+		if !ok {
+			return types.Type{}, false
+		}
+		if a.list {
+			a.key = listKey(c.Arena)
+		}
+		keys[i], values[i] = a.key, a.value
+		nonEmpty = nonEmpty || a.nonEmpty
+	}
+	n := len(c.Args)
+	if n == 0 {
+		return types.Type{}, false
+	}
+	return c.Arena.Array(c.Arena.Union(keys[:n]...), c.Arena.Union(values[:n]...), sizeOf(nonEmpty)), true
+}
+
+func arrayTake(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	if a.nonEmpty {
+		return a.value, true
+	}
+	return c.Arena.Union(a.value, c.Arena.Null()), true
+}
+
+func arrayRand(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	key := a.key
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	if len(c.Args) < 2 {
+		return key, true
+	}
+	n, ok := c.intArg(1)
+	if !ok {
+		return types.Type{}, false
+	}
+	if n == 1 {
+		return key, true
+	}
+	return c.Arena.List(key, types.NonEmptySize), true
+}
+
+func arrayChangeKeyCase(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	flag := types.Lowercase
+	if len(c.Args) > 1 {
+		mode, ok := c.intArg(1)
+		if !ok {
+			return types.Type{}, false
+		}
+		if mode == caseUpper {
+			flag = types.Uppercase
+		}
+	}
+	key := c.Arena.Map(a.key, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindString, types.KindStringLit, types.KindArrayKey:
+			if atom.Kind() == types.KindArrayKey {
+				return c.Arena.Union(c.Arena.Int(), c.Arena.String(flag)), true
+			}
+			return c.Arena.String(flag), true
+		}
+		return types.Type{}, false
+	})
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	return c.Arena.Array(key, a.value, sizeOf(a.nonEmpty)), true
+}
+
+func arrayCountValues(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	counts := c.Arena.IntRange(types.Range{Min: 1, HasMin: true})
+	return c.Arena.Array(c.keyOf(a.value), counts, sizeOf(a.nonEmpty)), true
+}
+
+func arrayArithmetic(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	switch {
+	case c.from.allOf(a.value, isInt):
+		return c.Arena.Int(), true
+	case c.from.allOf(a.value, isFloat):
+		return c.Arena.Float(), true
+	}
+	return types.Type{}, false
+}
+
+func arrayFind(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.Union(a.value, c.Arena.Null()), true
+}
+
+func arrayFindKey(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	key := a.key
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	return c.Arena.Union(key, c.Arena.Null()), true
+}
+
+type edge uint8
+
+const (
+	firstEdge edge = iota
+	lastEdge
+	anyEdge
+)
+
+func (c Call) edgeItem(t types.Type, at edge) (types.Type, bool) {
+	if at == anyEdge || t.Kind() != types.KindShape || t.Unsealed() || t.Len() == 0 {
+		return types.Type{}, false
+	}
+	item := t.At(0)
+	if at == lastEdge {
+		item = t.At(t.Len() - 1)
+	}
+	return item, !item.Optional()
+}
+
+func (c Call) edgeValue(t types.Type, at edge) types.Type {
+	if item, ok := c.edgeItem(t, at); ok {
+		return item.Value()
+	}
+	_, value := c.from.keyValue(t)
+	return value
+}
+
+func (c Call) edgeKey(t types.Type, at edge) types.Type {
+	if item, ok := c.edgeItem(t, at); ok {
+		return item.Key()
+	}
+	if c.from.allOf(t, types.Type.IsList) {
+		if at == firstEdge {
+			return c.Arena.IntLit(0)
+		}
+		return listKey(c.Arena)
+	}
+	key, _ := c.from.keyValue(t)
+	return key
+}
+
+type edgeRead struct {
+	at      edge
+	key     bool
+	missing func(*types.Arena) types.Type
+	always  bool
+}
+
+func (r edgeRead) returns(c Call) (types.Type, bool) {
+	t, ok := c.arg(0)
+	if !ok || !c.from.allOf(t, isArray) {
+		return types.Type{}, false
+	}
+	missing := r.missing(c.Arena)
+	if t.Kind() == types.KindShape && t.Len() == 0 {
+		return missing, true
+	}
+	found := c.edgeValue(t, r.at)
+	if r.key {
+		found = c.edgeKey(t, r.at)
+	}
+	if !r.always && c.from.allOf(t, types.Type.NonEmpty) {
+		return found, true
+	}
+	return c.Arena.Union(found, missing), true
+}
+
+func arrayPad(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	value, okValue := c.arg(2)
+	if !ok || !okValue {
+		return types.Type{}, false
+	}
+	length, known := c.intArg(1)
+	nonEmpty := a.nonEmpty || known && length != 0
+	padded := arrayArg{key: a.key, value: c.Arena.Union(a.value, value), list: a.list}
+	return c.renumbered(padded, nonEmpty), true
+}
+
+func arrayValues(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.List(a.value, sizeOf(a.nonEmpty)), true
+}
+
+func arrayKeys(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok || len(c.Args) > 1 {
+		return types.Type{}, false
+	}
+	key := a.key
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	return c.Arena.List(key, sizeOf(a.nonEmpty)), true
+}
+
+func minMax(c Call) (types.Type, bool) {
+	if len(c.Args) == 1 {
+		a, ok := c.arrayAt(0)
+		if !ok {
+			return types.Type{}, false
+		}
+		return a.value, true
+	}
+	for i := range c.Args {
+		if _, ok := c.arg(i); !ok {
+			return types.Type{}, false
+		}
+	}
+	return c.Arena.Union(c.Args...), true
+}
+
+func (c Call) keyOf(t types.Type) types.Type {
+	ar := c.Arena
+	return ar.Map(t, func(atom types.Type) (types.Type, bool) {
+		if key := ar.CastKey(atom); !key.IsNil() {
+			return key, true
+		}
+		switch atom.Kind() {
+		case types.KindFloat, types.KindFloatLit:
+			return ar.Int(), true
+		case types.KindTemplate:
+			if bound := atom.Bound(); !bound.IsNil() && c.from.check.Contains(ar.ArrayKey(), bound) {
+				return atom, true
+			}
+		}
+		return ar.ArrayKey(), true
+	})
+}

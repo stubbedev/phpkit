@@ -69,8 +69,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionMbOrd:               mbEncoded,
 	functionMbChr:               mbEncoded,
 	functionIteratorToArray:     iteratorToArray,
-	functionArrayKeyFirst:       arrayKeyEnd,
-	functionArrayKeyLast:        arrayKeyEnd,
+	functionArrayKeyFirst:       edgeRead{at: firstEdge, key: true, missing: (*types.Arena).Null}.returns,
+	functionArrayKeyLast:        edgeRead{at: lastEdge, key: true, missing: (*types.Arena).Null}.returns,
 	functionStrToLower:          caseChange{fold: asciiLower, lower: forced}.returns,
 	functionStrToUpper:          caseChange{fold: asciiUpper, upper: forced}.returns,
 	functionMbStrToLower:        caseChange{fold: strings.ToLower, lower: forced}.returns,
@@ -83,6 +83,54 @@ var builtinReturns = map[string]builtinReturn{
 	functionExplode:             explode,
 	functionImplode:             implode,
 	functionJoin:                implode,
+	functionArraySlice:          arraySlice,
+	functionArrayReverse:        arrayReverse,
+	functionArraySplice:         arraySplice,
+	functionArrayUnique:         arrayUnique,
+	functionArrayCombine:        arrayCombine,
+	functionArrayFill:           arrayFill,
+	functionArrayFillKeys:       arrayFillKeys,
+	functionArrayChunk:          arrayChunk,
+	functionArrayColumn:         arrayColumn,
+	functionArrayReplace:        arrayReplace,
+	functionArrayPop:            arrayTake,
+	functionArrayShift:          arrayTake,
+	functionArrayRand:           arrayRand,
+	functionArrayChangeKeyCase:  arrayChangeKeyCase,
+	functionArrayCountValues:    arrayCountValues,
+	functionArraySum:            arrayArithmetic,
+	functionArrayProduct:        arrayArithmetic,
+	functionArrayDiff:           arrayKeptFirst,
+	functionArrayDiffKey:        arrayKeptFirst,
+	functionArrayDiffAssoc:      arrayKeptFirst,
+	functionArrayIntersect:      arrayKeptFirst,
+	functionArrayIntersectKey:   arrayKeptFirst,
+	functionArrayIntersectAssoc: arrayKeptFirst,
+	functionArrayFind:           arrayFind,
+	functionArrayFindKey:        arrayFindKey,
+	functionArrayFirst:          edgeRead{at: firstEdge, missing: (*types.Arena).Null}.returns,
+	functionArrayLast:           edgeRead{at: lastEdge, missing: (*types.Arena).Null}.returns,
+	functionArrayPad:            arrayPad,
+	functionArrayValues:         arrayValues,
+	functionArrayKeys:           arrayKeys,
+	functionCurrent:             edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,
+	functionPos:                 edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,
+	functionReset:               edgeRead{at: firstEdge, missing: (*types.Arena).False}.returns,
+	functionEnd:                 edgeRead{at: lastEdge, missing: (*types.Arena).False}.returns,
+	functionNext:                edgeRead{at: anyEdge, missing: (*types.Arena).False, always: true}.returns,
+	functionPrev:                edgeRead{at: anyEdge, missing: (*types.Arena).False, always: true}.returns,
+	functionKey:                 edgeRead{at: anyEdge, key: true, missing: (*types.Arena).Null}.returns,
+	functionMin:                 minMax,
+	functionMax:                 minMax,
+	functionGetenv:              getenv,
+	functionPathinfo:            pathinfo,
+	functionStrSplit:            strSplit,
+	functionMbStrSplit:          strSplit,
+	functionParseURL:            parseURL,
+	functionMicrotime:           microtime,
+	functionVersionCompare:      versionCompare,
+	functionStrWordCount:        strWordCount,
+	functionRandomInt:           randomInt,
 }
 
 type builtinReturning struct{}
@@ -275,18 +323,6 @@ func iteratorToArray(c Call) (types.Type, bool) {
 	return c.Arena.Array(key, value, types.MaybeEmpty), true
 }
 
-func arrayKeyEnd(c Call) (types.Type, bool) {
-	array, ok := c.arg(0)
-	if !ok || !c.from.allOf(array, isArray) {
-		return types.Type{}, false
-	}
-	key, _ := c.from.keyValue(array)
-	if c.from.allOf(array, func(t types.Type) bool { return t.NonEmpty() }) {
-		return key, true
-	}
-	return c.Arena.Union(key, c.Arena.Null()), true
-}
-
 type caseMode uint8
 
 const (
@@ -401,9 +437,11 @@ func explode(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	if flags, ok := types.StringFlagsOf(separator); !ok || flags&types.NonEmpty == 0 {
+	flags, ok := types.StringFlagsOf(separator)
+	if !ok {
 		return types.Type{}, false
 	}
+	failure := flags&types.NonEmpty == 0
 	size := types.NonEmptySize
 	if len(c.Args) > explodeLimitArg {
 		limit, ok := c.intArg(explodeLimitArg)
@@ -414,7 +452,11 @@ func explode(c Call) (types.Type, bool) {
 			size = types.MaybeEmpty
 		}
 	}
-	return ar.List(ar.String(0), size), true
+	pieces := ar.List(ar.String(0), size)
+	if failure {
+		return c.withFalse(pieces), true
+	}
+	return pieces, true
 }
 
 func implode(c Call) (types.Type, bool) {
@@ -451,4 +493,142 @@ func implode(c Call) (types.Type, bool) {
 	}
 	out |= values & sep & (types.Lowercase | types.Uppercase | types.Literal)
 	return ar.String(out), true
+}
+
+const (
+	functionGetenv         = "getenv"
+	functionPathinfo       = "pathinfo"
+	functionStrSplit       = "str_split"
+	functionMbStrSplit     = "mb_str_split"
+	functionParseURL       = "parse_url"
+	functionMicrotime      = "microtime"
+	functionVersionCompare = "version_compare"
+	functionStrWordCount   = "str_word_count"
+	functionRandomInt      = "random_int"
+	pathinfoAll            = 15
+	urlComponentAll        = -1
+	urlComponentPort       = 2
+	urlPortMax             = 65535
+	versionCompareResult   = 1
+	pathinfoDirname        = "dirname"
+	pathinfoBasename       = "basename"
+	pathinfoExtension      = "extension"
+	pathinfoFilename       = "filename"
+	urlScheme              = "scheme"
+	urlHost                = "host"
+	urlPort                = "port"
+	urlUser                = "user"
+	urlPass                = "pass"
+	urlPath                = "path"
+	urlQuery               = "query"
+	urlFragment            = "fragment"
+)
+
+func getenv(c Call) (types.Type, bool) {
+	ar := c.Arena
+	if len(c.Args) == 0 || c.Args[0].Kind() == types.KindNull {
+		return ar.Array(ar.String(0), ar.String(0), types.MaybeEmpty), true
+	}
+	if _, ok := c.arg(0); !ok || c.from.anyOf(c.Args[0], func(t types.Type) bool { return t.Kind() == types.KindNull }) {
+		return types.Type{}, false
+	}
+	return ar.Union(ar.String(0), ar.False()), true
+}
+
+func pathinfo(c Call) (types.Type, bool) {
+	ar := c.Arena
+	if len(c.Args) > 1 {
+		flags, ok := c.intArg(1)
+		if !ok {
+			return types.Type{}, false
+		}
+		if flags != pathinfoAll {
+			return ar.String(0), true
+		}
+	}
+	item := func(key string, optional bool) types.Type {
+		return ar.ShapeItem(ar.StringLit(key), ar.String(0), optional)
+	}
+	return ar.Shape(types.ShapeSpec{Items: []types.Type{
+		item(pathinfoDirname, true), item(pathinfoBasename, false), item(pathinfoExtension, true), item(pathinfoFilename, false),
+	}}), true
+}
+
+func strSplit(c Call) (types.Type, bool) {
+	subject, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.List(c.Arena.String(types.NonEmpty), sizeOf(c.from.allOf(subject, nonEmptyString))), true
+}
+
+func parseURL(c Call) (types.Type, bool) {
+	ar := c.Arena
+	component := int64(urlComponentAll)
+	if len(c.Args) > 1 {
+		n, ok := c.intArg(1)
+		if !ok {
+			return types.Type{}, false
+		}
+		component = n
+	}
+	port := ar.IntRange(types.Range{HasMin: true, HasMax: true, Max: urlPortMax})
+	if component == urlComponentPort {
+		return ar.Union(port, ar.Null(), ar.False()), true
+	}
+	if component != urlComponentAll {
+		return ar.Union(ar.String(0), ar.Null(), ar.False()), true
+	}
+	item := func(key string, value types.Type) types.Type { return ar.ShapeItem(ar.StringLit(key), value, true) }
+	text := ar.String(0)
+	shape := ar.Shape(types.ShapeSpec{Items: []types.Type{
+		item(urlScheme, text), item(urlHost, text), item(urlPort, port), item(urlUser, text),
+		item(urlPass, text), item(urlPath, text), item(urlQuery, text), item(urlFragment, text),
+	}})
+	return ar.Union(shape, ar.False()), true
+}
+
+func microtime(c Call) (types.Type, bool) {
+	asFloat, known := c.flagAt(0)
+	switch {
+	case !known:
+		return types.Type{}, false
+	case asFloat:
+		return c.Arena.Float(), true
+	}
+	return c.Arena.String(0), true
+}
+
+func versionCompare(c Call) (types.Type, bool) {
+	ar := c.Arena
+	if len(c.Args) < 3 {
+		return ar.IntRange(types.Range{Min: -versionCompareResult, Max: versionCompareResult, HasMin: true, HasMax: true}), true
+	}
+	if _, ok := c.arg(2); !ok || c.from.anyOf(c.Args[2], func(t types.Type) bool { return t.Kind() == types.KindNull }) {
+		return types.Type{}, false
+	}
+	return ar.Bool(), true
+}
+
+func strWordCount(c Call) (types.Type, bool) {
+	if len(c.Args) < 2 {
+		return c.Arena.Int(), true
+	}
+	format, ok := c.intArg(1)
+	if !ok {
+		return types.Type{}, false
+	}
+	if format == 0 {
+		return c.Arena.Int(), true
+	}
+	return types.Type{}, false
+}
+
+func randomInt(c Call) (types.Type, bool) {
+	low, okLow := c.intArg(0)
+	high, okHigh := c.intArg(1)
+	if !okLow || !okHigh || low > high {
+		return types.Type{}, false
+	}
+	return c.Arena.IntRange(types.Range{Min: low, Max: high, HasMin: true, HasMax: true}), true
 }

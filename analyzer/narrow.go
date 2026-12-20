@@ -327,9 +327,13 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 		op == token.IsGreaterOrEqual && limit >= 1,
 		(op == token.IsIdentical || op == token.IsEqual) && limit >= 1,
 		(op == token.IsNotIdentical || op == token.IsNotEqual) && limit == 0:
-		a.refine(target, s, refinement{to: a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize), exact: true})
+		a.refineNonEmpty(target, s)
 	}
 	return true
+}
+
+func (a *Analyzer) refineNonEmpty(target ast.Expr, s *scope) {
+	a.refine(target, s, refinement{to: a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize), exact: true})
 }
 
 func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
@@ -477,6 +481,9 @@ var typeNames = map[string]func(*types.Arena) types.Type{
 }
 
 func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
+	if as, ok := ast.As[ast.Assign](side); ok && as.Op() == token.Equals {
+		side = as.Value()
+	}
 	c, ok := ast.As[ast.Binary](side)
 	if !ok || c.Op() != token.Coalesce || !a.narrowable(c.Left()) {
 		return false
@@ -487,7 +494,7 @@ func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
 	if !literal(value) || !types.Equal(fallback, value) {
 		return false
 	}
-	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
+	a.isSet(c.Left(), s)
 	a.refine(c.Left(), s, refinement{removed: value})
 	return true
 }
@@ -518,6 +525,8 @@ func literal(t types.Type) bool {
 	switch t.Kind() {
 	case types.KindNull, types.KindTrue, types.KindFalse, types.KindIntLit, types.KindStringLit, types.KindEnumCase:
 		return true
+	case types.KindShape:
+		return t.Len() == 0 && !t.Unsealed()
 	}
 	return false
 }
@@ -541,6 +550,9 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 		want = codex.AssertsIfTrue
 		a.narrowGuard(c, s)
 		a.narrowMembership(c, s)
+		if target, ok := a.counted(c); ok {
+			a.refineNonEmpty(target, s)
+		}
 	}
 	a.applyAssertions(c, s, want)
 }

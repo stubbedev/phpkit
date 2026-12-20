@@ -58,3 +58,51 @@ function matches(string $text): void
     preg_match('/x/', $text, $offsets, PREG_OFFSET_CAPTURE);
     $five = defaulted();
 }
+
+/**
+ * @param list<string> $list
+ * @param array<string, int> $map
+ * @param non-empty-list<string> $filled
+ * @param list<array{id: int, name: string}> $rows
+ */
+function arrays(array $list, array $map, array $filled, array $rows, string $path): void
+{
+    $sliced = array_slice($list, 1);
+    $kept = array_slice($list, 1, null, true);
+    $reversed = array_reverse($filled);
+    $unique = array_unique($filled);
+    $combined = array_combine($list, $list);
+    $filledFrom = array_fill(0, 3, 'x');
+    $keyed = array_fill_keys($list, 0);
+    $chunks = array_chunk($list, 2);
+    $names = array_column($rows, 'name');
+    $byId = array_column($rows, 'name', 'id');
+    $replaced = array_replace($map, ['a' => 1]);
+    $popped = array_pop($list);
+    $shifted = array_shift($filled);
+    $random = array_rand($map);
+    $lowered = array_change_key_case($map);
+    $counted = array_count_values($list);
+    $sum = array_sum($map);
+    $diff = array_diff_key($map, $map);
+    $found = array_find($map, fn (int $value): bool => $value > 1);
+    $first = reset($filled);
+    $next = next($filled);
+    $key = key($map);
+    $firstKey = array_key_first($filled);
+    $values = array_values($filled);
+    $env = getenv('HOME');
+    $everything = getenv();
+    $extension = pathinfo($path, PATHINFO_EXTENSION);
+    $info = pathinfo($path);
+    $url = parse_url($path);
+    $host = parse_url($path, PHP_URL_HOST);
+    $port = parse_url($path, PHP_URL_PORT);
+    $chars = str_split($path);
+    $now = microtime(true);
+    $order = version_compare('1.0', '2.0');
+    $older = version_compare('1.0', '2.0', '<');
+    $dice = random_int(1, 6);
+    $largest = max($filled);
+    $pieces = explode($path, 'a,b');
+}

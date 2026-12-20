@@ -299,6 +299,9 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	if a.allOf(array, isObject) {
 		return array
 	}
+	if a.allOf(array, isString) {
+		return ar.String(types.NonEmpty)
+	}
 	if array.Kind() == types.KindShape && !array.Unsealed() && literalKey(key) {
 		return a.withItem(array, key, value)
 	}
@@ -327,7 +330,7 @@ func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
 }
 
 func (a *Analyzer) appended(array, value types.Type) types.Type {
-	if plainArray(array) {
+	if plainArray(array) && !array.IsList() {
 		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize)
 	}
 	if array.IsNil() || array.Kind() == types.KindNull || a.allOf(array, func(t types.Type) bool { return t.IsList() }) {
