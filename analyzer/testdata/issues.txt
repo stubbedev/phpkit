@@ -42,10 +42,25 @@ comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true
 comparisons.php:18:12 impossible-condition $width > 5 is always false
 corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
+corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block never throws it
 corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
+exceptions.php:46:14 dead-catch RuntimeException is caught, but the try block never throws it
+exceptions.php:56:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+exceptions.php:65:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+exceptions.php:67:14 dead-catch Exception is caught, but the try block never throws it
+exceptions.php:77:14 dead-catch Throwable is caught, but the try block never throws it
+exceptions.php:96:14 dead-catch Exception is caught, but the try block never throws it
+exceptions.php:128:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+exceptions.php:149:1 too-wide-throws-type App\Exceptions\partlyThrown never throws App\Exceptions\Denied, so it can be removed from the @throws tag
+exceptions.php:167:1 invalid-throws-tag @throws of App\Exceptions\notThrowable is string, which is not Throwable
+exceptions.php:167:1 too-wide-throws-type App\Exceptions\notThrowable never throws string, so it can be removed from the @throws tag
+exceptions.php:172:1 invalid-throws-tag @throws of App\Exceptions\partlyNotThrowable is App\Exceptions\Missing|App\Exceptions\Plain, which is not Throwable
+exceptions.php:172:1 too-wide-throws-type App\Exceptions\partlyNotThrowable never throws App\Exceptions\Plain, so it can be removed from the @throws tag
+exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never throws App\Exceptions\Denied, so it can be removed from the @throws tag
+exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
 invocation.php:23:5 possibly-invalid-function-call invoking Closure|null, which might not be callable

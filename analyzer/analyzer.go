@@ -133,6 +133,7 @@ func (a *Analyzer) run(in Input) {
 	clear(a.expanded)
 	clear(a.asserting)
 	a.hooks.noted = a.hooks.noted[:0]
+	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	clear(a.signatures)
 	a.signed = a.signed[:0]
 	a.pragmas.parse(in.Tree, in.Src)
@@ -512,12 +513,19 @@ func (f *function) templateOwner() string {
 func (d docScope) Self() string   { return d.in.Self }
 func (d docScope) Parent() string { return d.in.Parent }
 
-func (a *Analyzer) inlineVars(st ast.Stmt, out []written) []written {
+func (a *Analyzer) inlineDoc(st ast.Stmt) {
 	at, ok := a.tree.DocBefore(st.Span().Start)
 	if !ok {
-		return out
+		return
 	}
 	a.doc.Parse(a.src.Text, at)
+	a.declared = a.inlineVars(a.declared)
+	for range a.doc.TagsOf(phpdoc.TagThrows) {
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) inlineVars(out []written) []written {
 	for t := range a.doc.TagsOf(phpdoc.TagVar) {
 		if t.Variable.End == t.Variable.Start || t.Type.IsNil() {
 			continue

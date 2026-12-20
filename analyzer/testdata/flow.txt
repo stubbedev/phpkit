@@ -5,6 +5,7 @@ app.php:47:1 missing-return-type Flow\noType has no return type
 app.php:49:5 unused-variable variable $value is never read
 app.php:75:5 missing-return-statement Flow\infiniteWithBreak can end without returning int
 app.php:90:5 missing-throws-docblock Flow\throwing can throw LogicException, which it does not declare
+app.php:121:14 dead-catch Exception is caught, but the try block never throws it
 app.php:129:5 unreachable-code code after return is unreachable
 app.php:136:5 unreachable-code code after throw is unreachable
 app.php:135:5 missing-throws-docblock Flow\afterThrow can throw LogicException, which it does not declare

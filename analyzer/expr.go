@@ -142,7 +142,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.expr(c.Operand(), s)
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
+		outer := a.flow.throwing
+		a.flow.throwing = operand.ID()
 		a.thrown(a.expr(operand, s), operand.Span())
+		a.flow.throwing = outer
 		return ar.Never()
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
@@ -526,14 +529,20 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	a.operands(op, l, r, ast.Span{Start: left.Span().Start, End: right.Span().End})
 	switch op {
 	case token.Dot:
+		a.convertedThrows(l)
+		a.convertedThrows(r)
 		return ar.Concat(l, r)
 	case token.Plus, token.Minus, token.Asterisk, token.Pow:
 		return a.arithmetic(op, l, r)
 	case token.Slash:
+		a.throwsAnything()
 		return ar.Union(ar.Int(), ar.Float())
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
-	case token.Percent, token.ShiftLeft, token.ShiftRight:
+	case token.Percent:
+		a.throwsAnything()
+		return ar.Int()
+	case token.ShiftLeft, token.ShiftRight:
 		return ar.Int()
 	case token.Spaceship:
 		return ar.IntRange(types.Range{Min: -1, Max: 1, HasMin: true, HasMax: true})

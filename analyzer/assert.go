@@ -33,6 +33,7 @@ func (a *Analyzer) noteCall(e ast.Expr, d declared) {
 	a.unusedResult(e, d)
 	a.resultUse(e, d)
 	a.throwsOf(e.Span(), d.member)
+	a.calledThrows(e, d)
 	h := &a.hooks
 	asserts := d.member.NumAssertions() > 0
 	specs, guards := note(h, &h.specifiers, &h.noted, d), note(h, &h.guards, &h.guarding, d)

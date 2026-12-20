@@ -17,7 +17,7 @@ const classOverride = "Override"
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, NonExistentClass)
+		MissingTemplateParameter, NonExistentClass, InvalidThrowsTag)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -283,6 +283,7 @@ func (a *Analyzer) enumCases(k codex.Class) {
 }
 
 func (a *Analyzer) docblockSignature(m codex.Member, head ast.Span) {
+	a.throwsTag(m, head)
 	if !a.reports(signatureCodes) {
 		return
 	}

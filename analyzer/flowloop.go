@@ -24,9 +24,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindFor:
 		a.exprs(ast.Narrow[ast.For](st).Init(), s)
 	case ast.KindForeach:
-		subject := ast.Narrow[ast.Foreach](st).Subject()
-		t := a.expr(subject, s)
-		a.iterated(t, subject.Span())
+		f := ast.Narrow[ast.Foreach](st)
+		t := a.expr(f.Subject(), s)
+		a.iterated(t, f.Subject().Span())
+		a.iterationThrows(f, t)
 		e.key, e.value = a.iterate(t)
 	}
 	a.exits = append(a.exits, e)
@@ -39,7 +40,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.release(head)
 	head = next
 	for round := 1; ; round++ {
-		issues, thrown := len(a.issues), len(a.flow.thrown)
+		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
 		next = a.rejoin(s, back)
 		if round >= widenAfter {
@@ -49,7 +50,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.release(next)
 			break
 		}
-		a.issues, a.flow.thrown = a.issues[:issues], a.flow.thrown[:thrown]
+		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 		a.release(out)
 		a.release(head)
 		head = next

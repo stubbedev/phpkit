@@ -140,6 +140,9 @@ const (
 	idGenericsLessTypes           = "generics.lessTypes"
 	idMethodResultUnused          = "method.resultUnused"
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
+	idCatchNeverThrown            = "catch.neverThrown"
+	idThrowsUnusedType            = "throws.unusedType"
+	idThrowsNotThrowable          = "throws.notThrowable"
 )
 
 type identifier struct {
@@ -298,6 +301,9 @@ var phpstanIdentifiers = []identifier{
 	{idReturnUnusedType, []Code{TooWideReturnType}},
 	{idNullsafeNeverNull, []Code{UnnecessaryNullsafe}},
 	{idGenericsLessTypes, []Code{IncompleteTypeArguments}},
+	{idCatchNeverThrown, []Code{DeadCatch}},
+	{idThrowsUnusedType, []Code{TooWideThrowsType}},
+	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
 }
 
 var identifierCodes = func() map[string]codeSet {

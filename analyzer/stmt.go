@@ -15,7 +15,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		a.rec.stmt(st, s)
 	}
 	mark := len(a.declared)
-	a.declared = a.inlineVars(st, a.declared)
+	a.inlineDoc(st)
 	for _, v := range a.declared[mark:] {
 		s.set(v.variable, v.typ)
 	}
@@ -235,7 +235,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	a.block(t.Body().Stmts(), body)
 	states := body
 	if catching {
-		states = a.leaveTry()
+		states = a.leaveTry(t)
 	}
 	after := a.clone(body)
 	finally := !t.Finally().IsNil()

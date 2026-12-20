@@ -26,6 +26,10 @@ type flow struct {
 	catches   []catching
 	base      int
 	thrown    []throwSite
+	points    []throwPoint
+	anything  bool
+	noted     []ast.NodeID
+	throwing  ast.NodeID
 	asserted  []assertedArg
 	uses      []variableUse
 	aliases   uint32
@@ -55,9 +59,10 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	if throwPoint(e) {
+	if canThrow(e) {
 		a.mayThrow(s)
 	}
+	a.throwsAt(e, mark, s)
 	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), t, truth})
 	return t
 }
@@ -134,7 +139,7 @@ func (a *Analyzer) link(as ast.Assign, s *scope) {
 	s.vars[ti].alias = s.vars[si].alias
 }
 
-func throwPoint(e ast.Expr) bool {
+func canThrow(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew, ast.KindThrow, ast.KindInclude:
 		return true
@@ -171,6 +176,7 @@ func (a *Analyzer) truthAfter(e ast.Expr) types.Truth {
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
 	a.flow.base = len(a.flow.catches)
+	throws := a.openThrows()
 	a.block(body.Stmts(), s)
 	if !s.exited {
 		a.missingReturn(body)
@@ -184,6 +190,8 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	}
 	a.flow.returned = a.flow.returned[:returned]
 	a.undeclaredThrows(thrown)
+	a.tooWideThrows(a.flow.points[throws.from:])
+	a.closeThrows(throws)
 	a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	a.unused(body)
 }

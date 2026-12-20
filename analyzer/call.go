@@ -926,11 +926,13 @@ func (a *Analyzer) className(name ast.Name) (string, bool) {
 
 func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	if !n.Anonymous().IsNil() {
+		a.throwsAnything()
 		a.args(n.Args(), s)
 		return types.Type{}
 	}
 	ref, k, ok := a.class(n.Class(), s)
 	if !ok {
+		a.throwsAnything()
 		a.args(n.Args(), s)
 		if ref.Name == token.TextNone {
 			return types.Type{}
@@ -940,6 +942,12 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	a.instantiable(k, ref.Late, n.Span())
 	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
+	switch {
+	case ref.Late != types.Exact:
+		a.throwsAnything()
+	case hasCtor:
+		a.constructorThrows(n, k, ctor.Member())
+	}
 	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
 		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
 	}

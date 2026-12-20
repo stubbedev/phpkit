@@ -3,18 +3,38 @@ package analyzer
 import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 type catching struct {
 	caught types.Type
 	scope  *scope
+	throws throwFrame
 }
 
 type throwSite struct {
 	span ast.Span
 	typ  types.Type
 }
+
+type throwPoint struct {
+	typ    types.Type
+	tagged bool
+}
+
+type throwFrame struct {
+	from     int
+	anything bool
+}
+
+var (
+	throwPointCodes = codes(DeadCatch, TooWideThrowsType)
+	deadCatchCodes  = codes(DeadCatch)
+	tooWideCodes    = codes(TooWideThrowsType)
+	throwsTagCodes  = codes(InvalidThrowsTag)
+)
 
 func (a *Analyzer) enterTry(t ast.Try) bool {
 	if t.Catches().Len() == 0 {
@@ -30,17 +50,345 @@ func (a *Analyzer) enterTry(t ast.Try) bool {
 	}
 	states := a.fresh()
 	states.exited = true
-	a.flow.catches = append(a.flow.catches, catching{caught: a.arena.Union(a.typeBuf[mark:]...), scope: states})
+	a.flow.catches = append(a.flow.catches, catching{caught: a.arena.Union(a.typeBuf[mark:]...), scope: states, throws: a.openThrows()})
 	a.typeBuf = a.typeBuf[:mark]
 	return true
 }
 
-func (a *Analyzer) leaveTry() *scope {
+func (a *Analyzer) leaveTry(t ast.Try) *scope {
 	n := len(a.flow.catches) - 1
-	states := a.flow.catches[n].scope
+	c := a.flow.catches[n]
 	a.flow.catches = a.flow.catches[:n]
-	a.mayThrow(states)
-	return states
+	a.deadCatches(t, a.flow.points[c.throws.from:])
+	a.flow.anything = a.flow.anything || c.throws.anything
+	a.mayThrow(c.scope)
+	return c.scope
+}
+
+func (a *Analyzer) openThrows() throwFrame {
+	f := throwFrame{from: len(a.flow.points), anything: a.flow.anything}
+	a.flow.anything = false
+	return f
+}
+
+func (a *Analyzer) closeThrows(f throwFrame) {
+	a.flow.points, a.flow.anything = a.flow.points[:f.from], f.anything
+}
+
+func (a *Analyzer) throwsAnything() { a.flow.anything = true }
+
+func (a *Analyzer) throwsType(t types.Type, tagged bool) {
+	if !settled(t) {
+		a.throwsAnything()
+		return
+	}
+	if a.enabled.intersects(throwPointCodes) {
+		a.flow.points = append(a.flow.points, throwPoint{typ: t, tagged: tagged})
+	}
+}
+
+func (a *Analyzer) declaredThrows(m codex.Member) {
+	if !tagged(m) {
+		a.throwsAnything()
+		return
+	}
+	for t := range m.Throws() {
+		if t = a.expand(a.arena.Import(t)); t.Kind() != types.KindVoid {
+			a.throwsType(t, true)
+		}
+	}
+}
+
+func (a *Analyzer) calledThrows(e ast.Expr, d declared) {
+	a.flow.noted = append(a.flow.noted, e.ID())
+	if a.cb.Builtin(d.member.File()) || passesCallback(e) || d.kind == FunctionCall && a.takesCallback(d.member) {
+		a.throwsAnything()
+		return
+	}
+	a.declaredThrows(d.member)
+}
+
+func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Member) {
+	switch {
+	case passesCallback(n.Expr()):
+		a.throwsAnything()
+	case !a.cb.Builtin(ctor.File()) && tagged(ctor):
+		a.declaredThrows(ctor)
+	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
+		a.throwsAnything()
+	}
+}
+
+func tagged(m codex.Member) bool {
+	for range m.Throws() {
+		return true
+	}
+	return false
+}
+
+func passesCallback(e ast.Expr) bool {
+	var args ast.ArgList
+	switch e.Kind() {
+	case ast.KindCall:
+		args = ast.Narrow[ast.Call](e).Args()
+	case ast.KindMethodCall:
+		args = ast.Narrow[ast.MethodCall](e).Args()
+	case ast.KindStaticCall:
+		args = ast.Narrow[ast.StaticCall](e).Args()
+	case ast.KindNew:
+		args = ast.Narrow[ast.New](e).Args()
+	default:
+		return false
+	}
+	for _, arg := range args.Args().All() {
+		switch arg.Value().Kind() {
+		case ast.KindClosure, ast.KindArrowFunction:
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) takesCallback(m codex.Member) bool {
+	for p := range m.Params() {
+		if a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return t.Kind() == types.KindCallable || plainClosure(t) }) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
+	switch e.Kind() {
+	case ast.KindCall, ast.KindStaticCall:
+		a.unnotedCall(e)
+	case ast.KindMethodCall:
+		a.unnotedCall(e)
+		if receiver, ok := a.evaluatedType(ast.Narrow[ast.MethodCall](e).Object(), mark); !ok || !singleReceiver(receiver) {
+			a.throwsAnything()
+		}
+	case ast.KindThrow:
+		if thrown, ok := a.evaluatedType(ast.Narrow[ast.Throw](e).Operand(), mark); ok {
+			a.throwsType(thrown, false)
+		} else {
+			a.throwsAnything()
+		}
+	case ast.KindArrayDimFetch:
+		if !a.inertOperand(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark, s) {
+			a.throwsAnything()
+		}
+	case ast.KindAssign:
+		a.assignThrows(ast.Narrow[ast.Assign](e).Target(), mark, s)
+	case ast.KindBinary:
+		if ast.Narrow[ast.Binary](e).Op() == token.Pipe {
+			a.throwsAnything()
+		}
+	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindPropertyFetch, ast.KindMatch:
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) unnotedCall(e ast.Expr) {
+	for i := len(a.flow.noted) - 1; i >= 0; i-- {
+		if a.flow.noted[i] == e.ID() {
+			a.flow.noted = append(a.flow.noted[:i], a.flow.noted[i+1:]...)
+			return
+		}
+	}
+	a.throwsAnything()
+}
+
+func singleReceiver(t types.Type) bool {
+	objects := 0
+	for i := range t.NumAtoms() {
+		if t.Atom(i).Kind() != types.KindNull {
+			objects++
+		}
+	}
+	return objects == 1
+}
+
+func (a *Analyzer) assignThrows(target ast.Expr, mark int, s *scope) {
+	switch {
+	case plainTarget(target):
+	case target.Kind() == ast.KindArrayDimFetch:
+		if !a.inertOperand(ast.Narrow[ast.ArrayDimFetch](target).Array(), mark, s) {
+			a.throwsAnything()
+		}
+	default:
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) inertOperand(e ast.Expr, mark int, s *scope) bool {
+	if t, ok := a.evaluatedType(e, mark); ok {
+		return a.inert(t)
+	}
+	v, ok := ast.As[ast.Variable](e)
+	if !ok {
+		return false
+	}
+	current, ok := s.get(ast.VariableName(a.src.Text, v))
+	return ok && a.inert(current.typ)
+}
+
+func (a *Analyzer) inert(t types.Type) bool {
+	return a.allOf(t, func(atom types.Type) bool {
+		switch atom.Kind() {
+		case types.KindNever, types.KindVoid, types.KindBool, types.KindTrue, types.KindFalse, types.KindInt, types.KindIntLit,
+			types.KindFloat, types.KindFloatLit, types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit,
+			types.KindScalar, types.KindNumeric, types.KindArrayKey, types.KindResource, types.KindArray, types.KindList,
+			types.KindShape, types.KindNull:
+			return true
+		}
+		return false
+	})
+}
+
+func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
+	if !a.inert(iterated) || !plainTarget(f.Value()) || !f.Key().IsNil() && !plainTarget(f.Key()) {
+		a.throwsAnything()
+	}
+}
+
+func plainTarget(e ast.Expr) bool { return e.Kind() == ast.KindVariable }
+
+func (a *Analyzer) convertedThrows(t types.Type) {
+	if !a.inert(t) {
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
+	if a.flow.anything || a.fn.trait != (codex.Class{}) || !a.reports(deadCatchCodes) {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	throwable := a.arena.Named(token.TextThrowable, types.Exact)
+	for _, c := range t.Catches().All() {
+		clause := len(a.typeBuf)
+		past := a.typeBuf[mark:clause]
+		for _, name := range c.Types().All() {
+			r, ok := codex.ClassNamed(name, a.src)
+			if !ok {
+				continue
+			}
+			caught := a.arena.Named(r.Name, types.Exact)
+			a.typeBuf = append(a.typeBuf, caught)
+			if !a.declares(past, caught) && !a.caughtFrom(caught, a.check.Contains(caught, throwable), past, points) {
+				a.report(named(DeadCatch, name.Span(), r.Name))
+			}
+		}
+	}
+}
+
+func (a *Analyzer) caughtFrom(caught types.Type, throwable bool, past []types.Type, points []throwPoint) bool {
+	for _, p := range points {
+		remaining := !a.declares(past, p.typ)
+		switch {
+		case throwable && (remaining || p.tagged):
+			return true
+		case remaining && a.check.Intersect(a.arena, caught, p.typ).Kind() != types.KindNever:
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) tooWideThrows(points []throwPoint) {
+	if a.flow.anything || a.inClosure() || !a.reports(tooWideCodes) || !a.closedMember() {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for t := range a.fn.member.Throws() {
+		t = a.expand(a.arena.Import(t))
+		if t.Kind() == types.KindVoid {
+			return
+		}
+		for atom := range t.Atoms() {
+			a.typeBuf = append(a.typeBuf, atom)
+		}
+	}
+	declared := a.typeBuf[mark:]
+	for i, atom := range declared {
+		if !settled(atom) || absorbed(a.check, declared, i) || a.thrownAs(atom, points) {
+			continue
+		}
+		start := a.fn.member.Span().Start
+		a.reportFormatted(TooWideThrowsType, ast.Span{Start: start, End: start}, []any{a.fn.subject.String(), atom.String()})
+	}
+}
+
+func absorbed(check *types.Checker, declared []types.Type, i int) bool {
+	for j, other := range declared {
+		if j != i && check.Contains(other, declared[i]) && (j < i || !check.Contains(declared[i], other)) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) thrownAs(declared types.Type, points []throwPoint) bool {
+	for _, p := range points {
+		if a.check.Intersect(a.arena, declared, p.typ).Kind() != types.KindNever {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) throwsTag(m codex.Member, head ast.Span) {
+	if !a.reports(throwsTagCodes) {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	invalid := false
+	for t := range m.Throws() {
+		t = a.expand(a.arena.Import(t))
+		if t.Kind() == types.KindVoid {
+			return
+		}
+		a.typeBuf = append(a.typeBuf, t)
+		invalid = invalid || a.anyOf(t, a.notThrowable)
+	}
+	if invalid {
+		a.report(typed(InvalidThrowsTag, head, m.Name(), a.arena.Union(a.typeBuf[mark:]...)))
+	}
+}
+
+func (a *Analyzer) notThrowable(atom types.Type) bool {
+	if !settled(atom) || !a.checkable(atom) || a.check.Contains(a.arena.Named(token.TextThrowable, types.Exact), atom) {
+		return false
+	}
+	if atom.Kind() != types.KindNamed {
+		return true
+	}
+	k, _ := a.classNamed(atom.Class())
+	return !requiresAncestor(k.Decl()) && !anyRequiresAncestor(k)
+}
+
+func anyRequiresAncestor(k codex.Class) bool {
+	for anc := range k.Ancestors() {
+		if requiresAncestor(anc) {
+			return true
+		}
+	}
+	return false
+}
+
+func requiresAncestor(c codex.ClassLike) bool {
+	if c.Kind() != symbols.Interface {
+		return false
+	}
+	for h := range c.Inherits() {
+		if h.Kind() == codex.InheritRequireExtends {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) mayThrow(s *scope) {

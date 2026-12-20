@@ -109,6 +109,9 @@ const (
 	TooWideReturnType
 	UnnecessaryNullsafe
 	IncompleteTypeArguments
+	DeadCatch
+	TooWideThrowsType
+	InvalidThrowsTag
 	numCodes
 )
 
@@ -209,6 +212,9 @@ const (
 	codeTooWideReturnType                      = "too-wide-return-type"
 	codeUnnecessaryNullsafe                    = "unnecessary-nullsafe"
 	codeIncompleteTypeArguments                = "incomplete-type-arguments"
+	codeDeadCatch                              = "dead-catch"
+	codeTooWideThrowsType                      = "too-wide-throws-type"
+	codeInvalidThrowsTag                       = "invalid-throws-tag"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -304,6 +310,9 @@ const (
 	psalmTooWideReturnType                      = "LessSpecificReturnType"
 	psalmUnnecessaryNullsafe                    = "RedundantCondition"
 	psalmIncompleteTypeArguments                = "MissingTemplateParam"
+	psalmDeadCatch                              = ""
+	psalmTooWideThrowsType                      = ""
+	psalmInvalidThrowsTag                       = "InvalidThrow"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -398,6 +407,9 @@ const (
 	msgTooWideReturnType             = "%s never returns %s, so it can be removed from the return type"
 	msgUnnecessaryNullsafe           = "?-> on %s is unnecessary: use -> instead"
 	msgIncompleteTypeArguments       = "%s in the @%s tag does not give all template types of %s: %s"
+	msgDeadCatch                     = "%s is caught, but the try block never throws it"
+	msgTooWideThrowsType             = "%s never throws %s, so it can be removed from the @throws tag"
+	msgInvalidThrowsTag              = "@throws of %s is %s, which is not Throwable"
 )
 
 type shape uint8
@@ -519,6 +531,9 @@ var codeTable = [MaxCodes]codeInfo{
 	TooWideReturnType:                      {codeTooWideReturnType, psalmTooWideReturnType, 4, shapeFormatted, msgTooWideReturnType},
 	UnnecessaryNullsafe:                    {codeUnnecessaryNullsafe, psalmUnnecessaryNullsafe, 4, shapeName, msgUnnecessaryNullsafe},
 	IncompleteTypeArguments:                {codeIncompleteTypeArguments, psalmIncompleteTypeArguments, 2, shapeFormatted, msgIncompleteTypeArguments},
+	DeadCatch:                              {codeDeadCatch, psalmDeadCatch, 4, shapeName, msgDeadCatch},
+	TooWideThrowsType:                      {codeTooWideThrowsType, psalmTooWideThrowsType, 4, shapeFormatted, msgTooWideThrowsType},
+	InvalidThrowsTag:                       {codeInvalidThrowsTag, psalmInvalidThrowsTag, 2, shapeNameType, msgInvalidThrowsTag},
 }
 
 const (

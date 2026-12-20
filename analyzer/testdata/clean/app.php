@@ -139,7 +139,7 @@ function loops(): int
 function tries(): string
 {
     try {
-        $result = 'ok';
+        $result = strtoupper('ok');
     } catch (\RuntimeException $e) {
         $result = $e->getMessage();
     }
