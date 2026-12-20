@@ -92,6 +92,12 @@ final class Mixing
         return '';
     }
 
+    /** @param list<mixed> $values */
+    public function flipped(array $values): bool
+    {
+        return array_key_exists('a', array_flip($values));
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');

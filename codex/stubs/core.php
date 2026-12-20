@@ -246,7 +246,7 @@ function array_merge(array ...$arrays): array {}
 
 /**
  * @template TKey of array-key
- * @template TValue
+ * @template TValue of array-key
  * @param array<TKey, TValue> $array
  * @return array<TValue, TKey>
  */
