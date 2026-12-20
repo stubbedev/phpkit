@@ -366,7 +366,7 @@ func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 		return
 	}
 	declared := m.Type()
-	if look, ok := k.Property(m.Name()); ok && look.Member().Span() == m.Span() {
+	if look, ok := k.Property(m.Name()); ok && look.Member() == m {
 		declared = look.Type(a.arena)
 	}
 	if isUnknown(declared) || a.accepts(a.templateBounds(declared), def) == acceptsAll {

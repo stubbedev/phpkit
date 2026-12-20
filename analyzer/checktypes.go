@@ -28,39 +28,51 @@ type missingType struct {
 	at    ast.Span
 }
 
-func (a *Analyzer) classMissingTypes(k codex.Class) {
+func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 	if !a.reports(missingTypeCodes) {
 		return
 	}
+	for _, in := range contexts {
+		a.memberMissingTypes(k.Decl(), in)
+	}
 	head := headOf(k.Decl())
 	class := subject{name: k.Name()}
-	trait := k.Decl().Kind() == symbols.Trait
 	for m := range k.Decl().Members() {
-		switch {
-		case m.Origin() == codex.PseudoMethod:
+		switch m.Origin() {
+		case codex.Declared:
+		case codex.PseudoMethod:
 			for p := range m.Params() {
 				a.iterableValues(p.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicParameter + p.Name(), head})
 			}
 			a.iterableValues(m.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicReturn, head})
-		case m.Origin() != codex.Declared:
+		default:
 			a.iterableValues(m.Type(), missingType{class, whereMagicProperty + m.Name(), head})
+		}
+	}
+}
+
+func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
+	trait := decl.Kind() == symbols.Trait
+	for m := range decl.Members() {
+		switch {
+		case m.Origin() != codex.Declared:
 		case m.Kind() == symbols.Method:
 			if trait && m.Flags()&symbols.Abstract != 0 {
 				continue
 			}
-			if look, ok := k.Method(m.Name()); ok && look.Member().Span() == m.Span() {
-				a.methodMissingTypes(look, subject{class: k.Name(), name: m.Name()}, memberHead(m))
+			if look, ok := in.Method(m.Name()); ok && look.Member() == m {
+				a.methodMissingTypes(look, subject{class: in.Name(), name: m.Name()}, memberHead(m))
 				for i := range m.NumParams() {
-					a.defaults(subject{class: k.Name(), name: m.Name()}, look.ParamType(a.arena, i), m.Param(i))
+					a.defaults(subject{class: in.Name(), name: m.Name()}, look.ParamType(a.arena, i), m.Param(i))
 				}
 			}
 		case m.Kind() == symbols.Property && m.Flags()&symbols.Promoted == 0:
-			a.propertyDefault(k, m)
+			a.propertyDefault(in, m)
 			typ := m.Type()
-			if look, ok := k.Property(m.Name()); ok && look.Member().Span() == m.Span() {
+			if look, ok := in.Property(m.Name()); ok && look.Member() == m {
 				typ = look.Type(a.arena)
 			}
-			where := subject{class: k.Name(), name: token.TextVariablePrefix + m.Name()}
+			where := subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}
 			if isImplicit(typ) {
 				a.report(named(MissingPropertyType, memberHead(m), where.String()))
 				continue

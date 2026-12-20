@@ -313,6 +313,15 @@ throwpoints.php:241:14 already-caught LogicException is already caught by an ear
 throwpoints.php:241:32 already-caught Throwable is already caught by an earlier catch, so this one never runs
 throwpoints.php:249:14 dead-catch RuntimeException is caught, but the try block never throws it
 throwpoints.php:258:14 dead-catch RuntimeException is caught, but the try block never throws it
+traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::$items type with no value type in iterable type array
+traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::keep has parameter $values with no value type in iterable type array
+traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Direct::$items type with no value type in iterable type array
+traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Direct::take has parameter $values with no value type in iterable type array
+traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Direct::keep has parameter $values with no value type in iterable type array
+traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Nested::$items type with no value type in iterable type array
+traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Nested::take has parameter $values with no value type in iterable type array
+traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nested::keep has parameter $values with no value type in iterable type array
+traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition

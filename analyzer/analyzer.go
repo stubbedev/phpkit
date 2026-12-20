@@ -302,7 +302,11 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	outer, outerClass := a.src.In, a.declaring
 	a.src.In, a.declaring = enclosing(k), k
 	a.declarations(k, decl)
-	a.classMissingTypes(k)
+	contexts := []codex.Class{k}
+	if k.Decl().Kind() == symbols.Trait {
+		contexts = a.traitUsers(k)
+	}
+	a.classMissingTypes(k, contexts)
 	a.classVariance(k)
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
@@ -320,7 +324,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		}
 	}
 	if k.Decl().Kind() == symbols.Trait {
-		a.traitBodies(k, decl)
+		a.traitBodies(k, decl, contexts)
 	} else {
 		a.methodBodies(k, codex.Class{}, decl)
 	}
@@ -358,11 +362,19 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, MatchNotExhaustive)
 
-func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl) {
+func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
+	users := a.cb.TraitUsers(trait.Name(), a.analysed)
+	out := make([]codex.Class, len(users))
+	for i, u := range users {
+		out[i] = a.cb.Declared(u.Class)
+	}
+	return out
+}
+
+func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users []codex.Class) {
 	mark := len(a.issues)
 	var passes []int
-	for _, u := range a.cb.TraitUsers(trait.Name(), a.analysed) {
-		user := a.cb.Declared(u.Class)
+	for _, user := range users {
 		passes = append(passes, len(a.issues))
 		a.src.In, a.declaring = enclosing(user), user
 		a.methodBodies(user, trait, decl)
