@@ -38,10 +38,10 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 
 func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 	switch {
-	case c.contains(x, y):
-		return dst.keepExplicit(dst.Import(y), x)
 	case c.contains(y, x):
-		return dst.keepExplicit(dst.Import(x), y)
+		return dst.Import(x)
+	case c.contains(x, y):
+		return dst.Import(y)
 	}
 	if parts, n := c.split(x); n > 0 {
 		return c.intersectParts(dst, parts[:n], y)
