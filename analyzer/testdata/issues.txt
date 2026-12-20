@@ -60,6 +60,16 @@ calledmethods.php:147:9 possibly-null-method-call method send() called on App\Ca
 calledmethods.php:189:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+classconstantnonobject.php:19:10 possibly-null-class-constant-fetch constant C fetched on class-string<NullableClassConst\Keyed>|null, which might be null
+classconstantnonobject.php:20:10 possibly-null-class-constant-fetch constant C fetched on NullableClassConst\Keyed|null, which might be null
+classconstantnonobject.php:21:10 invalid-class-constant-fetch constant C fetched on int
+classconstantnonobject.php:24:10 possibly-null-property-access property $p read on NullableClassConst\Keyed|null, which might be null
+classconstantnonobject.php:25:10 possibly-null-method-call method m() called on class-string<NullableClassConst\Keyed>|null, which might be null
+classconstantnonobject.php:26:10 possibly-null-class-constant-fetch constant class fetched on NullableClassConst\Keyed|null, which might be null
+classconstantnonobject.php:51:10 invalid-class-constant-fetch constant C fetched on int|null
+classconstantnonobject.php:52:10 invalid-class-constant-fetch constant C fetched on array<int, int>
+classconstantnonobject.php:53:10 invalid-class-constant-fetch constant C fetched on int|string
+classconstantnonobject.php:54:10 invalid-class-constant-fetch constant C fetched on null
 classexists.php:16:9 impossible-condition class_exists($name) is always false
 classexistskind.php:14:9 impossible-condition class_exists('Countable') is always false
 classexistskind.php:15:9 impossible-condition class_exists(Shape::class) is always false

@@ -97,6 +97,9 @@ precision mixed-property-access 1.000
 precision mixed-array-access 1.000
 precision mixed-iterator 1.000
 precision mixed-conversion 1.000
+precision invalid-class-constant-fetch 1.000
+precision possibly-null-class-constant-fetch 1.000
+precision mixed-class-constant-fetch 1.000
 precision all 1.000
 recall variable.undefined 0.222
 recall class.notFound 0.969
@@ -116,6 +119,7 @@ recall method.nonObject 0.778
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.957
 recall staticProperty.nonObject 0.000
+recall classConstant.nonObject 0.947
 recall phpDoc.parseError 0.500
 recall parameter.unresolvableType 0.000
 recall return.unresolvableType 0.000

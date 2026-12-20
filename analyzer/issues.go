@@ -122,6 +122,9 @@ const (
 	MixedArrayAccess
 	MixedIterator
 	MixedConversion
+	InvalidClassConstantFetch
+	PossiblyNullClassConstantFetch
+	MixedClassConstantFetch
 	numCodes
 )
 
@@ -234,6 +237,9 @@ const (
 	codeMixedArrayAccess                       = "mixed-array-access"
 	codeMixedIterator                          = "mixed-iterator"
 	codeMixedConversion                        = "mixed-conversion"
+	codeInvalidClassConstantFetch              = "invalid-class-constant-fetch"
+	codePossiblyNullClassConstantFetch         = "possibly-null-class-constant-fetch"
+	codeMixedClassConstantFetch                = "mixed-class-constant-fetch"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -337,6 +343,7 @@ const (
 	psalmCircularTypeAlias                      = ""
 	psalmMixedIterator                          = ""
 	psalmMixedConversion                        = ""
+	psalmClassConstantFetch                     = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -409,6 +416,8 @@ const (
 	msgUnknownParamTag               = "@param references $%s, which is not a parameter"
 	msgInvalidIterator               = "foreach over %s, which is not iterable"
 	msgMixedConversion               = "%s cannot convert %s"
+	msgInvalidConstantFetch          = "constant %s fetched on %s"
+	msgPossiblyNullConstantFetch     = "constant %s fetched on %s, which might be null"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall           = "invoking %s, which is not callable"
 	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
@@ -573,6 +582,9 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedArrayAccess:                       {codeMixedArrayAccess, psalmMixedArrayAccess, mixedLevel, shapeNameType, msgInvalidArrayAccess},
 	MixedIterator:                          {codeMixedIterator, psalmMixedIterator, mixedLevel, shapeName, msgInvalidIterator},
 	MixedConversion:                        {codeMixedConversion, psalmMixedConversion, mixedLevel, shapeNameType, msgMixedConversion},
+	InvalidClassConstantFetch:              {codeInvalidClassConstantFetch, psalmClassConstantFetch, 2, shapeNameType, msgInvalidConstantFetch},
+	PossiblyNullClassConstantFetch:         {codePossiblyNullClassConstantFetch, psalmClassConstantFetch, 8, shapeNameType, msgPossiblyNullConstantFetch},
+	MixedClassConstantFetch:                {codeMixedClassConstantFetch, psalmClassConstantFetch, mixedLevel, shapeNameType, msgInvalidConstantFetch},
 }
 
 const (

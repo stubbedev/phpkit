@@ -97,6 +97,9 @@ precision mixed-property-access                   0 / 0       100.0%
 precision mixed-array-access                      0 / 0       100.0%
 precision mixed-iterator                          0 / 0       100.0%
 precision mixed-conversion                        0 / 0       100.0%
+precision invalid-class-constant-fetch            0 / 0       100.0%
+precision possibly-null-class-constant-fetch      0 / 0       100.0%
+precision mixed-class-constant-fetch              0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -116,6 +119,7 @@ recall    method.nonObject                        1 / 1       100.0%
 recall    staticMethod.nonObject                  0 / 0       100.0%
 recall    property.nonObject                      5 / 5       100.0%
 recall    staticProperty.nonObject                0 / 0       100.0%
+recall    classConstant.nonObject                 0 / 0       100.0%
 recall    phpDoc.parseError                       0 / 0       100.0%
 recall    parameter.unresolvableType              0 / 0       100.0%
 recall    return.unresolvableType                 0 / 0       100.0%

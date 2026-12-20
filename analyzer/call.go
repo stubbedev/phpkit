@@ -2593,9 +2593,14 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	name, named := memberName(c.Name(), a.src.Text)
 	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) {
-		return a.classOfObject(a.expr(c.Class(), s))
+		object := a.expr(c.Class(), s)
+		a.constantFetchedOn(name, object, c.Span())
+		return a.classOfObject(object)
 	}
 	target, ok := a.class(c.Class(), s)
+	if named {
+		a.constantFetchedOn(name, target.source, c.Span())
+	}
 	switch {
 	case !named:
 		return types.Type{}
@@ -2612,6 +2617,39 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.arena.ClassStringLit(k.Name())
 	}
 	return a.memberOf(target, func() (types.Type, bool) { return a.fetchedConstant(target, k, name, c.Span()) })
+}
+
+func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
+	if isUnknown(t) {
+		if !a.uncheckedMixed(t) {
+			a.report(typed(MixedClassConstantFetch, at, name, t))
+		}
+		return
+	}
+	if t.Benevolent() {
+		return
+	}
+	nulls, scalars, names, objects := 0, 0, 0, 0
+	for atom := range t.Atoms() {
+		switch {
+		case isNull(atom):
+			nulls++
+		case isObject(atom):
+			objects++
+		case isString(atom) || isClassString(atom):
+			names++
+		case notObject(atom.Kind()):
+			scalars++
+		default:
+			return
+		}
+	}
+	switch {
+	case scalars > 0 && objects == 0, nulls == t.NumAtoms():
+		a.report(typed(InvalidClassConstantFetch, at, name, t))
+	case scalars == 0 && nulls > 0:
+		a.report(typed(PossiblyNullClassConstantFetch, at, name, t))
+	}
 }
 
 func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name string, at ast.Span) (types.Type, bool) {
