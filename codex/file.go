@@ -25,7 +25,10 @@ const (
 
 type BodyFlags uint8
 
-const ReadsArguments BodyFlags = 1 << iota
+const (
+	ReadsArguments BodyFlags = 1 << iota
+	WritesThis
+)
 
 type Origin uint8
 

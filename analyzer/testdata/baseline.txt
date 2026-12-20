@@ -90,6 +90,7 @@
 1 unused-pure-result "purity.php" "calling add on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling str_pad on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling strlen on its own has no effect: it is pure and its result is not used"
+2 possibly-null-method-call "remembered.php" "method code() called on App\\Remembered\\Stream|null, which might be null"
 1 missing-required-ancestor "requirements.php" "interface App\\Requirements\\Stored requires the implementing class to extend App\\Requirements\\Model, but it does not"
 1 missing-required-ancestor "requirements.php" "trait App\\Requirements\\Persists requires the using class to extend App\\Requirements\\Model, but it does not"
 1 missing-required-ancestor "requirements.php" "trait App\\Requirements\\Persists requires the using class to implement App\\Requirements\\HasName, but it does not"

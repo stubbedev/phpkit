@@ -254,10 +254,49 @@ func (s *scanner) bodyFlags(body ast.Block) BodyFlags {
 			if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
 				flags |= ReadsArguments
 			}
+		case ast.KindAssign:
+			if s.ownState(ast.Narrow[ast.Assign](n).Target()) {
+				flags |= WritesThis
+			}
+		case ast.KindPostfix:
+			if s.ownState(ast.Narrow[ast.Postfix](n).Operand()) {
+				flags |= WritesThis
+			}
+		case ast.KindUnary:
+			if u := ast.Narrow[ast.Unary](n); (u.Op() == token.Increment || u.Op() == token.Decrement) && s.ownState(u.Operand()) {
+				flags |= WritesThis
+			}
+		case ast.KindUnset:
+			for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+				if s.ownState(v) {
+					flags |= WritesThis
+				}
+			}
 		}
-		return flags == 0
+		return flags != ReadsArguments|WritesThis
 	})
 	return flags
+}
+
+func (s *scanner) ownState(target ast.Expr) bool {
+	for {
+		switch target.Kind() {
+		case ast.KindPropertyFetch:
+			object := ast.Narrow[ast.PropertyFetch](target).Object()
+			if v, ok := ast.As[ast.Variable](object); ok {
+				return ast.VariableName(s.src, v) == token.TextThis
+			}
+			target = object
+		case ast.KindArrayDimFetch:
+			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
+		case ast.KindStaticPropertyFetch:
+			return true
+		case ast.KindArray, ast.KindList:
+			return true
+		default:
+			return false
+		}
+	}
 }
 
 type signature struct {

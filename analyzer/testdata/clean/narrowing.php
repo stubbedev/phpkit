@@ -131,3 +131,26 @@ function truthyMatches(string $via): string
     }
     return '';
 }
+
+final class Option
+{
+    private ?string $shortcut = null;
+
+    public function getShortcut(): ?string
+    {
+        return $this->shortcut;
+    }
+
+    public function withPrefix(string $prefix): string
+    {
+        return null !== $this->getShortcut() ? $prefix . $this->getShortcut() : $prefix;
+    }
+}
+
+function shortcuts(Option $option): string
+{
+    if (null !== $option->getShortcut()) {
+        return str_replace('|', '|-', $option->getShortcut());
+    }
+    return '';
+}

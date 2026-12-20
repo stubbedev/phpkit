@@ -954,10 +954,31 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 		a.reassign(m.Object(), out, s)
 	}
 	a.receiverOut = types.Type{}
+	if d.ok && d.member.Body()&codex.WritesThis != 0 {
+		a.forgetState(m.Object(), s)
+	}
+	if key, ok := a.pathOf(m.Expr()); ok {
+		if i := s.find(key); i >= 0 {
+			return s.vars[i].typ
+		}
+	}
 	return t
 }
 
+func (a *Analyzer) forgetState(object ast.Expr, s *scope) {
+	if key, ok := a.pathOf(object); ok {
+		s.forget(key)
+		return
+	}
+	if v, ok := ast.As[ast.Variable](object); ok {
+		s.forget(ast.VariableName(a.src.Text, v))
+	}
+}
+
 func (a *Analyzer) reassign(target ast.Expr, t types.Type, s *scope) {
+	if target.Kind() == ast.KindMethodCall {
+		return
+	}
 	if key, ok := a.pathOf(target); ok {
 		s.setPath(key, t)
 		return

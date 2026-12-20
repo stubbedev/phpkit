@@ -141,9 +141,24 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 	}
 }
 
+func constantArguments(list ast.ArgList) bool {
+	if list.RestPlaceholder() {
+		return false
+	}
+	for _, arg := range list.Args().All() {
+		if arg.Unpack() || !constant(arg.Value()) {
+			return false
+		}
+	}
+	return true
+}
+
 func inner(e ast.Expr) ast.Expr {
 	if p, ok := ast.As[ast.PropertyFetch](e); ok {
 		return p.Object()
+	}
+	if m, ok := ast.As[ast.MethodCall](e); ok {
+		return m.Object()
 	}
 	return ast.Narrow[ast.ArrayDimFetch](e).Array()
 }
@@ -198,6 +213,12 @@ func pathable(e ast.Expr) bool {
 			return false
 		}
 		inner = d.Array()
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		if m.Nullsafe() || m.Name().Kind() != ast.KindIdentifierExpr || !constantArguments(m.Args()) {
+			return false
+		}
+		inner = m.Object()
 	case ast.KindStaticPropertyFetch:
 		p := ast.Narrow[ast.StaticPropertyFetch](e)
 		return p.Name().Kind() == ast.KindVariable && (p.Class().Kind() == ast.KindConstFetch || p.Class().Kind() == ast.KindName)
