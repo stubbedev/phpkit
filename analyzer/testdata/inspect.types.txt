@@ -520,6 +520,29 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 207:15 class_uses($text) => false|array<string, trait-string>
 207:5 $ofText = class_uses($text) => false|array<string, trait-string>
 207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<false|array<string, interface-string>>, $loaded: false|array<string, class-string>
+213:43 $lines => list<non-empty-string>
+213:51 'UTF-8' => 'UTF-8'
+213:60 'utf8' => 'utf8'
+213:23 mb_convert_encoding($lines, 'UTF-8', 'utf8') => list<string>
+213:5 $convertedLines = mb_convert_encoding($lines, 'UTF-8', 'utf8') => list<string>
+213:5 scope $lines: list<non-empty-string>, $text: string
+214:42 $text => string
+214:49 'UTF-8' => 'UTF-8'
+214:22 mb_convert_encoding($text, 'UTF-8') => string
+214:5 $convertedText = mb_convert_encoding($text, 'UTF-8') => string
+214:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>
+215:37 $text => string
+215:44 'UTF-8' => 'UTF-8'
+215:53 'auto' => 'auto'
+215:17 mb_convert_encoding($text, 'UTF-8', 'auto') => false|string
+215:5 $detected = mb_convert_encoding($text, 'UTF-8', 'auto') => false|string
+215:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string
+216:35 $text => string
+216:42 'UTF-8' => 'UTF-8'
+216:51 'ASCII,UTF-8' => 'ASCII,UTF-8'
+216:15 mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
+216:5 $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
+216:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string, $detected: false|string
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

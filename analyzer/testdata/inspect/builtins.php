@@ -206,3 +206,12 @@ function relations(object $object, string $name, string $text): void
     $loaded = class_parents($name, false);
     $ofText = class_uses($text);
 }
+
+/** @param list<non-empty-string> $lines */
+function converted(array $lines, string $text): void
+{
+    $convertedLines = mb_convert_encoding($lines, 'UTF-8', 'utf8');
+    $convertedText = mb_convert_encoding($text, 'UTF-8');
+    $detected = mb_convert_encoding($text, 'UTF-8', 'auto');
+    $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8');
+}

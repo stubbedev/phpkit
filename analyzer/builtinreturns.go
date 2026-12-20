@@ -46,6 +46,10 @@ const (
 	functionClassUses           = "class_uses"
 	functionClassParents        = "class_parents"
 	classAutoloadArg            = 1
+	functionMbConvertEncoding   = "mb_convert_encoding"
+	encodingFromArg             = 2
+	encodingDetect              = "auto"
+	encodingSeparator           = ","
 	wordDelimiters              = " \t\r\n\f\v"
 )
 
@@ -149,6 +153,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionClassImplements:     classRelations,
 	functionClassUses:           classRelations,
 	functionClassParents:        classRelations,
+	functionMbConvertEncoding:   mbConvertEncoding,
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 }
@@ -787,6 +792,60 @@ func classRelations(c Call) (types.Type, bool) {
 		return c.Returns, true
 	}
 	return c.Arena.Benevolent(c.Returns), true
+}
+
+func mbConvertEncoding(c Call) (types.Type, bool) {
+	value, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	ar := c.Arena
+	converted := c.from.check.Intersect(ar, c.Returns, c.from.anyString(value))
+	if converted.Kind() == types.KindNever {
+		converted = c.Returns
+	}
+	if len(c.Args) > encodingFromArg && detectsEncoding(c.Args[encodingFromArg]) {
+		return ar.Union(converted, ar.False()), true
+	}
+	return c.from.without(converted, types.KindFalse), true
+}
+
+func detectsEncoding(from types.Type) bool {
+	for atom := range from.Atoms() {
+		switch {
+		case atom.Kind() == types.KindStringLit:
+			if text := atom.Literal(); strings.Contains(text, encodingSeparator) || strings.EqualFold(strings.TrimSpace(text), encodingDetect) {
+				return true
+			}
+		case atom.Kind() == types.KindShape:
+			if atom.Len() > 1 || atom.Unsealed() {
+				return true
+			}
+		default:
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) anyString(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case isString(atom), isClassString(atom):
+			return a.arena.String(0), true
+		case atom.Kind() == types.KindArray, atom.Kind() == types.KindList:
+			key, value := a.keyValue(atom)
+			size := types.MaybeEmpty
+			if atom.NonEmpty() {
+				size = types.NonEmptySize
+			}
+			if atom.IsList() {
+				return a.arena.List(a.anyString(value), size), true
+			}
+			return a.arena.Array(key, a.anyString(value), size), true
+		}
+		return types.Type{}, false
+	})
 }
 
 func jsonThrowing(flagsArg int) builtinReturn {
