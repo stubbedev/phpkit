@@ -124,6 +124,24 @@ final class Items
         return $this;
     }
 
+    /**
+     * @param iterable<TKey, TValue> $items
+     * @return static
+     */
+    public function from(iterable $items)
+    {
+        return $this;
+    }
+
+    /**
+     * @param list<TValue> $values
+     * @return static
+     */
+    public function values(array $values)
+    {
+        return $this->from($values);
+    }
+
     /** @return static */
     public function unique()
     {

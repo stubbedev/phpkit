@@ -138,6 +138,9 @@ opaquetemplates.php:82:19 invalid-argument argument $value of App\OpaqueTemplate
 opaquetemplates.php:93:5 possibly-invalid-return-statement App\OpaqueTemplates\identity returns 5, declared T
 opaquetemplates.php:104:5 template-argument-below-lower-bound type string in App\OpaqueTemplates\Floor<string> does not include the lower bound int of template type T of App\OpaqueTemplates\Floor
 opaquetemplates.php:115:24 invalid-argument argument $values of App\OpaqueTemplates\FloorUser::strings expects list<string>, list<int|'x'> given
+opaquetemplates.php:152:20 possibly-invalid-argument argument $key of App\OpaqueTemplates\Keyed::key expects TKey, int given
+opaquetemplates.php:153:21 invalid-argument argument $items of App\OpaqueTemplates\Keyed::from expects iterable<TKey, TValue>, array<int, TValue> given
+opaquetemplates.php:168:20 possibly-invalid-argument argument $count of App\OpaqueTemplates\Ranged::set expects T, int<0, max> given
 operators.php:11:10 invalid-unary-operand unary + on string
 operators.php:12:10 invalid-unary-operand unary - on non-empty-string
 operators.php:16:10 invalid-operand - on 1 and string

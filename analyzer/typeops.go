@@ -197,7 +197,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
 	declared = a.looseCallables(declared)
-	if a.check.Contains(declared, given) {
+	if a.check.Accepts(declared, given) {
 		return acceptsAll
 	}
 	if a.strict&StrictNulls == 0 && given.IsUnion() {
@@ -217,7 +217,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			continue
 		}
 		switch {
-		case a.check.Contains(declared, atom) || callables && a.callableName(atom) && a.nameFits(declared, atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
+		case a.check.Accepts(declared, atom) || callables && a.callableName(atom) && a.nameFits(declared, atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
 			fits++
 		case a.opaquelyAccepted(declared, atom):
 			opaque++

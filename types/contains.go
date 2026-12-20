@@ -21,11 +21,12 @@ type Hierarchy interface {
 }
 
 type Checker struct {
-	h       Hierarchy
-	scratch *Arena
-	known   wellKnown
-	depth   int
-	assumed []assumption
+	h         Hierarchy
+	scratch   *Arena
+	known     wellKnown
+	depth     int
+	assumed   []assumption
+	accepting bool
 }
 
 type assumption struct{ y, x Type }
@@ -57,6 +58,13 @@ func (c *Checker) Contains(container, input Type) bool {
 	c.depth++
 	defer c.leave()
 	return c.contains(container, input)
+}
+
+func (c *Checker) Accepts(container, input Type) bool {
+	outer := c.accepting
+	c.accepting = true
+	defer func() { c.accepting = outer }()
+	return c.Contains(container, input)
 }
 
 func (c *Checker) leave() {
@@ -218,9 +226,18 @@ func (c *Checker) atom(y, x Type) bool {
 			return false
 		}
 		return c.assuming(y, x, func() bool { return c.atomIn(c.scratch.Unfold(y), x) })
+	case KindTemplate:
+		return c.accepting && intRange(x) && unionBound(y.Bound()) && c.atomIn(y.Bound(), x)
 	}
 	return false
 }
+
+func intRange(x Type) bool {
+	r := x.Range()
+	return x.Kind() == KindInt && (r.HasMin || r.HasMax)
+}
+
+func unionBound(b Type) bool { return b.IsUnion() || b.Kind() == KindArrayKey }
 
 func (c *Checker) assuming(y, x Type, check func() bool) bool {
 	pair := assumption{y, x}

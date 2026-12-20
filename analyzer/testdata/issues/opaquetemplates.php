@@ -125,3 +125,46 @@ function floored($value): array
 {
     return [$value];
 }
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Keyed
+{
+    /** @param TKey $key */
+    public function key($key): void
+    {
+    }
+
+    /** @param iterable<TKey, TValue> $items */
+    public function from(iterable $items): void
+    {
+    }
+
+    /**
+     * @param int<0, max> $position
+     * @param array<int, TValue> $values
+     */
+    public function ranges(int $position, int $count, array $values): void
+    {
+        $this->key($position);
+        $this->key($count);
+        $this->from($values);
+    }
+}
+
+/** @template T of int */
+final class Ranged
+{
+    /** @param T $count */
+    public function set($count): void
+    {
+    }
+
+    /** @param int<0, max> $count */
+    public function natural(int $count): void
+    {
+        $this->set($count);
+    }
+}
