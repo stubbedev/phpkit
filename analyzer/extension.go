@@ -188,6 +188,25 @@ type Extensions struct {
 	Declarations  []DeclarationExtension
 }
 
+func Join(sets ...Extensions) Extensions {
+	var out Extensions
+	for _, s := range sets {
+		out.ReturnTypes = append(out.ReturnTypes, s.ReturnTypes...)
+		out.Specifiers = append(out.Specifiers, s.Specifiers...)
+		out.ClosureThis = append(out.ClosureThis, s.ClosureThis...)
+		out.SelfOuts = append(out.SelfOuts, s.SelfOuts...)
+		out.Methods = append(out.Methods, s.Methods...)
+		out.Properties = append(out.Properties, s.Properties...)
+		out.PropertyTypes = append(out.PropertyTypes, s.PropertyTypes...)
+		out.Globals = append(out.Globals, s.Globals...)
+		out.Contracts = append(out.Contracts, s.Contracts...)
+		out.Checks = append(out.Checks, s.Checks...)
+		out.Guards = append(out.Guards, s.Guards...)
+		out.Declarations = append(out.Declarations, s.Declarations...)
+	}
+	return out
+}
+
 type hooked[E any] struct {
 	class string
 	ext   E

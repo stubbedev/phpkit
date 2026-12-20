@@ -413,19 +413,23 @@ func TestExtensions(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, extProject))
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Severities[analyzer.UnusedParameter] = analyzer.Error
-	cfg.Extensions = analyzer.Extensions{
-		ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}, specials{}},
-		Checks:        []analyzer.CallCheckExtension{dumper{}, audit{}, needs{}},
+	cfg.Extensions = analyzer.Join(analyzer.Extensions{
+		ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}},
+		Checks:        []analyzer.CallCheckExtension{dumper{}},
 		Guards:        []analyzer.GuardingExtension{guards{}},
 		Declarations:  []analyzer.DeclarationExtension{legacy{}},
 		Specifiers:    []analyzer.TypeSpecifyingExtension{nonNull{}},
 		SelfOuts:      []analyzer.SelfOutExtension{resetter{}},
-		Methods:       []analyzer.MethodsExtension{magic{}, flags{}},
+		Methods:       []analyzer.MethodsExtension{magic{}},
 		Properties:    []analyzer.PropertiesExtension{magic{}},
 		PropertyTypes: []analyzer.PropertyTypeExtension{refiner{}},
 		Globals:       []analyzer.GlobalsExtension{refiner{}},
 		Contracts:     []analyzer.ContractExtension{refiner{}},
-	}
+	}, analyzer.Extensions{
+		ReturnTypes: []analyzer.ReturnTypeExtension{specials{}},
+		Checks:      []analyzer.CallCheckExtension{audit{}, needs{}},
+		Methods:     []analyzer.MethodsExtension{flags{}},
+	})
 	a := analyzer.New(cb, cfg)
 	lines := issueLines(a, files)
 	var b analyzer.Baseline
