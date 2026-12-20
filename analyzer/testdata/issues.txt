@@ -121,6 +121,8 @@ exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never 
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code
+impurecalls.php:28:9 impure-function-call pure App\ImpureCalls\Meter::width calls impure code
 indexedpaths.php:37:17 invalid-array-access offset int read on list<string>|false
 indexedpaths.php:38:16 invalid-array-access offset int read on list<string>|false
 indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string

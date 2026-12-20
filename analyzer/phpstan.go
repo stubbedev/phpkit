@@ -150,6 +150,8 @@ const (
 	idTypeAliasCircular           = "typeAlias.circular"
 	idThrowsUnusedType            = "throws.unusedType"
 	idThrowsNotThrowable          = "throws.notThrowable"
+	idImpureFunctionCall          = "impure.functionCall"
+	idImpureMethodCall            = "impure.methodCall"
 )
 
 type identifier struct {
@@ -300,6 +302,8 @@ var phpstanIdentifiers = []identifier{
 	{idMethodResultUnused, []Code{UnusedPureResult}},
 	{idStaticMethodResultUnused, []Code{UnusedPureResult}},
 	{idNewResultUnused, []Code{UnusedPureResult}},
+	{idImpureFunctionCall, []Code{ImpureFunctionCall}},
+	{idImpureMethodCall, []Code{ImpureFunctionCall}},
 	{idFunctionResultDiscarded, []Code{DiscardedResult}},
 	{idMethodResultDiscarded, []Code{DiscardedResult}},
 	{idStaticResultDiscarded, []Code{DiscardedResult}},

@@ -91,6 +91,8 @@
 1 too-wide-throws-type "exceptions.php" "App\\Exceptions\\partlyThrown never throws App\\Exceptions\\Denied, so it can be removed from the @throws tag"
 1 invalid-throws-tag "exceptions.php" "@throws of App\\Exceptions\\notThrowable is string, which is not Throwable"
 1 invalid-throws-tag "exceptions.php" "@throws of App\\Exceptions\\partlyNotThrowable is App\\Exceptions\\Missing|App\\Exceptions\\Plain, which is not Throwable"
+1 impure-function-call "impurecalls.php" "pure App\\ImpureCalls\\Meter::width calls impure code"
+1 impure-function-call "impurecalls.php" "pure App\\ImpureCalls\\measured calls impure code"
 1 possibly-invalid-return-statement "indexedpaths.php" "App\\IndexedPaths\\reassigned returns string|null, declared string"
 2 invalid-array-access "indexedpaths.php" "offset int read on list<string>|false"
 2 possibly-invalid-array-offset "indexedpaths.php" "array key $abstract might have the invalid type Closure|string"

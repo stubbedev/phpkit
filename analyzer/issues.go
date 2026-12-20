@@ -519,7 +519,7 @@ var codeTable = [MaxCodes]codeInfo{
 	DeprecatedUsage:                        {codeDeprecatedUsage, psalmDeprecatedUsage, optional, shapeName, msgDeprecatedUsage},
 	InternalUsage:                          {codeInternalUsage, psalmInternalUsage, optional, shapeName, msgInternalUsage},
 	MissingThrowsDocblock:                  {codeMissingThrowsDocblock, psalmMissingThrowsDocblock, optional, shapeNameType, msgMissingThrowsDocblock},
-	ImpureFunctionCall:                     {codeImpureFunctionCall, psalmImpureFunctionCall, optional, shapeName, msgImpureFunctionCall},
+	ImpureFunctionCall:                     {codeImpureFunctionCall, psalmImpureFunctionCall, 2, shapeName, msgImpureFunctionCall},
 	InvalidYield:                           {codeInvalidYield, psalmInvalidYield, 3, shapeReturn, msgInvalidYield},
 	MismatchingDocblockParamType:           {codeMismatchingDocblockParamType, psalmMismatchingDocblockParamType, 2, shapeArgument, msgMismatchingDocblockParamType},
 	MismatchingDocblockReturnType:          {codeMismatchingDocblockReturnType, psalmMismatchingDocblockReturnType, 2, shapeReturn, msgMismatchingDocblockReturnType},

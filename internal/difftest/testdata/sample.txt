@@ -45,6 +45,7 @@ precision possibly-undefined-array-index          0 / 0       100.0%
 precision invalid-array-access                    0 / 0       100.0%
 precision invalid-operand                         0 / 0       100.0%
 precision array-to-string-conversion              0 / 0       100.0%
+precision impure-function-call                    0 / 0       100.0%
 precision invalid-yield                           0 / 0       100.0%
 precision mismatching-docblock-param-type         0 / 0       100.0%
 precision mismatching-docblock-return-type        0 / 0       100.0%
@@ -226,6 +227,8 @@ recall    function.resultUnused                   1 / 1       100.0%
 recall    method.resultUnused                     0 / 0       100.0%
 recall    staticMethod.resultUnused               0 / 0       100.0%
 recall    new.resultUnused                        0 / 0       100.0%
+recall    impure.functionCall                     0 / 0       100.0%
+recall    impure.methodCall                       0 / 0       100.0%
 recall    function.resultDiscarded                0 / 0       100.0%
 recall    method.resultDiscarded                  0 / 0       100.0%
 recall    staticMethod.resultDiscarded            0 / 0       100.0%
