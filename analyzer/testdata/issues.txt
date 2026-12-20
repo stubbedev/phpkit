@@ -327,10 +327,9 @@ traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nes
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put
-traitwalks.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
-traitwalks.php:22:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:22:9 null-method-call method send() called on null
 traitwalks.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
-traitwalks.php:76:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:76:9 null-method-call method send() called on null
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition

@@ -96,7 +96,9 @@ func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
 			cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
-			a := analyzer.New(cb, configured(t, c[1], c[2]))
+			cfg := configured(t, c[1], c[2])
+			cfg.Load = codextest.Loader(t, files)
+			a := analyzer.New(cb, cfg)
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
 		})
 	}
@@ -144,7 +146,9 @@ func TestLevels(t *testing.T) {
 
 func TestBaseline(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, levelsProject))
-	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Load = codextest.Loader(t, files)
+	a := analyzer.New(cb, cfg)
 	var b analyzer.Baseline
 	for _, f := range files {
 		b.Add(filepath.Base(f.Path), a.File(f.Input()).Issues())

@@ -24,6 +24,7 @@ import (
 const (
 	sourceGlob = "*.php"
 	errNoFiles = "no PHP files in %s"
+	errNotRead = "%s is not among the files read"
 )
 
 type File struct {
@@ -36,6 +37,20 @@ type File struct {
 
 func (f File) Input() analyzer.Input {
 	return analyzer.Input{Tree: f.Tree, Src: f.Src, Names: f.Names, Scan: f.Scan}
+}
+
+func Loader(tb testing.TB, files []File) func(path string) analyzer.Input {
+	inputs := make(map[string]analyzer.Input, len(files))
+	for _, f := range files {
+		inputs[f.Scan.Path()] = f.Input()
+	}
+	return func(path string) analyzer.Input {
+		in, ok := inputs[path]
+		if !ok {
+			tb.Fatalf(errNotRead, path)
+		}
+		return in
+	}
 }
 
 type Builder struct {

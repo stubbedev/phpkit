@@ -88,6 +88,8 @@ type Analyzer struct {
 	signed         []parameter
 	patterns       map[string]*pcre.Pattern
 	analysed       func(path string) bool
+	load           func(path string) Input
+	loaded         map[string]Input
 	collected      map[string]*collectedFile
 	pure           map[callableKey]bool
 	targetBuf      []declared
@@ -136,6 +138,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
+		load: cfg.Load, loaded: map[string]Input{},
 	}
 	if a.analysed == nil {
 		a.analysed = func(string) bool { return true }

@@ -51,7 +51,7 @@ const (
 func TestSample(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
 	findings := readReport(t, difftest.PHPStan, sampleReport)
-	issues := difftest.Analyze(analyzer.New(cb, configure(analyzer.DefaultLevel, analysed(t, files))), files)
+	issues := difftest.Analyze(analyzer.New(cb, configure(t, analyzer.DefaultLevel, files)), files)
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
@@ -74,7 +74,7 @@ func TestSample(t *testing.T) {
 func TestConfirmed(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
 	findings := readReport(t, difftest.PHPStan, sampleReport)
-	issues := difftest.Analyze(analyzer.New(cb, configure(analyzer.DefaultLevel, analysed(t, files))), files)
+	issues := difftest.Analyze(analyzer.New(cb, configure(t, analyzer.DefaultLevel, files)), files)
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
@@ -137,7 +137,7 @@ func TestReports(t *testing.T) {
 			for i, by := range confirmers[run.Name] {
 				confirming[i] = difftest.Reference{Tool: by.Tool, Findings: findings[by.Name]}
 			}
-			issues := difftest.Analyze(analyzer.New(cb, configure(run.Level, isAnalysed)), files)
+			issues := difftest.Analyze(analyzer.New(cb, configure(t, run.Level, files)), files)
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
@@ -176,7 +176,7 @@ func TestVerified(t *testing.T) {
 			continue
 		}
 		repro := filepath.Join(verifiedDir, v.Repro)
-		issues := difftest.Analyze(analyzer.New(cb, configure(runs[i].Level, analysed(t, files))), files)
+		issues := difftest.Analyze(analyzer.New(cb, configure(t, runs[i].Level, files)), files)
 		if !slices.ContainsFunc(issues, func(issue difftest.Issue) bool { return issue.Path == repro && issue.Code == v.Code }) {
 			t.Errorf(errNotReproduced, repro, v.Code, runs[i].Level, v.Run)
 		}
@@ -215,9 +215,11 @@ func analysed(t *testing.T, files []codextest.File) func(path string) bool {
 	return func(path string) bool { return paths[path] }
 }
 
-func configure(level analyzer.Level, analysed func(path string) bool) analyzer.Config {
+func configure(t *testing.T, level analyzer.Level, files []codextest.File) analyzer.Config {
+	t.Helper()
 	cfg := analyzer.Configure(level)
-	cfg.Analysed = analysed
+	cfg.Analysed = analysed(t, files)
+	cfg.Load = codextest.Loader(t, files)
 	return cfg
 }
 

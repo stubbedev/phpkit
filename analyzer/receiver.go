@@ -186,7 +186,7 @@ func (a *Analyzer) traitsFollowed(k codex.Class) bool {
 	}
 	for name := range k.Decl().Traits() {
 		t, ok := a.cb.Class(name)
-		if !ok || t.Decl().Kind() != symbols.Trait || !a.analysed(t.Decl().File().Path()) {
+		if !ok || t.Decl().Kind() != symbols.Trait || !a.analysed(t.Decl().File().Path()) || !a.readable(t.Decl().File()) {
 			return false
 		}
 		for range t.Decl().Traits() {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -14,6 +15,9 @@ import (
 type scannedMethod struct {
 	method  ast.Method
 	name    string
+	trait   codex.Class
+	file    *codex.File
+	at      int
 	writes  []string
 	assigns []string
 	calls   []scannedCall
@@ -39,6 +43,7 @@ type classScan struct {
 	handsOutClosures bool
 	thisEscapes      bool
 	overrides        []overrideWrite
+	traits           []scannedMethod
 }
 
 type overrideWrite struct {
@@ -59,18 +64,34 @@ type bodyScan struct {
 	contained []ast.NodeID
 }
 
-func scanClass(members ast.Nodes[ast.Member], src codex.Source) *classScan {
-	c := &classScan{}
-	for _, m := range members.All() {
-		method, ok := ast.As[ast.Method](m)
-		if !ok || method.Body().IsNil() {
-			continue
-		}
-		c.methods = append(c.methods, scannedMethod{method: method, name: method.Name().Span().Text(src.Text), rank: unranked})
+func (c *classScan) add(m scannedMethod, src codex.Source, bodies bool) {
+	c.methods = append(c.methods, m)
+	if bodies {
 		b := bodyScan{class: c, at: len(c.methods) - 1, src: src}
-		b.walk(method.Body().Node(), false)
+		b.walk(m.method.Body().Node(), false)
 	}
-	return c
+}
+
+func (c *classScan) declaredMethod(member codex.Member) (*scannedMethod, bool) {
+	declares := func(m scannedMethod) bool { return m.file == member.File() && m.method.Span() == member.Span() }
+	if i := slices.IndexFunc(c.methods, declares); i >= 0 {
+		return &c.methods[i], true
+	}
+	if i := slices.IndexFunc(c.traits, declares); i >= 0 {
+		return &c.traits[i], true
+	}
+	return nil, false
+}
+
+func (c *classScan) walkedBefore(m *scannedMethod, current string) bool {
+	walking, ok := c.method(current)
+	switch {
+	case !ok:
+		return false
+	case m.trait == (codex.Class{}):
+		return m.rank < walking.rank
+	}
+	return m.at < walking.at
 }
 
 func (b *bodyScan) scanned() *scannedMethod { return &b.class.methods[b.at] }
@@ -294,14 +315,55 @@ func (a *Analyzer) classScan() *classScan {
 	if a.walking.scan != nil {
 		return a.walking.scan
 	}
-	a.walking.scan = &classScan{}
-	if a.walking.class.Decl().Parent() != token.TextNone && a.walking.trait == (codex.Class{}) {
-		c := scanClass(a.walking.members, a.src)
+	c := &classScan{}
+	a.walking.scan = c
+	bodies := a.walking.class.Decl().Parent() != token.TextNone
+	for i, m := range a.walking.members.All() {
+		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
+			c.add(scannedMethod{method: method, name: method.Name().Span().Text(a.src.Text), file: a.file, at: i, rank: unranked}, a.src, bodies)
+		}
+	}
+	for i, m := range a.walking.members.All() {
+		if use, ok := ast.As[ast.TraitUse](m); ok {
+			for _, name := range use.Traits().All() {
+				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i)
+			}
+		}
+	}
+	if bodies {
 		c.rankMethods()
 		c.overrides = a.overrideWrites(c)
-		a.walking.scan = c
 	}
-	return a.walking.scan
+	return c
+}
+
+func (a *Analyzer) scanTrait(c *classScan, name string, at int) {
+	trait, _ := a.cb.Class(name)
+	file := trait.Decl().File()
+	in := a.fileInput(file)
+	for _, m := range classDeclAt(in.Tree, trait.Decl().Span()).Members.All() {
+		method, ok := ast.As[ast.Method](m)
+		if !ok || method.Body().IsNil() {
+			continue
+		}
+		name := method.Name().Span().Text(in.Src)
+		if c.index(name) < 0 && !slices.ContainsFunc(c.traits, func(m scannedMethod) bool { return strings.EqualFold(m.name, name) }) {
+			c.traits = append(c.traits, scannedMethod{method: method, name: name, trait: trait, file: file, at: at, rank: unranked})
+		}
+	}
+}
+
+func classDeclAt(tree *ast.File, at ast.Span) symbols.ClassDecl {
+	var found symbols.ClassDecl
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if decl, ok := symbols.ClassDeclOf(n); ok && decl.Span == at {
+			found = decl
+			return false
+		}
+		span := n.Span()
+		return found.Span != at && span.Start <= at.Start && at.End <= span.End
+	})
+	return found
 }
 
 func (c *classScan) rankMethods() {
@@ -505,12 +567,11 @@ func (a *Analyzer) overrideAssigned(property string) (types.Type, bool) {
 }
 
 func (a *Analyzer) walkedAssigned(c *classScan, writer, property string) (types.Type, bool) {
-	current, ok := c.method(a.walking.current)
 	m, _ := c.method(writer)
-	if !ok || m.rank >= current.rank {
+	if !c.walkedBefore(m, a.walking.current) {
 		return types.Type{}, false
 	}
-	exit := a.walkOf(m.method)
+	exit := a.walkOf(m)
 	var union types.Type
 	seen := false
 	for _, as := range a.calledAssigned[exit.assignedFrom:exit.assignedTo] {

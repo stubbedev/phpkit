@@ -21,6 +21,7 @@ type walking struct {
 
 type calledKey struct {
 	class string
+	trait codex.Class
 	at    uint32
 }
 
@@ -65,43 +66,37 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 }
 
 func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
-	if !exactly || d.member.Flags()&symbols.Static != 0 || a.walking.class != d.class || a.walking.trait != (codex.Class{}) {
+	if !exactly || d.member.Flags()&symbols.Static != 0 || a.walking.class != d.class || a.walking.trait != (codex.Class{}) || !a.traitsFollowed(d.class) {
 		return calledExit{}
 	}
-	key := calledKey{class: d.class.Name(), at: d.member.Span().Start}
-	if exit, ok := a.called[key]; ok {
-		return exit
+	c := a.classScan()
+	m, ok := c.declaredMethod(d.member)
+	if !ok || m.trait != (codex.Class{}) && !c.walkedBefore(m, a.walking.current) {
+		return calledExit{}
 	}
-	if a.traitsFollowed(d.class) {
-		for _, m := range a.walking.members.All() {
-			if method, ok := ast.As[ast.Method](m); ok && method.Span() == d.member.Span() && !method.Body().IsNil() {
-				return a.walkOf(method)
-			}
-		}
-	}
-	a.called[key] = calledExit{}
-	return calledExit{}
+	return a.walkOf(m)
 }
 
-func (a *Analyzer) walkOf(method ast.Method) calledExit {
-	key := calledKey{class: a.walking.class.Name(), at: method.Span().Start}
+func (a *Analyzer) walkOf(m *scannedMethod) calledExit {
+	key := calledKey{class: a.walking.class.Name(), trait: m.trait, at: m.method.Span().Start}
 	if exit, ok := a.called[key]; ok {
 		return exit
 	}
 	a.called[key] = calledExit{}
-	exit := a.walkCalled(method)
+	exit := a.walkCalled(m)
 	a.called[key] = exit
 	return exit
 }
 
-func (a *Analyzer) walkCalled(method ast.Method) calledExit {
-	f, s, ok := a.methodEntry(a.walking.class, a.walking.trait, method)
+func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
+	defer a.enterFile(m.file)()
+	trait, current := a.walking.trait, a.walking.current
+	a.walking.trait, a.walking.current = m.trait, m.name
+	defer func() { a.walking.trait, a.walking.current = trait, current }()
+	f, s, ok := a.methodEntry(a.walking.class, m.trait, m.method)
 	if !ok {
 		return calledExit{}
 	}
-	current := a.walking.current
-	a.walking.current = method.Name().Span().Text(a.src.Text)
-	defer func() { a.walking.current = current }()
 	assigned := len(a.assigned)
 	exit := a.fresh()
 	exit.exited = true
@@ -109,7 +104,7 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 	mark, rec, outs, overwritten := len(a.writes), a.rec, a.outs, a.overwritten
 	a.rec, a.outs, a.overwritten = nil, nil, nil
 	a.quiet++
-	a.body(f, method.Body(), s)
+	a.body(f, m.method.Body(), s)
 	a.quiet--
 	a.rec, a.outs, a.overwritten = rec, outs, overwritten
 	a.absorb(exit, s)
@@ -132,6 +127,34 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 	a.calledAssigned = append(a.calledAssigned, a.assigned[assigned:]...)
 	a.assigned = a.assigned[:assigned]
 	return calledExit{from: uint32(from), to: uint32(len(a.calledPaths)), assignedFrom: uint32(assignedFrom), assignedTo: uint32(len(a.calledAssigned))}
+}
+
+func (a *Analyzer) enterFile(f *codex.File) func() {
+	if f == a.file {
+		return func() {}
+	}
+	in := a.fileInput(f)
+	tree, src, file, asserted, anonymous, outer := a.tree, a.src, a.file, a.asserting, a.anonymous, a.flow
+	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
+	a.asserting, a.anonymous, a.flow = map[ast.NodeID]asserting{}, nil, flow{}
+	return func() {
+		a.tree, a.src, a.file, a.asserting, a.anonymous, a.flow = tree, src, file, asserted, anonymous, outer
+	}
+}
+
+func (a *Analyzer) readable(f *codex.File) bool { return f == a.file || a.load != nil }
+
+func (a *Analyzer) fileInput(f *codex.File) Input {
+	if f == a.file {
+		return a.input()
+	}
+	path := f.Path()
+	in, ok := a.loaded[path]
+	if !ok {
+		in = a.load(path)
+		a.loaded[path] = in
+	}
+	return in
 }
 
 func (a *Analyzer) exitThrough(s *scope) {

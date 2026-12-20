@@ -27,6 +27,7 @@ type Config struct {
 	Strict     Strictness
 	Extensions Extensions
 	Analysed   func(path string) bool
+	Load       func(path string) Input
 }
 
 func Configure(level Level) Config {
