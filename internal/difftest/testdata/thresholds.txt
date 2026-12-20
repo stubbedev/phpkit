@@ -75,6 +75,8 @@ precision unresolvable-template-type 0.800
 precision template-argument-out-of-bound 0.900
 precision invalid-array-offset 0.000
 precision possibly-invalid-array-offset 0.888
+precision missing-required-ancestor 0.000
+precision disallowed-subtype 0.000
 precision all 0.964
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -192,4 +194,9 @@ recall property.defaultValue 0.000
 recall argument.templateType 0.222
 recall generics.notSubtype 0.818
 recall offsetAccess.invalidOffset 0.727
+recall class.missingExtends 0.000
+recall class.missingImplements 0.000
+recall class.disallowedSubtype 0.000
+recall interface.disallowedSubtype 0.000
+recall enum.disallowedSubtype 0.000
 recall all 0.867

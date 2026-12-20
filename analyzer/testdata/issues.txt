@@ -83,6 +83,10 @@ operators.php:59:15 invalid-array-offset array key $ratio has the invalid type f
 operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type string|array<string>
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
+requirements.php:39:1 missing-required-ancestor interface App\Requirements\Stored requires the implementing class to extend App\Requirements\Model, but it does not
+requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to extend App\Requirements\Model, but it does not
+requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to implement App\Requirements\HasName, but it does not
+requirements.php:57:1 disallowed-subtype App\Requirements\Triangle is not allowed to be a subtype of sealed App\Requirements\Shape
 returns.php:13:16 void-result-used the result of write is used, but it returns void
 returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but its return type is void
 returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty

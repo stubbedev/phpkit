@@ -245,6 +245,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classMissingTypes(k)
 	a.classVariance(k)
 	a.classTemplateArguments(k.Decl())
+	a.requirements(k)
 	a.declarationHooks(k, n, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
@@ -306,7 +307,7 @@ func (a *Analyzer) method(k codex.Class, m ast.Method) {
 	switch {
 	case f.static:
 	case k.Decl().Kind() == symbols.Trait:
-		s.set(token.TextThis, types.Type{})
+		s.set(token.TextThis, a.requiredThis(k.Decl()))
 	default:
 		s.set(token.TextThis, a.ownType(k))
 	}
@@ -315,6 +316,23 @@ func (a *Analyzer) method(k codex.Class, m ast.Method) {
 	}
 	a.body(f, m.Body(), s)
 	a.release(s)
+}
+
+func (a *Analyzer) requiredThis(trait codex.ClassLike) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for h := range trait.Inherits() {
+		if h.Kind() == codex.InheritRequireExtends || h.Kind() == codex.InheritRequireImplements {
+			a.typeBuf = append(a.typeBuf, a.arena.Named(h.Name(), types.This))
+		}
+	}
+	switch len(a.typeBuf) - mark {
+	case 0:
+		return types.Type{}
+	case 1:
+		return a.typeBuf[mark]
+	}
+	return a.arena.Intersection(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) ownType(k codex.Class) types.Type {

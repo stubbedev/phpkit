@@ -20,6 +20,7 @@ const (
 	Readonly
 	Pure
 	ConsistentConstructor
+	Impure
 )
 
 type BodyFlags uint8
@@ -50,6 +51,9 @@ const (
 	InheritExtends InheritKind = iota
 	InheritImplements
 	InheritUse
+	InheritRequireExtends
+	InheritRequireImplements
+	InheritSealed
 )
 
 type text struct {

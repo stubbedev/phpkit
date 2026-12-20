@@ -20,7 +20,7 @@ const (
 var docFlagOf = [...]DocFlags{
 	phpdoc.TagDeprecated: Deprecated, phpdoc.TagInternal: Internal, phpdoc.TagFinal: Final,
 	phpdoc.TagImmutable: Immutable, phpdoc.TagReadonly: Readonly, phpdoc.TagPure: Pure,
-	phpdoc.TagConsistentConstructor: ConsistentConstructor,
+	phpdoc.TagConsistentConstructor: ConsistentConstructor, phpdoc.TagImpure: Impure,
 }
 
 var prefixRank = [...]uint8{phpdoc.NoPrefix: 0, phpdoc.Phan: 1, phpdoc.Psalm: 2, phpdoc.PHPStan: 3}
@@ -37,7 +37,13 @@ type inheritTag struct {
 
 var (
 	useTag       = inheritTag{phpdoc.TagUse, InheritUse}
-	inheritKinds = [...]inheritTag{{phpdoc.TagExtends, InheritExtends}, {phpdoc.TagImplements, InheritImplements}, useTag}
+	inheritKinds = [...]inheritTag{
+		{phpdoc.TagExtends, InheritExtends},
+		{phpdoc.TagImplements, InheritImplements},
+		useTag,
+		{phpdoc.TagRequireExtends, InheritRequireExtends},
+		{phpdoc.TagRequireImplements, InheritRequireImplements},
+	}
 )
 
 var pseudoProperties = [...]struct {
@@ -160,6 +166,18 @@ func (s *scanner) inherit(doc *phpdoc.Doc, k inheritTag) {
 			s.f.ids = append(s.f.ids, arg.ID())
 		}
 		s.f.inherits = append(s.f.inherits, inheritRecord{name: s.intern(named.Class()), args: s.since(args, len(s.f.ids)), kind: k.kind})
+	}
+}
+
+func (s *scanner) sealed(doc *phpdoc.Doc) {
+	for t := range doc.TagsOf(phpdoc.TagSealed) {
+		for atom := range s.typeOrMixed(t.Type).Atoms() {
+			if atom.Kind() != types.KindNamed {
+				s.issue(t.Type.Span(), fmt.Sprintf(errNotAClass, atom))
+				continue
+			}
+			s.f.inherits = append(s.f.inherits, inheritRecord{name: s.intern(atom.Class()), kind: InheritSealed})
+		}
 	}
 }
 

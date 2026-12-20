@@ -39,6 +39,10 @@ const (
 	nameImmutable             = "immutable"
 	namePure                  = "pure"
 	nameConsistentConstructor = "consistent-constructor"
+	nameImpure                = "impure"
+	nameRequireExtends        = "require-extends"
+	nameRequireImplements     = "require-implements"
+	nameSealed                = "sealed"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"

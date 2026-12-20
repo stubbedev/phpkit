@@ -119,6 +119,11 @@ const (
 	idArgumentTemplateType        = "argument.templateType"
 	idGenericsNotSubtype          = "generics.notSubtype"
 	idOffsetInvalidOffset         = "offsetAccess.invalidOffset"
+	idClassMissingExtends         = "class.missingExtends"
+	idClassMissingImplements      = "class.missingImplements"
+	idClassDisallowedSubtype      = "class.disallowedSubtype"
+	idInterfaceDisallowedSubtype  = "interface.disallowedSubtype"
+	idEnumDisallowedSubtype       = "enum.disallowedSubtype"
 )
 
 type identifier struct {
@@ -256,6 +261,11 @@ var phpstanIdentifiers = []identifier{
 	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
 	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound}},
 	{idOffsetInvalidOffset, []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}},
+	{idClassMissingExtends, []Code{MissingRequiredAncestor}},
+	{idClassMissingImplements, []Code{MissingRequiredAncestor}},
+	{idClassDisallowedSubtype, []Code{DisallowedSubtype}},
+	{idInterfaceDisallowedSubtype, []Code{DisallowedSubtype}},
+	{idEnumDisallowedSubtype, []Code{DisallowedSubtype}},
 }
 
 var identifierCodes = func() map[string]codeSet {

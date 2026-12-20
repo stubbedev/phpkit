@@ -159,6 +159,7 @@ func (s *scanner) class(d symbols.ClassDecl) {
 		for _, k := range inheritKinds {
 			s.inherit(doc, k)
 		}
+		s.sealed(doc)
 		r.mixins = s.typeTags(doc, phpdoc.TagMixin)
 	}
 	r.traits, r.adaptations = s.traitUses(d.Members)

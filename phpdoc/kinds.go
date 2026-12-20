@@ -152,6 +152,10 @@ const (
 	TagReadonly
 	TagPure
 	TagConsistentConstructor
+	TagImpure
+	TagRequireExtends
+	TagRequireImplements
+	TagSealed
 	numTagKinds
 )
 
@@ -196,6 +200,10 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagReadonly:              {token.TextReadonly, []string{token.TextReadonly}, (*parser).noGrammar},
 	TagPure:                  {namePure, []string{namePure}, (*parser).noGrammar},
 	TagConsistentConstructor: {nameConsistentConstructor, []string{nameConsistentConstructor}, (*parser).noGrammar},
+	TagImpure:                {nameImpure, []string{nameImpure}, (*parser).noGrammar},
+	TagRequireExtends:        {nameRequireExtends, []string{nameRequireExtends}, (*parser).typeTag},
+	TagRequireImplements:     {nameRequireImplements, []string{nameRequireImplements}, (*parser).typeTag},
+	TagSealed:                {nameSealed, []string{nameSealed}, (*parser).typeTag},
 }
 
 var tagNames = func() map[string]tagName {

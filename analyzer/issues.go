@@ -99,6 +99,8 @@ const (
 	TemplateArgumentOutOfBound
 	InvalidArrayOffset
 	PossiblyInvalidArrayOffset
+	MissingRequiredAncestor
+	DisallowedSubtype
 	numCodes
 )
 
@@ -189,6 +191,8 @@ const (
 	codeTemplateArgumentOutOfBound             = "template-argument-out-of-bound"
 	codeInvalidArrayOffset                     = "invalid-array-offset"
 	codePossiblyInvalidArrayOffset             = "possibly-invalid-array-offset"
+	codeMissingRequiredAncestor                = "missing-required-ancestor"
+	codeDisallowedSubtype                      = "disallowed-subtype"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -274,6 +278,8 @@ const (
 	psalmTemplateArgumentOutOfBound             = "InvalidTemplateParam"
 	psalmInvalidArrayOffset                     = "InvalidArrayOffset"
 	psalmPossiblyInvalidArrayOffset             = "PossiblyInvalidArrayOffset"
+	psalmMissingRequiredAncestor                = "InvalidExtendClass"
+	psalmDisallowedSubtype                      = "InvalidExtendClass"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -358,6 +364,8 @@ const (
 	msgTemplateArgumentOutOfBound    = "type %s in %s is not within the bound %s of template type %s of %s"
 	msgInvalidArrayOffset            = "array key %s has the invalid type %s"
 	msgPossiblyInvalidArrayOffset    = "array key %s might have the invalid type %s"
+	msgMissingRequiredAncestor       = "%s %s requires %s to %s %s, but it does not"
+	msgDisallowedSubtype             = "%s is not allowed to be a subtype of sealed %s"
 )
 
 type shape uint8
@@ -469,6 +477,8 @@ var codeTable = [MaxCodes]codeInfo{
 	TemplateArgumentOutOfBound:             {codeTemplateArgumentOutOfBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentOutOfBound},
 	InvalidArrayOffset:                     {codeInvalidArrayOffset, psalmInvalidArrayOffset, 3, shapeNameType, msgInvalidArrayOffset},
 	PossiblyInvalidArrayOffset:             {codePossiblyInvalidArrayOffset, psalmPossiblyInvalidArrayOffset, 7, shapeNameType, msgPossiblyInvalidArrayOffset},
+	MissingRequiredAncestor:                {codeMissingRequiredAncestor, psalmMissingRequiredAncestor, 2, shapeFormatted, msgMissingRequiredAncestor},
+	DisallowedSubtype:                      {codeDisallowedSubtype, psalmDisallowedSubtype, 0, shapeFormatted, msgDisallowedSubtype},
 }
 
 const (

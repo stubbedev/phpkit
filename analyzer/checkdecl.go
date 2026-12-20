@@ -360,3 +360,51 @@ func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	}
 	a.report(Issue{Code: InvalidPropertyDefault, Span: memberHead(m), subject: subject{name: k.Name()}, name: m.Name(), types: [2]types.Type{def, declared}})
 }
+
+const (
+	requiresExtend    = "extend"
+	requiresImplement = "implement"
+	requirerTrait     = "trait"
+	requirerInterface = "interface"
+	requiredByUsing   = "the using class"
+	requiredByImpl    = "the implementing class"
+)
+
+func (a *Analyzer) requirements(k codex.Class) {
+	decl := k.Decl()
+	if decl.Kind() == symbols.Trait || decl.Kind() == symbols.Interface || !a.reports(codes(MissingRequiredAncestor, DisallowedSubtype)) {
+		return
+	}
+	head := headOf(decl)
+	for anc := range k.Ancestors() {
+		for h := range anc.Inherits() {
+			switch {
+			case h.Kind() == codex.InheritSealed:
+				continue
+			case anc.Kind() == symbols.Trait && h.Kind() == codex.InheritRequireExtends && !k.Extends(h.Name()):
+				a.reportFormatted(MissingRequiredAncestor, head, []any{requirerTrait, anc.Name(), requiredByUsing, requiresExtend, h.Name()})
+			case anc.Kind() == symbols.Trait && h.Kind() == codex.InheritRequireImplements && !k.Extends(h.Name()):
+				a.reportFormatted(MissingRequiredAncestor, head, []any{requirerTrait, anc.Name(), requiredByUsing, requiresImplement, h.Name()})
+			case anc.Kind() == symbols.Interface && h.Kind() == codex.InheritRequireExtends && !k.Extends(h.Name()):
+				a.reportFormatted(MissingRequiredAncestor, head, []any{requirerInterface, anc.Name(), requiredByImpl, requiresExtend, h.Name()})
+			}
+		}
+		if !a.allowedSubtype(k, anc) {
+			a.reportFormatted(DisallowedSubtype, head, []any{k.Name(), anc.Name()})
+		}
+	}
+}
+
+func (a *Analyzer) allowedSubtype(k codex.Class, anc codex.ClassLike) bool {
+	sealed := false
+	for h := range anc.Inherits() {
+		if h.Kind() != codex.InheritSealed {
+			continue
+		}
+		sealed = true
+		if k.Extends(h.Name()) {
+			return true
+		}
+	}
+	return !sealed
+}
