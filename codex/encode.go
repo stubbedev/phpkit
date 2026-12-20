@@ -62,6 +62,7 @@ type layout struct {
 	ids         uint32
 	signatures  uint32
 	text        uint32
+	strictTypes uint32
 	arena       types.Packed
 }
 
@@ -98,8 +99,16 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		ids:         uint32(len(r.ids)),
 		signatures:  uint32(len(r.signatures)),
 		text:        uint32(text),
+		strictTypes: strictTypesWord(r.strictTypes),
 		arena:       arena.Packed(),
 	}
+}
+
+func strictTypesWord(strict bool) uint32 {
+	if strict {
+		return 1
+	}
+	return 0
 }
 
 func (l layout) size() int {
@@ -125,6 +134,7 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 
 func unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
 	f := &File{body: body, path: path, version: version, mode: mode}
+	f.strictTypes = l.strictTypes != 0
 	rest := body
 	rest = packed.Cut(&f.classes, rest, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)

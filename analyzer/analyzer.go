@@ -182,7 +182,7 @@ func (a *Analyzer) run(in Input) {
 	delete(a.collected, in.Scan.Path())
 	a.pure = nil
 	a.pragmas.parse(in.Tree, in.Src)
-	a.strictTypes = a.declaresStrictTypes(in.Tree, in.Src)
+	a.strictTypes = in.Scan.StrictTypes()
 	for i := range in.Scan.Issues() {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
 	}
@@ -390,9 +390,11 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 	for _, user := range users {
 		passes = append(passes, len(a.issues))
 		a.src.In, a.declaring = enclosing(user), user
+		a.strictTypes = user.Decl().File().StrictTypes()
 		a.methodBodies(user, trait, decl)
 	}
 	a.src.In, a.declaring = enclosing(trait), trait
+	a.strictTypes = a.file.StrictTypes()
 	if len(passes) == 0 {
 		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
 		return
@@ -741,26 +743,4 @@ func (a *Analyzer) expand(t types.Type) types.Type {
 	e := a.arena.Evaluate(a.cb.Expand(a.arena, t))
 	a.expanded[t] = e
 	return e
-}
-
-const directiveStrictTypes = "strict_types"
-
-func (a *Analyzer) declaresStrictTypes(tree *ast.File, src string) bool {
-	for _, st := range tree.Program().Stmts().All() {
-		d, ok := ast.As[ast.Declare](st)
-		if !ok {
-			continue
-		}
-		for _, directive := range d.Directives().All() {
-			if strings.EqualFold(directive.Name().Span().Text(src), directiveStrictTypes) {
-				lit, ok := ast.As[ast.Literal](directive.Value())
-				if !ok {
-					return false
-				}
-				value := codex.LiteralType(a.arena, lit, src)
-				return value.Kind() == types.KindIntLit && value.IntValue() == 1
-			}
-		}
-	}
-	return false
 }

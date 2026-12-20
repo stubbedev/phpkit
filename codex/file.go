@@ -214,6 +214,7 @@ type records struct {
 	names       []text
 	ids         []types.ID
 	signatures  []signatureRecord
+	strictTypes bool
 }
 
 type File struct {
@@ -260,6 +261,8 @@ func (f *File) typeList(l list) iter.Seq[types.Type] {
 func (f *File) Arena() *types.Arena { return &f.arena }
 
 func (f *File) Path() string { return f.path }
+
+func (f *File) StrictTypes() bool { return f.strictTypes }
 
 func (f *File) Classes() iter.Seq[ClassLike] {
 	return all(len(f.classes), func(i uint32) ClassLike { return ClassLike{f, i} })

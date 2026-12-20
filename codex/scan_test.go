@@ -40,6 +40,7 @@ const (
 	lineFunction = "function"
 	lineConstant = "const %s value=%s doc-type=%s"
 	lineIssue    = "issue %q: %s"
+	lineStrict   = "strict_types"
 	textNone     = "-"
 )
 
@@ -170,6 +171,9 @@ func describe(f *codex.File, src string) []string {
 
 func describeDecls(f *codex.File) description {
 	var d description
+	if f.StrictTypes() {
+		d.add(lineStrict)
+	}
 	for c := range f.Classes() {
 		d.class(c)
 	}

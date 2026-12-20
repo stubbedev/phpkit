@@ -16,3 +16,4 @@ maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared Ap
 maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns array{App\Loose\Box<int|string>, App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
 maybes.php:244:9 invalid-return-statement App\Loose\Bag::map returns $this(App\Loose\Bag<TValue>), declared static(App\Loose\Bag<TMapped>)
 nullablepurity.php:16:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+traitstrictloose.php:9:23 invalid-argument argument $string of strlen expects string, TraitStrict\Label given

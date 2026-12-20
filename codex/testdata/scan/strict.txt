@@ -1,0 +1,2 @@
+strict_types
+function Scan\Strict\strict public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=

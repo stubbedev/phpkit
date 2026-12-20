@@ -97,8 +97,32 @@ func Scan(path string, tree *ast.File, src string, resolved *names.Table, table 
 	slices.SortStableFunc(s.defines, func(x, y uint32) int {
 		return cmp.Compare(table.ConstantAt(x).Span().Start, table.ConstantAt(y).Span().Start)
 	})
+	s.f.strictTypes = declaresStrictTypes(tree, src)
 	ast.Walk(tree.Program(), s.visit)
 	return s.finish(tree.Version, tree.Mode)
+}
+
+const directiveStrictTypes = "strict_types"
+
+func declaresStrictTypes(tree *ast.File, src string) bool {
+	for _, st := range tree.Program().Stmts().All() {
+		d, ok := ast.As[ast.Declare](st)
+		if !ok {
+			continue
+		}
+		for _, directive := range d.Directives().All() {
+			if !strings.EqualFold(directive.Name().Span().Text(src), directiveStrictTypes) {
+				continue
+			}
+			lit, ok := ast.As[ast.Literal](directive.Value())
+			if !ok || lit.Token() != token.IntegerLiteral {
+				return false
+			}
+			v, err := strconv.ParseInt(lit.Span().Text(src), intBase, numberBits)
+			return err == nil && v == 1
+		}
+	}
+	return false
 }
 
 func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
