@@ -59,6 +59,7 @@
 1 non-existent-class "keywordclass.php" "class string does not exist"
 1 invalid-argument "keywordclass.php" "argument $message of App\\Sales\\Messages::addMessage expects string, \\string given"
 1 missing-return-type "keywordclass.php" "App\\Sales\\Messages::addMessage has no return type"
+1 incomplete-type-arguments "lesstypes.php" "App\\LessTypes\\Pairs<int> in the @extends tag does not give all template types of App\\LessTypes\\Pairs: TKey, TValue, TExtra"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @property for property $loose with no value type in iterable type array"

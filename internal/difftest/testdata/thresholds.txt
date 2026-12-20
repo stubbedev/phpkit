@@ -84,6 +84,7 @@ precision invalid-no-discard 0.000
 precision trait-unused 0.800
 precision too-wide-return-type 0.000
 precision unnecessary-nullsafe 0.500
+precision incomplete-type-arguments 0.875
 precision all 0.969
 recall variable.undefined 0.600
 recall class.notFound 0.922
@@ -221,4 +222,5 @@ recall attribute.target 0.000
 recall trait.unused 0.666
 recall return.unusedType 0.000
 recall nullsafe.neverNull 0.500
+recall generics.lessTypes 0.875
 recall all 0.884

@@ -46,6 +46,15 @@ var (
 	}
 )
 
+func (k InheritKind) Tag() phpdoc.TagKind {
+	for _, it := range inheritKinds {
+		if it.kind == k {
+			return it.tag
+		}
+	}
+	return phpdoc.TagSealed
+}
+
 var pseudoProperties = [...]struct {
 	tag    phpdoc.TagKind
 	origin Origin

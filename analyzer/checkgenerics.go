@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -219,7 +220,9 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 	head := headOf(decl)
 	for h := range decl.Inherits() {
 		if h.NumArgs() > 0 {
-			a.templateArguments(a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...), head)
+			named := a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...)
+			a.templateArguments(named, head)
+			a.lessTypeArguments(named, h.Kind().Tag().String(), head)
 		}
 	}
 	for m := range decl.Members() {
@@ -229,4 +232,29 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 		}
 		a.memberTemplateArguments(m, at)
 	}
+}
+
+func (a *Analyzer) lessTypeArguments(named types.Type, tag string, at ast.Span) {
+	if !a.enabled.has(IncompleteTypeArguments) {
+		return
+	}
+	g, ok := a.classNamed(named.Class())
+	if !ok {
+		return
+	}
+	decl := g.Decl()
+	required := 0
+	for i := range decl.NumTemplates() {
+		if decl.Template(i).Default().IsNil() {
+			required = i + 1
+		}
+	}
+	if named.Len() >= required {
+		return
+	}
+	names := make([]string, decl.NumTemplates())
+	for i := range names {
+		names[i] = decl.Template(i).Name()
+	}
+	a.reportFormatted(IncompleteTypeArguments, at, []any{named, tag, g.Name(), strings.Join(names, phpdoc.TextListSeparator)})
 }

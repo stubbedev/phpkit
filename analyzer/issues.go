@@ -108,6 +108,7 @@ const (
 	TraitUnused
 	TooWideReturnType
 	UnnecessaryNullsafe
+	IncompleteTypeArguments
 	numCodes
 )
 
@@ -207,6 +208,7 @@ const (
 	codeTraitUnused                            = "trait-unused"
 	codeTooWideReturnType                      = "too-wide-return-type"
 	codeUnnecessaryNullsafe                    = "unnecessary-nullsafe"
+	codeIncompleteTypeArguments                = "incomplete-type-arguments"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -301,6 +303,7 @@ const (
 	psalmTraitUnused                            = "UnusedClass"
 	psalmTooWideReturnType                      = "LessSpecificReturnType"
 	psalmUnnecessaryNullsafe                    = "RedundantCondition"
+	psalmIncompleteTypeArguments                = "MissingTemplateParam"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -394,6 +397,7 @@ const (
 	msgTraitUnused                   = "trait %s is used by no analysed class, so its methods are not analysed"
 	msgTooWideReturnType             = "%s never returns %s, so it can be removed from the return type"
 	msgUnnecessaryNullsafe           = "?-> on %s is unnecessary: use -> instead"
+	msgIncompleteTypeArguments       = "%s in the @%s tag does not give all template types of %s: %s"
 )
 
 type shape uint8
@@ -514,6 +518,7 @@ var codeTable = [MaxCodes]codeInfo{
 	TraitUnused:                            {codeTraitUnused, psalmTraitUnused, 4, shapeName, msgTraitUnused},
 	TooWideReturnType:                      {codeTooWideReturnType, psalmTooWideReturnType, 4, shapeFormatted, msgTooWideReturnType},
 	UnnecessaryNullsafe:                    {codeUnnecessaryNullsafe, psalmUnnecessaryNullsafe, 4, shapeName, msgUnnecessaryNullsafe},
+	IncompleteTypeArguments:                {codeIncompleteTypeArguments, psalmIncompleteTypeArguments, 2, shapeFormatted, msgIncompleteTypeArguments},
 }
 
 const (

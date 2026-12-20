@@ -84,6 +84,7 @@ precision invalid-no-discard                      0 / 0       100.0%
 precision trait-unused                            0 / 0       100.0%
 precision too-wide-return-type                    0 / 0       100.0%
 precision unnecessary-nullsafe                    0 / 0       100.0%
+precision incomplete-type-arguments               0 / 0       100.0%
 precision all                                    12 / 12      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -221,6 +222,7 @@ recall    attribute.target                        0 / 0       100.0%
 recall    trait.unused                            0 / 0       100.0%
 recall    return.unusedType                       0 / 0       100.0%
 recall    nullsafe.neverNull                      0 / 0       100.0%
+recall    generics.lessTypes                      0 / 0       100.0%
 recall    all                                    12 / 12      100.0%
 
 
