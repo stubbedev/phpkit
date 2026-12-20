@@ -2016,12 +2016,12 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 390:5 scope $values: list<int>, $walk: static-closure(list<int> $items, string $prefix): void
 403:9 $this => $this(Inspect\Language\Storage)
 403:9 $this->seen => SplObjectStorage<stdClass, int>|null
-403:23 new \SplObjectStorage() => SplObjectStorage
-403:9 $this->seen = new \SplObjectStorage() => SplObjectStorage
+403:23 new \SplObjectStorage() => SplObjectStorage<stdClass, int>
+403:9 $this->seen = new \SplObjectStorage() => SplObjectStorage<stdClass, int>
 403:9 scope $this: $this(Inspect\Language\Storage)
 404:9 self::$shared => SplObjectStorage<stdClass, string>
-404:25 new \SplObjectStorage() => SplObjectStorage
-404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage
+404:25 new \SplObjectStorage() => SplObjectStorage<stdClass, string>
+404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage<stdClass, string>
 404:9 scope $this: $this(Inspect\Language\Storage)
 410:13 $data => mixed
 410:22 '' => ''

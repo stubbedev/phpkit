@@ -1536,8 +1536,8 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
 	if !resolved && !property.IsNil() {
-		if t := a.check.Intersect(a.arena, property, object); t.Kind() != types.KindNever {
-			return t
+		if t := a.check.Intersect(a.arena, property, a.arena.Named(k.Name(), late)); t.Kind() != types.KindNever {
+			return a.declaredInstance(k, late, t)
 		}
 	}
 	mark := len(a.typeBuf)
@@ -1552,6 +1552,13 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) declaredInstance(k codex.Class, late types.Late, declared types.Type) types.Type {
+	if declared.Kind() != types.KindNamed || !strings.EqualFold(declared.Class(), k.Name()) {
+		return declared
+	}
+	return a.instanceOf(k, late, slices.Collect(declared.Elems())...)
 }
 
 func (a *Analyzer) instanceOf(k codex.Class, late types.Late, args ...types.Type) types.Type {
