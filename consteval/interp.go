@@ -2,7 +2,6 @@ package consteval
 
 import (
 	"math/big"
-	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -187,7 +186,7 @@ func (in *Interpreter) interpolated(s ast.InterpolatedString) Value {
 func (in *Interpreter) magic(m ast.MagicConst) Value {
 	switch m.Token() {
 	case token.DirConst:
-		return StringValue(filepath.Dir(in.opts.File))
+		return StringValue(dirnameText(in.opts.File))
 	case token.FileConst:
 		return StringValue(in.opts.File)
 	case token.NamespaceConst:
