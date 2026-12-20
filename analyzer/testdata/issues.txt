@@ -201,6 +201,14 @@ throwpoints.php:62:14 dead-catch LogicException is caught, but the try block nev
 throwpoints.php:81:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 throwpoints.php:93:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 throwpoints.php:99:1 too-wide-throws-type App\ThrowPoints\flag never throws UnhandledMatchError, so it can be removed from the @throws tag
+throwpoints.php:112:14 dead-catch JsonException is caught, but the try block never throws it
+throwpoints.php:121:14 dead-catch JsonException is caught, but the try block never throws it
+throwpoints.php:130:14 dead-catch ArithmeticError is caught, but the try block never throws it
+throwpoints.php:139:14 dead-catch Exception is caught, but the try block never throws it
+throwpoints.php:152:14 dead-catch ValueError is caught, but the try block never throws it
+throwpoints.php:161:14 dead-catch ValueError is caught, but the try block never throws it
+throwpoints.php:170:14 dead-catch AssertionError is caught, but the try block never throws it
+throwpoints.php:178:1 too-wide-throws-type App\ThrowPoints\encoded never throws JsonException, so it can be removed from the @throws tag
 unknown.php:7:5 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist

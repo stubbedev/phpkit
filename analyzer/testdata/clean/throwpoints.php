@@ -69,3 +69,58 @@ function name(string $value): string
         'b' => 'second',
     };
 }
+
+/** @return array<string, mixed> */
+function decoded(string $json): array
+{
+    try {
+        $decoded = json_decode($json, true, 512, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
+    } catch (\JsonException $e) {
+        return [];
+    }
+    return is_array($decoded) ? $decoded : [];
+}
+
+function encodedWith(int $flags): string
+{
+    try {
+        return (string) json_encode([], $flags);
+    } catch (\JsonException $e) {
+        return '';
+    }
+}
+
+function quotient(int $value, int $divisor): int
+{
+    try {
+        return intdiv($value, $divisor);
+    } catch (\DivisionByZeroError $e) {
+        return 0;
+    }
+}
+
+function caller(): string|false
+{
+    try {
+        return get_called_class();
+    } catch (\Error $e) {
+        return '';
+    }
+}
+
+function warn(string $message): void
+{
+    try {
+        trigger_error($message);
+    } catch (\RuntimeException $e) {
+    }
+}
+
+function restore(string $data): mixed
+{
+    try {
+        return unserialize($data);
+    } catch (\TypeError $e) {
+        return null;
+    }
+}

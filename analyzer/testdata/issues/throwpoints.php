@@ -103,3 +103,79 @@ function flag(bool $value): int
         false => 0,
     };
 }
+
+/** @param array<string, int> $value */
+function encode(array $value): string
+{
+    try {
+        return (string) json_encode($value, JSON_PRETTY_PRINT);
+    } catch (\JsonException $e) {
+        return '';
+    }
+}
+
+function decode(string $json): mixed
+{
+    try {
+        return json_decode($json, true, 512, JSON_BIGINT_AS_STRING);
+    } catch (\JsonException $e) {
+        return null;
+    }
+}
+
+function halves(int $value): int
+{
+    try {
+        return intdiv($value, 2);
+    } catch (\ArithmeticError $e) {
+        return 0;
+    }
+}
+
+function now(): int
+{
+    try {
+        return time();
+    } catch (\Exception $e) {
+        return 0;
+    }
+}
+
+/**
+ * @param list<int> $values
+ * @return list<list<int>>
+ */
+function pairs(array $values): array
+{
+    try {
+        return array_chunk($values, 2);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}
+
+function newer(string $left, string $right): bool
+{
+    try {
+        return version_compare($left, $right, '>=');
+    } catch (\ValueError $e) {
+        return false;
+    }
+}
+
+function checked(bool $value): void
+{
+    try {
+        assert($value);
+    } catch (\AssertionError $e) {
+    }
+}
+
+/**
+ * @param array<string, int> $value
+ * @throws \JsonException
+ */
+function encoded(array $value): string|false
+{
+    return json_encode($value);
+}

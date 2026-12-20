@@ -1087,6 +1087,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	outer := a.silence(a.silencedArguments(fn.Name()))
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
+	a.calledThrows(c.Expr(), d, args)
 	defer a.dropArguments(args)
 	a.impure(fn, args, c.Span())
 	a.unusedResult(c.Expr(), d, args)
@@ -1439,6 +1440,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	d := a.methodDeclared(object, name, m.Span())
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
+	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
 	a.unusedResult(m.Expr(), d, args)
 	if m.Args().RestPlaceholder() {
@@ -1850,6 +1852,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	look, found := d.look, d.ok
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
+	a.calledThrows(c.Expr(), d, args)
 	defer a.dropArguments(args)
 	a.unusedResult(c.Expr(), d, args)
 	if !found {

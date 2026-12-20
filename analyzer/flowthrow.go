@@ -102,13 +102,21 @@ func (a *Analyzer) declaredThrows(m codex.Member) {
 	}
 }
 
-func (a *Analyzer) calledThrows(e ast.Expr, d declared) {
-	a.flow.noted = append(a.flow.noted, e.ID())
-	if a.cb.Builtin(d.member.File()) || a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member) {
-		a.throwsAnything()
+func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
+	if !d.ok {
 		return
 	}
-	a.declaredThrows(d.member)
+	a.flow.noted = append(a.flow.noted, e.ID())
+	switch {
+	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
+		a.throwsAnything()
+	case !a.cb.Builtin(d.member.File()):
+		a.declaredThrows(d.member)
+	case d.kind == FunctionCall:
+		a.builtinFunctionThrows(d.member, args)
+	default:
+		a.throwsAnything()
+	}
 }
 
 func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Member) {
