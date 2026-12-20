@@ -1,3 +1,5 @@
+<img src=".github/logo.svg" alt="phpkit" width="200">
+
 # phpkit
 
 A Go library that reads and understands PHP without running it: lexer,
