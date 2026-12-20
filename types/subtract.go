@@ -91,7 +91,7 @@ func pendingBit(at int) uint64 {
 }
 
 func enumCases(dst *Arena, x, remove Type, cases Cases) (Type, bool) {
-	if x.Kind() != KindNamed || x.Late() != Exact || x.Len() > 0 {
+	if x.Kind() != KindNamed || x.Len() > 0 {
 		return Type{}, false
 	}
 	for at := range remove.NumAtoms() {
