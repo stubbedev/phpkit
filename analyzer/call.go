@@ -401,7 +401,8 @@ func (a *Analyzer) reference(v ast.Variable, name string, s *scope) types.Type {
 	if i >= 0 && !s.vars[i].maybe {
 		return a.expr(v.Expr(), s)
 	}
-	if i < 0 {
+	undefined := i < 0
+	if undefined {
 		s.set(name, a.arena.Mixed(types.MixedAny))
 		i = s.find(name)
 	}
@@ -409,6 +410,9 @@ func (a *Analyzer) reference(v ast.Variable, name string, s *scope) types.Type {
 	t := s.vars[i].typ
 	if a.rec != nil {
 		a.rec.expr(v.Expr(), t)
+	}
+	if undefined {
+		return types.Type{}
 	}
 	return t
 }

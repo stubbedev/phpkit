@@ -41,3 +41,18 @@ final class Names
         return array_shift($values);
     }
 }
+
+final class Globbing
+{
+    /** @param array<string>|null $resource */
+    public function glob(string $pattern, ?array &$resource = null): string
+    {
+        $resource = [$pattern];
+        return $pattern;
+    }
+
+    public function load(string $pattern): string
+    {
+        return $this->glob($pattern, $globbed);
+    }
+}
