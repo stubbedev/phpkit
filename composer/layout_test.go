@@ -1,11 +1,14 @@
 package composer_test
 
 import (
+	"io/fs"
 	"path/filepath"
+	"slices"
 	"testing"
 	"testing/fstest"
 
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -14,7 +17,37 @@ const (
 	globalLayoutCases   = "layout_global.txt"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
+	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
+	errOpened           = "%s: Load opened %q, inputs %q"
+	errInputsSource     = "%s: source %s with every input present"
 )
+
+type layoutCase struct {
+	envCase
+	fsys fstest.MapFS
+}
+
+func manifestLayouts(t *testing.T) []layoutCase {
+	t.Helper()
+	var out []layoutCase
+	for _, c := range envCases(t, manifestLayoutCases, 4) {
+		out = append(out, layoutCase{c, fstest.MapFS{c.fields[1]: file(emptyJSON)}})
+	}
+	return out
+}
+
+func globalLayouts(t *testing.T) []layoutCase {
+	t.Helper()
+	var out []layoutCase
+	for _, c := range envCases(t, globalLayoutCases, 4) {
+		fsys := fstest.MapFS{composer.ManifestFile: file(c.fields[1])}
+		if config := c.fields[2]; config != token.TextNone {
+			fsys[c.fields[3]] = file(config)
+		}
+		out = append(out, layoutCase{c, fsys})
+	}
+	return out
+}
 
 func locate(t *testing.T, fsys fstest.MapFS, env map[string]string) composer.Layout {
 	t.Helper()
@@ -26,9 +59,9 @@ func locate(t *testing.T, fsys fstest.MapFS, env map[string]string) composer.Lay
 }
 
 func TestLayoutManifest(t *testing.T) {
-	for _, c := range envCases(t, manifestLayoutCases, 4) {
-		name, at, manifest, lock := c.fields[0], c.fields[1], abs(c.fields[2]), abs(c.fields[3])
-		layout := locate(t, fstest.MapFS{at: file(emptyJSON)}, c.env)
+	for _, c := range manifestLayouts(t) {
+		name, manifest, lock := c.fields[0], abs(c.fields[2]), abs(c.fields[3])
+		layout := locate(t, c.fsys, c.env)
 		if layout.Manifest != manifest || layout.Lock() != lock || layout.Dir != filepath.Dir(manifest) {
 			t.Errorf(errManifestLayout, name, layout.Manifest, layout.Lock(), layout.Dir)
 		}
@@ -36,14 +69,63 @@ func TestLayoutManifest(t *testing.T) {
 }
 
 func TestLayoutGlobalConfig(t *testing.T) {
-	for _, c := range envCases(t, globalLayoutCases, 4) {
-		name, manifest, config, global := c.fields[0], c.fields[1], c.fields[2], c.fields[3]
-		fsys := fstest.MapFS{composer.ManifestFile: file(manifest)}
-		if config != token.TextNone {
-			fsys[global] = file(config)
+	for _, c := range globalLayouts(t) {
+		name, global := c.fields[0], abs(c.fields[3])
+		if got := locate(t, c.fsys, c.env).GlobalConfig; got != global {
+			t.Errorf(errGlobalLayout, name, got, global)
 		}
-		if got := locate(t, fsys, c.env).GlobalConfig; got != abs(global) {
-			t.Errorf(errGlobalLayout, name, got, abs(global))
+	}
+}
+
+type recordingFS struct {
+	fsys   fs.FS
+	opened []string
+}
+
+func (r *recordingFS) Open(name string) (fs.File, error) {
+	r.opened = append(r.opened, hostfs.Abs(name))
+	return r.fsys.Open(name)
+}
+
+func loadRecorded(t *testing.T, name string, files fstest.MapFS, env map[string]string, layout composer.Layout) (*composer.Autoload, []string) {
+	t.Helper()
+	rec := &recordingFS{fsys: files}
+	a, err := composer.Load(composer.Host{FS: rec, LookupEnv: lookupEnv(env)}, projectDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Layout() != layout {
+		t.Errorf(errLoadLayout, name, a.Layout(), layout)
+	}
+	return a, rec.opened
+}
+
+func TestInputs(t *testing.T) {
+	for _, c := range slices.Concat(manifestLayouts(t), globalLayouts(t)) {
+		checkInputs(t, c.fields[0], c.fsys, c.env)
+	}
+}
+
+func checkInputs(t *testing.T, name string, fsys fstest.MapFS, env map[string]string) {
+	t.Helper()
+	layout := locate(t, fsys, env)
+	inputs := layout.Inputs()
+	files := hostFiles(fsys)
+	if _, opened := loadRecorded(t, name, files, env, layout); len(opened) == 0 || len(opened) > len(inputs) || !slices.Equal(opened, inputs[:len(opened)]) {
+		t.Errorf(errOpened, name, opened, inputs)
+	}
+	emptyMap := file(fixture(t, emptyMapFixture))
+	maps := filepath.Join(layout.VendorDir, composer.GeneratedDir)
+	for _, p := range inputs {
+		if filepath.Dir(p) == maps {
+			files[hostfs.Name(p)] = emptyMap
 		}
+	}
+	a, opened := loadRecorded(t, name, files, env, layout)
+	if !slices.Equal(opened, inputs) {
+		t.Errorf(errOpened, name, opened, inputs)
+	}
+	if a.Source() != composer.Generated {
+		t.Errorf(errInputsSource, name, a.Source())
 	}
 }

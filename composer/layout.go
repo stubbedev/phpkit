@@ -33,6 +33,15 @@ type Layout struct {
 	VendorDir    string
 	Manifest     string
 	GlobalConfig string
+	homeProbes   homeProbes
+}
+
+type homeProbes [numHomeProbes]string
+
+type homeLookup struct {
+	dir    string
+	found  bool
+	probes homeProbes
 }
 
 func (l Layout) Lock() string {
@@ -40,6 +49,24 @@ func (l Layout) Lock() string {
 		return base + lockExtension
 	}
 	return l.Manifest + lockExtension
+}
+
+func (l Layout) Inputs() []string {
+	inputs := make([]string, 0, 2+numHomeProbes+int(numGenerated))
+	inputs = append(inputs, l.Manifest)
+	for _, probe := range l.homeProbes {
+		if probe != token.TextNone {
+			inputs = append(inputs, probe)
+		}
+	}
+	if l.GlobalConfig != token.TextNone {
+		inputs = append(inputs, l.GlobalConfig)
+	}
+	maps := mapsDir(l.VendorDir)
+	for f := range numGenerated {
+		inputs = append(inputs, f.in(maps))
+	}
+	return inputs
 }
 
 func Locate(host Host, dir string) (Layout, error) {
@@ -51,7 +78,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if !filepath.IsAbs(dir) {
 		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
 	}
-	l := locator{host, filepath.Clean(dir)}
+	l := &locator{host: host, dir: filepath.Clean(dir)}
 	name := filepath.Join(l.dir, defaultManifest)
 	if v, ok := l.env(manifestEnv); ok {
 		name = l.expand(v, l.dir)
@@ -65,27 +92,37 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, m, err
 	}
-	return Layout{Dir: root, VendorDir: l.setting(vendor, root), Manifest: name, GlobalConfig: global}, m, nil
+	vendorDir := l.setting(vendor, root)
+	return Layout{Dir: root, VendorDir: vendorDir, Manifest: name, GlobalConfig: global, homeProbes: l.homeLookup.probes}, m, nil
 }
 
 type locator struct {
-	host Host
-	dir  string
+	host         Host
+	dir          string
+	homeResolved bool
+	homeLookup   homeLookup
 }
 
-func (l locator) env(name string) (string, bool) {
+func (l *locator) env(name string) (string, bool) {
 	v, ok := l.host.LookupEnv(name)
 	return v, ok && v != token.TextNone
 }
 
-func (l locator) home() (string, bool) {
+func (l *locator) home() (string, bool) {
+	if !l.homeResolved {
+		l.homeLookup, l.homeResolved = l.lookupHome(), true
+	}
+	return l.homeLookup.dir, l.homeLookup.found
+}
+
+func (l *locator) lookupHome() homeLookup {
 	if v, ok := l.env(homeEnv); ok {
-		return l.expand(v, l.dir), true
+		return homeLookup{dir: l.expand(v, l.dir), found: true}
 	}
 	return l.defaultHome()
 }
 
-func (l locator) expand(p, base string) string {
+func (l *locator) expand(p, base string) string {
 	if rest, ok := strings.CutPrefix(p, userHome); ok && rest != token.TextNone && isSeparator(rest[0]) {
 		if user, ok := l.userDir(); ok {
 			p = user + rest
@@ -98,7 +135,7 @@ func (l locator) expand(p, base string) string {
 
 func isSeparator(c byte) bool { return c == token.CharSlash || c == token.CharBackslash }
 
-func (l locator) setting(p, base string) string {
+func (l *locator) setting(p, base string) string {
 	if strings.Contains(p, homePlaceholder) {
 		if home, ok := l.home(); ok {
 			p = strings.ReplaceAll(p, homePlaceholder, home)
@@ -107,7 +144,7 @@ func (l locator) setting(p, base string) string {
 	return l.expand(p, base)
 }
 
-func (l locator) vendorDir(m manifest) (vendor, global string, err error) {
+func (l *locator) vendorDir(m manifest) (vendor, global string, err error) {
 	if v, ok := l.env(vendorDirEnv); ok {
 		return v, token.TextNone, nil
 	}

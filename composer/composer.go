@@ -79,7 +79,7 @@ func Load(host Host, dir string) (*Autoload, error) {
 		return nil, err
 	}
 	a := &Autoload{layout: layout, extra: m.Extra, psr4At: map[string]int{}, classMap: map[string]string{}}
-	switch err := a.readGenerated(host.FS, filepath.Join(layout.VendorDir, generatedDir)); {
+	switch err := a.readGenerated(host.FS, mapsDir(layout.VendorDir)); {
 	case errors.Is(err, errNotGenerated):
 		a.source = Manifest
 		a.addManifest(layout.Dir, m)

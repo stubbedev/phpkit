@@ -1,25 +1,22 @@
 package composer
 
-import (
-	"path/filepath"
-
-	"github.com/stubbedev/phpkit/token"
-)
+import "path/filepath"
 
 const (
 	userProfileEnv = "USERPROFILE"
 	appDataEnv     = "APPDATA"
 	appDataHomeDir = "Composer"
+	numHomeProbes  = 0
 )
 
-func (l locator) userDir() (string, bool) {
+func (l *locator) userDir() (string, bool) {
 	if v, ok := l.env(userHomeEnv); ok {
 		return v, true
 	}
 	return l.env(userProfileEnv)
 }
 
-func (l locator) envValue(name string) string {
+func (l *locator) envValue(name string) string {
 	if name == userHomeEnv {
 		v, _ := l.userDir()
 		return v
@@ -28,10 +25,10 @@ func (l locator) envValue(name string) string {
 	return v
 }
 
-func (l locator) defaultHome() (string, bool) {
+func (l *locator) defaultHome() homeLookup {
 	appData, ok := l.env(appDataEnv)
 	if !ok {
-		return token.TextNone, false
+		return homeLookup{}
 	}
-	return filepath.Join(appData, appDataHomeDir), true
+	return homeLookup{dir: filepath.Join(appData, appDataHomeDir), found: true}
 }

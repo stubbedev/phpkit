@@ -27,6 +27,31 @@ const (
 	authoritativeMethod = "setClassMapAuthoritative"
 )
 
+type generatedFile uint8
+
+const (
+	psr4Generated generatedFile = iota
+	psr0Generated
+	classMapGenerated
+	filesGenerated
+	includePathsGenerated
+	realGenerated
+	numGenerated
+)
+
+var generatedFiles = [numGenerated]string{
+	psr4Generated:         psr4File,
+	psr0Generated:         psr0File,
+	classMapGenerated:     classMapFile,
+	filesGenerated:        filesFile,
+	includePathsGenerated: includePathsFile,
+	realGenerated:         realFile,
+}
+
+func (f generatedFile) in(dir string) string { return filepath.Join(dir, generatedFiles[f]) }
+
+func mapsDir(vendorDir string) string { return filepath.Join(vendorDir, generatedDir) }
+
 var pharParts = [...]consteval.PartKind{consteval.PartText, consteval.PartDir, consteval.PartText}
 
 type generated struct {
@@ -36,21 +61,21 @@ type generated struct {
 
 func (a *Autoload) readGenerated(fsys fs.FS, dir string) error {
 	g := generated{fsys, dir}
-	psr4, err := g.array(psr4File)
+	psr4, err := g.array(psr4Generated)
 	if errors.Is(err, fs.ErrNotExist) {
 		return errNotGenerated
 	}
 	if err != nil {
 		return err
 	}
-	if err := g.prefixes(psr4File, psr4, a.addPSR4); err != nil {
+	if err := g.prefixes(psr4Generated, psr4, a.addPSR4); err != nil {
 		return err
 	}
-	psr0, err := g.array(psr0File)
+	psr0, err := g.array(psr0Generated)
 	if err != nil {
 		return err
 	}
-	if err := g.prefixes(psr0File, psr0, a.addPSR0); err != nil {
+	if err := g.prefixes(psr0Generated, psr0, a.addPSR0); err != nil {
 		return err
 	}
 	if err := g.classMap(a); err != nil {
@@ -66,8 +91,8 @@ func (a *Autoload) readGenerated(fsys fs.FS, dir string) error {
 	return err
 }
 
-func (g generated) read(file string) (string, error) {
-	name := filepath.Join(g.dir, file)
+func (g generated) read(file generatedFile) (string, error) {
+	name := file.in(g.dir)
 	src, err := hostfs.ReadString(g.fsys, name)
 	if err != nil {
 		return token.TextNone, hostfs.ReadError(name, err)
@@ -75,17 +100,17 @@ func (g generated) read(file string) (string, error) {
 	return src, nil
 }
 
-func (g generated) evaluate(file, src string, read func(tree *ast.File, table *names.Table) error) error {
+func (g generated) evaluate(file generatedFile, src string, read func(tree *ast.File, table *names.Table) error) error {
 	var readErr error
 	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
 		readErr = read(tree, names.Resolve(tree, src))
 	}); err != nil {
-		return parser.FileError(filepath.Join(g.dir, file), err)
+		return parser.FileError(file.in(g.dir), err)
 	}
 	return readErr
 }
 
-func (g generated) array(file string) (consteval.Value, error) {
+func (g generated) array(file generatedFile) (consteval.Value, error) {
 	src, err := g.read(file)
 	if err != nil {
 		return consteval.Value{}, err
@@ -93,12 +118,12 @@ func (g generated) array(file string) (consteval.Value, error) {
 	return g.returnedArray(file, src)
 }
 
-func (g generated) returnedArray(file, src string) (consteval.Value, error) {
+func (g generated) returnedArray(file generatedFile, src string) (consteval.Value, error) {
 	var v consteval.Value
 	err := g.evaluate(file, src, func(tree *ast.File, table *names.Table) error {
 		var ok bool
 		if v, ok = consteval.Returned(tree, src, table); !ok || v.Kind() != consteval.Array {
-			return fmt.Errorf(errNotMap, filepath.Join(g.dir, file), ErrFormat)
+			return fmt.Errorf(errNotMap, file.in(g.dir), ErrFormat)
 		}
 		return nil
 	})
@@ -115,12 +140,12 @@ func (g generated) path(v consteval.Value) (string, bool) {
 	return token.TextNone, false
 }
 
-func (g generated) badEntry(file string, key consteval.Value) error {
+func (g generated) badEntry(file generatedFile, key consteval.Value) error {
 	k, _ := key.Text()
-	return fmt.Errorf(errEntry, filepath.Join(g.dir, file), k, ErrFormat)
+	return fmt.Errorf(errEntry, file.in(g.dir), k, ErrFormat)
 }
 
-func (g generated) prefixes(file string, m consteval.Value, add func(prefix string, dirs []string)) error {
+func (g generated) prefixes(file generatedFile, m consteval.Value, add func(prefix string, dirs []string)) error {
 	for _, item := range m.Items() {
 		prefix, ok := item.Key.Text()
 		if !ok || item.Value.Kind() != consteval.Array {
@@ -156,7 +181,7 @@ func (g generated) file(v consteval.Value) (string, bool) {
 }
 
 func (g generated) classMap(a *Autoload) error {
-	src, err := g.read(classMapFile)
+	src, err := g.read(classMapGenerated)
 	if err != nil {
 		return err
 	}
@@ -164,7 +189,7 @@ func (g generated) classMap(a *Autoload) error {
 		a.classTable = t
 		return nil
 	}
-	m, err := g.returnedArray(classMapFile, src)
+	m, err := g.returnedArray(classMapGenerated, src)
 	if err != nil {
 		return err
 	}
@@ -174,7 +199,7 @@ func (g generated) classMap(a *Autoload) error {
 		class, ok := item.Key.Text()
 		file, isFile := g.file(item.Value)
 		if !ok || !isFile {
-			return g.badEntry(classMapFile, item.Key)
+			return g.badEntry(classMapGenerated, item.Key)
 		}
 		a.mapClass(class, file)
 	}
@@ -186,7 +211,7 @@ func (g generated) classTable(src string) (classTable, bool) {
 	if start < 0 {
 		return classTable{}, false
 	}
-	header, err := g.returnedArray(classMapFile, src[:start+len(token.TextNewline)]+dirsReturn)
+	header, err := g.returnedArray(classMapGenerated, src[:start+len(token.TextNewline)]+dirsReturn)
 	items := header.Items()
 	if err != nil || len(items) != int(absoluteBase) {
 		return classTable{}, false
@@ -203,14 +228,14 @@ func (g generated) classTable(src string) (classTable, bool) {
 }
 
 func (g generated) files(a *Autoload) error {
-	m, err := g.array(filesFile)
+	m, err := g.array(filesGenerated)
 	if err != nil {
 		return err
 	}
 	for _, item := range m.Items() {
 		file, ok := g.file(item.Value)
 		if !ok {
-			return g.badEntry(filesFile, item.Key)
+			return g.badEntry(filesGenerated, item.Key)
 		}
 		a.files = append(a.files, file)
 	}
@@ -218,7 +243,7 @@ func (g generated) files(a *Autoload) error {
 }
 
 func (g generated) includePaths(a *Autoload) error {
-	m, err := g.array(includePathsFile)
+	m, err := g.array(includePathsGenerated)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -228,7 +253,7 @@ func (g generated) includePaths(a *Autoload) error {
 	for _, item := range m.Items() {
 		dir, ok := g.path(item.Value)
 		if !ok {
-			return g.badEntry(includePathsFile, item.Key)
+			return g.badEntry(includePathsGenerated, item.Key)
 		}
 		a.includePaths = append(a.includePaths, dir)
 	}
@@ -236,12 +261,12 @@ func (g generated) includePaths(a *Autoload) error {
 }
 
 func (g generated) authoritative() (bool, error) {
-	src, err := g.read(realFile)
+	src, err := g.read(realGenerated)
 	if err != nil {
 		return false, err
 	}
 	found := false
-	err = g.evaluate(realFile, src, func(tree *ast.File, table *names.Table) error {
+	err = g.evaluate(realGenerated, src, func(tree *ast.File, table *names.Table) error {
 		e := consteval.New(src, table)
 		ast.Walk(tree.Program(), func(n ast.Node) bool {
 			call, ok := ast.As[ast.MethodCall](n)

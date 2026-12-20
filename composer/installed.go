@@ -43,7 +43,7 @@ func (p *installed) UnmarshalJSON(data []byte) error {
 }
 
 func Installed(fsys fs.FS, vendorDir string) ([]Package, error) {
-	dir := filepath.Join(vendorDir, generatedDir)
+	dir := mapsDir(vendorDir)
 	name := filepath.Join(dir, installedFile)
 	data, err := hostfs.ReadFile(fsys, name)
 	if err != nil {

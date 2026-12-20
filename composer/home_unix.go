@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -14,28 +13,32 @@ const (
 	xdgConfigDir   = ".config"
 	xdgComposerDir = "composer"
 	legacyHomeDir  = ".composer"
+	numHomeProbes  = 2
 )
 
-func (l locator) userDir() (string, bool) { return l.env(userHomeEnv) }
+func (l *locator) userDir() (string, bool) { return l.env(userHomeEnv) }
 
-func (l locator) envValue(name string) string {
+func (l *locator) envValue(name string) string {
 	v, _ := l.env(name)
 	return v
 }
 
-func (l locator) defaultHome() (string, bool) {
+func (l *locator) defaultHome() homeLookup {
+	var h homeLookup
 	user, ok := l.userDir()
 	if !ok {
-		return token.TextNone, false
+		return h
 	}
 	xdg, ok := l.env(xdgConfigEnv)
 	if !ok {
 		xdg = filepath.Join(user, xdgConfigDir)
 	}
-	for _, dir := range []string{filepath.Join(xdg, xdgComposerDir), filepath.Join(user, legacyHomeDir)} {
+	for i, dir := range (homeProbes{filepath.Join(xdg, xdgComposerDir), filepath.Join(user, legacyHomeDir)}) {
+		h.probes[i] = dir
 		if hostfs.IsDir(l.host.FS, dir) {
-			return dir, true
+			h.dir, h.found = dir, true
+			return h
 		}
 	}
-	return token.TextNone, false
+	return h
 }
