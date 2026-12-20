@@ -1,0 +1,22 @@
+# Error ("" or package) Locate and Load fail with, then composer.json. Composer's RootPackageLoader rejects a root
+# package name or link target that ValidatingArrayLoader::hasPackageNamingError() flags, and a root package that
+# requires itself.
+"" `{"name": "vendor/package"}`
+"" `{"name": "vendor/console"}`
+"" `{"name": "vendor/package.jsonx"}`
+package `{"name": "vendor/package\n"}`
+package `{"name": "con/package"}`
+package `{"name": "vendor/aux"}`
+package `{"name": "vendor/package.json"}`
+package `{"name": "a/b", "require": {"a/b": "*"}}`
+package `{"name": "a/b", "require-dev": {"A/B": "*"}}`
+"" `{"name": "a/b", "conflict": {"a/b": "*"}, "replace": {"a/c": "*"}, "provide": {"a/d": "*"}}`
+package `{"require": {"__root__": "*"}}`
+"" `{"require": {"php": ">=8.1", "ext-json": "*", "lib-pcre": "*", "composer-plugin-api": "^2", "PHP-64bit": "*", "monolog/monolog": "^3"}}`
+package `{"require": {"monolog": "*"}}`
+package `{"require": {"Monolog/Monolog": "*"}}`
+package `{"replace": {"symfony/polyfill.json": "*"}}`
+package `{"provide": {"nul/x": "*"}}`
+package `{"require-dev": {"a/b\n": "*"}}`
+package `{"conflict": {"ext-": "*"}}`
+package `{"require": {"a/b-": "*"}}`

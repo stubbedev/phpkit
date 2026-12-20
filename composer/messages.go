@@ -10,6 +10,7 @@ var (
 	ErrEnvironment    = errors.New(msgEnvironment)
 	ErrSchema         = errors.New(msgSchema)
 	ErrConfigSource   = errors.New(msgConfigSource)
+	ErrRootPackage    = errors.New(msgRootPackage)
 	errNotGenerated   = errors.New(msgNotGenerated)
 	errNotPHPArray    = errors.New(msgNotPHPArray)
 	errMissingField   = errors.New(msgMissingField)
@@ -19,19 +20,25 @@ var (
 )
 
 const (
-	msgFormat         = "not in the form Composer writes"
-	msgNotGenerated   = "no generated autoload maps"
-	msgRule           = "not a rule Composer's ClassLoader accepts"
-	msgManifestDir    = "a directory where Composer needs a composer.json"
-	msgSetting        = "not a config setting phpkit evaluates as Composer does"
-	msgEnvironment    = "an environment Composer refuses to run in"
-	msgSchema         = "a composer.json that does not match Composer's JSON schema"
-	msgConfigSource   = "a config file Composer cannot merge"
-	msgNotPHPArray    = "not a JSON object or array"
-	msgMissingField   = "no such field"
-	msgNotCertificate = "no certificate OpenSSL can parse"
-	msgNotDirectory   = "not a directory"
-	msgNotReadable    = "not a readable file"
+	msgFormat       = "not in the form Composer writes"
+	msgNotGenerated = "no generated autoload maps"
+	msgRule         = "not a rule Composer's ClassLoader accepts"
+	msgManifestDir  = "a directory where Composer needs a composer.json"
+	msgSetting      = "not a config setting phpkit evaluates as Composer does"
+	msgEnvironment  = "an environment Composer refuses to run in"
+	msgSchema       = "a composer.json that does not match Composer's JSON schema"
+	msgConfigSource = "a config file Composer cannot merge"
+	msgRootPackage  = "a composer.json whose root package Composer refuses to load"
+
+	msgPackageNameForm     = "not a vendor name, a slash and a package name, each of words separated by -, . or _"
+	msgPackageNameReserved = "reserved"
+	msgPackageNameJSON     = "ending in .json"
+	msgPackageNameUpper    = "not lower case"
+	msgNotPHPArray         = "not a JSON object or array"
+	msgMissingField        = "no such field"
+	msgNotCertificate      = "no certificate OpenSSL can parse"
+	msgNotDirectory        = "not a directory"
+	msgNotReadable         = "not a readable file"
 )
 
 const (
@@ -58,6 +65,10 @@ const (
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"
 	errResolving       = "resolving %s: %w"
+	errPackageName     = "package name %q is %s"
+	errRootName        = "root package name: %w: %w"
+	errSelfRequire     = "root package %s requires itself in %s: %w"
+	errLinkName        = "%s: %w: %w"
 	errCAFile          = "config setting %s: %w, which Composer's HTTP downloader refuses: %w"
 	errAuthEntry       = "config setting %s holds %s for %s, which Composer cannot load as credentials: %w"
 	errAuthDomains     = "config setting %s is not an array, which Composer needs to load %s: %w"

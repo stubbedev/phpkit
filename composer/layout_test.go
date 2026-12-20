@@ -24,6 +24,8 @@ const (
 	schemaError         = "schema"
 	settingError        = "setting"
 	environmentError    = "environment"
+	rootPackageError    = "package"
+	rootPackageCases    = "root_packages.txt"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
@@ -167,6 +169,8 @@ func locateError(t *testing.T, name string) error {
 		return composer.ErrConfigSource
 	case schemaError:
 		return composer.ErrSchema
+	case rootPackageError:
+		return composer.ErrRootPackage
 	}
 	t.Fatalf(errUnknownError, name)
 	return nil
@@ -269,5 +273,18 @@ func TestTLS(t *testing.T) {
 			continue
 		}
 		checkInputs(t, name, fsys, c.env)
+	}
+}
+
+func TestRootPackages(t *testing.T) {
+	for _, c := range casefile.Fixed(t, rootPackageCases, 2) {
+		h := host(fstest.MapFS{composer.ManifestFile: file(c[1])}, nil)
+		if c[0] != token.TextNone {
+			checkLocateError(t, c[1], locateError(t, c[0]), h)
+			continue
+		}
+		if _, err := composer.Load(h, projectDir); err != nil {
+			t.Errorf(errLocateFailure, c[1], err, nil)
+		}
 	}
 }

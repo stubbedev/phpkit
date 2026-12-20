@@ -53,6 +53,9 @@ func readManifest(fsys fs.FS, name string) (manifest, error) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		return m, fmt.Errorf(errDecoding, name, err)
 	}
+	if err := checkRootPackage(data); err != nil {
+		return m, fmt.Errorf(errInFile, name, err)
+	}
 	return m, nil
 }
 
