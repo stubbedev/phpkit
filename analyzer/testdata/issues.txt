@@ -195,6 +195,8 @@ throwpoints.php:19:14 dead-catch ArithmeticError is caught, but the try block ne
 throwpoints.php:28:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
 throwpoints.php:37:14 dead-catch Error is caught, but the try block never throws it
 throwpoints.php:43:1 too-wide-throws-type App\ThrowPoints\halve never throws DivisionByZeroError, so it can be removed from the @throws tag
+throwpoints.php:50:19 match-not-exhaustive match on $value does not handle int<min, 0>|int<3, max>
+throwpoints.php:59:24 match-not-exhaustive match on $value does not handle int<min, 0>|int<2, max>
 unknown.php:7:5 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist

@@ -286,6 +286,7 @@ const (
 	TextCountable         = "Countable"
 	TextThrowable         = "Throwable"
 	TextDivisionByZero    = "DivisionByZeroError"
+	TextUnhandledMatch    = "UnhandledMatchError"
 	TextUnitEnum          = "UnitEnum"
 	TextBackedEnum        = "BackedEnum"
 	TextDateTime          = "DateTime"

@@ -436,15 +436,19 @@ func (a *Analyzer) mayThrow(s *scope) {
 }
 
 func (a *Analyzer) throw(span ast.Span, thrown types.Type) {
-	if a.quiet > 0 || !a.enabled.has(MissingThrowsDocblock) || !settled(thrown) {
+	if a.quiet > 0 || !a.enabled.has(MissingThrowsDocblock) || !settled(thrown) || a.catchesAround(thrown) {
 		return
 	}
+	a.flow.thrown = append(a.flow.thrown, throwSite{span: span, typ: thrown})
+}
+
+func (a *Analyzer) catchesAround(thrown types.Type) bool {
 	for _, c := range a.flow.catches[a.flow.base:] {
 		if a.check.Contains(c.caught, thrown) {
-			return
+			return true
 		}
 	}
-	a.flow.thrown = append(a.flow.thrown, throwSite{span: span, typ: thrown})
+	return false
 }
 
 func (a *Analyzer) throwsOf(span ast.Span, m codex.Member) {

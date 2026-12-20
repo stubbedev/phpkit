@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -21,26 +22,56 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 	if !a.reports(codes(MatchNotExhaustive)) {
 		return
 	}
-	remaining, ok := a.evaluatedType(m.Subject(), mark)
-	if !ok || !settled(remaining) {
+	remaining, ok := a.unmatched(m, mark)
+	if !ok || remaining.Kind() == types.KindNever || a.handlesUnmatched() {
 		return
 	}
+	a.report(typed(MatchNotExhaustive, m.Subject().Span(), m.Subject().Span().Text(a.src.Text), remaining))
+}
+
+func (a *Analyzer) handlesUnmatched() bool {
+	unhandled := a.arena.Named(token.TextUnhandledMatch, types.Exact)
+	if a.catchesAround(unhandled) {
+		return true
+	}
+	member, ok := a.current()
+	if !ok {
+		return false
+	}
+	for t := range member.Throws() {
+		if a.check.Contains(a.expand(a.arena.Import(t)), unhandled) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) matchThrows(m ast.Match, mark int) {
+	if remaining, ok := a.unmatched(m, mark); !ok || remaining.Kind() != types.KindNever {
+		a.throwsType(a.arena.Named(token.TextUnhandledMatch, types.Exact), false)
+	}
+}
+
+func (a *Analyzer) unmatched(m ast.Match, mark int) (types.Type, bool) {
 	for _, arm := range m.Arms().All() {
 		if arm.Conds().Len() == 0 {
-			return
+			return a.arena.Never(), true
 		}
+	}
+	remaining, ok := a.evaluatedType(m.Subject(), mark)
+	if !ok || !settled(remaining) {
+		return types.Type{}, false
+	}
+	for _, arm := range m.Arms().All() {
 		for _, cond := range arm.Conds().All() {
 			t, ok := a.evaluatedType(cond, mark)
 			if !ok || !settled(t) {
-				return
+				return types.Type{}, false
 			}
 			if literal(t) {
 				remaining = a.check.Subtract(a.arena, remaining, t, &a.cases)
 			}
 		}
 	}
-	if remaining.Kind() == types.KindNever {
-		return
-	}
-	a.report(typed(MatchNotExhaustive, m.Subject().Span(), m.Subject().Span().Text(a.src.Text), remaining))
+	return remaining, true
 }

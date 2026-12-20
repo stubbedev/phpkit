@@ -44,3 +44,23 @@ function halve(int $value): int|float
 {
     return $value / 2;
 }
+
+function unhandledDigit(int $value): string
+{
+    return match ($value) {
+        1 => 'one',
+        2 => 'two',
+    };
+}
+
+function caughtAround(int $value): string
+{
+    try {
+        $name = match ($value) {
+            1 => 'one',
+        };
+    } catch (\LogicException $e) {
+        $name = 'other';
+    }
+    return $name;
+}
