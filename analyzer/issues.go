@@ -520,7 +520,7 @@ var codeTable = [MaxCodes]codeInfo{
 	AbsentCoalescedOffset:                  {codeAbsentCoalescedOffset, psalmAbsentCoalescedOffset, 1, shapeName, msgAbsentCoalescedOffset},
 	InvalidParamDefault:                    {codeInvalidParamDefault, psalmInvalidParamDefault, 2, shapeArgument, msgInvalidParamDefault},
 	InvalidPropertyDefault:                 {codeInvalidPropertyDefault, psalmInvalidPropertyDefault, 3, shapeArgument, msgInvalidPropertyDefault},
-	UnresolvableTemplate:                   {codeUnresolvableTemplate, psalmUnresolvableTemplate, 5, shapeSubjectName, msgUnresolvableTemplate},
+	UnresolvableTemplate:                   {codeUnresolvableTemplate, psalmUnresolvableTemplate, 6, shapeSubjectName, msgUnresolvableTemplate},
 	TemplateArgumentOutOfBound:             {codeTemplateArgumentOutOfBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentOutOfBound},
 	InvalidArrayOffset:                     {codeInvalidArrayOffset, psalmInvalidArrayOffset, 3, shapeNameType, msgInvalidArrayOffset},
 	PossiblyInvalidArrayOffset:             {codePossiblyInvalidArrayOffset, psalmPossiblyInvalidArrayOffset, 7, shapeNameType, msgPossiblyInvalidArrayOffset},
