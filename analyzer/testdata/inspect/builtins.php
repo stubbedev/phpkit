@@ -411,3 +411,8 @@ function errorCodes(\Exception $exception, \Throwable $throwable, \LogicExceptio
     $tagged = $text->getCode();
     $joined = $either->getCode();
 }
+
+function cached(\Memcached $memcached): void
+{
+    $value = $memcached->get('key');
+}

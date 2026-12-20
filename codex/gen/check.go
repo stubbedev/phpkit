@@ -171,7 +171,7 @@ func (n narrower) narrows(native, doc types.Type) bool {
 		return true
 	}
 	if native.IsNil() {
-		native = n.arena.Mixed(types.MixedAny)
+		return true
 	}
 	return doc.String() != native.String() && n.checker.Contains(native, doc)
 }

@@ -1057,6 +1057,11 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 412:15 $either->getCode() => int
 412:5 $joined = $either->getCode() => int
 412:5 scope $exception: Exception, $throwable: Throwable, $logic: LogicException, $pdo: PDOException, $text: Inspect\TextCoded, $either: Error|UnexpectedValueException, $loose: __benevolent<int|string>, $anyThrowable: __benevolent<int|string>, $integer: int, $database: __benevolent<int|string>, $tagged: string
+417:14 $memcached => Memcached
+417:30 'key' => 'key'
+417:14 $memcached->get('key') => mixed
+417:5 $value = $memcached->get('key') => mixed
+417:5 scope $memcached: Memcached
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
