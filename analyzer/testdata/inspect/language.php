@@ -369,3 +369,11 @@ function counted(Bag $bag): void
         return $carry;
     }, [0, 0]);
 }
+
+function sentClosure(string $text): void
+{
+    $callback = static function ($matches) {
+        return $matches[0];
+    };
+    preg_replace_callback('/a/', $callback, $text);
+}

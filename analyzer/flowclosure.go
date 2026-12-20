@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -11,6 +13,7 @@ type closureSite struct {
 	at       uint32
 	arity    int
 	calls    int
+	sends    int
 	assigns  int
 	escapes  bool
 	resolved bool
@@ -27,7 +30,7 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	ast.Walk(body.Node(), c.visit)
 	sites := c.sites[:0]
 	for _, site := range c.sites {
-		if site.arity > 0 && site.assigns == 1 && site.calls > 0 && !site.escapes {
+		if site.arity > 0 && site.assigns == 1 && site.calls+site.sends > 0 && !site.escapes {
 			sites = append(sites, site)
 		}
 	}
@@ -58,6 +61,18 @@ func (c *closureSites) visit(n ast.Node) bool {
 		return c.assign(ast.Narrow[ast.Assign](n))
 	case ast.KindCall:
 		return c.call(ast.Narrow[ast.Call](n))
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](n)
+		ast.Walk(m.Object().Node(), c.visit)
+		ast.Walk(m.Name().Node(), c.visit)
+		c.sent(m.Args())
+		return false
+	case ast.KindStaticCall:
+		m := ast.Narrow[ast.StaticCall](n)
+		ast.Walk(m.Class().Node(), c.visit)
+		ast.Walk(m.Name().Node(), c.visit)
+		c.sent(m.Args())
+		return false
 	case ast.KindVariable:
 		c.entry(ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n))).escapes = true
 	case ast.KindClosure:
@@ -108,10 +123,22 @@ func lambdaParams(e ast.Expr) (ast.Nodes[ast.Param], bool, bool) {
 	return ast.Nodes[ast.Param]{}, false, false
 }
 
+func (c *closureSites) sent(args ast.ArgList) {
+	for _, arg := range args.Args().All() {
+		if v, ok := ast.As[ast.Variable](arg.Value()); ok && !arg.Unpack() {
+			c.entry(ast.VariableName(c.a.src.Text, v)).sends++
+			continue
+		}
+		ast.Walk(arg.Value().Node(), c.visit)
+	}
+}
+
 func (c *closureSites) call(call ast.Call) bool {
 	v, ok := ast.As[ast.Variable](call.Callee())
 	if !ok {
-		return true
+		ast.Walk(call.Callee().Node(), c.visit)
+		c.sent(call.Args())
+		return false
 	}
 	site := c.entry(ast.VariableName(c.a.src.Text, v))
 	site.calls++
@@ -149,16 +176,41 @@ func (a *Analyzer) invoked(callee ast.Expr, args []argument) {
 	if !ok {
 		return
 	}
-	name := ast.VariableName(a.src.Text, v)
+	a.observed(ast.VariableName(a.src.Text, v), func(j int) types.Type {
+		if j < len(args) {
+			return args[j].typ
+		}
+		return types.Type{}
+	})
+}
+
+func (a *Analyzer) sent(variable string, param func() types.Type) {
+	if !a.observes(variable) {
+		return
+	}
+	signature, ok := signatureOf(param())
+	a.observed(variable, func(j int) types.Type {
+		if ok && j < signature.Len() {
+			return signature.At(j).ParamType()
+		}
+		return types.Type{}
+	})
+}
+
+func (a *Analyzer) observes(name string) bool {
+	return slices.ContainsFunc(a.fn.closures, func(site closureSite) bool { return site.name == name && !site.resolved })
+}
+
+func (a *Analyzer) observed(name string, param func(j int) types.Type) {
 	for i := range a.fn.closures {
 		site := &a.fn.closures[i]
 		if site.name != name || site.resolved {
 			continue
 		}
 		for j := range site.arity {
-			t := a.arena.Mixed(types.MixedAny)
-			if j < len(args) && !args[j].typ.IsNil() {
-				t = args[j].typ
+			t := param(j)
+			if t.IsNil() {
+				t = a.arena.Mixed(types.MixedAny)
 			}
 			if !site.params[j].IsNil() {
 				t = a.arena.Union(site.params[j], t)

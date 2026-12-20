@@ -1969,6 +1969,22 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         return $carry;
     }, [0, 0]) => non-empty-array<int<0, max>, int>
 367:5 scope $bag: Inspect\Language\Bag<int>
+376:16 $matches => array<string>
+376:25 0 => 0
+376:16 $matches[0] => string
+376:9 scope $matches: array<string>
+375:17 static function ($matches) {
+        return $matches[0];
+    } => static-pure-closure(array<string> $matches): string
+375:5 $callback = static function ($matches) {
+        return $matches[0];
+    } => static-pure-closure(array<string> $matches): string
+375:5 scope $text: string
+378:27 '/a/' => '/a/'
+378:34 $callback => static-pure-closure(array<string> $matches): string
+378:45 $text => string
+378:5 preg_replace_callback('/a/', $callback, $text) => string|null
+378:5 scope $text: string, $callback: static-pure-closure(array<string> $matches): string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

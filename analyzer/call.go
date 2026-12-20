@@ -515,6 +515,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
 	}, &binds)
 	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
+	for _, m := range matched {
+		if v, ok := ast.As[ast.Variable](m.arg.value); ok && !m.arg.unpack {
+			a.sent(ast.VariableName(a.src.Text, v), func() types.Type { return a.expand(a.bind(m.param.typ, binds, c)) })
+		}
+	}
 	var returns types.Type
 	if !c.returns.IsNil() {
 		returns = a.conditionals(c.returns, c, matched, binds)
