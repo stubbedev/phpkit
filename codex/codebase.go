@@ -435,8 +435,13 @@ func (c *Codebase) link(cl *class) {
 	if r.parent.length > 0 {
 		c.inherit(cl, f.str(r.parent))
 	}
-	for _, n := range cut(f.names, r.interfaces) {
-		c.inherit(cl, f.str(n))
+	interfaces := cut(f.names, r.interfaces)
+	for _, typed := range [...]bool{true, false} {
+		for _, n := range interfaces {
+			if name := f.str(n); cl.inheritsTyped(name) == typed {
+				c.inherit(cl, name)
+			}
+		}
 	}
 	for _, n := range cut(f.names, r.traits) {
 		c.inherit(cl, f.str(n))
@@ -510,6 +515,15 @@ func (cl *class) ancestorIndex(name string) int {
 		}
 	}
 	return ownClass
+}
+
+func (cl *class) inheritsTyped(parent string) bool {
+	for h := range cl.decl.Inherits() {
+		if strings.EqualFold(h.Name(), parent) && h.NumArgs() > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func (cl *class) argsFor(parent ClassLike) list {
