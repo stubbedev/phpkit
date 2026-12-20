@@ -347,7 +347,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		}
 		a.offsetWrite(d, current.typ, key, value)
 		s.set(name, a.stored(d, current.typ, key, value))
-		if path, ok := a.pathOf(target); ok && !value.IsNil() && !literalKey(a.arena.CastKey(key)) {
+		if path, ok := a.pathOf(target); ok && !value.IsNil() {
 			s.narrowPath(path, value)
 		}
 	default:

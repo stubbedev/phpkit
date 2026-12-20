@@ -1901,6 +1901,20 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 310:9 scope $counts: non-empty-array<string, int>, $key: string
 309:42 scope $counts: non-empty-array<string, int>, $key: string
 309:5 scope $counts: array<string, int>, $key: string
+317:14 $rows => list<mixed>
+318:14 'items' => 'items'
+318:26 1 => 1
+318:29 2 => 2
+318:25 [1, 2] => list{0: 1, 1: 2}
+318:9 $row['items'] = [1, 2] => list{0: 1, 1: 2}
+318:9 scope $rows: list<mixed>, $row: mixed, $items: list{0: 1, 1: 2}?
+319:18 $row => non-empty-array<mixed, mixed>
+319:23 'items' => 'items'
+319:18 $row['items'] => list{0: 1, 1: 2}
+319:9 $items = $row['items'] => list{0: 1, 1: 2}
+319:9 scope $rows: list<mixed>, $row: non-empty-array<mixed, mixed>, $items: list{0: 1, 1: 2}?
+317:29 scope $rows: list<mixed>, $row: mixed, $items: list{0: 1, 1: 2}?
+317:5 scope $rows: list<mixed>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

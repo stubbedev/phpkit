@@ -310,3 +310,12 @@ function keyExists(array $counts, string $key): void
         $found = $counts;
     }
 }
+
+/** @param list<mixed> $rows */
+function literalOffsetWrites(array $rows): void
+{
+    foreach ($rows as $row) {
+        $row['items'] = [1, 2];
+        $items = $row['items'];
+    }
+}
