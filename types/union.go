@@ -488,12 +488,14 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 		ky, vy := a.restParams(y)
 		kx, vx := a.restParams(x)
 		spec.RestValue = a.Union(vy, vx, absorbed.value)
-		if !spec.List {
+		if !spec.List && !anyKey(y) && !anyKey(x) {
 			spec.RestKey = a.Union(ky, kx, absorbed.key)
 		}
 	}
 	return a.Shape(spec)
 }
+
+func anyKey(shape Type) bool { return shape.Unsealed() && shape.Key().IsNil() }
 
 type restEntry struct{ key, value Type }
 

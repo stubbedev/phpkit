@@ -171,3 +171,4 @@ static-pure-closure static-pure-closure
 "non-empty-lowercase-string" "lowercase-string&non-empty-string"
 "int|(numeric-string&uppercase-string)" "int|(numeric-string&uppercase-string)"
 "array{k1: 1}|array{k2: 2}|array{k3: 3}|array{k4: 4}|array{k5: 5}|array{k6: 6}|array{k7: 7}|array{k8: 8}|array{k9: 9}|array{k10: 10}|array{k11: 11}|array{k12: 12}|array{k13: 13}|array{k14: 14}|array{k15: 15}|array{k16: 16}|array{k17: 17}" "array{k10: 10}|array{k11: 11}|array{k12: 12}|array{k13: 13}|array{k14: 14}|array{k15: 15}|array{k16: 16}|array{k17: 17}|array{k1: 1}|array{k2: 2}|array{k3: 3}|array{k4: 4}|array{k5: 5}|array{k6: 6}|array{k7: 7}|array{k8: 8}|array{k9: 9}"
+"array{a?: int, ...<string>}|array{b: int, ...<string>}" "array{b?: int, a?: int, ...<string>}"
