@@ -39,10 +39,14 @@ type Result struct {
 	Unexpected []Issue
 	Missed     []Finding
 	Unmapped   map[string]int
+	Unused     []Verified
+	verified   []Verified
+	used       []bool
 }
 
-func (t Tool) Compare(ours []Issue, theirs []Finding) Result {
-	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{}, Unmapped: map[string]int{}}
+func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified) Result {
+	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{}, Unmapped: map[string]int{},
+		verified: verified, used: make([]bool, len(verified))}
 	oursByPath := map[string][]Issue{}
 	for _, issue := range ours {
 		if _, ok := slices.BinarySearch(r.mapping.mapped, issue.Code); ok {
@@ -75,7 +79,21 @@ func (t Tool) Compare(ours []Issue, theirs []Finding) Result {
 			cmp.Compare(a.Lines.Last, b.Lines.Last), strings.Compare(a.Message, b.Message))
 	})
 	slices.SortFunc(r.Missed, compareFindings)
+	for i, v := range r.verified {
+		if !r.used[i] {
+			r.Unused = append(r.Unused, v)
+		}
+	}
 	return r
+}
+
+func (r *Result) isVerified(issue Issue) bool {
+	i := slices.IndexFunc(r.verified, func(v Verified) bool { return v.covers(issue) })
+	if i < 0 {
+		return false
+	}
+	r.used[i] = true
+	return true
 }
 
 func (r *Result) unexpected(issues []Issue, matchOf []int) {
@@ -88,7 +106,7 @@ func (r *Result) unexpected(issues []Issue, matchOf []int) {
 	for i, issue := range issues {
 		p := r.precision[issue.Code]
 		p.Total++
-		if matched[i] {
+		if matched[i] || r.isVerified(issue) {
 			p.Matched++
 		} else {
 			r.Unexpected = append(r.Unexpected, issue)
