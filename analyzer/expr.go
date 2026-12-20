@@ -1074,11 +1074,49 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
+		case types.KindIntersection:
+			v, ok := a.callableArrayElement(atom, a.arena.CastKey(key))
+			if !ok {
+				return types.Type{}
+			}
+			a.typeBuf = append(a.typeBuf, v)
 		default:
 			return types.Type{}
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Type, bool) {
+	var array types.Type
+	callable := false
+	for i := range intersection.Len() {
+		switch member := intersection.At(i); {
+		case isArray(member):
+			array = member
+		case member.Kind() == types.KindCallable:
+			callable = true
+		}
+	}
+	if array.IsNil() || !callable {
+		return types.Type{}, false
+	}
+	value, ok := a.arrayElement(array, key)
+	if !ok {
+		return types.Type{}, false
+	}
+	ar := a.arena
+	method := ar.String(types.NonFalsy)
+	var element types.Type
+	switch {
+	case key.Kind() == types.KindIntLit && key.IntValue() == 0:
+		element = ar.Union(ar.ClassString(types.AnyClass, types.Type{}), ar.Object())
+	case key.Kind() == types.KindIntLit && key.IntValue() == 1:
+		element = method
+	default:
+		element = ar.Union(method, ar.Object())
+	}
+	return a.check.Intersect(ar, value, element), true
 }
 
 var offsetCallCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments)

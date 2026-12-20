@@ -436,3 +436,11 @@ function issetOffset($maybe, string $url): void
         $path = $parts['path'];
     }
 }
+
+function callableArray(callable $callback): void
+{
+    if (is_array($callback)) {
+        $target = $callback[0];
+        $method = $callback[1];
+    }
+}

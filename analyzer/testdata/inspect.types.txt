@@ -2074,6 +2074,20 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 436:9 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 435:32 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 435:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+442:18 $callback => callable
+442:9 is_array($callback) => false
+443:19 $callback => callable&array<mixed>
+443:29 0 => 0
+443:19 $callback[0] => class-string|object
+443:9 $target = $callback[0] => class-string|object
+443:9 scope $callback: callable&array<mixed>
+444:19 $callback => callable&array<mixed>
+444:29 1 => 1
+444:19 $callback[1] => non-falsy-string
+444:9 $method = $callback[1] => non-falsy-string
+444:9 scope $callback: callable&array<mixed>, $target: class-string|object
+442:30 scope $callback: callable&array<mixed>
+442:5 scope $callback: callable
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
