@@ -151,6 +151,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionVersionCompare:      versionCompare,
 	functionStrWordCount:        strWordCount,
 	functionRandomInt:           randomInt,
+	functionRange:               rangeReturn,
 	functionObGetClean:          buffered,
 	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
 	functionJSONDecode:          jsonThrowing(jsonDecodeFlagsArg),

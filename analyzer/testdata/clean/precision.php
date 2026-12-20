@@ -357,3 +357,9 @@ function elementAttributes(\DOMElement $element): array
     }
     return $values;
 }
+
+/** @return list<string> */
+function alphabet(): array
+{
+    return range('a', 'z');
+}
