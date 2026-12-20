@@ -27,6 +27,10 @@ type Range struct {
 	HasMin, HasMax bool
 }
 
+type FloatRange struct {
+	Min, Max float64
+}
+
 type ShapeSpec struct {
 	Items     []Type
 	List      bool
@@ -47,6 +51,7 @@ type ParamSpec struct {
 type CallableSpec struct {
 	Form      CallableForm
 	Pure      bool
+	Static    bool
 	Signature bool
 	Templates []Type
 	Params    []Type
@@ -101,7 +106,11 @@ func (a *Arena) IntRange(r Range) Type {
 	if r.HasMin && r.HasMax && r.Min == r.Max {
 		return a.IntLit(r.Min)
 	}
-	n := node{kind: KindInt}
+	return a.add(rangeNode(KindInt, r))
+}
+
+func rangeNode(k Kind, r Range) node {
+	n := node{kind: k}
 	if r.HasMin {
 		u := uint64(r.Min)
 		n.flags |= flagHasMin
@@ -112,7 +121,39 @@ func (a *Arena) IntRange(r Range) Type {
 		n.flags |= flagHasMax
 		n.c, n.d = lo(u), hi(u)
 	}
-	return a.add(n)
+	return n
+}
+
+func (a *Arena) FloatRange(r FloatRange) Type {
+	return a.floatOrdinals(Range{Min: floatOrdinal(r.Min), Max: floatOrdinal(r.Max), HasMin: true, HasMax: true})
+}
+
+func (a *Arena) floatOrdinals(r Range) Type {
+	switch {
+	case r.Min > r.Max:
+		return a.Never()
+	case r.Min == r.Max:
+		return a.FloatLit(ordinalFloat(r.Min))
+	}
+	return a.add(rangeNode(KindFloat, r))
+}
+
+func floatOrdinal(v float64) int64 {
+	if v == 0 {
+		return 0
+	}
+	bits := int64(math.Float64bits(v))
+	if bits >= 0 {
+		return bits
+	}
+	return -(bits & math.MaxInt64)
+}
+
+func ordinalFloat(o int64) float64 {
+	if o < 0 {
+		return -math.Float64frombits(uint64(-o))
+	}
+	return math.Float64frombits(uint64(o))
 }
 
 func (a *Arena) FloatLit(v float64) Type {
@@ -121,10 +162,13 @@ func (a *Arena) FloatLit(v float64) Type {
 }
 
 func (a *Arena) String(f StringFlags) Type {
-	return a.add(node{kind: KindString, aux: uint8(normalFlags(f))})
+	return a.add(node{kind: KindString, a: uint32(normalFlags(f))})
 }
 
 func normalFlags(f StringFlags) StringFlags {
+	if f&DecimalInt != 0 {
+		f |= Numeric | Lowercase | Uppercase
+	}
 	if f&(NonFalsy|Numeric|CallableString) != 0 {
 		f |= NonEmpty
 	}
@@ -255,13 +299,16 @@ func (a *Arena) Param(p ParamSpec) Type {
 }
 
 func (a *Arena) Callable(c CallableSpec) Type {
-	n := node{kind: KindCallable, aux: uint8(c.Form), a: uint32(a.own(c.Return)), b: uint32(len(c.Templates))}
-	if c.Pure {
-		n.flags |= flagPure
+	var bits callableBits
+	for _, b := range [...]struct {
+		set bool
+		bit callableBits
+	}{{c.Form == Closure, callableClosure}, {c.Pure, callablePure}, {c.Signature, callableSignature}, {c.Static, callableStatic}} {
+		if b.set {
+			bits |= b.bit
+		}
 	}
-	if c.Signature {
-		n.flags |= flagHasSignature
-	}
+	n := node{kind: KindCallable, aux: uint8(bits), a: uint32(a.own(c.Return)), b: uint32(len(c.Templates))}
 	if len(c.Templates) == 0 {
 		return a.withList(n, c.Params)
 	}
@@ -279,6 +326,12 @@ func (a *Arena) Conditional(c ConditionalSpec) Type {
 	parts := [conditionParts]Type{c.Subject, c.Target, c.Then, c.Else}
 	return a.withList(n, parts[:])
 }
+
+func (a *Arena) Recursive(body Type) Type {
+	return a.add(node{kind: KindRecursive, a: uint32(a.own(body))})
+}
+
+func (a *Arena) Recursion(level uint32) Type { return a.add(node{kind: KindRecursion, a: level}) }
 
 func (a *Arena) Operator(op Operator, args ...Type) Type {
 	return a.withList(node{kind: KindOperator, aux: uint8(op)}, args)

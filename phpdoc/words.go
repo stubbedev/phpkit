@@ -123,6 +123,15 @@ const (
 	KeywordNonPositiveInt          = "non-positive-int"
 	KeywordNonNegativeInt          = "non-negative-int"
 	KeywordNonZeroInt              = "non-zero-int"
+	KeywordPositiveFloat           = "positive-float"
+	KeywordNegativeFloat           = "negative-float"
+	KeywordNonPositiveFloat        = "non-positive-float"
+	KeywordNonNegativeFloat        = "non-negative-float"
+	KeywordFiniteFloat             = "finite-float"
+	KeywordDecimalIntString        = "decimal-int-string"
+	KeywordNonDecimalIntString     = "non-decimal-int-string"
+	KeywordRecursive               = "__recursive"
+	KeywordRecursion               = "__recursion"
 	KeywordLiteralInt              = "literal-int"
 	KeywordIntMask                 = "int-mask"
 	KeywordIntMaskOf               = "int-mask-of"
@@ -147,12 +156,14 @@ const (
 	KeywordClosure                 = "closure"
 	KeywordQualifiedClosure        = token.TextNamespaceSeparator + KeywordClosure
 	KeywordPureClosure             = "pure-closure"
+	KeywordStaticClosure           = "static-closure"
+	KeywordStaticPureClosure       = "static-pure-closure"
 	KeywordClassStringMap          = "class-string-map"
 )
 
 var keywords = set(
 	token.TextInt, token.TextFloat, token.TextString, token.TextBool, token.TextTrue, token.TextFalse, token.TextNull, token.TextVoid, token.TextNever, token.TextMixed, token.TextObject, token.TextArray, token.TextIterable, token.TextCallable, token.TextStatic, token.TextSelf, token.TextParent,
-	KeywordInteger, KeywordDouble, KeywordBoolean, KeywordNeverReturn, KeywordNeverReturns, KeywordNoReturn, KeywordNoreturn, KeywordNonEmptyMixed, KeywordPureCallable, KeywordResource, KeywordClosedResource, KeywordOpenResource, KeywordScalar, KeywordNumeric, KeywordNumber, KeywordArrayKey, KeywordList, KeywordNonEmptyList, KeywordNonEmptyArray, KeywordAssociativeArray, KeywordClassString, KeywordInterfaceString, KeywordTraitString, KeywordEnumString, KeywordCallableString, KeywordNumericString, KeywordNonEmptyString, KeywordNonFalsyString, KeywordTruthyString, KeywordLiteralString, KeywordNonEmptyLiteralString, KeywordLowercaseString, KeywordNonEmptyLowercaseString, KeywordUppercaseString, KeywordNonEmptyUppercaseString, KeywordPositiveInt, KeywordNegativeInt, KeywordNonPositiveInt, KeywordNonNegativeInt, KeywordNonZeroInt, KeywordLiteralInt, KeywordIntMask, KeywordIntMaskOf, KeywordKeyOf, KeywordValueOf, KeywordPropertiesOf, KeywordTemplateType, KeywordNew, KeywordEmpty, KeywordMax, KeywordMin, KeywordCallableObject, KeywordCallableArray, KeywordEmptyScalar, KeywordNonEmptyScalar, KeywordStringAndStringable, KeywordStringNotStringable, KeywordBenevolent, KeywordClassStringMap,
+	KeywordInteger, KeywordDouble, KeywordBoolean, KeywordNeverReturn, KeywordNeverReturns, KeywordNoReturn, KeywordNoreturn, KeywordNonEmptyMixed, KeywordPureCallable, KeywordResource, KeywordClosedResource, KeywordOpenResource, KeywordScalar, KeywordNumeric, KeywordNumber, KeywordArrayKey, KeywordList, KeywordNonEmptyList, KeywordNonEmptyArray, KeywordAssociativeArray, KeywordClassString, KeywordInterfaceString, KeywordTraitString, KeywordEnumString, KeywordCallableString, KeywordNumericString, KeywordNonEmptyString, KeywordNonFalsyString, KeywordTruthyString, KeywordLiteralString, KeywordNonEmptyLiteralString, KeywordLowercaseString, KeywordNonEmptyLowercaseString, KeywordUppercaseString, KeywordNonEmptyUppercaseString, KeywordPositiveInt, KeywordNegativeInt, KeywordNonPositiveInt, KeywordNonNegativeInt, KeywordNonZeroInt, KeywordPositiveFloat, KeywordNegativeFloat, KeywordNonPositiveFloat, KeywordNonNegativeFloat, KeywordFiniteFloat, KeywordDecimalIntString, KeywordNonDecimalIntString, KeywordRecursive, KeywordRecursion, KeywordLiteralInt, KeywordIntMask, KeywordIntMaskOf, KeywordKeyOf, KeywordValueOf, KeywordPropertiesOf, KeywordTemplateType, KeywordNew, KeywordEmpty, KeywordMax, KeywordMin, KeywordCallableObject, KeywordCallableArray, KeywordEmptyScalar, KeywordNonEmptyScalar, KeywordStringAndStringable, KeywordStringNotStringable, KeywordBenevolent, KeywordClassStringMap, KeywordPureClosure, KeywordStaticClosure, KeywordStaticPureClosure,
 )
 
 var shapeKeywords = set(token.TextArray, KeywordList, KeywordNonEmptyArray, KeywordNonEmptyList)

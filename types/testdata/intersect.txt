@@ -57,3 +57,13 @@ T int T&int
 "array{a: int}|null" "array{a: string}|null" null
 "iterable<int, string>" "Traversable<int, string|int>" "Traversable<int, string>"
 "iterable<int, string>" Countable "Traversable<int, string>&Countable"
+"float<0, 2>" "float<1, 3>" "float<1.0, 2.0>"
+non-negative-float non-positive-float 0.0
+positive-float negative-float never
+float "float<0, 2>" "float<0.0, 2.0>"
+"float<0, 2>" 1.5 1.5
+"float<0, 2>" 2.5 never
+decimal-int-string non-decimal-int-string never
+numeric-string decimal-int-string decimal-int-string
+static-closure pure-closure static-pure-closure
+Closure pure-callable pure-closure

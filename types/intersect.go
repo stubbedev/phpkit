@@ -9,6 +9,7 @@ import (
 var (
 	overlapKinds = kinds(KindObject, KindObjectShape, KindNamed, KindCallable, KindIterable)
 	listLike     = arrayKinds | kinds(KindIterable)
+	deferred     = unresolved | kinds(KindRecursive)
 )
 
 func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
@@ -56,7 +57,7 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 		parts := c.iterableParts(dst, y)
 		return c.intersectParts(dst, parts[:], x)
 	}
-	if unresolved.has(x.Kind()) || unresolved.has(y.Kind()) {
+	if deferred.has(x.Kind()) || deferred.has(y.Kind()) {
 		return dst.Intersection(x, y)
 	}
 	if t, ok := c.refine(dst, x, y); ok {
@@ -88,8 +89,12 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		return c.refineMixed(dst, x.Mixed(), y)
 	case xk == KindInt && intKinds.has(yk):
 		return dst.rangeOrNever(intersectRanges(x.Range(), y.Range())), true
+	case xk == KindFloat && floatKinds.has(yk):
+		return dst.intersectFloats(x, y), true
 	case xk == KindString && yk == KindString:
 		return dst.flaggedString(x.StringFlags() | y.StringFlags()), true
+	case xk == KindCallable && yk == KindCallable && !x.HasSignature() && !y.HasSignature():
+		return dst.Callable(CallableSpec{Form: max(x.Form(), y.Form()), Pure: x.Pure() || y.Pure(), Static: x.Static() || y.Static()}), true
 	case xk == KindCallable && yk == KindString:
 		if x.Form() == Closure {
 			return dst.Never(), true
@@ -328,8 +333,20 @@ func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool
 	return true
 }
 
+func (a *Arena) intersectFloats(x, y Type) Type {
+	rx, ok := x.floatOrdinals()
+	if !ok {
+		return a.Never()
+	}
+	ry, ok := y.floatOrdinals()
+	if !ok {
+		return a.Never()
+	}
+	return a.floatOrdinals(intersectRanges(rx, ry))
+}
+
 func (a *Arena) flaggedString(f StringFlags) Type {
-	if f&(Numeric|CallableString) == Numeric|CallableString {
+	if f&(Numeric|CallableString) == Numeric|CallableString || f&decimalFlags == decimalFlags {
 		return a.Never()
 	}
 	return a.String(f)

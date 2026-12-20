@@ -1,6 +1,7 @@
 package types
 
 import (
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -24,7 +25,10 @@ type Checker struct {
 	scratch *Arena
 	known   wellKnown
 	depth   int
+	assumed []assumption
 }
+
+type assumption struct{ y, x Type }
 
 const scratchLimit = 1 << 12
 
@@ -96,6 +100,8 @@ func (c *Checker) atomIn(container, x Type) bool {
 		return true
 	}
 	switch x.Kind() {
+	case KindRecursive:
+		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
 		return c.contains(container, x.Bound())
 	case KindConditional:
@@ -161,7 +167,7 @@ func (c *Checker) atom(y, x Type) bool {
 	case KindInt:
 		return intKinds.has(x.Kind()) && rangeContains(y.Range(), x.Range())
 	case KindFloat:
-		return floatKinds.has(x.Kind())
+		return floatIn(y, x)
 	case KindString:
 		return stringIn(y.StringFlags(), x)
 	case KindStringLit:
@@ -206,8 +212,33 @@ func (c *Checker) atom(y, x Type) bool {
 		return c.inCallable(y, x)
 	case KindConditional:
 		return c.atomIn(y.Then(), x) && c.atomIn(y.Else(), x)
+	case KindRecursive:
+		if x.Kind() == KindRecursive {
+			return false
+		}
+		return c.assuming(y, x, func() bool { return c.atomIn(c.scratch.Unfold(y), x) })
 	}
 	return false
+}
+
+func (c *Checker) assuming(y, x Type, check func() bool) bool {
+	pair := assumption{y, x}
+	if slices.Contains(c.assumed, pair) {
+		return true
+	}
+	c.assumed = append(c.assumed, pair)
+	holds := check()
+	c.assumed = c.assumed[:len(c.assumed)-1]
+	return holds
+}
+
+func floatIn(y, x Type) bool {
+	outer, ranged := y.floatOrdinals()
+	if !ranged {
+		return floatKinds.has(x.Kind())
+	}
+	inner, ok := x.floatOrdinals()
+	return ok && rangeContains(outer, inner)
 }
 
 func (c *Checker) inMixed(k MixedKind, x Type) bool {
@@ -238,7 +269,7 @@ func rangeContains(outer, inner Range) bool {
 }
 
 const (
-	satisfiedByClassNames = NonEmpty | NonFalsy | Literal
+	satisfiedByClassNames = NonEmpty | NonFalsy | Literal | NonDecimalInt
 	maxSplit              = 4
 )
 
@@ -251,7 +282,7 @@ func stringIn(want StringFlags, x Type) bool {
 	case KindClassStringLit:
 		return want&^satisfiedByClassNames == 0
 	case KindClassString:
-		return want&^(NonEmpty|NonFalsy) == 0
+		return want&^(NonEmpty|NonFalsy|NonDecimalInt) == 0
 	}
 	return false
 }
@@ -267,7 +298,7 @@ func StringFlagsOf(t Type) (StringFlags, bool) {
 		case KindClassStringLit:
 			all &= literalFlags(x.Class())
 		case KindClassString:
-			all &= NonEmpty | NonFalsy
+			all &= NonEmpty | NonFalsy | NonDecimalInt
 		default:
 			return 0, false
 		}
@@ -285,6 +316,11 @@ func literalFlags(v string) StringFlags {
 	}
 	if lexer.IsNumeric(v) {
 		f |= Numeric
+	}
+	if _, ok := canonicalInt(v); ok {
+		f |= DecimalInt
+	} else {
+		f |= NonDecimalInt
 	}
 	if caseStable(v, unicode.ToLower) {
 		f |= Lowercase
@@ -585,7 +621,7 @@ func (c *Checker) inCallable(y, x Type) bool {
 	case KindCallable:
 	case KindNamed:
 		closure := strings.EqualFold(x.Class(), token.TextClosure)
-		if y.Form() == Closure && !closure || y.Pure() || y.HasSignature() {
+		if y.Form() == Closure && !closure || y.Pure() || y.Static() || y.HasSignature() {
 			return false
 		}
 		return closure || c.h.Invokable(x.Class())
@@ -594,7 +630,7 @@ func (c *Checker) inCallable(y, x Type) bool {
 	default:
 		return false
 	}
-	if y.Form() == Closure && x.Form() != Closure || y.Pure() && !x.Pure() {
+	if y.Form() == Closure && x.Form() != Closure || y.Pure() && !x.Pure() || y.Static() && !x.Static() {
 		return false
 	}
 	if !y.HasSignature() {

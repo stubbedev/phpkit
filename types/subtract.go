@@ -121,7 +121,17 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 	xk, rk := x.Kind(), r.Kind()
 	switch {
 	case xk == KindInt && intKinds.has(rk):
-		return dst.rangeMinus(x.Range(), r.Range())
+		return dst.rangeMinus(x.Range(), r.Range(), dst.rangeOrNever)
+	case xk == KindFloat && floatKinds.has(rk):
+		rx, ok := x.floatOrdinals()
+		if !ok {
+			return dst.Import(x)
+		}
+		rr, ok := r.floatOrdinals()
+		if !ok {
+			return dst.Import(x)
+		}
+		return dst.rangeMinus(rx, rr, dst.floatOrdinals)
 	case xk == KindString && rk == KindStringLit:
 		return dst.String(stringMinus(x.StringFlags(), r.Literal()))
 	case xk == KindString && rk == KindString:
@@ -173,13 +183,13 @@ func stringMinus(f StringFlags, literal string) StringFlags {
 	return f
 }
 
-func (a *Arena) rangeMinus(x, r Range) Type {
+func (a *Arena) rangeMinus(x, r Range, build func(Range) Type) Type {
 	var below, above Type
 	if r.HasMin && (!x.HasMin || x.Min < r.Min) {
-		below = a.rangeOrNever(intersectRanges(x, Range{Max: r.Min - 1, HasMax: true}))
+		below = build(intersectRanges(x, Range{Max: r.Min - 1, HasMax: true}))
 	}
 	if r.HasMax && (!x.HasMax || x.Max > r.Max) {
-		above = a.rangeOrNever(intersectRanges(x, Range{Min: r.Max + 1, HasMin: true}))
+		above = build(intersectRanges(x, Range{Min: r.Max + 1, HasMin: true}))
 	}
 	if below.IsNil() && above.IsNil() {
 		return a.Never()

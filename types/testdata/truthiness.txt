@@ -19,3 +19,7 @@ mixed maybe
 non-empty-mixed truthy
 Foo|null maybe
 0.0 falsy
+positive-float truthy
+non-negative-float maybe
+"float<-1, -0.5>" truthy
+"__recursive<non-empty-array<string, __recursion>>" truthy

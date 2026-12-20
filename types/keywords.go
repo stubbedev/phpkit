@@ -1,6 +1,7 @@
 package types
 
 import (
+	"math"
 	"strconv"
 	"strings"
 
@@ -53,7 +54,12 @@ func (a *Arena) CastKey(t Type) Type {
 		return a.IntLit(0)
 	case KindNull:
 		return a.StringLit(token.TextNone)
-	case KindInt, KindString, KindClassString, KindClassStringLit:
+	case KindString:
+		if t.StringFlags()&DecimalInt != 0 {
+			return a.Int()
+		}
+		return a.Import(t)
+	case KindInt, KindClassString, KindClassStringLit:
 		return a.Import(t)
 	case KindBool:
 		return a.IntRange(Range{Min: 0, Max: 1, HasMin: true, HasMax: true})
@@ -81,6 +87,67 @@ func resourceOf(s ResourceState) func(*Arena) Type {
 	return func(a *Arena) Type { return a.Resource(s) }
 }
 
+func floatRangeOf(r FloatRange) func(*Arena) Type {
+	return func(a *Arena) Type { return a.FloatRange(r) }
+}
+
+func callableOf(c CallableSpec) func(*Arena) Type {
+	return func(a *Arena) Type { return a.Callable(c) }
+}
+
+var floatKeywords = [...]struct {
+	word string
+	r    FloatRange
+}{
+	{phpdoc.KeywordPositiveFloat, FloatRange{Min: math.SmallestNonzeroFloat64, Max: math.Inf(1)}},
+	{phpdoc.KeywordNegativeFloat, FloatRange{Min: math.Inf(-1), Max: -math.SmallestNonzeroFloat64}},
+	{phpdoc.KeywordNonPositiveFloat, FloatRange{Min: math.Inf(-1), Max: 0}},
+	{phpdoc.KeywordNonNegativeFloat, FloatRange{Min: 0, Max: math.Inf(1)}},
+	{phpdoc.KeywordFiniteFloat, FloatRange{Min: -math.MaxFloat64, Max: math.MaxFloat64}},
+}
+
+var callableKeywords = [...]struct {
+	word string
+	spec CallableSpec
+}{
+	{token.TextCallable, CallableSpec{}},
+	{phpdoc.KeywordPureCallable, CallableSpec{Pure: true}},
+	{phpdoc.KeywordPureClosure, CallableSpec{Form: Closure, Pure: true}},
+	{phpdoc.KeywordStaticClosure, CallableSpec{Form: Closure, Static: true}},
+	{phpdoc.KeywordStaticPureClosure, CallableSpec{Form: Closure, Pure: true, Static: true}},
+}
+
+func withTables(m map[string]func(*Arena) Type) map[string]func(*Arena) Type {
+	for _, k := range floatKeywords {
+		m[k.word] = floatRangeOf(k.r)
+	}
+	for _, k := range callableKeywords {
+		m[k.word] = callableOf(k.spec)
+	}
+	return m
+}
+
+func callableBase(word string) (CallableSpec, bool) {
+	if word == phpdoc.KeywordClosure || word == phpdoc.KeywordQualifiedClosure {
+		return CallableSpec{Form: Closure}, true
+	}
+	for _, k := range callableKeywords {
+		if k.word == word {
+			return k.spec, true
+		}
+	}
+	return CallableSpec{}, false
+}
+
+func callableWord(t Type) string {
+	for _, k := range callableKeywords {
+		if k.spec.Form == t.Form() && k.spec.Pure == t.Pure() && k.spec.Static == t.Static() {
+			return k.word
+		}
+	}
+	return token.TextClosure
+}
+
 var (
 	positive    = Range{Min: 1, HasMin: true}
 	negative    = Range{Max: -1, HasMax: true}
@@ -88,7 +155,7 @@ var (
 	nonNegative = Range{Min: 0, HasMin: true}
 )
 
-var keywordTypes = map[string]func(*Arena) Type{
+var keywordTypes = withTables(map[string]func(*Arena) Type{
 	token.TextInt:                         (*Arena).Int,
 	phpdoc.KeywordInteger:                 (*Arena).Int,
 	phpdoc.KeywordLiteralInt:              (*Arena).Int,
@@ -111,6 +178,8 @@ var keywordTypes = map[string]func(*Arena) Type{
 	phpdoc.KeywordUppercaseString:         stringOf(Uppercase),
 	phpdoc.KeywordNonEmptyUppercaseString: stringOf(NonEmpty | Uppercase),
 	phpdoc.KeywordCallableString:          stringOf(CallableString),
+	phpdoc.KeywordDecimalIntString:        stringOf(DecimalInt),
+	phpdoc.KeywordNonDecimalIntString:     stringOf(NonDecimalInt),
 	token.TextBool:                        (*Arena).Bool,
 	phpdoc.KeywordBoolean:                 (*Arena).Bool,
 	token.TextTrue:                        (*Arena).True,
@@ -132,8 +201,6 @@ var keywordTypes = map[string]func(*Arena) Type{
 	phpdoc.KeywordList:                    func(a *Arena) Type { return a.List(a.Mixed(MixedAny), MaybeEmpty) },
 	phpdoc.KeywordNonEmptyList:            func(a *Arena) Type { return a.List(a.Mixed(MixedAny), NonEmptySize) },
 	token.TextIterable:                    func(a *Arena) Type { return a.Iterable(a.Mixed(MixedAny), a.Mixed(MixedAny)) },
-	token.TextCallable:                    (*Arena).anyCallable,
-	phpdoc.KeywordPureCallable:            func(a *Arena) Type { return a.Callable(CallableSpec{Pure: true}) },
 	phpdoc.KeywordResource:                resourceOf(AnyResource),
 	phpdoc.KeywordOpenResource:            resourceOf(OpenResource),
 	phpdoc.KeywordClosedResource:          resourceOf(ClosedResource),
@@ -153,7 +220,7 @@ var keywordTypes = map[string]func(*Arena) Type{
 	},
 	phpdoc.KeywordStringAndStringable: func(a *Arena) Type { return a.Union(a.String(0), a.Named(token.TextStringable, Exact)) },
 	phpdoc.KeywordStringNotStringable: func(a *Arena) Type { return a.String(0) },
-}
+})
 
 func arrayOf(s Size) func(*Arena, []Type) Type {
 	return func(a *Arena, args []Type) Type {

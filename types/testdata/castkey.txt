@@ -1,0 +1,7 @@
+# A type used as an array key, then the key it is cast to.
+decimal-int-string int
+non-decimal-int-string non-decimal-int-string
+numeric-string numeric-string
+'12' 12
+'012' '012'
+true 1

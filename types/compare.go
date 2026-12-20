@@ -76,14 +76,18 @@ func compareValues(x, y Type) int {
 	switch x.Kind() {
 	case KindIntLit:
 		return cmp.Compare(x.IntValue(), y.IntValue())
-	case KindInt:
-		rx, ry := x.Range(), y.Range()
+	case KindInt, KindFloat:
+		rx, ry := x.bounds(), y.bounds()
 		if c := compareBound(rx.HasMin, rx.Min, ry.HasMin, ry.Min, -1); c != 0 {
 			return c
 		}
 		return compareBound(rx.HasMax, rx.Max, ry.HasMax, ry.Max, 1)
 	case KindFloatLit:
 		return cmp.Compare(x.FloatValue(), y.FloatValue())
+	case KindString:
+		return cmp.Compare(x.StringFlags(), y.StringFlags())
+	case KindRecursion:
+		return cmp.Compare(x.Level(), y.Level())
 	}
 	return 0
 }
@@ -151,6 +155,12 @@ func atomTruth(t Type) Truth {
 		return rangeTruth(t.Range())
 	case KindFloatLit:
 		return truthOf(t.FloatValue() != 0)
+	case KindFloat:
+		if r, ok := t.floatOrdinals(); ok {
+			return rangeTruth(r)
+		}
+	case KindRecursive:
+		return Truthiness(t.Body())
 	case KindStringLit:
 		v := t.Literal()
 		return truthOf(v != token.TextNone && v != falsyDigit)

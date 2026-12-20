@@ -36,7 +36,7 @@ var (
 	}
 	simpleWords = [numKinds]string{
 		KindNever: token.TextNever, KindVoid: token.TextVoid, KindNull: token.TextNull, KindBool: token.TextBool,
-		KindTrue: token.TextTrue, KindFalse: token.TextFalse, KindFloat: token.TextFloat, KindNumeric: phpdoc.KeywordNumeric,
+		KindTrue: token.TextTrue, KindFalse: token.TextFalse, KindNumeric: phpdoc.KeywordNumeric,
 		KindArrayKey: phpdoc.KeywordArrayKey, KindObject: token.TextObject,
 	}
 	stringWords = map[StringFlags]string{
@@ -45,8 +45,9 @@ var (
 		NonEmpty | Lowercase: phpdoc.KeywordNonEmptyLowercaseString, Uppercase: phpdoc.KeywordUppercaseString,
 		NonEmpty | Uppercase: phpdoc.KeywordNonEmptyUppercaseString, Literal: phpdoc.KeywordLiteralString,
 		NonEmpty | Literal: phpdoc.KeywordNonEmptyLiteralString, NonEmpty | CallableString: phpdoc.KeywordCallableString,
+		normalFlags(DecimalInt): phpdoc.KeywordDecimalIntString, NonDecimalInt: phpdoc.KeywordNonDecimalIntString,
 	}
-	stringFlagOrder = [...]StringFlags{NonFalsy, Numeric, Lowercase, Uppercase, Literal, CallableString}
+	stringFlagOrder = [...]StringFlags{DecimalInt, NonFalsy, Numeric, Lowercase, Uppercase, Literal, CallableString, NonDecimalInt}
 	grouped         = kinds(KindUnion, KindIntersection)
 )
 
@@ -72,6 +73,8 @@ func (t Type) AppendTo(b []byte) []byte {
 		return t.appendRange(b)
 	case KindIntLit:
 		return strconv.AppendInt(b, t.IntValue(), decimal)
+	case KindFloat:
+		return t.appendFloatRange(b)
 	case KindFloatLit:
 		return appendFloat(b, t.FloatValue())
 	case KindString:
@@ -139,6 +142,14 @@ func (t Type) AppendTo(b []byte) []byte {
 		return t.appendConditional(b)
 	case KindOperator:
 		return t.appendOperator(b)
+	case KindRecursive:
+		return appendAngled(append(b, phpdoc.KeywordRecursive...), t.Body())
+	case KindRecursion:
+		b = append(b, phpdoc.KeywordRecursion...)
+		if level := t.Level(); level > 1 {
+			b = append(strconv.AppendUint(append(b, token.CharLessThan), uint64(level), decimal), token.CharGreaterThan)
+		}
+		return b
 	}
 	return b
 }
@@ -151,25 +162,57 @@ func appendAngled(b []byte, t Type) []byte {
 	return append(t.AppendTo(append(b, token.CharLessThan)), token.CharGreaterThan)
 }
 
-func (t Type) appendRange(b []byte) []byte {
-	r := t.Range()
-	b = append(b, token.TextInt...)
-	if !r.HasMin && !r.HasMax {
-		return b
-	}
-	b = append(b, token.CharLessThan)
-	if r.HasMin {
-		b = strconv.AppendInt(b, r.Min, decimal)
-	} else {
+type bound func([]byte) []byte
+
+func appendInterval(b []byte, word string, low, high bound) []byte {
+	b = append(append(b, word...), token.CharLessThan)
+	if low == nil {
 		b = append(b, phpdoc.KeywordMin...)
+	} else {
+		b = low(b)
 	}
 	b = append(b, phpdoc.TextListSeparator...)
-	if r.HasMax {
-		b = strconv.AppendInt(b, r.Max, decimal)
-	} else {
+	if high == nil {
 		b = append(b, phpdoc.KeywordMax...)
+	} else {
+		b = high(b)
 	}
 	return append(b, token.CharGreaterThan)
+}
+
+func (t Type) appendRange(b []byte) []byte {
+	r := t.Range()
+	if !r.HasMin && !r.HasMax {
+		return append(b, token.TextInt...)
+	}
+	var low, high bound
+	if r.HasMin {
+		low = func(b []byte) []byte { return strconv.AppendInt(b, r.Min, decimal) }
+	}
+	if r.HasMax {
+		high = func(b []byte) []byte { return strconv.AppendInt(b, r.Max, decimal) }
+	}
+	return appendInterval(b, token.TextInt, low, high)
+}
+
+func (t Type) appendFloatRange(b []byte) []byte {
+	r, ok := t.FloatRange()
+	if !ok {
+		return append(b, token.TextFloat...)
+	}
+	for _, k := range floatKeywords {
+		if k.r == r {
+			return append(b, k.word...)
+		}
+	}
+	var low, high bound
+	if !math.IsInf(r.Min, -1) {
+		low = func(b []byte) []byte { return appendFloat(b, r.Min) }
+	}
+	if !math.IsInf(r.Max, 1) {
+		high = func(b []byte) []byte { return appendFloat(b, r.Max) }
+	}
+	return appendInterval(b, token.TextFloat, low, high)
 }
 
 func appendFloat(b []byte, v float64) []byte {
@@ -343,16 +386,7 @@ func (t Type) appendItem(b []byte) []byte {
 }
 
 func (t Type) appendCallable(b []byte) []byte {
-	word := token.TextCallable
-	switch {
-	case t.Form() == Closure && t.Pure():
-		word = phpdoc.KeywordPureClosure
-	case t.Form() == Closure:
-		word = token.TextClosure
-	case t.Pure():
-		word = phpdoc.KeywordPureCallable
-	}
-	b = append(b, word...)
+	b = append(b, callableWord(t)...)
 	if !t.HasSignature() {
 		return b
 	}

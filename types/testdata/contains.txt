@@ -65,3 +65,54 @@ __benevolent<string|false> string|false yes
 "Box<*>" "Box<Child>" yes
 "Box<contravariant Child>" "Box<Base>" yes
 "Box<contravariant Child>" "Box<Other>" no
+float positive-float yes
+positive-float float no
+positive-float 1.5 yes
+positive-float 0.0 no
+non-negative-float 0.0 yes
+non-negative-float -0.0 yes
+non-negative-float positive-float yes
+positive-float non-negative-float no
+"float<0, 1>" "float<0.25, 0.5>" yes
+"float<0, 1>" "float<0.5, 2>" no
+"float<min, max>" float no
+float "float<min, max>" yes
+"float<min, max>" finite-float yes
+finite-float "float<min, max>" no
+positive-float 1 no
+numeric-string decimal-int-string yes
+decimal-int-string numeric-string no
+non-empty-lowercase-string decimal-int-string yes
+non-falsy-string decimal-int-string no
+decimal-int-string '12' yes
+decimal-int-string '-3' yes
+decimal-int-string '012' no
+decimal-int-string '+1' no
+non-decimal-int-string '012' yes
+non-decimal-int-string '12' no
+non-decimal-int-string '' yes
+non-decimal-int-string Foo::class yes
+non-decimal-int-string class-string yes
+decimal-int-string class-string no
+Closure static-closure yes
+callable static-closure yes
+object static-closure yes
+static-closure Closure no
+static-closure static-pure-closure yes
+static-pure-closure static-closure no
+pure-closure static-pure-closure yes
+static-closure pure-closure no
+"static-closure(int): void" "static-closure(int): void" yes
+"static-closure(int): void" "Closure(int): void" no
+"__recursive<array<string, string|__recursion>>" "array<string, string>" yes
+"__recursive<array<string, string|__recursion>>" "array<string, array<string, string>>" yes
+"__recursive<array<string, string|__recursion>>" "array<string, array<string, int>>" no
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, string|__recursion>>" yes
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, string|array<string, string|__recursion>>>" yes
+"__recursive<array<string, string|array<string, string|__recursion>>>" "__recursive<array<string, string|__recursion>>" yes
+"__recursive<array<string, int|string|__recursion>>" "__recursive<array<string, string|__recursion>>" yes
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, int|string|__recursion>>" no
+"array<string, mixed>" "__recursive<array<string, string|__recursion>>" yes
+"array<string, string>" "__recursive<array<string, string|__recursion>>" no
+"__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "list<array<string, list<array<string, int>>>>" yes
+"__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "list<array<string, list<array<string, string>>>>" no

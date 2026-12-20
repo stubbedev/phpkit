@@ -106,3 +106,32 @@ object{} object{}
 Foo::* Foo::*
 "callable(int &): void" "callable(int &): void"
 "Closure<X of Foo>(X $a): X" "Closure<X of Foo>(X $a): X"
+positive-float positive-float
+negative-float negative-float
+non-positive-float non-positive-float
+non-negative-float non-negative-float
+finite-float finite-float
+"float<min, max>" "float<min, max>"
+"float<0, 1.5>" "float<0.0, 1.5>"
+"float<-1, max>" "float<-1.0, max>"
+"float<min, 0>" non-positive-float
+"float<2.5, 2.5>" 2.5
+"float<-0.0, 0>" 0.0
+positive-float|0.0 non-negative-float
+positive-float|negative-float negative-float|positive-float
+"float<0, 1>|float<0.5, 2>" "float<0.0, 2.0>"
+float|positive-float float
+decimal-int-string decimal-int-string
+non-decimal-int-string non-decimal-int-string
+decimal-int-string|non-decimal-int-string string
+decimal-int-string|numeric-string numeric-string
+"literal-string&decimal-int-string" "literal-string&decimal-int-string"
+non-decimal-int-string|'12' "non-decimal-int-string|'12'"
+pure-closure pure-closure
+static-closure static-closure
+static-pure-closure static-pure-closure
+"static-closure(int): void" "static-closure(int): void"
+"static-pure-closure(): int" "static-pure-closure(): int"
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, string|__recursion>>"
+"__recursive<array<int>>" "array<int>"
+"__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>"

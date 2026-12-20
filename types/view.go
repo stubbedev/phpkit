@@ -45,11 +45,18 @@ func (t Type) Mixed() MixedKind { return MixedKind(t.n().aux) }
 func (t Type) IntValue() int64 { n := t.n(); return int64(join(n.a, n.b)) }
 
 func (t Type) Range() Range {
-	n := t.n()
-	if n.kind == KindIntLit {
+	switch t.Kind() {
+	case KindIntLit:
 		v := t.IntValue()
 		return Range{Min: v, Max: v, HasMin: true, HasMax: true}
+	case KindInt:
+		return t.bounds()
 	}
+	return Range{}
+}
+
+func (t Type) bounds() Range {
+	n := t.n()
 	return Range{
 		Min: int64(join(n.a, n.b)), Max: int64(join(n.c, n.d)),
 		HasMin: n.flags&flagHasMin != 0, HasMax: n.flags&flagHasMax != 0,
@@ -58,7 +65,35 @@ func (t Type) Range() Range {
 
 func (t Type) FloatValue() float64 { n := t.n(); return math.Float64frombits(join(n.a, n.b)) }
 
-func (t Type) StringFlags() StringFlags { return StringFlags(t.n().aux) }
+func (t Type) FloatRange() (FloatRange, bool) {
+	r, ok := t.floatOrdinals()
+	if !ok {
+		return FloatRange{}, false
+	}
+	return FloatRange{Min: ordinalFloat(r.Min), Max: ordinalFloat(r.Max)}, true
+}
+
+func (t Type) floatOrdinals() (Range, bool) {
+	switch t.Kind() {
+	case KindFloatLit:
+		v := t.FloatValue()
+		if math.IsNaN(v) {
+			return Range{}, false
+		}
+		o := floatOrdinal(v)
+		return Range{Min: o, Max: o, HasMin: true, HasMax: true}, true
+	case KindFloat:
+		return t.bounds(), t.has(flagHasMin)
+	}
+	return Range{}, false
+}
+
+func (t Type) StringFlags() StringFlags {
+	if t.Kind() != KindString {
+		return 0
+	}
+	return StringFlags(t.n().a)
+}
 
 func (t Type) Truthy() bool { return t.has(flagTruthy) }
 
@@ -68,7 +103,20 @@ func (t Type) Late() Late { return Late(t.n().aux) }
 
 func (t Type) Resource() ResourceState { return ResourceState(t.n().aux) }
 
-func (t Type) Form() CallableForm { return CallableForm(t.n().aux) }
+func (t Type) callable(bit callableBits) bool {
+	return t.Kind() == KindCallable && callableBits(t.n().aux)&bit != 0
+}
+
+func (t Type) Form() CallableForm {
+	if t.callable(callableClosure) {
+		return Closure
+	}
+	return AnyCallable
+}
+
+func (t Type) Pure() bool         { return t.callable(callablePure) }
+func (t Type) HasSignature() bool { return t.callable(callableSignature) }
+func (t Type) Static() bool       { return t.callable(callableStatic) }
 
 func (t Type) Operator() Operator { return Operator(t.n().aux) }
 
@@ -117,6 +165,20 @@ func (t Type) Bound() Type {
 		return Type{}
 	}
 	return t.child(t.n().e)
+}
+
+func (t Type) Body() Type {
+	if t.Kind() != KindRecursive {
+		return Type{}
+	}
+	return t.child(t.n().a)
+}
+
+func (t Type) Level() uint32 {
+	if t.Kind() != KindRecursion {
+		return 0
+	}
+	return t.n().a
 }
 
 func (t Type) Of() Type {
@@ -196,8 +258,6 @@ func (t Type) IsList() bool {
 	return false
 }
 func (t Type) Negated() bool        { return t.has(flagNegated) }
-func (t Type) Pure() bool           { return t.has(flagPure) }
-func (t Type) HasSignature() bool   { return t.has(flagHasSignature) }
 func (t Type) IsUnion() bool        { return t.Kind() == KindUnion }
 func (t Type) IsIntersection() bool { return t.Kind() == KindIntersection }
 

@@ -26,6 +26,7 @@ const (
 	subtractCases   = "subtract.txt"
 	generalizeCases = "generalize.txt"
 	evaluateCases   = "evaluate.txt"
+	castKeyCases    = "castkey.txt"
 	returnStart     = "/** @return "
 	returnEnd       = " */"
 	selfClass       = `App\Model`
@@ -300,6 +301,15 @@ func TestEvaluate(t *testing.T) {
 	a := types.NewArena()
 	for _, c := range casefile.Fixed(t, evaluateCases, 2) {
 		if got, want := a.Evaluate(mustConvert(t, a, c[0])), mustConvert(t, a, c[1]); !types.Equal(got, want) {
+			t.Errorf(errGot, c[0], got, want)
+		}
+	}
+}
+
+func TestCastKey(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Fixed(t, castKeyCases, 2) {
+		if got, want := a.CastKey(mustConvert(t, a, c[0])), mustConvert(t, a, c[1]); !types.Equal(got, want) {
 			t.Errorf(errGot, c[0], got, want)
 		}
 	}

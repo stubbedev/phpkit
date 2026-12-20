@@ -44,6 +44,8 @@ const (
 	KindOperator
 	KindClassConst
 	KindAlias
+	KindRecursive
+	KindRecursion
 	KindNull
 	KindUnion
 	numKinds
@@ -88,7 +90,7 @@ const (
 	MixedFalsy
 )
 
-type StringFlags uint8
+type StringFlags uint16
 
 const (
 	NonEmpty StringFlags = 1 << iota
@@ -98,7 +100,11 @@ const (
 	Uppercase
 	Literal
 	CallableString
+	DecimalInt
+	NonDecimalInt
 )
+
+const decimalFlags = DecimalInt | NonDecimalInt
 
 type ClassFilter uint8
 
@@ -132,6 +138,15 @@ type CallableForm uint8
 const (
 	AnyCallable CallableForm = iota
 	Closure
+)
+
+type callableBits uint8
+
+const (
+	callableClosure callableBits = 1 << iota
+	callablePure
+	callableSignature
+	callableStatic
 )
 
 type Variance uint8
@@ -169,10 +184,8 @@ const (
 	flagUnsealed
 	flagListShape
 	flagNegated
-	flagPure
 	flagHasMin
 	flagHasMax
-	flagHasSignature
 	flagTruthy
 	flagTemplate
 	flagFallback

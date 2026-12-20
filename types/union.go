@@ -84,7 +84,7 @@ func (a *Arena) truncate(mark int) { a.scratch = a.scratch[:mark] }
 var (
 	openKinds   = kinds(KindMixed, KindIntersection, KindConditional)
 	opaqueKinds = unresolved | kinds(KindNever)
-	equalOnly   = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid)
+	equalOnly   = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
 	holds       = [numKinds]kindSet{
 		KindBool:        boolKinds,
 		KindInt:         intKinds,
@@ -115,6 +115,9 @@ var (
 		KindFalse:       kinds(KindTrue),
 		KindInt:         intKinds,
 		KindIntLit:      kinds(KindInt),
+		KindFloat:       floatKinds,
+		KindFloatLit:    kinds(KindFloat),
+		KindString:      kinds(KindString),
 		KindMixed:       kinds(KindNull),
 		KindNull:        kinds(KindMixed),
 		KindArray:       arrayKinds,
@@ -232,7 +235,15 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 	case ky == KindTrue && kx == KindFalse, ky == KindFalse && kx == KindTrue:
 		return a.Bool(), true
 	case intKinds.has(ky) && intKinds.has(kx) && (ky == KindInt || kx == KindInt):
-		return a.mergeRanges(y.Range(), x.Range())
+		r, ok := mergeRanges(y.Range(), x.Range())
+		if !ok {
+			return Type{}, false
+		}
+		return a.IntRange(r), true
+	case floatKinds.has(ky) && floatKinds.has(kx) && (ky == KindFloat || kx == KindFloat):
+		return a.mergeFloats(y, x)
+	case ky == KindString && kx == KindString:
+		return a.mergeDecimal(y.StringFlags(), x.StringFlags())
 	case ky == KindMixed && kx == KindNull, ky == KindNull && kx == KindMixed:
 		return a.Mixed(MixedAny), true
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
@@ -258,19 +269,42 @@ func emptyBeside(empty, other Type) bool {
 		other.Kind() == KindShape && !other.Unsealed() && other.NonEmpty()
 }
 
-func (a *Arena) mergeRanges(y, x Range) (Type, bool) {
+func mergeRanges(y, x Range) (Range, bool) {
 	lowY, lowX := y, x
 	if !x.HasMin || y.HasMin && x.Min < y.Min {
 		lowY, lowX = x, y
 	}
 	if lowY.HasMax && lowX.HasMin && lowX.Min > lowY.Max && lowX.Min-lowY.Max > 1 {
+		return Range{}, false
+	}
+	return Range{Min: lowY.Min, HasMin: lowY.HasMin && lowX.HasMin, HasMax: y.HasMax && x.HasMax, Max: max(y.Max, x.Max)}, true
+}
+
+func (a *Arena) mergeFloats(y, x Type) (Type, bool) {
+	ry, ok := y.floatOrdinals()
+	if !ok {
 		return Type{}, false
 	}
-	merged := Range{Min: lowY.Min, HasMin: lowY.HasMin && lowX.HasMin, HasMax: y.HasMax && x.HasMax, Max: max(y.Max, x.Max)}
-	if !merged.HasMin && !merged.HasMax {
-		return a.Int(), true
+	rx, ok := x.floatOrdinals()
+	if !ok {
+		return Type{}, false
 	}
-	return a.IntRange(merged), true
+	r, ok := mergeRanges(ry, rx)
+	if !ok {
+		return Type{}, false
+	}
+	return a.floatOrdinals(r), true
+}
+
+func (a *Arena) mergeDecimal(y, x StringFlags) (Type, bool) {
+	if x&DecimalInt != 0 {
+		y, x = x, y
+	}
+	rest := x &^ NonDecimalInt
+	if x&NonDecimalInt == 0 || y != normalFlags(rest|DecimalInt) {
+		return Type{}, false
+	}
+	return a.String(rest), true
 }
 
 func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
@@ -515,7 +549,7 @@ func (a *Arena) commonFlags(mark int) StringFlags {
 			common &= literalFlags(t.Literal())
 		}
 	}
-	return common &^ (Lowercase | Uppercase)
+	return common &^ (Lowercase | Uppercase | decimalFlags)
 }
 
 func (a *Arena) widen(mark int, k Kind, to Type) {

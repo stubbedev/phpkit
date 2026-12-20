@@ -3,6 +3,7 @@ package types
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -29,6 +30,11 @@ const (
 	errConstKey       = "class constant key %s is not supported in a shape"
 	errLiteral        = "reading the literal %s: %w"
 	errRangeBound     = "int range bound %s is neither an integer, min nor max"
+	errFloatBound     = "float range bound %s is neither a number, min nor max"
+	errRecursion      = "%s outside of %s"
+	errRecursionLevel = "%s refers to recursive type %d out of %d"
+	errRecursionArg   = "%s takes the integer level of a recursive type, not %s"
+	errUnguarded      = "%s refers to itself outside of a type that holds values of it"
 	errGenericBase    = "%s takes no type arguments"
 	errShapeBase      = "%s has no shape"
 	errCallableBase   = "%s has no signature"
@@ -44,9 +50,10 @@ const (
 var errNoType = errors.New(errEmptyType)
 
 type docReader struct {
-	a      *Arena
-	scope  Scope
-	locals []localTemplate
+	a         *Arena
+	scope     Scope
+	locals    []localTemplate
+	recursive uint32
 }
 
 type localTemplate struct {
@@ -180,6 +187,8 @@ func (r *docReader) keyword(t phpdoc.Type) (Type, error) {
 			return Type{}, fmt.Errorf(errNotInClass, word)
 		}
 		return r.a.Named(parent, Exact), nil
+	case phpdoc.KeywordRecursion:
+		return r.recursion(1)
 	}
 	out, ok := r.a.Keyword(word)
 	if !ok {
@@ -293,6 +302,12 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 	switch word {
 	case token.TextInt:
 		return r.intRange(t)
+	case token.TextFloat:
+		return r.floatRange(t)
+	case phpdoc.KeywordRecursive:
+		return r.recursiveType(t)
+	case phpdoc.KeywordRecursion:
+		return r.outerRecursion(t)
 	case token.TextSelf, token.TextStatic, token.TextParent:
 		return r.genericClass(t, base)
 	}
@@ -401,40 +416,130 @@ func (r *docReader) genericClass(t, base phpdoc.Type) (Type, error) {
 	return r.a.Named(class.Class(), class.Late(), args...), nil
 }
 
-func (r *docReader) intRange(t phpdoc.Type) (Type, error) {
+func (r *docReader) rangeArgs(t phpdoc.Type, word string) (low, high phpdoc.Type, err error) {
 	if t.Len() != maxArguments {
-		return Type{}, fmt.Errorf(errArguments, token.TextInt, maxArguments, maxArguments, t.Len())
+		return low, high, fmt.Errorf(errArguments, word, maxArguments, maxArguments, t.Len())
+	}
+	for bound := range t.Elems() {
+		if low.IsNil() {
+			low = bound
+		} else {
+			high = bound
+		}
+	}
+	return low, high, nil
+}
+
+func (r *docReader) openBound(t phpdoc.Type, keyword string) bool {
+	return t.Kind() == phpdoc.KindKeyword && r.word(t.Text()) == keyword
+}
+
+func (r *docReader) intRange(t phpdoc.Type) (Type, error) {
+	low, high, err := r.rangeArgs(t, token.TextInt)
+	if err != nil {
+		return Type{}, err
 	}
 	var rng Range
-	i := 0
-	for bound := range t.Elems() {
-		v, has, err := r.bound(bound)
-		if err != nil {
-			return Type{}, err
-		}
-		if i == 0 {
-			rng.Min, rng.HasMin = v, has
-		} else {
-			rng.Max, rng.HasMax = v, has
-		}
-		i++
+	if rng.Min, rng.HasMin, err = r.intBound(low, phpdoc.KeywordMin); err != nil {
+		return Type{}, err
+	}
+	if rng.Max, rng.HasMax, err = r.intBound(high, phpdoc.KeywordMax); err != nil {
+		return Type{}, err
 	}
 	return r.a.IntRange(rng), nil
 }
 
-func (r *docReader) bound(t phpdoc.Type) (int64, bool, error) {
-	if t.Kind() == phpdoc.KindInt {
-		v, err := strconv.ParseInt(t.Text(), intBase, intBits)
-		if err != nil {
-			return 0, false, fmt.Errorf(errLiteral, t.Text(), err)
-		}
-		return v, true, nil
-	}
-	switch r.word(t.Text()) {
-	case phpdoc.KeywordMin, phpdoc.KeywordMax:
+func (r *docReader) intBound(t phpdoc.Type, keyword string) (int64, bool, error) {
+	if r.openBound(t, keyword) {
 		return 0, false, nil
 	}
-	return 0, false, fmt.Errorf(errRangeBound, t.Text())
+	if t.Kind() != phpdoc.KindInt {
+		return 0, false, fmt.Errorf(errRangeBound, t.Text())
+	}
+	v, err := r.literal(t)
+	if err != nil {
+		return 0, false, err
+	}
+	return v.IntValue(), true, nil
+}
+
+func (r *docReader) floatRange(t phpdoc.Type) (Type, error) {
+	low, high, err := r.rangeArgs(t, token.TextFloat)
+	if err != nil {
+		return Type{}, err
+	}
+	var rng FloatRange
+	if rng.Min, err = r.floatBound(low, phpdoc.KeywordMin, math.Inf(-1)); err != nil {
+		return Type{}, err
+	}
+	if rng.Max, err = r.floatBound(high, phpdoc.KeywordMax, math.Inf(1)); err != nil {
+		return Type{}, err
+	}
+	return r.a.FloatRange(rng), nil
+}
+
+func (r *docReader) floatBound(t phpdoc.Type, keyword string, open float64) (float64, error) {
+	if r.openBound(t, keyword) {
+		return open, nil
+	}
+	switch t.Kind() {
+	case phpdoc.KindInt, phpdoc.KindFloat:
+	default:
+		return 0, fmt.Errorf(errFloatBound, t.Text())
+	}
+	v, err := r.literal(t)
+	if err != nil {
+		return 0, err
+	}
+	if v.Kind() == KindIntLit {
+		return float64(v.IntValue()), nil
+	}
+	if math.IsNaN(v.FloatValue()) {
+		return 0, fmt.Errorf(errFloatBound, t.Text())
+	}
+	return v.FloatValue(), nil
+}
+
+func (r *docReader) recursiveType(t phpdoc.Type) (Type, error) {
+	if t.Len() != 1 {
+		return Type{}, fmt.Errorf(errArguments, phpdoc.KeywordRecursive, 1, 1, t.Len())
+	}
+	r.recursive++
+	body, err := r.read(firstElem(t))
+	r.recursive--
+	if err != nil {
+		return Type{}, err
+	}
+	out, ok := r.a.enclose(body)
+	if !ok {
+		return Type{}, fmt.Errorf(errUnguarded, t)
+	}
+	return out, nil
+}
+
+func (r *docReader) outerRecursion(t phpdoc.Type) (Type, error) {
+	if t.Len() != 1 {
+		return Type{}, fmt.Errorf(errArguments, phpdoc.KeywordRecursion, 1, 1, t.Len())
+	}
+	arg := firstElem(t)
+	if arg.Kind() != phpdoc.KindInt {
+		return Type{}, fmt.Errorf(errRecursionArg, phpdoc.KeywordRecursion, arg.Text())
+	}
+	level, err := r.literal(arg)
+	if err != nil {
+		return Type{}, err
+	}
+	return r.recursion(level.IntValue())
+}
+
+func (r *docReader) recursion(level int64) (Type, error) {
+	switch {
+	case r.recursive == 0:
+		return Type{}, fmt.Errorf(errRecursion, phpdoc.KeywordRecursion, phpdoc.KeywordRecursive)
+	case level < 1 || level > int64(r.recursive):
+		return Type{}, fmt.Errorf(errRecursionLevel, phpdoc.KeywordRecursion, level, r.recursive)
+	}
+	return r.a.Recursion(uint32(level)), nil
 }
 
 func (r *docReader) shape(t phpdoc.Type) (Type, error) {
@@ -540,16 +645,8 @@ func (r *docReader) dependentRest(e phpdoc.Type, spec *ShapeSpec, shape, key php
 
 func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 	base := t.Base().Text()
-	var spec CallableSpec
-	switch r.word(base) {
-	case token.TextCallable:
-	case phpdoc.KeywordPureCallable:
-		spec.Pure = true
-	case phpdoc.KeywordClosure, phpdoc.KeywordQualifiedClosure:
-		spec.Form = Closure
-	case phpdoc.KeywordPureClosure:
-		spec.Form, spec.Pure = Closure, true
-	default:
+	spec, ok := callableBase(r.word(base))
+	if !ok {
 		return Type{}, fmt.Errorf(errCallableBase, base)
 	}
 	spec.Signature = true
