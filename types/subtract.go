@@ -120,7 +120,7 @@ func (c *Checker) minus(dst *Arena, from, r Type) Type {
 	return dst.Union(dst.parts[mark:]...)
 }
 
-var subtractable = kinds(KindStringLit, KindIntLit, KindEnumCase)
+var subtractable = kinds(KindStringLit, KindIntLit, KindEnumCase, KindNamed)
 
 func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 	if c.contains(r, x) {
