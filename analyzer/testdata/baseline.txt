@@ -119,3 +119,5 @@
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"
+1 too-wide-return-type "widereturn.php" "App\\WideReturn\\Parser::size never returns float, so it can be removed from the return type"
+1 too-wide-return-type "widereturn.php" "App\\WideReturn\\never never returns null, so it can be removed from the return type"

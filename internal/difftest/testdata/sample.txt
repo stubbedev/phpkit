@@ -82,6 +82,7 @@ precision discarded-result                        0 / 0       100.0%
 precision useless-void-cast                       0 / 0       100.0%
 precision invalid-no-discard                      0 / 0       100.0%
 precision trait-unused                            0 / 0       100.0%
+precision too-wide-return-type                    0 / 0       100.0%
 precision all                                    12 / 12      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -217,6 +218,7 @@ recall    staticMethod.inVoidCast                 0 / 0       100.0%
 recall    callable.inVoidCast                     0 / 0       100.0%
 recall    attribute.target                        0 / 0       100.0%
 recall    trait.unused                            0 / 0       100.0%
+recall    return.unusedType                       0 / 0       100.0%
 recall    all                                    12 / 12      100.0%
 
 

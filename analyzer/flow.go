@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -177,6 +179,8 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.flow.result = types.Type{}
 	if a.inClosure() {
 		a.flow.result = a.inferredReturn(a.flow.returned[returned:])
+	} else {
+		a.tooWideReturn(a.flow.returned[returned:])
 	}
 	a.flow.returned = a.flow.returned[:returned]
 	a.undeclaredThrows(thrown)
@@ -335,4 +339,44 @@ func (a *Analyzer) bufferDelta(e ast.Expr) (int64, bool) {
 	}
 	delta, ok := bufferDeltas[name]
 	return delta, ok
+}
+
+func (a *Analyzer) tooWideReturn(returned []types.Type) {
+	declared := a.expand(a.fn.returns)
+	if !a.enabled.has(TooWideReturnType) || !declared.IsUnion() || len(returned) == 0 || !a.closedMember() || a.generator() {
+		return
+	}
+	actual := a.inferredReturn(returned)
+	if isUnknown(actual) || a.anyOf(actual, func(t types.Type) bool { return isUnknown(t) || isTemplate(t) || t.Kind() == types.KindVoid }) {
+		return
+	}
+	for atom := range declared.Atoms() {
+		if isBoolean(atom) || isTemplate(atom) || isUnknown(atom) {
+			continue
+		}
+		if a.anyOf(actual, func(t types.Type) bool { return a.check.Intersect(a.arena, atom, t).Kind() != types.KindNever }) {
+			continue
+		}
+		start := a.fn.member.Span().Start
+		a.reportFormatted(TooWideReturnType, ast.Span{Start: start, End: start}, []any{a.fn.subject.String(), atom.String()})
+	}
+}
+
+func (a *Analyzer) closedMember() bool {
+	if a.fn.member == (codex.Member{}) || a.fn.trait != (codex.Class{}) {
+		return false
+	}
+	if !a.fn.inClass {
+		return true
+	}
+	m := a.fn.member
+	if m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && a.fn.class.Decl().Flags()&symbols.Final == 0 {
+		return false
+	}
+	for anc := range a.fn.class.Ancestors() {
+		if _, _, ok := a.ancestorMethod(anc, m.Name()); ok {
+			return false
+		}
+	}
+	return true
 }

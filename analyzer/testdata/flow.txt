@@ -43,6 +43,7 @@ app.php:445:16 invalid-argument argument $items of Flow\needsItems expects non-e
 app.php:466:15 invalid-argument argument $mode of Flow\needsMode expects 'a'|'b', string given
 app.php:485:9 impossible-condition $i === 0 is always false
 app.php:505:16 redundant-condition $handler === null is always true
+app.php:501:1 too-wide-return-type Flow\byReference never returns null, so it can be removed from the return type
 app.php:543:12 possibly-undefined-array-index offset 'name' might not exist on array{name?: string}
 app.php:551:5 invalid-return-statement Flow\references returns 'text', declared int
 app.php:561:5 possibly-invalid-return-statement Flow\referencedLoop returns int|'text', declared int

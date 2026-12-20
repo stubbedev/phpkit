@@ -106,6 +106,7 @@ const (
 	UselessVoidCast
 	InvalidNoDiscard
 	TraitUnused
+	TooWideReturnType
 	numCodes
 )
 
@@ -203,6 +204,7 @@ const (
 	codeUselessVoidCast                        = "useless-void-cast"
 	codeInvalidNoDiscard                       = "invalid-no-discard"
 	codeTraitUnused                            = "trait-unused"
+	codeTooWideReturnType                      = "too-wide-return-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -295,6 +297,7 @@ const (
 	psalmUselessVoidCast                        = "UnusedFunctionCall"
 	psalmInvalidNoDiscard                       = "InvalidAttribute"
 	psalmTraitUnused                            = "UnusedClass"
+	psalmTooWideReturnType                      = "LessSpecificReturnType"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -386,6 +389,7 @@ const (
 	msgUselessVoidCast               = "%s allows discarding its result, so the (void) cast is not needed"
 	msgInvalidNoDiscard              = "#[\\NoDiscard] cannot be used on %s, which returns nothing"
 	msgTraitUnused                   = "trait %s is used by no analysed class, so its methods are not analysed"
+	msgTooWideReturnType             = "%s never returns %s, so it can be removed from the return type"
 )
 
 type shape uint8
@@ -504,6 +508,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UselessVoidCast:                        {codeUselessVoidCast, psalmUselessVoidCast, 0, shapeName, msgUselessVoidCast},
 	InvalidNoDiscard:                       {codeInvalidNoDiscard, psalmInvalidNoDiscard, 0, shapeName, msgInvalidNoDiscard},
 	TraitUnused:                            {codeTraitUnused, psalmTraitUnused, 4, shapeName, msgTraitUnused},
+	TooWideReturnType:                      {codeTooWideReturnType, psalmTooWideReturnType, 4, shapeFormatted, msgTooWideReturnType},
 }
 
 const (

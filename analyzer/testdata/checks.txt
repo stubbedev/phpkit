@@ -35,6 +35,7 @@ declarations.php:125:1 missing-template-parameter Checks\Declarations\Bag is gen
 declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all return type with no value type in iterable type array
 declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
+declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
