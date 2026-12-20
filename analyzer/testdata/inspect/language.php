@@ -130,3 +130,10 @@ function destructuredNullable(array $pairs): void
     [$position, $name] = array_pop($pairs);
     $named = [$position => $name];
 }
+
+function alwaysThrowing(): void
+{
+    $fail = function (string $message) {
+        throw new \RuntimeException($message);
+    };
+}

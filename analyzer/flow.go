@@ -310,8 +310,11 @@ func terminator(st ast.Stmt, src string) string {
 }
 
 func (a *Analyzer) inferredReturn(returned []types.Type) types.Type {
-	if len(returned) == 0 || a.generator() {
+	if a.generator() {
 		return types.Type{}
+	}
+	if len(returned) == 0 {
+		return a.arena.Never()
 	}
 	for _, t := range returned {
 		if t.IsNil() {
