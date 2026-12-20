@@ -120,6 +120,14 @@ final class Mixing
         return $this->names($declared);
     }
 
+    public function checkedArray($untyped): int
+    {
+        if (is_array($untyped)) {
+            return $this->names($untyped);
+        }
+        return 0;
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');

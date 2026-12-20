@@ -283,7 +283,7 @@ function is_string(mixed $value): bool {}
 /** @phpstan-assert-if-true bool $value */
 function is_bool(mixed $value): bool {}
 
-/** @phpstan-assert-if-true array $value */
+/** @phpstan-assert-if-true array<array-key, mixed> $value */
 function is_array(mixed $value): bool {}
 
 /** @phpstan-assert-if-true object $value */
@@ -301,7 +301,7 @@ function is_scalar(mixed $value): bool {}
 /** @phpstan-assert-if-true iterable $value */
 function is_iterable(mixed $value): bool {}
 
-/** @phpstan-assert-if-true array|\Countable $value */
+/** @phpstan-assert-if-true array<array-key, mixed>|\Countable $value */
 function is_countable(mixed $value): bool {}
 
 /** @phpstan-assert-if-true int $value */
