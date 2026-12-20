@@ -86,6 +86,12 @@ datethrows.php:90:14 dead-catch Exception is caught, but the try block never thr
 datethrows.php:99:14 dead-catch Exception is caught, but the try block never throws it
 datethrows.php:108:14 dead-catch Exception is caught, but the try block never throws it
 datethrows.php:117:14 dead-catch Exception is caught, but the try block never throws it
+deadcatchbody.php:18:18 dead-catch App\DeadCatchBody\Denied is caught, but the try block never throws it
+deadcatchbody.php:21:14 dead-catch LogicException is caught, but the try block never throws it
+deadcatchbody.php:42:14 dead-catch App\DeadCatchBody\Denied is caught, but the try block never throws it
+deadcatchbody.php:38:1 too-wide-throws-type App\DeadCatchBody\declaredFromDead never throws LogicException, so it can be removed from the @throws tag
+deadcatchbody.php:52:18 dead-catch App\DeadCatchBody\Denied is caught, but the try block never throws it
+deadcatchbody.php:55:14 dead-catch RuntimeException is caught, but the try block never throws it
 docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
 docerrors.php:8:25 invalid-docblock phpdoc: expected a type, found the end of the tag
 docerrors.php:14:29 invalid-docblock phpdoc: expected a type, found "$value"

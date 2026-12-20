@@ -262,8 +262,9 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body
+	var dead unreachable
 	if catching {
-		states = a.leaveTry(t)
+		states, dead = a.leaveTry(t)
 	}
 	after := a.clone(body)
 	finally := !t.Finally().IsNil()
@@ -274,12 +275,18 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.absorbLive(final, body)
 		a.absorb(final, states)
 	}
-	for _, c := range t.Catches().All() {
+	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, states)
 		if !c.Var().IsNil() {
 			branch.set(ast.VariableName(a.src.Text, c.Var()), a.caught(c))
 		}
-		a.block(c.Body().Stmts(), branch)
+		if dead.has(i) {
+			throws := a.openThrows()
+			a.block(c.Body().Stmts(), branch)
+			a.closeThrows(throws)
+		} else {
+			a.block(c.Body().Stmts(), branch)
+		}
 		a.absorb(after, branch)
 		if finally {
 			a.absorbLive(final, branch)

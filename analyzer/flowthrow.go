@@ -72,15 +72,21 @@ func (a *Analyzer) enterTry(t ast.Try) bool {
 	return true
 }
 
-func (a *Analyzer) leaveTry(t ast.Try) *scope {
+func (a *Analyzer) leaveTry(t ast.Try) (*scope, unreachable) {
 	n := len(a.flow.catches) - 1
 	c := a.flow.catches[n]
 	a.flow.catches = a.flow.catches[:n]
-	a.deadCatches(t, a.flow.points[c.throws.from:])
+	dead := a.deadCatches(t, a.flow.points[c.throws.from:])
 	a.uncaught(t, c.throws)
 	a.mayThrow(c.scope)
-	return c.scope
+	return c.scope, dead
 }
+
+type unreachable uint64
+
+const unreachableClauses = 64
+
+func (u unreachable) has(clause int) bool { return clause < unreachableClauses && u&(1<<clause) != 0 }
 
 func (a *Analyzer) uncaught(t ast.Try, outer throwFrame) {
 	implicit := a.flow.anything
@@ -409,20 +415,29 @@ type catchClause struct {
 	thrown, fallback bool
 }
 
-func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
-	if a.fn.trait != (codex.Class{}) || !a.reports(deadCatchCodes) {
-		return
+func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) unreachable {
+	if !a.enabled.intersects(throwPointCodes) {
+		return 0
 	}
+	reporting := a.fn.trait == (codex.Class{}) && a.reports(deadCatchCodes)
+	var dead unreachable
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	throwable := a.arena.Named(token.TextThrowable, types.Exact)
 	open := a.flow.anything || anyOpen(points)
-	for _, c := range t.Catches().All() {
+	for at, c := range t.Catches().All() {
 		clause := len(a.typeBuf)
+		reached := false
 		for _, name := range c.Types().All() {
-			if r, ok := codex.ClassNamed(name, a.src); ok {
-				a.typeBuf = append(a.typeBuf, a.arena.Named(r.Name, types.Exact))
+			r, ok := codex.ClassNamed(name, a.src)
+			if !ok {
+				reached = true
+				continue
 			}
+			if _, known := a.classNamed(r.Name); !known {
+				reached = true
+			}
+			a.typeBuf = append(a.typeBuf, a.arena.Named(r.Name, types.Exact))
 		}
 		cl := catchClause{past: a.typeBuf[mark:clause], caught: a.typeBuf[clause:]}
 		cl.thrown = !a.declares(cl.past, throwable) && (a.flow.anything || a.remain(cl.past, points))
@@ -436,13 +451,19 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 			i++
 			switch {
 			case a.caughtIn(caught, cl, points, throwable):
+				reached = true
+			case !reporting:
 			case a.declares(cl.past, caught):
 				a.report(named(AlreadyCaught, name.Span(), caught.Class()))
 			default:
 				a.report(named(DeadCatch, name.Span(), caught.Class()))
 			}
 		}
+		if !reached && at < unreachableClauses {
+			dead |= 1 << at
+		}
 	}
+	return dead
 }
 
 func anyOpen(points []throwPoint) bool {
