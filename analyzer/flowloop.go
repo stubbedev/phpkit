@@ -14,11 +14,12 @@ const (
 )
 
 type exit struct {
-	scope *scope
-	next  *scope
-	loop  bool
-	key   types.Type
-	value types.Type
+	scope    *scope
+	next     *scope
+	loop     bool
+	unrolled bool
+	key      types.Type
+	value    types.Type
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -32,6 +33,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		t := a.expr(f.Subject(), s)
 		a.iterated(t, f.Subject().Span())
 		a.iterationThrows(f, t)
+		if keys, ok := a.unrolledKeys(f, t); ok {
+			a.unroll(f, t, keys, s)
+			return
+		}
 		e.key, e.value = a.iterate(t)
 		iterates = a.allOf(t, nonEmptyArray)
 	}
@@ -205,13 +210,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		f := ast.Narrow[ast.Foreach](st)
 		e := &a.exits[len(a.exits)-1]
 		body := a.clone(head)
-		if !f.Key().IsNil() {
-			a.assign(f.Key(), e.key, body)
-		}
-		a.assign(f.Value(), e.value, body)
-		if _, dim, ok := a.iterationDim(f); ok && !e.value.IsNil() {
-			body.narrowPath(dim, e.value)
-		}
+		a.bindIteration(f, iteration{key: e.key, value: e.value}, body)
 		a.stmt(f.Body(), body)
 		a.continued(body)
 		return body, a.clone(head)

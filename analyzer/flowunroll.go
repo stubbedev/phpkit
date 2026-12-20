@@ -1,0 +1,178 @@
+package analyzer
+
+import (
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	foreachUnrollLimit       = 16
+	foreachUnrollNestedLimit = 8
+)
+
+func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) {
+	if f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
+		return 0, false
+	}
+	keys := 0
+	for atom := range iterated.Atoms() {
+		if !sealedShape(atom) {
+			return 0, false
+		}
+		keys += atom.Len()
+	}
+	switch factor := max(a.fn.unrollFactor, 1); {
+	case keys == 0 || keys > foreachUnrollLimit:
+		return 0, false
+	case a.inLoopPass() && !a.writesOffsetWith(f):
+		return 0, false
+	case factor > 1 && factor*keys > foreachUnrollNestedLimit:
+		return 0, false
+	}
+	return keys, true
+}
+
+func (a *Analyzer) inLoopPass() bool {
+	for _, e := range a.exits[a.fn.exits:] {
+		if e.loop && !e.unrolled {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) writesOffsetWith(f ast.Foreach) bool {
+	names := make([]string, 0, 2)
+	for _, v := range [...]ast.Expr{f.Key(), f.Value()} {
+		if variable, ok := ast.As[ast.Variable](v); ok {
+			names = append(names, ast.VariableName(a.src.Text, variable))
+		}
+	}
+	writes := false
+	ast.Walk(f.Body().Node(), func(n ast.Node) bool {
+		if writes {
+			return false
+		}
+		if as, ok := ast.As[ast.Assign](n); ok {
+			writes = a.dimMentions(as.Target(), names)
+		}
+		return !writes
+	})
+	return writes
+}
+
+func (a *Analyzer) dimMentions(target ast.Expr, names []string) bool {
+	for d, ok := ast.As[ast.ArrayDimFetch](target); ok; d, ok = ast.As[ast.ArrayDimFetch](d.Array()) {
+		if !d.Dim().IsNil() && a.mentions(d.Dim(), names) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) mentions(e ast.Expr, names []string) bool {
+	found := false
+	ast.Walk(e.Node(), func(n ast.Node) bool {
+		if v, ok := ast.As[ast.Variable](n); ok {
+			name := ast.VariableName(a.src.Text, v)
+			for _, want := range names {
+				found = found || name == want
+			}
+		}
+		return !found
+	})
+	return found
+}
+
+func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope) {
+	a.exits = append(a.exits, exit{loop: true, unrolled: true})
+	outer := a.fn.unrollFactor
+	a.fn.unrollFactor = max(outer, 1) * keys
+	defer func() { a.fn.unrollFactor = outer }()
+	thrown, points := len(a.flow.thrown), len(a.flow.points)
+	var body, ends *scope
+	for shape := range iterated.Atoms() {
+		entries, end := a.unrolledShape(f, shape, s)
+		if entries == nil {
+			continue
+		}
+		a.collect(&body, entries)
+		a.release(entries)
+		if end != nil {
+			a.collect(&ends, end)
+			a.release(end)
+		}
+	}
+	a.flow.thrown, a.flow.points = a.flow.thrown[:thrown], a.flow.points[:points]
+	breaks := a.exits[len(a.exits)-1].scope
+	a.exits[len(a.exits)-1].scope = nil
+	a.stmt(f.Body(), body)
+	a.release(body)
+	last := a.exits[len(a.exits)-1]
+	a.exits = a.exits[:len(a.exits)-1]
+	for _, dropped := range [...]*scope{last.scope, last.next} {
+		if dropped != nil {
+			a.release(dropped)
+		}
+	}
+	if breaks != nil {
+		a.collect(&ends, breaks)
+		a.release(breaks)
+	}
+	if ends == nil {
+		ends = a.clone(s)
+		ends.exited = true
+	}
+	if !a.allOf(iterated, nonEmptyArray) {
+		a.absorb(ends, s)
+	}
+	a.replace(s, ends)
+}
+
+func (a *Analyzer) unrolledShape(f ast.Foreach, shape types.Type, s *scope) (entries, end *scope) {
+	chain := a.clone(s)
+	walked := 0
+	for item := range shape.Elems() {
+		iter := a.clone(chain)
+		a.bindIteration(f, iteration{key: item.Key(), value: item.Value()}, iter)
+		a.collect(&entries, iter)
+		walked++
+		a.quiet++
+		a.stmt(f.Body(), iter)
+		a.continued(iter)
+		a.quiet--
+		switch {
+		case iter.exited && item.Optional():
+			a.release(iter)
+		case iter.exited:
+			a.release(iter)
+			a.release(chain)
+			return entries, nil
+		case item.Optional():
+			a.absorb(iter, chain)
+			a.release(chain)
+			chain = iter
+		default:
+			a.release(chain)
+			chain = iter
+		}
+	}
+	switch walked {
+	case 0:
+		a.release(chain)
+		return nil, nil
+	case 1:
+		a.absorb(entries, chain)
+	}
+	return entries, chain
+}
+
+func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
+	if !f.Key().IsNil() {
+		a.assign(f.Key(), it.key, body)
+	}
+	a.assign(f.Value(), it.value, body)
+	if _, dim, ok := a.iterationDim(f); ok && !it.value.IsNil() {
+		body.narrowPath(dim, it.value)
+	}
+}

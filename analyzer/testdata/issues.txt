@@ -602,6 +602,20 @@ unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen ex
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:89:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+unrolledforeach.php:4:85 undefined-array-index offset 3 does not exist on array{a: int}
+unrolledforeach.php:5:83 undefined-array-index offset 2 does not exist on array{'a', 'b'}
+unrolledforeach.php:6:100 undefined-array-index offset 'z' does not exist on array{x: 1, y: 2}
+unrolledforeach.php:7:129 undefined-array-index offset 16 does not exist on array{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
+unrolledforeach.php:10:117 undefined-array-index offset 8 does not exist on array{1, 2, 3, 4, 1, 2, 3, 4}
+unrolledforeach.php:14:129 undefined-array-index offset 'z' does not exist on array{x: 1, y: 1}
+unrolledforeach.php:16:85 possibly-undefined-array-index offset 1 might not exist on list{0: 'a', 1?: 'b'}
+unrolledforeach.php:16:97 undefined-array-index offset 2 does not exist on list{0: 'a', 1?: 'b'}
+unrolledforeach.php:17:107 undefined-array-index offset 1 does not exist on array{1}
+unrolledforeach.php:18:113 undefined-array-index offset 2 does not exist on array{1, 3}
+unrolledforeach.php:20:98 undefined-array-index offset 'w' does not exist on array{x: int}|array{y: int, z: int}
+unrolledforeach.php:21:124 possibly-undefined-array-index offset 'a'|'b' might not exist on array{a: 1}
+unrolledforeach.php:24:80 unreachable-code code after foreach is unreachable
+unrolledforeach.php:25:132 undefined-array-index offset 3 does not exist on array{2: 'y'}
 unserializethrows.php:9:14 dead-catch TypeError is caught, but the try block never throws it
 unserializethrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it
 unserializethrows.php:20:14 dead-catch TypeError is caught, but the try block never throws it

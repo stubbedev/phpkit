@@ -96,27 +96,28 @@ type Analyzer struct {
 }
 
 type function struct {
-	subject   subject
-	member    codex.Member
-	throws    codex.Member
-	class     codex.Class
-	trait     codex.Class
-	inClass   bool
-	static    bool
-	pure      bool
-	yields    [2]types.Type
-	returns   types.Type
-	declared  types.Type
-	body      ast.Block
-	closure   bool
-	lambda    bool
-	generator generator
-	exits     int
-	exit      *scope
-	gotos     []jumped
-	statics   []staticVar
-	closures  []closureSite
-	effects   *effects
+	subject      subject
+	member       codex.Member
+	throws       codex.Member
+	class        codex.Class
+	trait        codex.Class
+	inClass      bool
+	static       bool
+	pure         bool
+	yields       [2]types.Type
+	returns      types.Type
+	declared     types.Type
+	body         ast.Block
+	closure      bool
+	lambda       bool
+	generator    generator
+	exits        int
+	exit         *scope
+	gotos        []jumped
+	statics      []staticVar
+	closures     []closureSite
+	effects      *effects
+	unrollFactor int
 }
 
 type jumped struct {
