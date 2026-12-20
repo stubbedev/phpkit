@@ -25,3 +25,71 @@
 15:10 $c => int
 15:5 scope $n: int|null, $list: array, $a: 1, $b: list{0: 1, 1: 'two'}, $c: int?, $key: array-key?, $value: mixed?
 app.php:15:10 possibly-undefined-variable variable $c might not be defined
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:27 'x' => 'x'
+13:32 $list => list<string>
+13:14 array_search('x', $list) => false|int<0, max>
+13:5 $found = array_search('x', $list) => false|int<0, max>
+13:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed
+14:30 $text => string
+14:16 base64_decode($text) => string
+14:5 $decoded = base64_decode($text) => string
+14:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>
+15:31 $text => string
+15:38 true => true
+15:17 base64_decode($text, true) => false|string
+15:5 $strictly = base64_decode($text, true) => false|string
+15:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string
+16:28 $text => string
+16:35 3 => 3
+16:16 count_chars($text, 3) => string
+16:5 $counted = count_chars($text, 3) => string
+16:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string
+17:27 $text => string
+17:15 count_chars($text) => array<int, int>
+17:5 $counts = count_chars($text) => array<int, int>
+17:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string
+18:26 '/,/' => '/,/'
+18:33 $text => string
+18:41 1 => 1
+18:40 -1 => -1
+18:44 PREG_SPLIT_NO_EMPTY => 1
+18:15 preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => false|list<non-empty-string>
+18:5 $pieces = preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => false|list<non-empty-string>
+18:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>
+19:27 '/,/' => '/,/'
+19:34 'a,b' => 'a,b'
+19:42 1 => 1
+19:41 -1 => -1
+19:45 PREG_SPLIT_OFFSET_CAPTURE => 4
+19:16 preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => false|non-empty-list<list{0: string, 1: int<0, max>}>
+19:5 $offsets = preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => false|non-empty-list<list{0: string, 1: int<0, max>}>
+19:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>
+20:19 $text => string
+20:26 'UTF-8' => 'UTF-8'
+20:12 mb_ord($text, 'UTF-8') => int
+20:5 $ord = mb_ord($text, 'UTF-8') => int
+20:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>
+21:33 $iterator => Iterator<string, int>
+21:15 iterator_to_array($iterator) => array<string, int>
+21:5 $copied = iterator_to_array($iterator) => array<string, int>
+21:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int
+22:33 $iterator => Iterator<string, int>
+22:44 false => false
+22:15 iterator_to_array($iterator, false) => list<int>
+22:5 $values = iterator_to_array($iterator, false) => list<int>
+22:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>
+23:30 $map => array<string, int>
+23:14 array_key_first($map) => string|null
+23:5 $first = array_key_first($map) => string|null
+23:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>
+24:28 $filled => non-empty-array<string, int>
+24:13 array_key_last($filled) => string
+24:5 $last = array_key_last($filled) => string
+24:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null
+25:29 'a' => 'a'
+25:34 'b' => 'b'
+25:39 $unknown => mixed
+25:17 str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
+25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
+25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
