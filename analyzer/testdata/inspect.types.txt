@@ -915,6 +915,64 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:9 $f => float
+7:14 0.0 => 0.0
+7:9 $f > 0.0 => bool
+8:21 $f => positive-float
+8:9 $positive = $f => positive-float
+8:9 scope $f: positive-float, $n: float|int, $nullable: float|null
+7:19 scope $f: positive-float, $n: float|int, $nullable: float|null
+10:17 $f => float
+10:9 $rest = $f => float
+10:9 scope $f: float, $n: float|int, $nullable: float|null
+9:12 scope $f: float, $n: float|int, $nullable: float|null
+7:5 scope $f: float, $n: float|int, $nullable: float|null
+12:9 $f => float
+12:15 1 => 1
+12:9 $f <= 1 => bool
+13:22 $f => float<min, 1.0>
+13:9 $atMostOne = $f => float<min, 1.0>
+13:9 scope $f: float<min, 1.0>, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?
+12:18 scope $f: float<min, 1.0>, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?
+12:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?
+15:9 2.5 => 2.5
+15:15 $f => float
+15:9 2.5 > $f => bool
+16:18 $f => float<min, 2.4999999999999996>
+16:9 $below = $f => float<min, 2.4999999999999996>
+16:9 scope $f: float<min, 2.4999999999999996>, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?
+15:19 scope $f: float<min, 2.4999999999999996>, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?
+15:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?
+18:9 $n => float|int
+18:15 0 => 0
+18:9 $n >= 0 => bool
+19:24 $n => non-negative-float|int<0, max>
+19:9 $nonNegative = $n => non-negative-float|int<0, max>
+19:9 scope $f: float, $n: non-negative-float|int<0, max>, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?
+18:18 scope $f: float, $n: non-negative-float|int<0, max>, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?
+21:24 $n => float|int<min, -1>
+21:9 $negativeInt = $n => float|int<min, -1>
+21:9 scope $f: float, $n: float|int<min, -1>, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?
+20:12 scope $f: float, $n: float|int<min, -1>, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?
+18:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?
+23:9 $nullable => float|null
+23:21 1.5 => 1.5
+23:9 $nullable < 1.5 => bool
+24:26 $nullable => float<min, 1.4999999999999998>|null
+24:9 $nullableBelow = $nullable => float<min, 1.4999999999999998>|null
+24:9 scope $f: float, $n: float|int, $nullable: float<min, 1.4999999999999998>|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?
+23:26 scope $f: float, $n: float|int, $nullable: float<min, 1.4999999999999998>|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?
+23:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?
+26:9 $f => float
+26:15 INF => INF
+26:14 -INF => -INF
+26:9 $f < -INF => bool
+27:18 $f => never
+27:9 $never = $f => never
+27:9 scope $f: never, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
+26:20 scope $f: never, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
+26:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
 13:25 'on' => 'on'
@@ -1265,10 +1323,10 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 231:17 $sum => __benevolent<float|int>
 231:24 0 => 0
 231:17 $sum > 0 => bool
-231:28 $sum => __benevolent<float|int>
+231:28 $sum => __benevolent<positive-float|int<1, max>>
 231:35 0 => 0
-231:17 $sum > 0 ? $sum : 0 => __benevolent<float|int>
-231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<float|int>
+231:17 $sum > 0 ? $sum : 0 => __benevolent<positive-float|int<0, max>>
+231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<positive-float|int<0, max>>
 231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float, $both: __benevolent<array|float|int>, $remainder: int, $shifted: __benevolent<float|int>
 240:9 self::$mode => stdClass|null
 240:23 $mode => stdClass

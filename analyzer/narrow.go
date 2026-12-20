@@ -520,24 +520,74 @@ func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
 			return
 		}
 	}
-	if !truthy {
-		op = negated[op]
-	}
 	a.quiet++
 	n, current := a.expr(bound, s), a.expr(target, s)
 	a.quiet--
-	if n.Kind() != types.KindIntLit || !a.allOf(current, func(t types.Type) bool { return isInt(t) || t.Kind() == types.KindNull }) {
+	if !a.allOf(current, func(t types.Type) bool { return isNumber(t) || t.Kind() == types.KindNull }) {
 		return
 	}
-	r, ok := rangeTo(op, n.IntValue())
-	if !ok {
+	ints, floats := a.arena.Int(), a.arena.Float()
+	if truthy {
+		var ok bool
+		if floats, ok = a.floatsTo(op, n); !ok {
+			return
+		}
+	} else {
+		op = negated[op]
+	}
+	var nonZero bool
+	switch {
+	case n.Kind() == types.KindIntLit:
+		r, ok := rangeTo(op, n.IntValue())
+		if !ok {
+			return
+		}
+		ints, nonZero = a.arena.IntRange(r), n.IntValue() != 0
+	case n.Kind() == types.KindFloatLit && truthy:
+		nonZero = n.FloatValue() != 0
+	default:
 		return
 	}
-	to := a.arena.IntRange(r)
-	if nullCompares(op, n.IntValue() != 0) {
+	to := a.arena.Union(ints, floats)
+	if nullCompares(op, nonZero) {
 		to = a.arena.Union(to, a.arena.Null())
 	}
 	a.refine(target, s, refinement{to: to, exact: true})
+}
+
+func (a *Analyzer) floatsTo(op token.Kind, n types.Type) (types.Type, bool) {
+	var limit float64
+	switch n.Kind() {
+	case types.KindIntLit:
+		limit = float64(n.IntValue())
+	case types.KindFloatLit:
+		limit = n.FloatValue()
+	default:
+		return types.Type{}, false
+	}
+	if math.IsNaN(limit) {
+		return types.Type{}, false
+	}
+	low, high := math.Inf(-1), math.Inf(1)
+	switch op {
+	case token.LessThan:
+		if limit == low {
+			return a.arena.Never(), true
+		}
+		high = math.Nextafter(limit, low)
+	case token.IsSmallerOrEqual:
+		high = limit
+	case token.GreaterThan:
+		if limit == high {
+			return a.arena.Never(), true
+		}
+		low = math.Nextafter(limit, high)
+	case token.IsGreaterOrEqual:
+		low = limit
+	default:
+		return types.Type{}, false
+	}
+	return a.arena.FloatRange(types.FloatRange{Min: low, Max: high}), true
 }
 
 func nullCompares(op token.Kind, limit bool) bool {
