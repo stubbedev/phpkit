@@ -75,7 +75,7 @@ func (r *reducer) reduceDoc(src string, span ast.Span) string {
 			r.global(src, t)
 			continue
 		}
-		if !r.valid(t) {
+		if t.Kind == phpdoc.TagRemoved || !r.valid(t) {
 			continue
 		}
 		end := t.Span.End

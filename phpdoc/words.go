@@ -43,6 +43,7 @@ const (
 	nameRequireExtends        = "require-extends"
 	nameRequireImplements     = "require-implements"
 	nameSealed                = "sealed"
+	nameRemoved               = "removed"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"

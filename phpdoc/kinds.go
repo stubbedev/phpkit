@@ -156,6 +156,7 @@ const (
 	TagRequireExtends
 	TagRequireImplements
 	TagSealed
+	TagRemoved
 	numTagKinds
 )
 
@@ -204,6 +205,7 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagRequireExtends:        {nameRequireExtends, []string{nameRequireExtends}, (*parser).typeTag},
 	TagRequireImplements:     {nameRequireImplements, []string{nameRequireImplements}, (*parser).typeTag},
 	TagSealed:                {nameSealed, []string{nameSealed}, (*parser).typeTag},
+	TagRemoved:               {nameRemoved, []string{nameRemoved}, (*parser).noGrammar},
 }
 
 var tagNames = func() map[string]tagName {

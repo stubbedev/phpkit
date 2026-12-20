@@ -43,6 +43,7 @@ var (
 
 type reader struct {
 	src       string
+	tree      *ast.File
 	names     *names.Table
 	eval      consteval.Evaluator
 	doc       phpdoc.Doc
@@ -61,6 +62,7 @@ func readStubs(path, src string) ([]*decl, error) {
 			syntax = fmt.Errorf(errSyntax, path, e.Start, e.Message)
 			return
 		}
+		r.tree = tree
 		r.names = names.Resolve(tree, src)
 		r.eval = consteval.New(src, r.names)
 		for s := range tree.Program().TopLevel() {
@@ -92,7 +94,7 @@ func (r *reader) stmt(s ast.Stmt) {
 		}
 	case ast.KindFunctionDecl:
 		f := ast.Narrow[ast.FunctionDecl](s)
-		if !r.available(f.Attrs()) {
+		if !r.available(f.Attrs(), f.Doc()) {
 			return
 		}
 		r.templates = r.templates[:0]
@@ -100,7 +102,7 @@ func (r *reader) stmt(s ast.Stmt) {
 		r.add(r.declared(f.Name()), &decl{fn: &fn})
 	case ast.KindConst:
 		c := ast.Narrow[ast.Const](s)
-		if !r.available(c.Attrs()) {
+		if !r.available(c.Attrs(), c.Doc()) {
 			return
 		}
 		for _, item := range c.Items().All() {
@@ -135,6 +137,9 @@ func (r *reader) define(s ast.ExprStmt) {
 	}
 	name, ok := ast.StringValue(call.Args().Args().At(0).Value(), r.src)
 	if !ok {
+		return
+	}
+	if doc, documented := r.tree.DocBefore(s.Span().Start); documented && !r.available(ast.Nodes[ast.AttributeGroup]{}, doc) {
 		return
 	}
 	r.add(lexer.TrimLeadingSeparator(name), &decl{other: &member{kind: symbols.Constant, text: r.text(s)}})
@@ -187,7 +192,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 	case ast.KindMethod:
 		method := ast.Narrow[ast.Method](m)
 		key := strings.ToLower(r.text(method.Name()))
-		if seen[key] || !r.available(method.Attrs()) {
+		if seen[key] || !r.available(method.Attrs(), method.Doc()) {
 			return
 		}
 		seen[key] = true
@@ -197,7 +202,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}))
 	case ast.KindProperty:
 		p := ast.Narrow[ast.Property](m)
-		if !r.available(p.Attrs()) {
+		if !r.available(p.Attrs(), p.Doc()) {
 			return
 		}
 		var b strings.Builder
@@ -216,7 +221,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), tags: r.tags(p.Doc(), nil)})
 	case ast.KindClassConst:
 		k := ast.Narrow[ast.ClassConst](m)
-		if !r.available(k.Attrs()) {
+		if !r.available(k.Attrs(), k.Doc()) {
 			return
 		}
 		var b strings.Builder
@@ -272,7 +277,7 @@ func (r *reader) callable(sig signature) callable {
 	head.WriteString(r.text(sig.name))
 	c := callable{name: r.text(sig.name), head: head.String()}
 	for _, p := range sig.params.All() {
-		if r.available(p.Attrs()) {
+		if r.available(p.Attrs(), p.Doc()) {
 			c.params = append(c.params, r.param(p))
 		}
 	}
@@ -334,7 +339,15 @@ func (r *reader) args(a ast.Attribute, positional []string) map[string]consteval
 	return out
 }
 
-func (r *reader) available(groups ast.Nodes[ast.AttributeGroup]) bool {
+func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) bool {
+	if doc.End != doc.Start {
+		r.doc.Parse(r.src, doc)
+		for t := range r.doc.TagsOf(phpdoc.TagRemoved) {
+			if removed, err := token.ParseVersion(t.Description.Text(r.src)); err == nil && removed <= target {
+				return false
+			}
+		}
+	}
 	for a := range r.attributes(groups, attributeAvailable) {
 		args := r.args(a, availableParams[:])
 		if from, ok := version(args[argFrom]); ok && from > target {
