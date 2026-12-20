@@ -1,0 +1,11 @@
+# An array merged into a new builder, a key ("" to push) and a value set on it, then the array as the test shows it.
+`[]` `` `'a'` `[0 => "a"]`
+`[5 => 'x']` `` `'y'` `[0 => "x", 1 => "y"]`
+`['k' => 1, 'j' => 2]` `'k'` `3` `["k" => 3, "j" => 2]`
+`[]` `'7'` `'a'` `[7 => "a"]`
+`[]` `'07'` `'a'` `["07" => "a"]`
+`[]` `true` `'a'` `[1 => "a"]`
+`[]` `1.9` `'a'` `[1 => "a"]`
+`[]` `null` `'a'` `["" => "a"]`
+`[]` `[1]` `'a'` `[ ...]`
+`'text'` `` `'a'` `[unknown => "a" ...]`

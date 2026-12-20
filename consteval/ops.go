@@ -41,12 +41,12 @@ var binaryOps = map[token.Kind]func(left, right Value) Value{
 		if r == 0 {
 			return UnknownValue()
 		}
-		return intValue(l % r)
+		return IntValue(l % r)
 	}),
-	token.BitwiseOr:                         integerOp(func(l, r int64) Value { return intValue(l | r) }),
-	token.AmpersandNotFollowedByVarOrVararg: integerOp(func(l, r int64) Value { return intValue(l & r) }),
-	token.AmpersandFollowedByVarOrVararg:    integerOp(func(l, r int64) Value { return intValue(l & r) }),
-	token.BitwiseXor:                        integerOp(func(l, r int64) Value { return intValue(l ^ r) }),
+	token.BitwiseOr:                         integerOp(func(l, r int64) Value { return IntValue(l | r) }),
+	token.AmpersandNotFollowedByVarOrVararg: integerOp(func(l, r int64) Value { return IntValue(l & r) }),
+	token.AmpersandFollowedByVarOrVararg:    integerOp(func(l, r int64) Value { return IntValue(l & r) }),
+	token.BitwiseXor:                        integerOp(func(l, r int64) Value { return IntValue(l ^ r) }),
 }
 
 var unaryOps = map[token.Kind]func(Value) Value{
@@ -54,7 +54,7 @@ var unaryOps = map[token.Kind]func(Value) Value{
 		b, known := v.BoolCast()
 		return boolOrUnknown(!b, known)
 	},
-	token.Minus: func(v Value) Value { return multiply(intValue(-1), v) },
+	token.Minus: func(v Value) Value { return multiply(IntValue(-1), v) },
 	token.Plus: func(v Value) Value {
 		n, ok := v.arithmetic()
 		if !ok {
@@ -66,7 +66,7 @@ var unaryOps = map[token.Kind]func(Value) Value{
 		if v.kind != Int {
 			return UnknownValue()
 		}
-		return intValue(^v.num)
+		return IntValue(^v.num)
 	},
 }
 
@@ -75,8 +75,8 @@ var casts = map[token.Kind]func(Value) Value{
 		s, _ := v.StringCast()
 		return StringValue(s)
 	}),
-	token.IntCast:   scalarCast(func(v Value) Value { return intValue(v.toInt()) }),
-	token.FloatCast: scalarCast(func(v Value) Value { return floatValue(v.toFloat()) }),
+	token.IntCast:   scalarCast(func(v Value) Value { return IntValue(v.toInt()) }),
+	token.FloatCast: scalarCast(func(v Value) Value { return FloatValue(v.toFloat()) }),
 	token.BoolCast:  func(v Value) Value { return boolOrUnknown(v.BoolCast()) },
 	token.ArrayCast: castToArray,
 }
@@ -112,10 +112,10 @@ func arithmetic(left, right Value, intOp func(l, r int64) (int64, bool), floatOp
 	}
 	if l.kind == Int && r.kind == Int {
 		if result, exact := intOp(l.num, r.num); exact {
-			return intValue(result)
+			return IntValue(result)
 		}
 	}
-	return floatValue(floatOp(l.toFloat(), r.toFloat()))
+	return FloatValue(floatOp(l.toFloat(), r.toFloat()))
 }
 
 func integerOp(apply func(l, r int64) Value) func(left, right Value) Value {

@@ -202,15 +202,15 @@ func (e *Evaluator) literal(lit ast.Literal) Value {
 	case token.IntegerLiteral:
 		digits := literalDigits(lit, e.src)
 		if n, err := strconv.ParseInt(digits, anyBase, floatBits); err == nil {
-			return intValue(n)
+			return IntValue(n)
 		}
 		if whole, ok := new(big.Int).SetString(digits, anyBase); ok {
 			f, _ := new(big.Float).SetInt(whole).Float64()
-			return floatValue(f)
+			return FloatValue(f)
 		}
 	case token.FloatLiteral:
 		if f, err := strconv.ParseFloat(literalDigits(lit, e.src), floatBits); err == nil {
-			return floatValue(f)
+			return FloatValue(f)
 		}
 	}
 	return UnknownValue()
@@ -319,7 +319,7 @@ func (e *Evaluator) array(a ast.Array) Value {
 	if a.Unclosed() {
 		return UnknownValue()
 	}
-	b := newArrayBuilder(a.Items().Len())
+	b := NewArrayBuilder(a.Items().Len())
 	for _, item := range a.Items().All() {
 		if item.IsNil() {
 			continue
@@ -329,17 +329,15 @@ func (e *Evaluator) array(a ast.Array) Value {
 		}
 		value := e.Eval(item.Value())
 		switch {
-		case item.Unpack() && value.kind == Array:
-			b.merge(value)
 		case item.Unpack():
-			b.partial = true
+			b.Merge(value)
 		case item.Key().IsNil():
-			b.push(value)
+			b.Push(value)
 		default:
-			b.setEvaluated(e.Eval(item.Key()), value)
+			b.Set(e.Eval(item.Key()), value)
 		}
 	}
-	return b.value()
+	return b.Value()
 }
 
 func (e *Evaluator) dim(fetch ast.ArrayDimFetch) Value {

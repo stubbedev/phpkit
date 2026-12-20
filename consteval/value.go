@@ -112,7 +112,7 @@ func sameKey(a, b Value) bool { return a.kind == b.kind && a.num == b.num && a.t
 
 func StringValue(s string) Value { return Value{kind: String, text: s} }
 
-func intValue(n int64) Value { return Value{kind: Int, num: n} }
+func IntValue(n int64) Value { return Value{kind: Int, num: n} }
 
 func BoolValue(b bool) Value {
 	if b {
@@ -121,7 +121,7 @@ func BoolValue(b bool) Value {
 	return Value{kind: Bool}
 }
 
-func floatValue(f float64) Value { return Value{kind: Float, num: int64(math.Float64bits(f))} }
+func FloatValue(f float64) Value { return Value{kind: Float, num: int64(math.Float64bits(f))} }
 
 func pathValue(p string) Value { return Value{kind: Path, text: p} }
 
@@ -150,13 +150,13 @@ func arrayKey(k Value) Value {
 	case Null:
 		return StringValue(token.TextNone)
 	case Bool:
-		return intValue(k.num)
+		return IntValue(k.num)
 	case Float:
 		f, _ := k.Float()
-		return intValue(int64(f))
+		return IntValue(int64(f))
 	case String:
 		if n, ok := canonicalInt(k.text); ok {
-			return intValue(n)
+			return IntValue(n)
 		}
 	}
 	return k

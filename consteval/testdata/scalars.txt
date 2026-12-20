@@ -1,0 +1,7 @@
+# A scalar kind, the Go value given to its constructor, then the PHP expression that has the same value.
+int 42 42
+int -7 -7
+int 0 0
+float 1.5 1.5
+float 100 100.0
+float 1e-7 1.0E-7

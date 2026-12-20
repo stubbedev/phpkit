@@ -108,18 +108,18 @@ func tieRoundsDown(f float64) bool {
 func (v Value) number() Value {
 	switch v.kind {
 	case Bool:
-		return intValue(v.num)
+		return IntValue(v.num)
 	case Int, Float:
 		return v
 	case String:
 		lead := leadingNumber.FindString(strings.TrimLeft(v.text, token.TextSpaces))
 		if n, err := strconv.ParseInt(lead, decimal, floatBits); err == nil {
-			return intValue(n)
+			return IntValue(n)
 		}
 		f, _ := strconv.ParseFloat(lead, floatBits)
-		return floatValue(f)
+		return FloatValue(f)
 	}
-	return intValue(0)
+	return IntValue(0)
 }
 
 func (v Value) toFloat() float64 {

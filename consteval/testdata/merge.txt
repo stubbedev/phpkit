@@ -1,0 +1,6 @@
+# Two arrays merged into a new builder in order, then the array as the test shows it, as array_merge gives it.
+`[1, 2]` `[3]` `[0 => 1, 1 => 2, 2 => 3]`
+`['a' => 1, 'b' => 2]` `['a' => 3]` `["a" => 3, "b" => 2]`
+`[7 => 'x', 'k' => 'y']` `[7 => 'z']` `[0 => "x", "k" => "y", 1 => "z"]`
+`[]` `[]` `[]`
+`[1]` `'text'` `[0 => 1 ...]`

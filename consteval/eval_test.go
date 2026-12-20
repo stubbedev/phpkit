@@ -23,11 +23,16 @@ const (
 	errLookup       = "Lookup(%q) = %s, want %s"
 )
 
-func returned(t *testing.T, src string) string {
+func returnedValue(t *testing.T, src string) (consteval.Value, bool) {
 	t.Helper()
 	tree, err := parser.Parse(src, token.Latest)
 	tree = treetest.Keep(t, tree, err)
-	v, ok := consteval.Returned(tree, src, names.Resolve(tree, src))
+	return consteval.Returned(tree, src, names.Resolve(tree, src))
+}
+
+func returned(t *testing.T, src string) string {
+	t.Helper()
+	v, ok := returnedValue(t, src)
 	if !ok {
 		return unknown
 	}

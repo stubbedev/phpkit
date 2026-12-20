@@ -1,0 +1,85 @@
+package consteval_test
+
+import (
+	"strconv"
+	"testing"
+
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/constevaltest"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	builderCases = "builder.txt"
+	mergeCases   = "merge.txt"
+	scalarCases  = "scalars.txt"
+	numberBase   = 10
+	numberBits   = 64
+	errBuilder   = "merge %s, then %s => %s\n got %s\nwant %s"
+	errMerge     = "merge %s and %s\n got %s\nwant %s"
+	errScalar    = "%s %s: got %s, PHP %s gives %s"
+	errScalarArg = "%s %s: %v"
+	errKind      = "unknown scalar kind %q"
+)
+
+func phpValue(t *testing.T, expr string) consteval.Value {
+	t.Helper()
+	v, _ := returnedValue(t, sourcePrefix+returnPrefix+expr+returnSuffix)
+	return v
+}
+
+func TestArrayBuilderSetAndPush(t *testing.T) {
+	for _, c := range casefile.Fixed(t, builderCases, 4) {
+		base, key, value, want := c[0], c[1], c[2], c[3]
+		b := consteval.NewArrayBuilder(0)
+		b.Merge(phpValue(t, base))
+		if key == token.TextNone {
+			b.Push(phpValue(t, value))
+		} else {
+			b.Set(phpValue(t, key), phpValue(t, value))
+		}
+		if got := constevaltest.Show(b.Value()); got != want {
+			t.Errorf(errBuilder, base, key, value, got, want)
+		}
+	}
+}
+
+func TestArrayBuilderMerge(t *testing.T) {
+	for _, c := range casefile.Fixed(t, mergeCases, 3) {
+		left, right, want := c[0], c[1], c[2]
+		b := consteval.NewArrayBuilder(0)
+		b.Merge(phpValue(t, left))
+		b.Merge(phpValue(t, right))
+		if got := constevaltest.Show(b.Value()); got != want {
+			t.Errorf(errMerge, left, right, got, want)
+		}
+	}
+}
+
+func TestScalarConstructors(t *testing.T) {
+	for _, c := range casefile.Fixed(t, scalarCases, 3) {
+		kind, text, expr := c[0], c[1], c[2]
+		var v consteval.Value
+		switch kind {
+		case token.TextInt:
+			n, err := strconv.ParseInt(text, numberBase, numberBits)
+			if err != nil {
+				t.Fatalf(errScalarArg, kind, text, err)
+			}
+			v = consteval.IntValue(n)
+		case token.TextFloat:
+			f, err := strconv.ParseFloat(text, numberBits)
+			if err != nil {
+				t.Fatalf(errScalarArg, kind, text, err)
+			}
+			v = consteval.FloatValue(f)
+		default:
+			t.Fatalf(errKind, kind)
+		}
+		got, want := constevaltest.Show(v), constevaltest.Show(phpValue(t, expr))
+		if got != want {
+			t.Errorf(errScalar, kind, text, got, expr, want)
+		}
+	}
+}

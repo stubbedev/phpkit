@@ -161,11 +161,11 @@ func explode(args []Value) Value {
 		return UnknownValue()
 	}
 	parts := strings.Split(s, sep)
-	b := newArrayBuilder(len(parts))
+	b := NewArrayBuilder(len(parts))
 	for _, part := range parts {
-		b.push(StringValue(part))
+		b.Push(StringValue(part))
 	}
-	return b.value()
+	return b.Value()
 }
 
 func implode(args []Value) Value {
@@ -196,7 +196,7 @@ func arrayFilter(args []Value) Value {
 	if from.kind != Array {
 		return UnknownValue()
 	}
-	b := newArrayBuilder(len(from.items))
+	b := NewArrayBuilder(len(from.items))
 	b.partial = from.partial
 	for _, item := range from.items {
 		truth, known := item.Value.BoolCast()
@@ -210,18 +210,18 @@ func arrayFilter(args []Value) Value {
 			b.set(item.Key, item.Value)
 		}
 	}
-	return b.value()
+	return b.Value()
 }
 
 func arrayMerge(args []Value) Value {
-	b := newArrayBuilder(0)
+	b := NewArrayBuilder(0)
 	for _, arg := range args {
 		if arg.kind != Array {
 			return UnknownValue()
 		}
-		b.merge(arg)
+		b.Merge(arg)
 	}
-	return b.value()
+	return b.Value()
 }
 
 type urlComponent struct {
@@ -241,13 +241,13 @@ func parseURL(args []Value) Value {
 	}
 	components := urlComponents(parsed)
 	if len(args) == 1 {
-		b := newArrayBuilder(len(components))
+		b := NewArrayBuilder(len(components))
 		for _, c := range components {
 			if c.set {
 				b.set(StringValue(c.name), c.value)
 			}
 		}
-		return b.value()
+		return b.Value()
 	}
 	index := args[1]
 	if index.kind != Int || index.num < 0 || index.num >= int64(len(components)) {
@@ -265,7 +265,7 @@ func urlComponents(u *url.URL) []urlComponent {
 	return []urlComponent{
 		{urlScheme, StringValue(u.Scheme), u.Scheme != token.TextNone},
 		{urlHost, StringValue(u.Hostname()), u.Hostname() != token.TextNone},
-		{urlPort, intValue(port), portErr == nil},
+		{urlPort, IntValue(port), portErr == nil},
 		{urlUser, StringValue(u.User.Username()), u.User != nil},
 		{urlPass, StringValue(password), hasPassword},
 		{urlPath, StringValue(u.Path), u.Path != token.TextNone},

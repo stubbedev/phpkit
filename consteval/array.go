@@ -2,7 +2,7 @@ package consteval
 
 const scannedItems = 32
 
-type arrayBuilder struct {
+type ArrayBuilder struct {
 	items   []Item
 	index   map[itemKey]int
 	partial bool
@@ -10,13 +10,13 @@ type arrayBuilder struct {
 	next    int64
 }
 
-func newArrayBuilder(size int) arrayBuilder {
-	return arrayBuilder{items: make([]Item, 0, size)}
+func NewArrayBuilder(size int) ArrayBuilder {
+	return ArrayBuilder{items: make([]Item, 0, size)}
 }
 
-func (b *arrayBuilder) certain() bool { return !b.partial && !b.unknown }
+func (b *ArrayBuilder) certain() bool { return !b.partial && !b.unknown }
 
-func (b *arrayBuilder) find(key Value) (int, bool) {
+func (b *ArrayBuilder) find(key Value) (int, bool) {
 	if b.index != nil {
 		i, ok := b.index[key.key()]
 		return i, ok
@@ -29,7 +29,7 @@ func (b *arrayBuilder) find(key Value) (int, bool) {
 	return 0, false
 }
 
-func (b *arrayBuilder) set(key, value Value) {
+func (b *ArrayBuilder) set(key, value Value) {
 	if key.kind == Int && key.num >= b.next {
 		b.next = key.num + 1
 	}
@@ -51,20 +51,20 @@ func (b *arrayBuilder) set(key, value Value) {
 	}
 }
 
-func (b *arrayBuilder) push(value Value) {
+func (b *ArrayBuilder) Push(value Value) {
 	if !b.certain() {
 		b.pushUnknown(value)
 		return
 	}
-	b.set(intValue(b.next), value)
+	b.set(IntValue(b.next), value)
 }
 
-func (b *arrayBuilder) pushUnknown(value Value) {
+func (b *ArrayBuilder) pushUnknown(value Value) {
 	b.items = append(b.items, Item{Key: Value{kind: Unknown}, Value: value})
 	b.unknown = true
 }
 
-func (b *arrayBuilder) setEvaluated(key, value Value) {
+func (b *ArrayBuilder) Set(key, value Value) {
 	if key.kind == Unknown {
 		b.pushUnknown(value)
 		return
@@ -77,26 +77,30 @@ func (b *arrayBuilder) setEvaluated(key, value Value) {
 	b.set(key, value)
 }
 
-func (b *arrayBuilder) merge(from Value) {
+func (b *ArrayBuilder) Merge(from Value) {
+	if from.kind != Array {
+		b.partial = true
+		return
+	}
 	b.partial = b.partial || from.partial
 	for _, item := range from.items {
 		switch {
 		case item.Key.kind == Unknown || !b.certain():
 			b.pushUnknown(item.Value)
 		case item.Key.kind == Int:
-			b.push(item.Value)
+			b.Push(item.Value)
 		default:
 			b.set(item.Key, item.Value)
 		}
 	}
 }
 
-func (b *arrayBuilder) value() Value { return Value{kind: Array, partial: b.partial, items: b.items} }
+func (b *ArrayBuilder) Value() Value { return Value{kind: Array, partial: b.partial, items: b.items} }
 
 func listValue(values ...Value) Value {
-	b := newArrayBuilder(len(values))
+	b := NewArrayBuilder(len(values))
 	for _, v := range values {
-		b.push(v)
+		b.Push(v)
 	}
-	return b.value()
+	return b.Value()
 }

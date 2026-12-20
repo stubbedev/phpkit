@@ -318,6 +318,18 @@ value, returned := e.Run(tree)
 `base_path` family, `storage_path` and the `Str` helpers for Laravel config
 files.
 
+Values can also be built outside PHP: `StringValue`, `IntValue`, `FloatValue`
+and `BoolValue` make scalars, and an `ArrayBuilder` sets keys the way PHP casts
+them, pushes after the highest integer key, and merges arrays with
+`array_merge` semantics:
+
+```go
+b := consteval.NewArrayBuilder(0)
+b.Merge(framework)
+b.Merge(app)
+config := b.Value()
+```
+
 ## Composer
 
 ```go
