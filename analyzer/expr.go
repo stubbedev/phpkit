@@ -812,7 +812,11 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		a.release(branch)
 	}
 	a.release(rest)
-	t := a.arena.Union(a.typeBuf[mark:]...)
+	arms := a.typeBuf[mark:]
+	t := a.arena.Union(arms...)
+	if slices.ContainsFunc(arms, types.Type.IsNil) {
+		t = types.Type{}
+	}
 	a.typeBuf = a.typeBuf[:mark]
 	return t
 }
