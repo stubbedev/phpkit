@@ -8,3 +8,5 @@ maybes.php:89:24 invalid-argument argument $check of App\Loose\Arguments::checke
 maybes.php:92:24 invalid-argument argument $circles of App\Loose\Arguments::circles expects array<App\Loose\Circle>, list{0: 'circle'} given
 maybes.php:93:21 invalid-argument argument $flag of App\Loose\Arguments::flag expects 8|16, int given
 maybes.php:103:18 invalid-array-access offset 0 read on int
+maybes.php:125:9 non-existent-method method App\Loose\Circle::radius() does not exist
+maybes.php:127:16 non-existent-property property App\Loose\Circle::$radius does not exist

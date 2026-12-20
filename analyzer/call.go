@@ -1566,6 +1566,13 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
 	var invalid types.Type
 	nulls, others := 0, 0
+	loose := a.strict&StrictMaybes == 0 && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		return ok && x.has(k)
+	})
 	for i := mark; i < end; i++ {
 		atom := a.typeBuf[i]
 		if a.subsumedAt(a.typeBuf[mark:end], atom) {
@@ -1583,7 +1590,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			others++
 			continue
 		case types.KindObject:
-			if x.kind != methodAccess || a.onlyObject(object) {
+			if loose {
+				continue
+			}
+			if a.strict&StrictMaybes != 0 && (x.kind != methodAccess || a.onlyObject(object)) {
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
 			}
 			return types.Type{}
@@ -1600,6 +1610,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		k, receiver, ok := a.objectClass(atom, x, s)
 		if !ok {
 			return types.Type{}
+		}
+		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
+			continue
 		}
 		if unchecked {
 			a.quiet++

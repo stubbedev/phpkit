@@ -106,3 +106,24 @@ final class Offsets
         return $circle[0];
     }
 }
+
+interface Reader
+{
+    public function read(): string;
+}
+
+interface Writer
+{
+    public function write(string $text): void;
+}
+
+final class Members
+{
+    public function use(Reader|Writer $stream, object $any, Circle $circle): mixed
+    {
+        $stream->write('text');
+        $circle->radius();
+        echo $any->name;
+        return $circle->radius;
+    }
+}
