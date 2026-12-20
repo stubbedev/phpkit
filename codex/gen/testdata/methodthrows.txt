@@ -1,0 +1,11 @@
+base::__construct throws \RuntimeException
+base::own throws \UnexpectedValueException
+base::seek throws \OutOfRangeException
+base::silent throws \BadMethodCallException
+child::get throws \UnderflowException
+child::own throws \InvalidArgumentException
+child::plain throws \DomainException
+child::seek throws \OutOfRangeException
+inheriting::silent throws \BadMethodCallException
+plain::plain throws \DomainException
+seekable::seek throws \OutOfBoundsException

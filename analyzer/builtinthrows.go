@@ -527,6 +527,8 @@ const (
 	methodCreateElement        = "createElement"
 	methodGet                  = "get"
 	methodRemove               = "remove"
+	methodInvoke               = "invoke"
+	methodInvokeArgs           = "invokeArgs"
 	dsMapDefaultAt             = 1
 )
 
@@ -556,12 +558,23 @@ func builtinMemberThrow(look codex.Lookup) (builtinThrow, bool) {
 	return throws, ok
 }
 
+var reflectionInvokers = [...]signatureKey{
+	{token.TextReflectionMethod, methodInvoke},
+	{token.TextReflectionMethod, methodInvokeArgs},
+	{token.TextReflectionFunc, methodInvoke},
+	{token.TextReflectionFunc, methodInvokeArgs},
+}
+
 func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument) {
 	if throws, ok := builtinMemberThrow(look); ok {
 		a.extensionThrows(throws, thrownCall{from: a, args: args})
 		return
 	}
-	a.throwsAnything()
+	if slices.Contains(reflectionInvokers[:], signatureKey{look.Declaring().Name(), look.Name()}) {
+		a.throwsAnything()
+		return
+	}
+	a.declaredThrows(look.Member())
 }
 
 func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall) {

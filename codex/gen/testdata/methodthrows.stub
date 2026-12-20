@@ -1,0 +1,25 @@
+<?php
+
+/**
+ * @template T
+ */
+interface Generic
+{
+    /**
+     * @return T
+     */
+    public function get(): mixed;
+}
+
+class Base implements Seekable
+{
+    /**
+     * @return void
+     */
+    public function stubbed(): void {}
+
+    /**
+     * @throws BadMethodCallException
+     */
+    public function silent(): void {}
+}

@@ -179,7 +179,7 @@ func readPHP8Docs(files genfile.Files) ([target + 1]php8Docs, error) {
 			}
 			for i := range d.class.methods {
 				m := &d.class.methods[i]
-				docs[name+token.TextDoubleColon+strings.ToLower(m.name)] = m
+				docs[methodKey(name, m.name)] = m
 			}
 		}
 		out[v] = docs

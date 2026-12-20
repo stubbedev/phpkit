@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/genfile"
 	"github.com/stubbedev/phpkit/names"
@@ -107,40 +108,85 @@ func readStormMap(files genfile.Files) (stormMap, error) {
 	return stormMap{classes: maps[stormClasses], functions: maps[stormFunctions]}, nil
 }
 
-type functionThrows map[string][]tag
+type throwTags map[string][]tag
 
-func readStormThrows(files genfile.Files, m stormMap, present presence) ([target + 1]functionThrows, error) {
-	var out [target + 1]functionThrows
+type stormMethod struct {
+	documented bool
+	throws     []tag
+}
+
+type stormMethods map[string]stormMethod
+
+func readStormThrows(files genfile.Files, m stormMap, present presence) ([target + 1]throwTags, error) {
+	var out [target + 1]throwTags
+	for v := token.PHP74; v <= target; v++ {
+		out[v] = throwTags{}
+		err := eachStormDecl(files, m.functions, present.functions, v, func(d *decl) {
+			if d.fn == nil || out[v][d.key] != nil {
+				return
+			}
+			if throws := throwsTags(d.fn.tags); len(throws) > 0 {
+				out[v][d.key] = throws
+			}
+		})
+		if err != nil {
+			return out, err
+		}
+	}
+	return out, nil
+}
+
+func readStormMethods(files genfile.Files, m stormMap, classes map[string]codex.ClassLike) ([target + 1]stormMethods, error) {
+	var out [target + 1]stormMethods
+	for v := token.PHP74; v <= target; v++ {
+		out[v] = stormMethods{}
+		err := eachStormDecl(files, m.classes, classes, v, func(d *decl) {
+			if d.class == nil {
+				return
+			}
+			for _, c := range d.class.methods {
+				key := methodKey(d.key, c.name)
+				if _, seen := out[v][key]; !seen {
+					out[v][key] = stormMethod{documented: c.documented, throws: throwsTags(c.tags)}
+				}
+			}
+		})
+		if err != nil {
+			return out, err
+		}
+	}
+	return out, nil
+}
+
+func methodKey(class, method string) string {
+	return class + token.TextDoubleColon + strings.ToLower(method)
+}
+
+func eachStormDecl[V any](files genfile.Files, declaredIn map[string]string, wanted map[string]V, v token.Version, use func(d *decl)) error {
 	var stubFiles []string
-	for key, file := range m.functions {
-		if present.functions[key] {
+	for key, file := range declaredIn {
+		if _, ok := wanted[key]; ok {
 			stubFiles = append(stubFiles, file)
 		}
 	}
 	slices.Sort(stubFiles)
 	stubFiles = slices.Compact(stubFiles)
-	for v := token.PHP74; v <= target; v++ {
-		out[v] = functionThrows{}
-		for _, file := range stubFiles {
-			src, ok := files[file]
-			if !ok {
-				return out, storm.Missing(file)
-			}
-			decls, err := readStubs(file, string(src), v)
-			if err != nil {
-				return out, err
-			}
-			for _, d := range decls {
-				if d.fn == nil || !present.functions[d.key] || m.functions[d.key] != file || out[v][d.key] != nil {
-					continue
-				}
-				if throws := throwsTags(d.fn.tags); len(throws) > 0 {
-					out[v][d.key] = throws
-				}
+	for _, file := range stubFiles {
+		src, ok := files[file]
+		if !ok {
+			return storm.Missing(file)
+		}
+		decls, err := readStubs(file, string(src), v)
+		if err != nil {
+			return err
+		}
+		for _, d := range decls {
+			if _, ok := wanted[d.key]; ok && declaredIn[d.key] == file {
+				use(d)
 			}
 		}
 	}
-	return out, nil
+	return nil
 }
 
 func throwsTags(tags []tag) []tag {
@@ -228,6 +274,12 @@ func readExtensions(files genfile.Files, present presence) ([]*decl, error) {
 				}
 				seen.of(d)[d.key] = true
 				d.group = groupName(dir)
+				if d.class != nil {
+					for i := range d.class.methods {
+						m := &d.class.methods[i]
+						m.tags = slices.DeleteFunc(m.tags, func(t tag) bool { return t.kind == phpdoc.TagThrows })
+					}
+				}
 				out = append(out, d)
 			}
 		}

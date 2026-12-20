@@ -294,7 +294,7 @@ func (r *reader) callable(sig signature) callable {
 		head.WriteString(ampersand)
 	}
 	head.WriteString(r.text(sig.name))
-	c := callable{name: r.text(sig.name), head: head.String()}
+	c := callable{name: r.text(sig.name), head: head.String(), documented: sig.doc.End != sig.doc.Start}
 	for _, p := range sig.params.All() {
 		if r.available(p.Attrs(), p.Doc()) {
 			c.params = append(c.params, r.param(p))

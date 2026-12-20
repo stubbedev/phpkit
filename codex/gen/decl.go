@@ -61,6 +61,7 @@ type callable struct {
 	params       []param
 	tail         string
 	nativeReturn bool
+	documented   bool
 	tags         []tag
 	base         codex.Member
 }

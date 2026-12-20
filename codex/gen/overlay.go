@@ -86,7 +86,7 @@ func prune(decls []*decl, stats *overlayStats) []*decl {
 type sources struct {
 	fm     functionMap
 	docs   php8Docs
-	throws functionThrows
+	throws throwTags
 	stubs  []*decl
 }
 
@@ -208,7 +208,7 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 		o.stats.missing++
 		return
 	}
-	key := strings.ToLower(cl.Name()) + token.TextDoubleColon + name
+	key := methodKey(strings.ToLower(cl.Name()), name)
 	c := o.callable(m, key, stub, cl.Name())
 	if len(c.tags) == 0 {
 		return
@@ -394,7 +394,7 @@ type versioned struct {
 type inputs struct {
 	fms    *functionMaps
 	docs   [target + 1]php8Docs
-	throws [target + 1]functionThrows
+	throws [target + 1]throwTags
 	stubs  []*decl
 }
 

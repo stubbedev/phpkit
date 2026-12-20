@@ -146,7 +146,16 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	for i, d := range exts {
 		rep.narrowed += n.filter(d, extFiles[i])
 	}
-	overlays, err := buildVersioned(newBase(scanned...), g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs}, n, &rep)
+	b := newBase(scanned...)
+	methods, err := readStormMethods(jb, g, b.classes)
+	if err != nil {
+		return err
+	}
+	stubbed := stubClasses(stubs)
+	for v := token.PHP74; v <= target; v++ {
+		maps.Copy(throws[v], resolveMethodThrows(b, stubbed, methods[v], fms[v]))
+	}
+	overlays, err := buildVersioned(b, g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs}, n, &rep)
 	if err != nil {
 		return err
 	}

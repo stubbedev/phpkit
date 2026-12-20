@@ -121,6 +121,7 @@
 2 possibly-invalid-argument "memberasserts.php" "argument $value of App\\MemberAsserts\\takesInt expects int, int|null given"
 2 non-existent-method "methodexists.php" "method App\\MethodExists\\Holder::missing() does not exist"
 1 possibly-null-method-call "methodexists.php" "method use() called on App\\MethodExists\\Item|null, which might be null"
+3 dead-catch "methodthrows.php" "LogicException is caught, but the try block never throws it"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @property for property $loose with no value type in iterable type array"
