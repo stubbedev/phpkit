@@ -80,7 +80,7 @@ Integration.php:21 $many = $serializer->deserialize('[]', Post::class . '[]', 'j
 Integration.php:22 $nested = $serializer->deserialize('[]', Post::class . '[][]', format: 'json') => mixed
 Integration.php:23 $denormalized = $denormalizer->denormalize([], Post::class) => mixed
 Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => mixed
-Integration.php:25:10 non-existent-method method Symfony\Component\Messenger\Stamp\StampInterface::getResult() does not exist
+Integration.php:25:10 possibly-null-method-call method getResult() called on Symfony\Component\Messenger\Stamp\StampInterface|null, which might be null
 Locator.php:10 $public = $container->get('app.mailer') => object|null
 Locator.php:11 $private = $container->get('app.clock') => object|null
 Locator.php:12 $unknown = $container->get('app.unknown') => object|null

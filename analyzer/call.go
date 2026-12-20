@@ -1374,6 +1374,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
+	c := accessCodesOf[x.kind]
+	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
 	var invalid types.Type
 	nulls, others := 0, 0
 	for i := mark; i < end; i++ {
@@ -1407,8 +1409,21 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			continue
 		}
 		others++
-		t, ok := a.onObject(atom, x, s)
+		k, receiver, ok := a.objectClass(atom, x, s)
 		if !ok {
+			return types.Type{}
+		}
+		if unchecked {
+			a.quiet++
+		}
+		t, ok := a.member(x, k, receiver)
+		if unchecked {
+			a.quiet--
+		}
+		if !ok {
+			if unchecked {
+				a.report(typed(c.possiblyNull, at, x.name, object))
+			}
 			return types.Type{}
 		}
 		a.typeBuf = append(a.typeBuf, t)
@@ -1416,7 +1431,6 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	if object.Benevolent() && others > 0 {
 		nulls, invalid = 0, types.Type{}
 	}
-	c := accessCodesOf[x.kind]
 	if !invalid.IsNil() && others == 0 {
 		a.report(typed(c.invalid, at, x.name, object))
 		return types.Type{}
@@ -1453,7 +1467,7 @@ func (a *Analyzer) onlyObject(t types.Type) bool {
 	return a.allOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindObject || atom.Kind() == types.KindNull })
 }
 
-func (a *Analyzer) onObject(atom types.Type, x access, s *scope) (types.Type, bool) {
+func (a *Analyzer) objectClass(atom types.Type, x access, s *scope) (codex.Class, types.Type, bool) {
 	if atom.Kind() == types.KindIntersection {
 		var found codex.Class
 		for i := range atom.Len() {
@@ -1463,26 +1477,22 @@ func (a *Analyzer) onObject(atom types.Type, x access, s *scope) (types.Type, bo
 			}
 			k, ok := a.knownClass(part.Class(), x, s)
 			if !ok {
-				return types.Type{}, false
+				return codex.Class{}, types.Type{}, false
 			}
 			if found == (codex.Class{}) && x.has(k) {
 				found = k
 			}
 		}
-		if found == (codex.Class{}) {
-			return types.Type{}, false
-		}
-		return a.member(x, found, atom)
+		return found, atom, found != (codex.Class{})
 	}
 	k, ok := a.knownClass(atom.Class(), x, s)
 	if !ok {
-		return types.Type{}, false
+		return codex.Class{}, types.Type{}, false
 	}
-	receiver := atom
 	if atom.Kind() == types.KindEnumCase && x.kind != propertyAccess {
-		receiver = a.arena.Named(atom.Class(), types.Exact)
+		return k, a.arena.Named(atom.Class(), types.Exact), true
 	}
-	return a.member(x, k, receiver)
+	return k, atom, true
 }
 
 func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, bool) {
