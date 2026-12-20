@@ -396,6 +396,22 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 146:33 1 => 1
 146:12 "{$class}@{$callback[1]}" => string
 146:5 scope $callback: callable-string|(callable&ArrayAccess)|(callable&array), $class: 
+151:19 $value => string
+151:27 $format => string
+151:12 sscanf($value, $format) => array|null
+151:5 $any = sscanf($value, $format) => array|null
+151:5 scope $value: string, $format: string
+152:23 $value => string
+152:31 $format => string
+152:40 $first => mixed
+152:16 sscanf($value, $format, $first) => int|null
+152:5 $counted = sscanf($value, $format, $first) => int|null
+152:5 scope $value: string, $format: string, $any: array|null
+153:21 $value => string
+153:29 '%d-%2s' => '%d-%2s'
+153:14 sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
+153:5 $parts = sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
+153:5 scope $value: string, $format: string, $any: array|null, $first: int|float|string|null, $counted: int|null
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

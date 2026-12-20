@@ -145,3 +145,10 @@ function callableMethod(callable $callback): string
     $class = is_string($callback[0]) ? $callback[0] : $callback[0]::class;
     return "{$class}@{$callback[1]}";
 }
+
+function scanned(string $value, string $format): void
+{
+    $any = sscanf($value, $format);
+    $counted = sscanf($value, $format, $first);
+    $parts = sscanf($value, '%d-%2s');
+}

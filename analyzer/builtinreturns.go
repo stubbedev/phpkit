@@ -2,7 +2,9 @@ package analyzer
 
 import (
 	"maps"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -124,6 +126,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionMin:                 minMax,
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
+	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
+	functionFscanf:              scanned{}.returns,
 	functionPathinfo:            pathinfo,
 	functionStrSplit:            strSplit,
 	functionMbStrSplit:          strSplit,
@@ -552,6 +556,13 @@ const (
 	jsonEncodeFlagsArg     = 1
 	jsonDecodeFlagsArg     = 3
 	functionGetenv         = "getenv"
+	functionSscanf         = "sscanf"
+	functionFscanf         = "fscanf"
+	scanfPattern           = `%(\d*)(\[[^\]]+\]|[cdeEfosux]{1})`
+	scanfIntegers          = "doux"
+	scanfFloats            = "eEf"
+	scanfFormatArg         = 1
+	scanfReturningArgs     = 2
 	functionPathinfo       = "pathinfo"
 	functionStrSplit       = "str_split"
 	functionMbStrSplit     = "mb_str_split"
@@ -588,6 +599,50 @@ func getenv(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return ar.Union(ar.String(0), ar.False()), true
+}
+
+var scanfConversions = regexp.MustCompile(scanfPattern)
+
+type scanned struct {
+	variant func(*types.Arena) types.Type
+}
+
+func (s scanned) returns(c Call) (types.Type, bool) {
+	ar := c.Arena
+	if len(c.args) != scanfReturningArgs {
+		if s.variant == nil {
+			return types.Type{}, false
+		}
+		return ar.Union(s.variant(ar), ar.Null()), true
+	}
+	if format, ok := c.arg(scanfFormatArg); ok && format.Kind() == types.KindStringLit {
+		if matches := scanfConversions.FindAllStringSubmatch(format.Literal(), -1); len(matches) > 0 {
+			items := make([]types.Type, len(matches))
+			for i, m := range matches {
+				items[i] = ar.ShapeItem(ar.IntLit(int64(i)), ar.Union(scanfValue(ar, m[1], m[2]), ar.Null()), false)
+			}
+			return ar.Union(ar.Shape(types.ShapeSpec{Items: items, List: true}), ar.Null()), true
+		}
+	}
+	if s.variant == nil {
+		return types.Type{}, false
+	}
+	return ar.Union(ar.Array(ar.ArrayKey(), ar.Mixed(types.MixedAny), types.MaybeEmpty), ar.Null()), true
+}
+
+func scanfValue(ar *types.Arena, length, specifier string) types.Type {
+	switch {
+	case strings.Contains(scanfIntegers, specifier):
+		return ar.Int()
+	case strings.Contains(scanfFloats, specifier):
+		return ar.Float()
+	case length == token.TextNone:
+		return ar.String(0)
+	}
+	if n, _ := strconv.Atoi(length); n > 1 {
+		return ar.String(types.NonFalsy)
+	}
+	return ar.String(types.NonEmpty)
 }
 
 func pathinfo(c Call) (types.Type, bool) {
