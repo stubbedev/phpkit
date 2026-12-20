@@ -67,3 +67,26 @@ class Client
         }
     }
 }
+
+class Notifier
+{
+    protected ?Socket $socket = null;
+
+    private ?Socket $owned = null;
+
+    private int $sent = 0;
+
+    public function notify(): void
+    {
+        $this->socket = new Socket();
+        $this->owned = new Socket();
+        $this->count();
+        $this->socket->send();
+        $this->owned->send();
+    }
+
+    protected function count(): void
+    {
+        $this->sent++;
+    }
+}

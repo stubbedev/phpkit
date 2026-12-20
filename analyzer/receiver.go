@@ -1,0 +1,143 @@
+package analyzer
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+type receiverEffect uint8
+
+const (
+	keepsReceiver receiverEffect = iota
+	mayWriteReceiver
+	writesReceiver
+)
+
+type ownWrites struct {
+	properties []string
+	escapes    bool
+	unknown    bool
+}
+
+func receiverEffectOf(m codex.Member) receiverEffect {
+	returns := m.Type()
+	switch {
+	case returns.Kind() == types.KindVoid && !slices.ContainsFunc(slices.Collect(m.Params()), callablePure):
+		return writesReceiver
+	case m.Doc()&codex.Pure != 0:
+		return keepsReceiver
+	case m.Doc()&codex.Impure != 0, returns.Kind() == types.KindNamed && returns.Late() == types.This:
+		return writesReceiver
+	}
+	return mayWriteReceiver
+}
+
+func callablePure(p codex.Param) bool { return p.Doc()&codex.PureUnlessCallableIsImpure != 0 }
+
+func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
+	key, ok := a.stateKey(object)
+	if !ok {
+		return
+	}
+	effect := receiverEffectOf(d.member)
+	if !isThis(object, a.src.Text) || !a.fn.inClass {
+		if effect == writesReceiver {
+			s.forget(key)
+		}
+		return
+	}
+	own := a.ownWrites(d)
+	switch {
+	case effect == keepsReceiver:
+	case effect == writesReceiver && own.unknown:
+		s.forget(key)
+	case effect == writesReceiver:
+		a.forgetPaths(key, s, func(property string, isProperty bool) bool {
+			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
+		})
+	case !own.unknown:
+		a.forgetPaths(key, s, func(property string, isProperty bool) bool {
+			return isProperty && slices.Contains(own.properties, property)
+		})
+	}
+}
+
+func (a *Analyzer) preservable(property string, escapes bool) bool {
+	look, ok := a.fn.class.Property(property)
+	if !ok || look.Declaring().Name() != a.fn.class.Name() {
+		return false
+	}
+	return !escapes || look.Visibility() == symbols.Private
+}
+
+func (a *Analyzer) forgetPaths(key string, s *scope, written func(property string, isProperty bool) bool) {
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+		if !v.path || !strings.HasPrefix(v.name, key) || !within(v.name[len(key):]) {
+			return false
+		}
+		return written(propertyOf(v.name[len(key):]))
+	})
+}
+
+func propertyOf(rest string) (string, bool) {
+	rest, ok := strings.CutPrefix(rest, pathSeparator)
+	if !ok || strings.Contains(rest, token.TextLeftParen) {
+		return token.TextNone, false
+	}
+	end := len(rest)
+	for _, separator := range [...]string{pathSeparator, dimOpen} {
+		if i := strings.Index(rest, separator); i >= 0 && i < end {
+			end = i
+		}
+	}
+	return rest[:end], true
+}
+
+func (a *Analyzer) ownWrites(d declared) ownWrites {
+	var own ownWrites
+	class := a.fn.class
+	pending := []codex.Lookup{d.look}
+	var visited []codex.Member
+	for len(pending) > 0 {
+		look := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		m := look.Member()
+		if look.Declaring().Name() != class.Name() || m.Flags()&symbols.Abstract != 0 {
+			own.escapes = true
+			continue
+		}
+		if !runsExactly(declared{member: m, class: class}) {
+			own.escapes = true
+		}
+		if slices.Contains(visited, m) {
+			continue
+		}
+		visited = append(visited, m)
+		body := m.Body()
+		if body&codex.WritesAnyProperty != 0 {
+			own.unknown = true
+			return own
+		}
+		own.escapes = own.escapes || body&codex.RunsOutside != 0
+		for property := range m.Writes() {
+			if !slices.Contains(own.properties, property) {
+				own.properties = append(own.properties, property)
+			}
+		}
+		for name := range m.Calls() {
+			called, ok := class.Method(name)
+			if !ok {
+				own.escapes = true
+				continue
+			}
+			pending = append(pending, called)
+		}
+	}
+	return own
+}

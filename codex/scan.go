@@ -48,6 +48,8 @@ type scanner struct {
 	table    *symbols.Table
 	defines  []uint32
 	next     int
+	written  []text
+	called   []text
 }
 
 var scanners = sync.Pool{New: func() any {
@@ -274,60 +276,123 @@ func readsArguments(function string) bool {
 	return false
 }
 
-func (s *scanner) bodyFlags(body ast.Block) BodyFlags {
-	var flags BodyFlags
-	if body.IsNil() {
-		return flags
-	}
-	ast.Walk(body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-			return false
-		case ast.KindCall:
-			if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
-				flags |= ReadsArguments
-			}
-		case ast.KindAssign:
-			if s.ownState(ast.Narrow[ast.Assign](n).Target()) {
-				flags |= WritesThis
-			}
-		case ast.KindPostfix:
-			if s.ownState(ast.Narrow[ast.Postfix](n).Operand()) {
-				flags |= WritesThis
-			}
-		case ast.KindUnary:
-			if u := ast.Narrow[ast.Unary](n); (u.Op() == token.Increment || u.Op() == token.Decrement) && s.ownState(u.Operand()) {
-				flags |= WritesThis
-			}
-		case ast.KindUnset:
-			for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
-				if s.ownState(v) {
-					flags |= WritesThis
-				}
-			}
-		}
-		return flags != ReadsArguments|WritesThis
-	})
-	return flags
+type bodyScan struct {
+	flags  BodyFlags
+	writes list
+	calls  list
 }
 
-func (s *scanner) ownState(target ast.Expr) bool {
+func (s *scanner) body(body ast.Block) bodyScan {
+	var flags BodyFlags
+	s.written, s.called = s.written[:0], s.called[:0]
+	add := func(to []text, name string) []text {
+		t := s.intern(name)
+		if slices.Contains(to, t) {
+			return to
+		}
+		return append(to, t)
+	}
+	write := func(target ast.Expr) {
+		name, written := s.ownState(target)
+		flags |= written
+		if written == WritesThis {
+			s.written = add(s.written, name)
+		}
+	}
+	if !body.IsNil() {
+		ast.Walk(body, func(n ast.Node) bool {
+			switch n.Kind() {
+			case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+				return false
+			case ast.KindCall:
+				flags |= RunsOutside
+				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
+					flags |= ReadsArguments
+				}
+			case ast.KindNew:
+				flags |= RunsOutside
+			case ast.KindMethodCall:
+				if name, ok := s.ownCall(ast.Narrow[ast.MethodCall](n)); ok {
+					s.called = add(s.called, name)
+				} else {
+					flags |= RunsOutside
+				}
+			case ast.KindStaticCall:
+				if name, ok := s.ownStaticCall(ast.Narrow[ast.StaticCall](n)); ok {
+					s.called = add(s.called, name)
+				} else {
+					flags |= RunsOutside
+				}
+			case ast.KindAssign:
+				write(ast.Narrow[ast.Assign](n).Target())
+			case ast.KindPostfix:
+				write(ast.Narrow[ast.Postfix](n).Operand())
+			case ast.KindUnary:
+				if u := ast.Narrow[ast.Unary](n); u.Op() == token.Increment || u.Op() == token.Decrement {
+					write(u.Operand())
+				}
+			case ast.KindUnset:
+				for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+					write(v)
+				}
+			}
+			return true
+		})
+	}
+	first := len(s.f.names)
+	s.f.names = append(s.f.names, s.written...)
+	mid := len(s.f.names)
+	s.f.names = append(s.f.names, s.called...)
+	return bodyScan{flags: flags, writes: s.since(first, mid), calls: s.since(mid, len(s.f.names))}
+}
+
+func (s *scanner) ownCall(call ast.MethodCall) (string, bool) {
+	v, ok := ast.As[ast.Variable](call.Object())
+	if !ok || call.Nullsafe() || ast.VariableName(s.src, v) != token.TextThis {
+		return token.TextNone, false
+	}
+	name, ok := ast.As[ast.IdentifierExpr](call.Name())
+	if !ok {
+		return token.TextNone, false
+	}
+	return name.Span().Text(s.src), true
+}
+
+func (s *scanner) ownStaticCall(call ast.StaticCall) (string, bool) {
+	class := call.Class().Span().Text(s.src)
+	if !strings.EqualFold(class, token.TextSelf) && !strings.EqualFold(class, token.TextStatic) {
+		return token.TextNone, false
+	}
+	name, ok := ast.As[ast.IdentifierExpr](call.Name())
+	if !ok {
+		return token.TextNone, false
+	}
+	return name.Span().Text(s.src), true
+}
+
+func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
 	for {
 		switch target.Kind() {
 		case ast.KindPropertyFetch:
-			object := ast.Narrow[ast.PropertyFetch](target).Object()
-			if v, ok := ast.As[ast.Variable](object); ok {
-				return ast.VariableName(s.src, v) == token.TextThis
+			fetch := ast.Narrow[ast.PropertyFetch](target)
+			v, ok := ast.As[ast.Variable](fetch.Object())
+			if !ok {
+				target = fetch.Object()
+				continue
 			}
-			target = object
+			if ast.VariableName(s.src, v) != token.TextThis {
+				return "", 0
+			}
+			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {
+				return name.Span().Text(s.src), WritesThis
+			}
+			return "", WritesThis | WritesAnyProperty
 		case ast.KindArrayDimFetch:
 			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
-		case ast.KindStaticPropertyFetch:
-			return true
-		case ast.KindArray, ast.KindList:
-			return true
+		case ast.KindStaticPropertyFetch, ast.KindArray, ast.KindList:
+			return "", WritesThis | WritesAnyProperty
 		default:
-			return false
+			return "", 0
 		}
 	}
 }
@@ -381,7 +446,8 @@ func (s *scanner) method(m ast.Method) {
 		name: m.Name(), owner: templateOwner{class: s.scope.self, member: name}, doc: m.Doc(), attrs: m.Attrs(),
 		params: m.Params(), returns: m.ReturnType(), byRef: m.ByRef(),
 	})
-	r.span, r.body = m.Span(), s.bodyFlags(m.Body())
+	r.span = m.Span()
+	r.body = s.body(m.Body())
 	if magic, ok := magicReturns[token.ToLowerASCII(name)]; ok {
 		r.native = magic(s.arena).ID()
 	}
@@ -422,7 +488,8 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	}
 	name := names.NameOf(s.names, f.Name(), s.src)
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
-	r.name, r.span, r.body = s.intern(name), f.Span(), s.bodyFlags(f.Body())
+	r.name, r.span = s.intern(name), f.Span()
+	r.body = s.body(f.Body())
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
 }

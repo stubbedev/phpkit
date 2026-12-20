@@ -93,3 +93,32 @@ final class Router
         $allow = [$path];
     }
 }
+
+final class Node
+{
+}
+
+class Parser
+{
+    /** @var \SplObjectStorage<Node, null>|null */
+    protected ?\SplObjectStorage $created = null;
+
+    private int $state = 0;
+
+    public function parse(): int
+    {
+        $this->created = new \SplObjectStorage();
+        $this->advance();
+        $count = 0;
+        foreach ($this->created as $node) {
+            $count++;
+        }
+        $this->created = null;
+        return $count;
+    }
+
+    protected function advance(): int
+    {
+        return ++$this->state;
+    }
+}

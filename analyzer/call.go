@@ -1316,8 +1316,8 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.reassign(m.Object(), out, s)
 	}
 	a.receiverOut = types.Type{}
-	if d.ok && d.member.Body()&codex.WritesThis != 0 {
-		a.forgetState(m.Object(), s)
+	if d.ok {
+		a.receiverWritten(m.Object(), d, s)
 	}
 	if isThis(m.Object(), a.src.Text) {
 		a.calledOnThis(d, true, s)
@@ -1331,13 +1331,19 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 }
 
 func (a *Analyzer) forgetState(object ast.Expr, s *scope) {
-	if key, ok := a.pathOf(object); ok {
+	if key, ok := a.stateKey(object); ok {
 		s.forget(key)
-		return
+	}
+}
+
+func (a *Analyzer) stateKey(object ast.Expr) (string, bool) {
+	if key, ok := a.pathOf(object); ok {
+		return key, true
 	}
 	if v, ok := ast.As[ast.Variable](object); ok {
-		s.forget(ast.VariableName(a.src.Text, v))
+		return ast.VariableName(a.src.Text, v), true
 	}
+	return token.TextNone, false
 }
 
 func (a *Analyzer) reassign(target ast.Expr, t types.Type, s *scope) {

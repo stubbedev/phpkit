@@ -39,9 +39,9 @@ var fileFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: 
 		cache.Layout(w, reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[templateRecord](), reflect.TypeFor[inheritRecord](), reflect.TypeFor[aliasRecord](),
 			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
-			reflect.TypeFor[issueRecord](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())
+			reflect.TypeFor[issueRecord](), reflect.TypeFor[bodyScan](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())
 		types.PackedSchema(w)
-		fmt.Fprint(w, sep, Impure, sep, AllowPrivateMutation, sep, PureUnlessParameterPassed, sep, ReadsArguments, sep, WritesThis, sep, PseudoMethod, sep, AssertsIfFalse, sep, InheritSealed,
+		fmt.Fprint(w, sep, Impure, sep, AllowPrivateMutation, sep, PureUnlessParameterPassed, sep, ReadsArguments, sep, RunsOutside, sep, PseudoMethod, sep, AssertsIfFalse, sep, InheritSealed,
 			sep, symbols.Enum, sep, symbols.Case, sep, symbols.Private, sep, symbols.Optional)
 	})
 })}

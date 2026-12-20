@@ -39,6 +39,8 @@ type BodyFlags uint8
 const (
 	ReadsArguments BodyFlags = 1 << iota
 	WritesThis
+	WritesAnyProperty
+	RunsOutside
 )
 
 type Origin uint8
@@ -114,7 +116,7 @@ type memberRecord struct {
 	origin        Origin
 	flags         symbols.Flags
 	docFlags      DocFlags
-	body          BodyFlags
+	body          bodyScan
 }
 
 type signatureRecord struct {
@@ -335,7 +337,9 @@ func (m Member) SetVisibility() symbols.Visibility { return m.r().setVisibility 
 func (m Member) Origin() Origin                    { return m.r().origin }
 func (m Member) Flags() symbols.Flags              { return m.r().flags }
 func (m Member) Doc() DocFlags                     { return m.r().docFlags }
-func (m Member) Body() BodyFlags                   { return m.r().body }
+func (m Member) Body() BodyFlags                   { return m.r().body.flags }
+func (m Member) Writes() iter.Seq[string]          { return m.f.nameList(m.r().body.writes) }
+func (m Member) Calls() iter.Seq[string]           { return m.f.nameList(m.r().body.calls) }
 func (m Member) Span() ast.Span                    { return m.r().span }
 func (m Member) NameSpan() ast.Span                { return m.r().nameSpan }
 func (m Member) Native() types.Type                { return m.f.typ(m.r().native) }
