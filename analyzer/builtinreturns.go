@@ -187,9 +187,20 @@ func (builtinReturning) ReturnType(c Call) (types.Type, bool) {
 
 type builtinOut func(c Call, arg int) (types.Type, bool)
 
+const (
+	functionSort    = "sort"
+	functionRsort   = "rsort"
+	functionUsort   = "usort"
+	functionShuffle = "shuffle"
+)
+
 var builtinOuts = map[string]builtinOut{
 	functionArrayPop:   entryRemoved,
 	functionArrayShift: entryRemoved,
+	functionSort:       reindexed,
+	functionRsort:      reindexed,
+	functionUsort:      reindexed,
+	functionShuffle:    reindexed,
 }
 
 type builtinWriting struct{}
@@ -231,6 +242,24 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 			return c.Arena.BoundedList(c.Arena.ListKey(atom), value, types.MaybeEmpty), true
 		}
 		return c.Arena.Array(key, value, types.MaybeEmpty), true
+	}), true
+}
+
+func reindexed(c Call, arg int) (types.Type, bool) {
+	if arg != 0 {
+		return types.Type{}, false
+	}
+	arrays := c.from.filter(c.Args[0], isArray)
+	if arrays.Kind() == types.KindNever {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		_, value := c.from.keyValue(atom)
+		size := types.MaybeEmpty
+		if atom.NonEmpty() {
+			size = types.NonEmptySize
+		}
+		return c.Arena.List(value, size), true
 	}), true
 }
 

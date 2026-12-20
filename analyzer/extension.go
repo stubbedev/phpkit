@@ -415,14 +415,21 @@ func (a *Analyzer) parameterOutHooks(c Call, k codex.Class, args []argument, at 
 	c = a.hookCall(c, args, at)
 	defer a.dropCall(c)
 	for i, arg := range args {
-		if arg.variable == token.TextNone {
+		path, pathed := a.pathOf(arg.value)
+		if arg.variable == token.TextNone && !pathed {
 			continue
 		}
 		for _, e := range h.writing[mark:] {
-			if t, ok := e.ParameterOut(c, i); ok {
+			t, ok := e.ParameterOut(c, i)
+			switch {
+			case !ok:
+				continue
+			case arg.variable == token.TextNone:
+				a.overwritten = append(a.overwritten, written{path, t})
+			default:
 				a.outs = append(a.outs, written{arg.variable, t})
-				break
 			}
+			break
 		}
 	}
 }

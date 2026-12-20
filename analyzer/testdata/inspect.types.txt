@@ -983,6 +983,56 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 375:14 sizeof($optional) => int<0, 2>
 375:5 $alias = sizeof($optional) => int<0, 2>
 375:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>, $flat: int<1, max>, $unknownMode: int<1, max>, $object: int<0, max>
+386:11 $map => array<string, int>
+386:5 rsort($map) => true
+386:5 scope $map: array<string, int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string
+387:19 $map => list<int>
+387:5 $descending = $map => list<int>
+387:5 scope $map: list<int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string
+388:13 $full => non-empty-array<string, int>
+388:5 shuffle($full) => true
+388:5 scope $map: list<int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>
+389:17 $full => non-empty-list<int>
+389:5 $shuffled = $full => non-empty-list<int>
+389:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>
+390:11 $shape => array{a: 1, b?: 2}
+390:54 $left => 1|2
+390:64 $right => 1|2
+390:54 $left <=> $right => int<-1, 1>
+390:19 fn (int $left, int $right): int => $left <=> $right => pure-Closure(int $left, int $right): int
+390:5 usort($shape, fn (int $left, int $right): int => $left <=> $right) => true
+390:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>
+391:16 $shape => non-empty-list<1|2>
+391:5 $ordered = $shape => non-empty-list<1|2>
+391:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>
+392:17 3 => 3
+392:20 1 => 1
+392:23 2 => 2
+392:16 [3, 1, 2] => array{3, 1, 2}
+392:5 $literal = [3, 1, 2] => array{3, 1, 2}
+392:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>
+393:10 $literal => array{3, 1, 2}
+393:5 sort($literal) => true
+393:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: array{3, 1, 2}
+394:15 $literal => non-empty-list<1|2|3>
+394:5 $sorted = $literal => non-empty-list<1|2|3>
+394:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>
+395:12 $key => string
+395:21 3 => 3
+395:24 1 => 1
+395:20 [3, 1] => array{3, 1}
+395:5 $lists[$key] = [3, 1] => array{3, 1}
+395:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
+396:10 $lists => non-empty-array<string, list<int>>
+396:17 $key => string
+396:10 $lists[$key] => array{3, 1}
+396:5 sort($lists[$key]) => true
+396:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
+397:15 $lists => non-empty-array<string, list<int>>
+397:22 $key => string
+397:15 $lists[$key] => non-empty-list<1|3>
+397:5 $nested = $lists[$key] => non-empty-list<1|3>
+397:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

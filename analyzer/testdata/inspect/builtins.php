@@ -374,3 +374,25 @@ function sizes(array $filled, array $list, array $optional, array $unsealed, arr
     $object = count($countable);
     $alias = sizeof($optional);
 }
+
+/**
+ * @param array<string, int> $map
+ * @param non-empty-array<string, int> $full
+ * @param array{a: 1, b?: 2} $shape
+ * @param array<string, list<int>> $lists
+ */
+function reindexes(array $map, array $full, array $shape, array $lists, string $key): void
+{
+    rsort($map);
+    $descending = $map;
+    shuffle($full);
+    $shuffled = $full;
+    usort($shape, fn (int $left, int $right): int => $left <=> $right);
+    $ordered = $shape;
+    $literal = [3, 1, 2];
+    sort($literal);
+    $sorted = $literal;
+    $lists[$key] = [3, 1];
+    sort($lists[$key]);
+    $nested = $lists[$key];
+}
