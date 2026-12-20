@@ -48,7 +48,7 @@ func (a *Analyzer) handlesUnmatched() bool {
 
 func (a *Analyzer) matchThrows(m ast.Match, mark int) {
 	if remaining, ok := a.unmatched(m, mark); !ok || remaining.Kind() != types.KindNever {
-		a.throwsType(a.arena.Named(token.TextUnhandledMatch, types.Exact), false)
+		a.throwsType(a.arena.Named(token.TextUnhandledMatch, types.Exact), thrownDirectly)
 	}
 }
 

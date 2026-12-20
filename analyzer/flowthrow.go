@@ -23,10 +23,21 @@ type throwSite struct {
 	typ  types.Type
 }
 
+type throwOrigin uint8
+
+const (
+	thrownDirectly throwOrigin = iota
+	thrownTagged
+	thrownImplicitly
+)
+
 type throwPoint struct {
-	typ    types.Type
-	tagged bool
+	typ     types.Type
+	without types.Type
+	origin  throwOrigin
 }
+
+func (p throwPoint) open() bool { return p.origin != thrownDirectly }
 
 type throwFrame struct {
 	from     int
@@ -64,9 +75,79 @@ func (a *Analyzer) leaveTry(t ast.Try) *scope {
 	c := a.flow.catches[n]
 	a.flow.catches = a.flow.catches[:n]
 	a.deadCatches(t, a.flow.points[c.throws.from:])
-	a.flow.anything = a.flow.anything || c.throws.anything
+	a.uncaught(t, c.throws)
 	a.mayThrow(c.scope)
 	return c.scope
+}
+
+func (a *Analyzer) uncaught(t ast.Try, outer throwFrame) {
+	implicit := a.flow.anything
+	a.flow.anything = outer.anything
+	if !a.enabled.intersects(throwPointCodes) {
+		return
+	}
+	throwable := a.arena.Named(token.TextThrowable, types.Exact)
+	if implicit {
+		a.flow.points = append(a.flow.points, throwPoint{typ: throwable, origin: thrownImplicitly})
+	}
+	end := len(a.flow.points)
+	for i := outer.from; i < end; i++ {
+		p := a.flow.points[i]
+		for atom := range p.typ.Atoms() {
+			a.escapeCatches(t, throwPoint{typ: atom, without: p.without, origin: p.origin}, throwable)
+		}
+	}
+	a.flow.points = append(a.flow.points[:outer.from], a.flow.points[end:]...)
+}
+
+func (a *Analyzer) escapeCatches(t ast.Try, p throwPoint, throwable types.Type) {
+	for _, c := range t.Catches().All() {
+		catchesAll := false
+		for _, name := range c.Types().All() {
+			r, ok := codex.ClassNamed(name, a.src)
+			if !ok {
+				continue
+			}
+			if _, known := a.classNamed(r.Name); !known {
+				continue
+			}
+			caught := a.arena.Named(r.Name, types.Exact)
+			catchesAll = catchesAll || a.check.Contains(caught, throwable)
+			p = a.removeCaught(p, caught)
+		}
+		if p.typ.Kind() != types.KindNever {
+			continue
+		}
+		if !p.open() || catchesAll {
+			return
+		}
+		p.origin = thrownImplicitly
+	}
+	a.flow.points = append(a.flow.points, p)
+}
+
+func (a *Analyzer) removeCaught(p throwPoint, caught types.Type) throwPoint {
+	switch {
+	case p.typ.Kind() == types.KindNever, !p.without.IsNil() && a.check.Contains(p.without, caught):
+	case a.check.Contains(caught, p.typ):
+		p.typ, p.without = a.arena.Never(), types.Type{}
+	case p.typ.Kind() == types.KindNamed && strings.EqualFold(p.typ.Class(), token.TextThrowable) && throwableHalf(caught) != token.TextNone:
+		p.typ, p.without = a.arena.Named(throwableHalf(caught), types.Exact), types.Type{}
+	case a.check.Contains(p.typ, caught):
+		p.without = a.arena.Union(p.without, caught)
+	}
+	return p
+}
+
+func throwableHalf(caught types.Type) string {
+	switch {
+	case caught.Kind() != types.KindNamed:
+	case strings.EqualFold(caught.Class(), token.TextException):
+		return token.TextError
+	case strings.EqualFold(caught.Class(), token.TextError):
+		return token.TextException
+	}
+	return token.TextNone
 }
 
 func (a *Analyzer) openThrows() throwFrame {
@@ -81,13 +162,13 @@ func (a *Analyzer) closeThrows(f throwFrame) {
 
 func (a *Analyzer) throwsAnything() { a.flow.anything = true }
 
-func (a *Analyzer) throwsType(t types.Type, tagged bool) {
+func (a *Analyzer) throwsType(t types.Type, origin throwOrigin) {
 	if !settled(t) {
 		a.throwsAnything()
 		return
 	}
 	if a.enabled.intersects(throwPointCodes) {
-		a.flow.points = append(a.flow.points, throwPoint{typ: t, tagged: tagged})
+		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin})
 	}
 }
 
@@ -98,7 +179,7 @@ func (a *Analyzer) declaredThrows(m codex.Member) {
 	}
 	for t := range m.Throws() {
 		if t = a.expand(a.arena.Import(t)); t.Kind() != types.KindVoid {
-			a.throwsType(t, true)
+			a.throwsType(t, thrownTagged)
 		}
 	}
 }
@@ -197,7 +278,7 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 		}
 	case ast.KindThrow:
 		if thrown, ok := a.evaluatedType(ast.Narrow[ast.Throw](e).Operand(), mark); ok {
-			a.throwsType(thrown, false)
+			a.throwsType(thrown, thrownDirectly)
 		} else {
 			a.throwsAnything()
 		}
@@ -292,7 +373,7 @@ func (a *Analyzer) implicitToString(t types.Type) {
 
 func (a *Analyzer) divisionThrows(divisor types.Type) {
 	if !a.allOf(divisor, nonZero) {
-		a.throwsType(a.arena.Named(token.TextDivisionByZero, types.Exact), false)
+		a.throwsType(a.arena.Named(token.TextDivisionByZero, types.Exact), thrownDirectly)
 	}
 }
 
@@ -333,7 +414,7 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 			catchesAll := a.check.Contains(caught, throwable)
 			switch {
 			case a.declares(past, caught):
-				if !catchesAll || !a.flow.anything && !anyTagged(points) {
+				if !catchesAll || !a.flow.anything && !anyOpen(points) {
 					a.report(named(AlreadyCaught, name.Span(), r.Name))
 				}
 			case !a.flow.anything && !a.caughtFrom(caught, catchesAll, past, points):
@@ -343,21 +424,25 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 	}
 }
 
-func anyTagged(points []throwPoint) bool {
-	return slices.ContainsFunc(points, func(p throwPoint) bool { return p.tagged })
+func anyOpen(points []throwPoint) bool {
+	return slices.ContainsFunc(points, throwPoint.open)
 }
 
 func (a *Analyzer) caughtFrom(caught types.Type, throwable bool, past []types.Type, points []throwPoint) bool {
 	for _, p := range points {
 		remaining := !a.declares(past, p.typ)
 		switch {
-		case throwable && (remaining || p.tagged):
+		case throwable && (remaining || p.open()):
 			return true
-		case remaining && a.check.Intersect(a.arena, caught, p.typ).Kind() != types.KindNever:
+		case remaining && a.overlaps(caught, p):
 			return true
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) overlaps(t types.Type, p throwPoint) bool {
+	return (p.without.IsNil() || !a.check.Contains(p.without, t)) && a.check.Intersect(a.arena, t, p.typ).Kind() != types.KindNever
 }
 
 func (a *Analyzer) tooWideThrows(points []throwPoint) {
@@ -395,12 +480,7 @@ func absorbed(check *types.Checker, declared []types.Type, i int) bool {
 }
 
 func (a *Analyzer) thrownAs(declared types.Type, points []throwPoint) bool {
-	for _, p := range points {
-		if a.check.Intersect(a.arena, declared, p.typ).Kind() != types.KindNever {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(points, func(p throwPoint) bool { return a.overlaps(declared, p) })
 }
 
 func (a *Analyzer) throwsTag(m codex.Member, head ast.Span) {

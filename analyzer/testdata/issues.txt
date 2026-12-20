@@ -85,6 +85,7 @@ exceptions.php:67:14 dead-catch Exception is caught, but the try block never thr
 exceptions.php:77:14 dead-catch Throwable is caught, but the try block never throws it
 exceptions.php:96:14 dead-catch Exception is caught, but the try block never throws it
 exceptions.php:128:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+exceptions.php:141:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:149:1 too-wide-throws-type App\Exceptions\partlyThrown never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:167:1 invalid-throws-tag @throws of App\Exceptions\notThrowable is string, which is not Throwable
 exceptions.php:167:1 too-wide-throws-type App\Exceptions\notThrowable never throws string, so it can be removed from the @throws tag
@@ -139,6 +140,13 @@ missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations h
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
 missingtypes.php:72:1 missing-iterable-value-type App\MissingTypes\intersected has parameter $items with no value type in iterable type Countable&Traversable
+nestedtries.php:23:14 dead-catch Exception is caught, but the try block never throws it
+nestedtries.php:35:14 dead-catch RuntimeException is caught, but the try block never throws it
+nestedtries.php:47:14 dead-catch RuntimeException is caught, but the try block never throws it
+nestedtries.php:59:14 dead-catch Exception is caught, but the try block never throws it
+nestedtries.php:71:14 dead-catch Throwable is caught, but the try block never throws it
+nestedtries.php:83:14 dead-catch App\NestedTries\Denied is caught, but the try block never throws it
+nestedtries.php:89:1 too-wide-throws-type App\NestedTries\caughtInside never throws Exception, so it can be removed from the @throws tag
 nodiscard.php:17:21 invalid-no-discard #[\NoDiscard] cannot be used on App\NoDiscard\nothing, which returns nothing
 nodiscard.php:32:5 discarded-result the result of App\NoDiscard\mustUse is discarded, but it is marked #[\NoDiscard]
 nodiscard.php:34:12 useless-void-cast App\NoDiscard\mayDrop allows discarding its result, so the (void) cast is not needed
