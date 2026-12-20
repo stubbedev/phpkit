@@ -60,3 +60,5 @@ mixedsubtract.php:36:1 missing-parameter-type App\MixedSubtract\implicit has par
 mixedsubtract.php:41:12 impossible-condition $m instanceof Widget is always false
 mixedsubtract.php:49:9 impossible-condition $m === 'a' is always false
 mixedsubtract.php:52:12 redundant-condition $m !== 'a' is always true
+objectsubtract.php:22:9 impossible-condition $o instanceof Widget is always false
+objectsubtract.php:36:12 impossible-condition $o instanceof Widget is always false

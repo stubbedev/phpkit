@@ -168,7 +168,9 @@ var (
 		KindArray:       arrayKinds,
 		KindList:        arrayKinds,
 		KindShape:       arrayKinds,
-		KindNamed:       kinds(KindNamed),
+		KindNamed:       kinds(KindNamed, KindObject),
+		KindEnumCase:    kinds(KindObject),
+		KindObject:      kinds(KindNamed, KindEnumCase),
 		KindClassString: kinds(KindClassString),
 		KindIterable:    kinds(KindIterable),
 	}
@@ -328,6 +330,10 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 		return a.mixedBeside(y, x)
 	case kx == KindMixed && !x.Subtracted().IsNil():
 		return a.mixedBeside(x, y)
+	case ky == KindObject && !y.Subtracted().IsNil():
+		return a.objectBeside(y, x)
+	case kx == KindObject && !x.Subtracted().IsNil():
+		return a.objectBeside(x, y)
 	case ky == KindMixed && kx == KindNull:
 		return a.keepExplicit(a.Mixed(MixedAny), y), true
 	case ky == KindNull && kx == KindMixed:
@@ -353,11 +359,27 @@ func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
 	if m.Explicit() && other.Kind() == KindMixed && !other.Explicit() {
 		m = a.implicitMixed(m)
 	}
-	subtracted := m.Subtracted()
+	left, ok := a.subtractedBeside(m, other)
+	if !ok {
+		return Type{}, false
+	}
+	return a.mixedWithout(m, left), true
+}
+
+func (a *Arena) objectBeside(o, other Type) (Type, bool) {
+	left, ok := a.subtractedBeside(o, other)
+	if !ok {
+		return Type{}, false
+	}
+	return a.objectWithout(left), true
+}
+
+func (a *Arena) subtractedBeside(t, other Type) (Type, bool) {
+	subtracted, covering := t.Subtracted(), a.WithoutInstances(other)
 	mark := len(a.parts)
 	defer a.drop(mark)
 	for at := range subtracted.NumAtoms() {
-		if removed := subtracted.Atom(at); !a.contains(other.id, removed.id) {
+		if removed := subtracted.Atom(at); !a.contains(covering.id, removed.id) {
 			a.parts = append(a.parts, removed)
 		}
 	}
@@ -365,9 +387,9 @@ func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
 	case subtracted.NumAtoms():
 		return Type{}, false
 	case 0:
-		return a.keepExplicit(a.Mixed(m.Mixed()), m), true
+		return Type{}, true
 	}
-	return a.mixedWithout(m, a.Union(a.parts[mark:]...)), true
+	return a.Union(a.parts[mark:]...), true
 }
 
 func mergeRanges(y, x Range) (Range, bool) {

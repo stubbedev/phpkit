@@ -199,7 +199,11 @@ func (c *Checker) atom(y, x Type) bool {
 	case KindResource:
 		return x.Kind() == KindResource && (y.Resource() == AnyResource || y.Resource() == x.Resource())
 	case KindObject:
-		return objectKinds.has(x.Kind()) || x.Kind() == KindCallable && x.Form() == Closure
+		if !objectKinds.has(x.Kind()) && (x.Kind() != KindCallable || x.Form() != Closure) {
+			return false
+		}
+		subtracted := y.Subtracted()
+		return subtracted.IsNil() || c.intersect(c.scratch, x, subtracted).Kind() == KindNever
 	case KindObjectShape:
 		return c.inObjectShape(y, x)
 	case KindNamed:

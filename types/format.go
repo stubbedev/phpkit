@@ -44,7 +44,7 @@ var (
 	simpleWords = [numKinds]string{
 		KindNever: token.TextNever, KindVoid: token.TextVoid, KindNull: token.TextNull, KindBool: token.TextBool,
 		KindTrue: token.TextTrue, KindFalse: token.TextFalse, KindNumeric: phpdoc.KeywordNumeric,
-		KindArrayKey: phpdoc.KeywordArrayKey, KindObject: token.TextObject,
+		KindArrayKey: phpdoc.KeywordArrayKey,
 	}
 	stringParts = [...]struct {
 		flag StringFlags
@@ -93,6 +93,12 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 		}
 		b = append(b, mixedWords[t.Mixed()]...)
 		if subtracted := t.Subtracted(); !subtracted.IsNil() {
+			b = appendOperand(append(b, token.CharTilde), subtracted, v)
+		}
+		return b
+	case KindObject:
+		b = append(b, token.TextObject...)
+		if subtracted := t.Subtracted(); !subtracted.IsNil() && v == precise {
 			b = appendOperand(append(b, token.CharTilde), subtracted, v)
 		}
 		return b

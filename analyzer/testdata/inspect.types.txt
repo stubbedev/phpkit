@@ -2213,6 +2213,35 @@ language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf ne
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+15:9 $o => object
+15:9 $o instanceof Widget => bool
+15:33 $n => object|null
+15:33 $n instanceof Widget => bool
+15:9 $o instanceof Widget || $n instanceof Widget => bool
+16:9 scope $o: object, $n: object|null, $flag: bool
+15:55 scope $o: object, $n: object|null, $flag: bool
+15:5 scope $o: object, $n: object|null, $flag: bool
+18:13 $o => object~App\Inspect\Widget
+18:5 $once = $o => object~App\Inspect\Widget
+18:5 scope $o: object~App\Inspect\Widget, $n: object~App\Inspect\Widget|null, $flag: bool
+19:17 $n => object~App\Inspect\Widget|null
+19:5 $nullable = $n => object~App\Inspect\Widget|null
+19:5 scope $o: object~App\Inspect\Widget, $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget
+20:9 $o => object~App\Inspect\Widget
+20:9 $o instanceof Shape => bool
+21:9 scope $o: App\Inspect\Shape, $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null
+20:30 scope $o: App\Inspect\Shape, $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null
+20:5 scope $o: object~App\Inspect\Widget, $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null
+23:14 $o => object~(App\Inspect\Shape|App\Inspect\Widget)
+23:5 $twice = $o => object~(App\Inspect\Shape|App\Inspect\Widget)
+23:5 scope $o: object~(App\Inspect\Shape|App\Inspect\Widget), $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null
+24:13 $flag => bool
+24:21 $o => object~(App\Inspect\Shape|App\Inspect\Widget)
+24:26 new Widget() => App\Inspect\Widget
+24:13 $flag ? $o : new Widget() => object~App\Inspect\Shape
+24:5 $back = $flag ? $o : new Widget() => object~App\Inspect\Shape
+24:5 scope $o: object~(App\Inspect\Shape|App\Inspect\Widget), $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null, $twice: object~(App\Inspect\Shape|App\Inspect\Widget)
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string
 18:24 'reset' => 'reset'

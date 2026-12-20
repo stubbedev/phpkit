@@ -106,6 +106,8 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		return c.subtract(dst, inner, x.Subtracted(), nil), true
 	case xk == KindMixed:
 		return c.refineMixed(dst, x.Mixed(), y)
+	case xk == KindObject && !x.Subtracted().IsNil():
+		return c.subtract(dst, c.intersect(dst, dst.Object(), y), x.Subtracted(), nil), true
 	case xk == KindInt && intKinds.has(yk):
 		return dst.rangeOrNever(intersectRanges(x.Range(), y.Range())), true
 	case xk == KindFloat && floatKinds.has(yk):
