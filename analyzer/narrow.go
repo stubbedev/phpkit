@@ -621,7 +621,9 @@ var typeNames = map[string]func(*types.Arena) types.Type{
 }
 
 func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
-	if as, ok := ast.As[ast.Assign](side); ok && as.Op() == token.Equals {
+	as, assigns := ast.As[ast.Assign](side)
+	assigns = assigns && as.Op() == token.Equals
+	if assigns {
 		side = as.Value()
 	}
 	c, ok := ast.As[ast.Binary](side)
@@ -636,6 +638,9 @@ func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
 	}
 	a.isSet(c.Left(), s)
 	a.refine(c.Left(), s, refinement{removed: value})
+	if assigns {
+		a.refine(as.Target(), s, refinement{removed: value})
+	}
 	return true
 }
 

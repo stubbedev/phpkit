@@ -377,3 +377,20 @@ class Interaction
         return $self;
     }
 }
+
+final class Alias
+{
+    public function id(): string
+    {
+        return '';
+    }
+}
+
+/** @param array<string, Alias> $aliases */
+function coalescedAssignment(array $aliases): string
+{
+    if (null !== $alias = $aliases['primary'] ?? null) {
+        return $alias->id();
+    }
+    return '';
+}
