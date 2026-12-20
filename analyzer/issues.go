@@ -125,6 +125,7 @@ const (
 	InvalidClassConstantFetch
 	PossiblyNullClassConstantFetch
 	MixedClassConstantFetch
+	MismatchingDocblockVarType
 	numCodes
 )
 
@@ -240,6 +241,7 @@ const (
 	codeInvalidClassConstantFetch              = "invalid-class-constant-fetch"
 	codePossiblyNullClassConstantFetch         = "possibly-null-class-constant-fetch"
 	codeMixedClassConstantFetch                = "mixed-class-constant-fetch"
+	codeMismatchingDocblockVarType             = "mismatching-docblock-var-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -344,6 +346,7 @@ const (
 	psalmMixedIterator                          = ""
 	psalmMixedConversion                        = ""
 	psalmClassConstantFetch                     = ""
+	psalmMismatchingDocblockVarType             = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -418,6 +421,7 @@ const (
 	msgMixedConversion               = "%s cannot convert %s"
 	msgInvalidConstantFetch          = "constant %s fetched on %s"
 	msgPossiblyNullConstantFetch     = "constant %s fetched on %s, which might be null"
+	msgMismatchingDocblockVarType    = "@var of $%s is %s, which the assigned %s does not allow"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall           = "invoking %s, which is not callable"
 	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
@@ -463,6 +467,7 @@ const (
 	shapeFormatted
 	shapeSubjectName
 	shapeSubjectNameType
+	shapeNameTypes
 )
 
 type codeInfo struct {
@@ -585,6 +590,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidClassConstantFetch:              {codeInvalidClassConstantFetch, psalmClassConstantFetch, 2, shapeNameType, msgInvalidConstantFetch},
 	PossiblyNullClassConstantFetch:         {codePossiblyNullClassConstantFetch, psalmClassConstantFetch, 8, shapeNameType, msgPossiblyNullConstantFetch},
 	MixedClassConstantFetch:                {codeMixedClassConstantFetch, psalmClassConstantFetch, mixedLevel, shapeNameType, msgInvalidConstantFetch},
+	MismatchingDocblockVarType:             {codeMismatchingDocblockVarType, psalmMismatchingDocblockVarType, 2, shapeNameTypes, msgMismatchingDocblockVarType},
 }
 
 const (
@@ -695,6 +701,8 @@ func (i Issue) Message() string {
 		return fmt.Sprintf(info.format, i.subject, i.types[0].Describe(), i.types[1].Describe())
 	case shapeNameType:
 		return fmt.Sprintf(info.format, i.name, i.types[0].Describe())
+	case shapeNameTypes:
+		return fmt.Sprintf(info.format, i.name, i.types[0].Describe(), i.types[1].Describe())
 	case shapeSubjectName:
 		return fmt.Sprintf(info.format, i.subject, i.name)
 	case shapeSubjectNameType:

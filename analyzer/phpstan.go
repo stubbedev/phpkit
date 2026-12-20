@@ -22,6 +22,7 @@ const (
 	idPropertyNonObject           = "property.nonObject"
 	idStaticPropertyNonObject     = "staticProperty.nonObject"
 	idClassConstantNonObject      = "classConstant.nonObject"
+	idVarTagNativeType            = "varTag.nativeType"
 	idPhpDocParseError            = "phpDoc.parseError"
 	idParameterUnresolvableType   = "parameter.unresolvableType"
 	idReturnUnresolvableType      = "return.unresolvableType"
@@ -197,6 +198,7 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyNonObject, readOnNonObject},
 	{idStaticPropertyNonObject, readOnNonObject},
 	{idClassConstantNonObject, []Code{InvalidClassConstantFetch, PossiblyNullClassConstantFetch, MixedClassConstantFetch}},
+	{idVarTagNativeType, []Code{MismatchingDocblockVarType}},
 	{idPhpDocParseError, invalidDocblock},
 	{idParameterUnresolvableType, invalidDocblock},
 	{idReturnUnresolvableType, invalidDocblock},

@@ -268,6 +268,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.newProperty = a.targetPropertyType(as.Target(), s)
 		}
 		value := a.expr(as.Value(), s)
+		a.annotationOfAssigned(as, value)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			a.assignHeld(as, value, s)

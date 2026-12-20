@@ -100,6 +100,7 @@ precision mixed-conversion 1.000
 precision invalid-class-constant-fetch 1.000
 precision possibly-null-class-constant-fetch 1.000
 precision mixed-class-constant-fetch 1.000
+precision mismatching-docblock-var-type 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.969
@@ -120,6 +121,7 @@ recall staticMethod.nonObject 0.666
 recall property.nonObject 0.692
 recall staticProperty.nonObject 0.000
 recall classConstant.nonObject 0.928
+recall varTag.nativeType 0.000
 recall phpDoc.parseError 0.500
 recall parameter.unresolvableType 0.000
 recall return.unresolvableType 0.000

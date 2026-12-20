@@ -494,6 +494,35 @@ unserializethrows.php:81:14 dead-catch ValueError is caught, but the try block n
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
+vartagnative.php:16:5 mismatching-docblock-var-type @var of $a is string, which the assigned 1 does not allow
+vartagnative.php:24:5 mismatching-docblock-var-type @var of $e is int, which the assigned 'x' does not allow
+vartagnative.php:28:5 mismatching-docblock-var-type @var of $g is int, which the assigned null does not allow
+vartagnative.php:38:5 mismatching-docblock-var-type @var of $l is VarTagNative\Animal, which the assigned VarTagNative\Dog does not allow
+vartagnative.php:40:5 mismatching-docblock-var-type @var of $m is int, which the assigned VarTagNative\Dog does not allow
+vartagnative.php:44:5 mismatching-docblock-var-type @var of $o is string, which the assigned array<mixed> does not allow
+vartagnative.php:46:5 mismatching-docblock-var-type @var of $p is 2, which the assigned 1 does not allow
+vartagnative.php:48:5 mismatching-docblock-var-type @var of $q is float, which the assigned 1 does not allow
+vartagnativekinds.php:16:5 mismatching-docblock-var-type @var of $b is class-string, which the assigned 'nope' does not allow
+vartagnativekinds.php:22:5 mismatching-docblock-var-type @var of $e is numeric-string, which the assigned 'abc' does not allow
+vartagnativekinds.php:24:5 mismatching-docblock-var-type @var of $f is non-empty-string, which the assigned '' does not allow
+vartagnativekinds.php:26:5 mismatching-docblock-var-type @var of $g is string, which the assigned 'ABC' does not allow
+vartagnativekinds.php:28:5 mismatching-docblock-var-type @var of $h is int<1, max>, which the assigned 0 does not allow
+vartagnativekinds.php:30:5 mismatching-docblock-var-type @var of $i is int<0, 10>, which the assigned 20 does not allow
+vartagnativekinds.php:32:5 mismatching-docblock-var-type @var of $j is VarTagRisky\Shape, which the assigned VarTagRisky\Square does not allow
+vartagnativekinds.php:36:5 mismatching-docblock-var-type @var of $l is Traversable<int, int>, which the assigned array<mixed> does not allow
+vartagnativekinds.php:44:5 mismatching-docblock-var-type @var of $p is scalar, which the assigned null does not allow
+vartagnativekinds.php:52:5 mismatching-docblock-var-type @var of $t is non-falsy-string, which the assigned '0' does not allow
+vartagnativekinds.php:54:5 mismatching-docblock-var-type @var of $u is non-falsy-string, which the assigned '0' does not allow
+vartagnativekinds.php:56:5 mismatching-docblock-var-type @var of $v is 'a'|'b', which the assigned 'c' does not allow
+vartagnativekinds.php:58:5 mismatching-docblock-var-type @var of $w is bool, which the assigned 1 does not allow
+vartagnativekinds.php:60:5 mismatching-docblock-var-type @var of $x is object, which the assigned VarTagRisky\Square does not allow
+vartagnativekinds.php:62:5 mismatching-docblock-var-type @var of $y is Stringable, which the assigned VarTagRisky\Square does not allow
+vartagnativekinds.php:68:5 mismatching-docblock-var-type @var of $bb is int, which the assigned 1.0 does not allow
+vartagnativekinds.php:76:5 mismatching-docblock-var-type @var of $ff is true, which the assigned false does not allow
+vartagnativescopes.php:10:9 mismatching-docblock-var-type @var of $label is string, which the assigned 1 does not allow
+vartagnativescopes.php:20:9 mismatching-docblock-var-type @var of $inner is string, which the assigned 1 does not allow
+vartagnativescopes.php:31:9 mismatching-docblock-var-type @var of $inMethod is string, which the assigned 1 does not allow
+vartagnativescopes.php:37:1 mismatching-docblock-var-type @var of $top is string, which the assigned 1 does not allow
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

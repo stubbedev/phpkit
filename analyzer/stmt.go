@@ -54,6 +54,72 @@ func (a *Analyzer) annotated(name string, t types.Type) types.Type {
 	return t
 }
 
+func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
+	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
+		return
+	}
+	v, ok := ast.As[ast.Variable](as.Target())
+	tag := a.declared[a.declaredFrom]
+	if !ok || tag.variable != ast.VariableName(a.src.Text, v) {
+		return
+	}
+	annotated := a.expand(tag.typ)
+	if !a.allOf(annotated, concreteAnnotation) {
+		return
+	}
+	native, ok := a.nativeOfConstant(as.Value(), value)
+	if !ok {
+		return
+	}
+	fits := a.check.Intersect(a.arena, native, annotated).Kind() != types.KindNever
+	if as.Value().Kind() == ast.KindNew {
+		fits = a.check.Contains(native, annotated)
+	}
+	if !fits {
+		a.report(Issue{Code: MismatchingDocblockVarType, Span: as.Span(), name: tag.variable, types: [2]types.Type{tag.typ, native}})
+	}
+}
+
+func concreteAnnotation(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindString:
+		return t.StringFlags()&opaqueStringFlags == 0
+	case types.KindNull, types.KindBool, types.KindTrue, types.KindFalse, types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit,
+		types.KindStringLit, types.KindClassString, types.KindClassStringLit, types.KindArray, types.KindList, types.KindShape,
+		types.KindNamed, types.KindObject, types.KindMixed, types.KindScalar, types.KindNumeric, types.KindArrayKey, types.KindIterable:
+		return true
+	}
+	return false
+}
+
+const opaqueStringFlags = types.CallableString | types.DecimalInt | types.NonDecimalInt
+
+func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, bool) {
+	switch e.Kind() {
+	case ast.KindLiteral:
+		return value, true
+	case ast.KindConstFetch:
+		switch value.Kind() {
+		case types.KindTrue, types.KindFalse, types.KindNull:
+			return value, true
+		}
+	case ast.KindArray:
+		if ast.Narrow[ast.Array](e).Items().Len() == 0 {
+			return a.explicitMixedArray(), true
+		}
+	case ast.KindNew:
+		nw := ast.Narrow[ast.New](e)
+		r, named := codex.ClassOf(nw.Class(), a.src)
+		if !named || !nw.Anonymous().IsNil() || r.Late != types.Exact {
+			return types.Type{}, false
+		}
+		if k, ok := a.classNamed(r.Name); ok {
+			return a.arena.Named(k.Name(), types.Exact), true
+		}
+	}
+	return types.Type{}, false
+}
+
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	a.flow.statement, a.flow.voided = 0, 0
 	switch st.Kind() {
