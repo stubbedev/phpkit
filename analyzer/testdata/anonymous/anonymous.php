@@ -67,3 +67,9 @@ function clean(): Greeter
         }
     };
 }
+
+function constructorless(): object
+{
+    return new class (1) {
+    };
+}

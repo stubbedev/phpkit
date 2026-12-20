@@ -41,8 +41,6 @@ function run(string $plain): void
     $a = new Plain(1);
     $b = new $plain(1);
     $c = new Plain();
-    $d = new class (1) {
-    };
     $e = new Base(1);
     $f = new Shape(1);
     $name = 'App\NoConstructor\Plain';

@@ -155,7 +155,6 @@
 1 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Closed::__construct expects at most 0 arguments, 1 given"
 1 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Closed::__construct expects at most 0 arguments, 2 given"
 3 too-many-arguments "noconstructor.php" "App\\NoConstructor\\Plain::__construct expects at most 0 arguments, 1 given"
-1 too-many-arguments "noconstructor.php" "class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an15/analyzer/testdata/issues/noconstructor.php:557::__construct expects at most 0 arguments, 1 given"
 1 abstract-instantiation "noconstructor.php" "class App\\NoConstructor\\Base is abstract and cannot be instantiated"
 1 interface-instantiation "noconstructor.php" "App\\NoConstructor\\Shape is an interface and cannot be instantiated"
 1 unsafe-new-static "noconstructor.php" "new static() in App\\NoConstructor\\Open is unsafe: a subclass can change the constructor"
