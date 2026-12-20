@@ -3,6 +3,7 @@ package analyzer
 import (
 	"fmt"
 	"iter"
+	"strconv"
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -332,7 +333,7 @@ const (
 	msgNonExistentConstant           = "constant %s does not exist"
 	msgTooFewArguments               = "%s expects at least %d arguments, %d given"
 	msgTooManyArguments              = "%s expects at most %d arguments, %d given"
-	msgInvalidArgument               = "argument $%s of %s expects %s, %s given"
+	msgInvalidArgument               = "argument %s of %s expects %s, %s given"
 	msgInvalidReturn                 = "%s returns %s, declared %s"
 	msgNullMethodCall                = "method %s() called on null"
 	msgPossiblyNullMethodCall        = "method %s() called on %s, which might be null"
@@ -429,6 +430,7 @@ const (
 	shapeMember
 	shapeCount
 	shapeArgument
+	shapeParameter
 	shapeReturn
 	shapeNameType
 	shapeFormatted
@@ -456,8 +458,8 @@ var codeTable = [MaxCodes]codeInfo{
 	NonExistentConstant:                    {codeNonExistentConstant, psalmUndefinedConstant, 0, shapeName, msgNonExistentConstant},
 	TooFewArguments:                        {codeTooFewArguments, psalmTooFewArguments, 0, shapeCount, msgTooFewArguments},
 	TooManyArguments:                       {codeTooManyArguments, psalmTooManyArguments, 0, shapeCount, msgTooManyArguments},
-	InvalidArgument:                        {codeInvalidArgument, psalmInvalidArgument, 5, shapeArgument, msgInvalidArgument},
-	PossiblyInvalidArgument:                {codePossiblyInvalidArgument, psalmPossiblyInvalidArgument, 7, shapeArgument, msgInvalidArgument},
+	InvalidArgument:                        {codeInvalidArgument, psalmInvalidArgument, 5, shapeParameter, msgInvalidArgument},
+	PossiblyInvalidArgument:                {codePossiblyInvalidArgument, psalmPossiblyInvalidArgument, 7, shapeParameter, msgInvalidArgument},
 	InvalidReturnStatement:                 {codeInvalidReturnStatement, psalmInvalidReturnStatement, 3, shapeReturn, msgInvalidReturn},
 	PossiblyInvalidReturnStatement:         {codePossiblyInvalidReturnStatement, psalmInvalidReturnStatement, 7, shapeReturn, msgInvalidReturn},
 	NullMethodCall:                         {codeNullMethodCall, psalmNullReference, 2, shapeName, msgNullMethodCall},
@@ -637,6 +639,7 @@ type Issue struct {
 	Span     ast.Span
 	subject  subject
 	name     string
+	position int
 	types    [2]types.Type
 	counts   [2]int
 }
@@ -650,6 +653,8 @@ func (i Issue) Message() string {
 		return fmt.Sprintf(info.format, i.subject, i.counts[0], i.counts[1])
 	case shapeArgument:
 		return fmt.Sprintf(info.format, i.name, i.subject, i.types[0], i.types[1])
+	case shapeParameter:
+		return fmt.Sprintf(info.format, i.parameter(), i.subject, i.types[0], i.types[1])
 	case shapeReturn:
 		return fmt.Sprintf(info.format, i.subject, i.types[0], i.types[1])
 	case shapeNameType:
@@ -662,6 +667,13 @@ func (i Issue) Message() string {
 		return i.name
 	}
 	return fmt.Sprintf(info.format, i.name)
+}
+
+func (i Issue) parameter() string {
+	if i.name != token.TextNone {
+		return token.TextVariablePrefix + i.name
+	}
+	return string(token.CharHash) + strconv.Itoa(i.position)
 }
 
 func named(code Code, at ast.Span, name string) Issue {

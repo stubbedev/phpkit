@@ -536,7 +536,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			} else {
 				want = a.bindArgument(want, binds, c)
 			}
-			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, types: [2]types.Type{want, m.arg.typ}}
+			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
 			switch a.accepts(want, m.arg.typ) {
 			case acceptsNone:
 				issue.Code = InvalidArgument
@@ -636,8 +636,9 @@ func (a *Analyzer) distributed(target, template, then, otherwise types.Type) typ
 }
 
 type pairing struct {
-	param parameter
-	arg   argument
+	param    parameter
+	arg      argument
+	position int
 }
 
 func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
@@ -657,7 +658,7 @@ func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
 		}
 		given++
 		if p, ok := c.paramFor(i, arg.name); ok {
-			a.pairs = append(a.pairs, pairing{p, arg})
+			a.pairs = append(a.pairs, pairing{p, arg, i + 1})
 		}
 	}
 	switch {

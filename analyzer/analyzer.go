@@ -210,7 +210,7 @@ const repeatWindow = 4
 func (a *Analyzer) repeated(i Issue) bool {
 	for j := len(a.issues) - 1; j >= max(0, len(a.issues)-repeatWindow); j-- {
 		p := a.issues[j]
-		if p.Code == i.Code && p.subject == i.subject && p.name == i.name && p.types == i.types && p.counts == i.counts && a.sameLine(p.Span, i.Span) {
+		if p.Code == i.Code && p.subject == i.subject && p.name == i.name && p.position == i.position && p.types == i.types && p.counts == i.counts && a.sameLine(p.Span, i.Span) {
 			return true
 		}
 	}

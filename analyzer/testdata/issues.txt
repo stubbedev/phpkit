@@ -37,7 +37,7 @@ arrays.php:46:17 invalid-array-access offset int read on false|list<string>
 arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, false|string given
 arrays.php:55:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns false|string, declared string
-callables.php:48:11 possibly-invalid-argument argument $ of callable(T): void expects T, int given
+callables.php:48:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:54:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int $value): null given
 callables.php:55:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, Closure(int $first, int $second): null given
 callables.php:56:12 invalid-argument argument $callback of App\Callables\silent expects callable(): void, Closure(): 1 given
@@ -45,6 +45,7 @@ callables.php:57:15 invalid-argument argument $callback of App\Callables\fractio
 callables.php:58:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'strlen' given
 callables.php:59:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'App\\Callables\\described' given
 callables.php:60:13 invalid-argument argument $callback of App\Callables\closure expects Closure(int): int, 'abs' given
+callables.php:66:14 invalid-argument argument #2 of callable(int, string): void expects string, 2 given
 calledmethods.php:19:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:26:9 null-method-call method send() called on null
 calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null

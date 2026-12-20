@@ -59,3 +59,9 @@ function passes(): void
     numbers('App\Callables\described');
     closure('abs');
 }
+
+/** @param callable(int, string): void $sink */
+function positional(callable $sink): void
+{
+    $sink(1, 2);
+}
