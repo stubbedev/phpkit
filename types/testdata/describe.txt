@@ -18,3 +18,5 @@ static-pure-closure static-pure-Closure static-pure-Closure
 "callable(int $a): void" "callable(int $a): void" "callable(int): void"
 positive-float "float<5.0E-324, max>" "float<5.0E-324, max>"
 "float<0.5, 1e17>" "float<0.5, 1.0E+17>" "float<0.5, 1.0E+17>"
+"list{int, ...<string>}" "list{int, ...<string>}" "array{int, ...<string>}"
+"list{0: int, 1?: string, ...}" "list{0: int, 1?: string, ...}" "list{0: int, 1?: string, ...}"

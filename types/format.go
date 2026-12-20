@@ -174,7 +174,7 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 		return b
 	case KindShape:
 		word := token.TextArray
-		switch list := t.describedAsList() || t.IsList() && t.Unsealed(); {
+		switch list := t.describedAsList() || v == precise && t.IsList() && t.Unsealed(); {
 		case t.has(flagNonEmpty) && list:
 			word = phpdoc.KeywordNonEmptyList
 		case t.has(flagNonEmpty):
