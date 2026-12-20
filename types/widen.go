@@ -85,9 +85,17 @@ func (a *Arena) mergeSameKeys(j joining) {
 		for _, shape := range shapes[1:n] {
 			merged = a.mergeShapes(merged, shape)
 		}
-		a.insert(j, merged)
+		a.insert(j, a.widenValues(merged))
 		shapes = shapes[n:]
 	}
+}
+
+func (a *Arena) widenValues(shape Type) Type {
+	items := make([]Type, 0, shape.Len())
+	for item := range shape.Elems() {
+		items = append(items, a.ShapeItem(item.Key(), a.Widen(item.Value()), item.Optional()))
+	}
+	return a.Shape(ShapeSpec{Items: items, List: shape.IsList(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
 }
 
 func compareKeys(x, y Type) int {
@@ -125,6 +133,7 @@ func (a *Arena) foldSharedKeys(j joining) {
 	for _, shape := range shapes[1:] {
 		merged, largest = a.mergeShapes(merged, shape), max(largest, shape.Len())
 	}
+	merged = a.widenValues(merged)
 	mark := len(a.scratch)
 	a.scratch = append(a.scratch, a.scratch[j.mark:]...)
 	a.scratch = append(a.scratch, merged.id)
@@ -146,7 +155,7 @@ func (a *Arena) degradeShapes(j joining) {
 	list := true
 	for _, shape := range shapes {
 		k, v := a.arrayParams(a.Generalize(shape))
-		key, value, list = a.Union(key, k), a.Union(value, v), list && shape.IsList()
+		key, value, list = a.Union(key, k), a.Widen(value, v), list && shape.IsList()
 	}
 	if list {
 		a.insert(j, a.List(value, OversizedSize))

@@ -32,7 +32,17 @@ func (a *Arena) normalizer() *Checker {
 	return a.norm
 }
 
-func (a *Arena) Union(ts ...Type) Type {
+func (a *Arena) Union(ts ...Type) Type { return a.union(ts, (*Arena).capLiterals) }
+
+func (a *Arena) Widen(ts ...Type) Type {
+	u := a.Union(ts...)
+	if !u.IsUnion() || a.withinShapeLimits(u.ids()) {
+		return u
+	}
+	return a.union(slices.Collect(u.Atoms()), (*Arena).capShapes)
+}
+
+func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
 	for len(ts) > 0 && ts[0].IsNil() {
 		ts = ts[1:]
 	}
@@ -60,8 +70,7 @@ func (a *Arena) Union(ts ...Type) Type {
 			a.insert(j, a.Import(atom))
 		}
 	}
-	a.capLiterals(j)
-	a.capShapes(j)
+	limit(a, j)
 	atoms := a.scratch[mark:]
 	if len(atoms) == 1 {
 		return a.Type(atoms[0])

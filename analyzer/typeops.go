@@ -140,7 +140,7 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 		return ar.Never(), ar.Never()
 	}
 	key := ar.Union(a.entryColumn(mark, entries, entryKey)...)
-	return key, ar.Union(a.entryColumn(mark, entries, entryValue)...)
+	return key, ar.Widen(a.entryColumn(mark, entries, entryValue)...)
 }
 
 func (a *Analyzer) iterable(atom types.Type) bool {

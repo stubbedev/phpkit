@@ -94,7 +94,16 @@ func mustConvert(tb testing.TB, a *types.Arena, src string) types.Type {
 }
 
 func readableCases(t *testing.T) [][]string {
-	return slices.Concat(casefile.Fixed(t, docCases, 2), casefile.Fixed(t, lateCases, 2), casefile.Fixed(t, widenCases, 2))
+	return slices.Concat(casefile.Fixed(t, docCases, 2), casefile.Fixed(t, lateCases, 2))
+}
+
+func TestWiden(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Fixed(t, widenCases, 2) {
+		if got := a.Widen(mustConvert(t, a, c[0])).String(); got != c[1] {
+			t.Errorf(errGot, c[0], got, c[1])
+		}
+	}
 }
 
 func TestFromDoc(t *testing.T) {

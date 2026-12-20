@@ -1017,7 +1017,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
 	a.replace(s, whenTrue)
-	return a.join(then, otherwise)
+	return a.either(then, otherwise)
 }
 
 func branchParams(branch ast.Expr, expected []types.Type) []types.Type {

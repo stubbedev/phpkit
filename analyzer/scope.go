@@ -352,14 +352,18 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	}
 }
 
-func (a *Analyzer) join(x, y types.Type) types.Type {
+func (a *Analyzer) join(x, y types.Type) types.Type { return combine(x, y, a.arena.Widen) }
+
+func (a *Analyzer) either(x, y types.Type) types.Type { return combine(x, y, a.arena.Union) }
+
+func combine(x, y types.Type, union func(...types.Type) types.Type) types.Type {
 	switch {
 	case x == y:
 		return x
 	case x.IsNil() || y.IsNil():
 		return types.Type{}
 	}
-	return a.arena.Union(x, y)
+	return union(x, y)
 }
 
 func (a *Analyzer) absorbLive(dst, src *scope) {
