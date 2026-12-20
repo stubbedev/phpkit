@@ -526,7 +526,14 @@ func (c *Checker) inArray(y, x Type) bool {
 		return false
 	}
 	key, value := c.arrayParams(x)
-	return c.contains(y.Key(), key) && c.contains(y.Value(), value)
+	return c.keyIn(y.Key(), key) && c.contains(y.Value(), value)
+}
+
+func (c *Checker) keyIn(container, key Type) bool {
+	if key.Kind() == KindTemplate && freeBound(key.Bound()) {
+		key = c.known.arrayKey
+	}
+	return c.contains(container, key)
 }
 
 func (c *Checker) inList(y, x Type) bool {
@@ -541,7 +548,7 @@ func (c *Checker) inIterable(y, x Type) bool {
 	switch x.Kind() {
 	case KindArray, KindList, KindShape:
 		key, value := c.arrayParams(x)
-		return c.contains(y.Key(), key) && c.contains(y.Value(), value)
+		return c.keyIn(y.Key(), key) && c.contains(y.Value(), value)
 	case KindIterable:
 		return c.contains(y.Key(), x.Key()) && c.contains(y.Value(), x.Value())
 	case KindNamed:
