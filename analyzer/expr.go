@@ -240,8 +240,15 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	op := as.Op()
 	if op == token.Equals {
+		branched := as.Target().Kind() == ast.KindVariable && as.Value().Kind() == ast.KindTernary
+		if branched {
+			a.branchTarget = as.Target()
+		}
 		value := a.expr(as.Value(), s)
-		a.assign(as.Target(), value, s)
+		if !branched || !a.branchTarget.IsNil() {
+			a.branchTarget = ast.Expr{}
+			a.assign(as.Target(), value, s)
+		}
 		a.rememberCondition(as, s)
 		return value
 	}
@@ -884,6 +891,8 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 }
 
 func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
+	target := a.branchTarget
+	a.branchTarget = ast.Expr{}
 	cond := a.expr(t.Cond(), s)
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
@@ -896,6 +905,10 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		then = a.expr(t.Then(), whenTrue)
 	}
 	otherwise := a.expr(t.Else(), whenFalse)
+	if !target.IsNil() {
+		a.assign(target, then, whenTrue)
+		a.assign(target, otherwise, whenFalse)
+	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
 	a.replace(s, whenTrue)

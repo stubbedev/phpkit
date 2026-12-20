@@ -1069,9 +1069,29 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 148:22 self::$rows => array
 148:16 count(self::$rows) => int<0, max>
 148:9 scope $path: string
+156:16 null => null
+156:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
+161:28 $job => mixed
+161:18 is_object($job) => bool
+161:36 $this => $this(Inspect\Language\DelayedJobs)
+161:51 $job => object
+161:36 $this->delayOf($job) => int|null
+161:59 null => null
+161:18 is_object($job) ? $this->delayOf($job) : null => int|null
+161:9 $delay = is_object($job) ? $this->delayOf($job) : null => int|null
+161:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed
+162:13 $delay => int|null
+162:24 null => null
+162:13 $delay !== null => bool
+163:24 $job => object
+163:13 $delayed = $job => object
+163:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+162:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+162:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
+language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

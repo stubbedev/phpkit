@@ -47,6 +47,7 @@ type Analyzer struct {
 	closureThis   types.Type
 	closureScope  codex.Class
 	closureParams []types.Type
+	branchTarget  ast.Expr
 	declaring     codex.Class
 	anonymous     []ast.ClassDecl
 	callScope     *scope

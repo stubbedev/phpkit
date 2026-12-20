@@ -148,3 +148,19 @@ final class LoadedTable
         return count(self::$rows);
     }
 }
+
+final class DelayedJobs
+{
+    public function delayOf(object $job): ?int
+    {
+        return null;
+    }
+
+    public function dispatch(mixed $job): void
+    {
+        $delay = is_object($job) ? $this->delayOf($job) : null;
+        if ($delay !== null) {
+            $delayed = $job;
+        }
+    }
+}
