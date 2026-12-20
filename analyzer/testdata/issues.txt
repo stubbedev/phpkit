@@ -61,6 +61,19 @@ calledmethods.php:189:9 possibly-null-method-call method send() called on App\Ca
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 classexists.php:16:9 impossible-condition class_exists($name) is always false
+classexistskind.php:14:9 impossible-condition class_exists('Countable') is always false
+classexistskind.php:15:9 impossible-condition class_exists(Shape::class) is always false
+classexistskind.php:16:9 impossible-condition class_exists(Mixin::class) is always false
+classexistskind.php:19:9 impossible-condition interface_exists(Square::class) is always false
+classexistskind.php:21:9 impossible-condition trait_exists(Square::class) is always false
+classexistskind.php:23:9 impossible-condition enum_exists(Square::class) is always false
+classexistskind.php:26:9 impossible-condition class_exists('ArrayAccess', false) is always false
+classexistskind.php:28:9 impossible-condition interface_exists(Suit::class) is always false
+classexistskind.php:29:9 impossible-condition enum_exists(Shape::class) is always false
+classexistskind.php:30:9 impossible-condition class_exists('\\Countable') is always false
+classexistskind.php:32:9 impossible-condition class_exists($both) is always false
+classexistskind.php:35:10 impossible-condition interface_exists(Square::class) is always false
+classexistskind.php:36:14 impossible-condition interface_exists(Square::class) is always false
 closurecalls.php:29:27 possibly-invalid-argument argument $string of strlen expects string, string|null given
 combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
 combinethrows.php:34:14 dead-catch ValueError is caught, but the try block never throws it

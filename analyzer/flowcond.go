@@ -404,14 +404,32 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 	}
 	a.flow.asserted = a.flow.asserted[:assertedMark]
 	a.typeBuf = a.typeBuf[:typeMark]
-	if !seen || truth == types.AlwaysTruthy && autoloads[token.ToLowerASCII(call.declared.member.Name())] {
+	kindExists, autoloads := classExistsKinds[token.ToLowerASCII(call.declared.member.Name())]
+	if autoloads && len(argTypes) > 0 && a.namesOtherKind(argTypes[0], kindExists) {
+		return types.AlwaysFalsy
+	}
+	if !seen || truth == types.AlwaysTruthy && autoloads {
 		return types.MaybeTruthy
 	}
 	return truth
 }
 
-var autoloads = map[string]bool{
-	token.TextClassExists: true, token.TextInterfaceExists: true, token.TextTraitExists: true, token.TextEnumExists: true,
+var classExistsKinds = map[string]func(symbols.ClassKind) bool{
+	token.TextClassExists:     func(k symbols.ClassKind) bool { return k != symbols.Interface && k != symbols.Trait },
+	token.TextInterfaceExists: func(k symbols.ClassKind) bool { return k == symbols.Interface },
+	token.TextTraitExists:     func(k symbols.ClassKind) bool { return k == symbols.Trait },
+	token.TextEnumExists:      func(k symbols.ClassKind) bool { return k == symbols.Enum },
+}
+
+func (a *Analyzer) namesOtherKind(t types.Type, exists func(symbols.ClassKind) bool) bool {
+	return a.allOf(t, func(atom types.Type) bool {
+		name, ok := atom.StringValue()
+		if !ok {
+			return false
+		}
+		k, ok := a.classNamed(name)
+		return ok && !exists(k.Decl().Kind())
+	})
 }
 
 func autoloadedOneName(t types.Type) bool {
