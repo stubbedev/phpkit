@@ -601,6 +601,24 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 31:14 $text |> strlen(...) => int<0, max>
 31:5 $piped = $text |> strlen(...) => int<0, max>
 31:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}, $overwritten: array{a: 'x', b: 2}
+42:9 $this => $this(Inspect\Language\Appending)
+42:9 $this->names => list<string>|null
+42:24 [] => array{}
+42:9 $this->names = [] => array{}
+42:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>
+43:18 $given => list<string>
+44:13 $this => $this(Inspect\Language\Appending)
+44:13 $this->names => list<string>
+44:13 $this->names[] => string
+44:30 $name => string
+44:13 $this->names[] = $name => string
+44:13 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+43:35 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+43:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>
+46:22 $this => $this(Inspect\Language\Appending)
+46:22 $this->names => list<string>
+46:9 $collected = $this->names => list<string>
+46:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string?
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

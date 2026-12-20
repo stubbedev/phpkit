@@ -30,3 +30,19 @@ function features(Status $status, string $text): void
     $overwritten = ['a' => 1, 'b' => 2, ...['a' => 'x']];
     $piped = $text |> strlen(...);
 }
+
+final class Appending
+{
+    /** @var list<string>|null */
+    public ?array $names = null;
+
+    /** @param list<string> $given */
+    public function collect(array $given): void
+    {
+        $this->names = [];
+        foreach ($given as $name) {
+            $this->names[] = $name;
+        }
+        $collected = $this->names;
+    }
+}

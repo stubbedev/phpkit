@@ -262,6 +262,11 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			if a.rec != nil {
 				a.rec.expr(target, value)
 			}
+			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
+				s.forget(path)
+				s.narrowPath(path, a.stored(d, container, key, value))
+				return
+			}
 			if r, ok := root(target); ok {
 				s.forget(ast.VariableName(a.src.Text, r))
 			}
@@ -273,17 +278,22 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			a.expr(d.Dim(), s)
 			return
 		}
-		if d.Dim().IsNil() {
-			a.offsetWrite(d, current.typ, types.Type{}, value)
-			s.set(name, a.appended(current.typ, value))
-			return
+		var key types.Type
+		if !d.Dim().IsNil() {
+			key = a.expr(d.Dim(), s)
 		}
-		key := a.expr(d.Dim(), s)
 		a.offsetWrite(d, current.typ, key, value)
-		s.set(name, a.withElement(current.typ, a.arena.CastKey(key), value))
+		s.set(name, a.stored(d, current.typ, key, value))
 	default:
 		a.expr(target, s)
 	}
+}
+
+func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type) types.Type {
+	if d.Dim().IsNil() {
+		return a.appended(container, value)
+	}
+	return a.withElement(container, a.arena.CastKey(key), value)
 }
 
 func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
