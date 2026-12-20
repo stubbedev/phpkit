@@ -1239,6 +1239,124 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 92:22 ceil(1.2) => 2.0
 92:5 $ceiledLiteral = ceil(1.2) => 2.0
 92:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: list{0: int<1, max>, 1: int<0, 999999999>}, $hrEither: list{0: int<1, max>, 1: int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: non-negative-float, $microText: non-falsy-string, $microEither: non-negative-float|non-falsy-string, $microUnknown: __benevolent<non-negative-float|non-falsy-string>, $root: float, $rootPositive: float<0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022227587494850775, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NaN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: non-negative-float, $rootSpanning: NaN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NaN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NaN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: non-negative-float, $roundedInt: float, $ceiled: float<1.0, 2.0>, $floored: float<-3.0, 5.0>
+105:16 $bounded => float<1.0, 2.0>
+105:27 1.0 => 1.0
+105:16 $bounded + 1.0 => float<2.0, 3.0>
+105:5 $plusOne = $bounded + 1.0 => float<2.0, 3.0>
+105:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int
+106:12 $bounded => float<1.0, 2.0>
+106:23 $spanning => float<-3.0, 5.0>
+106:12 $bounded + $spanning => float<-2.0, 7.0>
+106:5 $sum = $bounded + $spanning => float<-2.0, 7.0>
+106:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>
+107:19 $bounded => float<1.0, 2.0>
+107:30 $spanning => float<-3.0, 5.0>
+107:19 $bounded - $spanning => float<-4.0, 5.0>
+107:5 $difference = $bounded - $spanning => float<-4.0, 5.0>
+107:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>
+108:16 $bounded => float<1.0, 2.0>
+108:27 $spanning => float<-3.0, 5.0>
+108:16 $bounded * $spanning => float<-6.0, 10.0>
+108:5 $product = $bounded * $spanning => float<-6.0, 10.0>
+108:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>
+109:17 $bounded => float<1.0, 2.0>
+109:28 $spanning => float<-3.0, 5.0>
+109:17 $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
+109:5 $quotient = $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
+109:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>
+110:13 $bounded => float<1.0, 2.0>
+110:24 2.0 => 2.0
+110:13 $bounded / 2.0 => float<0.5, 1.0>
+110:5 $half = $bounded / 2.0 => float<0.5, 1.0>
+110:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>
+111:21 $positive => positive-float
+111:33 1.0 => 1.0
+111:21 $positive + 1.0 => float<1.0, max>
+111:5 $positivePlus = $positive + 1.0 => float<1.0, max>
+111:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>
+112:15 $positive => positive-float
+112:27 $positive => positive-float
+112:15 $positive * $positive => non-negative-float
+112:5 $square = $positive * $positive => non-negative-float
+112:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>
+113:22 $positive => positive-float
+113:34 1.0 => 1.0
+113:22 $positive - 1.0 => float<-1.0, max>
+113:5 $positiveMinus = $positive - 1.0 => float<-1.0, max>
+113:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float
+114:17 $bounded => float<1.0, 2.0>
+114:28 $ints => int<1, 10>
+114:17 $bounded + $ints => float<2.0, 12.0>
+114:5 $mixedSum = $bounded + $ints => float<2.0, 12.0>
+114:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>
+115:16 $bounded => float<1.0, 2.0>
+115:27 2 => 2
+115:16 $bounded * 2 => float<2.0, 4.0>
+115:5 $doubled = $bounded * 2 => float<2.0, 4.0>
+115:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>
+116:17 $bounded => float<1.0, 2.0>
+116:16 -$bounded => float<-2.0, -1.0>
+116:5 $negated = -$bounded => float<-2.0, -1.0>
+116:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>
+117:14 $bounded => float<1.0, 2.0>
+117:26 2 => 2
+117:14 $bounded ** 2 => float
+117:5 $power = $bounded ** 2 => float
+117:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>
+118:14 $f => float
+118:19 1.0 => 1.0
+118:14 $f + 1.0 => float
+118:5 $plain = $f + 1.0 => float
+118:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float
+119:23 $nonNegative => non-negative-float
+119:38 $nonNegative => non-negative-float
+119:23 $nonNegative + $nonNegative => non-negative-float
+119:5 $nonNegativeSum = $nonNegative + $nonNegative => non-negative-float
+119:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float
+120:18 $bounded => float<1.0, 2.0>
+120:29 $i => int
+120:18 $bounded + $i => float<min, max>
+120:5 $unbounded = $bounded + $i => float<min, max>
+120:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float
+121:17 1.5 => 1.5
+121:23 2.5 => 2.5
+121:17 1.5 + 2.5 => 4.0
+121:5 $literals = 1.5 + 2.5 => 4.0
+121:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>
+122:15 $bounded => float<1.0, 2.0>
+122:26 $ints => int<1, 10>
+122:15 $bounded / $ints => float<0.1, 2.0>
+122:5 $byInts = $bounded / $ints => float<0.1, 2.0>
+122:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0
+123:14 $pair => 1.5|2.5
+123:22 2.0 => 2.0
+123:14 $pair * 2.0 => 3.0|5.0
+123:5 $pairs = $pair * 2.0 => 3.0|5.0
+123:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>
+124:21 $f => float
+124:26 2.0 => 2.0
+124:21 $f * 2.0 => float
+124:5 $plainProduct = $f * 2.0 => float
+124:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0
+125:22 $f => float
+125:21 -$f => float
+125:5 $negatedPlain = -$f => float
+125:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float
+126:17 $positive => positive-float
+126:29 0.0 => 0.0
+126:17 $positive * 0.0 => 0.0|NaN
+126:5 $infinite = $positive * 0.0 => 0.0|NaN
+126:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float
+127:19 $ints => int<1, 10>
+127:27 2.0 => 2.0
+127:19 $ints / 2.0 => float<0.5, 5.0>
+127:5 $intByFloat = $ints / 2.0 => float<0.5, 5.0>
+127:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NaN
+128:22 10 => 10
+128:27 $bounded => float<1.0, 2.0>
+128:22 10 - $bounded => float<8.0, 9.0>
+128:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
+128:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NaN, $intByFloat: float<0.5, 5.0>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On

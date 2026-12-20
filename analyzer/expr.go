@@ -691,7 +691,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		return a.arithmetic(op, l, r)
 	case token.Slash:
 		a.divisionThrows(r)
-		return ar.Union(ar.Int(), ar.Float())
+		return a.quotient(l, r)
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
 	case token.Percent:
@@ -799,13 +799,28 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 			ints = a.rangeSum(op, li, ri)
 		}
 	}
-	if a.anyOf(l, isFloat) || a.anyOf(r, isFloat) {
+	switch {
+	case !a.anyOf(l, isFloat) && !a.anyOf(r, isFloat):
+	case op == token.Pow:
 		floats = ar.Float()
+	default:
+		floats = a.floatArithmetic(op, l, r)
 	}
 	if l.Benevolent() || r.Benevolent() {
 		return ar.Benevolent(ints, floats)
 	}
 	return ar.Union(ints, floats)
+}
+
+func (a *Analyzer) quotient(l, r types.Type) types.Type {
+	l, r = a.asNumber(l), a.asNumber(r)
+	switch {
+	case isUnknown(l), isUnknown(r), !a.allOf(l, isNumber), !a.allOf(r, isNumber):
+	case !a.anyOf(l, isFloat) && !a.anyOf(r, isFloat):
+	case !a.anyOf(l, isInt), !a.anyOf(r, isInt):
+		return a.floatArithmetic(token.Slash, l, r)
+	}
+	return a.arena.Union(a.arena.Int(), a.arena.Float())
 }
 
 func (a *Analyzer) mixedArithmetic(op token.Kind, other types.Type) types.Type {
@@ -938,6 +953,13 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 			return ar.IntLit(-operand.IntValue())
 		case types.KindFloatLit:
 			return ar.FloatLit(-operand.FloatValue())
+		}
+		if !isUnknown(operand) && a.allOf(operand, isNumber) && a.anyOf(operand, isFloat) {
+			ints := a.filter(operand, isInt)
+			if ints.Kind() == types.KindNever {
+				return a.negatedFloats(operand)
+			}
+			return ar.Union(a.arithmetic(token.Minus, ints, ints), a.negatedFloats(operand))
 		}
 		return a.arithmetic(token.Minus, operand, operand)
 	case token.Plus:

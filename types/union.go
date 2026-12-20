@@ -1,6 +1,7 @@
 package types
 
 import (
+	"math"
 	"slices"
 	"strings"
 )
@@ -362,19 +363,25 @@ func mergeRanges(y, x Range) (Range, bool) {
 }
 
 func (a *Arena) mergeFloats(y, x Type) (Type, bool) {
-	ry, ok := y.floatOrdinals()
-	if !ok {
-		return Type{}, false
+	ry, okY := y.floatOrdinals()
+	rx, okX := x.floatOrdinals()
+	switch {
+	case okY && okX:
+		r, ok := mergeRanges(ry, rx)
+		if !ok {
+			return Type{}, false
+		}
+		return a.floatOrdinals(r), true
+	case okY && isNaN(x) && wholeFloats(ry), okX && isNaN(y) && wholeFloats(rx):
+		return a.Float(), true
 	}
-	rx, ok := x.floatOrdinals()
-	if !ok {
-		return Type{}, false
-	}
-	r, ok := mergeRanges(ry, rx)
-	if !ok {
-		return Type{}, false
-	}
-	return a.floatOrdinals(r), true
+	return Type{}, false
+}
+
+func isNaN(t Type) bool { return t.Kind() == KindFloatLit && math.IsNaN(t.FloatValue()) }
+
+func wholeFloats(r Range) bool {
+	return math.IsInf(ordinalFloat(r.Min), -1) && math.IsInf(ordinalFloat(r.Max), 1)
 }
 
 func (a *Arena) mergeNamed(y, x Type) (Type, bool) {

@@ -91,3 +91,39 @@ function builtins(float $f, $positive, $bounded, $spanning, $ints, $nonNegative,
     $floored = floor($spanning);
     $ceiledLiteral = ceil(1.2);
 }
+
+/**
+ * @param positive-float $positive
+ * @param float<1.0, 2.0> $bounded
+ * @param float<-3.0, 5.0> $spanning
+ * @param int<1, 10> $ints
+ * @param non-negative-float $nonNegative
+ * @param 1.5|2.5 $pair
+ */
+function arithmetic(float $f, $positive, $bounded, $spanning, $ints, $nonNegative, $pair, int $i): void
+{
+    $plusOne = $bounded + 1.0;
+    $sum = $bounded + $spanning;
+    $difference = $bounded - $spanning;
+    $product = $bounded * $spanning;
+    $quotient = $bounded / $spanning;
+    $half = $bounded / 2.0;
+    $positivePlus = $positive + 1.0;
+    $square = $positive * $positive;
+    $positiveMinus = $positive - 1.0;
+    $mixedSum = $bounded + $ints;
+    $doubled = $bounded * 2;
+    $negated = -$bounded;
+    $power = $bounded ** 2;
+    $plain = $f + 1.0;
+    $nonNegativeSum = $nonNegative + $nonNegative;
+    $unbounded = $bounded + $i;
+    $literals = 1.5 + 2.5;
+    $byInts = $bounded / $ints;
+    $pairs = $pair * 2.0;
+    $plainProduct = $f * 2.0;
+    $negatedPlain = -$f;
+    $infinite = $positive * 0.0;
+    $intByFloat = $ints / 2.0;
+    $intMinusFloat = 10 - $bounded;
+}
