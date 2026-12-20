@@ -127,6 +127,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
 	functionCallUserFunc:        callUserFunc,
+	functionFilterVar:           filterVar,
 	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
 	functionFscanf:              scanned{}.returns,
 	functionPathinfo:            pathinfo,

@@ -162,3 +162,16 @@ function backingValues(\BackedEnum $backed, Labeled $labeled): void
     $value = $backed->value;
     $label = $labeled->value;
 }
+
+function filtered(string $value, int $number, array $values, int $filter): void
+{
+    $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    $nullable = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    $integer = filter_var($value, FILTER_VALIDATE_INT);
+    $kept = filter_var($number, FILTER_VALIDATE_INT);
+    $literal = filter_var('12', FILTER_VALIDATE_INT);
+    $address = filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6);
+    $raw = filter_var($value);
+    $array = filter_var($values, FILTER_VALIDATE_INT);
+    $dynamic = filter_var($value, $filter);
+}

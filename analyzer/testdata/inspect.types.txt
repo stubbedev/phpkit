@@ -420,9 +420,54 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 163:14 $labeled->value => int|string
 163:5 $label = $labeled->value => int|string
 163:5 scope $backed: BackedEnum, $labeled: Inspect\Labeled, $value: int|string
+168:27 $value => string
+168:35 FILTER_VALIDATE_BOOLEAN => 258
+168:16 filter_var($value, FILTER_VALIDATE_BOOLEAN) => bool
+168:5 $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN) => bool
+168:5 scope $value: string, $number: int, $values: array, $filter: int
+169:28 $value => string
+169:36 FILTER_VALIDATE_BOOLEAN => 258
+169:61 FILTER_NULL_ON_FAILURE => 134217728
+169:17 filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) => bool|null
+169:5 $nullable = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) => bool|null
+169:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool
+170:27 $value => string
+170:35 FILTER_VALIDATE_INT => 257
+170:16 filter_var($value, FILTER_VALIDATE_INT) => false|int
+170:5 $integer = filter_var($value, FILTER_VALIDATE_INT) => false|int
+170:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null
+171:24 $number => int
+171:33 FILTER_VALIDATE_INT => 257
+171:13 filter_var($number, FILTER_VALIDATE_INT) => int
+171:5 $kept = filter_var($number, FILTER_VALIDATE_INT) => int
+171:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int
+172:27 '12' => '12'
+172:33 FILTER_VALIDATE_INT => 257
+172:16 filter_var('12', FILTER_VALIDATE_INT) => 12
+172:5 $literal = filter_var('12', FILTER_VALIDATE_INT) => 12
+172:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int
+173:27 $value => string
+173:35 FILTER_VALIDATE_IP => 275
+173:55 FILTER_FLAG_IPV6 => 2097152
+173:16 filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => false|non-falsy-string
+173:5 $address = filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => false|non-falsy-string
+173:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12
+174:23 $value => string
+174:12 filter_var($value) => string
+174:5 $raw = filter_var($value) => string
+174:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string
+175:25 $values => array
+175:34 FILTER_VALIDATE_INT => 257
+175:14 filter_var($values, FILTER_VALIDATE_INT) => false
+175:5 $array = filter_var($values, FILTER_VALIDATE_INT) => false
+175:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string, $raw: string
+176:27 $value => string
+176:35 $filter => int
+176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string, $raw: string, $array: false
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
+builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
