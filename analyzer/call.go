@@ -1786,6 +1786,12 @@ func (a *Analyzer) viaMixin(x access, k codex.Class, receiver types.Type) (types
 	for _, mixin := range a.typeBuf[mark:] {
 		for i := range mixin.NumAtoms() {
 			atom := mixin.Atom(i)
+			if isTemplate(atom) {
+				atom = a.expand(atom.Bound())
+			}
+			if isUnknown(atom) {
+				return types.Type{}, true
+			}
 			if atom.Kind() != types.KindNamed {
 				continue
 			}
