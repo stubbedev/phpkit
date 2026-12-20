@@ -63,6 +63,7 @@ func (d *discovery) UnmarshalJSON(data []byte) error {
 }
 
 type laravelExtra struct {
+	Providers    []string          `json:"providers"`
 	Aliases      map[string]string `json:"aliases"`
 	DontDiscover []string          `json:"dont-discover"`
 }
@@ -79,7 +80,7 @@ func unmarshalObject(data []byte, into any) error {
 	return json.Unmarshal(data, into)
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload) (Aliases, error) {
+func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool)) (Aliases, error) {
 	packages, err := composer.Installed(fsys, autoload.VendorDir())
 	if err != nil {
 		return nil, err
@@ -88,17 +89,26 @@ func Discover(fsys fs.FS, autoload *composer.Autoload) (Aliases, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := reader{fsys: fsys, autoload: autoload}
-	aliases, err := r.configured(dir)
+	aliases, err := reader{fsys: fsys, autoload: autoload}.configured(dir)
 	if err != nil {
 		return nil, err
 	}
-	discovered, err := packageAliases(autoload.Extra(), packages)
+	manifest, err := packageManifest(fsys, autoload, env, packages)
 	if err != nil {
 		return nil, err
 	}
-	maps.Copy(aliases, discovered)
+	for _, p := range manifest {
+		maps.Copy(aliases, p.Aliases)
+	}
 	return aliases, nil
+}
+
+func ConfiguredAliases(fsys fs.FS, autoload *composer.Autoload) (Aliases, error) {
+	dir, err := Framework(fsys, autoload)
+	if err != nil {
+		return nil, err
+	}
+	return reader{fsys: fsys, autoload: autoload}.configured(dir)
 }
 
 func Framework(fsys fs.FS, autoload *composer.Autoload) (string, error) {
@@ -117,7 +127,7 @@ func frameworkDir(packages []composer.Package) (string, error) {
 	return packages[i].Dir, nil
 }
 
-func packageAliases(rootExtra json.RawMessage, packages []composer.Package) (Aliases, error) {
+func discoveredPackages(rootExtra json.RawMessage, packages []composer.Package) ([]laravelExtra, error) {
 	var root discovery
 	if err := unmarshalExtra(rootExtra, &root); err != nil {
 		return nil, fmt.Errorf(errExtra, rootPackage, err)
@@ -130,16 +140,16 @@ func packageAliases(rootExtra json.RawMessage, packages []composer.Package) (Ali
 		}
 		ignored = append(ignored, extras[i].Laravel.DontDiscover...)
 	}
-	aliases := Aliases{}
 	if slices.Contains(root.Laravel.DontDiscover, ignoreAll) {
-		return aliases, nil
+		return nil, nil
 	}
+	discovered := make([]laravelExtra, 0, len(packages))
 	for i, p := range packages {
 		if !slices.Contains(ignored, p.Name) {
-			maps.Copy(aliases, extras[i].Laravel.Aliases)
+			discovered = append(discovered, extras[i].Laravel)
 		}
 	}
-	return aliases, nil
+	return discovered, nil
 }
 
 func unmarshalExtra(extra json.RawMessage, into *discovery) error {

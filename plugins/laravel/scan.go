@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
@@ -13,25 +14,10 @@ import (
 )
 
 const (
-	macroMethod    = "macro"
-	castsName      = "casts"
-	relHasOne      = "hasone"
-	relHasMany     = "hasmany"
-	relBelongsTo   = "belongsto"
-	relBelongsToM  = "belongstomany"
-	relMorphOne    = "morphone"
-	relMorphMany   = "morphmany"
-	relMorphToMany = "morphtomany"
-	relMorphedBy   = "morphedbymany"
-	relHasOneThru  = "hasonethrough"
-	relHasManyThru = "hasmanythrough"
-	macroArgs      = 2
+	macroMethod = "macro"
+	castsName   = "casts"
+	macroArgs   = 2
 )
-
-var relationFactories = map[string]bool{
-	relHasOne: true, relHasMany: true, relBelongsTo: true, relBelongsToM: true, relMorphOne: true,
-	relMorphMany: true, relMorphToMany: true, relMorphedBy: true, relHasOneThru: true, relHasManyThru: true,
-}
 
 func (app *App) scan(f *phpfile.File) { app.walk(f, f.Tree.Program().Node(), nil) }
 
@@ -112,58 +98,16 @@ func (app *App) signature(f *phpfile.File, params ast.Nodes[ast.Param], ret ast.
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
-	for _, m := range decl.Members.All() {
-		if p, ok := ast.As[ast.Property](m); ok {
-			for _, item := range p.Items().All() {
-				if def, ok := ast.As[ast.Array](item.Default()); ok && f.Variable(item.Var()) == castsName {
-					app.readCasts(f, class, def)
-				}
-			}
-			continue
-		}
-		method, ok := ast.As[ast.Method](m)
-		if !ok || method.Body().IsNil() {
-			continue
-		}
-		name := method.Name().Span().Text(f.Src)
-		for _, s := range method.Body().Stmts().All() {
-			ret, ok := ast.As[ast.Return](s)
-			if !ok {
-				continue
-			}
-			if def, ok := ast.As[ast.Array](ret.Value()); ok && strings.EqualFold(name, castsName) {
-				app.readCasts(f, class, def)
-			}
-			if related, ok := relatedModel(f, ret.Value()); ok {
-				app.relations[extension.Member{Class: strings.Clone(class), Name: strings.Clone(strings.ToLower(name))}] = strings.Clone(related)
-			}
-		}
+	model, ok := discovery.ModelOf(f, decl)
+	if !ok {
+		return
 	}
-}
-
-func (app *App) readCasts(f *phpfile.File, class string, a ast.Array) {
-	for _, item := range a.Items().All() {
-		attr, ok := f.Text(item.Key())
-		cast, isText := f.Text(item.Value())
-		if ok && isText {
-			app.casts[extension.Member{Class: strings.Clone(class), Name: strings.Clone(attr)}] = strings.Clone(cast)
-		}
+	for attr, cast := range model.Casts {
+		app.casts[extension.Member{Class: strings.Clone(class), Name: attr}] = cast
 	}
-}
-
-func relatedModel(f *phpfile.File, x ast.Expr) (string, bool) {
-	for {
-		call, ok := ast.As[ast.MethodCall](x)
-		if !ok {
-			return token.TextNone, false
+	for _, r := range model.Relations {
+		if r.Related != token.TextNone {
+			app.relations[extension.Member{Class: strings.Clone(class), Name: strings.ToLower(r.Method)}] = r.Related
 		}
-		if f.IsThis(call.Object()) {
-			args := call.Args().Args()
-			if !relationFactories[strings.ToLower(f.Identifier(call.Name()))] || args.Len() == 0 {
-				return token.TextNone, false
-			}
-			return f.Text(args.At(0).Value())
-		}
-		x = call.Object()
 	}
 }

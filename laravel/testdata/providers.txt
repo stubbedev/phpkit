@@ -1,0 +1,9 @@
+# Name, project file to replace, replacement from replacements/ ("" removes the file), the APP_PACKAGES_CACHE variable ("" leaves it unset), expected error, then each provider in order.
+"discovered" "" "" "" "" Acme\AProvider Acme\BProvider Acme\BExtraProvider
+"root ignores a package" composer.json ignore_package.json "" "" Acme\AProvider
+"root ignores every package" composer.json ignore_all.json "" ""
+"cached manifest" bootstrap/cache/packages.php packages.php "" "" Acme\CachedProvider Acme\PlainProvider
+"manifest moved by APP_PACKAGES_CACHE" storage/packages.php packages.php storage/packages.php "" Acme\CachedProvider Acme\PlainProvider
+"APP_PACKAGES_CACHE without a manifest" bootstrap/cache/packages.php packages.php storage/packages.php "" Acme\AProvider Acme\BProvider Acme\BExtraProvider
+"manifest built at run time" bootstrap/cache/packages.php packages_at_run_time.php "" not-static
+"no installed packages" vendor/composer/installed.json "" "" not-exist

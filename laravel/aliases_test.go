@@ -89,13 +89,20 @@ func pairs(fields []string) laravel.Aliases {
 	return aliases
 }
 
+func noEnv(string) (string, bool) { return token.TextNone, false }
+
+func load(t *testing.T, fsys fstest.MapFS) (*composer.Autoload, error) {
+	t.Helper()
+	return composer.Load(composertest.Host(t, fsys), hostfstest.Path(projectName))
+}
+
 func discover(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
 	t.Helper()
-	a, err := composer.Load(composertest.Host(t, fsys), hostfstest.Path(projectName))
+	a, err := load(t, fsys)
 	if err != nil {
 		return nil, err
 	}
-	return laravel.Discover(fsys, a)
+	return laravel.Discover(fsys, a, noEnv)
 }
 
 func TestDiscover(t *testing.T) {
@@ -143,7 +150,7 @@ func TestCorpusFacadesResolve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	aliases, err := laravel.Discover(fsys, a)
+	aliases, err := laravel.Discover(fsys, a, noEnv)
 	if err != nil {
 		t.Fatal(err)
 	}

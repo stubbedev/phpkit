@@ -1,0 +1,4 @@
+# Name, project file to replace, replacement from replacements/ ("" removes the file), expected error, then each provider in order.
+"framework defaults" "" "" "" Illuminate\Auth\AuthServiceProvider Illuminate\Bus\BusServiceProvider Illuminate\View\ViewServiceProvider
+"defaults made at run time" vendor/laravel/framework/src/Illuminate/Support/DefaultProviders.php default_providers_at_run_time.php not-static
+"no DefaultProviders class" vendor/laravel/framework/src/Illuminate/Support/DefaultProviders.php "" not-exist

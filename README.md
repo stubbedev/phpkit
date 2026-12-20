@@ -35,7 +35,7 @@ go get github.com/stubbedev/phpkit
 | `project` | Map every class, function and constant to the file PHP would load |
 | `builtins` | Get what each PHP version and common extensions declare |
 | `phpfile` | Read the arrays config files return, as framework discovery needs |
-| `laravel` | Read the facade aliases a Laravel app registers at boot |
+| `laravel` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `types` | Build, combine and compare PHP types |
 | `codex` | Get classes, members and functions with their types across inheritance |
 | `analyzer` | Report type errors, and get the type of any expression |
@@ -289,6 +289,25 @@ if driver, ok := value.Lookup("default"); ok {
 }
 ```
 
+An `Interpreter` runs a file's top-level assignments and evaluates its return
+the way PHP does: arithmetic, comparisons, casts, ternaries, `match`,
+interpolation, spreads and the functions and constants `Options` supplies.
+Whatever depends on code it cannot run comes back as an `Unknown` value, and an
+array that may hold entries it cannot list reports `Complete() == false`:
+
+```go
+opts := consteval.Options{
+	File:      path,
+	Functions: consteval.Builtins(consteval.OSHost()),
+	Constant:  func(name string) (consteval.Value, bool) { return builtins.Constant(token.PHP84, name) },
+}
+value, returned := consteval.NewInterpreter(src, resolved, opts).Run(tree)
+```
+
+`laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the
+`base_path` family, `storage_path` and the `Str` helpers for Laravel config
+files.
+
 ## Composer
 
 ```go
@@ -385,7 +404,7 @@ No file declares `Route`, `DB` and the other facade aliases. Index the
 declarations `laravel.Discover` builds from the app's config:
 
 ```go
-aliases, err := laravel.Discover(fsys, autoload)
+aliases, err := laravel.Discover(fsys, autoload, os.LookupEnv)
 if err != nil {
 	return err
 }
@@ -395,6 +414,12 @@ if err != nil {
 }
 index.Set(laravel.Path, aliasTable)
 ```
+
+`laravel.ConfiguredAliases` is `config('app.aliases')` alone,
+`laravel.Providers` the service providers package discovery registers (from
+`bootstrap/cache/packages.php` when it exists), `laravel.DefaultProviders`
+`ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
+fillable, guarded, casts and relations.
 
 ## Types
 

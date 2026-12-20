@@ -1,0 +1,11 @@
+# Each class in models/Post.php with the model metadata read from it: the class, then "table" and the table, "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast (the $casts property merged with what casts() returns), "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
+App\Models\Post table blog_posts
+App\Models\Post fillable title body
+App\Models\Post guarded id
+App\Models\Post cast is_draft boolean
+App\Models\Post cast published_at datetime
+App\Models\Post cast tags array
+App\Models\Post relation author belongsTo App\Models\User
+App\Models\Post relation comments hasMany App\Models\Comment
+App\Models\Post relation commentable morphTo ""
+App\Models\Plain none
