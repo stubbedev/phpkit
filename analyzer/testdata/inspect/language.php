@@ -589,3 +589,18 @@ function castDigits(int|string $either, int $number, ?bool $flag): void
         $unset = $flag;
     }
 }
+
+function mixedWrites(mixed $explicit, $implicit): void
+{
+    $explicit[0] = 1;
+    $written = $explicit;
+    $explicit[] = 2;
+    $implicit['a']['b'] = 3;
+    $nested = $implicit;
+}
+
+function nestedMixedWrites(array $rows, int $line, int $column): void
+{
+    $rows[$line][$column] = new \stdClass();
+    $cell = $rows[$line][$column];
+}

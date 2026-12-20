@@ -11,11 +11,12 @@ import (
 )
 
 const (
-	extractedKey  = "\\extract\\"
-	bufferKey     = "\\ob_get_level\\"
-	pathSeparator = token.TextObjectOperator
-	dimOpen       = string(rune(token.CharLeftBracket))
-	dimClose      = string(rune(token.CharRightBracket))
+	extractedKey   = "\\extract\\"
+	bufferKey      = "\\ob_get_level\\"
+	pathSeparator  = token.TextObjectOperator
+	dimOpen        = string(rune(token.CharLeftBracket))
+	appendedOffset = dimOpen + string(rune(token.CharRightBracket))
+	dimClose       = string(rune(token.CharRightBracket))
 )
 
 type variable struct {

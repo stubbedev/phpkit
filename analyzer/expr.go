@@ -323,7 +323,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			container := a.expr(d.Array(), s)
 			key := a.expr(d.Dim(), s)
 			a.silent = outer
-			a.offsetWrite(d, container, key, value)
+			a.offsetWrite(d, container, key, value, s)
 			if a.rec != nil {
 				a.rec.expr(target, value)
 			}
@@ -331,6 +331,9 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.quiet++
 				a.assign(d.Array(), a.stored(d, element(container), key, value), s)
 				a.quiet--
+				if path, ok := a.pathOf(target); ok && !value.IsNil() {
+					s.narrowPath(path, value)
+				}
 				return
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
@@ -353,7 +356,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		if !d.Dim().IsNil() {
 			key = a.expr(d.Dim(), s)
 		}
-		a.offsetWrite(d, current.typ, key, value)
+		a.offsetWrite(d, current.typ, key, value, s)
 		s.set(name, a.stored(d, current.typ, key, value))
 		if path, ok := a.pathOf(target); ok && !value.IsNil() {
 			s.narrowPath(path, value)
@@ -397,6 +400,9 @@ func element(t types.Type) types.Type {
 }
 
 func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type) types.Type {
+	if container.Kind() == types.KindMixed {
+		return container
+	}
 	if d.Dim().IsNil() {
 		return a.appended(container, value)
 	}
@@ -1125,10 +1131,8 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	array := a.expr(d.Array(), s)
 	key := a.expr(d.Dim(), s)
 	a.arrayKey(array, key, d.Dim())
-	if path, ok := a.pathOf(d.Expr()); ok {
-		if i := s.find(path); i >= 0 {
-			return s.vars[i].typ
-		}
+	if t, ok := a.pathType(d.Expr(), s); ok {
+		return t
 	}
 	a.offsetRead(d, array, key)
 	if array.IsNil() {
@@ -1232,12 +1236,30 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	return a.callLookup(MethodCall, k, look, object, args, d.Span()), true
 }
 
-func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type) {
+func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	if container.Kind() == types.KindMixed {
+		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) {
+			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
+		}
+		return
+	}
 	for i := range container.NumAtoms() {
 		if atom := container.Atom(i); atom.Kind() == types.KindNamed {
 			a.offsetCall(atom, methodOffsetSet, d, key, value)
 		}
 	}
+}
+
+func (a *Analyzer) pathType(e ast.Expr, s *scope) (types.Type, bool) {
+	path, ok := a.pathOf(e)
+	if !ok {
+		return types.Type{}, false
+	}
+	i := s.find(path)
+	if i < 0 {
+		return types.Type{}, false
+	}
+	return s.vars[i].typ, true
 }
 
 func shapeItem(shape, key types.Type) (types.Type, bool) {

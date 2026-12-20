@@ -2176,11 +2176,11 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 318:25 [1, 2] => array{1, 2}
 318:9 $row['items'] = [1, 2] => array{1, 2}
 318:9 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
-319:18 $row => non-empty-array<mixed, mixed>
+319:18 $row => mixed
 319:23 'items' => 'items'
 319:18 $row['items'] => array{1, 2}
 319:9 $items = $row['items'] => array{1, 2}
-319:9 scope $rows: list<mixed>, $row: non-empty-array<mixed, mixed>, $items: array{1, 2}?
+319:9 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
 317:29 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
 317:5 scope $rows: list<mixed>
 329:14 $enum => class-string<T>
@@ -2633,6 +2633,41 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 589:9 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 588:12 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 586:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+595:15 0 => 0
+595:20 1 => 1
+595:5 $explicit[0] = 1 => 1
+595:5 scope $explicit: mixed, $implicit: mixed
+596:16 $explicit => mixed
+596:5 $written = $explicit => mixed
+596:5 scope $explicit: mixed, $implicit: mixed
+597:19 2 => 2
+597:5 $explicit[] = 2 => 2
+597:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+598:5 $implicit => mixed
+598:15 'a' => 'a'
+598:20 'b' => 'b'
+598:5 $implicit['a']['b'] => 3
+598:27 3 => 3
+598:5 $implicit['a']['b'] = 3 => 3
+598:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+599:15 $implicit => mixed
+599:5 $nested = $implicit => mixed
+599:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+604:5 $rows => array
+604:11 $line => int
+604:5 $rows[$line] => mixed
+604:18 $column => int
+604:5 $rows[$line][$column] => stdClass
+604:29 new \stdClass() => stdClass
+604:5 $rows[$line][$column] = new \stdClass() => stdClass
+604:5 scope $rows: array, $line: int, $column: int
+605:13 $rows => non-empty-array
+605:19 $line => int
+605:13 $rows[$line] => mixed
+605:26 $column => int
+605:13 $rows[$line][$column] => stdClass
+605:5 $cell = $rows[$line][$column] => stdClass
+605:5 scope $rows: non-empty-array, $line: int, $column: int
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
@@ -2640,6 +2675,8 @@ language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf ne
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
 language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
+language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
+language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrites has parameter $rows with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:9 $o => object
 15:9 $o instanceof Widget => bool

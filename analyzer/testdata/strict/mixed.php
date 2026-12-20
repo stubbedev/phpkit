@@ -266,3 +266,12 @@ function convertedMixed(mixed $value): string
     $number = (int) $value + (float) $value;
     return "{$number}" . (string) $value;
 }
+
+function writtenMixed(mixed $value, array $rows, int $line, int $column): mixed
+{
+    $value[0] = 1;
+    $value[0] = 2;
+    $value[] = 3;
+    $rows[$line][$column] = 4;
+    return $rows[$line][$column] + $value[1];
+}

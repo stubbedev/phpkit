@@ -51,6 +51,11 @@ mixed.php:265:10 mixed-conversion echo cannot convert mixed
 mixed.php:266:15 mixed-conversion (int) cannot convert mixed
 mixed.php:266:30 mixed-conversion (float) cannot convert mixed
 mixed.php:267:26 mixed-conversion (string) cannot convert mixed
+mixed.php:270:1 missing-iterable-value-type App\Strict\writtenMixed has parameter $rows with no value type in iterable type array
+mixed.php:272:5 mixed-array-access offset 0 read on mixed
+mixed.php:274:5 mixed-array-access offset [] read on mixed
+mixed.php:276:36 mixed-array-access offset 1 read on mixed
+mixed.php:276:12 invalid-operand + on 4 and mixed
 subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterable
 subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 subtractedmixed.php:20:5 possibly-invalid-function-call invoking mixed, which might not be callable

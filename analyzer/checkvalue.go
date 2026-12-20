@@ -216,6 +216,13 @@ func constant(e ast.Expr) bool {
 	return false
 }
 
+func writtenOffset(d ast.ArrayDimFetch, key types.Type, src string) string {
+	if d.Dim().IsNil() {
+		return appendedOffset
+	}
+	return offsetText(d.Dim(), key, src)
+}
+
 func offsetText(dim ast.Expr, key types.Type, src string) string {
 	if !key.IsNil() {
 		return key.String()
