@@ -63,7 +63,7 @@ func TestProviders(t *testing.T) {
 func TestPackagesCachePath(t *testing.T) {
 	for _, c := range casefile.Fixed(t, packagesCachePathCases, 3) {
 		name, raw, want := c[0], c[1], c[2]
-		if got := filepath.ToSlash(laravel.PackagesCachePath(projectName, packagesCacheEnv(raw))); got != want {
+		if got := filepath.ToSlash(laravel.PackagesCachePath(projectName, packagesCacheEnv(raw))); got != filepath.ToSlash(want) {
 			t.Errorf(errPackagesCachePath, name, got, want)
 		}
 	}
