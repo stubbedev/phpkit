@@ -1,0 +1,23 @@
+# Verdict, property, then a value built as head, unit repeated count times, middle, unit repeated count times, tail.
+# PHP's preg_match fails once PCRE2's JIT stack (192 KiB in PHP) cannot hold a frame per iteration of a repeated group,
+# and Composer then rejects the value. Thresholds measured with PHP 8.5.13, PCRE2 10.49, x86-64 JIT, pcre.jit=1.
+pass name a .a 0 /b .b 2456 ""
+fail name a .a 0 /b .b 2457 ""
+pass name a .a 1 /b .b 2456 ""
+fail name a .a 1 /b .b 2457 ""
+pass name a .a 2 /b .b 2455 ""
+fail name a .a 2 /b .b 2456 ""
+pass name a .a 2000 /b .b 1456 ""
+fail name a .a 2000 /b .b 1457 ""
+pass name a .a 4913 /b .b 0 ""
+fail name a .a 4913 /b .b 1 ""
+fail name a .a 4914 /b .b 0 ""
+pass name a/ b-- 2456 "" "" 0 b
+fail name a/ b-- 2457 "" "" 0 b
+pass name a a 100000 /b b 100000 ""
+pass version 1a .1 6140 "" "" 0 ""
+fail version 1a .1 6141 "" "" 0 ""
+pass version 1a .1 6140 "" "" 0 -dev
+fail version 1a .1 6141 "" "" 0 -dev
+pass version 1 1 100000 "" "" 0 ""
+pass version dev- x 100000 "" "" 0 ""
