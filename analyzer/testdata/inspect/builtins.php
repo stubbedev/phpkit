@@ -273,3 +273,12 @@ function writtenReferences(\PDOStatement $statement, string $id, string $file): 
     getimagesize($file, $info);
     $imageInfo = $info;
 }
+
+/** @param list<string> $names */
+function sortedByLength(array $names): void
+{
+    usort($names, function ($left, $right): int {
+        $compared = strlen($left) <=> strlen($right);
+        return $compared;
+    });
+}

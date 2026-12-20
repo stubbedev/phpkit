@@ -685,6 +685,25 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 274:18 $info => mixed
 274:5 $imageInfo = $info => mixed
 274:5 scope $statement: PDOStatement, $id: mixed, $file: string, $bound: mixed, $info: mixed
+280:11 $names => list<string>
+281:28 $left => string
+281:21 strlen($left) => int<0, max>
+281:46 $right => string
+281:39 strlen($right) => int<0, max>
+281:21 strlen($left) <=> strlen($right) => int<-1, 1>
+281:9 $compared = strlen($left) <=> strlen($right) => int<-1, 1>
+281:9 scope $left: string, $right: string
+282:16 $compared => int<-1, 1>
+282:9 scope $left: string, $right: string, $compared: int<-1, 1>
+280:19 function ($left, $right): int {
+        $compared = strlen($left) <=> strlen($right);
+        return $compared;
+    } => Closure(string $left, string $right): int
+280:5 usort($names, function ($left, $right): int {
+        $compared = strlen($left) <=> strlen($right);
+        return $compared;
+    }) => true
+280:5 scope $names: list<string>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

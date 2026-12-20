@@ -696,6 +696,7 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 	switch param.Kind() {
 	case types.KindTemplate:
 		a.bindTo(binds, param, arg)
+		a.infer(param.Bound(), arg, binds)
 	case types.KindUnion:
 		a.inferUnion(param, arg, binds)
 	case types.KindNamed:
