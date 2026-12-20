@@ -90,3 +90,10 @@ function matchedNames(array $all): void
         }
     }
 }
+
+/** @param list<string>|false $words */
+function vivified(array|false $words, int $at): void
+{
+    $words[$at] = 'word';
+    $written = $words;
+}

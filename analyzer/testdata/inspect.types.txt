@@ -850,6 +850,13 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 87:9 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:5 scope $all: array<Inspect\Language\Named>
+97:12 $at => int
+97:19 'word' => 'word'
+97:5 $words[$at] = 'word' => 'word'
+97:5 scope $words: false|list<string>, $at: int
+98:16 $words => non-empty-array<int, string>
+98:5 $written = $words => non-empty-array<int, string>
+98:5 scope $words: non-empty-array<int, string>, $at: int
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

@@ -349,6 +349,9 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	if array.IsNil() || array.Kind() == types.KindNull {
 		return ar.Array(key, value, types.NonEmptySize)
 	}
+	if rest := a.filter(array, func(atom types.Type) bool { return !vivifies(atom) }); !types.Equal(rest, array) && rest.Kind() != types.KindNever {
+		return ar.Union(a.withElement(rest, key, value), a.withElement(types.Type{}, key, value))
+	}
 	if a.allOf(array, isObject) {
 		return array
 	}
@@ -360,6 +363,10 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	}
 	k, v := a.keyValue(array)
 	return ar.Array(ar.Union(k, key), ar.Union(v, value), types.NonEmptySize)
+}
+
+func vivifies(atom types.Type) bool {
+	return atom.Kind() == types.KindNull || atom.Kind() == types.KindFalse
 }
 
 func literalKey(t types.Type) bool {
