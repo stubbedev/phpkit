@@ -33,6 +33,9 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 			dst.parts = append(dst.parts, t)
 		}
 	}
+	if x.Benevolent() || y.Benevolent() {
+		return dst.Benevolent(dst.parts[mark:]...)
+	}
 	return dst.Union(dst.parts[mark:]...)
 }
 

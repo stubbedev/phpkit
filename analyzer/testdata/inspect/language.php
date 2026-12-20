@@ -220,3 +220,13 @@ function steppedOffsets(array $counts, string $key): void
     $counts[$key]++;
     $stepped = $counts[$key];
 }
+
+function mixedSums(mixed $value, int $count, float $ratio): void
+{
+    $sum = $value + $count;
+    $scaled = $value * $ratio;
+    $both = $value + $value;
+    $remainder = $value % $count;
+    $shifted = $sum - 1;
+    $positive = $sum > 0 ? $sum : 0;
+}

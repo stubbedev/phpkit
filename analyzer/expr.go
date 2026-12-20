@@ -742,6 +742,12 @@ func (a *Analyzer) shortCircuit(left, right ast.Expr, continueWhen bool, s *scop
 
 func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
+	if l.Kind() == types.KindMixed && !r.IsNil() {
+		return a.mixedArithmetic(op, r)
+	}
+	if r.Kind() == types.KindMixed && !l.IsNil() {
+		return a.mixedArithmetic(op, l)
+	}
 	if isUnknown(l) || isUnknown(r) {
 		return types.Type{}
 	}
@@ -764,7 +770,28 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	if a.anyOf(l, isFloat) || a.anyOf(r, isFloat) {
 		floats = ar.Float()
 	}
+	if l.Benevolent() || r.Benevolent() {
+		return ar.Benevolent(ints, floats)
+	}
 	return ar.Union(ints, floats)
+}
+
+func (a *Analyzer) mixedArithmetic(op token.Kind, other types.Type) types.Type {
+	ar := a.arena
+	if other.Kind() == types.KindMixed {
+		if op == token.Plus {
+			return ar.Benevolent(casts[token.ArrayCast](ar), ar.Int(), ar.Float())
+		}
+		return ar.Benevolent(ar.Int(), ar.Float())
+	}
+	other = a.asNumber(other)
+	switch {
+	case !a.allOf(other, isNumber):
+		return types.Type{}
+	case a.allOf(other, isFloat):
+		return ar.Float()
+	}
+	return ar.Benevolent(ar.Int(), ar.Float())
 }
 
 func (a *Analyzer) asNumber(t types.Type) types.Type {

@@ -1219,6 +1219,39 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 221:16 $counts[$key] => 6
 221:5 $stepped = $counts[$key] => 6
 221:5 scope $counts: non-empty-array<string, int>, $key: string
+226:12 $value => mixed
+226:21 $count => int
+226:12 $value + $count => __benevolent<int|float>
+226:5 $sum = $value + $count => __benevolent<int|float>
+226:5 scope $value: mixed, $count: int, $ratio: float
+227:15 $value => mixed
+227:24 $ratio => float
+227:15 $value * $ratio => float
+227:5 $scaled = $value * $ratio => float
+227:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>
+228:13 $value => mixed
+228:22 $value => mixed
+228:13 $value + $value => __benevolent<int|float|array>
+228:5 $both = $value + $value => __benevolent<int|float|array>
+228:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float
+229:18 $value => mixed
+229:27 $count => int
+229:18 $value % $count => int
+229:5 $remainder = $value % $count => int
+229:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>
+230:16 $sum => __benevolent<int|float>
+230:23 1 => 1
+230:16 $sum - 1 => __benevolent<int|float>
+230:5 $shifted = $sum - 1 => __benevolent<int|float>
+230:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>, $remainder: int
+231:17 $sum => __benevolent<int|float>
+231:24 0 => 0
+231:17 $sum > 0 => bool
+231:28 $sum => __benevolent<int|float>
+231:35 0 => 0
+231:17 $sum > 0 ? $sum : 0 => __benevolent<int|float>
+231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<int|float>
+231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>, $remainder: int, $shifted: __benevolent<int|float>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
