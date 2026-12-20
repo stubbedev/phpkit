@@ -49,3 +49,45 @@ function absolute(float $f, int $i, $positive, $spanning, $negative, $ints, $bel
     $intFlip = abs($belowTwo);
     $union = abs($mixed);
 }
+
+/**
+ * @param positive-float $positive
+ * @param float<1.0, 2.0> $bounded
+ * @param float<-3.0, 5.0> $spanning
+ * @param int<1, 10> $ints
+ * @param non-negative-float $nonNegative
+ */
+function builtins(float $f, $positive, $bounded, $spanning, $ints, $nonNegative, int $i, bool $flag, mixed $unknown): void
+{
+    $hrFloat = hrtime(true);
+    $hrParts = hrtime();
+    $hrEither = hrtime($flag);
+    $microFloat = microtime(true);
+    $microText = microtime();
+    $microEither = microtime($flag);
+    $microUnknown = microtime($unknown);
+    $root = sqrt($f);
+    $rootPositive = sqrt($positive);
+    $rootBounded = sqrt($bounded);
+    $rootFour = sqrt(4);
+    $rootNegative = sqrt(-4);
+    $rootInts = sqrt($ints);
+    $rootNonNegative = sqrt($nonNegative);
+    $rootSpanning = sqrt($spanning);
+    $mod = fmod($f, 2.0);
+    $modPositive = fmod($positive, 2.0);
+    $modBounded = fmod($bounded, 2.0);
+    $modLiteral = fmod(5.5, 2.0);
+    $modSpanning = fmod($spanning, 2.0);
+    $modZero = fmod($bounded, 0.0);
+    $rounded = round($f);
+    $roundedBounded = round($bounded);
+    $roundedPrecision = round($spanning, 1);
+    $roundedLiteral = round(2.5);
+    $roundedInts = round($ints);
+    $roundedPositive = round($positive);
+    $roundedInt = round($i);
+    $ceiled = ceil($bounded);
+    $floored = floor($spanning);
+    $ceiledLiteral = ceil(1.2);
+}

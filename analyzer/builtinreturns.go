@@ -19,7 +19,6 @@ const (
 	functionStrIReplace         = "str_ireplace"
 	functionPregReplace         = "preg_replace"
 	functionPregReplaceCallback = "preg_replace_callback"
-	functionHrtime              = "hrtime"
 	functionAbs                 = "abs"
 	functionArraySearch         = "array_search"
 	functionBase64Decode        = "base64_decode"
@@ -152,6 +151,11 @@ var builtinReturns = map[string]builtinReturn{
 	functionStrWordCount:        strWordCount,
 	functionRandomInt:           randomInt,
 	functionRange:               rangeReturn,
+	functionSqrt:                squareRoot,
+	functionFmod:                remainder,
+	functionRound:               roundReturn,
+	functionCeil:                rounding{low: math.Ceil, high: math.Ceil}.returns,
+	functionFloor:               rounding{low: math.Floor, high: math.Floor}.returns,
 	functionObGetClean:          buffered,
 	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
 	functionJSONDecode:          jsonThrowing(jsonDecodeFlagsArg),
@@ -290,18 +294,6 @@ func replacedKey(ar *types.Arena, array types.Type) types.Type {
 }
 
 func listKey(ar *types.Arena) types.Type { return ar.IntRange(types.Range{HasMin: true}) }
-
-func hrtime(c Call) (types.Type, bool) {
-	ar := c.Arena
-	if len(c.Args) == 0 || c.Args[0].Kind() == types.KindFalse {
-		items := []types.Type{ar.ShapeItem(ar.IntLit(0), ar.Int(), false), ar.ShapeItem(ar.IntLit(1), ar.Int(), false)}
-		return ar.Shape(types.ShapeSpec{Items: items, List: true}), true
-	}
-	if c.Args[0].Kind() == types.KindTrue {
-		return ar.Union(ar.Int(), ar.Float()), true
-	}
-	return types.Type{}, false
-}
 
 func absolute(c Call) (types.Type, bool) {
 	n, ok := c.arg(0)
@@ -655,7 +647,6 @@ const (
 	functionStrSplit       = "str_split"
 	functionMbStrSplit     = "mb_str_split"
 	functionParseURL       = "parse_url"
-	functionMicrotime      = "microtime"
 	functionVersionCompare = "version_compare"
 	functionStrWordCount   = "str_word_count"
 	functionRandomInt      = "random_int"
@@ -797,17 +788,6 @@ func parseURL(c Call) (types.Type, bool) {
 		item(urlPass, text), item(urlPath, text), item(urlQuery, text), item(urlFragment, text),
 	}})
 	return ar.Union(shape, ar.False()), true
-}
-
-func microtime(c Call) (types.Type, bool) {
-	asFloat, known := c.flagAt(0)
-	switch {
-	case !known:
-		return types.Type{}, false
-	case asFloat:
-		return c.Arena.Float(), true
-	}
-	return c.Arena.String(0), true
 }
 
 func versionCompare(c Call) (types.Type, bool) {
