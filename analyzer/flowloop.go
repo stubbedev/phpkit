@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -39,6 +40,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.quiet++
 	back, out := a.pass(st, head)
 	a.quiet--
+	var written iteration
 	iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 	a.release(out)
 	next := a.rejoin(s, back)
@@ -47,6 +49,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
+		written = a.iterationWritten(st, back)
 		if iterates {
 			a.release(out)
 			out = a.exhausted(st, back)
@@ -66,10 +69,77 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	a.release(head)
 	a.replace(s, out)
+	if f, ok := ast.As[ast.Foreach](st); ok && a.exits[len(a.exits)-1].scope == nil {
+		a.rewrite(f, written, s)
+	}
 	a.leave(s)
 	if f, ok := ast.As[ast.Foreach](st); ok && f.ByRef() {
 		a.writeBack(f, e.value, s)
 	}
+}
+
+type iteration struct {
+	key   types.Type
+	value types.Type
+}
+
+func (a *Analyzer) iterationDim(f ast.Foreach) (string, string, bool) {
+	subject, ok := ast.As[ast.Variable](f.Subject())
+	if !ok || f.Key().IsNil() || f.ByRef() {
+		return token.TextNone, token.TextNone, false
+	}
+	key, ok := ast.As[ast.Variable](f.Key())
+	if !ok {
+		return token.TextNone, token.TextNone, false
+	}
+	name := ast.VariableName(a.src.Text, subject)
+	return name, name + dimOpen + token.TextVariablePrefix + ast.VariableName(a.src.Text, key) + dimClose, true
+}
+
+func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
+	f, ok := ast.As[ast.Foreach](st)
+	if !ok {
+		return iteration{}
+	}
+	_, dim, ok := a.iterationDim(f)
+	if !ok {
+		return iteration{}
+	}
+	written, ok := back.get(dim)
+	back.dropPath(dim)
+	if !ok || back.exited || written.maybe || written.typ.IsNil() {
+		return iteration{}
+	}
+	key, ok := back.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Key())))
+	if !ok || key.maybe || key.typ.IsNil() {
+		return iteration{}
+	}
+	return iteration{key: key.typ, value: written.typ}
+}
+
+func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
+	name, _, ok := a.iterationDim(f)
+	if !ok || written.value.IsNil() {
+		return
+	}
+	array, ok := s.get(name)
+	if !ok || array.maybe || !a.allOf(array.typ, func(t types.Type) bool { return t.Kind() == types.KindArray || t.Kind() == types.KindList }) {
+		return
+	}
+	key, value := a.keyValue(array.typ)
+	if types.Equal(key, written.key) && types.Equal(value, written.value) {
+		return
+	}
+	s.set(name, a.arena.Map(array.typ, func(atom types.Type) (types.Type, bool) {
+		size := types.MaybeEmpty
+		if atom.NonEmpty() {
+			size = types.NonEmptySize
+		}
+		if atom.Kind() == types.KindList {
+			return a.arena.List(written.value, size), true
+		}
+		return a.arena.Array(written.key, written.value, size), true
+	}))
 }
 
 func (a *Analyzer) writeBack(f ast.Foreach, element types.Type, s *scope) {
@@ -139,6 +209,9 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			a.assign(f.Key(), e.key, body)
 		}
 		a.assign(f.Value(), e.value, body)
+		if _, dim, ok := a.iterationDim(f); ok && !e.value.IsNil() {
+			body.narrowPath(dim, e.value)
+		}
 		a.stmt(f.Body(), body)
 		a.continued(body)
 		return body, a.clone(head)

@@ -2103,6 +2103,21 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         $written = $line;
     }) => void
 455:5 scope $quiet: bool
+463:14 $prefixes => array<mixed>
+464:19 $locale => array-key
+464:45 $prefix => mixed
+464:35 is_string($prefix) => bool
+464:56 $prefix => string
+464:66 '' => ''
+464:35 is_string($prefix) ? $prefix : '' => string
+464:30 trim(is_string($prefix) ? $prefix : '') => string
+464:9 $prefixes[$locale] = trim(is_string($prefix) ? $prefix : '') => string
+464:9 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+463:47 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+463:5 scope $prefixes: array<mixed>
+466:16 $prefixes => array<string>
+466:5 $trimmed = $prefixes => array<string>
+466:5 scope $prefixes: array<string>, $locale: array-key?, $prefix: mixed?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

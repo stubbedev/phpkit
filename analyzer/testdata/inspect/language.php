@@ -456,3 +456,12 @@ function ternaryCallback(bool $quiet): void
         $written = $line;
     });
 }
+
+/** @param array<mixed> $prefixes */
+function trimmedEach(array $prefixes): void
+{
+    foreach ($prefixes as $locale => $prefix) {
+        $prefixes[$locale] = trim(is_string($prefix) ? $prefix : '');
+    }
+    $trimmed = $prefixes;
+}
