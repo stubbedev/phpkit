@@ -8,7 +8,9 @@ var (
 	ErrManifestDir  = errors.New(msgManifestDir)
 	ErrSetting      = errors.New(msgSetting)
 	ErrEnvironment  = errors.New(msgEnvironment)
+	ErrConfigSource = errors.New(msgConfigSource)
 	errNotGenerated = errors.New(msgNotGenerated)
+	errNotPHPArray  = errors.New(msgNotPHPArray)
 )
 
 const (
@@ -18,6 +20,8 @@ const (
 	msgManifestDir  = "a directory where Composer needs a composer.json"
 	msgSetting      = "not a config setting phpkit evaluates as Composer does"
 	msgEnvironment  = "an environment Composer refuses to run in"
+	msgConfigSource = "a config file Composer cannot merge"
+	msgNotPHPArray  = "not a JSON object or array"
 )
 
 const (
@@ -33,9 +37,12 @@ const (
 	errSettingCycle    = "config setting %s refers to itself: %w"
 	errSettingArray    = "config setting %s is an array, which Composer cannot convert to a string: %w"
 	errSettingInvalid  = "config setting %s holds %v, which Composer rejects: %w"
-	errSettingMerge    = "config setting %s cannot merge %s: %w"
-	errSettingValue    = "config setting %s holds %s: %w"
+	errSettingMerge    = "config setting %s holds a value Composer cannot merge: %w"
+	errSettingIntKey   = "config setting %s is an integer array key, which Composer cannot merge: %w"
+	errSettingValue    = "config setting %s holds a value Composer cannot decode: %w"
 	errEnvInvalid      = "environment variable %s holds %q, which Composer rejects: %w"
+	errEnvAuth         = "environment variable %s: %w: %w"
+	errConfigFile      = "%s: %w: %w"
 	errNoHome          = "neither %s nor %s names the Composer home directory: %w"
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"

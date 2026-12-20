@@ -1,25 +1,31 @@
 # Name, error (setting or environment), composer.json, global config in the isolated home ("" for none), then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
 cycle setting `{"config": {"vendor-dir": "{$bin-dir}"}}` ""
 array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}` ""
-"array vendor dir" setting `{"config": {"vendor-dir": {"a": 1}}}` ""
+"array vendor dir" setting {} `{"config": {"vendor-dir": {"a": 1}}}`
 "default allow plugins" setting `{"config": {"vendor-dir": "v{$allow-plugins}"}}` ""
 "default github protocols" setting `{"config": {"vendor-dir": "v{$github-protocols}"}}` ""
-"string github protocols" setting `{"config": {"github-protocols": "https", "vendor-dir": "v{$github-protocols}"}}` ""
+"string github protocols" setting {} `{"config": {"github-protocols": "https", "vendor-dir": "v{$github-protocols}"}}`
 "default audit" setting `{"config": {"vendor-dir": "v{$audit}"}}` ""
 "enabled policy" setting `{"config": {"policy": true, "vendor-dir": "v{$policy}"}}` ""
 "policy env" setting `{"config": {"vendor-dir": "v{$policy}"}}` "" COMPOSER_POLICY yes
 "preferred install array" setting `{"config": {"preferred-install": {"*": "dist"}, "vendor-dir": "v{$preferred-install}"}}` ""
-"oauth type" setting `{"config": {"github-oauth": "x"}}` ""
-"audit ignore type" setting `{"config": {"audit": {"ignore": "x"}}}` ""
-"bin compat" setting `{"config": {"bin-compat": "x", "vendor-dir": "v{$bin-compat}"}}` ""
+"oauth type" setting {} `{"config": {"github-oauth": "x"}}`
+"audit ignore type" setting {} `{"config": {"audit": {"ignore": "x"}}}`
+"bin compat" setting {} `{"config": {"bin-compat": "x", "vendor-dir": "v{$bin-compat}"}}`
 "discard changes" setting `{"config": {"discard-changes": "yes", "vendor-dir": "v{$discard-changes}"}}` ""
 "discard changes env" setting `{"config": {"vendor-dir": "v{$discard-changes}"}}` "" COMPOSER_DISCARD_CHANGES yes
 "cache files maxsize" setting `{"config": {"cache-files-maxsize": "lots", "vendor-dir": "v{$cache-files-maxsize}"}}` ""
 "cache files maxsize range" setting `{"config": {"cache-files-maxsize": "99999999999g", "vendor-dir": "v{$cache-files-maxsize}"}}` ""
-"cache ttl range" setting `{"config": {"cache-ttl": 1e20, "vendor-dir": "v{$cache-ttl}"}}` ""
+"cache ttl range" setting {} `{"config": {"cache-ttl": 1e20, "vendor-dir": "v{$cache-ttl}"}}`
 "no home" environment {} "" COMPOSER_HOME ""
 "zero home" environment {} "" COMPOSER_HOME 0 HOME 0
 "no user directory" environment `{"config": {"vendor-dir": "~/deps"}}` ""
 "global cache dir" setting {} `{"config": {"list": [], "cache-dir": "{$list}"}}`
 "global home type" setting {} `{"config": {"home": 5}}`
-"global preferred install type" setting `{"config": {"preferred-install": 5}}` `{"config": {"preferred-install": {"*": "dist"}}}`
+"global preferred install type" setting `{"config": {"preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": 5}}`
+"string process timeout" setting {} `{"config": {"process-timeout": "12"}}`
+"float process timeout" setting {} `{"config": {"process-timeout": 1.5}}`
+"boolean process timeout" setting {} `{"config": {"process-timeout": true}}`
+"array process timeout" setting {} `{"config": {"process-timeout": []}}`
+"global cache files dir" setting {} `{"config": {"htaccess-protect": false, "list": [], "cache-dir": "{$list}"}}`
+"true bin compat" setting {} `{"config": {"bin-compat": true}}`

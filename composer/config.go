@@ -74,6 +74,7 @@ const (
 	keyForgejoToken        = "forgejo-token"
 	keyGitlabDomains       = "gitlab-domains"
 	keyGithubDomains       = "github-domains"
+	keyForgejoDomains      = "forgejo-domains"
 	binCompatAuto          = "auto"
 	binCompatFull          = "full"
 	binCompatProxy         = "proxy"
@@ -161,6 +162,10 @@ var (
 	boolEnvValues        = []string{phpZero, phpTrue, phpFalse, envTrue, envOff, envOn}
 	boolEnvTrue          = []string{phpTrue, envTrue, envOn}
 	htaccessProtected    = []string{keyHome, keyCacheDir, keyDataDir}
+	authSettings         = []string{
+		keyBitbucketOAuth, keyGithubOAuth, keyGitlabOAuth, keyGitlabToken, keyHTTPBasic, keyBearer, keyCustomHeaders,
+		keyClientCertificate, keyForgejoToken, keyGithubDomains, keyGitlabDomains, keyForgejoDomains,
+	}
 )
 
 type config map[string]any
@@ -189,10 +194,13 @@ func newConfig(factory factoryDirs) config {
 
 func (c config) merge(settings map[string]json.RawMessage) error {
 	for _, key := range slices.Sorted(maps.Keys(settings)) {
+		if phpIntKey(key) {
+			return fmt.Errorf(errSettingIntKey, key, ErrSetting)
+		}
 		raw := settings[key]
 		v, err := decodePHP(raw)
 		if err != nil {
-			return fmt.Errorf(errSettingValue, key, raw, err)
+			return fmt.Errorf(errSettingValue, key, err)
 		}
 		if c[key], err = c.merged(key, v, raw); err != nil {
 			return err
@@ -208,11 +216,11 @@ func (c config) merged(key string, v any, raw json.RawMessage) (any, error) {
 	switch {
 	case slices.Contains(arrayMergedSettings, key):
 		if !array || key == keyAudit && !auditIgnoreMerges(raw) {
-			return nil, fmt.Errorf(errSettingMerge, key, raw, ErrSetting)
+			return nil, fmt.Errorf(errSettingMerge, key, ErrSetting)
 		}
 	case key == keyPreferredInstall && old != nil && (array || oldArray):
 		if !stringOrArray(v) || !stringOrArray(old) {
-			return nil, fmt.Errorf(errSettingMerge, key, raw, ErrSetting)
+			return nil, fmt.Errorf(errSettingMerge, key, ErrSetting)
 		}
 		if !array {
 			return old, nil
@@ -248,6 +256,45 @@ func stringOrArray(v any) bool {
 		return true
 	}
 	return false
+}
+
+func (l *locator) evaluateComposer() error {
+	if err := requireSetting[int64](l, keyProcessTimeout); err != nil {
+		return err
+	}
+	disabled, err := l.get(keyDisableTLS)
+	if err != nil {
+		return err
+	}
+	if disabled != true {
+		if err := l.evaluate(keyCafile, keyCapath); err != nil {
+			return err
+		}
+	}
+	ttl, err := l.get(keyCacheFilesTTL)
+	if err != nil {
+		return err
+	}
+	if ttl.(int64) > 0 {
+		if err := l.evaluate(keyCacheFilesDir, keyCacheReadOnly); err != nil {
+			return err
+		}
+	}
+	if err := l.evaluate(keyPreferredInstall, keyBinDir); err != nil {
+		return err
+	}
+	return requireSetting[string](l, keyBinCompat)
+}
+
+func requireSetting[T any](l *locator, key string) error {
+	v, err := l.get(key)
+	if err != nil {
+		return err
+	}
+	if _, ok := v.(T); !ok {
+		return fmt.Errorf(errSettingInvalid, key, v, ErrSetting)
+	}
+	return nil
 }
 
 func (l *locator) setting(key string) (string, error) {

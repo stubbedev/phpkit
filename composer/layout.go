@@ -1,9 +1,7 @@
 package composer
 
 import (
-	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
 	"path/filepath"
 	"regexp"
@@ -19,6 +17,8 @@ const (
 	userHomeEnv         = "HOME"
 	cacheDirEnv         = "COMPOSER_CACHE_DIR"
 	globalConfigFile    = "config.json"
+	authFile            = "auth.json"
+	authEnv             = "COMPOSER_AUTH"
 	defaultManifest     = "composer.json"
 	manifestExtension   = ".json"
 	lockExtension       = ".lock"
@@ -38,6 +38,8 @@ type Layout struct {
 	VendorDir    string
 	Manifest     string
 	GlobalConfig string
+	globalAuth   string
+	localAuth    string
 	probes       probes
 }
 
@@ -51,14 +53,14 @@ func (l Layout) Lock() string {
 }
 
 func (l Layout) Inputs() []string {
-	inputs := make([]string, 0, 2+numProbes+int(numGenerated))
+	inputs := make([]string, 0, 4+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
 	for _, probe := range l.probes {
 		if probe != token.TextNone {
 			inputs = append(inputs, probe)
 		}
 	}
-	inputs = append(inputs, l.GlobalConfig)
+	inputs = append(inputs, l.GlobalConfig, l.globalAuth, l.localAuth)
 	maps := mapsDir(l.VendorDir)
 	for f := range numGenerated {
 		inputs = append(inputs, f.in(maps))
@@ -88,11 +90,17 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err := l.createConfig(); err != nil {
 		return Layout{}, m, err
 	}
+	if err := l.mergeProject(filepath.Join(filepath.Dir(name), authFile)); err != nil {
+		return Layout{}, m, err
+	}
 	vendorDir, err := l.setting(keyVendorDir)
 	if err != nil {
 		return Layout{}, m, err
 	}
-	layout := Layout{Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global}
+	if err := l.evaluateComposer(); err != nil {
+		return Layout{}, m, err
+	}
+	layout := Layout{Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global, globalAuth: l.globalAuth, localAuth: l.localAuth}
 	copy(layout.probes[:], l.probed)
 	return layout, m, nil
 }
@@ -111,6 +119,8 @@ type locator struct {
 	config     config
 	probed     []string
 	global     string
+	globalAuth string
+	localAuth  string
 	evaluating []string
 }
 
@@ -128,24 +138,70 @@ func (l *locator) createConfig() error {
 		return err
 	}
 	l.config = newConfig(factory)
-	home, err := l.setting(keyHome)
+	if l.global, err = l.homeFile(globalConfigFile); err != nil {
+		return err
+	}
+	global, err := readConfigFile(l.host.FS, l.global)
 	if err != nil {
 		return err
 	}
-	l.global = resolve(l.dir, home+slash+globalConfigFile)
-	g, err := readManifest(l.host.FS, l.global)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	if err := l.config.merge(g.Config); err != nil {
+	if err := l.config.merge(global); err != nil {
 		return err
 	}
 	if err := l.evaluateCreatedConfig(); err != nil {
 		return err
 	}
+	if l.globalAuth, err = l.homeFile(authFile); err != nil {
+		return err
+	}
+	auth, err := readAuthFile(l.host.FS, l.globalAuth)
+	if err != nil {
+		return err
+	}
+	if err := l.config.merge(auth); err != nil {
+		return err
+	}
+	return l.mergeAuthEnv()
+}
+
+func (l *locator) homeFile(name string) (string, error) {
+	home, err := l.setting(keyHome)
+	if err != nil {
+		return token.TextNone, err
+	}
+	return resolve(l.dir, home+slash+name), nil
+}
+
+func (l *locator) mergeProject(localAuth string) error {
+	if _, err := l.get(keyHome); err != nil {
+		return err
+	}
 	project := maps.Clone(l.manifest.Config)
 	delete(project, keyHome)
-	return l.config.merge(project)
+	if err := l.config.merge(project); err != nil {
+		return err
+	}
+	l.localAuth = localAuth
+	auth, err := readLocalAuthFile(l.host.FS, localAuth)
+	if err != nil {
+		return err
+	}
+	if err := l.config.merge(auth); err != nil {
+		return err
+	}
+	return l.mergeAuthEnv()
+}
+
+func (l *locator) mergeAuthEnv() error {
+	v, ok := l.env.get(authEnv)
+	if !ok || v == token.TextNone {
+		return nil
+	}
+	auth, err := decodeAuth([]byte(v))
+	if err != nil {
+		return fmt.Errorf(errEnvAuth, authEnv, err, ErrEnvironment)
+	}
+	return l.config.merge(auth)
 }
 
 func (l *locator) evaluateCreatedConfig() error {
@@ -153,11 +209,14 @@ func (l *locator) evaluateCreatedConfig() error {
 	if err != nil {
 		return err
 	}
-	evaluated := []string{keyHome}
 	if protect == true {
-		evaluated = htaccessProtected
+		return l.evaluate(htaccessProtected...)
 	}
-	for _, key := range evaluated {
+	return l.evaluate(keyHome)
+}
+
+func (l *locator) evaluate(keys ...string) error {
+	for _, key := range keys {
 		if _, err := l.get(key); err != nil {
 			return err
 		}

@@ -1,11 +1,36 @@
-# Name, global config path, global config, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
+# Name, path and contents of a global config, auth or other config file, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
 "global env" /c/config.json `{"config": {"vendor-dir": "{$home}/deps"}}` {} /c/deps manifest "" COMPOSER_HOME /c
 "project over global" /c/config.json `{"config": {"vendor-dir": "global"}}` `{"config": {"vendor-dir": "local"}}` local manifest "" COMPOSER_HOME /c
 "global data dir" /c/config.json `{"config": {"data-dir": "/d"}}` `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /d/deps manifest "" COMPOSER_HOME /c
 "global home" /c/config.json `{"config": {"home": "/h"}}` `{"config": {"vendor-dir": "{$home}/deps"}}` /h/deps manifest "" COMPOSER_HOME /c
 "project setting over global" /c/config.json `{"config": {"root": "global"}}` `{"config": {"root": "local", "vendor-dir": "{$root}"}}` local manifest "" COMPOSER_HOME /c
-"global unchecked cache dir" /c/config.json `{"config": {"htaccess-protect": false, "list": [], "cache-dir": "{$list}"}}` {} vendor manifest "" COMPOSER_HOME /c
 "global policy disabled by project" /c/config.json `{"config": {"policy": {}}}` `{"config": {"policy": false, "vendor-dir": "v{$policy}"}}` v manifest "" COMPOSER_HOME /c
 "global allow plugins replaced" /c/config.json `{"config": {"allow-plugins": {"a": true}}}` `{"config": {"allow-plugins": false, "vendor-dir": "v{$allow-plugins}"}}` v manifest "" COMPOSER_HOME /c
 "global preferred install" /c/config.json `{"config": {"preferred-install": "source"}}` `{"config": {"vendor-dir": "v{$preferred-install}"}}` vsource manifest "" COMPOSER_HOME /c
 "global oauth merged" /c/config.json `{"config": {"github-oauth": {"a": "b"}}}` `{"config": {"github-oauth": {}}}` vendor manifest "" COMPOSER_HOME /c
+"word process timeout" /c/config.json `{"config": {"process-timeout": " 12.7s"}}` {} vendor manifest "" COMPOSER_HOME /c
+"global auth" /c/auth.json `{"vendor-dir": "ga"}` {} ga manifest "" COMPOSER_HOME /c
+"global auth home" /c/auth.json `{"home": "/h"}` `{"config": {"vendor-dir": "{$home}/deps"}}` /h/deps manifest "" COMPOSER_HOME /c
+"global auth scalar" /c/auth.json `5` {} vendor manifest "" COMPOSER_HOME /c
+"global auth directory" /c/auth.json/x `{` {} vendor manifest "" COMPOSER_HOME /c
+"global config directory" /c/config.json/x `{` {} vendor manifest "" COMPOSER_HOME /c
+"global config list" /c/config.json `[]` {} vendor manifest "" COMPOSER_HOME /c
+"global config scalar section" /c/config.json `{"config": "x", "autoload": 5}` {} vendor manifest "" COMPOSER_HOME /c
+"local auth filtered" auth.json `{"vendor-dir": "la"}` {} vendor manifest "" COMPOSER_HOME /c
+"local auth list" auth.json `[1]` {} vendor manifest "" COMPOSER_HOME /c
+"env auth filtered" /c/config.json {} {} vendor manifest "" COMPOSER_HOME /c COMPOSER_AUTH `{"vendor-dir": "ea"}`
+"env auth list" /c/config.json {} {} vendor manifest "" COMPOSER_HOME /c COMPOSER_AUTH `[1]`
+"empty env auth" /c/config.json {} {} vendor manifest "" COMPOSER_HOME /c COMPOSER_AUTH ""
+"unchecked cache files dir" /c/config.json `{"config": {"cache-files-ttl": 0, "list": [], "cache-files-dir": "{$list}"}}` {} vendor manifest "" COMPOSER_HOME /c
+"unchecked cafile" /c/config.json `{"config": {"disable-tls": true, "list": [], "cafile": "{$list}"}}` {} vendor manifest "" COMPOSER_HOME /c
+"dot vendor dir" /c/config.json {} `{"config": {"vendor-dir": "./deps/"}}` deps manifest "" COMPOSER_HOME /c
+"empty vendor dir" /c/config.json {} `{"config": {"vendor-dir": ""}}` . manifest "" COMPOSER_HOME /c
+"array cache read only" /c/config.json `{"config": {"list": [], "cache-read-only": "{$list}"}}` {} vendor manifest "" COMPOSER_HOME /c
+"word cache files ttl" /c/config.json `{"config": {"cache-files-ttl": "x", "list": [], "cache-files-dir": "{$list}"}}` {} vendor manifest "" COMPOSER_HOME /c
+"null process timeout" /c/config.json `{"config": {"process-timeout": null, "vendor-dir": "t{$process-timeout}"}}` {} t0 manifest "" COMPOSER_HOME /c
+"null vendor dir" /c/config.json `{"config": {"vendor-dir": null}}` {} . manifest "" COMPOSER_HOME /c
+"false string lock reference" /c/config.json `{"config": {"lock": "false", "vendor-dir": "v{$lock}"}}` {} v manifest "" COMPOSER_HOME /c
+"array lock reference" /c/config.json `{"config": {"lock": [1], "vendor-dir": "v{$lock}"}}` {} v1 manifest "" COMPOSER_HOME /c
+"negative cache ttl" /c/config.json `{"config": {"cache-ttl": "-5", "vendor-dir": "v{$cache-ttl}"}}` {} v0 manifest "" COMPOSER_HOME /c
+"float cache ttl" /c/config.json `{"config": {"cache-ttl": 1.9, "vendor-dir": "v{$cache-ttl}"}}` {} v1 manifest "" COMPOSER_HOME /c
+"cache files ttl" /c/config.json `{"config": {"cache-files-ttl": "7x", "vendor-dir": "v{$cache-files-ttl}"}}` {} v7 manifest "" COMPOSER_HOME /c

@@ -65,6 +65,11 @@ func parseFloat(s string) (float64, error) {
 	return f, err
 }
 
+func phpIntKey(key string) bool {
+	n, err := strconv.ParseInt(key, 10, 64)
+	return err == nil && strconv.FormatInt(n, 10) == key
+}
+
 func phpString(v any) (string, bool) {
 	switch v := v.(type) {
 	case string:

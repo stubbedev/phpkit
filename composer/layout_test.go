@@ -18,6 +18,8 @@ const (
 	manifestLayoutCases = "layout_manifest.txt"
 	globalLayoutCases   = "layout_global.txt"
 	locateErrorCases    = "locate_errors.txt"
+	fileErrorCases      = "locate_file_errors.txt"
+	configSourceError   = "source"
 	settingError        = "setting"
 	environmentError    = "environment"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
@@ -144,6 +146,8 @@ func locateError(t *testing.T, name string) error {
 		return composer.ErrSetting
 	case environmentError:
 		return composer.ErrEnvironment
+	case configSourceError:
+		return composer.ErrConfigSource
 	}
 	t.Fatalf(errUnknownError, name)
 	return nil
@@ -156,12 +160,20 @@ func TestLocateErrors(t *testing.T) {
 		if global := c.fields[3]; global != token.TextNone {
 			fsys[path.Join(isolatedHome, composer.GlobalConfigFile)] = file(global)
 		}
-		h := host(fsys, c.env)
-		if _, err := composer.Locate(h, projectDir); !errors.Is(err, want) {
-			t.Errorf(errLocateFailure, c.fields[0], err, want)
-		}
-		if _, err := composer.Load(h, projectDir); !errors.Is(err, want) {
-			t.Errorf(errLocateFailure, c.fields[0], err, want)
-		}
+		checkLocateError(t, c.fields[0], want, host(fsys, c.env))
+	}
+	for _, c := range envCases(t, fileErrorCases, 4) {
+		fsys := fstest.MapFS{composer.ManifestFile: file(emptyJSON), c.fields[2]: file(c.fields[3])}
+		checkLocateError(t, c.fields[0], locateError(t, c.fields[1]), host(fsys, c.env))
+	}
+}
+
+func checkLocateError(t *testing.T, name string, want error, h composer.Host) {
+	t.Helper()
+	if _, err := composer.Locate(h, projectDir); !errors.Is(err, want) {
+		t.Errorf(errLocateFailure, name, err, want)
+	}
+	if _, err := composer.Load(h, projectDir); !errors.Is(err, want) {
+		t.Errorf(errLocateFailure, name, err, want)
 	}
 }

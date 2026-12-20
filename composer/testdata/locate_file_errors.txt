@@ -1,0 +1,18 @@
+# Name, error (setting, environment or source), path of a file next to an empty composer.json, its contents, then environment variables and values. Locate and Load fail with that error.
+"global config null" source /isolated/config.json null
+"global config invalid" source /isolated/config.json `{`
+"global config integer key" setting /isolated/config.json `{"config": ["v"]}`
+"global auth list" setting /isolated/auth.json `[1]`
+"global auth invalid" source /isolated/auth.json `{`
+"global auth oauth type" setting /isolated/auth.json `{"github-oauth": "x"}`
+"local auth scalar" source auth.json 5
+"local auth invalid" source auth.json `{`
+"local auth oauth type" setting auth.json `{"github-oauth": "x"}`
+"env auth invalid" environment /isolated/config.json {} COMPOSER_AUTH `{`
+"env auth null" environment /isolated/config.json {} COMPOSER_AUTH null
+"env auth scalar" environment /isolated/config.json {} COMPOSER_AUTH 5
+"env auth oauth type" setting /isolated/config.json {} COMPOSER_AUTH `{"github-oauth": "x"}`
+"bin compat" setting /isolated/config.json `{"config": {"bin-compat": "x"}}`
+"bin dir" setting /isolated/config.json `{"config": {"list": [], "bin-dir": "{$list}"}}`
+"preferred install" setting /isolated/config.json `{"config": {"list": [], "preferred-install": "{$list}"}}`
+"cafile" setting /isolated/config.json `{"config": {"list": [], "cafile": "{$list}"}}`
