@@ -1,7 +1,10 @@
 package project
 
 import (
+	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/stubbedev/phpkit/hostfs"
@@ -15,6 +18,7 @@ type suppliedClass struct {
 	decl  Decl[symbols.ClassSymbol]
 	table *symbols.Table
 	src   string
+	err   error
 	ok    bool
 }
 
@@ -84,12 +88,23 @@ func (x *Index) supplyClass(source ClassSource, name string) suppliedClass {
 	}
 	table, err := symbols.Parse(src, x.version)
 	if err != nil {
-		panic(fmt.Sprintf(errSupplied, name, path, err))
+		return suppliedClass{err: fmt.Errorf(errSupplied, name, path, err)}
 	}
 	for i := range table.NumClasses() {
 		if c := table.ClassAt(i); names.SameName(names.Class, c.Name(), name) {
 			return suppliedClass{decl: Decl[symbols.ClassSymbol]{path, c}, table: table, src: src, ok: true}
 		}
 	}
-	panic(fmt.Sprintf(errSuppliedElsewhere, path, name))
+	return suppliedClass{err: fmt.Errorf(errSuppliedElsewhere, path, name)}
+}
+
+func (x *Index) SupplyErrors() error {
+	s := &x.supply
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var errs []error
+	for _, key := range slices.Sorted(maps.Keys(s.byName)) {
+		errs = append(errs, s.byName[key].err)
+	}
+	return errors.Join(errs...)
 }

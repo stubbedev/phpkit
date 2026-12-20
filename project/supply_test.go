@@ -31,6 +31,12 @@ const (
 	stepUndeclared   = "after removing it"
 	stepBaseGone     = "after removing Zoo\\Dog"
 	stepUnsupplied   = "without the source"
+
+	supplyFailingDir    = "supply_failing"
+	supplyFailingGolden = "supply_failing.txt"
+	brokenClass         = `Zoo\Broken`
+	elsewhereClass      = `Zoo\Elsewhere`
+	lineSupplyFailure   = "%s class=%s"
 )
 
 func TestSuppliedClasses(t *testing.T) {
@@ -84,4 +90,23 @@ func TestSuppliedClasses(t *testing.T) {
 	x.SupplyClasses(nil)
 	describe(stepUnsupplied)
 	golden.Check(t, filepath.Join(testdata, supplyGolden), strings.Join(lines, token.TextNewline)+token.TextNewline)
+}
+
+func TestSuppliedClassFailures(t *testing.T) {
+	x := project.New(nil, token.Latest)
+	x.SupplyClasses(func(name string) (string, string, bool) {
+		path := filepath.Join(testdata, supplyFailingDir, name[strings.LastIndexByte(name, token.CharBackslash)+1:]+token.TextSourceExtension)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return filepath.ToSlash(path), string(src), true
+	})
+	var lines []string
+	for _, name := range [...]string{brokenClass, elsewhereClass} {
+		d, ok := x.Class(name)
+		lines = append(lines, fmt.Sprintf(lineSupplyFailure, name, pathOf(d.Path, ok)))
+	}
+	lines = append(lines, x.SupplyErrors().Error())
+	golden.Check(t, filepath.Join(testdata, supplyFailingGolden), strings.Join(lines, token.TextNewline)+token.TextNewline)
 }

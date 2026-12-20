@@ -1,0 +1,3 @@
+Zoo\Broken class=testdata/supply_failing/Broken.php
+Zoo\Elsewhere class=none
+project: the source supplied at testdata/supply_failing/Elsewhere.php does not declare Zoo\Elsewhere

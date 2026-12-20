@@ -370,7 +370,8 @@ fmt.Println(index.Includes(filepath.Join(root, "index.php")))
   the codebase as the end-to-end example does.
 - `SupplyClasses(func(name) (path, src, ok))` serves classes no file
   declares, such as generated ones; it is asked again after `Set` or
-  `Remove`.
+  `Remove`. A supplied source that does not declare the class, or does not
+  parse, leaves the class not found; `SupplyErrors` says why.
 
 ## Builtins
 
