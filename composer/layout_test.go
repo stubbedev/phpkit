@@ -11,6 +11,7 @@ import (
 
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -30,6 +31,13 @@ const (
 	errInputsSource     = "%s: source %s with every input present"
 	errLocateFailure    = "%s: %v, want %v"
 	errUnknownError     = "unknown error %q"
+	symlinkTree         = "symlink_tree.txt"
+	symlinkLayoutCases  = "symlink_layouts.txt"
+	entryFile           = "file"
+	entryLink           = "link"
+	errUnknownEntry     = "%s: unknown entry kind %q"
+	errSymlinkLayout    = "%s: dir %s, manifest %s, lock %s, vendor %s"
+	errSymlinkLocate    = "%s: %v"
 )
 
 type layoutCase struct {
@@ -88,9 +96,13 @@ func TestLayoutGlobalConfig(t *testing.T) {
 }
 
 type recordingFS struct {
-	fsys   fs.FS
+	fsys   fstest.MapFS
 	opened []string
 }
+
+func (r *recordingFS) ReadLink(name string) (string, error) { return r.fsys.ReadLink(name) }
+
+func (r *recordingFS) Lstat(name string) (fs.FileInfo, error) { return r.fsys.Lstat(name) }
 
 func (r *recordingFS) Open(name string) (fs.File, error) {
 	r.opened = append(r.opened, hostfs.Abs(name))
@@ -178,5 +190,44 @@ func checkLocateError(t *testing.T, name string, want error, h composer.Host) {
 	}
 	if _, err := composer.Load(h, projectDir); !errors.Is(err, want) {
 		t.Errorf(errLocateFailure, name, err, want)
+	}
+}
+
+func symlinkFS(t *testing.T) fstest.MapFS {
+	t.Helper()
+	files := fstest.MapFS{}
+	for _, e := range casefile.Fixed(t, symlinkTree, 3) {
+		switch e[1] {
+		case entryFile:
+			files[hostfs.Name(abs(e[0]))] = file(e[2])
+		case entryLink:
+			files[hostfs.Name(abs(e[0]))] = &fstest.MapFile{Mode: fs.ModeSymlink, Data: []byte(e[2])}
+		default:
+			t.Fatalf(errUnknownEntry, symlinkTree, e[1])
+		}
+	}
+	return files
+}
+
+func TestSymlinkLayouts(t *testing.T) {
+	files := symlinkFS(t)
+	for _, c := range envCases(t, symlinkLayoutCases, 7) {
+		name, dir := c.fields[0], abs(c.fields[1])
+		h := withEnv(files, c.env)
+		if c.fields[2] != token.TextNone {
+			want := locateError(t, c.fields[2])
+			if _, err := composer.Locate(h, dir); !errors.Is(err, want) {
+				t.Errorf(errLocateFailure, name, err, want)
+			}
+			continue
+		}
+		layout, err := composer.Locate(h, dir)
+		if err != nil {
+			t.Errorf(errSymlinkLocate, name, err)
+			continue
+		}
+		if layout.Dir != abs(c.fields[3]) || layout.Manifest != abs(c.fields[4]) || layout.Lock() != abs(c.fields[5]) || layout.VendorDir != abs(c.fields[6]) {
+			t.Errorf(errSymlinkLayout, name, layout.Dir, layout.Manifest, layout.Lock(), layout.VendorDir)
+		}
 	}
 }

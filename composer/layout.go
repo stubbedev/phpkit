@@ -77,8 +77,15 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if !filepath.IsAbs(dir) {
 		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
 	}
-	l := &locator{host: host, env: parseEnviron(host.Environ), dir: filepath.Clean(dir)}
-	name, fromEnv := l.manifestName()
+	dir, err := physicalPath(host.FS, dir, dir)
+	if err != nil {
+		return Layout{}, manifest{}, err
+	}
+	l := &locator{host: host, env: parseEnviron(host.Environ), dir: dir}
+	name, fromEnv, err := l.manifestName()
+	if err != nil {
+		return Layout{}, manifest{}, err
+	}
 	m, err := readManifest(host.FS, name)
 	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
 		err = fmt.Errorf(errManifestDir, manifestEnv, name, ErrManifestDir)
@@ -90,10 +97,14 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err := l.createConfig(); err != nil {
 		return Layout{}, m, err
 	}
-	if err := l.mergeProject(filepath.Join(filepath.Dir(name), authFile)); err != nil {
+	realManifest, err := physicalPath(host.FS, filepath.Dir(name), filepath.Base(name))
+	if err != nil {
 		return Layout{}, m, err
 	}
-	vendorDir, err := l.setting(keyVendorDir)
+	if err := l.mergeProject(filepath.Join(filepath.Dir(realManifest), authFile)); err != nil {
+		return Layout{}, m, err
+	}
+	vendorDir, err := l.vendorDir()
 	if err != nil {
 		return Layout{}, m, err
 	}
@@ -124,12 +135,22 @@ type locator struct {
 	evaluating []string
 }
 
-func (l *locator) manifestName() (string, bool) {
+func (l *locator) manifestName() (string, bool, error) {
 	v, _ := l.env.get(manifestEnv)
-	if v = strings.Trim(v, phpTrimmed); v != token.TextNone {
-		return resolve(l.dir, v), true
+	if v = strings.Trim(v, phpTrimmed); v == token.TextNone {
+		return filepath.Join(l.dir, defaultManifest), false, nil
 	}
-	return filepath.Join(l.dir, defaultManifest), false
+	at := strings.LastIndexFunc(v, isSeparator)
+	dir, err := physicalPath(l.host.FS, l.dir, v[:at+1])
+	return filepath.Join(dir, v[at+1:]), true, err
+}
+
+func (l *locator) vendorDir() (string, error) {
+	dir, err := l.setting(keyVendorDir)
+	if err != nil || configURL.MatchString(dir) {
+		return dir, err
+	}
+	return physicalPath(l.host.FS, l.dir, dir)
 }
 
 func (l *locator) createConfig() error {

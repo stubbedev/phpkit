@@ -1,0 +1,9 @@
+# Name, project dir, error ("" or source), then Dir, Manifest, Lock and VendorDir Locate reports, then environment variables and values.
+# Composer runs in getcwd(), which has its symbolic links resolved, reads the local auth.json next to realpath() of the manifest,
+# and leaves the manifest and vendor dir paths to the kernel, which resolves each link before a following "..".
+"symlinked dir" /linkproj "" /real/plain /real/plain/composer.json /real/plain/composer.lock /real/plain/vendor
+"vendor dir through a link" /real/through "" /real/through /real/through/composer.json /real/through/composer.lock /shared/deps
+"vendor dir is a link" /real/vendored "" /real/vendored /real/vendored/composer.json /real/vendored/composer.lock /store/vendor
+"manifest is a link" /real/linked source "" "" "" ""
+"env manifest through a link" /real/envlink "" /real/envlink /apps/app.json /apps/app.lock /real/envlink/vendor COMPOSER sub/../app.json
+"vendor dir in a link loop" /real/loop "" /real/loop /real/loop/composer.json /real/loop/composer.lock /real/loop/a/x

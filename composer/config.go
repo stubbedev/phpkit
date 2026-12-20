@@ -4,13 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 	"sync"
 
-	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -392,13 +390,10 @@ func (l *locator) pathSetting(key string) (string, error) {
 }
 
 func configRealpath(base, p string) string {
-	switch {
-	case !configAbsolute.MatchString(p):
-		return filepath.Join(base, p)
-	case configURL.MatchString(p):
+	if configAbsolute.MatchString(p) {
 		return p
 	}
-	return hostfs.OnVolumeOf(p, base)
+	return base + slash + p
 }
 
 func nonNegativeInt(key string, v any) (int64, error) {

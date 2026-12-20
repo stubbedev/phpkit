@@ -1,0 +1,19 @@
+# Path, kind (file or link), then the file's contents or the link's target relative to its directory.
+/linkproj link real/plain
+/real/plain/composer.json file {}
+/real/through/composer.json file `{"config": {"vendor-dir": "lib/../deps"}}`
+/real/through/lib link ../../shared/lib
+/shared/lib/x file ""
+/real/vendored/composer.json file {}
+/real/vendored/vendor link ../../store/vendor
+/store/vendor/composer/x file ""
+/real/linked/composer.json link ../../store/composer.json
+/store/composer.json file {}
+/store/auth.json file `{`
+/real/linked/auth.json file {}
+/real/envlink/sub link ../../apps/x
+/apps/x/y file ""
+/apps/app.json file {}
+/real/loop/composer.json file `{"config": {"vendor-dir": "a/x"}}`
+/real/loop/a link b
+/real/loop/b link a

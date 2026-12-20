@@ -49,4 +49,5 @@ const (
 	errNoHome          = "neither %s nor %s names the Composer home directory: %w"
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"
+	errResolving       = "resolving %s: %w"
 )
