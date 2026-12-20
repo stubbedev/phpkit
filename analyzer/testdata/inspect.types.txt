@@ -618,10 +618,51 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 238:13 sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200) => '-0042|ab  |ff|+3.00|1.200000e+3'
 238:5 $code = sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200) => '-0042|ab  |ff|+3.00|1.200000e+3'
 238:5 scope $path: '/wp-content'
+245:16 null => null
+245:9 scope $this: $this(Inspect\Shortcut)
+251:16 $text => string|null
+251:25 '' => ''
+251:16 $text ?? '' => string
+251:29 '|' => '|'
+251:9 strpos($text ?? '', '|') => false|int<0, max>
+251:38 false => false
+251:9 strpos($text ?? '', '|') !== false => bool
+252:19 $text => non-falsy-string
+252:9 $direct = $text => non-falsy-string
+252:9 scope $option: Inspect\Shortcut, $text: non-falsy-string
+251:45 scope $option: Inspect\Shortcut, $text: non-falsy-string
+251:5 scope $option: Inspect\Shortcut, $text: string|null
+254:19 $option => Inspect\Shortcut
+254:19 $option->shortcut() => string|null
+254:42 '' => ''
+254:19 $option->shortcut() ?? '' => string
+254:46 '|' => '|'
+254:12 strpos($option->shortcut() ?? '', '|') => false|int<0, max>
+254:5 $pos = strpos($option->shortcut() ?? '', '|') => false|int<0, max>
+254:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?
+255:9 false => false
+255:19 $pos => false|int<0, max>
+255:9 false !== $pos => bool
+256:23 $option => Inspect\Shortcut
+256:23 $option->shortcut() => non-falsy-string
+256:9 $remembered = $option->shortcut() => non-falsy-string
+256:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
+255:25 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
+255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>
+258:31 $text => string|null
+258:22 (string) $text => string
+258:38 '0' => '0'
+258:9 str_contains((string) $text, '0') => bool
+259:17 $text => string|null
+259:9 $cast = $text => string|null
+259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
+258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
+258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
+builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>

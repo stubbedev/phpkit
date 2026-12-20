@@ -118,6 +118,9 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		a.refine(as.Target(), s, r)
 		return
 	}
+	if c, ok := ast.As[ast.Binary](target); ok && a.refineCoalesced(c, s, r) {
+		return
+	}
 	if key, ok := a.pathOf(target); ok {
 		a.quiet++
 		current := a.orMixed(a.expr(target, s))
@@ -717,6 +720,7 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 		want = codex.AssertsIfTrue
 		a.narrowGuard(c, s)
 		a.narrowMembership(c, s)
+		a.narrowContaining(c, s)
 		if target, ok := a.counted(c); ok {
 			a.refineNonEmpty(target, s)
 		}
@@ -885,10 +889,14 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 
 func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
-	if !ok || !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) || s.exited {
+	if !ok || s.exited {
 		return
 	}
 	subject := ast.VariableName(a.src.Text, v)
+	a.rememberContaining(as.Value(), subject, s)
+	if !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) {
+		return
+	}
 	for _, truthy := range [...]bool{true, false} {
 		branch := a.clone(s)
 		a.quiet++
@@ -933,6 +941,9 @@ func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) b
 		a.narrow(side, s, positive)
 	case types.Truthiness(value) == types.AlwaysFalsy && types.Truthiness(rest) == types.AlwaysTruthy:
 		a.narrow(side, s, !positive)
+	case value.Kind() == types.KindFalse && !positive:
+		a.narrowContaining(side, s)
+		return false
 	default:
 		return false
 	}

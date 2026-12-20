@@ -58,11 +58,13 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 	case effect == writesReceiver && own.unknown:
 		s.forget(key)
 	case effect == writesReceiver:
-		a.forgetPaths(key, s, func(property string, isProperty bool) bool {
+		s.forgetPaths(key, func(rest string) bool {
+			property, isProperty := propertyOf(rest)
 			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
 		})
 	case !own.unknown:
-		a.forgetPaths(key, s, func(property string, isProperty bool) bool {
+		s.forgetPaths(key, func(rest string) bool {
+			property, isProperty := propertyOf(rest)
 			return isProperty && slices.Contains(own.properties, property)
 		})
 	}
@@ -74,15 +76,6 @@ func (a *Analyzer) preservable(property string, escapes bool) bool {
 		return false
 	}
 	return !escapes || look.Visibility() == symbols.Private
-}
-
-func (a *Analyzer) forgetPaths(key string, s *scope, written func(property string, isProperty bool) bool) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
-		if !v.path || !strings.HasPrefix(v.name, key) || !within(v.name[len(key):]) {
-			return false
-		}
-		return written(propertyOf(v.name[len(key):]))
-	})
 }
 
 func propertyOf(rest string) (string, bool) {

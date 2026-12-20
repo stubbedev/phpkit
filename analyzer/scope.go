@@ -30,6 +30,7 @@ type fact struct {
 	guard    types.Type
 	truthy   bool
 	narrows  bool
+	path     bool
 }
 
 type guard struct {
@@ -106,9 +107,17 @@ func (s *scope) put(v variable) {
 }
 
 func (s *scope) forget(name string) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
-		return v.path && strings.HasPrefix(v.name, name) && within(v.name[len(name):])
-	})
+	s.forgetPaths(name, func(string) bool { return true })
+}
+
+func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
+	under := func(name string) bool {
+		return strings.HasPrefix(name, key) && within(name[len(key):]) && forgotten(name[len(key):])
+	}
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && under(v.name) })
+	if len(s.facts) > 0 {
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && under(f.variable) })
+	}
 }
 
 func within(rest string) bool {
@@ -217,6 +226,8 @@ func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
 		}
 		i := s.find(f.variable)
 		switch {
+		case i < 0 && f.path:
+			s.narrowPath(f.variable, f.typ)
 		case i < 0:
 		case s.vars[i].maybe:
 			s.vars[i].typ, s.vars[i].maybe = f.typ, false

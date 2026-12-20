@@ -237,3 +237,25 @@ function formattedConstants(): void
     $path = sprintf('%swp-content', '/');
     $code = sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200);
 }
+
+final class Shortcut
+{
+    public function shortcut(): ?string
+    {
+        return null;
+    }
+}
+
+function contained(Shortcut $option, ?string $text): void
+{
+    if (strpos($text ?? '', '|') !== false) {
+        $direct = $text;
+    }
+    $pos = strpos($option->shortcut() ?? '', '|');
+    if (false !== $pos) {
+        $remembered = $option->shortcut();
+    }
+    if (str_contains((string) $text, '0')) {
+        $cast = $text;
+    }
+}
