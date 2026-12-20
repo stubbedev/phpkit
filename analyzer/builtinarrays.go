@@ -540,6 +540,9 @@ func minMax(c Call) (types.Type, bool) {
 func (c Call) keyOf(t types.Type) types.Type {
 	ar := c.Arena
 	return ar.Map(t, func(atom types.Type) (types.Type, bool) {
+		if isTemplate(atom) {
+			return atom, true
+		}
 		if key := ar.CastKey(atom); !key.IsNil() {
 			return key, true
 		}
