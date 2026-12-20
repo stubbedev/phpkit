@@ -54,3 +54,9 @@ app.php:583:5 invalid-return-statement Flow\inferredMismatch returns 1, declared
 app.php:586:1 missing-iterable-value-type Flow\throwsInLoop has parameter $items with no value type in iterable type array
 app.php:590:13 missing-throws-docblock Flow\throwsInLoop can throw Flow\Failure, which it does not declare
 app.php:606:12 missing-throws-docblock Flow\constructsGuarded can throw Flow\Failure, which it does not declare
+mixedsubtract.php:18:9 impossible-condition $m instanceof Widget is always false
+mixedsubtract.php:33:12 impossible-condition $m instanceof Widget is always false
+mixedsubtract.php:36:1 missing-parameter-type App\MixedSubtract\implicit has parameter $m with no type
+mixedsubtract.php:41:12 impossible-condition $m instanceof Widget is always false
+mixedsubtract.php:49:9 impossible-condition $m === 'a' is always false
+mixedsubtract.php:52:12 redundant-condition $m !== 'a' is always true

@@ -116,8 +116,12 @@ func settled(t types.Type) bool {
 		return false
 	}
 	for i := range t.NumAtoms() {
-		switch t.Atom(i).Kind() {
-		case types.KindNone, types.KindMixed, types.KindNever, types.KindVoid, types.KindTemplate, types.KindParamRef,
+		switch atom := t.Atom(i); atom.Kind() {
+		case types.KindMixed:
+			if atom.Subtracted().IsNil() {
+				return false
+			}
+		case types.KindNone, types.KindNever, types.KindVoid, types.KindTemplate, types.KindParamRef,
 			types.KindConditional, types.KindOperator, types.KindClassConst, types.KindAlias:
 			return false
 		}
