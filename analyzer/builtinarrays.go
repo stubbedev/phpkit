@@ -300,7 +300,7 @@ func arrayReplace(c Call) (types.Type, bool) {
 func arrayTake(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
 	if !ok {
-		return types.Type{}, false
+		return types.Type{}, len(c.Args) > 0 && !c.Args[0].Explicit()
 	}
 	if a.nonEmpty {
 		return a.value, true

@@ -2,7 +2,7 @@ mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has param
 mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter $untyped with no type
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type
 mixed.php:147:5 missing-parameter-type App\Strict\Mixing::widest has parameter $width with no type
-mixed.php:157:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
+mixed.php:169:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
 mixed.php:25:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:32:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, non-empty-mixed given
 mixed.php:44:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, nonnull given
@@ -18,3 +18,6 @@ mixed.php:139:9 invalid-return-statement App\Strict\Mixing::calledMixed returns 
 mixed.php:144:31 invalid-argument argument $callback of call_user_func expects callable, mixed given
 mixed.php:144:9 invalid-return-statement App\Strict\Mixing::calledUnknown returns mixed, declared string
 mixed.php:154:9 invalid-return-statement App\Strict\Mixing::widestMixed returns mixed, declared int
+mixed.php:161:26 possibly-invalid-argument argument $array of array_pop expects array, false|list<string> given
+mixed.php:166:26 invalid-argument argument $array of array_pop expects array, mixed given
+mixed.php:166:9 invalid-return-statement App\Strict\Mixing::poppedMixed returns mixed, declared string

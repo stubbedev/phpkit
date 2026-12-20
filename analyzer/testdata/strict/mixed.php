@@ -154,6 +154,18 @@ final class Mixing
         return max($width, $least);
     }
 
+    public function popped(string $text): string
+    {
+        $parts = preg_split('/,/', $text);
+
+        return array_pop($parts);
+    }
+
+    public function poppedMixed(mixed $parts): string
+    {
+        return array_pop($parts);
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
