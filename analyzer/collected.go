@@ -198,6 +198,8 @@ func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *
 		switch n.Kind() {
 		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
 			e.calls++
+		case ast.KindClosure, ast.KindArrowFunction:
+			return false
 		}
 		return !e.impure
 	})
@@ -213,7 +215,8 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		ast.KindSwitch, ast.KindCase, ast.KindBreak, ast.KindContinue, ast.KindNop, ast.KindTry, ast.KindCatch,
 		ast.KindLiteral, ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindArray, ast.KindArrayItem, ast.KindList,
 		ast.KindTernary, ast.KindCast, ast.KindInstanceOf, ast.KindIsset, ast.KindEmpty, ast.KindPropertyFetch, ast.KindArrayDimFetch,
-		ast.KindArg, ast.KindArgList, ast.KindName, ast.KindIdentifier, ast.KindIdentifierExpr, ast.KindStringPart, ast.KindMatchArm:
+		ast.KindArg, ast.KindArgList, ast.KindName, ast.KindIdentifier, ast.KindIdentifierExpr, ast.KindStringPart, ast.KindMatchArm,
+		ast.KindClosure, ast.KindArrowFunction:
 		return true
 	case ast.KindInterpolatedString:
 		return ast.Narrow[ast.InterpolatedString](n).Token() != token.Backtick

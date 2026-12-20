@@ -1144,17 +1144,18 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 type lambdaFrame struct {
 	pure, impurity bool
 	exit           *scope
+	effects        *effects
 }
 
 func (a *Analyzer) enterLambda() lambdaFrame {
-	outer := lambdaFrame{a.fn.pure, a.impurity, a.fn.exit}
-	a.fn.pure, a.impurity, a.fn.exit = false, false, nil
+	outer := lambdaFrame{a.fn.pure, a.impurity, a.fn.exit, a.fn.effects}
+	a.fn.pure, a.impurity, a.fn.exit, a.fn.effects = false, false, nil, nil
 	return outer
 }
 
 func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
 	pure := !a.impurity && !a.impureSyntax(params, body)
-	a.fn.pure, a.impurity, a.fn.exit = outer.pure, outer.impurity, outer.exit
+	a.fn.pure, a.impurity, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.exit, outer.effects
 	return pure
 }
 

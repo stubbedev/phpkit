@@ -1,5 +1,6 @@
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
+lambdathrows.php:28:5 too-wide-throws-type App\LambdaThrows\L::thrower never throws RuntimeException, so it can be removed from the @throws tag
 overrides.php:57:9 void-return-value App\Overrides\Square::nothing returns 2, but its return type is void
 unions.php:31:5 possibly-null-method-call method m() called on App\UnionReceivers\A|null, which might be null
 calls.php:7:5 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
@@ -18,6 +19,7 @@ calls.php:26:5 unused-pure-result calling interpolated on its own has no effect:
 calls.php:27:5 unused-pure-result calling viaHidden on its own has no effect: it is pure and its result is not used
 calls.php:28:5 unused-pure-result calling first on its own has no effect: it is pure and its result is not used
 calls.php:29:5 unused-pure-result calling caught on its own has no effect: it is pure and its result is not used
+calls.php:30:5 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
 calls.php:31:5 unused-pure-result calling App\Implicit\helper on its own has no effect: it is pure and its result is not used
 calls.php:33:5 unused-pure-result calling App\Implicit\Point on its own has no effect: it is pure and its result is not used
 calls.php:34:5 unused-pure-result calling App\Implicit\Assigned on its own has no effect: it is pure and its result is not used
@@ -29,6 +31,14 @@ declarations.php:129:9 unused-pure-result calling hidden on its own has no effec
 hooks.php:71:5 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
 hooks.php:85:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used
 hooks.php:86:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used
+lambdas.php:66:5 unused-pure-result calling arrowPure on its own has no effect: it is pure and its result is not used
+lambdas.php:67:5 unused-pure-result calling arrowUnused on its own has no effect: it is pure and its result is not used
+lambdas.php:69:5 unused-pure-result calling closureUnused on its own has no effect: it is pure and its result is not used
+lambdas.php:70:5 unused-pure-result calling closureThrows on its own has no effect: it is pure and its result is not used
+lambdas.php:71:5 unused-pure-result calling arrowThrows on its own has no effect: it is pure and its result is not used
+lambdas.php:72:5 unused-pure-result calling byRefUse on its own has no effect: it is pure and its result is not used
+lambdas.php:73:5 unused-pure-result calling staticClosure on its own has no effect: it is pure and its result is not used
+lambdathrows.php:45:5 unused-pure-result calling docClosure on its own has no effect: it is pure and its result is not used
 overrides.php:73:5 unused-pure-result calling plain on its own has no effect: it is pure and its result is not used
 overrides.php:78:5 unused-pure-result calling side on its own has no effect: it is pure and its result is not used
 unions.php:29:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
