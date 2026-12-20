@@ -18,7 +18,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 1
+	encodingFormat    = 2
 	encodingName      = "codex file"
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
 	errEncoding       = "writing a codex file of %d classes: %w"

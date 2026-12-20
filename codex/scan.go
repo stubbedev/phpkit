@@ -506,7 +506,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 	}
 	var flags DocFlags
 	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
-	r.docFlags |= flags
+	r.docFlags |= flags | Commented
 	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
 		r.docType = s.docType(t.Type)
 	}

@@ -966,6 +966,68 @@ func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) 
 	return types.Type{}, ownClass, false
 }
 
+func (l Lookup) ThrowsDoc() Member {
+	m, _ := l.c.methodThrows(l.r.name)
+	return m
+}
+
+func (cl *class) methodThrows(name string) (Member, bool) {
+	r, ok := cl.lookup(symbols.Method, name)
+	if !ok {
+		return Member{}, false
+	}
+	if r.owner != ownClass && cl.declaring(r.owner).Kind() != symbols.Trait {
+		return cl.ancestors[r.owner].cls.methodThrows(name)
+	}
+	own := cl.memberOf(r)
+	if own.signature().throws.count > 0 {
+		return own, true
+	}
+	if from, ok := cl.inheritedThrows(name); ok {
+		return from, true
+	}
+	return own, own.Doc()&Commented != 0
+}
+
+func (cl *class) inheritedThrows(name string) (Member, bool) {
+	r, f := cl.decl.r(), cl.decl.f
+	if r.parent.length > 0 {
+		if m, ok := cl.parentThrows(f.str(r.parent), name); ok {
+			return m, true
+		}
+	}
+	for _, n := range cut(f.names, r.interfaces) {
+		if m, ok := cl.parentThrows(f.str(n), name); ok {
+			return m, true
+		}
+	}
+	for _, n := range cut(f.names, r.traits) {
+		i := cl.ancestorIndex(f.str(n))
+		if i == ownClass {
+			continue
+		}
+		t := cl.ancestors[i].cls
+		if inTrait, ok := t.lookup(symbols.Method, name); ok && inTrait.owner == ownClass {
+			if m := t.memberOf(inTrait); m.Flags()&symbols.Abstract != 0 && m.Doc()&Commented != 0 {
+				return m, true
+			}
+		}
+	}
+	return Member{}, false
+}
+
+func (cl *class) parentThrows(parent, name string) (Member, bool) {
+	i := cl.ancestorIndex(parent)
+	if i == ownClass {
+		return Member{}, false
+	}
+	p := cl.ancestors[i].cls
+	if r, ok := p.lookup(symbols.Method, name); !ok || r.visibility == symbols.Private {
+		return Member{}, false
+	}
+	return p.methodThrows(name)
+}
+
 func paramDoc(m Member, i int, name string, byName bool) (types.Type, bool) {
 	if !byName {
 		if i >= m.NumParams() {

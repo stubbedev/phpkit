@@ -211,8 +211,10 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	switch {
 	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
 		a.throwsAnything()
-	case !a.cb.Builtin(d.member.File()):
+	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
 		a.declaredThrows(d.member)
+	case !a.cb.Builtin(d.member.File()):
+		a.declaredThrows(a.inheritedThrows(d.look))
 	case d.kind == FunctionCall:
 		a.builtinFunctionThrows(d.member, args)
 	default:
@@ -221,18 +223,25 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 }
 
 func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup, args []argument) {
-	m := ctor.Member()
+	m, documented := ctor.Member(), a.inheritedThrows(ctor)
 	throws, extended := builtinMemberThrow(ctor)
 	switch {
 	case a.invokesCallback(codex.ConstructorArgs(n), declared{member: m}):
 		a.throwsAnything()
 	case a.cb.Builtin(m.File()) && extended:
 		a.extensionThrows(throws, thrownCall{from: a, args: args})
-	case tagged(m):
-		a.declaredThrows(m)
+	case tagged(documented):
+		a.declaredThrows(documented)
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
 		a.throwsAnything()
 	}
+}
+
+func (a *Analyzer) inheritedThrows(look codex.Lookup) codex.Member {
+	if from := look.ThrowsDoc(); !a.cb.Builtin(from.File()) {
+		return from
+	}
+	return look.Member()
 }
 
 func tagged(m codex.Member) bool {

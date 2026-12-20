@@ -25,6 +25,7 @@ const (
 	AllowPrivateMutation
 	AllMethodsPure
 	AllMethodsImpure
+	Commented
 )
 
 type ParamDocFlags uint16

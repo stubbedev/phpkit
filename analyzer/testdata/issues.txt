@@ -165,6 +165,13 @@ indexedpaths.php:38:16 invalid-array-access offset int read on list<string>|fals
 indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
+inheritedthrows.php:6:97 too-wide-throws-type App\InheritedThrows\P0::d never throws App\InheritedThrows\FooException, so it can be removed from the @throws tag
+inheritedthrows.php:31:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
+inheritedthrows.php:32:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
+inheritedthrows.php:34:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
+inheritedthrows.php:35:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
+inheritedthrows.php:36:33 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
+inheritedthrows.php:37:33 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
 instantiation.php:66:16 unsafe-new-static new static() in App\Instantiation\Unchecked is unsafe: a subclass can change the constructor
