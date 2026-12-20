@@ -278,14 +278,14 @@ func TestTLS(t *testing.T) {
 }
 
 func TestRootPackages(t *testing.T) {
-	for _, c := range casefile.Fixed(t, rootPackageCases, 2) {
-		h := host(fstest.MapFS{composer.ManifestFile: file(c[1])}, nil)
-		if c[0] != token.TextNone {
-			checkLocateError(t, c[1], locateError(t, c[0]), h)
+	for _, c := range envCases(t, rootPackageCases, 2) {
+		h := host(fstest.MapFS{composer.ManifestFile: file(c.fields[1])}, c.env)
+		if c.fields[0] != token.TextNone {
+			checkLocateError(t, c.fields[1], locateError(t, c.fields[0]), h)
 			continue
 		}
 		if _, err := composer.Load(h, projectDir); err != nil {
-			t.Errorf(errLocateFailure, c[1], err, nil)
+			t.Errorf(errLocateFailure, c.fields[1], err, nil)
 		}
 	}
 }

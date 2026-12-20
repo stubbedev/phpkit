@@ -2,6 +2,7 @@ package composer
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 )
@@ -33,6 +34,9 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 		}
 	}
 	if err := maps.Clone(created).merge(withoutHome(settings)); err != nil {
+		return fmt.Errorf(errInFile, l.globalManifest, err)
+	}
+	if err := checkRootPackage(data, rootVersion{globalRootVersion, true}); errors.Is(err, errRootTypeError) {
 		return fmt.Errorf(errInFile, l.globalManifest, err)
 	}
 	return nil

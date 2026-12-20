@@ -41,7 +41,7 @@ func (p *paths) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func readManifest(fsys fs.FS, name string) (manifest, error) {
+func readManifest(fsys fs.FS, name string, version rootVersion) (manifest, error) {
 	var m manifest
 	data, err := hostfs.ReadFile(fsys, name)
 	if err != nil {
@@ -53,7 +53,7 @@ func readManifest(fsys fs.FS, name string) (manifest, error) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		return m, fmt.Errorf(errDecoding, name, err)
 	}
-	if err := checkRootPackage(data); err != nil {
+	if err := checkRootPackage(data, version); err != nil {
 		return m, fmt.Errorf(errInFile, name, err)
 	}
 	return m, nil

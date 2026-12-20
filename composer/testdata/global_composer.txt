@@ -1,6 +1,7 @@
 # Name, error ("" or setting), composer.json in the isolated home ("" for none), config.json there ("" for none), then
 # environment variables and values. Unless the project is the home dir, Composer's createGlobalComposer() loads the
-# home composer.json and swallows every Exception doing so, but not the TypeError Config::merge() raises on its config.
+# home composer.json and swallows every Exception doing so, but not the TypeError Config::merge() raises on its config
+# or the one RootPackageLoader raises on an integer link key, unless an Exception comes first.
 "integer key" setting `{"config": {"0": "x"}}` ""
 "merge with the global config" setting `{"config": {"preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": 5}}`
 "schema violation" "" `{"name": "BAD", "config": {"0": "x"}}` ""
@@ -10,3 +11,13 @@
 "no global composer.json" "" "" ""
 "no config section" "" `{"name": "vendor/global"}` ""
 "project is the home" "" "" "" COMPOSER_HOME /proj
+"integer link key" package `{"require": {"123": "*"}}` ""
+"negative integer link key" package `{"require-dev": {"-1": "*"}}` ""
+"integer link key after an invalid name" "" `{"require": {"Bad Name": "*", "123": "*"}}` ""
+"integer link key requiring a branch" package `{"require": {"Bad Name": "*", "123": "dev-master"}}` ""
+"integer link key with a stability flag" package `{"require": {"Bad Name": "*", "123": "1.0@beta"}}` ""
+"integer link key with an alias" package `{"require": {"Bad Name": "*", "123": "1.0 as 2.0"}}` ""
+"integer link key after a link list" "" `{"require": {"0": "*"}, "conflict": {"123": "*"}}` ""
+"integer link key after an invalid version" "" `{"version": "1-2", "require": {"123": "*"}}` ""
+"integer link key after a self requirement" "" `{"name": "a/b", "require": {"a/b": "*"}, "conflict": {"123": "*"}}` ""
+"integer link key after an invalid constraint" "" `{"conflict": {"a/b": "1.0||", "123": "*"}}` ""

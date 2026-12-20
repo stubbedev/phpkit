@@ -1,6 +1,8 @@
-# Error ("" or package) Locate and Load fail with, then composer.json. Composer's RootPackageLoader rejects a root
-# package name or link target that ValidatingArrayLoader::hasPackageNamingError() flags, and a root package that
-# requires itself.
+# Error ("" or package) Locate and Load fail with, composer.json, then environment variables and values. Composer's
+# RootPackageLoader rejects a root package name or link target that ValidatingArrayLoader::hasPackageNamingError()
+# flags, a root package that requires itself, a version (from composer.json or COMPOSER_ROOT_VERSION) VersionParser
+# cannot normalize unless a version_normalized other than 9999999-dev stands in for it, a link constraint it cannot
+# parse, and a require or require-dev alias whose versions it cannot normalize or that is not of the form it expects.
 "" `{"name": "vendor/package"}`
 "" `{"name": "vendor/console"}`
 "" `{"name": "vendor/package.jsonx"}`
@@ -20,3 +22,22 @@ package `{"provide": {"nul/x": "*"}}`
 package `{"require-dev": {"a/b\n": "*"}}`
 package `{"conflict": {"ext-": "*"}}`
 package `{"require": {"a/b-": "*"}}`
+package `{"version": "1-2"}`
+"" `{"version": "123456.1"}`
+package `{"version": "1.0+a b"}`
+"" `{"version": "1-2", "version_normalized": "1.2.0.0"}`
+package `{"version": "1-2", "version_normalized": "9999999-dev"}`
+package `{"require": {"a/b": "~>1.0"}}`
+package `{"conflict": {"a/b": "1.0||"}}`
+package `{"require": {"a/b": "1.0 as foo"}}`
+package `{"require-dev": {"a/b": "1.0 as 2.0 >=3.0"}}`
+"" `{"replace": {"a/b": "1.0 as foo"}}`
+"" `{"require": {"a/b": "self.version"}}`
+"" `{"version": "dev-x", "require": {"a/b": "self.version"}}`
+"" `{"require": {"a/b": "dev-x as 1.0.x-dev"}}`
+package {} COMPOSER_ROOT_VERSION foo
+"" {} COMPOSER_ROOT_VERSION 1.2-dev
+"" {} COMPOSER_ROOT_VERSION 0
+"" `{"version": "1.0.0"}` COMPOSER_ROOT_VERSION foo
+package `{"require": {"a/b": "self.version as 2.0"}}` COMPOSER_ROOT_VERSION 1.0
+package `{"require": {"a/b": "self.version"}}` COMPOSER_ROOT_VERSION "1.0 as foo"

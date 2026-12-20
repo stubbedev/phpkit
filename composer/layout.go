@@ -28,7 +28,6 @@ const (
 	slash               = token.TextPathSeparator
 	backslash           = string(rune(token.CharBackslash))
 	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)`
-	phpTrimmed          = token.TextBlanks + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab))
 )
 
 var envReference = regexp.MustCompile(envReferencePattern)
@@ -94,7 +93,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, manifest{}, err
 	}
-	m, err := readManifest(host.FS, name)
+	m, err := readManifest(host.FS, name, projectRootVersion(l.env))
 	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
 		err = fmt.Errorf(errManifestDir, manifestEnv, name, ErrManifestDir)
 	}
@@ -155,7 +154,7 @@ type locator struct {
 
 func (l *locator) manifestName() (string, bool, error) {
 	v, _ := l.env.get(manifestEnv)
-	if v = strings.Trim(v, phpTrimmed); v == token.TextNone {
+	if v = phpTrim(v); v == token.TextNone {
 		return filepath.Join(l.dir, defaultManifest), false, nil
 	}
 	at := strings.LastIndexFunc(v, isSeparator)

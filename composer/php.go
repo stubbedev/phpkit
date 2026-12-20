@@ -30,6 +30,8 @@ const (
 	phpFloatSyntaxChars = ".eE"
 	floatExponent       = 'e'
 	floatFixed          = 'f'
+	phpNul              = "\x00"
+	phpTrimmed          = token.TextBlanks + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab)) + phpNul
 )
 
 var phpNumeric = regexp.MustCompile(phpNumericPattern)
@@ -39,6 +41,8 @@ type phpArray interface{ size() int }
 type phpCount int
 
 func (n phpCount) size() int { return int(n) }
+
+func phpTrim(s string) string { return strings.Trim(s, phpTrimmed) }
 
 func decodePHP(raw json.RawMessage) (any, error) {
 	d := json.NewDecoder(bytes.NewReader(raw))
