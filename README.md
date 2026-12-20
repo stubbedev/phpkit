@@ -1,16 +1,16 @@
 # php-parser-go
 
 A Go library that reads and understands PHP without running it: a lossless
-lexer and a fault-tolerant parser, symbol tables and a project index that
-resolve names the way Composer and PHP do, a type model, a codebase of
-classes, functions and constants with their native and doc types, and a
+lexer, a fault-tolerant parser, name resolution, symbol tables and a project
+index that find declarations the way Composer and PHP do, a type model, a
+codebase of classes and functions with their native and doc types, and a
 static analyzer with PHPStan and Psalm semantics and plugins for the major
-frameworks.
+frameworks. It is a library only; there is no CLI.
 
-The lexer matches `token_get_all` and the parser matches PHP's own grammar for
-PHP 7.4 and 8.0 to 8.6, version by version, with `short_open_tag` off (`<?` is
-inline HTML). CI checks both against real PHP binaries over the Laravel and
-Symfony sources, and the parser's operator trees against nikic/php-parser.
+The lexer matches `token_get_all` and the parser matches PHP's grammar for
+PHP 7.4 and 8.0 to 8.6, version by version, with `short_open_tag` off (`<?`
+is inline HTML). CI checks both against real PHP binaries over the Laravel
+and Symfony sources, and the operator trees against nikic/php-parser.
 
 ```sh
 go get github.com/stubbedev/php-parser-go
@@ -18,206 +18,470 @@ go get github.com/stubbedev/php-parser-go
 
 ## Packages
 
-| Package | What it holds |
+| Package | Use it to |
 | --- | --- |
-| `token` | Token kinds, PHP versions (`token.PHP74` to `token.Latest`) and which kinds each version has |
-| `lexer` | `lexer.Lex` turns source into tokens covering every byte; `lexer.LexCode` starts inside `<?php`; `lexer.Syntax` relexes only around an edit |
-| `ast` | The syntax tree: node kinds, typed views, byte-offset spans, `ast.Walk`, and line helpers |
-| `cursor` | What an editor's cursor is in: the call argument, array key, name or member access at an offset |
-| `parser` | `parser.Parse` and `parser.ParseCode` build an `*ast.File` from source; `parser.Inspect` lends one for a single read; `parser.NewDocument` reparses a changing source incrementally |
-| `names` | `names.Resolve` gives the fully qualified name of every class, function and constant name in a tree |
-| `phpdoc` | `Doc.Parse` reads a doc comment into its summary, description and tags, with PHPStan and Psalm types |
-| `symbols` | `symbols.Build` lists the classes, interfaces, traits, enums, members, functions, constants, class aliases and includes of a file |
-| `consteval` | Evaluates constant expressions: literals, `.`, `dirname()`, `__DIR__`, `Foo::class`, arrays |
-| `composer` | `composer.Load` reads a project's effective Composer autoload configuration and finds the file for a class as Composer does |
-| `project` | `project.Index` maps every class, function and constant of a project to the files that declare it |
-| `builtins` | Stubs for the functions, classes and constants each PHP version provides, generated from Reflection, and those of common PECL extensions |
-| `phpfile` | `phpfile.Open` and `phpfile.Scan` read PHP files whose returned arrays and calls are evaluated without running PHP, with `env()` defaults, as framework discovery needs |
-| `laravel` | `laravel.Discover` reads the facade aliases a Laravel app registers when it boots |
-| `plugins/extension` | Building blocks the plugins share for analyzer extensions: return-type and assertion adapters, class-string arguments, signatures from codex members, per-member caches |
-| `plugins/laravel` | Analyzer extensions that give Laravel's run-time magic its types, as Larastan does for PHPStan |
-| `types` | PHP types as PHPStan and Psalm write them, in flat arenas: conversion from doc types, unions, subtyping, template binding |
-| `codex` | `codex.Scan` reads a file's classes, functions and constants with their types; `codex.Codebase` follows inheritance, templates and members across a project |
-| `analyzer` | `analyzer.New(codebase, config).File` checks function bodies for type errors as PHPStan and Psalm do, at their levels |
-| `plugins/magento` | Magento 2's generated factories, proxies and extension attributes, ObjectManager and DataObject magic, as bitexpert/phpstan-magento does |
-| `plugins/phpunit` | PHPUnit's mocks, stubs and assertions, as phpstan-phpunit does |
-| `plugins/mockery` | Mockery's mocks and expectations, as phpstan-mockery does |
-| `plugins/prophecy` | Prophecy's object prophecies, as phpstan-prophecy does |
-| `plugins/assert` | Narrowing after webmozart/assert and beberlei/assert checks |
-| `plugins/cakephp` | CakePHP's tables, associations, behaviors, entities and components, as cakephp-phpstan does |
-| `plugins/codeigniter` | CodeIgniter 4's models, services, config and entities, as phpstan-codeigniter does |
-| `plugins/yii` | Yii 2 and Yii 3 components, containers, ActiveRecord queries, relations and behaviors, as phpstan-yii2 does |
-| `plugins/wordpress` | WordPress stubs, argument-dependent returns, filters and narrowing, as phpstan-wordpress does |
-| `plugins/doctrine` | Doctrine ORM and ODM repositories, magic finders and query results, as phpstan-doctrine does |
-| `plugins/drupal` | Drupal extension discovery, services, entity storages, queries and fields, as phpstan-drupal does |
-| `plugins/symfony` | Symfony's container, parameters, console input, forms and messenger, as phpstan-symfony does |
-| `plugins/laminas` | Laminas and Mezzio service and plugin managers, as phpstan-laminas-framework does |
-| `plugins/nette` | Nette's DI services, components, validators and magic, as phpstan-nette does |
-| `hostfs` | Reads absolute host paths, Windows drives and shares included, through an `fs.FS`, and compares them as the host does |
+| `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
+| `lexer` | Turn source into tokens that cover every byte |
+| `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
+| `parser` | Build a tree from source, once or incrementally while it is edited |
+| `cursor` | Find the call argument, array key or member access at an editor's cursor |
+| `names` | Resolve every class, function and constant name to its fully qualified form |
+| `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
+| `symbols` | List what a file declares and includes |
+| `consteval` | Evaluate constant expressions without running PHP |
+| `composer` | Read a project's Composer autoload rules and find a class's file |
+| `hostfs` | Read absolute host paths through an `fs.FS` and compare them as the host does |
+| `project` | Map every class, function and constant of a project to the file that declares it |
+| `builtins` | Get the functions, classes and constants each PHP version and common extensions provide |
+| `phpfile` | Read the arrays and calls of config files, as framework discovery needs |
+| `laravel` | Read the facade aliases a Laravel app registers when it boots |
+| `types` | Build, combine and compare PHP types as PHPStan and Psalm write them |
+| `codex` | Get classes, members and functions with their types, across inheritance and templates |
+| `analyzer` | Report type errors in function bodies, and get the type of any expression |
+| `plugins/...` | Give the analyzer the run-time behaviour of Laravel, Symfony, Doctrine, WordPress, Drupal, Magento, CakePHP, CodeIgniter, Yii, Laminas, Nette, PHPUnit, Mockery, Prophecy and the assert libraries |
+| `plugins/extension` | Build analyzer extensions from shared adapters, as the plugins do |
 
-Positions are byte offsets into the source (`ast.Span{Start, End}`), so
-`n.Span().Text(src)` returns the text of any node. `ast.NewLines(src)` maps offsets to
-lines and columns and back, counting columns in bytes (`Position`,
-`Offset`) or in UTF-16 code units as the Language Server Protocol does
-(`UTF16Position`, `UTF16Offset`). A line ends at `\n`, `\r\n` or a lone
-`\r`, as in PHP, so files written on Windows read the same.
+## From a project to issues and types
 
-## The tree
-
-A tree is stored flat, outside the Go heap, with
-[memory-go](https://github.com/stubbedev/memory-go): each node is a 16-byte
-record and its children are 4-byte IDs, so a tree is one allocation that the
-garbage collector never scans, however many trees a program keeps. A tree is
-freed once neither its `File` nor any node taken from it is reachable;
-`File.Close` frees it at once, and using one of its nodes after that panics.
-
-Nodes are read through views, 16-byte values such as `ast.Call` or
-`ast.Expr`, with an accessor per field (`call.Callee()`, `call.Args()`).
-`n.Kind()` names a node's kind, and `ast.As[ast.Call](n)` narrows a view
-when the kind matches; `ast.Narrow[ast.Call](n)` does the same and gives a
-nil view otherwise. A missing child is a nil view (`IsNil`), and a list is
-an `ast.Nodes[T]`. `n.ID()` and `File.Node` name a node by a 4-byte ID that
-can be stored anywhere.
-
-`File.Encode` writes a tree to disk in a binary form, and `ast.Decode`
-reads it back about eight times faster than parsing the source again: the
-tree's memory block is written and read as it is, behind a fixed header.
-Decode checks the bytes against the source, the PHP version, the parse mode
-and the build of this module, and returns `ast.ErrStale` or `ast.ErrCorrupt`
-instead of a tree that doesn't belong to them. The bytes are in the byte
-order of the machine that wrote them.
-
-The kinds are declared once in `ast/gen/schema.go`; `just generate` writes
-the views, the `Kind` constants and the builder the parser uses from it.
-
-## Names
-
-`names.Resolve(file, src)` resolves names the way PHP does, through the
-namespace and the `use` imports in effect where each name is written, and
-returns a table keyed by node ID. It covers references (`new Foo`, `foo()`,
-`FOO`, types, attributes, `extends`, `catch`, trait uses), declarations (the
-name of a class, function or top-level constant) and the imported names in
-`use` statements. An unqualified function or constant inside a namespace
-that no import covers has `Fallback` set: PHP tries the namespaced `Name`
-first and the global `Global()` second. `self`, `parent`, `static`,
-built-in types and `true`, `false` and `null` are left out. The results match
-nikic/php-parser's NameResolver on the corpus. After `Document.Update` or `Replace`,
-`names.Update(prev, tree, src, doc.Reused())` carries over the names of
-every subtree the document copied and resolves only the rest; when an
-import or namespace changed it resolves the whole tree again.
-
-`table.Class(name, offset)` resolves a class name that is not a node of the
-tree, such as one in a doc comment, through the namespace and imports in
-effect at `offset`.
-
-## Symbols
-
-`symbols.Build(tree, src, names)` lists what a file declares, with resolved
-names: classes, interfaces, traits and enums with their parents, interfaces,
-traits and members; methods, properties (promoted constructor parameters
-included), class constants and enum cases with visibility, `private(set)`,
-modifiers, types and parameters; functions; and constants from `const` and
-`define('NAME', ...)`; class names made by `class_alias()`, also when
-`class_alias()` or `define()` runs in a `foreach` over a constant array;
-and each
-`require` and `include` with its path when the path is a constant
-expression: relative to the including file (`__DIR__ . '/x.php'`,
-`dirname(__FILE__) . '/x.php'`, or `$root . '/x.php'` after
-`$root = dirname(__DIR__)`), relative to the working directory
-(`'./x.php'`), searched on the include path (`'x.php'`), or absolute.
-A path built from constants another file defines, such as
-`ABSPATH . WPINC . '/load.php'`, is kept as parts (text, the file's dir,
-constant references) for the project index to finish; constant values
-keep their parts the same way.
-Types are text with class names fully qualified
-(`?\App\Model|int`), so they parse as PHPDoc types. Spans point back into
-the source for the declaration, its name, its doc comment and default
-values. A table needs no tree: `Table.Encode` and `symbols.Decode` store it
-in the same kind of checked binary form as a tree, so an index of a whole
-project loads without parsing it.
-
-A table is walked by index without allocating: `NumClasses`/`ClassAt`,
-`NumFunctions`/`FunctionAt`, `NumConstants`/`ConstantAt`,
-`NumIncludes`/`IncludeAt` and `NumAliases`/`AliasAt` on the table,
-`NumMembers`/`MemberAt`, `NumExtends`/`ExtendsAt`,
-`NumImplements`/`ImplementsAt` and `NumTraits`/`TraitAt` on a class, and
-`NumParams`/`ParamAt` on a method or function. Indexes count from 0
-within their owner, and one past the end panics. A declaration that only
-runs while its name is undefined has the `Guarded` flag: a `define()`
-inside `if (!defined('X'))` or after `defined('X') ||`, a function inside
-`if (!function_exists('f'))` and a class inside `if (!class_exists('C'))`
-(or `interface_exists`, `trait_exists`, `enum_exists`).
-`symbols.ExistenceCheck` names the kind of symbol such a function checks.
-Constant names compare as PHP compares them: the namespace without case,
-the name with case, except `true`, `false` and `null`; `names.Key` and
-`names.SameName` apply that rule, and the same one without case for
-classes and functions, wherever a name is looked up.
-
-## Projects
-
-PHP finds a class by loading a file that declares it, so a project's
-names are tied together by its declarations, not by its framework.
-`project.Index` holds the symbol table of every file and maps each fully
-qualified name to the files that declare it. `Class`, `Function` and
-`Constant` pick the declaration PHP would load: PHP's own (see
-`builtins`), else the file Composer's autoloader reaches for a class,
-else the earliest file in Composer's `files` list, else the declaration
-that runs first from the scripts `SetLoadOrder` names (`index.php` for
-WordPress), following their includes where they occur, else the only
-declaration that runs unconditionally: a `define()` guarded by
-`!defined()`, a function guarded by `!function_exists()` and a class
-guarded by `!class_exists()` only provide a default. A name made by `class_alias()` leads to the original
-class. `ConstantValue` gives the string a constant holds once the files
-it depends on are known. `Includes` and `IncludedBy` follow `require` and
-`include` between files the way PHP resolves them: constants from other
-files are filled in, `./` and `../` start from the working directory,
-which is the dir of the entry scripts that reach the file or else the
-project root, where CLI scripts such as `bin/console` are run, and other
-relative paths try Composer's include paths, the working directory and
-then the including file's dir. `Set` and `Remove` keep the index current
-as files change.
-
-`composer.Autoload` takes rules at run time the way a framework calls
-Composer's `ClassLoader`: `AddPSR4(prefix, dirs...)` and
-`AddClassMap(class, file)`, for example Drupal's `Drupal\{module}\` to
-`modules/{module}/src`. `Candidates`, `ClassesAt` and the index see the
-added rules; like `SetLoadOrder`, they change the index the way `Set`
-does.
-
-`Index.SupplyClasses(source)` takes a `project.ClassSource`, which gives
-the path and PHP source of a class no file declares, such as one a
-framework generates; `Class`, `Classes` and `Table` then find it there,
-and `Supplied(path)` returns the source. A supplied class is asked for
-on first lookup and asked for again after any `Set` or `Remove`.
-
-Paths are absolute native paths (`/srv/app` or `C:\app`), and files are
-read through an `fs.FS` that names them as `hostfs.Name` does;
-`hostfs.OS()` is the host's own, on Linux, macOS and Windows alike.
-On Windows and macOS, whose file systems ignore case, paths that differ
-only in case name the same file, as `hostfs.Same` and `hostfs.Key` say.
-`composer.Load(host, dir)` finds the manifest and vendor dir as Composer
-does: `COMPOSER` and `COMPOSER_VENDOR_DIR`, then the project's `config`,
-then the global `config.json` in Composer's home (`COMPOSER_HOME`, else
-the XDG config dir or `~/.composer`, or `%APPDATA%\Composer` on
-Windows), with `~`, `$VAR`, `%VAR%` and `{$home}` expanded; the vendor
-dir may sit outside the project. It reads the autoload maps Composer generated in
-`vendor/composer`.
-Those already merge the rules of every package and plugin, so nothing
-framework-specific is needed. Before `composer install` it reads the
-root `composer.json` rules instead, and `Source()` says which it read.
-`Candidates(class)` lists the files Composer's `ClassLoader` tries, in
-its order, without touching the disk; for every class of the corpus the
-first one that exists is the file `ClassLoader::findFile` returns.
-`ClassesAt(file)` gives the class names the rules expect in a file, to
-check a namespace against its path or suggest one for a new file.
-`IncludePaths()` lists the dirs Composer adds to the include path.
+Index a Composer project, analyze every file and ask for the type of an
+expression at a line and column, as a language server would:
 
 ```go
-fsys := hostfs.OS()
-autoload, err := composer.Load(composer.Host{FS: fsys, LookupEnv: os.LookupEnv}, root)
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/stubbedev/php-parser-go/analyzer"
+	"github.com/stubbedev/php-parser-go/ast"
+	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/composer"
+	"github.com/stubbedev/php-parser-go/hostfs"
+	"github.com/stubbedev/php-parser-go/names"
+	"github.com/stubbedev/php-parser-go/parser"
+	"github.com/stubbedev/php-parser-go/project"
+	"github.com/stubbedev/php-parser-go/symbols"
+	"github.com/stubbedev/php-parser-go/token"
+	"github.com/stubbedev/php-parser-go/types"
+)
+
+const version = token.PHP84
+
+type file struct {
+	path  string
+	input analyzer.Input
+}
+
+func main() {
+	root, cursorFile := os.Args[1], os.Args[2]
+	fsys := hostfs.OS()
+
+	autoload, err := composer.Load(composer.Host{FS: fsys, LookupEnv: os.LookupEnv}, root)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sources, err := project.Workspace{FS: fsys, Dir: root, Autoload: autoload}.Sources()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	index := project.New(autoload, version)
+	cb := codex.New(index, version)
+	files := make([]file, 0, len(sources))
+	for _, path := range sources {
+		src, err := hostfs.ReadString(fsys, path)
+		if err != nil {
+			log.Fatal(err)
+		}
+		tree, err := parser.Parse(src, version)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer tree.Close()
+		resolved := names.Resolve(tree, src)
+		table := symbols.Build(tree, src, resolved)
+		index.Set(path, table)
+		scan := codex.Scan(tree, src, resolved, table)
+		cb.Set(path, scan)
+		files = append(files, file{path, analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}})
+	}
+
+	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	for _, f := range files {
+		lines := ast.NewLines(f.input.Src)
+		for _, issue := range a.File(f.input).Issues() {
+			line, col := lines.Position(issue.Span.Start)
+			fmt.Printf("%s:%d:%d %s: %s\n", f.path, line+1, col+1, issue.Code, issue.Message())
+		}
+	}
+
+	for _, f := range files {
+		if !hostfs.Same(f.path, cursorFile) {
+			continue
+		}
+		offset, ok := ast.NewLines(f.input.Src).UTF16Offset(f.input.Src, 9, 15)
+		if !ok {
+			log.Fatal("cursor is past the end of the line")
+		}
+		result := a.Inspect(f.input, types.NewArena())
+		node, typ := result.TypeAt(offset)
+		fmt.Printf("%s is %s\n", node.Span().Text(f.input.Src), typ)
+		for _, v := range result.VariablesAt(offset) {
+			fmt.Printf("$%s: %s\n", v.Name, v.Type)
+		}
+	}
+}
+```
+
+Each step is described below. The same pipeline serves an editor: keep the
+index and codebase, and on each change call `Set` (or `Remove`) on both
+and analyze the files that use the changed classes.
+
+## Conventions
+
+- Positions are byte offsets (`ast.Span{Start, End}`); `span.Text(src)` is
+  the text. `ast.NewLines(src)` converts to zero-based lines and columns in
+  bytes (`Position`, `Offset`) or in UTF-16 code units as LSP counts them
+  (`UTF16Position`, `UTF16Offset`). `\n`, `\r\n` and a lone `\r` all end a
+  line.
+- Paths are absolute native paths (`/srv/app`, `C:\app`) read through an
+  `fs.FS` that names them as `hostfs.Name` does; `hostfs.OS()` is the host's
+  file system.
+- A tree lives outside the Go heap as one block the garbage collector never
+  scans. It is freed when its `File` and nodes become unreachable, or at once
+  by `File.Close`; a node used after `Close` panics.
+- Names compare as PHP compares them: classes and functions without case,
+  constants with case except their namespace and `true`, `false`, `null`.
+  `names.Key` and `names.SameName` apply the rule.
+
+## Lexer
+
+`lexer.Lex` returns tokens that cover every byte of the source, as
+`token_get_all` does; `lexer.LexCode` starts inside `<?php`, and
+`lexer.Significant` drops whitespace and comments.
+
+```go
+for _, tok := range lexer.Lex(src, token.PHP84) {
+	fmt.Println(tok.Kind, tok.Start, tok.End, tok.Text(src))
+}
+```
+
+- `lexer.AppendLex(buf[:0], src, version)` reuses one buffer across files.
+- `lexer.Syntax.Relex` relexes only around an edit (`lexer.Diff(before, after)`).
+
+## Parser
+
+`parser.Parse` builds an `*ast.File`; `parser.ParseCode` parses code without
+an open tag. Nodes are read through typed views with an accessor per field;
+`ast.As` narrows a node to a view when the kind matches.
+
+```go
+func listCalls(src string) error {
+	tree, err := parser.Parse(src, token.PHP84)
+	if err != nil {
+		return err
+	}
+	defer tree.Close()
+	for _, e := range tree.Errors {
+		fmt.Println("syntax error:", e.Message, e.Span)
+	}
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if fn, ok := ast.As[ast.FunctionDecl](n); ok {
+			fmt.Println("function", fn.Name().Span().Text(src))
+		}
+		if call, ok := ast.As[ast.Call](n); ok {
+			fmt.Println("call", call.Callee().Span().Text(src), call.Args().Args().Len(), "args")
+		}
+		return true
+	})
+	return nil
+}
+```
+
+For a tree read once and thrown away, as an indexer reads each file,
+`parser.Inspect` lends the tree without copying it out of the parser's
+memory and closes it when the callback returns:
+
+```go
+err := parser.Inspect(src, token.PHP84, func(tree *ast.File) {
+	resolved := names.Resolve(tree, src)
+	index.Set(path, symbols.Build(tree, src, resolved))
+})
 if err != nil {
 	return err
 }
+```
+
+When the target version is unknown, `parser.GrammarsBetween` tries the
+newest grammar first and older ones until one parses the file cleanly:
+
+```go
+tree, err := parser.GrammarsBetween(token.PHP74, token.Latest).Parse(src)
+if err != nil {
+	return err
+}
+defer tree.Close()
+fmt.Println("parsed as", tree.Version, "clean:", tree.Clean())
+```
+
+- Broken code still has a tree: a syntax error is an entry in `File.Errors`
+  and a `Bad*` node, and parsing carries on. A block left open inside a class
+  ends at the next visibility keyword, so later methods stay members.
+  Accepted-but-warned constructs go to `File.Warnings`. `Parse` returns an
+  error only when it cannot get memory.
+- `File.Encode` and `ast.Decode` store a tree and read it back about eight
+  times faster than parsing; `Decode` returns `ast.ErrStale` or
+  `ast.ErrCorrupt` when the bytes do not match the source, version, mode or
+  build of this module. The bytes are in the writing machine's byte order.
+
+```go
+var buf bytes.Buffer
+if err := tree.Encode(&buf, src); err != nil {
+	return err
+}
+cached, err := ast.Decode(&buf, src, token.PHP84, lexer.ModeFile)
+if errors.Is(err, ast.ErrStale) {
+	cached, err = parser.Parse(src, token.PHP84)
+}
+if err != nil {
+	return err
+}
+defer cached.Close()
+```
+
+## Edits
+
+`parser.NewDocument` keeps what it needs to reparse a changing source
+quickly. `Update(src)` takes the new text; `Replace(start, end, text)` takes
+an edit whose byte range is known, as an editor reports it. Either returns
+the tree `parser.Parse` would build, byte for byte, reusing the statements
+and members the change cannot affect.
+
+```go
+doc, err := parser.NewDocument(src, token.PHP84, lexer.ModeFile)
+if err != nil {
+	return err
+}
+defer doc.Close()
+resolved := names.Resolve(doc.File(), src)
+
+start := strings.Index(src, "old")
+tree, err := doc.Replace(start, start+len("old"), "renamed")
+if err != nil {
+	return err
+}
+src = src[:start] + "renamed" + src[start+len("old"):]
+resolved = names.Update(resolved, tree, src, doc.Reused())
+fmt.Println(len(tree.Errors), resolved.Len())
+```
+
+- The document owns its trees: each update closes the previous one, and
+  `Close` frees the last.
+- `names.Update` keeps the names of reused subtrees and resolves the rest,
+  or the whole tree when an import or namespace changed.
+- An edit inside one method of a 20 KB class updates in about 70 µs against
+  200 µs for a full parse; a file of many tiny array items gains nothing.
+
+## Cursor
+
+`cursor` answers what an offset is inside: the call argument, attribute
+argument, array key or member access, for completion and signature help.
+
+```go
+if arg, ok := cursor.CallArgAt(tree, src, offset); ok {
+	fmt.Println(arg.Class, arg.Function, arg.Method, "argument", arg.Index, arg.Name)
+}
+```
+
+## Names
+
+`names.Resolve` resolves every class, function and constant name through
+the namespace and `use` imports in effect where it is written, and returns a
+table keyed by node ID.
+
+```go
+resolved := names.Resolve(tree, src)
+for id, name := range resolved.All() {
+	fmt.Println(tree.Node(id).Span().Text(src), "->", name.Name, name.Symbol, name.Role)
+}
+fmt.Println(resolved.Class("Model", offset), resolved.Namespace(offset))
+```
+
+- An unqualified function or constant in a namespace that no import covers
+  has `Fallback` set: PHP tries `Name` first and `Global()` second;
+  `Effective()` picks for you.
+- `self`, `parent`, `static`, built-in types and `true`, `false`, `null` are
+  not in the table.
+- `Table.Class(name, offset)` resolves a name that is not a node, such as one
+  in a doc comment. Results match nikic/php-parser's NameResolver.
+
+## Doc comments
+
+`tree.Docs()` lists the doc comments of a file and `phpdoc.Doc.Parse` reads
+one into a summary, description and tags. Typed tags carry their type as a
+tree, with or without a `phpstan-` or `psalm-` prefix.
+
+```go
+var doc phpdoc.Doc
+for comment := range tree.Docs() {
+	doc.Parse(src, comment.Doc)
+	fmt.Println(doc.Prose(doc.Summary))
+	for tag := range doc.TagsOf(phpdoc.TagParam) {
+		fmt.Println(tag.VariableName(src), tag.Type, tag.Type.Kind())
+	}
+	for name := range doc.Names() {
+		fmt.Println(resolved.Class(name.Text(), name.Span().Start))
+	}
+	for _, e := range doc.Errors {
+		fmt.Println("bad type:", e.Message)
+	}
+}
+```
+
+- A `Doc` reuses its memory for the next comment; copy what you keep.
+- A malformed type is an entry in `Doc.Errors`; the tag keeps the text after
+  it as its description. Every doc comment of the corpus parses cleanly and
+  every type prints back to itself.
+- `Doc.Names()` includes template names; the caller knows which those are.
+
+## Symbols
+
+`symbols.Build` lists what a file declares, with resolved names: classes,
+interfaces, traits and enums with their members; functions; constants from
+`const` and `define()`; `class_alias()` names; and each `require` and
+`include` whose path is a constant expression. Types are text with
+qualified class names (`?\App\Model|int`).
+
+```go
+table := symbols.Build(tree, src, resolved)
+for i := range table.NumClasses() {
+	class := table.ClassAt(i)
+	fmt.Println(class.Kind(), class.Name())
+	for j := range class.NumMembers() {
+		m := class.MemberAt(j)
+		fmt.Println("  ", m.Visibility(), m.Kind(), m.Name(), m.Type())
+	}
+}
+for fn := range table.Functions() {
+	fmt.Println(fn.Name(), fn.ReturnType(), fn.Flags()&symbols.Guarded != 0)
+}
+for inc := range table.Includes() {
+	fmt.Println(inc.Kind(), inc.Base(), inc.Path())
+}
+```
+
+A table needs no tree, so a project index can be stored and loaded without
+parsing:
+
+```go
+var buf bytes.Buffer
+if err := table.Encode(&buf, src); err != nil {
+	return err
+}
+loaded, err := symbols.Decode(&buf, src, token.PHP84, lexer.ModeFile)
+if err != nil {
+	return err
+}
+fmt.Println(loaded.NumClasses())
+```
+
+- `Num*`/`*At` walk a table by index without allocating; an index past the
+  end panics. The iterators (`Classes()`, `Members()`, ...) do the same.
+- `Guarded` marks a declaration that only runs while its name is undefined
+  (`if (!function_exists('f'))`, `defined('X') || define(...)`).
+- An include path built from another file's constants keeps its parts
+  (`Parts()`) for the project index to finish.
+- `symbols.Parse(src, version)` parses and builds in one call.
+
+## Constant expressions
+
+`consteval` evaluates literals, `.`, `dirname()`, `__DIR__`, `Foo::class` and
+arrays. `consteval.Returned` evaluates what a file returns:
+
+```go
+value, ok := consteval.Returned(tree, src, resolved)
+if !ok {
+	return errors.New("config does not return a constant array")
+}
+if driver, ok := value.Lookup("default"); ok {
+	text, _ := driver.Text()
+	fmt.Println("default:", text)
+}
+```
+
+## Composer
+
+`composer.Load` reads a project's effective autoload configuration: the
+maps Composer generated in `vendor/composer`, or before `composer install`
+the root `composer.json`. `Candidates` lists the files Composer's
+`ClassLoader` tries for a class, in order, without touching the disk.
+
+```go
+autoload, err := composer.Load(composer.Host{FS: hostfs.OS(), LookupEnv: os.LookupEnv}, root)
+if err != nil {
+	return err
+}
+fmt.Println(autoload.Source(), autoload.VendorDir())
+for file := range autoload.Candidates(`App\Models\User`) {
+	fmt.Println("tries", file)
+}
+fmt.Println(autoload.ClassesAt(filepath.Join(root, "src", "Billing", "Invoice.php")))
+
+if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules", "node", "src")); err != nil {
+	return err
+}
+```
+
+- The manifest and vendor dir are found as Composer finds them: `COMPOSER`
+  and `COMPOSER_VENDOR_DIR`, the project's `config`, then the global
+  `config.json`; the vendor dir may lie outside the project.
+- `AddPSR4` and `AddClassMap` add rules at run time, as a framework calls
+  `ClassLoader`; the index sees them.
+- `ClassesAt` gives the class names the rules expect in a file;
+  `IncludePaths` and `Files` list Composer's include paths and files.
+
+## Host paths
+
+`hostfs` reads absolute paths through an `fs.FS`, Windows drives and shares
+included, and compares them as the host does: on Windows and macOS paths
+that differ only in case are the same file.
+
+```go
+fsys := hostfs.OS()
+err := hostfs.Walk(fsys, root, func(path string, dir bool) bool {
+	if dir {
+		return !hostfs.Same(path, filepath.Join(root, "vendor"))
+	}
+	if hostfs.HasSuffix(path, ".php") {
+		fmt.Println(path)
+	}
+	return true
+})
+if err != nil {
+	return err
+}
+src, err := hostfs.ReadString(fsys, filepath.Join(root, "index.php"))
+if err != nil {
+	return err
+}
+fmt.Println(len(src))
+```
+
+- `Walk`'s path is valid only during the callback; clone it to keep it.
+- `hostfs.Key(path)` is a map key under the host's case rules.
+- Any `fs.FS` that names paths as `hostfs.Name` does works, for tests or
+  unsaved editor buffers.
+
+## Project
+
+`project.Index` holds the symbol table of every file and picks the
+declaration PHP would load for each name. `Workspace.Sources` lists the
+files to index: the workspace without the vendor dir, plus the vendor files
+the autoload maps name (every `.php` file when `Autoload` is nil).
+
+```go
 files, err := project.Workspace{FS: fsys, Dir: root, Autoload: autoload, Excludes: []string{"storage"}}.Sources()
 if err != nil {
 	return err
@@ -229,23 +493,103 @@ if err := index.Parse(fsys, files); err != nil {
 if decl, ok := index.Class(`Illuminate\Support\Str`); ok {
 	fmt.Println(decl.Path, decl.Symbol.Kind())
 }
+if decl, ok := index.Function(`App\helper`); ok {
+	fmt.Println(decl.Path, decl.Symbol.ReturnType())
+}
+if value, ok := index.ConstantValue("ABSPATH"); ok {
+	fmt.Println(value)
+}
+fmt.Println(index.Includes(filepath.Join(root, "index.php")))
 ```
 
-`Workspace.Sources` lists the workspace without the vendor dir, plus the
-vendor dirs and files the autoload maps name, wherever they are; a
-project without Composer leaves `Autoload` nil and gets every `.php`
-file. The 6202 files of the corpus index in about 90 ms on 8 cores.
-Laravel's facade aliases (`Route`, `DB`, ...) are registered at run time
-by `AliasLoader`, so no file declares them. `laravel.Discover(fsys,
-autoload)` reads them as Laravel would: the `aliases` of the app's
-`config/app.php`, else of the framework's own, including
-`Facade::defaultAliases()->merge([...])->toArray()`, followed by the
-aliases packages declare for discovery in `vendor/composer/installed.json`,
-less those `dont-discover` names. `Aliases.Source()` declares them in
-PHP, to index under `laravel.Path`:
+Keep it current as files change, and tell it about classes no file
+declares:
+
+```go
+table, err := symbols.Parse(src, token.PHP84)
+if err != nil {
+	return err
+}
+index.Set(path, table)
+index.Remove(deleted)
+
+index.SetLoadOrder([]string{filepath.Join(root, "index.php")})
+
+index.SupplyClasses(func(name string) (string, string, bool) {
+	if name != `App\Generated\UserProxy` {
+		return "", "", false
+	}
+	return filepath.Join(root, "generated", "UserProxy.php"), "<?php namespace App\\Generated; class UserProxy {}", true
+})
+```
+
+- `Class`, `Function` and `Constant` pick, in order: PHP's own
+  (`builtins`), the file Composer's autoloader reaches, the earliest file in
+  Composer's `files`, the declaration that runs first from the
+  `SetLoadOrder` scripts (following includes), else the only unconditional
+  one. `Classes`, `Functions` and `Constants` list them all.
+- A `class_alias()` name leads to the original class.
+- `Includes` and `IncludedBy` resolve `require`/`include` as PHP does, with
+  other files' constants filled in.
+- A supplied class is asked for on first lookup and again after any `Set`
+  or `Remove`; `Supplied(path)` returns its source.
+- The 6202 files of the corpus index in about 90 ms on 8 cores.
+
+## Builtins
+
+`builtins.Table(version)` declares the functions, classes, interfaces,
+enums and constants of a PHP version, generated with Reflection on the
+official Docker images, plus PECL and unbundled extensions (Redis,
+Memcached, MongoDB, PDO drivers, Imagick, ...) from phpstorm-stubs. An index
+declares them on its first lookup, so you rarely call this directly.
+
+```go
+table := builtins.Table(token.PHP84)
+if class, ok := table.Class("ArrayObject"); ok {
+	fmt.Println(class.Name(), class.NumMembers())
+}
+fmt.Println(builtins.Release(token.PHP84), builtins.Extensions(token.PHP84))
+```
+
+- Constants whose value depends on the host (`PHP_EOL`, `PHP_OS`) have none.
+- A polyfill never shadows a real builtin of the target version; on PHP 7.4
+  the polyfill of `str_contains` is the one that counts.
+
+## Config files
+
+`phpfile` reads PHP files whose returned arrays and calls are evaluated
+without running PHP, with `env()` defaults, as framework discovery needs.
+
+```go
+f, err := phpfile.Open(fsys, filepath.Join(root, "config", "app.php"))
+if err != nil {
+	return err
+}
+defer f.Close()
+config, err := f.Returned()
+if err != nil {
+	return err
+}
+name, _ := f.TextItem(config, "name")
+debug, _ := f.BoolItem(config, "debug")
+fmt.Println(name, debug)
+```
+
+`phpfile.Scan(hostfs.NewReader(fsys), paths, interesting, use)` parses only
+the files whose bytes `interesting` accepts and lends each to `use`.
+
+## Laravel facade aliases
+
+Laravel registers its facade aliases (`Route`, `DB`, ...) at run time, so
+no file declares them. `laravel.Discover` reads them from the app's
+`config/app.php`, the framework's defaults and package discovery, and
+`Source()` declares them in PHP to index under `laravel.Path`:
 
 ```go
 aliases, err := laravel.Discover(fsys, autoload)
+if errors.Is(err, laravel.ErrNotLaravel) {
+	return nil
+}
 if err != nil {
 	return err
 }
@@ -256,589 +600,666 @@ if err != nil {
 index.Set(laravel.Path, table)
 ```
 
-Other names that only exist once code has run are not in any
-declaration; index a stub file that declares them.
-
-`builtins.Table(version)` holds the functions, classes, interfaces, enums
-and constants of one PHP version, from stubs that `go generate
-./builtins` writes with Reflection on each PHP from 7.4 up, run in the
-official Docker images with the same extensions; `Release` and
-`Extensions` say which build each comes from. Constants whose value
-depends on the host, such as `PHP_EOL` or `PHP_OS`, have none. The
-table also declares what PECL and unbundled extensions such as Redis,
-Memcached, MongoDB, PDO drivers and Imagick provide, from JetBrains'
-phpstorm-stubs, for every version; those stubs leave out anything
-Reflection declares. `builtins.Source(version)` is the text the table is
-parsed from, in the syntax of `builtins.Syntax`; `builtins.Inspect(version,
-use)` lends `use` its tree and resolved names, and a table not built yet
-is built from that same parse. An index declares the
-builtins of its target version at its first lookup, so a polyfill never shadows a real
-class, while on PHP 7.4 the polyfill of `str_contains` is the one that
-counts.
-
 ## Types
 
-`types.Type` is a PHP type as PHPStan and Psalm write it: refined ints
-(`int<0, max>`, literals), strings (`non-empty-string`, `numeric-string`,
-literals), `class-string<T>`, objects with type arguments, `static` and
-`$this`, `list<T>`, `array<K, V>` and shapes, callables with signatures,
-templates, conditional types, `key-of`, `value-of` and the other
-operators, and references to class constants and type aliases. A type is
-a 24-byte node in a `types.Arena` that hashes what it builds, so a type
-built twice in an arena is one node and records store its 32-bit ID; a
-`Type` is that ID with its arena. `Import` copies a type between arenas,
-and `Freeze` drops an arena's hashing state once nothing more is added.
+`types.Type` is a PHP type as PHPStan and Psalm write it, stored as a
+24-byte node in a `types.Arena`; a type built twice in one arena is the same
+node. `Arena.Union` normalizes as PHPStan does (`true|false` is `bool`,
+literals and ranges merge), and a `types.Checker` decides containment,
+asking a `types.Hierarchy` (a `*codex.Codebase`) about classes.
 
-`Arena.FromDoc` converts a `phpdoc.Type` through a `types.Scope` that
-resolves class names, templates and aliases. `Arena.Union` normalizes as
-PHPStan's type combinator does: `true|false` is `bool`, ranges and
-literals merge, arrays and shapes combine, and more than 64 literals of a
-kind widen. `Checker.Contains` decides whether a type holds every value of
-another, asking a `types.Hierarchy` about classes, and `Arena.Map`
-replaces atoms of a type, as when binding templates. `String` prints the
-canonical form, which converts back to the same type.
+```go
+a := types.NewArena()
+id := a.Union(a.Int(), a.Null())
+user := a.Named(`App\Models\User`, types.Exact)
+users := a.List(user, types.MaybeEmpty)
+fmt.Println(id, users, a.Union(a.True(), a.False()))
+
+checker := types.NewChecker(cb)
+fmt.Println(checker.Contains(id, a.IntLit(5)), checker.Contains(a.Int(), id))
+fmt.Println(checker.Intersect(a, id, a.Int()))
+```
+
+Doc types convert through a `types.Scope` that resolves class names,
+templates and aliases:
+
+```go
+type docScope struct {
+	names *names.Table
+}
+
+func (s docScope) Class(name string, at uint32) string { return s.names.Class(name, at) }
+func (docScope) Template(string) (types.Type, bool)    { return types.Type{}, false }
+func (docScope) Alias(string) (types.Type, bool)       { return types.Type{}, false }
+func (docScope) Self() string                          { return "" }
+func (docScope) Parent() string                        { return "" }
+
+func returnTypes(a *types.Arena, tree *ast.File, src string, resolved *names.Table) error {
+	var doc phpdoc.Doc
+	for comment := range tree.Docs() {
+		doc.Parse(src, comment.Doc)
+		for tag := range doc.TagsOf(phpdoc.TagReturn) {
+			t, err := a.FromDoc(tag.Type, docScope{resolved})
+			if err != nil {
+				return err
+			}
+			fmt.Println(t, t.Kind(), t.NumAtoms())
+		}
+	}
+	return nil
+}
+```
+
+- `String` prints the canonical form, which converts back to the same type.
+- `Arena.Import` copies a type between arenas; `Freeze` drops the hashing
+  state once nothing more is added; `Map` replaces atoms, as when binding
+  templates.
+- More than 64 literals of a kind in a union widen to the kind.
 
 ## Codex
 
-`codex.Scan(tree, src, names)` reads what a type checker needs from a
-file: classes, interfaces, traits and enums with their parents,
-templates (bound, default, variance), `@extends`, `@implements` and
-`@use` arguments (on the class or on the `use` of the trait), mixins, type aliases and their imports, trait
-`insteadof` and `as` rules and `@property` and `@method` members; and for
-each method, property, constant, enum case and function its native and
-doc types, parameters with `@param-out`, `@param-closure-this` and defaults, templates,
-`@throws`, assertions, `@self-out`, doc flags (`@deprecated`,
-`@internal`, `@final`, `@immutable`, `@readonly`, `@pure`) and the
-literal type of each default and constant value. A `@phpstan-` tag wins
-over a `@psalm-` one, which wins over a plain one. A doc type that does
-not convert is an issue of the file, with its span. A file is one block
-of memory, types included; `File.Encode` and `codex.Decode` store it in
-the same checked form as a symbol table.
-
-`codex.New(index, version)` makes a codebase over a `project.Index`;
-`Set(path, file)` and `Remove(path)`, called after the index's, keep it
-in step with the index. Each returns the lower-case names of the classes
-the codebase had worked out that the change touches: those the file
-declares or names with `class_alias()`, before and after, and every
-class built on them, so the caller knows which analyses to redo. Other
-classes keep their work.
-`Class(name)` follows the declaration the index picks and works out, on
-first use, each ancestor with its template arguments in the class's own
-terms, and its members in PHP's order: its own, those of the traits it
-uses, then its parent's and its interfaces', with real members before
-`@property` and `@method` ones. A `Lookup` gives a member's type in the
-class it was looked up on: templates bound through the hierarchy, `self`
-in a trait and `static` bound to that class, and doc types a member
-without them inherits from the one it overrides; an inherited return doc type
-that the member's own native type does not contain gives way to the native
-type, as PHPStan decides it. `Expand` resolves type
-aliases, constant references (`self::STATUS_*`), enum cases and
-`key-of`/`value-of`. Lookups may run on several goroutines at once: a
-class once worked out is read without a lock, and only working out a new
-one is serialized; `Set` and `Remove` must not run alongside them. The
-codebase is the `types.Hierarchy` of a
-`types.Checker`, so `Collection<User>` holds a `Users` that extends
-`Base<int, User>`.
-
-PHP's own declarations come from `builtins`, with the doc types of
-PHPStan's function map and stubs laid over them, and templates from an
-embedded stub file as PHPStan and Psalm ship them: `Traversable`,
-`Iterator`, `ArrayAccess`, `Generator` and the SPL containers are
-generic, and `array_map`, `array_keys` and the `is_*` functions say what
-they do with their arguments. Each layer replaces only the doc types,
-templates, assertions and throws it declares, so `explode` keeps
-PHPStan's `non-empty-string` separator under the stub's `list<string>`
-return.
+`codex.Scan` reads what a type checker needs from a file: classes with
+templates, `@extends`/`@implements`/`@use` arguments, mixins, type
+aliases, `@property` and `@method` members, and for every member and
+function its native and doc types, parameters, assertions, `@throws` and
+doc flags. `codex.New` makes a codebase over a project index that follows
+inheritance, traits and templates across files.
 
 ```go
+index := project.New(autoload, token.PHP84)
 cb := codex.New(index, token.PHP84)
-for path, src := range sources {
-	err := parser.Inspect(src, token.PHP84, func(tree *ast.File) {
+for _, path := range sources {
+	src, err := hostfs.ReadString(fsys, path)
+	if err != nil {
+		return err
+	}
+	err = parser.Inspect(src, token.PHP84, func(tree *ast.File) {
 		resolved := names.Resolve(tree, src)
-		index.Set(path, symbols.Build(tree, src, resolved))
-		cb.Set(path, codex.Scan(tree, src, resolved))
+		table := symbols.Build(tree, src, resolved)
+		index.Set(path, table)
+		scan := codex.Scan(tree, src, resolved, table)
+		for issue := range scan.Issues() {
+			fmt.Println(path, issue.Span(), issue.Message())
+		}
+		cb.Set(path, scan)
 	})
 	if err != nil {
 		return err
 	}
 }
-if users, ok := cb.Class(`App\Users`); ok {
-	all, _ := users.Method("all")
-	fmt.Println(all.Type(types.NewArena()))
+
+dst := types.NewArena()
+users, ok := cb.Class(`App\Repositories\UserRepository`)
+if !ok {
+	return errors.New("UserRepository is not declared")
+}
+if all, ok := users.Method("all"); ok {
+	fmt.Println(all.Declaring().Name(), all.Type(dst), all.Visibility())
+	for p := range all.Params() {
+		fmt.Println("  $"+p.Name(), p.Type())
+	}
+}
+for m := range users.Members() {
+	fmt.Println(m.Member().Kind(), m.Name())
+}
+fmt.Println(users.Extends(`App\Repositories\Repository`))
+if fn, ok := cb.Function(`array_map`); ok {
+	fmt.Println(fn.Type())
 }
 ```
+
+When a file changes, update the index first and then the codebase. The
+codebase's `Set` and `Remove` return the lower-case names of the classes
+the change touches, including every class built on them; other classes
+keep their work:
+
+```go
+index.Set(path, table)
+for _, class := range cb.Set(path, codex.Scan(tree, src, resolved, table)) {
+	fmt.Println("reanalyze users of", class)
+}
+index.Remove(deleted)
+stale := cb.Remove(deleted)
+fmt.Println(len(stale))
+```
+
+`Expand` resolves type aliases, constant references (`self::STATUS_*`),
+enum cases and `key-of`/`value-of`:
+
+```go
+if status, ok := cb.Class(`App\Models\Order`); ok {
+	if prop, ok := status.Property("status"); ok {
+		fmt.Println(cb.Expand(dst, prop.Type(dst)))
+	}
+}
+```
+
+- A `Lookup` gives a member's type on the class it was looked up on:
+  templates bound through the hierarchy, `static` bound, and doc types
+  inherited from the overridden member.
+- Members come in PHP's order: own, traits', parent's and interfaces', real
+  members before `@property` and `@method`.
+- A `@phpstan-` tag wins over a `@psalm-` one, which wins over a plain one.
+- Lookups may run on several goroutines; `Set` and `Remove` must not run
+  alongside them.
+- PHP's own declarations carry PHPStan's function map and stubs, so
+  `Traversable`, `ArrayAccess`, `Generator` and the SPL containers are
+  generic and `array_map` or `explode` have precise types.
+- `File.Encode` and `codex.Decode` store a scan like a symbol table.
+- `Codebase.SupplyClasses` gives the codebase and its index a
+  `project.ClassSource` for generated classes.
 
 ## Analyzer
 
-`analyzer.New(codebase, analyzer.Configure(level))` checks function, method
-and closure bodies against the codex. Levels follow PHPStan's 0 to 9:
-`Configure` turns on the codes of the level, nullable arguments and returns
-from level 8 and `mixed` arguments from level 9; `DefaultLevel` is 8. A
-`Config` can then change the severity of single codes (`Off`, `Info`,
-`Warning`, `Error`), set `Strict` flags (`StrictNulls`, `StrictMixed`,
-`StrictFloats`, which rejects `int` where `float` is expected) and register
-extensions.
-
-`File(analyzer.Input{Tree, Src, Names, Scan})` walks a file whose scan the
-codebase holds and returns a `Result`; `Result.Issues()` lists the issues,
-each with a code, a severity and a span, valid until the analyzer's next
-call. `Issue.Message()` formats the message on demand. The codes follow
-mago's names (`undefined-variable`, `non-existent-method`,
-`invalid-argument`, `possibly-null-method-call`, ...). An `Analyzer` keeps
-its working memory between files and serves one goroutine; make one per
-goroutine over the same codebase.
-
-`Inspect(input, arena)` runs the same analysis into an arena the caller
-owns and also records the type of every expression and the variables at
-the start of every statement: `TypeOf(node)`, `TypeAt(offset)`,
-`Variables(stmt)` and `VariablesAt(offset)` read them, for a language
-server's hovers and completions. `File` records nothing.
-
-Variables carry types through each body: branches, ternaries, `switch`
-fallthrough, `break`, `continue` and `finally` merge them; a loop is
-walked until the variables at its head stop changing, with literal types
-widened after two rounds; a `catch` sees the variables as they were at
-each call or `throw` of the `try` that could have thrown; `$a = &$b` and
-`foreach (... as &$v)` keep aliases in step; `++` and `--` widen to
-`int`; and after `extract()` unknown variables are not reported.
-`instanceof`, comparisons with `null` and literals, `isset`, `empty`,
-truthiness, `match (true)`, `switch (true)`, `assert()`, `count()`
-compared with a number, `gettype()`, `get_class()` and `::class`
-compared with a name, strict `in_array()`, `array_key_exists()`,
-`function_exists`, `defined`, `class_exists`, `method_exists`,
-`property_exists` and the `@assert` tags of the
-called function or method narrow them, for variables and for
-`$var->property` and `$var['key']` chains alike; `isset` and
-`array_key_exists` make an optional shape key present. Narrowing
-intersects and subtracts types, so `$suit !== Suit::Hearts` leaves the
-other cases. A parameter's doc type counts where the native type allows
-it, with the native union members it does not describe and a `null`
-default added, as PHPStan decides it. By-reference arguments define their
-variables. Calls bind class templates from the receiver's type arguments,
-infer method and function templates from the arguments and resolve
-conditional return types; a closure without a return type returns what
-its `return` statements do. A closure passed for a parameter with
-`@param-closure-this` has that `$this`, bound through the receiver and the
-templates inferred from the earlier arguments. A variable defined in an `if`
-on an unchanged variable is defined when a later condition on that variable
-holds again.
-
-Control flow is checked as PHPStan does it: a function, method or closure
-with a return type other than `void`, `never` or `mixed` whose end can be
-reached (`missing-return-statement`); the first statement after a
-`return`, `throw`, `exit`, `break`, `continue`, a call that returns
-`never` or a branch that always ends (`unreachable-code`); `instanceof`,
-`===`, `!==`, type-checking calls and their `@phpstan-assert-if-true`,
-`&&`, `||`, `!`, ternaries and `if`, `elseif` and loop conditions that are
-always true or always false (`redundant-condition`,
-`impossible-condition`), except on `mixed`, on properties, in traits, in a
-loop's first pass, on `while (true)` and on the last condition of a chain
-whose `else` throws; and a `match` without `default` whose arms leave
-values of the subject unhandled (`match-not-exhaustive`). A branch whose
-condition is always false is not analysed. The optional
-`unused-variable` and `unused-parameter` codes report variables written
-but never read and parameters never read (`compact()` reads, and
-`extract()`, `func_get_args()`, by-reference and promoted parameters and
-methods that implement or override another are left alone);
-`missing-throws-docblock` reports exceptions thrown or declared by a
-called function that no `catch` and no `@throws` of the function covers.
-
-It reports undefined and possibly undefined variables; classes,
-functions, methods, properties and constants that do not exist; too few
-or too many arguments; arguments and return values of the wrong type,
-or of a type that might be wrong; method calls and property reads on
-`null`, possibly `null`, or a scalar; and the codex's doc types that do
-not convert. Below level 9 `mixed`, plain `array` and the keys of plain
-arrays are accepted where a more precise type is expected, and `int`
-where `float` is. Outside `declare(strict_types=1)` an object with
-`__toString` is accepted where a `string` is.
-
-It checks access: private and protected methods, properties and
-constants used outside the classes that may see them (traits and closures
-outside a class are not judged), writes past `private(set)` and
-`protected(set)`, instance methods called statically, readonly properties
-written outside the declaring class or its constructor, and named
-arguments that match no parameter. It checks values: property
-assignments against the property's type, offsets on sealed and optional
-shape keys and on values that have no offsets, arithmetic and
-concatenation on arrays and objects, arrays and objects without
-`__toString` echoed, printed, interpolated or cast to `string`, and
-yielded keys and values against the declared `Generator`. Once per
-class it checks declarations: `new` on abstract classes, interfaces and
-enums, abstract methods left unimplemented, overrides of final methods
-and classes, `#[\Override]` on a method that overrides nothing,
-overrides whose return or parameter types share no value with the
-overridden ones, doc types the native type rules out, enum case values of
-the wrong type, and generic classes named without type arguments. The
-optional codes report use of `@deprecated` and `@internal` (outside the
-root namespace) elements, and calls from `@pure` functions to functions
-that return `void`. `str_replace`, `preg_replace` and their kin return a
-string or an array as the subject is one, and `hrtime` follows its flag.
-
-Comments suppress issues: `@phpstan-ignore-line`,
-`@phpstan-ignore-next-line` and `@phpstan-ignore identifier, ...` (on a
-line of code for that line, alone for the next line, with PHPStan's
-identifiers mapped to the codes they cover), `@psalm-suppress Name` and
-mago's `@mago-expect analysis:code` and `@mago-ignore analysis:code` (for
-the statement or declaration that follows, or the line they end). The
-optional `unused-pragma` code reports a suppression that matched nothing.
-A `Baseline` collects issues per path, code and message with a count,
-writes them one per line as ``count code "path" "message"``, reads them
-back and filters a later run's issues.
-
-Extensions adapt the analysis to a framework: a `ReturnTypeExtension`
-gives the return type of the functions and methods it names, given the
-argument types and the receiver; a `TypeSpecifyingExtension` narrows
-arguments or the receiver of such calls in a condition; a
-`ClosureThisExtension` gives the `$this` of a closure passed to such a call; a
-`MethodsExtension` and a `PropertiesExtension` supply the methods and
-properties a class has at run time, given the class, the receiver's type
-and the name in a `MemberAccess`; a `PropertyTypeExtension` refines the
-type of declared properties for a receiver; a `GlobalsExtension` types
-`global $x`; a `ContractExtension` marks functions that implement an
-outside contract, so their unused parameters are not reported; a
-`SelfOutExtension` gives a receiver's type after a call, alongside
-`@phpstan-self-out`. A `CallCheckExtension` checks the calls it names
-and only reports: every check registered for a callee runs once per call,
-whatever extension types the call and in whichever order they are
-registered. A `GuardingExtension` turns a call in a condition into
-`Guard` facts, such as `$container->has('x')` into a known service
-`x`, which hold where the condition does (in the branch, or after an
-early return on its negation); a hook asks `Call.Guarded(guard)`. A
-`DeclarationExtension` checks each class, method and function the file
-declares, given as a `Declaration` with its kind, codex class or member
-and tree node, and reports through `Declaration.Report` at a span it
-chooses. A `Call` carries argument names, the enclosing class and
-function, `Span()` and `File()`, the `Input` being analysed, so a hook
-can read the source and doc comments around the call. Plugins register
-their own issue codes with `analyzer.RegisterCode` at package
-initialization; a hook reports one through `Call.Report`, and it follows
-levels, severities, suppression comments and baselines like a built-in
-code. Without extensions the analysis pays nothing for them.
-
-A method a class lacks resolves through extensions, then `@mixin`, then
-`__call` or `__callStatic` with their declared return type. Members
-found on one part of an intersection bind `static` to the whole
-intersection, and `$obj[...]` on `ArrayAccess` goes through `offsetGet`
-and `offsetSet`. `Codebase.SupplyClasses` gives the codebase and its
-index the same `project.ClassSource`, so generated classes resolve on
-demand and both agree on where each class is declared.
+`analyzer.New(codebase, config)` checks function, method and closure bodies
+against the codex. Levels follow PHPStan's 0 to 9; `DefaultLevel` is 8.
 
 ```go
-a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
-for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}).Issues() {
-	fmt.Println(issue.Span, issue.Code, issue.Message())
+cfg := analyzer.Configure(analyzer.DefaultLevel)
+cfg.Severities[analyzer.UnusedVariable] = analyzer.Warning
+cfg.Severities[analyzer.DeprecatedUsage] = analyzer.Info
+cfg.Strict |= analyzer.StrictFloats
+if code, ok := analyzer.ParseCode("missing-throws-docblock"); ok {
+	cfg.Severities[code] = analyzer.Error
+}
+
+a := analyzer.New(cb, cfg)
+in := analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}
+lines := ast.NewLines(src)
+for _, issue := range a.File(in).Issues() {
+	line, col := lines.Position(issue.Span.Start)
+	fmt.Printf("%d:%d %s: %s\n", line+1, col+1, issue.Code, issue.Message())
 }
 ```
 
-### Laravel
+- `Input.Scan` must be the scan the codebase holds for that file.
+- `Issues()` is valid until the analyzer's next call; `Message()` formats
+  on demand. Codes follow mago's names (`undefined-variable`,
+  `invalid-argument`, `possibly-null-method-call`, ...).
+- An `Analyzer` keeps its working memory between files and serves one
+  goroutine: make one per goroutine over the same codebase.
+- `Configure(level)` enables the level's codes, nullable checks from level
+  8 and `mixed` from level 9. `UnusedVariable`, `UnusedParameter`,
+  `MissingThrowsDocblock`, `DeprecatedUsage`, `InternalUsage`,
+  `ImpureFunctionCall` and `UnusedPragma` are off until set.
 
-`plugins/laravel` adapts the analyzer to a Laravel app. `laravel.Discover(fsys,
-autoload, sources)` reads, once per project and without running PHP, what
-the app configures: the guards and user models of `config/auth.php` (the
-app's or the framework's), the container's core aliases from
-`Application::registerCoreContainerAliases`, and from the given source files
-the `macro()` calls, the `$casts` and `casts()` arrays of models and the
-related model of relation methods that declare no generics.
-`laravel.Extensions(codebase, app)` turns that into the analyzer's
-extensions; build one set per `Analyzer`, as each keeps caches for its own
-goroutine, and build them again when the codebase changes.
+### Types at a position
+
+`Inspect` runs the same analysis and records the type of every expression
+and the variables at the start of every statement, into an arena you own,
+for hovers and completions:
 
 ```go
-app, err := laravel.Discover(fsys, autoload, sources)
-cfg := analyzer.Configure(analyzer.DefaultLevel)
-cfg.Extensions = laravel.Extensions(cb, app)
-a := analyzer.New(cb, cfg)
+dst := types.NewArena()
+result := a.Inspect(in, dst)
+node, typ := result.TypeAt(offset)
+fmt.Println(node.Span().Text(src), typ)
+for _, v := range result.VariablesAt(offset) {
+	fmt.Println(v.Name, v.Type, v.Possibly)
+}
 ```
 
-With them the analyzer knows:
+`File` records none of this and is cheaper.
 
-- the user of `auth()->user()`, `Auth::user()`, `$request->user()` and
-  `Auth::guard('admin')->user()` as the model of the guard's provider, or
-  `null`;
-- `Model::where()`, `Model::find()` and every other builder method called
-  on a model, the model's own builder from `newEloquentBuilder`, local
-  scopes (`scopeActive` as `active()`) and dynamic `where{Column}` calls;
-- relation methods read as properties (`$user->posts` as
-  `Collection<int, Post>`, `$post->author` as `User`), accessors
-  (`getNameAttribute` and `Attribute<TGet, TSet>`) and casts (scalar casts,
-  dates, enums, `AsCollection` and custom `CastsAttributes<TGet, TSet>`);
-- `Model::factory()` as the model's factory (from `newFactory`, the
-  `@use HasFactory<...>` argument or the naming convention), and `create()` and `make()` as
-  one model or, after `count()`, a collection of them;
-- macros registered with `macro()` on a class, a facade or a typed
-  parameter, with the closure's signature, and `$this` inside the macro's
-  closure as the class it extends;
-- methods of contracts the container binds to a concrete class
-  (`Illuminate\Contracts\Auth\Factory` to `AuthManager`, filesystems to
-  `FilesystemAdapter`) and of `@mixin` classes, generic ones bound through
-  the receiver (`$user->posts()->first()` as `Post|null`);
-- `$request->route('param')` as `mixed`.
+### Suppression and baselines
 
-Column types come only from `@property` tags and casts; the database schema
-is not read.
+Comments suppress issues as PHPStan, Psalm and mago spell them:
 
-`plugins/magento` gives Magento 2's generated and magic code its types, as
-bitexpert/phpstan-magento does for PHPStan. `magento.Discover(fsys,
-autoload)` runs once per installation: it finds the modules
-`registration.php` registers in `app/code` and in Composer's autoload
-files, and reads their `etc/di.xml` preferences and
-`etc/extension_attributes.xml`. Factories, proxies, interceptors,
-extension attributes and search results only exist after
-`setup:di:compile`; `codebase.SupplyClasses(app.Classes(index))` writes
-the source of each one the moment it is looked up and no file declares
-it, at its path under `generated/code`.
-`magento.Extensions(codebase, app)` types `ObjectManager::get` and
-`create` by their class argument and its preference, and the magic
-`getX`, `setX`, `unsX` and `hasX` methods of `DataObject` subclasses.
+```php
+$a = foo(); // @phpstan-ignore-line
+/** @phpstan-ignore argument.type */
+bar($a);
+/** @psalm-suppress PossiblyNullReference */
+$b->baz();
+// @mago-expect analysis:undefined-variable
+echo $c;
+```
 
-`phpunit.Extensions(codebase)`, `mockery.Extensions(codebase)`,
-`prophecy.Extensions(codebase)` and `assert.Extensions(codebase)` give the
-analyzer what these libraries do at run time, whether or not the
-installed version annotates its methods. Build one set per `Analyzer`.
-`createMock(X::class)` and its relatives are `MockObject&X`, `createStub`
-is `Stub&X`, and `getMockBuilder(X::class)` keeps `X` through its chained
-calls to `getMock()`. PHPUnit's `assert*` methods and functions narrow
-the checked value. `Mockery::mock()`, `spy()`, `namedMock()` and
-Laravel's `$this->mock()` are `MockInterface&X` from `X::class`, `'A, B'`,
-`'X[method]'`, `alias:` and `overload:` arguments, and `shouldReceive()`,
-`allows()` and `expects()` lead to an `Expectation`.
-`prophesize(X::class)` is `ObjectProphecy<X>`, `reveal()` is `X`, and the
-prophesied class's methods are `MethodProphecy`. webmozart/assert's
-`Assert::*` and beberlei/assert's `Assertion::*` checks, with their
-`nullOr*`, `all*` and `allNullOr*` forms, narrow the asserted value.
-Like phpstan-phpunit, the data providers a test names with
-`@dataProvider`, `#[DataProvider]` or `#[DataProviderExternal]` are
-checked: a class or method that does not exist
-(`phpunit.dataProviderClass`, `phpunit.dataProviderMethod`), a method
-that is not public (`phpunit.dataProviderPublic`) or, with PHPUnit 10
-and newer, not static (`phpunit.dataProviderStatic`), and a declared
-return type that cannot be iterable (`phpunit-data-provider-return`,
-which PHPStan does not report). `@covers` and `Assert::that()` chains are
-not checked.
-
-`plugins/cakephp` adapts the analyzer to a CakePHP app.
-`cakephp.Discover(fsys, autoload, sources)` reads, once per project and
-without running PHP, the app namespace of `config/app.php` and, from the
-given sources, tables' associations, behaviors and entity classes and
-the columns migrations add. `cakephp.Extensions(codebase, app)` types
-`fetchTable()` and `getTableLocator()->get()` as the table class, a
-table's finders and `get()`, `newEntity()` and the rest by its entity,
-associations read as table properties with the target table's methods,
-behaviors' methods, `findBy{Field}` finders, components and helpers, and
-entity properties from accessors, associations and migration columns.
-
-`plugins/codeigniter` adapts the analyzer to a CodeIgniter 4 app.
-`codeigniter.Discover(fsys, sources)` reads the app namespace, the models
-and the tables migrations create with `$this->forge`.
-`codeigniter.Extensions(codebase, app)` types `model()`, `config()`,
-`service()`, `single_service()` and `Factories::get()` as the class they
-return, `find()`, `findAll()` and `first()` by the model's
-`$returnType`, entity attributes through `$datamap`, `$dates`, `$casts`,
-getters and migrated columns, and the request's `getGet()`, `getPost()`
-and `getServer()`. Neither plugin reads the database.
-
-`plugins/yii` adapts the analyzer to a Yii 2 or Yii 3 app.
-`yii.Discover(fsys, autoload, sources)` reads, once per project and
-without running PHP, the components and container definitions of a Yii
-2 app's configs (following `require`, variables and
-`ArrayHelper::merge`) with each application class's core components, or
-the DI definitions of a Yii 3 app's `config/.merge-plan.php`, and from
-the sources the `behaviors()`, query classes and relation getters.
-`yii.Extensions(codebase, app)` types `Yii::$app` as the concrete
-application classes it declares, never null, `Yii::$app->x` and
-`get('x')` as the configured class, `getIdentity()` and
-`$user->identity` as the identity class,
-`Yii::createObject()`, `Yii::$container->get()` and PSR containers by
-the class or id asked for, `find()`, relations, `one()` and `all()` with
-the model bound, relation getters and other getters read as properties,
-and attached behaviors' members. Attribute types come from `@property`
-tags only.
-
-`plugins/wordpress` adapts the analyzer to WordPress plugins and themes,
-as szepeviktor/phpstan-wordpress does for PHPStan.
-`wordpress.Discover(fsys, sources)` reads the project once: whether it
-contains WordPress core, WooCommerce or WP-CLI, and the doc comment above
-each `apply_filters()` call, whose first `@param` is the type the hook
-returns. `Site.Stubs(wordpress.Core)` gives the declarations the project
-lacks, from php-stubs/wordpress-stubs and phpstan-wordpress's
-constants, to index under `wordpress.Scheme` paths, with
-`wordpress.WooCommerce` and `wordpress.WPCLI` for those stubs; a project
-that contains core gets none, and `Site.Excludes()` lists the core files
-WordPress never loads with the rest. For a project with core,
-`index.SetLoadOrder(site.LoadOrder())` starts from core's `index.php`, so
-constants such as `ABSPATH` resolve to the definition that runs first.
-`wordpress.Extensions(codebase,
-site)` types `get_post()`, `get_posts()`, `current_time()`,
-`wpdb::get_results()` and others by their arguments, narrows after
-`is_wp_error()`, ends the flow at `wp_die()`, types documented filters,
-`shortcode_atts`, `wp_slash`, `trailingslashit`, `wp_parse_url` and
-`esc_sql` by their arguments, and `global $wpdb`, `$wp_query`, `$post`
-and the other core globals as the stubs declare them. Like
-phpstan-wordpress, it reports `add_action` and `add_filter` callbacks
-whose parameters do not fit `$accepted_args` (`HookArguments`,
-`arguments.count`), actions that return a value (`ActionReturn`,
-`return.void`), filters that return nothing (`FilterReturn`,
-`return.missing`), and `apply_filters()` and `do_action()` calls whose
-doc comment documents another number of `@param` tags than the call
-passes (`HookParamCount`, `paramTag.count`). `go generate ./plugins/wordpress` fetches
-the pinned, checksummed stub releases again.
-
-`plugins/doctrine` adapts the analyzer to Doctrine ORM and MongoDB ODM
-in any framework. `doctrine.Discover(fsys, sources)` reads entity and
-document mappings once, from attributes, `@ORM\`/`@ODM\` annotations and
-XML mapping files. `doctrine.Extensions(codebase, mapping)` types
-`getRepository(X::class)` as the mapped repository or
-`EntityRepository<X>`, repository finders on repositories without
-generics, the magic `findByField`, `findOneByField` and `countByField`
-for mapped fields, and the results of queries built from
-`createQueryBuilder()` or `select()->from()`, selected fields as shapes
-of their column types. Queries with functions, joined selections or
-`indexBy` keep their declared types. To-many associations read as
-`Collection<int, Target>`, and builder calls such as `select()` and
-`from()` change a `QueryBuilder` variable also when called as
-statements. Like phpstan-doctrine, it reports criteria and order fields
-an entity lacks in `findBy()`, `findOneBy()` and `count()`
-(`doctrine.findByArgument` and its variants), magic finders for unknown
-or to-many fields (`method.notFound`), and undefined classes in DQL and
-`from()` (`doctrine.dql`). Fields declared in traits or classes without
-discovered mappings are not reported.
-
-`plugins/drupal` adapts the analyzer to a Drupal site, as phpstan-drupal
-does for PHPStan. `drupal.Discover(fsys, autoload)` reads once, without
-running PHP, what Drupal assembles at boot: the Drupal root, every
-module, theme and profile by its `*.info.yml`, the services of every
-`*.services.yml`, the entity types of `#[ContentEntityType]`,
-`#[ConfigEntityType]` and their annotations, and the hooks of `*.api.php`
-files. Composer does not autoload extensions, so `site.Sources(fsys)`
-lists what Drupal loads itself to index beside the workspace, and
-`site.Register(autoload)` adds each extension's `Drupal\{name}\` and
-`Drupal\Tests\{name}\` namespaces to the autoloader as Drupal does.
-`drupal.Extensions(codebase, site)` types `\Drupal::service()` and
-container `get()` by service id, `getStorage()` and its `load()`,
-`loadMultiple()` and `create()` by entity type, entity queries, and
-fields read as properties of content entities. Hook implementations,
-functions named after an `*.api.php` hook and methods with `#[Hook]` in
-an extension's `src/Hook`, implement Drupal's contract, so their unused
-parameters are not reported. `\Drupal` calls from instance methods of
-classes that can use dependency injection are reported
-(`DependencyInjection`, `globalDrupalDependencyInjection.useDependencyInjection`),
-with phpstan-drupal's exceptions for tests, entities, typed data and
-stream wrappers.
-
-`plugins/symfony` adapts the analyzer to a Symfony app.
-`symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`
-reads, once per project and without running PHP, the services, aliases,
-parameters and message handlers of the compiled container (`Container`,
-else the `*Container.xml` that `cache:warmup` leaves in
-`var/cache/dev`), or without one `config/services.yaml`; and from the
-app's sources the console arguments and options of `configure()` and
-`#[Argument]`/`#[Option]` parameters, form types' `data_class`, and
-`#[AsMessageHandler]` handlers. `symfony.Extensions(codebase, app)`
-types container and `AbstractController` `get()` by service id,
-parameters by their values, `getArgument()` and `getOption()` by the
-definitions of the command they are called in, required arguments
-nullable in `interact()` and `initialize()`, forms by their data, `HandleTrait::handle()` by the
-handler's return, envelopes' stamps, `dispatch()`, `deserialize()`,
-`denormalize()` and `CacheInterface::get()`, and request bags with
-non-null defaults. Like phpstan-symfony, it reports arguments and
-options a command does not define when its whole definition is known
-(`symfonyConsole.argumentNotFound`, `symfonyConsole.optionNotFound`), and
-`get()` of private services outside service subscribers and tests
-(`symfonyContainer.privateService`) and, with a compiled container,
-`get()` of services it does not register unless a `has()` of the same id
-guards the call (`symfonyContainer.serviceNotFound`).
-
-`plugins/laminas` gives Laminas and Mezzio their service types, as
-slam/phpstan-laminas-framework does for PHPStan.
-`laminas.Discover(fsys, autoload)` reads, once per project, module
-`getConfig()` methods, Mezzio config providers, `config/autoload/*.php`
-and the defaults of laminas-mvc and each plugin manager.
-`laminas.Extensions(codebase, app)` types `get()` and `build()` on
-containers and plugin managers, controller plugins and view helpers,
-`AbstractOptions` properties through their getters, and
-`Adapter::query()` by its mode.
-
-`plugins/nette` does the same for Nette, after phpstan/phpstan-nette.
-`nette.Discover(fsys, autoload)` reads the services of the app's NEON
-config, following `includes`. `nette.Extensions(codebase, app)` types
-`getService()` from it, `getComponent()` and `$this['name']` from
-`createComponent<Name>` factories, narrows values checked by
-`Validators` and `Arrays::isList`, and types `Html` magic methods,
-SmartObject properties and events, `Helpers::falseToNull` and the
-properties of `Row`, `ActiveRow` and Nette's other open objects.
-
-## Doc comments
-
-`File.Docs()` lists the doc comments of a tree and `phpdoc.Doc.Parse(src,
-span)` parses one. A `Doc` holds the summary, the description and the tags,
-and reuses its memory when it parses the next comment. Typed tags (`@param`,
-`@return`, `@var`, `@throws`, `@property`, `@method`, `@template`,
-`@extends`, `@implements`, `@use`, `@mixin`, type aliases and imports,
-assertions, `@param-out`, `@param-closure-this`, `@self-out`), with or without a `psalm-` or
-`phpstan-` prefix, carry their type as a tree: unions, intersections,
-nullables, generics, array and object shapes, callables, conditional types,
-literals, constant fetches with wildcards, `T[]` and `T[K]`. A malformed type
-is an entry in `Doc.Errors`, and the tag keeps the text after it as its
-description. `Doc.Names()` lists the class names in the types, to resolve with
-`table.Class(name.Text(), name.Span().Start)`; template names declared by the
-comment or its class are left to the caller. Every doc comment of the corpus
-parses without errors, and every type reparses to itself when printed.
-
-## Example
+The `unused-pragma` code reports a suppression that matched nothing. A
+`Baseline` records known issues and filters them from later runs:
 
 ```go
-src := `<?php function greet(string $name): string { return "Hi $name"; }`
-file, err := parser.Parse(src, token.PHP84)
+var baseline analyzer.Baseline
+baseline.Add(path, a.File(in).Issues())
+out, err := os.Create("baseline.txt")
 if err != nil {
 	return err
 }
-defer file.Close()
-for _, e := range file.Errors {
-	fmt.Println("syntax error:", e.Message, e.Span)
+if _, err := baseline.WriteTo(out); err != nil {
+	return errors.Join(err, out.Close())
 }
-ast.Walk(file.Program(), func(n ast.Node) bool {
-	if fn, ok := ast.As[ast.FunctionDecl](n); ok {
-		fmt.Println("function", fn.Name().Span().Text(src))
-	}
-	return true
-})
+if err := out.Close(); err != nil {
+	return err
+}
+
+saved, err := os.Open("baseline.txt")
+if err != nil {
+	return err
+}
+defer saved.Close()
+known, err := analyzer.ReadBaseline(saved)
+if err != nil {
+	return err
+}
+fresh := known.Filter(path, a.File(in).Issues())
+fmt.Println(len(fresh), "new issues")
 ```
 
-## Broken code
+A baseline line is ``count code "path" "message"``.
 
-The parser never gives up on a file. A syntax error becomes an entry in
-`File.Errors` and a `Bad*` node in the tree, and parsing carries on after it,
-so a file being typed still has a tree. Inside a class, a block left open
-by a missing `}` ends at the next `public`, `protected` or `private`, so the
-methods after it are still members of the class. Constructs PHP accepts but warns about
-go to `File.Warnings`. A panic inside the parser is recovered and reported as
-an error in `File.Errors`. `Parse` itself returns an error only when it cannot
-get memory for the tree.
+### Extensions
 
-A tree read once and thrown away, as an indexer reads each file, can come
-from `parser.Inspect(src, version, use)` instead: it hands `use` the tree in
-the parser's own memory, without copying it out, and closes it when `use`
-returns.
+Extensions teach the analyzer what code does at run time. Set them on
+`Config.Extensions`; each field takes implementations of one interface:
 
-## Edits
+| Field | Interface | Gives |
+| --- | --- | --- |
+| `ReturnTypes` | `ReturnTypeExtension` | the return type of the calls it names |
+| `Specifiers` | `TypeSpecifyingExtension` | narrowing of arguments or receiver when the call is a condition |
+| `ClosureThis` | `ClosureThisExtension` | `$this` inside a closure passed to the call |
+| `SelfOuts` | `SelfOutExtension` | the receiver's type after the call |
+| `Methods`, `Properties` | `MethodsExtension`, `PropertiesExtension` | members a class has at run time |
+| `PropertyTypes` | `PropertyTypeExtension` | a refined type of a declared property |
+| `Globals` | `GlobalsExtension` | the type of `global $x` |
+| `Contracts` | `ContractExtension` | functions whose unused parameters an outside contract requires |
+| `Checks` | `CallCheckExtension` | issues on the calls it names |
+| `Guards` | `GuardingExtension` | facts a call establishes where its condition holds |
+| `Declarations` | `DeclarationExtension` | issues on each class, method and function declared |
 
-`parser.NewDocument(src, version, mode)` parses a source and keeps what it
-needs to parse the source's next version quickly. `Update(src)` relexes from
-the last `;`, `{` or `}` before the change to the first one after it where the
-lexer is back in step, and copies from the previous tree every statement,
-class member, and array item or call argument of 32 tokens or more that the
-change cannot affect, parsing only the rest. `Replace(start,
-end, text)` does the same for an edit whose byte range is known, as an
-editor reports it, without comparing the old and new source. The tree
-either returns is the one `parser.Parse` would build, byte for byte. A document owns
-its tree: `Update` closes the previous one, and `Close` frees the last.
-`Reused()` lists the subtrees the last update copied, for `names.Update`. On
-the class files of the corpus over 20 KB, an edit inside one method updates
-in about 70 µs against about 200 µs to parse the file again; an edit in the
-middle of each corpus file takes about half the time of a parse. A file of
-many tiny array items, such as a generated lookup table, gains nothing and
-updates slightly slower than a fresh parse.
+Call hooks name their callees with `Callees()`: fully qualified function
+names, or a class and a method name; both match without case. A container whose `get()`
+returns the service class, and reports ids no `has()` guards:
+
+```go
+const (
+	containerClass = `App\Container`
+	topicService   = "service"
+)
+
+var unguardedService = analyzer.RegisterCode(analyzer.CodeSpec{
+	Name:    "unguarded-service",
+	Format:  "service %q is used without has()",
+	PHPStan: "app.unguardedService",
+})
+
+type container struct{ services map[string]string }
+
+func (container) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: containerClass, Name: "get"}, {Class: containerClass, Name: "has"}}
+}
+
+func (c container) ReturnType(call analyzer.Call) (types.Type, bool) {
+	if call.Callee.Name != "get" || len(call.Args) == 0 {
+		return types.Type{}, false
+	}
+	id, ok := call.Args[0].StringValue()
+	if !ok {
+		return types.Type{}, false
+	}
+	class, ok := c.services[id]
+	if !ok {
+		return types.Type{}, false
+	}
+	return call.Arena.Named(class, types.Exact), true
+}
+
+func (container) Guards(call analyzer.Call, when codex.AssertKind) []analyzer.Guard {
+	if call.Callee.Name != "has" || when != codex.AssertsIfTrue || len(call.Args) == 0 {
+		return nil
+	}
+	id, ok := call.Args[0].StringValue()
+	if !ok {
+		return nil
+	}
+	return []analyzer.Guard{{Topic: topicService, Subject: id}}
+}
+
+func (container) CheckCall(call analyzer.Call) {
+	if call.Callee.Name != "get" || len(call.Args) == 0 {
+		return
+	}
+	id, ok := call.Args[0].StringValue()
+	if ok && !call.Guarded(analyzer.Guard{Topic: topicService, Subject: id}) {
+		call.Report(unguardedService, 0, id)
+	}
+}
+
+func configure(cb *codex.Codebase, services map[string]string) *analyzer.Analyzer {
+	c := container{services}
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Extensions.ReturnTypes = append(cfg.Extensions.ReturnTypes, c)
+	cfg.Extensions.Guards = append(cfg.Extensions.Guards, c)
+	cfg.Extensions.Checks = append(cfg.Extensions.Checks, c)
+	return analyzer.New(cb, cfg)
+}
+```
+
+The other hooks have one method each:
+
+```go
+type isAdmin struct{}
+
+func (isAdmin) Callees() []analyzer.Callee { return []analyzer.Callee{{Name: `App\is_admin`}} }
+
+func (isAdmin) Specify(c analyzer.Call, when codex.AssertKind) []analyzer.Narrowing {
+	if when != codex.AssertsIfTrue {
+		return nil
+	}
+	return []analyzer.Narrowing{{Arg: 0, Type: c.Arena.Named(`App\Admin`, types.Exact)}}
+}
+
+type magicGetters struct{}
+
+func (magicGetters) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+	if !x.Class.Extends(`App\DataObject`) || !strings.HasPrefix(x.Name, "get") {
+		return types.Type{}, false
+	}
+	return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: dst.Mixed(types.MixedAny)}), true
+}
+
+func (magicGetters) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+	if !x.Class.Extends(`App\DataObject`) {
+		return types.Type{}, false
+	}
+	return dst.Mixed(types.MixedAny), true
+}
+
+func (magicGetters) PropertyType(dst *types.Arena, x analyzer.MemberAccess, declared types.Type) (types.Type, bool) {
+	if x.Name != "id" {
+		return types.Type{}, false
+	}
+	return dst.IntRange(types.Range{Min: 1, HasMin: true}), true
+}
+
+type routes struct{}
+
+func (routes) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: `App\Router`, Name: "group"}}
+}
+
+func (routes) ClosureThis(c analyzer.Call, arg int) (types.Type, bool) {
+	return c.Arena.Named(`App\Router`, types.Exact), arg == 0
+}
+
+type query struct{}
+
+func (query) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: `App\Query`, Name: "select"}}
+}
+
+func (query) SelfOut(c analyzer.Call) (types.Type, bool) {
+	return c.Arena.Named(`App\SelectQuery`, types.Exact), true
+}
+
+type legacy struct{}
+
+func (legacy) Global(dst *types.Arena, name string) (types.Type, bool) {
+	return dst.Named(`App\Database`, types.Exact), name == "db"
+}
+
+func (legacy) Contracted(fn analyzer.Callee) bool { return strings.HasPrefix(fn.Name, `App\hook_`) }
+
+var legacyName = analyzer.RegisterCode(analyzer.CodeSpec{Name: "legacy-name", Format: "%s uses a legacy name"})
+
+func (legacy) CheckDeclaration(d analyzer.Declaration) {
+	if d.Kind == analyzer.FunctionDeclaration && strings.HasPrefix(d.Member.Name(), `App\old_`) {
+		d.Report(legacyName, d.Member.NameSpan(), d.Member.Name())
+	}
+}
+
+func allHooks() analyzer.Extensions {
+	return analyzer.Extensions{
+		Specifiers:    []analyzer.TypeSpecifyingExtension{isAdmin{}},
+		Methods:       []analyzer.MethodsExtension{magicGetters{}},
+		Properties:    []analyzer.PropertiesExtension{magicGetters{}},
+		PropertyTypes: []analyzer.PropertyTypeExtension{magicGetters{}},
+		ClosureThis:   []analyzer.ClosureThisExtension{routes{}},
+		SelfOuts:      []analyzer.SelfOutExtension{query{}},
+		Globals:       []analyzer.GlobalsExtension{legacy{}},
+		Contracts:     []analyzer.ContractExtension{legacy{}},
+		Declarations:  []analyzer.DeclarationExtension{legacy{}},
+	}
+}
+```
+
+- Register codes with `analyzer.RegisterCode` at package initialization,
+  before `Configure`; they follow levels, severities, suppression comments
+  and baselines like built-in codes. `Call.Report` takes an argument index
+  or `analyzer.WholeCall`.
+- Every check registered for a callee runs once per call, whatever extension
+  types the call and in whichever order they are registered.
+- A `Call` carries argument types and names, the caller, `Span()` and
+  `File()`, so a hook can read the source around the call.
+- A method a class lacks resolves through extensions, then `@mixin`, then
+  `__call`/`__callStatic`.
+- Without extensions the analysis pays nothing for them.
+
+## Plugins
+
+Each framework plugin works the same way: `Discover` reads the project once,
+without running PHP; `Extensions` turns the result into
+`analyzer.Extensions` for one codebase. Build one set per `Analyzer`, as
+each keeps caches for its own goroutine, and build them again when the
+codebase changes. To use several plugins, combine their sets:
+
+```go
+func combine(sets ...analyzer.Extensions) analyzer.Extensions {
+	var out analyzer.Extensions
+	for _, s := range sets {
+		out.ReturnTypes = append(out.ReturnTypes, s.ReturnTypes...)
+		out.Specifiers = append(out.Specifiers, s.Specifiers...)
+		out.ClosureThis = append(out.ClosureThis, s.ClosureThis...)
+		out.SelfOuts = append(out.SelfOuts, s.SelfOuts...)
+		out.Methods = append(out.Methods, s.Methods...)
+		out.Properties = append(out.Properties, s.Properties...)
+		out.PropertyTypes = append(out.PropertyTypes, s.PropertyTypes...)
+		out.Globals = append(out.Globals, s.Globals...)
+		out.Contracts = append(out.Contracts, s.Contracts...)
+		out.Checks = append(out.Checks, s.Checks...)
+		out.Guards = append(out.Guards, s.Guards...)
+		out.Declarations = append(out.Declarations, s.Declarations...)
+	}
+	return out
+}
+
+func newAnalyzer(cb *codex.Codebase, mapping *doctrine.Mapping) *analyzer.Analyzer {
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Extensions = combine(
+		doctrine.Extensions(cb, mapping),
+		phpunit.Extensions(cb),
+		mockery.Extensions(cb),
+	)
+	return analyzer.New(cb, cfg)
+}
+```
+
+`sources` below is the file list from `Workspace.Sources`. Most codes the
+plugins report carry PHPStan's identifiers, so `@phpstan-ignore` comments
+written for the PHPStan extension apply.
+
+### Laravel
+
+Types the authenticated user per guard, Eloquent builders, scopes,
+relations, accessors and casts, factories, macros and container-bound
+contracts, as Larastan does. Column types come from `@property` tags and
+casts; the database is not read.
+
+```go
+// import "github.com/stubbedev/php-parser-go/plugins/laravel"
+app, err := laravel.Discover(fsys, autoload, sources)
+if err != nil {
+	return err
+}
+cfg.Extensions = laravel.Extensions(cb, app)
+```
+
+Index the facade aliases too (see [Laravel facade aliases](#laravel-facade-aliases)).
+
+### Symfony
+
+Types container and controller `get()` by service id, parameters, console
+input, forms, messenger and serializer; reports unknown console arguments
+and options and private or missing services. `Container` names the compiled
+container XML; left empty, the one `cache:warmup` leaves in `var/cache/dev`,
+else `config/services.yaml`.
+
+```go
+app, err := symfony.Discover(symfony.Project{FS: fsys, Autoload: autoload, Sources: sources})
+if err != nil {
+	return err
+}
+cfg.Extensions = symfony.Extensions(cb, app)
+```
+
+### Doctrine
+
+Types repositories, magic finders and query builder results for ORM and
+MongoDB ODM from attribute, annotation and XML mappings; reports unknown
+fields in `findBy()` criteria, bad magic finders and unknown classes in DQL.
+
+```go
+mapping, err := doctrine.Discover(fsys, sources)
+if err != nil {
+	return err
+}
+cfg.Extensions = doctrine.Extensions(cb, mapping)
+```
+
+### WordPress
+
+Types core functions by their arguments, documented filters and core
+globals; reports hook callbacks that do not fit `$accepted_args`, actions
+that return and filters that do not. A plugin or theme without core gets
+the stubs of what it lacks; a project with core starts from core's
+`index.php`.
+
+```go
+site, err := wordpress.Discover(fsys, sources)
+if err != nil {
+	return err
+}
+stubs, err := site.Stubs(wordpress.Core | wordpress.WooCommerce)
+if err != nil {
+	return err
+}
+for _, stub := range stubs {
+	err := parser.Inspect(stub.Source, token.PHP84, func(tree *ast.File) {
+		resolved := names.Resolve(tree, stub.Source)
+		table := symbols.Build(tree, stub.Source, resolved)
+		index.Set(stub.Path, table)
+		cb.Set(stub.Path, codex.Scan(tree, stub.Source, resolved, table))
+	})
+	if err != nil {
+		return err
+	}
+}
+index.SetLoadOrder(site.LoadOrder())
+cfg.Extensions = wordpress.Extensions(cb, site)
+```
+
+`site.Excludes()` lists the core files WordPress never loads, to pass as
+`Workspace.Excludes`.
+
+### Drupal
+
+Types `\Drupal::service()` and container `get()` by service id, entity
+storages, queries and fields; treats hook implementations as contracts;
+reports `\Drupal` calls where dependency injection is possible. Composer
+does not autoload Drupal extensions, so register them and index what Drupal
+loads itself before indexing:
+
+```go
+site, err := drupal.Discover(fsys, autoload)
+if err != nil {
+	return err
+}
+if err := site.Register(autoload); err != nil {
+	return err
+}
+extra, err := site.Sources(fsys)
+if err != nil {
+	return err
+}
+sources = append(sources, extra...)
+cfg.Extensions = drupal.Extensions(cb, site)
+```
+
+### Magento 2
+
+Types `ObjectManager::get()`/`create()` through `di.xml` preferences and
+`DataObject` magic accessors. Factories, proxies, interceptors and
+extension attributes only exist after `setup:di:compile`, so the plugin
+supplies their source when they are looked up:
+
+```go
+app, err := magento.Discover(fsys, autoload)
+if err != nil {
+	return err
+}
+cb.SupplyClasses(app.Classes(index))
+cfg.Extensions = magento.Extensions(cb, app)
+```
+
+### Other frameworks
+
+| Plugin | Wiring | Types |
+| --- | --- | --- |
+| CakePHP | `cakephp.Discover(fsys, autoload, sources)`, `cakephp.Extensions(cb, app)` | tables, finders, associations, behaviors, components, helpers, entity properties |
+| CodeIgniter 4 | `codeigniter.Discover(fsys, sources)`, `codeigniter.Extensions(cb, app)` | `model()`, `config()`, `service()`, model results, entity attributes |
+| Yii 2 and 3 | `yii.Discover(fsys, autoload, sources)`, `yii.Extensions(cb, app)` | `Yii::$app` components, containers, ActiveRecord queries, relations, behaviors |
+| Laminas, Mezzio | `laminas.Discover(fsys, autoload)`, `laminas.Extensions(cb, app)` | service and plugin managers, controller plugins, view helpers |
+| Nette | `nette.Discover(fsys, autoload)`, `nette.Extensions(cb, app)` | DI services, components, validators, `Html` and SmartObject magic |
+
+Each discovers and wires the same way; a project uses the ones it needs:
+
+```go
+cake, err := cakephp.Discover(fsys, autoload, sources)
+if err != nil {
+	return err
+}
+ci, err := codeigniter.Discover(fsys, sources)
+if err != nil {
+	return err
+}
+yiiApp, err := yii.Discover(fsys, autoload, sources)
+if err != nil {
+	return err
+}
+lam, err := laminas.Discover(fsys, autoload)
+if err != nil {
+	return err
+}
+net, err := nette.Discover(fsys, autoload)
+if err != nil {
+	return err
+}
+cfg.Extensions = combine(
+	cakephp.Extensions(cb, cake),
+	codeigniter.Extensions(cb, ci),
+	yii.Extensions(cb, yiiApp),
+	laminas.Extensions(cb, lam),
+	nette.Extensions(cb, net),
+)
+```
+
+### Test and assertion libraries
+
+These need no discovery:
+
+```go
+cfg.Extensions = combine(
+	phpunit.Extensions(cb),
+	mockery.Extensions(cb),
+	prophecy.Extensions(cb),
+	assert.Extensions(cb),
+)
+```
+
+- `phpunit`: `createMock()` and kin as `MockObject&X`, assertion narrowing,
+  and data provider checks.
+- `mockery`: `Mockery::mock()`, `spy()` and expectations.
+- `prophecy`: `prophesize()`, `reveal()` and method prophecies.
+- `assert`: narrowing after webmozart/assert and beberlei/assert checks.
 
 ## Development
 
@@ -848,6 +1269,7 @@ lists the recipes.
 ```sh
 just check     # vet, lint, test, build
 just compare   # install the corpus, then test against the PHP on PATH
+just generate  # regenerate the AST views from ast/gen/schema.go
 ```
 
 The comparison tests read the Composer packages pinned in `testdata/corpus`
