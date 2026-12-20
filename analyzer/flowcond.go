@@ -226,11 +226,11 @@ func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
 		lr, rr = rr, lr
 		fallthrough
 	case token.LessThan:
-		return ordered(below(lr, rr, 0), above(lr, rr, 0))
+		return ordered(lr.HasMax && rr.HasMin && lr.Max < rr.Min, lr.HasMin && rr.HasMax && lr.Min >= rr.Max)
 	case token.IsGreaterOrEqual:
 		lr, rr = rr, lr
 	}
-	return ordered(below(lr, rr, 1), above(lr, rr, 1))
+	return ordered(lr.HasMax && rr.HasMin && lr.Max <= rr.Min, lr.HasMin && rr.HasMax && lr.Min > rr.Max)
 }
 
 func ordered(always, never bool) types.Truth {
@@ -241,14 +241,6 @@ func ordered(always, never bool) types.Truth {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
-}
-
-func below(l, r types.Range, slack int64) bool {
-	return l.HasMax && r.HasMin && l.Max < r.Min+slack
-}
-
-func above(l, r types.Range, slack int64) bool {
-	return l.HasMin && r.HasMax && l.Min >= r.Max+slack
 }
 
 func intBounds(t types.Type) (types.Range, bool) {
