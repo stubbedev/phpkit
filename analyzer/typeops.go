@@ -91,6 +91,18 @@ func (a *Analyzer) filter(t types.Type, keep func(types.Type) bool) types.Type {
 	return a.arena.Union(parts...)
 }
 
+func (a *Analyzer) unfolded(t types.Type) types.Type {
+	if !a.anyOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindRecursive }) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindRecursive {
+			return atom, true
+		}
+		return a.arena.Unfold(atom), true
+	})
+}
+
 func (a *Analyzer) without(t types.Type, k types.Kind) types.Type {
 	return a.filter(t, func(atom types.Type) bool { return atom.Kind() != k })
 }
@@ -117,6 +129,8 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 			}
 		case types.KindNamed:
 			pair(a.traversed(atom))
+		case types.KindRecursive:
+			pair(a.keyValue(ar.Unfold(atom)))
 		default:
 			pair(ar.Mixed(types.MixedAny), ar.Mixed(types.MixedAny))
 		}
@@ -133,6 +147,8 @@ func (a *Analyzer) iterable(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindArray, types.KindIterable, types.KindList, types.KindShape:
 		return true
+	case types.KindRecursive:
+		return a.allOf(a.arena.Unfold(atom), a.iterable)
 	case types.KindNamed:
 		_, ok := a.cb.Lift(a.arena, atom, token.TextTraversable)
 		return ok

@@ -488,7 +488,7 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 func (a *Analyzer) destructured(value, key types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for atom := range value.Atoms() {
+	for atom := range a.unfolded(value).Atoms() {
 		switch {
 		case atom.Kind() == types.KindNull:
 		case isArray(atom):
@@ -1021,6 +1021,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	if array.IsNil() {
 		return types.Type{}
 	}
+	array = a.unfolded(array)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range array.NumAtoms() {

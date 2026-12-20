@@ -363,6 +363,8 @@ func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 
 func (a *Analyzer) iterableAtom(atom types.Type) bool {
 	switch atom.Kind() {
+	case types.KindRecursive:
+		return a.allOf(a.arena.Unfold(atom), a.iterableAtom)
 	case types.KindTemplate:
 		return isUnknown(atom.Bound()) || a.allOf(atom.Bound(), a.iterableAtom)
 	case types.KindConditional:

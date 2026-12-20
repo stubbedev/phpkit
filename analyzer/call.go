@@ -1449,6 +1449,9 @@ func (a *Analyzer) receivers(object types.Type, out []types.Type) []types.Type {
 			out = a.receivers(atom.Then(), out)
 			out = a.receivers(atom.Else(), out)
 			continue
+		case types.KindRecursive:
+			out = a.receivers(a.arena.Unfold(atom), out)
+			continue
 		}
 		out = append(out, atom)
 	}
