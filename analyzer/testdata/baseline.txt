@@ -82,6 +82,7 @@
 1 possibly-invalid-array-offset "operators.php" "array key $either might have the invalid type string|array<string>"
 1 unknown-param-tag "paramtags.php" "@param references $bytes, which is not a parameter"
 1 unknown-param-tag "paramtags.php" "@param references $width, which is not a parameter"
+1 undefined-variable "purity.php" "variable $list is not defined"
 1 unused-pure-result "purity.php" "calling add on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling str_pad on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling strlen on its own has no effect: it is pure and its result is not used"

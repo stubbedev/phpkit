@@ -96,23 +96,37 @@ func (d declared) byRef(i int, name string) bool {
 	if !d.ok {
 		return true
 	}
+	p, ok := d.param(i, name)
+	return ok && p.Flags()&symbols.ByRef != 0
+}
+
+func (d declared) param(i int, name string) (codex.Param, bool) {
 	n := d.member.NumParams()
 	if name != token.TextNone {
 		for j := range n {
 			if p := d.member.Param(j); p.Name() == name {
-				return p.Flags()&symbols.ByRef != 0
+				return p, true
 			}
 		}
-		return false
+		return codex.Param{}, false
 	}
 	switch {
 	case i < n:
-		return d.member.Param(i).Flags()&symbols.ByRef != 0
+		return d.member.Param(i), true
 	case n > 0:
-		flags := d.member.Param(n - 1).Flags()
-		return flags&symbols.Variadic != 0 && flags&symbols.ByRef != 0
+		if p := d.member.Param(n - 1); p.Flags()&symbols.Variadic != 0 {
+			return p, true
+		}
 	}
-	return false
+	return codex.Param{}, false
+}
+
+func (a *Analyzer) readsReference(d declared, i int, name string) bool {
+	if !d.ok || !a.cb.Builtin(d.member.File()) {
+		return false
+	}
+	p, ok := d.param(i, name)
+	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil()
 }
 
 func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument {
@@ -127,6 +141,9 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		}
 		v, isVariable := ast.As[ast.Variable](arg.Value())
 		switch {
+		case isVariable && a.readsReference(d, i, at.name):
+			at.variable = ast.VariableName(a.src.Text, v)
+			at.typ = a.expr(arg.Value(), s)
 		case isVariable && d.byRef(i, at.name):
 			at.variable = ast.VariableName(a.src.Text, v)
 			at.typ = a.reference(v, at.variable, s)

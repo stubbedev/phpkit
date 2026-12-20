@@ -86,6 +86,7 @@ paramtags.php:26:5 unknown-param-tag @param references $width, which is not a pa
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
+purity.php:26:10 undefined-variable variable $list is not defined
 requirements.php:39:1 missing-required-ancestor interface App\Requirements\Stored requires the implementing class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to implement App\Requirements\HasName, but it does not
