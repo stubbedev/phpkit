@@ -63,7 +63,9 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 			kind = types.MixedTruthy
 		}
 		a.refine(cond, s, refinement{to: a.arena.Mixed(kind), exact: true})
-		if v, ok := ast.As[ast.Variable](cond); ok {
+		if key, ok := a.pathOf(cond); ok {
+			s.when(key, truthy)
+		} else if v, ok := ast.As[ast.Variable](cond); ok {
 			s.when(ast.VariableName(a.src.Text, v), truthy)
 		}
 	}

@@ -83,6 +83,7 @@ func (s *scope) set(name string, t types.Type) {
 
 func (s *scope) setPath(key string, t types.Type) {
 	s.forget(key)
+	s.unlink(key)
 	s.put(variable{name: key, typ: t, path: true})
 }
 
@@ -127,6 +128,31 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 		}
 		if other, ok := otherwise.get(v.name); !ok || other.maybe {
 			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, truthy: truthy})
+		}
+	}
+	return facts
+}
+
+func correlate(facts []fact, own, other *scope) []fact {
+	for _, v := range own.vars {
+		if v.path || v.maybe {
+			continue
+		}
+		if o, ok := other.get(v.name); ok && !o.maybe {
+			continue
+		}
+		for _, subject := range own.vars {
+			if subject.maybe || subject.name == v.name {
+				continue
+			}
+			o, ok := other.get(subject.name)
+			if !ok || o.maybe {
+				continue
+			}
+			mine, theirs := types.Truthiness(subject.typ), types.Truthiness(o.typ)
+			if mine != types.MaybeTruthy && theirs != types.MaybeTruthy && mine != theirs {
+				facts = append(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy})
+			}
 		}
 	}
 	return facts
@@ -188,6 +214,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	if len(dst.facts) > 0 {
 		dst.facts = slices.DeleteFunc(dst.facts, func(f fact) bool { return !slices.Contains(src.facts, f) })
 	}
+	dst.facts = correlate(correlate(dst.facts, dst, src), src, dst)
 	kept := dst.vars[:0]
 	for _, v := range dst.vars {
 		other, ok := src.get(v.name)

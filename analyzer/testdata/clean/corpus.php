@@ -352,3 +352,30 @@ function compiledRoute(Routes $routes, ?Route $route, string $name): string
     }
     return $route->compile();
 }
+
+function timed(callable $callback): mixed
+{
+    $exception = null;
+    try {
+        $result = $callback();
+    } catch (\Throwable $caught) {
+        $exception = $caught;
+    }
+    if ($exception) {
+        throw $exception;
+    }
+    return $result;
+}
+
+class HostMatcher
+{
+    public bool $matchHost = false;
+
+    public function matched(string $host, string $path): string
+    {
+        if ($this->matchHost) {
+            $lowered = strtolower($host);
+        }
+        return $this->matchHost ? $lowered . '.' . $path : $path;
+    }
+}

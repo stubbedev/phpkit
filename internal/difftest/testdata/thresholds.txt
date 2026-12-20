@@ -1,6 +1,6 @@
 precision invalid-docblock 0.000
 precision undefined-variable 0.000
-precision possibly-undefined-variable 0.166
+precision possibly-undefined-variable 0.333
 precision non-existent-class 0.973
 precision non-existent-function 0.000
 precision non-existent-method 0.918
@@ -14,7 +14,7 @@ precision possibly-invalid-argument 0.905
 precision invalid-return-statement 0.837
 precision possibly-invalid-return-statement 0.925
 precision null-method-call 0.000
-precision possibly-null-method-call 0.864
+precision possibly-null-method-call 0.969
 precision null-property-access 0.000
 precision possibly-null-property-access 0.500
 precision invalid-method-call 0.000
@@ -43,13 +43,13 @@ precision invalid-named-argument 0.000
 precision undefined-array-index 0.000
 precision possibly-undefined-array-index 0.000
 precision invalid-array-access 0.789
-precision invalid-operand 0.142
+precision invalid-operand 0.333
 precision array-to-string-conversion 0.800
 precision invalid-yield 0.000
 precision mismatching-docblock-param-type 0.000
 precision mismatching-docblock-return-type 0.000
 precision missing-template-parameter 0.980
-precision all 0.917
+precision all 0.927
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000
