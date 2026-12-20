@@ -59,14 +59,28 @@ func (r *resolver) application(declared types.Type) types.Type {
 		if atom.Kind() != types.KindNamed {
 			continue
 		}
-		if k, ok := r.cb.Class(atom.Class()); ok && k.Extends(classApplication) && k.Decl().Flags()&symbols.Abstract == 0 {
+		k, ok := r.cb.Class(atom.Class())
+		switch {
+		case !ok || !k.Extends(classApplication):
+		case k.Decl().Flags()&symbols.Abstract == 0:
 			atoms = append(atoms, r.arena.Import(atom))
+		default:
+			atoms = r.appendConcreteApplications(atoms, k)
 		}
 	}
 	if len(atoms) == 0 {
 		return types.Type{}
 	}
 	return r.arena.Union(atoms...)
+}
+
+func (r *resolver) appendConcreteApplications(atoms []types.Type, abstract codex.Class) []types.Type {
+	for _, class := range applicationClasses {
+		if k, ok := r.cb.Class(class); ok && k.Decl().Flags()&symbols.Abstract == 0 && k.Extends(abstract.Name()) {
+			atoms = append(atoms, r.arena.Named(k.Name(), types.Exact))
+		}
+	}
+	return atoms
 }
 
 func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

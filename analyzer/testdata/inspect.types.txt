@@ -1407,6 +1407,24 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 128:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
 128:5 scope $f: float, $positive: positive-float, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: non-negative-float, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: non-negative-float, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: non-negative-float, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NaN, $intByFloat: float<0.5, 5.0>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+23:9 $value => mixed
+23:9 $value instanceof Wrapped => bool
+24:9 scope $value: Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool
+23:36 scope $value: Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool
+23:5 scope $value: mixed, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool
+26:15 $pick => bool
+26:23 $value => mixed~Inspect\HierarchyUnion\Wrapped
+26:32 $gadget => Inspect\HierarchyUnion\Gadget
+26:15 $pick ? $value : $gadget => mixed~Inspect\HierarchyUnion\Wrapped
+26:5 $either = $pick ? $value : $gadget => mixed~Inspect\HierarchyUnion\Wrapped
+26:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool
+27:15 $pick => bool
+27:23 $base => Inspect\HierarchyUnion\Base
+27:31 $derived => Inspect\HierarchyUnion\Derived
+27:15 $pick ? $base : $derived => Inspect\HierarchyUnion\Base
+27:5 $family = $pick ? $base : $derived => Inspect\HierarchyUnion\Base
+27:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool, $either: mixed~Inspect\HierarchyUnion\Wrapped
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
 13:25 'on' => 'on'

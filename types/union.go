@@ -32,6 +32,12 @@ func (a *Arena) normalizer() *Checker {
 	return a.norm
 }
 
+func (a *Arena) NormalizeAgainst(h Hierarchy) {
+	if a.norm == nil || a.norm.h != h {
+		a.norm = NewChecker(h)
+	}
+}
+
 func (a *Arena) Union(ts ...Type) Type { return a.union(ts, (*Arena).capLiterals) }
 
 func (a *Arena) Widen(ts ...Type) Type {

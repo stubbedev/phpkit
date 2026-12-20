@@ -133,6 +133,7 @@ const (
 
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	own := types.NewArena()
+	own.NormalizeAgainst(cb)
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
@@ -155,6 +156,7 @@ func (a *Analyzer) File(in Input) Result {
 }
 
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
+	dst.NormalizeAgainst(a.cb)
 	a.arena = dst
 	defer func() { a.arena = a.own }()
 	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes())}
