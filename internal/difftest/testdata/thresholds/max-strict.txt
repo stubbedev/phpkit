@@ -210,7 +210,7 @@ recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.000
 recall foreach.nonIterable 0.684
-recall callable.nonCallable 0.310
+recall callable.nonCallable 0.758
 recall throw.notThrowable 0.333
 recall unaryOp.invalid 0.111
 recall nullCoalesce.variable 0.000
@@ -251,4 +251,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.690
+recall all 0.691

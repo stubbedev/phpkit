@@ -190,7 +190,7 @@ recall PossiblyFalseIterator 0.846
 recall InvalidFunctionCall 0.000
 recall PossiblyInvalidFunctionCall 0.000
 recall PossiblyNullFunctionCall 0.333
-recall MixedFunctionCall 0.000
+recall MixedFunctionCall 0.545
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500

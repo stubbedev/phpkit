@@ -19,3 +19,8 @@ function invoked(mixed $callback): void
     }
     $callback();
 }
+
+function invokedMixed(mixed $callback): void
+{
+    $callback();
+}

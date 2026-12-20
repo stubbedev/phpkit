@@ -439,13 +439,13 @@ func (a *Analyzer) iterableAtom(atom types.Type) bool {
 var invocationCodes = codes(InvalidFunctionCall, PossiblyInvalidFunctionCall)
 
 func (a *Analyzer) invocable(t types.Type, at ast.Span) {
-	if isUnknown(t) || !a.reports(invocationCodes) {
+	if a.uncheckedMixed(t) || !a.reports(invocationCodes) {
 		return
 	}
 	t = a.toCheck(a.expand(t), func(atom types.Type) bool { return a.callability(atom) == types.AlwaysTruthy })
 	var yes, no, maybe int
 	for atom := range t.Atoms() {
-		if isUnknown(atom) || unboundTemplate(atom) {
+		if a.uncheckedMixed(atom) || unboundTemplate(atom) {
 			return
 		}
 		if atom.Kind() == types.KindNull && a.strict&StrictNulls == 0 || atom.Kind() == types.KindNever {

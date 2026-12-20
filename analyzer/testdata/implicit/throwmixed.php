@@ -6,3 +6,8 @@ function implicit($error): void
 {
     throw $error;
 }
+
+function invoked($callback): void
+{
+    $callback();
+}
