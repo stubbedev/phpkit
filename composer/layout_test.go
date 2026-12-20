@@ -32,6 +32,8 @@ const (
 	errLocateFailure    = "%s: %v, want %v"
 	errUnknownError     = "unknown error %q"
 	symlinkTree         = "symlink_tree.txt"
+	credentialCases     = "credentials.txt"
+	errCredentialLoaded = "%s / %s: %v"
 	symlinkLayoutCases  = "symlink_layouts.txt"
 	entryFile           = "file"
 	entryLink           = "link"
@@ -228,6 +230,23 @@ func TestSymlinkLayouts(t *testing.T) {
 		}
 		if layout.Dir != abs(c.fields[3]) || layout.Manifest != abs(c.fields[4]) || layout.Lock() != abs(c.fields[5]) || layout.VendorDir != abs(c.fields[6]) {
 			t.Errorf(errSymlinkLayout, name, layout.Dir, layout.Manifest, layout.Lock(), layout.VendorDir)
+		}
+	}
+}
+
+func TestCredentials(t *testing.T) {
+	for _, c := range casefile.Fixed(t, credentialCases, 3) {
+		fsys := fstest.MapFS{composer.ManifestFile: file(emptyJSON), path.Join(isolatedHome, composer.AuthFile): file(c[1])}
+		if c[2] != token.TextNone {
+			fsys[composer.AuthFile] = file(c[2])
+		}
+		h := host(fsys, nil)
+		if c[0] != token.TextNone {
+			checkLocateError(t, c[1]+c[2], locateError(t, c[0]), h)
+			continue
+		}
+		if _, err := composer.Load(h, projectDir); err != nil {
+			t.Errorf(errCredentialLoaded, c[1], c[2], err)
 		}
 	}
 }

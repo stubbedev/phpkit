@@ -151,19 +151,17 @@ var (
 )
 
 var (
-	arrayMergedSettings = []string{
-		keyBitbucketOAuth, keyGithubOAuth, keyGitlabOAuth, keyGitlabToken, keyHTTPBasic, keyBearer, keyCustomHeaders,
-		keyClientCertificate, keyForgejoToken, keyGitlabDomains, keyGithubDomains, keyAudit,
+	credentialSettings = []string{
+		keyBitbucketOAuth, keyGithubOAuth, keyGitlabOAuth, keyGitlabToken, keyForgejoToken, keyHTTPBasic, keyBearer,
+		keyCustomHeaders, keyClientCertificate,
 	}
+	arrayMergedSettings  = slices.Concat(credentialSettings, []string{keyGitlabDomains, keyGithubDomains, keyAudit})
 	binCompatValues      = []string{binCompatAuto, binCompatFull, binCompatProxy, binCompatSymlink}
 	discardChangesValues = []string{discardStash, envTrue, phpFalse, phpTrue, phpZero}
 	boolEnvValues        = []string{phpZero, phpTrue, phpFalse, envTrue, envOff, envOn}
 	boolEnvTrue          = []string{phpTrue, envTrue, envOn}
 	htaccessProtected    = []string{keyHome, keyCacheDir, keyDataDir}
-	authSettings         = []string{
-		keyBitbucketOAuth, keyGithubOAuth, keyGitlabOAuth, keyGitlabToken, keyHTTPBasic, keyBearer, keyCustomHeaders,
-		keyClientCertificate, keyForgejoToken, keyGithubDomains, keyGitlabDomains, keyForgejoDomains,
-	}
+	authSettings         = slices.Concat(credentialSettings, []string{keyGithubDomains, keyGitlabDomains, keyForgejoDomains})
 )
 
 type config map[string]any
@@ -216,6 +214,13 @@ func (c config) merged(key string, v any, raw json.RawMessage) (any, error) {
 		if !array || key == keyAudit && !auditIgnoreMerges(raw) {
 			return nil, fmt.Errorf(errSettingMerge, key, ErrSetting)
 		}
+		if slices.Contains(credentialSettings, key) {
+			merged, err := mergeCredentials(old, raw)
+			if err != nil {
+				return nil, fmt.Errorf(errSettingValue, key, err)
+			}
+			return merged, nil
+		}
 	case key == keyPreferredInstall && old != nil && (array || oldArray):
 		if !stringOrArray(v) || !stringOrArray(old) {
 			return nil, fmt.Errorf(errSettingMerge, key, ErrSetting)
@@ -225,7 +230,7 @@ func (c config) merged(key string, v any, raw json.RawMessage) (any, error) {
 		}
 	case key == keyPolicy:
 		if v == true || array {
-			return phpArray(0), nil
+			return phpCount(0), nil
 		}
 		if v != false {
 			return old, nil
@@ -257,6 +262,9 @@ func stringOrArray(v any) bool {
 }
 
 func (l *locator) evaluateComposer() error {
+	if err := l.loadCredentials(); err != nil {
+		return err
+	}
 	if err := requireSetting[int64](l, keyProcessTimeout); err != nil {
 		return err
 	}

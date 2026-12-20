@@ -12,6 +12,7 @@ const (
 	RealFile         = realFile
 	InstalledFile    = installedFile
 	GlobalConfigFile = globalConfigFile
+	AuthFile         = authFile
 	ManifestEnv      = manifestEnv
 	EnvAssign        = envAssign
 )

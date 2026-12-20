@@ -12,6 +12,7 @@ var (
 	ErrConfigSource = errors.New(msgConfigSource)
 	errNotGenerated = errors.New(msgNotGenerated)
 	errNotPHPArray  = errors.New(msgNotPHPArray)
+	errMissingField = errors.New(msgMissingField)
 )
 
 const (
@@ -24,6 +25,7 @@ const (
 	msgSchema       = "a composer.json that does not match Composer's JSON schema"
 	msgConfigSource = "a config file Composer cannot merge"
 	msgNotPHPArray  = "not a JSON object or array"
+	msgMissingField = "no such field"
 )
 
 const (
@@ -50,4 +52,6 @@ const (
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"
 	errResolving       = "resolving %s: %w"
+	errAuthEntry       = "config setting %s holds %s for %s, which Composer cannot load as credentials: %w"
+	errAuthDomains     = "config setting %s is not an array, which Composer needs to load %s: %w"
 )

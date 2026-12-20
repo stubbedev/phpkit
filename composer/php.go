@@ -34,7 +34,11 @@ const (
 
 var phpNumeric = regexp.MustCompile(phpNumericPattern)
 
-type phpArray int
+type phpArray interface{ size() int }
+
+type phpCount int
+
+func (n phpCount) size() int { return int(n) }
 
 func decodePHP(raw json.RawMessage) (any, error) {
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -50,9 +54,9 @@ func decodePHP(raw json.RawMessage) (any, error) {
 		}
 		return parseFloat(v.String())
 	case []any:
-		return phpArray(len(v)), nil
+		return phpCount(len(v)), nil
 	case map[string]any:
-		return phpArray(len(v)), nil
+		return phpCount(len(v)), nil
 	}
 	return v, nil
 }
@@ -136,7 +140,7 @@ func phpBool(v any) bool {
 	case float64:
 		return v != 0
 	case phpArray:
-		return v > 0
+		return v.size() > 0
 	}
 	return false
 }
@@ -159,7 +163,7 @@ func phpInt(v any) (int64, bool) {
 		}
 		return int64(v), true
 	case phpArray:
-		if v > 0 {
+		if v.size() > 0 {
 			return 1, true
 		}
 	}
