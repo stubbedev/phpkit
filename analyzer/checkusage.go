@@ -92,7 +92,7 @@ func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument)
 	a.report(named(UnusedPureResult, e.Span(), k.Name()))
 }
 
-func (a *Analyzer) receiverMethods(object types.Type, name string) (nullable, resolved bool) {
+func (a *Analyzer) receiverMethods(kind CallKind, object types.Type, name string) (nullable, resolved bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
@@ -113,7 +113,7 @@ func (a *Analyzer) receiverMethods(object types.Type, name string) (nullable, re
 		if !ok {
 			return nullable, false
 		}
-		a.targetBuf = append(a.targetBuf, declared{member: look.Member(), look: look, class: k, receiver: atom, name: name, kind: MethodCall, ok: true})
+		a.targetBuf = append(a.targetBuf, declared{member: look.Member(), look: look, class: k, receiver: atom, name: name, kind: kind, ok: true})
 	}
 	return nullable, len(a.targetBuf) > found
 }

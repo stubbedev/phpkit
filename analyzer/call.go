@@ -1787,7 +1787,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	defer a.dropArguments(args)
 	mark := len(a.targetBuf)
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()
-	nullable, resolved := a.receiverMethods(object, name)
+	nullable, resolved := a.receiverMethods(MethodCall, object, name)
 	methods := a.targetBuf[mark:]
 	if !resolved || nullable && !m.Nullsafe() {
 		methods = nil
@@ -2194,7 +2194,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	target, ok := a.class(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
 	if named && target.receiver.NumAtoms() > 1 {
-		return a.staticCallOnObjects(c, target.receiver, name, s)
+		return a.staticCallOnObjects(c, target, name, s)
 	}
 	if !ok || !named {
 		if named && !target.source.IsNil() && isUnknown(target.source) && !a.uncheckedMixed(target.source) {
@@ -2240,12 +2240,24 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	return t
 }
 
-func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, objects types.Type, name string, s *scope) types.Type {
+func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, name string, s *scope) types.Type {
+	objects := target.receiver
 	d := a.methodDeclared(StaticCall, objects, name, c.Span())
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
 	a.calledThrows(c.Expr(), d, args)
 	defer a.dropArguments(args)
+	mark := len(a.targetBuf)
+	defer func() { a.targetBuf = a.targetBuf[:mark] }()
+	nullable, resolved := a.receiverMethods(StaticCall, objects, name)
+	methods := a.targetBuf[mark:]
+	if !resolved || nullable {
+		methods = nil
+	}
+	a.collectCall(c.Expr(), methods, args)
+	if len(methods) > 0 && !target.classString && a.purePerReceiver(methods, args) {
+		a.unusedResult(c.Expr(), d, args)
+	}
 	if c.Args().RestPlaceholder() {
 		return a.firstClass()
 	}
