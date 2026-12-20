@@ -394,6 +394,11 @@ func nonZero(atom types.Type) bool {
 	return false
 }
 
+type catchClause struct {
+	past, caught     []types.Type
+	thrown, fallback bool
+}
+
 func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 	if a.fn.trait != (codex.Class{}) || !a.reports(deadCatchCodes) {
 		return
@@ -401,24 +406,30 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	throwable := a.arena.Named(token.TextThrowable, types.Exact)
+	open := a.flow.anything || anyOpen(points)
 	for _, c := range t.Catches().All() {
 		clause := len(a.typeBuf)
-		past := a.typeBuf[mark:clause]
 		for _, name := range c.Types().All() {
-			r, ok := codex.ClassNamed(name, a.src)
-			if !ok {
+			if r, ok := codex.ClassNamed(name, a.src); ok {
+				a.typeBuf = append(a.typeBuf, a.arena.Named(r.Name, types.Exact))
+			}
+		}
+		cl := catchClause{past: a.typeBuf[mark:clause], caught: a.typeBuf[clause:]}
+		cl.thrown = !a.declares(cl.past, throwable) && (a.flow.anything || a.remain(cl.past, points))
+		cl.fallback = a.declares(cl.caught, throwable) && !cl.thrown && open
+		i := 0
+		for _, name := range c.Types().All() {
+			if _, ok := codex.ClassNamed(name, a.src); !ok {
 				continue
 			}
-			caught := a.arena.Named(r.Name, types.Exact)
-			a.typeBuf = append(a.typeBuf, caught)
-			catchesAll := a.check.Contains(caught, throwable)
+			caught := cl.caught[i]
+			i++
 			switch {
-			case a.declares(past, caught):
-				if !catchesAll || !a.flow.anything && !anyOpen(points) {
-					a.report(named(AlreadyCaught, name.Span(), r.Name))
-				}
-			case !a.flow.anything && !a.caughtFrom(caught, catchesAll, past, points):
-				a.report(named(DeadCatch, name.Span(), r.Name))
+			case a.caughtIn(caught, cl, points, throwable):
+			case a.declares(cl.past, caught):
+				a.report(named(AlreadyCaught, name.Span(), caught.Class()))
+			default:
+				a.report(named(DeadCatch, name.Span(), caught.Class()))
 			}
 		}
 	}
@@ -428,17 +439,20 @@ func anyOpen(points []throwPoint) bool {
 	return slices.ContainsFunc(points, throwPoint.open)
 }
 
-func (a *Analyzer) caughtFrom(caught types.Type, throwable bool, past []types.Type, points []throwPoint) bool {
-	for _, p := range points {
-		remaining := !a.declares(past, p.typ)
-		switch {
-		case throwable && (remaining || p.open()):
-			return true
-		case remaining && a.overlaps(caught, p):
-			return true
-		}
+func (a *Analyzer) remain(past []types.Type, points []throwPoint) bool {
+	return slices.ContainsFunc(points, func(p throwPoint) bool { return p.open() || !a.declares(past, p.typ) })
+}
+
+func (a *Analyzer) caughtIn(caught types.Type, cl catchClause, points []throwPoint, throwable types.Type) bool {
+	switch {
+	case a.check.Contains(caught, throwable):
+		return cl.thrown || cl.fallback
+	case a.declares(cl.caught, throwable):
+		return cl.fallback
+	case a.declares(cl.past, caught):
+		return false
 	}
-	return false
+	return a.flow.anything || slices.ContainsFunc(points, func(p throwPoint) bool { return !a.declares(cl.past, p.typ) && a.overlaps(caught, p) })
 }
 
 func (a *Analyzer) overlaps(t types.Type, p throwPoint) bool {
