@@ -88,6 +88,7 @@ precision incomplete-type-arguments 1.000
 precision dead-catch 1.000
 precision too-wide-throws-type 1.000
 precision invalid-throws-tag 1.000
+precision already-caught 1.000
 precision all 0.998
 recall variable.undefined 0.600
 recall class.notFound 0.914
@@ -226,7 +227,8 @@ recall trait.unused 0.833
 recall return.unusedType 0.000
 recall nullsafe.neverNull 0.500
 recall generics.lessTypes 0.875
-recall catch.neverThrown 0.000
+recall catch.neverThrown 0.500
+recall catch.alreadyCaught 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.897
+recall all 0.899

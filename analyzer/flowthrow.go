@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -33,8 +34,8 @@ type throwFrame struct {
 }
 
 var (
-	throwPointCodes = codes(DeadCatch, TooWideThrowsType)
-	deadCatchCodes  = codes(DeadCatch)
+	throwPointCodes = codes(DeadCatch, AlreadyCaught, TooWideThrowsType)
+	deadCatchCodes  = codes(DeadCatch, AlreadyCaught)
 	tooWideCodes    = codes(TooWideThrowsType)
 	throwsTagCodes  = codes(InvalidThrowsTag)
 )
@@ -312,7 +313,7 @@ func nonZero(atom types.Type) bool {
 }
 
 func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
-	if a.flow.anything || a.fn.trait != (codex.Class{}) || !a.reports(deadCatchCodes) {
+	if a.fn.trait != (codex.Class{}) || !a.reports(deadCatchCodes) {
 		return
 	}
 	mark := len(a.typeBuf)
@@ -328,11 +329,21 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
 			}
 			caught := a.arena.Named(r.Name, types.Exact)
 			a.typeBuf = append(a.typeBuf, caught)
-			if !a.declares(past, caught) && !a.caughtFrom(caught, a.check.Contains(caught, throwable), past, points) {
+			catchesAll := a.check.Contains(caught, throwable)
+			switch {
+			case a.declares(past, caught):
+				if !catchesAll || !a.flow.anything && !anyTagged(points) {
+					a.report(named(AlreadyCaught, name.Span(), r.Name))
+				}
+			case !a.flow.anything && !a.caughtFrom(caught, catchesAll, past, points):
 				a.report(named(DeadCatch, name.Span(), r.Name))
 			}
 		}
 	}
+}
+
+func anyTagged(points []throwPoint) bool {
+	return slices.ContainsFunc(points, func(p throwPoint) bool { return p.tagged })
 }
 
 func (a *Analyzer) caughtFrom(caught types.Type, throwable bool, past []types.Type, points []throwPoint) bool {

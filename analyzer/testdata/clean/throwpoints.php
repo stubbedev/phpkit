@@ -165,3 +165,30 @@ function element(\DOMDocument $document, string $name): ?\DOMElement
         return null;
     }
 }
+
+function work(): void
+{
+}
+
+/** @throws \RuntimeException */
+function risky(): void
+{
+    throw new \RuntimeException('risky');
+}
+
+function sameClause(): void
+{
+    try {
+        work();
+    } catch (\Exception | \RuntimeException $e) {
+    }
+}
+
+function declaredTwice(): void
+{
+    try {
+        risky();
+    } catch (\Throwable $e) {
+    } catch (\Throwable $e) {
+    }
+}

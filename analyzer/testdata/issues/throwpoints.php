@@ -219,3 +219,25 @@ function today(): ?\DateTimeImmutable
         return null;
     }
 }
+
+function work(): void
+{
+}
+
+function caughtTwice(): void
+{
+    try {
+        work();
+    } catch (\Exception $e) {
+    } catch (\RuntimeException $e) {
+    }
+}
+
+function throwableTwice(): void
+{
+    try {
+        throw new \LogicException('logic');
+    } catch (\Throwable $e) {
+    } catch (\LogicException | \Throwable $e) {
+    }
+}

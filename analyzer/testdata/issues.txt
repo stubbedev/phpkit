@@ -212,6 +212,9 @@ throwpoints.php:178:1 too-wide-throws-type App\ThrowPoints\encoded never throws 
 throwpoints.php:200:14 dead-catch ReflectionException is caught, but the try block never throws it
 throwpoints.php:209:14 dead-catch ReflectionException is caught, but the try block never throws it
 throwpoints.php:218:14 dead-catch Exception is caught, but the try block never throws it
+throwpoints.php:232:14 already-caught RuntimeException is already caught by an earlier catch, so this one never runs
+throwpoints.php:241:14 already-caught LogicException is already caught by an earlier catch, so this one never runs
+throwpoints.php:241:32 already-caught Throwable is already caught by an earlier catch, so this one never runs
 unknown.php:7:5 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist

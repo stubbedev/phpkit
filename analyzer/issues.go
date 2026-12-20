@@ -113,6 +113,7 @@ const (
 	TooWideThrowsType
 	InvalidThrowsTag
 	TemplateArgumentBelowLowerBound
+	AlreadyCaught
 	numCodes
 )
 
@@ -217,6 +218,7 @@ const (
 	codeTooWideThrowsType                      = "too-wide-throws-type"
 	codeInvalidThrowsTag                       = "invalid-throws-tag"
 	codeTemplateArgumentBelowLowerBound        = "template-argument-below-lower-bound"
+	codeAlreadyCaught                          = "already-caught"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -315,6 +317,7 @@ const (
 	psalmDeadCatch                              = ""
 	psalmTooWideThrowsType                      = ""
 	psalmInvalidThrowsTag                       = "InvalidThrow"
+	psalmAlreadyCaught                          = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -412,6 +415,7 @@ const (
 	msgDeadCatch                     = "%s is caught, but the try block never throws it"
 	msgTooWideThrowsType             = "%s never throws %s, so it can be removed from the @throws tag"
 	msgInvalidThrowsTag              = "@throws of %s is %s, which is not Throwable"
+	msgAlreadyCaught                 = "%s is already caught by an earlier catch, so this one never runs"
 	msgTemplateArgumentBelowLower    = "type %s in %s does not include the lower bound %s of template type %s of %s"
 )
 
@@ -538,6 +542,7 @@ var codeTable = [MaxCodes]codeInfo{
 	TooWideThrowsType:                      {codeTooWideThrowsType, psalmTooWideThrowsType, 4, shapeFormatted, msgTooWideThrowsType},
 	InvalidThrowsTag:                       {codeInvalidThrowsTag, psalmInvalidThrowsTag, 2, shapeNameType, msgInvalidThrowsTag},
 	TemplateArgumentBelowLowerBound:        {codeTemplateArgumentBelowLowerBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentBelowLower},
+	AlreadyCaught:                          {codeAlreadyCaught, psalmAlreadyCaught, 4, shapeName, msgAlreadyCaught},
 }
 
 const (
