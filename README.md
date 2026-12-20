@@ -307,6 +307,8 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   `COMPOSER_VENDOR_DIR` and the global config as Composer does.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
+- `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
+  as Composer does.
 - `Candidates` does not touch the disk; the first that exists is the file.
 - Rules added with `AddPSR4` or `AddClassMap` change the index as `Set` does.
 

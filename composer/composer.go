@@ -90,6 +90,7 @@ func Load(host Host, dir string) (*Autoload, error) {
 }
 
 func (a *Autoload) Source() Source         { return a.source }
+func (a *Autoload) Layout() Layout         { return a.layout }
 func (a *Autoload) Dir() string            { return a.layout.Dir }
 func (a *Autoload) VendorDir() string      { return a.layout.VendorDir }
 func (a *Autoload) Authoritative() bool    { return a.authoritative }

@@ -239,23 +239,33 @@ func source(t *testing.T, name string) composer.Source {
 	return 0
 }
 
+type envCase struct {
+	fields []string
+	env    map[string]string
+}
+
+func envCases(t *testing.T, cases string, fields int) []envCase {
+	t.Helper()
+	var out []envCase
+	for _, c := range casefile.Read(t, cases) {
+		if len(c) < fields || (len(c)-fields)%2 != 0 {
+			t.Fatalf(errLocationShape, cases, c, len(c), fields)
+		}
+		env := make(map[string]string, (len(c)-fields)/2)
+		for i := fields; i < len(c); i += 2 {
+			env[c[i]] = c[i+1]
+		}
+		out = append(out, envCase{c[:fields], env})
+	}
+	return out
+}
+
 func locations(t *testing.T, cases string, fixtureFields int, build func(args []string) fstest.MapFS) []location {
 	t.Helper()
 	var out []location
-	for _, c := range casefile.Read(t, cases) {
-		want := 1 + fixtureFields + 3
-		if len(c) < want || (len(c)-want)%2 != 0 {
-			t.Fatalf(errLocationShape, cases, c, len(c), want)
-		}
-		rest := c[1+fixtureFields:]
-		var env map[string]string
-		for i := 3; i < len(rest); i += 2 {
-			if env == nil {
-				env = map[string]string{}
-			}
-			env[rest[i]] = rest[i+1]
-		}
-		out = append(out, location{c[0], build(c[1 : 1+fixtureFields]), env, rest[0], source(t, rest[1]), rest[2]})
+	for _, c := range envCases(t, cases, 1+fixtureFields+3) {
+		want := c.fields[1+fixtureFields:]
+		out = append(out, location{c.fields[0], build(c.fields[1 : 1+fixtureFields]), c.env, want[0], source(t, want[1]), want[2]})
 	}
 	return out
 }
@@ -274,8 +284,8 @@ func checkLocations(t *testing.T, cases []location) {
 			t.Errorf(errLocation, c.name, a.VendorDir(), a.Source(), first)
 		}
 		layout, err := composer.Locate(host(c.fsys, c.env), projectDir)
-		if want := (composer.Layout{Dir: a.Dir(), VendorDir: a.VendorDir()}); err != nil || layout != want {
-			t.Errorf(errLocate, c.name, layout, err, want)
+		if err != nil || layout != a.Layout() {
+			t.Errorf(errLocate, c.name, layout, err, a.Layout())
 		}
 	}
 }

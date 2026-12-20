@@ -18,6 +18,8 @@ const (
 	userHomeEnv         = "HOME"
 	globalConfig        = "config.json"
 	defaultManifest     = "composer.json"
+	manifestExtension   = ".json"
+	lockExtension       = ".lock"
 	defaultVendorDir    = "vendor"
 	homePlaceholder     = "{$home}"
 	userHome            = "~"
@@ -29,6 +31,14 @@ var envReference = regexp.MustCompile(envReferencePattern)
 type Layout struct {
 	Dir       string
 	VendorDir string
+	Manifest  string
+}
+
+func (l Layout) Lock() string {
+	if base, ok := strings.CutSuffix(l.Manifest, manifestExtension); ok {
+		return base + lockExtension
+	}
+	return l.Manifest + lockExtension
 }
 
 func Locate(host Host, dir string) (Layout, error) {
@@ -54,7 +64,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, m, err
 	}
-	return Layout{Dir: root, VendorDir: l.setting(vendor, root)}, m, nil
+	return Layout{Dir: root, VendorDir: l.setting(vendor, root), Manifest: name}, m, nil
 }
 
 type locator struct {

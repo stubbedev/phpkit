@@ -1,0 +1,12 @@
+# Name, path of the manifest, manifest and lock file Locate reports, then environment variables and values.
+default composer.json composer.json composer.lock
+"relative env" sub/app.json sub/app.json sub/app.lock COMPOSER sub/app.json
+"env reference" /elsewhere/app.json /elsewhere/app.json /elsewhere/app.lock COMPOSER $APP/app.json APP /elsewhere
+"percent reference" /elsewhere/app.json /elsewhere/app.json /elsewhere/app.lock COMPOSER %APP%/app.json APP /elsewhere
+"home" /home/u/app.json /home/u/app.json /home/u/app.lock COMPOSER ~/app.json HOME /home/u
+"other dir" ../other/composer.json ../other/composer.json ../other/composer.lock COMPOSER ../other/composer.json
+"absolute other dir" /other/composer.json /other/composer.json /other/composer.lock COMPOSER /other/composer.json
+"no extension" manifest manifest manifest.lock COMPOSER manifest
+"upper case extension" app.JSON app.JSON app.JSON.lock COMPOSER app.JSON
+"json not last" app.json.dist app.json.dist app.json.dist.lock COMPOSER app.json.dist
+"only extension" .json .json .lock COMPOSER .json
