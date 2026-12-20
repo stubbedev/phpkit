@@ -72,6 +72,10 @@ const (
 	splitLengthAt                  = 1
 	assertDescriptionAt            = 1
 	unserializeOptionsAt           = 1
+	rangeStepAt                    = 2
+	rangeDefaultStep               = 1
+	rangePreciseLimit              = 1 << 53
+	rangeSizeLimit                 = 0x2000000
 	optionAllowedClasses           = "allowed_classes"
 	optionMaxDepth                 = "max_depth"
 	classNameHighByte              = 0x80
@@ -377,10 +381,54 @@ func minMaxThrows(c thrownCall) types.Type {
 }
 
 func rangeThrows(c thrownCall) types.Type {
-	if !c.since(token.PHP80) {
+	switch {
+	case !c.since(token.PHP80):
 		return types.Type{}
+	case c.spread() || len(c.args) < 2:
+		return c.declared
 	}
-	return c.declared
+	starts, okStarts := c.preciseInts(0)
+	ends, okEnds := c.preciseInts(1)
+	steps, okSteps := c.from.arena.IntLit(rangeDefaultStep), true
+	if len(c.args) > rangeStepAt {
+		steps, okSteps = c.preciseInts(rangeStepAt)
+	}
+	if !okStarts || !okEnds || !okSteps {
+		return c.declared
+	}
+	for start := range starts.Atoms() {
+		for end := range ends.Atoms() {
+			for step := range steps.Atoms() {
+				if !c.validRange(start.IntValue(), end.IntValue(), step.IntValue()) {
+					return c.declared
+				}
+			}
+		}
+	}
+	return types.Type{}
+}
+
+func (c thrownCall) preciseInts(i int) (types.Type, bool) {
+	t, ok := c.nativeLiteral(i)
+	return t, ok && c.from.allOf(t, func(atom types.Type) bool {
+		return atom.Kind() == types.KindIntLit && absInt(atom.IntValue()) <= rangePreciseLimit
+	})
+}
+
+func (c thrownCall) validRange(start, end, step int64) bool {
+	span := absInt(end - start)
+	switch {
+	case start == end, step == 0, span < absInt(step), span/absInt(step)+1 >= rangeSizeLimit:
+		return false
+	}
+	return !c.since(token.PHP83) || step > 0 || start > end
+}
+
+func absInt(n int64) int64 {
+	if n < 0 {
+		return -n
+	}
+	return n
 }
 
 func roundThrows(c thrownCall) types.Type {
