@@ -1399,6 +1399,8 @@ func (a *Analyzer) className(name ast.Name) (string, bool) {
 }
 
 func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
+	property := a.newProperty
+	a.newProperty = types.Type{}
 	if anonymous := n.Anonymous(); !anonymous.IsNil() {
 		return a.newAnonymous(n, anonymous, s)
 	}
@@ -1418,7 +1420,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	if late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
 		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
 	}
-	t := a.construct(n, k, late, s)
+	t := a.construct(n, k, late, property, s)
 	a.constructed(n, k)
 	return t
 }
@@ -1489,7 +1491,7 @@ func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) ty
 	if !slices.ContainsFunc(a.anonymous, func(c ast.ClassDecl) bool { return c.ID() == anonymous.ID() }) {
 		a.anonymous = append(a.anonymous, anonymous)
 	}
-	return a.construct(n, k, types.Exact, s)
+	return a.construct(n, k, types.Exact, types.Type{}, s)
 }
 
 func constructorArgs(n ast.New) ast.ArgList {
@@ -1499,7 +1501,7 @@ func constructorArgs(n ast.New) ast.ArgList {
 	return n.Args()
 }
 
-func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope) types.Type {
+func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property types.Type, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	object := a.instanceOf(k, late)
 	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
@@ -1521,6 +1523,12 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 	}
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && classKeyword(n.Class(), a.src.Text) {
 		return object
+	}
+	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
+	if !resolved && !property.IsNil() {
+		if t := a.check.Intersect(a.arena, property, object); t.Kind() != types.KindNever {
+			return t
+		}
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -1548,6 +1556,46 @@ func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object ty
 	a.memberUsed(k, ctor, at)
 	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object}, args, at)
 	return binds
+}
+
+func (a *Analyzer) targetPropertyType(target ast.Expr, s *scope) types.Type {
+	a.quiet++
+	defer func() { a.quiet-- }()
+	switch target.Kind() {
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](target)
+		name, ok := memberName(p.Name(), a.src.Text)
+		if !ok {
+			return types.Type{}
+		}
+		object := a.expr(p.Object(), s)
+		if object.Kind() != types.KindNamed {
+			return types.Type{}
+		}
+		return a.declaredProperty(object.Class(), object, name)
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](target)
+		target, ok := a.class(p.Class(), s)
+		k := target.class
+		v, isVariable := ast.As[ast.Variable](p.Name())
+		if !ok || target.dynamic || !isVariable {
+			return types.Type{}
+		}
+		return a.declaredProperty(k.Name(), a.arena.Named(k.Name(), types.Exact), ast.VariableName(a.src.Text, v))
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) declaredProperty(class string, receiver types.Type, name string) types.Type {
+	k, ok := a.classNamed(class)
+	if !ok {
+		return types.Type{}
+	}
+	look, ok := k.Property(name)
+	if !ok {
+		return types.Type{}
+	}
+	return a.propertyType(k, look, receiver)
 }
 
 func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCtor bool) bool {

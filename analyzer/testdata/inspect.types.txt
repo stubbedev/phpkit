@@ -2012,6 +2012,15 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 390:13 null => null
 390:5 $walk = null => null
 390:5 scope $values: list<int>, $walk: static-closure(list<int> $items, string $prefix): void
+403:9 $this => $this(Inspect\Language\Storage)
+403:9 $this->seen => SplObjectStorage<stdClass, int>|null
+403:23 new \SplObjectStorage() => SplObjectStorage
+403:9 $this->seen = new \SplObjectStorage() => SplObjectStorage
+403:9 scope $this: $this(Inspect\Language\Storage)
+404:9 self::$shared => SplObjectStorage<stdClass, string>
+404:25 new \SplObjectStorage() => SplObjectStorage
+404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage
+404:9 scope $this: $this(Inspect\Language\Storage)
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

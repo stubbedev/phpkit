@@ -389,3 +389,18 @@ function selfReferencing(array $values): void
     $walk($values, 'p');
     $walk = null;
 }
+
+final class Storage
+{
+    /** @var \SplObjectStorage<\stdClass, int>|null */
+    private ?\SplObjectStorage $seen = null;
+
+    /** @var \SplObjectStorage<\stdClass, string> */
+    private static \SplObjectStorage $shared;
+
+    public function fill(): void
+    {
+        $this->seen = new \SplObjectStorage();
+        self::$shared = new \SplObjectStorage();
+    }
+}

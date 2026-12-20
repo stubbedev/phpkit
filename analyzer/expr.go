@@ -260,6 +260,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if branched {
 			a.branchTarget = as.Target()
 		}
+		if as.Value().Kind() == ast.KindNew {
+			a.newProperty = a.targetPropertyType(as.Target(), s)
+		}
 		value := a.expr(as.Value(), s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
