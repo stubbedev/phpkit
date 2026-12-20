@@ -1088,10 +1088,20 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 163:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
 162:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
 162:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
+171:12 $options => array{flags?: int}
+171:21 'flags' => 'flags'
+171:12 $options['flags'] => int
+171:33 $options => array{flags?: int}
+171:42 'type' => 'type'
+171:53 0 => 0
+171:33 $options['type'] ?? 0 => 0
+171:12 $options['flags'] ?? $options['type'] ?? 0 => int
+171:5 scope $options: array{flags?: int}
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
+language.php:171:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

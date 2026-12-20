@@ -619,6 +619,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.silent = outer
 		a.coalesceChecked(left, l, s)
 		r := a.orMixed(a.expr(right, s))
+		if d, ok := ast.As[ast.ArrayDimFetch](left); ok && a.offsetPresence(d, s) == absent {
+			return r
+		}
 		if isUnknown(l) && !l.Explicit() {
 			return types.Type{}
 		}

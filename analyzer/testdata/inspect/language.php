@@ -164,3 +164,9 @@ final class DelayedJobs
         }
     }
 }
+
+/** @param array{flags?: int} $options */
+function legacyFlags(array $options): int
+{
+    return $options['flags'] ?? $options['type'] ?? 0;
+}
