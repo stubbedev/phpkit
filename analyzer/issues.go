@@ -86,6 +86,8 @@ const (
 	UnknownParamTag
 	InvalidIterator
 	PossiblyInvalidIterator
+	InvalidFunctionCall
+	PossiblyInvalidFunctionCall
 	numCodes
 )
 
@@ -163,6 +165,8 @@ const (
 	codeUnknownParamTag                        = "unknown-param-tag"
 	codeInvalidIterator                        = "invalid-iterator"
 	codePossiblyInvalidIterator                = "possibly-invalid-iterator"
+	codeInvalidFunctionCall                    = "invalid-function-call"
+	codePossiblyInvalidFunctionCall            = "possibly-invalid-function-call"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -235,6 +239,8 @@ const (
 	psalmUnknownParamTag                        = "InvalidDocblock"
 	psalmInvalidIterator                        = "InvalidIterator"
 	psalmPossiblyInvalidIterator                = "PossiblyInvalidIterator"
+	psalmInvalidFunctionCall                    = "InvalidFunctionCall"
+	psalmPossiblyInvalidFunctionCall            = "PossiblyInvalidFunctionCall"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -306,6 +312,8 @@ const (
 	msgUnknownParamTag               = "@param references $%s, which is not a parameter"
 	msgInvalidIterator               = "foreach over %s, which is not iterable"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
+	msgInvalidFunctionCall           = "invoking %s, which is not callable"
+	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
 )
 
 type shape uint8
@@ -404,6 +412,8 @@ var codeTable = [MaxCodes]codeInfo{
 	UnknownParamTag:                        {codeUnknownParamTag, psalmUnknownParamTag, 2, shapeName, msgUnknownParamTag},
 	InvalidIterator:                        {codeInvalidIterator, psalmInvalidIterator, 3, shapeName, msgInvalidIterator},
 	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeName, msgPossiblyInvalidIterator},
+	InvalidFunctionCall:                    {codeInvalidFunctionCall, psalmInvalidFunctionCall, 2, shapeName, msgInvalidFunctionCall},
+	PossiblyInvalidFunctionCall:            {codePossiblyInvalidFunctionCall, psalmPossiblyInvalidFunctionCall, 7, shapeName, msgPossiblyInvalidFunctionCall},
 }
 
 const (

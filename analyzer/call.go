@@ -625,6 +625,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
 		callable := a.expr(c.Callee(), s)
+		a.invocable(callable, c.Callee().Span())
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		t := a.callValue(callable, args, c.Span(), subject{value: callable})
 		a.dropArguments(args)

@@ -339,3 +339,78 @@ func (a *Analyzer) iterableAtom(atom types.Type) bool {
 	}
 	return a.iterable(atom)
 }
+
+var invocationCodes = codes(InvalidFunctionCall, PossiblyInvalidFunctionCall)
+
+func (a *Analyzer) invocable(t types.Type, at ast.Span) {
+	if isUnknown(t) || !a.reports(invocationCodes) {
+		return
+	}
+	t = a.toCheck(a.expand(t), func(atom types.Type) bool { return a.callability(atom) == types.AlwaysTruthy })
+	var yes, no, maybe int
+	for atom := range t.Atoms() {
+		if atom.Kind() == types.KindNull && a.strict&StrictNulls == 0 || isUnknown(atom) || atom.Kind() == types.KindNever || unboundTemplate(atom) {
+			continue
+		}
+		switch a.callability(atom) {
+		case types.AlwaysTruthy:
+			yes++
+		case types.AlwaysFalsy:
+			no++
+		default:
+			maybe++
+		}
+	}
+	switch {
+	case no > 0 && yes == 0 && maybe == 0:
+		a.report(named(InvalidFunctionCall, at, t.String()))
+	case (no > 0 || maybe > 0) && !a.inTrait():
+		a.report(named(PossiblyInvalidFunctionCall, at, t.String()))
+	}
+}
+
+func (a *Analyzer) callability(atom types.Type) types.Truth {
+	switch atom.Kind() {
+	case types.KindCallable:
+		return types.AlwaysTruthy
+	case types.KindNamed:
+		if a.unknownClass(atom) {
+			return types.MaybeTruthy
+		}
+		if strings.EqualFold(atom.Class(), token.TextClosure) || a.cb.Invokable(atom.Class()) {
+			return types.AlwaysTruthy
+		}
+		return types.AlwaysFalsy
+	case types.KindString:
+		if atom.StringFlags()&types.CallableString != 0 {
+			return types.AlwaysTruthy
+		}
+		return types.MaybeTruthy
+	case types.KindStringLit:
+		if a.callableName(atom) {
+			return types.AlwaysTruthy
+		}
+		return types.AlwaysFalsy
+	case types.KindShape:
+		if a.callableArray(atom) {
+			return types.AlwaysTruthy
+		}
+		return types.MaybeTruthy
+	case types.KindTemplate:
+		if isUnknown(atom.Bound()) {
+			return types.MaybeTruthy
+		}
+		return a.callability(atom.Bound())
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.callability(part) == types.AlwaysTruthy {
+				return types.AlwaysTruthy
+			}
+		}
+		return types.MaybeTruthy
+	case types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit, types.KindBool, types.KindTrue, types.KindFalse,
+		types.KindNull, types.KindVoid, types.KindEnumCase, types.KindResource:
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
