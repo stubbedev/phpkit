@@ -12,3 +12,4 @@ maybes.php:125:9 non-existent-method method App\Loose\Circle::radius() does not 
 maybes.php:127:16 non-existent-property property App\Loose\Circle::$radius does not exist
 maybes.php:142:14 array-to-string-conversion (string) converts App\Loose\Circle to a string
 maybes.php:149:9 invalid-return-statement App\Loose\Conversions::flag returns int, declared 8|16
+maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared App\Loose\Circle

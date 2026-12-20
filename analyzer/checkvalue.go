@@ -310,8 +310,13 @@ func (a *Analyzer) yieldPart(y ast.Yield, declared, given types.Type) {
 	if isUnknown(declared) || declared.Kind() == types.KindNever {
 		return
 	}
-	if a.accepts(declared, given) == acceptsAll {
+	switch a.accepts(declared, given) {
+	case acceptsAll:
 		return
+	case acceptsSome:
+		if a.strict&StrictMaybes == 0 {
+			return
+		}
 	}
 	a.report(Issue{Code: InvalidYield, Span: y.Span(), subject: a.fn.subject, types: [2]types.Type{given, declared}})
 }

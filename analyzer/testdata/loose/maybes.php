@@ -160,3 +160,14 @@ final class Conversions
         return $any;
     }
 }
+
+final class Yields
+{
+    /** @return iterable<int, Circle> */
+    public function circles(object $any, int|Circle $either, int $number): iterable
+    {
+        yield $any;
+        yield $either;
+        yield $number;
+    }
+}
