@@ -1460,7 +1460,11 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	if !ok || !isVariable {
 		return types.Type{}
 	}
-	t, _ := a.property(k, a.arena.Named(k.Name(), ref.Late), ast.VariableName(a.src.Text, v), p.Span())
+	late := ref.Late
+	if late == types.Exact && strings.EqualFold(p.Class().Span().Text(a.src.Text), token.TextSelf) {
+		late = types.Static
+	}
+	t, _ := a.property(k, a.arena.Named(k.Name(), late), ast.VariableName(a.src.Text, v), p.Span())
 	if key, ok := a.pathOf(p.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ

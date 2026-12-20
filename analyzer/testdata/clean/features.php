@@ -101,3 +101,18 @@ function firstClassOfValue(callable $measure): \Closure
 {
     return $measure(...);
 }
+
+class Registry
+{
+    /** @var static */
+    public static $current;
+
+    final public function __construct()
+    {
+    }
+
+    public static function current(): static
+    {
+        return self::$current;
+    }
+}
