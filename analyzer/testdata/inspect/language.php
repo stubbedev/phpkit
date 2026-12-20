@@ -46,3 +46,18 @@ final class Appending
         $collected = $this->names;
     }
 }
+
+final class Optional
+{
+    public function pattern(): ?string
+    {
+        return null;
+    }
+
+    public function used(): void
+    {
+        if ($this->pattern()) {
+            $pattern = $this->pattern();
+        }
+    }
+}

@@ -57,27 +57,34 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		operand := ast.Narrow[ast.Empty](cond).Operand()
 		a.define(operand, s)
 		a.narrow(operand, s, true)
-	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+	case ast.KindCall, ast.KindStaticCall:
 		if truthy {
 			a.nullsafeReached(cond, s)
 		}
 		a.narrowCall(cond, s, truthy)
+	case ast.KindMethodCall:
+		a.narrowCall(cond, s, truthy)
+		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindAssign:
 		a.narrow(ast.Narrow[ast.Assign](cond).Target(), s, truthy)
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		if truthy {
-			a.nullsafeReached(cond, s)
-		}
-		kind := types.MixedFalsy
-		if truthy {
-			kind = types.MixedTruthy
-		}
-		a.refine(cond, s, refinement{to: a.arena.Mixed(kind), exact: true})
-		if key, ok := a.pathOf(cond); ok {
-			s.when(key, truthy)
-		} else if v, ok := ast.As[ast.Variable](cond); ok {
-			s.when(ast.VariableName(a.src.Text, v), truthy)
-		}
+		a.narrowTruthiness(cond, s, truthy)
+	}
+}
+
+func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
+	if truthy {
+		a.nullsafeReached(cond, s)
+	}
+	kind := types.MixedFalsy
+	if truthy {
+		kind = types.MixedTruthy
+	}
+	a.refine(cond, s, refinement{to: a.arena.Mixed(kind), exact: true})
+	if key, ok := a.pathOf(cond); ok {
+		s.when(key, truthy)
+	} else if v, ok := ast.As[ast.Variable](cond); ok {
+		s.when(ast.VariableName(a.src.Text, v), truthy)
 	}
 }
 
