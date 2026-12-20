@@ -8,3 +8,4 @@ vendor/symfony/routing
 vendor/symfony/string
 vendor/symfony/finder
 vendor/symfony/console
+vendor/doctrine/inflector/src

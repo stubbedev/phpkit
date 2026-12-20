@@ -1,0 +1,78 @@
+package difftest
+
+import (
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+
+	"github.com/stubbedev/phpkit/analyzer"
+)
+
+type Tool uint8
+
+const (
+	PHPStan Tool = iota
+	Psalm
+	numTools
+)
+
+const (
+	toolPHPStan = "phpstan"
+	toolPsalm   = "psalm"
+)
+
+var (
+	toolNames = [numTools]string{PHPStan: toolPHPStan, Psalm: toolPsalm}
+	mappings  = [numTools]mapping{PHPStan: newMapping(analyzer.PHPStanIdentifiers()), Psalm: newMapping(analyzer.PsalmIssueTypes())}
+	parsers   = [numTools]func(io.Reader) ([]Finding, error){PHPStan: parsePHPStan, Psalm: parsePsalm}
+)
+
+func (t Tool) String() string { return toolNames[t] }
+
+func (t Tool) ParseReport(r io.Reader) ([]Finding, error) { return parsers[t](r) }
+
+type Run struct {
+	Name   string
+	Tool   Tool
+	Level  analyzer.Level
+	Config string
+}
+
+const (
+	runsName      = "runs"
+	runLayout     = "name tool level config"
+	levelBase     = 10
+	levelBits     = 8
+	errUnknown    = "unknown tool %q"
+	errLevelAbove = "level %d is above the maximum %d"
+	errRunTwice   = "run %s is listed twice"
+)
+
+func ParseRuns(text string) ([]Run, error) {
+	var runs []Run
+	seen := map[string]bool{}
+	err := eachLine(text, runsName, runLayout, func(fields []string) error {
+		tool := slices.Index(toolNames[:], fields[1])
+		if tool < 0 {
+			return fmt.Errorf(errUnknown, fields[1])
+		}
+		level, err := strconv.ParseUint(fields[2], levelBase, levelBits)
+		if err != nil {
+			return err
+		}
+		if analyzer.Level(level) > analyzer.MaxLevel {
+			return fmt.Errorf(errLevelAbove, level, analyzer.MaxLevel)
+		}
+		if seen[fields[0]] {
+			return fmt.Errorf(errRunTwice, fields[0])
+		}
+		seen[fields[0]] = true
+		runs = append(runs, Run{Name: fields[0], Tool: Tool(tool), Level: analyzer.Level(level), Config: fields[3]})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return runs, nil
+}

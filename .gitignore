@@ -3,3 +3,4 @@
 /.direnv
 /testdata/corpus/vendor/
 /testdata/phpstan/vendor/
+/testdata/psalm/vendor/

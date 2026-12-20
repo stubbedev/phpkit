@@ -1,0 +1,4 @@
+includes:
+    - ../../../testdata/phpstan/phpstan.neon
+    - ../../../testdata/phpstan/vendor/phpstan/phpstan/conf/bleedingEdge.neon
+    - ../../../testdata/phpstan/vendor/phpstan/phpstan-strict-rules/rules.neon

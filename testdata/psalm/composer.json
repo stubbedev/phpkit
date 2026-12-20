@@ -1,0 +1,13 @@
+{
+    "name": "stubbedev/php-parser-go-psalm",
+    "description": "Psalm, pinned, to compare the analyzer with over the corpus.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "vimeo/psalm": "7.45.2"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

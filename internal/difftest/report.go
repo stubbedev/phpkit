@@ -16,7 +16,7 @@ type Finding struct {
 	Message    string
 }
 
-type report struct {
+type phpstanReport struct {
 	Files map[string]struct {
 		Messages []struct {
 			Message    string `json:"message"`
@@ -27,17 +27,25 @@ type report struct {
 	Errors []string `json:"errors"`
 }
 
+type psalmIssue struct {
+	Type     string `json:"type"`
+	Message  string `json:"message"`
+	FilePath string `json:"file_path"`
+	LineFrom int    `json:"line_from"`
+}
+
 const (
-	traitContext   = " (in context of "
-	errorSeparator = "; "
-	errDecode      = "decoding the PHPStan report: %w"
-	errGeneral     = "the PHPStan report has errors outside files: %s"
+	traitContext     = " (in context of "
+	errorSeparator   = "; "
+	errDecodePHPStan = "decoding the PHPStan report: %w"
+	errDecodePsalm   = "decoding the Psalm report: %w"
+	errGeneral       = "the PHPStan report has errors outside files: %s"
 )
 
-func ParseReport(r io.Reader) ([]Finding, error) {
-	var rep report
+func parsePHPStan(r io.Reader) ([]Finding, error) {
+	var rep phpstanReport
 	if err := json.NewDecoder(r).Decode(&rep); err != nil {
-		return nil, fmt.Errorf(errDecode, err)
+		return nil, fmt.Errorf(errDecodePHPStan, err)
 	}
 	if len(rep.Errors) > 0 {
 		return nil, fmt.Errorf(errGeneral, strings.Join(rep.Errors, errorSeparator))
@@ -49,8 +57,24 @@ func ParseReport(r io.Reader) ([]Finding, error) {
 			findings = append(findings, Finding{Path: path, Line: m.Line, Identifier: m.Identifier, Message: m.Message})
 		}
 	}
+	return sortFindings(findings), nil
+}
+
+func parsePsalm(r io.Reader) ([]Finding, error) {
+	var issues []psalmIssue
+	if err := json.NewDecoder(r).Decode(&issues); err != nil {
+		return nil, fmt.Errorf(errDecodePsalm, err)
+	}
+	findings := make([]Finding, len(issues))
+	for i, issue := range issues {
+		findings[i] = Finding{Path: issue.FilePath, Line: issue.LineFrom, Identifier: issue.Type, Message: issue.Message}
+	}
+	return sortFindings(findings), nil
+}
+
+func sortFindings(findings []Finding) []Finding {
 	slices.SortFunc(findings, compareFindings)
-	return slices.Compact(findings), nil
+	return slices.Compact(findings)
 }
 
 func compareFindings(a, b Finding) int {

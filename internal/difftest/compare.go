@@ -33,6 +33,7 @@ func (r Ratio) Value() float64 {
 func (r Ratio) add(o Ratio) Ratio { return Ratio{r.Matched + o.Matched, r.Total + o.Total} }
 
 type Result struct {
+	mapping    mapping
 	precision  map[analyzer.Code]Ratio
 	recall     map[string]Ratio
 	Unexpected []Issue
@@ -40,15 +41,17 @@ type Result struct {
 	Unmapped   map[string]int
 }
 
-func Compare(ours []Issue, theirs []Finding) Result {
-	r := Result{precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{}, Unmapped: map[string]int{}}
+func (t Tool) Compare(ours []Issue, theirs []Finding) Result {
+	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{}, Unmapped: map[string]int{}}
 	oursByPath := map[string][]Issue{}
 	for _, issue := range ours {
-		oursByPath[issue.Path] = append(oursByPath[issue.Path], issue)
+		if _, ok := slices.BinarySearch(r.mapping.mapped, issue.Code); ok {
+			oursByPath[issue.Path] = append(oursByPath[issue.Path], issue)
+		}
 	}
 	theirsByPath := map[string][]Finding{}
 	for _, f := range theirs {
-		if _, ok := codesByIdentifier[f.Identifier]; !ok {
+		if _, ok := r.mapping.codes[f.Identifier]; !ok {
 			r.Unmapped[f.Identifier]++
 			continue
 		}
@@ -63,7 +66,7 @@ func Compare(ours []Issue, theirs []Finding) Result {
 	}
 	for path := range paths {
 		issues, findings := oursByPath[path], theirsByPath[path]
-		matchOf := match(issues, findings)
+		matchOf := r.mapping.match(issues, findings)
 		r.unexpected(issues, matchOf)
 		r.found(findings, matchOf)
 	}
@@ -107,11 +110,11 @@ func (r *Result) found(findings []Finding, matchOf []int) {
 	}
 }
 
-func compatible(issue Issue, f Finding) bool {
-	return issue.Lines.First <= f.Line && f.Line <= issue.Lines.Last && slices.Contains(codesByIdentifier[f.Identifier], issue.Code)
+func (m mapping) compatible(issue Issue, f Finding) bool {
+	return issue.Lines.First <= f.Line && f.Line <= issue.Lines.Last && slices.Contains(m.codes[f.Identifier], issue.Code)
 }
 
-func match(issues []Issue, findings []Finding) []int {
+func (m mapping) match(issues []Issue, findings []Finding) []int {
 	matchOf := make([]int, len(findings))
 	for j := range matchOf {
 		matchOf[j] = -1
@@ -120,7 +123,7 @@ func match(issues []Issue, findings []Finding) []int {
 	var augment func(i int) bool
 	augment = func(i int) bool {
 		for j, f := range findings {
-			if seen[j] || !compatible(issues[i], f) {
+			if seen[j] || !m.compatible(issues[i], f) {
 				continue
 			}
 			seen[j] = true
@@ -139,21 +142,15 @@ func match(issues []Issue, findings []Finding) []int {
 }
 
 func (r Result) Metrics() []Metric {
-	codes := slices.Clone(mappedCodes)
-	for code := range r.precision {
-		codes = append(codes, code)
-	}
-	slices.Sort(codes)
-	codes = slices.Compact(codes)
-	metrics := make([]Metric, 0, len(codes)+len(identifiers)+2)
+	metrics := make([]Metric, 0, len(r.mapping.mapped)+len(r.mapping.identifiers)+2)
 	var all Ratio
-	for _, code := range codes {
+	for _, code := range r.mapping.mapped {
 		all = all.add(r.precision[code])
 		metrics = append(metrics, Metric{Key{Precision, code.String()}, r.precision[code]})
 	}
 	metrics = append(metrics, Metric{Key{Precision, metricAll}, all})
 	all = Ratio{}
-	for _, id := range identifiers {
+	for _, id := range r.mapping.identifiers {
 		all = all.add(r.recall[id])
 		metrics = append(metrics, Metric{Key{Recall, id}, r.recall[id]})
 	}

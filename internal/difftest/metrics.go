@@ -1,7 +1,6 @@
 package difftest
 
 import (
-	"bufio"
 	"cmp"
 	"errors"
 	"fmt"
@@ -48,21 +47,19 @@ type Metric struct {
 type Thresholds map[Key]float64
 
 const (
-	thresholdFields    = 3
 	thresholdPrecision = 3
 	thresholdScale     = 1000
 	thresholdLine      = "%s %s %s\n"
 	metricLine         = "%-9s %-34s %6d / %-6d %6.1f%%\n"
 	unmappedLine       = "%-34s %6d\n"
 	percent            = 100
-	errThresholdLine   = "line %d of the thresholds: want %q, got %q"
-	errThresholdKind   = "line %d of the thresholds: unknown kind %q"
-	errThresholdValue  = "line %d of the thresholds: %w"
-	errThresholdTwice  = "line %d of the thresholds: %s %s is listed twice"
+	errThresholdKind   = "unknown kind %q"
+	errThresholdTwice  = "%s %s is listed twice"
 	errBelow           = "%s %s is %.3f (%d of %d), below the threshold %.3f"
 	errNoThreshold     = "%s %s has no threshold"
 	errStaleThreshold  = "%s %s has a threshold but is not measured"
 	thresholdLayout    = "kind name minimum"
+	thresholdsName     = "thresholds"
 	decimalFormat      = 'f'
 	floatBits          = 64
 	issueLine          = "%s:%d %s %s\n"
@@ -70,27 +67,26 @@ const (
 
 func ParseThresholds(text string) (Thresholds, error) {
 	t := Thresholds{}
-	lines := bufio.NewScanner(strings.NewReader(text))
-	for n := 1; lines.Scan(); n++ {
-		fields := strings.Fields(lines.Text())
-		if len(fields) != thresholdFields {
-			return nil, fmt.Errorf(errThresholdLine, n, thresholdLayout, lines.Text())
-		}
+	err := eachLine(text, thresholdsName, thresholdLayout, func(fields []string) error {
 		kind, ok := parseKind(fields[0])
 		if !ok {
-			return nil, fmt.Errorf(errThresholdKind, n, fields[0])
+			return fmt.Errorf(errThresholdKind, fields[0])
 		}
 		value, err := strconv.ParseFloat(fields[2], floatBits)
 		if err != nil {
-			return nil, fmt.Errorf(errThresholdValue, n, err)
+			return err
 		}
 		key := Key{kind, fields[1]}
 		if _, ok := t[key]; ok {
-			return nil, fmt.Errorf(errThresholdTwice, n, kind, key.Name)
+			return fmt.Errorf(errThresholdTwice, kind, key.Name)
 		}
 		t[key] = value
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
-	return t, lines.Err()
+	return t, nil
 }
 
 func (t Thresholds) Check(metrics []Metric) error {

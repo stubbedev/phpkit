@@ -465,9 +465,12 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   `DeprecatedUsage`, `InternalUsage`, `ImpureFunctionCall`, `UnusedPragma`)
   are off until given a severity.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
-  identifiers it covers (`PHPStanIdentifiers`); against PHPStan 2.4 at level
-  8 on the Laravel and Symfony corpus it reaches 98.5% precision and 90.5%
-  recall, which CI checks per code.
+  identifiers (`PHPStanIdentifiers`) and Psalm issue types
+  (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony
+  corpus with PHPStan 2.4 at level max with strict-rules and bleeding edge
+  (84.8% precision, 83.9% recall), at levels 5, 8 and 9 for the per-level
+  gating, and with Psalm 7 at errorLevel 1 (73.5% precision, 11.3% recall),
+  and checks each run per code and identifier.
 - `Input.Scan` must be the scan the codebase holds for that file.
 - Trait methods are analysed once per using class in the codebase;
   `Config.Analysed` restricts those classes to the files being analysed.
