@@ -85,10 +85,11 @@ func (a *Arena) Benevolent(ts ...Type) Type {
 func (a *Arena) truncate(mark int) { a.scratch = a.scratch[:mark] }
 
 var (
-	openKinds   = kinds(KindMixed, KindIntersection, KindConditional)
-	opaqueKinds = unresolved | kinds(KindNever)
-	equalOnly   = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
-	holds       = [numKinds]kindSet{
+	openKinds     = kinds(KindMixed, KindIntersection, KindConditional)
+	generalArrays = kinds(KindArray, KindList)
+	opaqueKinds   = unresolved | kinds(KindNever)
+	equalOnly     = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
+	holds         = [numKinds]kindSet{
 		KindBool:        boolKinds,
 		KindInt:         intKinds,
 		KindFloat:       floatKinds,
@@ -192,7 +193,7 @@ func (a *Arena) insert(mark int, x Type) {
 	if !canonicalKinds.has(xk) {
 		same = 1 << xk
 	}
-	for _, id := range a.scratch[mark:] {
+	for i, id := range a.scratch[mark:] {
 		if id == x.id {
 			return
 		}
@@ -202,6 +203,7 @@ func (a *Arena) insert(mark int, x Type) {
 			continue
 		}
 		if k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
+			a.scratch[mark+i] = a.absorbArray(a.Type(id), x).id
 			return
 		}
 	}
@@ -210,7 +212,9 @@ func (a *Arena) insert(mark int, x Type) {
 		ny := &nodes[id]
 		if ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id)) {
 			kept = append(kept, id)
+			continue
 		}
+		x = a.absorbArray(x, a.Type(id))
 	}
 	a.scratch = kept
 	if generic {
@@ -231,6 +235,13 @@ func (a *Arena) insert(mark int, x Type) {
 		return
 	}
 	a.scratch = append(a.scratch, x.id)
+}
+
+func (a *Arena) absorbArray(container, x Type) Type {
+	if !generalArrays.has(container.Kind()) || !arrayKinds.has(x.Kind()) {
+		return container
+	}
+	return a.mergeArrays(container, x)
 }
 
 func HasTemplate(t Type) bool { return t.has(flagTemplate) }

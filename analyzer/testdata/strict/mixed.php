@@ -98,6 +98,16 @@ final class Mixing
         return array_key_exists('a', array_flip($values));
     }
 
+    /** @param mixed[] $declared */
+    public function wrapped(array $declared, $untyped, bool $one): string
+    {
+        $all = $one ? [$untyped] : $declared;
+        foreach ($all as $value) {
+            return $this->name($value);
+        }
+        return '';
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
