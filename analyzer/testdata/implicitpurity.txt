@@ -12,6 +12,7 @@ constructions.php:34:5 too-wide-throws-type App\Constructions\Throwing::__constr
 constructions.php:54:5 unused-pure-result calling App\Constructions\Plain on its own has no effect: it is pure and its result is not used
 constructions.php:55:5 unused-pure-result calling stdClass on its own has no effect: it is pure and its result is not used
 constructions.php:56:5 unused-pure-result calling App\Constructions\Declared on its own has no effect: it is pure and its result is not used
+constructions.php:60:5 too-many-arguments App\Constructions\Plain::__construct expects at most 0 arguments, 1 given
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
 lambdathrows.php:28:5 too-wide-throws-type App\LambdaThrows\L::thrower never throws RuntimeException, so it can be removed from the @throws tag

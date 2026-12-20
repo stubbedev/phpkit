@@ -1436,9 +1436,12 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 		args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, first, a.arena.Named(first.Name(), types.Exact), token.TextConstructor, n.Span()))
 		for _, k := range classes {
 			a.instantiable(k, types.Exact, n.Span())
-			if ctor, hasCtor := k.Method(token.TextConstructor); hasCtor {
-				a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
+			ctor, hasCtor := k.Method(token.TextConstructor)
+			if !hasCtor {
+				a.constructorless(k, types.Exact, args, n.Span())
+				continue
 			}
+			a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
 		}
 		a.dropArguments(args)
 	}
@@ -1514,6 +1517,9 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.constructorThrows(n, k, ctor, args)
 	}
 	var binds []bound
+	if !hasCtor {
+		a.constructorless(k, late, args, n.Span())
+	}
 	if hasCtor {
 		a.throwsOf(n.Span(), ctor.Member())
 		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
@@ -1607,8 +1613,20 @@ func (a *Analyzer) declaredProperty(class string, receiver types.Type, name stri
 	return a.propertyType(k, look, receiver)
 }
 
+func (a *Analyzer) constructorless(k codex.Class, late types.Late, args []argument, at ast.Span) {
+	decl := k.Decl()
+	if len(args) == 0 || decl.Kind() != symbols.Class || decl.Flags()&symbols.Abstract != 0 || late == types.Static && !a.finalClass(k) {
+		return
+	}
+	a.report(Issue{Code: TooManyArguments, Span: at, subject: subject{class: k.Name(), name: token.TextConstructor}, counts: [2]int{0, len(args)}})
+}
+
+func (a *Analyzer) finalClass(k codex.Class) bool {
+	return a.cb.Final(k.Name()) || k.Decl().Doc()&codex.Final != 0
+}
+
 func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCtor bool) bool {
-	if a.cb.Final(k.Name()) || k.Decl().Doc()&codex.Final != 0 {
+	if a.finalClass(k) {
 		return true
 	}
 	if hasCtor {

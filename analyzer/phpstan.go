@@ -71,6 +71,7 @@ const (
 	idNewAbstract                 = "new.abstract"
 	idNewInterface                = "new.interface"
 	idNewEnum                     = "new.enum"
+	idNewNoConstructor            = "new.noConstructor"
 	idChildParameterType          = "method.childParameterType"
 	idChildReturnType             = "method.childReturnType"
 	idParentMethodFinal           = "method.parentMethodFinal"
@@ -241,6 +242,7 @@ var phpstanIdentifiers = []identifier{
 	{idNewAbstract, []Code{AbstractInstantiation}},
 	{idNewInterface, []Code{InterfaceInstantiation}},
 	{idNewEnum, []Code{EnumInstantiation}},
+	{idNewNoConstructor, []Code{TooManyArguments}},
 	{idChildParameterType, []Code{IncompatibleParameterType}},
 	{idChildReturnType, []Code{IncompatibleReturnType}},
 	{idParentMethodFinal, []Code{OverrideFinalMethod}},

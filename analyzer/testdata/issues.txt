@@ -190,6 +190,15 @@ nestedtries.php:83:14 dead-catch App\NestedTries\Denied is caught, but the try b
 nestedtries.php:89:1 too-wide-throws-type App\NestedTries\caughtInside never throws Exception, so it can be removed from the @throws tag
 newinstanceof.php:34:9 impossible-condition $base instanceof Child is always false
 newinstanceof.php:37:9 impossible-condition $base instanceof Marker is always false
+noconstructor.php:13:16 unsafe-new-static new static() in App\NoConstructor\Open is unsafe: a subclass can change the constructor
+noconstructor.php:21:16 too-many-arguments App\NoConstructor\Closed::__construct expects at most 0 arguments, 1 given
+noconstructor.php:26:16 too-many-arguments App\NoConstructor\Closed::__construct expects at most 0 arguments, 2 given
+noconstructor.php:41:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given
+noconstructor.php:42:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given
+noconstructor.php:44:10 too-many-arguments class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an12/analyzer/testdata/issues/noconstructor.php:557::__construct expects at most 0 arguments, 1 given
+noconstructor.php:46:10 abstract-instantiation class App\NoConstructor\Base is abstract and cannot be instantiated
+noconstructor.php:47:10 interface-instantiation App\NoConstructor\Shape is an interface and cannot be instantiated
+noconstructor.php:49:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given
 nodiscard.php:17:21 invalid-no-discard #[\NoDiscard] cannot be used on App\NoDiscard\nothing, which returns nothing
 nodiscard.php:32:5 discarded-result the result of App\NoDiscard\mustUse is discarded, but it is marked #[\NoDiscard]
 nodiscard.php:34:12 useless-void-cast App\NoDiscard\mayDrop allows discarding its result, so the (void) cast is not needed
@@ -382,6 +391,7 @@ unknownancestors.php:17:1 non-existent-class class App\UnknownAncestors\FirstMis
 unknownancestors.php:21:1 non-existent-class class App\UnknownAncestors\MissingContract does not exist
 unknownancestors.php:28:16 non-existent-class class App\UnknownAncestors\MissingBase does not exist
 unknowncallee.php:11:22 undefined-variable variable $undefined is not defined
+unknowncallee.php:11:12 too-many-arguments App\UnknownCallee\Plain::__construct expects at most 0 arguments, 1 given
 unknowncallee.php:16:21 undefined-variable variable $absent is not defined
 unknowncallee.php:16:5 non-existent-method method App\UnknownCallee\Plain::missing() does not exist
 unserializethrows.php:9:14 dead-catch TypeError is caught, but the try block never throws it

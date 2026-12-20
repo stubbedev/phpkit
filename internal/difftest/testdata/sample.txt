@@ -166,6 +166,7 @@ recall    assign.propertyType                     0 / 0       100.0%
 recall    new.abstract                            0 / 0       100.0%
 recall    new.interface                           0 / 0       100.0%
 recall    new.enum                                0 / 0       100.0%
+recall    new.noConstructor                       0 / 0       100.0%
 recall    method.childParameterType               0 / 0       100.0%
 recall    method.childReturnType                  0 / 0       100.0%
 recall    method.parentMethodFinal                0 / 0       100.0%
