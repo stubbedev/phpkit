@@ -91,6 +91,7 @@ const (
 	idMissingReturn               = "missingType.return"
 	idMissingProperty             = "missingType.property"
 	idNewStatic                   = "new.static"
+	idGenericsVariance            = "generics.variance"
 )
 
 type identifier struct {
@@ -200,6 +201,7 @@ var phpstanIdentifiers = []identifier{
 	{idMissingReturn, []Code{MissingReturnType}},
 	{idMissingProperty, []Code{MissingPropertyType}},
 	{idNewStatic, []Code{UnsafeNewStatic}},
+	{idGenericsVariance, []Code{TemplateVarianceViolation}},
 }
 
 var identifierCodes = func() map[string]codeSet {

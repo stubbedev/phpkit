@@ -54,6 +54,7 @@ precision missing-parameter-type                  0 / 0       100.0%
 precision missing-return-type                     0 / 0       100.0%
 precision missing-property-type                   0 / 0       100.0%
 precision unsafe-new-static                       0 / 0       100.0%
+precision invalid-template-variance               0 / 0       100.0%
 precision all                                    11 / 11      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -143,6 +144,7 @@ recall    missingType.parameter                   0 / 0       100.0%
 recall    missingType.return                      0 / 0       100.0%
 recall    missingType.property                    0 / 0       100.0%
 recall    new.static                              0 / 0       100.0%
+recall    generics.variance                       0 / 0       100.0%
 recall    all                                    11 / 11      100.0%
 
 

@@ -53,3 +53,6 @@
 1 missing-parameter-type "missingtypes.php" "App\\MissingTypes\\Declarations::__construct has parameter $noType with no type"
 1 missing-parameter-type "missingtypes.php" "App\\MissingTypes\\Declarations::nested has parameter $missing with no type"
 1 missing-property-type "missingtypes.php" "property App\\MissingTypes\\Declarations::$untyped has no type"
+1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
+1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
+1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"

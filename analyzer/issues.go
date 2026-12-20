@@ -78,6 +78,7 @@ const (
 	MissingReturnType
 	MissingPropertyType
 	UnsafeNewStatic
+	TemplateVarianceViolation
 	numCodes
 )
 
@@ -147,6 +148,7 @@ const (
 	codeMissingReturnType                      = "missing-return-type"
 	codeMissingPropertyType                    = "missing-property-type"
 	codeUnsafeNewStatic                        = "unsafe-new-static"
+	codeTemplateVarianceViolation              = "invalid-template-variance"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -211,6 +213,7 @@ const (
 	psalmMissingReturnType                      = "MissingReturnType"
 	psalmMissingPropertyType                    = "MissingPropertyType"
 	psalmUnsafeNewStatic                        = "UnsafeInstantiation"
+	psalmTemplateVarianceViolation              = "InvalidTemplateParam"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -273,6 +276,7 @@ const (
 	msgMissingParameterType          = "%s has parameter $%s with no type"
 	msgMissingReturnType             = "%s has no return type"
 	msgMissingPropertyType           = "property %s has no type"
+	msgTemplateVarianceViolation     = "template type %s is declared %s but occurs in %s position %s"
 	msgUnsafeNewStatic               = "new static() in %s is unsafe: a subclass can change the constructor"
 )
 
@@ -364,6 +368,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MissingReturnType:                      {codeMissingReturnType, psalmMissingReturnType, 6, shapeName, msgMissingReturnType},
 	MissingPropertyType:                    {codeMissingPropertyType, psalmMissingPropertyType, 6, shapeName, msgMissingPropertyType},
 	UnsafeNewStatic:                        {codeUnsafeNewStatic, psalmUnsafeNewStatic, 0, shapeName, msgUnsafeNewStatic},
+	TemplateVarianceViolation:              {codeTemplateVarianceViolation, psalmTemplateVarianceViolation, 2, shapeFormatted, msgTemplateVarianceViolation},
 }
 
 const (

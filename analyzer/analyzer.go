@@ -241,6 +241,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.src.In, a.declaring = codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}, k
 	a.declarations(k, decl)
 	a.classMissingTypes(k)
+	a.classVariance(k)
 	a.declarationHooks(k, n, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
