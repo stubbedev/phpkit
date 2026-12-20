@@ -100,6 +100,13 @@ func (a *Analyzer) refined(t types.Type, r refinement) types.Type {
 }
 
 func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
+	if as, ok := ast.As[ast.Assign](target); ok {
+		if as.Op() == token.Equals && !as.ByRef() {
+			a.refine(as.Value(), s, r)
+		}
+		a.refine(as.Target(), s, r)
+		return
+	}
 	if key, ok := a.pathOf(target); ok {
 		a.quiet++
 		current := a.orMixed(a.expr(target, s))
@@ -592,11 +599,11 @@ func (a *Analyzer) narrowInstanceOf(i ast.InstanceOf, s *scope, truthy bool) {
 	if !ok {
 		return
 	}
-	class := a.arena.Named(ref.Name, types.Exact)
+	class := a.arena.Named(ref.Name, ref.Late)
 	if truthy {
-		a.refine(assigned(i.Operand()), s, refinement{to: class})
+		a.refine(i.Operand(), s, refinement{to: class})
 	} else {
-		a.refine(assigned(i.Operand()), s, refinement{removed: class})
+		a.refine(i.Operand(), s, refinement{removed: class})
 	}
 }
 
@@ -618,7 +625,7 @@ func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope) {
 	default:
 		return
 	}
-	a.refine(assigned(object), s, refinement{removed: a.arena.Null()})
+	a.refine(object, s, refinement{removed: a.arena.Null()})
 	a.nullsafeReached(object, s)
 }
 

@@ -173,7 +173,7 @@ func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
 	if _, ok := a.classNamed(ref.Name); !ok {
 		return types.MaybeTruthy
 	}
-	return a.relation(operand, a.arena.Named(ref.Name, types.Exact))
+	return a.relation(operand, a.arena.Named(ref.Name, ref.Late))
 }
 
 func (a *Analyzer) relation(t, against types.Type) types.Truth {
@@ -375,7 +375,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		}
 		seen = true
 		arg := argTypes[target.index]
-		if !a.known(arg) || !a.narrowable(target.arg) || stored(target.arg) {
+		if !a.known(arg) || !a.narrowable(assigned(target.arg)) || stored(assigned(target.arg)) {
 			truth = types.MaybeTruthy
 			continue
 		}

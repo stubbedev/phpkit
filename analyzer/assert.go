@@ -137,7 +137,7 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 				continue
 			}
 			asserted := a.expand(a.bind(assertion.Type(), binds, callee{}))
-			a.flow.asserted = append(a.flow.asserted, assertedArg{arg: assigned(site.args.Args().At(i).Value()), index: i, typ: asserted, kind: assertion.Kind(), negated: negated, equality: assertion.Equality()})
+			a.flow.asserted = append(a.flow.asserted, assertedArg{arg: site.args.Args().At(i).Value(), index: i, typ: asserted, kind: assertion.Kind(), negated: negated, equality: assertion.Equality()})
 		}
 	}
 	return a.flow.asserted[mark:len(a.flow.asserted):len(a.flow.asserted)]
@@ -169,7 +169,7 @@ func (a *Analyzer) specify(call asserting, site callSite, argTypes []types.Type,
 				if n.Arg < 0 || n.Arg >= site.args.Args().Len() {
 					continue
 				}
-				target = assigned(site.args.Args().At(n.Arg).Value())
+				target = site.args.Args().At(n.Arg).Value()
 			}
 			if target.IsNil() {
 				continue
