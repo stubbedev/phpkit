@@ -250,3 +250,28 @@ final class ColorModes
         return self::$mode;
     }
 }
+
+final class TaggedTokens
+{
+    /** @param list<string> $parts */
+    public function lastVariable(array $parts, bool $text, string $name): string
+    {
+        $tokens = [];
+        foreach ($parts as $part) {
+            if ($text) {
+                $tokens[] = ['text', $part];
+            } elseif ($part === '') {
+                $tokens[] = ['variable', $part, $name, $name, false, true];
+            } else {
+                $tokens[] = ['variable', $part, $name, $name];
+            }
+        }
+        for ($i = \count($tokens) - 1; $i >= 0; --$i) {
+            $token = $tokens[$i];
+            if ('variable' === $token[0] && !($token[5] ?? false)) {
+                return $token[3];
+            }
+        }
+        return $name;
+    }
+}

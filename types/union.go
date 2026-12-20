@@ -293,7 +293,7 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 	case ky == KindNull && kx == KindMixed:
 		return a.keepExplicit(a.Mixed(MixedAny), x), true
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
-		if emptyBeside(y, x) || emptyBeside(x, y) {
+		if emptyBeside(y, x) || emptyBeside(x, y) || tagged(y, x) {
 			return Type{}, false
 		}
 		return a.mergeArrays(y, x), true
@@ -313,6 +313,38 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 func emptyBeside(empty, other Type) bool {
 	return empty.Kind() == KindShape && empty.Len() == 0 && !empty.Unsealed() &&
 		other.Kind() == KindShape && !other.Unsealed() && other.NonEmpty()
+}
+
+func tagged(y, x Type) bool {
+	if y.Kind() != KindShape || x.Kind() != KindShape || y.Unsealed() || x.Unsealed() {
+		return false
+	}
+	bigger, smaller := y, x
+	if smaller.Len() > bigger.Len() {
+		bigger, smaller = smaller, bigger
+	}
+	differing, tags := bigger.Len()-smaller.Len(), false
+	for at := range smaller.Len() {
+		item := smaller.At(at)
+		match, ok := findItem(bigger, item.Key())
+		if !ok {
+			return false
+		}
+		if match.Optional() == item.Optional() && Equal(match.Value(), item.Value()) {
+			continue
+		}
+		differing++
+		tags = tags || singleValue(match.Value()) && singleValue(item.Value())
+	}
+	return tags && differing > 1
+}
+
+func singleValue(t Type) bool {
+	switch t.Kind() {
+	case KindStringLit, KindIntLit, KindTrue, KindFalse, KindNull, KindEnumCase:
+		return true
+	}
+	return false
 }
 
 func mergeRanges(y, x Range) (Range, bool) {

@@ -126,11 +126,12 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		a.quiet++
 		current := a.orMixed(a.expr(target, s))
 		a.quiet--
-		if changed := a.refined(current, r); !changed.IsNil() {
+		changed := a.refined(current, r)
+		if !changed.IsNil() {
 			s.narrowPath(key, changed)
 		}
 		if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
-			a.refineContainer(d, s)
+			a.refineContainer(d, changed, s)
 		}
 		return
 	}
@@ -157,14 +158,36 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	}
 }
 
-func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, s *scope) {
+func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *scope) {
 	a.quiet++
 	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
 	a.quiet--
-	if !literalKey(key) || isUnknown(container) || a.allOf(container, isArray) || !a.anyOf(container, mayBeArray) {
+	if !literalKey(key) || isUnknown(container) || !a.anyOf(container, mayBeArray) {
 		return
 	}
-	a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
+	if !a.allOf(container, isArray) {
+		a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
+		return
+	}
+	if value.IsNil() || !container.IsUnion() {
+		return
+	}
+	kept := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
+	if kept.Kind() != types.KindNever && !types.Equal(kept, container) {
+		a.refine(d.Array(), s, refinement{to: kept, exact: true})
+	}
+}
+
+func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
+	if shape.Kind() != types.KindShape || shape.Unsealed() {
+		return true
+	}
+	for i := range shape.Len() {
+		if item := shape.At(i); types.Equal(item.Key(), key) {
+			return item.Optional() || a.check.Intersect(a.arena, item.Value(), value).Kind() != types.KindNever
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) offsetContainers(intKey bool) types.Type {
