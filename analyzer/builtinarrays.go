@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -508,6 +510,9 @@ func minMax(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 		return a.value, true
+	}
+	if slices.ContainsFunc(c.Args, isImplicit) {
+		return types.Type{}, true
 	}
 	for i := range c.Args {
 		if _, ok := c.arg(i); !ok {
