@@ -179,8 +179,14 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 }
 
 func isLambda(e ast.Expr) bool {
-	k := e.Kind()
-	return k == ast.KindClosure || k == ast.KindArrowFunction
+	switch e.Kind() {
+	case ast.KindClosure, ast.KindArrowFunction:
+		return true
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		return !t.Then().IsNil() && isLambda(t.Then()) || isLambda(t.Else())
+	}
+	return false
 }
 
 func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument {

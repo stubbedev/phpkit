@@ -989,8 +989,8 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 }
 
 func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
-	target := a.branchTarget
-	a.branchTarget = ast.Expr{}
+	target, expected := a.branchTarget, a.closureParams
+	a.branchTarget, a.closureParams = ast.Expr{}, nil
 	cond := a.expr(t.Cond(), s)
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
@@ -1000,9 +1000,12 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		then = a.check.Intersect(a.arena, cond, a.arena.Mixed(types.MixedTruthy))
 	}
 	if !t.Then().IsNil() {
+		a.closureParams = branchParams(t.Then(), expected)
 		then = a.expr(t.Then(), whenTrue)
 	}
+	a.closureParams = branchParams(t.Else(), expected)
 	otherwise := a.expr(t.Else(), whenFalse)
+	a.closureParams = nil
 	if !target.IsNil() {
 		a.assign(target, then, whenTrue)
 		a.assign(target, otherwise, whenFalse)
@@ -1011,6 +1014,13 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.release(whenFalse)
 	a.replace(s, whenTrue)
 	return a.join(then, otherwise)
+}
+
+func branchParams(branch ast.Expr, expected []types.Type) []types.Type {
+	if !isLambda(branch) {
+		return nil
+	}
+	return expected
 }
 
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {

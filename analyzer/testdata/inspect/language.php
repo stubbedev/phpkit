@@ -444,3 +444,15 @@ function callableArray(callable $callback): void
         $method = $callback[1];
     }
 }
+
+/** @param (callable('out'|'err', string): void)|null $callback */
+function runWith(?callable $callback = null): void
+{
+}
+
+function ternaryCallback(bool $quiet): void
+{
+    runWith($quiet ? null : function ($type, $line): void {
+        $written = $line;
+    });
+}
