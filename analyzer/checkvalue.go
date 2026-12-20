@@ -86,7 +86,7 @@ func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 func (a *Analyzer) interpolated(parts ast.Nodes[ast.Expr], s *scope) {
 	for _, part := range parts.All() {
 		t := a.expr(part, s)
-		if part.Kind() != ast.KindLiteral {
+		if part.Kind() != ast.KindLiteral && part.Kind() != ast.KindStringPart {
 			a.convertsToString(t, conversionInterpolation, part.Span())
 		}
 	}

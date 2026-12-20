@@ -11,6 +11,7 @@ calls.php:16:5 unused-pure-result calling counted on its own has no effect: it i
 calls.php:17:5 unused-pure-result calling made on its own has no effect: it is pure and its result is not used
 calls.php:18:5 unused-pure-result calling itself on its own has no effect: it is pure and its result is not used
 calls.php:25:5 unused-pure-result calling cast on its own has no effect: it is pure and its result is not used
+calls.php:26:5 unused-pure-result calling interpolated on its own has no effect: it is pure and its result is not used
 calls.php:27:5 unused-pure-result calling viaHidden on its own has no effect: it is pure and its result is not used
 calls.php:28:5 unused-pure-result calling first on its own has no effect: it is pure and its result is not used
 calls.php:29:5 unused-pure-result calling caught on its own has no effect: it is pure and its result is not used
