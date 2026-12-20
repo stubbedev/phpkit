@@ -50,6 +50,7 @@ type Analyzer struct {
 	callScope     *scope
 	receiverOut   types.Type
 	chained       bool
+	contravariant bool
 	shorted       bool
 	unknownFrom   int
 	visitUnknown  func(types.Type) bool

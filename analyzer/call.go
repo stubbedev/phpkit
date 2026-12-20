@@ -59,6 +59,7 @@ type bound struct {
 	template types.Type
 	value    types.Type
 	raw      types.Type
+	weak     bool
 }
 
 type declared struct {
@@ -509,13 +510,21 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	}
 	raw := value
 	value = a.generalize(value)
+	weak := a.contravariant
 	for i, b := range *binds {
-		if sameTemplate(b.template, template) {
-			(*binds)[i].value, (*binds)[i].raw = a.arena.Union(b.value, value), a.arena.Union(b.raw, raw)
-			return
+		if !sameTemplate(b.template, template) {
+			continue
 		}
+		switch {
+		case weak && !b.weak:
+		case b.weak && !weak:
+			(*binds)[i] = bound{template: template, value: value, raw: raw}
+		default:
+			(*binds)[i].value, (*binds)[i].raw = a.arena.Union(b.value, value), a.arena.Union(b.raw, raw)
+		}
+		return
 	}
-	*binds = append(*binds, bound{template, value, raw})
+	*binds = append(*binds, bound{template: template, value: value, raw: raw, weak: weak})
 }
 
 func (a *Analyzer) generalize(t types.Type) types.Type {
@@ -636,11 +645,14 @@ func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 		if atom.Kind() != types.KindCallable || !atom.HasSignature() || !param.HasSignature() {
 			continue
 		}
+		outer := a.contravariant
+		a.contravariant = !outer
 		for j := range min(param.Len(), atom.Len()) {
 			if given := atom.At(j).ParamType(); !isUnknown(given) || given.Explicit() {
 				a.infer(param.At(j).ParamType(), given, binds)
 			}
 		}
+		a.contravariant = outer
 		a.infer(param.Return(), atom.Return(), binds)
 	}
 }

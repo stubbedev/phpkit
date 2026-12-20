@@ -338,3 +338,27 @@ function rendered(\RecursiveIterator $iterator): int
     }
     return $length;
 }
+
+final class Tapped
+{
+    /**
+     * @return $this
+     */
+    public function merge(): static
+    {
+        return tapped($this, function (Tapped $tapped): void {
+        });
+    }
+}
+
+/**
+ * @template TValue
+ * @param TValue $value
+ * @param callable(TValue): mixed $callback
+ * @return TValue
+ */
+function tapped($value, callable $callback)
+{
+    $callback($value);
+    return $value;
+}
