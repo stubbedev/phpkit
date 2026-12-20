@@ -1518,7 +1518,10 @@ func (a *Analyzer) instantiated(target classTarget) []codex.Class {
 				continue
 			}
 			k, ok := a.classNamed(object.Class())
-			if decl := k.Decl(); ok && decl.Kind() != symbols.Interface && decl.Flags()&symbols.Abstract == 0 {
+			if !ok {
+				continue
+			}
+			if decl := k.Decl(); decl.Kind() != symbols.Interface && decl.Flags()&symbols.Abstract == 0 {
 				classes = append(classes, k)
 			}
 		}
