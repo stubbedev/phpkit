@@ -20,7 +20,6 @@
 1 invalid-argument "app.php" "argument $listener of App\\subscribe expects callable, array{App\\Listener, 'missing'} given"
 1 invalid-argument "app.php" "argument $pairs of App\\numbers expects App\\Pairs<int, int>, App\\Pairs<int, string> given"
 1 possibly-invalid-argument "app.php" "argument $amount of App\\Account::deposit expects int, int|string given"
-1 invalid-return-statement "app.php" "App\\Typed::ints returns $this(App\\Typed<T>), declared App\\Typed<int>"
 1 invalid-return-statement "app.php" "App\\wrongReturn returns 42, declared string"
 1 possibly-invalid-return-statement "app.php" "App\\possiblyWrongReturn returns 'yes'|null, declared string"
 1 null-method-call "app.php" "method name() called on null"

@@ -439,7 +439,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) {
 		return false
 	}
-	if y.Len() == 0 {
+	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact {
 		return true
 	}
 	lifted, ok := c.h.Lift(c.scratch, x, y.Class())

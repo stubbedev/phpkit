@@ -26,7 +26,6 @@ app.php:191:16 unsafe-new-static new static() in App\Pairs is unsafe: a subclass
 app.php:202:13 invalid-argument argument $pairs of App\numbers expects App\Pairs<int, int>, App\Pairs<int, string> given
 app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
-app.php:223:9 invalid-return-statement App\Typed::ints returns $this(App\Typed<T>), declared App\Typed<int>
 app.php:240:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'hidden'} given
 app.php:241:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
 arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects list<string>, array<mixed> given
