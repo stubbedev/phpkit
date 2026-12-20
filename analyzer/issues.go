@@ -112,6 +112,7 @@ const (
 	DeadCatch
 	TooWideThrowsType
 	InvalidThrowsTag
+	TemplateArgumentBelowLowerBound
 	numCodes
 )
 
@@ -215,6 +216,7 @@ const (
 	codeDeadCatch                              = "dead-catch"
 	codeTooWideThrowsType                      = "too-wide-throws-type"
 	codeInvalidThrowsTag                       = "invalid-throws-tag"
+	codeTemplateArgumentBelowLowerBound        = "template-argument-below-lower-bound"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -410,6 +412,7 @@ const (
 	msgDeadCatch                     = "%s is caught, but the try block never throws it"
 	msgTooWideThrowsType             = "%s never throws %s, so it can be removed from the @throws tag"
 	msgInvalidThrowsTag              = "@throws of %s is %s, which is not Throwable"
+	msgTemplateArgumentBelowLower    = "type %s in %s does not include the lower bound %s of template type %s of %s"
 )
 
 type shape uint8
@@ -534,6 +537,7 @@ var codeTable = [MaxCodes]codeInfo{
 	DeadCatch:                              {codeDeadCatch, psalmDeadCatch, 4, shapeName, msgDeadCatch},
 	TooWideThrowsType:                      {codeTooWideThrowsType, psalmTooWideThrowsType, 4, shapeFormatted, msgTooWideThrowsType},
 	InvalidThrowsTag:                       {codeInvalidThrowsTag, psalmInvalidThrowsTag, 2, shapeNameType, msgInvalidThrowsTag},
+	TemplateArgumentBelowLowerBound:        {codeTemplateArgumentBelowLowerBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentBelowLower},
 }
 
 const (

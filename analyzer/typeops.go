@@ -202,7 +202,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	if a.strict&StrictNulls == 0 && given.IsUnion() {
 		given = a.without(given, types.KindNull)
 	}
-	fits, misses := 0, 0
+	fits, opaque, misses := 0, 0, 0
 	for i := range given.NumAtoms() {
 		if atom := given.Atom(i); plainArray(atom) && atom.Kind() != types.KindIterable && !a.plainArrayFits(declared, atom) {
 			misses++
@@ -215,19 +215,38 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		if atom.Kind() == types.KindNever {
 			continue
 		}
-		if a.check.Contains(declared, atom) || callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) {
+		switch {
+		case a.check.Contains(declared, atom) || callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
 			fits++
-		} else {
+		case a.opaquelyAccepted(declared, atom):
+			opaque++
+		default:
 			misses++
 		}
 	}
 	switch {
-	case misses == 0:
+	case misses == 0 && opaque == 0:
 		return acceptsAll
-	case fits == 0:
+	case fits == 0 && opaque == 0:
 		return acceptsNone
 	}
 	return acceptsSome
+}
+
+func (a *Analyzer) withinLower(declared, atom types.Type) bool {
+	return a.anyOf(declared, func(y types.Type) bool {
+		if !isTemplate(y) {
+			return false
+		}
+		lower := a.lowerBound(y)
+		return !lower.IsNil() && a.check.Contains(lower, atom)
+	})
+}
+
+func (a *Analyzer) opaquelyAccepted(declared, atom types.Type) bool {
+	return a.anyOf(declared, func(y types.Type) bool {
+		return isTemplate(y) && a.check.Contains(a.expand(a.orMixed(y.Bound())), atom)
+	})
 }
 
 func (a *Analyzer) templateBounds(t types.Type) types.Type {

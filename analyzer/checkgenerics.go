@@ -181,7 +181,7 @@ func iterableClass(name string) bool {
 }
 
 func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
-	if t.IsNil() || !a.enabled.has(TemplateArgumentOutOfBound) {
+	if t.IsNil() || !a.enabled.has(TemplateArgumentOutOfBound) && !a.enabled.has(TemplateArgumentBelowLowerBound) {
 		return
 	}
 	t.Walk(func(atom types.Type) bool {
@@ -198,15 +198,22 @@ func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
 			if _, inner, ok := arg.Projection(); ok {
 				arg = inner
 			}
-			if arg.IsNil() || isUnknown(bound) || types.HasTemplate(bound) || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
+			if arg.IsNil() || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
 				continue
 			}
-			if !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {
+			if checkedBound(bound) && !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {
 				a.reportFormatted(TemplateArgumentOutOfBound, at, []any{arg, atom, bound, tpl.Name(), g.Name()})
+			}
+			if lower := a.arena.Import(tpl.Lower()); checkedBound(lower) && !types.HasTemplate(arg) && !a.check.Contains(a.expand(arg), a.expand(lower)) {
+				a.reportFormatted(TemplateArgumentBelowLowerBound, at, []any{arg, atom, lower, tpl.Name(), g.Name()})
 			}
 		}
 		return true
 	})
+}
+
+func checkedBound(bound types.Type) bool {
+	return !isUnknown(bound) && !types.HasTemplate(bound)
 }
 
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {

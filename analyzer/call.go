@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -342,6 +343,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			a.infer(p.typ, a.expand(p.def), &binds)
 		}
 	}
+	binds = slices.DeleteFunc(binds, func(b bound) bool { return a.receiverBinds(c, b.template) })
 	var returns types.Type
 	if !c.returns.IsNil() {
 		returns = a.conditionals(c.returns, c, matched, binds)
@@ -364,7 +366,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				want = a.bindArgument(want, binds, c)
 			}
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, types: [2]types.Type{want, m.arg.typ}}
-			switch a.accepts(a.templateBounds(want), m.arg.typ) {
+			switch a.accepts(want, m.arg.typ) {
 			case acceptsNone:
 				issue.Code = InvalidArgument
 			case acceptsSome:
@@ -493,6 +495,43 @@ func (c callee) paramIndex(i int, name string) (int, bool) {
 	return 0, false
 }
 
+func (a *Analyzer) lowerBound(template types.Type) types.Type {
+	for t := range a.ownerTemplates(template.Owner()) {
+		if t.Name() == template.Name() {
+			return a.expand(a.arena.Import(t.Lower()))
+		}
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) ownerTemplates(owner string) iter.Seq[codex.Template] {
+	return func(yield func(codex.Template) bool) {
+		if class, method, ok := strings.Cut(owner, token.TextDoubleColon); ok {
+			if k, found := a.classNamed(class); found {
+				if look, found := k.Method(method); found {
+					yieldAll(look.Member().Templates(), yield)
+				}
+			}
+			return
+		}
+		if k, found := a.classNamed(owner); found && !yieldAll(k.Decl().Templates(), yield) {
+			return
+		}
+		if fn, found := a.cb.Function(owner); found {
+			yieldAll(fn.Templates(), yield)
+		}
+	}
+}
+
+func yieldAll[T any](seq iter.Seq[T], yield func(T) bool) bool {
+	for v := range seq {
+		if !yield(v) {
+			return false
+		}
+	}
+	return true
+}
+
 func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner() == y.Owner() }
 
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
@@ -507,6 +546,9 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	}
 	if value.Kind() == types.KindNever {
 		return
+	}
+	if lower := a.lowerBound(template); !lower.IsNil() {
+		value = a.arena.Union(value, lower)
 	}
 	raw := value
 	value = a.generalize(value)
@@ -703,6 +745,14 @@ func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late
 		a.typeBuf = append(a.typeBuf, a.bindArgument(atom.At(i), binds, c))
 	}
 	return a.arena.Named(class, late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) receiverBinds(c callee, template types.Type) bool {
+	if c.class == (codex.Class{}) || ownPart(c.receiver, c.class).Len() == 0 {
+		return false
+	}
+	_, ok := a.classArg(c, template)
+	return ok
 }
 
 func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
@@ -988,7 +1038,11 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
-		_, binds = a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: params, receiver: object}, args, n.Span())
+		c := callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: params, receiver: object}
+		if late == types.Static && a.fn.inClass && a.fn.class == k {
+			c.receiver, c.class = a.ownType(k, types.Static), k
+		}
+		_, binds = a.invoke(c, args, n.Span())
 	}
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && classKeyword(n.Class(), a.src.Text) {
 		return object

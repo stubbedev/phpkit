@@ -421,7 +421,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	case k.Decl().Kind() == symbols.Trait:
 		s.set(token.TextThis, a.requiredThis(k.Decl()))
 	default:
-		s.set(token.TextThis, a.ownType(k))
+		s.set(token.TextThis, a.ownType(k, types.This))
 	}
 	for _, p := range a.lookupParams(declaring, look) {
 		s.set(p.name, a.paramType(p.typ, p.flags))
@@ -446,13 +446,13 @@ func (a *Analyzer) requiredThis(trait codex.ClassLike) types.Type {
 	return a.arena.Intersection(a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) ownType(k codex.Class) types.Type {
+func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
 		a.typeBuf = append(a.typeBuf, a.arena.Template(t.Name(), k.Name(), a.arena.Import(t.Bound())))
 	}
-	return a.arena.Named(k.Name(), types.This, a.typeBuf[mark:]...)
+	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
