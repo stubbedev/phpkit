@@ -142,6 +142,7 @@ const (
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 	idCatchNeverThrown            = "catch.neverThrown"
 	idCatchAlreadyCaught          = "catch.alreadyCaught"
+	idTypeAliasCircular           = "typeAlias.circular"
 	idThrowsUnusedType            = "throws.unusedType"
 	idThrowsNotThrowable          = "throws.notThrowable"
 )
@@ -304,6 +305,7 @@ var phpstanIdentifiers = []identifier{
 	{idGenericsLessTypes, []Code{IncompleteTypeArguments}},
 	{idCatchNeverThrown, []Code{DeadCatch}},
 	{idCatchAlreadyCaught, []Code{AlreadyCaught}},
+	{idTypeAliasCircular, []Code{CircularTypeAlias}},
 	{idThrowsUnusedType, []Code{TooWideThrowsType}},
 	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
 }

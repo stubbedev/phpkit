@@ -116,6 +116,7 @@ const (
 	InvalidThrowsTag
 	TemplateArgumentBelowLowerBound
 	AlreadyCaught
+	CircularTypeAlias
 	numCodes
 )
 
@@ -222,6 +223,7 @@ const (
 	codeInvalidThrowsTag                       = "invalid-throws-tag"
 	codeTemplateArgumentBelowLowerBound        = "template-argument-below-lower-bound"
 	codeAlreadyCaught                          = "already-caught"
+	codeCircularTypeAlias                      = "circular-type-alias"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -322,6 +324,7 @@ const (
 	psalmTooWideThrowsType                      = ""
 	psalmInvalidThrowsTag                       = "InvalidThrow"
 	psalmAlreadyCaught                          = ""
+	psalmCircularTypeAlias                      = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -421,6 +424,7 @@ const (
 	msgInvalidThrowsTag              = "@throws of %s is %s, which is not Throwable"
 	msgAlreadyCaught                 = "%s is already caught by an earlier catch, so this one never runs"
 	msgTemplateArgumentBelowLower    = "type %s in %s does not include the lower bound %s of template type %s of %s"
+	msgCircularTypeAlias             = "type alias %s has a circular definition"
 )
 
 type shape uint8
@@ -549,6 +553,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidThrowsTag:                       {codeInvalidThrowsTag, psalmInvalidThrowsTag, 2, shapeNameType, msgInvalidThrowsTag},
 	TemplateArgumentBelowLowerBound:        {codeTemplateArgumentBelowLowerBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentBelowLower},
 	AlreadyCaught:                          {codeAlreadyCaught, psalmAlreadyCaught, 4, shapeName, msgAlreadyCaught},
+	CircularTypeAlias:                      {codeCircularTypeAlias, psalmCircularTypeAlias, 0, shapeName, msgCircularTypeAlias},
 }
 
 const (

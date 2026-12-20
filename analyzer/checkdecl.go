@@ -384,6 +384,44 @@ const (
 	requiredByImpl    = "the implementing class"
 )
 
+func (a *Analyzer) circularAliases(decl codex.ClassLike) {
+	if !a.reports(codes(CircularTypeAlias)) {
+		return
+	}
+	for alias := range decl.Aliases() {
+		if !alias.Type().IsNil() && a.unexpandedAlias(a.expand(a.arena.Alias(decl.Name(), alias.Name()))) {
+			a.report(named(CircularTypeAlias, headOf(decl), alias.Name()))
+		}
+	}
+}
+
+func (a *Analyzer) unexpandedAlias(t types.Type) bool {
+	found := false
+	t.Walk(func(atom types.Type) bool {
+		switch atom.Kind() {
+		case types.KindAppliedAlias:
+			found = a.declaredAlias(atom.Alias())
+		case types.KindAlias:
+			found = a.declaredAlias(atom)
+		}
+		return !found
+	})
+	return found
+}
+
+func (a *Analyzer) declaredAlias(ref types.Type) bool {
+	k, ok := a.classNamed(ref.Class())
+	if !ok {
+		return false
+	}
+	for alias := range k.Decl().Aliases() {
+		if alias.Name() == ref.Name() && !alias.Type().IsNil() {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *Analyzer) requirements(k codex.Class) {
 	decl := k.Decl()
 	if decl.Kind() == symbols.Trait || decl.Kind() == symbols.Interface || !a.reports(codes(MissingRequiredAncestor, DisallowedSubtype)) {

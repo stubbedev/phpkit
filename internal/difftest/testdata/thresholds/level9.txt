@@ -90,6 +90,7 @@ precision dead-catch 1.000
 precision too-wide-throws-type 1.000
 precision invalid-throws-tag 1.000
 precision already-caught 1.000
+precision circular-type-alias 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.914
@@ -230,6 +231,7 @@ recall nullsafe.neverNull 0.500
 recall generics.lessTypes 0.875
 recall catch.neverThrown 0.500
 recall catch.alreadyCaught 0.000
+recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
 recall all 0.855

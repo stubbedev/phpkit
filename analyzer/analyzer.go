@@ -292,6 +292,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classVariance(k)
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
+	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)
 	a.memberHookDocs(decl.Members)
 	for _, m := range decl.Members.All() {
