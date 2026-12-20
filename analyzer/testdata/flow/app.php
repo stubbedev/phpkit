@@ -591,3 +591,23 @@ function throwsInLoop(array $items): void
         }
     }
 }
+
+final class Guarded
+{
+    /** @throws Failure */
+    public function __construct()
+    {
+        throw new Failure('guarded');
+    }
+}
+
+function constructsGuarded(): Guarded
+{
+    return new Guarded();
+}
+
+/** @throws Failure */
+function declaresGuarded(): Guarded
+{
+    return new Guarded();
+}

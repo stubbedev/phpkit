@@ -981,6 +981,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 	if hasCtor {
 		a.methodAccess(k, ctor, n.Span())
 		a.memberUsed(k, ctor, n.Span())
+		a.throwsOf(n.Span(), ctor.Member())
 		params := a.lookupParams(k, ctor)
 		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
