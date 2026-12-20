@@ -3,6 +3,7 @@ package analyzer_test
 import (
 	"bytes"
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -178,10 +179,17 @@ func TestBaseline(t *testing.T) {
 func TestInspect(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, inspectProject))
 	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	reused := types.NewArena()
+	for _, arena := range [...]func() *types.Arena{types.NewArena, func() *types.Arena { reused.Reset(); return reused }} {
+		golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(inspectLines(t, a, files, arena), token.TextNewline))
+	}
+}
+
+func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, arena func() *types.Arena) []string {
+	t.Helper()
 	var lines []string
 	for _, f := range files {
-		dst := types.NewArena()
-		result := a.Inspect(f.Input(), dst)
+		result := a.Inspect(f.Input(), arena())
 		positions := ast.NewLines(f.Src)
 		for id := range f.Tree.NumNodes() {
 			n := f.Tree.Node(ast.NodeID(id))
@@ -206,7 +214,7 @@ func TestInspect(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 		}
 	}
-	golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(lines, token.TextNewline))
+	return lines
 }
 
 func scopeText(vars []analyzer.Variable) string {
@@ -489,4 +497,47 @@ func TestExtensions(t *testing.T) {
 	}
 	lines = append(lines, fmt.Sprintf(extTotalIssues, total, left))
 	golden.Check(t, filepath.Join(testdata, extProject+goldenExt), strings.Join(lines, token.TextNewline))
+}
+
+const (
+	reloadProject  = "reload"
+	reloadEdited   = "edited"
+	reloadConsumer = "service.php"
+	reloadTrait    = "boots.php"
+	reloadGolden   = "reload.txt"
+	lineReloadStep = "%s:"
+	stepLoaded     = "loaded"
+	stepEdited     = "after editing " + reloadTrait
+	errNoPanic     = "Load returning a stale scan did not panic"
+)
+
+func TestReloadedFile(t *testing.T) {
+	b := codextest.NewBuilder(t, nil, token.Latest)
+	project := filepath.Join(testdata, reloadProject)
+	inputs := map[string]analyzer.Input{}
+	add := func(dir, name string) codextest.File {
+		src, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := b.Add(filepath.Join(project, name), string(src))
+		inputs[f.Path] = f.Input()
+		return f
+	}
+	consumer := []codextest.File{add(project, reloadConsumer)}
+	loaded := add(project, reloadTrait)
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Load = func(path string) analyzer.Input { return inputs[path] }
+	a := analyzer.New(b.Codebase, cfg)
+	lines := append([]string{fmt.Sprintf(lineReloadStep, stepLoaded)}, issueLines(a, consumer)...)
+	add(filepath.Join(project, reloadEdited), reloadTrait)
+	lines = append(append(lines, fmt.Sprintf(lineReloadStep, stepEdited)), issueLines(a, consumer)...)
+	golden.Check(t, filepath.Join(testdata, reloadGolden), strings.Join(lines, token.TextNewline))
+	inputs[loaded.Path] = loaded.Input()
+	defer func() {
+		if recover() == nil {
+			t.Error(errNoPanic)
+		}
+	}()
+	analyzer.New(b.Codebase, cfg).File(consumer[0].Input())
 }

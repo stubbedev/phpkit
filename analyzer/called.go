@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -10,6 +11,8 @@ import (
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
+
+const errLoadedScan = "analyzer: Config.Load(%s) returned an input whose scan is not the one the codebase holds"
 
 type walking struct {
 	class   codex.Class
@@ -145,11 +148,14 @@ func (a *Analyzer) fileInput(f *codex.File) Input {
 		return a.input()
 	}
 	path := f.Path()
-	in, ok := a.loaded[path]
-	if !ok {
-		in = a.load(path)
-		a.loaded[path] = in
+	if in, ok := a.loaded[path]; ok && in.Scan == f {
+		return in
 	}
+	in := a.load(path)
+	if in.Scan != f {
+		panic(fmt.Sprintf(errLoadedScan, path))
+	}
+	a.loaded[path] = in
 	return in
 }
 
