@@ -455,9 +455,11 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   are off until given a severity.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers it covers (`PHPStanIdentifiers`); against PHPStan 2.4 at level
-  8 on the Laravel and Symfony corpus it reaches 98.7% precision and 88.3%
+  8 on the Laravel and Symfony corpus it reaches 99.0% precision and 90.1%
   recall, which CI checks per code.
 - `Input.Scan` must be the scan the codebase holds for that file.
+- Trait methods are analysed once per using class in the codebase;
+  `Config.Analysed` restricts those classes to the files being analysed.
 - `Issues()` is valid until the analyzer's next call.
 - An `Analyzer` serves one goroutine: make one per goroutine over the same
   codebase.
