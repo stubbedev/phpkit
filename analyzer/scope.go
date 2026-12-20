@@ -122,6 +122,12 @@ func (s *scope) setPath(key string, t types.Type) {
 
 func (s *scope) narrowPath(key string, t types.Type) { s.put(variable{name: key, typ: t, path: true}) }
 
+func (s *scope) dropPath(key string) {
+	s.forget(key)
+	s.unlink(key)
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && v.name == key })
+}
+
 func (s *scope) put(v variable) {
 	if i := s.find(v.name); i >= 0 {
 		s.vars[i] = v

@@ -58,6 +58,7 @@ type Analyzer struct {
 	unknownFrom   int
 	visitUnknown  func(types.Type) bool
 	outs          []written
+	overwritten   []written
 	learned       []fact
 	guards        []guard
 	declared      []written

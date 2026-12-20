@@ -44,8 +44,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.flow.last = lastArm(ast.Narrow[ast.Match](e))
 	}
 	t, truth := a.conclude(e, a.exprType(e, s), mark)
-	if v, op, ok := stepped(e); ok {
-		a.step(v, op, s)
+	if operand, op, ok := stepped(e); ok {
+		a.step(operand, op, s)
 	}
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
 		a.link(as, s)
@@ -68,33 +68,36 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	return t
 }
 
-func stepped(e ast.Expr) (ast.Variable, token.Kind, bool) {
-	var operand ast.Expr
-	var op token.Kind
+func stepped(e ast.Expr) (ast.Expr, token.Kind, bool) {
 	switch e.Kind() {
 	case ast.KindPostfix:
 		p := ast.Narrow[ast.Postfix](e)
-		operand, op = p.Operand(), p.Op()
+		return p.Operand(), p.Op(), true
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](e)
 		if u.Op() != token.Increment && u.Op() != token.Decrement {
-			return ast.Variable{}, 0, false
+			return ast.Expr{}, 0, false
 		}
-		operand, op = u.Operand(), u.Op()
-	default:
-		return ast.Variable{}, 0, false
+		return u.Operand(), u.Op(), true
 	}
-	v, ok := ast.As[ast.Variable](operand)
-	return v, op, ok
+	return ast.Expr{}, 0, false
 }
 
-func (a *Analyzer) step(v ast.Variable, op token.Kind, s *scope) {
-	name := ast.VariableName(a.src.Text, v)
-	current, ok := s.get(name)
+func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
+	if v, ok := ast.As[ast.Variable](operand); ok {
+		name := ast.VariableName(a.src.Text, v)
+		if current, ok := s.get(name); ok {
+			s.set(name, a.stepped(op, current.typ))
+		}
+		return
+	}
+	path, ok := a.pathOf(operand)
 	if !ok {
 		return
 	}
-	s.set(name, a.stepped(op, current.typ))
+	if i := s.find(path); i >= 0 {
+		s.setPath(path, a.stepped(op, s.vars[i].typ))
+	}
 }
 
 func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {

@@ -205,7 +205,10 @@ func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	for _, w := range a.outs {
 		s.set(w.variable, w.typ)
 	}
-	a.outs = a.outs[:0]
+	for _, w := range a.overwritten {
+		s.setPath(w.variable, w.typ)
+	}
+	a.outs, a.overwritten = a.outs[:0], a.overwritten[:0]
 	return result
 }
 
@@ -317,6 +320,9 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		}
 		a.offsetWrite(d, current.typ, key, value)
 		s.set(name, a.stored(d, current.typ, key, value))
+		if path, ok := a.pathOf(target); ok && !value.IsNil() && !literalKey(a.arena.CastKey(key)) {
+			s.narrowPath(path, value)
+		}
 	default:
 		a.expr(target, s)
 	}

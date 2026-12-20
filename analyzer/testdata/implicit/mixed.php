@@ -67,3 +67,20 @@ final class Matching
         return $matches;
     }
 }
+
+final class Splicing
+{
+    /** @param array<mixed> $row */
+    public function position(array $row): int
+    {
+        return count($row);
+    }
+
+    /** @param array<int, mixed> $rows */
+    public function insert(array $rows, int $at): void
+    {
+        if (isset($rows[$at]) && is_array($rows[$at])) {
+            array_splice($rows[$at], $this->position($rows[$at]), 0, ['cell']);
+        }
+    }
+}

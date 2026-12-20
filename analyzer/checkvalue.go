@@ -302,6 +302,9 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	outer := a.silence(offsetCodes)
 	a.expr(e, s)
 	a.silent = outer
+	if path, ok := a.pathOf(e); ok {
+		s.dropPath(path)
+	}
 }
 
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)

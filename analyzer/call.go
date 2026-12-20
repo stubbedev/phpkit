@@ -482,14 +482,23 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	for _, m := range matched {
-		if m.param.flags&symbols.ByRef == 0 || m.arg.variable == token.TextNone || m.param.written.IsNil() {
+		if m.param.flags&symbols.ByRef == 0 || m.param.written.IsNil() {
+			continue
+		}
+		path, pathed := a.pathOf(m.arg.value)
+		if m.arg.variable == token.TextNone && !pathed {
 			continue
 		}
 		out := m.param.written
 		if a.anyOf(out, isConditional) {
 			out = a.conditionals(out, c, matched, binds)
 		}
-		a.outs = append(a.outs, written{m.arg.variable, a.bind(out, binds, c)})
+		out = a.bind(out, binds, c)
+		if m.arg.variable == token.TextNone {
+			a.overwritten = append(a.overwritten, written{path, out})
+			continue
+		}
+		a.outs = append(a.outs, written{m.arg.variable, out})
 	}
 	if returns.IsNil() {
 		return types.Type{}, binds

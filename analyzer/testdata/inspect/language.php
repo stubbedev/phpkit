@@ -187,3 +187,23 @@ function templateCaseClass(\BackedEnum $case): string
 {
     return $case::class;
 }
+
+/** @param array<string, list<int>> $lists */
+function writtenOffsets(array $lists, string $key): void
+{
+    $lists[$key] = [3, 1];
+    $written = $lists[$key];
+    $lists[$key][] = 2;
+    sort($lists[$key]);
+    $sorted = $lists[$key];
+    unset($lists[$key]);
+    $removed = $lists[$key] ?? [];
+}
+
+/** @param array<string, int> $counts */
+function steppedOffsets(array $counts, string $key): void
+{
+    $counts[$key] = 5;
+    $counts[$key]++;
+    $stepped = $counts[$key];
+}

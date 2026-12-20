@@ -1110,6 +1110,59 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 188:12 $case => T
 188:12 $case::class => class-string<T>
 188:5 scope $case: T
+194:12 $key => string
+194:21 3 => 3
+194:24 1 => 1
+194:20 [3, 1] => list{0: 3, 1: 1}
+194:5 $lists[$key] = [3, 1] => list{0: 3, 1: 1}
+194:5 scope $lists: array<string, list<int>>, $key: string
+195:16 $lists => non-empty-array<string, list<int>>
+195:23 $key => string
+195:16 $lists[$key] => list{0: 3, 1: 1}
+195:5 $written = $lists[$key] => list{0: 3, 1: 1}
+195:5 scope $lists: non-empty-array<string, list<int>>, $key: string
+196:5 $lists => non-empty-array<string, list<int>>
+196:12 $key => string
+196:5 $lists[$key] => list{0: 3, 1: 1}
+196:5 $lists[$key][] => 2
+196:22 2 => 2
+196:5 $lists[$key][] = 2 => 2
+196:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+197:10 $lists => non-empty-array<string, list<int>>
+197:17 $key => string
+197:10 $lists[$key] => non-empty-list<1|2|3>
+197:5 sort($lists[$key]) => true
+197:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+198:15 $lists => non-empty-array<string, list<int>>
+198:22 $key => string
+198:15 $lists[$key] => non-empty-list<1|2|3>
+198:5 $sorted = $lists[$key] => non-empty-list<1|2|3>
+198:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+199:11 $lists => non-empty-array<string, list<int>>
+199:18 $key => string
+199:11 $lists[$key] => non-empty-list<1|2|3>
+199:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
+200:16 $lists => non-empty-array<string, list<int>>
+200:23 $key => string
+200:16 $lists[$key] => list<int>
+200:32 [] => array{}
+200:16 $lists[$key] ?? [] => list<int>
+200:5 $removed = $lists[$key] ?? [] => list<int>
+200:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
+206:13 $key => string
+206:21 5 => 5
+206:5 $counts[$key] = 5 => 5
+206:5 scope $counts: array<string, int>, $key: string
+207:5 $counts => non-empty-array<string, int>
+207:13 $key => string
+207:5 $counts[$key] => 5
+207:5 $counts[$key]++ => 5
+207:5 scope $counts: non-empty-array<string, int>, $key: string
+208:16 $counts => non-empty-array<string, int>
+208:24 $key => string
+208:16 $counts[$key] => 6
+208:5 $stepped = $counts[$key] => 6
+208:5 scope $counts: non-empty-array<string, int>, $key: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
