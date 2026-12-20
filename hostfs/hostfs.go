@@ -16,6 +16,8 @@ const (
 	opRead          = "read"
 	opReadDirectory = "readdir"
 	opStat          = "stat"
+	opLstat         = "lstat"
+	opReadLink      = "readlink"
 	errReading      = "reading %s: %w"
 	errListing      = "listing %s: %w"
 )
@@ -58,6 +60,22 @@ func (host) Stat(name string) (fs.FileInfo, error) {
 		return nil, err
 	}
 	return os.Stat(abs)
+}
+
+func (host) Lstat(name string) (fs.FileInfo, error) {
+	abs, err := absOf(opLstat, name)
+	if err != nil {
+		return nil, err
+	}
+	return os.Lstat(abs)
+}
+
+func (host) ReadLink(name string) (string, error) {
+	abs, err := absOf(opReadLink, name)
+	if err != nil {
+		return token.TextNone, err
+	}
+	return os.Readlink(abs)
 }
 
 func absOf(op, name string) (string, error) {

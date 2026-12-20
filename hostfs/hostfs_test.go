@@ -47,6 +47,7 @@ const (
 	errMissing     = "%T: missing file: %v"
 	errWalk        = "Walk(%q):\n host %v, %v\n fs   %v, %v"
 	errNoLinks     = "no symbolic links here: %v"
+	errReadLink    = "ReadLink(%q) = %q, %v; Lstat mode %v, %v; want %q and a link"
 	errNoLinkType  = "this system's directory listing does not report symbolic links"
 	errWalkLinks   = "Walk = %q, %v; want %q"
 	errReadLong    = "Read of a %d-byte path = %q, %v"
@@ -177,6 +178,23 @@ func TestWalkVisitsLinksWithoutFollowing(t *testing.T) {
 	want := []string{fmt.Sprintf(visitFormat, filepath.Base(dir), true), fmt.Sprintf(visitFormat, linkName, false), fmt.Sprintf(visitFormat, realDir, true), fmt.Sprintf(visitFormat, phpFile, false)}
 	if err != nil || !slices.Equal(got, want) {
 		t.Errorf(errWalkLinks, got, err, want)
+	}
+}
+
+func TestReadsLinks(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, realDir)
+	link := filepath.Join(dir, linkName)
+	if err := os.MkdirAll(target, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf(errNoLinks, err)
+	}
+	got, err := fs.ReadLink(hostfs.OS(), hostfs.Name(link))
+	info, lerr := fs.Lstat(hostfs.OS(), hostfs.Name(link))
+	if err != nil || got != target || lerr != nil || info.Mode()&fs.ModeSymlink == 0 {
+		t.Errorf(errReadLink, link, got, err, info, lerr, target)
 	}
 }
 
