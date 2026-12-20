@@ -36,6 +36,11 @@ declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all
 declarations.php:150:1 missing-type-arguments Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 missing-type-arguments Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
+instantiation.php:51:17 invalid-argument argument $sides of Checks\Instantiation\Square::__construct expects int, 'four' given
+instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__construct() is not visible here
+instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
+instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
+instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<literal-string&non-falsy-string|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, list{0: null, 1: 1} given

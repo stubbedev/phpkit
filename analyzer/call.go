@@ -1287,6 +1287,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 }
 
 type classTarget struct {
+	source      types.Type
 	receiver    types.Type
 	class       codex.Class
 	late        types.Late
@@ -1331,6 +1332,7 @@ func (a *Analyzer) classesOfType(t types.Type) classTarget {
 		return classTarget{}
 	}
 	return classTarget{
+		source: t,
 		receiver: a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 			if isNull(atom) {
 				return atom, true
@@ -1389,12 +1391,12 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		return a.newAnonymous(n, anonymous, s)
 	}
 	target, ok := a.class(n.Class(), s)
-	if !ok || target.dynamic {
+	switch {
+	case target.dynamic:
+		return a.newDynamic(n, target, s)
+	case !ok:
 		a.throwsAnything()
 		a.args(n.Args(), s)
-		if a.anyOf(target.receiver, isNull) {
-			return types.Type{}
-		}
 		return target.receiver
 	}
 	k, late := target.class, target.late
@@ -1407,6 +1409,62 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	t := a.construct(n, k, late, s)
 	a.constructed(n, k)
 	return t
+}
+
+func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Type {
+	a.throwsAnything()
+	classes := a.instantiated(target)
+	if len(classes) == 0 {
+		a.args(n.Args(), s)
+	} else {
+		first := classes[0]
+		args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, first, a.arena.Named(first.Name(), types.Exact), token.TextConstructor, n.Span()))
+		for _, k := range classes {
+			a.instantiable(k, types.Exact, n.Span())
+			if ctor, hasCtor := k.Method(token.TextConstructor); hasCtor {
+				a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
+			}
+		}
+		a.dropArguments(args)
+	}
+	if a.anyOf(target.receiver, isNull) {
+		return types.Type{}
+	}
+	return target.receiver
+}
+
+func (a *Analyzer) instantiated(target classTarget) []codex.Class {
+	var classes []codex.Class
+	classString := func(atom types.Type) bool {
+		_, literal := a.classObject(atom)
+		return literal || atom.Kind() == types.KindClassString
+	}
+	if a.allOf(target.source, classString) {
+		mark := len(a.typeBuf)
+		a.typeBuf = a.receivers(target.receiver, a.typeBuf)
+		objects := a.typeBuf[mark:]
+		for _, object := range objects {
+			if object.Kind() != types.KindNamed || a.subsumedAt(objects, object) {
+				continue
+			}
+			k, ok := a.classNamed(object.Class())
+			if decl := k.Decl(); ok && decl.Kind() != symbols.Interface && decl.Flags()&symbols.Abstract == 0 {
+				classes = append(classes, k)
+			}
+		}
+		a.typeBuf = a.typeBuf[:mark]
+		if len(classes) > 0 {
+			return classes
+		}
+	}
+	for i := range target.source.NumAtoms() {
+		if object, literal := a.classObject(target.source.Atom(i)); literal {
+			if k, ok := a.classNamed(object.Class()); ok {
+				classes = append(classes, k)
+			}
+		}
+	}
+	return classes
 }
 
 func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) types.Type {
@@ -1442,15 +1500,12 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 	}
 	var binds []bound
 	if hasCtor {
-		a.methodAccess(k, ctor, n.Span())
-		a.memberUsed(k, ctor, n.Span())
 		a.throwsOf(n.Span(), ctor.Member())
-		params := a.lookupParams(k, ctor)
 		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
-		_, binds = a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: params, receiver: object}, args, n.Span())
+		binds = a.constructorCalled(k, ctor, object, args, n.Span())
 	}
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && classKeyword(n.Class(), a.src.Text) {
 		return object
@@ -1467,6 +1522,13 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object types.Type, args []argument, at ast.Span) []bound {
+	a.methodAccess(k, ctor, at)
+	a.memberUsed(k, ctor, at)
+	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object}, args, at)
+	return binds
 }
 
 func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCtor bool) bool {
