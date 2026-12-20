@@ -449,7 +449,7 @@ func (a *Analyzer) nameFits(declared, name types.Type) bool {
 	}
 	returns := a.expand(fn.Type())
 	if a.cb.Builtin(fn.File()) {
-		returns = a.arena.Mixed(types.MixedAny)
+		returns = a.arena.Never()
 	}
 	return a.check.Contains(declared, a.lenient(a.callableFrom(types.AnyCallable, a.memberParams(fn), returns)))
 }
