@@ -1,26 +1,21 @@
 package composer
 
 import (
-	"path/filepath"
+	"fmt"
 	"strings"
+
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
 	userProfileEnv  = "USERPROFILE"
 	appDataEnv      = "APPDATA"
-	appDataHomeDir  = "Composer"
 	localAppDataEnv = "LOCALAPPDATA"
-	numHomeProbes   = 0
+	appDataHomeDir  = slash + "Composer"
+	numProbes       = 0
 )
 
 func envKey(name string) string { return strings.ToUpper(name) }
-
-func (l *locator) userDirectory() (string, bool) {
-	if v, ok := l.env.get(userHomeEnv); ok {
-		return v, true
-	}
-	return l.env.get(userProfileEnv)
-}
 
 func (l *locator) envValue(name string) string {
 	if name == userHomeEnv {
@@ -33,19 +28,28 @@ func (l *locator) envValue(name string) string {
 	return v
 }
 
-func (l *locator) defaultHome() homeLookup {
-	appData, ok := l.env.truthy(appDataEnv)
-	if !ok {
-		return homeLookup{}
+func (l *locator) userDirectory() (string, error) {
+	if v, ok := l.env.get(userHomeEnv); ok {
+		return v, nil
 	}
-	return homeLookup{dir: filepath.Join(appData, appDataHomeDir), found: true}
+	if v, ok := l.env.get(userProfileEnv); ok {
+		return v, nil
+	}
+	return token.TextNone, fmt.Errorf(errNoUserProfile, userHomeEnv, userProfileEnv, ErrEnvironment)
 }
 
-func (l *locator) platformDataDir(home string) string { return home }
-
-func (l *locator) platformCacheDir(home string) string {
-	if local, ok := l.env.truthy(localAppDataEnv); ok {
-		return filepath.Join(local, appDataHomeDir)
+func (l *locator) platformDirs() (factoryDirs, error) {
+	appData, ok := l.env.truthy(appDataEnv)
+	if !ok {
+		return factoryDirs{}, fmt.Errorf(errNoHome, HomeEnv, appDataEnv, ErrEnvironment)
 	}
-	return filepath.Join(home, cacheSubdir)
+	home := strings.TrimRight(slashes(appData), slash) + appDataHomeDir
+	cache := l.cacheDirOr(func() string {
+		cache := home + slash + cacheSubdir
+		if local, ok := l.env.truthy(localAppDataEnv); ok {
+			cache = local + appDataHomeDir
+		}
+		return strings.TrimRight(slashes(cache), slash)
+	})
+	return factoryDirs{home: home, cache: cache, data: home}, nil
 }

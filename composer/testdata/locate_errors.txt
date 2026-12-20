@@ -1,0 +1,10 @@
+# Name, error (setting or environment), composer.json, then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
+cycle setting `{"config": {"vendor-dir": "{$bin-dir}"}}`
+unset setting `{"config": {"vendor-dir": "{$nothing}"}}`
+"greedy reference" setting `{"config": {"root": "r", "vendor-dir": "{$root}/{$root}"}}`
+"not a string setting" setting `{"config": {"vendor-dir": "{$lock}"}}`
+array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}`
+float setting `{"config": {"n": 1.5, "vendor-dir": "{$n}"}}`
+"no home" environment {} COMPOSER_HOME ""
+"zero home" environment {} COMPOSER_HOME 0 HOME 0
+"no user directory" environment `{"config": {"vendor-dir": "~/deps"}}`

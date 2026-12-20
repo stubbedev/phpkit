@@ -16,13 +16,16 @@ import (
 const (
 	manifestLayoutCases = "layout_manifest.txt"
 	globalLayoutCases   = "layout_global.txt"
-	settingErrorCases   = "setting_errors.txt"
+	locateErrorCases    = "locate_errors.txt"
+	settingError        = "setting"
+	environmentError    = "environment"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
 	errOpened           = "%s: Load opened %q, inputs %q"
 	errInputsSource     = "%s: source %s with every input present"
-	errSettingFailure   = "%s: %v, want %v"
+	errLocateFailure    = "%s: %v, want %v"
+	errUnknownError     = "unknown error %q"
 )
 
 type layoutCase struct {
@@ -93,7 +96,7 @@ func (r *recordingFS) Open(name string) (fs.File, error) {
 func loadRecorded(t *testing.T, name string, files fstest.MapFS, env map[string]string, layout composer.Layout) (*composer.Autoload, []string) {
 	t.Helper()
 	rec := &recordingFS{fsys: files}
-	a, err := composer.Load(composer.Host{FS: rec, Environ: environ(env)}, projectDir)
+	a, err := composer.Load(withEnv(rec, env), projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,14 +136,27 @@ func checkInputs(t *testing.T, name string, fsys fstest.MapFS, env map[string]st
 	}
 }
 
-func TestSettingErrors(t *testing.T) {
-	for _, c := range envCases(t, settingErrorCases, 2) {
-		h := host(fstest.MapFS{composer.ManifestFile: file(c.fields[1])}, c.env)
-		if _, err := composer.Locate(h, projectDir); !errors.Is(err, composer.ErrSetting) {
-			t.Errorf(errSettingFailure, c.fields[0], err, composer.ErrSetting)
+func locateError(t *testing.T, name string) error {
+	t.Helper()
+	switch name {
+	case settingError:
+		return composer.ErrSetting
+	case environmentError:
+		return composer.ErrEnvironment
+	}
+	t.Fatalf(errUnknownError, name)
+	return nil
+}
+
+func TestLocateErrors(t *testing.T) {
+	for _, c := range envCases(t, locateErrorCases, 3) {
+		want := locateError(t, c.fields[1])
+		h := host(fstest.MapFS{composer.ManifestFile: file(c.fields[2])}, c.env)
+		if _, err := composer.Locate(h, projectDir); !errors.Is(err, want) {
+			t.Errorf(errLocateFailure, c.fields[0], err, want)
 		}
-		if _, err := composer.Load(h, projectDir); !errors.Is(err, composer.ErrSetting) {
-			t.Errorf(errSettingFailure, c.fields[0], err, composer.ErrSetting)
+		if _, err := composer.Load(h, projectDir); !errors.Is(err, want) {
+			t.Errorf(errLocateFailure, c.fields[0], err, want)
 		}
 	}
 }

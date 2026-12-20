@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/caseversion"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
@@ -173,7 +174,7 @@ func index(t *testing.T, version token.Version, dir string, excludes []string) (
 func indexAutoloaded(t *testing.T, version token.Version, dir string, excludes []string) (*project.Index, *composer.Autoload, []string) {
 	t.Helper()
 	root := rooted(load(t, dir))
-	a, err := composer.Load(composer.Host{FS: root}, projectDir)
+	a, err := composer.Load(composertest.Host(t, root), projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -272,7 +273,7 @@ func TestParseReportsUnreadableFiles(t *testing.T) {
 
 func TestVendorOutsideTheProject(t *testing.T) {
 	fsys := hostfstest.FS(load(t, vendorOutsideDir))
-	a, err := composer.Load(composer.Host{FS: fsys}, projectDir)
+	a, err := composer.Load(composertest.Host(t, fsys), projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}

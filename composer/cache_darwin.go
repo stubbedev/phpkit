@@ -1,13 +1,7 @@
 package composer
 
-import "path/filepath"
+const cachesDir = slash + "Library" + slash + "Caches"
 
-const (
-	libraryDir = "Library"
-	cachesDir  = "Caches"
-)
-
-func (l *locator) platformCacheDir(home string) string {
-	user, _ := l.userDir()
-	return filepath.Join(user, libraryDir, cachesDir, xdgComposerDir)
+func (l *locator) platformCacheDir(_, user string, _ bool) string {
+	return user + cachesDir + xdgComposerDir
 }

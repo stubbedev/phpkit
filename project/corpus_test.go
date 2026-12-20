@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
@@ -22,7 +23,7 @@ const (
 func indexCorpus(tb testing.TB) *project.Index {
 	tb.Helper()
 	fsys := hostfs.OS()
-	a, err := composer.Load(composer.Host{FS: fsys}, phpref.CorpusDir())
+	a, err := composer.Load(composertest.Host(tb, fsys), phpref.CorpusDir())
 	if err != nil {
 		tb.Fatal(err)
 	}

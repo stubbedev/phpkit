@@ -3,6 +3,7 @@ package composer_test
 import (
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -71,6 +72,9 @@ const (
 	includeManifest    = `{"include-path": ["lib/", "/usr/share/php"]}`
 
 	globalDir      = "/c"
+	isolatedHome   = "/isolated"
+	passwdVar      = "passwd"
+	msgNoPasswd    = "no passwd entry"
 	otherManifest  = "x.json"
 	relativeDir    = "relative"
 	badPSR4        = `{"autoload": {"psr-4": {"A\\": 1}}}`
@@ -116,10 +120,26 @@ const (
 	errLocateFailed  = "%s: Locate succeeded where Load fails on the manifest"
 )
 
-var projectDir = hostfstest.Path(projectName)
+var (
+	projectDir  = hostfstest.Path(projectName)
+	errNoPasswd = errors.New(msgNoPasswd)
+)
 
 func host(fsys fstest.MapFS, vars map[string]string) composer.Host {
-	return composer.Host{FS: hostFiles(fsys), Environ: environ(vars)}
+	return withEnv(hostFiles(fsys), vars)
+}
+
+func withEnv(fsys fs.FS, vars map[string]string) composer.Host {
+	env := map[string]string{composer.HomeEnv: isolatedHome}
+	maps.Copy(env, vars)
+	passwd, found := env[passwdVar]
+	delete(env, passwdVar)
+	return composer.Host{FS: fsys, Environ: environ(env), PasswdHome: func() (string, error) {
+		if !found {
+			return token.TextNone, errNoPasswd
+		}
+		return hostPath(passwd), nil
+	}}
 }
 
 func hostFiles(fsys fstest.MapFS) fstest.MapFS {
@@ -133,12 +153,16 @@ func hostFiles(fsys fstest.MapFS) fstest.MapFS {
 func environ(vars map[string]string) []string {
 	out := make([]string, 0, len(vars))
 	for name, v := range vars {
-		if strings.HasPrefix(v, token.TextPathSeparator) {
-			v = hostfstest.Path(v)
-		}
-		out = append(out, name+composer.EnvAssign+v)
+		out = append(out, name+composer.EnvAssign+hostPath(v))
 	}
 	return out
+}
+
+func hostPath(v string) string {
+	if strings.HasPrefix(v, token.TextPathSeparator) {
+		return hostfstest.Path(v)
+	}
+	return v
 }
 
 func abs(p string) string {

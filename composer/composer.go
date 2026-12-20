@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/user"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -17,11 +18,20 @@ import (
 )
 
 type Host struct {
-	FS      fs.FS
-	Environ []string
+	FS         fs.FS
+	Environ    []string
+	PasswdHome func() (string, error)
 }
 
-func OSHost() Host { return Host{FS: hostfs.OS(), Environ: os.Environ()} }
+func OSHost() Host { return Host{FS: hostfs.OS(), Environ: os.Environ(), PasswdHome: passwdHome} }
+
+func passwdHome() (string, error) {
+	u, err := user.Current()
+	if err != nil {
+		return token.TextNone, err
+	}
+	return u.HomeDir, nil
+}
 
 type Source uint8
 

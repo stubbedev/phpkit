@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/names"
@@ -36,7 +37,7 @@ func TestCandidatesMatchComposer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := composer.Load(composer.Host{FS: hostfs.OS()}, root)
+	a, err := composer.Load(composertest.Host(t, hostfs.OS()), root)
 	if err != nil {
 		t.Fatal(err)
 	}

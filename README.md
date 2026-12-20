@@ -314,8 +314,12 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   the maps, for `Installed` or when only the layout is needed.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
   as Composer does.
-- `Layout.GlobalConfig` is the global `config.json` consulted for the vendor
-  dir, present or not; empty when it was not consulted or there is no home.
+- `OSHost` reads the process environment and the passwd entry; a `Host` built
+  by hand supplies its own, so a load does not depend on the machine.
+- `Layout.GlobalConfig` is the global `config.json` Composer reads, present or
+  not. Where Composer refuses to run, with neither `COMPOSER_HOME` nor `HOME`
+  (`APPDATA` on Windows) or no user directory for a `~/` path, `Locate` and
+  `Load` fail with `ErrEnvironment`.
 - `Layout.Inputs()` lists every path `Load` reads or probes, present or not, in
   the order it opens them; `Autoload.Layout()` gives the layout `Load` used.
 - `Candidates` does not touch the disk; the first that exists is the file.

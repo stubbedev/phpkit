@@ -2,7 +2,9 @@ package composer
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -13,15 +15,19 @@ import (
 
 const (
 	manifestEnv         = "COMPOSER"
-	homeEnv             = "COMPOSER_HOME"
+	HomeEnv             = "COMPOSER_HOME"
 	userHomeEnv         = "HOME"
+	cacheDirEnv         = "COMPOSER_CACHE_DIR"
 	globalConfigFile    = "config.json"
 	defaultManifest     = "composer.json"
 	manifestExtension   = ".json"
 	lockExtension       = ".lock"
 	defaultVendorDir    = "vendor"
-	userHome            = "~"
-	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)(.*)$`
+	cacheSubdir         = "cache"
+	userHomePrefix      = "~" + slash
+	slash               = token.TextPathSeparator
+	backslash           = string(rune(token.CharBackslash))
+	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)`
 	phpTrimmed          = token.TextBlanks + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab))
 )
 
@@ -32,17 +38,10 @@ type Layout struct {
 	VendorDir    string
 	Manifest     string
 	GlobalConfig string
-	homeProbes   homeProbes
-	cacheProbe   string
+	probes       probes
 }
 
-type homeProbes [numHomeProbes]string
-
-type homeLookup struct {
-	dir    string
-	found  bool
-	probes homeProbes
-}
+type probes [numProbes]string
 
 func (l Layout) Lock() string {
 	if base, ok := strings.CutSuffix(l.Manifest, manifestExtension); ok {
@@ -52,19 +51,14 @@ func (l Layout) Lock() string {
 }
 
 func (l Layout) Inputs() []string {
-	inputs := make([]string, 0, 3+numHomeProbes+int(numGenerated))
+	inputs := make([]string, 0, 2+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
-	for _, probe := range l.homeProbes {
+	for _, probe := range l.probes {
 		if probe != token.TextNone {
 			inputs = append(inputs, probe)
 		}
 	}
-	if l.GlobalConfig != token.TextNone {
-		inputs = append(inputs, l.GlobalConfig)
-	}
-	if l.cacheProbe != token.TextNone {
-		inputs = append(inputs, l.cacheProbe)
-	}
+	inputs = append(inputs, l.GlobalConfig)
 	maps := mapsDir(l.VendorDir)
 	for f := range numGenerated {
 		inputs = append(inputs, f.in(maps))
@@ -91,11 +85,22 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 		return Layout{}, m, err
 	}
 	l.manifest = m
+	if err := l.createConfig(); err != nil {
+		return Layout{}, m, err
+	}
 	vendorDir, err := l.setting(keyVendorDir)
 	if err != nil {
 		return Layout{}, m, err
 	}
-	return Layout{Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global, homeProbes: l.homeLookup.probes, cacheProbe: l.cacheProbe}, m, nil
+	layout := Layout{Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global}
+	copy(layout.probes[:], l.probed)
+	return layout, m, nil
+}
+
+type factoryDirs struct {
+	home  string
+	cache string
+	data  string
 }
 
 type locator struct {
@@ -103,12 +108,11 @@ type locator struct {
 	env            environment
 	dir            string
 	manifest       manifest
-	homeResolved   bool
-	homeLookup     homeLookup
-	globalRead     bool
+	factory        factoryDirs
+	probed         []string
 	global         string
 	globalSettings map[string]json.RawMessage
-	cacheProbe     string
+	layered        bool
 	evaluating     []string
 }
 
@@ -120,31 +124,52 @@ func (l *locator) manifestName() (string, bool) {
 	return filepath.Join(l.dir, defaultManifest), false
 }
 
-func (l *locator) home() (string, bool) {
-	if !l.homeResolved {
-		l.homeLookup, l.homeResolved = l.lookupHome(), true
+func (l *locator) createConfig() error {
+	factory, err := l.factoryDirs()
+	if err != nil {
+		return err
 	}
-	return l.homeLookup.dir, l.homeLookup.found
+	l.factory = factory
+	home, err := l.setting(keyHome)
+	if err != nil {
+		return err
+	}
+	l.global = resolve(l.dir, home+slash+globalConfigFile)
+	g, err := readManifest(l.host.FS, l.global)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	l.globalSettings, l.layered = g.Config, true
+	return nil
 }
 
-func (l *locator) lookupHome() homeLookup {
-	if v, ok := l.env.truthy(homeEnv); ok {
-		return homeLookup{dir: resolve(l.dir, l.expandPath(v)), found: true}
+func (l *locator) factoryDirs() (factoryDirs, error) {
+	if home, ok := l.env.truthy(HomeEnv); ok {
+		return factoryDirs{home: home, cache: l.cacheDirOr(func() string { return home + slash + cacheSubdir }), data: home}, nil
 	}
-	return l.defaultHome()
+	return l.platformDirs()
 }
 
-func (l *locator) expandPath(p string) string {
-	if rest, ok := strings.CutPrefix(p, userHome); ok && rest != token.TextNone && isSeparator(rest[0]) {
-		if user, ok := l.userDirectory(); ok {
-			return user + rest
+func (l *locator) cacheDirOr(platform func() string) string {
+	if v, ok := l.env.truthy(cacheDirEnv); ok {
+		return v
+	}
+	return platform()
+}
+
+func (l *locator) expandPath(p string) (string, error) {
+	if rest, ok := strings.CutPrefix(p, userHomePrefix); ok {
+		user, err := l.userDirectory()
+		return user + slash + rest, err
+	}
+	if m := envReference.FindStringSubmatchIndex(p); m != nil {
+		name := p[m[2]:m[3]]
+		if m[2] < 0 {
+			name = p[m[4]:m[5]]
 		}
-		return p
+		return l.envValue(name) + p[m[1]:], nil
 	}
-	if m := envReference.FindStringSubmatch(p); m != nil {
-		return l.envValue(m[1]+m[2]) + m[3]
-	}
-	return p
+	return p, nil
 }
 
-func isSeparator(c byte) bool { return c == token.CharSlash || c == token.CharBackslash }
+func slashes(p string) string { return strings.ReplaceAll(p, backslash, slash) }

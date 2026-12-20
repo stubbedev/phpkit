@@ -13,7 +13,6 @@ const (
 	InstalledFile    = installedFile
 	GlobalConfigFile = globalConfigFile
 	ManifestEnv      = manifestEnv
-	HomeEnv          = homeEnv
 	EnvAssign        = envAssign
 )
 

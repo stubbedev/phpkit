@@ -2,28 +2,22 @@
 
 package composer
 
-import (
-	"path/filepath"
-
-	"github.com/stubbedev/phpkit/hostfs"
-)
-
 const (
 	xdgCacheEnv = "XDG_CACHE_HOME"
-	xdgCacheDir = ".cache"
+	xdgCacheDir = slash + ".cache"
 )
 
-func (l *locator) platformCacheDir(home string) string {
-	user, _ := l.userDir()
-	if home == filepath.Join(user, legacyHomeDir) {
-		l.cacheProbe = filepath.Join(home, cacheSubdir)
-		if hostfs.IsDir(l.host.FS, l.cacheProbe) {
-			return l.cacheProbe
-		}
+func (l *locator) platformCacheDir(home, user string, xdg bool) string {
+	legacy := home + slash + cacheSubdir
+	if home == user+legacyHomeDir && l.isDir(legacy) {
+		return legacy
+	}
+	if !xdg {
+		return legacy
 	}
 	cache, ok := l.env.truthy(xdgCacheEnv)
 	if !ok {
-		cache = filepath.Join(user, xdgCacheDir)
+		cache = user + xdgCacheDir
 	}
-	return filepath.Join(cache, xdgComposerDir)
+	return cache + xdgComposerDir
 }

@@ -1,5 +1,7 @@
-# Name, global config path, global config, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
-"xdg cache dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" HOME /home/u
-"xdg cache dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /xc/composer/deps manifest "" HOME /home/u XDG_CACHE_HOME /xc
-"legacy cache dir" /home/u/.composer/cache/files {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.composer/cache/deps manifest "" HOME /home/u
-"legacy home without cache" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" HOME /home/u
+# Name, path of a file (the global config, or any file that makes its directories exist), its content, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
+"xdg cache dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"xdg cache dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /xc/composer/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_CACHE_HOME /xc
+"legacy cache dir" /home/u/.composer/cache/files {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.composer/cache/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"legacy home without cache" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"no xdg cache" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.composer/cache/deps manifest "" COMPOSER_HOME "" HOME /home/u
+"cache dir env" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /k/deps manifest "" COMPOSER_HOME "" HOME /home/u COMPOSER_CACHE_DIR /k

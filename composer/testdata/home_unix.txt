@@ -1,11 +1,15 @@
-# Name, global config path, global config, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
-"global xdg" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} xdg manifest "" HOME /home/u
-"global xdg env" /cfg/composer/config.json `{"config": {"vendor-dir": "xdg-env"}}` {} xdg-env manifest "" HOME /home/u XDG_CONFIG_HOME /cfg
-"global legacy" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" HOME /home/u
-"no home" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} vendor manifest ""
-"home placeholder" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$home}/deps"}}` /home/u/.composer/deps manifest "" HOME /home/u
-"xdg data dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.local/share/composer/deps manifest "" HOME /home/u
-"xdg data dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /xd/composer/deps manifest "" HOME /home/u XDG_DATA_HOME /xd
-"legacy data dir" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.composer/deps manifest "" HOME /home/u
+# Name, path of a file (the global config, or any file that makes its directories exist), its content, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
+"global xdg" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} xdg manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"global xdg env" /cfg/composer/config.json `{"config": {"vendor-dir": "xdg-env"}}` {} xdg-env manifest "" COMPOSER_HOME "" HOME /home/u XDG_CONFIG_HOME /cfg
+"global legacy" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" COMPOSER_HOME "" HOME /home/u
+"global legacy over xdg" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"no xdg" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} vendor manifest "" COMPOSER_HOME "" HOME /home/u
+"etc xdg" /etc/xdg/autostart {} `{"config": {"vendor-dir": "deps{$home}"}}` deps/home/u/.config/composer manifest "" COMPOSER_HOME "" HOME /home/u
+"absent home" /unused/config.json {} `{"config": {"vendor-dir": "deps{$home}"}}` deps/home/u/.composer manifest "" COMPOSER_HOME "" HOME /home/u
+"home placeholder" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$home}/deps"}}` /home/u/.composer/deps manifest "" COMPOSER_HOME "" HOME /home/u
+"xdg data dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.local/share/composer/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_RUNTIME_DIR /run/u
+"xdg data dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /xd/composer/deps manifest "" COMPOSER_HOME "" HOME /home/u XDG_DATA_HOME /xd
+"legacy data dir" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.composer/deps manifest "" COMPOSER_HOME "" HOME /home/u
 "zero composer home" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" HOME /home/u COMPOSER_HOME 0
-"zero xdg config home" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} xdg manifest "" HOME /home/u XDG_CONFIG_HOME 0
+"zero xdg config home" /home/u/.config/composer/config.json `{"config": {"vendor-dir": "xdg"}}` {} xdg manifest "" COMPOSER_HOME "" HOME /home/u XDG_CONFIG_HOME 0
+"passwd home" /unused/config.json {} `{"config": {"vendor-dir": "~/deps"}}` /home/pw/deps manifest "" passwd /home/pw

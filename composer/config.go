@@ -3,11 +3,8 @@ package composer
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
 	"math"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -23,7 +20,6 @@ const (
 	settingRefPattern     = `\{\$(.+)\}`
 	phpNumericPattern     = `^[ \t\n\r\v\f]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`
 	phpTrue               = "1"
-	cacheSubdir           = "cache"
 	keyHome               = "home"
 	keyVendorDir          = "vendor-dir"
 	keyBinDir             = "bin-dir"
@@ -71,8 +67,8 @@ func fixedDefault(v string) settingDefault {
 var envSettings = map[string]settingDefault{
 	keyVendorDir:      fixedDefault(defaultVendorDir),
 	keyBinDir:         fixedDefault(defaultBinDir),
-	keyDataDir:        (*locator).defaultDataDir,
-	keyCacheDir:       (*locator).defaultCacheDir,
+	keyDataDir:        func(l *locator) (string, error) { return l.factory.data, nil },
+	keyCacheDir:       func(l *locator) (string, error) { return l.factory.cache, nil },
 	keyCacheFilesDir:  fixedDefault(defaultCacheFilesDir),
 	keyCacheRepoDir:   fixedDefault(defaultCacheRepoDir),
 	keyCacheVcsDir:    fixedDefault(defaultCacheVcsDir),
@@ -137,7 +133,9 @@ func (l *locator) envSetting(key string, fallback settingDefault) (string, error
 	if v, err = l.process(v); err != nil {
 		return token.TextNone, err
 	}
-	v = l.expandPath(strings.TrimRight(v, settingTrimmed))
+	if v, err = l.expandPath(strings.TrimRight(v, settingTrimmed)); err != nil {
+		return token.TextNone, err
+	}
 	if strings.HasSuffix(key, settingDirSuffix) {
 		return resolve(l.dir, v), nil
 	}
@@ -165,40 +163,13 @@ func (l *locator) homeSetting() (string, error) {
 		return token.TextNone, err
 	}
 	if !ok {
-		return l.foundHome(keyHome)
+		v = l.factory.home
 	}
-	v, err = l.process(l.expandPath(v))
+	if v, err = l.expandPath(v); err != nil {
+		return token.TextNone, err
+	}
+	v, err = l.process(v)
 	return strings.TrimRight(v, settingTrimmed), err
-}
-
-func (l *locator) foundHome(key string) (string, error) {
-	home, ok := l.home()
-	if !ok {
-		return token.TextNone, fmt.Errorf(errSettingNoHome, key, ErrSetting)
-	}
-	return home, nil
-}
-
-func (l *locator) defaultDataDir() (string, error) {
-	home, err := l.foundHome(keyDataDir)
-	if err != nil {
-		return token.TextNone, err
-	}
-	if _, ok := l.env.truthy(homeEnv); ok {
-		return home, nil
-	}
-	return l.platformDataDir(home), nil
-}
-
-func (l *locator) defaultCacheDir() (string, error) {
-	home, err := l.foundHome(keyCacheDir)
-	if err != nil {
-		return token.TextNone, err
-	}
-	if _, ok := l.env.truthy(homeEnv); ok {
-		return filepath.Join(home, cacheSubdir), nil
-	}
-	return l.platformCacheDir(home), nil
 }
 
 func (l *locator) process(v string) (string, error) {
@@ -222,35 +193,16 @@ func (l *locator) process(v string) (string, error) {
 }
 
 func (l *locator) configured(key string) (string, bool, error) {
-	if raw, ok := l.manifest.Config[key]; ok {
+	if !l.layered {
+		return token.TextNone, false, nil
+	}
+	if raw, ok := l.manifest.Config[key]; ok && key != keyHome {
 		return phpString(key, raw)
 	}
-	global, err := l.globalConfig()
-	if err != nil {
-		return token.TextNone, false, err
-	}
-	if raw, ok := global[key]; ok {
+	if raw, ok := l.globalSettings[key]; ok {
 		return phpString(key, raw)
 	}
 	return token.TextNone, false, nil
-}
-
-func (l *locator) globalConfig() (map[string]json.RawMessage, error) {
-	if l.globalRead {
-		return l.globalSettings, nil
-	}
-	l.globalRead = true
-	home, ok := l.home()
-	if !ok {
-		return nil, nil
-	}
-	l.global = filepath.Join(home, globalConfigFile)
-	g, err := readManifest(l.host.FS, l.global)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return nil, err
-	}
-	l.globalSettings = g.Config
-	return l.globalSettings, nil
 }
 
 func phpString(key string, raw json.RawMessage) (string, bool, error) {

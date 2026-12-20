@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/project"
@@ -139,7 +140,7 @@ func Composer(tb testing.TB, dir string) Project {
 		tb.Fatal(err)
 	}
 	fsys := hostfs.OS()
-	autoload, err := composer.Load(composer.Host{FS: fsys}, root)
+	autoload, err := composer.Load(composertest.Host(tb, fsys), root)
 	if err != nil {
 		tb.Fatal(err)
 	}

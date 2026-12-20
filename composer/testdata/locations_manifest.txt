@@ -15,6 +15,8 @@ home `{"config": {"vendor-dir": "~/deps"}}` /home/u/deps manifest "" HOME /home/
 "boolean setting reference" `{"config": {"flag": true, "vendor-dir": "v{$flag}"}}` v1 manifest ""
 "number setting reference" `{"config": {"n": 7, "vendor-dir": "v{$n}"}}` v7 manifest ""
 "reference trailing separator" `{"config": {"root": "/srv/", "vendor-dir": "{$root}"}}` /srv manifest ""
-"home override reference" `{"config": {"home": "/h/", "vendor-dir": "{$home}/deps"}}` /h/deps manifest "" COMPOSER_HOME /c
+"project home ignored" `{"config": {"home": "/h/", "vendor-dir": "{$home}/deps"}}` /c/deps manifest "" COMPOSER_HOME /c
 "empty env vendor" `{"config": {"vendor-dir": "deps"}}` . manifest "" COMPOSER_VENDOR_DIR ""
-"empty home" `{"config": {"vendor-dir": "~/deps"}}` /deps manifest "" HOME "" COMPOSER_HOME /c
+"empty home" `{"config": {"vendor-dir": "~/deps"}}` /deps manifest "" HOME ""
+"tilde backslash" `{"config": {"vendor-dir": "~\\deps"}}` ~\deps manifest "" HOME /home/u
+"trailing home separator" `{"config": {"vendor-dir": "{$home}/deps"}}` /c/deps manifest "" COMPOSER_HOME /c/

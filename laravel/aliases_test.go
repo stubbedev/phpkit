@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/laravel"
@@ -88,8 +89,9 @@ func pairs(fields []string) laravel.Aliases {
 	return aliases
 }
 
-func discover(fsys fstest.MapFS) (laravel.Aliases, error) {
-	a, err := composer.Load(composer.Host{FS: fsys}, hostfstest.Path(projectName))
+func discover(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
+	t.Helper()
+	a, err := composer.Load(composertest.Host(t, fsys), hostfstest.Path(projectName))
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +101,7 @@ func discover(fsys fstest.MapFS) (laravel.Aliases, error) {
 func TestDiscover(t *testing.T) {
 	for _, c := range casefile.Read(t, discoverCases) {
 		name, want, wantErr := c[0], pairs(c[4:]), wantErrors[c[3]]
-		got, err := discover(fixture(t, c[1], c[2]))
+		got, err := discover(t, fixture(t, c[1], c[2]))
 		if wantErr != nil {
 			if !errors.Is(err, wantErr) {
 				t.Errorf(errDiscover, name, err, wantErr)
@@ -137,7 +139,7 @@ func TestSourceDeclaresEveryAlias(t *testing.T) {
 func TestCorpusFacadesResolve(t *testing.T) {
 	phpref.Corpus(t)
 	fsys := hostfs.OS()
-	a, err := composer.Load(composer.Host{FS: fsys}, phpref.CorpusDir())
+	a, err := composer.Load(composertest.Host(t, fsys), phpref.CorpusDir())
 	if err != nil {
 		t.Fatal(err)
 	}

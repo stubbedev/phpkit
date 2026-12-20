@@ -7,6 +7,7 @@ var (
 	ErrRule         = errors.New(msgRule)
 	ErrManifestDir  = errors.New(msgManifestDir)
 	ErrSetting      = errors.New(msgSetting)
+	ErrEnvironment  = errors.New(msgEnvironment)
 	errNotGenerated = errors.New(msgNotGenerated)
 )
 
@@ -16,6 +17,7 @@ const (
 	msgRule         = "not a rule Composer's ClassLoader accepts"
 	msgManifestDir  = "a directory where Composer needs a composer.json"
 	msgSetting      = "not a config setting phpkit evaluates as Composer does"
+	msgEnvironment  = "an environment Composer refuses to run in"
 )
 
 const (
@@ -31,6 +33,8 @@ const (
 	errSettingCycle       = "config setting %s refers to itself: %w"
 	errSettingUnset       = "config setting %s is not set: %w"
 	errSettingUnevaluated = "config setting %s is not a string or path setting: %w"
-	errSettingNoHome      = "config setting %s needs the Composer home directory, which is not found: %w"
+	errNoHome             = "neither %s nor %s names the Composer home directory: %w"
+	errNoUserDirectory    = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
+	errNoUserProfile      = "expanding ~: neither %s nor %s is set: %w"
 	errSettingValue       = "config setting %s holds %s: %w"
 )
