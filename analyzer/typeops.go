@@ -245,30 +245,75 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 }
 
 func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
-	if given.Kind() == types.KindNamed || given.Kind() == types.KindIntersection {
-		return false
-	}
 	called := given
 	if named, ok := a.namedCallable(given); ok {
 		called = named
 	}
 	return a.anyOf(declared, func(d types.Type) bool {
 		switch d.Kind() {
-		case types.KindNamed, types.KindIntersection:
+		case types.KindTemplate:
+			return !isTemplate(given) && a.accepts(d.Bound(), given) != acceptsNone
+		case types.KindNamed:
+			return given.Kind() == types.KindObject || a.maybeArguments(d, given)
+		case types.KindIntersection:
 			return given.Kind() == types.KindObject
-		case types.KindTemplate, types.KindIntLit, types.KindTrue, types.KindFalse, types.KindNull, types.KindEnumCase:
+		case types.KindIntLit, types.KindTrue, types.KindFalse, types.KindNull, types.KindEnumCase:
 			return false
 		}
 		switch {
+		case d.Kind() == types.KindIterable && a.iterable(given), isArray(d) && isArray(given):
+			return a.maybeIterated(d, given)
+		case given.Kind() == types.KindNamed || given.Kind() == types.KindIntersection:
+			return false
 		case d.Kind() == types.KindCallable && called.Kind() == types.KindCallable && d.HasSignature() && called.HasSignature():
 			return a.maybeCalled(d, called)
-		case isArray(d) && isArray(given):
-			kd, vd := a.keyValue(d)
-			kg, vg := a.keyValue(given)
-			return a.accepts(kd, kg) != acceptsNone && a.accepts(vd, vg) != acceptsNone
 		}
 		return a.check.Intersect(a.arena, d, given).Kind() != types.KindNever
 	})
+}
+
+func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
+	kd, vd := a.keyValue(declared)
+	pair := func(key, value types.Type) bool {
+		return a.accepts(kd, key) != acceptsNone && a.accepts(vd, value) != acceptsNone
+	}
+	if given.Kind() != types.KindShape || declared.Kind() == types.KindShape {
+		return pair(a.keyValue(given))
+	}
+	for i := range given.Len() {
+		if item := given.At(i); !pair(item.Key(), item.Value()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
+	if given.Kind() != types.KindNamed || declared.Len() == 0 {
+		return false
+	}
+	lifted, ok := a.cb.Lift(a.arena, given, declared.Class())
+	if !ok {
+		return false
+	}
+	for i := range min(declared.Len(), lifted.Len()) {
+		want, got := declared.At(i), lifted.At(i)
+		switch a.cb.Variance(declared.Class(), i) {
+		case types.Covariant:
+			if a.accepts(want, got) == acceptsNone {
+				return false
+			}
+		case types.Contravariant:
+			if a.accepts(got, want) == acceptsNone {
+				return false
+			}
+		default:
+			if a.accepts(want, got) != acceptsAll || a.accepts(got, want) != acceptsAll {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) maybeCalled(declared, given types.Type) bool {

@@ -171,3 +171,56 @@ final class Yields
         yield $number;
     }
 }
+
+/**
+ * @template-covariant T
+ */
+final class Box
+{
+    /** @param T $value */
+    public function __construct(private readonly mixed $value)
+    {
+    }
+
+    /** @return T */
+    public function value(): mixed
+    {
+        return $this->value;
+    }
+}
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Items
+{
+    /**
+     * @param iterable<TKey, TValue>|null $items
+     * @return self<TKey, TValue>
+     */
+    public function make(?iterable $items): self
+    {
+        return $this;
+    }
+
+    /**
+     * @param TValue|null $first
+     * @param TValue|null $second
+     * @return list<self<TKey, TValue>>
+     */
+    public function pairs($first, $second): array
+    {
+        return [$this->make([$first, $second]), $this->make([$this, $this])];
+    }
+
+    /**
+     * @param Box<string|int> $either
+     * @param Box<float> $number
+     * @return list<Box<string>>
+     */
+    public function boxes(Box $either, Box $number): array
+    {
+        return [$either, $number];
+    }
+}
