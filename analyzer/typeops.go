@@ -43,6 +43,14 @@ func isFloat(t types.Type) bool { return t.Kind() == types.KindFloat || t.Kind()
 
 func isNumber(t types.Type) bool { return isInt(t) || isFloat(t) }
 
+func isScalar(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindBool, types.KindTrue, types.KindFalse, types.KindClassString, types.KindClassStringLit:
+		return true
+	}
+	return isNumber(t) || isString(t)
+}
+
 func (a *Analyzer) allOf(t types.Type, test func(types.Type) bool) bool {
 	if t.IsNil() {
 		return false

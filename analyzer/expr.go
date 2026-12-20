@@ -31,6 +31,23 @@ var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.VoidCast:   (*types.Arena).Void,
 }
 
+func (a *Analyzer) arrayCast(operand types.Type) types.Type {
+	if isUnknown(operand) {
+		return casts[token.ArrayCast](a.arena)
+	}
+	return a.arena.Map(operand, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case isArray(atom):
+			return atom, true
+		case atom.Kind() == types.KindNull:
+			return a.arena.Shape(types.ShapeSpec{}), true
+		case isScalar(atom):
+			return a.arena.Shape(types.ShapeSpec{Items: []types.Type{a.arena.ShapeItem(a.arena.IntLit(0), atom, false)}, List: true}), true
+		}
+		return casts[token.ArrayCast](a.arena), true
+	})
+}
+
 func (a *Analyzer) exprs(es ast.Nodes[ast.Expr], s *scope) {
 	for _, e := range es.All() {
 		a.expr(e, s)
@@ -104,8 +121,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindCast:
 		c := ast.Narrow[ast.Cast](e)
 		operand := a.expr(c.Operand(), s)
-		if c.Token() == token.StringCast {
+		switch c.Token() {
+		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
+		case token.ArrayCast:
+			return a.arrayCast(operand)
 		}
 		if build := casts[c.Token()]; build != nil {
 			return build(ar)

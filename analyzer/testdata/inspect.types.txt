@@ -906,6 +906,18 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 108:9 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
 104:37 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
 104:5 scope $words: false|list<string>, $count: int
+115:27 $needles => string|list<string>
+115:19 (array) $needles => list<string>
+115:5 $needleList = (array) $needles => list<string>
+115:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed
+116:26 $count => int|null
+116:18 (array) $count => array{}|list{0: int}
+116:5 $countList = (array) $count => array{}|list{0: int}
+116:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>
+117:29 $anything => mixed
+117:21 (array) $anything => array
+117:5 $anythingList = (array) $anything => array
+117:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|list{0: int}
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

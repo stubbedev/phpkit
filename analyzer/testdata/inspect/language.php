@@ -108,3 +108,11 @@ function laterIterations(array|false $words, int $count): void
         $words[$i] = 'word';
     }
 }
+
+/** @param string|list<string> $needles */
+function castToArray(string|array $needles, ?int $count, mixed $anything): void
+{
+    $needleList = (array) $needles;
+    $countList = (array) $count;
+    $anythingList = (array) $anything;
+}
