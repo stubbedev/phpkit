@@ -649,7 +649,15 @@ func literal(t types.Type) bool {
 	case types.KindNull, types.KindTrue, types.KindFalse, types.KindIntLit, types.KindStringLit, types.KindEnumCase:
 		return true
 	case types.KindShape:
-		return t.Len() == 0 && !t.Unsealed()
+		if t.Unsealed() {
+			return false
+		}
+		for item := range t.Elems() {
+			if item.Optional() || !literal(item.Value()) {
+				return false
+			}
+		}
+		return true
 	}
 	return false
 }

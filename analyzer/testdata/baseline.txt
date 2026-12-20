@@ -47,6 +47,8 @@
 1 possibly-invalid-argument "callables.php" "argument $ of callable(T): void expects T, int given"
 1 null-method-call "calledmethods.php" "method send() called on null"
 3 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
+1 non-existent-property "comparedproperty.php" "property object::$concrete does not exist"
+1 non-existent-property "comparedproperty.php" "property object::$environments does not exist"
 1 redundant-condition "comparisons.php" "$count >= 0 is always true"
 1 redundant-condition "comparisons.php" "$width <= 3 is always true"
 1 impossible-condition "comparisons.php" "$count < 0 is always false"
