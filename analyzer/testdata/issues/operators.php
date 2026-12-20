@@ -23,3 +23,16 @@ function operate(string $text, string $name, string $number, int $count, ?\Excep
     }
     throw $error;
 }
+
+/** @param array{id: int, name: string|null} $row */
+function coalesce(array $row, string $text, ?string $maybe): string
+{
+    $set = 'value';
+    echo $set ?? 'never';
+    echo $maybe ?? 'fine';
+    echo $row['id'] ?? 0;
+    echo $row['name'] ?? 'nullable';
+    echo $row['missing'] ?? 'absent';
+    echo strtolower($text) ?? 'call';
+    return $undefined ?? 'undefined';
+}

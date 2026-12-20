@@ -111,6 +111,9 @@ const (
 	idCallableNonCallable         = "callable.nonCallable"
 	idThrowNotThrowable           = "throw.notThrowable"
 	idUnaryOpInvalid              = "unaryOp.invalid"
+	idNullCoalesceVariable        = "nullCoalesce.variable"
+	idNullCoalesceOffset          = "nullCoalesce.offset"
+	idNullCoalesceExpr            = "nullCoalesce.expr"
 )
 
 type identifier struct {
@@ -240,6 +243,9 @@ var phpstanIdentifiers = []identifier{
 	{idCallableNonCallable, []Code{InvalidFunctionCall, PossiblyInvalidFunctionCall}},
 	{idThrowNotThrowable, []Code{InvalidThrow, PossiblyInvalidThrow}},
 	{idUnaryOpInvalid, []Code{InvalidUnaryOperand}},
+	{idNullCoalesceVariable, []Code{NonNullableCoalesce}},
+	{idNullCoalesceOffset, []Code{NonNullableCoalesce, AbsentCoalescedOffset}},
+	{idNullCoalesceExpr, []Code{NonNullableCoalesce}},
 }
 
 var identifierCodes = func() map[string]codeSet {

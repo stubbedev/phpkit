@@ -91,6 +91,8 @@ const (
 	InvalidThrow
 	PossiblyInvalidThrow
 	InvalidUnaryOperand
+	NonNullableCoalesce
+	AbsentCoalescedOffset
 	numCodes
 )
 
@@ -173,6 +175,8 @@ const (
 	codeInvalidThrow                           = "invalid-throw"
 	codePossiblyInvalidThrow                   = "possibly-invalid-throw"
 	codeInvalidUnaryOperand                    = "invalid-unary-operand"
+	codeNonNullableCoalesce                    = "non-nullable-coalesce"
+	codeAbsentCoalescedOffset                  = "absent-coalesced-offset"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -250,6 +254,8 @@ const (
 	psalmInvalidThrow                           = "InvalidThrow"
 	psalmPossiblyInvalidThrow                   = "InvalidThrow"
 	psalmInvalidUnaryOperand                    = "InvalidOperand"
+	psalmNonNullableCoalesce                    = "TypeDoesNotContainNull"
+	psalmAbsentCoalescedOffset                  = "TypeDoesNotContainType"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -326,6 +332,8 @@ const (
 	msgInvalidThrow                  = "throwing %s, which is not Throwable"
 	msgPossiblyInvalidThrow          = "throwing %s, which might not be Throwable"
 	msgInvalidUnaryOperand           = "unary %s on %s"
+	msgNonNullableCoalesce           = "%s on the left side of ?? is always set and never null"
+	msgAbsentCoalescedOffset         = "%s on the left side of ?? never exists"
 )
 
 type shape uint8
@@ -429,6 +437,8 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 0, shapeName, msgInvalidThrow},
 	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeName, msgPossiblyInvalidThrow},
 	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
+	NonNullableCoalesce:                    {codeNonNullableCoalesce, psalmNonNullableCoalesce, 1, shapeName, msgNonNullableCoalesce},
+	AbsentCoalescedOffset:                  {codeAbsentCoalescedOffset, psalmAbsentCoalescedOffset, 1, shapeName, msgAbsentCoalescedOffset},
 }
 
 const (

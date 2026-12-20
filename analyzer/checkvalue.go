@@ -477,3 +477,90 @@ func (a *Analyzer) throwable(atom types.Type) bool {
 	}
 	return false
 }
+
+var coalesceCodes = codes(NonNullableCoalesce, AbsentCoalescedOffset)
+
+func (a *Analyzer) coalesceChecked(left ast.Expr, t types.Type, s *scope) {
+	if !a.reports(coalesceCodes) {
+		return
+	}
+	if d, ok := ast.As[ast.ArrayDimFetch](left); ok && a.offsetPresence(d, s) == absent {
+		a.report(named(AbsentCoalescedOffset, left.Span(), left.Span().Text(a.src.Text)))
+		return
+	}
+	if !a.neverNull(t) {
+		return
+	}
+	switch left.Kind() {
+	case ast.KindVariable:
+		if !a.certainlySet(ast.Narrow[ast.Variable](left), s) {
+			return
+		}
+	case ast.KindArrayDimFetch:
+		if a.offsetPresence(ast.Narrow[ast.ArrayDimFetch](left), s) != present {
+			return
+		}
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindVariableVariable, ast.KindClassConstFetch, ast.KindConstFetch:
+		return
+	}
+	a.report(named(NonNullableCoalesce, left.Span(), left.Span().Text(a.src.Text)))
+}
+
+func (a *Analyzer) neverNull(t types.Type) bool {
+	return !t.IsNil() && a.allOf(t, func(atom types.Type) bool {
+		switch atom.Kind() {
+		case types.KindNull, types.KindVoid, types.KindNever, types.KindConditional, types.KindParamRef:
+			return false
+		case types.KindMixed:
+			return atom.Mixed() == types.MixedNonNull || atom.Mixed() == types.MixedTruthy
+		case types.KindTemplate:
+			return !isUnknown(atom.Bound()) && a.neverNull(atom.Bound())
+		}
+		return !unresolved(atom)
+	})
+}
+
+func (a *Analyzer) certainlySet(v ast.Variable, s *scope) bool {
+	name := ast.VariableName(a.src.Text, v)
+	if superglobals[name] || name == token.TextThis {
+		return false
+	}
+	found, ok := s.get(name)
+	return ok && !found.maybe && !s.extracted()
+}
+
+func (a *Analyzer) offsetPresence(d ast.ArrayDimFetch, s *scope) presence {
+	if d.Dim().Kind() != ast.KindLiteral {
+		return maybePresent
+	}
+	switch base := d.Array(); base.Kind() {
+	case ast.KindVariable:
+		if !a.certainlySet(ast.Narrow[ast.Variable](base), s) {
+			return maybePresent
+		}
+	case ast.KindArrayDimFetch:
+		if a.offsetPresence(ast.Narrow[ast.ArrayDimFetch](base), s) != present {
+			return maybePresent
+		}
+	default:
+		return maybePresent
+	}
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	key := a.arena.CastKey(a.expr(d.Dim(), s))
+	a.quiet--
+	if key.IsNil() || !a.allOf(container, func(atom types.Type) bool { return atom.Kind() == types.KindShape }) {
+		return maybePresent
+	}
+	return a.shapesPresence(container, key)
+}
+
+func (a *Analyzer) shapesPresence(shapes, key types.Type) presence {
+	out := shapePresence(shapes.Atom(0), key)
+	for atom := range shapes.Atoms() {
+		if shapePresence(atom, key) != out {
+			return maybePresent
+		}
+	}
+	return out
+}

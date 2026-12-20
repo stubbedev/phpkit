@@ -225,6 +225,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		outer := a.silence(silencedByIsset)
 		current := a.expr(as.Target(), s)
 		a.silent = outer
+		a.coalesceChecked(as.Target(), current, s)
 		value := a.arena.Union(a.without(current, types.KindNull), a.expr(as.Value(), s))
 		a.assign(as.Target(), value, s)
 		return value
@@ -262,7 +263,11 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			return
 		}
 		name := ast.VariableName(a.src.Text, v)
-		current, _ := s.get(name)
+		current, found := s.get(name)
+		if found && current.typ.IsNil() {
+			a.expr(d.Dim(), s)
+			return
+		}
 		if d.Dim().IsNil() {
 			a.offsetWrite(d, current.typ, types.Type{}, value)
 			s.set(name, a.appended(current.typ, value))
@@ -452,6 +457,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		outer := a.silence(silencedByIsset)
 		l := a.expr(left, s)
 		a.silent = outer
+		a.coalesceChecked(left, l, s)
 		r := a.expr(right, s)
 		if isUnknown(l) {
 			return types.Type{}

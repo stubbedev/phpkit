@@ -56,6 +56,7 @@ values.php:24:9 invalid-property-assignment-value property $label of Checks\Valu
 values.php:25:9 invalid-property-assignment-value property $created of Checks\Values\Box expects int, 'many' given
 values.php:44:10 possibly-undefined-array-index offset 'name' might not exist on array{id: int, name?: string}
 values.php:45:10 undefined-array-index offset 'missing' does not exist on array{id: int, name?: string}
+values.php:46:10 absent-coalesced-offset $row['missing'] on the left side of ?? never exists
 values.php:48:10 invalid-array-access offset 0 read on int
 values.php:49:10 invalid-array-access offset 0 read on false|list<int>
 values.php:50:10 invalid-array-access offset 'size' read on Checks\Values\Box|null

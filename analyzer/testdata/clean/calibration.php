@@ -295,7 +295,7 @@ echo $viewPerson->name();
 function coalesceThrow(?Person $person): string
 {
     $name = $person?->name() ?? throw new \LogicException();
-    $other = Mocks::make() ?? throw new \LogicException();
+    $other = Mocks::make();
     return $name . $other::class;
 }
 

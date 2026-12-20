@@ -72,6 +72,10 @@ operators.php:12:10 invalid-unary-operand unary - on non-empty-string
 operators.php:16:10 invalid-operand - on 1 and string
 operators.php:19:15 possibly-invalid-throw throwing Exception|null, which might not be Throwable
 operators.php:21:9 impossible-condition $count > 2 is always false
+operators.php:31:10 non-nullable-coalesce $set on the left side of ?? is always set and never null
+operators.php:33:10 non-nullable-coalesce $row['id'] on the left side of ?? is always set and never null
+operators.php:35:10 absent-coalesced-offset $row['missing'] on the left side of ?? never exists
+operators.php:36:10 non-nullable-coalesce strtolower($text) on the left side of ?? is always set and never null
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 returns.php:13:16 void-result-used the result of write is used, but it returns void
