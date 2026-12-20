@@ -345,6 +345,37 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 121:22 $value => TValue
 121:12 $callback($value) => mixed
 121:5 scope $value: TValue, $callback: callable(TValue): TReturn
+126:14 0 => 0
+126:5 $count = 0 => 0
+126:5 scope 
+127:14 [] => array{}
+127:5 $items = [] => array{}
+127:5 scope $count: 0
+129:9 $count => int<0, max>
+129:9 $count++ => int<0, max>
+129:9 scope $count: int<0, max>, $items: list<string>, $item: string
+130:20 $item => string
+130:9 $items[] = $item => string
+130:9 scope $count: int<1, max>, $items: list<string>, $item: string
+128:16 function (string $item) use (&$count, &$items): void {
+        $count++;
+        $items[] = $item;
+    } => Closure(string $item): void
+128:5 $collect = function (string $item) use (&$count, &$items): void {
+        $count++;
+        $items[] = $item;
+    } => Closure(string $item): void
+128:5 scope $count: 0, $items: array{}
+132:5 $collect => Closure(string $item): void
+132:14 'a' => 'a'
+132:5 $collect('a') => void
+132:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void
+133:14 $count => int<0, max>
+133:5 $after = $count => int<0, max>
+133:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void
+134:15 $items => list<string>
+134:5 $listed = $items => list<string>
+134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

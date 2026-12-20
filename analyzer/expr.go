@@ -869,25 +869,57 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
-	inner := a.fresh()
-	if bound && !c.Static() {
-		inner.set(token.TextThis, this)
-	}
+	expected := a.closureParams
+	mark := len(a.declared)
+	defer func() { a.declared = a.declared[:mark] }()
 	for _, use := range c.Uses().All() {
-		name := ast.VariableName(a.src.Text, use.Var())
-		v, ok := s.get(name)
-		switch {
-		case use.ByRef():
-			inner.set(name, types.Type{})
-		case ok:
-			inner.set(name, v.typ)
-		default:
-			a.report(named(UndefinedVariable, use.Var().Span(), name))
+		if use.ByRef() {
+			name := ast.VariableName(a.src.Text, use.Var())
+			v, _ := s.get(name)
+			a.declared = append(a.declared, written{name, v.typ})
 		}
+	}
+	refs := a.declared[mark:]
+	if len(refs) > 0 {
+		a.quiet++
+		a.closureParams = expected
+		_, end := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs})
+		a.quiet--
+		for i := range refs {
+			refs[i].typ = a.widened(refs[i].typ, a.arena.Union(refs[i].typ, end[i]))
+		}
+	}
+	a.closureParams = expected
+	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs})
+	for _, ref := range refs {
+		s.set(ref.variable, ref.typ)
+	}
+	return t
+}
+
+type closing struct {
+	this  types.Type
+	bound bool
+	refs  []written
+}
+
+func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []types.Type) {
+	inner := a.fresh()
+	if cl.bound && !c.Static() {
+		inner.set(token.TextThis, cl.this)
+	}
+	for _, ref := range cl.refs {
+		inner.set(ref.variable, ref.typ)
 	}
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
-			s.set(ast.VariableName(a.src.Text, use.Var()), types.Type{})
+			continue
+		}
+		name := ast.VariableName(a.src.Text, use.Var())
+		if v, ok := s.get(name); ok {
+			inner.set(name, v.typ)
+		} else {
+			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
 	}
 	mark := len(a.typeBuf)
@@ -897,8 +929,13 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	f := a.fn
 	f.returns, f.subject = returns, subject{name: token.TextFunction}
 	a.body(f, c.Body(), inner)
+	end := make([]types.Type, len(cl.refs))
+	for i, ref := range cl.refs {
+		v, _ := inner.get(ref.variable)
+		end[i] = v.typ
+	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))})
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {

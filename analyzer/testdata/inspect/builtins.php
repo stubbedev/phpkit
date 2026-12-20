@@ -120,3 +120,16 @@ function transform($value, callable $callback)
 {
     return $callback($value);
 }
+
+function references(): void
+{
+    $count = 0;
+    $items = [];
+    $collect = function (string $item) use (&$count, &$items): void {
+        $count++;
+        $items[] = $item;
+    };
+    $collect('a');
+    $after = $count;
+    $listed = $items;
+}
