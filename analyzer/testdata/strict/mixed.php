@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Strict;
+
+interface Options
+{
+    public function option(string $name): mixed;
+}
+
+final class Mixing
+{
+    private ?string $format = null;
+
+    public function __construct(private Options $options)
+    {
+    }
+
+    public function name(string $name): string
+    {
+        return $name;
+    }
+
+    public function declared(): string
+    {
+        return $this->name($this->options->option('a'));
+    }
+
+    public function truthy(): string
+    {
+        $value = $this->options->option('a');
+        if ($value) {
+            return $this->name($value);
+        }
+        return '';
+    }
+
+    public function nonNull(): string
+    {
+        $value = null;
+        if (rand(0, 1)) {
+            $value = $this->options->option('a');
+        }
+        if (null !== $value) {
+            return $this->name($value);
+        }
+        return '';
+    }
+
+    public function server(): string
+    {
+        return $this->name($_SERVER['PHP_SELF']);
+    }
+
+    public function coalesced(): string
+    {
+        return $this->name($_SERVER['PHP_SELF'] ?? '');
+    }
+
+    public function stored(): ?string
+    {
+        $this->format = $this->options->option('format');
+        return $this->format;
+    }
+
+    public function implicit(array $values): string
+    {
+        return $this->name($values['a']);
+    }
+
+    public function absorbed(array $values, int $n): string
+    {
+        $value = $n > 0 ? $values['a'] : $this->options->option('a');
+        return $this->name($value);
+    }
+}

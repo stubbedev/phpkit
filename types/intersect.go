@@ -15,7 +15,7 @@ var (
 func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
 	c.depth++
 	defer c.leave()
-	return c.intersect(dst, x, y)
+	return dst.keepExplicit(dst.keepExplicit(c.intersect(dst, x, y), x), y)
 }
 
 func (c *Checker) intersect(dst *Arena, x, y Type) Type {

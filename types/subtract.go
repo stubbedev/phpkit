@@ -18,7 +18,7 @@ func (c *Checker) Subtract(dst *Arena, from, remove Type, cases Cases) Type {
 	}
 	c.depth++
 	defer c.leave()
-	return c.subtract(dst, from, remove, cases)
+	return dst.keepExplicit(c.subtract(dst, from, remove, cases), from)
 }
 
 func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {

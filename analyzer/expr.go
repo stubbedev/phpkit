@@ -205,7 +205,7 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 	case !ok && name == token.TextThis:
 		return types.Type{}
 	case !ok && superglobals[name]:
-		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.MaybeEmpty)
+		return a.arena.Array(a.arena.ArrayKey(), a.arena.ExplicitMixed(), types.MaybeEmpty)
 	case !ok && s.extracted():
 		return types.Type{}
 	case !ok:
@@ -505,7 +505,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.silent = outer
 		a.coalesceChecked(left, l, s)
 		r := a.orMixed(a.expr(right, s))
-		if isUnknown(l) {
+		if isUnknown(l) && !l.Explicit() {
 			return types.Type{}
 		}
 		return ar.Union(a.without(l, types.KindNull), r)

@@ -180,8 +180,7 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
-	strictMixed := a.strict&StrictMixed != 0
-	if isUnknown(declared) || given.IsNil() || isUnknown(given) && !strictMixed {
+	if isUnknown(declared) || given.IsNil() || isUnknown(given) && !(a.strict&StrictMixed != 0 && given.Explicit()) {
 		return acceptsAll
 	}
 	if given.Benevolent() {

@@ -84,7 +84,18 @@ func (a *Arena) Int() Type      { return a.simple(KindInt) }
 
 func (a *Arena) Mixed(k MixedKind) Type { return a.add(node{kind: KindMixed, aux: uint8(k)}) }
 
-func (a *Arena) ExplicitMixed() Type { return a.add(node{kind: KindMixed, flags: flagExplicit}) }
+func (a *Arena) ExplicitMixed() Type { return a.explicitMixed(MixedAny) }
+
+func (a *Arena) explicitMixed(k MixedKind) Type {
+	return a.add(node{kind: KindMixed, aux: uint8(k), flags: flagExplicit})
+}
+
+func (a *Arena) keepExplicit(t, source Type) Type {
+	if !source.Explicit() || t.Kind() != KindMixed || t.Explicit() {
+		return t
+	}
+	return a.explicitMixed(t.Mixed())
+}
 
 func (a *Arena) Scalar() Type { return a.simple(KindScalar) }
 

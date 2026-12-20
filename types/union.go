@@ -38,6 +38,9 @@ func (a *Arena) Union(ts ...Type) Type {
 	if len(ts) == 0 {
 		return Type{}
 	}
+	if i := slices.IndexFunc(ts, isImplicitMixed); i >= 0 {
+		return a.Import(ts[i])
+	}
 	first := a.Import(ts[0])
 	if !slices.ContainsFunc(ts[1:], func(t Type) bool { return !t.IsNil() && (t.a != a || t.id != first.id) }) {
 		return first
@@ -247,8 +250,10 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 		return a.mergeFloats(y, x)
 	case ky == KindString && kx == KindString:
 		return a.mergeDecimal(y.StringFlags(), x.StringFlags())
-	case ky == KindMixed && kx == KindNull, ky == KindNull && kx == KindMixed:
-		return a.Mixed(MixedAny), true
+	case ky == KindMixed && kx == KindNull:
+		return a.keepExplicit(a.Mixed(MixedAny), y), true
+	case ky == KindNull && kx == KindMixed:
+		return a.keepExplicit(a.Mixed(MixedAny), x), true
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
 		if emptyBeside(y, x) || emptyBeside(x, y) {
 			return Type{}, false

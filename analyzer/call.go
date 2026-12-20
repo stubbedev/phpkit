@@ -1830,9 +1830,39 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 		a.rec.expr(p.Expr(), t)
 	}
 	if key, ok := a.pathOf(p.Expr()); ok {
-		s.setPath(key, value)
+		s.setPath(key, a.storedProperty(object, p, value))
 		a.wroteProperty(p, key)
 	}
+}
+
+func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {
+	name, ok := memberName(p.Name(), a.src.Text)
+	if !ok {
+		return value
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(object, a.typeBuf)
+	stored := value
+	for _, atom := range a.typeBuf[mark:] {
+		if atom.Kind() != types.KindNamed {
+			return value
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			return value
+		}
+		look, ok := k.Property(name)
+		if !ok {
+			return value
+		}
+		native := look.Member().Native()
+		if native.IsNil() {
+			return value
+		}
+		stored = a.check.Intersect(a.arena, stored, a.expand(a.arena.Import(native)))
+	}
+	return stored
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.Type, s *scope) {
