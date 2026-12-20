@@ -2568,6 +2568,42 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 571:14 [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
 571:5 $after = [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
 571:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int, 0: 'x'}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+576:30 $either => int|string
+576:21 (string) $either => string
+576:9 ctype_digit((string) $either) => bool
+577:28 $either => int<0, max>|numeric-string
+577:9 $digitsOrNumeric = $either => int<0, max>|numeric-string
+577:9 scope $either: int<0, max>|numeric-string, $number: int, $flag: bool|null
+576:40 scope $either: int<0, max>|numeric-string, $number: int, $flag: bool|null
+579:29 $either => int<min, -1>|string
+579:9 $negativeOrString = $either => int<min, -1>|string
+579:9 scope $either: int<min, -1>|string, $number: int, $flag: bool|null
+578:12 scope $either: int<min, -1>|string, $number: int, $flag: bool|null
+576:5 scope $either: int|string, $number: int, $flag: bool|null
+581:30 $number => int
+581:21 (string) $number => string
+581:9 ctype_digit((string) $number) => bool
+582:22 $number => int
+582:9 $unchanged = $number => int
+582:9 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
+581:40 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
+584:21 $number => int<min, -1>
+584:9 $negative = $number => int<min, -1>
+584:9 scope $either: int|string, $number: int<min, -1>, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
+583:12 scope $either: int|string, $number: int<min, -1>, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
+581:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
+586:30 $flag => bool|null
+586:21 (string) $flag => string
+586:9 ctype_digit((string) $flag) => bool
+587:16 $flag => true
+587:9 $set = $flag => true
+587:9 scope $either: int|string, $number: int, $flag: true, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+586:38 scope $either: int|string, $number: int, $flag: true, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+589:18 $flag => false|null
+589:9 $unset = $flag => false|null
+589:9 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+588:12 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+586:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

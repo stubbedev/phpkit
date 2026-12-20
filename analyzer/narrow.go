@@ -898,18 +898,33 @@ func (a *Analyzer) narrowDigits(c ast.Expr, s *scope, truthy bool) {
 	ar := a.arena
 	numeric := ar.String(types.Numeric)
 	digits := ar.Union(ar.IntRange(types.Range{Min: token.CharDigitZero, Max: token.CharDigitNine, HasMin: true, HasMax: true}), ar.IntRange(types.Range{Min: 256, HasMin: true}))
+	cast, isCast := ast.As[ast.Cast](text)
+	isCast = isCast && cast.Token() == token.StringCast
 	a.quiet++
 	current := a.expr(text, s)
+	var operand types.Type
+	if isCast {
+		operand = a.expr(cast.Operand(), s)
+	}
 	a.quiet--
-	if truthy && !current.IsNil() && a.allOf(current, numericString) {
+	if truthy && (!current.IsNil() && a.allOf(current, numericString) || !operand.IsNil() && a.allOf(operand, numericOnCast)) {
 		return
 	}
+	casted := ar.Union(ar.IntRange(types.Range{HasMin: true}), numeric, ar.True())
 	if !truthy {
 		a.refine(text, s, refinement{removed: digits})
+		if isCast {
+			a.refine(cast.Operand(), s, refinement{removed: casted})
+		}
 		return
 	}
 	a.refine(text, s, refinement{to: ar.Union(digits, numeric), exact: true})
+	if isCast {
+		a.refine(cast.Operand(), s, refinement{to: casted, exact: true})
+	}
 }
+
+func numericOnCast(atom types.Type) bool { return isInt(atom) || numericString(atom) }
 
 func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 	name, args, ok := a.calledFunction(c)

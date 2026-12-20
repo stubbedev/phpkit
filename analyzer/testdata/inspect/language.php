@@ -570,3 +570,22 @@ function appends(bool $first, bool $second, array $optional, array $gapped, arra
     $named[] = 'x';
     $after = [$optional, $gapped, $named];
 }
+
+function castDigits(int|string $either, int $number, ?bool $flag): void
+{
+    if (ctype_digit((string) $either)) {
+        $digitsOrNumeric = $either;
+    } else {
+        $negativeOrString = $either;
+    }
+    if (ctype_digit((string) $number)) {
+        $unchanged = $number;
+    } else {
+        $negative = $number;
+    }
+    if (ctype_digit((string) $flag)) {
+        $set = $flag;
+    } else {
+        $unset = $flag;
+    }
+}
