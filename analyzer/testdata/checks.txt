@@ -52,6 +52,8 @@ usage.php:45:5 deprecated-usage Checks\Usage\Old::run is deprecated
 usage.php:46:10 deprecated-usage Checks\Usage\Old::count is deprecated
 usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
 usage.php:48:5 deprecated-usage Checks\Usage\retired is deprecated
+usage.php:68:5 impure-function-call pure Checks\Usage\conditional calls impure code
+usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure code
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given
 values.php:21:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|null given

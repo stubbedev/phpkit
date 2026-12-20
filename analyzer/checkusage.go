@@ -49,8 +49,8 @@ func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 	a.used(usage{doc: look.Member().Doc(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }
 
-func (a *Analyzer) impure(callee codex.Member, at ast.Span) {
-	if !a.fn.pure || callee.Doc()&codex.Pure != 0 || !a.enabled.has(ImpureFunctionCall) {
+func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
+	if !a.fn.pure || a.pureCall(callee, args) || !a.enabled.has(ImpureFunctionCall) {
 		return
 	}
 	if returns := callee.Type(); returns.IsNil() || returns.Kind() != types.KindVoid {
@@ -64,7 +64,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	m := d.member
-	if !a.pureCall(d, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e)) {
+	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e)) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
@@ -75,19 +75,19 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 
 const conditionallyPure = codex.PureUnlessCallableIsImpure | codex.PureUnlessParameterPassed
 
-func (a *Analyzer) pureCall(d declared, args []argument) bool {
-	if d.member.Doc()&codex.Pure != 0 {
+func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
+	if m.Doc()&codex.Pure != 0 {
 		return true
 	}
 	conditional := false
-	for p := range d.member.Params() {
+	for p := range m.Params() {
 		conditional = conditional || p.Doc()&conditionallyPure != 0
 	}
 	if !conditional {
 		return false
 	}
 	for i, arg := range args {
-		p, ok := d.param(i, arg.name)
+		p, ok := memberParam(m, i, arg.name)
 		switch {
 		case arg.unpack:
 			return false

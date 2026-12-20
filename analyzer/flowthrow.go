@@ -144,7 +144,7 @@ func (a *Analyzer) invokesCallback(args ast.ArgList, d declared) bool {
 		if !arg.Name().IsNil() {
 			name = arg.Name().Span().Text(a.src.Text)
 		}
-		p, ok := d.param(i, name)
+		p, ok := memberParam(d.member, i, name)
 		switch {
 		case ok && p.Doc()&codex.LaterInvoked != 0:
 		case ok && p.Doc()&codex.ImmediatelyInvoked != 0, closureLiteral(arg.Value()):

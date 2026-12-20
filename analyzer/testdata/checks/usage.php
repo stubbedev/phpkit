@@ -47,3 +47,26 @@ function uses(Old $old): void
     echo Old::LEGACY;
     retired();
 }
+
+/** @pure-unless-callable-is-impure $callback */
+function each(callable $callback): void
+{
+}
+
+/** @pure-unless-parameter-passed $sink */
+function emit(int $value, ?string $sink = null): void
+{
+}
+
+/**
+ * @pure
+ * @param pure-callable $pure
+ */
+function conditional(int $x, callable $pure, callable $any): int
+{
+    each($pure);
+    each($any);
+    emit($x);
+    emit($x, 'sink');
+    return $x;
+}

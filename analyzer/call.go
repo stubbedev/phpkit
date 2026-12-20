@@ -101,7 +101,7 @@ func (d declared) byRef(i int, name string) bool {
 	if !d.ok {
 		return callableByRef(d.callable, i, name)
 	}
-	p, ok := d.param(i, name)
+	p, ok := memberParam(d.member, i, name)
 	return ok && p.Flags()&symbols.ByRef != 0
 }
 
@@ -136,11 +136,11 @@ func callableParam(atom types.Type, i int, name string) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func (d declared) param(i int, name string) (codex.Param, bool) {
-	n := d.member.NumParams()
+func memberParam(m codex.Member, i int, name string) (codex.Param, bool) {
+	n := m.NumParams()
 	if name != token.TextNone {
 		for j := range n {
-			if p := d.member.Param(j); p.Name() == name {
+			if p := m.Param(j); p.Name() == name {
 				return p, true
 			}
 		}
@@ -148,9 +148,9 @@ func (d declared) param(i int, name string) (codex.Param, bool) {
 	}
 	switch {
 	case i < n:
-		return d.member.Param(i), true
+		return m.Param(i), true
 	case n > 0:
-		if p := d.member.Param(n - 1); p.Flags()&symbols.Variadic != 0 {
+		if p := m.Param(n - 1); p.Flags()&symbols.Variadic != 0 {
 			return p, true
 		}
 	}
@@ -161,7 +161,7 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 	if !d.ok || !a.cb.Builtin(d.member.File()) {
 		return false
 	}
-	p, ok := d.param(i, name)
+	p, ok := memberParam(d.member, i, name)
 	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil()
 }
 
@@ -880,12 +880,12 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	d := declared{member: fn, name: fn.Name(), at: c.Span(), kind: FunctionCall, ok: true}
 	a.used(usage{doc: fn.Doc(), owner: fn.Name(), what: subject{name: fn.Name()}}, c.Span())
-	a.impure(fn, c.Span())
 	a.noteCall(c.Expr(), d)
 	outer := a.silence(a.silencedArguments(fn.Name()))
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	defer a.dropArguments(args)
+	a.impure(fn, args, c.Span())
 	a.unusedResult(c.Expr(), d, args)
 	params := a.memberParams(fn)
 	if c.Args().RestPlaceholder() {
@@ -1474,7 +1474,7 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, args []argument, at ast.Span) types.Type {
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
-	a.impure(look.Member(), at)
+	a.impure(look.Member(), args, at)
 	params := a.lookupParams(k, look)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: look.Type(a.arena),
