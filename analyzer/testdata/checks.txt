@@ -37,7 +37,7 @@ declarations.php:150:1 missing-type-arguments Checks\Declarations\Bag is generic
 declarations.php:150:1 missing-type-arguments Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
-oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<non-falsy-string&literal-string|null> given
+oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<literal-string&non-falsy-string|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, list{0: null, 1: 1} given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
@@ -66,7 +66,7 @@ values.php:44:10 possibly-undefined-array-index offset 'name' might not exist on
 values.php:45:10 undefined-array-index offset 'missing' does not exist on array{id: int, name?: string}
 values.php:46:10 absent-coalesced-offset $row['missing'] on the left side of ?? never exists
 values.php:48:10 invalid-array-access offset 0 read on int
-values.php:49:10 invalid-array-access offset 0 read on false|list<int>
+values.php:49:10 invalid-array-access offset 0 read on list<int>|false
 values.php:50:10 invalid-array-access offset 'size' read on Checks\Values\Box|null
 values.php:56:10 undefined-array-index offset 'right' does not exist on array{left: 1}
 values.php:59:1 missing-iterable-value-type Checks\Values\operands has parameter $list with no value type in iterable type array

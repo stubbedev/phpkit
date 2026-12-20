@@ -6,7 +6,7 @@ demo.php:12 $all = get_posts(['post_type' => 'page']) => array<int, WP_Post>
 demo.php:13 $term = get_term(3, 'category') => WP_Error|WP_Term|null
 demo.php:14 $now = current_time('timestamp') => int
 demo.php:15 $mysql = current_time('mysql') => string
-demo.php:16 $link = get_permalink($id) => false|string
+demo.php:16 $link = get_permalink($id) => string|false
 demo.php:17 $single = get_post_meta($id, 'key', true) => mixed
 demo.php:18 $inserted = wp_insert_post(['post_title' => 'x']) => int<0, max>
 demo.php:19 $checked = wp_insert_post(['post_title' => 'x'], true) => int<1, max>|WP_Error
@@ -25,9 +25,9 @@ demo.php:61 $loose = shortcode_atts(['size' => 10], $_GET) => array{size: 10|str
 demo.php:62 $trailing = trailingslashit('/var/www') => '/var/www/'
 demo.php:63 $untrailing = untrailingslashit('/var/www/') => '/var/www'
 demo.php:64 $any = trailingslashit($path) => non-falsy-string
-demo.php:65 $host = wp_parse_url('https://example.com', PHP_URL_HOST) => false|string|null
-demo.php:66 $port = wp_parse_url($path, PHP_URL_PORT) => false|int<0, 65535>|null
-demo.php:67 $parts = wp_parse_url($path) => false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
+demo.php:65 $host = wp_parse_url('https://example.com', PHP_URL_HOST) => string|false|null
+demo.php:66 $port = wp_parse_url($path, PHP_URL_PORT) => int<0, 65535>|false|null
+demo.php:67 $parts = wp_parse_url($path) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 demo.php:68 $escaped = esc_sql($sql) => string
 demo.php:69 $escapedList = esc_sql(['a' => $sql, 'b' => 1]) => array{a: string, b: string}
 demo.php:70 $slashed = wp_slash("it's") => 'it\\\'s'
@@ -47,7 +47,7 @@ demo.php:101 $other = $unknown_global => mixed
 demo.php:152 $unrelated = $id => int
 demo.php:159 $count = apply_filters('demo_filtered', $id, 3) => int
 demo.php:20:14 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
-demo.php:69:28 invalid-argument argument $data of esc_sql expects string|array<string, string>, array{a: string, b: 1} given
+demo.php:69:28 invalid-argument argument $data of esc_sql expects array<string, string>|string, array{a: string, b: 1} given
 demo.php:88:12 possibly-null-property-access property $post_title read on WP_Post|null, which might be null
 demo.php:113:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
 demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3

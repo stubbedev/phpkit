@@ -20,7 +20,7 @@ mixed.php:139:9 invalid-return-statement App\Strict\Mixing::calledMixed returns 
 mixed.php:144:31 invalid-argument argument $callback of call_user_func expects callable, mixed given
 mixed.php:144:9 invalid-return-statement App\Strict\Mixing::calledUnknown returns mixed, declared string
 mixed.php:154:9 invalid-return-statement App\Strict\Mixing::widestMixed returns mixed, declared int
-mixed.php:161:26 possibly-invalid-argument argument $array of array_pop expects array, false|list<string> given
+mixed.php:161:26 possibly-invalid-argument argument $array of array_pop expects array, list<string>|false given
 mixed.php:166:26 invalid-argument argument $array of array_pop expects array, mixed given
 mixed.php:166:9 invalid-return-statement App\Strict\Mixing::poppedMixed returns mixed, declared string
 mixed.php:178:70 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given

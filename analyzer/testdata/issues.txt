@@ -33,10 +33,10 @@ arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects
 arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
 arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
-arrays.php:46:17 invalid-array-access offset int read on false|list<string>
-arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, false|string given
-arrays.php:55:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
-arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns false|string, declared string
+arrays.php:46:17 invalid-array-access offset int read on list<string>|false
+arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, string|false given
+arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
+arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
 callables.php:48:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:54:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int $value): null given
 callables.php:55:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, Closure(int $first, int $second): null given
@@ -88,10 +88,10 @@ exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never 
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
-indexedpaths.php:37:17 invalid-array-access offset int read on false|list<string>
-indexedpaths.php:38:16 invalid-array-access offset int read on false|list<string>
-indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type string|Closure
-indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type string|Closure
+indexedpaths.php:37:17 invalid-array-access offset int read on list<string>|false
+indexedpaths.php:38:16 invalid-array-access offset int read on list<string>|false
+indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
+indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
@@ -103,8 +103,8 @@ invocation.php:23:5 possibly-invalid-function-call invoking Closure|null, which 
 invocation.php:25:5 invalid-function-call invoking App\Invocation\Plain, which is not callable
 invocation.php:26:5 invalid-function-call invoking int, which is not callable
 invocation.php:27:5 possibly-invalid-function-call invoking string, which might not be callable
-invocation.php:28:5 possibly-invalid-function-call invoking int|callable(int): int, which might not be callable
-iteration.php:16:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
+invocation.php:28:5 possibly-invalid-function-call invoking (callable(int): int)|int, which might not be callable
+iteration.php:16:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 iteration.php:18:14 possibly-invalid-iterator foreach over array<string, int>|null, which might not be iterable
 iteration.php:22:14 invalid-iterator foreach over App\Iteration\Plain, which is not iterable
 iteration.php:24:14 invalid-iterator foreach over int, which is not iterable
@@ -151,7 +151,7 @@ opaquetemplates.php:67:9 invalid-return-statement App\OpaqueTemplates\Counter::t
 opaquetemplates.php:82:19 invalid-argument argument $value of App\OpaqueTemplates\Box::set expects int, 'x' given
 opaquetemplates.php:93:5 possibly-invalid-return-statement App\OpaqueTemplates\identity returns 5, declared T
 opaquetemplates.php:104:5 template-argument-below-lower-bound type string in App\OpaqueTemplates\Floor<string> does not include the lower bound int of template type T of App\OpaqueTemplates\Floor
-opaquetemplates.php:115:24 invalid-argument argument $values of App\OpaqueTemplates\FloorUser::strings expects list<string>, list<int|'x'> given
+opaquetemplates.php:115:24 invalid-argument argument $values of App\OpaqueTemplates\FloorUser::strings expects list<string>, list<'x'|int> given
 opaquetemplates.php:152:20 possibly-invalid-argument argument $key of App\OpaqueTemplates\Keyed::key expects TKey, int given
 opaquetemplates.php:153:21 invalid-argument argument $items of App\OpaqueTemplates\Keyed::from expects iterable<TKey, TValue>, array<int, TValue> given
 opaquetemplates.php:168:20 possibly-invalid-argument argument $count of App\OpaqueTemplates\Ranged::set expects T, int<0, max> given
@@ -167,7 +167,7 @@ operators.php:36:10 non-nullable-coalesce strtolower($text) on the left side of 
 operators.php:43:5 invalid-property-default the default of property $environments of App\Operators\Defaults is array{}, which non-empty-array<int, string> does not accept
 operators.php:48:29 invalid-param-default the default of $depth of App\Operators\Defaults::flatten is INF, which int does not accept
 operators.php:59:15 invalid-array-offset array key $ratio has the invalid type float
-operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type string|array<string>
+operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type array<string>|string
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 paramtags.php:14:7 trait-unused trait App\ParamTags\Formats is used by no analysed class, so its methods are not analysed

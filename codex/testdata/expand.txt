@@ -1,5 +1,5 @@
 E\Shapes::bounded Bounded => list<int>
-E\Shapes::forest Forest => __recursive<list<array{leaf: int}|__recursion>>
+E\Shapes::forest Forest => __recursive<list<__recursion|array{leaf: int}>>
 E\Shapes::keyed array{E\Shapes::KEY: string, E\Shapes::INDEX?: int, E\Shapes::STATUS_ON: bool, E\Suit::Hearts: int, E\Missing::X: float} => array{name: string, 7?: int, 1: bool, E\Suit::Hearts: int, E\Missing::X: float}
 E\Shapes::keys key-of<E\Shapes::NAMES> => 'a'|'b'
 E\Shapes::limit E\Shapes::LIMIT => 1
@@ -12,7 +12,7 @@ E\Shapes::pairDefault Pair<int> => array{first: int, second: string}
 E\Shapes::point Point => array{x: int, y: int}
 E\Shapes::points Points => list<array{x: int, y: int}>
 E\Shapes::qualified E\Shapes::QUALIFIED => E\GLOBAL_LIMIT
-E\Shapes::selection Selection => __recursive<array<string, true|__recursion>>
+E\Shapes::selection Selection => __recursive<array<string, __recursion|true>>
 E\Shapes::spiral Spiral<int> => Spiral<int>
 E\Shapes::status E\Shapes::STATUS_* => 0|1
 E\Shapes::suit E\Suit::*|E\Suit::Hearts => E\Suit::Hearts|E\Suit::Spades

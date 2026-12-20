@@ -27,7 +27,7 @@ function array_filter public/public [] doc= origin=0 native=array doc-type=array
   template TKey of array-key super - = - variance=0
   template TValue of - super - = - variance=0
   param $array [] native=array doc-type=array<TKey, TValue> out=- default=- doc=
-  param $callback [optional] native=callable|null doc-type=callable(mixed, mixed): bool|null out=- default=null doc=
+  param $callback [optional] native=callable|null doc-type=(callable(mixed, mixed): bool)|null out=- default=null doc=
   param $mode [optional] native=int doc-type=- out=- default=ARRAY_FILTER_USE_VALUE doc=
 function explode public/public [] doc=pure origin=0 native=array doc-type=list<string> value=- self-out=- throws=
   param $separator [] native=string doc-type=non-empty-string out=- default=- doc=
@@ -36,11 +36,11 @@ function explode public/public [] doc=pure origin=0 native=array doc-type=list<s
 function mb_strlen public/public [] doc= origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
   param $string [] native=string doc-type=- out=- default=- doc=
   param $encoding [optional] native=string|null doc-type=- out=- default=null doc=
-function preg_match public/public [] doc= origin=0 native=false|int doc-type=false|0|1 value=- self-out=- throws=
+function preg_match public/public [] doc= origin=0 native=int|false doc-type=0|1|false value=- self-out=- throws=
   template TFlags of int-mask<0, 256, 512> super - = - variance=0
   param $pattern [] native=string doc-type=- out=- default=- doc=
   param $subject [] native=string doc-type=- out=- default=- doc=
-  param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{0: string, 1: int<0, max>}|array{0: '', 1: -1}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{0: string, 1: int<0, max>}|array{0: null, 1: -1}> : array<string>))) default=null doc=
+  param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{0: '', 1: -1}|array{0: string, 1: int<0, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{0: null, 1: -1}|array{0: string, 1: int<0, max>}> : array<string>))) default=null doc=
   param $flags [optional] native=int doc-type=TFlags out=- default=0 doc=
   param $offset [optional] native=int doc-type=- out=- default=0 doc=
 function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
@@ -62,18 +62,18 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $value [optional] native=string|null doc-type=- out=- default=null doc=
     param $namespace [optional] native=string doc-type=- out=- default='' doc=
   method after public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method append public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method before public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method getAttribute public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
   method getAttributeNS public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
     param $namespace [] native=string|null doc-type=- out=- default=- doc=
     param $localName [] native=string doc-type=- out=- default=- doc=
   method getAttributeNames public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
-  method getAttributeNode public/public [] doc= origin=0 native=- doc-type=__benevolent<false|DOMAttr> value=- self-out=- throws=
+  method getAttributeNode public/public [] doc= origin=0 native=- doc-type=__benevolent<DOMAttr|false> value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
   method getAttributeNodeNS public/public [] doc= origin=0 native=- doc-type=__benevolent<DOMAttr|null> value=- self-out=- throws=
     param $namespace [] native=string|null doc-type=- out=- default=- doc=
@@ -95,7 +95,7 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $where [] native=string doc-type=- out=- default=- doc=
     param $data [] native=string doc-type=- out=- default=- doc=
   method prepend public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method remove public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
   method removeAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
@@ -105,9 +105,9 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
   method removeAttributeNode public/public [] doc= origin=0 native=- doc-type=bool value=- self-out=- throws=
     param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
   method replaceChildren public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method replaceWith public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=DOMNode|string out=- default=- doc=
   method setAttribute public/public [] doc= origin=0 native=- doc-type=DOMAttr value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
     param $value [] native=string doc-type=- out=- default=- doc=

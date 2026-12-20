@@ -1,8 +1,11 @@
 package types
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -11,6 +14,9 @@ import (
 
 const (
 	wordNonNull   = "nonnull"
+	wordRecursion = "*RECURSION*"
+	sortedMembers = 16
+	memberWidth   = 16
 	wordThis      = phpdoc.TextThis
 	floatPoint    = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
 	decimal       = 10
@@ -39,21 +45,39 @@ var (
 		KindTrue: token.TextTrue, KindFalse: token.TextFalse, KindNumeric: phpdoc.KeywordNumeric,
 		KindArrayKey: phpdoc.KeywordArrayKey, KindObject: token.TextObject,
 	}
-	stringWords = map[StringFlags]string{
-		0: token.TextString, NonEmpty: phpdoc.KeywordNonEmptyString, NonEmpty | NonFalsy: phpdoc.KeywordNonFalsyString,
-		NonEmpty | Numeric: phpdoc.KeywordNumericString, Lowercase: phpdoc.KeywordLowercaseString,
-		NonEmpty | Lowercase: phpdoc.KeywordNonEmptyLowercaseString, Uppercase: phpdoc.KeywordUppercaseString,
-		NonEmpty | Uppercase: phpdoc.KeywordNonEmptyUppercaseString, Literal: phpdoc.KeywordLiteralString,
-		NonEmpty | Literal: phpdoc.KeywordNonEmptyLiteralString, NonEmpty | CallableString: phpdoc.KeywordCallableString,
-		normalFlags(DecimalInt): phpdoc.KeywordDecimalIntString, NonDecimalInt: phpdoc.KeywordNonDecimalIntString,
+	stringParts = [...]struct {
+		flag StringFlags
+		word string
+	}{
+		{CallableString, phpdoc.KeywordCallableString},
+		{DecimalInt, phpdoc.KeywordDecimalIntString},
+		{Literal, phpdoc.KeywordLiteralString},
+		{Lowercase, phpdoc.KeywordLowercaseString},
+		{NonDecimalInt, phpdoc.KeywordNonDecimalIntString},
+		{NonEmpty, phpdoc.KeywordNonEmptyString},
+		{NonFalsy, phpdoc.KeywordNonFalsyString},
+		{Numeric, phpdoc.KeywordNumericString},
+		{Uppercase, phpdoc.KeywordUppercaseString},
 	}
-	stringFlagOrder = [...]StringFlags{DecimalInt, NonFalsy, Numeric, Lowercase, Uppercase, Literal, CallableString, NonDecimalInt}
-	grouped         = kinds(KindUnion, KindIntersection)
+	grouped = kinds(KindUnion, KindIntersection)
 )
+
+type verbosity uint8
+
+const (
+	precise verbosity = iota
+	valueLevel
+)
+
+const caseFlags = Lowercase | Uppercase
 
 func (t Type) String() string { return string(t.AppendTo(nil)) }
 
-func (t Type) AppendTo(b []byte) []byte {
+func (t Type) Describe() string { return string(t.appendAt(nil, valueLevel)) }
+
+func (t Type) AppendTo(b []byte) []byte { return t.appendAt(b, precise) }
+
+func (t Type) appendAt(b []byte, v verbosity) []byte {
 	if t.IsNil() {
 		return b
 	}
@@ -65,7 +89,7 @@ func (t Type) AppendTo(b []byte) []byte {
 	case KindMixed:
 		b = append(b, mixedWords[t.Mixed()]...)
 		if subtracted := t.Subtracted(); !subtracted.IsNil() {
-			b = appendOperand(append(b, token.CharTilde), subtracted)
+			b = appendOperand(append(b, token.CharTilde), subtracted, v)
 		}
 		return b
 	case KindScalar:
@@ -82,13 +106,13 @@ func (t Type) AppendTo(b []byte) []byte {
 	case KindFloatLit:
 		return appendFloat(b, t.FloatValue())
 	case KindString:
-		return appendStringFlags(b, t.StringFlags())
+		return appendStringFlags(b, t.StringFlags(), v)
 	case KindStringLit:
 		return appendQuoted(b, t.Literal())
 	case KindClassString:
 		b = append(b, filterWords[t.Filter()]...)
 		if of := t.Of(); !of.IsNil() {
-			b = appendAngled(b, of)
+			b = appendAngled(b, of, v)
 		}
 		return b
 	case KindClassStringLit:
@@ -96,9 +120,9 @@ func (t Type) AppendTo(b []byte) []byte {
 	case KindResource:
 		return append(b, resourceWords[t.Resource()]...)
 	case KindObjectShape:
-		return t.appendShape(append(b, token.TextObject...))
+		return t.appendShape(append(b, token.TextObject...), v)
 	case KindNamed:
-		return t.appendNamed(b)
+		return t.appendNamed(b, v)
 	case KindEnumCase, KindClassConst:
 		if class := t.Class(); class != token.TextNone {
 			b = append(append(b, class...), token.TextDoubleColon...)
@@ -108,29 +132,29 @@ func (t Type) AppendTo(b []byte) []byte {
 		return append(b, t.Name()...)
 	case KindAppliedAlias:
 		b = append(b, t.Alias().Name()...)
-		return append(t.appendElems(append(b, token.CharLessThan)), token.CharGreaterThan)
+		return append(t.appendElems(append(b, token.CharLessThan), v), token.CharGreaterThan)
 	case KindParamRef:
 		return append(append(b, token.CharDollar), t.Name()...)
 	case KindIntersection:
-		return t.appendJoined(b, phpdoc.TextIntersection)
+		return t.appendJoined(b, phpdoc.TextIntersection, v)
 	case KindUnion:
 		if t.Benevolent() {
 			b = append(append(b, phpdoc.KeywordBenevolent...), token.CharLessThan)
-			return append(t.appendJoined(b, phpdoc.TextUnion), token.CharGreaterThan)
+			return append(t.appendUnion(b, v), token.CharGreaterThan)
 		}
-		return t.appendJoined(b, phpdoc.TextUnion)
+		return t.appendUnion(b, v)
 	case KindArray:
-		return t.appendArray(b)
+		return t.appendArray(b, v)
 	case KindList:
-		return t.appendList(b)
+		return t.appendList(b, v)
 	case KindIterable:
 		b = append(b, token.TextIterable...)
 		switch key, value := t.Key(), t.Value(); {
 		case isImplicitMixed(key) && isImplicitMixed(value):
 		case isImplicitMixed(key):
-			b = appendAngled(b, value)
+			b = appendAngled(b, value, v)
 		default:
-			b = append(t.appendKeyValue(append(b, token.CharLessThan)), token.CharGreaterThan)
+			b = append(t.appendKeyValue(append(b, token.CharLessThan), v), token.CharGreaterThan)
 		}
 		return b
 	case KindShape:
@@ -138,20 +162,26 @@ func (t Type) AppendTo(b []byte) []byte {
 		if t.has(flagListShape) {
 			word = phpdoc.KeywordList
 		}
-		return t.appendShape(append(b, word...))
+		return t.appendShape(append(b, word...), v)
 	case KindShapeItem:
-		return t.appendItem(b)
+		return t.appendItem(b, v)
 	case KindCallable:
-		return t.appendCallable(b)
+		return t.appendCallable(b, v)
 	case KindParam:
-		return t.appendParam(b)
+		return t.appendParam(b, v)
 	case KindConditional:
-		return t.appendConditional(b)
+		return t.appendConditional(b, v)
 	case KindOperator:
-		return t.appendOperator(b)
+		return t.appendOperator(b, v)
 	case KindRecursive:
-		return appendAngled(append(b, phpdoc.KeywordRecursive...), t.Body())
+		if v == valueLevel {
+			return t.Body().appendAt(b, v)
+		}
+		return appendAngled(append(b, phpdoc.KeywordRecursive...), t.Body(), v)
 	case KindRecursion:
+		if v == valueLevel {
+			return append(b, wordRecursion...)
+		}
 		b = append(b, phpdoc.KeywordRecursion...)
 		if level := t.Level(); level > 1 {
 			b = append(strconv.AppendUint(append(b, token.CharLessThan), uint64(level), decimal), token.CharGreaterThan)
@@ -167,8 +197,8 @@ func isMixed(t Type) bool {
 
 func isImplicitMixed(t Type) bool { return isMixed(t) && !t.Explicit() }
 
-func appendAngled(b []byte, t Type) []byte {
-	return append(t.AppendTo(append(b, token.CharLessThan)), token.CharGreaterThan)
+func appendAngled(b []byte, t Type, v verbosity) []byte {
+	return append(t.appendAt(append(b, token.CharLessThan), v), token.CharGreaterThan)
 }
 
 type bound func([]byte) []byte
@@ -238,26 +268,30 @@ func appendFloat(b []byte, v float64) []byte {
 	return b
 }
 
-func appendStringFlags(b []byte, f StringFlags) []byte {
-	if w, ok := stringWords[f]; ok {
-		return append(b, w...)
-	}
-	rest, first := f, true
-	for _, part := range stringFlagOrder {
-		if rest&part == 0 {
+func appendStringFlags(b []byte, f StringFlags, v verbosity) []byte {
+	start := len(b)
+	for _, part := range stringParts {
+		if f&part.flag == 0 || v == valueLevel && part.flag&caseFlags != 0 || impliedPart(part.flag, f) {
 			continue
 		}
-		if !first {
+		if len(b) > start {
 			b = append(b, phpdoc.TextIntersection...)
 		}
-		b = append(b, stringWords[normalFlags(part)]...)
-		rest &^= normalFlags(part)
-		first = false
+		b = append(b, part.word...)
 	}
-	if rest&NonEmpty != 0 {
-		b = append(append(b, phpdoc.TextIntersection...), phpdoc.KeywordNonEmptyString...)
+	if len(b) == start {
+		b = append(b, token.TextString...)
 	}
 	return b
+}
+
+func impliedPart(part, f StringFlags) bool {
+	for _, other := range stringParts {
+		if other.flag != part && f&other.flag != 0 && normalFlags(other.flag)&part != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func appendQuoted(b []byte, s string) []byte {
@@ -271,7 +305,7 @@ func appendQuoted(b []byte, s string) []byte {
 	return append(b, token.CharSingleQuote)
 }
 
-func (t Type) appendNamed(b []byte) []byte {
+func (t Type) appendNamed(b []byte, v verbosity) []byte {
 	late := t.Late()
 	switch late {
 	case Static:
@@ -285,7 +319,7 @@ func (t Type) appendNamed(b []byte) []byte {
 		b = append(b, class...)
 	}
 	if t.Len() > 0 {
-		b = append(t.appendElems(append(b, token.CharLessThan)), token.CharGreaterThan)
+		b = append(t.appendElems(append(b, token.CharLessThan), v), token.CharGreaterThan)
 	}
 	if late != Exact {
 		b = append(b, token.CharRightParen)
@@ -302,39 +336,64 @@ func keywordName(class string) bool {
 	return ok
 }
 
-func (t Type) appendElems(b []byte) []byte {
+func (t Type) appendElems(b []byte, v verbosity) []byte {
 	for i, id := range t.ids() {
 		if i > 0 {
 			b = append(b, phpdoc.TextListSeparator...)
 		}
-		b = Type{t.a, id}.AppendTo(b)
+		b = Type{t.a, id}.appendAt(b, v)
 	}
 	return b
 }
 
-func appendOperand(b []byte, t Type) []byte {
+func appendOperand(b []byte, t Type, v verbosity) []byte {
 	if t.is(grouped) {
-		return append(t.AppendTo(append(b, token.CharLeftParen)), token.CharRightParen)
+		return append(t.appendAt(append(b, token.CharLeftParen), v), token.CharRightParen)
 	}
-	return t.AppendTo(b)
+	return t.appendAt(b, v)
 }
 
-func (t Type) appendJoined(b []byte, sep string) []byte {
+func (t Type) appendJoined(b []byte, sep string, v verbosity) []byte {
 	for i, id := range t.ids() {
 		if i > 0 {
 			b = append(b, sep...)
 		}
-		b = appendOperand(b, Type{t.a, id})
+		b = appendOperand(b, Type{t.a, id}, v)
 	}
 	return b
 }
 
-func (t Type) appendKeyValue(b []byte) []byte {
-	b = append(t.Key().AppendTo(b), phpdoc.TextListSeparator...)
-	return t.Value().AppendTo(b)
+func (t Type) appendUnion(b []byte, v verbosity) []byte {
+	var stack [sortedMembers]describedMember
+	members := stack[:0]
+	text := make([]byte, 0, len(t.ids())*memberWidth)
+	for _, id := range t.ids() {
+		start, member := len(text), Type{t.a, id}
+		if member.Kind() == KindCallable && member.HasSignature() {
+			text = append(member.appendAt(append(text, token.CharLeftParen), v), token.CharRightParen)
+		} else {
+			text = appendOperand(text, member, v)
+		}
+		members = append(members, describedMember{t: member, start: start, end: len(text)})
+	}
+	slices.SortStableFunc(members, func(x, y describedMember) int {
+		return compareDescribed(x.t, y.t, string(text[x.start:x.end]), string(text[y.start:y.end]))
+	})
+	for i, m := range members {
+		if i > 0 {
+			b = append(b, phpdoc.TextUnion...)
+		}
+		b = append(b, text[m.start:m.end]...)
+	}
+	return b
 }
 
-func (t Type) appendArray(b []byte) []byte {
+func (t Type) appendKeyValue(b []byte, v verbosity) []byte {
+	b = append(t.Key().appendAt(b, v), phpdoc.TextListSeparator...)
+	return t.Value().appendAt(b, v)
+}
+
+func (t Type) appendArray(b []byte, v verbosity) []byte {
 	word := token.TextArray
 	if t.NonEmpty() {
 		word = phpdoc.KeywordNonEmptyArray
@@ -345,25 +404,25 @@ func (t Type) appendArray(b []byte) []byte {
 	case key.Kind() == KindArrayKey && isImplicitMixed(value):
 		return b
 	case key.Kind() == KindArrayKey:
-		return appendAngled(b, value)
+		return appendAngled(b, value, v)
 	}
-	return append(t.appendKeyValue(append(b, token.CharLessThan)), token.CharGreaterThan)
+	return append(t.appendKeyValue(append(b, token.CharLessThan), v), token.CharGreaterThan)
 }
 
-func (t Type) appendList(b []byte) []byte {
+func (t Type) appendList(b []byte, v verbosity) []byte {
 	word := phpdoc.KeywordList
 	if t.NonEmpty() {
 		word = phpdoc.KeywordNonEmptyList
 	}
 	b = append(b, word...)
-	if v := t.Value(); !isImplicitMixed(v) {
-		b = appendAngled(b, v)
+	if value := t.Value(); !isImplicitMixed(value) {
+		b = appendAngled(b, value, v)
 	}
 	return b
 }
 
-func (t Type) appendShape(b []byte) []byte {
-	b = t.appendElems(append(b, token.CharLeftBrace))
+func (t Type) appendShape(b []byte, v verbosity) []byte {
+	b = t.appendElems(append(b, token.CharLeftBrace), v)
 	if !t.Unsealed() {
 		return append(b, token.CharRightBrace)
 	}
@@ -374,27 +433,27 @@ func (t Type) appendShape(b []byte) []byte {
 	if value := t.Value(); !value.IsNil() {
 		b = append(b, token.CharLessThan)
 		if key := t.Key(); !key.IsNil() && !t.IsList() {
-			b = append(key.AppendTo(b), phpdoc.TextListSeparator...)
+			b = append(key.appendAt(b, v), phpdoc.TextListSeparator...)
 		}
-		b = append(value.AppendTo(b), token.CharGreaterThan)
+		b = append(value.appendAt(b, v), token.CharGreaterThan)
 	}
 	return append(b, token.CharRightBrace)
 }
 
-func (t Type) appendItem(b []byte) []byte {
+func (t Type) appendItem(b []byte, v verbosity) []byte {
 	key := t.Key()
 	if key.Kind() == KindStringLit && lexer.IsLabel(key.Literal()) {
 		b = append(b, key.Literal()...)
 	} else {
-		b = key.AppendTo(b)
+		b = key.appendAt(b, v)
 	}
 	if t.Optional() {
 		b = append(b, token.CharQuestion)
 	}
-	return t.Value().AppendTo(append(b, phpdoc.TextTypeSeparator...))
+	return t.Value().appendAt(append(b, phpdoc.TextTypeSeparator...), v)
 }
 
-func (t Type) appendCallable(b []byte) []byte {
+func (t Type) appendCallable(b []byte, v verbosity) []byte {
 	b = append(b, callableWord(t)...)
 	if !t.HasSignature() {
 		return b
@@ -405,27 +464,27 @@ func (t Type) appendCallable(b []byte) []byte {
 			if i > 0 {
 				b = append(b, phpdoc.TextListSeparator...)
 			}
-			b = Type{t.a, id}.appendDeclaration(b)
+			b = Type{t.a, id}.appendDeclaration(b, v)
 		}
 		b = append(b, token.CharGreaterThan)
 	}
-	b = append(t.appendElems(append(b, token.CharLeftParen)), token.CharRightParen)
+	b = append(t.appendElems(append(b, token.CharLeftParen), v), token.CharRightParen)
 	if r := t.Return(); !r.IsNil() {
-		b = appendOperand(append(b, phpdoc.TextTypeSeparator...), r)
+		b = appendOperand(append(b, phpdoc.TextTypeSeparator...), r, v)
 	}
 	return b
 }
 
-func (t Type) appendDeclaration(b []byte) []byte {
+func (t Type) appendDeclaration(b []byte, v verbosity) []byte {
 	b = append(b, t.Name()...)
 	if bound := t.Bound(); !bound.IsNil() {
-		b = bound.AppendTo(append(b, phpdoc.TextOf...))
+		b = bound.appendAt(append(b, phpdoc.TextOf...), v)
 	}
 	return b
 }
 
-func (t Type) appendParam(b []byte) []byte {
-	b = t.ParamType().AppendTo(b)
+func (t Type) appendParam(b []byte, v verbosity) []byte {
+	b = t.ParamType().appendAt(b, v)
 	name := t.Name()
 	if t.ByRef() || t.Variadic() || name != token.TextNone {
 		b = append(b, token.CharSpace)
@@ -445,28 +504,152 @@ func (t Type) appendParam(b []byte) []byte {
 	return b
 }
 
-func (t Type) appendConditional(b []byte) []byte {
-	b = t.Subject().AppendTo(append(b, token.CharLeftParen))
+func (t Type) appendConditional(b []byte, v verbosity) []byte {
+	b = t.Subject().appendAt(append(b, token.CharLeftParen), v)
 	b = append(b, phpdoc.TextIs...)
 	if t.Negated() {
 		b = append(b, phpdoc.TextNot...)
 	}
-	b = t.Target().AppendTo(b)
-	b = t.Then().AppendTo(append(b, phpdoc.TextThen...))
-	b = t.Else().AppendTo(append(b, phpdoc.TextElse...))
+	b = t.Target().appendAt(b, v)
+	b = t.Then().appendAt(append(b, phpdoc.TextThen...), v)
+	b = t.Else().appendAt(append(b, phpdoc.TextElse...), v)
 	return append(b, token.CharRightParen)
 }
 
-func (t Type) appendOperator(b []byte) []byte {
+func (t Type) appendOperator(b []byte, v verbosity) []byte {
 	switch t.Operator() {
 	case OffsetOf:
-		b = t.At(0).AppendTo(b)
-		return append(t.At(1).AppendTo(append(b, token.CharLeftBracket)), token.CharRightBracket)
+		b = t.At(0).appendAt(b, v)
+		return append(t.At(1).appendAt(append(b, token.CharLeftBracket), v), token.CharRightBracket)
 	case CovariantArg, ContravariantArg:
-		return t.At(0).AppendTo(append(append(b, operatorWords[t.Operator()]...), token.CharSpace))
+		return t.At(0).appendAt(append(append(b, operatorWords[t.Operator()]...), token.CharSpace), v)
 	case AnyArg:
 		return append(b, phpdoc.TextWildcard...)
 	}
 	b = append(b, operatorWords[t.Operator()]...)
-	return append(t.appendElems(append(b, token.CharLessThan)), token.CharGreaterThan)
+	return append(t.appendElems(append(b, token.CharLessThan), v), token.CharGreaterThan)
+}
+
+type describedMember struct {
+	t          Type
+	start, end int
+}
+
+func compareDescribed(x, y Type, tx, ty string) int {
+	kx, ky := x.Kind(), y.Kind()
+	switch {
+	case kx == KindNull:
+		return 1
+	case ky == KindNull:
+		return -1
+	}
+	if c := cmp.Compare(boolOrder(boolLiterals.has(kx)), boolOrder(boolLiterals.has(ky))); c != 0 {
+		return c
+	}
+	if c := cmp.Compare(boolOrder(!scalarLiterals.has(kx)), boolOrder(!scalarLiterals.has(ky))); c != 0 {
+		return c
+	}
+	switch {
+	case numberLiterals.has(kx) && numberLiterals.has(ky):
+		return compareNumbers(x, y)
+	case kx == KindInt && ky == KindInt:
+		return compareRanges(x.Range(), y.Range())
+	case stringLiterals.has(kx) && stringLiterals.has(ky):
+		return compareText(literalText(x), literalText(y))
+	case kx == KindEnumCase && ky == KindEnumCase, kx == KindCallable && ky == KindCallable, stringKinds.has(kx) && stringKinds.has(ky):
+		return compareText(tx, ty)
+	case kx == KindFloat && ky == KindFloat:
+		return compareFloatRanges(x, y)
+	case kx == KindShape && ky == KindShape:
+		if c := cmp.Compare(boolOrder(x.Len() > 0 || x.Unsealed()), boolOrder(y.Len() > 0 || y.Unsealed())); c != 0 {
+			return c
+		}
+		return compareText(tx, ty)
+	}
+	return compareText(typeOnly(x, tx), typeOnly(y, ty))
+}
+
+var (
+	boolLiterals   = kinds(KindTrue, KindFalse)
+	numberLiterals = kinds(KindIntLit, KindFloatLit)
+	stringLiterals = kinds(KindStringLit, KindClassStringLit)
+	scalarLiterals = boolLiterals | numberLiterals | stringLiterals
+)
+
+func compareNumbers(x, y Type) int {
+	vx, vy := numberValue(x), numberValue(y)
+	if nx, ny := math.IsNaN(vx), math.IsNaN(vy); nx || ny {
+		return cmp.Compare(boolOrder(nx), boolOrder(ny))
+	}
+	if x.Kind() == KindIntLit && y.Kind() == KindIntLit {
+		return cmp.Compare(x.IntValue(), y.IntValue())
+	}
+	if c := cmp.Compare(vx, vy); c != 0 {
+		return c
+	}
+	return cmp.Compare(boolOrder(x.Kind() == KindFloatLit), boolOrder(y.Kind() == KindFloatLit))
+}
+
+func numberValue(t Type) float64 {
+	if t.Kind() == KindIntLit {
+		return float64(t.IntValue())
+	}
+	return t.FloatValue()
+}
+
+func compareRanges(x, y Range) int {
+	if c := cmp.Compare(boolOrder(x.HasMin || x.HasMax), boolOrder(y.HasMin || y.HasMax)); c != 0 {
+		return c
+	}
+	return cmp.Compare(rangeMin(x), rangeMin(y))
+}
+
+func rangeMin(r Range) int64 {
+	if r.HasMin {
+		return r.Min
+	}
+	return math.MinInt64
+}
+
+func compareFloatRanges(x, y Type) int {
+	rx, okX := x.FloatRange()
+	ry, okY := y.FloatRange()
+	if !okX || !okY {
+		return 0
+	}
+	return cmp.Compare(rx.Min, ry.Min)
+}
+
+func literalText(t Type) string {
+	if t.Kind() == KindClassStringLit {
+		return t.Class()
+	}
+	return t.Literal()
+}
+
+func typeOnly(t Type, described string) string {
+	switch k := t.Kind(); {
+	case intKinds.has(k):
+		return token.TextInt
+	case floatKinds.has(k):
+		return token.TextFloat
+	case boolKinds.has(k):
+		return token.TextBool
+	case k == KindString, stringLiterals.has(k):
+		return token.TextString
+	case k == KindArray, k == KindShape:
+		return token.TextArray
+	case k == KindNamed && t.Late() == Exact:
+		return t.Class()
+	case k == KindCallable:
+		return callableWord(t)
+	}
+	return described
+}
+
+func compareText(x, y string) int {
+	if c := token.CompareFoldASCII(x, y); c != 0 {
+		return c
+	}
+	return strings.Compare(x, y)
 }

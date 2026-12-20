@@ -17,6 +17,7 @@ const (
 	docCases        = "doc.txt"
 	lateCases       = "late.txt"
 	widenCases      = "widen.txt"
+	describeCases   = "describe.txt"
 	callableCases   = "callable_templates.txt"
 	errorCases      = "errors.txt"
 	containsCases   = "contains.txt"
@@ -101,6 +102,19 @@ func TestFromDoc(t *testing.T) {
 	for _, c := range readableCases(t) {
 		if got := mustConvert(t, a, c[0]).String(); got != c[1] {
 			t.Errorf(errGot, c[0], got, c[1])
+		}
+	}
+}
+
+func TestDescribe(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Fixed(t, describeCases, 3) {
+		got := mustConvert(t, a, c[0])
+		if got.String() != c[1] {
+			t.Errorf(errGot, c[0], got, c[1])
+		}
+		if got.Describe() != c[2] {
+			t.Errorf(errGot, c[0], got.Describe(), c[2])
 		}
 	}
 }

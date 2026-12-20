@@ -29,121 +29,121 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:27 'x' => 'x'
 13:32 $list => list<string>
-13:14 array_search('x', $list) => false|int<0, max>
-13:5 $found = array_search('x', $list) => false|int<0, max>
+13:14 array_search('x', $list) => int<0, max>|false
+13:5 $found = array_search('x', $list) => int<0, max>|false
 13:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed
 14:30 $text => string
 14:16 base64_decode($text) => string
 14:5 $decoded = base64_decode($text) => string
-14:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>
+14:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false
 15:31 $text => string
 15:38 true => true
-15:17 base64_decode($text, true) => false|string
-15:5 $strictly = base64_decode($text, true) => false|string
-15:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string
+15:17 base64_decode($text, true) => string|false
+15:5 $strictly = base64_decode($text, true) => string|false
+15:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string
 16:28 $text => string
 16:35 3 => 3
 16:16 count_chars($text, 3) => string
 16:5 $counted = count_chars($text, 3) => string
-16:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string
+16:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false
 17:27 $text => string
 17:15 count_chars($text) => array<int, int>
 17:5 $counts = count_chars($text) => array<int, int>
-17:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string
+17:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string
 18:26 '/,/' => '/,/'
 18:33 $text => string
 18:41 1 => 1
 18:40 -1 => -1
 18:44 PREG_SPLIT_NO_EMPTY => 1
-18:15 preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => false|list<non-empty-string>
-18:5 $pieces = preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => false|list<non-empty-string>
-18:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>
+18:15 preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => list<non-empty-string>|false
+18:5 $pieces = preg_split('/,/', $text, -1, PREG_SPLIT_NO_EMPTY) => list<non-empty-string>|false
+18:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>
 19:27 '/,/' => '/,/'
 19:34 'a,b' => 'a,b'
 19:42 1 => 1
 19:41 -1 => -1
 19:45 PREG_SPLIT_OFFSET_CAPTURE => 4
-19:16 preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => false|non-empty-list<list{0: string, 1: int<0, max>}>
-19:5 $offsets = preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => false|non-empty-list<list{0: string, 1: int<0, max>}>
-19:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>
+19:16 preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => non-empty-list<list{0: string, 1: int<0, max>}>|false
+19:5 $offsets = preg_split('/,/', 'a,b', -1, PREG_SPLIT_OFFSET_CAPTURE) => non-empty-list<list{0: string, 1: int<0, max>}>|false
+19:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false
 20:19 $text => string
 20:26 'UTF-8' => 'UTF-8'
 20:12 mb_ord($text, 'UTF-8') => int
 20:5 $ord = mb_ord($text, 'UTF-8') => int
-20:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>
+20:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false
 21:33 $iterator => Iterator<string, int>
 21:15 iterator_to_array($iterator) => array<string, int>
 21:5 $copied = iterator_to_array($iterator) => array<string, int>
-21:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int
+21:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false, $ord: int
 22:33 $iterator => Iterator<string, int>
 22:44 false => false
 22:15 iterator_to_array($iterator, false) => list<int>
 22:5 $values = iterator_to_array($iterator, false) => list<int>
-22:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>
+22:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false, $ord: int, $copied: array<string, int>
 23:30 $map => array<string, int>
 23:14 array_key_first($map) => string|null
 23:5 $first = array_key_first($map) => string|null
-23:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>
+23:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>
 24:28 $filled => non-empty-array<string, int>
 24:13 array_key_last($filled) => string
 24:5 $last = array_key_last($filled) => string
-24:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null
+24:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null
 25:29 'a' => 'a'
 25:34 'b' => 'b'
 25:39 $unknown => mixed
-25:17 str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
-25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
-25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
+25:17 str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
+25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
+25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<list{0: string, 1: int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
 35:25 $name => non-empty-string
-35:14 strtolower($name) => non-empty-lowercase-string
-35:5 $lower = strtolower($name) => non-empty-lowercase-string
+35:14 strtolower($name) => lowercase-string&non-empty-string
+35:5 $lower = strtolower($name) => lowercase-string&non-empty-string
 35:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string
 36:25 'Hello' => 'Hello'
 36:14 strtoupper('Hello') => 'HELLO'
 36:5 $upper = strtoupper('Hello') => 'HELLO'
-36:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string
+36:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string
 37:22 $name => non-empty-string
 37:14 ucfirst($name) => non-empty-string
 37:5 $first = ucfirst($name) => non-empty-string
-37:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO'
+37:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO'
 38:23 'hello big world' => 'hello big world'
 38:15 ucwords('hello big world') => 'Hello Big World'
 38:5 $titled = ucwords('hello big world') => 'Hello Big World'
-38:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string
+38:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string
 39:22 '\\' => '\\'
 39:28 $name => non-empty-string
 39:14 explode('\\', $name) => non-empty-list<string>
 39:5 $split = explode('\\', $name) => non-empty-list<string>
-39:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World'
+39:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World'
 40:24 ',' => ','
 40:29 $text => string
 40:37 1 => 1
 40:36 -1 => -1
 40:16 explode(',', $text, -1) => list<string>
 40:5 $limited = explode(',', $text, -1) => list<string>
-40:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>
+40:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>
 41:23 '\\' => '\\'
 41:29 $parts => non-empty-list<non-empty-string>
 41:15 implode('\\', $parts) => non-falsy-string
 41:5 $joined = implode('\\', $parts) => non-falsy-string
-41:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>
+41:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>
 42:22 ',' => ','
 42:27 $words => list<string>
 42:14 implode(',', $words) => string
 42:5 $glued = implode(',', $words) => string
-42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
+42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
 52:12 $value => T
 52:5 scope $value: T
 57:16 '/x/' => '/x/'
 57:23 $text => string
 57:30 $plain => array{}|list{0: non-empty-string}
-57:5 preg_match('/x/', $text, $plain) => false|0|1
+57:5 preg_match('/x/', $text, $plain) => 0|1|false
 57:5 scope $text: string
 58:16 '/x/' => '/x/'
 58:23 $text => string
 58:30 $offsets => array{}|list{0: list{0: non-empty-string, 1: int<-1, max>}}
 58:40 PREG_OFFSET_CAPTURE => 256
-58:5 preg_match('/x/', $text, $offsets, PREG_OFFSET_CAPTURE) => false|0|1
+58:5 preg_match('/x/', $text, $offsets, PREG_OFFSET_CAPTURE) => 0|1|false
 58:5 scope $text: string, $plain: array{}|list{0: non-empty-string}
 59:13 defaulted() => 5
 59:5 $five = defaulted() => 5
@@ -245,88 +245,88 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 88:5 $found = array_find($map, fn (int $value): bool => $value > 1) => int|null
 88:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>
 89:20 $filled => list<string>
-89:14 reset($filled) => false|string
-89:5 $first = reset($filled) => false|string
+89:14 reset($filled) => string|false
+89:5 $first = reset($filled) => string|false
 89:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null
 90:18 $filled => list<string>
-90:13 next($filled) => false|string
-90:5 $next = next($filled) => false|string
-90:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string
+90:13 next($filled) => string|false
+90:5 $next = next($filled) => string|false
+90:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false
 91:16 $map => array<string, int>
 91:12 key($map) => string|null
 91:5 $key = key($map) => string|null
-91:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string
+91:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false
 92:33 $filled => list<string>
 92:17 array_key_first($filled) => 0|null
 92:5 $firstKey = array_key_first($filled) => 0|null
-92:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null
+92:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null
 93:28 $filled => list<string>
 93:15 array_values($filled) => list<string>
 93:5 $values = array_values($filled) => list<string>
-93:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null
+93:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null
 94:19 'HOME' => 'HOME'
-94:12 getenv('HOME') => false|string
-94:5 $env = getenv('HOME') => false|string
-94:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>
+94:12 getenv('HOME') => string|false
+94:5 $env = getenv('HOME') => string|false
+94:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>
 95:19 getenv() => array<string, string>
 95:5 $everything = getenv() => array<string, string>
-95:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string
+95:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false
 96:27 $path => string
 96:34 PATHINFO_EXTENSION => 4
 96:18 pathinfo($path, PATHINFO_EXTENSION) => string
 96:5 $extension = pathinfo($path, PATHINFO_EXTENSION) => string
-96:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>
+96:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>
 97:22 $path => string
 97:13 pathinfo($path) => array{dirname?: string, basename: string, extension?: string, filename: string}
 97:5 $info = pathinfo($path) => array{dirname?: string, basename: string, extension?: string, filename: string}
-97:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string
+97:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string
 98:22 $path => string
-98:12 parse_url($path) => false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
-98:5 $url = parse_url($path) => false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
-98:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}
+98:12 parse_url($path) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+98:5 $url = parse_url($path) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+98:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}
 99:23 $path => string
 99:30 PHP_URL_HOST => 1
-99:13 parse_url($path, PHP_URL_HOST) => false|string|null
-99:5 $host = parse_url($path, PHP_URL_HOST) => false|string|null
-99:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
+99:13 parse_url($path, PHP_URL_HOST) => string|false|null
+99:5 $host = parse_url($path, PHP_URL_HOST) => string|false|null
+99:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 100:23 $path => string
 100:30 PHP_URL_PORT => 2
-100:13 parse_url($path, PHP_URL_PORT) => false|int<0, 65535>|null
-100:5 $port = parse_url($path, PHP_URL_PORT) => false|int<0, 65535>|null
-100:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null
+100:13 parse_url($path, PHP_URL_PORT) => int<0, 65535>|false|null
+100:5 $port = parse_url($path, PHP_URL_PORT) => int<0, 65535>|false|null
+100:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null
 101:24 $path => string
 101:14 str_split($path) => list<non-empty-string>
 101:5 $chars = str_split($path) => list<non-empty-string>
-101:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null
+101:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null
 102:22 true => true
 102:12 microtime(true) => float
 102:5 $now = microtime(true) => float
-102:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>
+102:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>
 103:30 '1.0' => '1.0'
 103:37 '2.0' => '2.0'
 103:14 version_compare('1.0', '2.0') => int<-1, 1>
 103:5 $order = version_compare('1.0', '2.0') => int<-1, 1>
-103:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float
+103:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float
 104:30 '1.0' => '1.0'
 104:37 '2.0' => '2.0'
 104:44 '<' => '<'
 104:14 version_compare('1.0', '2.0', '<') => bool
 104:5 $older = version_compare('1.0', '2.0', '<') => bool
-104:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>
+104:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>
 105:24 1 => 1
 105:27 6 => 6
 105:13 random_int(1, 6) => int<1, 6>
 105:5 $dice = random_int(1, 6) => int<1, 6>
-105:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool
+105:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool
 106:20 $filled => list<string>
 106:16 max($filled) => string
 106:5 $largest = max($filled) => string
-106:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>
+106:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>
 107:23 $path => string
 107:30 'a,b' => 'a,b'
 107:15 explode($path, 'a,b') => non-empty-list<string>
 107:5 $pieces = explode($path, 'a,b') => non-empty-list<string>
-107:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string
+107:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string
 108:41 $value => int
 108:50 2 => 2
 108:41 $value * 2 => int
@@ -334,13 +334,13 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 108:53 $map => array<string, int>
 108:16 array_map(fn ($value) => $value * 2, $map) => array<string, int>
 108:5 $doubled = array_map(fn ($value) => $value * 2, $map) => array<string, int>
-108:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>
+108:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>
 109:23 $path => string
 109:44 $text => string
 109:30 fn ($text) => $text => Closure(string $text): string
 109:13 transform($path, fn ($text) => $text) => string
 109:5 $same = transform($path, fn ($text) => $text) => string
-109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>, $doubled: array<string, int>
+109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>, $doubled: array<string, int>
 121:12 $callback => callable(TValue): TReturn
 121:22 $value => TValue
 121:12 $callback($value) => TReturn
@@ -385,17 +385,17 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 145:24 $callback => callable
 145:34 0 => 0
 145:14 is_string($callback[0]) => bool
-145:40 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+145:40 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:50 0 => 0
 145:40 $callback[0] => string
-145:55 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+145:55 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:65 0 => 0
 145:55 $callback[0] => mixed
 145:5 scope $callback: callable
-146:23 $callback => callable-string|(callable&ArrayAccess)|(callable&array)
+146:23 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 146:33 1 => 1
 146:12 "{$class}@{$callback[1]}" => string
-146:5 scope $callback: callable-string|(callable&ArrayAccess)|(callable&array), $class: 
+146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: 
 151:19 $value => string
 151:27 $format => string
 151:12 sscanf($value, $format) => array|null
@@ -411,7 +411,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 153:29 '%d-%2s' => '%d-%2s'
 153:14 sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
 153:5 $parts = sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
-153:5 scope $value: string, $format: string, $any: array|null, $first: int|float|string|null, $counted: int|null
+153:5 scope $value: string, $format: string, $any: array|null, $first: float|int|string|null, $counted: int|null
 162:14 $backed => BackedEnum
 162:14 $backed->value => int|string
 162:5 $value = $backed->value => int|string
@@ -433,37 +433,37 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 169:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool
 170:27 $value => string
 170:35 FILTER_VALIDATE_INT => 257
-170:16 filter_var($value, FILTER_VALIDATE_INT) => false|int
-170:5 $integer = filter_var($value, FILTER_VALIDATE_INT) => false|int
+170:16 filter_var($value, FILTER_VALIDATE_INT) => int|false
+170:5 $integer = filter_var($value, FILTER_VALIDATE_INT) => int|false
 170:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null
 171:24 $number => int
 171:33 FILTER_VALIDATE_INT => 257
 171:13 filter_var($number, FILTER_VALIDATE_INT) => int
 171:5 $kept = filter_var($number, FILTER_VALIDATE_INT) => int
-171:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int
+171:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false
 172:27 '12' => '12'
 172:33 FILTER_VALIDATE_INT => 257
 172:16 filter_var('12', FILTER_VALIDATE_INT) => 12
 172:5 $literal = filter_var('12', FILTER_VALIDATE_INT) => 12
-172:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int
+172:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int
 173:27 $value => string
 173:35 FILTER_VALIDATE_IP => 275
 173:55 FILTER_FLAG_IPV6 => 2097152
-173:16 filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => false|non-falsy-string
-173:5 $address = filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => false|non-falsy-string
-173:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12
+173:16 filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => non-falsy-string|false
+173:5 $address = filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) => non-falsy-string|false
+173:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12
 174:23 $value => string
 174:12 filter_var($value) => string
 174:5 $raw = filter_var($value) => string
-174:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string
+174:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false
 175:25 $values => array
 175:34 FILTER_VALIDATE_INT => 257
 175:14 filter_var($values, FILTER_VALIDATE_INT) => false
 175:5 $array = filter_var($values, FILTER_VALIDATE_INT) => false
-175:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string, $raw: string
+175:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false, $raw: string
 176:27 $value => string
 176:35 $filter => int
-176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: false|int, $kept: int, $literal: 12, $address: false|non-falsy-string, $raw: string, $array: false
+176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false, $raw: string, $array: false
 181:24 $class => string
 181:32 \BackedEnum::class => BackedEnum::class
 181:9 is_subclass_of($class, \BackedEnum::class) => bool
@@ -508,18 +508,18 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 204:5 $ofObject = class_implements($object) => array<string, interface-string>
 204:5 scope $object: object, $name: class-string, $text: string
 205:32 $name => class-string
-205:15 class_implements($name) => __benevolent<false|array<string, interface-string>>
-205:5 $ofName = class_implements($name) => __benevolent<false|array<string, interface-string>>
+205:15 class_implements($name) => __benevolent<array<string, interface-string>|false>
+205:5 $ofName = class_implements($name) => __benevolent<array<string, interface-string>|false>
 205:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>
 206:29 $name => class-string
 206:36 false => false
-206:15 class_parents($name, false) => false|array<string, class-string>
-206:5 $loaded = class_parents($name, false) => false|array<string, class-string>
-206:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<false|array<string, interface-string>>
+206:15 class_parents($name, false) => array<string, class-string>|false
+206:5 $loaded = class_parents($name, false) => array<string, class-string>|false
+206:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<array<string, interface-string>|false>
 207:26 $text => string
-207:15 class_uses($text) => false|array<string, trait-string>
-207:5 $ofText = class_uses($text) => false|array<string, trait-string>
-207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<false|array<string, interface-string>>, $loaded: false|array<string, class-string>
+207:15 class_uses($text) => array<string, trait-string>|false
+207:5 $ofText = class_uses($text) => array<string, trait-string>|false
+207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<array<string, interface-string>|false>, $loaded: array<string, class-string>|false
 213:43 $lines => list<non-empty-string>
 213:51 'UTF-8' => 'UTF-8'
 213:60 'utf8' => 'utf8'
@@ -534,75 +534,75 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 215:37 $text => string
 215:44 'UTF-8' => 'UTF-8'
 215:53 'auto' => 'auto'
-215:17 mb_convert_encoding($text, 'UTF-8', 'auto') => false|string
-215:5 $detected = mb_convert_encoding($text, 'UTF-8', 'auto') => false|string
+215:17 mb_convert_encoding($text, 'UTF-8', 'auto') => string|false
+215:5 $detected = mb_convert_encoding($text, 'UTF-8', 'auto') => string|false
 215:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string
 216:35 $text => string
 216:42 'UTF-8' => 'UTF-8'
 216:51 'ASCII,UTF-8' => 'ASCII,UTF-8'
-216:15 mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
-216:5 $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
-216:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string, $detected: false|string
+216:15 mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => string|false
+216:5 $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => string|false
+216:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string, $detected: string|false
 222:25 '-%s' => '-%s'
-222:32 $maybe => false|string
+222:32 $maybe => string|false
 222:17 sprintf('-%s', $maybe) => non-falsy-string
 222:5 $prefixed = sprintf('-%s', $maybe) => non-falsy-string
-222:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string
+222:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string
 223:22 '%s' => '%s'
 223:28 $text => string
 223:14 sprintf('%s', $text) => string
 223:5 $plain = sprintf('%s', $text) => string
-223:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string
+223:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string
 224:24 '%d' => '%d'
 224:30 $number => int
-224:16 sprintf('%d', $number) => numeric-string&lowercase-string
-224:5 $numeric = sprintf('%d', $number) => numeric-string&lowercase-string
-224:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string
+224:16 sprintf('%d', $number) => lowercase-string&numeric-string
+224:5 $numeric = sprintf('%d', $number) => lowercase-string&numeric-string
+224:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string
 225:23 '%05d' => '%05d'
 225:31 $number => int
-225:15 sprintf('%05d', $number) => numeric-string&lowercase-string
-225:5 $padded = sprintf('%05d', $number) => numeric-string&lowercase-string
-225:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string
+225:15 sprintf('%05d', $number) => lowercase-string&numeric-string
+225:5 $padded = sprintf('%05d', $number) => lowercase-string&numeric-string
+225:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string
 226:21 '%d%s' => '%d%s'
 226:29 $number => int
 226:38 $text => string
 226:13 sprintf('%d%s', $number, $text) => non-empty-string
 226:5 $zero = sprintf('%d%s', $number, $text) => non-empty-string
-226:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string
+226:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string
 227:24 '%s' => '%s'
 227:30 'abc' => 'abc'
 227:16 sprintf('%s', 'abc') => 'abc'
 227:5 $literal = sprintf('%s', 'abc') => 'abc'
-227:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string
+227:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string
 228:23 '%s%s' => '%s%s'
 228:31 $word => non-empty-string
 228:38 $number => int
 228:15 sprintf('%s%s', $word, $number) => non-empty-string
 228:5 $joined = sprintf('%s%s', $word, $number) => non-empty-string
-228:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc'
+228:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc'
 229:22 '%s%s' => '%s%s'
 229:30 $text => string
 229:37 $text => string
 229:14 sprintf('%s%s', $text, $text) => string
 229:5 $empty = sprintf('%s%s', $text, $text) => string
-229:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string
+229:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string
 230:24 $format => string
 230:33 $text => string
 230:16 sprintf($format, $text) => string
 230:5 $dynamic = sprintf($format, $text) => string
-230:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string
+230:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string
 231:24 '[%s] %s' => '[%s] %s'
 231:36 $text => string
 231:43 $word => non-empty-string
 231:35 [$text, $word] => list{0: string, 1: non-empty-string}
 231:15 vsprintf('[%s] %s', [$text, $word]) => non-falsy-string
 231:5 $listed = vsprintf('[%s] %s', [$text, $word]) => non-falsy-string
-231:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string
+231:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string
 232:22 'id-%d' => 'id-%d'
 232:31 $number => int
-232:14 sprintf('id-%d', $number) => non-falsy-string&lowercase-string
-232:5 $lower = sprintf('id-%d', $number) => non-falsy-string&lowercase-string
-232:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string, $listed: non-falsy-string
+232:14 sprintf('id-%d', $number) => lowercase-string&non-falsy-string
+232:5 $lower = sprintf('id-%d', $number) => lowercase-string&non-falsy-string
+232:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string, $listed: non-falsy-string
 237:21 '%swp-content' => '%swp-content'
 237:37 '/' => '/'
 237:13 sprintf('%swp-content', '/') => '/wp-content'
@@ -624,7 +624,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 251:25 '' => ''
 251:16 $text ?? '' => string
 251:29 '|' => '|'
-251:9 strpos($text ?? '', '|') => false|int<0, max>
+251:9 strpos($text ?? '', '|') => int<0, max>|false
 251:38 false => false
 251:9 strpos($text ?? '', '|') !== false => bool
 252:19 $text => non-falsy-string
@@ -637,27 +637,27 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 254:42 '' => ''
 254:19 $option->shortcut() ?? '' => string
 254:46 '|' => '|'
-254:12 strpos($option->shortcut() ?? '', '|') => false|int<0, max>
-254:5 $pos = strpos($option->shortcut() ?? '', '|') => false|int<0, max>
+254:12 strpos($option->shortcut() ?? '', '|') => int<0, max>|false
+254:5 $pos = strpos($option->shortcut() ?? '', '|') => int<0, max>|false
 254:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?
 255:9 false => false
-255:19 $pos => false|int<0, max>
+255:19 $pos => int<0, max>|false
 255:9 false !== $pos => bool
 256:23 $option => Inspect\Shortcut
 256:23 $option->shortcut() => non-falsy-string
 256:9 $remembered = $option->shortcut() => non-falsy-string
 256:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
 255:25 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
-255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>
+255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false
 258:31 $text => string|null
 258:22 (string) $text => string
 258:38 '0' => '0'
 258:9 str_contains((string) $text, '0') => bool
 259:17 $text => string|null
 259:9 $cast = $text => string|null
-259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
-258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
-258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: false|int<0, max>, $remembered: non-falsy-string?
+259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
 265:29 '/,/' => '/,/'
 265:36 $subject => string
 265:46 $nullable => int|null
@@ -667,8 +667,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 266:27 '/,/' => '/,/'
 266:34 $subject => string
 266:44 $limit => int
-266:16 preg_split('/,/', $subject, $limit) => false|list<string>
-266:5 $limited = preg_split('/,/', $subject, $limit) => false|list<string>
+266:16 preg_split('/,/', $subject, $limit) => list<string>|false
+266:5 $limited = preg_split('/,/', $subject, $limit) => list<string>|false
 266:5 scope $subject: string, $nullable: int|null, $limit: int, $unlimited: mixed
 271:5 $statement => PDOStatement
 271:27 ':id' => ':id'
@@ -680,7 +680,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 272:5 scope $statement: PDOStatement, $id: mixed, $file: string
 273:18 $file => string
 273:25 $info => mixed
-273:5 getimagesize($file, $info) => false|array{0: int<0, max>, 1: int<0, max>, 2: int, 3: string, mime: string, channels?: int, bits?: int}
+273:5 getimagesize($file, $info) => array{0: int<0, max>, 1: int<0, max>, 2: int, 3: string, mime: string, channels?: int, bits?: int}|false
 273:5 scope $statement: PDOStatement, $id: mixed, $file: string, $bound: mixed
 274:18 $info => mixed
 274:5 $imageInfo = $info => mixed
@@ -775,20 +775,20 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 307:21 '/\w+/' => '/\\w+/'
 307:30 $text => string
 307:37 $matches => mixed
-307:14 $match('/\w+/', $text, $matches) => false|int
-307:5 $found = $match('/\w+/', $text, $matches) => false|int
+307:14 $match('/\w+/', $text, $matches) => int|false
+307:5 $found = $match('/\w+/', $text, $matches) => int|false
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
-308:12 $matches => array<string|list<string>>
-308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<string|list<string>>, $found: false|int
+308:12 $matches => array<list<string>|string>
+308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<list<string>|string>, $found: int|false
 313:18 $path => string
-313:13 stat($path) => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
-313:5 $stat = stat($path) => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+313:13 stat($path) => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
+313:5 $stat = stat($path) => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
 313:5 scope $file: SplFileObject, $path: string
 314:12 $file => SplFileObject
 314:12 $file->fstat() => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
 314:27 'size' => 'size'
 314:12 $file->fstat()['size'] => int
-314:38 $stat => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+314:38 $stat => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
 314:48 false => false
 314:38 $stat === false => bool
 314:56 0 => 0
@@ -797,7 +797,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 314:60 $stat['mtime'] => int
 314:38 $stat === false ? 0 : $stat['mtime'] => int
 314:12 $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']) => int
-314:5 scope $file: SplFileObject, $path: string, $stat: false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+314:5 scope $file: SplFileObject, $path: string, $stat: array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
 320:28 $headers => list<string>
 320:71 $max => int<0, max>
 320:84 $header => string
@@ -839,7 +839,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 331:26 $headers => list<string>
 331:47 '/\s*,\s*/' => '/\\s*,\\s*/'
 331:60 $header => string
-331:36 preg_split('/\s*,\s*/', $header) => false|list<string>
+331:36 preg_split('/\s*,\s*/', $header) => list<string>|false
 331:14 array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
 331:5 $split = array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
 331:5 scope $headers: list<string>, $header: string, $extra: mixed
@@ -859,7 +859,7 @@ builtins.php:145:24 invalid-array-access offset 0 read on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
-builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, false|list<string> given
+builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, list<string>|false given
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
@@ -1050,7 +1050,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 97:12 $at => int
 97:19 'word' => 'word'
 97:5 $words[$at] = 'word' => 'word'
-97:5 scope $words: false|list<string>, $at: int
+97:5 scope $words: list<string>|false, $at: int
 98:16 $words => non-empty-array<int, string>
 98:5 $written = $words => non-empty-array<int, string>
 98:5 scope $words: non-empty-array<int, string>, $at: int
@@ -1066,38 +1066,38 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 105:13 $i !== 0 => bool
 106:25 $words => non-empty-array<int<0, max>, string>
 106:13 $previous = $words => non-empty-array<int<0, max>, string>
-106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: bool|array<int<0, max>, string>?
-105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: bool|array<int<0, max>, string>?
-105:9 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
+106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
 108:16 $i => int<0, max>
 108:22 'word' => 'word'
 108:9 $words[$i] = 'word' => 'word'
-108:9 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
-104:37 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
-104:5 scope $words: false|list<string>, $count: int
-115:27 $needles => string|list<string>
+108:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+104:37 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+104:5 scope $words: list<string>|false, $count: int
+115:27 $needles => list<string>|string
 115:19 (array) $needles => list<string>
 115:5 $needleList = (array) $needles => list<string>
-115:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed
+115:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed
 116:26 $count => int|null
 116:18 (array) $count => array{}|list{0: int}
 116:5 $countList = (array) $count => array{}|list{0: int}
-116:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>
+116:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed, $needleList: list<string>
 117:29 $anything => mixed
 117:21 (array) $anything => array<mixed>
 117:5 $anythingList = (array) $anything => array<mixed>
-117:5 scope $needles: string|list<string>, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|list{0: int}
-123:5 $tokens => list<string|array{0: int, 1: string, 2: int}>
+117:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|list{0: int}
+123:5 $tokens => list<array{0: int, 1: string, 2: int}|string>
 123:13 $at => int
-123:5 $tokens[$at] => string|array{0: int, 1: string, 2: int}
+123:5 $tokens[$at] => array{0: int, 1: string, 2: int}|string
 123:18 1 => 1
 123:5 $tokens[$at][1] => string
 123:23 $text => string
 123:5 $tokens[$at][1] = $text => string
-123:5 scope $tokens: list<string|array{0: int, 1: string, 2: int}>, $at: int, $text: string
-124:16 $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
-124:5 $written = $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
-124:5 scope $tokens: non-empty-array<int, string|array{0: int, 1: string, 2: int}>, $at: int, $text: string
+123:5 scope $tokens: list<array{0: int, 1: string, 2: int}|string>, $at: int, $text: string
+124:16 $tokens => non-empty-array<int, array{0: int, 1: string, 2: int}|string>
+124:5 $written = $tokens => non-empty-array<int, array{0: int, 1: string, 2: int}|string>
+124:5 scope $tokens: non-empty-array<int, array{0: int, 1: string, 2: int}|string>, $at: int, $text: string
 130:36 $pairs => list<array{0: int, 1: string}>
 130:26 array_pop($pairs) => array{0: int, 1: string}|null
 130:5 [$position, $name] = array_pop($pairs) => array{0: int, 1: string}|null
@@ -1239,37 +1239,37 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 221:5 scope $counts: non-empty-array<string, int>, $key: string
 226:12 $value => mixed
 226:21 $count => int
-226:12 $value + $count => __benevolent<int|float>
-226:5 $sum = $value + $count => __benevolent<int|float>
+226:12 $value + $count => __benevolent<float|int>
+226:5 $sum = $value + $count => __benevolent<float|int>
 226:5 scope $value: mixed, $count: int, $ratio: float
 227:15 $value => mixed
 227:24 $ratio => float
 227:15 $value * $ratio => float
 227:5 $scaled = $value * $ratio => float
-227:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>
+227:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>
 228:13 $value => mixed
 228:22 $value => mixed
-228:13 $value + $value => __benevolent<int|float|array>
-228:5 $both = $value + $value => __benevolent<int|float|array>
-228:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float
+228:13 $value + $value => __benevolent<array|float|int>
+228:5 $both = $value + $value => __benevolent<array|float|int>
+228:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float
 229:18 $value => mixed
 229:27 $count => int
 229:18 $value % $count => int
 229:5 $remainder = $value % $count => int
-229:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>
-230:16 $sum => __benevolent<int|float>
+229:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float, $both: __benevolent<array|float|int>
+230:16 $sum => __benevolent<float|int>
 230:23 1 => 1
-230:16 $sum - 1 => __benevolent<int|float>
-230:5 $shifted = $sum - 1 => __benevolent<int|float>
-230:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>, $remainder: int
-231:17 $sum => __benevolent<int|float>
+230:16 $sum - 1 => __benevolent<float|int>
+230:5 $shifted = $sum - 1 => __benevolent<float|int>
+230:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float, $both: __benevolent<array|float|int>, $remainder: int
+231:17 $sum => __benevolent<float|int>
 231:24 0 => 0
 231:17 $sum > 0 => bool
-231:28 $sum => __benevolent<int|float>
+231:28 $sum => __benevolent<float|int>
 231:35 0 => 0
-231:17 $sum > 0 ? $sum : 0 => __benevolent<int|float>
-231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<int|float>
-231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>, $remainder: int, $shifted: __benevolent<int|float>
+231:17 $sum > 0 ? $sum : 0 => __benevolent<float|int>
+231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<float|int>
+231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float, $both: __benevolent<array|float|int>, $remainder: int, $shifted: __benevolent<float|int>
 240:9 self::$mode => stdClass|null
 240:23 $mode => stdClass
 240:9 self::$mode = $mode => stdClass
@@ -1298,8 +1298,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 262:38 $part => string
 262:29 ['text', $part] => list{0: 'text', 1: string}
 262:17 $tokens[] = ['text', $part] => list{0: 'text', 1: string}
-262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string
-261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string
+262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string
+261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string
 263:23 $part => string
 263:33 '' => ''
 263:23 $part === '' => bool
@@ -1311,20 +1311,20 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 264:70 true => true
 264:29 ['variable', $part, $name, $name, false, true] => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
 264:17 $tokens[] = ['variable', $part, $name, $name, false, true] => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: ''
-263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: ''
+264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: ''
+263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: ''
 266:30 'variable' => 'variable'
 266:42 $part => non-empty-string
 266:49 $name => string
 266:56 $name => string
 266:29 ['variable', $part, $name, $name] => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
 266:17 $tokens[] = ['variable', $part, $name, $name] => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
-266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: non-empty-string
-265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: non-empty-string
-261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string
-260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string
+266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: non-empty-string
+265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: non-empty-string
+261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string
+260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string
 260:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: array{}
-269:26 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>
+269:26 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>
 269:19 \count($tokens) => int<0, max>
 269:37 1 => 1
 269:19 \count($tokens) - 1 => int<-1, max>
@@ -1334,33 +1334,33 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 269:40 $i >= 0 => bool
 269:51 $i => int<0, max>
 269:49 --$i => int<-1, max>
-270:22 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>
+270:22 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>
 270:30 $i => int<0, max>
-270:22 $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-270:13 $token = $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-270:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}?
+270:22 $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
+270:13 $token = $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
+270:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}?
 271:17 'variable' => 'variable'
-271:32 $token => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
+271:32 $token => list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
 271:39 0 => 0
 271:32 $token[0] => 'text'|'variable'
 271:17 'variable' === $token[0] => bool
-271:47 $token => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
+271:47 $token => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
 271:54 5 => 5
 271:47 $token[5] => true
 271:60 false => false
 271:47 $token[5] ?? false => bool
 271:45 !($token[5] ?? false) => bool
 271:17 'variable' === $token[0] && !($token[5] ?? false) => bool
-272:24 $token => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
+272:24 $token => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
 272:31 3 => 3
 272:24 $token[3] => string
-272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-269:55 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}?
-269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?
+272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
+271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
+271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
+269:55 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}?
+269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?
 275:16 $name => string
-275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}>, $part: string?, $i: -1, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}?
+275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}>, $part: string?, $i: -1, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}|list{0: 'variable', 1: non-empty-string, 2: string, 3: string}?
 284:18 $routes => list<array{0: mixed, 1: mixed}>
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
@@ -1378,7 +1378,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 288:82 $requiredHost => non-empty-mixed
 288:97 $host => string
 288:104 $hostMatches => array<string>
-288:71 preg_match($requiredHost, $host, $hostMatches) => false|0|1
+288:71 preg_match($requiredHost, $host, $hostMatches) => 0|1|false
 288:70 !preg_match($requiredHost, $host, $hostMatches) => bool
 288:17 '{' !== $requiredHost[0] ? $requiredHost !== $host : !preg_match($requiredHost, $host, $hostMatches) => bool
 289:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
@@ -1405,7 +1405,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string
 296:16 null => null
-296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed?, $requiredHost: non-empty-mixed|empty?, $hostMatches: array<string>?, $first: mixed?
+296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed?, $requiredHost: empty|non-empty-mixed?, $hostMatches: array<string>?, $first: mixed?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
@@ -1415,7 +1415,7 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string
 7:54 $versioned => array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
-7:9 preg_match('/^(\d+)-(?<word>\w+)?$/', $text, $versioned) => false|0|1
+7:9 preg_match('/^(\d+)-(?<word>\w+)?$/', $text, $versioned) => 0|1|false
 8:17 $versioned => array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
 8:9 $kept = $versioned => array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
 8:9 scope $text: string, $versioned: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
@@ -1427,13 +1427,13 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 11:16 '/(foo|bar)baz/' => '/(foo|bar)baz/'
 11:34 $text => string
 11:41 $literal => array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}
-11:5 preg_match('/(foo|bar)baz/', $text, $literal) => false|0|1
+11:5 preg_match('/(foo|bar)baz/', $text, $literal) => 0|1|false
 11:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
 12:20 '/(a)(b)?c/' => '/(a)(b)?c/'
 12:34 $text => string
 12:41 $nulls => array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}
 12:49 PREG_UNMATCHED_AS_NULL => 512
-12:9 preg_match('/(a)(b)?c/', $text, $nulls, PREG_UNMATCHED_AS_NULL) => false|0|1
+12:9 preg_match('/(a)(b)?c/', $text, $nulls, PREG_UNMATCHED_AS_NULL) => 0|1|false
 13:21 $nulls => list{0: non-falsy-string, 1: 'a', 2: 'b'|null}
 13:9 $nullable = $nulls => list{0: non-falsy-string, 1: 'a', 2: 'b'|null}
 13:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}
@@ -1443,7 +1443,7 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 15:34 $text => string
 15:41 $offsets => array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}
 15:51 PREG_OFFSET_CAPTURE => 256
-15:9 preg_match('/(a)(b)?c/', $text, $offsets, PREG_OFFSET_CAPTURE) => false|0|1
+15:9 preg_match('/(a)(b)?c/', $text, $offsets, PREG_OFFSET_CAPTURE) => 0|1|false
 16:23 $offsets => list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}
 16:9 $positioned = $offsets => list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}
 16:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}
@@ -1452,7 +1452,7 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 18:24 '/(a)(b)?c/' => '/(a)(b)?c/'
 18:38 $text => string
 18:45 $all => list{0: list<string>, 1: list<'a'>, 2: list<''|'b'>}
-18:9 preg_match_all('/(a)(b)?c/', $text, $all) => false|int
+18:9 preg_match_all('/(a)(b)?c/', $text, $all) => int|false
 19:21 $all => list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}
 19:9 $patterns = $all => list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}
 19:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}, $positioned: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}?, $all: list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}
@@ -1462,7 +1462,7 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 21:38 $text => string
 21:45 $sets => list<list{0: string, 1: 'a', 2?: 'b'}>
 21:52 PREG_SET_ORDER => 2
-21:9 preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER) => false|int
+21:9 preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER) => int|false
 22:20 $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 $ordered = $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}, $positioned: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}?, $all: list{0: list<string>, 1: list<'a'>, 2: list<''|'b'>}, $patterns: list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}?, $sets: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
@@ -1471,7 +1471,7 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 24:20 '/(a)|(b)/' => '/(a)|(b)/'
 24:33 $text => string
 24:40 $alternatives => array{}|list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}
-24:9 preg_match('/(a)|(b)/', $text, $alternatives) => false|0|1
+24:9 preg_match('/(a)|(b)/', $text, $alternatives) => 0|1|false
 24:59 1 => 1
 24:9 preg_match('/(a)|(b)/', $text, $alternatives) === 1 => bool
 25:21 $alternatives => list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}
@@ -1482,14 +1482,14 @@ language.php:184:33 absent-coalesced-offset $options['type'] on the left side of
 27:26 '/\A(\w+)\z/' => '/\\A(\\w+)\\z/'
 27:41 $text => string
 27:48 $assigned => array{}|list{0: non-empty-string, 1: non-empty-string}
-27:15 preg_match('/\A(\w+)\z/', $text, $assigned) => false|0|1
-27:5 $result = preg_match('/\A(\w+)\z/', $text, $assigned) => false|0|1
+27:15 preg_match('/\A(\w+)\z/', $text, $assigned) => 0|1|false
+27:5 $result = preg_match('/\A(\w+)\z/', $text, $assigned) => 0|1|false
 27:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}, $positioned: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}?, $all: list{0: list<string>, 1: list<'a'>, 2: list<''|'b'>}, $patterns: list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}, $branches: list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}?
-28:12 $result => false|0|1
+28:12 $result => 0|1|false
 28:24 1 => 1
 28:12 $result === 1 => bool
 28:5 assert($result === 1) => bool
-28:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}, $positioned: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}?, $all: list{0: list<string>, 1: list<'a'>, 2: list<''|'b'>}, $patterns: list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}, $branches: list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}?, $assigned: array{}|list{0: non-empty-string, 1: non-empty-string}, $result: false|0|1
+28:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|list{0: non-falsy-string, 1: 'bar'|'foo'}, $nulls: array{}|list{0: non-falsy-string, 1: 'a', 2: 'b'|null}, $nullable: list{0: non-falsy-string, 1: 'a', 2: 'b'|null}?, $offsets: array{}|list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}, $positioned: list{0: list{0: non-falsy-string, 1: int<-1, max>}, 1: list{0: 'a', 1: int<-1, max>}, 2?: list{0: 'b', 1: int<-1, max>}}?, $all: list{0: list<string>, 1: list<'a'>, 2: list<''|'b'>}, $patterns: list{0: non-empty-list<string>, 1: non-empty-list<'a'>, 2: non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}, $branches: list{0: non-empty-string, 1: '', 2: 'b'}|list{0: non-empty-string, 1: 'a'}?, $assigned: array{}|list{0: non-empty-string, 1: non-empty-string}, $result: 0|1|false
 29:13 $assigned => list{0: non-empty-string, 1: non-empty-string}
 29:23 1 => 1
 29:13 $assigned[1] => non-empty-string

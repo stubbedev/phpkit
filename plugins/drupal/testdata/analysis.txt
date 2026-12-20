@@ -86,7 +86,7 @@ web/modules/custom/mymod/src/Usage/queries.php:12 $legacy = \Drupal::entityQuery
 web/modules/custom/mymod/src/Usage/queries.php:13 $grants = $manager->getAccessControlHandler('node')->checkAllGrants() => bool
 web/modules/custom/mymod/src/Usage/queries.php:14 $access = $manager->getAccessControlHandler('user') => Drupal\Core\Entity\EntityAccessControlHandlerInterface
 web/modules/custom/mymod/src/Usage/queries.php:15 $viewBuilder = $manager->getViewBuilder('node') => Drupal\Core\Entity\EntityViewBuilderInterface
-web/modules/custom/mymod/src/Usage/queries.php:16 $plain = \Drupal::entityQuery('unknown')->execute() => int|array
+web/modules/custom/mymod/src/Usage/queries.php:16 $plain = \Drupal::entityQuery('unknown')->execute() => array|int
 web/modules/custom/mymod/src/Usage/services.php:9 $config = \Drupal::service('config.factory') => Drupal\Core\Config\ConfigFactory
 web/modules/custom/mymod/src/Usage/services.php:10 $byInterface = \Drupal::service(ConfigFactoryInterface::class) => Drupal\Core\Config\ConfigFactory
 web/modules/custom/mymod/src/Usage/services.php:11 $greeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter

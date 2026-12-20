@@ -28,8 +28,8 @@ BeberleiChecks.php:24 $notBlank = $g => non-empty-mixed
 BeberleiChecks.php:26 $notNull = $h => string
 BeberleiChecks.php:28 $noContent = $i => empty
 BeberleiChecks.php:34 $instance = $a => App\Widget
-BeberleiChecks.php:36 $notInstance = $b => int|App\Thing
-BeberleiChecks.php:38 $subclass = $c => class-string<App\Thing>|App\Thing
+BeberleiChecks.php:36 $notInstance = $b => App\Thing|int
+BeberleiChecks.php:38 $subclass = $c => App\Thing|class-string<App\Thing>
 BeberleiChecks.php:40 $choice = $d => 1|2
 BeberleiChecks.php:46 $nullOrString = $a => string|null
 BeberleiChecks.php:48 $allInt = $b => iterable<int>
@@ -51,8 +51,8 @@ WebmozartChecks.php:40 $iterable = $d => iterable
 WebmozartChecks.php:42 $list = $e => list
 WebmozartChecks.php:44 $nonEmptyList = $f => non-empty-list
 WebmozartChecks.php:46 $map = $g => array<string, mixed>
-WebmozartChecks.php:48 $countable = $h => Countable|array
-WebmozartChecks.php:50 $accessible = $i => ArrayAccess|array
+WebmozartChecks.php:48 $countable = $h => array|Countable
+WebmozartChecks.php:50 $accessible = $i => array|ArrayAccess
 WebmozartChecks.php:56 $true = $a => true
 WebmozartChecks.php:58 $false = $b => false
 WebmozartChecks.php:60 $null = $c => null
@@ -63,10 +63,10 @@ WebmozartChecks.php:68 $key = $g => array-key
 WebmozartChecks.php:70 $class = $h => class-string
 WebmozartChecks.php:72 $interface = $i => interface-string
 WebmozartChecks.php:78 $instance = $a => App\Widget
-WebmozartChecks.php:80 $notInstance = $b => int|App\Thing
+WebmozartChecks.php:80 $notInstance = $b => App\Thing|int
 WebmozartChecks.php:82 $anyInstance = $c => App\Widget|Countable
-WebmozartChecks.php:84 $aOf = $d => class-string<App\Widget>|App\Widget
-WebmozartChecks.php:86 $implements = $e => class-string<App\Thing>|App\Thing
+WebmozartChecks.php:84 $aOf = $d => App\Widget|class-string<App\Widget>
+WebmozartChecks.php:86 $implements = $e => App\Thing|class-string<App\Thing>
 WebmozartChecks.php:92 $same = $a => 'x'
 WebmozartChecks.php:94 $notSame = $b => int|string
 WebmozartChecks.php:96 $oneOf = $c => 3|'a'|'b'

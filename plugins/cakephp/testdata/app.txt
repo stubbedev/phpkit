@@ -14,7 +14,7 @@ ArticlesController.php:24 $list = $this->Articles->find()->toArray() => array<Ap
 ArticlesController.php:25 $one = $this->Articles->get(1) => App\Model\Entity\Article
 ArticlesController.php:26 $fresh = $this->Articles->newEmptyEntity() => App\Model\Entity\Article
 ArticlesController.php:27 $many = $this->Articles->newEntities([]) => array<App\Model\Entity\Article>
-ArticlesController.php:28 $saved = $this->Articles->save($fresh) => false|App\Model\Entity\Article
+ArticlesController.php:28 $saved = $this->Articles->save($fresh) => App\Model\Entity\Article|false
 ArticlesController.php:29 $remark = $users->Articles->get(1) => App\Model\Entity\Article
 ArticlesController.php:30 $remarks = $this->fetchTable('Comments')->get(2) => App\Model\Entity\Remark
 ArticlesController.php:31 $address = $this->fetchTable('Addresses')->get(3) => App\Model\Entity\Address

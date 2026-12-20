@@ -51,7 +51,7 @@ BlogController.php:40 $list = $this->getParameter('app.list') => non-empty-list<
 BlogController.php:41 $env = $this->getParameter('app.env') => int
 BlogController.php:42 $nothing = $this->getParameter('app.nothing') => null
 BlogController.php:43 $empty = $this->getParameter('app.empty') => array{}
-BlogController.php:44 $unknown = $this->getParameter('app.unknown') => bool|int|float|string|UnitEnum|array|null
+BlogController.php:44 $unknown = $this->getParameter('app.unknown') => array|bool|float|int|string|UnitEnum|null
 BlogController.php:45 $hasLocale = $container->hasParameter('app.locale') => true
 BlogController.php:46 $hasMissing = $bag->has('app.missing') => bool
 BlogController.php:51 $form = $this->createForm(PostType::class) => Symfony\Component\Form\FormInterface<App\Entity\Post|null>
@@ -62,8 +62,8 @@ BlogController.php:55 $search = $this->createForm(SearchType::class, $post)->get
 BlogController.php:56 $plain = $this->createForm(SearchType::class)->getData() => mixed
 BlogController.php:57 $named = $factory->createNamed('post', PostType::class)->getData() => App\Entity\Post|null
 BlogController.php:58 $built = $this->createFormBuilder($post)->add('title')->getForm()->getData() => App\Entity\Post
-BlogController.php:64 $query = $request->query->get('q') => bool|int|float|string|null
-BlogController.php:65 $page = $request->query->get('page', 1) => bool|int|float|string
+BlogController.php:64 $query = $request->query->get('q') => bool|float|int|string|null
+BlogController.php:65 $page = $request->query->get('page', 1) => bool|float|int|string
 BlogController.php:66 $attribute = $request->attributes->get('id') => mixed
 BlogController.php:67 $header = $request->headers->get('referer') => string|null
 BlogController.php:68 $headerDefault = $request->headers->get('accept', 'text/html') => string

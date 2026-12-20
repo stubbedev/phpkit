@@ -14,7 +14,7 @@ truthy-string non-falsy-string
 numeric-string numeric-string
 'a'|'b' 'a'|'b'
 "\"it's\"" 'it\'s'
-1.5|2 2|1.5
+1.5|2 1.5|2
 array array
 array<string> array<string>
 "array<int, string>" "array<int, string>"
@@ -57,7 +57,9 @@ A&B A&B
 mixed mixed
 non-empty-mixed non-empty-mixed
 never-return never
-number int|float
+number float|int
+"int|callable(int): int" "(callable(int): int)|int"
+"int|\\Closure(int): int" "(Closure(int): int)|int"
 scalar scalar
 array-key array-key
 resource resource
@@ -73,10 +75,10 @@ non-empty-string|'a' non-empty-string
 non-empty-string|'' string
 non-falsy-string|'0' non-empty-string
 non-falsy-string|'0'|'' string
-"non-falsy-string|''" "non-falsy-string|''"
+"non-falsy-string|''" "''|non-falsy-string"
 "non-empty-lowercase-string|''" lowercase-string
 "numeric-string|'0'" numeric-string
-"literal-string|non-empty-string" "non-empty-string|literal-string"
+"literal-string|non-empty-string" "literal-string|non-empty-string"
 mixed|int mixed
 never|int int
 array-key|int|string array-key
@@ -98,7 +100,7 @@ list<int>|list<string> list<int|string>
 "array{}|array{a: 1}|array{a?: 1, b: 2}" "array{a?: 1, b?: 2}"
 "array{a: 1}|array{a?: 1, b: 2}" "array{a: 1}|array{a?: 1, b: 2}"
 "array{a: int, ...}|array{b: string, ...}" array
-"array{a: int, ...<string, int>}|array{a: string}" "array{a: string}|array{a: int, ...<string, int>}"
+"array{a: int, ...<string, int>}|array{a: string}" "array{a: int, ...<string, int>}|array{a: string}"
 "array{a: int, ...<string, int>}|array{a: positive-int}" "array{a: int, ...<string, int>}"
 "array{a: int, ...<string, int>}|array{b: int}" "array{a?: int, ...<string, int>}"
 "array{}|array{a: int}" "array{}|array{a: int}"
@@ -109,14 +111,14 @@ object|Foo object
 Foo|Foo Foo
 float|1.5 float
 "self<int>" `App\Model<int>`
-"string|class-string<T>|null" "string|class-string<T>|null"
+"string|class-string<T>|null" "class-string<T>|string|null"
 __stringAndStringable string|Stringable
 __stringNotStringable string
-__benevolent<string|false> __benevolent<false|string>
+__benevolent<string|false> __benevolent<string|false>
 __benevolent<int> int
 "0|__benevolent<int<1, max>|string>" "__benevolent<int<0, max>|string>"
-"0|__benevolent<int<1, max>|string>|float" "int<0, max>|float|string"
-__benevolent<mixed[]|false> __benevolent<false|array<mixed>>
+"0|__benevolent<int<1, max>|string>|float" "float|int<0, max>|string"
+__benevolent<mixed[]|false> __benevolent<array<mixed>|false>
 iterable<mixed> iterable<mixed>
 list<mixed> list<mixed>
 array|int[] array<mixed>
@@ -152,14 +154,14 @@ non-decimal-int-string non-decimal-int-string
 decimal-int-string|non-decimal-int-string string
 decimal-int-string|numeric-string numeric-string
 "literal-string&decimal-int-string" "literal-string&decimal-int-string"
-non-decimal-int-string|'12' "non-decimal-int-string|'12'"
+non-decimal-int-string|'12' "'12'|non-decimal-int-string"
 pure-closure pure-closure
 static-closure static-closure
 static-pure-closure static-pure-closure
 "static-closure(int): void" "static-closure(int): void"
 "static-pure-closure(): int" "static-pure-closure(): int"
-"__recursive<array<string, string|__recursion>>" "__recursive<array<string, string|__recursion>>"
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, __recursion|string>>"
 "__recursive<array<int>>" "array<int>"
-"__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>"
+"__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, __recursion|__recursion<2>|int>>>>"
 "array{Foo::BAR: int, Foo::class: string}" "array{Foo::BAR: int, Foo: string}"
 "array{self::BAR?: int}" "array{App\\Model::BAR?: int}"

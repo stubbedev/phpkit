@@ -1,0 +1,11 @@
+# A doc type, then how it prints precisely, then how messages describe it, as PHPStan's precise and value verbosity levels do.
+int|false int|false int|false
+"'b'|'a'|1|1.5|null|true|int<5, 9>|Foo" "1|1.5|'a'|'b'|Foo|int<5, 9>|true|null" "1|1.5|'a'|'b'|Foo|int<5, 9>|true|null"
+"array<int>|string|int|null" "array<int>|int|string|null" "array<int>|int|string|null"
+"array{}|array{b: int}|array{a: int}" "array{}|array{a: int}|array{b: int}" "array{}|array{a: int}|array{b: int}"
+non-empty-lowercase-string lowercase-string&non-empty-string non-empty-string
+non-empty-literal-string literal-string&non-empty-string literal-string&non-empty-string
+lowercase-string lowercase-string string
+decimal-int-string decimal-int-string decimal-int-string
+non-falsy-string non-falsy-string non-falsy-string
+"__recursive<array<string, string|__recursion>>" "__recursive<array<string, __recursion|string>>" "array<string, *RECURSION*|string>"
