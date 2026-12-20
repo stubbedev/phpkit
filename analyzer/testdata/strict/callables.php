@@ -37,3 +37,27 @@ final class Filters
         return self::where($array, fn ($value, $key): bool => !$callback($value, $key));
     }
 }
+
+/**
+ * @template TValue
+ */
+final class Comparing
+{
+    /** @param TValue $value */
+    public function take($value): void
+    {
+    }
+
+    /** @return callable(TValue, TValue): bool */
+    public function comparator(): callable
+    {
+        return fn ($left, $right): bool => $left === $right;
+    }
+
+    public function run(mixed $value): bool
+    {
+        $this->take($value);
+        $compare = $this->comparator();
+        return $compare($value, $value);
+    }
+}

@@ -112,7 +112,7 @@ func (c *Checker) atomIn(container, x Type) bool {
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
-		return c.contains(container, x.Bound())
+		return !(c.accepting && freeBound(x.Bound())) && c.contains(container, x.Bound())
 	case KindConditional:
 		return c.contains(container, x.Then()) && c.contains(container, x.Else())
 	case KindIntersection:
@@ -227,7 +227,14 @@ func (c *Checker) atom(y, x Type) bool {
 		}
 		return c.assuming(y, x, func() bool { return c.atomIn(c.scratch.Unfold(y), x) })
 	case KindTemplate:
-		return c.accepting && intRange(x) && unionBound(y.Bound()) && c.atomIn(y.Bound(), x)
+		if !c.accepting {
+			return false
+		}
+		bound := y.Bound()
+		if freeBound(bound) {
+			return x.Kind() == KindMixed
+		}
+		return intRange(x) && unionBound(bound) && c.atomIn(bound, x)
 	}
 	return false
 }
@@ -236,6 +243,8 @@ func intRange(x Type) bool {
 	r := x.Range()
 	return x.Kind() == KindInt && (r.HasMin || r.HasMax)
 }
+
+func freeBound(b Type) bool { return b.IsNil() || b.Kind() == KindMixed }
 
 func unionBound(b Type) bool { return b.IsUnion() || b.Kind() == KindArrayKey }
 
