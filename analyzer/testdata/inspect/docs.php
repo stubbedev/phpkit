@@ -35,3 +35,19 @@ final class Types
         $all = [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made];
     }
 }
+
+interface Resolver
+{
+    /**
+     * @template TClass of object
+     * @param string|class-string<TClass> $abstract
+     * @return ($abstract is class-string<TClass> ? TClass : mixed)
+     */
+    public function make(string $abstract): mixed;
+}
+
+function resolved(Resolver $resolver): void
+{
+    $flags = $resolver->make(Flags::class);
+    $named = $resolver->make('flags');
+}

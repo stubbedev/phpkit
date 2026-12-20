@@ -490,6 +490,16 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 35:16 [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => list{0: 'a'|'b', 1: int|string, 2: int<0, 7>, 3: 1|2, 4: 'x', 5: 'h'|'s', 6: array{a: int, b?: string}, 7: ArrayObject<int, string>}
 35:9 $all = [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => list{0: 'a'|'b', 1: int|string, 2: int<0, 7>, 3: 1|2, 4: 'x', 5: 'h'|'s', 6: array{a: int, b?: string}, 7: ArrayObject<int, string>}
 35:9 scope $this: $this(Inspect\Docs\Types), $key: 'a'|'b', $value: int|string, $mask: int<0, 7>, $constants: 1|2, $wildcard: 'x', $backing: 'h'|'s', $pair: array{a: int, b?: string}, $made: ArrayObject<int, string>
+51:14 $resolver => Inspect\Docs\Resolver
+51:30 Flags::class => Inspect\Docs\Flags::class
+51:14 $resolver->make(Flags::class) => Inspect\Docs\Flags
+51:5 $flags = $resolver->make(Flags::class) => Inspect\Docs\Flags
+51:5 scope $resolver: Inspect\Docs\Resolver
+52:14 $resolver => Inspect\Docs\Resolver
+52:30 'flags' => 'flags'
+52:14 $resolver->make('flags') => mixed
+52:5 $named = $resolver->make('flags') => mixed
+52:5 scope $resolver: Inspect\Docs\Resolver, $flags: Inspect\Docs\Flags
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On

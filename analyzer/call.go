@@ -473,14 +473,15 @@ func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds
 		if atom.Negated() {
 			then, otherwise = otherwise, then
 		}
+		target := a.bind(atom.Target(), binds, c)
 		switch {
 		case subject.Kind() == types.KindTemplate && !subject.Bound().IsNil():
-			return a.distributed(atom.Target(), subject, then, otherwise), true
+			return a.distributed(target, subject, then, otherwise), true
 		case isUnknown(subject) || subject.Kind() == types.KindTemplate:
 			return a.arena.Union(then, otherwise), true
-		case a.check.Contains(atom.Target(), subject):
+		case a.check.Contains(target, subject):
 			return then, true
-		case !a.anyOf(subject, func(x types.Type) bool { return a.check.Contains(atom.Target(), x) }):
+		case !a.anyOf(subject, func(x types.Type) bool { return a.check.Contains(target, x) }):
 			return otherwise, true
 		}
 		return a.arena.Union(then, otherwise), true
