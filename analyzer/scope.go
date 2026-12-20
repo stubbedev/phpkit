@@ -191,7 +191,7 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
 	for _, subject := range own.vars {
-		if subject.path || subject.maybe || isUnknown(subject.typ) {
+		if subject.path || subject.maybe || subject.typ.IsNil() {
 			continue
 		}
 		theirs, ok := other.get(subject.name)

@@ -1071,103 +1071,121 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 148:9 scope $path: string
 156:16 null => null
 156:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
-161:28 $job => mixed
-161:18 is_object($job) => bool
-161:36 $this => $this(Inspect\Language\DelayedJobs)
-161:51 $job => object
-161:36 $this->delayOf($job) => int|null
-161:59 null => null
-161:18 is_object($job) ? $this->delayOf($job) : null => int|null
-161:9 $delay = is_object($job) ? $this->delayOf($job) : null => int|null
-161:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed
-162:13 $delay => int|null
-162:24 null => null
-162:13 $delay !== null => bool
-163:24 $job => object
-163:13 $delayed = $job => object
-163:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
-162:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
-162:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
-171:12 $options => array{flags?: int}
-171:21 'flags' => 'flags'
-171:12 $options['flags'] => int
-171:33 $options => array{flags?: int}
-171:42 'type' => 'type'
-171:53 0 => 0
-171:33 $options['type'] ?? 0 => 0
-171:12 $options['flags'] ?? $options['type'] ?? 0 => int
-171:5 scope $options: array{flags?: int}
-176:14 null => null
-176:5 $class = null => null
-176:5 scope $case: BackedEnum
-177:5 $class => null
-177:16 $case => BackedEnum
-177:16 $case::class => class-string<BackedEnum>
-177:5 $class ??= $case::class => class-string<BackedEnum>
-177:5 scope $case: BackedEnum, $class: null
-178:12 $class => class-string<BackedEnum>
-178:5 scope $case: BackedEnum, $class: class-string<BackedEnum>
-188:12 $case => T
-188:12 $case::class => class-string<T>
-188:5 scope $case: T
-194:12 $key => string
-194:21 3 => 3
-194:24 1 => 1
-194:20 [3, 1] => list{0: 3, 1: 1}
-194:5 $lists[$key] = [3, 1] => list{0: 3, 1: 1}
-194:5 scope $lists: array<string, list<int>>, $key: string
-195:16 $lists => non-empty-array<string, list<int>>
-195:23 $key => string
-195:16 $lists[$key] => list{0: 3, 1: 1}
-195:5 $written = $lists[$key] => list{0: 3, 1: 1}
-195:5 scope $lists: non-empty-array<string, list<int>>, $key: string
-196:5 $lists => non-empty-array<string, list<int>>
-196:12 $key => string
-196:5 $lists[$key] => list{0: 3, 1: 1}
-196:5 $lists[$key][] => 2
-196:22 2 => 2
-196:5 $lists[$key][] = 2 => 2
-196:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
-197:10 $lists => non-empty-array<string, list<int>>
-197:17 $key => string
-197:10 $lists[$key] => non-empty-list<1|2|3>
-197:5 sort($lists[$key]) => true
-197:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
-198:15 $lists => non-empty-array<string, list<int>>
-198:22 $key => string
-198:15 $lists[$key] => non-empty-list<1|2|3>
-198:5 $sorted = $lists[$key] => non-empty-list<1|2|3>
-198:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
-199:11 $lists => non-empty-array<string, list<int>>
-199:18 $key => string
-199:11 $lists[$key] => non-empty-list<1|2|3>
-199:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
-200:16 $lists => non-empty-array<string, list<int>>
-200:23 $key => string
-200:16 $lists[$key] => list<int>
-200:32 [] => array{}
-200:16 $lists[$key] ?? [] => list<int>
-200:5 $removed = $lists[$key] ?? [] => list<int>
-200:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
-206:13 $key => string
-206:21 5 => 5
-206:5 $counts[$key] = 5 => 5
-206:5 scope $counts: array<string, int>, $key: string
-207:5 $counts => non-empty-array<string, int>
-207:13 $key => string
-207:5 $counts[$key] => 5
-207:5 $counts[$key]++ => 5
-207:5 scope $counts: non-empty-array<string, int>, $key: string
-208:16 $counts => non-empty-array<string, int>
-208:24 $key => string
-208:16 $counts[$key] => 6
-208:5 $stepped = $counts[$key] => 6
-208:5 scope $counts: non-empty-array<string, int>, $key: string
+161:16 $job => object
+161:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
+166:28 $job => mixed
+166:18 is_object($job) => bool
+166:36 $this => $this(Inspect\Language\DelayedJobs)
+166:55 $job => object
+166:36 $this->attributeOf($job) => mixed
+166:63 null => null
+166:18 is_object($job) ? $this->attributeOf($job) : null => mixed
+166:9 $delay = is_object($job) ? $this->attributeOf($job) : null => mixed
+166:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed
+167:19 $delay => mixed
+167:13 isset($delay) => bool
+168:23 $job => object
+168:13 $queued = $job => object
+168:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
+167:28 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
+167:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: mixed
+174:28 $job => mixed
+174:18 is_object($job) => bool
+174:36 $this => $this(Inspect\Language\DelayedJobs)
+174:51 $job => object
+174:36 $this->delayOf($job) => int|null
+174:59 null => null
+174:18 is_object($job) ? $this->delayOf($job) : null => int|null
+174:9 $delay = is_object($job) ? $this->delayOf($job) : null => int|null
+174:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed
+175:13 $delay => int|null
+175:24 null => null
+175:13 $delay !== null => bool
+176:24 $job => object
+176:13 $delayed = $job => object
+176:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+175:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+175:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
+184:12 $options => array{flags?: int}
+184:21 'flags' => 'flags'
+184:12 $options['flags'] => int
+184:33 $options => array{flags?: int}
+184:42 'type' => 'type'
+184:53 0 => 0
+184:33 $options['type'] ?? 0 => 0
+184:12 $options['flags'] ?? $options['type'] ?? 0 => int
+184:5 scope $options: array{flags?: int}
+189:14 null => null
+189:5 $class = null => null
+189:5 scope $case: BackedEnum
+190:5 $class => null
+190:16 $case => BackedEnum
+190:16 $case::class => class-string<BackedEnum>
+190:5 $class ??= $case::class => class-string<BackedEnum>
+190:5 scope $case: BackedEnum, $class: null
+191:12 $class => class-string<BackedEnum>
+191:5 scope $case: BackedEnum, $class: class-string<BackedEnum>
+201:12 $case => T
+201:12 $case::class => class-string<T>
+201:5 scope $case: T
+207:12 $key => string
+207:21 3 => 3
+207:24 1 => 1
+207:20 [3, 1] => list{0: 3, 1: 1}
+207:5 $lists[$key] = [3, 1] => list{0: 3, 1: 1}
+207:5 scope $lists: array<string, list<int>>, $key: string
+208:16 $lists => non-empty-array<string, list<int>>
+208:23 $key => string
+208:16 $lists[$key] => list{0: 3, 1: 1}
+208:5 $written = $lists[$key] => list{0: 3, 1: 1}
+208:5 scope $lists: non-empty-array<string, list<int>>, $key: string
+209:5 $lists => non-empty-array<string, list<int>>
+209:12 $key => string
+209:5 $lists[$key] => list{0: 3, 1: 1}
+209:5 $lists[$key][] => 2
+209:22 2 => 2
+209:5 $lists[$key][] = 2 => 2
+209:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+210:10 $lists => non-empty-array<string, list<int>>
+210:17 $key => string
+210:10 $lists[$key] => non-empty-list<1|2|3>
+210:5 sort($lists[$key]) => true
+210:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+211:15 $lists => non-empty-array<string, list<int>>
+211:22 $key => string
+211:15 $lists[$key] => non-empty-list<1|2|3>
+211:5 $sorted = $lists[$key] => non-empty-list<1|2|3>
+211:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}
+212:11 $lists => non-empty-array<string, list<int>>
+212:18 $key => string
+212:11 $lists[$key] => non-empty-list<1|2|3>
+212:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
+213:16 $lists => non-empty-array<string, list<int>>
+213:23 $key => string
+213:16 $lists[$key] => list<int>
+213:32 [] => array{}
+213:16 $lists[$key] ?? [] => list<int>
+213:5 $removed = $lists[$key] ?? [] => list<int>
+213:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: list{0: 3, 1: 1}, $sorted: non-empty-list<1|2|3>
+219:13 $key => string
+219:21 5 => 5
+219:5 $counts[$key] = 5 => 5
+219:5 scope $counts: array<string, int>, $key: string
+220:5 $counts => non-empty-array<string, int>
+220:13 $key => string
+220:5 $counts[$key] => 5
+220:5 $counts[$key]++ => 5
+220:5 scope $counts: non-empty-array<string, int>, $key: string
+221:16 $counts => non-empty-array<string, int>
+221:24 $key => string
+221:16 $counts[$key] => 6
+221:5 $stepped = $counts[$key] => 6
+221:5 scope $counts: non-empty-array<string, int>, $key: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
-language.php:171:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
+language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

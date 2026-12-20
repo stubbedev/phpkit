@@ -156,6 +156,19 @@ final class DelayedJobs
         return null;
     }
 
+    public function attributeOf(object $job): mixed
+    {
+        return $job;
+    }
+
+    public function queue(mixed $job): void
+    {
+        $delay = is_object($job) ? $this->attributeOf($job) : null;
+        if (isset($delay)) {
+            $queued = $job;
+        }
+    }
+
     public function dispatch(mixed $job): void
     {
         $delay = is_object($job) ? $this->delayOf($job) : null;
