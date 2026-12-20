@@ -37,6 +37,7 @@
 1 possibly-invalid-return-statement "arrays.php" "App\\Arrays\\unbuffered returns string|false, declared string"
 1 invalid-array-access "arrays.php" "offset int read on list<string>|false"
 1 possibly-invalid-iterator "arrays.php" "foreach over list<string>|false, which might not be iterable"
+1 dead-catch "arrowthrows.php" "App\\ArrowThrows\\Denied is caught, but the try block never throws it"
 1 invalid-argument "callables.php" "argument #2 of callable(int, string): void expects string, 2 given"
 1 invalid-argument "callables.php" "argument $callback of App\\Callables\\closure expects Closure(int): int, 'abs' given"
 1 invalid-argument "callables.php" "argument $callback of App\\Callables\\fractions expects callable(float): string, pure-closure(int $value): 'x' given"

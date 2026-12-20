@@ -1223,11 +1223,13 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	params := a.signature(f.Params(), inner)
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()
+	throws := a.openThrows()
 	if returns.IsNil() {
 		returns = a.expr(f.Body(), inner)
 	} else {
 		a.expr(f.Body(), inner)
 	}
+	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.release(inner)
 	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
