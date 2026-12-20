@@ -448,7 +448,11 @@ func (a *Arena) Recursive(body Type) Type {
 	return a.add(node{kind: KindRecursive, a: uint32(a.own(body))})
 }
 
-func (a *Arena) Recursion(level uint32) Type { return a.add(node{kind: KindRecursion, a: level}) }
+func (a *Arena) Recursion(level uint32, alias string) Type {
+	n := node{kind: KindRecursion, a: level}
+	n.c, n.d = a.intern(alias)
+	return a.add(n)
+}
 
 func (a *Arena) Operator(op Operator, args ...Type) Type {
 	return a.withList(node{kind: KindOperator, aux: uint8(op)}, args)

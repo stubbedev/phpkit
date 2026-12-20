@@ -558,7 +558,7 @@ func (r *docReader) recursion(level int64) (Type, error) {
 	case level < 1 || level > int64(r.recursive):
 		return Type{}, fmt.Errorf(errRecursionLevel, phpdoc.KeywordRecursion, level, r.recursive)
 	}
-	return r.a.Recursion(uint32(level)), nil
+	return r.a.Recursion(uint32(level), token.TextNone), nil
 }
 
 func (r *docReader) shape(t phpdoc.Type) (Type, error) {

@@ -17,7 +17,7 @@ func (a *Arena) substitute(body, with Type, level uint32) Type {
 			case l == level:
 				return a.shift(with, level-1, 0), true
 			case l > level:
-				return a.Recursion(l - 1), true
+				return a.Recursion(l-1, atom.Name()), true
 			}
 		}
 		return Type{}, false
@@ -34,24 +34,24 @@ func (a *Arena) shift(t Type, by, bound uint32) Type {
 			return a.Recursive(a.shift(atom.Body(), by, bound+1)), true
 		case KindRecursion:
 			if l := atom.Level(); l > bound {
-				return a.Recursion(l + by), true
+				return a.Recursion(l+by, atom.Name()), true
 			}
 		}
 		return Type{}, false
 	})
 }
 
-func (a *Arena) RecursiveOver(body Type, self func(Type) bool) (Type, bool) {
-	return a.enclose(a.bindSelf(body, self, 1))
+func (a *Arena) RecursiveOver(body, alias Type) (Type, bool) {
+	return a.enclose(a.bindSelf(body, alias, alias.String(), 1))
 }
 
-func (a *Arena) bindSelf(t Type, self func(Type) bool, level uint32) Type {
+func (a *Arena) bindSelf(t, alias Type, name string, level uint32) Type {
 	return a.Map(t, func(atom Type) (Type, bool) {
 		switch {
-		case self(atom):
-			return a.Recursion(level), true
+		case Equal(atom, alias):
+			return a.Recursion(level, name), true
 		case atom.Kind() == KindRecursive:
-			return a.Recursive(a.bindSelf(atom.Body(), self, level+1)), true
+			return a.Recursive(a.bindSelf(atom.Body(), alias, name, level+1)), true
 		}
 		return Type{}, false
 	})
@@ -68,18 +68,27 @@ func (a *Arena) enclose(body Type) (Type, bool) {
 }
 
 func refersTo(t Type, level uint32) bool {
-	found := false
+	_, ok := boundRecursion(t, level)
+	return ok
+}
+
+func boundRecursion(t Type, level uint32) (Type, bool) {
+	var found Type
 	t.Walk(func(atom Type) bool {
 		switch atom.Kind() {
 		case KindRecursion:
-			found = found || atom.Level() == level
+			if atom.Level() == level {
+				found = atom
+			}
 		case KindRecursive:
-			found = found || refersTo(atom.Body(), level+1)
+			if inner, ok := boundRecursion(atom.Body(), level+1); ok {
+				found = inner
+			}
 			return false
 		}
-		return !found
+		return found.IsNil()
 	})
-	return found
+	return found, !found.IsNil()
 }
 
 func guarded(body Type) bool {

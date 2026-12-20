@@ -66,7 +66,7 @@ func (s kindSet) has(k Kind) bool { return s&(1<<k) != 0 }
 
 var (
 	textKinds        = kinds(KindStringLit, KindClassStringLit, KindParamRef, KindNamed, KindEnumCase, KindClassConst, KindAlias, KindTemplate)
-	secondKinds      = kinds(KindEnumCase, KindClassConst, KindAlias, KindTemplate)
+	secondKinds      = kinds(KindEnumCase, KindClassConst, KindAlias, KindTemplate, KindRecursion)
 	listKinds        = kinds(KindUnion, KindIntersection, KindNamed, KindShape, KindObjectShape, KindCallable, KindConditional, KindOperator, KindAppliedAlias)
 	keyedKinds       = kinds(KindArray, KindIterable, KindShape, KindShapeItem)
 	valuedKinds      = kinds(KindArray, KindList, KindIterable, KindShape, KindShapeItem)

@@ -194,11 +194,14 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 	case KindOperator:
 		return t.appendOperator(b, v)
 	case KindRecursive:
-		if v == valueLevel {
+		if self, _ := boundRecursion(t.Body(), 1); v == valueLevel || self.Name() != token.TextNone {
 			return t.Body().appendAt(b, v)
 		}
 		return appendAngled(append(b, phpdoc.KeywordRecursive...), t.Body(), v)
 	case KindRecursion:
+		if name := t.Name(); name != token.TextNone {
+			return append(b, name...)
+		}
 		if v == valueLevel {
 			return append(b, wordRecursion...)
 		}

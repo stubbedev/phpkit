@@ -2779,42 +2779,42 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 ranges.php:33:23 possibly-invalid-argument argument $start of range expects float|int|string, int|null given
 ranges.php:39:22 invalid-argument argument $start of range expects float|int|string, bool given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-14:17 $tree => __recursive<array<string, __recursion|int>>
+14:17 $tree => array<string, int|Tree>
 14:23 'a' => 'a'
-14:17 $tree['a'] => __recursive<array<string, __recursion|int>>|int
-14:9 $leaf = $tree['a'] => __recursive<array<string, __recursion|int>>|int
-14:9 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>
-15:18 $tree => __recursive<array<string, __recursion|int>>
-16:21 $value => __recursive<array<string, __recursion|int>>|int
-16:13 $each = $value => __recursive<array<string, __recursion|int>>|int
-16:13 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string, $value: __recursive<array<string, __recursion|int>>|int, $each: __recursive<array<string, __recursion|int>>|int?
-15:43 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string, $value: __recursive<array<string, __recursion|int>>|int, $each: __recursive<array<string, __recursion|int>>|int?
-15:9 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int
+14:17 $tree['a'] => array<string, int|Tree>|int
+14:9 $leaf = $tree['a'] => array<string, int|Tree>|int
+14:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>
+15:18 $tree => array<string, int|Tree>
+16:21 $value => array<string, int|Tree>|int
+16:13 $each = $value => array<string, int|Tree>|int
+16:13 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
+15:43 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
+15:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int
 18:10 'a' => 'a'
-18:27 $tree => __recursive<array<string, __recursion|int>>
-18:9 ['a' => $named] = $tree => __recursive<array<string, __recursion|int>>
-18:9 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string?, $value: __recursive<array<string, __recursion|int>>|int?, $each: __recursive<array<string, __recursion|int>>|int?
-19:32 $tree => __recursive<array<string, __recursion|int>>
-19:19 array_values($tree) => list<__recursive<array<string, __recursion|int>>|int>
-19:9 $values = array_values($tree) => list<__recursive<array<string, __recursion|int>>|int>
-19:9 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string?, $value: __recursive<array<string, __recursion|int>>|int?, $each: __recursive<array<string, __recursion|int>>|int?, $named: __recursive<array<string, __recursion|int>>|int
+18:27 $tree => array<string, int|Tree>
+18:9 ['a' => $named] = $tree => array<string, int|Tree>
+18:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?
+19:32 $tree => array<string, int|Tree>
+19:19 array_values($tree) => list<array<string, int|Tree>|int>
+19:9 $values = array_values($tree) => list<array<string, int|Tree>|int>
+19:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?, $named: array<string, int|Tree>|int
 20:15 'c' => 'c'
 20:22 1 => 1
 20:9 $tree['c'] = 1 => 1
-20:9 scope $this: $this(Inspect\Recursive\Trees), $tree: __recursive<array<string, __recursion|int>>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string?, $value: __recursive<array<string, __recursion|int>>|int?, $each: __recursive<array<string, __recursion|int>>|int?, $named: __recursive<array<string, __recursion|int>>|int, $values: list<__recursive<array<string, __recursion|int>>|int>
-21:20 $tree => non-empty-array<string, __recursive<array<string, __recursion|int>>|int>
-21:9 $written = $tree => non-empty-array<string, __recursive<array<string, __recursion|int>>|int>
-21:9 scope $this: $this(Inspect\Recursive\Trees), $tree: non-empty-array<string, __recursive<array<string, __recursion|int>>|int>, $leaf: __recursive<array<string, __recursion|int>>|int, $key: string?, $value: __recursive<array<string, __recursion|int>>|int?, $each: __recursive<array<string, __recursion|int>>|int?, $named: __recursive<array<string, __recursion|int>>|int, $values: list<__recursive<array<string, __recursion|int>>|int>
-27:17 $pair => __recursive<array{left: __recursion|null, value: int}>
+20:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?, $named: array<string, int|Tree>|int, $values: list<array<string, int|Tree>|int>
+21:20 $tree => non-empty-array<string, array<string, int|Tree>|int>
+21:9 $written = $tree => non-empty-array<string, array<string, int|Tree>|int>
+21:9 scope $this: $this(Inspect\Recursive\Trees), $tree: non-empty-array<string, array<string, int|Tree>|int>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?, $named: array<string, int|Tree>|int, $values: list<array<string, int|Tree>|int>
+27:17 $pair => array{left: Pair|null, value: int}
 27:23 'left' => 'left'
-27:17 $pair['left'] => __recursive<array{left: __recursion|null, value: int}>|null
-27:9 $left = $pair['left'] => __recursive<array{left: __recursion|null, value: int}>|null
-27:9 scope $this: $this(Inspect\Recursive\Trees), $pair: __recursive<array{left: __recursion|null, value: int}>
-28:18 $pair => __recursive<array{left: __recursion|null, value: int}>
+27:17 $pair['left'] => array{left: Pair|null, value: int}|null
+27:9 $left = $pair['left'] => array{left: Pair|null, value: int}|null
+27:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}
+28:18 $pair => array{left: Pair|null, value: int}
 28:24 'value' => 'value'
 28:18 $pair['value'] => int
 28:9 $value = $pair['value'] => int
-28:9 scope $this: $this(Inspect\Recursive\Trees), $pair: __recursive<array{left: __recursion|null, value: int}>, $left: __recursive<array{left: __recursion|null, value: int}>|null
+28:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}, $left: array{left: Pair|null, value: int}|null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string

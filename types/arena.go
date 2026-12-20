@@ -58,6 +58,7 @@ var layouts = [numKinds]fields{
 	KindCallable:       typeA | listCD,
 	KindParam:          typeA | typeB | textCD,
 	KindRecursive:      typeA,
+	KindRecursion:      textCD,
 	KindAppliedAlias:   typeE | listCD,
 }
 

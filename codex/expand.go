@@ -61,7 +61,7 @@ func (c *Codebase) expandAlias(dst *types.Arena, atom types.Type, e expansion) (
 	}
 	inner := e.deeper()
 	inner.aliases = append(slices.Clip(e.aliases), atom)
-	out, ok := dst.RecursiveOver(c.expand(dst, body, inner), func(t types.Type) bool { return types.Equal(t, atom) })
+	out, ok := dst.RecursiveOver(c.expand(dst, body, inner), atom)
 	if !ok {
 		return atom, true
 	}
