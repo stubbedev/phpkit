@@ -154,6 +154,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionClassUses:           classRelations,
 	functionClassParents:        classRelations,
 	functionMbConvertEncoding:   mbConvertEncoding,
+	functionSprintf:             printed,
+	functionVsprintf:            printed,
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 }

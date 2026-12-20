@@ -215,3 +215,25 @@ function converted(array $lines, string $text): void
     $detected = mb_convert_encoding($text, 'UTF-8', 'auto');
     $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8');
 }
+
+/** @param non-empty-string $word */
+function formatted(string $text, string $word, int $number, false|string $maybe, string $format): void
+{
+    $prefixed = sprintf('-%s', $maybe);
+    $plain = sprintf('%s', $text);
+    $numeric = sprintf('%d', $number);
+    $padded = sprintf('%05d', $number);
+    $zero = sprintf('%d%s', $number, $text);
+    $literal = sprintf('%s', 'abc');
+    $joined = sprintf('%s%s', $word, $number);
+    $empty = sprintf('%s%s', $text, $text);
+    $dynamic = sprintf($format, $text);
+    $listed = vsprintf('[%s] %s', [$text, $word]);
+    $lower = sprintf('id-%d', $number);
+}
+
+function formattedConstants(): void
+{
+    $path = sprintf('%swp-content', '/');
+    $code = sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200);
+}

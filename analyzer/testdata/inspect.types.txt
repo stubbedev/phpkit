@@ -543,6 +543,81 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 216:15 mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
 216:5 $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => false|string
 216:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string, $detected: false|string
+222:25 '-%s' => '-%s'
+222:32 $maybe => false|string
+222:17 sprintf('-%s', $maybe) => non-falsy-string
+222:5 $prefixed = sprintf('-%s', $maybe) => non-falsy-string
+222:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string
+223:22 '%s' => '%s'
+223:28 $text => string
+223:14 sprintf('%s', $text) => string
+223:5 $plain = sprintf('%s', $text) => string
+223:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string
+224:24 '%d' => '%d'
+224:30 $number => int
+224:16 sprintf('%d', $number) => numeric-string&lowercase-string
+224:5 $numeric = sprintf('%d', $number) => numeric-string&lowercase-string
+224:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string
+225:23 '%05d' => '%05d'
+225:31 $number => int
+225:15 sprintf('%05d', $number) => numeric-string&lowercase-string
+225:5 $padded = sprintf('%05d', $number) => numeric-string&lowercase-string
+225:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string
+226:21 '%d%s' => '%d%s'
+226:29 $number => int
+226:38 $text => string
+226:13 sprintf('%d%s', $number, $text) => non-empty-string
+226:5 $zero = sprintf('%d%s', $number, $text) => non-empty-string
+226:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string
+227:24 '%s' => '%s'
+227:30 'abc' => 'abc'
+227:16 sprintf('%s', 'abc') => 'abc'
+227:5 $literal = sprintf('%s', 'abc') => 'abc'
+227:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string
+228:23 '%s%s' => '%s%s'
+228:31 $word => non-empty-string
+228:38 $number => int
+228:15 sprintf('%s%s', $word, $number) => non-empty-string
+228:5 $joined = sprintf('%s%s', $word, $number) => non-empty-string
+228:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc'
+229:22 '%s%s' => '%s%s'
+229:30 $text => string
+229:37 $text => string
+229:14 sprintf('%s%s', $text, $text) => string
+229:5 $empty = sprintf('%s%s', $text, $text) => string
+229:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string
+230:24 $format => string
+230:33 $text => string
+230:16 sprintf($format, $text) => string
+230:5 $dynamic = sprintf($format, $text) => string
+230:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string
+231:24 '[%s] %s' => '[%s] %s'
+231:36 $text => string
+231:43 $word => non-empty-string
+231:35 [$text, $word] => list{0: string, 1: non-empty-string}
+231:15 vsprintf('[%s] %s', [$text, $word]) => non-falsy-string
+231:5 $listed = vsprintf('[%s] %s', [$text, $word]) => non-falsy-string
+231:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string
+232:22 'id-%d' => 'id-%d'
+232:31 $number => int
+232:14 sprintf('id-%d', $number) => non-falsy-string&lowercase-string
+232:5 $lower = sprintf('id-%d', $number) => non-falsy-string&lowercase-string
+232:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: false|string, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: numeric-string&lowercase-string, $padded: numeric-string&lowercase-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string, $dynamic: string, $listed: non-falsy-string
+237:21 '%swp-content' => '%swp-content'
+237:37 '/' => '/'
+237:13 sprintf('%swp-content', '/') => '/wp-content'
+237:5 $path = sprintf('%swp-content', '/') => '/wp-content'
+237:5 scope 
+238:21 '%05d|%-4s|%x|%+.2f|%e' => '%05d|%-4s|%x|%+.2f|%e'
+238:47 42 => 42
+238:46 -42 => -42
+238:51 'ab' => 'ab'
+238:57 255 => 255
+238:62 3 => 3
+238:65 1200 => 1200
+238:13 sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200) => '-0042|ab  |ff|+3.00|1.200000e+3'
+238:5 $code = sprintf('%05d|%-4s|%x|%+.2f|%e', -42, 'ab', 255, 3, 1200) => '-0042|ab  |ff|+3.00|1.200000e+3'
+238:5 scope $path: '/wp-content'
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
