@@ -1327,7 +1327,11 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 
 func (a *Analyzer) classOfType(t types.Type) (classTarget, bool) {
 	target := a.classesOfType(t)
-	if object := target.receiver; object.NumAtoms() == 1 && object.Kind() == types.KindNamed {
+	object := target.receiver
+	if object.NumAtoms() == 1 && object.Kind() == types.KindTemplate {
+		object = object.Bound()
+	}
+	if object.NumAtoms() == 1 && object.Kind() == types.KindNamed {
 		k, ok := a.classNamed(object.Class())
 		target.class = k
 		return target, ok
@@ -1341,7 +1345,7 @@ func (a *Analyzer) classesOfType(t types.Type) classTarget {
 		return isNull(atom) || !object.IsNil()
 	})
 	if !resolved || a.allOf(t, isNull) {
-		return classTarget{}
+		return classTarget{source: t}
 	}
 	return classTarget{
 		source: t,
@@ -1796,14 +1800,14 @@ var callKindOf = [...]CallKind{methodAccess: MethodCall, staticMethodAccess: Sta
 func (k accessKind) calls() bool { return k == methodAccess || k == staticMethodAccess }
 
 type accessCodes struct {
-	null, possiblyNull, invalid, missing Code
+	null, possiblyNull, invalid, missing, mixed Code
 }
 
 var accessCodesOf = [...]accessCodes{
-	methodAccess:       {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod},
-	staticMethodAccess: {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod},
-	propertyAccess:     {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
-	propertyWrite:      {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty},
+	methodAccess:       {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	staticMethodAccess: {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	propertyAccess:     {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	propertyWrite:      {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
 }
 
 type access struct {
@@ -1840,14 +1844,17 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 }
 
 func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x access, s *scope) types.Type {
+	c := accessCodesOf[x.kind]
 	if isUnknown(object) {
+		if !a.uncheckedMixed(object) {
+			a.report(typed(c.mixed, at, x.name, object))
+		}
 		return types.Type{}
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
-	c := accessCodesOf[x.kind]
 	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
 	var invalid types.Type
 	nulls, others := 0, 0
@@ -2121,6 +2128,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return a.staticCallOnObjects(c, target.receiver, name, s)
 	}
 	if !ok || !named {
+		if named && !target.source.IsNil() && isUnknown(target.source) && !a.uncheckedMixed(target.source) {
+			a.report(typed(MixedMethodCall, c.Span(), name, target.source))
+		}
 		a.args(c.Args(), s)
 		return types.Type{}
 	}

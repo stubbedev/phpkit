@@ -1916,6 +1916,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 317:29 scope $rows: list<mixed>, $row: mixed, $items: list{0: 1, 1: 2}?
 317:5 scope $rows: list<mixed>
 329:14 $enum => class-string<T>
+329:14 $enum::cases() => list<T>
+329:5 $cases = $enum::cases() => list<T>
 329:5 scope $enum: class-string<T>
 334:14 0 => 0
 334:17 0 => 0

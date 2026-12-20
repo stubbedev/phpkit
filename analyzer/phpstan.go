@@ -161,8 +161,8 @@ var (
 	argumentCount     = []Code{TooFewArguments, TooManyArguments}
 	argumentType      = []Code{InvalidArgument, PossiblyInvalidArgument}
 	returnType        = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
-	methodOnNonObject = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall}
-	readOnNonObject   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess}
+	methodOnNonObject = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, MixedMethodCall}
+	readOnNonObject   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, MixedPropertyAccess}
 	invalidDocblock   = []Code{InvalidDocblock}
 )
 
@@ -241,7 +241,7 @@ var phpstanIdentifiers = []identifier{
 	{idExtendsFinalClass, []Code{ExtendFinalClass}},
 	{idArgumentUnknown, []Code{InvalidNamedArgument}},
 	{idOffsetNotFound, []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}},
-	{idOffsetNonAccessible, []Code{InvalidArrayAccess}},
+	{idOffsetNonAccessible, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{idBinaryOpInvalid, []Code{InvalidOperand}},
 	{idEchoNonString, []Code{ArrayToStringConversion}},
 	{idCastString, []Code{ArrayToStringConversion}},
@@ -271,7 +271,7 @@ var phpstanIdentifiers = []identifier{
 	{idGreaterAlwaysFalse, []Code{ImpossibleCondition}},
 	{idGreaterOrEqualAlwaysTrue, []Code{RedundantCondition}},
 	{idGreaterOrEqualAlwaysFalse, []Code{ImpossibleCondition}},
-	{idForeachNonIterable, []Code{InvalidIterator, PossiblyInvalidIterator}},
+	{idForeachNonIterable, []Code{InvalidIterator, PossiblyInvalidIterator, MixedIterator}},
 	{idCallableNonCallable, []Code{InvalidFunctionCall, PossiblyInvalidFunctionCall}},
 	{idThrowNotThrowable, []Code{InvalidThrow, PossiblyInvalidThrow}},
 	{idUnaryOpInvalid, []Code{InvalidUnaryOperand}},

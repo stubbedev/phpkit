@@ -203,4 +203,22 @@ final class Mixing
         }
         return '';
     }
+
+    public function receivers(mixed $value, $untyped): int
+    {
+        $value->call();
+        $value?->called();
+        $value::callStatic();
+        $value->written = 1;
+        $seen = [$value->read, $value['offset'], isset($value['set']), $value['coalesced'] ?? null, isset($value->set)];
+        foreach ($value as $item) {
+            $seen[] = $item;
+        }
+        $untyped->call();
+        $seen[] = $untyped['offset'];
+        foreach ($untyped as $item) {
+            $seen[] = $item;
+        }
+        return count($seen);
+    }
 }

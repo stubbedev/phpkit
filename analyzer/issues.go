@@ -117,6 +117,10 @@ const (
 	TemplateArgumentBelowLowerBound
 	AlreadyCaught
 	CircularTypeAlias
+	MixedMethodCall
+	MixedPropertyAccess
+	MixedArrayAccess
+	MixedIterator
 	numCodes
 )
 
@@ -224,6 +228,10 @@ const (
 	codeTemplateArgumentBelowLowerBound        = "template-argument-below-lower-bound"
 	codeAlreadyCaught                          = "already-caught"
 	codeCircularTypeAlias                      = "circular-type-alias"
+	codeMixedMethodCall                        = "mixed-method-call"
+	codeMixedPropertyAccess                    = "mixed-property-access"
+	codeMixedArrayAccess                       = "mixed-array-access"
+	codeMixedIterator                          = "mixed-iterator"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -325,6 +333,7 @@ const (
 	psalmInvalidThrowsTag                       = "InvalidThrow"
 	psalmAlreadyCaught                          = ""
 	psalmCircularTypeAlias                      = ""
+	psalmMixedIterator                          = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -555,6 +564,10 @@ var codeTable = [MaxCodes]codeInfo{
 	TemplateArgumentBelowLowerBound:        {codeTemplateArgumentBelowLowerBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentBelowLower},
 	AlreadyCaught:                          {codeAlreadyCaught, psalmAlreadyCaught, 4, shapeName, msgAlreadyCaught},
 	CircularTypeAlias:                      {codeCircularTypeAlias, psalmCircularTypeAlias, 0, shapeName, msgCircularTypeAlias},
+	MixedMethodCall:                        {codeMixedMethodCall, psalmMixedMethodCall, mixedLevel, shapeNameType, msgInvalidMethodCall},
+	MixedPropertyAccess:                    {codeMixedPropertyAccess, psalmMixedPropertyFetch, mixedLevel, shapeNameType, msgInvalidPropertyAccess},
+	MixedArrayAccess:                       {codeMixedArrayAccess, psalmMixedArrayAccess, mixedLevel, shapeNameType, msgInvalidArrayAccess},
+	MixedIterator:                          {codeMixedIterator, psalmMixedIterator, mixedLevel, shapeName, msgInvalidIterator},
 }
 
 const (

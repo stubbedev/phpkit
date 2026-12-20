@@ -91,6 +91,10 @@ precision too-wide-throws-type                    0 / 0       100.0%
 precision invalid-throws-tag                      0 / 0       100.0%
 precision already-caught                          0 / 0       100.0%
 precision circular-type-alias                     0 / 0       100.0%
+precision mixed-method-call                       0 / 0       100.0%
+precision mixed-property-access                   0 / 0       100.0%
+precision mixed-array-access                      0 / 0       100.0%
+precision mixed-iterator                          0 / 0       100.0%
 precision all                                    18 / 18      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%

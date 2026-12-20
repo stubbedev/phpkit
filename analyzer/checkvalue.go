@@ -131,7 +131,13 @@ const (
 )
 
 func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
-	if isUnknown(array) || !a.reports(offsetCodes) {
+	if isUnknown(array) {
+		if !a.uncheckedMixed(array) {
+			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+		}
+		return
+	}
+	if !a.reports(offsetCodes) {
 		return
 	}
 	mark := len(a.typeBuf)
@@ -337,7 +343,13 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
 
 func (a *Analyzer) iterated(t types.Type, at ast.Span) {
-	if isUnknown(t) || !a.reports(iteratorCodes) {
+	if isUnknown(t) {
+		if !a.uncheckedMixed(t) {
+			a.report(named(MixedIterator, at, t.String()))
+		}
+		return
+	}
+	if !a.reports(iteratorCodes) {
 		return
 	}
 	t = a.toCheck(a.expand(t), a.iterableAtom)

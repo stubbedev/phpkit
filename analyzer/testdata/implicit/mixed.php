@@ -159,3 +159,16 @@ final class Invocations
         return $cut;
     }
 }
+
+final class Receivers
+{
+    public function untyped($value): int
+    {
+        $value->call();
+        $seen = [$value->read, $value['offset']];
+        foreach ($value as $item) {
+            $seen[] = $item;
+        }
+        return count($seen);
+    }
+}
