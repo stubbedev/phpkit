@@ -148,6 +148,7 @@ const (
 	idMethodResultUnused          = "method.resultUnused"
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 	idNewResultUnused             = "new.resultUnused"
+	idExprResultUnused            = "expr.resultUnused"
 	idCatchNeverThrown            = "catch.neverThrown"
 	idCatchAlreadyCaught          = "catch.alreadyCaught"
 	idTypeAliasCircular           = "typeAlias.circular"
@@ -308,6 +309,7 @@ var phpstanIdentifiers = []identifier{
 	{idMethodResultUnused, []Code{UnusedPureResult}},
 	{idStaticMethodResultUnused, []Code{UnusedPureResult}},
 	{idNewResultUnused, []Code{UnusedPureResult}},
+	{idExprResultUnused, []Code{UnusedPureResult}},
 	{idImpureFunctionCall, []Code{ImpureFunctionCall}},
 	{idImpureMethodCall, []Code{ImpureFunctionCall}},
 	{idFunctionResultDiscarded, []Code{DiscardedResult}},

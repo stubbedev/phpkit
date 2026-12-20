@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -79,17 +80,31 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 }
 
 func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument) {
-	e := n.Expr()
-	if e.ID() != a.flow.statement || !a.enabled.has(UnusedPureResult) || !sideEffectFree(n.Args().Node(), args) {
+	if !a.discardedConstruction(n, args) || !a.pureConstructor(k, args) {
 		return
 	}
-	if ctor, ok := k.Method(token.TextConstructor); ok {
-		m := ctor.Member()
-		if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || declaresThrows(m) {
-			return
-		}
+	a.report(named(UnusedPureResult, n.Span(), k.Name()))
+}
+
+func (a *Analyzer) unusedDynamicConstruction(n ast.New, k codex.Class, args []argument) {
+	_, hasCtor := k.Method(token.TextConstructor)
+	if !a.discardedConstruction(n, args) || !sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) {
+		return
 	}
-	a.report(named(UnusedPureResult, e.Span(), k.Name()))
+	a.report(named(UnusedPureResult, n.Span(), k.Name()))
+}
+
+func (a *Analyzer) discardedConstruction(n ast.New, args []argument) bool {
+	return n.ID() == a.flow.statement && a.enabled.has(UnusedPureResult) && sideEffectFree(n.Args().Node(), args)
+}
+
+func (a *Analyzer) pureConstructor(k codex.Class, args []argument) bool {
+	ctor, ok := k.Method(token.TextConstructor)
+	if !ok {
+		return true
+	}
+	m := ctor.Member()
+	return a.pureCall(m, args) && m.Doc()&codex.Impure == 0 && m.NumAssertions() == 0 && !declaresThrows(m)
 }
 
 func (a *Analyzer) receiverMethods(kind CallKind, object types.Type, name string) (nullable, resolved bool) {

@@ -1462,6 +1462,9 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 		}
 		a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
 	}
+	if len(classes) == 1 {
+		a.unusedDynamicConstruction(n, classes[0], args)
+	}
 	a.dynamicConstructorThrows(n, target.receiver, args)
 	if a.anyOf(target.receiver, isNull) {
 		return types.Type{}
