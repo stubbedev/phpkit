@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -13,8 +14,6 @@ const (
 	bufferKey     = "\\ob_get_level\\"
 	pathSeparator = token.TextObjectOperator
 	dimOpen       = string(rune(token.CharLeftBracket))
-	indexOpen     = dimOpen + token.TextVariablePrefix
-	indexClose    = string(rune(token.CharRightBracket))
 )
 
 type variable struct {
@@ -102,13 +101,14 @@ func (s *scope) forgetIndexed(name string) {
 }
 
 func indexedBy(key, name string) bool {
+	variable := token.TextVariablePrefix + name
 	for rest := key; ; {
-		at := strings.Index(rest, indexOpen)
+		at := strings.Index(rest, variable)
 		if at < 0 {
 			return false
 		}
-		rest = rest[at+len(indexOpen):]
-		if strings.HasPrefix(rest, name) && strings.HasPrefix(rest[len(name):], indexClose) {
+		rest = rest[at+len(variable):]
+		if rest == token.TextNone || !lexer.IsLabelChar(rest[0]) {
 			return true
 		}
 	}

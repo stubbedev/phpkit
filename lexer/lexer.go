@@ -407,7 +407,7 @@ func (l *lexer) yieldFrom(end int) (int, bool) {
 		return 0, false
 	}
 	end = next + len(token.TextFrom)
-	if end < len(l.src) && isLabelChar(l.src[end]) {
+	if end < len(l.src) && IsLabelChar(l.src[end]) {
 		return 0, false
 	}
 	return end, true
@@ -725,7 +725,7 @@ func closingLabel(src string, i int, label string) (int, bool) {
 		return 0, false
 	}
 	end := i + len(label)
-	if end < len(src) && isLabelChar(src[end]) {
+	if end < len(src) && IsLabelChar(src[end]) {
 		return 0, false
 	}
 	return end, true
@@ -889,7 +889,7 @@ func load64(s string, i int) uint64 {
 }
 
 func labelEnd(src string, i int) int {
-	for i < len(src) && isLabelChar(src[i]) {
+	for i < len(src) && IsLabelChar(src[i]) {
 		i++
 	}
 	return i
@@ -941,7 +941,7 @@ var charClasses = func() (t [256]charClass) {
 func isWhitespace(c byte) bool  { return charClasses[c]&classWhitespace != 0 }
 func isLetter(c byte) bool      { return charClasses[c]&classLetter != 0 }
 func isLabelStart(c byte) bool  { return charClasses[c]&classLabelStart != 0 }
-func isLabelChar(c byte) bool   { return charClasses[c]&classLabelChar != 0 }
+func IsLabelChar(c byte) bool   { return charClasses[c]&classLabelChar != 0 }
 func isDigit(c byte) bool       { return charClasses[c]&classDigit != 0 }
 func isBinaryDigit(c byte) bool { return c == token.CharDigitZero || c == token.CharDigitOne }
 func isOctalDigit(c byte) bool  { return token.CharDigitZero <= c && c <= token.CharDigitSeven }

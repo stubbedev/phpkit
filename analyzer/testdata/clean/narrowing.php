@@ -407,3 +407,13 @@ function localeKeys(array $paths): string
     }
     return $quoted;
 }
+
+function nextFormat(int $ms): int
+{
+    $formats = [[1, 'ms'], [1000, 's'], [60000, 'min']];
+    $total = 0;
+    foreach ($formats as $index => $format) {
+        $total += isset($formats[$index + 1]) ? $ms % $formats[$index + 1][0] : $format[0];
+    }
+    return $total;
+}
