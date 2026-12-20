@@ -2129,6 +2129,22 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 474:9 scope $value: mixed
 473:12 scope $value: mixed
 471:5 scope $value: mixed
+480:22 true => true
+481:9 $value => mixed
+481:9 $value instanceof \Stringable => bool
+481:48 $value => mixed~Stringable
+481:40 is_null($value) => bool
+481:59 $value => Stringable|null
+482:20 null => null
+480:15 match (true) {
+        $value instanceof \Stringable, is_null($value) => $value,
+        default => null,
+    } => Stringable|null
+480:5 $picked = match (true) {
+        $value instanceof \Stringable, is_null($value) => $value,
+        default => null,
+    } => Stringable|null
+480:5 scope $value: mixed
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

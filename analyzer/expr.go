@@ -1029,10 +1029,11 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	mark := len(a.typeBuf)
 	for _, arm := range m.Arms().All() {
 		a.exprs(arm.Conds(), rest)
-		branch := a.clone(rest)
-		if conditions && arm.Conds().Len() == 1 {
-			a.narrow(arm.Conds().At(0), branch, true)
-			a.narrow(arm.Conds().At(0), rest, false)
+		var branch *scope
+		if conditions {
+			branch = a.armTaken(arm.Conds(), rest)
+		} else {
+			branch = a.clone(rest)
 		}
 		t := a.expr(arm.Body(), branch)
 		a.typeBuf = append(a.typeBuf, t)
@@ -1046,6 +1047,25 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	}
 	a.typeBuf = a.typeBuf[:mark]
 	return t
+}
+
+func (a *Analyzer) armTaken(conds ast.Nodes[ast.Expr], rest *scope) *scope {
+	if conds.Len() == 0 {
+		return a.clone(rest)
+	}
+	var taken *scope
+	for _, cond := range conds.All() {
+		branch := a.clone(rest)
+		a.narrow(cond, branch, true)
+		a.narrow(cond, rest, false)
+		if taken == nil {
+			taken = branch
+			continue
+		}
+		a.absorb(taken, branch)
+		a.release(branch)
+	}
+	return taken
 }
 
 func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {

@@ -474,3 +474,11 @@ function digits(mixed $value): void
         $other = $value;
     }
 }
+
+function armed(mixed $value): void
+{
+    $picked = match (true) {
+        $value instanceof \Stringable, is_null($value) => $value,
+        default => null,
+    };
+}
