@@ -118,10 +118,11 @@ func compareKeys(a, b Key) int {
 	return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(a.Name, b.Name))
 }
 
-func FormatThresholds(metrics []Metric, margin float64) string {
+func FormatThresholds(metrics []Metric, margin float64, floor Thresholds) string {
 	var b strings.Builder
 	for _, m := range metrics {
-		fmt.Fprintf(&b, thresholdLine, m.Key.Kind, m.Key.Name, strconv.FormatFloat(m.Ratio.threshold(margin), decimalFormat, thresholdPrecision, floatBits))
+		minimum := max(m.Ratio.threshold(margin), floor[m.Key])
+		fmt.Fprintf(&b, thresholdLine, m.Key.Kind, m.Key.Name, strconv.FormatFloat(minimum, decimalFormat, thresholdPrecision, floatBits))
 	}
 	return b.String()
 }

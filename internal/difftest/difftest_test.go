@@ -47,7 +47,7 @@ func TestSample(t *testing.T) {
 		difftest.FormatUnmapped(result.Unmapped)
 	golden.Check(t, sampleGolden, got)
 	metrics := result.Metrics()
-	thresholds, err := difftest.ParseThresholds(difftest.FormatThresholds(metrics, thresholdMargin))
+	thresholds, err := difftest.ParseThresholds(difftest.FormatThresholds(metrics, thresholdMargin, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,13 +87,13 @@ func TestPHPStan(t *testing.T) {
 	t.Logf(msgUnexpected, len(result.Unexpected), min(listLimit, len(result.Unexpected)), difftest.FormatIssues(result.Unexpected, listLimit))
 	t.Logf(msgMissed, len(result.Missed), min(listLimit, len(result.Missed)), difftest.FormatFindings(result.Missed, listLimit))
 	t.Logf(msgUnmapped, difftest.FormatUnmapped(result.Unmapped))
-	if golden.Updating() {
-		golden.Check(t, thresholdsFile, difftest.FormatThresholds(metrics, thresholdMargin))
-		return
-	}
 	thresholds, err := difftest.ParseThresholds(readFile(t, thresholdsFile))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if golden.Updating() {
+		golden.Check(t, thresholdsFile, difftest.FormatThresholds(metrics, thresholdMargin, thresholds))
+		return
 	}
 	if err := thresholds.Check(metrics); err != nil {
 		t.Error(err)
