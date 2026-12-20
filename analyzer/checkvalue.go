@@ -173,7 +173,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	}
 	raw := key
 	key = a.arena.CastKey(key)
-	if !a.allOf(key, literalKey) || !key.IsUnion() && !constant(d.Dim()) {
+	if !a.allOf(key, literalKey) {
 		return
 	}
 	found, missing, maybe := false, false, false

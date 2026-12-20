@@ -1069,7 +1069,8 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 		return
 	}
 	holding := a.filter(s.vars[i].typ, func(atom types.Type) bool {
-		return (a.offsetAccessible(atom) || a.maybeOffsetAccessible(atom)) && (!isString(atom) || key.Kind() != types.KindStringLit)
+		return (a.offsetAccessible(atom) || a.maybeOffsetAccessible(atom)) && (!isString(atom) || key.Kind() != types.KindStringLit) &&
+			(atom.Kind() != types.KindShape || shapePresence(atom, key) != absent)
 	})
 	if atoms := slices.Collect(holding.Atoms()); generalArrays(atoms) {
 		lists := onlyLists(atoms)

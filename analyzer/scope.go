@@ -97,6 +97,18 @@ func (s *scope) set(name string, t types.Type) {
 	}
 }
 
+func (s *scope) names() []string {
+	names := make([]string, 0, len(s.vars))
+	for _, v := range s.vars {
+		if !v.path && v.name != token.TextThis {
+			names = append(names, v.name)
+		}
+	}
+	return names
+}
+
+func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
+
 func (s *scope) hold(name string, origin ast.Expr) {
 	if i := s.find(name); i >= 0 {
 		s.vars[i].origin = origin

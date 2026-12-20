@@ -290,6 +290,37 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	return value
 }
 
+func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, value types.Type, s *scope) {
+	a.quiet++
+	name := a.expr(v.Name(), s)
+	a.quiet--
+	names, named := literalStrings(name)
+	if named && len(names) == 1 {
+		s.set(names[0], a.annotated(names[0], value))
+		return
+	}
+	if !named {
+		names = s.names()
+	}
+	for _, n := range names {
+		a.assignPossibly(n, value, s)
+	}
+}
+
+func literalStrings(t types.Type) ([]string, bool) {
+	if t.IsNil() {
+		return nil, false
+	}
+	names := make([]string, 0, t.NumAtoms())
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindStringLit {
+			return nil, false
+		}
+		names = append(names, atom.Literal())
+	}
+	return names, true
+}
+
 func (a *Analyzer) assignHeld(as ast.Assign, value types.Type, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
@@ -309,6 +340,8 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		s.set(name, a.annotated(name, value))
+	case ast.KindVariableVariable:
+		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), value, s)
 	case ast.KindArray, ast.KindList:
 		a.destructure(target, value, s)
 	case ast.KindPropertyFetch:

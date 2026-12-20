@@ -254,6 +254,46 @@ nodiscard.php:17:21 invalid-no-discard #[\NoDiscard] cannot be used on App\NoDis
 nodiscard.php:32:5 discarded-result the result of App\NoDiscard\mustUse is discarded, but it is marked #[\NoDiscard]
 nodiscard.php:34:12 useless-void-cast App\NoDiscard\mayDrop allows discarding its result, so the (void) cast is not needed
 nodiscard.php:35:5 discarded-result the result of acquire is discarded, but it is marked #[\NoDiscard]
+nonlitloops.php:4:70 undefined-array-index offset 5 does not exist on array{a: int}
+nonlitloops.php:6:82 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
+nonlitloops.php:8:65 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
+nonlitloops.php:12:1 missing-iterable-value-type App\NonLiteralLoops\inForeach has parameter $rows with no value type in iterable type array
+nonlitloops.php:12:90 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:14:110 undefined-array-index offset 'x'|'y' does not exist on array{a: int}
+nonlitloops.php:16:71 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
+nonlitloops.php:18:95 undefined-array-index offset 'x'|'y' does not exist on array{a: int}
+nonlitloops.php:27:59 undefined-array-index offset 1 does not exist on array{a: int}
+nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
+nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
+nonlitloops.php:29:128 undefined-array-index offset null does not exist on array{a: int}
+nonlitloops.php:31:68 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:37:69 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:39:75 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:45:113 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:50:111 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
+nonlitloops.php:52:1 missing-iterable-value-type App\NonLiteralLoops\extractedUnknown has parameter $vars with no value type in iterable type array
+nonlitloops.php:52:89 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:54:81 possibly-undefined-array-index offset 'a'|'x' might not exist on 'a'|array{a: int}
+nonlitloops.php:59:77 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
+nonlitloops.php:61:68 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:62:80 undefined-variable variable $zz is not defined
+nonlitoffsets.php:4:55 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:4:76 undefined-array-index offset 3 does not exist on array{a: int}
+nonlitoffsets.php:6:50 undefined-array-index offset 'x' does not exist on list<int>
+nonlitoffsets.php:6:72 undefined-array-index offset -1 does not exist on list<int>
+nonlitoffsets.php:18:45 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:22:52 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
+nonlitoffsets.php:24:72 undefined-array-index offset 1 does not exist on array<string, int>
+nonlitoffsets.php:30:92 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:32:68 undefined-array-index offset 'a' does not exist on array{}
+nonlitoffsets.php:34:56 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:37:65 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:39:50 undefined-array-index offset 'c' does not exist on array{b: int}
+nonlitoffsets.php:39:78 undefined-array-index offset 'z' does not exist on array{b: int}
+nonlitoffsets.php:41:62 undefined-array-index offset 'xy' does not exist on array{a: int}
+nonlitoffsets.php:41:87 undefined-array-index offset 2 does not exist on array{a: int}
+nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:45:60 undefined-array-index offset 'x' does not exist on array{a: int}
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
 nullablereceiver.php:14:5 possibly-null-method-call method send() called on NullableReceiver\Mailer|null, which might be null
@@ -369,6 +409,7 @@ rangemore.php:9:62 undefined-array-index offset 100 does not exist on non-empty-
 rangemore.php:10:65 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:11:75 undefined-array-index offset 100 does not exist on list<int<1, 100>>
 rangemore.php:12:77 undefined-array-index offset 100 does not exist on list<int<1, 100>>
+rangemore.php:25:57 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:26:47 undefined-array-index offset '100' does not exist on non-empty-list<int<1, 100>>
 rangemore.php:26:63 undefined-array-index offset 'a' does not exist on non-empty-list<int<1, 100>>
 rangemore.php:29:80 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
