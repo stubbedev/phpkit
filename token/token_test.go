@@ -1,6 +1,7 @@
 package token
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -10,6 +11,8 @@ const (
 	versionCases      = "versions.txt"
 	closestCases      = "closest_versions.txt"
 	badVersionCases   = "bad_versions.txt"
+	futureCases       = "future_versions.txt"
+	errFuture         = "%s: %v, want %v"
 	notKeywordCases   = "not_keywords.txt"
 	punctuatorCases   = "punctuators.txt"
 	mixedCaseFunction = "FuNcTiOn"
@@ -73,6 +76,11 @@ func TestParseVersion(t *testing.T) {
 		in, want := c[0], Version(casefile.Int(t, c[1]))
 		if got, err := ParseVersion(in); err != nil || got != want {
 			t.Errorf(errClosestGrammar, in, want, got, err)
+		}
+	}
+	for _, future := range casefile.Strings(t, futureCases) {
+		if _, err := ParseVersion(future); !errors.Is(err, ErrFutureVersion) {
+			t.Errorf(errFuture, future, err, ErrFutureVersion)
 		}
 	}
 	for _, bad := range casefile.Strings(t, badVersionCases) {

@@ -13,6 +13,8 @@ import (
 
 type Version uint8
 
+var ErrFutureVersion = errors.New(msgFutureVersion)
+
 const (
 	PHP74 Version = iota
 	PHP80
@@ -38,7 +40,9 @@ func ParseVersion(s string) (Version, error) {
 	switch {
 	case major < 8:
 		return PHP74, nil
-	case major > 8 || minor > uint64(Latest-PHP80):
+	case major > 8:
+		return 0, fmt.Errorf(errVersionNumber, s, ErrFutureVersion)
+	case minor > uint64(Latest-PHP80):
 		return Latest, nil
 	}
 	return PHP80 + Version(minor), nil
@@ -46,6 +50,7 @@ func ParseVersion(s string) (Version, error) {
 
 const (
 	versionSeparator   = "."
+	msgFutureVersion   = "a major version after PHP 8"
 	errVersionFormat   = "PHP version %q: want major.minor"
 	errVersionNumber   = errVersionFormat + ": %w"
 	msgKeywordOverflow = "token: %d keywords overflow the keyword table"

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"iter"
 	"slices"
@@ -356,20 +357,20 @@ func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) b
 	}
 	for a := range r.attributes(groups, attributeAvailable) {
 		args := r.args(a, availableParams[:])
-		if from, ok := version(args[argFrom]); ok && from > r.version {
+		if from, ok := version(args[argFrom]); ok && from.after(r.version) {
 			return false
 		}
-		if to, ok := version(args[argTo]); ok && to < r.version {
+		if to, ok := version(args[argTo]); ok && to.before(r.version) {
 			return false
 		}
 	}
 	for a := range r.attributes(groups, attributeSince) {
-		if since, ok := version(r.args(a, versionParams[:])[argVersion]); ok && since > r.version {
+		if since, ok := version(r.args(a, versionParams[:])[argVersion]); ok && since.after(r.version) {
 			return false
 		}
 	}
 	for a := range r.attributes(groups, attributeUntil) {
-		if until, ok := version(r.args(a, versionParams[:])[argVersion]); ok && until <= r.version {
+		if until, ok := version(r.args(a, versionParams[:])[argVersion]); ok && !until.after(r.version) {
 			return false
 		}
 	}
@@ -384,8 +385,8 @@ func (r *reader) nativeType(groups ast.Nodes[ast.AttributeGroup], declared ast.T
 		for _, item := range args[argTypeMap].Items() {
 			v, ok := version(item.Key)
 			text, isText := item.Value.Text()
-			if ok && isText && v <= r.version && (!found || v >= bestVersion) {
-				best, bestVersion, found = text, v, true
+			if ok && isText && !v.after(r.version) && (!found || v.at >= bestVersion) {
+				best, bestVersion, found = text, v.at, true
 			}
 		}
 		if found {
@@ -400,11 +401,23 @@ func (r *reader) nativeType(groups ast.Nodes[ast.AttributeGroup], declared ast.T
 	return r.text(declared)
 }
 
-func version(v consteval.Value) (token.Version, bool) {
+type stubVersion struct {
+	at     token.Version
+	future bool
+}
+
+func (s stubVersion) after(v token.Version) bool { return s.future || s.at > v }
+
+func (s stubVersion) before(v token.Version) bool { return !s.future && s.at < v }
+
+func version(v consteval.Value) (stubVersion, bool) {
 	text, ok := v.Text()
 	if !ok {
-		return 0, false
+		return stubVersion{}, false
 	}
 	parsed, err := token.ParseVersion(text)
-	return parsed, err == nil
+	if errors.Is(err, token.ErrFutureVersion) {
+		return stubVersion{future: true}, true
+	}
+	return stubVersion{at: parsed}, err == nil
 }

@@ -2,3 +2,5 @@ kept
 kept_constant
 keptclass
 keptclass::keptMethod
+kept_until_future
+kept_to_future

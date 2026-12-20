@@ -23,3 +23,15 @@ class KeptClass
 
     public function keptMethod(): void {}
 }
+
+#[Since('9.0')]
+function dropped_since_future(): int {}
+
+#[Until('9.0')]
+function kept_until_future(): int {}
+
+#[\JetBrains\PhpStorm\Internal\PhpStormStubsElementAvailable(from: '9.0')]
+function dropped_from_future(): int {}
+
+#[\JetBrains\PhpStorm\Internal\PhpStormStubsElementAvailable(to: '9.0')]
+function kept_to_future(): int {}

@@ -1,0 +1,3 @@
+# A PHP version after PHP 8, which ParseVersion rejects with ErrFutureVersion.
+9.0
+10.2.1
