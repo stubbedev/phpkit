@@ -255,6 +255,9 @@ func (p *parser) attributedDecl(start uint32) ast.Stmt {
 func (p *parser) constStmt(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	items := p.constItems(p.identifier)
+	if n := attrs.Len(); n > 0 && items.Len() > 1 {
+		p.errorAt(ast.Span{Start: attrs.At(0).Span().Start, End: attrs.At(n - 1).Span().End}, msgAttributesOnConstList)
+	}
 	p.endStatement()
 	return p.b.AddConst(ast.ConstData{Attrs: attrs, Doc: doc, Items: items, Span: p.span(start)}).Stmt()
 }
@@ -437,7 +440,11 @@ func (p *parser) foreachTarget() (ast.Expr, bool) {
 		p.next()
 		return p.exprBP(bpAssign + 1), true
 	}
-	return p.destructure(p.exprBP(bpAssign + 1)), false
+	holes := len(p.holes)
+	p.listItemAt = p.pos
+	target := p.destructure(p.exprBP(bpAssign + 1))
+	p.holes = p.holes[:holes]
+	return target, false
 }
 
 func (p *parser) switchStmt() ast.Stmt {
@@ -477,7 +484,7 @@ func (p *parser) switchStmt() ast.Stmt {
 
 func (p *parser) tryStmt() ast.Stmt {
 	start := p.start()
-	p.next()
+	keyword := p.next()
 	d := ast.TryData{Body: p.block()}
 	catches := ast.StartNodes[ast.Catch](p.b)
 	for p.peek() == token.Catch {
@@ -486,6 +493,9 @@ func (p *parser) tryStmt() ast.Stmt {
 	d.Catches = catches.Finish()
 	if p.accept(token.Finally) {
 		d.Finally = p.block()
+	}
+	if d.Catches.Len() == 0 && d.Finally.IsNil() {
+		p.errorAt(ast.Span{Start: keyword.Start, End: keyword.End}, msgTryWithoutCatch)
 	}
 	d.Span = p.span(start)
 	return p.b.AddTry(d).Stmt()
@@ -542,6 +552,54 @@ func (p *parser) declare() ast.Stmt {
 	}
 	d.Span = p.span(start)
 	return p.b.AddDeclare(d).Stmt()
+}
+
+type namespaceScope struct {
+	braced, unbraced, code bool
+}
+
+func (p *parser) topStatement(scope *namespaceScope, s ast.Stmt) {
+	switch s.Kind() {
+	case ast.KindNamespace:
+		p.placeNamespace(scope, ast.Narrow[ast.Namespace](s))
+	case ast.KindNop, ast.KindHaltCompiler:
+	default:
+		if scope.braced {
+			p.errorAt(s.Span(), msgCodeOutsideNamespace)
+		}
+		scope.code = scope.code || s.Kind() != ast.KindDeclare
+	}
+}
+
+func (p *parser) placeNamespace(scope *namespaceScope, ns ast.Namespace) {
+	braced := ns.Braced()
+	switch {
+	case braced && scope.unbraced && !scope.braced, !braced && scope.braced:
+		p.errorAt(namespaceKeyword(ns), msgNamespacesMixed)
+	case scope.code && (braced && !scope.braced || !braced && !scope.unbraced):
+		p.errorAt(namespaceKeyword(ns), msgNamespaceNotFirst)
+	}
+	if braced {
+		for _, s := range ns.Stmts().All() {
+			if inner, ok := ast.As[ast.Namespace](s); ok {
+				p.errorAt(namespaceKeyword(inner), nestedNamespaceMessage(inner))
+			}
+		}
+	}
+	scope.braced = scope.braced || braced
+	scope.unbraced = scope.unbraced || !braced
+}
+
+func nestedNamespaceMessage(ns ast.Namespace) string {
+	if ns.Braced() {
+		return msgNamespacesNested
+	}
+	return msgNamespacesMixed
+}
+
+func namespaceKeyword(ns ast.Namespace) ast.Span {
+	start := ns.Span().Start
+	return ast.Span{Start: start, End: start + uint32(len(token.Namespace.Text()))}
 }
 
 func (p *parser) namespace() ast.Stmt {

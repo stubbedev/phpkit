@@ -148,12 +148,12 @@ func traced[T ast.View[T]](p *parser, c call, parse func(*parser) T) T {
 	at := len(p.trace.parsed)
 	p.trace.parsed = append(p.trace.parsed, parsed{})
 	first, lead, start, depth, rewrites := p.pos, p.peek(), p.b.Mark(), p.depth, len(p.trace.rewrites)
-	horizon, peak, calls := p.horizon, p.peak, p.errorCalls
+	horizon, peak, calls, holes := p.horizon, p.peak, p.errorCalls, len(p.holes)
 	p.horizon, p.peak = p.pos, p.depth
 	n := parse(p)
 	p.see(p.pos)
 	e := parsed{next: int32(len(p.trace.parsed))}
-	if p.errorCalls == calls && p.pos > first && c.worthGrafting(p.pos-first) {
+	if p.errorCalls == calls && len(p.holes) == holes && p.pos > first && c.worthGrafting(p.pos-first) {
 		e = parsed{
 			call:    c,
 			lead:    lead,

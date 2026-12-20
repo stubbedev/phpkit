@@ -34,6 +34,8 @@ type parser struct {
 	depth       int
 	closers     []int32
 	classBodies int
+	holes       []ast.Span
+	listItemAt  int
 
 	horizon    int
 	peak       int
@@ -87,6 +89,7 @@ type workspace struct {
 	b      *ast.Builder
 	tokens *tokenBuffer
 	stmts  []ast.Stmt
+	holes  []ast.Span
 	p      parser
 }
 
@@ -107,7 +110,7 @@ func takeWorkspace() *workspace {
 
 func (w *workspace) release() {
 	clear(w.p.stmts)
-	w.stmts = w.p.stmts[:0]
+	w.stmts, w.holes = w.p.stmts[:0], w.p.holes[:0]
 	w.p = parser{}
 	workspaces.Put(w)
 }
@@ -186,7 +189,7 @@ func (p *parser) describe(f *ast.File, mode lexer.Mode) {
 
 func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast.Program {
 	src, b := in.src, w.b
-	w.p = parser{src: src, version: in.version, b: b, toks: toks, stmts: w.stmts, shebang: shebangOf(src, all)}
+	w.p = parser{src: src, version: in.version, b: b, toks: toks, stmts: w.stmts, holes: w.holes, shebang: shebangOf(src, all), listItemAt: -1}
 	p := &w.p
 	r := reader{p: p, shebang: p.shebang.End}
 	if inc != nil && inc.from != nil {
@@ -213,6 +216,7 @@ func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast
 }
 
 func (p *parser) file() {
+	var scope namespaceScope
 	for k := p.peek(); k != eof; k = p.peek() {
 		start, before := p.start(), p.pos
 		if k == token.RightBrace {
@@ -223,6 +227,7 @@ func (p *parser) file() {
 		}
 		if s := p.statement(); !s.IsNil() {
 			p.stmts = append(p.stmts, s)
+			p.topStatement(&scope, s)
 		}
 		p.ensureProgress(before)
 	}

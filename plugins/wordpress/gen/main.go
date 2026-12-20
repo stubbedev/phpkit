@@ -8,8 +8,10 @@ import (
 	"os"
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -25,6 +27,8 @@ const (
 		"that carry types.\n"
 	noticeSource  = "\n%s %s (%s): %s\n\n%s"
 	listSeparator = string(rune(token.CharComma)) + space
+	blockOpen     = space + string(rune(token.CharLeftBrace))
+	blockClose    = string(rune(token.CharRightBrace)) + token.TextNewline
 )
 
 func main() {
@@ -88,12 +92,41 @@ func (r *reducer) concat(l loaded) (string, error) {
 		if err != nil {
 			return token.TextNone, err
 		}
+		if part.stubs, err = bracedNamespaces(part.stubs); err != nil {
+			return token.TextNone, err
+		}
 		if i > 0 {
 			part.stubs = strings.TrimPrefix(part.stubs, token.TextOpenTag)
 		}
 		b.WriteString(part.stubs)
 	}
 	return b.String(), nil
+}
+
+func bracedNamespaces(src string) (string, error) {
+	var b strings.Builder
+	err := parser.Inspect(src, target, func(tree *ast.File) {
+		b.Grow(len(src))
+		at, open := uint32(0), false
+		for _, s := range tree.Program().Stmts().All() {
+			ns, ok := ast.As[ast.Namespace](s)
+			if !ok || ns.Braced() {
+				continue
+			}
+			b.WriteString(src[at:ns.Span().Start])
+			if open {
+				b.WriteString(blockClose)
+			}
+			b.WriteString(src[ns.Span().Start:ns.Name().Span().End])
+			b.WriteString(blockOpen)
+			at, open = ns.Span().End, true
+		}
+		b.WriteString(src[at:])
+		if open {
+			b.WriteString(blockClose)
+		}
+	})
+	return b.String(), err
 }
 
 func notice(archives []loaded) []byte {

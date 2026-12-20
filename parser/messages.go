@@ -1,5 +1,7 @@
 package parser
 
+import "github.com/stubbedev/phpkit/token"
+
 const (
 	internalErrorPrefix = "internal parser error: "
 	msgInternalError    = internalErrorPrefix + "%v"
@@ -36,6 +38,25 @@ const (
 	msgNonAssociative           = "this operator is non-associative"
 	msgReferenceDestructuring   = "a destructuring assignment can't take a reference"
 	msgRealCastRemoved          = "the (real) cast has been removed, use (float) instead"
+	msgPipeArrowFunction        = "arrow functions on the right hand side of " + token.TextPipe + " must be parenthesized"
+	msgReservedClassName        = "cannot use %s as %s name as it is reserved"
+	msgEmptyArrayElement        = "cannot use empty array elements in arrays"
+	msgNamespacesMixed          = "cannot mix bracketed namespace declarations with unbracketed namespace declarations"
+	msgNamespacesNested         = "namespace declarations cannot be nested"
+	msgNamespaceNotFirst        = "namespace declaration statement has to be the very first statement or after any declare call in the script"
+	msgCodeOutsideNamespace     = "no code may exist outside of namespace {}"
+	msgAttributesOnConstList    = "cannot apply attributes to multiple constants at once"
+	msgTryWithoutCatch          = "cannot use try without catch or finally"
+	msgUnknownHook              = "unknown hook %s, expected %s or %s"
+	msgGetHookParams            = token.TextHookGet + " hook must not have a parameter list"
+	msgEmptyHookList            = "property hook list must not be empty"
+	msgVariadicDefault          = "variadic parameter cannot have a default value"
+	msgVoidParam                = token.TextVoid + " cannot be used as a parameter type"
+	msgStaticMagicMethod        = "method %s() cannot be static"
+	roleClass                   = "a class"
+	roleInterface               = "an interface"
+	roleTrait                   = "a trait"
+	roleEnum                    = "an enum"
 	targetClass                 = "class"
 	targetMethod                = "method"
 	targetProperty              = "property"

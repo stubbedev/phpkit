@@ -27,3 +27,14 @@ func kindNamed(tb testing.TB, name string) ast.Kind {
 	tb.Fatalf(errNoKindNamed, name)
 	return ast.KindInvalid
 }
+
+func firstOfKind(file *ast.File, kind ast.Kind) ast.Node {
+	var found ast.Node
+	ast.Walk(file.Program(), func(n ast.Node) bool {
+		if found.IsNil() && n.Kind() == kind {
+			found = n
+		}
+		return found.IsNil()
+	})
+	return found
+}

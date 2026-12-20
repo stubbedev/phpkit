@@ -1,10 +1,10 @@
-<p>inline</p>
 <?php
 namespace App\Models {
     use Foo\Bar as Baz, Qux;
     use Lib\{One, Two as Three};
-    use function Lib\helper;
-    #[Marker] const LIMIT = 10, OTHER = LIMIT * 2;
+    use function Lib\assist;
+    #[Marker] const LIMIT = 10;
+    const OTHER = LIMIT * 2, THIRD = 3;
     declare(ticks=1) { $ticks = 1; }
 
     #[Entity(table: 'users')]
@@ -19,7 +19,8 @@ namespace App\Models {
         #[Column] public private(set) ?int $id = null, $other;
         public string $name { get => strtoupper($this->name); set(string $value) { $this->name = $value; } }
         abstract protected function rules(): array;
-        #[Pure] public static function &make(#[Sensitive] public readonly int|string &...$args): static|null
+        public function __construct(#[Sensitive] public readonly int|string $key) {}
+        #[Pure] public static function &make(#[Sensitive] int|string &...$args): static|null
         {
             static $cache = [], $hits;
             global $config;
@@ -34,6 +35,9 @@ namespace App\Models {
 }
 
 namespace {
+    ?>
+<p>inline</p>
+<?php
     if ($a) { echo 1, 2; } elseif ($b) { echo 3; } else { echo 4; }
     while ($i < 10) { $i++; continue 1; }
     do { --$i; } while ($i > 0);
@@ -52,8 +56,8 @@ namespace {
     [$p, [$q]] = list('a' => $s) = $pair;
     $x = isset($a, $b) && empty($c) || !$d instanceof E;
     $y = (int) -$z ** 2 + @f() - ~$w;
-    $t = $cond ? $yes : $no ?: $other ?? $default;
-    $o = $obj?->prop->method(named: 1, ...$more)::CONST;
+    $t = ($cond ? $yes : $no) ?: $other ?? $default;
+    $o = $obj?->prop->method(...$more, named: 1)::CONST;
     $s = Klass::$static . Klass::method() . Klass::{'dyn'}() . $obj->{$name}[] = 1;
     $n = new Foo(1) . new class(2) extends Bar { public $p; } . clone $obj . clone($obj, ['a' => 1]);
     $m = match ($v) { 1, 2 => 'low', default => 'high' };

@@ -106,7 +106,7 @@ func TestWalkReachesEveryNodeKind(t *testing.T) {
 	if visited != 1 {
 		t.Errorf(errWalkNotStopped, visited)
 	}
-	if text := good.Program().Stmts().At(0).Span().Text(string(src)); text != inlineHTML {
+	if text := firstOfKind(good, ast.KindInlineHTML).Span().Text(string(src)); text != inlineHTML {
 		t.Errorf(errSpanText, text)
 	}
 }

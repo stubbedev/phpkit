@@ -8,3 +8,4 @@
 "<?php namespace\\foo(); Foo \\ Bar::x(); \\ /* c */ Foo::x();" 7.4 7.4
 "<?php namespace Foo \\ Bar;" 7.4 7.4
 "<?php /* never closed" 7.4 7.4
+"<?php interface I { static function __construct(); }" 7.4 7.4

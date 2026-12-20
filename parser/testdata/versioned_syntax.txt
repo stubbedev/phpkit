@@ -49,3 +49,10 @@
 "<?php class C { public public $a; }" never
 "<?php abstract final class C {}" never
 "<?php class C { var static $a; }" never
+"<?php [$a, , $b] = $c; list($a, , $b) = $c; [[, $a], [$b, , ]] = $c; ['k' => [, $a]] = $c; foreach ($x as [, $a]) {} foreach ($x as $k => list(, $v)) {} f([$a, , $b] = $c);" 7.4
+"<?php $x |> (fn($a) => $a) |> function ($b) { return $b; };" 8.5
+"<?php declare(strict_types=1); ; namespace A; echo 1; namespace B;" 7.4
+"<?php declare(ticks=1); namespace A { }; namespace { } ?>\n<?php namespace B { } __halt_compiler(); x" 7.4
+"<?php try { } finally { }" 7.4
+"<?php class C { public $a { GET => 1; set { } } }" 8.4
+"<?php class A extends B\\self implements \\C\\parent { static function __constructs() {} function __construct(...$a) {} }" 7.4

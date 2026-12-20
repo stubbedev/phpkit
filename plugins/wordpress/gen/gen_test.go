@@ -15,6 +15,8 @@ const (
 	overlayGolden   = "overlay.txt"
 	globalsGolden   = "globals.txt"
 	constantsGolden = "constants.txt"
+	unbracedInput   = "unbraced.php"
+	bracedGolden    = "braced.txt"
 )
 
 func read(t *testing.T, name string) string {
@@ -48,4 +50,12 @@ func TestConstants(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(t, constantsGolden, out)
+}
+
+func TestBracedNamespacesCompile(t *testing.T) {
+	out, err := bracedNamespaces(read(t, unbracedInput))
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(t, bracedGolden, out)
 }

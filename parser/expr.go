@@ -198,6 +198,9 @@ func (p *parser) operators(lhs ast.Expr, min int, start uint32) ast.Expr {
 				next = bp
 			}
 			rhs := p.exprBP(next)
+			if k == token.Pipe && rhs.Kind() == ast.KindArrowFunction && !rhs.Parenthesized() {
+				p.errorAt(rhs.Span(), msgPipeArrowFunction)
+			}
 			lhs = p.b.AddBinary(ast.BinaryData{Span: p.span(start), Op: k, Left: lhs, Right: rhs}).Expr()
 			if as == nonassoc {
 				if nbp, _, ok := infix(p.peek(), p.version); ok && nbp == bp {
@@ -772,7 +775,10 @@ func (p *parser) exprList(end token.Kind) ast.Nodes[ast.Expr] {
 }
 
 func (p *parser) array(short bool) ast.Expr {
-	start := p.start()
+	start, holes, target := p.start(), len(p.holes), noTarget
+	if short {
+		target = p.destructuringTarget()
+	}
 	end := token.RightBracket
 	if !short {
 		p.next()
@@ -781,14 +787,45 @@ func (p *parser) array(short bool) ast.Expr {
 	p.next()
 	items := p.arrayItems(end)
 	unclosed := !p.close(end)
+	p.settleHoles(holes, target)
 	return p.b.AddArray(ast.ArrayData{Short: short, Unclosed: unclosed, Items: items, Span: p.span(start)}).Expr()
 }
 
+type destructuring uint8
+
+const (
+	noTarget destructuring = iota
+	assignmentTarget
+	listItemTarget
+)
+
+func (p *parser) destructuringTarget() destructuring {
+	if p.pos == p.listItemAt {
+		return listItemTarget
+	}
+	return assignmentTarget
+}
+
+func (p *parser) settleHoles(from int, target destructuring) {
+	if len(p.holes) == from {
+		return
+	}
+	switch next := p.peek(); {
+	case target != noTarget && next == token.Equals:
+	case target == listItemTarget && (next == token.Comma || next == token.RightBracket || next == token.RightParen):
+		return
+	default:
+		p.errorAt(p.holes[from], msgEmptyArrayElement)
+	}
+	p.holes = p.holes[:from]
+}
+
 func (p *parser) list() ast.Expr {
-	start := p.start()
+	start, holes := p.start(), len(p.holes)
 	p.next()
 	p.expect(token.LeftParen)
 	items := p.arrayItems(token.RightParen)
+	p.holes = p.holes[:holes]
 	p.forgetFrom(start)
 	items = p.b.DestructureItems(items)
 	p.expect(token.RightParen)
@@ -799,7 +836,8 @@ func (p *parser) arrayItems(end token.Kind) ast.Nodes[ast.ArrayItem] {
 	items := ast.StartNodes[ast.ArrayItem](p.b)
 	for p.peek() != end && p.peek() != eof {
 		if p.peek() == token.Comma {
-			p.next()
+			comma := p.next()
+			p.holes = append(p.holes, ast.Span{Start: comma.Start, End: comma.End})
 			items.Add(ast.ArrayItem{})
 			continue
 		}
@@ -830,6 +868,7 @@ func (p *parser) untracedArrayItem() ast.ArrayItem {
 		d.ByRef = true
 		d.Value = p.expr()
 	default:
+		p.listItemAt = p.pos
 		d.Value = p.expr()
 		if p.accept(token.DoubleArrow) {
 			d.Key = d.Value
@@ -837,6 +876,7 @@ func (p *parser) untracedArrayItem() ast.ArrayItem {
 				p.next()
 				d.ByRef = true
 			}
+			p.listItemAt = p.pos
 			d.Value = p.expr()
 		}
 	}

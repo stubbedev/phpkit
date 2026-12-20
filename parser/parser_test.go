@@ -34,6 +34,7 @@ const (
 	unterminatedStringCases  = "unterminated_strings.txt"
 	versionedSyntaxCases     = "versioned_syntax.txt"
 	removedSyntaxCases       = "removed_syntax.txt"
+	compileErrorCases        = "compile_errors.txt"
 	namesOn74Cases           = "names_on_74.txt"
 	nestedDestructuringCases = "nested_destructuring.txt"
 	parenthesizedCases       = "parenthesized.txt"
@@ -769,6 +770,17 @@ func TestVersionedSyntaxMatchesPHP(t *testing.T) {
 				t.Errorf(errVersionErrors, src, v, errs)
 			}
 		}
+	}
+}
+
+func TestCompileErrorsAreReportedWhereTheyAre(t *testing.T) {
+	for _, c := range casefile.Fixed(t, compileErrorCases, 3) {
+		src, text, message := c[0], c[1], c[2]
+		errs := mustParse(t, src, token.Latest).Errors
+		if len(errs) != 1 || errs[0].Text(src) != text || errs[0].Message != message {
+			t.Errorf(errSourceGot, src, errs)
+		}
+		checkTree(t, src, token.Latest)
 	}
 }
 

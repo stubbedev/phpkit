@@ -186,6 +186,12 @@ func (p *parser) param() ast.Param {
 	}
 	if p.accept(token.Equals) {
 		d.Default = p.expr()
+		if d.Variadic {
+			p.errorAt(d.Default.Span(), msgVariadicDefault)
+		}
+	}
+	if isVoid(p.src, d.Type) {
+		p.errorAt(d.Type.Span(), msgVoidParam)
 	}
 	if p.peek() == token.LeftBrace {
 		d.Hooks = p.hooks()
@@ -195,6 +201,11 @@ func (p *parser) param() ast.Param {
 		d.Doc = p.doc()
 	}
 	return p.b.AddParam(d)
+}
+
+func isVoid(src string, t ast.Type) bool {
+	named, ok := ast.As[ast.NamedType](t)
+	return ok && named.Name().Token() == token.Identifier && token.EqualFoldASCII(named.Span().Text(src), token.TextVoid)
 }
 
 func (p *parser) startsType() bool {
@@ -322,6 +333,7 @@ func (p *parser) classDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 	p.checkModifiers(d.Modifiers, onClass)
 	p.expect(token.Class)
 	d.Name = p.identifier()
+	p.reservedClassName(d.Name.Span(), roleClass)
 	p.classTail(&d)
 	d.Span = p.span(start)
 	return p.b.AddClassDecl(d).Stmt()
@@ -330,11 +342,51 @@ func (p *parser) classDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 func (p *parser) classTail(d *ast.ClassDeclData) {
 	if p.accept(token.Extends) {
 		d.Extends = p.name()
+		p.reservedName(d.Extends, roleClass)
 	}
 	if p.accept(token.Implements) {
-		d.Implements = p.names()
+		d.Implements = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
+	p.staticMagicMethods(d.Members)
+}
+
+func (p *parser) declaredNames(role string) ast.Nodes[ast.Name] {
+	names := p.names()
+	for _, n := range names.All() {
+		p.reservedName(n, role)
+	}
+	return names
+}
+
+func (p *parser) reservedName(n ast.Name, role string) {
+	if n.Token() == token.Identifier {
+		p.reservedClassName(n.Span(), role)
+	}
+}
+
+func (p *parser) reservedClassName(span ast.Span, role string) {
+	if text := span.Text(p.src); token.EqualFoldASCII(text, token.TextSelf) || token.EqualFoldASCII(text, token.TextParent) {
+		p.errorAt(span, fmt.Sprintf(msgReservedClassName, quoted(text), role))
+	}
+}
+
+func (p *parser) staticMagicMethods(members ast.Nodes[ast.Member]) {
+	for _, m := range members.All() {
+		method, ok := ast.As[ast.Method](m)
+		if !ok {
+			continue
+		}
+		name := method.Name().Span().Text(p.src)
+		if !token.EqualFoldASCII(name, token.TextConstructor) && !token.EqualFoldASCII(name, token.TextDestructor) && !token.EqualFoldASCII(name, token.TextCloneMethod) {
+			continue
+		}
+		for _, mod := range method.Modifiers().All() {
+			if mod.Token() == token.Static {
+				p.errorAt(mod.Span(), fmt.Sprintf(msgStaticMagicMethod, name))
+			}
+		}
+	}
 }
 
 func (p *parser) anonymousClass() ast.ClassDecl {
@@ -357,10 +409,14 @@ func (p *parser) anonymousClass() ast.ClassDecl {
 func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.InterfaceDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
+	p.reservedClassName(d.Name.Span(), roleInterface)
 	if p.accept(token.Extends) {
-		d.Extends = p.names()
+		d.Extends = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
+	if p.version >= token.PHP80 {
+		p.staticMagicMethods(d.Members)
+	}
 	d.Span = p.span(start)
 	return p.b.AddInterfaceDecl(d).Stmt()
 }
@@ -368,7 +424,9 @@ func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.A
 func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.TraitDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
+	p.reservedClassName(d.Name.Span(), roleTrait)
 	d.Members = p.members()
+	p.staticMagicMethods(d.Members)
 	d.Span = p.span(start)
 	return p.b.AddTraitDecl(d).Stmt()
 }
@@ -376,13 +434,15 @@ func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 func (p *parser) enumDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
 	d := ast.EnumDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
+	p.reservedClassName(d.Name.Span(), roleEnum)
 	if p.accept(token.Colon) {
 		d.BackingType = p.typeDecl()
 	}
 	if p.accept(token.Implements) {
-		d.Implements = p.names()
+		d.Implements = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
+	p.staticMagicMethods(d.Members)
 	d.Span = p.span(start)
 	return p.b.AddEnumDecl(d).Stmt()
 }
@@ -546,6 +606,9 @@ func (p *parser) hooks() ast.Nodes[ast.PropertyHook] {
 	}
 	list := hooks.Finish()
 	p.expect(token.RightBrace)
+	if list.Len() == 0 {
+		p.errorAt(p.span(start), msgEmptyHookList)
+	}
 	return list
 }
 
@@ -560,7 +623,14 @@ func (p *parser) hook() ast.PropertyHook {
 	}
 	d.Name = p.identifier()
 	if p.peek() == token.LeftParen {
+		paramsStart := p.start()
 		d.Params = p.params()
+		if p.isHook(d.Name, token.TextHookGet) {
+			p.errorAt(p.span(paramsStart), msgGetHookParams)
+		}
+	}
+	if !d.Name.IsNil() && !p.isHook(d.Name, token.TextHookGet) && !p.isHook(d.Name, token.TextHookSet) {
+		p.errorAt(d.Name.Span(), fmt.Sprintf(msgUnknownHook, quoted(d.Name.Span().Text(p.src)), quoted(token.TextHookGet), quoted(token.TextHookSet)))
 	}
 	switch {
 	case p.accept(token.DoubleArrow):
@@ -573,6 +643,10 @@ func (p *parser) hook() ast.PropertyHook {
 	}
 	d.Span = p.span(start)
 	return p.b.AddPropertyHook(d)
+}
+
+func (p *parser) isHook(name ast.Identifier, hook string) bool {
+	return token.EqualFoldASCII(name.Span().Text(p.src), hook)
 }
 
 func (p *parser) traitUse(start uint32, doc ast.Span) ast.Member {

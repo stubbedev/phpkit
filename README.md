@@ -175,6 +175,8 @@ ast.Walk(tree.Program(), func(n ast.Node) bool {
 - Broken code still has a tree: a syntax error is an entry in `File.Errors`
   and a `Bad*` node, and parsing carries on. `Parse` returns an error only
   when it cannot get memory.
+- Structural errors PHP's compiler reports, such as `try` without
+  `catch` or code outside `namespace {}`, are entries in `File.Errors` too.
 - `parser.Inspect(src, version, use)` lends a tree for one read without
   copying it, and closes it when `use` returns. Do not keep its nodes.
 - With the version unknown, `parser.GrammarsBetween(token.PHP74,

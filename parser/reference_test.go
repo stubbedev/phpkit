@@ -3,10 +3,12 @@ package parser
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -18,12 +20,19 @@ const (
     } catch (CompileError $e) {
         echo $path, "\t", $e->getLine(), ": ", str_replace("\n", " ", $e->getMessage()), "\n";
     }`
-	phpParsesClean     = "ok"
-	lineMessage        = "%d: %s"
-	carriageReturn     = string(rune(token.CharCarriageReturn))
-	mismatchShown      = 15
-	errMismatch        = "%s\n    PHP: %s\n    us:  %s"
-	errDisagreeWithPHP = "%d of %d sources disagree with PHP %s on syntax errors, first: \n%s"
+	lintScript = `    $file = tempnam(sys_get_temp_dir(), 'lint');
+    file_put_contents($file, $source);
+    $output = [];
+    exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file) . ' 2>&1', $output, $status);
+    unlink($file);
+    echo $path, "\t", $status === 0 ? "` + phpParsesClean + `" : "error", "\n";`
+	phpParsesClean      = "ok"
+	lineMessage         = "%d: %s"
+	carriageReturn      = string(rune(token.CharCarriageReturn))
+	mismatchShown       = 15
+	errMismatch         = "%s\n    PHP: %s\n    us:  %s"
+	errDisagreeWithPHP  = "%d of %d sources disagree with PHP %s on syntax errors, first: \n%s"
+	errCompileDisagrees = "%q: PHP %s says %s, the parser disagrees"
 )
 
 func lineOf(src string, offset uint32) int {
@@ -66,5 +75,20 @@ func TestParserAgreesWithPHPOnTheCorpus(t *testing.T) {
 			t.Parallel()
 			compareWithPHP(t, php, sources)
 		})
+	}
+}
+
+func TestCompileErrorsAgreeWithPHP(t *testing.T) {
+	sources := map[string]string{}
+	for i, c := range casefile.Fixed(t, compileErrorCases, 3) {
+		sources[programNamePrefix+strconv.Itoa(i)] = c[0]
+	}
+	for _, php := range phpref.Versions(t) {
+		for name, result := range php.Run(t, lintScript, sources) {
+			src := sources[name]
+			if (result == phpParsesClean) != (len(mustParse(t, src, php.Version).Errors) == 0) {
+				t.Errorf(errCompileDisagrees, src, php.Version, result)
+			}
+		}
 	}
 }

@@ -14,3 +14,5 @@
 "after a shebang" "#!/usr/bin/env php\n<?php\n$a = 1;\n$b = 2;\n" "#!/usr/bin/env php\n<?php\n$a = 1;\n$b = 3;\n"
 "edit the shebang" "#!/usr/bin/env php\n<?php\n$a = 1;\n" "#!/usr/bin/php\n<?php\n$a = 1;\n"
 "from empty" "" "<?php\n$a = 1;\n"
+"keep a hole in a read" "<?php\n[[$a, , $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m, $n, $o, $p]] + $x;\n" "<?php\n[[$a, , $b, $c, $d, $e, $f, $g, $h, $i, $j, $k, $l, $m, $n, $o, $p]] + $y;\n"
+"brace a namespace" "<?php\nnamespace A;\nclass B {}\n" "<?php\nnamespace A {}\nclass B {}\n"
