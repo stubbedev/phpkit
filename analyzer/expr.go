@@ -592,6 +592,8 @@ func (a *Analyzer) asNumber(t types.Type) types.Type {
 			return a.arena.IntLit(1), true
 		case types.KindBool:
 			return a.arena.IntRange(types.Range{Min: 0, Max: 1, HasMin: true, HasMax: true}), true
+		case types.KindArrayKey:
+			return a.arena.Int(), true
 		}
 		return types.Type{}, false
 	})
@@ -730,6 +732,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 		}
 	}
 	a.offsetRead(d, array, key)
+	a.arrayKey(array, key, d.Dim())
 	if array.IsNil() {
 		return types.Type{}
 	}

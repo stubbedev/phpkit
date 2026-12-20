@@ -38,6 +38,8 @@ const (
 	functionExplode             = "explode"
 	functionImplode             = "implode"
 	functionJoin                = "join"
+	functionSubstrReplace       = "substr_replace"
+	functionStrtr               = "strtr"
 	wordDelimiters              = " \t\r\n\f\v"
 )
 
@@ -45,7 +47,6 @@ const (
 	pregSplitNoEmpty       = 1
 	pregSplitOffsetCapture = 4
 	countCharsString       = 3
-	subjectArg             = 2
 	pregSplitFlagsArg      = 3
 	pregSplitSubjectArg    = 1
 	mbEncodingArg          = 1
@@ -54,10 +55,12 @@ const (
 type builtinReturn func(c Call) (types.Type, bool)
 
 var builtinReturns = map[string]builtinReturn{
-	functionStrReplace:          replaced,
-	functionStrIReplace:         replaced,
-	functionPregReplace:         replaced,
-	functionPregReplaceCallback: replaced,
+	functionStrReplace:          replacedAt(2),
+	functionStrIReplace:         replacedAt(2),
+	functionPregReplace:         replacedAt(2),
+	functionPregReplaceCallback: replacedAt(2),
+	functionSubstrReplace:       replacedAt(0),
+	functionStrtr:               replacedAt(0),
 	functionHrtime:              hrtime,
 	functionArraySearch:         arraySearch,
 	functionBase64Decode:        base64Decode,
@@ -121,7 +124,11 @@ func (c Call) intArg(i int) (int64, bool) {
 	return t.IntValue(), true
 }
 
-func replaced(c Call) (types.Type, bool) {
+func replacedAt(subjectArg int) builtinReturn {
+	return func(c Call) (types.Type, bool) { return replaced(c, subjectArg) }
+}
+
+func replaced(c Call, subjectArg int) (types.Type, bool) {
 	if subjectArg >= len(c.Args) {
 		return types.Type{}, false
 	}

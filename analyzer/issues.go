@@ -97,6 +97,8 @@ const (
 	InvalidPropertyDefault
 	UnresolvableTemplate
 	TemplateArgumentOutOfBound
+	InvalidArrayOffset
+	PossiblyInvalidArrayOffset
 	numCodes
 )
 
@@ -185,6 +187,8 @@ const (
 	codeInvalidPropertyDefault                 = "invalid-property-default"
 	codeUnresolvableTemplate                   = "unresolvable-template-type"
 	codeTemplateArgumentOutOfBound             = "template-argument-out-of-bound"
+	codeInvalidArrayOffset                     = "invalid-array-offset"
+	codePossiblyInvalidArrayOffset             = "possibly-invalid-array-offset"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -268,6 +272,8 @@ const (
 	psalmInvalidPropertyDefault                 = "InvalidPropertyAssignmentValue"
 	psalmUnresolvableTemplate                   = "InvalidTemplateParam"
 	psalmTemplateArgumentOutOfBound             = "InvalidTemplateParam"
+	psalmInvalidArrayOffset                     = "InvalidArrayOffset"
+	psalmPossiblyInvalidArrayOffset             = "PossiblyInvalidArrayOffset"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -350,6 +356,8 @@ const (
 	msgInvalidPropertyDefault        = "the default of property $%s of %s is %s, which %s does not accept"
 	msgUnresolvableTemplate          = "%s cannot infer its template type %s from the arguments"
 	msgTemplateArgumentOutOfBound    = "type %s in %s is not within the bound %s of template type %s of %s"
+	msgInvalidArrayOffset            = "array key %s has the invalid type %s"
+	msgPossiblyInvalidArrayOffset    = "array key %s might have the invalid type %s"
 )
 
 type shape uint8
@@ -459,6 +467,8 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidPropertyDefault:                 {codeInvalidPropertyDefault, psalmInvalidPropertyDefault, 3, shapeArgument, msgInvalidPropertyDefault},
 	UnresolvableTemplate:                   {codeUnresolvableTemplate, psalmUnresolvableTemplate, 5, shapeSubjectName, msgUnresolvableTemplate},
 	TemplateArgumentOutOfBound:             {codeTemplateArgumentOutOfBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentOutOfBound},
+	InvalidArrayOffset:                     {codeInvalidArrayOffset, psalmInvalidArrayOffset, 3, shapeNameType, msgInvalidArrayOffset},
+	PossiblyInvalidArrayOffset:             {codePossiblyInvalidArrayOffset, psalmPossiblyInvalidArrayOffset, 7, shapeNameType, msgPossiblyInvalidArrayOffset},
 }
 
 const (

@@ -564,3 +564,68 @@ func (a *Analyzer) shapesPresence(shapes, key types.Type) presence {
 	}
 	return out
 }
+
+var arrayKeyCodes = codes(InvalidArrayOffset, PossiblyInvalidArrayOffset)
+
+func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
+	if dim.IsNil() || isUnknown(array) || isUnknown(key) || !a.reports(arrayKeyCodes) {
+		return
+	}
+	arrays, others := 0, 0
+	for atom := range array.Atoms() {
+		switch {
+		case isArray(atom):
+			arrays++
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0:
+		default:
+			others++
+		}
+	}
+	if arrays == 0 {
+		return
+	}
+	valid, invalid := 0, 0
+	for atom := range a.expand(key).Atoms() {
+		switch {
+		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional:
+			return
+		case validArrayKey(atom):
+			valid++
+		default:
+			invalid++
+		}
+	}
+	switch {
+	case invalid == 0:
+	case valid == 0 && others == 0:
+		a.report(typed(InvalidArrayOffset, dim.Span(), dim.Span().Text(a.src.Text), key))
+	default:
+		a.report(typed(PossiblyInvalidArrayOffset, dim.Span(), dim.Span().Text(a.src.Text), key))
+	}
+}
+
+func validArrayKey(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindInt, types.KindIntLit, types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit,
+		types.KindArrayKey, types.KindBool, types.KindTrue, types.KindFalse, types.KindNull, types.KindNever:
+		return true
+	case types.KindTemplate:
+		return atom.Bound().IsNil() || atom.Bound().NumAtoms() > 0 && allAtoms(atom.Bound(), validArrayKey)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if validArrayKey(part) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func allAtoms(t types.Type, test func(types.Type) bool) bool {
+	for atom := range t.Atoms() {
+		if !test(atom) {
+			return false
+		}
+	}
+	return true
+}

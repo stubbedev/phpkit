@@ -49,3 +49,16 @@ class Defaults
     {
     }
 }
+
+/**
+ * @param array<string, int> $map
+ * @param string|array<string> $either
+ */
+function keys(array $map, float $ratio, $either, string $name, int $index): void
+{
+    echo $map[$ratio];
+    echo $map[$either];
+    echo $map[$name];
+    echo $map[$index + 1];
+    echo substr_replace($name, '-', 1) . strtr($name, 'a', 'b');
+}

@@ -118,6 +118,7 @@ const (
 	idPropertyDefaultValue        = "property.defaultValue"
 	idArgumentTemplateType        = "argument.templateType"
 	idGenericsNotSubtype          = "generics.notSubtype"
+	idOffsetInvalidOffset         = "offsetAccess.invalidOffset"
 )
 
 type identifier struct {
@@ -254,6 +255,7 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyDefaultValue, []Code{InvalidPropertyDefault}},
 	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
 	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound}},
+	{idOffsetInvalidOffset, []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}},
 }
 
 var identifierCodes = func() map[string]codeSet {

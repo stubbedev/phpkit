@@ -73,7 +73,9 @@ precision invalid-param-default 0.857
 precision invalid-property-default 0.000
 precision unresolvable-template-type 0.800
 precision template-argument-out-of-bound 0.900
-precision all 0.963
+precision invalid-array-offset 0.000
+precision possibly-invalid-array-offset 0.888
+precision all 0.964
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000
@@ -189,4 +191,5 @@ recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
 recall argument.templateType 0.222
 recall generics.notSubtype 0.818
+recall offsetAccess.invalidOffset 0.727
 recall all 0.867

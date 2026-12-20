@@ -77,6 +77,8 @@
 1 absent-coalesced-offset "operators.php" "$row['missing'] on the left side of ?? never exists"
 1 invalid-param-default "operators.php" "the default of $depth of App\\Operators\\Defaults::flatten is INF, which int does not accept"
 1 invalid-property-default "operators.php" "the default of property $environments of App\\Operators\\Defaults is array{}, which non-empty-array<int, string> does not accept"
+1 invalid-array-offset "operators.php" "array key $ratio has the invalid type float"
+1 possibly-invalid-array-offset "operators.php" "array key $either might have the invalid type string|array<string>"
 1 unknown-param-tag "paramtags.php" "@param references $bytes, which is not a parameter"
 1 unknown-param-tag "paramtags.php" "@param references $width, which is not a parameter"
 2 void-result-used "returns.php" "the result of write is used, but it returns void"

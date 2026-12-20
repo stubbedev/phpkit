@@ -78,6 +78,8 @@ operators.php:35:10 absent-coalesced-offset $row['missing'] on the left side of 
 operators.php:36:10 non-nullable-coalesce strtolower($text) on the left side of ?? is always set and never null
 operators.php:43:5 invalid-property-default the default of property $environments of App\Operators\Defaults is array{}, which non-empty-array<int, string> does not accept
 operators.php:48:29 invalid-param-default the default of $depth of App\Operators\Defaults::flatten is INF, which int does not accept
+operators.php:59:15 invalid-array-offset array key $ratio has the invalid type float
+operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type string|array<string>
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 returns.php:13:16 void-result-used the result of write is used, but it returns void
