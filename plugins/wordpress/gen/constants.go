@@ -60,7 +60,7 @@ func constantsSource(bootstrap, neon string) (string, error) {
 		table := symbols.Build(tree, bootstrap, resolved)
 		index.Set(bootstrapPath, table)
 		cb := codex.New(index, target)
-		scan := codex.Scan(tree, bootstrap, resolved, table)
+		scan := codex.Scan(bootstrapPath, tree, bootstrap, resolved, table)
 		cb.Set(bootstrapPath, scan)
 		arena := types.NewArena()
 		result := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)).

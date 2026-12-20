@@ -50,6 +50,7 @@ func scanBuiltins(v token.Version) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()
 	var mode lexer.Mode
+	s.path = builtins.Path
 	builtins.Inspect(v, func(t *ast.File, src string, resolved *names.Table) {
 		s.src, s.names, mode = src, resolved, t.Mode
 		ast.Walk(t.Program(), s.visit)

@@ -175,7 +175,7 @@ func scanInto(index *project.Index, cb *codex.Codebase, path, src string) (*code
 		resolved := names.Resolve(tree, src)
 		table := symbols.Build(tree, src, resolved)
 		index.Set(path, table)
-		f = codex.Scan(tree, src, resolved, table)
+		f = codex.Scan(path, tree, src, resolved, table)
 		cb.Set(path, f)
 	})
 	return f, err

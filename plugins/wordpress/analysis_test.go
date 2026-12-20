@@ -137,7 +137,7 @@ func TestStubsScanCleanly(t *testing.T) {
 				t.Errorf(errStubIssue, s.Path, e.Message, e.Span)
 			}
 			resolved := names.Resolve(tree, s.Source)
-			for issue := range codex.Scan(tree, s.Source, resolved, symbols.Build(tree, s.Source, resolved)).Issues() {
+			for issue := range codex.Scan(s.Path, tree, s.Source, resolved, symbols.Build(tree, s.Source, resolved)).Issues() {
 				t.Errorf(errStubIssue, s.Path, issue.Message(), issue.Span())
 			}
 		})

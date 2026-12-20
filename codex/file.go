@@ -199,6 +199,7 @@ type File struct {
 	records
 	arena   types.Arena
 	body    []byte
+	path    string
 	text    string
 	version token.Version
 	mode    lexer.Mode

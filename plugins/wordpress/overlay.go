@@ -42,7 +42,7 @@ var overlays = sync.OnceValue(func() *overlay {
 	o := &overlay{functions: map[string]codex.Member{}, methods: map[string][]owned{}}
 	err := parser.Inspect(src, builtins.Syntax, func(tree *ast.File) {
 		resolved := names.Resolve(tree, src)
-		f := codex.Scan(tree, src, resolved, symbols.Build(tree, src, resolved))
+		f := codex.Scan(stubfile.Overlay, tree, src, resolved, symbols.Build(tree, src, resolved))
 		for fn := range f.Functions() {
 			o.functions[token.ToLowerASCII(fn.Name())] = fn
 			o.add(token.TextNone, fn)

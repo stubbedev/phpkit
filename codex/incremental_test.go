@@ -55,7 +55,7 @@ func (w workspace) set(tb testing.TB, path, src string, declared map[string]bool
 		declared[a.Name()] = true
 	}
 	w.index.Set(path, table)
-	return w.cb.Set(path, codex.Scan(tree, src, resolved, table))
+	return w.cb.Set(path, codex.Scan(path, tree, src, resolved, table))
 }
 
 func (w workspace) remove(path string) []string {

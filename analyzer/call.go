@@ -925,10 +925,8 @@ func (a *Analyzer) className(name ast.Name) (string, bool) {
 }
 
 func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
-	if !n.Anonymous().IsNil() {
-		a.throwsAnything()
-		a.args(n.Args(), s)
-		return types.Type{}
+	if anonymous := n.Anonymous(); !anonymous.IsNil() {
+		return a.newAnonymous(n, anonymous, s)
 	}
 	ref, k, ok := a.class(n.Class(), s)
 	if !ok {
@@ -942,24 +940,49 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	a.instantiable(k, ref.Late, n.Span())
 	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
+	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
+		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
+	}
+	return a.construct(n, k, ref.Late, s)
+}
+
+func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) types.Type {
+	k, ok := a.declaredClass(anonymous.Span())
+	if !ok {
+		a.throwsAnything()
+		a.args(anonymous.Args(), s)
+		return types.Type{}
+	}
+	if !slices.ContainsFunc(a.anonymous, func(c ast.ClassDecl) bool { return c.ID() == anonymous.ID() }) {
+		a.anonymous = append(a.anonymous, anonymous)
+	}
+	return a.construct(n, k, types.Exact, s)
+}
+
+func constructorArgs(n ast.New) ast.ArgList {
+	if anonymous := n.Anonymous(); !anonymous.IsNil() {
+		return anonymous.Args()
+	}
+	return n.Args()
+}
+
+func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope) types.Type {
+	ctor, hasCtor := k.Method(token.TextConstructor)
 	switch {
-	case ref.Late != types.Exact:
+	case late != types.Exact:
 		a.throwsAnything()
 	case hasCtor:
 		a.constructorThrows(n, k, ctor.Member())
 	}
-	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
-		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
-	}
-	object := a.arena.Named(k.Name(), ref.Late)
-	args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
+	object := a.arena.Named(k.Name(), late)
+	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
 	defer a.dropArguments(args)
 	var binds []bound
 	if hasCtor {
 		a.methodAccess(k, ctor, n.Span())
 		a.memberUsed(k, ctor, n.Span())
 		params := a.lookupParams(k, ctor)
-		if ref.Late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
+		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
@@ -979,7 +1002,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		}
 		a.typeBuf = append(a.typeBuf, value)
 	}
-	return a.arena.Named(k.Name(), ref.Late, a.typeBuf[mark:]...)
+	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCtor bool) bool {

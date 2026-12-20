@@ -99,7 +99,7 @@ func main() {
 		resolved := names.Resolve(tree, src)
 		table := symbols.Build(tree, src, resolved)
 		index.Set(path, table)
-		scan := codex.Scan(tree, src, resolved, table)
+		scan := codex.Scan(path, tree, src, resolved, table)
 		cb.Set(path, scan)
 		inputs[path] = analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}
 	}
@@ -409,7 +409,10 @@ fmt.Println(maybeID, users, checker.Contains(maybeID, t.IntLit(5)))
 
 `codex.Scan` reads a file's classes, members and functions with native and
 doc types; `codex.New` makes a codebase over the index that follows
-inheritance, traits and templates.
+inheritance, traits and templates. An anonymous class is recorded under the
+name `class@anonymous<path>:<offset>`, built from the path given to `Scan` and
+the byte offset of its declaration, so `Scan` must get the same path as
+`Codebase.Set`.
 
 ```go
 dst := types.NewArena()
@@ -430,7 +433,7 @@ When a file changes, update the index first, then the codebase:
 
 ```go
 index.Set(path, table)
-for _, class := range cb.Set(path, codex.Scan(tree, src, resolved, table)) {
+for _, class := range cb.Set(path, codex.Scan(path, tree, src, resolved, table)) {
 	fmt.Println("reanalyze users of", class)
 }
 index.Remove(deleted)

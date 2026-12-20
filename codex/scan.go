@@ -3,6 +3,7 @@ package codex
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -30,6 +31,7 @@ type scope struct {
 }
 
 type scanner struct {
+	path     string
 	src      string
 	names    *names.Table
 	arena    *types.Arena
@@ -53,10 +55,35 @@ var scanners = sync.Pool{New: func() any {
 	return s
 }}
 
-func Scan(tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
+const (
+	anonymousPrefix    = "class@anonymous"
+	anonymousSeparator = string(token.CharColon)
+)
+
+func anonymousName(path string, start uint32) string {
+	return anonymousPrefix + path + anonymousSeparator + strconv.FormatUint(uint64(start), 10)
+}
+
+func anonymousAt(name string) (string, uint32, bool) {
+	rest, ok := strings.CutPrefix(name, anonymousPrefix)
+	if !ok {
+		return token.TextNone, 0, false
+	}
+	path, offset, ok := strings.CutLast(rest, anonymousSeparator)
+	if !ok {
+		return token.TextNone, 0, false
+	}
+	start, err := strconv.ParseUint(offset, 10, 32)
+	if err != nil {
+		return token.TextNone, 0, false
+	}
+	return path, uint32(start), true
+}
+
+func Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()
-	s.src, s.names, s.table = src, resolved, table
+	s.path, s.src, s.names, s.table = path, src, resolved, table
 	for i := range table.NumConstants() {
 		s.defines = append(s.defines, i)
 	}
@@ -71,13 +98,13 @@ func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
 	l := layoutOf(&s.f, len(s.text), s.arena)
 	body := packed.Block(l.size())
 	pack(&s.f, s.text, s.arena, body)
-	return unpack(l, body, version, mode)
+	return unpack(l, body, s.path, version, mode)
 }
 
 func (s *scanner) release() {
 	s.interned.Reset()
 	s.arena.Reset()
-	s.src, s.names, s.table, s.defines, s.next = token.TextNone, nil, nil, s.defines[:0], 0
+	s.path, s.src, s.names, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, s.defines[:0], 0
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], asserts: s.f.asserts[:0],
@@ -97,11 +124,16 @@ func (s *scanner) clearScope() {
 func (s *scanner) node(n ast.Node) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok {
 		if !decl.Name.IsNil() {
-			s.class(decl)
+			s.class(decl, names.NameOf(s.names, decl.Name, s.src), decl.Name.Span())
 		}
 		return true
 	}
 	switch n.Kind() {
+	case ast.KindNew:
+		if c := ast.Narrow[ast.New](n).Anonymous(); !c.IsNil() {
+			decl, _ := symbols.ClassDeclOf(c.Node())
+			s.class(decl, anonymousName(s.path, decl.Span.Start), ast.Span{Start: decl.Span.Start, End: decl.Span.Start})
+		}
 	case ast.KindFunctionDecl:
 		s.function(ast.Narrow[ast.FunctionDecl](n))
 	case ast.KindConst:
@@ -135,9 +167,8 @@ func (s *scanner) nameList(ns ast.Nodes[ast.Name]) list {
 	return s.since(first, len(s.f.names))
 }
 
-func (s *scanner) class(d symbols.ClassDecl) {
-	name := names.NameOf(s.names, d.Name, s.src)
-	r := classRecord{kind: d.Kind, name: s.intern(name), span: d.Span, nameSpan: d.Name.Span()}
+func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
+	r := classRecord{kind: d.Kind, name: s.intern(name), span: d.Span, nameSpan: nameSpan}
 	_, _, r.flags = symbols.Modifiers(d.Modifiers)
 	s.clearScope()
 	s.scope.self = name

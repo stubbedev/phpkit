@@ -47,6 +47,7 @@ type Analyzer struct {
 	closureThis   types.Type
 	closureParams []types.Type
 	declaring     codex.Class
+	anonymous     []ast.ClassDecl
 	callScope     *scope
 	receiverOut   types.Type
 	chained       bool
@@ -130,6 +131,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 
 func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
+	a.anonymous = a.anonymous[:0]
 	clear(a.expanded)
 	clear(a.asserting)
 	a.hooks.noted = a.hooks.noted[:0]
@@ -146,6 +148,12 @@ func (a *Analyzer) run(in Input) {
 	top.set(argc, a.arena.IntRange(types.Range{Min: 1, HasMin: true}))
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
+	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
+		c := a.anonymous[n-1].Node()
+		a.anonymous = a.anonymous[:n-1]
+		decl, _ := symbols.ClassDeclOf(c)
+		a.classDecl(c, decl)
+	}
 	if a.enabled.has(UnusedPragma) {
 		for _, p := range a.pragmas.unused() {
 			a.issues = append(a.issues, Issue{Code: UnusedPragma, Severity: a.severities[UnusedPragma], Span: p.span, name: p.span.Text(in.Src)})

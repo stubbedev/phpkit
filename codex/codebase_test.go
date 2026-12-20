@@ -2,6 +2,7 @@ package codex_test
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -90,6 +91,29 @@ func TestCodebase(t *testing.T) {
 }
 
 const errNoClass = "class %s is not in the codebase"
+
+const (
+	anonymousSource = "testdata/scan/anonymous.php"
+	anonymousGolden = "testdata/anonymous.txt"
+)
+
+func TestAnonymousClasses(t *testing.T) {
+	src, err := os.ReadFile(anonymousSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := codextest.NewBuilder(t, nil, token.Latest)
+	f := b.Add(anonymousSource, string(src))
+	var lines []string
+	for c := range f.Scan.Classes() {
+		k, ok := b.Codebase.Class(c.Name())
+		if !ok {
+			t.Fatalf(errNoClass, c.Name())
+		}
+		lines = append(lines, describeClass(k)...)
+	}
+	golden.Check(t, anonymousGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
+}
 
 const (
 	lookupGoroutines = 8

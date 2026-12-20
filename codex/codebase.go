@@ -203,8 +203,12 @@ func (c *Codebase) file(path string) (*File, bool) {
 	return s.file, ok
 }
 
+func startAt[R any](records []R, span func(*R) ast.Span, start uint32) int {
+	return sort.Search(len(records), func(i int) bool { return span(&records[i]).Start >= start })
+}
+
 func at[R any](records []R, span func(*R) ast.Span, want ast.Span) (int, bool) {
-	i := sort.Search(len(records), func(i int) bool { return span(&records[i]).Start >= want.Start })
+	i := startAt(records, span, want.Start)
 	return i, i < len(records) && span(&records[i]) == want
 }
 
@@ -215,6 +219,9 @@ func memberSpan(r *memberRecord) ast.Span     { return r.span }
 func constantSpan(r *constantRecord) ast.Span { return r.span }
 
 func (c *Codebase) decl(name string) (ClassLike, bool) {
+	if path, start, ok := anonymousAt(name); ok {
+		return c.anonymous(name, path, start)
+	}
 	d, ok := c.index.Class(name)
 	if !ok {
 		if c.supplying {
@@ -233,6 +240,15 @@ func (c *Codebase) decl(name string) (ClassLike, bool) {
 	return ClassLike{f, uint32(i)}, ok
 }
 
+func (c *Codebase) anonymous(name, path string, start uint32) (ClassLike, bool) {
+	f, ok := c.file(path)
+	if !ok {
+		return ClassLike{}, false
+	}
+	i := startAt(f.classes, classSpan, start)
+	return ClassLike{f, uint32(i)}, i < len(f.classes) && f.str(f.classes[i].name) == name
+}
+
 func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
 	src, ok := c.index.Supplied(path)
 	if !ok {
@@ -243,7 +259,7 @@ func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
 	if f, ok := c.supplied[key]; ok {
 		return f, true
 	}
-	f, err := scanSupplied(src, c.version)
+	f, err := scanSupplied(path, src, c.version)
 	if err != nil {
 		panic(fmt.Sprintf(errSupplied, name, path, err))
 	}
@@ -254,11 +270,11 @@ func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
 	return f, true
 }
 
-func scanSupplied(src string, version token.Version) (*File, error) {
+func scanSupplied(path, src string, version token.Version) (*File, error) {
 	var f *File
 	err := parser.Inspect(src, version, func(t *ast.File) {
 		resolved := names.Resolve(t, src)
-		f = Scan(t, src, resolved, symbols.Build(t, src, resolved))
+		f = Scan(path, t, src, resolved, symbols.Build(t, src, resolved))
 	})
 	return f, err
 }

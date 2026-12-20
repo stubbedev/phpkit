@@ -39,6 +39,7 @@ const (
 	inspectProject = "inspect"
 	inspectGolden  = "inspect.types.txt"
 	extProject     = "extensions"
+	anonProject    = "anonymous"
 	errMismatch    = "output differs from %s:\n got:\n%s\nwant:\n%s"
 	errUnknownCode = "unknown code %q in %s"
 	errFiltered    = "the baseline leaves %d issues, want %d"
@@ -88,6 +89,13 @@ func TestAnalyzer(t *testing.T) {
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
 		})
 	}
+}
+
+func TestAnonymousClasses(t *testing.T) {
+	b := codextest.NewBuilder(t, nil, token.Latest)
+	files := b.Read(codextest.Sources(t, filepath.Join(testdata, anonProject)), func(string) bool { return true })
+	a := analyzer.New(b.Codebase, analyzer.Configure(analyzer.DefaultLevel))
+	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
 }
 
 func TestLevels(t *testing.T) {

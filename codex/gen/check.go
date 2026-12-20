@@ -27,13 +27,13 @@ type drop struct {
 	reason string
 }
 
-func scan(src string) (*codex.File, []ast.Error, error) {
+func scan(path, src string) (*codex.File, []ast.Error, error) {
 	var f *codex.File
 	var syntax []ast.Error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		syntax = tree.Errors
 		resolved := names.Resolve(tree, src)
-		f = codex.Scan(tree, src, resolved, symbols.Build(tree, src, resolved))
+		f = codex.Scan(path, tree, src, resolved, symbols.Build(tree, src, resolved))
 	})
 	return f, syntax, err
 }
@@ -47,7 +47,7 @@ func validate(d *decl) (*codex.File, []drop, error) {
 		if p.dropLeftovers(d.key, &drops) {
 			continue
 		}
-		f, syntax, err := scan(src)
+		f, syntax, err := scan(d.group, src)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -28,7 +28,7 @@ func BenchmarkScanBuiltins(b *testing.B) {
 	b.SetBytes(int64(len(src)))
 	b.ReportAllocs()
 	for b.Loop() {
-		codex.Scan(tree, src, resolved, table)
+		codex.Scan(builtins.Path, tree, src, resolved, table)
 	}
 }
 

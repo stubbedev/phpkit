@@ -136,7 +136,7 @@ func passesCallback(e ast.Expr) bool {
 	case ast.KindStaticCall:
 		args = ast.Narrow[ast.StaticCall](e).Args()
 	case ast.KindNew:
-		args = ast.Narrow[ast.New](e).Args()
+		args = constructorArgs(ast.Narrow[ast.New](e))
 	default:
 		return false
 	}

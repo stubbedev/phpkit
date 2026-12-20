@@ -92,12 +92,12 @@ func shows(ts iter.Seq[types.Type]) string {
 	return strings.Join(out, listSep)
 }
 
-func scan(tb testing.TB, src string) *codex.File {
+func scan(tb testing.TB, path, src string) *codex.File {
 	tb.Helper()
 	tree, err := parser.Parse(src, token.Latest)
 	tree = treetest.Keep(tb, tree, err)
 	resolved := names.Resolve(tree, src)
-	return codex.Scan(tree, src, resolved, symbols.Build(tree, src, resolved))
+	return codex.Scan(path, tree, src, resolved, symbols.Build(tree, src, resolved))
 }
 
 type description []string
@@ -173,7 +173,7 @@ func TestScan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := strings.Join(describe(scan(t, string(src)), string(src)), token.TextNewline) + token.TextNewline
+		got := strings.Join(describe(scan(t, path, string(src)), string(src)), token.TextNewline) + token.TextNewline
 		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, got)
 	}
 }

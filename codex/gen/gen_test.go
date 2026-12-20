@@ -34,7 +34,7 @@ func TestGeneratedStubsParseAndScanCleanly(t *testing.T) {
 		for _, path := range paths {
 			t.Run(path, func(t *testing.T) {
 				src := decompress(t, path)
-				f, syntax, err := scan(src)
+				f, syntax, err := scan(path, src)
 				if err != nil {
 					t.Fatal(err)
 				}

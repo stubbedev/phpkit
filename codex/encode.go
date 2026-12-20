@@ -24,6 +24,7 @@ const (
 	errEncoding       = "writing a codex file of %d classes: %w"
 	errDecodingHeader = "reading a codex file header: %w"
 	errDecodingBody   = "reading %d bytes of a codex file: %w"
+	errDecodingPath   = "reading a codex file of %s scanned at another path: %w"
 )
 
 var (
@@ -67,6 +68,7 @@ type layout struct {
 type header struct {
 	cache.Header
 	layout
+	path uint64
 	body uint32
 	sum  uint32
 }
@@ -121,8 +123,8 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 	}
 }
 
-func unpack(l layout, body []byte, version token.Version, mode lexer.Mode) *File {
-	f := &File{body: body, version: version, mode: mode}
+func unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
+	f := &File{body: body, path: path, version: version, mode: mode}
 	rest := body
 	rest = packed.Cut(&f.classes, rest, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
@@ -148,6 +150,7 @@ func (f *File) Encode(w io.Writer, src string) error {
 	h := header{
 		Header: fileFormat.Header(cache.Source{Text: src, Version: f.version, Mode: f.mode}),
 		layout: layoutOf(&f.records, len(f.text), &f.arena),
+		path:   cache.SourceHash(f.path),
 		body:   cache.Checksum(f.body),
 	}
 	h.sum = h.checksum()
@@ -160,13 +163,16 @@ func (f *File) Encode(w io.Writer, src string) error {
 	return nil
 }
 
-func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*File, error) {
+func Decode(r io.Reader, path, src string, version token.Version, mode lexer.Mode) (*File, error) {
 	var h header
 	if err := cache.ReadFull(r, h.bytes()); err != nil {
 		return nil, fmt.Errorf(errDecodingHeader, err)
 	}
 	if err := h.Check(fileFormat, cache.Source{Text: src, Version: version, Mode: mode}, h.intact); err != nil {
 		return nil, err
+	}
+	if h.path != cache.SourceHash(path) {
+		return nil, fmt.Errorf(errDecodingPath, path, ErrStale)
 	}
 	body := packed.Block(h.size())
 	if err := cache.ReadFull(r, body); err != nil {
@@ -175,5 +181,5 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 	if cache.Checksum(body) != h.body {
 		return nil, cache.ErrBodyChecksum
 	}
-	return unpack(h.layout, body, version, mode), nil
+	return unpack(h.layout, body, path, version, mode), nil
 }

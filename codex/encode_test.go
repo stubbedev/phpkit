@@ -20,6 +20,7 @@ const (
 	sourceSuffix      = " "
 	scribble          = 'x'
 	caseOtherSource   = "other source"
+	caseOtherPath     = "other path"
 	caseOtherVersion  = "other version"
 	caseOtherMode     = "other mode"
 	caseFlippedByte   = "flipped byte"
@@ -59,8 +60,8 @@ func encode(tb testing.TB, f *codex.File, src string) []byte {
 
 func TestEncodeRoundTrips(t *testing.T) {
 	for path, src := range scanSources(t) {
-		f := scan(t, src)
-		decoded, err := codex.Decode(bytes.NewReader(encode(t, f, src)), src, token.Latest, lexer.ModeFile)
+		f := scan(t, path, src)
+		decoded, err := codex.Decode(bytes.NewReader(encode(t, f, src)), path, src, token.Latest, lexer.ModeFile)
 		if err != nil {
 			t.Fatalf(errPath, path, err)
 		}
@@ -76,25 +77,27 @@ func TestEncodeRoundTrips(t *testing.T) {
 
 func TestDecodeRejects(t *testing.T) {
 	for path, src := range scanSources(t) {
-		encoded := encode(t, scan(t, src), src)
+		encoded := encode(t, scan(t, path, src), src)
 		flipped := slices.Clone(encoded)
 		flipped[len(flipped)-1] ^= 1
 		for _, c := range []struct {
 			name    string
 			data    []byte
+			path    string
 			src     string
 			version token.Version
 			mode    lexer.Mode
 			want    error
 		}{
-			{caseOtherSource, encoded, src + sourceSuffix, token.Latest, lexer.ModeFile, codex.ErrStale},
-			{caseOtherVersion, encoded, src, token.PHP80, lexer.ModeFile, codex.ErrStale},
-			{caseOtherMode, encoded, src, token.Latest, lexer.ModeFile + 1, codex.ErrStale},
-			{caseFlippedByte, flipped, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
-			{caseTruncated, encoded[:len(encoded)-1], src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
-			{caseEmpty, nil, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseOtherSource, encoded, path, src + sourceSuffix, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherPath, encoded, path + sourceSuffix, src, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherVersion, encoded, path, src, token.PHP80, lexer.ModeFile, codex.ErrStale},
+			{caseOtherMode, encoded, path, src, token.Latest, lexer.ModeFile + 1, codex.ErrStale},
+			{caseFlippedByte, flipped, path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseTruncated, encoded[:len(encoded)-1], path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseEmpty, nil, path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 		} {
-			if _, err := codex.Decode(bytes.NewReader(c.data), c.src, c.version, c.mode); !errors.Is(err, c.want) {
+			if _, err := codex.Decode(bytes.NewReader(c.data), c.path, c.src, c.version, c.mode); !errors.Is(err, c.want) {
 				t.Errorf(errDecodeRejects, path+sourceSuffix+c.name, err, c.want)
 			}
 		}
@@ -104,11 +107,11 @@ func TestDecodeRejects(t *testing.T) {
 func TestScanKeepsNoPartOfTheSource(t *testing.T) {
 	for path, src := range scanSources(t) {
 		buf := []byte(src)
-		f := scan(t, unsafe.String(unsafe.SliceData(buf), len(buf)))
+		f := scan(t, path, unsafe.String(unsafe.SliceData(buf), len(buf)))
 		for i := range buf {
 			buf[i] = scribble
 		}
-		if got, want := describe(f, src), describe(scan(t, src), src); !slices.Equal(got, want) {
+		if got, want := describe(f, src), describe(scan(t, path, src), src); !slices.Equal(got, want) {
 			t.Errorf(errSourceChanged, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
 		}
 	}
