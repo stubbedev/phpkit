@@ -108,7 +108,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.373
+recall argument.type 0.382
 recall return.type 0.681
 recall method.nonObject 0.778
 recall staticMethod.nonObject 0.666
@@ -160,7 +160,7 @@ recall classConstant.protected 0.000
 recall staticMethod.nonStatic 0.000
 recall property.readOnlyAssignOutOfClass 0.000
 recall property.readOnlyAssignNotInConstructor 0.000
-recall assign.propertyType 0.546
+recall assign.propertyType 0.553
 recall new.abstract 0.000
 recall new.interface 0.000
 recall new.enum 0.000
@@ -170,7 +170,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.454
-recall offsetAccess.nonOffsetAccessible 0.074
+recall offsetAccess.nonOffsetAccessible 0.076
 recall binaryOp.invalid 0.000
 recall echo.nonString 0.000
 recall cast.string 0.090
@@ -200,7 +200,7 @@ recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.000
-recall foreach.nonIterable 0.619
+recall foreach.nonIterable 0.684
 recall callable.nonCallable 0.310
 recall throw.notThrowable 0.333
 recall unaryOp.invalid 0.111
@@ -239,4 +239,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.566
+recall all 0.568

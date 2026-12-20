@@ -96,9 +96,9 @@ recall InvalidScalarArgument 0.792
 recall NullArgument 0.000
 recall PossiblyInvalidArgument 0.330
 recall PossiblyNullArgument 0.633
-recall PossiblyFalseArgument 0.718
+recall PossiblyFalseArgument 0.724
 recall ArgumentTypeCoercion 0.452
-recall MixedArgument 0.238
+recall MixedArgument 0.246
 recall MixedArgumentTypeCoercion 0.212
 recall InvalidReturnStatement 0.664
 recall NullableReturnStatement 0.791
@@ -134,7 +134,7 @@ recall InaccessibleClassConstant 0.000
 recall NonStaticSelfCall 0.000
 recall InvalidStaticInvocation 0.000
 recall InvalidPropertyAssignmentValue 0.000
-recall PossiblyInvalidPropertyAssignmentValue 0.000
+recall PossiblyInvalidPropertyAssignmentValue 0.500
 recall PossiblyNullPropertyAssignmentValue 0.800
 recall PossiblyFalsePropertyAssignmentValue 0.888
 recall PropertyTypeCoercion 0.103
@@ -194,4 +194,4 @@ recall MixedFunctionCall 0.000
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.261
+recall all 0.263

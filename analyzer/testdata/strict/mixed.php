@@ -222,3 +222,18 @@ final class Mixing
         return count($seen);
     }
 }
+
+/** @param array<string> $row */
+function rowWidth(array $row): int
+{
+    return count($row);
+}
+
+function iteratedMixed(mixed $groups): int
+{
+    $width = 0;
+    foreach ($groups as $row) {
+        $width += rowWidth($row);
+    }
+    return $width;
+}

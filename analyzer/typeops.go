@@ -194,8 +194,13 @@ const (
 )
 
 func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
-	if isUnknown(t) {
+	switch {
+	case t.IsNil():
 		return types.Type{}, types.Type{}
+	case isUnknown(t) && t.Explicit():
+		return a.arena.ExplicitMixed(), a.arena.ExplicitMixed()
+	case isUnknown(t):
+		return a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
 	}
 	if iterable := a.filter(t, func(atom types.Type) bool { return a.iterable(atom) || isUnknown(atom) }); iterable.Kind() != types.KindNever {
 		t = iterable
