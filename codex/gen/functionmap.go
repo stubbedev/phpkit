@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/consteval"
 	"github.com/stubbedev/php-parser-go/internal/genfile"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/parser"
 	"github.com/stubbedev/php-parser-go/token"
@@ -18,6 +19,9 @@ const (
 	functionMapPrefix = "resources/functionMap"
 	functionMapBase   = functionMapPrefix + token.TextSourceExtension
 	functionMapDelta  = functionMapPrefix + "_php%sdelta" + token.TextSourceExtension
+	functionMetadata  = "resources/functionMetadata" + token.TextSourceExtension
+	metadataEffects   = "effects"
+	errMetadata       = "%s: entry %q is not an array of effects"
 	deltaNew          = "new"
 	deltaOld          = "old"
 	alternativeMarker = "'"
@@ -45,6 +49,7 @@ type mapParam struct {
 type mapEntry struct {
 	returns string
 	params  []mapParam
+	pure    bool
 }
 
 type functionMap map[string]mapEntry
@@ -85,12 +90,76 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		}
 		out[v] = maps.Clone(m)
 	}
+	pure, err := readPure(files)
+	if err != nil {
+		return nil, err
+	}
 	for _, m := range out {
 		for name := range overloaded {
 			delete(m, name)
 		}
+		for _, name := range pure {
+			e := m[name]
+			e.pure = true
+			m[name] = e
+		}
 	}
 	return &out, nil
+}
+
+func readPure(files genfile.Files) ([]string, error) {
+	src, ok := files[functionMetadata]
+	if !ok {
+		return nil, phpstan.Missing(functionMetadata)
+	}
+	var pure []string
+	var bad error
+	err := parser.Inspect(string(src), target, func(tree *ast.File) {
+		for s := range tree.Program().TopLevel() {
+			ret, ok := ast.As[ast.Return](s)
+			if !ok {
+				continue
+			}
+			entries, ok := ast.As[ast.Array](ret.Value())
+			if !ok {
+				bad = fmt.Errorf(errMapValue, functionMetadata)
+				return
+			}
+			for _, item := range entries.Items().All() {
+				key, ok := literalText(item.Key(), string(src))
+				spec, isArray := ast.As[ast.Array](item.Value())
+				if !ok || !isArray {
+					bad = fmt.Errorf(errMetadata, functionMetadata, item.Key().Span().Text(string(src)))
+					return
+				}
+				if effectless(spec, string(src)) {
+					pure = append(pure, strings.ToLower(key))
+				}
+			}
+		}
+	})
+	if err != nil {
+		return nil, parser.FileError(functionMetadata, err)
+	}
+	return pure, bad
+}
+
+func effectless(spec ast.Array, src string) bool {
+	if spec.Items().Len() != 1 {
+		return false
+	}
+	item := spec.Items().At(0)
+	name, ok := literalText(item.Key(), src)
+	effects, isArray := ast.As[ast.Array](item.Value())
+	return ok && name == metadataEffects && isArray && effects.Items().Len() == 0
+}
+
+func literalText(e ast.Expr, src string) (string, bool) {
+	lit, ok := ast.As[ast.Literal](e)
+	if !ok {
+		return token.TextNone, false
+	}
+	return lexer.Unquote(lit.Span().Text(src))
 }
 
 func evalFile(files genfile.Files, name string) (consteval.Value, error) {

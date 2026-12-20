@@ -29,7 +29,7 @@ const (
 	errSyntax          = "%s:%d: %s"
 )
 
-var tagRoles = [...]role{
+var tagRoles = map[phpdoc.TagKind]role{
 	phpdoc.TagParam: roleParam, phpdoc.TagParamOut: roleOut, phpdoc.TagReturn: roleReturn,
 	phpdoc.TagThrows: roleTail, phpdoc.TagAssert: roleTail, phpdoc.TagAssertIfTrue: roleTail, phpdoc.TagAssertIfFalse: roleTail,
 	phpdoc.TagSelfOut: roleTail, phpdoc.TagDeprecated: roleTail, phpdoc.TagInternal: roleTail, phpdoc.TagFinal: roleTail,

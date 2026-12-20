@@ -29,7 +29,7 @@ function array_filter public/public [] doc= origin=0 native=array doc-type=array
   param $array [] native=array doc-type=array<TKey, TValue> out=- default=-
   param $callback [optional] native=callable|null doc-type=callable(mixed, mixed): bool|null out=- default=null
   param $mode [optional] native=int doc-type=- out=- default=ARRAY_FILTER_USE_VALUE
-function explode public/public [] doc= origin=0 native=array doc-type=list<string> value=- self-out=- throws=
+function explode public/public [] doc=pure origin=0 native=array doc-type=list<string> value=- self-out=- throws=
   param $separator [] native=string doc-type=non-empty-string out=- default=-
   param $string [] native=string doc-type=- out=- default=-
   param $limit [optional] native=int doc-type=- out=- default=PHP_INT_MAX
@@ -43,7 +43,7 @@ function preg_match public/public [] doc= origin=0 native=false|int doc-type=fal
   param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{0: string, 1: int<-1, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{0: string|null, 1: int<-1, max>}> : array<string>))) default=null
   param $flags [optional] native=int doc-type=TFlags out=- default=0
   param $offset [optional] native=int doc-type=- out=- default=0
-function chr public/public [] doc= origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
+function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
   param $codepoint [] native=int doc-type=- out=- default=-
-function chr public/public [] doc= origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
+function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
   param $codepoint [] native=int doc-type=int<0, 255> out=- default=-

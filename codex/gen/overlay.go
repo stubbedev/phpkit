@@ -217,6 +217,9 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, head str
 	if !ok {
 		return c
 	}
+	if entry.pure {
+		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagPure.String()})
+	}
 	fmParams := make([]param, len(entry.params))
 	for i, p := range entry.params {
 		fmParams[i] = param{name: p.name, variadic: p.variadic}

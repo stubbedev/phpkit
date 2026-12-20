@@ -86,7 +86,12 @@ type decl struct {
 	other     *member
 }
 
-func (t *tag) String() string { return t.name + space + t.text }
+func (t *tag) String() string {
+	if t.text == token.TextNone {
+		return t.name
+	}
+	return t.name + space + t.text
+}
 
 type tagSpan struct {
 	start, end int
