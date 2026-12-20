@@ -36,6 +36,9 @@ class App\Filters
   method filter public declared-in=App\Filters type=static(App\Filters) params=()
   method sort public declared-in=App\Filters type=int params=()
 class App\User
+class App\Label
+  ancestor Stringable<>
+  method __toString public declared-in=App\Label type=string params=()
 class App\Magic
   ancestor App\Users<>
   ancestor App\Base<int, App\User>

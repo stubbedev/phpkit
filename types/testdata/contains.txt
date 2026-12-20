@@ -49,6 +49,20 @@ callable Closure yes
 "callable(mixed): string" "callable(int): string" no
 "callable(int): mixed" "callable(int): string" yes
 callable callable-string yes
+"callable(int=): void" "callable(int): void" no
+"callable(int=): void" "callable(int=): void" yes
+"callable(int...): void" "callable(int): void" no
+"callable(int...): void" "callable(int, int): void" no
+"callable(int...): void" "callable(int...): void" yes
+"callable(int, string=): mixed" "callable(int, string): int" no
+"callable(int, string=): mixed" "callable(int, string=, int=): int" yes
+"callable(int, string=): mixed" "callable(): int" yes
+"callable(int, string=): mixed" "callable(int...): int" no
+"callable(int): mixed" "callable(int, int): mixed" no
+"callable(): void" "callable(): int" no
+"callable(): void" "callable(): null" yes
+"callable(): void" "callable(): void" yes
+"callable(): void" "callable(): mixed" no
 non-empty-mixed 'a' yes
 non-empty-mixed 0 no
 non-empty-mixed 1 yes

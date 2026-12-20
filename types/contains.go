@@ -33,7 +33,7 @@ type assumption struct{ y, x Type }
 const scratchLimit = 1 << 12
 
 type wellKnown struct {
-	mixed, nonNull, null, yes, no, boolean, integer, float, str, numericStr, arrayKey, object, listKey, properties, falsy Type
+	mixed, nonNull, null, yes, no, boolean, integer, float, str, numericStr, arrayKey, object, listKey, properties, falsy, voidOrNull Type
 }
 
 func knownIn(s *Arena) wellKnown {
@@ -43,6 +43,7 @@ func knownIn(s *Arena) wellKnown {
 		object: s.Object(), listKey: s.listKey(),
 	}
 	k.properties = s.Array(k.str, k.mixed, MaybeEmpty)
+	k.voidOrNull = s.Union(s.Void(), k.null)
 	k.falsy = s.Union(k.null, k.no, s.IntLit(0), s.FloatLit(0), s.StringLit(token.TextNone), s.StringLit(falsyDigit), s.Shape(ShapeSpec{}))
 	return k
 }
@@ -643,34 +644,34 @@ func (c *Checker) inCallable(y, x Type) bool {
 }
 
 func (c *Checker) signatureIn(y, x Type) bool {
-	required := 0
-	for at := range x.Len() {
-		p := x.At(at)
-		if !p.Optional() && !p.Variadic() {
-			required++
-		}
+	n := x.Len()
+	if lastVariadic(x) {
+		n = max(n, y.Len())
 	}
-	if required > y.Len() && !lastVariadic(y) {
-		return false
-	}
-	for i := range max(y.Len(), required) {
-		want, ok := paramAt(y, i)
-		if !ok {
-			return false
-		}
-		got, ok := paramAt(x, i)
-		if !ok {
+	for i := range n {
+		got, _ := paramAt(x, i)
+		if i >= y.Len() {
+			if !optionalParam(got) {
+				return false
+			}
 			continue
 		}
-		if !c.contains(got.ParamType(), want.ParamType()) {
+		want := y.At(i)
+		if optionalParam(want) && !optionalParam(got) || !c.contains(got.ParamType(), want.ParamType()) {
 			return false
 		}
 	}
-	if ret := y.Return(); !ret.IsNil() && ret.Kind() != KindVoid {
+	switch ret := y.Return(); {
+	case ret.IsNil():
+		return true
+	case ret.Kind() == KindVoid:
+		return c.contains(c.known.voidOrNull, x.Return())
+	default:
 		return c.contains(ret, x.Return())
 	}
-	return true
 }
+
+func optionalParam(p Type) bool { return p.Optional() || p.Variadic() }
 
 func lastVariadic(callable Type) bool {
 	n := callable.Len()

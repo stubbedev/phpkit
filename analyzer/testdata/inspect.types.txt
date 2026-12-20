@@ -343,7 +343,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: false|string, $next: false|string, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: false|string, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: false|array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}, $host: false|string|null, $port: false|int<0, 65535>|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>, $doubled: array<string, int>
 121:12 $callback => callable(TValue): TReturn
 121:22 $value => TValue
-121:12 $callback($value) => mixed
+121:12 $callback($value) => TReturn
 121:5 scope $value: TValue, $callback: callable(TValue): TReturn
 126:14 0 => 0
 126:5 $count = 0 => 0

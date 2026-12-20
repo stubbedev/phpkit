@@ -466,7 +466,7 @@ func (c *Codebase) link(cl *class) {
 	for _, n := range cut(f.names, r.traits) {
 		c.inherit(cl, f.str(n))
 	}
-	for _, n := range implicitInterfaces(cl.decl) {
+	for _, n := range implicitInterfaces(cl.decl, c.version) {
 		c.inherit(cl, n)
 	}
 	inherited := int(r.interfaces.count)
@@ -510,14 +510,25 @@ func (cl *class) ownArena() *types.Arena {
 	return cl.arena
 }
 
-func implicitInterfaces(decl ClassLike) []string {
-	if decl.Kind() != symbols.Enum {
-		return nil
-	}
-	if decl.Backing().IsNil() {
+func implicitInterfaces(decl ClassLike, version token.Version) []string {
+	switch {
+	case decl.Kind() == symbols.Enum && decl.Backing().IsNil():
 		return []string{token.TextUnitEnum}
+	case decl.Kind() == symbols.Enum:
+		return []string{token.TextBackedEnum}
+	case version >= token.PHP80 && declaresMethod(decl, token.TextToString):
+		return []string{token.TextStringable}
 	}
-	return []string{token.TextBackedEnum}
+	return nil
+}
+
+func declaresMethod(decl ClassLike, name string) bool {
+	for m := range decl.Members() {
+		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
+			return true
+		}
+	}
+	return false
 }
 
 func (cl *class) addAncestor(p *class, args list) bool {

@@ -192,10 +192,11 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		}
 	}
 	declared = a.expand(declared)
+	given = a.expand(given)
 	if a.strict&StrictFloats == 0 {
-		declared = a.widenFloats(declared)
+		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
-	declared, given = a.looseCallables(declared), a.expand(given)
+	declared = a.looseCallables(declared)
 	if a.check.Contains(declared, given) {
 		return acceptsAll
 	}
@@ -216,7 +217,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			continue
 		}
 		switch {
-		case a.check.Contains(declared, atom) || callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
+		case a.check.Contains(declared, atom) || callables && a.callableName(atom) && a.nameFits(declared, atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
 			fits++
 		case a.opaquelyAccepted(declared, atom):
 			opaque++
@@ -283,13 +284,29 @@ func (a *Analyzer) lenient(t types.Type) types.Type {
 		case atom.Kind() == types.KindNamed && atom.Len() > 0:
 			return a.lenientArgs(atom)
 		case atom.Kind() == types.KindCallable:
-			return a.withElems(atom, func(params []types.Type) types.Type {
-				return a.arena.Callable(types.CallableSpec{
-					Form: atom.Form(), Pure: atom.Pure(), Signature: true, Params: params, Return: a.lenient(atom.Return()),
-				})
-			}), true
+			return a.arena.MapSignature(atom, sameType, a.lenientReturn), true
 		}
 		return types.Type{}, false
+	})
+}
+
+func (a *Analyzer) lenientReturn(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !plainArray(atom) {
+			return a.lenient(atom), true
+		}
+		size := types.MaybeEmpty
+		if atom.NonEmpty() {
+			size = types.NonEmptySize
+		}
+		never := a.arena.Never()
+		switch atom.Kind() {
+		case types.KindList:
+			return a.arena.List(never, size), true
+		case types.KindIterable:
+			return a.arena.Iterable(never, never), true
+		}
+		return a.arena.Array(never, never, size), true
 	})
 }
 
@@ -336,18 +353,18 @@ func (a *Analyzer) looseCallables(t types.Type) types.Type {
 		if atom.Kind() != types.KindCallable || !atom.HasSignature() {
 			return types.Type{}, false
 		}
-		params := make([]types.Type, atom.Len())
-		for i := range atom.Len() {
-			p := atom.At(i)
-			typ := p.ParamType()
-			if isUnknown(typ) {
-				typ = a.arena.Never()
-			}
-			params[i] = a.arena.Param(types.ParamSpec{Type: typ, Name: p.Name(), ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: p.Optional()})
-		}
-		return a.arena.Callable(types.CallableSpec{Form: atom.Form(), Pure: atom.Pure(), Signature: true, Params: params, Return: atom.Return()}), true
+		return a.arena.MapSignature(atom, a.neverIfUnknown, sameType), true
 	})
 }
+
+func (a *Analyzer) neverIfUnknown(t types.Type) types.Type {
+	if isUnknown(t) {
+		return a.arena.Never()
+	}
+	return t
+}
+
+func sameType(t types.Type) types.Type { return t }
 
 func unboundTemplate(t types.Type) bool { return isTemplate(t) && isUnknown(t.Bound()) }
 
@@ -387,10 +404,22 @@ func plainArray(t types.Type) bool {
 
 func (a *Analyzer) widenFloats(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() == types.KindFloat {
+		switch atom.Kind() {
+		case types.KindFloat:
 			return a.arena.Union(a.arena.Int(), atom), true
+		case types.KindCallable:
+			return a.arena.MapSignature(atom, a.widenParamFloats, a.widenFloats), true
 		}
 		return types.Type{}, false
+	})
+}
+
+func (a *Analyzer) widenParamFloats(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindCallable {
+			return types.Type{}, false
+		}
+		return a.arena.MapSignature(atom, a.widenFloats, a.widenParamFloats), true
 	})
 }
 
@@ -408,6 +437,21 @@ func (a *Analyzer) callableName(t types.Type) bool {
 		return a.callableArray(t)
 	}
 	return false
+}
+
+func (a *Analyzer) nameFits(declared, name types.Type) bool {
+	if name.Kind() != types.KindStringLit {
+		return true
+	}
+	fn, ok := a.cb.Function(name.Literal())
+	if !ok {
+		return true
+	}
+	returns := a.expand(fn.Type())
+	if a.cb.Builtin(fn.File()) {
+		returns = a.arena.Mixed(types.MixedAny)
+	}
+	return a.check.Contains(declared, a.lenient(a.callableFrom(types.AnyCallable, a.memberParams(fn), returns)))
 }
 
 const (

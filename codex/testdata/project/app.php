@@ -63,6 +63,14 @@ trait Filters
 
 class User {}
 
+class Label
+{
+    public function __toString(): string
+    {
+        return '';
+    }
+}
+
 /**
  * @property-read int $count
  * @method Users all()

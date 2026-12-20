@@ -53,7 +53,20 @@ type callee struct {
 	returns  types.Type
 	receiver types.Type
 	class    codex.Class
+	callable types.Type
 	extra    bool
+}
+
+func (c callee) owns(template types.Type) bool {
+	if c.callable.IsNil() {
+		return true
+	}
+	for own := range c.callable.Templates() {
+		if sameTemplate(own, template) {
+			return true
+		}
+	}
+	return false
 }
 
 type bound struct {
@@ -375,7 +388,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			a.infer(p.typ, a.expand(p.def), &binds)
 		}
 	}
-	binds = slices.DeleteFunc(binds, func(b bound) bool { return a.receiverBinds(c, b.template) })
+	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
 	var returns types.Type
 	if !c.returns.IsNil() {
 		returns = a.conditionals(c.returns, c, matched, binds)
@@ -727,7 +740,9 @@ func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 			}
 		}
 		a.contravariant = outer
-		a.infer(param.Return(), atom.Return(), binds)
+		if returned := atom.Return(); !isUnknown(returned) || returned.Explicit() {
+			a.infer(param.Return(), returned, binds)
+		}
 	}
 }
 
@@ -753,6 +768,9 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 			}
 			if v, ok := a.classArg(c, atom); ok {
 				return v, true
+			}
+			if !c.owns(atom) {
+				return atom, true
 			}
 			if bound := atom.Bound(); !bound.IsNil() {
 				return bound, true
@@ -968,7 +986,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		}
 		a.params = append(a.params, parameter{name: p.Name(), typ: p.ParamType(), def: p.ParamDefault(), flags: flags})
 	}
-	t, _ := a.invoke(callee{subject: who, params: a.params[mark:], returns: callable.Return()}, args, at)
+	t, _ := a.invoke(callee{subject: who, params: a.params[mark:], returns: callable.Return(), callable: callable}, args, at)
 	return t
 }
 
@@ -1614,6 +1632,10 @@ func (a *Analyzer) closureOf(callable types.Type) types.Type {
 }
 
 func (a *Analyzer) closureFrom(params []parameter, returns types.Type) types.Type {
+	return a.callableFrom(types.Closure, params, returns)
+}
+
+func (a *Analyzer) callableFrom(form types.CallableForm, params []parameter, returns types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, p := range params {
@@ -1622,7 +1644,7 @@ func (a *Analyzer) closureFrom(params []parameter, returns types.Type) types.Typ
 			Variadic: p.flags&symbols.Variadic != 0, Optional: p.flags&symbols.Optional != 0,
 		}))
 	}
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: a.typeBuf[mark:], Return: a.orMixed(a.unbound(a.branches(returns)))})
+	return a.arena.Callable(types.CallableSpec{Form: form, Signature: true, Params: a.typeBuf[mark:], Return: a.orMixed(a.unbound(a.branches(returns)))})
 }
 
 func (a *Analyzer) unbound(t types.Type) types.Type {
@@ -1890,7 +1912,7 @@ func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []p
 		a.typeBuf = callTemplates(p.typ, c.subject, a.typeBuf, mark)
 	}
 	for _, t := range a.typeBuf[mark:] {
-		if !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
+		if !c.owns(t) || !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
 			continue
 		}
 		a.report(Issue{Code: UnresolvableTemplate, Span: at, subject: c.subject, name: t.Name()})
