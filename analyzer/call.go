@@ -1564,7 +1564,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if object.NumAtoms() == 1 {
 		a.pureCalled(m.Expr(), d, args)
 	}
-	a.unusedResult(m.Expr(), d, args)
+	if a.pureOnEveryReceiver(m, object, name, args) {
+		a.unusedResult(m.Expr(), d, args)
+	}
 	if m.Args().RestPlaceholder() {
 		if !d.ok || d.class == (codex.Class{}) {
 			return a.firstClass()

@@ -310,6 +310,10 @@ typealiases.php:15:1 circular-type-alias type alias Itself has a circular defini
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Pong has a circular definition
 typealiases.php:15:1 circular-type-alias type alias UsesLoop has a circular definition
+unionpurity.php:24:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
+unionpurity.php:26:5 possibly-null-method-call method m() called on App\UnionPurity\A|null, which might be null
+unionpurity.php:27:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
+unionpurity.php:28:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
 unknown.php:7:5 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist

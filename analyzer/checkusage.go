@@ -78,6 +78,29 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
+func (a *Analyzer) pureOnEveryReceiver(m ast.MethodCall, object types.Type, name string, args []argument) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(object, a.typeBuf)
+	for _, atom := range a.typeBuf[mark:] {
+		if atom.Kind() == types.KindNull && (m.Nullsafe() || !a.enabled.has(PossiblyNullMethodCall)) {
+			continue
+		}
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			return false
+		}
+		look, ok := k.Method(name)
+		if !ok || !a.pureCall(look.Member(), args) {
+			return false
+		}
+	}
+	return true
+}
+
 const conditionallyPure = codex.PureUnlessCallableIsImpure | codex.PureUnlessParameterPassed
 
 func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {

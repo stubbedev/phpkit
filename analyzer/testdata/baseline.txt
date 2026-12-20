@@ -239,6 +239,8 @@
 1 circular-type-alias "typealiases.php" "type alias Ping has a circular definition"
 1 circular-type-alias "typealiases.php" "type alias Pong has a circular definition"
 1 circular-type-alias "typealiases.php" "type alias UsesLoop has a circular definition"
+1 possibly-null-method-call "unionpurity.php" "method m() called on App\\UnionPurity\\A|null, which might be null"
+3 unused-pure-result "unionpurity.php" "calling m on its own has no effect: it is pure and its result is not used"
 3 non-existent-class "unknown.php" "class Missing\\Parser does not exist"
 1 undefined-variable "unknowncallee.php" "variable $absent is not defined"
 1 undefined-variable "unknowncallee.php" "variable $undefined is not defined"
