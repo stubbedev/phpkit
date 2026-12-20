@@ -64,6 +64,7 @@
 1 possibly-invalid-argument "corpus.php" "argument $outOf of App\\Corpus\\Lottery::__construct expects int<1, max>|null, int|null given"
 1 invalid-return-statement "corpus.php" "App\\Corpus\\Plucked::pluck returns $this(App\\Corpus\\Plucked<TKey, TValue>), declared static(App\\Corpus\\Plucked<array-key, mixed>)"
 1 dead-catch "corpus.php" "Missing\\ParseException is caught, but the try block never throws it"
+2 dead-catch "createelement.php" "DOMException is caught, but the try block never throws it"
 1 invalid-docblock "docerrors.php" "phpdoc: expected \">\", found \"$items\""
 1 invalid-docblock "docerrors.php" "phpdoc: expected \">\", found the end of the tag"
 2 invalid-docblock "docerrors.php" "phpdoc: expected a type, found \"$count\""

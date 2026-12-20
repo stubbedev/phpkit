@@ -594,7 +594,7 @@ var builtinMemberThrows = map[signatureKey]builtinThrow{
 	{token.TextReflectionProp, token.TextConstructor}:    reflectionMemberThrows(token.TextReflectionFailure, instancePropertyNamed),
 	{token.TextReflectionFunc, token.TextConstructor}:    reflectionFunctionThrows,
 	{token.TextSimpleXMLElement, token.TextConstructor}:  thrownClass(token.TextException),
-	{token.TextDOMDocument, methodCreateElement}:         thrownClass(token.TextDOMException),
+	{token.TextDOMDocument, methodCreateElement}:         createElementThrows,
 	{token.TextDsMap, methodGet}:                         dsMapThrows,
 	{token.TextDsMap, methodRemove}:                      dsMapThrows,
 }
@@ -620,6 +620,27 @@ func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall) {
 
 func thrownClass(name string) builtinThrow {
 	return func(c thrownCall) types.Type { return c.class(name) }
+}
+
+func createElementThrows(c thrownCall) types.Type {
+	if len(c.args) > 0 && c.from.allOf(c.args[0].typ, func(atom types.Type) bool {
+		return atom.Kind() == types.KindStringLit && asciiXMLName(atom.Literal())
+	}) {
+		return types.Type{}
+	}
+	return c.class(token.TextDOMException)
+}
+
+func asciiXMLName(name string) bool {
+	if name == token.TextNone || isDigit(name[0]) || name[0] == token.CharMinus || name[0] == token.CharDot {
+		return false
+	}
+	for i := range len(name) {
+		if c := name[i]; !asciiLetter(c) && !isDigit(c) && c != token.CharUnderscore && c != token.CharMinus && c != token.CharDot {
+			return false
+		}
+	}
+	return true
 }
 
 func (c thrownCall) dateException(since string) types.Type {
