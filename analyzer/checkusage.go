@@ -78,6 +78,20 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
+func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument) {
+	e := n.Expr()
+	if e.ID() != a.flow.statement || !a.enabled.has(UnusedPureResult) || !sideEffectFree(n.Args().Node(), args) {
+		return
+	}
+	if ctor, ok := k.Method(token.TextConstructor); ok {
+		m := ctor.Member()
+		if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || declaresThrows(m) {
+			return
+		}
+	}
+	a.report(named(UnusedPureResult, e.Span(), k.Name()))
+}
+
 func (a *Analyzer) receiverMethods(object types.Type, name string) (nullable, resolved bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()

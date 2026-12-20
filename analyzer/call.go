@@ -1522,6 +1522,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		}
 		binds = a.constructorCalled(k, ctor, object, args, n.Span())
 	}
+	a.unusedConstruction(n, k, args)
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && codex.ClassKeyword(n.Class(), a.src.Text) {
 		return object
 	}

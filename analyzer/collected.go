@@ -157,15 +157,16 @@ func takesReference(m codex.Member) bool {
 }
 
 func possiblyPure(m codex.Member) bool {
-	if m.Doc()&(codex.Pure|codex.Impure) != 0 || m.NumAssertions() > 0 || takesReference(m) {
-		return false
-	}
+	return m.Doc()&(codex.Pure|codex.Impure) == 0 && m.NumAssertions() == 0 && !takesReference(m) && !declaresThrows(m)
+}
+
+func declaresThrows(m codex.Member) bool {
 	for t := range m.Throws() {
 		if t.Kind() != types.KindVoid {
-			return false
+			return true
 		}
 	}
-	return true
+	return false
 }
 
 func mayHaveSideEffects(m codex.Member) bool {

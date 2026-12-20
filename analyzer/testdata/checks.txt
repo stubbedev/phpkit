@@ -23,9 +23,14 @@ declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Ci
 declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Circle does not implement method draw()
 declarations.php:82:1 extend-final-class class Checks\Declarations\Point is final and cannot be extended
 declarations.php:88:5 abstract-instantiation class Checks\Declarations\Shape is abstract and cannot be instantiated
+declarations.php:88:5 unused-pure-result calling Checks\Declarations\Shape on its own has no effect: it is pure and its result is not used
 declarations.php:89:5 interface-instantiation Checks\Declarations\Drawable is an interface and cannot be instantiated
+declarations.php:89:5 unused-pure-result calling Checks\Declarations\Drawable on its own has no effect: it is pure and its result is not used
 declarations.php:90:5 enum-instantiation enum Checks\Declarations\Suit cannot be instantiated
+declarations.php:90:5 unused-pure-result calling Checks\Declarations\Suit on its own has no effect: it is pure and its result is not used
 declarations.php:91:5 enum-instantiation enum Checks\Declarations\Plain cannot be instantiated
+declarations.php:91:5 unused-pure-result calling Checks\Declarations\Plain on its own has no effect: it is pure and its result is not used
+declarations.php:92:5 unused-pure-result calling Checks\Declarations\Square on its own has no effect: it is pure and its result is not used
 declarations.php:99:1 mismatching-docblock-param-type @param of $value in Checks\Declarations\mismatch is int, which the native string does not allow
 declarations.php:99:1 mismatching-docblock-return-type @return of Checks\Declarations\mismatch is string, which the native int does not allow
 declarations.php:101:5 invalid-return-statement Checks\Declarations\mismatch returns 1, declared string
@@ -55,6 +60,7 @@ unknown.php:32:1 non-existent-class class Unknown\Missing\Connection does not ex
 unknown.php:32:1 non-existent-class class Unknown\Missing\Builder does not exist
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
+usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used
 usage.php:45:5 deprecated-usage Checks\Usage\Old::run is deprecated
 usage.php:46:10 deprecated-usage Checks\Usage\Old::count is deprecated
 usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
