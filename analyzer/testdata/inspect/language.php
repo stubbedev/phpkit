@@ -377,3 +377,15 @@ function sentClosure(string $text): void
     };
     preg_replace_callback('/a/', $callback, $text);
 }
+
+/** @param list<int> $values */
+function selfReferencing(array $values): void
+{
+    $walk = static function ($items, $prefix) use (&$walk): void {
+        foreach ($items as $item) {
+            $walk([], $prefix . $item);
+        }
+    };
+    $walk($values, 'p');
+    $walk = null;
+}

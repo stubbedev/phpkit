@@ -50,6 +50,7 @@ type Analyzer struct {
 	closureScope  codex.Class
 	closureParams []types.Type
 	branchTarget  ast.Expr
+	inferring     []closureSite
 	declaring     codex.Class
 	anonymous     []ast.ClassDecl
 	callScope     *scope

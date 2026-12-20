@@ -1985,6 +1985,33 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 378:45 $text => string
 378:5 preg_replace_callback('/a/', $callback, $text) => string|null
 378:5 scope $text: string, $callback: static-pure-closure(array<string> $matches): string
+385:18 $items => list<int>
+386:19 [] => array{}
+386:23 $prefix => string
+386:33 $item => int
+386:23 $prefix . $item => string
+386:13 scope $walk: , $items: list<int>, $prefix: string, $item: int
+385:35 scope $walk: , $items: list<int>, $prefix: string, $item: int
+385:9 scope $walk: , $items: list<int>, $prefix: string
+384:13 static function ($items, $prefix) use (&$walk): void {
+        foreach ($items as $item) {
+            $walk([], $prefix . $item);
+        }
+    } => static-closure(list<int> $items, string $prefix): void
+384:5 $walk = static function ($items, $prefix) use (&$walk): void {
+        foreach ($items as $item) {
+            $walk([], $prefix . $item);
+        }
+    } => static-closure(list<int> $items, string $prefix): void
+384:5 scope $values: list<int>
+389:5 $walk => static-closure(list<int> $items, string $prefix): void
+389:11 $values => list<int>
+389:20 'p' => 'p'
+389:5 $walk($values, 'p') => void
+389:5 scope $values: list<int>, $walk: static-closure(list<int> $items, string $prefix): void
+390:13 null => null
+390:5 $walk = null => null
+390:5 scope $values: list<int>, $walk: static-closure(list<int> $items, string $prefix): void
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

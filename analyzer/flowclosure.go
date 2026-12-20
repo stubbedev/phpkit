@@ -9,15 +9,19 @@ import (
 )
 
 type closureSite struct {
-	name     string
-	at       uint32
-	arity    int
-	calls    int
-	sends    int
-	assigns  int
-	escapes  bool
-	resolved bool
-	params   []types.Type
+	name      string
+	at        uint32
+	arity     int
+	calls     int
+	sends     int
+	assigns   int
+	escapes   bool
+	rebound   bool
+	recursive bool
+	resolved  bool
+	span      ast.Span
+	params    []types.Type
+	prev      []types.Type
 }
 
 type closureSites struct {
@@ -76,9 +80,7 @@ func (c *closureSites) visit(n ast.Node) bool {
 	case ast.KindVariable:
 		c.entry(ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n))).escapes = true
 	case ast.KindClosure:
-		for _, use := range ast.Narrow[ast.Closure](n).Uses().All() {
-			c.entry(ast.VariableName(c.a.src.Text, use.Var())).escapes = true
-		}
+		c.captured(ast.Narrow[ast.Closure](n), token.TextNone)
 		return false
 	case ast.KindFunctionDecl:
 		return false
@@ -91,15 +93,22 @@ func (c *closureSites) assign(as ast.Assign) bool {
 	if !ok {
 		return true
 	}
-	site := c.entry(ast.VariableName(c.a.src.Text, v))
-	site.assigns++
+	name := ast.VariableName(c.a.src.Text, v)
+	site := c.entry(name)
 	value := as.Value()
 	params, generator, ok := lambdaParams(value)
-	if as.Op() != token.Equals || as.ByRef() || !ok || generator {
+	plain := as.Op() == token.Equals && !as.ByRef()
+	if plain && !ok && site.assigns > 0 {
+		site.rebound = true
+		ast.Walk(value.Node(), c.visit)
+		return false
+	}
+	site.assigns++
+	if !plain || !ok || generator {
 		site.escapes = true
 		return true
 	}
-	site.at = value.Span().Start
+	site.at, site.span = value.Span().Start, value.Span()
 	for _, p := range params.All() {
 		if p.ByRef() || p.Variadic() {
 			site.escapes = true
@@ -108,8 +117,33 @@ func (c *closureSites) assign(as ast.Assign) bool {
 			site.arity = params.Len()
 		}
 	}
+	if closure, ok := ast.As[ast.Closure](value); ok {
+		site.recursive = c.captured(closure, name)
+		return false
+	}
 	ast.Walk(value.Node(), c.visit)
 	return false
+}
+
+func (c *closureSites) captured(closure ast.Closure, self string) bool {
+	recursive := false
+	for _, use := range closure.Uses().All() {
+		name := ast.VariableName(c.a.src.Text, use.Var())
+		if name == self && use.ByRef() {
+			recursive = true
+			continue
+		}
+		c.entry(name).escapes = true
+	}
+	return recursive
+}
+
+func (c *closureSites) used(name string) *closureSite {
+	site := c.entry(name)
+	if site.rebound {
+		site.escapes = true
+	}
+	return site
 }
 
 func lambdaParams(e ast.Expr) (ast.Nodes[ast.Param], bool, bool) {
@@ -126,7 +160,7 @@ func lambdaParams(e ast.Expr) (ast.Nodes[ast.Param], bool, bool) {
 func (c *closureSites) sent(args ast.ArgList) {
 	for _, arg := range args.Args().All() {
 		if v, ok := ast.As[ast.Variable](arg.Value()); ok && !arg.Unpack() {
-			c.entry(ast.VariableName(c.a.src.Text, v)).sends++
+			c.used(ast.VariableName(c.a.src.Text, v)).sends++
 			continue
 		}
 		ast.Walk(arg.Value().Node(), c.visit)
@@ -140,7 +174,7 @@ func (c *closureSites) call(call ast.Call) bool {
 		c.sent(call.Args())
 		return false
 	}
-	site := c.entry(ast.VariableName(c.a.src.Text, v))
+	site := c.used(ast.VariableName(c.a.src.Text, v))
 	site.calls++
 	if call.Args().RestPlaceholder() {
 		site.escapes = true
@@ -159,16 +193,46 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	for i := range sites {
 		sites[i].params = make([]types.Type, sites[i].arity)
 	}
-	f := a.fn
-	a.fn.closures = sites
-	pass := a.clone(s)
-	a.walkBody(body, pass)
-	a.release(pass)
-	a.fn = f
+	f, inferring := a.fn, a.inferring
+	a.fn.closures, a.inferring = sites, sites
+	for round := range maxPasses {
+		pass := a.clone(s)
+		a.walkBody(body, pass)
+		a.release(pass)
+		if !a.recurred(sites, round) {
+			break
+		}
+	}
+	a.fn, a.inferring = f, inferring
 	for i := range sites {
 		sites[i].resolved = true
 	}
 	return sites
+}
+
+func (a *Analyzer) recurred(sites []closureSite, round int) bool {
+	changed := false
+	for i := range sites {
+		site := &sites[i]
+		if !site.recursive {
+			continue
+		}
+		if round >= widenAfter {
+			for j := range site.params {
+				site.params[j] = a.widened(site.prev[j], site.params[j])
+			}
+		}
+		changed = changed || site.prev == nil || !slices.EqualFunc(site.prev, site.params, types.Equal)
+	}
+	if !changed || round == maxPasses-1 {
+		return false
+	}
+	for i := range sites {
+		if site := &sites[i]; site.recursive {
+			site.prev, site.params = site.params, make([]types.Type, site.arity)
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) invoked(callee ast.Expr, args []argument) {
@@ -203,27 +267,42 @@ func (a *Analyzer) observes(name string) bool {
 
 func (a *Analyzer) observed(name string, param func(j int) types.Type) {
 	for i := range a.fn.closures {
-		site := &a.fn.closures[i]
-		if site.name != name || site.resolved {
-			continue
+		if site := &a.fn.closures[i]; site.name == name && !site.resolved {
+			a.observe(site, param)
 		}
-		for j := range site.arity {
-			t := param(j)
-			if t.IsNil() {
-				t = a.arena.Mixed(types.MixedAny)
-			}
-			if !site.params[j].IsNil() {
-				t = a.arena.Union(site.params[j], t)
-			}
-			site.params[j] = t
+	}
+	if !a.fn.closure {
+		return
+	}
+	body := a.fn.body.Span()
+	for i := range a.inferring {
+		if site := &a.inferring[i]; site.name == name && site.recursive && site.prev != nil && site.span.Start <= body.Start && body.End <= site.span.End {
+			a.observe(site, param)
 		}
+	}
+}
+
+func (a *Analyzer) observe(site *closureSite, param func(j int) types.Type) {
+	for j := range site.arity {
+		t := param(j)
+		if t.IsNil() {
+			t = a.arena.Mixed(types.MixedAny)
+		}
+		if !site.params[j].IsNil() {
+			t = a.arena.Union(site.params[j], t)
+		}
+		site.params[j] = t
 	}
 }
 
 func (a *Analyzer) usageParams(lambda ast.Expr) {
 	for _, site := range a.fn.closures {
-		if site.at == lambda.Span().Start && site.resolved {
+		switch {
+		case site.at != lambda.Span().Start:
+		case site.resolved:
 			a.closureParams = site.params
+		case site.recursive:
+			a.closureParams = site.prev
 		}
 	}
 }
