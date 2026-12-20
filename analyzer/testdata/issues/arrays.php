@@ -37,3 +37,14 @@ function plain(array $values): void
     takesShape($values);
     takesString($values);
 }
+
+/**
+ * @param list<string>|false $chars
+ */
+function ranges($chars, int $i): string
+{
+    if ('.' === $chars[$i] && '.' === $chars[$i + 1]) {
+        return $chars[$i + 2];
+    }
+    return '';
+}

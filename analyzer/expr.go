@@ -604,6 +604,11 @@ func (a *Analyzer) asNumber(t types.Type) types.Type {
 }
 
 func (a *Analyzer) rangeSum(op token.Kind, l, r types.Type) types.Type {
+	if a.allOf(l, isIntLit) && a.allOf(r, isIntLit) && l.NumAtoms()*r.NumAtoms() <= maxFolded {
+		if folded, ok := a.foldSum(op, l, r); ok {
+			return folded
+		}
+	}
 	if !bounded(l) && !bounded(r) {
 		return a.arena.Int()
 	}
@@ -621,9 +626,32 @@ func (a *Analyzer) rangeSum(op token.Kind, l, r types.Type) types.Type {
 	return a.arena.IntRange(sum)
 }
 
+func (a *Analyzer) foldSum(op token.Kind, l, r types.Type) (types.Type, bool) {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range l.NumAtoms() {
+		for j := range r.NumAtoms() {
+			y := r.Atom(j).IntValue()
+			if op == token.Minus {
+				if y == math.MinInt64 {
+					return types.Type{}, false
+				}
+				y = -y
+			}
+			sum, ok := addChecked(l.Atom(i).IntValue(), y)
+			if !ok {
+				return types.Type{}, false
+			}
+			a.typeBuf = append(a.typeBuf, a.arena.IntLit(sum))
+		}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...), true
+}
+
 func bounded(t types.Type) bool {
 	for i := range t.NumAtoms() {
-		if r := t.Atom(i).Range(); t.Atom(i).Kind() == types.KindInt && (r.HasMin || r.HasMax) {
+		atom := t.Atom(i)
+		if r := atom.Range(); atom.Kind() == types.KindIntLit || atom.Kind() == types.KindInt && (r.HasMin || r.HasMax) {
 			return true
 		}
 	}
@@ -683,6 +711,10 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 			return ar.String(0)
 		}
 		return ar.Int()
+	case token.Increment, token.Decrement:
+		if next := a.stepped(u.Op(), operand); !next.IsNil() {
+			return next
+		}
 	}
 	return operand
 }

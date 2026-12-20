@@ -33,6 +33,7 @@ arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects
 arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
 arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
+arrays.php:46:17 invalid-array-access offset int read on false|list<string>
 comparisons.php:11:9 impossible-condition $count < 0 is always false
 comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true

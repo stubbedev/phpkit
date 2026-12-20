@@ -254,3 +254,16 @@ function arguments(?array $argv = null): int
     }
     return $count;
 }
+
+/**
+ * @param list<string> $items
+ * @return int<0, max>
+ */
+function counted(array $items): int
+{
+    $count = 0;
+    foreach ($items as $item) {
+        ++$count;
+    }
+    return $count;
+}

@@ -125,8 +125,16 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if i < 0 || name == token.TextThis && s.vars[i].typ.IsNil() {
 		return
 	}
-	if changed := a.refined(s.vars[i].typ, r); !changed.IsNil() {
-		s.vars[i].typ = changed
+	changed := a.refined(s.vars[i].typ, r)
+	if changed.IsNil() {
+		return
+	}
+	s.vars[i].typ = changed
+	switch types.Truthiness(changed) {
+	case types.AlwaysTruthy:
+		s.when(name, true)
+	case types.AlwaysFalsy:
+		s.when(name, false)
 	}
 }
 
@@ -314,6 +322,9 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		return
 	}
 	for _, pair := range [...][2]ast.Expr{{assigned(b.Left()), b.Right()}, {assigned(b.Right()), b.Left()}} {
+		if positive {
+			a.offsetFound(pair[0], pair[1], s)
+		}
 		if !a.narrowable(pair[0]) {
 			continue
 		}
@@ -331,6 +342,27 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		}
 		return
 	}
+}
+
+func (a *Analyzer) offsetFound(read, other ast.Expr, s *scope) {
+	d, ok := ast.As[ast.ArrayDimFetch](read)
+	if !ok || d.Dim().IsNil() {
+		return
+	}
+	a.quiet++
+	value := a.expr(other, s)
+	a.quiet--
+	if !literal(value) || value.Kind() == types.KindNull {
+		return
+	}
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	a.quiet--
+	missing := a.arena.Union(a.arena.Null(), a.arena.False())
+	if rest := a.check.Subtract(a.arena, container, missing, &a.cases); rest.Kind() == types.KindNever || !a.allOf(rest, isArray) {
+		return
+	}
+	a.refine(d.Array(), s, refinement{removed: missing})
 }
 
 func (a *Analyzer) comparedTruth(target ast.Expr, value types.Type, s *scope, positive bool) {
@@ -767,7 +799,7 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 
 func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
-	if !ok || !a.checked(as.Value()) && !a.specified(as.Value()) || s.exited {
+	if !ok || !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) || s.exited {
 		return
 	}
 	subject := ast.VariableName(a.src.Text, v)
@@ -786,6 +818,11 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		}
 		a.release(branch)
 	}
+}
+
+func (a *Analyzer) countedValue(e ast.Expr) bool {
+	_, ok := a.counted(e)
+	return ok
 }
 
 func (a *Analyzer) specified(e ast.Expr) bool {

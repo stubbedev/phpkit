@@ -36,8 +36,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.flow.last = lastArm(ast.Narrow[ast.Match](e))
 	}
 	t, truth := a.conclude(e, a.exprType(e, s), mark)
-	if v, ok := stepped(e); ok {
-		a.step(v, s)
+	if v, op, ok := stepped(e); ok {
+		a.step(v, op, s)
 	}
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
 		a.link(as, s)
@@ -52,39 +52,43 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	return t
 }
 
-func stepped(e ast.Expr) (ast.Variable, bool) {
+func stepped(e ast.Expr) (ast.Variable, token.Kind, bool) {
 	var operand ast.Expr
+	var op token.Kind
 	switch e.Kind() {
 	case ast.KindPostfix:
-		operand = ast.Narrow[ast.Postfix](e).Operand()
+		p := ast.Narrow[ast.Postfix](e)
+		operand, op = p.Operand(), p.Op()
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](e)
 		if u.Op() != token.Increment && u.Op() != token.Decrement {
-			return ast.Variable{}, false
+			return ast.Variable{}, 0, false
 		}
-		operand = u.Operand()
+		operand, op = u.Operand(), u.Op()
 	default:
-		return ast.Variable{}, false
+		return ast.Variable{}, 0, false
 	}
-	return ast.As[ast.Variable](operand)
+	v, ok := ast.As[ast.Variable](operand)
+	return v, op, ok
 }
 
-func (a *Analyzer) step(v ast.Variable, s *scope) {
+func (a *Analyzer) step(v ast.Variable, op token.Kind, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	current, ok := s.get(name)
 	if !ok {
 		return
 	}
-	var next types.Type
-	switch {
-	case a.allOf(current.typ, isInt):
-		next = a.arena.Int()
-	case a.allOf(current.typ, isFloat):
-		next = a.arena.Float()
-	case a.allOf(current.typ, isNumber):
-		next = a.arena.Union(a.arena.Int(), a.arena.Float())
+	s.set(name, a.stepped(op, current.typ))
+}
+
+func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
+	if t.IsNil() || !a.allOf(t, isNumber) {
+		return types.Type{}
 	}
-	s.set(name, next)
+	if op == token.Decrement {
+		return a.arithmetic(token.Minus, t, a.arena.IntLit(1))
+	}
+	return a.arithmetic(token.Plus, t, a.arena.IntLit(1))
 }
 
 func (a *Analyzer) extracts(e ast.Expr) bool {

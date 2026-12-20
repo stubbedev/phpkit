@@ -195,9 +195,28 @@ func (a *Analyzer) same(x, y *scope) bool {
 func (a *Analyzer) widen(next, head *scope) {
 	for i := range next.vars {
 		if j := head.find(next.vars[i].name); j >= 0 && head.vars[j].typ != next.vars[i].typ && !next.vars[i].typ.IsNil() {
-			next.vars[i].typ = a.arena.Generalize(next.vars[i].typ)
+			next.vars[i].typ = a.widened(head.vars[j].typ, next.vars[i].typ)
 		}
 	}
+}
+
+func (a *Analyzer) widened(before, after types.Type) types.Type {
+	was, okBefore := intBounds(before)
+	now, okAfter := intBounds(after)
+	if !okBefore || !okAfter {
+		return a.arena.Generalize(after)
+	}
+	var r types.Range
+	if was.HasMin && now.HasMin && now.Min >= was.Min {
+		r.Min, r.HasMin = was.Min, true
+	}
+	if was.HasMax && now.HasMax && now.Max <= was.Max {
+		r.Max, r.HasMax = was.Max, true
+	}
+	if !r.HasMin && !r.HasMax {
+		return a.arena.Int()
+	}
+	return a.arena.IntRange(r)
 }
 
 func (a *Analyzer) leave(s *scope) {
