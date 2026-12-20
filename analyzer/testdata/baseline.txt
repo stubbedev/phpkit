@@ -169,6 +169,8 @@
 1 unknown-param-tag "paramtags.php" "@param references $bytes, which is not a parameter"
 1 unknown-param-tag "paramtags.php" "@param references $width, which is not a parameter"
 1 trait-unused "paramtags.php" "trait App\\ParamTags\\Formats is used by no analysed class, so its methods are not analysed"
+4 dead-catch "printfthrows.php" "ArgumentCountError is caught, but the try block never throws it"
+7 dead-catch "printfthrows.php" "ValueError is caught, but the try block never throws it"
 1 undefined-variable "purity.php" "variable $list is not defined"
 2 invalid-argument "purity.php" "argument $base of App\\Purity\\Rates::rate expects int, 'high' given"
 4 unused-pure-result "purity.php" "calling App\\Purity\\mapped on its own has no effect: it is pure and its result is not used"

@@ -146,12 +146,12 @@ var builtinThrows = map[string]builtinThrow{
 	functionJSONDecode:       jsonThrows(jsonDecodeFlagsAt),
 	functionMin:              minMaxThrows,
 	functionMax:              minMaxThrows,
-	functionSprintf:          sinceValueErrors,
-	functionPrintf:           sinceValueErrors,
-	functionFprintf:          sinceValueErrors,
-	functionVsprintf:         sinceValueErrors,
-	functionVprintf:          sinceValueErrors,
-	functionVfprintf:         sinceValueErrors,
+	functionSprintf:          printfThrows(printfFormatAt),
+	functionPrintf:           printfThrows(printfFormatAt),
+	functionFprintf:          printfThrows(printfStreamFormatAt),
+	functionVsprintf:         vprintfThrows(printfFormatAt),
+	functionVprintf:          vprintfThrows(printfFormatAt),
+	functionVfprintf:         vprintfThrows(printfStreamFormatAt),
 	functionRange:            rangeThrows,
 	functionRound:            roundThrows,
 	functionStrSplit:         strSplitThrows,
@@ -230,13 +230,6 @@ func (c thrownCall) positiveLiteral(i int) bool {
 		r := atom.Range()
 		return isInt(atom) && r.HasMin && r.Min >= 1
 	})
-}
-
-func sinceValueErrors(c thrownCall) types.Type {
-	if !c.since(token.PHP80) {
-		return types.Type{}
-	}
-	return c.declared
 }
 
 func arrayChunkThrows(c thrownCall) types.Type {

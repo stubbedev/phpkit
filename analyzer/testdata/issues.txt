@@ -198,6 +198,17 @@ operators.php:60:15 possibly-invalid-array-offset array key $either might have t
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 paramtags.php:14:7 trait-unused trait App\ParamTags\Formats is used by no analysed class, so its methods are not analysed
+printfthrows.php:9:14 dead-catch ArgumentCountError is caught, but the try block never throws it
+printfthrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:22:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:31:14 dead-catch ArgumentCountError is caught, but the try block never throws it
+printfthrows.php:58:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:95:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:123:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:133:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:141:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:143:14 dead-catch ArgumentCountError is caught, but the try block never throws it
+printfthrows.php:161:14 dead-catch ArgumentCountError is caught, but the try block never throws it
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
