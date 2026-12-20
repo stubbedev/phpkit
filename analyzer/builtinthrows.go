@@ -71,6 +71,10 @@ const (
 	roundModeAt                    = 2
 	splitLengthAt                  = 1
 	assertDescriptionAt            = 1
+	unserializeOptionsAt           = 1
+	optionAllowedClasses           = "allowed_classes"
+	optionMaxDepth                 = "max_depth"
+	classNameHighByte              = 0x80
 )
 
 var builtinThrowTags = map[string][]string{
@@ -395,10 +399,85 @@ func unserializeThrows(c thrownCall) types.Type {
 	switch {
 	case !c.since(token.PHP80):
 		return types.Type{}
-	case !c.spread() && len(c.args) < 2:
+	case c.spread():
+		return c.declared
+	case len(c.args) <= unserializeOptionsAt:
 		return c.class(token.TextTypeError)
 	}
-	return c.declared
+	options := c.args[unserializeOptionsAt]
+	if !literalArray(options.value) || options.typ.Kind() != types.KindShape || !c.from.validUnserializeOptions(options.typ) {
+		return c.declared
+	}
+	if allowed, ok := shapeEntry(options.typ, c.from.arena.StringLit(optionAllowedClasses)); ok && !allowed.Optional() && c.from.noClasses(allowed.Value()) {
+		return types.Type{}
+	}
+	return c.class(token.TextTypeError)
+}
+
+func literalArray(e ast.Expr) bool {
+	array, ok := ast.As[ast.Array](e)
+	if !ok {
+		return false
+	}
+	for _, item := range array.Items().All() {
+		if item.Unpack() || item.ByRef() || !item.Key().IsNil() && item.Key().Kind() != ast.KindLiteral || !literalValue(item.Value()) {
+			return false
+		}
+	}
+	return true
+}
+
+func literalValue(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindLiteral, ast.KindConstFetch:
+		return true
+	}
+	return literalArray(e)
+}
+
+func (a *Analyzer) validUnserializeOptions(options types.Type) bool {
+	if allowed, ok := shapeEntry(options, a.arena.StringLit(optionAllowedClasses)); ok {
+		classes := allowed.Value()
+		if !a.allOf(classes, isBoolean) && !a.classNameList(classes) {
+			return false
+		}
+	}
+	depth, ok := shapeEntry(options, a.arena.StringLit(optionMaxDepth))
+	return !ok || a.allOf(depth.Value(), func(atom types.Type) bool {
+		r := atom.Range()
+		return isInt(atom) && r.HasMin && r.Min >= 0
+	})
+}
+
+func (a *Analyzer) classNameList(t types.Type) bool {
+	return a.allOf(t, func(atom types.Type) bool {
+		if atom.Kind() != types.KindShape {
+			return false
+		}
+		for i := range atom.Len() {
+			name := atom.At(i).Value()
+			if name.Kind() != types.KindStringLit || !serializableClassName(name.Literal()) {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+func serializableClassName(name string) bool {
+	for i := range len(name) {
+		c := name[i]
+		if !isDigit(c) && !asciiLetter(c) && c != token.CharUnderscore && c != token.CharBackslash && c < classNameHighByte {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) noClasses(t types.Type) bool {
+	return a.allOf(t, func(atom types.Type) bool {
+		return atom.Kind() == types.KindFalse || atom.Kind() == types.KindShape && atom.Len() == 0
+	})
 }
 
 func versionCompareThrows(c thrownCall) types.Type {

@@ -227,6 +227,8 @@
 1 undefined-variable "unknowncallee.php" "variable $absent is not defined"
 1 undefined-variable "unknowncallee.php" "variable $undefined is not defined"
 1 non-existent-method "unknowncallee.php" "method App\\UnknownCallee\\Plain::missing() does not exist"
+2 dead-catch "unserializethrows.php" "TypeError is caught, but the try block never throws it"
+4 dead-catch "unserializethrows.php" "ValueError is caught, but the try block never throws it"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"

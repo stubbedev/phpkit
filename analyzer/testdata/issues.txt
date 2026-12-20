@@ -281,6 +281,12 @@ unknown.php:12:16 non-existent-class class Missing\Parser does not exist
 unknowncallee.php:11:22 undefined-variable variable $undefined is not defined
 unknowncallee.php:16:21 undefined-variable variable $absent is not defined
 unknowncallee.php:16:5 non-existent-method method App\UnknownCallee\Plain::missing() does not exist
+unserializethrows.php:9:14 dead-catch TypeError is caught, but the try block never throws it
+unserializethrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it
+unserializethrows.php:20:14 dead-catch TypeError is caught, but the try block never throws it
+unserializethrows.php:31:14 dead-catch ValueError is caught, but the try block never throws it
+unserializethrows.php:60:14 dead-catch ValueError is caught, but the try block never throws it
+unserializethrows.php:81:14 dead-catch ValueError is caught, but the try block never throws it
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
