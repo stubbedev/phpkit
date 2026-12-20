@@ -133,3 +133,9 @@ function references(): void
     $after = $count;
     $listed = $items;
 }
+
+/** @param non-empty-array<int, string> $names */
+function mappedNonEmpty(array $names): void
+{
+    $mapped = array_map(fn (string $name): mixed => $name, $names);
+}

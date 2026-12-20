@@ -33,6 +33,7 @@ const (
 	functionArrayPad            = "array_pad"
 	functionArrayValues         = "array_values"
 	functionArrayKeys           = "array_keys"
+	functionArrayMap            = "array_map"
 	functionCurrent             = "current"
 	functionPos                 = "pos"
 	functionReset               = "reset"
@@ -125,6 +126,17 @@ func arrayReverse(c Call) (types.Type, bool) {
 		return c.kept(a, a.nonEmpty), true
 	}
 	return c.renumbered(a, a.nonEmpty), true
+}
+
+func arrayMap(c Call) (types.Type, bool) {
+	if len(c.args) != 2 || c.args[1].unpack {
+		return types.Type{}, false
+	}
+	a, ok := c.arrayAt(1)
+	if !ok || !a.nonEmpty {
+		return types.Type{}, false
+	}
+	return c.from.check.Intersect(c.Arena, c.Returns, c.Arena.Array(c.Arena.ArrayKey(), c.Arena.Mixed(types.MixedAny), types.NonEmptySize)), true
 }
 
 func arraySplice(c Call) (types.Type, bool) {

@@ -376,6 +376,12 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 134:15 $items => list<string>
 134:5 $listed = $items => list<string>
 134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
+140:53 $name => string
+140:25 fn (string $name): mixed => $name => Closure(string $name): mixed
+140:60 $names => non-empty-array<int, string>
+140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
+140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
+140:5 scope $names: non-empty-array<int, string>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 8:5 $wrap => Closure<T>(T $value): list<T>
