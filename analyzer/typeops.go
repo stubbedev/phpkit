@@ -216,6 +216,9 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			misses++
 		}
 	}
+	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool { return a.lenient(atom).Kind() == types.KindNever }) {
+		opaque++
+	}
 	given = a.lenient(given)
 	callables := a.anyOf(declared, func(t types.Type) bool { return t.Kind() == types.KindCallable })
 	for i := range given.NumAtoms() {
@@ -226,7 +229,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		switch {
 		case a.check.Accepts(declared, atom) || callables && a.callableName(atom) && a.nameFits(declared, atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
 			fits++
-		case a.opaquelyAccepted(declared, atom):
+		case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 			opaque++
 		default:
 			misses++
@@ -239,6 +242,37 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		return acceptsNone
 	}
 	return acceptsSome
+}
+
+func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
+	if isObject(given) {
+		return false
+	}
+	return a.anyOf(declared, func(d types.Type) bool {
+		switch {
+		case isObject(d), isTemplate(d), d.Kind() == types.KindFloatLit, d.Kind() == types.KindClassStringLit, literal(d) && d.Kind() != types.KindShape:
+			return false
+		case d.Kind() == types.KindCallable && given.Kind() == types.KindCallable && d.HasSignature() && given.HasSignature():
+			return a.maybeCalled(d, given)
+		case isArray(d) && isArray(given):
+			kd, vd := a.keyValue(d)
+			kg, vg := a.keyValue(given)
+			return a.accepts(kd, kg) != acceptsNone && a.accepts(vd, vg) != acceptsNone
+		}
+		return a.check.Intersect(a.arena, d, given).Kind() != types.KindNever
+	})
+}
+
+func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
+	if a.accepts(declared.Return(), given.Return()) == acceptsNone {
+		return false
+	}
+	for i := range min(declared.Len(), given.Len()) {
+		if a.accepts(given.At(i).ParamType(), declared.At(i).ParamType()) == acceptsNone {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {

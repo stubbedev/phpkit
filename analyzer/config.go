@@ -6,6 +6,7 @@ const (
 	MaxLevel           Level = 10
 	DefaultLevel       Level = 8
 	optional                 = MaxLevel + 1
+	maybesLevel        Level = 7
 	nullsLevel         Level = 8
 	mixedLevel         Level = 9
 	implicitMixedLevel Level = 10
@@ -18,6 +19,7 @@ const (
 	StrictMixed
 	StrictImplicitMixed
 	StrictFloats
+	StrictMaybes
 )
 
 type Config struct {
@@ -33,6 +35,9 @@ func Configure(level Level) Config {
 		if codeTable[code].level <= level {
 			c.Severities[code] = Error
 		}
+	}
+	if level >= maybesLevel {
+		c.Strict |= StrictMaybes
 	}
 	if level >= nullsLevel {
 		c.Strict |= StrictNulls

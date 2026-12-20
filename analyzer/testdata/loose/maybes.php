@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Loose;
+
+interface Shape
+{
+}
+
+class Circle
+{
+}
+
+final class Arguments
+{
+    /** @param int<1, max> $count */
+    public function positive(int $count): void
+    {
+    }
+
+    /** @param non-empty-string $text */
+    public function nonEmpty(string $text): void
+    {
+    }
+
+    /** @param list<int> $values */
+    public function listed(array $values): void
+    {
+    }
+
+    /** @param array<mixed> $values */
+    public function anyArray(array $values): void
+    {
+    }
+
+    public function whole(int $number): void
+    {
+    }
+
+    public function shape(Shape $shape): void
+    {
+    }
+
+    /** @param callable(int, string): bool $check */
+    public function checked(callable $check): void
+    {
+    }
+
+    /** @param array<Circle> $circles */
+    public function circles(array $circles): void
+    {
+    }
+
+    /** @param 8|16 $flag */
+    public function flag(int $flag): void
+    {
+    }
+
+    public function circle(Shape $shape): Circle
+    {
+        return $shape;
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    public function made(string $class): object
+    {
+        return null;
+    }
+
+    /**
+     * @param array<int, int> $keyed
+     * @param string|array<mixed> $either
+     * @param int|string $key
+     */
+    public function pass(int $count, string $text, array $keyed, $either, $key, float $ratio, Circle $circle): void
+    {
+        $this->positive($count);
+        $this->nonEmpty($text);
+        $this->listed($keyed);
+        $this->anyArray($either);
+        $this->whole($key);
+        $this->whole($text);
+        $this->whole($ratio);
+        $this->shape($circle);
+        $this->positive(0);
+        $this->checked(function (): void {
+        });
+        $this->checked(fn (int $number, string $name): bool => $number > 0);
+        $this->circles(['circle']);
+        $this->flag($count);
+    }
+}

@@ -6,3 +6,4 @@ flow 8 unused-variable,unused-parameter,missing-throws-docblock
 checks 8 deprecated-usage,internal-usage,impure-function-call
 strict 9 -
 implicit 10 -
+loose 5 -
