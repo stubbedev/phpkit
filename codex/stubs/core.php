@@ -301,6 +301,18 @@ function is_scalar(mixed $value): bool {}
 /** @phpstan-assert-if-true iterable $value */
 function is_iterable(mixed $value): bool {}
 
+/** @phpstan-assert-if-true array|\Countable $value */
+function is_countable(mixed $value): bool {}
+
+/** @phpstan-assert-if-true int $value */
+function is_integer(mixed $value): bool {}
+
+/** @phpstan-assert-if-true int $value */
+function is_long(mixed $value): bool {}
+
+/** @phpstan-assert-if-true float $value */
+function is_double(mixed $value): bool {}
+
 /** @phpstan-assert-if-true callable $value */
 function is_callable(mixed $value, bool $syntax_only = false, &$callable_name = null): bool {}
 

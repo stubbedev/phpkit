@@ -32,9 +32,9 @@ const (
 		"arrayFunctions,core,typeCheckingFunctions,Countable,file,stream_socket_client,stream_socket_server,ctype," +
 		"ReflectionClassWithLazyObjects,ReflectionObjectWithLazyObjects,ReflectionEnumWithLazyObjects," +
 		"socket_select_php8,json_validate,bcmath,uri,uri_php86,ext-ds"
-	extensionDirs = "amqp,apcu,brotli,bz2,dba,decimal,ds,enchant,Ev,event,excimer,FFI,gnupg,grpc,igbinary,imagick," +
+	extensionDirs = "amqp,apache,apcu,brotli,bz2,dba,decimal,ds,enchant,Ev,event,excimer,FFI,fpm,frankenphp,gnupg,grpc,igbinary,imagick," +
 		"imap,inotify,ldap,lzf,mailparse,maxminddb,memcache,memcached,mongodb,msgpack,newrelic,oci8,odbc," +
-		"opentelemetry,parallel,pcov,PDO,pgsql,pspell,rdkafka,redis,simdjson,snmp,sqlsrv,ssh2,swoole,tidy," +
+		"opentelemetry,parallel,pcov,PDO,pgsql,pspell,rdkafka,redis,relay,simdjson,snmp,sqlsrv,ssh2,swoole,tidy," +
 		"uploadprogress,uuid,xdebug,xhprof,xsl,yaml,zmq,zstd"
 	errStormMap   = "%s %s: %s has no %s map"
 	errStormEntry = "%s: entry %s => %s is not a symbol and a path"
