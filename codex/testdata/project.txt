@@ -76,3 +76,15 @@ class App\Mappable
 class App\Mapped
   ancestor App\Mappable<T>
   method map public declared-in=App\Mapped type=static(App\Mapped<U>) params=($callback: callable(T): U)
+class App\Counted
+  method size public declared-in=App\Counted type=int params=()
+class App\Measured
+  method size public declared-in=App\Measured type=T params=()
+class App\CountedFirst
+  ancestor App\Measured<string>
+  ancestor App\Counted<>
+  method size public declared-in=App\Counted type=int params=()
+class App\MeasuredFirst
+  ancestor App\Measured<string>
+  ancestor App\Counted<>
+  method size public declared-in=App\Measured type=string params=()

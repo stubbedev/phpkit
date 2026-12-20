@@ -455,21 +455,24 @@ func (c *Codebase) link(cl *class) {
 	defer func() { c.parents = c.parents[:base] }()
 	r, f := cl.decl.r(), cl.decl.f
 	if r.parent.length > 0 {
-		c.inherit(cl, f.str(r.parent))
+		c.parents = append(c.parents, c.inherit(cl, f.str(r.parent)))
 	}
 	interfaces := cut(f.names, r.interfaces)
+	declared := len(c.parents)
+	c.parents = append(c.parents, make([]*class, len(interfaces))...)
 	for _, typed := range [...]bool{true, false} {
-		for _, n := range interfaces {
+		for i, n := range interfaces {
 			if name := f.str(n); cl.inheritsTyped(name) == typed {
-				c.inherit(cl, name)
+				p := c.inherit(cl, name)
+				c.parents[declared+i] = p
 			}
 		}
 	}
 	for _, n := range cut(f.names, r.traits) {
-		c.inherit(cl, f.str(n))
+		c.parents = append(c.parents, c.inherit(cl, f.str(n)))
 	}
 	for _, n := range implicitInterfaces(cl.decl, c.version) {
-		c.inherit(cl, n)
+		c.parents = append(c.parents, c.inherit(cl, n))
 	}
 	inherited := int(r.interfaces.count)
 	if r.parent.length > 0 {
@@ -481,17 +484,13 @@ func (c *Codebase) link(cl *class) {
 	}
 }
 
-func (c *Codebase) inherit(cl *class, name string) {
+func (c *Codebase) inherit(cl *class, name string) *class {
 	p := c.dependency(cl, name)
-	c.parents = append(c.parents, p)
 	if p == nil {
-		return
+		return nil
 	}
 	args := cl.argsFor(p.decl)
 	cl.addAncestor(p, args)
-	if len(p.ancestors) == 0 {
-		return
-	}
 	for _, a := range p.ancestors {
 		first := len(cl.args)
 		for _, arg := range cut(p.args, a.args) {
@@ -503,6 +502,7 @@ func (c *Codebase) inherit(cl *class, name string) {
 			cl.args = cl.args[:first]
 		}
 	}
+	return p
 }
 
 func (cl *class) ownArena() *types.Arena {
