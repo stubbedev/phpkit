@@ -239,7 +239,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return false
 	case ast.KindCall:
 		c := ast.Narrow[ast.Call](n)
-		return c.Callee().Kind() == ast.KindConstFetch && !partial(c.Args())
+		return !partial(c.Args())
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](n)
 		return m.Name().Kind() == ast.KindIdentifierExpr && !partial(m.Args())
@@ -358,6 +358,12 @@ func (a *Analyzer) dependOn(e ast.Expr, d declared) {
 		return
 	}
 	eff.depend(e.ID(), key)
+}
+
+func (a *Analyzer) invokedPure(c ast.Call) {
+	if a.fn.effects != nil {
+		a.fn.effects.accept(c.Expr().ID())
+	}
 }
 
 func (a *Analyzer) constructed(n ast.New, k codex.Class) {
