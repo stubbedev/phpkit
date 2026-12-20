@@ -302,11 +302,11 @@ func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
 		want, got := declared.At(i), lifted.At(i)
 		switch a.cb.Variance(declared.Class(), i) {
 		case types.Covariant:
-			if a.accepts(want, got) == acceptsNone {
+			if !a.maybeSupertype(want, got) {
 				return false
 			}
 		case types.Contravariant:
-			if a.accepts(got, want) == acceptsNone {
+			if !a.maybeSupertype(got, want) {
 				return false
 			}
 		default:
@@ -316,6 +316,13 @@ func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) maybeSupertype(super, sub types.Type) bool {
+	if a.anyOf(super, isTemplate) || a.anyOf(sub, isTemplate) {
+		return a.accepts(super, sub) != acceptsNone
+	}
+	return a.check.Intersect(a.arena, a.expand(super), a.expand(sub)).Kind() != types.KindNever
 }
 
 func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
