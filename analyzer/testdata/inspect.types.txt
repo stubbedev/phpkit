@@ -1361,6 +1361,50 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?
 275:16 $name => string
 275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: -1, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}?
+284:18 $routes => list<array{0: mixed, 1: mixed}>
+285:18 $requiredHost => mixed
+285:17 !$requiredHost => bool
+286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: empty, $hostMatches: array<string>?, $first: mixed?
+285:33 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: empty, $hostMatches: array<string>?, $first: mixed?
+285:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
+288:17 '{' => '{'
+288:25 $requiredHost => non-empty-mixed
+288:39 0 => 0
+288:17 '{' !== $requiredHost[0] => bool
+288:44 $requiredHost => non-empty-mixed
+288:62 $host => string
+288:44 $requiredHost !== $host => bool
+288:82 $requiredHost => non-empty-mixed
+288:97 $host => string
+288:104 $hostMatches => array<string>
+288:71 preg_match($requiredHost, $host, $hostMatches) => false|0|1
+288:70 !preg_match($requiredHost, $host, $hostMatches) => bool
+288:17 '{' !== $requiredHost[0] ? $requiredHost !== $host : !preg_match($requiredHost, $host, $hostMatches) => bool
+289:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+288:119 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+288:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+291:22 $requiredHost => non-empty-mixed
+291:36 0 => 0
+291:22 $requiredHost[0] => mixed
+291:13 $first = $requiredHost[0] => mixed
+291:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+292:17 '{' => '{'
+292:25 $requiredHost => non-empty-mixed
+292:39 0 => 0
+292:25 $requiredHost[0] => mixed
+292:17 '{' === $requiredHost[0] => bool
+292:45 $hostMatches => array<string>
+292:17 '{' === $requiredHost[0] && $hostMatches => bool
+293:25 $route => mixed
+293:33 $hostMatches => non-empty-array<string>
+293:24 [$route, $hostMatches] => list{0: mixed, 1: non-empty-array<string>}
+293:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+292:59 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+292:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed
+284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
+284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string
+296:16 null => null
+296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{0: mixed, 1: mixed}>, $host: string, $route: mixed?, $requiredHost: non-empty-mixed|empty?, $hostMatches: array<string>?, $first: mixed?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

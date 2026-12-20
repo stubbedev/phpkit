@@ -88,6 +88,12 @@ func (c *Checker) intersectParts(dst *Arena, parts []Type, y Type) Type {
 func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 	xk, yk := x.Kind(), y.Kind()
 	switch {
+	case xk == KindMixed && !x.Subtracted().IsNil():
+		inner, ok := c.refineMixed(dst, x.Mixed(), y)
+		if !ok {
+			inner = dst.Import(y)
+		}
+		return c.subtract(dst, inner, x.Subtracted(), nil), true
 	case xk == KindMixed:
 		return c.refineMixed(dst, x.Mixed(), y)
 	case xk == KindInt && intKinds.has(yk):

@@ -34,6 +34,7 @@ const (
 )
 
 var layouts = [numKinds]fields{
+	KindMixed:          typeA,
 	KindClassString:    typeA,
 	KindStringLit:      textAB,
 	KindClassStringLit: textAB,

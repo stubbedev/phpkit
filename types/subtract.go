@@ -120,6 +120,8 @@ func (c *Checker) minus(dst *Arena, from, r Type) Type {
 	return dst.Union(dst.parts[mark:]...)
 }
 
+var subtractable = kinds(KindStringLit, KindIntLit, KindEnumCase)
+
 func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 	if c.contains(r, x) {
 		return dst.Never()
@@ -142,8 +144,14 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		return dst.String(stringMinus(x.StringFlags(), r.Literal()))
 	case xk == KindString && rk == KindString:
 		return c.stringComplement(dst, x, r)
-	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull:
+	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull && x.Subtracted().IsNil():
 		return dst.Mixed(MixedNonNull)
+	case xk == KindMixed && subtractable.has(rk):
+		removed := dst.Import(r)
+		if earlier := x.Subtracted(); !earlier.IsNil() {
+			removed = dst.Union(dst.Import(earlier), removed)
+		}
+		return dst.mixedWithout(x, removed)
 	case (xk == KindArray || xk == KindList) && !x.NonEmpty() && isEmptyShape(r):
 		if xk == KindList {
 			return dst.List(x.Value(), NonEmptySize)

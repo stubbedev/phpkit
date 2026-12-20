@@ -129,6 +129,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		changed := a.refined(current, r)
 		if !changed.IsNil() {
 			s.narrowPath(key, changed)
+			a.guarded(s, key, changed)
 		}
 		if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
 			a.refineContainer(d, changed, s)

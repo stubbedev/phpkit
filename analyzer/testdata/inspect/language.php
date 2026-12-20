@@ -275,3 +275,24 @@ final class TaggedTokens
         return $name;
     }
 }
+
+final class HostMatches
+{
+    /** @param list<array{mixed, mixed}> $routes */
+    public function match(array $routes, string $host): mixed
+    {
+        foreach ($routes as [$route, $requiredHost]) {
+            if (!$requiredHost) {
+                continue;
+            }
+            if ('{' !== $requiredHost[0] ? $requiredHost !== $host : !preg_match($requiredHost, $host, $hostMatches)) {
+                continue;
+            }
+            $first = $requiredHost[0];
+            if ('{' === $requiredHost[0] && $hostMatches) {
+                return [$route, $hostMatches];
+            }
+        }
+        return null;
+    }
+}

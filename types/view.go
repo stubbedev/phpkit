@@ -188,6 +188,13 @@ func (t Type) Level() uint32 {
 	return t.n().a
 }
 
+func (t Type) Subtracted() Type {
+	if t.Kind() != KindMixed {
+		return Type{}
+	}
+	return t.child(t.n().a)
+}
+
 func (t Type) Of() Type {
 	if t.Kind() != KindClassString {
 		return Type{}

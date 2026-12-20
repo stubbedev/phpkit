@@ -146,7 +146,7 @@ func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 	}
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && under(v.name) })
 	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && under(f.variable) })
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && under(f.variable) || under(f.subject) })
 	}
 }
 
@@ -191,11 +191,11 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
 	for _, subject := range own.vars {
-		if subject.path || subject.maybe || subject.typ.IsNil() {
+		if subject.maybe || subject.typ.IsNil() {
 			continue
 		}
 		theirs, ok := other.get(subject.name)
-		if !ok || theirs.maybe || isUnknown(theirs.typ) || types.Equal(subject.typ, theirs.typ) {
+		if !ok || theirs.maybe || isUnknown(theirs.typ) && theirs.typ.Subtracted().IsNil() || types.Equal(subject.typ, theirs.typ) {
 			continue
 		}
 		only := a.check.Subtract(a.arena, subject.typ, theirs.typ, &a.cases)

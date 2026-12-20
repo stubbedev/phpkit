@@ -250,7 +250,7 @@ func (a *Arena) insert(mark int, x Type) {
 	}
 	for i := mark; i < len(a.scratch); i++ {
 		ny := &a.nodes[a.scratch[i]]
-		if !merges[ny.kind].has(xk) || ny.flags&flagTemplate != 0 {
+		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed || ny.flags&flagTemplate != 0 {
 			continue
 		}
 		merged, ok := a.merge(a.Type(a.scratch[i]), x)
@@ -288,6 +288,10 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 		return a.mergeFloats(y, x)
 	case ky == KindString && kx == KindString:
 		return a.mergeDecimal(y.StringFlags(), x.StringFlags())
+	case ky == KindMixed && !y.Subtracted().IsNil():
+		return a.mixedBeside(y, x)
+	case kx == KindMixed && !x.Subtracted().IsNil():
+		return a.mixedBeside(x, y)
 	case ky == KindMixed && kx == KindNull:
 		return a.keepExplicit(a.Mixed(MixedAny), y), true
 	case ky == KindNull && kx == KindMixed:
@@ -313,6 +317,24 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 func emptyBeside(empty, other Type) bool {
 	return empty.Kind() == KindShape && empty.Len() == 0 && !empty.Unsealed() &&
 		other.Kind() == KindShape && !other.Unsealed() && other.NonEmpty()
+}
+
+func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
+	subtracted := m.Subtracted()
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for at := range subtracted.NumAtoms() {
+		if removed := subtracted.Atom(at); !a.contains(other.id, removed.id) {
+			a.parts = append(a.parts, removed)
+		}
+	}
+	switch len(a.parts) - mark {
+	case subtracted.NumAtoms():
+		return Type{}, false
+	case 0:
+		return a.keepExplicit(a.Mixed(m.Mixed()), m), true
+	}
+	return a.mixedWithout(m, a.Union(a.parts[mark:]...)), true
 }
 
 func tagged(y, x Type) bool {

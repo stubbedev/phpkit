@@ -63,7 +63,11 @@ func (t Type) AppendTo(b []byte) []byte {
 	}
 	switch k {
 	case KindMixed:
-		return append(b, mixedWords[t.Mixed()]...)
+		b = append(b, mixedWords[t.Mixed()]...)
+		if subtracted := t.Subtracted(); !subtracted.IsNil() {
+			b = appendOperand(append(b, token.CharTilde), subtracted)
+		}
+		return b
 	case KindScalar:
 		if t.Truthy() {
 			return append(b, phpdoc.KeywordNonEmptyScalar...)
@@ -157,7 +161,7 @@ func (t Type) AppendTo(b []byte) []byte {
 	return b
 }
 
-func isMixed(t Type) bool { return t.Kind() == KindMixed && t.Mixed() == MixedAny }
+func isMixed(t Type) bool { return t.Kind() == KindMixed && t.Mixed() == MixedAny && t.Subtracted().IsNil() }
 
 func isImplicitMixed(t Type) bool { return isMixed(t) && !t.Explicit() }
 
