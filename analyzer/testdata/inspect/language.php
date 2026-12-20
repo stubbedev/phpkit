@@ -604,3 +604,13 @@ function nestedMixedWrites(array $rows, int $line, int $column): void
     $rows[$line][$column] = new \stdClass();
     $cell = $rows[$line][$column];
 }
+
+function appendedToNull(bool $flag): void
+{
+    $nothing = null;
+    $nothing[] = 1;
+    $first = $nothing;
+    $maybe = $flag ? [2] : null;
+    $maybe[] = 3;
+    $grown = $maybe;
+}

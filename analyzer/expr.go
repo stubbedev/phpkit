@@ -468,13 +468,18 @@ func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
 }
 
 func (a *Analyzer) appended(array, value types.Type) types.Type {
-	if !array.IsNil() && a.allOf(array, appendsItem) {
-		return a.arena.Map(array, func(shape types.Type) (types.Type, bool) { return a.withAppended(shape, a.orMixed(value)), true })
+	if !array.IsNil() && a.allOf(array, func(atom types.Type) bool { return appendsItem(atom) || vivifies(atom) }) {
+		return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
+			if vivifies(atom) {
+				atom = a.arena.Shape(types.ShapeSpec{})
+			}
+			return a.withAppended(atom, a.orMixed(value)), true
+		})
 	}
 	if plainArray(array) && !array.IsList() {
 		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize)
 	}
-	if array.IsNil() || array.Kind() == types.KindNull || a.allOf(array, func(t types.Type) bool { return t.IsList() }) {
+	if array.IsNil() || a.allOf(array, func(t types.Type) bool { return t.IsList() || vivifies(t) }) {
 		var values []types.Type
 		for i := range array.NumAtoms() {
 			if atom := array.Atom(i); atom.IsList() {
