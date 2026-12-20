@@ -8,7 +8,7 @@ precision non-existent-property                   1 / 1       100.0%
 precision non-existent-class-constant             0 / 0       100.0%
 precision non-existent-constant                   0 / 0       100.0%
 precision too-few-arguments                       0 / 0       100.0%
-precision too-many-arguments                      1 / 1       100.0%
+precision too-many-arguments                      2 / 2       100.0%
 precision invalid-argument                        1 / 1       100.0%
 precision possibly-invalid-argument               0 / 0       100.0%
 precision invalid-return-statement                1 / 1       100.0%
@@ -25,7 +25,7 @@ precision unreachable-code                        0 / 0       100.0%
 precision redundant-condition                     0 / 0       100.0%
 precision impossible-condition                    0 / 0       100.0%
 precision match-not-exhaustive                    0 / 0       100.0%
-precision inaccessible-method                     0 / 0       100.0%
+precision inaccessible-method                     2 / 2       100.0%
 precision inaccessible-property                   0 / 0       100.0%
 precision inaccessible-class-constant             0 / 0       100.0%
 precision static-call-to-instance-method          0 / 0       100.0%
@@ -97,7 +97,7 @@ precision mixed-property-access                   0 / 0       100.0%
 precision mixed-array-access                      0 / 0       100.0%
 precision mixed-iterator                          0 / 0       100.0%
 precision mixed-conversion                        0 / 0       100.0%
-precision all                                    18 / 18      100.0%
+precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
 recall    interface.notFound                      0 / 0       100.0%
@@ -166,7 +166,9 @@ recall    assign.propertyType                     0 / 0       100.0%
 recall    new.abstract                            0 / 0       100.0%
 recall    new.interface                           0 / 0       100.0%
 recall    new.enum                                0 / 0       100.0%
-recall    new.noConstructor                       0 / 0       100.0%
+recall    new.noConstructor                       1 / 1       100.0%
+recall    new.privateConstructor                  1 / 1       100.0%
+recall    new.protectedConstructor                1 / 1       100.0%
 recall    method.childParameterType               0 / 0       100.0%
 recall    method.childReturnType                  0 / 0       100.0%
 recall    method.parentMethodFinal                0 / 0       100.0%
@@ -248,7 +250,7 @@ recall    catch.alreadyCaught                     0 / 0       100.0%
 recall    typeAlias.circular                      0 / 0       100.0%
 recall    throws.unusedType                       0 / 0       100.0%
 recall    throws.notThrowable                     0 / 0       100.0%
-recall    all                                    17 / 17      100.0%
+recall    all                                    20 / 20      100.0%
 
 
 

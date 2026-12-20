@@ -167,6 +167,8 @@ recall new.abstract 0.000
 recall new.interface 0.000
 recall new.enum 0.000
 recall new.noConstructor 0.000
+recall new.privateConstructor 0.000
+recall new.protectedConstructor 0.000
 recall method.childParameterType 0.000
 recall method.childReturnType 0.400
 recall method.parentMethodFinal 0.000

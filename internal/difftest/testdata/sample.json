@@ -1,7 +1,7 @@
 {
     "totals": {
         "errors": 0,
-        "file_errors": 19
+        "file_errors": 22
     },
     "files": {
         "testdata/sample/box.php": {
@@ -97,6 +97,29 @@
                     "line": 9,
                     "ignorable": true,
                     "identifier": "variable.undefined"
+                }
+            ]
+        },
+        "testdata/sample/hidden.php": {
+            "errors": 3,
+            "messages": [
+                {
+                    "message": "Cannot instantiate class Sample\\Hidden via private constructor Sample\\Hidden::__construct().",
+                    "line": 27,
+                    "ignorable": true,
+                    "identifier": "new.privateConstructor"
+                },
+                {
+                    "message": "Cannot instantiate class Sample\\Guarded via protected constructor Sample\\Guarded::__construct().",
+                    "line": 28,
+                    "ignorable": true,
+                    "identifier": "new.protectedConstructor"
+                },
+                {
+                    "message": "Class Sample\\Plain does not have a constructor and must be instantiated without any parameters.",
+                    "line": 29,
+                    "ignorable": true,
+                    "identifier": "new.noConstructor"
                 }
             ]
         },
