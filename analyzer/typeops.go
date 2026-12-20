@@ -180,7 +180,7 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
-	if isUnknown(declared) || given.IsNil() || isUnknown(given) && !(a.strict&StrictMixed != 0 && given.Explicit()) {
+	if isUnknown(declared) || given.IsNil() || a.uncheckedMixed(given) {
 		return acceptsAll
 	}
 	if given.Benevolent() {
@@ -233,6 +233,10 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	return acceptsSome
 }
 
+func (a *Analyzer) uncheckedMixed(t types.Type) bool {
+	return isUnknown(t) && !(a.strict&StrictMixed != 0 && t.Explicit())
+}
+
 func (a *Analyzer) withinLower(declared, atom types.Type) bool {
 	return a.anyOf(declared, func(y types.Type) bool {
 		if !isTemplate(y) {
@@ -277,7 +281,7 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 func (a *Analyzer) lenient(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch {
-		case (isUnknown(atom) || unboundTemplate(atom)) && a.strict&StrictMixed == 0, plainArray(atom), unresolved(atom), atom.Kind() == types.KindArrayKey,
+		case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom), unresolved(atom), atom.Kind() == types.KindArrayKey,
 			atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
 			return a.arena.Never(), true
 		case atom.Kind() == types.KindNamed && atom.Len() > 0:

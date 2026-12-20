@@ -67,6 +67,22 @@ final class Mixing
         return $this->name($values['a']);
     }
 
+    /** @param array{name?: string} $named */
+    public function shaped(array $named): string
+    {
+        return $named['name'] ?? '';
+    }
+
+    public function nestedImplicit(): \Closure
+    {
+        return fn ($options) => $this->shaped(['name' => $options->name]);
+    }
+
+    public function nestedExplicit(): string
+    {
+        return $this->shaped(['name' => $this->options->option('name')]);
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');
