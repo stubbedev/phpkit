@@ -9,7 +9,7 @@ precision non-existent-class-constant 1.000
 precision non-existent-constant 1.000
 precision too-few-arguments 1.000
 precision too-many-arguments 1.000
-precision invalid-argument 0.997
+precision invalid-argument 1.000
 precision possibly-invalid-argument 1.000
 precision invalid-return-statement 1.000
 precision possibly-invalid-return-statement 1.000
@@ -90,7 +90,7 @@ precision dead-catch 1.000
 precision too-wide-throws-type 1.000
 precision invalid-throws-tag 1.000
 precision already-caught 1.000
-precision all 0.999
+precision all 1.000
 recall variable.undefined 0.222
 recall class.notFound 0.914
 recall interface.notFound 0.000

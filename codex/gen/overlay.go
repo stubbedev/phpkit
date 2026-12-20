@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"errors"
 	"maps"
 	"slices"
 	"strings"
@@ -82,19 +83,27 @@ func prune(decls []*decl, stats *overlayStats) []*decl {
 	})
 }
 
+type sources struct {
+	fm    functionMap
+	docs  php8Docs
+	stubs []*decl
+}
+
 type overlays struct {
 	base    base
-	fm      functionMap
+	src     sources
 	groups  groups
+	ranker  narrower
 	used    map[string]bool
 	classes map[string]*decl
 	decls   []*decl
 	stats   overlayStats
+	err     error
 }
 
-func buildOverlays(b base, fm functionMap, g groups, stubs []*decl) ([]*decl, overlayStats) {
-	o := &overlays{base: b, fm: fm, groups: g, used: map[string]bool{}, classes: map[string]*decl{}}
-	for _, d := range stubs {
+func buildOverlays(b base, g groups, src sources, n narrower) ([]*decl, overlayStats, error) {
+	o := &overlays{base: b, src: src, groups: g, ranker: n, used: map[string]bool{}, classes: map[string]*decl{}}
+	for _, d := range src.stubs {
 		switch {
 		case d.fn != nil:
 			o.function(d.key, d.fn)
@@ -102,7 +111,14 @@ func buildOverlays(b base, fm functionMap, g groups, stubs []*decl) ([]*decl, ov
 			o.class(d.key, d.class)
 		}
 	}
-	for _, key := range slices.Sorted(maps.Keys(fm)) {
+	keys := slices.Collect(maps.Keys(src.fm))
+	for key := range src.docs {
+		if _, ok := src.fm[key]; !ok {
+			keys = append(keys, key)
+		}
+	}
+	slices.Sort(keys)
+	for _, key := range keys {
 		if o.used[key] {
 			continue
 		}
@@ -121,7 +137,7 @@ func buildOverlays(b base, fm functionMap, g groups, stubs []*decl) ([]*decl, ov
 	decls := slices.Collect(maps.Values(o.classes))
 	decls = append(decls, o.decls...)
 	slices.SortFunc(decls, func(a, b *decl) int { return cmp.Or(strings.Compare(a.group, b.group), strings.Compare(a.key, b.key)) })
-	return decls, o.stats
+	return decls, o.stats, o.err
 }
 
 func (o *overlays) function(key string, stub *callable) {
@@ -130,7 +146,7 @@ func (o *overlays) function(key string, stub *callable) {
 		o.stats.missing++
 		return
 	}
-	c := o.callable(m, key, stub, token.TextFunction+space)
+	c := o.callable(m, key, stub, token.TextNone)
 	if len(c.tags) == 0 {
 		return
 	}
@@ -196,7 +212,7 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 		return
 	}
 	key := strings.ToLower(cl.Name()) + token.TextDoubleColon + name
-	c := o.callable(m, key, stub, publicMethod)
+	c := o.callable(m, key, stub, cl.Name())
 	if len(c.tags) == 0 {
 		return
 	}
@@ -210,7 +226,11 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 	d.class.methods = append(d.class.methods, c)
 }
 
-func (o *overlays) callable(m codex.Member, key string, stub *callable, head string) callable {
+func (o *overlays) callable(m codex.Member, key string, stub *callable, owner string) callable {
+	head := publicMethod
+	if owner == token.TextNone {
+		head = token.TextFunction + space
+	}
 	c := callable{name: m.Name(), head: head + lexer.LastSegment(m.Name()), tail: emptyBody, base: m}
 	for p := range m.Params() {
 		next := param{name: p.Name(), text: token.TextVariablePrefix + p.Name(), variadic: p.Flags()&symbols.Variadic != 0}
@@ -225,38 +245,84 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, head str
 	if stub != nil {
 		c.tags = stubTags(stub, c.params)
 	}
-	entry, ok := o.fm[key]
+	entry := o.src.fm[key]
 	o.used[key] = true
-	if !ok {
-		return c
-	}
 	if entry.pure {
 		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagPure.String()})
+	}
+	if entry.kind == overloadedEntry {
+		return c
+	}
+	var doc []tag
+	if d, ok := o.src.docs[key]; ok {
+		doc = slices.DeleteFunc(stubTags(d, c.params), func(t tag) bool {
+			return t.role != roleParam && (t.role != roleReturn || entry.kind == signedEntry && !d.nativeReturn)
+		})
 	}
 	baseParams := slices.Collect(m.Params())
 	fmParams := make([]param, len(entry.params))
 	for i, p := range entry.params {
 		fmParams[i] = param{name: p.name, variadic: p.variadic}
 	}
+	fmAt := make([]int, len(c.params))
+	for i := range fmAt {
+		fmAt[i] = -1
+	}
 	for i, at := range match(fmParams, c.params) {
-		p := entry.params[i]
-		switch {
-		case at < 0:
-		case p.writeOnly:
-			if !c.has(roleOut, at) && baseParams[at].Out().IsNil() {
-				c.tags = append(c.tags, tag{role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
-			}
-		case p.typ != token.TextNone && !c.has(roleParam, at):
-			c.tags = append(c.tags, tag{role: roleParam, index: at, name: phpdoc.TagParam.String(), text: qualifyGlobal(p.typ)})
+		if at < 0 {
+			continue
+		}
+		fmAt[at] = i
+		if p := entry.params[i]; p.writeOnly && !c.has(roleOut, at) && baseParams[at].Out().IsNil() {
+			c.tags = append(c.tags, tag{role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
 		}
 	}
-	if benevolent(entry.returns) {
+	for at, i := range fmAt {
+		if c.has(roleParam, at) {
+			continue
+		}
+		fmType, changed, writeOnly := token.TextNone, false, false
+		if i >= 0 {
+			fmType, changed, writeOnly = entry.params[i].typ, entry.changes(i), entry.params[i].writeOnly
+		}
+		text, fromFM := o.rank(owner, tagText(doc, roleParam, at), fmType, changed)
+		if text != token.TextNone && (!fromFM || !writeOnly) {
+			c.tags = append(c.tags, tag{role: roleParam, index: at, name: phpdoc.TagParam.String(), text: text})
+		}
+	}
+	text, fromFM := o.rank(owner, tagText(doc, roleReturn, 0), entry.returns, false)
+	if fromFM && benevolent(entry.returns) {
 		c.tags = slices.DeleteFunc(c.tags, func(t tag) bool { return t.role == roleReturn })
 	}
-	if entry.returns != token.TextNone && !c.has(roleReturn, 0) {
-		c.tags = append(c.tags, tag{role: roleReturn, name: phpdoc.TagReturn.String(), text: qualifyGlobal(entry.returns)})
+	if text != token.TextNone && !c.has(roleReturn, 0) {
+		c.tags = append(c.tags, tag{role: roleReturn, name: phpdoc.TagReturn.String(), text: text})
 	}
 	return c
+}
+
+func tagText(tags []tag, r role, index int) string {
+	for _, t := range tags {
+		if t.role == r && t.index == index {
+			return t.text
+		}
+	}
+	return token.TextNone
+}
+
+func (o *overlays) rank(owner, doc, fm string, changed bool) (string, bool) {
+	if fm == token.TextNone {
+		return doc, false
+	}
+	fm = qualifyGlobal(fm)
+	if doc == token.TextNone || changed || doc == fm {
+		return fm, true
+	}
+	prefers, err := o.ranker.prefers(owner, doc, fm)
+	o.err = errors.Join(o.err, err)
+	if prefers {
+		return fm, true
+	}
+	return doc, false
 }
 
 func stubTags(stub *callable, params []param) []tag {
@@ -327,7 +393,13 @@ type versioned struct {
 	only   [target + 1][]*decl
 }
 
-func buildVersioned(b base, fms *functionMaps, g groups, stubs []*decl, n narrower, rep *report) (versioned, error) {
+type inputs struct {
+	fms   *functionMaps
+	docs  [target + 1]php8Docs
+	stubs []*decl
+}
+
+func buildVersioned(b base, g groups, in inputs, n narrower, rep *report) (versioned, error) {
 	var built [target + 1][]*decl
 	var rendered [target + 1]map[identity]string
 	for back := range target - token.PHP74 + 1 {
@@ -336,7 +408,10 @@ func buildVersioned(b base, fms *functionMaps, g groups, stubs []*decl, n narrow
 		if v == target {
 			into = rep
 		}
-		decls, stats := buildOverlays(b, fms[v], g, stubs)
+		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], stubs: in.stubs}, n)
+		if err != nil {
+			return versioned{}, err
+		}
 		files, err := validateAll(decls, into)
 		if err != nil {
 			return versioned{}, err

@@ -152,7 +152,7 @@ func readPHPStanStubs(files genfile.Files) ([]*decl, error) {
 		if !ok {
 			return nil, phpstan.Missing(file)
 		}
-		decls, err := readStubs(file, string(src))
+		decls, err := readStubs(file, string(src), target)
 		if err != nil {
 			return nil, err
 		}
@@ -181,7 +181,7 @@ func readExtensions(files genfile.Files) ([]*decl, error) {
 			if !strings.HasPrefix(p, prefix) {
 				continue
 			}
-			decls, err := readStubs(p, string(files[p]))
+			decls, err := readStubs(p, string(files[p]), target)
 			if err != nil {
 				return nil, err
 			}

@@ -19,7 +19,7 @@ func TestReadStubsHonoursRemoved(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decls, err := readStubs(availableInput, string(src))
+	decls, err := readStubs(availableInput, string(src), target)
 	if err != nil {
 		t.Fatal(err)
 	}

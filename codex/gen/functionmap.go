@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -46,11 +47,23 @@ type mapParam struct {
 	variadic  bool
 }
 
+type entryKind uint8
+
+const (
+	unsignedEntry entryKind = iota
+	signedEntry
+	overloadedEntry
+)
+
 type mapEntry struct {
+	kind    entryKind
 	returns string
 	params  []mapParam
+	changed []int
 	pure    bool
 }
+
+func (e mapEntry) changes(index int) bool { return slices.Contains(e.changed, index) }
 
 type functionMap map[string]mapEntry
 
@@ -72,13 +85,13 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		if err != nil {
 			return nil, err
 		}
+		replaced := functionMap{}
 		if old, ok := delta.Lookup(deltaOld); ok {
-			for _, item := range old.Items() {
-				key, ok := item.Key.Text()
-				if !ok {
-					return nil, fmt.Errorf(errMapEntry, name, item.Key.Kind())
-				}
-				delete(m, strings.ToLower(key))
+			if err := replaced.add(name, old, map[string]bool{}); err != nil {
+				return nil, err
+			}
+			for key := range replaced {
+				delete(m, key)
 			}
 		}
 		added, ok := delta.Lookup(deltaNew)
@@ -88,6 +101,12 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		if err := m.add(name, added, overloaded); err != nil {
 			return nil, err
 		}
+		for key, before := range replaced {
+			if after, ok := m[key]; ok {
+				after.changed = changedParams(before, after)
+				m[key] = after
+			}
+		}
 		out[v] = maps.Clone(m)
 	}
 	pure, err := readPure(files)
@@ -96,7 +115,10 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 	}
 	for _, m := range out {
 		for name := range overloaded {
-			delete(m, name)
+			if e, ok := m[name]; ok {
+				e.kind = overloadedEntry
+				m[name] = e
+			}
 		}
 		for _, name := range pure {
 			e := m[name]
@@ -105,6 +127,16 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		}
 	}
 	return &out, nil
+}
+
+func changedParams(before, after mapEntry) []int {
+	var out []int
+	for i, p := range after.params {
+		if i >= len(before.params) || before.params[i].typ != p.typ {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 func readPure(files genfile.Files) ([]string, error) {
@@ -209,7 +241,7 @@ func readEntry(v consteval.Value) (mapEntry, error) {
 	if !ok {
 		return mapEntry{}, errNoReturn
 	}
-	e := mapEntry{returns: returns, params: make([]mapParam, 0, len(items)-1)}
+	e := mapEntry{kind: signedEntry, returns: returns, params: make([]mapParam, 0, len(items)-1)}
 	for _, item := range items[1:] {
 		name, ok := item.Key.Text()
 		typ, okType := item.Value.Text()

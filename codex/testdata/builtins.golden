@@ -62,11 +62,11 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $value [optional] native=string|null doc-type=- out=- default=null doc=
     param $namespace [optional] native=string doc-type=- out=- default='' doc=
   method after public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method append public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method before public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method getAttribute public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
   method getAttributeNS public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
@@ -95,7 +95,7 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $where [] native=string doc-type=- out=- default=- doc=
     param $data [] native=string doc-type=- out=- default=- doc=
   method prepend public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method remove public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
   method removeAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
@@ -105,9 +105,9 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
   method removeAttributeNode public/public [] doc= origin=0 native=- doc-type=bool value=- self-out=- throws=
     param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
   method replaceChildren public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method replaceWith public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+    param $nodes [variadic,optional] native=- doc-type=string|DOMNode out=- default=- doc=
   method setAttribute public/public [] doc= origin=0 native=- doc-type=DOMAttr value=- self-out=- throws=
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
     param $value [] native=string doc-type=- out=- default=- doc=

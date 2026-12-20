@@ -54,12 +54,13 @@ type param struct {
 }
 
 type callable struct {
-	name   string
-	head   string
-	params []param
-	tail   string
-	tags   []tag
-	base   codex.Member
+	name         string
+	head         string
+	params       []param
+	tail         string
+	nativeReturn bool
+	tags         []tag
+	base         codex.Member
 }
 
 type member struct {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -16,6 +17,10 @@ import (
 )
 
 const (
+	probeName      = "probe"
+	probeOuter     = "outer"
+	probeInner     = "inner"
+	probePath      = probeName + token.TextSourceExtension
 	errRendered    = "%s: rendered declaration does not parse: %s at %d in\n%s"
 	errStray       = "%s: issue %q outside a doc tag in\n%s"
 	reasonLeftover = "the type does not cover the tag text"
@@ -181,4 +186,63 @@ func (c *callable) drop(r role, index int) int {
 		}
 	}
 	return dropped
+}
+
+func (n narrower) prefers(owner, outer, inner string) (bool, error) {
+	c := callable{
+		name:   probeName,
+		head:   token.TextFunction + space + probeName,
+		params: []param{{name: probeOuter, text: token.TextVariablePrefix + probeOuter}, {name: probeInner, text: token.TextVariablePrefix + probeInner}},
+		tail:   emptyBody,
+		tags: []tag{
+			{role: roleParam, index: 0, name: phpdoc.TagParam.String(), text: outer},
+			{role: roleParam, index: 1, name: phpdoc.TagParam.String(), text: inner},
+		},
+	}
+	d := &decl{fn: &c}
+	if owner != token.TextNone {
+		c.head = publicMethod + probeName
+		d = &decl{namespace: namespaceOf(owner), class: &class{header: token.TextClass + space + lexer.LastSegment(owner), methods: []callable{c}}}
+	}
+	var p printer
+	p.file([]*decl{d})
+	src := p.b.String()
+	f, syntax, err := scan(probePath, src)
+	if err != nil {
+		return false, err
+	}
+	if len(syntax) > 0 {
+		return false, fmt.Errorf(errRendered, probePath, syntax[0].Message, syntax[0].Start, src)
+	}
+	for issue := range f.Issues() {
+		if t, ok := p.tagAt(int(issue.Span().Start)); ok {
+			t.dropped = true
+		}
+	}
+	tags := p.spans
+	if tags[1].tag.dropped {
+		return false, nil
+	}
+	if tags[0].tag.dropped {
+		return true, nil
+	}
+	params := slices.Collect(probed(f, owner).Params())
+	o, i := params[0].DocType(), params[1].DocType()
+	return o.Kind() == types.KindCallable && i.Kind() == types.KindCallable || n.checker.Contains(o, i), nil
+}
+
+func probed(f *codex.File, owner string) codex.Member {
+	if owner == token.TextNone {
+		for m := range f.Functions() {
+			return m
+		}
+	}
+	for c := range f.Classes() {
+		for m := range c.Members() {
+			if m.Kind() == symbols.Method {
+				return m
+			}
+		}
+	}
+	return codex.Member{}
 }

@@ -20,10 +20,13 @@ const (
 	attributeNamespace = `JetBrains\PhpStorm`
 	attributeTypeAware = attributeNamespace + `\Internal\LanguageLevelTypeAware`
 	attributeAvailable = attributeNamespace + `\Internal\PhpStormStubsElementAvailable`
+	attributeSince     = "Since"
+	attributeUntil     = "Until"
 	argFrom            = "from"
 	argTo              = "to"
 	argDefault         = "default"
 	argTypeMap         = "languageLevelTypeMap"
+	argVersion         = "version"
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
 	errSyntax          = "%s:%d: %s"
@@ -39,9 +42,11 @@ var tagRoles = map[phpdoc.TagKind]role{
 var (
 	availableParams = [...]string{argFrom, argTo}
 	typeAwareParams = [...]string{argTypeMap, argDefault}
+	versionParams   = [...]string{argVersion}
 )
 
 type reader struct {
+	version   token.Version
 	src       string
 	tree      *ast.File
 	names     *names.Table
@@ -53,8 +58,8 @@ type reader struct {
 	out       []*decl
 }
 
-func readStubs(path, src string) ([]*decl, error) {
-	r := &reader{src: src}
+func readStubs(path, src string, version token.Version) ([]*decl, error) {
+	r := &reader{version: version, src: src}
 	var syntax error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		if len(tree.Errors) > 0 {
@@ -283,6 +288,7 @@ func (r *reader) callable(sig signature) callable {
 	}
 	if typ := r.nativeType(sig.attrs, sig.returns); typ != token.TextNone {
 		c.tail = typeSep + typ
+		c.nativeReturn = true
 	}
 	if sig.body.IsNil() {
 		c.tail += statementEnd
@@ -343,17 +349,27 @@ func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) b
 	if doc.End != doc.Start {
 		r.doc.Parse(r.src, doc)
 		for t := range r.doc.TagsOf(phpdoc.TagRemoved) {
-			if removed, err := token.ParseVersion(t.Description.Text(r.src)); err == nil && removed <= target {
+			if removed, err := token.ParseVersion(t.Description.Text(r.src)); err == nil && removed <= r.version {
 				return false
 			}
 		}
 	}
 	for a := range r.attributes(groups, attributeAvailable) {
 		args := r.args(a, availableParams[:])
-		if from, ok := version(args[argFrom]); ok && from > target {
+		if from, ok := version(args[argFrom]); ok && from > r.version {
 			return false
 		}
-		if to, ok := version(args[argTo]); ok && to < target {
+		if to, ok := version(args[argTo]); ok && to < r.version {
+			return false
+		}
+	}
+	for a := range r.attributes(groups, attributeSince) {
+		if since, ok := version(r.args(a, versionParams[:])[argVersion]); ok && since > r.version {
+			return false
+		}
+	}
+	for a := range r.attributes(groups, attributeUntil) {
+		if until, ok := version(r.args(a, versionParams[:])[argVersion]); ok && until <= r.version {
 			return false
 		}
 	}
@@ -368,7 +384,7 @@ func (r *reader) nativeType(groups ast.Nodes[ast.AttributeGroup], declared ast.T
 		for _, item := range args[argTypeMap].Items() {
 			v, ok := version(item.Key)
 			text, isText := item.Value.Text()
-			if ok && isText && v <= target && (!found || v >= bestVersion) {
+			if ok && isText && v <= r.version && (!found || v >= bestVersion) {
 				best, bestVersion, found = text, v, true
 			}
 		}
