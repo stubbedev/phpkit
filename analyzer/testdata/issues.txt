@@ -67,6 +67,11 @@ missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations h
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
+operators.php:11:10 invalid-unary-operand unary + on string
+operators.php:12:10 invalid-unary-operand unary - on non-empty-string
+operators.php:16:10 invalid-operand - on 1 and string
+operators.php:19:15 possibly-invalid-throw throwing Exception|null, which might not be Throwable
+operators.php:21:9 impossible-condition $count > 2 is always false
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 returns.php:13:16 void-result-used the result of write is used, but it returns void

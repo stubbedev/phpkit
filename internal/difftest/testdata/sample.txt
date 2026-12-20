@@ -64,6 +64,9 @@ precision invalid-iterator                        0 / 0       100.0%
 precision possibly-invalid-iterator               0 / 0       100.0%
 precision invalid-function-call                   0 / 0       100.0%
 precision possibly-invalid-function-call          0 / 0       100.0%
+precision invalid-throw                           0 / 0       100.0%
+precision possibly-invalid-throw                  0 / 0       100.0%
+precision invalid-unary-operand                   0 / 0       100.0%
 precision all                                    11 / 11      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -171,6 +174,8 @@ recall    greaterOrEqual.alwaysTrue               0 / 0       100.0%
 recall    greaterOrEqual.alwaysFalse              0 / 0       100.0%
 recall    foreach.nonIterable                     0 / 0       100.0%
 recall    callable.nonCallable                    0 / 0       100.0%
+recall    throw.notThrowable                      0 / 0       100.0%
+recall    unaryOp.invalid                         0 / 0       100.0%
 recall    all                                    11 / 11      100.0%
 
 

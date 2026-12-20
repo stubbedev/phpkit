@@ -88,6 +88,9 @@ const (
 	PossiblyInvalidIterator
 	InvalidFunctionCall
 	PossiblyInvalidFunctionCall
+	InvalidThrow
+	PossiblyInvalidThrow
+	InvalidUnaryOperand
 	numCodes
 )
 
@@ -167,6 +170,9 @@ const (
 	codePossiblyInvalidIterator                = "possibly-invalid-iterator"
 	codeInvalidFunctionCall                    = "invalid-function-call"
 	codePossiblyInvalidFunctionCall            = "possibly-invalid-function-call"
+	codeInvalidThrow                           = "invalid-throw"
+	codePossiblyInvalidThrow                   = "possibly-invalid-throw"
+	codeInvalidUnaryOperand                    = "invalid-unary-operand"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -241,6 +247,9 @@ const (
 	psalmPossiblyInvalidIterator                = "PossiblyInvalidIterator"
 	psalmInvalidFunctionCall                    = "InvalidFunctionCall"
 	psalmPossiblyInvalidFunctionCall            = "PossiblyInvalidFunctionCall"
+	psalmInvalidThrow                           = "InvalidThrow"
+	psalmPossiblyInvalidThrow                   = "InvalidThrow"
+	psalmInvalidUnaryOperand                    = "InvalidOperand"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -314,6 +323,9 @@ const (
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall           = "invoking %s, which is not callable"
 	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
+	msgInvalidThrow                  = "throwing %s, which is not Throwable"
+	msgPossiblyInvalidThrow          = "throwing %s, which might not be Throwable"
+	msgInvalidUnaryOperand           = "unary %s on %s"
 )
 
 type shape uint8
@@ -414,6 +426,9 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeName, msgPossiblyInvalidIterator},
 	InvalidFunctionCall:                    {codeInvalidFunctionCall, psalmInvalidFunctionCall, 2, shapeName, msgInvalidFunctionCall},
 	PossiblyInvalidFunctionCall:            {codePossiblyInvalidFunctionCall, psalmPossiblyInvalidFunctionCall, 7, shapeName, msgPossiblyInvalidFunctionCall},
+	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 0, shapeName, msgInvalidThrow},
+	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeName, msgPossiblyInvalidThrow},
+	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
 }
 
 const (

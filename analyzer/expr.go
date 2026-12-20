@@ -141,7 +141,8 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.args(c.Args(), s)
 		return a.expr(c.Operand(), s)
 	case ast.KindThrow:
-		a.expr(ast.Narrow[ast.Throw](e).Operand(), s)
+		operand := ast.Narrow[ast.Throw](e).Operand()
+		a.thrown(a.expr(operand, s), operand.Span())
 		return ar.Never()
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
@@ -639,6 +640,10 @@ func addChecked(x, y int64) (int64, bool) {
 func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	operand := a.expr(u.Operand(), s)
 	ar := a.arena
+	switch u.Op() {
+	case token.Minus, token.Plus, token.Tilde:
+		a.unaryOperand(u, operand)
+	}
 	switch u.Op() {
 	case token.Bang:
 		switch types.Truthiness(operand) {

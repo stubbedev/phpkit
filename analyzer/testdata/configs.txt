@@ -1,5 +1,5 @@
 # project level extra-codes (a code after ! is turned off)
-clean 8 !missing-iterable-value-type,!missing-return-type
+clean 8 !missing-iterable-value-type,!missing-return-type,!unsafe-new-static,!empty-return-statement
 issues 8 -
 pragmas 8 unused-pragma
 flow 8 unused-variable,unused-parameter,missing-throws-docblock

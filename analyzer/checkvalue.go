@@ -225,8 +225,11 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		if a.allOf(l, isArray) && a.allOf(r, isArray) {
 			return
 		}
-	case token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow,
-		token.Ampersand, token.BitwiseOr, token.BitwiseXor, token.ShiftLeft, token.ShiftRight:
+	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
+		if a.anyOf(l, isString) && a.anyOf(r, isString) {
+			return
+		}
+	case token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
 	default:
 		return
 	}
@@ -248,6 +251,10 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 		return atom.Form() != types.Closure
 	case types.KindStringLit:
 		return numericText(atom.Literal())
+	case types.KindString:
+		return atom.StringFlags()&types.Numeric != 0
+	case types.KindClassString, types.KindClassStringLit:
+		return false
 	}
 	return true
 }
@@ -413,4 +420,60 @@ func (a *Analyzer) callability(atom types.Type) types.Truth {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
+	if isUnknown(t) || t.Kind() == types.KindNever || !a.enabled.has(InvalidUnaryOperand) {
+		return
+	}
+	check := a.arithmeticOperand
+	if u.Op() == token.Tilde {
+		check = func(atom types.Type) bool { return isNumber(atom) || isString(atom) }
+	}
+	if !a.anyOf(a.toCheck(t, check), check) {
+		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
+	}
+}
+
+var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)
+
+func (a *Analyzer) thrown(t types.Type, at ast.Span) {
+	if isUnknown(t) || !a.reports(throwCodes) {
+		return
+	}
+	t = a.toCheck(a.expand(t), a.throwable)
+	fits, misses := 0, 0
+	for atom := range t.Atoms() {
+		switch {
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever, unboundTemplate(atom),
+			atom.Kind() == types.KindNamed && a.unknownClass(atom):
+		case a.throwable(atom):
+			fits++
+		default:
+			misses++
+		}
+	}
+	switch {
+	case misses == 0:
+	case fits == 0:
+		a.report(named(InvalidThrow, at, t.String()))
+	default:
+		a.report(named(PossiblyInvalidThrow, at, t.String()))
+	}
+}
+
+func (a *Analyzer) throwable(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindNamed:
+		return a.cb.Extends(atom.Class(), token.TextThrowable)
+	case types.KindTemplate:
+		return !isUnknown(atom.Bound()) && a.allOf(atom.Bound(), a.throwable)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.throwable(part) {
+				return true
+			}
+		}
+	}
+	return false
 }
