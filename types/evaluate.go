@@ -1,6 +1,10 @@
 package types
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 func (a *Arena) Generalize(t Type) Type { return a.Map(t, a.generalized) }
 
@@ -25,18 +29,16 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
-func (a *Arena) Concat(l, r Type) Type {
-	if x, ok := l.StringValue(); ok {
-		if y, ok := r.StringValue(); ok {
-			n := node{kind: KindStringLit}
-			n.a, n.b = a.internJoined(x, y)
-			return a.add(n)
-		}
+func (a *Arena) GeneralizeSpecific(t Type) Type { return a.Map(t, a.generalizedSpecific) }
+
+func (a *Arena) generalizedSpecific(atom Type) (Type, bool) {
+	if atom.Kind() != KindStringLit {
+		return a.generalized(atom)
 	}
-	if Truthiness(l) == AlwaysTruthy || Truthiness(r) == AlwaysTruthy {
-		return a.String(NonEmpty)
+	if atom.Literal() == token.TextNone {
+		return a.String(Literal), true
 	}
-	return a.String(0)
+	return a.String(literalFlags(atom.Literal()) &^ decimalFlags), true
 }
 
 func (a *Arena) Evaluate(t Type) Type { return a.Map(t, a.evaluated) }

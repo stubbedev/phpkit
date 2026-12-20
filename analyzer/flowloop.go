@@ -319,7 +319,7 @@ func (a *Analyzer) widened(before, after types.Type) types.Type {
 	was, okBefore := intBounds(before)
 	now, okAfter := intBounds(after)
 	if !okBefore || !okAfter {
-		return a.arena.Generalize(after)
+		return a.arena.GeneralizeSpecific(after)
 	}
 	var r types.Range
 	if was.HasMin && now.HasMin && now.Min >= was.Min {

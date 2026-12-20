@@ -633,3 +633,36 @@ function unboundTemplates(): void
     $unbound = new Unbound();
     $storage = new \SplObjectStorage();
 }
+
+/**
+ * @param int<0, max> $natural
+ * @param int<-2, 2> $small
+ * @param 'a'|'b' $letter
+ * @param numeric-string $numeric
+ * @param lowercase-string $lower
+ * @param list<string> $parts
+ */
+function concatenations(int $any, int $natural, int $small, bool $flag, ?string $maybe, string $letter, string $numeric, string $lower, string $text, float $real, array $parts): void
+{
+    $digits = '1' . $natural;
+    $signed = '1' . $any;
+    $spaced = $numeric . '5';
+    $suffixed = $natural . '5e3';
+    $flagged = 'a' . $flag;
+    $pairs = $letter . $letter;
+    $optional = $letter . $maybe;
+    $cased = $lower . 'x';
+    $mixedCase = $lower . 'X';
+    $zero = '0' . $text;
+    $finite = $small . '';
+    $floating = 'a' . $real;
+    $grown = 'a';
+    foreach ($parts as $part) {
+        $grown .= 'b';
+    }
+    $zeros = '0';
+    foreach ($parts as $part) {
+        $zeros .= '0';
+    }
+    $widened = [$grown, $zeros];
+}

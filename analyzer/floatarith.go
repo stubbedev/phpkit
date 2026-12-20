@@ -7,8 +7,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const calculateScalarsLimit = 128
-
 type floatInterval struct {
 	min, max float64
 	infinite bool
@@ -110,7 +108,7 @@ func integerDivisors(f floatInterval) []floatInterval {
 
 func (a *Analyzer) floatArithmetic(op token.Kind, l, r types.Type) types.Type {
 	left, right := numbersOf(l), numbersOf(r)
-	if left.members()*right.members() > calculateScalarsLimit {
+	if left.members()*right.members() > types.ScalarsLimit {
 		left, right = left.hull(), right.hull()
 	}
 	mark := len(a.typeBuf)

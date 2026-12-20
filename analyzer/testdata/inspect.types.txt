@@ -756,10 +756,10 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 293:16 $names => array<int, string>
 294:21 $prefix => '#'
 294:31 $position => int
-294:21 $prefix . $position => non-empty-string
+294:21 $prefix . $position => lowercase-string&non-falsy-string&uppercase-string
 294:43 $name => string
-294:21 $prefix . $position . $name => string
-294:9 $labelled = $prefix . $position . $name => string
+294:21 $prefix . $position . $name => non-falsy-string
+294:9 $labelled = $prefix . $position . $name => non-falsy-string
 294:9 scope $name: string, $position: int, $prefix: '#'
 293:24 function ($name, $position, $prefix): void {
         $labelled = $prefix . $position . $name;
@@ -2257,31 +2257,31 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 378:5 scope $text: string, $callback: static-pure-Closure(array<string> $matches): string
 385:18 $items => list<int>
 386:19 [] => array{}
-386:23 $prefix => string
+386:23 $prefix => lowercase-string&non-falsy-string
 386:33 $item => int
-386:23 $prefix . $item => string
-386:13 scope $walk: , $items: list<int>, $prefix: string, $item: int
-385:35 scope $walk: , $items: list<int>, $prefix: string, $item: int
-385:9 scope $walk: , $items: list<int>, $prefix: string
+386:23 $prefix . $item => lowercase-string&non-falsy-string
+386:13 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string, $item: int
+385:35 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string, $item: int
+385:9 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string
 384:13 static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);
         }
-    } => static-Closure(list<int> $items, string $prefix): void
+    } => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
 384:5 $walk = static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);
         }
-    } => static-Closure(list<int> $items, string $prefix): void
+    } => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
 384:5 scope $values: list<int>
-389:5 $walk => static-Closure(list<int> $items, string $prefix): void
+389:5 $walk => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
 389:11 $values => list<int>
 389:20 'p' => 'p'
 389:5 $walk($values, 'p') => void
-389:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, string $prefix): void
+389:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
 390:13 null => null
 390:5 $walk = null => null
-390:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, string $prefix): void
+390:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
 403:9 $this => $this(Inspect\Language\Storage)
 403:9 $this->seen => SplObjectStorage<stdClass, int>|null
 403:23 new \SplObjectStorage() => SplObjectStorage<stdClass, int>
@@ -2696,6 +2696,91 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 634:16 new \SplObjectStorage() => SplObjectStorage<object, mixed>
 634:5 $storage = new \SplObjectStorage() => SplObjectStorage<object, mixed>
 634:5 scope $unbound: Inspect\Language\Unbound<Inspect\Language\Shaped, mixed, int>
+647:15 '1' => '1'
+647:21 $natural => int<0, max>
+647:15 '1' . $natural => lowercase-string&non-falsy-string&numeric-string&uppercase-string
+647:5 $digits = '1' . $natural => lowercase-string&non-falsy-string&numeric-string&uppercase-string
+647:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>
+648:15 '1' => '1'
+648:21 $any => int
+648:15 '1' . $any => lowercase-string&non-falsy-string&uppercase-string
+648:5 $signed = '1' . $any => lowercase-string&non-falsy-string&uppercase-string
+648:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string
+649:15 $numeric => numeric-string
+649:26 '5' => '5'
+649:15 $numeric . '5' => non-falsy-string
+649:5 $spaced = $numeric . '5' => non-falsy-string
+649:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string
+650:17 $natural => int<0, max>
+650:28 '5e3' => '5e3'
+650:17 $natural . '5e3' => lowercase-string&non-falsy-string&numeric-string
+650:5 $suffixed = $natural . '5e3' => lowercase-string&non-falsy-string&numeric-string
+650:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string
+651:16 'a' => 'a'
+651:22 $flag => bool
+651:16 'a' . $flag => 'a'|'a1'
+651:5 $flagged = 'a' . $flag => 'a'|'a1'
+651:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string
+652:14 $letter => 'a'|'b'
+652:24 $letter => 'a'|'b'
+652:14 $letter . $letter => 'aa'|'ab'|'ba'|'bb'
+652:5 $pairs = $letter . $letter => 'aa'|'ab'|'ba'|'bb'
+652:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1'
+653:17 $letter => 'a'|'b'
+653:27 $maybe => string|null
+653:17 $letter . $maybe => non-falsy-string
+653:5 $optional = $letter . $maybe => non-falsy-string
+653:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb'
+654:14 $lower => lowercase-string
+654:23 'x' => 'x'
+654:14 $lower . 'x' => lowercase-string&non-falsy-string
+654:5 $cased = $lower . 'x' => lowercase-string&non-falsy-string
+654:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string
+655:18 $lower => lowercase-string
+655:27 'X' => 'X'
+655:18 $lower . 'X' => non-falsy-string
+655:5 $mixedCase = $lower . 'X' => non-falsy-string
+655:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string
+656:13 '0' => '0'
+656:19 $text => string
+656:13 '0' . $text => non-empty-string
+656:5 $zero = '0' . $text => non-empty-string
+656:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string
+657:15 $small => int<-2, 2>
+657:24 '' => ''
+657:15 $small . '' => '-1'|'-2'|'0'|'1'|'2'
+657:5 $finite = $small . '' => '-1'|'-2'|'0'|'1'|'2'
+657:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string
+658:17 'a' => 'a'
+658:23 $real => float
+658:17 'a' . $real => non-falsy-string
+658:5 $floating = 'a' . $real => non-falsy-string
+658:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2'
+659:14 'a' => 'a'
+659:5 $grown = 'a' => 'a'
+659:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string
+660:14 $parts => list<string>
+661:9 $grown => literal-string&lowercase-string&non-falsy-string
+661:19 'b' => 'b'
+661:9 $grown .= 'b' => literal-string&lowercase-string&non-falsy-string
+661:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
+660:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
+660:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: 'a'
+663:14 '0' => '0'
+663:5 $zeros = '0' => '0'
+663:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?
+664:14 $parts => list<string>
+665:9 $zeros => literal-string&lowercase-string&non-empty-string&uppercase-string
+665:19 '0' => '0'
+665:9 $zeros .= '0' => literal-string&lowercase-string&non-falsy-string&uppercase-string
+665:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+664:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+664:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: '0'
+667:17 $grown => literal-string&lowercase-string&non-falsy-string
+667:25 $zeros => literal-string&lowercase-string&non-empty-string&uppercase-string
+667:16 [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
+667:5 $widened = [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
+667:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

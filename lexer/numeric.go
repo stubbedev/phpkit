@@ -41,20 +41,20 @@ func digitsFrom(s string, i int) int {
 
 func TrimNumericSpace(s string) string {
 	s = s[skipNumericSpace(s, 0):]
-	for len(s) > 0 && isNumericSpace(s[len(s)-1]) {
+	for len(s) > 0 && IsNumericSpace(s[len(s)-1]) {
 		s = s[:len(s)-1]
 	}
 	return s
 }
 
 func skipNumericSpace(s string, i int) int {
-	for i < len(s) && isNumericSpace(s[i]) {
+	for i < len(s) && IsNumericSpace(s[i]) {
 		i++
 	}
 	return i
 }
 
-func isNumericSpace(c byte) bool {
+func IsNumericSpace(c byte) bool {
 	switch c {
 	case token.CharSpace, token.CharTab, token.CharNewline, token.CharCarriageReturn, token.CharVerticalTab, token.CharFormFeed:
 		return true
