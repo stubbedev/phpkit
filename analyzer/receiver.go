@@ -123,13 +123,17 @@ func propertyOf(rest string) (string, bool) {
 func (a *Analyzer) ownWrites(d declared) ownWrites {
 	var own ownWrites
 	class := a.fn.class
+	if !a.traitsFollowed(class) {
+		own.unknown = true
+		return own
+	}
 	pending := []codex.Lookup{d.look}
 	var visited []codex.Member
 	for len(pending) > 0 {
 		look := pending[len(pending)-1]
 		pending = pending[:len(pending)-1]
 		m := look.Member()
-		if look.Declaring().Name() != class.Name() || m.Flags()&symbols.Abstract != 0 {
+		if !ownCode(class, look) || m.Flags()&symbols.Abstract != 0 {
 			own.escapes = true
 			continue
 		}
@@ -163,10 +167,39 @@ func (a *Analyzer) ownWrites(d declared) ownWrites {
 	return own
 }
 
+func ownCode(k codex.Class, look codex.Lookup) bool {
+	declaring := look.Declaring().Name()
+	if declaring == k.Name() {
+		return true
+	}
+	for trait := range k.Decl().Traits() {
+		if strings.EqualFold(trait, declaring) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) traitsFollowed(k codex.Class) bool {
+	for range k.Decl().Adaptations() {
+		return false
+	}
+	for name := range k.Decl().Traits() {
+		t, ok := a.cb.Class(name)
+		if !ok || t.Decl().Kind() != symbols.Trait || !a.analysed(t.Decl().File().Path()) {
+			return false
+		}
+		for range t.Decl().Traits() {
+			return false
+		}
+	}
+	return true
+}
+
 func lambdaWritten(k codex.Class, property string) bool {
 	for look := range k.Members() {
 		m := look.Member()
-		if m.Kind() != symbols.Method || look.Declaring().Name() != k.Name() && look.Declaring().Kind() != symbols.Trait {
+		if m.Kind() != symbols.Method || !ownCode(k, look) {
 			continue
 		}
 		for written := range m.LambdaWrites() {

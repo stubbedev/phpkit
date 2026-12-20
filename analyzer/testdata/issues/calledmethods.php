@@ -127,3 +127,11 @@ final class Relay
 function dispatch(): void
 {
 }
+
+trait Closing
+{
+    protected function shut(): void
+    {
+        $this->socket = null;
+    }
+}

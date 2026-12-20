@@ -66,6 +66,9 @@ func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
 		return exit
 	}
 	a.called[key] = calledExit{}
+	if !a.traitsFollowed(d.class) {
+		return calledExit{}
+	}
 	for _, m := range a.walking.members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && method.Span() == d.member.Span() && !method.Body().IsNil() {
 			exit := a.walkCalled(method)
