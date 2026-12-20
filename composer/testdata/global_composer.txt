@@ -1,7 +1,8 @@
 # Name, error ("" or setting), composer.json in the isolated home ("" for none), config.json there ("" for none), then
 # environment variables and values. Unless the project is the home dir, Composer's createGlobalComposer() loads the
 # home composer.json and swallows every Exception doing so, but not the TypeError Config::merge() raises on its config
-# or the one RootPackageLoader raises on an integer link key, unless an Exception comes first.
+# or the ones RootPackageLoader raises on an integer link key or a branch alias target that is not a string, unless an
+# Exception comes first.
 "integer key" setting `{"config": {"0": "x"}}` ""
 "merge with the global config" setting `{"config": {"preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": 5}}`
 "schema violation" "" `{"name": "BAD", "config": {"0": "x"}}` ""
@@ -21,3 +22,6 @@
 "integer link key after an invalid version" "" `{"version": "1-2", "require": {"123": "*"}}` ""
 "integer link key after a self requirement" "" `{"name": "a/b", "require": {"a/b": "*"}, "conflict": {"123": "*"}}` ""
 "integer link key after an invalid constraint" "" `{"conflict": {"a/b": "1.0||", "123": "*"}}` ""
+"branch alias target not a string" package `{"version": "dev-master", "extra": {"branch-alias": {"dev-master": null}}}` ""
+"branch alias of the default version" "" `{"extra": {"branch-alias": {"1.0.0": null}}}` ""
+"branch alias after an invalid constraint" "" `{"version": "dev-master", "require": {"a/b": "1.0||"}, "extra": {"branch-alias": {"dev-master": null}}}` ""

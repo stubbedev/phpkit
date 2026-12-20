@@ -2,7 +2,9 @@
 # RootPackageLoader rejects a root package name or link target that ValidatingArrayLoader::hasPackageNamingError()
 # flags, a root package that requires itself, a version (from composer.json or COMPOSER_ROOT_VERSION) VersionParser
 # cannot normalize unless a version_normalized other than 9999999-dev stands in for it, a link constraint it cannot
-# parse, and a require or require-dev alias whose versions it cannot normalize or that is not of the form it expects.
+# parse, a require or require-dev alias whose versions it cannot normalize or that is not of the form it expects, and,
+# for a dev version, an extra.branch-alias target that is not a string, which ArrayLoader::getBranchAlias() reaches
+# unless an earlier entry aliases the version.
 "" `{"name": "vendor/package"}`
 "" `{"name": "vendor/console"}`
 "" `{"name": "vendor/package.jsonx"}`
@@ -41,3 +43,15 @@ package {} COMPOSER_ROOT_VERSION foo
 "" `{"version": "1.0.0"}` COMPOSER_ROOT_VERSION foo
 package `{"require": {"a/b": "self.version as 2.0"}}` COMPOSER_ROOT_VERSION 1.0
 package `{"require": {"a/b": "self.version"}}` COMPOSER_ROOT_VERSION "1.0 as foo"
+package `{"version": "dev-master", "extra": {"branch-alias": {"x": 1}}}`
+package `{"version": "1.0.x-dev", "extra": {"branch-alias": {"x": [], "1.0.x-dev": "1.1.x-dev"}}}`
+"" `{"version": "1.0.0", "extra": {"branch-alias": {"x": 1}}}`
+"" `{"version": "dev-master", "extra": {"branch-alias": {"dev-master": "2.0.x-dev", "x": 1}}}`
+package `{"version": "1.0.x-dev", "extra": {"branch-alias": {"1.0.x-dev": "2.0.x-dev", "x": null}}}`
+"" `{"version": "1.0.x-dev", "extra": {"branch-alias": {"1.0.x-dev": "1.0.1.x-dev", "x": true}}}`
+package `{"version": "dev-x", "extra": {"branch-alias": {"dev-x": "y-dev", "x": 1.5}}}`
+"" `{"version": "dev-x", "extra": {"branch-alias": {"dev-x": "y-dev-dev", "x": 1.5}}}`
+"" `{"version": "dev-master", "extra": {"branch-alias": {"x": 1, "DEV-MASTER": "1.0.x-dev", "x": "1.0.x-dev"}}}`
+package `{"extra": {"branch-alias": {"1.0-dev": "1.0.x-dev", "x": 1}}}` COMPOSER_ROOT_VERSION 1.0-dev
+"" `{"extra": {"branch-alias": {"1.0.x-dev": "1.0.x-dev", "x": 1}}}` COMPOSER_ROOT_VERSION 1.0-dev
+"" `{"extra": {"branch-alias": {"x": 1}}}`

@@ -77,6 +77,7 @@ const (
 	errLinkKeyType     = "%s: package name %s is an integer array key, which Composer rejects with %w: %w"
 	errAliasForm       = "%s %s: alias %q is not of the form \"exact-version as other-exact-version\": %w"
 	errAlias           = "%s %s: alias: %w: %w"
+	errBranchAliasType = "extra.branch-alias %s: a target that is not a string makes Composer's getBranchAlias() raise %w: %w"
 	errLinkList        = "%s: package name 0 turns Composer's link map into a list, which its error handler rejects: %w"
 	errCAFile          = "config setting %s: %w, which Composer's HTTP downloader refuses: %w"
 	errAuthEntry       = "config setting %s holds %s for %s, which Composer cannot load as credentials: %w"

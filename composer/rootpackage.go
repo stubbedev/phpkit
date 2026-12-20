@@ -14,6 +14,10 @@ const (
 	keyName                = "name"
 	keyVersion             = "version"
 	keyVersionNormalized   = "version_normalized"
+	keyExtra               = "extra"
+	extraBranchAlias       = "branch-alias"
+	numericAliasPattern    = `(?i)^((?:\d+\.)*\d+)(?:\.x)?-dev` + pcreEnd
+	numericAliasEnd        = "."
 	linkRequire            = "require"
 	linkConflict           = "conflict"
 	linkProvide            = "provide"
@@ -57,6 +61,7 @@ var (
 	linkBranchSplit  = regexp.MustCompile(linkBranchSplitPattern)
 	linkBranchStrip  = regexp.MustCompile(linkBranchSuffix)
 	linkBranchStart  = regexp.MustCompile(linkBranchStartPattern)
+	numericAlias     = regexp.MustCompile(numericAliasPattern)
 	linkTypes        = []string{linkRequire, linkConflict, linkProvide, linkReplace, linkRequireDev}
 	requireTypes     = []string{linkRequire, linkRequireDev}
 	errRootTypeError = errors.New(msgRootTypeError)
@@ -111,6 +116,9 @@ func checkRootPackage(data []byte, fallback rootVersion) error {
 	if err := l.checkConstraints(); err != nil {
 		return err
 	}
+	if err := l.checkBranchAlias(); err != nil {
+		return err
+	}
 	for _, linkType := range requireTypes {
 		if err := l.checkRequires(linkType); err != nil {
 			return err
@@ -143,6 +151,56 @@ func (l *rootPackageLoader) checkVersion() error {
 		return fmt.Errorf(errRootVersion, err, ErrRootPackage)
 	}
 	return nil
+}
+
+func (l *rootPackageLoader) checkBranchAlias() error {
+	version := l.version.text
+	if !l.version.known || !strings.HasPrefix(version, semverDevPrefix) && !strings.HasSuffix(version, semverDevSuffix) {
+		return nil
+	}
+	extra, ok := l.set(keyExtra)
+	if !ok || l.doc.values[extra].kind != kindObject && l.doc.values[extra].kind != kindArray {
+		return nil
+	}
+	aliases, ok := l.doc.member(extra, extraBranchAlias)
+	if !ok || l.doc.values[aliases].kind != kindObject && l.doc.values[aliases].kind != kindArray {
+		return nil
+	}
+	for _, m := range l.doc.membersOf(aliases) {
+		target := l.doc.values[m.value]
+		switch {
+		case target.kind != kindString:
+			return fmt.Errorf(errBranchAliasType, m.key, errRootTypeError, ErrRootPackage)
+		case aliasesBranch(version, m.key, target.s):
+			return nil
+		}
+	}
+	return nil
+}
+
+func aliasesBranch(version, source, target string) bool {
+	if !strings.HasSuffix(target, semverDevSuffix) {
+		return false
+	}
+	if target != defaultBranchAlias && !branchNormalizesToDev(strings.TrimSuffix(target, semverDevSuffix)) || token.ToLowerASCII(version) != token.ToLowerASCII(source) {
+		return false
+	}
+	sourcePrefix, sourceNumeric := numericAliasPrefix(source)
+	targetPrefix, targetNumeric := numericAliasPrefix(target)
+	return !sourceNumeric || !targetNumeric || strings.HasPrefix(targetPrefix, sourcePrefix)
+}
+
+func branchNormalizesToDev(name string) bool {
+	name = phpTrim(name)
+	return semverBranch.MatchString(name) || strings.HasSuffix(semverDevPrefix+name, semverDevSuffix)
+}
+
+func numericAliasPrefix(branch string) (string, bool) {
+	m := numericAlias.FindStringSubmatch(branch)
+	if m == nil {
+		return token.TextNone, false
+	}
+	return m[1] + numericAliasEnd, true
 }
 
 func (l *rootPackageLoader) constraint(raw string) (string, bool) {
