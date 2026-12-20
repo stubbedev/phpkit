@@ -534,7 +534,7 @@ func templateArg(t Template, arena func() *types.Arena) types.Type {
 	case !t.Bound().IsNil():
 		return t.Bound()
 	}
-	return arena().Mixed(types.MixedAny)
+	return arena().ExplicitMixed()
 }
 
 func (c ClassLike) argOf(args []types.Type, atom types.Type) (types.Type, bool) {
@@ -873,12 +873,46 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	if doc := p.DocType(); !doc.IsNil() {
 		return l.inClass(dst, doc, l.r.owner)
 	}
-	if docs := l.c.docsOf(&l.r); i < docs.NumParams() {
-		if doc := docs.Param(i).DocType(); !doc.IsNil() {
-			return l.inClass(dst, doc, l.r.docsOwner)
-		}
+	if doc, o, ok := l.inheritedParamDoc(i, p.Name()); ok {
+		return l.inClass(dst, doc, o)
 	}
 	return l.inClass(dst, p.Native(), l.r.owner)
+}
+
+func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) {
+	byName := strings.EqualFold(l.r.name, token.TextConstructor)
+	if l.r.docsOwner != l.r.owner {
+		if doc, ok := paramDoc(l.c.docsOf(&l.r), i, name, byName); ok {
+			return doc, l.r.docsOwner, true
+		}
+	}
+	for _, a := range l.c.ancestors {
+		r, ok := a.cls.lookup(l.r.kind, l.r.name)
+		if !ok || byName && l.c.cb.Builtin(a.cls.decl.File()) {
+			continue
+		}
+		if doc, ok := paramDoc(a.cls.docsOf(r), i, name, byName); ok {
+			return doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name())), true
+		}
+	}
+	return types.Type{}, ownClass, false
+}
+
+func paramDoc(m Member, i int, name string, byName bool) (types.Type, bool) {
+	if !byName {
+		if i >= m.NumParams() {
+			return types.Type{}, false
+		}
+		doc := m.Param(i).DocType()
+		return doc, !doc.IsNil()
+	}
+	for p := range m.Params() {
+		if p.Name() == name {
+			doc := p.DocType()
+			return doc, !doc.IsNil()
+		}
+	}
+	return types.Type{}, false
 }
 
 func (l Lookup) ParamClosureThis(dst *types.Arena, i int) types.Type {
