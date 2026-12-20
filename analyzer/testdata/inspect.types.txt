@@ -539,6 +539,22 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 78:14 $concrete->level() => 1|2
 78:5 $level = $concrete->level() => 1|2
 78:5 scope $concrete: Inspect\Docs\Concrete
+89:16 $this => $this(Inspect\Docs\Hidden)
+89:16 $this->names => list<string>
+89:9 scope $this: $this(Inspect\Docs\Hidden)
+99:16 $this => $this(Inspect\Docs\Revealing)
+99:16 $this->names => array
+99:9 scope $this: $this(Inspect\Docs\Revealing)
+104:18 $this => $this(Inspect\Docs\Revealing)
+104:18 $this->names => array
+104:9 $names = $this->names => array
+104:9 scope $this: $this(Inspect\Docs\Revealing)
+105:19 $this => $this(Inspect\Docs\Revealing)
+105:19 $this->names() => array
+105:9 $listed = $this->names() => array
+105:9 scope $this: $this(Inspect\Docs\Revealing), $names: array
+docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
+docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On

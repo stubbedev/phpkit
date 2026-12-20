@@ -77,3 +77,31 @@ function leveled(Concrete $concrete): void
 {
     $level = $concrete->level();
 }
+
+class Hidden
+{
+    /** @var list<string> */
+    private array $names = [];
+
+    /** @return list<string> */
+    private function names(): array
+    {
+        return $this->names;
+    }
+}
+
+final class Revealing extends Hidden
+{
+    private array $names = [];
+
+    private function names(): array
+    {
+        return $this->names;
+    }
+
+    public function shown(): void
+    {
+        $names = $this->names;
+        $listed = $this->names();
+    }
+}

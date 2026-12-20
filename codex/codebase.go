@@ -755,7 +755,7 @@ func (s *memberSet) inheritDocs() {
 			continue
 		}
 		for _, a := range s.cl.ancestors {
-			if inherited, ok := a.cls.lookup(r.kind, r.name); ok && documented(a.cls.docsOf(inherited)) {
+			if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && documented(a.cls.docsOf(inherited)) {
 				r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
 				break
 			}
