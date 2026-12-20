@@ -87,6 +87,9 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 	}
 	switch k {
 	case KindMixed:
+		if v == valueLevel && t.Mixed() != MixedFalsy {
+			return append(b, token.TextMixed...)
+		}
 		b = append(b, mixedWords[t.Mixed()]...)
 		if subtracted := t.Subtracted(); !subtracted.IsNil() {
 			b = appendOperand(append(b, token.CharTilde), subtracted, v)
