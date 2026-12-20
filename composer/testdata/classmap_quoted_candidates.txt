@@ -1,0 +1,2 @@
+# Check, class, then the files Candidates yields for it from a classmap path with an escaped quote.
+quoted Acme\Quoted vendor/acme/o'brien/Quoted.php

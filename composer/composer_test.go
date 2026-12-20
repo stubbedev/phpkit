@@ -38,6 +38,7 @@ const (
 	generatedPSR0Fixture     = "php/generated_namespaces.php"
 	generatedClassMapFixture = "php/generated_classmap.php"
 	generatedFilesFixture    = "php/generated_files.php"
+	classMapFixture          = "php/classmap_generated.php"
 
 	manifestCandidateCases      = "manifest_candidates.txt"
 	manifestClassCases          = "manifest_classes.txt"
@@ -56,6 +57,9 @@ const (
 	addedCandidateCases         = "added_candidates.txt"
 	addedClassCases             = "added_classes.txt"
 	invalidRuleCases            = "invalid_rules.txt"
+	classMapShapeCases          = "classmap_shapes.txt"
+	classMapReplacedCases       = "classmap_replaced.txt"
+	classMapMalformedCases      = "classmap_malformed.txt"
 
 	rulePSR4     = "psr-4"
 	ruleClassMap = "classmap"
@@ -102,6 +106,8 @@ const (
 	errExtra         = "extra %s"
 	errAddRule       = "adding %q: %v"
 	errRuleAccepted  = "adding %q: %v, want %v"
+	errScanned       = "%s: scanned %d classes, want scanned %t"
+	errReplaced      = "%s replaced by %s: %s %q"
 	errLocate        = "%s: located %+v, %v, Load found %+v"
 	errLocateFailed  = "%s: Locate succeeded where Load fails on the manifest"
 )
@@ -123,6 +129,9 @@ func host(fsys fstest.MapFS, vars map[string]string) composer.Host {
 }
 
 func abs(p string) string {
+	if inArchive, ok := strings.CutPrefix(p, composer.PharScheme); ok {
+		return composer.PharScheme + abs(inArchive)
+	}
 	switch {
 	case p == token.TextNone:
 		return token.TextNone
@@ -397,12 +406,58 @@ func TestLoadFails(t *testing.T) {
 		}
 		checkLocate(t, c.name, h, false)
 	}
+	for _, c := range casefile.Fixed(t, classMapMalformedCases, 2) {
+		if _, err := composer.Load(host(classMapFS(t, c[1]), nil), projectDir); !errors.Is(err, composer.ErrFormat) {
+			t.Errorf(errLoad, c[0], err, composer.ErrFormat)
+		}
+	}
 	relative := host(fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, nil)
 	if _, err := composer.Load(relative, filepath.Join(relativeDir, projectName)); err == nil {
 		t.Error(errLoadedRel)
 	}
 	if _, err := composer.Locate(relative, filepath.Join(relativeDir, projectName)); err == nil {
 		t.Error(errLoadedRel)
+	}
+}
+
+func classMapFS(t *testing.T, classMap string) fstest.MapFS {
+	t.Helper()
+	fsys := generatedFS(t, composer.VendorDir, fixture(t, emptyMapFixture), token.TextNone)
+	fsys[generatedFile(composer.VendorDir, composer.ClassMapFile)] = file(fixture(t, classMap))
+	return fsys
+}
+
+func TestClassMapShapes(t *testing.T) {
+	for _, c := range casefile.Fixed(t, classMapShapeCases, 4) {
+		a := load(t, classMapFS(t, c[0]), nil)
+		if scanned := casefile.Bool(t, c[1]); (a.ScannedClasses() > 0) != scanned {
+			t.Errorf(errScanned, c[0], a.ScannedClasses(), scanned)
+		}
+		checkCandidates(t, a, c[2])
+		checkClasses(t, a, c[3])
+	}
+}
+
+func TestClassMapReplaced(t *testing.T) {
+	for _, indexFirst := range []bool{false, true} {
+		a := load(t, classMapFS(t, classMapFixture), nil)
+		if indexFirst {
+			a.ClassesAt(projectDir)
+		}
+		for _, r := range casefile.Fixed(t, classMapReplacedCases, 3) {
+			class, replacement, old := r[0], abs(r[1]), abs(r[2])
+			if err := a.AddClassMap(class, replacement); err != nil {
+				t.Fatalf(errAddRule, r, err)
+			}
+			checkPaths(t, class, slices.Collect(a.Candidates(class)), r[1:2])
+			check(t, replacement, a.ClassesAt(replacement), r[:1])
+			if slices.Contains(a.ClassesAt(old), class) {
+				t.Errorf(errReplaced, class, replacement, old, a.ClassesAt(old))
+			}
+			if roots := a.Roots(); slices.Contains(roots, old) || !slices.Contains(roots, replacement) {
+				t.Errorf(errReplaced, class, replacement, listRoots, roots)
+			}
+		}
 	}
 }
 

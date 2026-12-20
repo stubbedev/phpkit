@@ -15,3 +15,7 @@ const (
 	ManifestEnv      = manifestEnv
 	HomeEnv          = homeEnv
 )
+
+const PharScheme = pharScheme
+
+func (a *Autoload) ScannedClasses() int { return len(a.classTable.entries) }

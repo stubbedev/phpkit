@@ -1,0 +1,4 @@
+# Name, then a classmap fixture Load reports as not in the form Composer writes.
+"dynamic entry" php/classmap_dynamic.php
+"relative path" php/classmap_relative.php
+truncated php/classmap_truncated.php

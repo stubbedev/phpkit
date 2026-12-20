@@ -17,7 +17,7 @@ const (
 
 func (a *Autoload) Candidates(class string) iter.Seq[string] {
 	return func(yield func(string) bool) {
-		if file, ok := a.classMap[class]; ok {
+		if file, ok := a.classFile(class); ok {
 			yield(file)
 			return
 		}
@@ -166,6 +166,9 @@ func (a *Autoload) Roots() []string {
 	}
 	for _, file := range a.classMap {
 		all = append(all, file)
+	}
+	for e := range a.classTable.live() {
+		all = append(all, a.classTable.file(e))
 	}
 	slices.Sort(all)
 	all = slices.Compact(all)

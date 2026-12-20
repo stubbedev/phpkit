@@ -1,0 +1,8 @@
+# Classmap fixture, whether Load scans it as Composer writes it rather than evaluating it as PHP, then the cases for Candidates and ClassesAt.
+php/classmap_generated.php true classmap_candidates.txt classmap_classes.txt
+php/classmap_root_base.php true classmap_candidates.txt classmap_classes.txt
+php/classmap_absolute_base.php true classmap_candidates.txt classmap_classes.txt
+php/classmap_unsorted.php false classmap_candidates.txt classmap_classes.txt
+php/classmap_handwritten.php false classmap_candidates.txt classmap_classes.txt
+php/classmap_quoted.php false classmap_quoted_candidates.txt classmap_quoted_classes.txt
+php/classmap_unescaped.php false classmap_unescaped_candidates.txt classmap_unescaped_classes.txt

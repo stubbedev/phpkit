@@ -1,0 +1,3 @@
+# Class, the file AddClassMap maps it to, then the file the generated classmap mapped it to.
+App\Kernel override/Kernel.php app/Kernel.php
+Attribute /opt/Attribute.php vendor/symfony/polyfill-php80/Resources/stubs/Attribute.php

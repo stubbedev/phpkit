@@ -1,0 +1,16 @@
+# Check, class, then the files Candidates yields for it from the classmap alone; phar:// marks a file in an archive.
+archived Acme\Archived phar://vendor/acme/tools.phar/src/Archived.php
+packed Acme\Packed phar:///opt/tools.phar/Packed.php
+shared Acme\Shared /shared/Shared.php
+kernel App\Kernel app/Kernel.php
+user App\Models\User app/Models/User.php
+attribute Attribute vendor/symfony/polyfill-php80/Resources/stubs/Attribute.php
+legacy Legacy_Name /opt/legacy/Name.php
+twig Twig\Environment vendor/twig/twig/src/Environment.php
+"before all" AAA
+namespace App
+"prefix of a class" App\Kern
+"longer than a class" App\Kernel2
+"below a class" App\Kernel\Inner
+"single backslash" App\\Kernel
+"after all" Zzz

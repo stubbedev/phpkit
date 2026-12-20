@@ -1,0 +1,2 @@
+# File, then the classes ClassesAt finds for it from a classmap path with an escaped quote.
+vendor/acme/o'brien/Quoted.php Acme\Quoted

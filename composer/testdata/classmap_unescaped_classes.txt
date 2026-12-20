@@ -1,0 +1,2 @@
+# File, then the classes ClassesAt finds for it from a classmap key with a backslash PHP keeps as written.
+vendor/acme/unescaped/Unescaped.php Acme\Unescaped

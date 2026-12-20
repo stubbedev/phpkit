@@ -1,0 +1,6 @@
+# File, then the classes ClassesAt finds for it from the classmap alone.
+app/Kernel.php App\Kernel
+app/Models/User.php App\Models\User
+/opt/legacy/Name.php Legacy_Name
+/shared/Shared.php Acme\Shared
+app/Missing.php

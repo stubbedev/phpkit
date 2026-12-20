@@ -1,0 +1,2 @@
+# Check, class, then the files Candidates yields for it from a classmap key with a backslash PHP keeps as written.
+unescaped Acme\Unescaped vendor/acme/unescaped/Unescaped.php

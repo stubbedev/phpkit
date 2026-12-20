@@ -53,6 +53,7 @@ type Autoload struct {
 	psr0          []rule
 	psr0Fallback  []string
 	classMap      map[string]string
+	classTable    classTable
 	classesByFile map[string][]string
 	indexFiles    sync.Once
 	classPaths    []string
@@ -119,25 +120,37 @@ func (a *Autoload) AddClassMap(class, file string) error {
 }
 
 func (a *Autoload) mapClass(class, file string) {
-	if a.classesByFile == nil {
-		a.classMap[class] = file
-		return
+	if a.classesByFile != nil {
+		if old, ok := a.classFile(class); ok {
+			key := hostfs.Key(old)
+			a.classesByFile[key] = slices.DeleteFunc(a.classesByFile[key], func(c string) bool { return c == class })
+		}
+		key := hostfs.Key(file)
+		a.classesByFile[key] = append(a.classesByFile[key], class)
 	}
-	if old, ok := a.classMap[class]; ok {
-		key := hostfs.Key(old)
-		a.classesByFile[key] = slices.DeleteFunc(a.classesByFile[key], func(c string) bool { return c == class })
-	}
+	a.classTable.replace(class)
 	a.classMap[class] = file
-	key := hostfs.Key(file)
-	a.classesByFile[key] = append(a.classesByFile[key], class)
+}
+
+func (a *Autoload) classFile(class string) (string, bool) {
+	if file, ok := a.classMap[class]; ok {
+		return file, true
+	}
+	return a.classTable.lookup(class)
 }
 
 func (a *Autoload) classesIn(file string) []string {
 	a.indexFiles.Do(func() {
-		byFile := make(map[string][]string, len(a.classMap))
-		for class, file := range a.classMap {
+		byFile := make(map[string][]string, len(a.classTable.entries)+len(a.classMap))
+		add := func(class, file string) {
 			key := hostfs.Key(file)
 			byFile[key] = append(byFile[key], class)
+		}
+		for e := range a.classTable.live() {
+			add(a.classTable.class(e), a.classTable.file(e))
+		}
+		for class, file := range a.classMap {
+			add(class, file)
 		}
 		a.classesByFile = byFile
 	})
