@@ -69,7 +69,34 @@ func (a *Arena) Union(ts ...Type) Type {
 			return t
 		}
 	}
-	return a.withIDs(node{kind: KindUnion}, atoms)
+	u := a.withIDs(node{kind: KindUnion}, atoms)
+	if !a.absorbsBenevolent(u, ts) {
+		return u
+	}
+	return a.withIDs(node{kind: KindUnion, flags: flagBenevolent}, u.ids())
+}
+
+func (a *Arena) absorbsBenevolent(u Type, ts []Type) bool {
+	if !slices.ContainsFunc(ts, Type.Benevolent) {
+		return false
+	}
+	for atom := range u.NumAtoms() {
+		absorbs := func(t Type) bool {
+			if !t.Benevolent() {
+				return false
+			}
+			for member := range t.NumAtoms() {
+				if a.normalizer().Contains(u.Atom(atom), a.Import(t.Atom(member))) {
+					return true
+				}
+			}
+			return false
+		}
+		if !slices.ContainsFunc(ts, absorbs) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Arena) Benevolent(ts ...Type) Type {

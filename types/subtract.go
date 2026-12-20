@@ -29,6 +29,9 @@ func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {
 		t := c.subtractAtom(dst, atom, remove, cases)
 		dst.parts = append(dst.parts, t)
 	}
+	if from.Benevolent() {
+		return dst.Benevolent(dst.parts[mark:]...)
+	}
 	return dst.Union(dst.parts[mark:]...)
 }
 
@@ -60,6 +63,9 @@ func (c *Checker) subtractParts(dst *Arena, x Type, parts []Type, remove Type, c
 	}
 	if !changed {
 		return dst.Import(x)
+	}
+	if x.Kind() == KindArrayKey {
+		return dst.Benevolent(dst.parts[mark:]...)
 	}
 	return dst.Union(dst.parts[mark:]...)
 }

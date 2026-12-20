@@ -394,3 +394,16 @@ function coalescedAssignment(array $aliases): string
     }
     return '';
 }
+
+/** @param array<string> $paths */
+function localeKeys(array $paths): string
+{
+    $quoted = '';
+    foreach ($paths as $locale => $path) {
+        if (0 !== $locale) {
+            $quoted .= preg_quote($locale);
+        }
+        $quoted .= preg_quote($locale);
+    }
+    return $quoted;
+}

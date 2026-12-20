@@ -90,6 +90,8 @@ __stringAndStringable string|Stringable
 __stringNotStringable string
 __benevolent<string|false> __benevolent<false|string>
 __benevolent<int> int
+"0|__benevolent<int<1, max>|string>" "__benevolent<int<0, max>|string>"
+"0|__benevolent<int<1, max>|string>|float" "int<0, max>|float|string"
 __benevolent<mixed[]|false> __benevolent<false|array<mixed>>
 iterable<mixed> iterable<mixed>
 list<mixed> list<mixed>
