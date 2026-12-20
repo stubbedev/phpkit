@@ -861,6 +861,8 @@ func (n Variable) Expr() Expr { return Expr{node: n.node} }
 
 func (n Variable) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Variable) OuterSpan() Span { return n.outerSpan() }
+
 type VariableData struct {
 	Span Span
 }
@@ -881,6 +883,8 @@ func (VariableVariable) is(k Kind) bool { return k == KindVariableVariable }
 func (n VariableVariable) Expr() Expr { return Expr{node: n.node} }
 
 func (n VariableVariable) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n VariableVariable) OuterSpan() Span { return n.outerSpan() }
 
 func (n VariableVariable) Name() Expr { return Expr{node: n.at(n.inline())} }
 
@@ -906,6 +910,8 @@ func (n Literal) Expr() Expr { return Expr{node: n.node} }
 
 func (n Literal) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Literal) OuterSpan() Span { return n.outerSpan() }
+
 func (n Literal) Token() token.Kind { return n.token() }
 
 type LiteralData struct {
@@ -929,6 +935,8 @@ func (InterpolatedString) is(k Kind) bool { return k == KindInterpolatedString }
 func (n InterpolatedString) Expr() Expr { return Expr{node: n.node} }
 
 func (n InterpolatedString) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n InterpolatedString) OuterSpan() Span { return n.outerSpan() }
 
 func (n InterpolatedString) Token() token.Kind { return n.token() }
 
@@ -957,6 +965,8 @@ func (n StringPart) Expr() Expr { return Expr{node: n.node} }
 
 func (n StringPart) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n StringPart) OuterSpan() Span { return n.outerSpan() }
+
 type StringPartData struct {
 	Span Span
 }
@@ -977,6 +987,8 @@ func (MagicConst) is(k Kind) bool { return k == KindMagicConst }
 func (n MagicConst) Expr() Expr { return Expr{node: n.node} }
 
 func (n MagicConst) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n MagicConst) OuterSpan() Span { return n.outerSpan() }
 
 func (n MagicConst) Token() token.Kind { return n.token() }
 
@@ -1001,6 +1013,8 @@ func (ConstFetch) is(k Kind) bool { return k == KindConstFetch }
 func (n ConstFetch) Expr() Expr { return Expr{node: n.node} }
 
 func (n ConstFetch) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n ConstFetch) OuterSpan() Span { return n.outerSpan() }
 
 func (n ConstFetch) Name() Name { return Name{node: n.at(n.inline())} }
 
@@ -1059,6 +1073,8 @@ func (n Array) Expr() Expr { return Expr{node: n.node} }
 
 func (n Array) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Array) OuterSpan() Span { return n.outerSpan() }
+
 func (n Array) Short() bool { return n.flag(0) }
 
 func (n Array) Unclosed() bool { return n.flag(1) }
@@ -1089,6 +1105,8 @@ func (n List) Expr() Expr { return Expr{node: n.node} }
 
 func (n List) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n List) OuterSpan() Span { return n.outerSpan() }
+
 func (n List) Short() bool { return n.flag(0) }
 
 func (n List) Items() Nodes[ArrayItem] { return Nodes[ArrayItem]{n.f, n.inline()} }
@@ -1115,6 +1133,8 @@ func (Binary) is(k Kind) bool { return k == KindBinary }
 func (n Binary) Expr() Expr { return Expr{node: n.node} }
 
 func (n Binary) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Binary) OuterSpan() Span { return n.outerSpan() }
 
 func (n Binary) Op() token.Kind { return n.token() }
 
@@ -1148,6 +1168,8 @@ func (n Unary) Expr() Expr { return Expr{node: n.node} }
 
 func (n Unary) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Unary) OuterSpan() Span { return n.outerSpan() }
+
 func (n Unary) Op() token.Kind { return n.token() }
 
 func (n Unary) Operand() Expr { return Expr{node: n.at(n.inline())} }
@@ -1175,6 +1197,8 @@ func (n Postfix) Expr() Expr { return Expr{node: n.node} }
 
 func (n Postfix) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Postfix) OuterSpan() Span { return n.outerSpan() }
+
 func (n Postfix) Op() token.Kind { return n.token() }
 
 func (n Postfix) Operand() Expr { return Expr{node: n.at(n.inline())} }
@@ -1201,6 +1225,8 @@ func (Assign) is(k Kind) bool { return k == KindAssign }
 func (n Assign) Expr() Expr { return Expr{node: n.node} }
 
 func (n Assign) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Assign) OuterSpan() Span { return n.outerSpan() }
 
 func (n Assign) Op() token.Kind { return n.token() }
 
@@ -1237,6 +1263,8 @@ func (n Ternary) Expr() Expr { return Expr{node: n.node} }
 
 func (n Ternary) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Ternary) OuterSpan() Span { return n.outerSpan() }
+
 func (n Ternary) Cond() Expr { return Expr{node: n.at(n.word(0))} }
 
 func (n Ternary) Then() Expr { return Expr{node: n.at(n.word(1))} }
@@ -1269,6 +1297,8 @@ func (n Cast) Expr() Expr { return Expr{node: n.node} }
 
 func (n Cast) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Cast) OuterSpan() Span { return n.outerSpan() }
+
 func (n Cast) Token() token.Kind { return n.token() }
 
 func (n Cast) Operand() Expr { return Expr{node: n.at(n.inline())} }
@@ -1295,6 +1325,8 @@ func (InstanceOf) is(k Kind) bool { return k == KindInstanceOf }
 func (n InstanceOf) Expr() Expr { return Expr{node: n.node} }
 
 func (n InstanceOf) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n InstanceOf) OuterSpan() Span { return n.outerSpan() }
 
 func (n InstanceOf) Operand() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1325,6 +1357,8 @@ func (n Isset) Expr() Expr { return Expr{node: n.node} }
 
 func (n Isset) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Isset) OuterSpan() Span { return n.outerSpan() }
+
 func (n Isset) Vars() Nodes[Expr] { return Nodes[Expr]{n.f, n.inline()} }
 
 type IssetData struct {
@@ -1349,6 +1383,8 @@ func (n Empty) Expr() Expr { return Expr{node: n.node} }
 
 func (n Empty) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Empty) OuterSpan() Span { return n.outerSpan() }
+
 func (n Empty) Operand() Expr { return Expr{node: n.at(n.inline())} }
 
 type EmptyData struct {
@@ -1372,6 +1408,8 @@ func (Include) is(k Kind) bool { return k == KindInclude }
 func (n Include) Expr() Expr { return Expr{node: n.node} }
 
 func (n Include) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Include) OuterSpan() Span { return n.outerSpan() }
 
 func (n Include) Token() token.Kind { return n.token() }
 
@@ -1400,6 +1438,8 @@ func (n Eval) Expr() Expr { return Expr{node: n.node} }
 
 func (n Eval) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Eval) OuterSpan() Span { return n.outerSpan() }
+
 func (n Eval) Operand() Expr { return Expr{node: n.at(n.inline())} }
 
 type EvalData struct {
@@ -1423,6 +1463,8 @@ func (Exit) is(k Kind) bool { return k == KindExit }
 func (n Exit) Expr() Expr { return Expr{node: n.node} }
 
 func (n Exit) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Exit) OuterSpan() Span { return n.outerSpan() }
 
 func (n Exit) Args() ArgList { return ArgList{node: n.at(n.inline())} }
 
@@ -1448,6 +1490,8 @@ func (n Print) Expr() Expr { return Expr{node: n.node} }
 
 func (n Print) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Print) OuterSpan() Span { return n.outerSpan() }
+
 func (n Print) Operand() Expr { return Expr{node: n.at(n.inline())} }
 
 type PrintData struct {
@@ -1471,6 +1515,8 @@ func (Clone) is(k Kind) bool { return k == KindClone }
 func (n Clone) Expr() Expr { return Expr{node: n.node} }
 
 func (n Clone) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Clone) OuterSpan() Span { return n.outerSpan() }
 
 func (n Clone) Operand() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1501,6 +1547,8 @@ func (n Throw) Expr() Expr { return Expr{node: n.node} }
 
 func (n Throw) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Throw) OuterSpan() Span { return n.outerSpan() }
+
 func (n Throw) Operand() Expr { return Expr{node: n.at(n.inline())} }
 
 type ThrowData struct {
@@ -1524,6 +1572,8 @@ func (Yield) is(k Kind) bool { return k == KindYield }
 func (n Yield) Expr() Expr { return Expr{node: n.node} }
 
 func (n Yield) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Yield) OuterSpan() Span { return n.outerSpan() }
 
 func (n Yield) Key() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1554,6 +1604,8 @@ func (n YieldFrom) Expr() Expr { return Expr{node: n.node} }
 
 func (n YieldFrom) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n YieldFrom) OuterSpan() Span { return n.outerSpan() }
+
 func (n YieldFrom) Operand() Expr { return Expr{node: n.at(n.inline())} }
 
 type YieldFromData struct {
@@ -1577,6 +1629,8 @@ func (Call) is(k Kind) bool { return k == KindCall }
 func (n Call) Expr() Expr { return Expr{node: n.node} }
 
 func (n Call) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n Call) OuterSpan() Span { return n.outerSpan() }
 
 func (n Call) Callee() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1606,6 +1660,8 @@ func (New) is(k Kind) bool { return k == KindNew }
 func (n New) Expr() Expr { return Expr{node: n.node} }
 
 func (n New) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n New) OuterSpan() Span { return n.outerSpan() }
 
 func (n New) Class() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1638,6 +1694,8 @@ func (MethodCall) is(k Kind) bool { return k == KindMethodCall }
 func (n MethodCall) Expr() Expr { return Expr{node: n.node} }
 
 func (n MethodCall) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n MethodCall) OuterSpan() Span { return n.outerSpan() }
 
 func (n MethodCall) Object() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1674,6 +1732,8 @@ func (n StaticCall) Expr() Expr { return Expr{node: n.node} }
 
 func (n StaticCall) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n StaticCall) OuterSpan() Span { return n.outerSpan() }
+
 func (n StaticCall) Class() Expr { return Expr{node: n.at(n.word(0))} }
 
 func (n StaticCall) Name() Expr { return Expr{node: n.at(n.word(1))} }
@@ -1705,6 +1765,8 @@ func (PropertyFetch) is(k Kind) bool { return k == KindPropertyFetch }
 func (n PropertyFetch) Expr() Expr { return Expr{node: n.node} }
 
 func (n PropertyFetch) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n PropertyFetch) OuterSpan() Span { return n.outerSpan() }
 
 func (n PropertyFetch) Object() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1738,6 +1800,8 @@ func (n StaticPropertyFetch) Expr() Expr { return Expr{node: n.node} }
 
 func (n StaticPropertyFetch) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n StaticPropertyFetch) OuterSpan() Span { return n.outerSpan() }
+
 func (n StaticPropertyFetch) Class() Expr { return Expr{node: n.at(n.word(0))} }
 
 func (n StaticPropertyFetch) Name() Expr { return Expr{node: n.at(n.word(1))} }
@@ -1767,6 +1831,8 @@ func (n ClassConstFetch) Expr() Expr { return Expr{node: n.node} }
 
 func (n ClassConstFetch) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n ClassConstFetch) OuterSpan() Span { return n.outerSpan() }
+
 func (n ClassConstFetch) Class() Expr { return Expr{node: n.at(n.word(0))} }
 
 func (n ClassConstFetch) Name() Expr { return Expr{node: n.at(n.word(1))} }
@@ -1795,6 +1861,8 @@ func (ArrayDimFetch) is(k Kind) bool { return k == KindArrayDimFetch }
 func (n ArrayDimFetch) Expr() Expr { return Expr{node: n.node} }
 
 func (n ArrayDimFetch) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n ArrayDimFetch) OuterSpan() Span { return n.outerSpan() }
 
 func (n ArrayDimFetch) Array() Expr { return Expr{node: n.at(n.word(0))} }
 
@@ -1830,6 +1898,8 @@ func (IdentifierExpr) is(k Kind) bool { return k == KindIdentifierExpr }
 func (n IdentifierExpr) Expr() Expr { return Expr{node: n.node} }
 
 func (n IdentifierExpr) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n IdentifierExpr) OuterSpan() Span { return n.outerSpan() }
 
 type IdentifierExprData struct {
 	Span Span
@@ -1875,6 +1945,8 @@ func (n Closure) Expr() Expr { return Expr{node: n.node} }
 
 func (n Closure) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Closure) OuterSpan() Span { return n.outerSpan() }
+
 func (n Closure) Attrs() Nodes[AttributeGroup] { return Nodes[AttributeGroup]{n.f, n.word(0)} }
 
 func (n Closure) Static() bool { return n.flag(0) }
@@ -1918,6 +1990,8 @@ func (ArrowFunction) is(k Kind) bool { return k == KindArrowFunction }
 func (n ArrowFunction) Expr() Expr { return Expr{node: n.node} }
 
 func (n ArrowFunction) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n ArrowFunction) OuterSpan() Span { return n.outerSpan() }
 
 func (n ArrowFunction) Attrs() Nodes[AttributeGroup] { return Nodes[AttributeGroup]{n.f, n.word(0)} }
 
@@ -1985,6 +2059,8 @@ func (n Match) Expr() Expr { return Expr{node: n.node} }
 
 func (n Match) Parenthesized() bool { return n.flag(parenthesizedBit) }
 
+func (n Match) OuterSpan() Span { return n.outerSpan() }
+
 func (n Match) Subject() Expr { return Expr{node: n.at(n.word(0))} }
 
 func (n Match) Arms() Nodes[MatchArm] { return Nodes[MatchArm]{n.f, n.word(1)} }
@@ -2013,6 +2089,8 @@ func (BadExpr) is(k Kind) bool { return k == KindBadExpr }
 func (n BadExpr) Expr() Expr { return Expr{node: n.node} }
 
 func (n BadExpr) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n BadExpr) OuterSpan() Span { return n.outerSpan() }
 
 func (n BadExpr) Attrs() Nodes[AttributeGroup] { return Nodes[AttributeGroup]{n.f, n.inline()} }
 

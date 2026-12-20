@@ -52,6 +52,8 @@ func (n {{.Name}}) {{.Category}}() {{.Category}} { return {{.Category}}{node: n.
 {{end}}
 {{- if .IsExpr}}
 func (n {{.Name}}) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n {{.Name}}) OuterSpan() Span { return n.outerSpan() }
 {{end}}
 {{- $kind := .}}
 {{- range .Fields}}

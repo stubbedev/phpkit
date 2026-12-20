@@ -35,8 +35,8 @@ var (
 var treeFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: encodingFormat, Schema: sync.OnceValue(func() uint64 {
 	return cache.Schema(func(w io.Writer) {
 		sep := cache.FieldSep
-		fmt.Fprint(w, encodingFormat, sep, headerSize, sep, recordWords, sep, docWords, sep, diagnosticSize, sep, parenthesizedBit)
-		cache.Layout(w, reflect.TypeFor[record](), reflect.TypeFor[Span]())
+		fmt.Fprint(w, encodingFormat, sep, headerSize, sep, recordWords, sep, docWords, sep, parenWords, sep, diagnosticSize, sep, parenthesizedBit)
+		cache.Layout(w, reflect.TypeFor[record](), reflect.TypeFor[Span](), reflect.TypeFor[parenSpan]())
 		for k := range NumKinds {
 			lay := kindLayouts[k]
 			fmt.Fprint(w, sep, kindNames[k], sep, kindCategories[k], sep, lay.inline)
@@ -57,12 +57,12 @@ type header struct {
 	nodes    uint32
 	extra    uint32
 	docs     uint32
+	parensAt uint32
 	errors   uint32
 	warnings uint32
 	messages uint32
 	body     uint32
 	sum      uint32
-	_        uint32
 }
 
 func (h *header) bytes() []byte { return packed.Of(h) }
@@ -86,6 +86,7 @@ func (f *File) Encode(w io.Writer, src string) error {
 		nodes:    uint32(len(f.nodes)),
 		extra:    uint32(len(f.extra)),
 		docs:     uint32(len(f.docs)),
+		parensAt: f.parensAt,
 		errors:   uint32(len(f.Errors)),
 		warnings: uint32(len(f.Warnings)),
 	}
@@ -144,7 +145,7 @@ func Decode(r io.Reader, src string, version token.Version, mode lexer.Mode) (*F
 	if err := cache.ReadFull(r, diags); err != nil {
 		return nil, fmt.Errorf(errDecodingDiagnostics, len(diags), err)
 	}
-	f := &File{Version: version, Mode: mode, Shebang: h.shebang, root: h.root}
+	f := &File{Version: version, Mode: mode, Shebang: h.shebang, root: h.root, parensAt: h.parensAt}
 	if err := f.allocate(int(h.nodes), int(h.extra), int(h.docs)); err != nil {
 		return nil, err
 	}

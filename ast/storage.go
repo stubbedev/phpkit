@@ -13,6 +13,7 @@ import (
 const (
 	recordWords = int(unsafe.Sizeof(record{})) / wordSize
 	docWords    = int(unsafe.Sizeof(DocComment{})) / wordSize
+	parenWords  = int(unsafe.Sizeof(parenSpan{})) / wordSize
 )
 
 //nolint:gosec // The records, node data and doc comments share one 4-byte aligned block, so a tree is a single allocation.
@@ -32,13 +33,13 @@ func (f *File) allocate(nodes, extra, docs int) error {
 	return nil
 }
 
-func (f *File) adopt(nodes []record, extra []uint32, docs []DocComment) error {
-	if err := f.allocate(len(nodes), len(extra), len(docs)); err != nil {
+func (f *File) adopt(s *sections) error {
+	if err := f.allocate(len(s.nodes), len(s.extra), len(s.docs)); err != nil {
 		return err
 	}
-	copy(f.nodes, nodes)
-	copy(f.extra, extra)
-	copy(f.docs, docs)
+	copy(f.nodes, s.nodes)
+	copy(f.extra, s.extra)
+	copy(f.docs, s.docs)
 	return nil
 }
 

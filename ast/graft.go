@@ -81,11 +81,28 @@ func Graft[T View[T]](b *Builder, t Subtree) (T, Relocation) {
 		g.seen = b.seen
 		for i := range records {
 			r := &records[i]
-			r.span = Span{Start: g.moved(r.span.Start), End: g.moved(r.span.End)}
+			r.span = g.movedSpan(r.span)
 			r.data = g.data(*r)
 		}
 	}
+	b.graftParens(t, moved, &g)
 	return root.wrap(node{b.file, moved.ID(t.Root)}), moved
+}
+
+func (b *Builder) graftParens(t Subtree, moved Relocation, g *grafter) {
+	from := moved.From()
+	parens := t.From.parenSpans()
+	first, _ := slices.BinarySearchFunc(parens, from.Start, parenOf)
+	end, _ := slices.BinarySearchFunc(parens, from.End, parenOf)
+	at := len(b.parens)
+	b.addParens(at, parens[first:end]...)
+	if b.err != nil {
+		return
+	}
+	for i := range b.parens[at:] {
+		p := &b.parens[at+i]
+		p.id, p.span = moved.ID(p.id), g.movedSpan(p.span)
+	}
 }
 
 type remap struct {
@@ -114,6 +131,8 @@ func (g *grafter) unmoved() bool {
 }
 
 func (g *grafter) moved(at uint32) uint32 { return uint32(int64(at) + int64(g.shift)) }
+
+func (g *grafter) movedSpan(s Span) Span { return Span{Start: g.moved(s.Start), End: g.moved(s.End)} }
 
 func (g *grafter) data(r record) uint32 {
 	lay := kindLayouts[r.kind]

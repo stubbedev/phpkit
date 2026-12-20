@@ -1,4 +1,7 @@
-# Text of each parenthesized expression in the parenthesized source.
-"1 ? 2 : 3"
-"$d"
-"$f"
+# Each parenthesized expression in the parenthesized source, then its text with its parentheses.
+"1 ? 2 : 3" "(1 ? 2 : 3)"
+"$d" "(($d))"
+"$f" "($f)"
+"($h) && $i" "(($h) && $i)"
+"$h" "($h)"
+"$k" "( /* c */ $k )"

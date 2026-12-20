@@ -320,7 +320,7 @@ func (p *parser) clone() ast.Expr {
 	}
 	inner := list.At(0).Value()
 	p.forgetFrom(parenStart)
-	p.b.Parenthesize(inner)
+	p.b.Parenthesize(inner, args.Span())
 	operand := p.operators(p.postfix(inner, parenStart), bpClone, parenStart)
 	return p.b.AddClone(ast.CloneData{Operand: operand, Span: p.span(start)}).Expr()
 }
@@ -381,7 +381,7 @@ func (p *parser) primary() ast.Expr {
 		p.next()
 		inner := p.expr()
 		p.expect(token.RightParen)
-		p.b.Parenthesize(inner)
+		p.b.Parenthesize(inner, p.span(start))
 		return p.postfix(inner, start)
 	case token.LeftBracket:
 		return p.array(true)

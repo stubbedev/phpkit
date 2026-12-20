@@ -9,6 +9,7 @@ import (
 
 	memory "github.com/stubbedev/memory-go"
 
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -142,6 +143,15 @@ func (Node) wrap(n node) Node { return Node{node: n} }
 
 func (e Expr) Parenthesized() bool { return e.flag(parenthesizedBit) }
 
+func (e Expr) OuterSpan() Span { return e.outerSpan() }
+
+func (n node) outerSpan() Span {
+	if !n.flag(parenthesizedBit) {
+		return n.Span()
+	}
+	return n.f.parenSpan(n.id)
+}
+
 type View[T any] interface {
 	ID() NodeID
 	IsNil() bool
@@ -201,13 +211,40 @@ type File struct {
 	Shebang  Span
 	Errors   []Error
 	Warnings []Error
-	nodes    []record
-	extra    []uint32
-	docs     []DocComment
+	sections
 	root     NodeID
+	parensAt uint32
 	mem      memory.Slice[uint32]
 	cleanup  runtime.Cleanup
 }
+
+type sections struct {
+	nodes []record
+	extra []uint32
+	docs  []DocComment
+}
+
+type parenSpan struct {
+	id   NodeID
+	span Span
+}
+
+func (f *File) parenSpan(id NodeID) Span {
+	f.checkOpen()
+	defer runtime.KeepAlive(f)
+	parens := f.parenSpans()
+	i, _ := slices.BinarySearchFunc(parens, id, parenOf)
+	return parens[i].span
+}
+
+func (f *File) parenSpans() []parenSpan {
+	var parens []parenSpan
+	words := f.extra[f.parensAt:]
+	packed.Cut(&parens, packed.Bytes(words), uint32(len(words)/parenWords))
+	return parens
+}
+
+func parenOf(p parenSpan, id NodeID) int { return cmp.Compare(p.id, id) }
 
 func (f *File) checkOpen() {
 	if f.nodes == nil {
@@ -265,7 +302,7 @@ func (f *File) Close() error {
 	}
 	f.cleanup.Stop()
 	mem := f.mem
-	f.nodes, f.extra, f.docs, f.mem = nil, nil, nil, memory.Slice[uint32]{}
+	f.sections, f.mem = sections{}, memory.Slice[uint32]{}
 	return freeTree(mem)
 }
 

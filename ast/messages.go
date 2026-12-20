@@ -13,6 +13,7 @@ const (
 	errAddingNodes    = "adding %d nodes: %w"
 	errAddingWords    = "adding %d words of node data: %w"
 	errAddingDoc      = "adding a doc comment: %w"
+	errAddingParens   = "adding %d parenthesized spans: %w"
 
 	errEncoding            = "writing a syntax tree of %d nodes: %w"
 	errDecodingHeader      = "reading a syntax tree header: %w"

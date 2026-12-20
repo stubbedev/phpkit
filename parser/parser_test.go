@@ -111,7 +111,7 @@ const (
 	concatenationOn80   = "1 . ((2 + 3) << 4)"
 
 	minNestedLists      = 2
-	parenthesizedSource = "<?php $a = (1 ? 2 : 3) ? 4 : 5; $b = 1 ? 2 : 3 ? 4 : 5; $c = (($d)); $e = ($f)->g;"
+	parenthesizedSource = "<?php $a = (1 ? 2 : 3) ? 4 : 5; $b = 1 ? 2 : 3 ? 4 : 5; $c = (($d)); $e = ($f)->g; if ((($h) && $i)) {} $j = clone ( /* c */ $k )->l;"
 
 	missingArgumentSource = "<?php f(/* none yet */, $b, c: $c);"
 	missingArgumentCount  = 3
@@ -179,6 +179,7 @@ const (
 	errNestedArray         = "%q: a nested pattern stayed an array"
 	errListCount           = "%q: %d lists"
 	errParenthesized       = "parenthesized: got %q, want %q"
+	errOuterSpan           = "%q is not parenthesized but spans %q"
 	errParsedWithoutError  = "%q parsed without an error"
 	errShebang             = "%q: shebang %q, want %q"
 	errInlineHTML          = "%q: inline HTML %q, want %q"
@@ -861,20 +862,27 @@ func TestNestedDestructuringIsAList(t *testing.T) {
 
 func TestParenthesizedExpressionsAreMarked(t *testing.T) {
 	src := parenthesizedSource
-	file := mustParse(t, src, token.PHP83)
-	if len(file.Errors) > 0 {
-		t.Fatalf(errErrors, file.Errors)
+	var want []string
+	for _, c := range casefile.Fixed(t, parenthesizedCases, 2) {
+		want = append(want, c...)
 	}
-	var marked []string
-	ast.Walk(file.Program(), func(n ast.Node) bool {
-		if e, ok := ast.As[ast.Expr](n); ok && e.Parenthesized() {
-			marked = append(marked, e.Span().Text(src))
+	for _, v := range []token.Version{token.PHP83, token.Latest} {
+		file := mustParse(t, src, v)
+		if len(file.Errors) > 0 {
+			t.Fatalf(errErrors, file.Errors)
 		}
-		return true
-	})
-	want := casefile.Strings(t, parenthesizedCases)
-	if !slices.Equal(marked, want) {
-		t.Errorf(errParenthesized, marked, want)
+		var marked []string
+		ast.Walk(file.Program(), func(n ast.Node) bool {
+			if e, ok := ast.As[ast.Expr](n); ok && e.Parenthesized() {
+				marked = append(marked, e.Span().Text(src), e.OuterSpan().Text(src))
+			} else if ok && e.OuterSpan() != e.Span() {
+				t.Errorf(errOuterSpan, e.Span().Text(src), e.OuterSpan().Text(src))
+			}
+			return true
+		})
+		if !slices.Equal(marked, want) {
+			t.Errorf(errParenthesized, marked, want)
+		}
 	}
 }
 

@@ -9,26 +9,27 @@ import (
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/internal/offheap"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
 )
 
 type Builder struct {
-	file  *File
-	work  *workspace
-	nodes []record
-	extra []uint32
-	docs  []DocComment
-	stack []NodeID
-	lost  []uint32
-	seen  []bool
-	open  int
-	err   error
+	file *File
+	work *workspace
+	sections
+	parens []parenSpan
+	stack  []NodeID
+	lost   []uint32
+	seen   []bool
+	open   int
+	err    error
 }
 
 type workspace struct {
-	nodes memory.Slice[record]
-	extra memory.Slice[uint32]
-	docs  memory.Slice[DocComment]
+	nodes  memory.Slice[record]
+	extra  memory.Slice[uint32]
+	docs   memory.Slice[DocComment]
+	parens memory.Slice[parenSpan]
 }
 
 const minGrowth = 256
@@ -44,6 +45,7 @@ func freeUnusedWorkspace(w *workspace) {
 		memory.FreeSlice(&offheap.Allocator, w.nodes),
 		memory.FreeSlice(&offheap.Allocator, w.extra),
 		memory.FreeSlice(&offheap.Allocator, w.docs),
+		memory.FreeSlice(&offheap.Allocator, w.parens),
 	)
 	if err != nil {
 		panic(fmt.Errorf(errFreeingBuilder, err))
@@ -62,7 +64,7 @@ func NewBuilder() *Builder {
 
 func (b *Builder) start() {
 	b.file, b.err, b.open = &File{}, nil, 0
-	b.nodes, b.extra, b.docs, b.stack = b.nodes[:0], b.extra[:0], b.docs[:0], b.stack[:0]
+	b.nodes, b.extra, b.docs, b.parens, b.stack = b.nodes[:0], b.extra[:0], b.docs[:0], b.parens[:0], b.stack[:0]
 	b.file.nodes, b.file.extra, b.file.docs = b.nodes[:cap(b.nodes)], b.extra[:cap(b.extra)], b.docs
 	b.add(KindInvalid, Span{}, token.Invalid, 0, 0)
 	empty, _ := b.reserve(1)
@@ -126,8 +128,29 @@ func (b *Builder) AddDoc(d DocComment) {
 
 func (b *Builder) Docs() []DocComment { return b.docs }
 
-func (b *Builder) Parenthesize(e Expr) {
+func (b *Builder) Parenthesize(e Expr, outer Span) {
 	b.file.nodes[e.id].flags |= 1 << parenthesizedBit
+	at := len(b.parens)
+	for at > 0 && b.parens[at-1].id > e.id {
+		at--
+	}
+	if at > 0 && b.parens[at-1].id == e.id {
+		b.parens[at-1].span = outer
+		return
+	}
+	b.addParens(at, parenSpan{id: e.id, span: outer})
+}
+
+func (b *Builder) addParens(at int, spans ...parenSpan) {
+	if len(b.parens)+len(spans) > cap(b.parens) {
+		parens, err := grow(&b.work.parens, b.parens, len(spans))
+		b.parens = parens
+		if err != nil {
+			b.fail(fmt.Errorf(errAddingParens, len(spans), err))
+			return
+		}
+	}
+	b.parens = slices.Insert(b.parens, at, spans...)
 }
 
 func (b *Builder) Destructure(e Expr) Expr {
@@ -195,30 +218,36 @@ func writeNodes[T View[T]](b *Builder, n int, id func(int) NodeID) Nodes[T] {
 	return Nodes[T]{b.file, at}
 }
 
+func (b *Builder) seal(root Program) (*File, error) {
+	words, at := b.reserve(len(b.parens) * parenWords)
+	copy(packed.Bytes(words), packed.Bytes(b.parens))
+	b.file.root, b.file.parensAt = root.id, at
+	return b.file, b.err
+}
+
 // View lends use the tree rooted at root in the builder's own memory, which
 // the next tree reuses: the tree is closed once use returns. Then it starts
 // the next tree.
 func (b *Builder) View(root Program, use func(*File)) error {
-	f, err := b.file, b.err
+	f, err := b.seal(root)
 	defer b.start()
-	defer func() { f.nodes, f.extra, f.docs = nil, nil, nil }()
+	defer func() { f.sections = sections{} }()
 	if err != nil {
 		return err
 	}
-	f.root, f.nodes, f.extra, f.docs = root.id, b.nodes, b.extra, b.docs
+	f.sections = b.sections
 	use(f)
 	return nil
 }
 
 func (b *Builder) Finish(root Program) (*File, error) {
-	f, err := b.file, b.err
+	f, err := b.seal(root)
 	defer b.start()
-	f.nodes, f.extra, f.docs = nil, nil, nil
+	f.sections = sections{}
 	if err != nil {
 		return nil, err
 	}
-	f.root = root.id
-	if err := f.adopt(b.nodes, b.extra, b.docs); err != nil {
+	if err := f.adopt(&b.sections); err != nil {
 		return nil, err
 	}
 	return f, nil
