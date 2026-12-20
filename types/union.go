@@ -64,6 +64,16 @@ func (a *Arena) Union(ts ...Type) Type {
 	return a.withIDs(node{kind: KindUnion}, atoms)
 }
 
+func (a *Arena) Benevolent(ts ...Type) Type {
+	u := a.Union(ts...)
+	if !u.IsUnion() || u.Benevolent() {
+		return u
+	}
+	n := *u.n()
+	n.flags |= flagBenevolent
+	return a.withIDs(n, u.ids())
+}
+
 func (a *Arena) truncate(mark int) { a.scratch = a.scratch[:mark] }
 
 var (

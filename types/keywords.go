@@ -199,4 +199,5 @@ var generics = map[string]generic{
 	phpdoc.KeywordPropertiesOf:    {1, 1, operator(PropertiesOf)},
 	phpdoc.KeywordNew:             {1, 1, operator(New)},
 	phpdoc.KeywordTemplateType:    {templateArgs, templateArgs, operator(TemplateType)},
+	phpdoc.KeywordBenevolent:      {1, 1, func(a *Arena, args []Type) Type { return a.Benevolent(args[0]) }},
 }

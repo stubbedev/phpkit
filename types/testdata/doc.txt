@@ -91,3 +91,5 @@ float|1.5 float
 "string|class-string<T>|null" "string|class-string<T>|null"
 __stringAndStringable string|Stringable
 __stringNotStringable string
+__benevolent<string|false> __benevolent<false|string>
+__benevolent<int> int

@@ -1022,6 +1022,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		a.typeBuf = append(a.typeBuf, t)
 	}
+	if object.Benevolent() && others > 0 {
+		nulls, invalid = 0, types.Type{}
+	}
 	c := accessCodesOf[x.kind]
 	if !invalid.IsNil() && others == 0 {
 		a.report(typed(c.invalid, at, x.name, object))

@@ -12,7 +12,7 @@ precision too-many-arguments 0.000
 precision invalid-argument 0.980
 precision possibly-invalid-argument 0.858
 precision invalid-return-statement 0.813
-precision possibly-invalid-return-statement 0.816
+precision possibly-invalid-return-statement 0.907
 precision null-method-call 0.000
 precision possibly-null-method-call 0.864
 precision null-property-access 0.000
@@ -49,7 +49,7 @@ precision invalid-yield 0.000
 precision mismatching-docblock-param-type 0.000
 precision mismatching-docblock-return-type 0.000
 precision missing-template-parameter 0.980
-precision all 0.895
+precision all 0.900
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000

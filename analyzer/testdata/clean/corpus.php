@@ -316,3 +316,10 @@ function upperCollection(string $value): Collection
 {
     return new Collection(upperParts($value));
 }
+
+function prepared(\PDO $pdo): \PDOStatement
+{
+    $statement = $pdo->prepare('SELECT 1');
+    $statement->execute();
+    return $statement;
+}

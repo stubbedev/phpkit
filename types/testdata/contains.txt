@@ -59,3 +59,5 @@ int|string key-of<T> yes
 A&B A&B yes
 A A&B yes
 A&B A no
+"string" __benevolent<string|false> no
+__benevolent<string|false> string|false yes

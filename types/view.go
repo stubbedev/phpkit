@@ -182,6 +182,8 @@ func (t Type) Variadic() bool { return t.has(flagVariadic) }
 func (t Type) Unsealed() bool { return t.has(flagUnsealed) }
 
 func (t Type) Fallback() bool { return t.has(flagFallback) }
+
+func (t Type) Benevolent() bool { return t.IsUnion() && t.has(flagBenevolent) }
 func (t Type) IsList() bool {
 	switch t.Kind() {
 	case KindList:

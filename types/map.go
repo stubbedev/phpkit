@@ -21,7 +21,10 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 			a.parts = append(a.parts, sub)
 		}
 		out := t
-		if changed {
+		switch {
+		case changed && t.Benevolent():
+			out = a.Benevolent(a.parts[mark:]...)
+		case changed:
 			out = a.Union(a.parts[mark:]...)
 		}
 		a.drop(mark)

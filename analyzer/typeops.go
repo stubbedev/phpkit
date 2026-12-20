@@ -152,6 +152,13 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	if isUnknown(declared) || given.IsNil() || isUnknown(given) && !strictMixed {
 		return acceptsAll
 	}
+	if given.Benevolent() {
+		for atom := range given.Atoms() {
+			if a.accepts(declared, atom) == acceptsAll {
+				return acceptsAll
+			}
+		}
+	}
 	declared = a.expand(declared)
 	if a.strict&StrictFloats == 0 {
 		declared = a.widenFloats(declared)

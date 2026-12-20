@@ -103,6 +103,10 @@ func (t Type) AppendTo(b []byte) []byte {
 	case KindIntersection:
 		return t.appendJoined(b, phpdoc.TextIntersection)
 	case KindUnion:
+		if t.Benevolent() {
+			b = append(append(b, phpdoc.KeywordBenevolent...), token.CharLessThan)
+			return append(t.appendJoined(b, phpdoc.TextUnion), token.CharGreaterThan)
+		}
 		return t.appendJoined(b, phpdoc.TextUnion)
 	case KindArray:
 		return t.appendArray(b)
