@@ -40,7 +40,7 @@ function preg_match public/public [] doc= origin=0 native=int|false doc-type=0|1
   template TFlags of int-mask<0, 256, 512> super - = - variance=0
   param $pattern [] native=string doc-type=- out=- default=- doc=
   param $subject [] native=string doc-type=- out=- default=- doc=
-  param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{0: '', 1: -1}|array{0: string, 1: int<0, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{0: null, 1: -1}|array{0: string, 1: int<0, max>}> : array<string>))) default=null doc=
+  param $matches [byref,optional] native=- doc-type=- out=(TFlags is 256 ? array<array{'', -1}|array{string, int<0, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{null, -1}|array{string, int<0, max>}> : array<string>))) default=null doc=
   param $flags [optional] native=int doc-type=TFlags out=- default=0 doc=
   param $offset [optional] native=int doc-type=- out=- default=0 doc=
 function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=

@@ -5,7 +5,7 @@ maybes.php:86:22 invalid-argument argument $number of App\Loose\Arguments::whole
 maybes.php:87:22 invalid-argument argument $shape of App\Loose\Arguments::shape expects App\Loose\Shape, App\Loose\Circle given
 maybes.php:88:25 invalid-argument argument $count of App\Loose\Arguments::positive expects int<1, max>, 0 given
 maybes.php:89:24 invalid-argument argument $check of App\Loose\Arguments::checked expects callable(int, string): bool, pure-closure(): void given
-maybes.php:92:24 invalid-argument argument $circles of App\Loose\Arguments::circles expects array<App\Loose\Circle>, list{0: 'circle'} given
+maybes.php:92:24 invalid-argument argument $circles of App\Loose\Arguments::circles expects array<App\Loose\Circle>, array{'circle'} given
 maybes.php:93:21 invalid-argument argument $flag of App\Loose\Arguments::flag expects 8|16, int given
 maybes.php:103:18 invalid-array-access offset 0 read on int
 maybes.php:125:9 non-existent-method method App\Loose\Circle::radius() does not exist
@@ -13,6 +13,6 @@ maybes.php:127:16 non-existent-property property App\Loose\Circle::$radius does 
 maybes.php:142:14 array-to-string-conversion (string) converts App\Loose\Circle to a string
 maybes.php:149:9 invalid-return-statement App\Loose\Conversions::flag returns int, declared 8|16
 maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared App\Loose\Circle
-maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns list{0: App\Loose\Box<int|string>, 1: App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
+maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns array{App\Loose\Box<int|string>, App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
 maybes.php:244:9 invalid-return-statement App\Loose\Bag::map returns $this(App\Loose\Bag<TValue>), declared static(App\Loose\Bag<TMapped>)
 nullablepurity.php:16:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used

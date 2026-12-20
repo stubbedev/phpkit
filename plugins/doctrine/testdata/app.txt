@@ -39,8 +39,8 @@ dbal.php:25 $matchedPosts = $posts->matching($criteria) => Doctrine\Common\Colle
 dbal.php:26 $values = $matchedPosts->getValues() => list<App\Entity\Post>
 dbal.php:27 $inMemory = $loaded->matching($criteria) => Doctrine\Common\Collections\Collection<int, App\Entity\User>&Doctrine\Common\Collections\Selectable<int, App\Entity\User>
 dbal.php:28 $memoryFirst = $inMemory->first() => App\Entity\User|false
-queries.php:14 $qb = $users->createQueryBuilder('u') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', list{0: 'u'}>
-queries.php:15 $filtered = $users->createQueryBuilder('u')->where('u.active = true')->andWhere('u.email LIKE :e')->setParameter('e', 'x')->orderBy('u.email') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', list{0: 'u'}>
+queries.php:14 $qb = $users->createQueryBuilder('u') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
+queries.php:15 $filtered = $users->createQueryBuilder('u')->where('u.active = true')->andWhere('u.email LIKE :e')->setParameter('e', 'x')->orderBy('u.email') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
 queries.php:16 $list = $filtered->getQuery()->getResult() => list<App\Entity\User>
 queries.php:17 $object = $filtered->getQuery()->getResult(Query::HYDRATE_OBJECT) => list<App\Entity\User>
 queries.php:18 $arrays = $filtered->getQuery()->getResult(AbstractQuery::HYDRATE_ARRAY) => list<array<string, mixed>>
@@ -70,7 +70,7 @@ queries.php:41 $anyScalar = $em->createQuery('SELECT COUNT(u) FROM App\Entity\Us
 queries.php:42 $expr = $qb->expr()->eq('u.email', ':email') => Doctrine\ORM\Query\Expr\Comparison
 queries.php:43 $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n')) => Doctrine\ORM\Query\Expr\Andx
 queries.php:44 $isNull = $qb->expr()->isNull('u.nickname') => string
-queries.php:45 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', list{0: 'u'}>
+queries.php:45 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
 queries.php:46 $passed = takesBuilder($qb) => Doctrine\ORM\Query
 repositories.php:16 $users = $em->getRepository(User::class) => App\Repository\UserRepository
 repositories.php:17 $posts = $em->getRepository(Post::class) => App\Repository\PostRepository

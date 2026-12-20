@@ -23,8 +23,8 @@ list<int> list<int>
 Foo[] array<Foo>
 \string[] "array<\\string>"
 "array{a: int, 'b c'?: string, 0: bool}" "array{a: int, 'b c'?: string, 0: bool}"
-"array{int, string}" "array{0: int, 1: string}"
-"list{int, string}" "list{0: int, 1: string}"
+"array{int, string}" "array{int, string}"
+"list{int, string}" "array{int, string}"
 "array{a: int, ...}" "array{a: int, ...}"
 "array{a: int, ...<string, bool>}" "array{a: int, ...<string, bool>}"
 "array{'1': int}" "array{1: int}"
@@ -94,12 +94,12 @@ list<int>|list<string> list<int|string>
 "array{a: 1}|array{a: 2}" "array{a: 1}|array{a: 2}"
 "array{a: 1, b: int}|array{a: 2, b: int}" "array{a: 1|2, b: int}"
 "array{a: int|string}|array{a: int|bool}" "array{a: bool|int|string}"
-"array{'a'}|array{'b'}" "array{0: 'a'}|array{0: 'b'}"
+"array{'a'}|array{'b'}" "array{'a'}|array{'b'}"
 "array{kind: 'a', a: int}|array{kind: 'b', a: string}" "array{kind: 'a', a: int}|array{kind: 'b', a: string}"
-"list{0: int, 1: int}|list{0: string}" "list{0: int, 1: int}|list{0: string}"
+"list{0: int, 1: int}|list{0: string}" "array{int, int}|array{string}"
 "list{0: int, 1: int}|list{0: int}" "list{0: int, 1?: int}"
 "list{0: int, 1: string}|list{0: int, 1: string, 2: bool}|list{0: int}" "list{0: int, 1?: string, 2?: bool}"
-"list{0: int, 1: int, 2: int}|list{0: string}" "list{0: int, 1: int, 2: int}|list{0: string}"
+"list{0: int, 1: int, 2: int}|list{0: string}" "array{int, int, int}|array{string}"
 "array{}|array{a: 1}|array{a?: 1, b: 2}" "array{a?: 1, b?: 2}"
 "array{a: 1}|array{a?: 1, b: 2}" "array{a: 1}|array{a?: 1, b: 2}"
 "array{a: int, ...}|array{b: string, ...}" array
@@ -131,7 +131,7 @@ array|int[] array<mixed>
 "int-mask-of<Foo::FLAG_*>" "int-mask-of<Foo::FLAG_*>"
 "template-type<T, Foo, 'T'>" "template-type<T, Foo, 'T'>"
 new<Foo> new<Foo>
-"list{int, ...<string>}" "list{0: int, ...<string>}"
+"list{int, ...<string>}" "list{int, ...<string>}"
 object{} object{}
 "Box<*>" "Box<*>"
 Foo::* Foo::*

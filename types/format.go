@@ -2,6 +2,7 @@ package types
 
 import (
 	"cmp"
+	"iter"
 	"math"
 	"slices"
 	"strconv"
@@ -162,7 +163,7 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 		return b
 	case KindShape:
 		word := token.TextArray
-		if t.has(flagListShape) {
+		if t.describedAsList() || t.IsList() && t.Unsealed() {
 			word = phpdoc.KeywordList
 		}
 		return t.appendShape(append(b, word...), v)
@@ -424,8 +425,36 @@ func (t Type) appendList(b []byte, v verbosity) []byte {
 	return b
 }
 
+func (t Type) describedAsList() bool {
+	if !t.IsList() || t.Len() < 2 {
+		return false
+	}
+	return slices.ContainsFunc(t.ids(), func(id ID) bool { return Type{t.a, id}.Optional() })
+}
+
+func sequential(items iter.Seq[Type]) bool {
+	var i int64
+	for item := range items {
+		if item.Optional() || item.Key().Kind() != KindIntLit || item.Key().IntValue() != i {
+			return false
+		}
+		i++
+	}
+	return true
+}
+
 func (t Type) appendShape(b []byte, v verbosity) []byte {
-	b = t.appendElems(append(b, token.CharLeftBrace), v)
+	b = append(b, token.CharLeftBrace)
+	if t.Kind() == KindShape && sequential(t.Elems()) {
+		for i, id := range t.ids() {
+			if i > 0 {
+				b = append(b, phpdoc.TextListSeparator...)
+			}
+			b = Type{t.a, id}.Value().appendAt(b, v)
+		}
+	} else {
+		b = t.appendElems(b, v)
+	}
 	if !t.Unsealed() {
 		return append(b, token.CharRightBrace)
 	}

@@ -43,7 +43,7 @@ instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape i
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<literal-string&non-falsy-string|null> given
-oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, list{0: null, 1: 1} given
+oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Receipt does not exist
@@ -64,7 +64,7 @@ usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure c
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given
 values.php:21:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|null given
-values.php:23:9 invalid-property-assignment-value property $tags of Checks\Values\Box expects list<string>, list{0: 1, 1: 2} given
+values.php:23:9 invalid-property-assignment-value property $tags of Checks\Values\Box expects list<string>, array{1, 2} given
 values.php:24:9 invalid-property-assignment-value property $label of Checks\Values\Box expects string, 3 given
 values.php:25:9 invalid-property-assignment-value property $created of Checks\Values\Box expects int, 'many' given
 values.php:44:10 possibly-undefined-array-index offset 'name' might not exist on array{id: int, name?: string}

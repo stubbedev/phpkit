@@ -2,6 +2,7 @@ package types
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -316,7 +317,7 @@ func (a *Arena) ShapeItem(key, value Type, optional bool) Type {
 
 func (a *Arena) Shape(s ShapeSpec) Type {
 	n := node{kind: KindShape, a: uint32(a.own(s.RestKey)), b: uint32(a.own(s.RestValue))}
-	if s.List {
+	if s.List || !s.Unsealed && sequential(slices.Values(s.Items)) {
 		n.flags |= flagListShape
 	}
 	if s.Unsealed {
