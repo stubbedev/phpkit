@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -184,7 +185,11 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	}
 	a.flow.result = types.Type{}
 	if a.inClosure() {
-		a.flow.result = a.inferredReturn(a.flow.returned[returned:])
+		ends := a.flow.returned[returned:]
+		if !s.exited && slices.ContainsFunc(ends, returnsValue) {
+			ends = ends[:len(ends)-1]
+		}
+		a.flow.result = a.inferredReturn(ends)
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
 	}
@@ -287,13 +292,12 @@ func (a *Analyzer) inferredReturn(returned []types.Type) types.Type {
 	if len(returned) == 0 || a.generator() {
 		return types.Type{}
 	}
-	values := false
 	for _, t := range returned {
 		if t.IsNil() {
 			return t
 		}
-		values = values || t.Kind() != types.KindVoid
 	}
+	values := slices.ContainsFunc(returned, returnsValue)
 	mark := len(a.typeBuf)
 	for _, t := range returned {
 		if values && t.Kind() == types.KindVoid {
@@ -305,6 +309,8 @@ func (a *Analyzer) inferredReturn(returned []types.Type) types.Type {
 	a.typeBuf = a.typeBuf[:mark]
 	return t
 }
+
+func returnsValue(t types.Type) bool { return t.Kind() != types.KindVoid }
 
 func (a *Analyzer) inferred(declared types.Type) types.Type {
 	if declared.IsNil() {

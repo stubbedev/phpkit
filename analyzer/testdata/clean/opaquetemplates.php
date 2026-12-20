@@ -108,3 +108,31 @@ function floored($value): array
 {
     return [$value];
 }
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Items
+{
+    /**
+     * @param (callable(TValue, TKey): bool)|bool|TValue $callback
+     * @return static
+     */
+    public function reject($callback = true)
+    {
+        return $this;
+    }
+
+    /** @return static */
+    public function unique()
+    {
+        $seen = [];
+        return $this->reject(function ($item, $key) use (&$seen) {
+            if (in_array($item, $seen, true)) {
+                return true;
+            }
+            $seen[] = $item;
+        });
+    }
+}
