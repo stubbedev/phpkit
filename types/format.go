@@ -1,6 +1,7 @@
 package types
 
 import (
+	"bytes"
 	"cmp"
 	"iter"
 	"math"
@@ -22,8 +23,12 @@ const (
 	floatPoint    = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
 	decimal       = 10
 	floatFormat   = 'f'
+	floatDigits   = token.CharLowerE
+	floatExponent = token.CharUpperE
 	shortestFloat = -1
 	float64Bits   = 64
+	fixedFloatMin = -4
+	fixedFloatMax = 17
 	keywordBuffer = 64
 )
 
@@ -254,11 +259,6 @@ func (t Type) appendFloatRange(b []byte) []byte {
 	if !ok {
 		return append(b, token.TextFloat...)
 	}
-	for _, k := range floatKeywords {
-		if k.r == r {
-			return append(b, k.word...)
-		}
-	}
 	var low, high bound
 	if !math.IsInf(r.Min, -1) {
 		low = func(b []byte) []byte { return appendFloat(b, r.Min) }
@@ -270,17 +270,35 @@ func (t Type) appendFloatRange(b []byte) []byte {
 }
 
 func appendFloat(b []byte, v float64) []byte {
-	if math.IsInf(v, 0) {
+	switch {
+	case math.IsNaN(v):
+		return append(b, token.TextNan...)
+	case math.IsInf(v, 0):
 		if v < 0 {
 			b = append(b, token.CharMinus)
 		}
 		return append(b, token.TextInf...)
 	}
-	b = strconv.AppendFloat(b, v, floatFormat, shortestFloat, float64Bits)
-	if v == math.Trunc(v) {
+	start := len(b)
+	b = strconv.AppendFloat(b, v, floatDigits, shortestFloat, float64Bits)
+	at := bytes.IndexByte(b[start:], floatDigits) + start
+	exponent, _ := strconv.Atoi(string(b[at+1:]))
+	if exponent >= fixedFloatMin && exponent < fixedFloatMax {
+		b = strconv.AppendFloat(b[:start], v, floatFormat, shortestFloat, float64Bits)
+		if bytes.IndexByte(b[start:], token.CharDot) < 0 {
+			b = append(b, floatPoint...)
+		}
+		return b
+	}
+	b = b[:at]
+	if bytes.IndexByte(b[start:], token.CharDot) < 0 {
 		b = append(b, floatPoint...)
 	}
-	return b
+	b = append(b, floatExponent)
+	if exponent >= 0 {
+		b = append(b, token.CharPlus)
+	}
+	return strconv.AppendInt(b, int64(exponent), decimal)
 }
 
 func shownStringPart(part, f StringFlags, v verbosity) bool {

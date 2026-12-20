@@ -59,3 +59,5 @@
 "callable((callable(): int)): (callable(): int)" "callable(callable(): int): (callable(): int)" Callable
 "(callable(): int)[]" "(callable(): int)[]" Array
 "(?int)[]" "(?int)[]" Array
+"float<5.0E-324, 1e+5>" "float<5.0E-324, 1e+5>" Generic
+"1.5e-3|2E10|0x1E5" "1.5e-3|2E10|0x1E5" Union

@@ -52,9 +52,11 @@ const (
 	CharDigitEight = '8'
 	CharDigitNine  = '9'
 	CharUpperA     = 'A'
+	CharUpperE     = 'E'
 	CharUpperF     = 'F'
 	CharUpperZ     = 'Z'
 	CharLowerA     = 'a'
+	CharLowerE     = 'e'
 	CharLowerF     = 'f'
 	CharLowerZ     = 'z'
 )

@@ -951,7 +951,7 @@ func isHexDigit(c byte) bool {
 
 const (
 	binaryStringPrefix = 'b'
-	exponentMarker     = 'e'
+	exponentMarker     = token.CharLowerE
 	prefixHex          = 'x'
 	prefixBinary       = 'b'
 	prefixOctal        = 'o'

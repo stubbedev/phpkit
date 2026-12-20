@@ -197,11 +197,18 @@ func (s *scanner) number() tokKind {
 	if c := s.src[s.at]; c == token.CharMinus || c == token.CharPlus {
 		s.at++
 	}
-	kind := tokInt
+	kind, decimal := tokInt, true
 	for s.at < s.end {
 		c := s.src[s.at]
 		switch {
+		case token.IsDigit(c) || c == token.CharUnderscore:
+		case decimal && token.LowerASCII(c) == token.CharLowerE && s.exponentFollows():
+			kind = tokFloat
+			if !token.IsDigit(s.peekByte(1)) {
+				s.at++
+			}
 		case isIdentPart(c) && c != token.CharBackslash:
+			decimal = false
 		case c == token.CharDot && token.IsDigit(s.peekByte(1)):
 			kind = tokFloat
 		default:
@@ -210,6 +217,15 @@ func (s *scanner) number() tokKind {
 		s.at++
 	}
 	return kind
+}
+
+func (s *scanner) exponentFollows() bool {
+	switch c := s.peekByte(1); c {
+	case token.CharMinus, token.CharPlus:
+		return token.IsDigit(s.peekByte(2))
+	default:
+		return token.IsDigit(c)
+	}
 }
 
 func (s *scanner) quoted(quote byte) {

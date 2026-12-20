@@ -16,3 +16,5 @@ static-pure-closure static-pure-Closure static-pure-Closure
 "pure-closure(int &$a, string ...$rest): int" "pure-Closure(int &$a, string ...$rest): int" "Closure(int, string ...): int"
 "pure-callable(int $a=): int" "pure-callable(int $a=): int" "pure-callable(int=): int"
 "callable(int $a): void" "callable(int $a): void" "callable(int): void"
+positive-float "float<5.0E-324, max>" "float<5.0E-324, max>"
+"float<0.5, 1e17>" "float<0.5, 1.0E+17>" "float<0.5, 1.0E+17>"

@@ -136,19 +136,23 @@ object{} object{}
 Foo::* Foo::*
 "callable(int &): void" "callable(int &): void"
 "Closure<X of Foo>(X $a): X" "Closure<X of Foo>(X $a): X"
-positive-float positive-float
-negative-float negative-float
-non-positive-float non-positive-float
-non-negative-float non-negative-float
-finite-float finite-float
+positive-float "float<5.0E-324, max>"
+negative-float "float<min, -5.0E-324>"
+non-positive-float "float<min, 0.0>"
+non-negative-float "float<0.0, max>"
+finite-float "float<-1.7976931348623157E+308, 1.7976931348623157E+308>"
 "float<min, max>" "float<min, max>"
 "float<0, 1.5>" "float<0.0, 1.5>"
 "float<-1, max>" "float<-1.0, max>"
-"float<min, 0>" non-positive-float
+"float<min, 0>" "float<min, 0.0>"
 "float<2.5, 2.5>" 2.5
 "float<-0.0, 0>" 0.0
-positive-float|0.0 non-negative-float
-positive-float|negative-float negative-float|positive-float
+1.0e20 1.0E+20
+"float<1e-5, 2.5E+17>" "float<1.0E-5, 2.5E+17>"
+10000000000000000.0 10000000000000000.0
+0.0001 0.0001
+positive-float|0.0 "float<0.0, max>"
+positive-float|negative-float "float<min, -5.0E-324>|float<5.0E-324, max>"
 "float<0, 1>|float<0.5, 2>" "float<0.0, 2.0>"
 float|positive-float float
 decimal-int-string decimal-int-string
