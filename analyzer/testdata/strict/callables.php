@@ -61,3 +61,27 @@ final class Comparing
         return $compare($value, $value);
     }
 }
+
+final class Exporter
+{
+    public static function export(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /** @return array<mixed> */
+    private function compiled(): array
+    {
+        return [];
+    }
+
+    public function lines(): string
+    {
+        [$routes] = $this->compiled();
+        $code = '';
+        foreach ($routes as $route) {
+            $code .= vsprintf('%s', array_map([self::class, 'export'], $route));
+        }
+        return $code;
+    }
+}

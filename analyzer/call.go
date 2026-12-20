@@ -761,6 +761,9 @@ func infersFrom(param, atom types.Type) bool {
 func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 	for i := range arg.NumAtoms() {
 		atom := arg.Atom(i)
+		if named, ok := a.namedCallable(atom); ok {
+			atom = named
+		}
 		if atom.Kind() != types.KindCallable || !atom.HasSignature() || !param.HasSignature() || !infersFrom(param, atom) {
 			continue
 		}

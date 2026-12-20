@@ -454,33 +454,68 @@ func (a *Analyzer) nameFits(declared, name types.Type) bool {
 	return a.check.Contains(declared, a.lenient(a.callableFrom(types.AnyCallable, a.memberParams(fn), returns)))
 }
 
+func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
+	switch atom.Kind() {
+	case types.KindStringLit:
+		fn, ok := a.cb.Function(atom.Literal())
+		if !ok {
+			return types.Type{}, false
+		}
+		return a.callableFrom(types.AnyCallable, a.memberParams(fn), a.expand(fn.Type())), true
+	case types.KindShape:
+		target, method, ok := callableParts(atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		_, class, ok := callTarget(target)
+		if !ok {
+			return types.Type{}, false
+		}
+		k, ok := a.classNamed(class)
+		if !ok {
+			return types.Type{}, false
+		}
+		look, ok := k.Method(method.Literal())
+		if !ok {
+			return types.Type{}, false
+		}
+		return a.callableFrom(types.AnyCallable, a.lookupParams(k, look), a.expand(look.Type(a.arena))), true
+	}
+	return types.Type{}, false
+}
+
 const (
 	callableTarget = iota
 	callableMethod
 	callableArrayLen
 )
 
-func (a *Analyzer) callableArray(shape types.Type) bool {
+func callableParts(shape types.Type) (types.Type, types.Type, bool) {
 	if shape.Len() != callableArrayLen || shape.Unsealed() {
-		return false
+		return types.Type{}, types.Type{}, false
 	}
 	var parts [callableArrayLen]types.Type
 	for item := range shape.Elems() {
 		key := item.Key()
 		if item.Optional() || key.Kind() != types.KindIntLit || key.IntValue() < callableTarget || key.IntValue() > callableMethod {
-			return false
+			return types.Type{}, types.Type{}, false
 		}
 		parts[key.IntValue()] = item.Value()
 	}
 	method := parts[callableMethod]
-	if method.Kind() != types.KindStringLit {
+	return parts[callableTarget], method, method.Kind() == types.KindStringLit
+}
+
+func (a *Analyzer) callableArray(shape types.Type) bool {
+	target, method, ok := callableParts(shape)
+	if !ok {
 		return false
 	}
-	switch parts[callableTarget].Kind() {
+	switch target.Kind() {
 	case types.KindObject, types.KindObjectShape, types.KindString, types.KindClassString:
 		return true
 	}
-	kind, class, ok := callTarget(parts[callableTarget])
+	kind, class, ok := callTarget(target)
 	if !ok {
 		return false
 	}
