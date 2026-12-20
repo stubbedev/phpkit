@@ -1092,11 +1092,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
-		c := callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: params, receiver: object}
-		if late == types.Static && a.fn.inClass && a.fn.class == k {
-			c.receiver, c.class = a.ownType(k, types.Static), k
-		}
-		_, binds = a.invoke(c, args, n.Span())
+		_, binds = a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: params, receiver: object}, args, n.Span())
 	}
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && classKeyword(n.Class(), a.src.Text) {
 		return object

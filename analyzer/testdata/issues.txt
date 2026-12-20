@@ -133,7 +133,6 @@ opaquetemplates.php:36:9 possibly-invalid-property-assignment-value property $va
 opaquetemplates.php:56:20 possibly-invalid-argument argument $count of App\OpaqueTemplates\Counter::set expects T, 1 given
 opaquetemplates.php:61:20 invalid-argument argument $count of App\OpaqueTemplates\Counter::set expects T, 'one' given
 opaquetemplates.php:67:9 invalid-return-statement App\OpaqueTemplates\Counter::text returns 'one', declared T
-opaquetemplates.php:73:27 possibly-invalid-argument argument $count of App\OpaqueTemplates\Counter::__construct expects T, 1 given
 opaquetemplates.php:82:19 invalid-argument argument $value of App\OpaqueTemplates\Box::set expects int, 'x' given
 opaquetemplates.php:93:5 possibly-invalid-return-statement App\OpaqueTemplates\identity returns 5, declared T
 opaquetemplates.php:104:5 template-argument-below-lower-bound type string in App\OpaqueTemplates\Floor<string> does not include the lower bound int of template type T of App\OpaqueTemplates\Floor

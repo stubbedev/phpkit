@@ -118,7 +118,6 @@
 1 invalid-argument "opaquetemplates.php" "argument $items of App\\OpaqueTemplates\\Keyed::from expects iterable<TKey, TValue>, array<int, TValue> given"
 1 invalid-argument "opaquetemplates.php" "argument $value of App\\OpaqueTemplates\\Box::set expects int, 'x' given"
 1 invalid-argument "opaquetemplates.php" "argument $values of App\\OpaqueTemplates\\FloorUser::strings expects list<string>, list<int|'x'> given"
-1 possibly-invalid-argument "opaquetemplates.php" "argument $count of App\\OpaqueTemplates\\Counter::__construct expects T, 1 given"
 1 possibly-invalid-argument "opaquetemplates.php" "argument $count of App\\OpaqueTemplates\\Counter::set expects T, 1 given"
 1 possibly-invalid-argument "opaquetemplates.php" "argument $count of App\\OpaqueTemplates\\Ranged::set expects T, int<0, max> given"
 1 possibly-invalid-argument "opaquetemplates.php" "argument $key of App\\OpaqueTemplates\\Keyed::key expects TKey, int given"
