@@ -61,6 +61,11 @@ func (a *Arena) Union(ts ...Type) Type {
 		return a.Type(atoms[0])
 	}
 	slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
+	for _, t := range ts {
+		if t.Benevolent() && t.a == a && slices.Equal(t.ids(), atoms) {
+			return t
+		}
+	}
 	return a.withIDs(node{kind: KindUnion}, atoms)
 }
 
