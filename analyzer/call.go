@@ -324,7 +324,7 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	}
 	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
 	expected, ok := signatureOf(c.params[j].typ)
-	if !ok {
+	if !ok || a.bind(c.params[j].typ, binds, c).Explicit() {
 		return nil
 	}
 	if accumulates(expected) {

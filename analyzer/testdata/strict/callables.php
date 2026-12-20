@@ -168,3 +168,18 @@ final class Grouping
         return $results;
     }
 }
+
+/** @template TValue */
+final class Lookup
+{
+    /** @param (callable(TValue): bool)|TValue|string $key */
+    public function first(mixed $key): void
+    {
+    }
+}
+
+/** @param Lookup<mixed> $lookup */
+function lookedUp(Lookup $lookup): void
+{
+    $lookup->first(static fn ($value): bool => strlen($value) > 0);
+}
