@@ -151,3 +151,11 @@ function generics(Bag $bag): ?Bag
 {
     return $bag;
 }
+
+final class Cube extends Square
+{
+    public function name(): int
+    {
+        return 6;
+    }
+}

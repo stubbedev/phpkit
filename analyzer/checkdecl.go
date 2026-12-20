@@ -128,6 +128,7 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 
 func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span) {
 	ctor := strings.EqualFold(look.Name(), token.TextConstructor)
+	nearest := a.inheritedFrom(k, look.Name())
 	for anc := range k.Ancestors() {
 		ak, parent, ok := a.ancestorMethod(anc, look.Name())
 		if !ok {
@@ -136,11 +137,23 @@ func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span) {
 		if parent.Member().Flags()&symbols.Final != 0 {
 			a.report(member(OverrideFinalMethod, head, ak.Name(), look.Name()))
 		}
-		if ctor && anc.Kind() == symbols.Class && parent.Member().Flags()&symbols.Abstract == 0 {
+		if anc.Kind() == symbols.Class && (!strings.EqualFold(anc.Name(), nearest) || ctor && parent.Member().Flags()&symbols.Abstract == 0) {
 			continue
 		}
 		a.compatible(k, look, ak, parent, head)
 	}
+}
+
+func (a *Analyzer) inheritedFrom(k codex.Class, method string) string {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok {
+		return token.TextNone
+	}
+	look, ok := parent.Method(method)
+	if !ok {
+		return token.TextNone
+	}
+	return look.Declaring().Name()
 }
 
 func (a *Analyzer) inContext(k, ak codex.Class, t types.Type) types.Type {
