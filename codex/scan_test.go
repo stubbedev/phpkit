@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/names"
@@ -186,7 +187,7 @@ func TestScan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := strings.Join(describe(scan(t, filepath.ToSlash(path), string(src)), string(src)), token.TextNewline) + token.TextNewline
-		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, got)
+		got := strings.Join(describe(scan(t, path, string(src)), string(src)), token.TextNewline) + token.TextNewline
+		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, codextest.SlashPaths(got, path))
 	}
 }

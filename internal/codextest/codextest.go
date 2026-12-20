@@ -175,7 +175,7 @@ func Sources(tb testing.TB, dir string) []string {
 	var out []string
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && strings.HasSuffix(path, token.TextSourceExtension) {
-			out = append(out, filepath.ToSlash(path))
+			out = append(out, path)
 		}
 		return err
 	})
@@ -194,3 +194,10 @@ func closeTree(tb testing.TB, tree *ast.File) {
 }
 
 func noEnv(string) (string, bool) { return token.TextNone, false }
+
+func SlashPaths(text string, paths ...string) string {
+	for _, p := range paths {
+		text = strings.ReplaceAll(text, p, filepath.ToSlash(p))
+	}
+	return text
+}

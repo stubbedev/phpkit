@@ -98,7 +98,11 @@ func TestAnonymousClasses(t *testing.T) {
 	b := codextest.NewBuilder(t, nil, token.Latest)
 	files := b.Read(codextest.Sources(t, filepath.Join(testdata, anonProject)), func(string) bool { return true })
 	a := analyzer.New(b.Codebase, analyzer.Configure(analyzer.DefaultLevel))
-	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
+	paths := make([]string, len(files))
+	for i, f := range files {
+		paths[i] = f.Path
+	}
+	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), codextest.SlashPaths(strings.Join(issueLines(a, files), token.TextNewline), paths...))
 }
 
 func TestPartialAnalysis(t *testing.T) {
