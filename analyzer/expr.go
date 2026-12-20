@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
@@ -40,11 +41,30 @@ func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	if e.IsNil() {
 		return types.Type{}
 	}
+	used := !slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID())
 	t := a.settle(e, s)
 	if a.rec != nil {
 		a.rec.expr(e, t)
 	}
+	if t.Kind() == types.KindVoid && used {
+		a.voidUsed(e)
+	}
 	return t
+}
+
+func (a *Analyzer) voidUsed(e ast.Expr) {
+	var callee ast.Node
+	switch e.Kind() {
+	case ast.KindCall:
+		callee = ast.Narrow[ast.Call](e).Callee().Node()
+	case ast.KindMethodCall:
+		callee = ast.Narrow[ast.MethodCall](e).Name().Node()
+	case ast.KindStaticCall:
+		callee = ast.Narrow[ast.StaticCall](e).Name().Node()
+	default:
+		return
+	}
+	a.report(named(VoidResultUsed, e.Span(), callee.Span().Text(a.src.Text)))
 }
 
 func (a *Analyzer) magicConst(k token.Kind) types.Type {

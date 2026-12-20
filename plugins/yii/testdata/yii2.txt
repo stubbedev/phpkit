@@ -52,3 +52,4 @@ records.php:39 $touched = $user->touch('updated_at') => void
 records.php:40 $inherited = $archive->softDelete() => bool
 records.php:41 $order = (new Order())->softDelete() => 
 records.php:35:32 invalid-argument argument $force of app\models\User::softDelete expects bool, 'yes' given
+records.php:39:16 void-result-used the result of touch is used, but it returns void

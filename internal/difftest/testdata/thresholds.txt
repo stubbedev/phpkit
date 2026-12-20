@@ -55,6 +55,10 @@ precision missing-return-type 0.000
 precision missing-property-type 0.000
 precision unsafe-new-static 0.980
 precision invalid-template-variance 0.980
+precision void-result-used 0.916
+precision void-return-value 0.888
+precision empty-return-statement 0.750
+precision never-return-statement 0.000
 precision all 0.963
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -145,4 +149,10 @@ recall missingType.return 0.000
 recall missingType.property 0.000
 recall new.static 0.943
 recall generics.variance 0.942
+recall function.void 0.000
+recall method.void 0.800
+recall staticMethod.void 0.666
+recall return.void 0.800
+recall return.empty 0.750
+recall return.never 0.000
 recall all 0.866

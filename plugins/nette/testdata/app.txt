@@ -33,6 +33,7 @@ services.php:81 $attribute = $html->getHref() => mixed
 services.php:82 $crate = $html->anything => mixed
 services.php:83 $column = $row->title => mixed
 services.php:84 $field = $active->title => mixed
+services.php:78:14 void-result-used the result of onLogin is used, but it returns void
 HomePresenter.php:22 $poll = $this->getComponent('poll') => App\Presentation\Home\PollControl
 HomePresenter.php:23 $maybe = $this->getComponent('poll', false) => App\Presentation\Home\PollControl|null
 HomePresenter.php:24 $namedMaybe = $this->getComponent(throw: false, name: 'poll') => App\Presentation\Home\PollControl|null
@@ -42,3 +43,4 @@ HomePresenter.php:27 $vote = $this->getComponent('poll-vote') => Nette\Forms\For
 HomePresenter.php:28 $field = $this->getComponent('signInForm-email') => Nette\Forms\Controls\BaseControl
 HomePresenter.php:29 $unknown = $this->getComponent('nothing') => Nette\ComponentModel\IComponent
 HomePresenter.php:30 $started = $this->onStartup($this) => void
+HomePresenter.php:30:20 void-result-used the result of onStartup is used, but it returns void

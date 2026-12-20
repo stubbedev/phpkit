@@ -54,6 +54,11 @@ missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations h
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
+returns.php:13:16 void-result-used the result of write is used, but it returns void
+returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but its return type is void
+returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty
+returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
+returns.php:41:19 void-result-used the result of write is used, but it returns void
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains

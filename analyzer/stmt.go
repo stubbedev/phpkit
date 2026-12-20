@@ -36,7 +36,12 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindExprStmt:
 		e := ast.Narrow[ast.ExprStmt](st).Expr()
 		a.flow.statement = e.ID()
-		if t := a.expr(e, s); t.Kind() == types.KindNever && ends(e) {
+		outer := a.flow.unusedAt
+		a.flow.unusedAt = len(a.flow.unused)
+		a.flow.unused = discarded(e, a.flow.unused)
+		t := a.expr(e, s)
+		a.flow.unused, a.flow.unusedAt = a.flow.unused[:a.flow.unusedAt], outer
+		if t.Kind() == types.KindNever && ends(e) {
 			s.exited = true
 		}
 		a.applyAssertions(e, s, codex.Asserts)
@@ -298,6 +303,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	if r.Value().IsNil() {
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 		s.exited = true
+		a.emptyReturn(r)
 		return
 	}
 	t := a.expr(r.Value(), s)
@@ -307,6 +313,14 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		return
 	}
 	declared := a.declaredReturn()
+	switch declared.Kind() {
+	case types.KindVoid:
+		a.report(Issue{Code: VoidReturnValue, Span: r.Span(), subject: a.fn.subject, types: [2]types.Type{t, declared}})
+		return
+	case types.KindNever:
+		a.report(named(NeverReturnStatement, r.Span(), a.fn.subject.String()))
+		return
+	}
 	issue := Issue{Span: r.Span(), subject: a.fn.subject, types: [2]types.Type{t, declared}}
 	switch a.accepts(declared, t) {
 	case acceptsNone:
@@ -317,6 +331,23 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		return
 	}
 	a.report(issue)
+}
+
+func (a *Analyzer) emptyReturn(r ast.Return) {
+	if a.fn.returns.IsNil() || a.generator() {
+		return
+	}
+	declared := a.declaredReturn()
+	switch {
+	case declared.Kind() == types.KindNever:
+		a.report(named(NeverReturnStatement, r.Span(), a.fn.subject.String()))
+	case !isUnknown(declared) && !a.anyOf(declared, mayBeVoid):
+		a.report(typed(EmptyReturn, r.Span(), a.fn.subject.String(), declared))
+	}
+}
+
+func mayBeVoid(t types.Type) bool {
+	return t.Kind() == types.KindVoid || isTemplate(t) && isUnknown(t.Bound())
 }
 
 func (a *Analyzer) declaredReturn() types.Type {
@@ -335,6 +366,39 @@ func (a *Analyzer) conditionalBranches(atom types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return a.arena.Union(a.branches(atom.Then()), a.branches(atom.Else())), true
+}
+
+func discarded(e ast.Expr, out []ast.NodeID) []ast.NodeID {
+	out = append(out, e.ID())
+	switch e.Kind() {
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](e); u.Op() == token.At {
+			out = discarded(u.Operand(), out)
+		}
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		if !t.Then().IsNil() {
+			out = discarded(t.Then(), out)
+		}
+		out = discarded(t.Else(), out)
+	case ast.KindBinary:
+		if b := ast.Narrow[ast.Binary](e); b.Op() == token.Coalesce || logical(b.Op()) {
+			out = discarded(b.Right(), out)
+		}
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](e).Arms().All() {
+			out = discarded(arm.Body(), out)
+		}
+	}
+	return out
+}
+
+func logical(op token.Kind) bool {
+	switch op {
+	case token.BooleanAnd, token.BooleanOr, token.And, token.Or:
+		return true
+	}
+	return false
 }
 
 func ends(e ast.Expr) bool {

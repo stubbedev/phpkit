@@ -146,7 +146,7 @@ var (
 	silencedByIsset = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty).union(offsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
-	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement)
+	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
 	classCodes      = codes(NonExistentClass)
 )
 

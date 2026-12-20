@@ -79,6 +79,10 @@ const (
 	MissingPropertyType
 	UnsafeNewStatic
 	TemplateVarianceViolation
+	VoidResultUsed
+	VoidReturnValue
+	EmptyReturn
+	NeverReturnStatement
 	numCodes
 )
 
@@ -149,6 +153,10 @@ const (
 	codeMissingPropertyType                    = "missing-property-type"
 	codeUnsafeNewStatic                        = "unsafe-new-static"
 	codeTemplateVarianceViolation              = "invalid-template-variance"
+	codeVoidResultUsed                         = "void-result-used"
+	codeVoidReturnValue                        = "void-return-value"
+	codeEmptyReturn                            = "empty-return-statement"
+	codeNeverReturnStatement                   = "never-return-statement"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -214,6 +222,10 @@ const (
 	psalmMissingPropertyType                    = "MissingPropertyType"
 	psalmUnsafeNewStatic                        = "UnsafeInstantiation"
 	psalmTemplateVarianceViolation              = "InvalidTemplateParam"
+	psalmVoidResultUsed                         = "AssignmentToVoid"
+	psalmVoidReturnValue                        = "InvalidReturnStatement"
+	psalmEmptyReturn                            = "InvalidReturnStatement"
+	psalmNeverReturnStatement                   = "NoValue"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -278,6 +290,10 @@ const (
 	msgMissingPropertyType           = "property %s has no type"
 	msgTemplateVarianceViolation     = "template type %s is declared %s but occurs in %s position %s"
 	msgUnsafeNewStatic               = "new static() in %s is unsafe: a subclass can change the constructor"
+	msgVoidResultUsed                = "the result of %s is used, but it returns void"
+	msgVoidReturnValue               = "%s returns %s, but its return type is %s"
+	msgEmptyReturn                   = "%s should return %s, but the return statement is empty"
+	msgNeverReturnStatement          = "%s should never return, but has a return statement"
 )
 
 type shape uint8
@@ -369,6 +385,10 @@ var codeTable = [MaxCodes]codeInfo{
 	MissingPropertyType:                    {codeMissingPropertyType, psalmMissingPropertyType, 6, shapeName, msgMissingPropertyType},
 	UnsafeNewStatic:                        {codeUnsafeNewStatic, psalmUnsafeNewStatic, 0, shapeName, msgUnsafeNewStatic},
 	TemplateVarianceViolation:              {codeTemplateVarianceViolation, psalmTemplateVarianceViolation, 2, shapeFormatted, msgTemplateVarianceViolation},
+	VoidResultUsed:                         {codeVoidResultUsed, psalmVoidResultUsed, 0, shapeName, msgVoidResultUsed},
+	VoidReturnValue:                        {codeVoidReturnValue, psalmVoidReturnValue, 3, shapeReturn, msgVoidReturnValue},
+	EmptyReturn:                            {codeEmptyReturn, psalmEmptyReturn, 3, shapeNameType, msgEmptyReturn},
+	NeverReturnStatement:                   {codeNeverReturnStatement, psalmNeverReturnStatement, 0, shapeName, msgNeverReturnStatement},
 }
 
 const (
