@@ -101,6 +101,7 @@ precision invalid-class-constant-fetch            0 / 0       100.0%
 precision possibly-null-class-constant-fetch      0 / 0       100.0%
 precision mixed-class-constant-fetch              0 / 0       100.0%
 precision mismatching-docblock-var-type           0 / 0       100.0%
+precision throws-void-violated                    0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -257,6 +258,7 @@ recall    catch.alreadyCaught                     0 / 0       100.0%
 recall    typeAlias.circular                      0 / 0       100.0%
 recall    throws.unusedType                       0 / 0       100.0%
 recall    throws.notThrowable                     0 / 0       100.0%
+recall    throws.void                             0 / 0       100.0%
 recall    all                                    20 / 20      100.0%
 
 

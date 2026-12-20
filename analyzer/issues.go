@@ -126,6 +126,7 @@ const (
 	PossiblyNullClassConstantFetch
 	MixedClassConstantFetch
 	MismatchingDocblockVarType
+	ThrowsVoidViolated
 	numCodes
 )
 
@@ -242,6 +243,7 @@ const (
 	codePossiblyNullClassConstantFetch         = "possibly-null-class-constant-fetch"
 	codeMixedClassConstantFetch                = "mixed-class-constant-fetch"
 	codeMismatchingDocblockVarType             = "mismatching-docblock-var-type"
+	codeThrowsVoidViolated                     = "throws-void-violated"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -347,6 +349,7 @@ const (
 	psalmMixedConversion                        = ""
 	psalmClassConstantFetch                     = ""
 	psalmMismatchingDocblockVarType             = ""
+	psalmThrowsVoidViolated                     = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -422,6 +425,7 @@ const (
 	msgInvalidConstantFetch          = "constant %s fetched on %s"
 	msgPossiblyNullConstantFetch     = "constant %s fetched on %s, which might be null"
 	msgMismatchingDocblockVarType    = "@var of $%s is %s, which the assigned %s does not allow"
+	msgThrowsVoidViolated            = "%s throws %s, but its @throws tag is void"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall           = "invoking %s, which is not callable"
 	msgPossiblyInvalidFunctionCall   = "invoking %s, which might not be callable"
@@ -591,6 +595,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyNullClassConstantFetch:         {codePossiblyNullClassConstantFetch, psalmClassConstantFetch, 8, shapeNameType, msgPossiblyNullConstantFetch},
 	MixedClassConstantFetch:                {codeMixedClassConstantFetch, psalmClassConstantFetch, mixedLevel, shapeNameType, msgInvalidConstantFetch},
 	MismatchingDocblockVarType:             {codeMismatchingDocblockVarType, psalmMismatchingDocblockVarType, 2, shapeNameTypes, msgMismatchingDocblockVarType},
+	ThrowsVoidViolated:                     {codeThrowsVoidViolated, psalmThrowsVoidViolated, 3, shapeNameType, msgThrowsVoidViolated},
 }
 
 const (

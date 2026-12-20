@@ -156,6 +156,7 @@ const (
 	idTypeAliasCircular           = "typeAlias.circular"
 	idThrowsUnusedType            = "throws.unusedType"
 	idThrowsNotThrowable          = "throws.notThrowable"
+	idThrowsVoid                  = "throws.void"
 	idImpureFunctionCall          = "impure.functionCall"
 	idImpureMethodCall            = "impure.methodCall"
 )
@@ -334,6 +335,7 @@ var phpstanIdentifiers = []identifier{
 	{idTypeAliasCircular, []Code{CircularTypeAlias}},
 	{idThrowsUnusedType, []Code{TooWideThrowsType}},
 	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
+	{idThrowsVoid, []Code{ThrowsVoidViolated}},
 }
 
 var identifierCodes = func() map[string]codeSet {

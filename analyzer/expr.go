@@ -776,7 +776,8 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		return ar.Bool()
 	}
 	l, r := a.expr(left, s), a.expr(right, s)
-	a.operands(op, l, r, ast.Span{Start: left.Span().Start, End: right.Span().End})
+	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
+	a.operands(op, l, r, at)
 	switch op {
 	case token.Dot:
 		a.implicitToString(l)
@@ -785,12 +786,12 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	case token.Plus, token.Minus, token.Asterisk, token.Pow:
 		return a.arithmetic(op, l, r)
 	case token.Slash:
-		a.divisionThrows(r)
+		a.divisionThrows(r, at)
 		return a.quotient(l, r)
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
 	case token.Percent:
-		a.divisionThrows(r)
+		a.divisionThrows(r, at)
 		return ar.Int()
 	case token.ShiftLeft, token.ShiftRight:
 		return ar.Int()

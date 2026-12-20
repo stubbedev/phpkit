@@ -210,6 +210,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.flow.returned = a.flow.returned[:returned]
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
+	a.voidThrows(a.flow.points[throws.from:])
 	a.closeThrows(throws)
 	a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	a.unused(body)

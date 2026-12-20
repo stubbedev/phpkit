@@ -101,6 +101,7 @@ precision invalid-class-constant-fetch 1.000
 precision possibly-null-class-constant-fetch 1.000
 precision mixed-class-constant-fetch 1.000
 precision mismatching-docblock-var-type 1.000
+precision throws-void-violated 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.969
@@ -257,4 +258,5 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
+recall throws.void 0.000
 recall all 0.920

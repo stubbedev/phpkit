@@ -35,6 +35,7 @@ type throwPoint struct {
 	typ     types.Type
 	without types.Type
 	origin  throwOrigin
+	at      ast.Span
 }
 
 func (p throwPoint) open() bool { return p.origin >= thrownTagged }
@@ -45,9 +46,10 @@ type throwFrame struct {
 }
 
 var (
-	throwPointCodes = codes(DeadCatch, AlreadyCaught, TooWideThrowsType)
+	throwPointCodes = codes(DeadCatch, AlreadyCaught, TooWideThrowsType, ThrowsVoidViolated)
 	deadCatchCodes  = codes(DeadCatch, AlreadyCaught)
 	tooWideCodes    = codes(TooWideThrowsType)
+	throwsVoidCodes = codes(ThrowsVoidViolated)
 	throwsTagCodes  = codes(InvalidThrowsTag)
 )
 
@@ -102,7 +104,7 @@ func (a *Analyzer) uncaught(t ast.Try, outer throwFrame) {
 	for i := outer.from; i < end; i++ {
 		p := a.flow.points[i]
 		for atom := range p.typ.Atoms() {
-			a.escapeCatches(t, throwPoint{typ: atom, without: p.without, origin: p.origin}, throwable)
+			a.escapeCatches(t, throwPoint{typ: atom, without: p.without, origin: p.origin, at: p.at}, throwable)
 		}
 	}
 	a.flow.points = append(a.flow.points[:outer.from], a.flow.points[end:]...)
@@ -178,7 +180,7 @@ func (a *Analyzer) closeThrows(f throwFrame) {
 
 func (a *Analyzer) throwsAnything() { a.flow.anything = true }
 
-func (a *Analyzer) throwsType(t types.Type, origin throwOrigin) {
+func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 	if origin != thrownImplicitly {
 		a.impureAt()
 	}
@@ -187,18 +189,18 @@ func (a *Analyzer) throwsType(t types.Type, origin throwOrigin) {
 		return
 	}
 	if a.enabled.intersects(throwPointCodes) {
-		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin})
+		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
 	}
 }
 
-func (a *Analyzer) declaredThrows(m codex.Member) {
+func (a *Analyzer) declaredThrows(m codex.Member, at ast.Span) {
 	if !tagged(m) {
 		a.throwsAnything()
 		return
 	}
 	for t := range m.Throws() {
 		if t = a.expand(a.arena.Import(t)); t.Kind() != types.KindVoid {
-			a.throwsType(t, thrownTagged)
+			a.throwsType(t, thrownTagged, at)
 		}
 	}
 }
@@ -212,13 +214,13 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
 		a.throwsAnything()
 	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
-		a.declaredThrows(d.member)
+		a.declaredThrows(d.member, e.Span())
 	case !a.cb.Builtin(d.member.File()):
-		a.declaredThrows(a.inheritedThrows(d.look))
+		a.declaredThrows(a.inheritedThrows(d.look), e.Span())
 	case d.kind == FunctionCall:
-		a.builtinFunctionThrows(d.member, args)
+		a.builtinFunctionThrows(d.member, args, e.Span())
 	default:
-		a.builtinMethodThrows(d.look, args)
+		a.builtinMethodThrows(d.look, args, e.Span())
 	}
 }
 
@@ -229,9 +231,9 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 	case a.invokesCallback(codex.ConstructorArgs(n), declared{member: m}):
 		a.throwsAnything()
 	case a.cb.Builtin(m.File()) && extended:
-		a.extensionThrows(throws, thrownCall{from: a, args: args})
+		a.extensionThrows(throws, thrownCall{from: a, args: args}, n.Span())
 	case tagged(documented):
-		a.declaredThrows(documented)
+		a.declaredThrows(documented, n.Span())
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
 		a.throwsAnything()
 	}
@@ -307,7 +309,7 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
 		if thrown, ok := a.evaluatedType(operand, mark); ok {
-			a.throwsType(thrown, thrownDirectly)
+			a.throwsType(thrown, thrownDirectly, e.Span())
 		} else {
 			a.throwsAnything()
 		}
@@ -404,9 +406,9 @@ func (a *Analyzer) implicitToString(t types.Type) {
 	}
 }
 
-func (a *Analyzer) divisionThrows(divisor types.Type) {
+func (a *Analyzer) divisionThrows(divisor types.Type, at ast.Span) {
 	if !a.allOf(divisor, nonZero) {
-		a.throwsType(a.arena.Named(token.TextDivisionByZero, types.Exact), thrownDirectly)
+		a.throwsType(a.arena.Named(token.TextDivisionByZero, types.Exact), thrownDirectly, at)
 	}
 }
 
@@ -533,6 +535,29 @@ func (a *Analyzer) tooWideThrows(points []throwPoint) {
 		start := a.fn.member.Span().Start
 		a.reportFormatted(TooWideThrowsType, ast.Span{Start: start, End: start}, []any{a.fn.subject.String(), atom.String()})
 	}
+}
+
+func (a *Analyzer) voidThrows(points []throwPoint) {
+	if a.inClosure() || a.fn.throws == (codex.Member{}) || !a.reports(throwsVoidCodes) || !declaresVoidThrows(a.fn.throws) {
+		return
+	}
+	for _, p := range points {
+		if p.origin == thrownImplicitly {
+			continue
+		}
+		for atom := range p.typ.Atoms() {
+			a.report(typed(ThrowsVoidViolated, p.at, a.fn.subject.String(), atom))
+		}
+	}
+}
+
+func declaresVoidThrows(m codex.Member) bool {
+	for t := range m.Throws() {
+		if t.Kind() == types.KindVoid {
+			return true
+		}
+	}
+	return false
 }
 
 func absorbed(check *types.Checker, declared []types.Type, i int) bool {

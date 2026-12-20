@@ -90,16 +90,16 @@ var builtinThrows = map[string]builtinThrow{
 	functionFilterInputArray: filterThrows,
 }
 
-func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument) {
+func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at ast.Span) {
 	declared := a.thrownType(fn)
 	if throws, ok := builtinThrows[fn.Name()]; ok {
-		a.extensionThrows(throws, thrownCall{from: a, args: args, declared: declared})
+		a.extensionThrows(throws, thrownCall{from: a, args: args, declared: declared}, at)
 		return
 	}
 	switch {
 	case tagged(fn):
 		if !declared.IsNil() {
-			a.throwsType(declared, thrownTagged)
+			a.throwsType(declared, thrownTagged, at)
 		}
 	case len(args) > 0 || requiredParams(fn) > 0:
 		a.throwsAnything()
@@ -565,21 +565,21 @@ var reflectionInvokers = [...]signatureKey{
 	{token.TextReflectionFunc, methodInvokeArgs},
 }
 
-func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument) {
+func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument, at ast.Span) {
 	if throws, ok := builtinMemberThrow(look); ok {
-		a.extensionThrows(throws, thrownCall{from: a, args: args})
+		a.extensionThrows(throws, thrownCall{from: a, args: args}, at)
 		return
 	}
 	if slices.Contains(reflectionInvokers[:], signatureKey{look.Declaring().Name(), look.Name()}) {
 		a.throwsAnything()
 		return
 	}
-	a.declaredThrows(look.Member())
+	a.declaredThrows(look.Member(), at)
 }
 
-func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall) {
+func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall, at ast.Span) {
 	if t := throws(c); !t.IsNil() {
-		a.throwsType(t, thrownDirectly)
+		a.throwsType(t, thrownDirectly, at)
 	}
 }
 

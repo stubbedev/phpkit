@@ -445,6 +445,16 @@ throwpoints.php:241:14 already-caught LogicException is already caught by an ear
 throwpoints.php:241:32 already-caught Throwable is already caught by an earlier catch, so this one never runs
 throwpoints.php:249:14 dead-catch RuntimeException is caught, but the try block never throws it
 throwpoints.php:258:14 dead-catch RuntimeException is caught, but the try block never throws it
+throwsvoid.php:6:27 throws-void-violated App\ThrowsVoid\direct throws App\ThrowsVoid\Failure, but its @throws tag is void
+throwsvoid.php:8:1 too-wide-throws-type App\ThrowsVoid\tagged never throws App\ThrowsVoid\Other, so it can be removed from the @throws tag
+throwsvoid.php:10:27 throws-void-violated App\ThrowsVoid\viaTag throws App\ThrowsVoid\Failure, but its @throws tag is void
+throwsvoid.php:10:27 throws-void-violated App\ThrowsVoid\viaTag throws App\ThrowsVoid\Other, but its @throws tag is void
+throwsvoid.php:14:39 throws-void-violated App\ThrowsVoid\partlyCaught throws App\ThrowsVoid\Other, but its @throws tag is void
+throwsvoid.php:19:41 throws-void-violated App\ThrowsVoid\division throws DivisionByZeroError, but its @throws tag is void
+throwsvoid.php:21:49 match-not-exhaustive match on $x does not handle int<min, 0>|int<2, max>
+throwsvoid.php:21:42 throws-void-violated App\ThrowsVoid\unmatched throws UnhandledMatchError, but its @throws tag is void
+throwsvoid.php:25:68 throws-void-violated App\ThrowsVoid\Inherits::run throws App\ThrowsVoid\Other, but its @throws tag is void
+throwsvoid.php:27:66 throws-void-violated App\ThrowsVoid\Ctor::__construct throws App\ThrowsVoid\Failure, but its @throws tag is void
 throwunknown.php:7:15 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:7:11 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:14:14 non-existent-class class App\ThrowUnknown\MissingFirst does not exist
