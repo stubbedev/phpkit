@@ -272,7 +272,7 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 		if err != nil || named.Kind() != KindNamed {
 			return Type{}, fmt.Errorf(errGenericBase, base.Text())
 		}
-		return r.a.Named(named.Class(), Exact, args...), nil
+		return r.a.Named(named.Class(), Exact, iterationArgs(r.a, named.Class(), args)...), nil
 	}
 	word := r.word(base.Text())
 	switch word {
@@ -514,4 +514,18 @@ func (r *docReader) constFetch(t phpdoc.Type) (Type, error) {
 		return r.a.ClassStringLit(owner.Class()), nil
 	}
 	return r.a.ClassConst(owner.Class(), name), nil
+}
+
+func iterationArgs(a *Arena, class string, args []Type) []Type {
+	class = strings.TrimPrefix(class, token.TextNamespaceSeparator)
+	switch {
+	case len(args) == 1 && (strings.EqualFold(class, token.TextTraversable) || strings.EqualFold(class, token.TextIterator) ||
+		strings.EqualFold(class, token.TextIteratorAggregate)):
+		return []Type{a.ExplicitMixed(), args[0]}
+	case len(args) == 1 && strings.EqualFold(class, token.TextGenerator):
+		return []Type{a.ExplicitMixed(), args[0], a.ExplicitMixed(), a.ExplicitMixed()}
+	case len(args) == 2 && strings.EqualFold(class, token.TextGenerator):
+		return []Type{args[0], args[1], a.ExplicitMixed(), a.ExplicitMixed()}
+	}
+	return args
 }
