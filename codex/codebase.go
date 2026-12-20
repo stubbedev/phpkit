@@ -917,7 +917,7 @@ func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
 		return doc
 	}
 	own := l.inClass(dst, native, l.r.owner)
-	if l.c.cb.contains(own, doc) {
+	if l.c.cb.contains(own, l.c.cb.Expand(dst, doc)) {
 		return doc
 	}
 	return own

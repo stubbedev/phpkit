@@ -51,3 +51,29 @@ function resolved(Resolver $resolver): void
     $flags = $resolver->make(Flags::class);
     $named = $resolver->make('flags');
 }
+
+interface Leveled
+{
+    public const LOW = 1;
+    public const HIGH = 2;
+
+    /** @return self::LOW|self::HIGH */
+    public function level(): int;
+}
+
+abstract class Leveling implements Leveled
+{
+    public function level(): int
+    {
+        return self::LOW;
+    }
+}
+
+final class Concrete extends Leveling
+{
+}
+
+function leveled(Concrete $concrete): void
+{
+    $level = $concrete->level();
+}

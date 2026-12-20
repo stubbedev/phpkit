@@ -533,6 +533,12 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 52:14 $resolver->make('flags') => mixed
 52:5 $named = $resolver->make('flags') => mixed
 52:5 scope $resolver: Inspect\Docs\Resolver, $flags: Inspect\Docs\Flags
+68:16 self::LOW => 1
+68:9 scope $this: $this(Inspect\Docs\Leveling)
+78:14 $concrete => Inspect\Docs\Concrete
+78:14 $concrete->level() => 1|2
+78:5 $level = $concrete->level() => 1|2
+78:5 scope $concrete: Inspect\Docs\Concrete
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
