@@ -65,7 +65,7 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 }
 
 func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
-	if !exactly || d.member.Flags()&symbols.Static != 0 || a.walking.class != d.class {
+	if !exactly || d.member.Flags()&symbols.Static != 0 || a.walking.class != d.class || a.walking.trait != (codex.Class{}) {
 		return calledExit{}
 	}
 	key := calledKey{class: d.class.Name(), at: d.member.Span().Start}

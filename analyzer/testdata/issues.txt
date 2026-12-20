@@ -327,6 +327,10 @@ traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nes
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put
+traitwalks.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:22:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:76:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition
@@ -356,6 +360,7 @@ unserializethrows.php:81:14 dead-catch ValueError is caught, but the try block n
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
+walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
 memberasserts.php:45:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used

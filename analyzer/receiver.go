@@ -123,7 +123,7 @@ func propertyOf(rest string) (string, bool) {
 func (a *Analyzer) ownWrites(d declared) ownWrites {
 	var own ownWrites
 	class := a.fn.class
-	if !a.traitsFollowed(class) {
+	if a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
 		own.unknown = true
 		return own
 	}
