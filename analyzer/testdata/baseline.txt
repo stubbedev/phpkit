@@ -80,6 +80,8 @@
 1 invalid-docblock "docerrors.php" "phpdoc: expected a type, found \"$value\""
 3 invalid-docblock "docerrors.php" "phpdoc: expected a type, found the end of the tag"
 1 unused-pure-result "docerrors.php" "calling strlen on its own has no effect: it is pure and its result is not used"
+1 dead-catch "dynamicthrows.php" "LogicException is caught, but the try block never throws it"
+1 dead-catch "dynamicthrows.php" "RuntimeException is caught, but the try block never throws it"
 6 dead-catch "exceptions.php" "App\\Exceptions\\Denied is caught, but the try block never throws it"
 2 dead-catch "exceptions.php" "Exception is caught, but the try block never throws it"
 1 dead-catch "exceptions.php" "RuntimeException is caught, but the try block never throws it"

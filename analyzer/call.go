@@ -1427,28 +1427,62 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 }
 
 func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Type {
-	a.throwsAnything()
 	classes := a.instantiated(target)
-	if len(classes) == 0 {
-		a.args(n.Args(), s)
-	} else {
+	var callee declared
+	if len(classes) > 0 {
 		first := classes[0]
-		args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, first, a.arena.Named(first.Name(), types.Exact), token.TextConstructor, n.Span()))
-		for _, k := range classes {
-			a.instantiable(k, types.Exact, n.Span())
-			ctor, hasCtor := k.Method(token.TextConstructor)
-			if !hasCtor {
-				a.constructorless(k, types.Exact, args, n.Span())
-				continue
-			}
-			a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
-		}
-		a.dropArguments(args)
+		callee = a.declaredMethod(MethodCall, first, a.arena.Named(first.Name(), types.Exact), token.TextConstructor, n.Span())
 	}
+	args := a.arguments(n.Args(), s, callee)
+	defer a.dropArguments(args)
+	for _, k := range classes {
+		a.instantiable(k, types.Exact, n.Span())
+		ctor, hasCtor := k.Method(token.TextConstructor)
+		if !hasCtor {
+			a.constructorless(k, types.Exact, args, n.Span())
+			continue
+		}
+		a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
+	}
+	a.dynamicConstructorThrows(n, target.receiver, args)
 	if a.anyOf(target.receiver, isNull) {
 		return types.Type{}
 	}
 	return target.receiver
+}
+
+func (a *Analyzer) dynamicConstructorThrows(n ast.New, receiver types.Type, args []argument) {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(receiver, a.typeBuf)
+	var only types.Type
+	for _, object := range a.typeBuf[mark:] {
+		if object.Kind() != types.KindNamed {
+			continue
+		}
+		if !only.IsNil() {
+			a.throwsAnything()
+			return
+		}
+		only = object
+	}
+	if only.IsNil() {
+		a.throwsAnything()
+		return
+	}
+	k, ok := a.classNamed(only.Class())
+	if !ok {
+		a.throwsAnything()
+		return
+	}
+	ctor, hasCtor := k.Method(token.TextConstructor)
+	switch {
+	case hasCtor:
+		a.constructorThrows(n, k, ctor, args)
+		a.throwsOf(n.Span(), ctor.Member())
+	case !a.finalClass(k):
+		a.throwsAnything()
+	}
 }
 
 func (a *Analyzer) instantiated(target classTarget) []codex.Class {
