@@ -182,6 +182,9 @@ func (a *Arena) insert(mark int, x Type) {
 	if !generic {
 		rel = relations[xk]
 	}
+	if xk == KindNever && len(a.scratch) > mark {
+		return
+	}
 	var same kindSet
 	if !canonicalKinds.has(xk) {
 		same = 1 << xk
@@ -202,7 +205,7 @@ func (a *Arena) insert(mark int, x Type) {
 	kept := a.scratch[:mark]
 	for _, id := range a.scratch[mark:] {
 		ny := &nodes[id]
-		if !rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id) {
+		if ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id)) {
 			kept = append(kept, id)
 		}
 	}

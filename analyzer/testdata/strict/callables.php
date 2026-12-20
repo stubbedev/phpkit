@@ -101,6 +101,38 @@ function copied(array $assoc): array
     return $result;
 }
 
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Sorted
+{
+    /** @param array<TKey, TValue> $items */
+    public function __construct(private array $items)
+    {
+    }
+
+    /** @param iterable<TKey, TValue> $items */
+    public function make(iterable $items): int
+    {
+        return count($this->items);
+    }
+
+    /** @param callable(TValue, TKey): mixed $callback */
+    public function sortBy(callable $callback): int
+    {
+        $results = [];
+        foreach ($this->items as $key => $value) {
+            $results[$key] = $callback($value, $key);
+        }
+        asort($results);
+        foreach (array_keys($results) as $key) {
+            $results[$key] = $this->items[$key];
+        }
+        return $this->make($results);
+    }
+}
+
 final class Grouping
 {
     /**
