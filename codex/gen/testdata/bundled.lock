@@ -1,0 +1,6 @@
+{
+    "packages": [
+        {"name": "jetbrains/phpstorm-stubs", "version": "dev-master", "source": {"type": "git", "reference": "0b7315a001bc35745e58333f4ec41ca065e96bab"}},
+        {"name": "phpstan/php-8-stubs", "version": "0.4.48", "source": {"type": "git", "reference": "e4c4f04d6efa9e88a60cbe48d26d68d3eb5ad3a3"}}
+    ]
+}

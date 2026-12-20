@@ -78,16 +78,20 @@ type report struct {
 }
 
 func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error {
-	pstan, err := phpstan.Load(ctx, cacheDir, keepPHPStan)
+	phpstanTree, err := phpstan.Load(ctx, cacheDir, keepPHPStan)
 	if err != nil {
 		return err
 	}
-	p8, err := php8.Load(ctx, cacheDir, keepPHP8)
+	php8Tree, err := php8.Load(ctx, cacheDir, keepPHP8)
 	if err != nil {
 		return err
 	}
-	jb, err := storm.Load(ctx, cacheDir, keepStorm)
+	stormTree, err := storm.Load(ctx, cacheDir, keepStorm)
 	if err != nil {
+		return err
+	}
+	pstan, p8, jb := phpstanTree.Files, php8Tree.Files, stormTree.Files
+	if err := checkBundled(pstan[phpstanLock], pinned{php8, php8Tree.Commit}, pinned{storm, stormTree.Commit}); err != nil {
 		return err
 	}
 	fms, err := readFunctionMaps(pstan)

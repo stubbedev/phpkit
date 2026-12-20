@@ -200,7 +200,7 @@ noconstructor.php:21:16 too-many-arguments App\NoConstructor\Closed::__construct
 noconstructor.php:26:16 too-many-arguments App\NoConstructor\Closed::__construct expects at most 0 arguments, 2 given
 noconstructor.php:41:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given
 noconstructor.php:42:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given
-noconstructor.php:44:10 too-many-arguments class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an12/analyzer/testdata/issues/noconstructor.php:557::__construct expects at most 0 arguments, 1 given
+noconstructor.php:44:10 too-many-arguments class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an15/analyzer/testdata/issues/noconstructor.php:557::__construct expects at most 0 arguments, 1 given
 noconstructor.php:46:10 abstract-instantiation class App\NoConstructor\Base is abstract and cannot be instantiated
 noconstructor.php:47:10 interface-instantiation App\NoConstructor\Shape is an interface and cannot be instantiated
 noconstructor.php:49:10 too-many-arguments App\NoConstructor\Plain::__construct expects at most 0 arguments, 1 given

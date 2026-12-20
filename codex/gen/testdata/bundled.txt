@@ -1,0 +1,5 @@
+# lock file, phpstorm-stubs commit, php-8-stubs commit, whether the pins disagree with the lock
+bundled.lock 0b7315a001bc35745e58333f4ec41ca065e96bab e4c4f04d6efa9e88a60cbe48d26d68d3eb5ad3a3 false
+bundled.lock 33728fe7ea08a4e119e25bac27c503e821c271e7 e4c4f04d6efa9e88a60cbe48d26d68d3eb5ad3a3 true
+bundled.lock 0b7315a001bc35745e58333f4ec41ca065e96bab 0b7315a001bc35745e58333f4ec41ca065e96bab true
+unbundled.lock 0b7315a001bc35745e58333f4ec41ca065e96bab e4c4f04d6efa9e88a60cbe48d26d68d3eb5ad3a3 true

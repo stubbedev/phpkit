@@ -45,10 +45,11 @@ var (
 )
 
 func (s source) load(ctx context.Context, cacheDir string) (genfile.Files, error) {
-	files, err := s.Load(ctx, cacheDir, func(name string) bool { return name == genfile.LicenseFile || slices.Contains(s.files, name) })
+	tree, err := s.Load(ctx, cacheDir, func(name string) bool { return name == genfile.LicenseFile || slices.Contains(s.files, name) })
 	if err != nil {
 		return nil, err
 	}
+	files := tree.Files
 	for _, name := range append([]string{genfile.LicenseFile}, s.files...) {
 		if _, ok := files[name]; !ok {
 			return nil, s.Missing(name)

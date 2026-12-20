@@ -45,6 +45,8 @@ const (
 	errCompress     = "compressing %s: %w"
 	cacheFlag       = "cache"
 	cacheUsage      = "directory holding the upstream archives; they are downloaded into it when missing"
+	paxCommit       = "comment"
+	errNoCommit     = "the archive names no commit in its global header"
 )
 
 type Archive struct {
@@ -55,6 +57,11 @@ type Archive struct {
 }
 
 type Files map[string][]byte
+
+type Tree struct {
+	Commit string
+	Files  Files
+}
 
 func MkdirAll(dir string) error {
 	if err := os.MkdirAll(dir, dirMode); err != nil {
@@ -128,20 +135,20 @@ func (a Archive) url() string { return fmt.Sprintf(archiveURL, a.Repo, a.Version
 
 func (a Archive) fileName() string { return fmt.Sprintf(archiveName, path.Base(a.Repo), a.Version) }
 
-func (a Archive) Load(ctx context.Context, cacheDir string, keep func(rel string) bool) (Files, error) {
+func (a Archive) Load(ctx context.Context, cacheDir string, keep func(rel string) bool) (Tree, error) {
 	data, err := a.bytes(ctx, cacheDir)
 	if err != nil {
-		return nil, err
+		return Tree{}, err
 	}
 	sum := sha256.Sum256(data)
 	if got := hex.EncodeToString(sum[:]); got != a.SHA256 {
-		return nil, fmt.Errorf(errChecksum, a.Repo, a.Version, got, a.SHA256)
+		return Tree{}, fmt.Errorf(errChecksum, a.Repo, a.Version, got, a.SHA256)
 	}
-	files, err := untar(data, keep)
+	tree, err := untar(data, keep)
 	if err != nil {
-		return nil, fmt.Errorf(errArchive, a.Repo, a.Version, err)
+		return Tree{}, fmt.Errorf(errArchive, a.Repo, a.Version, err)
 	}
-	return files, nil
+	return tree, nil
 }
 
 func (a Archive) bytes(ctx context.Context, cacheDir string) (_ []byte, err error) {
@@ -194,21 +201,28 @@ func (a Archive) fetch(ctx context.Context) ([]byte, error) {
 	return data, nil
 }
 
-func untar(data []byte, keep func(string) bool) (_ Files, err error) {
+func untar(data []byte, keep func(string) bool) (_ Tree, err error) {
 	zr, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
-		return nil, err
+		return Tree{}, err
 	}
 	defer func() { err = errors.Join(err, zr.Close()) }()
-	files := Files{}
+	tree := Tree{Files: Files{}}
 	tr := tar.NewReader(zr)
 	for {
 		h, err := tr.Next()
 		if errors.Is(err, io.EOF) {
-			return files, nil
+			if tree.Commit == token.TextNone {
+				return Tree{}, errors.New(errNoCommit)
+			}
+			return tree, nil
 		}
 		if err != nil {
-			return nil, err
+			return Tree{}, err
+		}
+		if h.Typeflag == tar.TypeXGlobalHeader {
+			tree.Commit = h.PAXRecords[paxCommit]
+			continue
 		}
 		if h.Typeflag != tar.TypeReg {
 			continue
@@ -219,8 +233,8 @@ func untar(data []byte, keep func(string) bool) (_ Files, err error) {
 		}
 		body, err := io.ReadAll(tr)
 		if err != nil {
-			return nil, err
+			return Tree{}, err
 		}
-		files[rel] = body
+		tree.Files[rel] = body
 	}
 }
