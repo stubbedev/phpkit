@@ -441,7 +441,7 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 			case types.KindClassStringLit:
 				a.infer(param.Of(), a.arena.Named(atom.Class(), types.Exact), binds)
 			case types.KindStringLit:
-				if k, ok := a.cb.Class(atom.Literal()); ok {
+				if k, ok := a.classNamed(atom.Literal()); ok {
 					a.infer(param.Of(), a.arena.Named(k.Name(), types.Exact), binds)
 				}
 			case types.KindClassString:
@@ -570,7 +570,7 @@ func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Typ
 	if atom.Len() == 0 || c.receiver.Kind() != types.KindNamed || late != types.Exact && c.receiver.Len() == 0 {
 		return c.receiver
 	}
-	if k, ok := a.cb.Class(c.receiver.Class()); !ok || k.Decl().NumTemplates() != atom.Len() {
+	if k, ok := a.classNamed(c.receiver.Class()); !ok || k.Decl().NumTemplates() != atom.Len() {
 		return c.receiver
 	}
 	if late != types.Exact {
@@ -757,7 +757,7 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (codex.ClassRef, codex.Class, b
 		}
 		return codex.ClassRef{}, codex.Class{}, false
 	}
-	k, found := a.cb.Class(r.Name)
+	k, found := a.classNamed(r.Name)
 	if !found && !guarded(s, names.Class, r.Name) {
 		a.report(named(NonExistentClass, ref.Span(), r.Name))
 	}
@@ -778,7 +778,7 @@ func (a *Analyzer) className(name ast.Name) (string, bool) {
 	if !ok {
 		return token.TextNone, false
 	}
-	if _, found := a.cb.Class(r.Name); !found {
+	if _, found := a.classNamed(r.Name); !found {
 		a.report(named(NonExistentClass, name.Span(), r.Name))
 	}
 	return r.Name, true
@@ -1090,7 +1090,7 @@ func (a *Analyzer) onObject(atom types.Type, x access, s *scope) (types.Type, bo
 }
 
 func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, bool) {
-	k, ok := a.cb.Class(name)
+	k, ok := a.classNamed(name)
 	if !ok && !guarded(s, names.Class, name) {
 		a.report(named(NonExistentClass, x.at, name))
 	}
@@ -1198,7 +1198,7 @@ func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) d
 		if atom.Kind() != types.KindNamed {
 			continue
 		}
-		k, ok := a.cb.Class(atom.Class())
+		k, ok := a.classNamed(atom.Class())
 		if !ok {
 			continue
 		}
@@ -1251,7 +1251,7 @@ func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
 	if a.src.In.Self == token.TextNone {
 		return false
 	}
-	self, ok := a.cb.Class(a.src.In.Self)
+	self, ok := a.classNamed(a.src.In.Self)
 	return ok && self.Extends(k.Name())
 }
 
@@ -1322,7 +1322,7 @@ func (a *Analyzer) viaMixin(x access, k codex.Class, receiver types.Type) (types
 			if atom.Kind() != types.KindNamed {
 				continue
 			}
-			if m, ok := a.cb.Class(atom.Class()); ok && x.has(m) {
+			if m, ok := a.classNamed(atom.Class()); ok && x.has(m) {
 				return a.member(x, m, atom)
 			}
 		}
@@ -1340,7 +1340,7 @@ func (a *Analyzer) mixins(k codex.Class, receiver types.Type, out []types.Type) 
 	}
 	for ancestor := range k.Ancestors() {
 		for t := range ancestor.Mixins() {
-			p, ok := a.cb.Class(ancestor.Name())
+			p, ok := a.classNamed(ancestor.Name())
 			lifted, lifts := a.cb.Lift(a.arena, own, ancestor.Name())
 			if !ok || !lifts {
 				continue

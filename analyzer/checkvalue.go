@@ -46,7 +46,7 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 	case types.KindCallable:
 		return atom.Form() != types.Closure
 	case types.KindNamed:
-		k, ok := a.cb.Class(atom.Class())
+		k, ok := a.classNamed(atom.Class())
 		return !ok || convertsItself(k)
 	}
 	return true
@@ -93,7 +93,7 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 		types.KindEnumCase, types.KindResource, types.KindCallable:
 		return false
 	case types.KindNamed:
-		k, ok := a.cb.Class(atom.Class())
+		k, ok := a.classNamed(atom.Class())
 		return !ok || k.Extends(token.TextArrayAccess)
 	case types.KindIntersection:
 		for i := range atom.Len() {
@@ -242,7 +242,7 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
 		return false
 	case types.KindNamed:
-		_, ok := a.cb.Class(atom.Class())
+		_, ok := a.classNamed(atom.Class())
 		return !ok
 	case types.KindCallable:
 		return atom.Form() != types.Closure

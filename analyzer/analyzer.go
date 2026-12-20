@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/php-parser-go/ast"
 	"github.com/stubbedev/php-parser-go/codex"
+	"github.com/stubbedev/php-parser-go/lexer"
 	"github.com/stubbedev/php-parser-go/names"
 	"github.com/stubbedev/php-parser-go/phpdoc"
 	"github.com/stubbedev/php-parser-go/symbols"
@@ -42,6 +43,7 @@ type Analyzer struct {
 	quiet        int
 	silent       codeSet
 	closureThis  types.Type
+	declaring    codex.Class
 	callScope    *scope
 	receiverOut  types.Type
 	unknownFrom  int
@@ -230,12 +232,12 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
-	k, ok := a.cb.Class(names.NameOf(a.src.Names, decl.Name, a.src.Text))
-	if !ok || k.Decl().File() != a.file {
+	k, ok := a.declaredClass(decl.Span)
+	if !ok {
 		return
 	}
-	outer := a.src.In
-	a.src.In = codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}
+	outer, outerClass := a.src.In, a.declaring
+	a.src.In, a.declaring = codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}, k
 	a.declarations(k, decl)
 	a.declarationHooks(k, n, decl.Members)
 	for _, m := range decl.Members.All() {
@@ -245,7 +247,23 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		}
 		a.method(k, method)
 	}
-	a.src.In = outer
+	a.src.In, a.declaring = outer, outerClass
+}
+
+func (a *Analyzer) classNamed(name string) (codex.Class, bool) {
+	if d := a.declaring; d != (codex.Class{}) && strings.EqualFold(lexer.TrimLeadingSeparator(name), d.Name()) {
+		return d, true
+	}
+	return a.cb.Class(name)
+}
+
+func (a *Analyzer) declaredClass(at ast.Span) (codex.Class, bool) {
+	for c := range a.file.Classes() {
+		if c.Span() == at {
+			return a.cb.Declared(c), true
+		}
+	}
+	return codex.Class{}, false
 }
 
 func (a *Analyzer) declarationHooks(k codex.Class, n ast.Node, members ast.Nodes[ast.Member]) {

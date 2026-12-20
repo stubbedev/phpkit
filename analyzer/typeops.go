@@ -365,7 +365,7 @@ func (a *Analyzer) callableArray(shape types.Type) bool {
 	if !ok {
 		return false
 	}
-	k, ok := a.cb.Class(class)
+	k, ok := a.classNamed(class)
 	if !ok {
 		return false
 	}
@@ -427,7 +427,7 @@ func isStringable(t types.Type) bool {
 }
 
 func (a *Analyzer) convertible(named types.Type) bool {
-	k, ok := a.cb.Class(named.Class())
+	k, ok := a.classNamed(named.Class())
 	return ok && convertsItself(k)
 }
 

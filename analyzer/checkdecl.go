@@ -94,7 +94,7 @@ func (a *Analyzer) collectUnknown(t types.Type) bool {
 	if t.Kind() != types.KindNamed || seenClass(a.typeBuf[a.unknownFrom:], t.Class()) {
 		return true
 	}
-	if _, ok := a.cb.Class(t.Class()); !ok && a.expand(t).Kind() == types.KindNamed {
+	if _, ok := a.classNamed(t.Class()); !ok && a.expand(t).Kind() == types.KindNamed {
 		a.typeBuf = append(a.typeBuf, t)
 	}
 	return true
@@ -105,7 +105,7 @@ func (a *Analyzer) finalParent(k codex.Class, head ast.Span) {
 	if parent == token.TextNone {
 		return
 	}
-	if p, ok := a.cb.Class(parent); ok && p.Decl().Flags()&symbols.Final != 0 {
+	if p, ok := a.classNamed(parent); ok && p.Decl().Flags()&symbols.Final != 0 {
 		a.report(named(ExtendFinalClass, head, p.Name()))
 	}
 }
@@ -114,7 +114,7 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 	if anc.Kind() == symbols.Trait {
 		return codex.Class{}, codex.Lookup{}, false
 	}
-	ak, ok := a.cb.Class(anc.Name())
+	ak, ok := a.classNamed(anc.Name())
 	if !ok {
 		return codex.Class{}, codex.Lookup{}, false
 	}
@@ -170,7 +170,7 @@ func (a *Analyzer) unknownClass(atom types.Type) bool {
 	if atom.Kind() != types.KindNamed {
 		return unresolved(atom)
 	}
-	_, ok := a.cb.Class(atom.Class())
+	_, ok := a.classNamed(atom.Class())
 	return !ok
 }
 
@@ -255,7 +255,7 @@ func (a *Analyzer) implemented(k codex.Class, name string) bool {
 		if anc.Kind() == symbols.Interface {
 			continue
 		}
-		ak, ok := a.cb.Class(anc.Name())
+		ak, ok := a.classNamed(anc.Name())
 		if !ok {
 			continue
 		}

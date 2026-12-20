@@ -400,7 +400,7 @@ func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bo
 		if value.Kind() == types.KindClassStringLit {
 			class = value.Class()
 		}
-		k, exists := a.cb.Class(class)
+		k, exists := a.classNamed(class)
 		if !exists {
 			return true
 		}

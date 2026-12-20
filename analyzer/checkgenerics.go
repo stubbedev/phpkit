@@ -35,7 +35,7 @@ func (a *Analyzer) inheritedGenerics(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) inheritsGeneric(decl codex.ClassLike, name string, head ast.Span) {
-	g, ok := a.cb.Class(name)
+	g, ok := a.classNamed(name)
 	if !ok || !generic(g.Decl()) {
 		return
 	}
@@ -114,7 +114,7 @@ func (a *Analyzer) bareGenerics(t types.Type, out []types.Type) []types.Type {
 	switch t.Kind() {
 	case types.KindNamed:
 		if t.Len() == 0 && t.Late() == types.Exact && !iterableClass(t.Class()) {
-			if g, ok := a.cb.Class(t.Class()); ok && generic(g.Decl()) {
+			if g, ok := a.classNamed(t.Class()); ok && generic(g.Decl()) {
 				out = append(out, t)
 			}
 		}

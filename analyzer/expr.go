@@ -739,7 +739,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 var offsetCallCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments)
 
 func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFetch, key, value types.Type) (types.Type, bool) {
-	k, ok := a.cb.Class(object.Class())
+	k, ok := a.classNamed(object.Class())
 	if !ok || !k.Extends(token.TextArrayAccess) {
 		return types.Type{}, false
 	}

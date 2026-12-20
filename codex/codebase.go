@@ -48,6 +48,7 @@ type Codebase struct {
 	dirty     classMap
 	misses    int
 	users     map[string][]*class
+	shadows   map[ClassLike]*class
 	visiting  []string
 	parents   []*class
 	scratch   []resolved
@@ -67,6 +68,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	defer c.mu.Unlock()
 	key := hostfs.Key(path)
 	old := c.files[key]
+	c.dropShadows(old.file)
 	now := source{file: f, aliases: c.aliasKeys(path)}
 	c.files[key] = now
 	return c.retrySupply(c.invalidateAll(old, now))
@@ -98,6 +100,7 @@ func (c *Codebase) Remove(path string) []string {
 		return nil
 	}
 	delete(c.files, key)
+	c.dropShadows(old.file)
 	return c.retrySupply(c.invalidateAll(old, source{aliases: c.aliasKeys(path)}))
 }
 
@@ -335,6 +338,35 @@ func (c *Codebase) Class(name string) (Class, bool) {
 		return Class{}, false
 	}
 	return cl.view()
+}
+
+func (c *Codebase) Declared(decl ClassLike) Class {
+	if k, ok := c.Class(decl.Name()); ok && k.Decl() == decl {
+		return k
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if cl, ok := c.shadows[decl]; ok && !cl.stale.Load() {
+		return Class{cl}
+	}
+	cl := &class{cb: c, key: token.ToLowerASCII(decl.Name()), decl: decl}
+	c.link(cl)
+	if c.shadows == nil {
+		c.shadows = map[ClassLike]*class{}
+	}
+	c.shadows[decl] = cl
+	return Class{cl}
+}
+
+func (c *Codebase) dropShadows(f *File) {
+	if f == nil {
+		return
+	}
+	for decl := range c.shadows {
+		if decl.f == f {
+			delete(c.shadows, decl)
+		}
+	}
 }
 
 func (cl *class) found() bool { return cl.decl.f != nil }

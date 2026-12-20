@@ -131,7 +131,7 @@ func (a *Analyzer) known(t types.Type) bool {
 	}
 	for i := range t.NumAtoms() {
 		if atom := t.Atom(i); atom.Kind() == types.KindNamed {
-			if _, ok := a.cb.Class(atom.Class()); !ok {
+			if _, ok := a.classNamed(atom.Class()); !ok {
 				return false
 			}
 		}
@@ -170,7 +170,7 @@ func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
 	if !ok {
 		return types.MaybeTruthy
 	}
-	if _, ok := a.cb.Class(ref.Name); !ok {
+	if _, ok := a.classNamed(ref.Name); !ok {
 		return types.MaybeTruthy
 	}
 	return a.relation(operand, a.arena.Named(ref.Name, types.Exact))
