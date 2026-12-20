@@ -47,7 +47,7 @@ func discover(tb testing.TB, name, analysed string) (*codex.Codebase, []codextes
 
 func configured(cb *codex.Codebase, app *yii.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = yii.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{yii.Plugin(cb, app)}
 	return cfg
 }
 

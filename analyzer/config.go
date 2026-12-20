@@ -22,10 +22,12 @@ const (
 	StrictMaybes
 )
 
+type Plugin func() Extensions
+
 type Config struct {
 	Severities [MaxCodes]Severity
 	Strict     Strictness
-	Extensions Extensions
+	Plugins    []Plugin
 	Analysed   func(path string) bool
 	Load       func(path string) Input
 }
@@ -86,6 +88,14 @@ func codes(cs ...Code) codeSet {
 		s.add(c)
 	}
 	return s
+}
+
+func (c *Config) extensions() Extensions {
+	sets := make([]Extensions, len(c.Plugins))
+	for i, p := range c.Plugins {
+		sets[i] = p()
+	}
+	return join(sets...)
 }
 
 func (c *Config) enabled() codeSet {

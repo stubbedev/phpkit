@@ -27,17 +27,20 @@ type resolver struct {
 
 const extraArguments = "arguments"
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, app: app, arena: types.NewArena(), concrete: concretes(cb, app),
-		methods: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
-		builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
-	}
-	r.returns = slices.Concat(r.authReturns(), r.eloquentReturns(), r.factoryReturns())
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes(r.returns),
-		Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
-		ClosureThis: []analyzer.ClosureThisExtension{macroThis{r}},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	concrete := concretes(cb, app)
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, app: app, arena: types.NewArena(), concrete: concrete,
+			methods: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
+			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
+		}
+		r.returns = slices.Concat(r.authReturns(), r.eloquentReturns(), r.factoryReturns())
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes(r.returns),
+			Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+			ClosureThis: []analyzer.ClosureThisExtension{macroThis{r}},
+		}
 	}
 }
 

@@ -45,23 +45,25 @@ type resolver struct {
 	methods  extension.Members[types.Type]
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, app: app, arena: types.NewArena(), names: map[registered]string{}, entities: map[string]string{},
-		rebound: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
-	}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: []analyzer.Callee{{Class: classTable}}, Of: r.tableReturn},
-			{On: extension.Callees(classAssociation, findMethod), Of: r.associationFind},
-			{On: extension.Callees(classAssociation, getTargetMethod), Of: r.associationTarget},
-			{On: extension.Callees(classLocatorAware, fetchTableMethod), Of: r.fetchTable},
-			{On: extension.Callees(classLocator, getMethod), Of: r.registered(tables, paramAlias)},
-			{On: extension.Callees(classController, loadComponent), Of: r.registered(components, paramName)},
-			{On: extension.Callees(classView, loadHelper), Of: r.registered(helpers, paramName)},
-		}),
-		Methods:    []analyzer.MethodsExtension{r},
-		Properties: []analyzer.PropertiesExtension{r},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, app: app, arena: types.NewArena(), names: map[registered]string{}, entities: map[string]string{},
+			rebound: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+		}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: []analyzer.Callee{{Class: classTable}}, Of: r.tableReturn},
+				{On: extension.Callees(classAssociation, findMethod), Of: r.associationFind},
+				{On: extension.Callees(classAssociation, getTargetMethod), Of: r.associationTarget},
+				{On: extension.Callees(classLocatorAware, fetchTableMethod), Of: r.fetchTable},
+				{On: extension.Callees(classLocator, getMethod), Of: r.registered(tables, paramAlias)},
+				{On: extension.Callees(classController, loadComponent), Of: r.registered(components, paramName)},
+				{On: extension.Callees(classView, loadHelper), Of: r.registered(helpers, paramName)},
+			}),
+			Methods:    []analyzer.MethodsExtension{r},
+			Properties: []analyzer.PropertiesExtension{r},
+		}
 	}
 }
 

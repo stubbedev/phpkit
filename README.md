@@ -548,8 +548,11 @@ fmt.Println(len(known.Filter(path, a.File(in).Issues())), "new issues")
 
 ### Extensions
 
-Extensions teach the analyzer what code does at run time. Each field of
-`Config.Extensions` takes implementations of one interface:
+Extensions teach the analyzer what code does at run time. Each
+`analyzer.Plugin` in `Config.Plugins` builds an `analyzer.Extensions` when
+`analyzer.New` runs, so every `Analyzer` owns the state its extensions cache
+and one `Config` serves Analyzers on several goroutines. Each field of
+`Extensions` takes implementations of one interface:
 
 | Field | Interface method | Gives |
 | --- | --- | --- |
@@ -616,9 +619,13 @@ func serviceID(call analyzer.Call, method string) (string, bool) {
 
 func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Config {
 	c := container{services}
-	cfg.Extensions.ReturnTypes = append(cfg.Extensions.ReturnTypes, c)
-	cfg.Extensions.Guards = append(cfg.Extensions.Guards, c)
-	cfg.Extensions.Checks = append(cfg.Extensions.Checks, c)
+	cfg.Plugins = append(cfg.Plugins, func() analyzer.Extensions {
+		return analyzer.Extensions{
+			ReturnTypes: []analyzer.ReturnTypeExtension{c},
+			Guards:      []analyzer.GuardingExtension{c},
+			Checks:      []analyzer.CallCheckExtension{c},
+		}
+	})
 	return cfg
 }
 ```
@@ -630,10 +637,10 @@ func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Con
 
 ## Plugins
 
-Each plugin discovers a project once, without running PHP, and returns
-`analyzer.Extensions` for one codebase. Build a set per `Analyzer` (they
-cache per goroutine) and again when the codebase changes. `analyzer.Join`
-merges the sets of several plugins:
+Each plugin discovers a project once, without running PHP, and returns an
+`analyzer.Plugin` for one codebase. Every `Analyzer` built from it gets its
+own extensions; build the plugin again when the codebase changes. List several
+plugins to combine them:
 
 ```go
 func newAnalyzer(cb *codex.Codebase, fsys fs.FS, sources []string) (*analyzer.Analyzer, error) {
@@ -642,7 +649,7 @@ func newAnalyzer(cb *codex.Codebase, fsys fs.FS, sources []string) (*analyzer.An
 		return nil, err
 	}
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = analyzer.Join(doctrine.Extensions(cb, mapping), phpunit.Extensions(cb))
+	cfg.Plugins = []analyzer.Plugin{doctrine.Plugin(cb, mapping), phpunit.Plugin(cb)}
 	return analyzer.New(cb, cfg), nil
 }
 ```
@@ -651,19 +658,19 @@ Each package is `plugins/<name>`; `app` is what its `Discover` returned.
 
 | Plugin | Calls | Types and reports |
 | --- | --- | --- |
-| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Extensions(cb, app)` | auth users, Eloquent builders, scopes, relations, casts, factories, macros, as Larastan |
-| Symfony | `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`, `symfony.Extensions(cb, app)` | container services, parameters, console input, forms, messenger; unknown options and private services |
-| Doctrine | `doctrine.Discover(fsys, sources)`, `doctrine.Extensions(cb, mapping)` | repositories, magic finders, query results; unknown fields and DQL classes |
-| WordPress | `wordpress.Discover(fsys, sources)`, `wordpress.Extensions(cb, site)` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
-| Drupal | `drupal.Discover(fsys, autoload)`, `drupal.Extensions(cb, site)` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |
-| Magento 2 | `magento.Discover(fsys, autoload)`, `magento.Extensions(cb, app)` | generated factories and proxies, ObjectManager, `DataObject` magic |
-| CakePHP | `cakephp.Discover(fsys, autoload, sources)`, `cakephp.Extensions(cb, app)` | tables, finders, associations, behaviors, entity properties |
-| CodeIgniter 4 | `codeigniter.Discover(fsys, sources)`, `codeigniter.Extensions(cb, app)` | `model()`, `config()`, `service()`, model results, entities |
-| Yii 2 and 3 | `yii.Discover(fsys, autoload, sources)`, `yii.Extensions(cb, app)` | `Yii::$app` components, containers, ActiveRecord, relations |
-| Laminas, Mezzio | `laminas.Discover(fsys, autoload)`, `laminas.Extensions(cb, app)` | service and plugin managers, controller plugins, view helpers |
-| Nette | `nette.Discover(fsys, autoload)`, `nette.Extensions(cb, app)` | DI services, components, validators, `Html` magic |
-| PHPUnit, Mockery, Prophecy | `phpunit.Extensions(cb)`, `mockery.Extensions(cb)`, `prophecy.Extensions(cb)` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
-| Assert | `assert.Extensions(cb)` | narrowing after webmozart/assert and beberlei/assert |
+| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)` | auth users, Eloquent builders, scopes, relations, casts, factories, macros, as Larastan |
+| Symfony | `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`, `symfony.Plugin(cb, app)` | container services, parameters, console input, forms, messenger; unknown options and private services |
+| Doctrine | `doctrine.Discover(fsys, sources)`, `doctrine.Plugin(cb, mapping)` | repositories, magic finders, query results; unknown fields and DQL classes |
+| WordPress | `wordpress.Discover(fsys, sources)`, `wordpress.Plugin(cb, site)` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
+| Drupal | `drupal.Discover(fsys, autoload)`, `drupal.Plugin(cb, site)` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |
+| Magento 2 | `magento.Discover(fsys, autoload)`, `magento.Plugin(cb, app)` | generated factories and proxies, ObjectManager, `DataObject` magic |
+| CakePHP | `cakephp.Discover(fsys, autoload, sources)`, `cakephp.Plugin(cb, app)` | tables, finders, associations, behaviors, entity properties |
+| CodeIgniter 4 | `codeigniter.Discover(fsys, sources)`, `codeigniter.Plugin(cb, app)` | `model()`, `config()`, `service()`, model results, entities |
+| Yii 2 and 3 | `yii.Discover(fsys, autoload, sources)`, `yii.Plugin(cb, app)` | `Yii::$app` components, containers, ActiveRecord, relations |
+| Laminas, Mezzio | `laminas.Discover(fsys, autoload)`, `laminas.Plugin(cb, app)` | service and plugin managers, controller plugins, view helpers |
+| Nette | `nette.Discover(fsys, autoload)`, `nette.Plugin(cb, app)` | DI services, components, validators, `Html` magic |
+| PHPUnit, Mockery, Prophecy | `phpunit.Plugin(cb)`, `mockery.Plugin(cb)`, `prophecy.Plugin(cb)` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
+| Assert | `assert.Plugin(cb)` | narrowing after webmozart/assert and beberlei/assert |
 
 Extra steps, before analyzing:
 

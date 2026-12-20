@@ -52,22 +52,24 @@ type resolver struct {
 	methods extension.Members[types.Type]
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, app: app, arena: types.NewArena(), rows: extension.Memo[types.Type]{},
-		props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
-	}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: []analyzer.Callee{{Name: modelFunction}}, Of: r.named(r.model)},
-			{On: []analyzer.Callee{{Name: configFunction}}, Of: r.named(r.config)},
-			{On: []analyzer.Callee{{Name: serviceFunction}, {Name: singleService}}, Of: r.service},
-			{On: extension.Callees(classFactories, getMethod), Of: r.factory},
-			{On: extension.Callees(classBaseModel, findMethod), Of: r.find},
-			{On: extension.Callees(classBaseModel, findAllMethod), Of: r.findAll},
-			{On: extension.Callees(classBaseModel, firstMethod), Of: r.first},
-		}, requestReturns()),
-		Methods: []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, app: app, arena: types.NewArena(), rows: extension.Memo[types.Type]{},
+			props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+		}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: []analyzer.Callee{{Name: modelFunction}}, Of: r.named(r.model)},
+				{On: []analyzer.Callee{{Name: configFunction}}, Of: r.named(r.config)},
+				{On: []analyzer.Callee{{Name: serviceFunction}, {Name: singleService}}, Of: r.service},
+				{On: extension.Callees(classFactories, getMethod), Of: r.factory},
+				{On: extension.Callees(classBaseModel, findMethod), Of: r.find},
+				{On: extension.Callees(classBaseModel, findAllMethod), Of: r.findAll},
+				{On: extension.Callees(classBaseModel, firstMethod), Of: r.first},
+			}, requestReturns()),
+			Methods: []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+		}
 	}
 }
 

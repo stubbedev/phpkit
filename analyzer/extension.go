@@ -215,7 +215,7 @@ type Extensions struct {
 	Declarations  []DeclarationExtension
 }
 
-func Join(sets ...Extensions) Extensions {
+func join(sets ...Extensions) Extensions {
 	var out Extensions
 	for _, s := range sets {
 		out.ReturnTypes = append(out.ReturnTypes, s.ReturnTypes...)

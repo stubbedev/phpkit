@@ -27,10 +27,12 @@ var objectManagerCallees = []analyzer.Callee{
 	{Class: classTestObjectManager, Name: getObjectMethod},
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	return analyzer.Extensions{
-		ReturnTypes: []analyzer.ReturnTypeExtension{&objectManager{cb: cb, app: app, resolved: map[string]string{}}},
-		Methods:     []analyzer.MethodsExtension{dataObject{}},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		return analyzer.Extensions{
+			ReturnTypes: []analyzer.ReturnTypeExtension{&objectManager{cb: cb, app: app, resolved: map[string]string{}}},
+			Methods:     []analyzer.MethodsExtension{dataObject{}},
+		}
 	}
 }
 

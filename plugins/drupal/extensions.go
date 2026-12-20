@@ -61,37 +61,39 @@ type resolver struct {
 	fields    extension.Memo[fieldRole]
 }
 
-func Extensions(cb *codex.Codebase, site *Site) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, site: site, arena: types.NewArena(), services: extension.Memo[types.Type]{},
-		byID: make(map[string]int, len(site.entities)), byClass: make(map[string]int, len(site.entities)),
-		byStorage: extension.Memo[int]{}, fields: extension.Memo[fieldRole]{},
-	}
-	for i, e := range site.entities {
-		r.byID[e.id] = i
-		r.byClass[e.class] = i
-	}
-	returns := []extension.Return{
-		{On: []analyzer.Callee{{Class: classDrupal, Name: methodService}, {Class: extension.ClassPsrContainer, Name: methodGet}, {Class: classSymfonyContainer, Name: methodGet}}, Of: r.serviceReturn},
-		{On: []analyzer.Callee{{Class: classDrupal, Name: methodEntityQuery}}, Of: r.entityQueryReturn},
-		{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodLoad}, {Class: classEntityStorage, Name: methodLoadUnchanged}, {Class: classRevisionStorage, Name: methodLoadRevision}}, Of: r.loadReturn},
-		{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodLoadMultiple}, {Class: classEntityStorage, Name: methodLoadByProperties}}, Of: r.loadMultipleReturn},
-		{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodCreate}}, Of: r.createReturn},
-		{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodGetQuery}}, Of: r.getQueryReturn},
-		{On: []analyzer.Callee{{Class: classQuery, Name: methodCount}}, Of: r.countReturn},
-		{On: []analyzer.Callee{{Class: classQuery, Name: methodExecute}}, Of: r.executeReturn},
-	}
-	for h, spec := range handlers {
-		returns = append(returns, extension.Return{
-			On: extension.Callees(classEntityTypeManager, spec.method),
-			Of: func(c analyzer.Call) (types.Type, bool) { return r.handlerReturn(c, handler(h)) },
-		})
-	}
-	return analyzer.Extensions{
-		Properties:  []analyzer.PropertiesExtension{r},
-		ReturnTypes: extension.ReturnTypes(returns),
-		Checks:      []analyzer.CallCheckExtension{newInjection(cb)},
-		Contracts:   []analyzer.ContractExtension{&site.hooks},
+func Plugin(cb *codex.Codebase, site *Site) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, site: site, arena: types.NewArena(), services: extension.Memo[types.Type]{},
+			byID: make(map[string]int, len(site.entities)), byClass: make(map[string]int, len(site.entities)),
+			byStorage: extension.Memo[int]{}, fields: extension.Memo[fieldRole]{},
+		}
+		for i, e := range site.entities {
+			r.byID[e.id] = i
+			r.byClass[e.class] = i
+		}
+		returns := []extension.Return{
+			{On: []analyzer.Callee{{Class: classDrupal, Name: methodService}, {Class: extension.ClassPsrContainer, Name: methodGet}, {Class: classSymfonyContainer, Name: methodGet}}, Of: r.serviceReturn},
+			{On: []analyzer.Callee{{Class: classDrupal, Name: methodEntityQuery}}, Of: r.entityQueryReturn},
+			{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodLoad}, {Class: classEntityStorage, Name: methodLoadUnchanged}, {Class: classRevisionStorage, Name: methodLoadRevision}}, Of: r.loadReturn},
+			{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodLoadMultiple}, {Class: classEntityStorage, Name: methodLoadByProperties}}, Of: r.loadMultipleReturn},
+			{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodCreate}}, Of: r.createReturn},
+			{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodGetQuery}}, Of: r.getQueryReturn},
+			{On: []analyzer.Callee{{Class: classQuery, Name: methodCount}}, Of: r.countReturn},
+			{On: []analyzer.Callee{{Class: classQuery, Name: methodExecute}}, Of: r.executeReturn},
+		}
+		for h, spec := range handlers {
+			returns = append(returns, extension.Return{
+				On: extension.Callees(classEntityTypeManager, spec.method),
+				Of: func(c analyzer.Call) (types.Type, bool) { return r.handlerReturn(c, handler(h)) },
+			})
+		}
+		return analyzer.Extensions{
+			Properties:  []analyzer.PropertiesExtension{r},
+			ReturnTypes: extension.ReturnTypes(returns),
+			Checks:      []analyzer.CallCheckExtension{newInjection(cb)},
+			Contracts:   []analyzer.ContractExtension{&site.hooks},
+		}
 	}
 }
 

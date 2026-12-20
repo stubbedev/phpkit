@@ -26,20 +26,22 @@ type resolver struct {
 	method types.Type
 }
 
-func Extensions(cb *codex.Codebase) analyzer.Extensions {
-	a := types.NewArena()
-	r := &resolver{cb: cb, method: extension.Variadic(a, extraArguments, a.Named(classMethodProphecy, types.Exact))}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: []analyzer.Callee{
-				{Class: classProphecyTrait, Name: methodProphesize},
-				{Class: classProphet, Name: methodProphesize},
-				{Class: phpunit.ClassTestCase, Name: methodProphesize},
-			}, Of: r.prophesize},
-			{On: extension.Callees(classObjectProphecy, methodReveal), Of: reveal},
-			{On: extension.Callees(classObjectProphecy, methodWillImplement, methodWillExtend), Of: r.widen},
-		}),
-		Methods: []analyzer.MethodsExtension{r},
+func Plugin(cb *codex.Codebase) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		a := types.NewArena()
+		r := &resolver{cb: cb, method: extension.Variadic(a, extraArguments, a.Named(classMethodProphecy, types.Exact))}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: []analyzer.Callee{
+					{Class: classProphecyTrait, Name: methodProphesize},
+					{Class: classProphet, Name: methodProphesize},
+					{Class: phpunit.ClassTestCase, Name: methodProphesize},
+				}, Of: r.prophesize},
+				{On: extension.Callees(classObjectProphecy, methodReveal), Of: reveal},
+				{On: extension.Callees(classObjectProphecy, methodWillImplement, methodWillExtend), Of: r.widen},
+			}),
+			Methods: []analyzer.MethodsExtension{r},
+		}
 	}
 }
 

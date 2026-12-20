@@ -85,7 +85,7 @@ func load(tb testing.TB, fx fixture) loaded {
 
 func configured(l loaded) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = wordpress.Extensions(l.cb, l.site)
+	cfg.Plugins = []analyzer.Plugin{wordpress.Plugin(l.cb, l.site)}
 	return cfg
 }
 
@@ -105,7 +105,7 @@ func TestGlobals(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := load(t, fixtures[0])
-	globals := wordpress.Extensions(l.cb, l.site).Globals
+	globals := wordpress.Plugin(l.cb, l.site)().Globals
 	arena := types.NewArena()
 	var lines []string
 	for name := range strings.Lines(string(in)) {

@@ -32,7 +32,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *cakephp.App) {
 
 func configured(cb *codex.Codebase, app *cakephp.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = cakephp.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{cakephp.Plugin(cb, app)}
 	return cfg
 }
 

@@ -30,7 +30,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laminas.App) {
 
 func configured(cb *codex.Codebase, app *laminas.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = laminas.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{laminas.Plugin(cb, app)}
 	return cfg
 }
 

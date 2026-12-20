@@ -30,17 +30,19 @@ type resolver struct {
 	app *App
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := resolver{cb: cb, app: app}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: extension.Callees(classContainer, methodGetService, methodGetByName), Of: r.service},
-			{On: extension.Callees(classComponents, methodGetComponent, methodOffsetGet), Of: r.component},
-			{On: extension.Callees(classHelpers, methodFalseToNull), Of: falseToNull},
-		}),
-		Specifiers: []analyzer.TypeSpecifyingExtension{validation{r}},
-		Methods:    []analyzer.MethodsExtension{r},
-		Properties: []analyzer.PropertiesExtension{r},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := resolver{cb: cb, app: app}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: extension.Callees(classContainer, methodGetService, methodGetByName), Of: r.service},
+				{On: extension.Callees(classComponents, methodGetComponent, methodOffsetGet), Of: r.component},
+				{On: extension.Callees(classHelpers, methodFalseToNull), Of: falseToNull},
+			}),
+			Specifiers: []analyzer.TypeSpecifyingExtension{validation{r}},
+			Methods:    []analyzer.MethodsExtension{r},
+			Properties: []analyzer.PropertiesExtension{r},
+		}
 	}
 }
 

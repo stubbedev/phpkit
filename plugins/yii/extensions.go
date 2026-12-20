@@ -26,16 +26,18 @@ type resolver struct {
 	models   extension.Memo[types.Type]
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, app: app, arena: types.NewArena(), props: extension.Members[types.Type]{}, refined: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
-		attached: map[string][]codex.Class{}, services: extension.Members[types.Type]{}, getters: extension.Members[types.Type]{},
-		finds: extension.Memo[types.Type]{}, models: extension.Memo[types.Type]{},
-	}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.recordReturns()),
-		Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
-		PropertyTypes: []analyzer.PropertyTypeExtension{r},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, app: app, arena: types.NewArena(), props: extension.Members[types.Type]{}, refined: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+			attached: map[string][]codex.Class{}, services: extension.Members[types.Type]{}, getters: extension.Members[types.Type]{},
+			finds: extension.Memo[types.Type]{}, models: extension.Memo[types.Type]{},
+		}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.recordReturns()),
+			Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+			PropertyTypes: []analyzer.PropertyTypeExtension{r},
+		}
 	}
 }
 

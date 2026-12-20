@@ -20,15 +20,17 @@ type resolver struct {
 	lower    []byte
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.Memo[types.Type]{}}
-	r.commands, r.consoles = commandIndex(app.commands), map[string]*console{}
-	r.forms = r.formTypes()
-	r.messages = r.messageTypes()
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.httpReturns(), r.consoleReturns(), r.formReturns(), r.messengerReturns()),
-		Checks:      extension.Checks(r.containerChecks(), r.consoleChecks()),
-		Guards:      []analyzer.GuardingExtension{&serviceGuards{r: r}},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.Memo[types.Type]{}}
+		r.commands, r.consoles = commandIndex(app.commands), map[string]*console{}
+		r.forms = r.formTypes()
+		r.messages = r.messageTypes()
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.httpReturns(), r.consoleReturns(), r.formReturns(), r.messengerReturns()),
+			Checks:      extension.Checks(r.containerChecks(), r.consoleChecks()),
+			Guards:      []analyzer.GuardingExtension{&serviceGuards{r: r}},
+		}
 	}
 }
 

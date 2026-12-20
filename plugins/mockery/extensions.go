@@ -31,27 +31,29 @@ type resolver struct {
 	parts   []types.Type
 }
 
-func Extensions(cb *codex.Codebase) analyzer.Extensions {
-	r := &resolver{cb: cb, arena: types.NewArena()}
-	r.message = extension.Variadic(r.arena, extraArguments, r.arena.Named(classExpectation, types.Exact))
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: []analyzer.Callee{
-				{Class: classMockery, Name: methodMock},
-				{Class: classMockery, Name: methodSpy},
-				{Name: methodMock},
-				{Name: methodSpy},
-				{Class: classContainerConcern, Name: methodMock},
-				{Class: classContainerConcern, Name: methodPartialMock},
-				{Class: classContainerConcern, Name: methodSpy},
-			}, Of: r.mock},
-			{On: []analyzer.Callee{{Class: classMockery, Name: methodNamedMock}, {Name: methodNamedMock}}, Of: r.namedMock},
-			{On: extension.Callees(classLegacyMock, methodShouldReceive, methodShouldNot), Of: expectationOr(classHigherOrder)},
-			{On: extension.Callees(classMockInterface, methodAllows), Of: expectationOr(classHigherOrder)},
-			{On: extension.Callees(classMockInterface, methodExpects), Of: expectationOr(classExpectsHigher)},
-			{On: extension.Callees(classLegacyMock, methodMakePartial, methodIgnoreMissing, methodDeferMissing, methodProtected, methodByDefault), Of: receiver},
-		}),
-		Methods: []analyzer.MethodsExtension{r},
+func Plugin(cb *codex.Codebase) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{cb: cb, arena: types.NewArena()}
+		r.message = extension.Variadic(r.arena, extraArguments, r.arena.Named(classExpectation, types.Exact))
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: []analyzer.Callee{
+					{Class: classMockery, Name: methodMock},
+					{Class: classMockery, Name: methodSpy},
+					{Name: methodMock},
+					{Name: methodSpy},
+					{Class: classContainerConcern, Name: methodMock},
+					{Class: classContainerConcern, Name: methodPartialMock},
+					{Class: classContainerConcern, Name: methodSpy},
+				}, Of: r.mock},
+				{On: []analyzer.Callee{{Class: classMockery, Name: methodNamedMock}, {Name: methodNamedMock}}, Of: r.namedMock},
+				{On: extension.Callees(classLegacyMock, methodShouldReceive, methodShouldNot), Of: expectationOr(classHigherOrder)},
+				{On: extension.Callees(classMockInterface, methodAllows), Of: expectationOr(classHigherOrder)},
+				{On: extension.Callees(classMockInterface, methodExpects), Of: expectationOr(classExpectsHigher)},
+				{On: extension.Callees(classLegacyMock, methodMakePartial, methodIgnoreMissing, methodDeferMissing, methodProtected, methodByDefault), Of: receiver},
+			}),
+			Methods: []analyzer.MethodsExtension{r},
+		}
 	}
 }
 

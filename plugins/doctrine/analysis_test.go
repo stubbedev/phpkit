@@ -44,7 +44,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *doctrine.Mappi
 
 func configured(cb *codex.Codebase, mapping *doctrine.Mapping) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = doctrine.Extensions(cb, mapping)
+	cfg.Plugins = []analyzer.Plugin{doctrine.Plugin(cb, mapping)}
 	return cfg
 }
 

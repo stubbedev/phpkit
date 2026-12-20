@@ -44,21 +44,23 @@ var pluginHosts = [...]pluginHost{
 	{classPhpRenderer, viewHelpers},
 }
 
-func Extensions(cb *codex.Codebase, app *App) analyzer.Extensions {
-	r := resolver{cb: cb, app: app}
-	pluginCallees := make([]analyzer.Callee, 0, len(pluginHosts))
-	for _, h := range pluginHosts {
-		pluginCallees = append(pluginCallees, analyzer.Callee{Class: h.class, Name: methodPlugin})
-	}
-	return analyzer.Extensions{
-		ReturnTypes: extension.ReturnTypes([]extension.Return{
-			{On: extension.Callees(extension.ClassPsrContainer, methodGet), Of: r.containerGet(paramID)},
-			{On: extension.Callees(classServiceLocator, methodBuild), Of: r.containerGet(paramName)},
-			{On: pluginCallees, Of: r.pluginGet},
-			{On: extension.Callees(classDbAdapter, methodQuery), Of: dbQuery},
-		}),
-		Methods:    []analyzer.MethodsExtension{r},
-		Properties: []analyzer.PropertiesExtension{r},
+func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := resolver{cb: cb, app: app}
+		pluginCallees := make([]analyzer.Callee, 0, len(pluginHosts))
+		for _, h := range pluginHosts {
+			pluginCallees = append(pluginCallees, analyzer.Callee{Class: h.class, Name: methodPlugin})
+		}
+		return analyzer.Extensions{
+			ReturnTypes: extension.ReturnTypes([]extension.Return{
+				{On: extension.Callees(extension.ClassPsrContainer, methodGet), Of: r.containerGet(paramID)},
+				{On: extension.Callees(classServiceLocator, methodBuild), Of: r.containerGet(paramName)},
+				{On: pluginCallees, Of: r.pluginGet},
+				{On: extension.Callees(classDbAdapter, methodQuery), Of: dbQuery},
+			}),
+			Methods:    []analyzer.MethodsExtension{r},
+			Properties: []analyzer.PropertiesExtension{r},
+		}
 	}
 }
 

@@ -54,7 +54,7 @@ func load(tb testing.TB) *workspace {
 
 func configured(w *workspace) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = magento.Extensions(w.builder.Codebase, w.app)
+	cfg.Plugins = []analyzer.Plugin{magento.Plugin(w.builder.Codebase, w.app)}
 	return cfg
 }
 

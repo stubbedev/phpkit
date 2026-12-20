@@ -57,7 +57,7 @@ func discover(tb testing.TB, p symfony.Project) *symfony.App {
 
 func configured(cb *codex.Codebase, app *symfony.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = symfony.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{symfony.Plugin(cb, app)}
 	return cfg
 }
 

@@ -30,7 +30,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *codeigniter.Ap
 
 func configured(cb *codex.Codebase, app *codeigniter.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = codeigniter.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{codeigniter.Plugin(cb, app)}
 	return cfg
 }
 

@@ -45,25 +45,27 @@ type resolver struct {
 	lower        []byte
 }
 
-func Extensions(cb *codex.Codebase, m *Mapping) analyzer.Extensions {
-	r := &resolver{
-		cb: cb, mapping: m, arena: types.NewArena(),
-		index: make(map[string]int, len(m.entities)), byRepository: map[string]int{},
-		models: make([]*model, len(m.entities)), owners: map[string]owner{}, magic: extension.Members[types.Type]{},
-	}
-	for i, e := range m.entities {
-		r.index[strings.ToLower(e.class)] = i
-		if e.repository != token.TextNone {
-			r.byRepository[strings.ToLower(e.repository)] = i
+func Plugin(cb *codex.Codebase, m *Mapping) analyzer.Plugin {
+	return func() analyzer.Extensions {
+		r := &resolver{
+			cb: cb, mapping: m, arena: types.NewArena(),
+			index: make(map[string]int, len(m.entities)), byRepository: map[string]int{},
+			models: make([]*model, len(m.entities)), owners: map[string]owner{}, magic: extension.Members[types.Type]{},
 		}
-	}
-	r.scalar = r.arena.Union(r.arena.Bool(), r.arena.Float(), r.arena.Int(), r.arena.String(0), r.arena.Null())
-	updates := r.builderUpdates()
-	return analyzer.Extensions{
-		Methods: []analyzer.MethodsExtension{r}, PropertyTypes: []analyzer.PropertyTypeExtension{r},
-		ReturnTypes: extension.ReturnTypes(r.repositoryReturns(), updates, r.queryReturns()),
-		Checks:      extension.Checks(r.checks()),
-		SelfOuts:    extension.SelfOuts(updates),
+		for i, e := range m.entities {
+			r.index[strings.ToLower(e.class)] = i
+			if e.repository != token.TextNone {
+				r.byRepository[strings.ToLower(e.repository)] = i
+			}
+		}
+		r.scalar = r.arena.Union(r.arena.Bool(), r.arena.Float(), r.arena.Int(), r.arena.String(0), r.arena.Null())
+		updates := r.builderUpdates()
+		return analyzer.Extensions{
+			Methods: []analyzer.MethodsExtension{r}, PropertyTypes: []analyzer.PropertyTypeExtension{r},
+			ReturnTypes: extension.ReturnTypes(r.repositoryReturns(), updates, r.queryReturns()),
+			Checks:      extension.Checks(r.checks()),
+			SelfOuts:    extension.SelfOuts(updates),
+		}
 	}
 }
 

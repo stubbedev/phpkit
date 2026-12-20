@@ -1,6 +1,7 @@
 package laravel_test
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -15,6 +16,9 @@ const (
 	fixture     = "testdata/app"
 	analysedDir = "app/Http"
 	goldenFile  = "testdata/app.txt"
+
+	parallelAnalyzers = 4
+	errParallelReport = "analyzer %d reported:\n%s\nwant:\n%s"
 )
 
 func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
@@ -30,7 +34,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
 
 func configured(cb *codex.Codebase, app *laravel.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = laravel.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{laravel.Plugin(cb, app)}
 	return cfg
 }
 
@@ -50,6 +54,23 @@ func BenchmarkDiscover(b *testing.B) {
 	for b.Loop() {
 		if _, err := laravel.Discover(p.FS, p.Autoload, p.Sources); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+func TestParallelAnalyzers(t *testing.T) {
+	cb, files, app := discover(t)
+	cfg := configured(cb, app)
+	var wg sync.WaitGroup
+	got := make([]string, parallelAnalyzers)
+	for i := range got {
+		wg.Go(func() { got[i] = codextest.Report(analyzer.New(cb, cfg), files, codextest.Base) })
+	}
+	wg.Wait()
+	want := codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base)
+	for i, report := range got {
+		if report != want {
+			t.Errorf(errParallelReport, i, report, want)
 		}
 	}
 }

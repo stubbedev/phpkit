@@ -30,7 +30,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *nette.App) {
 
 func configured(cb *codex.Codebase, app *nette.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extensions = nette.Extensions(cb, app)
+	cfg.Plugins = []analyzer.Plugin{nette.Plugin(cb, app)}
 	return cfg
 }
 

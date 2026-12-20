@@ -66,7 +66,7 @@ func plain() analyzer.Config {
 
 func configured(cb *codex.Codebase, site *drupal.Site) analyzer.Config {
 	cfg := plain()
-	cfg.Extensions = drupal.Extensions(cb, site)
+	cfg.Plugins = []analyzer.Plugin{drupal.Plugin(cb, site)}
 	return cfg
 }
 
