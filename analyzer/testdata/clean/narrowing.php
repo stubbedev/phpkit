@@ -154,3 +154,37 @@ function shortcuts(Option $option): string
     }
     return '';
 }
+
+final class Request
+{
+    public ?Request $previous = null;
+
+    public function accepts(): bool
+    {
+        return true;
+    }
+
+    public function psr(): Request
+    {
+        return $this;
+    }
+
+    public function method(): string
+    {
+        return '';
+    }
+}
+
+function nullsafe(?Request $request, mixed $value): string
+{
+    if ($request?->accepts()) {
+        return $request->method();
+    }
+    if ($request?->previous) {
+        return $request->method();
+    }
+    if (($assigned = $value) instanceof Request && $assigned->accepts()) {
+        return $assigned->method();
+    }
+    return $request?->psr()->method() ?? '';
+}

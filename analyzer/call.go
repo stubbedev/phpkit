@@ -930,7 +930,46 @@ func (a *Analyzer) receivers(object types.Type, out []types.Type) []types.Type {
 
 func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
-	object := a.expr(m.Object(), s)
+	link := a.enterLink()
+	object := a.receiver(m.Object(), s)
+	return a.leaveLink(link, a.methodCallOn(m, object, link.linked, s))
+}
+
+type chainLink struct {
+	linked  bool
+	shorted bool
+}
+
+func (a *Analyzer) enterLink() chainLink {
+	link := chainLink{linked: a.chained, shorted: a.shorted}
+	a.chained = false
+	if !link.linked {
+		a.shorted = false
+	}
+	return link
+}
+
+func (a *Analyzer) leaveLink(link chainLink, t types.Type) types.Type {
+	if link.linked {
+		return t
+	}
+	shorted := a.shorted
+	a.shorted = link.shorted
+	if shorted && !t.IsNil() {
+		return a.arena.Union(t, a.arena.Null())
+	}
+	return t
+}
+
+func (a *Analyzer) receiver(object ast.Expr, s *scope) types.Type {
+	k := object.Kind()
+	a.chained = k == ast.KindMethodCall || k == ast.KindPropertyFetch
+	t := a.expr(object, s)
+	a.chained = false
+	return t
+}
+
+func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool, s *scope) types.Type {
 	name, ok := memberName(m.Name(), a.src.Text)
 	if !ok {
 		a.expr(m.Name(), s)
@@ -949,7 +988,7 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 		defer func() { a.silent = outer }()
 	}
 	a.receiverOut = types.Type{}
-	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span()}, s)
+	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), linked: linked}, s)
 	if out := a.receiverOut; !out.IsNil() && object.NumAtoms() == 1 {
 		a.reassign(m.Object(), out, s)
 	}
@@ -1015,6 +1054,7 @@ type access struct {
 	at     ast.Span
 	value  types.Type
 	object ast.Expr
+	linked bool
 }
 
 func (x access) has(k codex.Class) bool {
@@ -1096,6 +1136,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		return types.Type{}
 	}
 	switch {
+	case nulls > 0 && nullsafe && x.linked:
+		a.shorted = true
 	case nulls > 0 && nullsafe:
 		a.typeBuf = append(a.typeBuf, a.arena.Null())
 	case nulls > 0 && others == 0:
@@ -1335,7 +1377,12 @@ func (a *Analyzer) firstClass() types.Type {
 }
 
 func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
-	object := a.expr(p.Object(), s)
+	link := a.enterLink()
+	object := a.receiver(p.Object(), s)
+	return a.leaveLink(link, a.propertyFetchOn(p, object, link.linked, s))
+}
+
+func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linked bool, s *scope) types.Type {
 	if key, ok := a.pathOf(p.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ
@@ -1346,7 +1393,7 @@ func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 		a.expr(p.Name(), s)
 		return types.Type{}
 	}
-	return a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span()}, s)
+	return a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), linked: linked}, s)
 }
 
 func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at ast.Span) (types.Type, bool) {

@@ -54,10 +54,16 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		a.define(operand, s)
 		a.narrow(operand, s, true)
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		if truthy {
+			a.nullsafeReached(cond, s)
+		}
 		a.narrowCall(cond, s, truthy)
 	case ast.KindAssign:
 		a.narrow(ast.Narrow[ast.Assign](cond).Target(), s, truthy)
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		if truthy {
+			a.nullsafeReached(cond, s)
+		}
 		kind := types.MixedFalsy
 		if truthy {
 			kind = types.MixedTruthy
@@ -588,10 +594,32 @@ func (a *Analyzer) narrowInstanceOf(i ast.InstanceOf, s *scope, truthy bool) {
 	}
 	class := a.arena.Named(ref.Name, types.Exact)
 	if truthy {
-		a.refine(i.Operand(), s, refinement{to: class})
+		a.refine(assigned(i.Operand()), s, refinement{to: class})
 	} else {
-		a.refine(i.Operand(), s, refinement{removed: class})
+		a.refine(assigned(i.Operand()), s, refinement{removed: class})
 	}
+}
+
+func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope) {
+	var object ast.Expr
+	switch e.Kind() {
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		if !m.Nullsafe() {
+			return
+		}
+		object = m.Object()
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](e)
+		if !p.Nullsafe() {
+			return
+		}
+		object = p.Object()
+	default:
+		return
+	}
+	a.refine(assigned(object), s, refinement{removed: a.arena.Null()})
+	a.nullsafeReached(object, s)
 }
 
 func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {

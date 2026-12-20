@@ -47,6 +47,8 @@ type Analyzer struct {
 	declaring    codex.Class
 	callScope    *scope
 	receiverOut  types.Type
+	chained      bool
+	shorted      bool
 	unknownFrom  int
 	visitUnknown func(types.Type) bool
 	outs         []written
