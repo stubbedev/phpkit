@@ -245,15 +245,23 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 }
 
 func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
-	if isObject(given) {
+	if given.Kind() == types.KindNamed || given.Kind() == types.KindIntersection {
 		return false
 	}
+	called := given
+	if named, ok := a.namedCallable(given); ok {
+		called = named
+	}
 	return a.anyOf(declared, func(d types.Type) bool {
-		switch {
-		case isObject(d), isTemplate(d), d.Kind() == types.KindFloatLit, d.Kind() == types.KindClassStringLit, literal(d) && d.Kind() != types.KindShape:
+		switch d.Kind() {
+		case types.KindNamed, types.KindIntersection:
+			return given.Kind() == types.KindObject
+		case types.KindTemplate, types.KindIntLit, types.KindTrue, types.KindFalse, types.KindNull, types.KindEnumCase:
 			return false
-		case d.Kind() == types.KindCallable && given.Kind() == types.KindCallable && d.HasSignature() && given.HasSignature():
-			return a.maybeCalled(d, given)
+		}
+		switch {
+		case d.Kind() == types.KindCallable && called.Kind() == types.KindCallable && d.HasSignature() && called.HasSignature():
+			return a.maybeCalled(d, called)
 		case isArray(d) && isArray(given):
 			kd, vd := a.keyValue(d)
 			kg, vg := a.keyValue(given)

@@ -127,3 +127,36 @@ final class Members
         return $circle->radius;
     }
 }
+
+final class Conversions
+{
+    /**
+     * @param string|array<mixed> $either
+     * @return 'a'|'b'
+     */
+    public function convert(object $any, string|\Closure $text, $either, Circle $circle, string $name): string
+    {
+        echo (string) $any;
+        echo "{$text}";
+        echo 'x' . $either;
+        echo (string) $circle;
+        return $name;
+    }
+
+    /** @return 8|16 */
+    public function flag(int $flag): int
+    {
+        return $flag;
+    }
+
+    /** @param list<string> $names */
+    public function decoded(array $names): array
+    {
+        return array_map('rawurldecode', $names);
+    }
+
+    public function circle(object $any): Circle
+    {
+        return $any;
+    }
+}
