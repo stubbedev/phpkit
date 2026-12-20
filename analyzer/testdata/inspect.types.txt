@@ -2039,6 +2039,17 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 412:15 $data => ''|non-empty-mixed
 412:5 $joined = $data => ''|non-empty-mixed
 412:5 scope $data: ''|non-empty-mixed, $known: 1|2
+421:18 $keys => array<TKey>|TKey
+421:9 is_array($keys) => bool
+422:17 $keys => array<TKey>
+422:9 $many = $keys => array<TKey>
+422:9 scope $keys: array<TKey>
+421:26 scope $keys: array<TKey>
+424:16 $keys => TKey
+424:9 $one = $keys => TKey
+424:9 scope $keys: TKey
+423:12 scope $keys: TKey
+421:5 scope $keys: array<TKey>|TKey
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

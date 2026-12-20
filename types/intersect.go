@@ -62,6 +62,9 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 		parts := c.iterableParts(dst, y)
 		return c.intersectParts(dst, parts[:], x)
 	}
+	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) {
+		return dst.Never()
+	}
 	if deferred.has(x.Kind()) || deferred.has(y.Kind()) {
 		return dst.Intersection(x, y)
 	}
@@ -75,6 +78,11 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 		return dst.Intersection(x, y)
 	}
 	return dst.Never()
+}
+
+func (c *Checker) boundExcludes(dst *Arena, template, other Type) bool {
+	bound := template.Bound()
+	return !bound.IsNil() && !deferred.has(other.Kind()) && c.intersect(dst, bound, other).Kind() == KindNever
 }
 
 func (c *Checker) intersectParts(dst *Arena, parts []Type, y Type) Type {

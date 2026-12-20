@@ -411,3 +411,16 @@ function truthyOrEmpty(mixed $data): void
     $known = '' !== $data ? 1 : 2;
     $joined = $data;
 }
+
+/**
+ * @template TKey of array-key
+ * @param TKey|array<array-key, TKey> $keys
+ */
+function keyOrKeys(mixed $keys): void
+{
+    if (is_array($keys)) {
+        $many = $keys;
+    } else {
+        $one = $keys;
+    }
+}
