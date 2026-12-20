@@ -23,3 +23,15 @@ function wrapping(): void
 {
     Wrapper::wrap(1);
 }
+
+/** @param callable(int &$x): void $declared */
+function referenced(callable $declared, \Iterator $iterator): void
+{
+    $append = fn (array &$chunk, \Iterator $from) => $chunk[] = $from->current();
+    $chunk = [];
+    $append($chunk, $iterator);
+    $appended = $chunk;
+    $number = 1;
+    $declared($number);
+    $written = $number;
+}

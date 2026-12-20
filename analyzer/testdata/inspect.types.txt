@@ -943,6 +943,33 @@ builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge ex
 24:19 1 => 1
 24:5 Wrapper::wrap(1) => list<1>
 24:5 scope 
+30:65 $from => Iterator
+30:65 $from->current() => mixed
+30:54 $chunk[] = $from->current() => mixed
+30:15 fn (array &$chunk, \Iterator $from) => $chunk[] = $from->current() => Closure(array &$chunk, Iterator $from): mixed
+30:5 $append = fn (array &$chunk, \Iterator $from) => $chunk[] = $from->current() => Closure(array &$chunk, Iterator $from): mixed
+30:5 scope $declared: callable(int &$x): void, $iterator: Iterator
+31:14 [] => array{}
+31:5 $chunk = [] => array{}
+31:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed
+32:5 $append => Closure(array &$chunk, Iterator $from): mixed
+32:13 $chunk => array{}
+32:21 $iterator => Iterator
+32:5 $append($chunk, $iterator) => mixed
+32:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: array{}
+33:17 $chunk => mixed
+33:5 $appended = $chunk => mixed
+33:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed
+34:15 1 => 1
+34:5 $number = 1 => 1
+34:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed
+35:5 $declared => callable(int &$x): void
+35:15 $number => 1
+35:5 $declared($number) => void
+35:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed, $number: 1
+36:16 $number => mixed
+36:5 $written = $number => mixed
+36:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed, $number: mixed
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)

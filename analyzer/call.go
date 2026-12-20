@@ -1304,7 +1304,12 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		if p.Variadic() {
 			flags |= symbols.Variadic | symbols.Optional
 		}
-		a.params = append(a.params, parameter{name: p.Name(), typ: p.ParamType(), def: p.ParamDefault(), flags: flags})
+		var written types.Type
+		if p.ByRef() {
+			flags |= symbols.ByRef
+			written = a.arena.Mixed(types.MixedAny)
+		}
+		a.params = append(a.params, parameter{name: p.Name(), typ: p.ParamType(), def: p.ParamDefault(), flags: flags, written: written})
 	}
 	t, _ := a.invoke(callee{subject: who, params: a.params[mark:], returns: callable.Return(), callable: callable}, args, at)
 	return t
