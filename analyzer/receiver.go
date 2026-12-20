@@ -21,6 +21,7 @@ const (
 
 type ownWrites struct {
 	properties []string
+	direct     []string
 	escapes    bool
 	unknown    bool
 }
@@ -67,7 +68,7 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	default:
 		s.forgetPaths(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
-			return isProperty && slices.Contains(own.properties, property)
+			return isProperty && slices.Contains(own.direct, property)
 		})
 	}
 	return !own.unknown
@@ -139,6 +140,9 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	followedOut := false
 	for {
 		if len(pending) == 0 {
+			if !followedOut {
+				own.direct = slices.Clone(own.properties)
+			}
 			if !own.escapes || followedOut {
 				return own
 			}
