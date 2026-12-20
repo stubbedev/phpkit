@@ -200,6 +200,7 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 	if t.IsNil() {
 		t = a.arena.Mixed(types.MixedAny)
 	}
+	t = a.expand(t)
 	if flags&symbols.Variadic != 0 {
 		return a.arena.List(t, types.MaybeEmpty)
 	}

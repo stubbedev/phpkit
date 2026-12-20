@@ -379,6 +379,18 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+35:17 $key => 'a'|'b'
+35:23 $value => int|string
+35:31 $mask => int<0, 7>
+35:38 $constants => 1|2
+35:50 $wildcard => 'x'
+35:61 $backing => 'h'|'s'
+35:71 $pair => array{a: int, b?: string}
+35:78 $made => ArrayObject<int, string>
+35:16 [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => list{0: 'a'|'b', 1: int|string, 2: int<0, 7>, 3: 1|2, 4: 'x', 5: 'h'|'s', 6: array{a: int, b?: string}, 7: ArrayObject<int, string>}
+35:9 $all = [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => list{0: 'a'|'b', 1: int|string, 2: int<0, 7>, 3: 1|2, 4: 'x', 5: 'h'|'s', 6: array{a: int, b?: string}, 7: ArrayObject<int, string>}
+35:9 scope $this: $this(Inspect\Docs\Types), $key: 'a'|'b', $value: int|string, $mask: int<0, 7>, $constants: 1|2, $wildcard: 'x', $backing: 'h'|'s', $pair: array{a: int, b?: string}, $made: ArrayObject<int, string>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string
 7:54 $versioned => array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
