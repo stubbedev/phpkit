@@ -67,3 +67,4 @@ decimal-int-string non-decimal-int-string never
 numeric-string decimal-int-string decimal-int-string
 static-closure pure-closure static-pure-closure
 Closure pure-callable pure-closure
+"array<int, mixed>" non-empty-array "non-empty-array<int, mixed>"
