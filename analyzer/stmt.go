@@ -299,6 +299,9 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.quiet--
 		after.exited = after.exited || exited
 	}
+	if catching {
+		a.leaveCover()
+	}
 	a.replace(s, after)
 }
 

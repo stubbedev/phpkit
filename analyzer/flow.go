@@ -26,6 +26,8 @@ type flow struct {
 	unusedAt  int
 	catches   []catching
 	base      int
+	covers    []types.Type
+	coverFrom int
 	thrown    []throwSite
 	points    []throwPoint
 	anything  bool
@@ -180,6 +182,7 @@ func (a *Analyzer) truthAfter(e ast.Expr) types.Truth {
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
 	a.flow.base = len(a.flow.catches)
+	defer a.uncovered()()
 	throws := a.openThrows()
 	a.block(body.Stmts(), s)
 	if !s.exited {

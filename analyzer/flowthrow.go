@@ -65,7 +65,9 @@ func (a *Analyzer) enterTry(t ast.Try) bool {
 	}
 	states := a.fresh()
 	states.exited = true
-	a.flow.catches = append(a.flow.catches, catching{caught: a.arena.Union(a.typeBuf[mark:]...), scope: states, throws: a.openThrows()})
+	caught := a.arena.Union(a.typeBuf[mark:]...)
+	a.flow.catches = append(a.flow.catches, catching{caught: caught, scope: states, throws: a.openThrows()})
+	a.flow.covers = append(a.flow.covers, caught)
 	a.typeBuf = a.typeBuf[:mark]
 	return true
 }
@@ -148,6 +150,14 @@ func throwableHalf(caught types.Type) string {
 		return token.TextException
 	}
 	return token.TextNone
+}
+
+func (a *Analyzer) leaveCover() { a.flow.covers = a.flow.covers[:len(a.flow.covers)-1] }
+
+func (a *Analyzer) uncovered() func() {
+	from := a.flow.coverFrom
+	a.flow.coverFrom = len(a.flow.covers)
+	return func() { a.flow.coverFrom = from }
 }
 
 func (a *Analyzer) openThrows() throwFrame {

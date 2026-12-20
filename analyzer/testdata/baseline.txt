@@ -100,6 +100,8 @@
 1 invalid-argument "keywordclass.php" "argument $message of App\\Sales\\Messages::addMessage expects string, \\string given"
 1 missing-return-type "keywordclass.php" "App\\Sales\\Messages::addMessage has no return type"
 1 incomplete-type-arguments "lesstypes.php" "App\\LessTypes\\Pairs<int> in the @extends tag does not give all template types of App\\LessTypes\\Pairs: TKey, TValue, TExtra"
+3 match-not-exhaustive "matchcover.php" "match on $value does not handle 3"
+3 dead-catch "matchcover.php" "UnhandledMatchError is caught, but the try block never throws it"
 2 possibly-invalid-argument "memberasserts.php" "argument $value of App\\MemberAsserts\\takesInt expects int, int|null given"
 2 non-existent-method "methodexists.php" "method App\\MethodExists\\Holder::missing() does not exist"
 1 possibly-null-method-call "methodexists.php" "method use() called on App\\MethodExists\\Item|null, which might be null"

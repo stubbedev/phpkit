@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -31,14 +32,13 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 
 func (a *Analyzer) handlesUnmatched() bool {
 	unhandled := a.arena.Named(token.TextUnhandledMatch, types.Exact)
-	if a.catchesAround(unhandled) {
+	if a.declares(a.flow.covers[a.flow.coverFrom:], unhandled) {
 		return true
 	}
-	member, ok := a.current()
-	if !ok {
+	if a.fn.member == (codex.Member{}) {
 		return false
 	}
-	for t := range member.Throws() {
+	for t := range a.fn.member.Throws() {
 		if a.check.Contains(a.expand(a.arena.Import(t)), unhandled) {
 			return true
 		}

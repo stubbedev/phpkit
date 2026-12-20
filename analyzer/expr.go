@@ -1212,6 +1212,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
+	defer a.uncovered()()
 	inner := a.clone(s)
 	inner.exited = false
 	if bound && !f.Static() {

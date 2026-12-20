@@ -119,6 +119,12 @@ keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given
 lesstypes.php:17:1 incomplete-type-arguments App\LessTypes\Pairs<int> in the @extends tag does not give all template types of App\LessTypes\Pairs: TKey, TValue, TExtra
+matchcover.php:10:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
+matchcover.php:25:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
+matchcover.php:40:27 match-not-exhaustive match on $value does not handle 3
+matchcover.php:55:35 match-not-exhaustive match on $value does not handle 3
+matchcover.php:98:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
+matchcover.php:100:27 match-not-exhaustive match on $value does not handle 3
 memberasserts.php:56:14 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 memberasserts.php:57:21 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 methodexists.php:29:9 possibly-null-method-call method use() called on App\MethodExists\Item|null, which might be null
