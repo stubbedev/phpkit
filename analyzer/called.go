@@ -67,7 +67,7 @@ func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
 	}
 	c := a.classScan()
 	m, ok := c.declaredMethod(d.member)
-	if !ok || m.trait != (codex.Class{}) && !c.walkedBefore(m, a.walking.current) {
+	if !ok || !c.walkedBefore(m, a.walking.current) {
 		return calledExit{}
 	}
 	return a.walkOf(m)

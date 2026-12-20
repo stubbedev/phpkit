@@ -447,6 +447,12 @@ variance.php:18:1 invalid-template-variance template type TValue is declared cov
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+walkorder.php:166:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+walkorder.php:214:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+walkorder.php:318:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+walkorder.php:376:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
 memberasserts.php:45:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used

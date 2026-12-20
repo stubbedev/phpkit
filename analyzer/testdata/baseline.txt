@@ -342,5 +342,6 @@
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"
 1 possibly-null-method-call "walkedtraits.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
+6 possibly-invalid-argument "walkorder.php" "argument $string of strlen expects string, string|null given"
 1 too-wide-return-type "widereturn.php" "App\\WideReturn\\Parser::size never returns float, so it can be removed from the return type"
 1 too-wide-return-type "widereturn.php" "App\\WideReturn\\never never returns null, so it can be removed from the return type"
