@@ -65,6 +65,8 @@ traits.php:18:9 unused-pure-result calling tvalue on its own has no effect: it i
 traits.php:19:9 unused-pure-result calling tget on its own has no effect: it is pure and its result is not used
 traits.php:20:9 unused-pure-result calling priv on its own has no effect: it is pure and its result is not used
 traits.php:21:9 unused-pure-result calling tvalue on its own has no effect: it is pure and its result is not used
+traits.php:16:9 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
+traits.php:17:9 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 traits.php:18:9 unused-pure-result calling tvalue on its own has no effect: it is pure and its result is not used
 traits.php:19:9 unused-pure-result calling tget on its own has no effect: it is pure and its result is not used
 traits.php:20:9 unused-pure-result calling priv on its own has no effect: it is pure and its result is not used

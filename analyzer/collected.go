@@ -34,6 +34,7 @@ type declaration struct {
 type unusedCall struct {
 	issue   Issue
 	callees []callableKey
+	user    codex.Class
 }
 
 type collectedFile struct {
@@ -484,12 +485,14 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
 		return
 	}
 	f := a.collectedFile()
-	if slices.ContainsFunc(f.calls, func(c unusedCall) bool { return c.issue.Span == e.Span() && slices.Equal(c.callees, keys) }) {
+	call := unusedCall{issue: named(UnusedPureResult, e.Span(), d.name), callees: keys, user: a.declaring}
+	if slices.ContainsFunc(f.calls, func(c unusedCall) bool {
+		return c.issue.Span == call.issue.Span && c.user == call.user && slices.Equal(c.callees, call.callees)
+	}) {
 		return
 	}
-	issue := named(UnusedPureResult, e.Span(), d.name)
-	issue.Severity = a.severities[UnusedPureResult]
-	f.calls = append(f.calls, unusedCall{issue: issue, callees: keys})
+	call.issue.Severity = a.severities[UnusedPureResult]
+	f.calls = append(f.calls, call)
 }
 
 func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {
