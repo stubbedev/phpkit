@@ -461,7 +461,7 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   are off until given a severity.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers it covers (`PHPStanIdentifiers`); against PHPStan 2.4 at level
-  8 on the Laravel and Symfony corpus it reaches 99.0% precision and 90.1%
+  8 on the Laravel and Symfony corpus it reaches 98.5% precision and 90.5%
   recall, which CI checks per code.
 - `Input.Scan` must be the scan the codebase holds for that file.
 - Trait methods are analysed once per using class in the codebase;
