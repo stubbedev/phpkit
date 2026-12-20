@@ -47,6 +47,9 @@ func readManifest(fsys fs.FS, name string) (manifest, error) {
 	if err != nil {
 		return m, hostfs.ReadError(name, err)
 	}
+	if err := checkSchema(data); err != nil {
+		return m, fmt.Errorf(errInFile, name, err)
+	}
 	if err := json.Unmarshal(data, &m); err != nil {
 		return m, fmt.Errorf(errDecoding, name, err)
 	}

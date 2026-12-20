@@ -8,6 +8,7 @@ var (
 	ErrManifestDir  = errors.New(msgManifestDir)
 	ErrSetting      = errors.New(msgSetting)
 	ErrEnvironment  = errors.New(msgEnvironment)
+	ErrSchema       = errors.New(msgSchema)
 	ErrConfigSource = errors.New(msgConfigSource)
 	errNotGenerated = errors.New(msgNotGenerated)
 	errNotPHPArray  = errors.New(msgNotPHPArray)
@@ -20,6 +21,7 @@ const (
 	msgManifestDir  = "a directory where Composer needs a composer.json"
 	msgSetting      = "not a config setting phpkit evaluates as Composer does"
 	msgEnvironment  = "an environment Composer refuses to run in"
+	msgSchema       = "a composer.json that does not match Composer's JSON schema"
 	msgConfigSource = "a config file Composer cannot merge"
 	msgNotPHPArray  = "not a JSON object or array"
 )
@@ -43,6 +45,7 @@ const (
 	errEnvInvalid      = "environment variable %s holds %q, which Composer rejects: %w"
 	errEnvAuth         = "environment variable %s: %w: %w"
 	errConfigFile      = "%s: %w: %w"
+	errInFile          = "%s: %w"
 	errNoHome          = "neither %s nor %s names the Composer home directory: %w"
 	errNoUserDirectory = "expanding ~: %s is not set and the passwd entry is not found: %w: %w"
 	errNoUserProfile   = "expanding ~: neither %s nor %s is set: %w"

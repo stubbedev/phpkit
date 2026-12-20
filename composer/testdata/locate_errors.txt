@@ -1,4 +1,4 @@
-# Name, error (setting or environment), composer.json, global config in the isolated home ("" for none), then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
+# Name, error (setting, environment or schema), composer.json, global config in the isolated home ("" for none), then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
 cycle setting `{"config": {"vendor-dir": "{$bin-dir}"}}` ""
 array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}` ""
 "array vendor dir" setting {} `{"config": {"vendor-dir": {"a": 1}}}`
@@ -29,3 +29,7 @@ array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}` ""
 "array process timeout" setting {} `{"config": {"process-timeout": []}}`
 "global cache files dir" setting {} `{"config": {"htaccess-protect": false, "list": [], "cache-dir": "{$list}"}}`
 "true bin compat" setting {} `{"config": {"bin-compat": true}}`
+"schema name" schema `{"name": "Not A Name"}` ""
+"schema project vendor dir" schema `{"config": {"vendor-dir": {"a": 1}}}` ""
+"schema project process timeout" schema `{"config": {"process-timeout": "12"}}` ""
+"schema project top level list" schema `[]` ""

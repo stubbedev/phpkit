@@ -20,6 +20,7 @@ const (
 	locateErrorCases    = "locate_errors.txt"
 	fileErrorCases      = "locate_file_errors.txt"
 	configSourceError   = "source"
+	schemaError         = "schema"
 	settingError        = "setting"
 	environmentError    = "environment"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
@@ -148,6 +149,8 @@ func locateError(t *testing.T, name string) error {
 		return composer.ErrEnvironment
 	case configSourceError:
 		return composer.ErrConfigSource
+	case schemaError:
+		return composer.ErrSchema
 	}
 	t.Fatalf(errUnknownError, name)
 	return nil
