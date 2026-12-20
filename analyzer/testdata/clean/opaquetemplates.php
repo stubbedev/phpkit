@@ -228,3 +228,50 @@ final class Lazy
     }
 }
 
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Decoded
+{
+    /** @param iterable<TKey, TValue> $items */
+    public function __construct(private iterable $items)
+    {
+    }
+
+    /** @return static<TKey, TValue> */
+    public static function fromJson(string $json)
+    {
+        $items = json_decode($json, true);
+        return new static(is_array($items) ? $items : []);
+    }
+
+    /** @return iterable<TKey, TValue> */
+    public function items(): iterable
+    {
+        return $this->items;
+    }
+}
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+class Pairs
+{
+    /** @return static<int, TValue> */
+    public function values()
+    {
+        return $this->values();
+    }
+
+    /**
+     * @template TFlatKey of array-key
+     * @param TFlatKey $key
+     * @return static<TFlatKey, TValue>
+     */
+    public function keyed($key)
+    {
+        return $this->values();
+    }
+}
