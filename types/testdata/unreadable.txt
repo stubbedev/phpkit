@@ -1,0 +1,2 @@
+# A doc type, then its canonical form, which PHPStan prints but its PHPDoc parser cannot read back: a non-empty-array shape takes no key type for its extra items.
+"array{a: int, ...<string, int>}|array{b: int}" "non-empty-array{a?: int, ...<string, int>}"

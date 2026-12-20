@@ -91,11 +91,11 @@ func (a *Arena) mergeSameKeys(j joining) {
 }
 
 func (a *Arena) widenValues(shape Type) Type {
-	items := make([]Type, 0, shape.Len())
-	for item := range shape.Elems() {
-		items = append(items, a.ShapeItem(item.Key(), a.Widen(item.Value()), item.Optional()))
+	spec := shapeSpec(shape)
+	for i, item := range spec.Items {
+		spec.Items[i] = a.ShapeItem(item.Key(), a.Widen(item.Value()), item.Optional())
 	}
-	return a.Shape(ShapeSpec{Items: items, List: shape.IsList(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
+	return a.Shape(spec)
 }
 
 func compareKeys(x, y Type) int {

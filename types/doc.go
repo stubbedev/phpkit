@@ -565,9 +565,13 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	word := r.word(t.Base().Text())
 	spec := ShapeSpec{Unsealed: t.Unsealed()}
 	switch word {
-	case token.TextArray, phpdoc.KeywordNonEmptyArray:
-	case phpdoc.KeywordList, phpdoc.KeywordNonEmptyList:
+	case token.TextArray:
+	case phpdoc.KeywordNonEmptyArray:
+		spec.NonEmpty = true
+	case phpdoc.KeywordList:
 		spec.List = true
+	case phpdoc.KeywordNonEmptyList:
+		spec.List, spec.NonEmpty = true, true
 	case token.TextObject:
 	default:
 		return Type{}, fmt.Errorf(errShapeBase, t.Base().Text())

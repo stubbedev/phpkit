@@ -16,6 +16,7 @@ import (
 const (
 	docCases        = "doc.txt"
 	lateCases       = "late.txt"
+	unreadableCases = "unreadable.txt"
 	widenCases      = "widen.txt"
 	describeCases   = "describe.txt"
 	callableCases   = "callable_templates.txt"
@@ -94,7 +95,7 @@ func mustConvert(tb testing.TB, a *types.Arena, src string) types.Type {
 }
 
 func readableCases(t *testing.T) [][]string {
-	return slices.Concat(casefile.Fixed(t, docCases, 2), casefile.Fixed(t, lateCases, 2))
+	return slices.Concat(casefile.Fixed(t, docCases, 2), casefile.Fixed(t, lateCases, 2), casefile.Fixed(t, unreadableCases, 2))
 }
 
 func TestWiden(t *testing.T) {

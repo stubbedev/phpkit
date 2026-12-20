@@ -3,6 +3,12 @@ package types
 const keySetsCountedLimit = 62
 
 func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
+	switch {
+	case isEmptyShape(y) && x.has(flagNonEmpty):
+		return a.possiblyEmpty(x), true
+	case isEmptyShape(x) && y.has(flagNonEmpty):
+		return a.possiblyEmpty(y), true
+	}
 	if y.Unsealed() || x.Unsealed() {
 		return a.unionUnsealed(y, x)
 	}
@@ -17,6 +23,12 @@ func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
 		return Type{}, false
 	}
 	return a.unionBesideEmpty(bigger, smaller)
+}
+
+func (a *Arena) possiblyEmpty(shape Type) Type {
+	spec := shapeSpec(shape)
+	spec.NonEmpty = false
+	return a.Shape(spec)
 }
 
 func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
@@ -38,6 +50,8 @@ func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
 	switch {
 	case matched != smaller.Len():
 		return Type{}, false
+	case differing == 0 && bigger.NonEmpty() && !smaller.NonEmpty():
+		return smaller, true
 	case differing == 0:
 		return bigger, true
 	case differing == 1 && smaller.Len() > 0:

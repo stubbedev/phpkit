@@ -2145,6 +2145,26 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         default => null,
     } => Stringable|null
 480:5 scope $value: mixed
+492:15 $either => non-empty-array{b?: int, a?: int, ...<string>}
+492:5 $joined = $either => non-empty-array{b?: int, a?: int, ...<string>}
+492:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}
+493:9 $optional => array{a?: int, b?: string}
+493:23 [] => array{}
+493:9 $optional !== [] => bool
+494:19 $optional => non-empty-array{a?: int, b?: string}
+494:9 $filled = $optional => non-empty-array{a?: int, b?: string}
+494:9 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}
+493:27 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}
+493:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}
+496:15 $optional => array{a?: int, b?: string}
+496:9 count($optional) => int<0, max>
+496:28 0 => 0
+496:9 count($optional) > 0 => bool
+497:20 $optional => non-empty-array{a?: int, b?: string}
+497:9 $counted = $optional => non-empty-array{a?: int, b?: string}
+497:9 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
+496:31 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
+496:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

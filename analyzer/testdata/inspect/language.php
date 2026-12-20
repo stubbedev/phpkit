@@ -482,3 +482,18 @@ function armed(mixed $value): void
         default => null,
     };
 }
+
+/**
+ * @param array{a: int, ...<string>}|array{b: int, ...<string>} $either
+ * @param array{a?: int, b?: string} $optional
+ */
+function nonEmptyShapes(array $either, array $optional): void
+{
+    $joined = $either;
+    if ($optional !== []) {
+        $filled = $optional;
+    }
+    if (count($optional) > 0) {
+        $counted = $optional;
+    }
+}

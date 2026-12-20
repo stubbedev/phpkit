@@ -282,9 +282,6 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 	if container.Kind() == KindList && !shape.IsList() {
 		key = c.known.listKey
 	}
-	if container.NonEmpty() && !shape.NonEmpty() && !shape.Unsealed() {
-		return dst.Never()
-	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	for item := range shape.Elems() {
@@ -298,7 +295,7 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 		t := dst.ShapeItem(item.Key(), v, item.Optional())
 		dst.parts = append(dst.parts, t)
 	}
-	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed()}
+	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty() || container.NonEmpty()}
 	if spec.Unsealed && !restless(shape) {
 		restKey, restValue := c.restParams(shape)
 		spec.RestValue = c.intersect(dst, restValue, value)
@@ -315,7 +312,7 @@ func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
 	if !c.intersectItems(dst, x, y, true) || !c.intersectItems(dst, y, x, false) {
 		return dst.Never()
 	}
-	spec := ShapeSpec{Items: dst.parts[mark:], List: x.IsList() || y.IsList(), Unsealed: x.Unsealed() && y.Unsealed()}
+	spec := ShapeSpec{Items: dst.parts[mark:], List: x.IsList() || y.IsList(), Unsealed: x.Unsealed() && y.Unsealed(), NonEmpty: x.NonEmpty() || y.NonEmpty()}
 	if spec.Unsealed && !restless(x) && !restless(y) {
 		kx, vx := c.restParams(x)
 		ky, vy := c.restParams(y)

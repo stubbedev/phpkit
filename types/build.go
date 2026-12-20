@@ -37,6 +37,7 @@ type ShapeSpec struct {
 	Items     []Type
 	List      bool
 	Unsealed  bool
+	NonEmpty  bool
 	RestKey   Type
 	RestValue Type
 }
@@ -327,6 +328,15 @@ func (a *Arena) ShapeItem(key, value Type, optional bool) Type {
 }
 
 func (a *Arena) Shape(s ShapeSpec) Type {
+	if s.NonEmpty && !s.Unsealed && !slices.ContainsFunc(s.Items, func(item Type) bool { return !item.Optional() }) {
+		switch {
+		case len(s.Items) == 0:
+			return a.Never()
+		case len(s.Items) == 1 || s.List:
+			first := s.Items[0]
+			s.Items = slices.Concat([]Type{a.ShapeItem(first.Key(), first.Value(), false)}, s.Items[1:])
+		}
+	}
 	n := node{kind: KindShape, a: uint32(a.own(s.RestKey)), b: uint32(a.own(s.RestValue))}
 	if s.List || !s.Unsealed && sequential(slices.Values(s.Items)) {
 		n.flags |= flagListShape
@@ -334,7 +344,14 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 	if s.Unsealed {
 		n.flags |= flagUnsealed
 	}
+	if s.NonEmpty && !slices.ContainsFunc(s.Items, func(item Type) bool { return !item.Optional() }) {
+		n.flags |= flagNonEmpty
+	}
 	return a.withList(n, s.Items)
+}
+
+func shapeSpec(shape Type) ShapeSpec {
+	return ShapeSpec{Items: slices.Collect(shape.Elems()), List: shape.IsList(), Unsealed: shape.Unsealed(), NonEmpty: shape.has(flagNonEmpty), RestKey: shape.Key(), RestValue: shape.Value()}
 }
 
 func (a *Arena) ObjectShape(items []Type, unsealed bool) Type {

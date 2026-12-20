@@ -581,6 +581,9 @@ func (c *Checker) arrayParams(x Type) (Type, Type) {
 }
 
 func (c *Checker) inShape(y, x Type) bool {
+	if y.NonEmpty() && !x.NonEmpty() {
+		return false
+	}
 	switch x.Kind() {
 	case KindShape:
 		if y.IsList() && !x.IsList() {

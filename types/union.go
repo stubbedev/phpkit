@@ -483,7 +483,7 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 		a.mergeItems(mark, y, x, &absorbed)
 		a.mergeItems(mark, x, y, &absorbed)
 	}
-	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed()}
+	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed(), NonEmpty: y.NonEmpty() && x.NonEmpty()}
 	if spec.Unsealed && !restless(y) && !restless(x) {
 		ky, vy := a.restParams(y)
 		kx, vx := a.restParams(x)

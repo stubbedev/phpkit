@@ -247,7 +247,7 @@ func (t Type) NonEmpty() bool {
 				return true
 			}
 		}
-		return false
+		return t.has(flagNonEmpty)
 	case KindString:
 		return t.StringFlags()&NonEmpty != 0
 	}
