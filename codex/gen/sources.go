@@ -72,7 +72,7 @@ func readStormMap(files genfile.Files) (stormMap, error) {
 	maps := map[string]map[string]string{stormClasses: {}, stormFunctions: {}}
 	var bad error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
-		eval := consteval.New(src, names.Resolve(tree, src))
+		eval := consteval.New(src, names.Resolve(tree, src), consteval.Symbolic())
 		ast.Walk(tree.Program(), func(n ast.Node) bool {
 			c, ok := ast.As[ast.ClassConst](n)
 			if !ok {
@@ -80,8 +80,8 @@ func readStormMap(files genfile.Files) (stormMap, error) {
 			}
 			for _, item := range c.Items().All() {
 				into, wanted := maps[item.Name().Span().Text(src)]
-				value, ok := eval.Eval(item.Value())
-				if !wanted || !ok {
+				value := eval.Eval(item.Value())
+				if !wanted || !value.Known() {
 					continue
 				}
 				for _, entry := range value.Items() {

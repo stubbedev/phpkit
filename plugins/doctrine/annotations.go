@@ -151,6 +151,5 @@ const utf8Start = 0x80
 
 func nameByte(c byte) bool {
 	return c == token.CharBackslash || c == token.CharUnderscore || c >= utf8Start ||
-		c >= token.CharDigitZero && c <= token.CharDigitNine ||
-		c >= token.CharLowerA && c <= token.CharLowerZ || c >= token.CharUpperA && c <= token.CharUpperZ
+		token.IsDigit(c) || token.IsLetterASCII(c)
 }

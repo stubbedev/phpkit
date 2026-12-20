@@ -438,7 +438,7 @@ func (a *Analyzer) classNameList(t types.Type) bool {
 func serializableClassName(name string) bool {
 	for i := range len(name) {
 		c := name[i]
-		if !isDigit(c) && !asciiLetter(c) && c != token.CharUnderscore && c != token.CharBackslash && c < classNameHighByte {
+		if !token.IsDigit(c) && !token.IsLetterASCII(c) && c != token.CharUnderscore && c != token.CharBackslash && c < classNameHighByte {
 			return false
 		}
 	}
@@ -591,11 +591,11 @@ func createElementThrows(c thrownCall) types.Type {
 }
 
 func asciiXMLName(name string) bool {
-	if name == token.TextNone || isDigit(name[0]) || name[0] == token.CharMinus || name[0] == token.CharDot {
+	if name == token.TextNone || token.IsDigit(name[0]) || name[0] == token.CharMinus || name[0] == token.CharDot {
 		return false
 	}
 	for i := range len(name) {
-		if c := name[i]; !asciiLetter(c) && !isDigit(c) && c != token.CharUnderscore && c != token.CharMinus && c != token.CharDot {
+		if c := name[i]; !token.IsLetterASCII(c) && !token.IsDigit(c) && c != token.CharUnderscore && c != token.CharMinus && c != token.CharDot {
 			return false
 		}
 	}

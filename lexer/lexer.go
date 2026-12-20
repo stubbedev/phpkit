@@ -925,10 +925,10 @@ var charClasses = func() (t [256]charClass) {
 		if b == token.CharSpace || b == token.CharTab || b == token.CharNewline || b == token.CharCarriageReturn {
 			t[c] |= classWhitespace
 		}
-		if token.CharLowerA <= b && b <= token.CharLowerZ || token.CharUpperA <= b && b <= token.CharUpperZ {
+		if token.IsLetterASCII(b) {
 			t[c] |= classLetter | classLabelStart | classLabelChar
 		}
-		if token.CharDigitZero <= b && b <= token.CharDigitNine {
+		if token.IsDigit(b) {
 			t[c] |= classDigit | classLabelChar
 		}
 		if b == token.CharUnderscore || b >= utf8.RuneSelf {

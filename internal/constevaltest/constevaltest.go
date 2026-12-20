@@ -71,7 +71,8 @@ func Interpret(t *testing.T, src string, opts consteval.Options) string {
 	t.Helper()
 	tree, err := parser.Parse(src, token.Latest)
 	tree = treetest.Keep(t, tree, err)
-	v, ok := consteval.NewInterpreter(src, names.Resolve(tree, src), opts).Run(tree)
+	e := consteval.New(src, names.Resolve(tree, src), opts)
+	v, ok := e.Run(tree)
 	if !ok {
 		return NoReturn
 	}

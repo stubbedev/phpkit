@@ -28,7 +28,7 @@ func Constant(v token.Version, name string) (consteval.Value, bool) {
 }
 
 func constantValues(tree *ast.File, src string, resolved *names.Table) map[string]consteval.Value {
-	in := consteval.NewInterpreter(src, resolved, consteval.Options{})
+	in := consteval.New(src, resolved, consteval.Options{File: consteval.UnknownValue()})
 	values := map[string]consteval.Value{}
 	for s := range tree.Program().TopLevel() {
 		decl, ok := ast.As[ast.Const](s)

@@ -88,9 +88,9 @@ func placeholder(seg string) bool {
 	upper := false
 	for i := range len(seg) {
 		switch c := seg[i]; {
-		case c >= token.CharLowerA && c <= token.CharLowerZ:
+		case token.IsLowerASCII(c):
 			return false
-		case c >= token.CharUpperA && c <= token.CharUpperZ:
+		case token.IsUpperASCII(c):
 			upper = true
 		}
 	}

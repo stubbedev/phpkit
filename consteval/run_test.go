@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/constevaltest"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -36,9 +37,9 @@ func testHost() consteval.Host {
 
 func TestRun(t *testing.T) {
 	opts := consteval.Options{
-		File:      runFile,
+		File:      consteval.StringValue(runFile),
 		Functions: consteval.Builtins(testHost()),
-		Constant:  func(name string) (consteval.Value, bool) { return builtins.Constant(token.Latest, name) },
+		Constant:  func(r names.Resolved) (consteval.Value, bool) { return builtins.Constant(token.Latest, r.Effective()) },
 	}
 	for _, c := range casefile.Fixed(t, runCases, 3) {
 		prelude, expr, want := c[0], c[1], c[2]

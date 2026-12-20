@@ -117,12 +117,15 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 
 func newFile(name, src string, tree *ast.File) *File {
 	table := names.Resolve(tree, src)
-	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table)}
+	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table, consteval.Symbolic())}
 }
 
 func (f *File) Close() error { return f.Tree.Close() }
 
-func (f *File) Eval(x ast.Expr) (consteval.Value, bool) { return f.eval.Eval(x) }
+func (f *File) Eval(x ast.Expr) (consteval.Value, bool) {
+	v := f.eval.Eval(x)
+	return v, v.Known()
+}
 
 func (f *File) Returned() (ast.Array, error) {
 	for _, s := range f.Tree.Program().Stmts().All() {
@@ -172,7 +175,7 @@ func (f *File) BoolItem(a ast.Array, key string) (bool, bool) {
 	if !ok {
 		return false, false
 	}
-	v, ok := f.eval.Eval(x)
+	v, ok := f.Eval(x)
 	if !ok {
 		return false, false
 	}
@@ -180,7 +183,7 @@ func (f *File) BoolItem(a ast.Array, key string) (bool, bool) {
 }
 
 func (f *File) Literal(x ast.Expr) (string, bool) {
-	v, ok := f.eval.Eval(x)
+	v, ok := f.Eval(x)
 	if !ok {
 		return token.TextNone, false
 	}
@@ -188,7 +191,7 @@ func (f *File) Literal(x ast.Expr) (string, bool) {
 }
 
 func (f *File) Text(x ast.Expr) (string, bool) {
-	if v, ok := f.eval.Eval(x); ok {
+	if v, ok := f.Eval(x); ok {
 		return v.Text()
 	}
 	call, ok := ast.As[ast.Call](x)

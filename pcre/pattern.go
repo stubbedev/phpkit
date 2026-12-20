@@ -362,7 +362,7 @@ func allDigits(s string) bool {
 		return false
 	}
 	for i := range len(s) {
-		if !isDigit(s[i]) {
+		if !token.IsDigit(s[i]) {
 			return false
 		}
 	}

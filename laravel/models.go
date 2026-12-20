@@ -88,7 +88,8 @@ type Model struct {
 }
 
 func ModelOf(f *phpfile.File, decl symbols.ClassDecl) (Model, bool) {
-	r := modelReader{f: f, in: consteval.NewInterpreter(f.Src, f.Names, consteval.Options{File: f.Name})}
+	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(f.Name)})
+	r := modelReader{f: f, in: &in}
 	var m Model
 	found := false
 	for _, member := range decl.Members.All() {
@@ -115,7 +116,7 @@ func mergedCasts(property, method map[string]string) map[string]string {
 
 type modelReader struct {
 	f           *phpfile.File
-	in          *consteval.Interpreter
+	in          *consteval.Evaluator
 	castsMethod map[string]string
 }
 

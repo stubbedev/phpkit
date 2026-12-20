@@ -70,7 +70,7 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 		}
 		r.tree = tree
 		r.names = names.Resolve(tree, src)
-		r.eval = consteval.New(src, r.names)
+		r.eval = consteval.New(src, r.names, consteval.Symbolic())
 		for s := range tree.Program().TopLevel() {
 			r.stmt(s)
 		}
@@ -347,9 +347,9 @@ func (r *reader) attributes(groups ast.Nodes[ast.AttributeGroup], name string) i
 func (r *reader) args(a ast.Attribute, positional []string) map[string]consteval.Value {
 	out := map[string]consteval.Value{}
 	for i, arg := range a.Args().Args().All() {
-		v, ok := r.eval.Eval(arg.Value())
+		v := r.eval.Eval(arg.Value())
 		switch {
-		case !ok:
+		case !v.Known():
 		case !arg.Name().IsNil():
 			out[r.text(arg.Name())] = v
 		case i < len(positional):

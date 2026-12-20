@@ -7,19 +7,20 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-func dirnameCall(args []Value) (Value, bool) {
-	switch len(args) {
-	case 1:
-		return dirname(args[0], minDirnameLevels)
-	case 2:
-		levels, ok := args[1].Int()
-		if !ok || levels < minDirnameLevels {
-			return Value{}, false
+var dirnameBuiltin = Strict(1, 2, func(args []Value) Value {
+	levels := int64(minDirnameLevels)
+	if len(args) > 1 {
+		n, ok := args[1].Int()
+		if !ok || n < minDirnameLevels {
+			return UnknownValue()
 		}
-		return dirname(args[0], levels)
+		levels = n
 	}
-	return Value{}, false
-}
+	if v, ok := dirname(args[0], levels); ok {
+		return v
+	}
+	return UnknownValue()
+})
 
 func dirname(v Value, levels int64) (Value, bool) {
 	for range levels {

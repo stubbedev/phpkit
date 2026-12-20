@@ -110,7 +110,7 @@ func Build(tree *ast.File, src string, table *names.Table) *Table {
 	b := builders.Get().(*builder)
 	defer b.release()
 	b.src, b.names = src, table
-	b.top, b.local = consteval.New(src, table), consteval.New(src, table)
+	b.top, b.local = consteval.New(src, table, consteval.Symbolic()), consteval.New(src, table, consteval.Symbolic())
 	b.walk(tree.Program())
 	l := b.t.layout(b.text)
 	return l.table(l.pack(b.t.sections(), b.text), tree.Version, tree.Mode)
@@ -147,13 +147,13 @@ func (b *builder) visitTop(n ast.Node) bool {
 }
 
 func (b *builder) functionScope(n ast.Node) {
-	b.local, b.scope, b.unresolved = consteval.New(b.src, b.names), &b.local, false
+	b.local, b.scope, b.unresolved = consteval.New(b.src, b.names, consteval.Symbolic()), &b.local, false
 	start := b.t.mark(len(b.guards))
 	ast.Walk(n, b.enter)
 	if body, ok := functionBody(n); ok && b.unresolved {
 		b.guards = b.guards[:min(len(b.guards), start.guards)]
 		b.t.rollback(start)
-		b.local = consteval.New(b.src, b.names)
+		b.local = consteval.New(b.src, b.names, consteval.Symbolic())
 		ast.Walk(n, func(c ast.Node) bool { return c.ID() != body.ID() && b.enter(c) })
 		for _, st := range body.Stmts().All() {
 			ast.Walk(st, b.enter)
@@ -548,8 +548,8 @@ func (b *builder) call(c ast.Call) {
 }
 
 func (b *builder) nameArg(c ast.Call, i int) (string, bool) {
-	v, ok := b.scope.Eval(c.Args().Args().At(i).Value())
-	if !ok {
+	v := b.scope.Eval(c.Args().Args().At(i).Value())
+	if !v.Known() {
 		return token.TextNone, false
 	}
 	s, ok := v.Text()
@@ -592,7 +592,7 @@ func (b *builder) classAlias(c ast.Call) {
 
 func (b *builder) include(inc ast.Include) {
 	r := includeRecord{kind: inc.Token(), span: inc.Span()}
-	if v, ok := b.scope.Eval(inc.Operand()); ok {
+	if v := b.scope.Eval(inc.Operand()); v.Known() {
 		var p string
 		r.base, p = includePath(v)
 		r.path = b.internString(p)
@@ -602,8 +602,8 @@ func (b *builder) include(inc ast.Include) {
 }
 
 func (b *builder) valueParts(e ast.Expr) list {
-	v, ok := b.scope.Eval(e)
-	if !ok {
+	v := b.scope.Eval(e)
+	if !v.Known() {
 		return list{}
 	}
 	return b.parts(v)

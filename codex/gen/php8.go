@@ -88,7 +88,7 @@ func readPHP8Blocks(src string) ([]php8Block, error) {
 	var blocks []php8Block
 	var bad error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
-		eval := consteval.New(src, names.Resolve(tree, src))
+		eval := consteval.New(src, names.Resolve(tree, src), consteval.Symbolic())
 		var visit func(root ast.Node, since token.Version)
 		visit = func(root ast.Node, since token.Version) {
 			ast.Walk(root, func(n ast.Node) bool {
@@ -129,9 +129,8 @@ func versionCondition(eval *consteval.Evaluator, cond ast.If) (token.Version, er
 	if !ok || b.Op() != token.IsGreaterOrEqual || cond.ElseIfs().Len() > 0 || !cond.Else().IsNil() {
 		return 0, errPHP8Cond
 	}
-	id, ok := eval.Eval(b.Right())
-	n, isInt := id.Int()
-	if !ok || !isInt {
+	n, isInt := eval.Eval(b.Right()).Int()
+	if !isInt {
 		return 0, errPHP8Cond
 	}
 	return token.ParseVersion(fmt.Sprintf(versionIDText, n/versionIDMajor, n/versionIDMinor%versionIDMinor))
@@ -148,8 +147,8 @@ func mapEntries(eval *consteval.Evaluator, value ast.Expr) ([]consteval.Item, bo
 	if _, ok := ast.As[ast.Array](value); !ok {
 		return nil, false
 	}
-	v, ok := eval.Eval(value)
-	return v.Items(), ok
+	v := eval.Eval(value)
+	return v.Items(), v.Known()
 }
 
 type php8Docs map[string]*callable

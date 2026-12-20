@@ -8,7 +8,7 @@ import (
 )
 
 func identical(left, right Value) (bool, bool) {
-	if left.kind == Unknown || right.kind == Unknown {
+	if !left.determinate() || !right.determinate() {
 		return false, false
 	}
 	if left.kind != right.kind {
@@ -44,7 +44,7 @@ func identicalArrays(left, right Value) (bool, bool) {
 }
 
 func looseEqual(left, right Value) (bool, bool) {
-	if left.kind == Unknown || right.kind == Unknown {
+	if !left.determinate() || !right.determinate() {
 		return false, false
 	}
 	switch leftArray, rightArray := left.kind == Array, right.kind == Array; {

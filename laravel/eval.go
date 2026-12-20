@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -58,9 +59,9 @@ func (e Environment) Options(file string) consteval.Options {
 	functions := consteval.Builtins(e.Host)
 	maps.Copy(functions, e.helpers())
 	return consteval.Options{
-		File:      file,
+		File:      consteval.StringValue(file),
 		Functions: functions,
-		Constant:  func(name string) (consteval.Value, bool) { return builtins.Constant(e.Version, name) },
+		Constant:  func(r names.Resolved) (consteval.Value, bool) { return builtins.Constant(e.Version, r.Effective()) },
 	}
 }
 
@@ -190,7 +191,7 @@ func slug(args []consteval.Value) consteval.Value {
 	title = token.ToLowerASCII(title)
 	kept := make([]byte, 0, len(title))
 	for i := range len(title) {
-		if c := title[i]; isSep(c) || isSpace(c) || token.IsLowerASCII(c) || token.IsUpperASCII(c) || token.IsDigit(c) {
+		if c := title[i]; isSep(c) || isSpace(c) || token.IsLetterASCII(c) || token.IsDigit(c) {
 			kept = append(kept, c)
 		}
 	}

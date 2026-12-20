@@ -242,15 +242,13 @@ func number(s string) (int, bool) {
 	}
 	n := 0
 	for i := range len(s) {
-		if !isDigit(s[i]) {
+		if !token.IsDigit(s[i]) {
 			return 0, false
 		}
 		n = n*10 + int(s[i]-token.CharDigitZero)
 	}
 	return n, true
 }
-
-func isDigit(c byte) bool { return c >= token.CharDigitZero && c <= token.CharDigitNine }
 
 func (p *parser) atom() ([]int, error) {
 	switch c := p.peek(); c {
@@ -332,7 +330,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 	case !inClass && c == escapeMatchReset:
 		return []int{p.add(node{kind: kindToken, token: tokenMatchReset})}, nil
 	case !inClass && c >= token.CharDigitOne && c <= token.CharDigitNine:
-		for !p.done() && isDigit(p.peek()) {
+		for !p.done() && token.IsDigit(p.peek()) {
 			p.at++
 		}
 		return []int{p.add(node{kind: kindToken, token: tokenBackreference})}, nil
@@ -353,7 +351,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 			if open == token.CharMinus {
 				p.at++
 			}
-			for !p.done() && isDigit(p.peek()) {
+			for !p.done() && token.IsDigit(p.peek()) {
 				p.at++
 			}
 		}
@@ -395,7 +393,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 }
 
 func isHex(c byte) bool {
-	return isDigit(c) || c >= token.CharLowerA && c <= token.CharLowerF || c >= token.CharUpperA && c <= token.CharUpperF
+	return token.IsDigit(c) || c >= token.CharLowerA && c <= token.CharLowerF || c >= token.CharUpperA && c <= token.CharUpperF
 }
 
 func closing(open byte) byte {
@@ -580,7 +578,7 @@ func split(pattern string) (body, modifiers string, err error) {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
 	open := pattern[0]
-	if isDigit(open) || open == token.CharBackslash || isAlpha(open) || open == token.CharSpace {
+	if token.IsDigit(open) || open == token.CharBackslash || token.IsLetterASCII(open) || open == token.CharSpace {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
 	end := strings.LastIndexByte(pattern, closing(open))
@@ -588,8 +586,4 @@ func split(pattern string) (body, modifiers string, err error) {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
 	return pattern[1:end], pattern[end+1:], nil
-}
-
-func isAlpha(c byte) bool {
-	return c >= token.CharLowerA && c <= token.CharLowerZ || c >= token.CharUpperA && c <= token.CharUpperZ
 }

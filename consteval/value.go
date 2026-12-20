@@ -90,6 +90,14 @@ func (v Value) Known() bool {
 	return true
 }
 
+func (v Value) determinate() bool {
+	switch v.kind {
+	case Unknown, Path, ThisFile, Composite:
+		return false
+	}
+	return true
+}
+
 func (v Value) Lookup(key string) (Value, bool) { return v.item(arrayKey(StringValue(key))) }
 
 type itemKey struct {

@@ -83,8 +83,7 @@ type tok struct {
 }
 
 func isIdentStart(c byte) bool {
-	return c >= token.CharLowerA && c <= token.CharLowerZ || c >= token.CharUpperA && c <= token.CharUpperZ ||
-		c == token.CharUnderscore || c == token.CharBackslash || c >= utf8Start
+	return token.IsLetterASCII(c) || c == token.CharUnderscore || c == token.CharBackslash || c >= utf8Start
 }
 
 func isIdentPart(c byte) bool { return isIdentStart(c) || token.IsDigit(c) }

@@ -131,7 +131,7 @@ func digitRun(s string, least, most int) bool {
 		return false
 	}
 	for i := range len(s) {
-		if !isDigit(s[i]) {
+		if !token.IsDigit(s[i]) {
 			return false
 		}
 	}
@@ -154,7 +154,7 @@ func durationParts(s, units string, required bool) bool {
 	next := 0
 	for s != token.TextNone {
 		end := 0
-		for end < len(s) && isDigit(s[end]) {
+		for end < len(s) && token.IsDigit(s[end]) {
 			end++
 		}
 		if end == 0 || end > dateNumberDigits || end == len(s) {

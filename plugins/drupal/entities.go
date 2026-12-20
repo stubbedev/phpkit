@@ -250,6 +250,5 @@ func isWordByte(c byte) bool {
 }
 
 func isIdentByte(c byte) bool {
-	return c == token.CharUnderscore || c >= token.CharLowerA && c <= token.CharLowerZ ||
-		c >= token.CharUpperA && c <= token.CharUpperZ || c >= token.CharDigitZero && c <= token.CharDigitNine
+	return c == token.CharUnderscore || token.IsLetterASCII(c) || token.IsDigit(c)
 }

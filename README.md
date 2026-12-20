@@ -293,19 +293,25 @@ if driver, ok := value.Lookup("default"); ok {
 }
 ```
 
-An `Interpreter` runs a file's top-level assignments and evaluates its return
-the way PHP does: arithmetic, comparisons, casts, ternaries, `match`,
-interpolation, spreads and the functions and constants `Options` supplies.
-Whatever depends on code it cannot run comes back as an `Unknown` value, and an
-array that may hold entries it cannot list reports `Complete() == false`:
+`Returned` evaluates symbolically: `__DIR__`, `__FILE__` and constants it does
+not know stay references (`Path`, `Composite`) for the caller to resolve.
+`New` takes `Options` that say what the file and its constants are, and `Run`
+runs a file's top-level assignments and evaluates its return the way PHP does:
+arithmetic, comparisons, casts, ternaries, `match`, interpolation, spreads and
+the functions and constants `Options` supplies. Whatever depends on code it
+cannot run comes back as an `Unknown` value, and an array that may hold entries
+it cannot list reports `Complete() == false`:
 
 ```go
 opts := consteval.Options{
-	File:      path,
+	File:      consteval.StringValue(path),
 	Functions: consteval.Builtins(consteval.OSHost()),
-	Constant:  func(name string) (consteval.Value, bool) { return builtins.Constant(token.PHP84, name) },
+	Constant: func(r names.Resolved) (consteval.Value, bool) {
+		return builtins.Constant(token.PHP84, r.Effective())
+	},
 }
-value, returned := consteval.NewInterpreter(src, resolved, opts).Run(tree)
+e := consteval.New(src, resolved, opts)
+value, returned := e.Run(tree)
 ```
 
 `laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the

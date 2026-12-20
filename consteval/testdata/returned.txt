@@ -37,7 +37,9 @@
 `return 0x1F;` `31`
 `return 1_000;` `1000`
 `return 017;` `15`
-`return 0x1F + 1;` unknown
+`return 0x1F + 1;` `32`
+`return __DIR__ === '/a' ? 'x' : 'y';` unknown
+`return ABSPATH == '' ? 1 : 2;` unknown
 `return true;` `true`
 `return \FALSE;` `false`
 `return null;` `null`

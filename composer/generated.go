@@ -267,7 +267,7 @@ func (g generated) authoritative() (bool, error) {
 	}
 	found := false
 	err = g.evaluate(realGenerated, src, func(tree *ast.File, table *names.Table) error {
-		e := consteval.New(src, table)
+		e := consteval.New(src, table, consteval.Symbolic())
 		ast.Walk(tree.Program(), func(n ast.Node) bool {
 			call, ok := ast.As[ast.MethodCall](n)
 			if !ok || call.Args().Args().Len() == 0 {
@@ -277,8 +277,7 @@ func (g generated) authoritative() (bool, error) {
 			if !ok || !strings.EqualFold(name.Span().Text(src), authoritativeMethod) {
 				return true
 			}
-			v, _ := e.Eval(call.Args().Args().At(0).Value())
-			on, _ := v.Bool()
+			on, _ := e.Eval(call.Args().Args().At(0).Value()).Bool()
 			found = found || on
 			return true
 		})

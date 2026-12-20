@@ -738,6 +738,8 @@ func IsUpperASCII(c byte) bool { return CharUpperA <= c && c <= CharUpperZ }
 
 func IsLowerASCII(c byte) bool { return CharLowerA <= c && c <= CharLowerZ }
 
+func IsLetterASCII(c byte) bool { return IsUpperASCII(c) || IsLowerASCII(c) }
+
 func LowerASCII(c byte) byte {
 	if IsUpperASCII(c) {
 		return c + CharLowerA - CharUpperA

@@ -21,8 +21,8 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	if !hasKey && !loop.Key().IsNil() {
 		return nil, false
 	}
-	subject, ok := e.Eval(loop.Subject())
-	if !ok || subject.Kind() != Array {
+	subject := e.Eval(loop.Subject())
+	if !subject.Known() || subject.Kind() != Array {
 		return nil, false
 	}
 	valueName := ast.VariableName(e.src, value)
@@ -34,12 +34,9 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	for _, item := range subject.Items() {
 		it := *e
 		it.vars = maps.Clone(e.vars)
-		if it.vars == nil {
-			it.vars = map[string]Value{}
-		}
-		it.vars[valueName] = item.Value
+		it.set(valueName, item.Value)
 		if hasKey {
-			it.vars[keyName] = item.Key
+			it.set(keyName, item.Key)
 		}
 		it.forgetWrites(loop.Body().Node())
 		if _, kept := it.vars[valueName]; !kept {
@@ -73,7 +70,7 @@ func (e *Evaluator) breaksScope(body ast.Node) bool {
 }
 
 func (e *Evaluator) forgetWrites(body ast.Node) {
-	if len(e.vars) == 0 {
+	if e.tracksNothing() {
 		return
 	}
 	ast.Walk(body, func(n ast.Node) bool {
@@ -109,12 +106,12 @@ func (e *Evaluator) forgetWrites(body ast.Node) {
 			c := ast.Narrow[ast.Call](n)
 			switch {
 			case e.writesScope(c):
-				clear(e.vars)
+				e.taint()
 			case !e.readsOnly(c):
 				e.forgetArgs(c.Args())
 			}
 		}
-		return len(e.vars) > 0
+		return !e.tracksNothing()
 	})
 }
 
@@ -129,7 +126,7 @@ func (e *Evaluator) readsOnly(c ast.Call) bool {
 	if !ok {
 		return false
 	}
-	_, pure := functions[string(key)]
+	_, pure := e.opts.Functions[string(key)]
 	return pure || readOnlyCalls[string(key)]
 }
 

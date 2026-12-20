@@ -91,7 +91,7 @@ func Builtins(h Host) Functions {
 		arrayFilterName:   Strict(1, 1, arrayFilter),
 		arrayMergeName:    Strict(0, math.MaxInt, arrayMerge),
 		parseURLName:      Strict(1, 2, parseURL),
-		token.TextDirname: Strict(1, 2, dirnameFunction),
+		token.TextDirname: dirnameBuiltin,
 		strtolowerName:    stringFunction(token.ToLowerASCII),
 		strtoupperName:    stringFunction(token.ToUpperASCII),
 		realpathName: Strict(1, 1, func(args []Value) Value {
@@ -218,14 +218,6 @@ func arrayMerge(args []Value) Value {
 		b.merge(arg)
 	}
 	return b.value()
-}
-
-func dirnameFunction(args []Value) Value {
-	v, ok := dirnameCall(args)
-	if !ok {
-		return UnknownValue()
-	}
-	return v
 }
 
 type urlComponent struct {

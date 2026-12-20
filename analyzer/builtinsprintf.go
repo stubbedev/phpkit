@@ -28,7 +28,6 @@ const (
 	printfExpUpper      = 'E'
 	printfSpecifiers    = "bcdeEfFgGhHosuxX"
 	printfSigns         = "+-"
-	printfWhitespace    = " \t\n\r\v\f"
 	printfTrue          = "1"
 	printfZero          = string(rune(token.CharDigitZero))
 	printfScalarsLimit  = 256
@@ -122,7 +121,7 @@ func (p *placeholder) flags(format string, i int) int {
 
 func digits(s string, i int) (int, int) {
 	end := i
-	for end < len(s) && s[end] >= token.CharDigitZero && s[end] <= token.CharDigitNine {
+	for end < len(s) && token.IsDigit(s[end]) {
 		end++
 	}
 	n, _ := strconv.Atoi(s[i:end])
@@ -167,12 +166,12 @@ func scalarOf(atom types.Type) (scalar, bool) {
 }
 
 func leadingInt(text string) int64 {
-	text = strings.TrimLeft(text, printfWhitespace)
+	text = strings.TrimLeft(text, token.TextSpaces)
 	end := 0
 	if end < len(text) && strings.ContainsRune(printfSigns, rune(text[end])) {
 		end++
 	}
-	for end < len(text) && text[end] >= token.CharDigitZero && text[end] <= token.CharDigitNine {
+	for end < len(text) && token.IsDigit(text[end]) {
 		end++
 	}
 	n, _ := strconv.ParseInt(text[:end], decimalBase, 64)

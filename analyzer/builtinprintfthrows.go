@@ -72,7 +72,7 @@ func (s *printfScan) placeholders() bool {
 func (s *printfScan) placeholder() bool {
 	pending := len(s.uses)
 	argument, explicit := 0, false
-	if s.at >= len(s.format) || !asciiLetter(s.format[s.at]) {
+	if s.at >= len(s.format) || !token.IsLetterASCII(s.format[s.at]) {
 		var ok bool
 		if argument, explicit, ok = s.argument(); !ok || !s.flags() || !s.bound(printfWidthUse) {
 			return false
@@ -138,7 +138,7 @@ func (s *printfScan) bound(kind printfUseKind) bool {
 			argument = s.following()
 		}
 		s.uses = append(s.uses, printfUse{index: argument, kind: kind})
-	case s.at < len(s.format) && isDigit(s.format[s.at]):
+	case s.at < len(s.format) && token.IsDigit(s.format[s.at]):
 		return s.number() < printfIntMax
 	}
 	return true
@@ -146,7 +146,7 @@ func (s *printfScan) bound(kind printfUseKind) bool {
 
 func (s *printfScan) argument() (int, bool, bool) {
 	end := s.at
-	for end < len(s.format) && isDigit(s.format[end]) {
+	for end < len(s.format) && token.IsDigit(s.format[end]) {
 		end++
 	}
 	if end >= len(s.format) || s.format[end] != token.CharDollar {
@@ -159,7 +159,7 @@ func (s *printfScan) argument() (int, bool, bool) {
 
 func (s *printfScan) number() int64 {
 	start := s.at
-	for s.at < len(s.format) && isDigit(s.format[s.at]) {
+	for s.at < len(s.format) && token.IsDigit(s.format[s.at]) {
 		s.at++
 	}
 	digits := strings.TrimLeft(s.format[start:s.at], printfZero)
@@ -169,12 +169,6 @@ func (s *printfScan) number() int64 {
 	n, _ := strconv.ParseInt(digits, decimalBase, 64)
 	return n
 }
-
-func asciiLetter(c byte) bool {
-	return c >= token.CharLowerA && c <= token.CharLowerZ || c >= token.CharUpperA && c <= token.CharUpperZ
-}
-
-func isDigit(c byte) bool { return c >= token.CharDigitZero && c <= token.CharDigitNine }
 
 func printfThrows(formatAt int) builtinThrow {
 	return func(c thrownCall) types.Type {
