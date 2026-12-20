@@ -139,6 +139,11 @@ func ClassOf(e ast.Expr, src Source) (ClassRef, bool) {
 	return ClassRef{}, false
 }
 
+func SelfNamed(e ast.Expr, src Source) (types.Late, bool) {
+	r, ok := ClassOf(e, src)
+	return r.Late, ok && src.In.Self != token.TextNone && strings.EqualFold(r.Name, src.In.Self)
+}
+
 func ClassNamed(name ast.Name, src Source) (ClassRef, bool) {
 	if r, ok := src.Names.Lookup(name.ID()); ok {
 		return ClassRef{Name: r.Name}, true

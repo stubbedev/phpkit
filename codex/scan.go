@@ -387,8 +387,7 @@ func (s *scanner) ownCall(call ast.MethodCall) (string, bool) {
 }
 
 func (s *scanner) ownStaticCall(call ast.StaticCall) (string, bool) {
-	class := call.Class().Span().Text(s.src)
-	if !strings.EqualFold(class, token.TextSelf) && !strings.EqualFold(class, token.TextStatic) {
+	if _, self := SelfNamed(call.Class(), s.source()); !self {
 		return token.TextNone, false
 	}
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())

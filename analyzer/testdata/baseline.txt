@@ -51,7 +51,7 @@
 1 invalid-argument "callables.php" "argument $callback of App\\Callables\\variadic expects callable(int ...): void, pure-closure(int $first, int $second): null given"
 1 possibly-invalid-argument "callables.php" "argument #1 of callable(T): void expects T, int given"
 1 null-method-call "calledmethods.php" "method send() called on null"
-6 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
+8 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 2 possibly-null-method-call "calledtraits.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, list{0: 1, 1: 1.5, 2: true, 3: null} given"
 3 dead-catch "combinethrows.php" "ValueError is caught, but the try block never throws it"

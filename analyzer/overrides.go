@@ -55,18 +55,18 @@ type assignment struct {
 type bodyScan struct {
 	class     *classScan
 	at        int
-	src       string
+	src       codex.Source
 	contained []ast.NodeID
 }
 
-func scanClass(members ast.Nodes[ast.Member], src string) *classScan {
+func scanClass(members ast.Nodes[ast.Member], src codex.Source) *classScan {
 	c := &classScan{}
 	for _, m := range members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
 			continue
 		}
-		c.methods = append(c.methods, scannedMethod{method: method, name: method.Name().Span().Text(src), rank: unranked})
+		c.methods = append(c.methods, scannedMethod{method: method, name: method.Name().Span().Text(src.Text), rank: unranked})
 		b := bodyScan{class: c, at: len(c.methods) - 1, src: src}
 		b.walk(method.Body().Node(), false)
 	}
@@ -121,7 +121,7 @@ func (b *bodyScan) enter(n ast.Node, closure bool) {
 	e := ast.Narrow[ast.Expr](n)
 	switch n.Kind() {
 	case ast.KindVariable:
-		if isThis(e, b.src) && !slices.Contains(b.contained, n.ID()) {
+		if isThis(e, b.src.Text) && !slices.Contains(b.contained, n.ID()) {
 			b.unknown(closure)
 			b.class.thisEscapes = true
 		}
@@ -146,14 +146,14 @@ func (b *bodyScan) enter(n ast.Node, closure bool) {
 		b.staticCall(ast.Narrow[ast.StaticCall](e), closure)
 	case ast.KindCall:
 		for _, arg := range ast.Narrow[ast.Call](e).Args().Args().All() {
-			if !arg.Unpack() && isThis(arg.Value(), b.src) {
+			if !arg.Unpack() && isThis(arg.Value(), b.src.Text) {
 				b.contain(arg.Value())
 				b.class.thisEscapes = true
 			}
 		}
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
-		if as.Target().Kind() == ast.KindStaticPropertyFetch && isThis(as.Value(), b.src) {
+		if as.Target().Kind() == ast.KindStaticPropertyFetch && isThis(as.Value(), b.src.Text) {
 			b.contain(as.Value())
 			b.class.thisEscapes = true
 		}
@@ -195,17 +195,17 @@ func (b *bodyScan) unknown(closure bool) {
 }
 
 func (b *bodyScan) contain(e ast.Expr) {
-	if isThis(e, b.src) {
+	if isThis(e, b.src.Text) {
 		b.contained = append(b.contained, e.ID())
 	}
 }
 
 func (b *bodyScan) methodCall(m ast.MethodCall, closure bool) {
-	if !isThis(m.Object(), b.src) {
+	if !isThis(m.Object(), b.src.Text) {
 		return
 	}
 	b.contain(m.Object())
-	name, ok := memberName(m.Name(), b.src)
+	name, ok := memberName(m.Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return
@@ -215,21 +215,20 @@ func (b *bodyScan) methodCall(m ast.MethodCall, closure bool) {
 
 func (b *bodyScan) staticCall(c ast.StaticCall, closure bool) {
 	class := c.Class()
-	text := class.Span().Text(b.src)
+	late, self := codex.SelfNamed(class, b.src)
 	exact := false
 	switch {
-	case isThis(class, b.src):
+	case isThis(class, b.src.Text):
 		b.contain(class)
-	case strings.EqualFold(text, token.TextStatic):
-	case strings.EqualFold(text, token.TextSelf):
-		exact = true
+	case self:
+		exact = late == types.Exact
 	case class.Kind() == ast.KindConstFetch:
 		return
 	default:
 		b.unknown(closure)
 		return
 	}
-	name, ok := memberName(c.Name(), b.src)
+	name, ok := memberName(c.Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return
@@ -266,7 +265,7 @@ func (b *bodyScan) write(target ast.Expr, plain, closure bool) {
 	if target.Kind() != ast.KindPropertyFetch {
 		return
 	}
-	name, ok := memberName(ast.Narrow[ast.PropertyFetch](target).Name(), b.src)
+	name, ok := memberName(ast.Narrow[ast.PropertyFetch](target).Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return
@@ -297,7 +296,7 @@ func (a *Analyzer) classScan() *classScan {
 	}
 	a.walking.scan = &classScan{}
 	if a.walking.class.Decl().Parent() != token.TextNone && a.walking.trait == (codex.Class{}) {
-		c := scanClass(a.walking.members, a.src.Text)
+		c := scanClass(a.walking.members, a.src)
 		c.rankMethods()
 		c.overrides = a.overrideWrites(c)
 		a.walking.scan = c

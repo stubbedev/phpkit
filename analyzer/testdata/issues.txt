@@ -57,6 +57,8 @@ calledmethods.php:38:9 possibly-null-method-call method send() called on App\Cal
 calledmethods.php:84:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:101:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:108:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:147:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:189:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it

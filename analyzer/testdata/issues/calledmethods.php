@@ -135,3 +135,62 @@ trait Closing
         $this->socket = null;
     }
 }
+
+class Dialer
+{
+    private ?Socket $socket = null;
+
+    public function redialed(): void
+    {
+        $this->socket = new Socket();
+        $this->redial();
+        $this->socket->send();
+    }
+
+    protected function redial(): void
+    {
+        Dialer::hangUp();
+    }
+
+    private function hangUp(): void
+    {
+        $this->socket = null;
+    }
+}
+
+class Station
+{
+    public function tune(): void
+    {
+    }
+
+    public function mute(): void
+    {
+    }
+}
+
+final class Radio extends Station
+{
+    private ?Socket $socket = null;
+
+    public function tune(): void
+    {
+        $this->socket = new Socket();
+    }
+
+    public function mute(): void
+    {
+        Radio::silence();
+    }
+
+    public function tuned(): void
+    {
+        $this->tune();
+        $this->socket->send();
+    }
+
+    private function silence(): void
+    {
+        $this->socket = null;
+    }
+}
