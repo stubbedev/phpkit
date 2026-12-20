@@ -1243,6 +1243,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.invalid, at, x.name, object))
 		return types.Type{}
 	}
+	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
+		a.report(named(UnnecessaryNullsafe, at, object.String()))
+	}
 	switch {
 	case nulls > 0 && nullsafe && x.linked:
 		a.shorted = true

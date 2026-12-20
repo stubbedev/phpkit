@@ -83,6 +83,7 @@ precision useless-void-cast 0.000
 precision invalid-no-discard 0.000
 precision trait-unused 0.800
 precision too-wide-return-type 0.000
+precision unnecessary-nullsafe 0.500
 precision all 0.969
 recall variable.undefined 0.600
 recall class.notFound 0.922
@@ -219,4 +220,5 @@ recall callable.inVoidCast 0.000
 recall attribute.target 0.000
 recall trait.unused 0.666
 recall return.unusedType 0.000
+recall nullsafe.neverNull 0.500
 recall all 0.884

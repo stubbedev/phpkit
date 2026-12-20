@@ -80,6 +80,9 @@ nodiscard.php:17:21 invalid-no-discard #[\NoDiscard] cannot be used on App\NoDis
 nodiscard.php:32:5 discarded-result the result of App\NoDiscard\mustUse is discarded, but it is marked #[\NoDiscard]
 nodiscard.php:34:12 useless-void-cast App\NoDiscard\mayDrop allows discarding its result, so the (void) cast is not needed
 nodiscard.php:35:5 discarded-result the result of acquire is discarded, but it is marked #[\NoDiscard]
+nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
+nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
+nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
 operators.php:11:10 invalid-unary-operand unary + on string
 operators.php:12:10 invalid-unary-operand unary - on non-empty-string
 operators.php:16:10 invalid-operand - on 1 and string

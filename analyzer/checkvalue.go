@@ -483,7 +483,12 @@ func (a *Analyzer) throwable(atom types.Type) bool {
 
 var coalesceCodes = codes(NonNullableCoalesce, AbsentCoalescedOffset)
 
+const coalesceSide = " on the left side of ??"
+
 func (a *Analyzer) coalesceChecked(left ast.Expr, t types.Type, s *scope) {
+	if p, ok := ast.As[ast.PropertyFetch](left); ok && p.Nullsafe() {
+		a.report(named(UnnecessaryNullsafe, left.Span(), left.Span().Text(a.src.Text)+coalesceSide))
+	}
 	if !a.reports(coalesceCodes) {
 		return
 	}

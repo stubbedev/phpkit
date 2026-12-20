@@ -136,6 +136,7 @@ const (
 	idAttributeTarget             = "attribute.target"
 	idTraitUnused                 = "trait.unused"
 	idReturnUnusedType            = "return.unusedType"
+	idNullsafeNeverNull           = "nullsafe.neverNull"
 	idMethodResultUnused          = "method.resultUnused"
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 )
@@ -294,6 +295,7 @@ var phpstanIdentifiers = []identifier{
 	{idAttributeTarget, []Code{InvalidNoDiscard}},
 	{idTraitUnused, []Code{TraitUnused}},
 	{idReturnUnusedType, []Code{TooWideReturnType}},
+	{idNullsafeNeverNull, []Code{UnnecessaryNullsafe}},
 }
 
 var identifierCodes = func() map[string]codeSet {
