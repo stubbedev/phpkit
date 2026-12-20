@@ -37,6 +37,7 @@ const (
 	functionArrayPad            = "array_pad"
 	functionArrayValues         = "array_values"
 	functionArrayKeys           = "array_keys"
+	functionArrayFlip           = "array_flip"
 	functionArrayMap            = "array_map"
 	functionCurrent             = "current"
 	functionPos                 = "pos"
@@ -521,6 +522,18 @@ func arrayKeys(c Call) (types.Type, bool) {
 		key = a.listKey
 	}
 	return c.Arena.List(key, sizeOf(a.nonEmpty)), true
+}
+
+func arrayFlip(c Call) (types.Type, bool) {
+	a, ok := c.arrayAt(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	key := a.key
+	if a.list {
+		key = listKey(c.Arena)
+	}
+	return c.Arena.Array(c.keyOf(a.value), key, sizeOf(a.nonEmpty)), true
 }
 
 func minMax(c Call) (types.Type, bool) {

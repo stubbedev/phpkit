@@ -27,6 +27,19 @@
 app.php:5:1 missing-iterable-value-type Inspect\inspect has parameter $list with no value type in iterable type array
 app.php:15:10 possibly-undefined-variable variable $c might not be defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:27 $map => array<TKey, TValue>
+14:16 array_flip($map) => array<TValue, TKey>
+14:5 $byValue = array_flip($map) => array<TValue, TKey>
+14:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>
+15:29 $list => list<int>
+15:18 array_flip($list) => array<int, int<0, max>>
+15:5 $positions = array_flip($list) => array<int, int<0, max>>
+15:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>, $byValue: array<TValue, TKey>
+16:25 $filled => non-empty-array<string, int>
+16:14 array_flip($filled) => non-empty-array<int, string>
+16:5 $names = array_flip($filled) => non-empty-array<int, string>
+16:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>, $byValue: array<TValue, TKey>, $positions: array<int, int<0, max>>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:27 'x' => 'x'
 13:32 $list => list<string>
 13:14 array_search('x', $list) => int<0, max>|false
