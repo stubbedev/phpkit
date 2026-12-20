@@ -38,6 +38,7 @@ arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expec
 arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
+callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, pure-closure(int $value): null given
 callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, pure-closure(int $first, int $second): null given

@@ -1134,6 +1134,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		defer a.dropArguments(args)
 		a.invoked(c.Callee(), args)
+		if a.allOf(callable, pureCallable) {
+			a.pureCallee = c.Expr().ID()
+		}
 		if a.allOf(callable, a.functionName) {
 			return a.calledByName(callable, args, c.Span())
 		}

@@ -193,9 +193,9 @@ func writesProperty(target ast.Expr) bool {
 	return found
 }
 
-func pureCallback(t types.Type) bool {
-	return t.Kind() == types.KindNull || t.Kind() == types.KindCallable && t.Pure()
-}
+func pureCallback(t types.Type) bool { return t.Kind() == types.KindNull || pureCallable(t) }
+
+func pureCallable(t types.Type) bool { return t.Kind() == types.KindCallable && t.Pure() }
 
 func argumentsOf(e ast.Expr) ast.Node {
 	switch e.Kind() {
