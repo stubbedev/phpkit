@@ -2,6 +2,7 @@ package phpref
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -76,6 +77,10 @@ func Versions(t testing.TB) []PHP {
 			continue
 		}
 		version, err := token.ParseVersion(string(out))
+		if errors.Is(err, token.ErrFutureVersion) {
+			t.Logf(msgOutsideRange, command, out, token.PHP74, token.Latest)
+			continue
+		}
 		if err != nil {
 			t.Fatalf(msgCommandFailed, command, err)
 		}
