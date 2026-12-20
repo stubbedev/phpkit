@@ -295,3 +295,47 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	a.expr(e, s)
 	a.silent = outer
 }
+
+var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
+
+func (a *Analyzer) iterated(t types.Type, at ast.Span) {
+	if isUnknown(t) || !a.reports(iteratorCodes) {
+		return
+	}
+	t = a.toCheck(a.expand(t), a.iterableAtom)
+	fits, misses := 0, 0
+	for atom := range t.Atoms() {
+		switch {
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever,
+			atom.Kind() == types.KindObject, atom.Kind() == types.KindObjectShape, atom.Kind() == types.KindNamed && a.unknownClass(atom):
+		case a.iterableAtom(atom):
+			fits++
+		default:
+			misses++
+		}
+	}
+	switch {
+	case misses == 0:
+	case fits == 0:
+		a.report(named(InvalidIterator, at, t.String()))
+	default:
+		a.report(named(PossiblyInvalidIterator, at, t.String()))
+	}
+}
+
+func (a *Analyzer) iterableAtom(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindTemplate:
+		return isUnknown(atom.Bound()) || a.allOf(atom.Bound(), a.iterableAtom)
+	case types.KindConditional:
+		return a.allOf(atom.Then(), a.iterableAtom) && a.allOf(atom.Else(), a.iterableAtom)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.iterableAtom(part) {
+				return true
+			}
+		}
+		return false
+	}
+	return a.iterable(atom)
+}

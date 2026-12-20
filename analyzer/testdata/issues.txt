@@ -40,6 +40,10 @@ corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
+iteration.php:16:14 possibly-invalid-iterator foreach over false|list<string>, which might not be iterable
+iteration.php:18:14 possibly-invalid-iterator foreach over array<string, int>|null, which might not be iterable
+iteration.php:22:14 invalid-iterator foreach over App\Iteration\Plain, which is not iterable
+iteration.php:24:14 invalid-iterator foreach over int, which is not iterable
 keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given

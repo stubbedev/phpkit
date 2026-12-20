@@ -84,6 +84,8 @@ const (
 	EmptyReturn
 	NeverReturnStatement
 	UnknownParamTag
+	InvalidIterator
+	PossiblyInvalidIterator
 	numCodes
 )
 
@@ -159,6 +161,8 @@ const (
 	codeEmptyReturn                            = "empty-return-statement"
 	codeNeverReturnStatement                   = "never-return-statement"
 	codeUnknownParamTag                        = "unknown-param-tag"
+	codeInvalidIterator                        = "invalid-iterator"
+	codePossiblyInvalidIterator                = "possibly-invalid-iterator"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -229,6 +233,8 @@ const (
 	psalmEmptyReturn                            = "InvalidReturnStatement"
 	psalmNeverReturnStatement                   = "NoValue"
 	psalmUnknownParamTag                        = "InvalidDocblock"
+	psalmInvalidIterator                        = "InvalidIterator"
+	psalmPossiblyInvalidIterator                = "PossiblyInvalidIterator"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -298,6 +304,8 @@ const (
 	msgEmptyReturn                   = "%s should return %s, but the return statement is empty"
 	msgNeverReturnStatement          = "%s should never return, but has a return statement"
 	msgUnknownParamTag               = "@param references $%s, which is not a parameter"
+	msgInvalidIterator               = "foreach over %s, which is not iterable"
+	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
 )
 
 type shape uint8
@@ -394,6 +402,8 @@ var codeTable = [MaxCodes]codeInfo{
 	EmptyReturn:                            {codeEmptyReturn, psalmEmptyReturn, 3, shapeNameType, msgEmptyReturn},
 	NeverReturnStatement:                   {codeNeverReturnStatement, psalmNeverReturnStatement, 0, shapeName, msgNeverReturnStatement},
 	UnknownParamTag:                        {codeUnknownParamTag, psalmUnknownParamTag, 2, shapeName, msgUnknownParamTag},
+	InvalidIterator:                        {codeInvalidIterator, psalmInvalidIterator, 3, shapeName, msgInvalidIterator},
+	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeName, msgPossiblyInvalidIterator},
 }
 
 const (

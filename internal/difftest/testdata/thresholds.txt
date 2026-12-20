@@ -60,6 +60,8 @@ precision void-return-value 0.888
 precision empty-return-statement 0.750
 precision never-return-statement 0.000
 precision unknown-param-tag 0.941
+precision invalid-iterator 0.000
+precision possibly-invalid-iterator 0.875
 precision all 0.963
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -165,4 +167,5 @@ recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.000
+recall foreach.nonIterable 0.875
 recall all 0.867

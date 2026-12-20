@@ -24,7 +24,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindFor:
 		a.exprs(ast.Narrow[ast.For](st).Init(), s)
 	case ast.KindForeach:
-		e.key, e.value = a.iterate(a.expr(ast.Narrow[ast.Foreach](st).Subject(), s))
+		subject := ast.Narrow[ast.Foreach](st).Subject()
+		t := a.expr(subject, s)
+		a.iterated(t, subject.Span())
+		e.key, e.value = a.iterate(t)
 	}
 	a.exits = append(a.exits, e)
 	head := a.clone(s)

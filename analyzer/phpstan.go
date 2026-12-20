@@ -107,6 +107,7 @@ const (
 	idGreaterAlwaysFalse          = "greater.alwaysFalse"
 	idGreaterOrEqualAlwaysTrue    = "greaterOrEqual.alwaysTrue"
 	idGreaterOrEqualAlwaysFalse   = "greaterOrEqual.alwaysFalse"
+	idForeachNonIterable          = "foreach.nonIterable"
 )
 
 type identifier struct {
@@ -232,6 +233,7 @@ var phpstanIdentifiers = []identifier{
 	{idGreaterAlwaysFalse, []Code{ImpossibleCondition}},
 	{idGreaterOrEqualAlwaysTrue, []Code{RedundantCondition}},
 	{idGreaterOrEqualAlwaysFalse, []Code{ImpossibleCondition}},
+	{idForeachNonIterable, []Code{InvalidIterator, PossiblyInvalidIterator}},
 }
 
 var identifierCodes = func() map[string]codeSet {
