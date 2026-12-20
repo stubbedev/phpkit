@@ -191,3 +191,9 @@ function subclassed(string $class, object $object, string $other): void
         $countable = $object;
     }
 }
+
+/** @param 'a_b'|'c_d'|'e_f'|'g_h' $name */
+function replacedNames(string $name): void
+{
+    $replaced = str_replace('_', '-', $name);
+}

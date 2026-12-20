@@ -497,6 +497,12 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 191:9 scope $class: string, $object: Countable, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
 190:43 scope $class: string, $object: Countable, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
 190:5 scope $class: string, $object: object, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
+198:29 '_' => '_'
+198:34 '-' => '-'
+198:39 $name => 'a_b'|'c_d'|'e_f'|'g_h'
+198:17 str_replace('_', '-', $name) => string
+198:5 $replaced = str_replace('_', '-', $name) => string
+198:5 scope $name: 'a_b'|'c_d'|'e_f'|'g_h'
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

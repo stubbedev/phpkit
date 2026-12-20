@@ -233,18 +233,18 @@ func replaced(c Call, subjectArg int) (types.Type, bool) {
 	if isUnknown(subject) {
 		return ar.Benevolent(c.Returns), true
 	}
-	var buf [4]types.Type
-	parts := buf[:0]
-	for i := range subject.NumAtoms() {
-		switch atom := subject.Atom(i); {
+	var parts []types.Type
+	text := false
+	for atom := range subject.Atoms() {
+		switch {
 		case isArray(atom):
 			parts = append(parts, ar.Array(replacedKey(ar, atom), ar.String(0), types.MaybeEmpty))
 		case atom.Kind() != types.KindNull:
-			parts = append(parts, ar.String(0))
+			text = true
 		}
-		if len(parts) == len(buf)-1 {
-			return types.Type{}, false
-		}
+	}
+	if text {
+		parts = append(parts, ar.String(0))
 	}
 	for i := range c.Returns.NumAtoms() {
 		if atom := c.Returns.Atom(i); atom.Kind() == types.KindNull {
