@@ -87,6 +87,11 @@ exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never 
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+indexedpaths.php:37:17 invalid-array-access offset int read on false|list<string>
+indexedpaths.php:38:16 invalid-array-access offset int read on false|list<string>
+indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type string|Closure
+indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type string|Closure
+indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
 invocation.php:23:5 possibly-invalid-function-call invoking Closure|null, which might not be callable

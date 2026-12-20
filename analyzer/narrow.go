@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -160,7 +161,7 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, s *scope) {
 	a.quiet++
 	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
 	a.quiet--
-	if isUnknown(container) || a.allOf(container, isArray) || !a.anyOf(container, mayBeArray) {
+	if !literalKey(key) || isUnknown(container) || a.allOf(container, isArray) || !a.anyOf(container, mayBeArray) {
 		return
 	}
 	a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
@@ -275,7 +276,7 @@ func pathable(e ast.Expr) bool {
 		inner = p.Object()
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
-		if d.Dim().Kind() != ast.KindLiteral {
+		if d.Dim().Kind() != ast.KindLiteral && d.Dim().Kind() != ast.KindVariable {
 			return false
 		}
 		inner = d.Array()
@@ -657,10 +658,17 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.narrow(b.Left(), short, truthy)
 	both := a.clone(s)
 	a.narrow(b.Left(), both, !truthy)
+	failed := a.clone(both)
 	a.quiet++
 	a.expr(b.Right(), both)
 	a.quiet--
 	a.narrow(b.Right(), both, truthy)
+	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
+		before, ok := failed.get(v.name)
+		_, known := s.get(v.name)
+		return v.path && !known && ok && before == v
+	})
+	a.release(failed)
 	a.absorb(short, both)
 	a.release(both)
 	a.replace(s, short)

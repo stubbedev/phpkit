@@ -880,13 +880,13 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	array := a.expr(d.Array(), s)
 	key := a.expr(d.Dim(), s)
+	a.arrayKey(array, key, d.Dim())
 	if path, ok := a.pathOf(d.Expr()); ok {
 		if i := s.find(path); i >= 0 {
 			return s.vars[i].typ
 		}
 	}
 	a.offsetRead(d, array, key)
-	a.arrayKey(array, key, d.Dim())
 	if array.IsNil() {
 		return types.Type{}
 	}

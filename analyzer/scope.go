@@ -13,6 +13,8 @@ const (
 	bufferKey     = "\\ob_get_level\\"
 	pathSeparator = token.TextObjectOperator
 	dimOpen       = string(rune(token.CharLeftBracket))
+	indexOpen     = dimOpen + token.TextVariablePrefix
+	indexClose    = string(rune(token.CharRightBracket))
 )
 
 type variable struct {
@@ -72,6 +74,7 @@ func (s *scope) get(name string) (variable, bool) {
 
 func (s *scope) set(name string, t types.Type) {
 	s.forget(name)
+	s.forgetIndexed(name)
 	s.unlink(name)
 	i := s.find(name)
 	if i < 0 {
@@ -86,6 +89,27 @@ func (s *scope) set(name string, t types.Type) {
 	for j := range s.vars {
 		if j != i && s.vars[j].alias == alias {
 			s.vars[j].typ, s.vars[j].maybe = t, false
+			s.forgetIndexed(s.vars[j].name)
+		}
+	}
+}
+
+func (s *scope) forgetIndexed(name string) {
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && indexedBy(v.name, name) })
+	if len(s.facts) > 0 {
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) })
+	}
+}
+
+func indexedBy(key, name string) bool {
+	for rest := key; ; {
+		at := strings.Index(rest, indexOpen)
+		if at < 0 {
+			return false
+		}
+		rest = rest[at+len(indexOpen):]
+		if strings.HasPrefix(rest, name) && strings.HasPrefix(rest[len(name):], indexClose) {
+			return true
 		}
 	}
 }
@@ -239,6 +263,7 @@ func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
 
 func (s *scope) unset(name string) {
 	s.forget(name)
+	s.forgetIndexed(name)
 	s.unlink(name)
 	if i := s.find(name); i >= 0 {
 		s.vars = slices.Delete(s.vars, i, i+1)
