@@ -412,6 +412,14 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 153:14 sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
 153:5 $parts = sscanf($value, '%d-%2s') => list{0: int|null, 1: non-falsy-string|null}|null
 153:5 scope $value: string, $format: string, $any: array|null, $first: int|float|string|null, $counted: int|null
+162:14 $backed => BackedEnum
+162:14 $backed->value => int|string
+162:5 $value = $backed->value => int|string
+162:5 scope $backed: BackedEnum, $labeled: Inspect\Labeled
+163:14 $labeled => Inspect\Labeled
+163:14 $labeled->value => int|string
+163:5 $label = $labeled->value => int|string
+163:5 scope $backed: BackedEnum, $labeled: Inspect\Labeled, $value: int|string
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

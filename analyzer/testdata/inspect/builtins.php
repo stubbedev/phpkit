@@ -152,3 +152,13 @@ function scanned(string $value, string $format): void
     $counted = sscanf($value, $format, $first);
     $parts = sscanf($value, '%d-%2s');
 }
+
+interface Labeled extends \BackedEnum
+{
+}
+
+function backingValues(\BackedEnum $backed, Labeled $labeled): void
+{
+    $value = $backed->value;
+    $label = $labeled->value;
+}

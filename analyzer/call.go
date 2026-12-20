@@ -1903,6 +1903,9 @@ func (a *Analyzer) enumProperty(k codex.Class, receiver types.Type, name string)
 	case name == enumName:
 		return a.caseNames(k, cases), true
 	case name == enumValue && k.Extends(token.TextBackedEnum):
+		if k.Decl().Kind() != symbols.Enum {
+			return a.arena.Union(a.arena.Int(), a.arena.String(0)), true
+		}
 		return a.expand(a.arena.Operator(types.ValueOf, cases)), true
 	}
 	return types.Type{}, false
