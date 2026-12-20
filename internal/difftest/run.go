@@ -47,6 +47,13 @@ const (
 	errUnknown    = "unknown tool %q"
 	errLevelAbove = "level %d is above the maximum %d"
 	errRunTwice   = "run %s is listed twice"
+
+	confirmationsName   = "confirmations"
+	confirmationsLayout = "run confirmer"
+	errNoSuchRun        = "run %s is not in the runs"
+	errSelfConfirmed    = "run %s cannot confirm itself"
+	errConfirmerLevel   = "run %s at level %d cannot confirm run %s at the stricter level %d"
+	errConfirmedTwice   = "run %s is listed twice as a confirmer of run %s"
 )
 
 func ParseRuns(text string) ([]Run, error) {
@@ -75,4 +82,35 @@ func ParseRuns(text string) ([]Run, error) {
 		return nil, err
 	}
 	return runs, nil
+}
+
+func ParseConfirmations(text string, runs []Run) (map[string][]Run, error) {
+	byName := make(map[string]Run, len(runs))
+	for _, run := range runs {
+		byName[run.Name] = run
+	}
+	confirmers := map[string][]Run{}
+	err := eachLine(text, confirmationsName, confirmationsLayout, func(fields []string) error {
+		run, ok := byName[fields[0]]
+		if !ok {
+			return fmt.Errorf(errNoSuchRun, fields[0])
+		}
+		by, ok := byName[fields[1]]
+		switch {
+		case !ok:
+			return fmt.Errorf(errNoSuchRun, fields[1])
+		case by.Name == run.Name:
+			return fmt.Errorf(errSelfConfirmed, run.Name)
+		case by.Level < run.Level:
+			return fmt.Errorf(errConfirmerLevel, by.Name, by.Level, run.Name, run.Level)
+		case slices.Contains(confirmers[run.Name], by):
+			return fmt.Errorf(errConfirmedTwice, by.Name, run.Name)
+		}
+		confirmers[run.Name] = append(confirmers[run.Name], by)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return confirmers, nil
 }

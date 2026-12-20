@@ -32,6 +32,16 @@ func (r Ratio) Value() float64 {
 
 func (r Ratio) add(o Ratio) Ratio { return Ratio{r.Matched + o.Matched, r.Total + o.Total} }
 
+type Reference struct {
+	Tool     Tool
+	Findings []Finding
+}
+
+type confirmer struct {
+	mapping  mapping
+	findings map[string][]Finding
+}
+
 type Result struct {
 	mapping    mapping
 	precision  map[analyzer.Code]Ratio
@@ -42,25 +52,24 @@ type Result struct {
 	Unused     []Verified
 	verified   []Verified
 	used       []bool
+	confirmers []confirmer
 }
 
-func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified) Result {
-	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{}, Unmapped: map[string]int{},
-		verified: verified, used: make([]bool, len(verified))}
+func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified, confirming []Reference) Result {
+	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{},
+		verified: verified, used: make([]bool, len(verified)), confirmers: make([]confirmer, len(confirming))}
+	for i, ref := range confirming {
+		findings, _ := mappings[ref.Tool].byPath(ref.Findings)
+		r.confirmers[i] = confirmer{mappings[ref.Tool], findings}
+	}
 	oursByPath := map[string][]Issue{}
 	for _, issue := range ours {
 		if _, ok := slices.BinarySearch(r.mapping.mapped, issue.Code); ok {
 			oursByPath[issue.Path] = append(oursByPath[issue.Path], issue)
 		}
 	}
-	theirsByPath := map[string][]Finding{}
-	for _, f := range theirs {
-		if _, ok := r.mapping.codes[f.Identifier]; !ok {
-			r.Unmapped[f.Identifier]++
-			continue
-		}
-		theirsByPath[f.Path] = append(theirsByPath[f.Path], f)
-	}
+	theirsByPath, unmapped := r.mapping.byPath(theirs)
+	r.Unmapped = unmapped
 	paths := make(map[string]bool, len(oursByPath)+len(theirsByPath))
 	for path := range oursByPath {
 		paths[path] = true
@@ -87,6 +96,18 @@ func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified) Resul
 	return r
 }
 
+func (m mapping) byPath(findings []Finding) (map[string][]Finding, map[string]int) {
+	byPath, unmapped := map[string][]Finding{}, map[string]int{}
+	for _, f := range findings {
+		if _, ok := m.codes[f.Identifier]; !ok {
+			unmapped[f.Identifier]++
+			continue
+		}
+		byPath[f.Path] = append(byPath[f.Path], f)
+	}
+	return byPath, unmapped
+}
+
 func (r *Result) isVerified(issue Issue) bool {
 	i := slices.IndexFunc(r.verified, func(v Verified) bool { return v.covers(issue) })
 	if i < 0 {
@@ -94,6 +115,12 @@ func (r *Result) isVerified(issue Issue) bool {
 	}
 	r.used[i] = true
 	return true
+}
+
+func (r *Result) isConfirmed(issue Issue) bool {
+	return slices.ContainsFunc(r.confirmers, func(c confirmer) bool {
+		return slices.ContainsFunc(c.findings[issue.Path], func(f Finding) bool { return c.mapping.compatible(issue, f) })
+	})
 }
 
 func (r *Result) unexpected(issues []Issue, matchOf []int) {
@@ -106,7 +133,7 @@ func (r *Result) unexpected(issues []Issue, matchOf []int) {
 	for i, issue := range issues {
 		p := r.precision[issue.Code]
 		p.Total++
-		if matched[i] || r.isVerified(issue) {
+		if matched[i] || r.isVerified(issue) || r.isConfirmed(issue) {
 			p.Matched++
 		} else {
 			r.Unexpected = append(r.Unexpected, issue)

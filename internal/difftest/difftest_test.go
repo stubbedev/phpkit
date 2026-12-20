@@ -16,33 +16,36 @@ import (
 )
 
 const (
-	reportsEnvVar    = "DIFFTEST_REPORTS"
-	sampleDir        = "testdata/sample"
-	sampleReport     = "testdata/sample.json"
-	sampleGolden     = "testdata/sample.txt"
-	pathsFile        = "testdata/paths.txt"
-	runsFile         = "testdata/runs.txt"
-	verifiedFile     = "testdata/verified.txt"
-	verifiedDir      = "testdata/verified"
-	thresholdsDir    = "testdata/thresholds"
-	thresholdsGlob   = "*.txt"
-	thresholdsExt    = ".txt"
-	reportExt        = ".json"
-	repoRoot         = "../.."
-	thresholdMargin  = 0.02
-	listLimit        = 1000
-	sectionBreak     = "\n"
-	msgNoReport      = "no reports to compare with (set " + reportsEnvVar + " to the directory reports.sh writes, one <run>" + reportExt + " per run in " + runsFile + ")"
-	msgMetrics       = "the analyzer against %s:\n%s"
-	msgUnexpected    = "%d issues %s does not report, the first %d:\n%s"
-	msgMissed        = "%d issues %s reports that the analyzer does not, the first %d:\n%s"
-	msgUnmapped      = "%s identifiers with no analyzer code:\n%s"
-	errOutside       = "%s is outside the corpus %s"
-	errStaleFile     = "%s belongs to no run in %s"
-	errUnused        = "%s:%d %s is verified for run %s, but the analyzer does not report it there"
-	errNoRun         = "%s:%d %s is verified for run %s, which is not in %s"
-	errNotReproduced = "%s does not reproduce %s at level %d of run %s"
-	corpusPHP        = token.PHP84
+	reportsEnvVar          = "DIFFTEST_REPORTS"
+	sampleDir              = "testdata/sample"
+	sampleReport           = "testdata/sample.json"
+	sampleGolden           = "testdata/sample.txt"
+	pathsFile              = "testdata/paths.txt"
+	runsFile               = "testdata/runs.txt"
+	confirmationsFile      = "testdata/confirmations.txt"
+	verifiedFile           = "testdata/verified.txt"
+	verifiedDir            = "testdata/verified"
+	thresholdsDir          = "testdata/thresholds"
+	thresholdsGlob         = "*.txt"
+	thresholdsExt          = ".txt"
+	reportExt              = ".json"
+	repoRoot               = "../.."
+	thresholdMargin        = 0.02
+	listLimit              = 1000
+	sectionBreak           = "\n"
+	msgNoReport            = "no reports to compare with (set " + reportsEnvVar + " to the directory reports.sh writes, one <run>" + reportExt + " per run in " + runsFile + ")"
+	msgMetrics             = "the analyzer against %s:\n%s"
+	msgUnexpected          = "%d issues %s does not report, the first %d:\n%s"
+	msgMissed              = "%d issues %s reports that the analyzer does not, the first %d:\n%s"
+	msgUnmapped            = "%s identifiers with no analyzer code:\n%s"
+	errOutside             = "%s is outside the corpus %s"
+	errStaleFile           = "%s belongs to no run in %s"
+	errConfirmedUnexpected = "confirmed by the own report, the unexpected issues are\n%s\nwant\n%s"
+	errConfirmedRecall     = "recall %s counts %d confirming findings"
+	errUnused              = "%s:%d %s is verified for run %s, but the analyzer does not report it there"
+	errNoRun               = "%s:%d %s is verified for run %s, which is not in %s"
+	errNotReproduced       = "%s does not reproduce %s at level %d of run %s"
+	corpusPHP              = token.PHP84
 )
 
 func TestSample(t *testing.T) {
@@ -52,7 +55,7 @@ func TestSample(t *testing.T) {
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
-	result := difftest.PHPStan.Compare(issues, findings, nil)
+	result := difftest.PHPStan.Compare(issues, findings, nil, nil)
 	got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
 		difftest.FormatIssues(result.Unexpected, listLimit) + sectionBreak +
 		difftest.FormatFindings(result.Missed, listLimit) + sectionBreak +
@@ -68,8 +71,28 @@ func TestSample(t *testing.T) {
 	}
 }
 
+func TestConfirmed(t *testing.T) {
+	cb, files := codextest.Load(t, sampleDir)
+	findings := readReport(t, difftest.PHPStan, sampleReport)
+	issues := difftest.Analyze(analyzer.New(cb, configure(analyzer.DefaultLevel, analysed(t, files))), files)
+	for i := range issues {
+		issues[i].Path = filepath.ToSlash(issues[i].Path)
+	}
+	own := difftest.PHPStan.Compare(issues, findings, nil, nil)
+	confirmed := difftest.PHPStan.Compare(issues, nil, nil, []difftest.Reference{{Tool: difftest.PHPStan, Findings: findings}})
+	if got, want := difftest.FormatIssues(confirmed.Unexpected, listLimit), difftest.FormatIssues(own.Unexpected, listLimit); got != want {
+		t.Errorf(errConfirmedUnexpected, got, want)
+	}
+	for _, m := range confirmed.Metrics() {
+		if m.Key.Kind == difftest.Recall && m.Ratio.Total != 0 {
+			t.Errorf(errConfirmedRecall, m.Key.Name, m.Ratio.Total)
+		}
+	}
+}
+
 func TestRuns(t *testing.T) {
 	runs := readRuns(t)
+	readConfirmations(t, runs)
 	thresholdFiles := map[string]bool{}
 	for _, run := range runs {
 		thresholdFiles[thresholdsFile(run)] = true
@@ -77,7 +100,7 @@ func TestRuns(t *testing.T) {
 			if _, err := os.Stat(filepath.Join(repoRoot, run.Config)); err != nil {
 				t.Error(err)
 			}
-			if err := readThresholds(t, run).Check(run.Tool.Compare(nil, nil, nil).Metrics()); err != nil {
+			if err := readThresholds(t, run).Check(run.Tool.Compare(nil, nil, nil, nil).Metrics()); err != nil {
 				t.Error(err)
 			}
 		})
@@ -102,14 +125,23 @@ func TestReports(t *testing.T) {
 	cb, files := codextest.Composer(t, root).Load(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
 	isAnalysed := analysed(t, files)
 	verified := readVerified(t)
-	for _, run := range readRuns(t) {
+	runs := readRuns(t)
+	confirmers := readConfirmations(t, runs)
+	findings := make(map[string][]difftest.Finding, len(runs))
+	for _, run := range runs {
+		findings[run.Name] = compared(t, root, isAnalysed, readReport(t, run.Tool, filepath.Join(reports, run.Name+reportExt)))
+	}
+	for _, run := range runs {
 		t.Run(run.Name, func(t *testing.T) {
-			findings := compared(t, root, isAnalysed, readReport(t, run.Tool, filepath.Join(reports, run.Name+reportExt)))
+			confirming := make([]difftest.Reference, len(confirmers[run.Name]))
+			for i, by := range confirmers[run.Name] {
+				confirming[i] = difftest.Reference{Tool: by.Tool, Findings: findings[by.Name]}
+			}
 			issues := difftest.Analyze(analyzer.New(cb, configure(run.Level, isAnalysed)), files)
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
-			result := run.Tool.Compare(issues, findings, verifiedFor(verified, run))
+			result := run.Tool.Compare(issues, findings[run.Name], verifiedFor(verified, run), confirming)
 			for _, v := range result.Unused {
 				t.Errorf(errUnused, v.Path, v.Line, v.Code, v.Run)
 			}
@@ -200,6 +232,15 @@ func readRuns(t *testing.T) []difftest.Run {
 
 func thresholdsFile(run difftest.Run) string {
 	return filepath.Join(thresholdsDir, run.Name+thresholdsExt)
+}
+
+func readConfirmations(t *testing.T, runs []difftest.Run) map[string][]difftest.Run {
+	t.Helper()
+	confirmers, err := difftest.ParseConfirmations(readFile(t, confirmationsFile), runs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return confirmers
 }
 
 func readThresholds(t *testing.T, run difftest.Run) difftest.Thresholds {
