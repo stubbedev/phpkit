@@ -18,21 +18,7 @@ const (
 	keyBuffer        = 64
 )
 
-var functions = map[string]func([]Value) (Value, bool){
-	token.TextDirname: func(args []Value) (Value, bool) {
-		switch len(args) {
-		case 1:
-			return dirname(args[0], minDirnameLevels)
-		case 2:
-			levels, ok := args[1].Int()
-			if !ok || levels < minDirnameLevels {
-				return Value{}, false
-			}
-			return dirname(args[0], levels)
-		}
-		return Value{}, false
-	},
-}
+var functions = map[string]func([]Value) (Value, bool){token.TextDirname: dirnameCall}
 
 var scopeWriters = map[string]bool{token.TextExtract: true, token.TextParseStr: true}
 
@@ -139,10 +125,9 @@ func (e *Evaluator) literal(lit ast.Literal) (Value, bool) {
 	switch lit.Token() {
 	case token.ConstantString:
 		s, ok := ast.StringValue(lit.Expr(), e.src)
-		return stringValue(s), ok
+		return StringValue(s), ok
 	case token.IntegerLiteral:
-		digits := strings.ReplaceAll(lit.Span().Text(e.src), string(rune(token.CharUnderscore)), token.TextNone)
-		n, err := strconv.ParseInt(digits, anyBase, 64)
+		n, err := strconv.ParseInt(literalDigits(lit, e.src), anyBase, 64)
 		return intValue(n), err == nil
 	}
 	return Value{}, false
@@ -155,29 +140,22 @@ func (e *Evaluator) magic(m ast.MagicConst) (Value, bool) {
 	case token.FileConst:
 		return Value{kind: ThisFile}, true
 	case token.NamespaceConst:
-		return stringValue(e.names.Namespace(m.Span().Start)), true
+		return StringValue(e.names.Namespace(m.Span().Start)), true
 	}
 	return Value{}, false
 }
 
-func (e *Evaluator) globalName(n ast.Name) string {
-	if r, ok := e.names.Lookup(n.ID()); ok {
+func globalName(table *names.Table, src string, n ast.Name) string {
+	if r, ok := table.Lookup(n.ID()); ok {
 		return r.Effective()
 	}
-	return lexer.TrimLeadingSeparator(n.Span().Text(e.src))
+	return lexer.TrimLeadingSeparator(n.Span().Text(src))
 }
 
 func (e *Evaluator) constant(fetch ast.ConstFetch) (Value, bool) {
-	name := e.globalName(fetch.Name())
-	switch {
-	case strings.EqualFold(name, token.TextTrue):
-		return boolValue(true), true
-	case strings.EqualFold(name, token.TextFalse):
-		return boolValue(false), true
-	case strings.EqualFold(name, token.TextNull):
-		return Value{}, true
-	case name == token.TextDirectorySeparator:
-		return stringValue(token.TextPathSeparator), true
+	name := globalName(e.names, e.src, fetch.Name())
+	if v, ok := knownConstant(name); ok {
+		return v, true
 	}
 	ref := Part{PartConstant, name}
 	if r, ok := e.names.Lookup(fetch.Name().ID()); ok {
@@ -189,17 +167,43 @@ func (e *Evaluator) constant(fetch ast.ConstFetch) (Value, bool) {
 	return Value{kind: Composite, parts: []Part{ref}}, true
 }
 
+func knownConstant(name string) (Value, bool) {
+	switch {
+	case strings.EqualFold(name, token.TextTrue):
+		return BoolValue(true), true
+	case strings.EqualFold(name, token.TextFalse):
+		return BoolValue(false), true
+	case strings.EqualFold(name, token.TextNull):
+		return Value{}, true
+	case name == token.TextDirectorySeparator:
+		return StringValue(token.TextPathSeparator), true
+	}
+	return Value{}, false
+}
+
 func (e *Evaluator) className(fetch ast.ClassConstFetch) (Value, bool) {
+	class, ok := classNameOf(e.names, e.src, fetch)
+	return StringValue(class), ok
+}
+
+func classNameOf(table *names.Table, src string, fetch ast.ClassConstFetch) (string, bool) {
 	id, ok := ast.As[ast.IdentifierExpr](fetch.Name())
-	if !ok || !strings.EqualFold(id.Span().Text(e.src), token.TextClass) {
-		return Value{}, false
+	if !ok || !strings.EqualFold(id.Span().Text(src), token.TextClass) {
+		return token.TextNone, false
 	}
-	class, ok := ast.As[ast.ConstFetch](fetch.Class())
+	return className(table, fetch.Class())
+}
+
+func className(table *names.Table, x ast.Expr) (string, bool) {
+	class, ok := ast.As[ast.ConstFetch](x)
 	if !ok {
-		return Value{}, false
+		return token.TextNone, false
 	}
-	r, ok := e.names.Lookup(class.Name().ID())
-	return stringValue(r.Name), ok
+	r, ok := table.Lookup(class.Name().ID())
+	if !ok || strings.EqualFold(r.Name, token.TextSelf) || strings.EqualFold(r.Name, token.TextStatic) || strings.EqualFold(r.Name, token.TextParent) {
+		return token.TextNone, false
+	}
+	return r.Name, true
 }
 
 func (e *Evaluator) binary(b ast.Binary) (Value, bool) {
@@ -225,7 +229,7 @@ func concat(left, right Value) (Value, bool) {
 		}
 	}
 	if l, ok := left.concatText(); ok && rightText {
-		return stringValue(l + r), true
+		return StringValue(l + r), true
 	}
 	return composite(left, right)
 }
@@ -235,7 +239,7 @@ func (e *Evaluator) callee(c ast.Call, dst []byte) ([]byte, bool) {
 	if !ok {
 		return dst, false
 	}
-	return token.AppendLowerASCII(dst, e.globalName(fetch.Name())), true
+	return token.AppendLowerASCII(dst, globalName(e.names, e.src, fetch.Name())), true
 }
 
 func (e *Evaluator) writesScope(c ast.Call) bool {
@@ -273,9 +277,7 @@ func (e *Evaluator) array(a ast.Array) (Value, bool) {
 	if a.Unclosed() {
 		return Value{}, false
 	}
-	items := make([]Item, 0, a.Items().Len())
-	at := make(map[itemKey]int, a.Items().Len())
-	var next int64
+	b := newArrayBuilder(a.Items().Len())
 	for _, item := range a.Items().All() {
 		if item.IsNil() || item.ByRef() || item.Unpack() {
 			return Value{}, false
@@ -284,26 +286,15 @@ func (e *Evaluator) array(a ast.Array) (Value, bool) {
 		if !ok {
 			return Value{}, false
 		}
-		key := intValue(next)
-		if !item.Key().IsNil() {
-			if key, ok = e.Eval(item.Key()); !ok {
-				return Value{}, false
-			}
-			key = arrayKey(key)
-		}
-		if key.kind != Int && key.kind != String {
-			return Value{}, false
-		}
-		if key.kind == Int && key.num >= next {
-			next = key.num + 1
-		}
-		k := key.key()
-		if i, ok := at[k]; ok {
-			items[i].Value = value
+		if item.Key().IsNil() {
+			b.push(value)
 			continue
 		}
-		at[k] = len(items)
-		items = append(items, Item{Key: key, Value: value})
+		key, ok := e.Eval(item.Key())
+		if key = arrayKey(key); !ok || key.kind != Int && key.kind != String {
+			return Value{}, false
+		}
+		b.set(key, value)
 	}
-	return Value{kind: Array, items: items}, true
+	return b.value(), true
 }

@@ -7,6 +7,20 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+func dirnameCall(args []Value) (Value, bool) {
+	switch len(args) {
+	case 1:
+		return dirname(args[0], minDirnameLevels)
+	case 2:
+		levels, ok := args[1].Int()
+		if !ok || levels < minDirnameLevels {
+			return Value{}, false
+		}
+		return dirname(args[0], levels)
+	}
+	return Value{}, false
+}
+
 func dirname(v Value, levels int64) (Value, bool) {
 	for range levels {
 		switch v.kind {
@@ -15,7 +29,7 @@ func dirname(v Value, levels int64) (Value, bool) {
 		case Path:
 			v = pathValue(path.Join(v.text, token.TextParentDir))
 		case String:
-			v = stringValue(dirnameText(v.text))
+			v = StringValue(dirnameText(v.text))
 		default:
 			return Value{}, false
 		}

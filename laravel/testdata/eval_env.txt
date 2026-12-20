@@ -1,0 +1,9 @@
+# The variables env() sees in eval.txt: a name and its raw value.
+APP_ENV local
+RETRIES 7
+LARAVEL_STORAGE_PATH /srv/storage
+FLAG (true)
+OFF False
+NOTHING null
+BLANK (empty)
+QUOTED "'spaced value'"

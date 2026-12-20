@@ -1,0 +1,22 @@
+# Statements before the return, the returned expression, then the value as the test shows it, evaluated with the variables in eval_env.txt.
+`` `match (env('APP_ENV')) { 'local' => 'dev', default => 'prod' }` `"dev"`
+`` `storage_path('logs')` `"/srv/storage/logs"`
+`use Illuminate\Support\Str;` `Str::slug('Hello World')` `"hello-world"`
+`use Illuminate\Support\Str;` `Str::snake('FooBar')` `"foo_bar"`
+`use Illuminate\Support\Str;` `Str::snake('fooBar baz')` `"foo_bar_baz"`
+`use Illuminate\Support\Str;` `Str::snake('Foo Bar')` `"foo_bar"`
+`use Illuminate\Support\Str;` `Str::snake('foo')` `"foo"`
+`` `!env('MISSING', false)` `true`
+`` `env('MISSING') ?? 'fallback'` `"fallback"`
+`` `env('RETRIES', 3) * 2` `14`
+`` `array_filter([Foo::KEY => env('MISSING'), 'kept' => 'x', 'gone' => 0])` `["kept" => "x"]`
+`` `extension_loaded('pdo_mysql') ? array_filter([Foo::KEY => env('MISSING')]) : []` `[]`
+`` `[env('FLAG'), env('OFF'), env('NOTHING'), env('BLANK'), env('QUOTED')]` `[0 => true, 1 => false, 2 => null, 3 => "", 4 => "spaced value"]`
+`` `env('APP_ENV', Foo::bar())` `"local"`
+`` `env('MISSING', Foo::bar())` `unknown`
+`` `env(Foo::bar())` `unknown`
+`` `[base_path(), base_path('/x'), config_path('app.php'), database_path(), resource_path('views')]` `[0 => "/srv/app", 1 => "/srv/app/x", 2 => "/srv/app/config/app.php", 3 => "/srv/app/database", 4 => "/srv/app/resources/views"]`
+`` `Str::slug('A_b @ c', '_') . Str::upper('x') . Str::lower('Y')` `"a_b_at_cXy"`
+`` `Str::snake('FooBar', '-')` `"foo-bar"`
+`` `Str::slug('café')` `unknown`
+`` `realpath(storage_path('framework/views'))` `false`

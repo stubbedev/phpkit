@@ -1,0 +1,173 @@
+package consteval
+
+import (
+	"math"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	arrayText         = "Array"
+	negativeInfText   = string(rune(token.CharMinus)) + token.TextInf
+	falseZero         = "0"
+	exponentMark      = "e"
+	exponentText      = "E"
+	fractionZero      = ".0"
+	floatFormat       = 'g'
+	exponentFormat    = 'e'
+	floatBits         = 64
+	floatPrecision    = 14
+	leadingNumberExpr = `^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?`
+	numericExpr       = `^[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*$`
+)
+
+var (
+	leadingNumber  = regexp.MustCompile(leadingNumberExpr)
+	numericPattern = regexp.MustCompile(numericExpr)
+)
+
+func UnknownValue() Value { return Value{kind: Unknown} }
+
+func (v Value) StringCast() (string, bool) {
+	if v.kind == Array {
+		return arrayText, true
+	}
+	return v.concatText()
+}
+
+func (v Value) BoolCast() (bool, bool) {
+	switch v.kind {
+	case Null:
+		return false, true
+	case Bool, Int:
+		return v.num != 0, true
+	case Float:
+		f, _ := v.Float()
+		return f != 0, true
+	case String:
+		return v.text != token.TextNone && v.text != falseZero, true
+	case Array:
+		if len(v.items) == 0 && v.partial {
+			return false, false
+		}
+		return len(v.items) > 0, true
+	}
+	return false, false
+}
+
+func boolOrUnknown(b, known bool) Value {
+	if !known {
+		return UnknownValue()
+	}
+	return BoolValue(b)
+}
+
+func (v Value) scalar() bool {
+	switch v.kind {
+	case Null, Bool, Int, Float, String:
+		return true
+	}
+	return false
+}
+
+func floatText(f float64) string {
+	switch {
+	case math.IsNaN(f):
+		return token.TextNan
+	case math.IsInf(f, 1):
+		return token.TextInf
+	case math.IsInf(f, -1):
+		return negativeInfText
+	}
+	formatted := strconv.FormatFloat(f, floatFormat, floatPrecision, floatBits)
+	mantissa, exponent, scientific := strings.Cut(formatted, exponentMark)
+	if !scientific {
+		return formatted
+	}
+	if tieRoundsDown(f) {
+		mantissa, _, _ = strings.Cut(strconv.FormatFloat(f, exponentFormat, floatPrecision-1, floatBits), exponentMark)
+	}
+	if !strings.Contains(mantissa, token.TextCurrentDir) {
+		mantissa += fractionZero
+	}
+	return mantissa + exponentText + exponent[:1] + strings.TrimLeft(exponent[1:], falseZero)
+}
+
+func tieRoundsDown(f float64) bool {
+	abs := math.Abs(f)
+	if abs < math.Pow10(floatPrecision) || abs >= math.Pow10(floatPrecision+1) || abs != math.Trunc(abs) {
+		return false
+	}
+	whole := int64(abs)
+	return whole%decimal == decimal/2 && whole/decimal%2 == 0
+}
+
+func (v Value) number() Value {
+	switch v.kind {
+	case Bool:
+		return intValue(v.num)
+	case Int, Float:
+		return v
+	case String:
+		lead := leadingNumber.FindString(strings.TrimLeft(v.text, token.TextSpaces))
+		if n, err := strconv.ParseInt(lead, decimal, floatBits); err == nil {
+			return intValue(n)
+		}
+		f, _ := strconv.ParseFloat(lead, floatBits)
+		return floatValue(f)
+	}
+	return intValue(0)
+}
+
+func (v Value) toFloat() float64 {
+	n := v.number()
+	if n.kind == Int {
+		return float64(n.num)
+	}
+	f, _ := n.Float()
+	return f
+}
+
+func (v Value) toInt() int64 {
+	n := v.number()
+	if n.kind == Int {
+		return n.num
+	}
+	f, _ := n.Float()
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return 0
+	}
+	return int64(f)
+}
+
+func (v Value) arithmetic() (Value, bool) {
+	if !v.scalar() {
+		return Value{}, false
+	}
+	if v.kind == String && leadingNumber.FindString(strings.TrimLeft(v.text, token.TextSpaces)) == token.TextNone {
+		return Value{}, false
+	}
+	return v.number(), true
+}
+
+func numericString(s string) (Value, bool) {
+	if !numericPattern.MatchString(s) {
+		return Value{}, false
+	}
+	return StringValue(strings.Trim(s, token.TextSpaces)).number(), true
+}
+
+func castToArray(v Value) Value {
+	switch v.kind {
+	case Unknown:
+		return v
+	case Null:
+		return listValue()
+	case Array:
+		return v
+	}
+	return listValue(v)
+}

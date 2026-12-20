@@ -1,6 +1,7 @@
 package consteval
 
 import (
+	"math"
 	"path"
 	"strconv"
 
@@ -18,6 +19,8 @@ const (
 	ThisFile
 	Composite
 	Array
+	Float
+	Unknown
 	numKinds
 )
 
@@ -25,18 +28,23 @@ const (
 	pathName      = "path"
 	thisFileName  = "this file"
 	compositeName = "composite"
+	unknownName   = "unknown"
 )
 
-var kindNames = [numKinds]string{Null: token.TextNull, Bool: token.TextBool, Int: token.TextInt, String: token.TextString, Path: pathName, ThisFile: thisFileName, Composite: compositeName, Array: token.TextArray}
+var kindNames = [numKinds]string{
+	Null: token.TextNull, Bool: token.TextBool, Int: token.TextInt, String: token.TextString, Path: pathName, ThisFile: thisFileName,
+	Composite: compositeName, Array: token.TextArray, Float: token.TextFloat, Unknown: unknownName,
+}
 
 func (k Kind) String() string { return kindNames[k] }
 
 type Value struct {
-	kind  Kind
-	text  string
-	num   int64
-	items []Item
-	parts []Part
+	kind    Kind
+	partial bool
+	text    string
+	num     int64
+	items   []Item
+	parts   []Part
 }
 
 type Item struct {
@@ -54,17 +62,35 @@ func (v Value) Int() (int64, bool) { return v.num, v.kind == Int }
 
 func (v Value) Bool() (bool, bool) { return v.num != 0, v.kind == Bool }
 
+func (v Value) Float() (float64, bool) { return math.Float64frombits(uint64(v.num)), v.kind == Float }
+
 func (v Value) Items() []Item { return v.items }
 
-func (v Value) Lookup(key string) (Value, bool) {
-	k := arrayKey(stringValue(key))
+func (v Value) Complete() bool {
+	if v.partial {
+		return false
+	}
 	for _, item := range v.items {
-		if item.Key.key() == k.key() {
-			return item.Value, true
+		if item.Key.kind == Unknown {
+			return false
 		}
 	}
-	return Value{}, false
+	return true
 }
+
+func (v Value) Known() bool {
+	if v.kind == Unknown || !v.Complete() {
+		return false
+	}
+	for _, item := range v.items {
+		if !item.Value.Known() {
+			return false
+		}
+	}
+	return true
+}
+
+func (v Value) Lookup(key string) (Value, bool) { return v.item(arrayKey(StringValue(key))) }
 
 type itemKey struct {
 	kind Kind
@@ -74,16 +100,18 @@ type itemKey struct {
 
 func (v Value) key() itemKey { return itemKey{v.kind, v.text, v.num} }
 
-func stringValue(s string) Value { return Value{kind: String, text: s} }
+func StringValue(s string) Value { return Value{kind: String, text: s} }
 
 func intValue(n int64) Value { return Value{kind: Int, num: n} }
 
-func boolValue(b bool) Value {
+func BoolValue(b bool) Value {
 	if b {
 		return Value{kind: Bool, num: 1}
 	}
 	return Value{kind: Bool}
 }
+
+func floatValue(f float64) Value { return Value{kind: Float, num: int64(math.Float64bits(f))} }
 
 func pathValue(p string) Value { return Value{kind: Path, text: p} }
 
@@ -98,6 +126,9 @@ func (v Value) concatText() (string, bool) {
 		return token.TextNone, true
 	case Int:
 		return strconv.FormatInt(v.num, decimal), true
+	case Float:
+		f, _ := v.Float()
+		return floatText(f), true
 	case String:
 		return v.text, true
 	}
@@ -107,9 +138,12 @@ func (v Value) concatText() (string, bool) {
 func arrayKey(k Value) Value {
 	switch k.kind {
 	case Null:
-		return stringValue(token.TextNone)
+		return StringValue(token.TextNone)
 	case Bool:
 		return intValue(k.num)
+	case Float:
+		f, _ := k.Float()
+		return intValue(int64(f))
 	case String:
 		if n, ok := canonicalInt(k.text); ok {
 			return intValue(n)
