@@ -47,3 +47,89 @@ function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty
   param $codepoint [] native=int doc-type=- out=- default=- doc=
 function chr public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
   param $codepoint [] native=int doc-type=int<0, 255> out=- default=- doc=
+class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode] traits=[] backing=-
+  property childElementCount public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  property className public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property firstElementChild public/public [] doc= origin=0 native=DOMElement|null doc-type=- value=- self-out=- throws=
+  property id public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property lastElementChild public/public [] doc= origin=0 native=DOMElement|null doc-type=- value=- self-out=- throws=
+  property nextElementSibling public/public [] doc= origin=0 native=DOMElement|null doc-type=- value=- self-out=- throws=
+  property previousElementSibling public/public [] doc= origin=0 native=DOMElement|null doc-type=- value=- self-out=- throws=
+  property schemaTypeInfo public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  property tagName public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $value [optional] native=string|null doc-type=- out=- default=null doc=
+    param $namespace [optional] native=string doc-type=- out=- default='' doc=
+  method after public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method append public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method before public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method getAttribute public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+  method getAttributeNS public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $localName [] native=string doc-type=- out=- default=- doc=
+  method getAttributeNames public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  method getAttributeNode public/public [] doc= origin=0 native=- doc-type=__benevolent<false|DOMAttr> value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+  method getAttributeNodeNS public/public [] doc= origin=0 native=- doc-type=__benevolent<DOMAttr|null> value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $localName [] native=string doc-type=- out=- default=- doc=
+  method getElementsByTagName public/public [] doc= origin=0 native=DOMNodeList doc-type=DOMNodeList<DOMElement> value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+  method getElementsByTagNameNS public/public [] doc= origin=0 native=DOMNodeList doc-type=DOMNodeList<DOMElement> value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $localName [] native=string doc-type=- out=- default=- doc=
+  method hasAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+  method hasAttributeNS public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $localName [] native=string doc-type=- out=- default=- doc=
+  method insertAdjacentElement public/public [] doc= origin=0 native=DOMElement|null doc-type=- value=- self-out=- throws=
+    param $where [] native=string doc-type=- out=- default=- doc=
+    param $element [] native=DOMElement doc-type=- out=- default=- doc=
+  method insertAdjacentText public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $where [] native=string doc-type=- out=- default=- doc=
+    param $data [] native=string doc-type=- out=- default=- doc=
+  method prepend public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method remove public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  method removeAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+  method removeAttributeNS public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $localName [] native=string doc-type=- out=- default=- doc=
+  method removeAttributeNode public/public [] doc= origin=0 native=- doc-type=bool value=- self-out=- throws=
+    param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
+  method replaceChildren public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method replaceWith public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $nodes [variadic,optional] native=- doc-type=- out=- default=- doc=
+  method setAttribute public/public [] doc= origin=0 native=- doc-type=DOMAttr value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $value [] native=string doc-type=- out=- default=- doc=
+  method setAttributeNS public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $namespace [] native=string|null doc-type=- out=- default=- doc=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $value [] native=string doc-type=- out=- default=- doc=
+  method setAttributeNode public/public [] doc= origin=0 native=- doc-type=DOMAttr value=- self-out=- throws=
+    param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
+  method setAttributeNodeNS public/public [] doc= origin=0 native=- doc-type=DOMAttr value=- self-out=- throws=
+    param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
+  method setIdAttribute public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $isId [] native=bool doc-type=- out=- default=- doc=
+  method setIdAttributeNS public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $namespace [] native=string doc-type=- out=- default=- doc=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $isId [] native=bool doc-type=- out=- default=- doc=
+  method setIdAttributeNode public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $attr [] native=DOMAttr doc-type=- out=- default=- doc=
+    param $isId [] native=bool doc-type=- out=- default=- doc=
+  method toggleAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $qualifiedName [] native=string doc-type=- out=- default=- doc=
+    param $force [optional] native=bool|null doc-type=- out=- default=null doc=
+  property attributes public/public [] doc= origin=0 native=- doc-type=DOMNamedNodeMap<DOMAttr> value=- self-out=- throws=

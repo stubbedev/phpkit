@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"cmp"
 	"embed"
 	"fmt"
 	"io/fs"
@@ -14,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -137,6 +139,10 @@ func (s *scanner) overlay() {
 		for _, m := range cut(s.f.members, stub.members) {
 			if member, ok := s.matching(cut(s.f.members, into.members), m); ok {
 				s.overlayMember(member, m)
+				continue
+			}
+			if m.kind == symbols.Property {
+				s.redeclared = append(s.redeclared, redeclared{class: at, member: m})
 			}
 		}
 	}
@@ -147,6 +153,32 @@ func (s *scanner) overlay() {
 	}
 	s.f.classes, s.f.functions, s.f.constants = s.f.classes[:b.classes], s.f.functions[:b.functions], s.f.constants[:b.constants]
 	s.f.members, s.f.params, s.f.issues = s.f.members[:b.members], s.f.params[:b.params], s.f.issues[:b.issues]
+	s.redeclare()
+}
+
+type redeclared struct {
+	class  uint32
+	member memberRecord
+}
+
+func (s *scanner) redeclare() {
+	if len(s.redeclared) == 0 {
+		return
+	}
+	slices.SortStableFunc(s.redeclared, func(x, y redeclared) int { return cmp.Compare(x.class, y.class) })
+	members := make([]memberRecord, 0, len(s.f.members)+len(s.redeclared))
+	next := 0
+	for i := range s.f.classes {
+		c := &s.f.classes[i]
+		first := len(members)
+		members = append(members, cut(s.f.members, c.members)...)
+		for ; next < len(s.redeclared) && s.redeclared[next].class == uint32(i); next++ {
+			members = append(members, s.redeclared[next].member)
+		}
+		c.members = s.since(first, len(members))
+	}
+	s.f.members, s.base.members = members, len(members)
+	s.redeclared = s.redeclared[:0]
 }
 
 func (s *scanner) matching(in []memberRecord, m memberRecord) (*memberRecord, bool) {

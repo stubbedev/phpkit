@@ -8,3 +8,4 @@ latest function mb_strlen
 latest function preg_match
 8.4 function chr
 8.5 function chr
+latest class DOMElement

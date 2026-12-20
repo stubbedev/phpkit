@@ -31,25 +31,26 @@ type scope struct {
 }
 
 type scanner struct {
-	path     string
-	src      string
-	names    *names.Table
-	arena    *types.Arena
-	f        records
-	text     []byte
-	interned intern.Set
-	doc      phpdoc.Doc
-	classDoc phpdoc.Doc
-	paramDoc phpdoc.Doc
-	owner    []byte
-	scope    scope
-	visit    func(ast.Node) bool
-	base     base
-	table    *symbols.Table
-	defines  []uint32
-	next     int
-	written  []text
-	called   []text
+	path       string
+	src        string
+	names      *names.Table
+	arena      *types.Arena
+	f          records
+	text       []byte
+	interned   intern.Set
+	doc        phpdoc.Doc
+	classDoc   phpdoc.Doc
+	paramDoc   phpdoc.Doc
+	owner      []byte
+	scope      scope
+	visit      func(ast.Node) bool
+	base       base
+	table      *symbols.Table
+	defines    []uint32
+	next       int
+	written    []text
+	called     []text
+	redeclared []redeclared
 }
 
 var scanners = sync.Pool{New: func() any {

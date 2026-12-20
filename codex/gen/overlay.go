@@ -155,9 +155,22 @@ func (o *overlays) class(key string, stub *class) {
 		if m.kind != symbols.Property || len(m.tags) == 0 {
 			continue
 		}
-		if _, ok := declaredMember(cl, symbols.Property, m.name); ok {
+		if o.hasProperty(cl, m.name) {
 			d.class.members = append(d.class.members, member{kind: symbols.Property, name: m.name, text: token.TextPublic + space + token.TextVariablePrefix + m.name + statementEnd, tags: m.tags})
 		}
+	}
+}
+
+func (o *overlays) hasProperty(cl codex.ClassLike, name string) bool {
+	for {
+		if _, ok := declaredMember(cl, symbols.Property, name); ok {
+			return true
+		}
+		parent, ok := o.base.classes[strings.ToLower(cl.Parent())]
+		if !ok {
+			return false
+		}
+		cl = parent
 	}
 }
 

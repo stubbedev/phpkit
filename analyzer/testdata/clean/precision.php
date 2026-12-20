@@ -347,3 +347,13 @@ function arrayCallables(): void
     subscribe(['Precision\Listener', 'boot']);
     subscribe([new Forwarding(), 'anything']);
 }
+
+/** @return array<string, string> */
+function elementAttributes(\DOMElement $element): array
+{
+    $values = [];
+    foreach ($element->attributes as $attribute) {
+        $values[$attribute->name] = $attribute->value;
+    }
+    return $values;
+}
