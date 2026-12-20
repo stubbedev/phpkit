@@ -503,6 +503,23 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 198:17 str_replace('_', '-', $name) => string
 198:5 $replaced = str_replace('_', '-', $name) => string
 198:5 scope $name: 'a_b'|'c_d'|'e_f'|'g_h'
+204:34 $object => object
+204:17 class_implements($object) => array<string, interface-string>
+204:5 $ofObject = class_implements($object) => array<string, interface-string>
+204:5 scope $object: object, $name: class-string, $text: string
+205:32 $name => class-string
+205:15 class_implements($name) => __benevolent<false|array<string, interface-string>>
+205:5 $ofName = class_implements($name) => __benevolent<false|array<string, interface-string>>
+205:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>
+206:29 $name => class-string
+206:36 false => false
+206:15 class_parents($name, false) => false|array<string, class-string>
+206:5 $loaded = class_parents($name, false) => false|array<string, class-string>
+206:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<false|array<string, interface-string>>
+207:26 $text => string
+207:15 class_uses($text) => false|array<string, trait-string>
+207:5 $ofText = class_uses($text) => false|array<string, trait-string>
+207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<false|array<string, interface-string>>, $loaded: false|array<string, class-string>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

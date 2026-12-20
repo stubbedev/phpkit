@@ -197,3 +197,12 @@ function replacedNames(string $name): void
 {
     $replaced = str_replace('_', '-', $name);
 }
+
+/** @param class-string $name */
+function relations(object $object, string $name, string $text): void
+{
+    $ofObject = class_implements($object);
+    $ofName = class_implements($name);
+    $loaded = class_parents($name, false);
+    $ofText = class_uses($text);
+}

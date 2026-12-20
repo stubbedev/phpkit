@@ -604,6 +604,10 @@ func isObject(t types.Type) bool {
 	return false
 }
 
+func isClassString(t types.Type) bool {
+	return t.Kind() == types.KindClassString || t.Kind() == types.KindClassStringLit
+}
+
 func anyObject(t types.Type) bool {
 	return t.IsNil() || t.Kind() == types.KindObject || isUnknown(t)
 }

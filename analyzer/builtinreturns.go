@@ -42,6 +42,10 @@ const (
 	functionJoin                = "join"
 	functionSubstrReplace       = "substr_replace"
 	functionStrtr               = "strtr"
+	functionClassImplements     = "class_implements"
+	functionClassUses           = "class_uses"
+	functionClassParents        = "class_parents"
+	classAutoloadArg            = 1
 	wordDelimiters              = " \t\r\n\f\v"
 )
 
@@ -142,6 +146,9 @@ var builtinReturns = map[string]builtinReturn{
 	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
 	functionJSONDecode:          jsonThrowing(jsonDecodeFlagsArg),
 	functionObGetFlush:          buffered,
+	functionClassImplements:     classRelations,
+	functionClassUses:           classRelations,
+	functionClassParents:        classRelations,
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 }
@@ -763,6 +770,21 @@ func buffered(c Call) (types.Type, bool) {
 	level, ok := c.scope.buffering()
 	if !ok || !c.from.check.Contains(c.Arena.IntRange(types.Range{Min: 1, HasMin: true}), level) {
 		return types.Type{}, false
+	}
+	return c.Arena.Benevolent(c.Returns), true
+}
+
+func classRelations(c Call) (types.Type, bool) {
+	of, ok := c.arg(0)
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case c.from.allOf(of, isObject):
+		return c.from.without(c.Returns, types.KindFalse), true
+	case !c.from.allOf(of, func(t types.Type) bool { return isObject(t) || isClassString(t) }):
+		return types.Type{}, false
+	case len(c.Args) > classAutoloadArg && c.Args[classAutoloadArg].Kind() != types.KindTrue:
+		return c.Returns, true
 	}
 	return c.Arena.Benevolent(c.Returns), true
 }
