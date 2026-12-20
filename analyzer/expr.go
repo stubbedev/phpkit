@@ -219,6 +219,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	if op == token.Equals {
 		value := a.expr(as.Value(), s)
 		a.assign(as.Target(), value, s)
+		a.rememberCondition(as, s)
 		return value
 	}
 	if op == token.CoalesceEqual {

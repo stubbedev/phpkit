@@ -27,6 +27,7 @@ type fact struct {
 	variable string
 	typ      types.Type
 	truthy   bool
+	narrows  bool
 }
 
 type scope struct {
@@ -163,7 +164,7 @@ func (s *scope) when(subject string, truthy bool) {
 		if f.subject != subject || f.truthy != truthy {
 			continue
 		}
-		if i := s.find(f.variable); i >= 0 && s.vars[i].maybe {
+		if i := s.find(f.variable); i >= 0 && (s.vars[i].maybe || f.narrows) {
 			s.vars[i].typ, s.vars[i].maybe = f.typ, false
 		}
 	}

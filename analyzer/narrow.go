@@ -346,14 +346,30 @@ func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
 	a.quiet++
 	n, current := a.expr(bound, s), a.expr(target, s)
 	a.quiet--
-	if n.Kind() != types.KindIntLit || !a.allOf(current, isInt) {
+	if n.Kind() != types.KindIntLit || !a.allOf(current, func(t types.Type) bool { return isInt(t) || t.Kind() == types.KindNull }) {
 		return
 	}
 	r, ok := rangeTo(op, n.IntValue())
 	if !ok {
 		return
 	}
-	a.refine(target, s, refinement{to: a.arena.IntRange(r), exact: true})
+	to := a.arena.IntRange(r)
+	if nullCompares(op, n.IntValue() != 0) {
+		to = a.arena.Union(to, a.arena.Null())
+	}
+	a.refine(target, s, refinement{to: to, exact: true})
+}
+
+func nullCompares(op token.Kind, limit bool) bool {
+	switch op {
+	case token.LessThan:
+		return limit
+	case token.IsSmallerOrEqual:
+		return true
+	case token.GreaterThan:
+		return false
+	}
+	return !limit
 }
 
 func rangeTo(op token.Kind, limit int64) (types.Range, bool) {
@@ -650,4 +666,27 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 	}
 	items := a.typeBuf[mark:]
 	return a.arena.Shape(types.ShapeSpec{Items: items, List: shape.IsList(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()}), true
+}
+
+func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok || !a.checked(as.Value()) || s.exited {
+		return
+	}
+	subject := ast.VariableName(a.src.Text, v)
+	for _, truthy := range [...]bool{true, false} {
+		branch := a.clone(s)
+		a.quiet++
+		a.narrow(as.Value(), branch, truthy)
+		a.quiet--
+		for _, narrowed := range branch.vars {
+			if narrowed.path || narrowed.maybe || narrowed.name == subject {
+				continue
+			}
+			if before, ok := s.get(narrowed.name); ok && !before.maybe && before.typ != narrowed.typ && !narrowed.typ.IsNil() {
+				s.facts = append(s.facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, truthy: truthy, narrows: true})
+			}
+		}
+		a.release(branch)
+	}
 }
