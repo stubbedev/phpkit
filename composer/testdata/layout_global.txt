@@ -1,0 +1,8 @@
+# Name, composer.json, global config ("" when absent), global config path Locate reports, then environment variables and values.
+"home env" {} `{"config": {"vendor-dir": "deps"}}` /c/config.json COMPOSER_HOME /c
+"absent global config" {} "" /c/config.json COMPOSER_HOME /c
+"home env reference" {} "" /c/config.json COMPOSER_HOME $SHARED SHARED /c
+"relative home" {} "" home/config.json COMPOSER_HOME home
+"project vendor dir" `{"config": {"vendor-dir": "deps"}}` "" "" COMPOSER_HOME /c
+"env vendor dir" {} "" "" COMPOSER_HOME /c COMPOSER_VENDOR_DIR deps
+"no home" {} "" ""

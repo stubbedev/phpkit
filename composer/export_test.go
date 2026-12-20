@@ -11,7 +11,7 @@ const (
 	IncludePathsFile = includePathsFile
 	RealFile         = realFile
 	InstalledFile    = installedFile
-	GlobalConfig     = globalConfig
+	GlobalConfigFile = globalConfigFile
 	ManifestEnv      = manifestEnv
 	HomeEnv          = homeEnv
 )

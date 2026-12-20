@@ -381,7 +381,7 @@ func TestLoadFails(t *testing.T) {
 	partial := generatedFS(t, composer.VendorDir, fixture(t, returnArrayFixture), token.TextNone)
 	delete(partial, generatedFile(composer.VendorDir, composer.FilesFile))
 	dynamic := generatedFS(t, composer.VendorDir, fixture(t, dynamicFixture), token.TextNone)
-	globalConfig := path.Join(globalDir, composer.GlobalConfig)
+	globalConfig := path.Join(globalDir, composer.GlobalConfigFile)
 	for _, c := range []struct {
 		name    string
 		fsys    fstest.MapFS

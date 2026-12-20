@@ -309,6 +309,8 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   the maps, for `Installed` or when only the layout is needed.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
   as Composer does.
+- `Layout.GlobalConfig` is the global `config.json` consulted for the vendor
+  dir, present or not; empty when it was not consulted or there is no home.
 - `Candidates` does not touch the disk; the first that exists is the file.
 - Rules added with `AddPSR4` or `AddClassMap` change the index as `Set` does.
 

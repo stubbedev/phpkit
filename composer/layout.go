@@ -16,7 +16,7 @@ const (
 	vendorDirEnv        = "COMPOSER_VENDOR_DIR"
 	homeEnv             = "COMPOSER_HOME"
 	userHomeEnv         = "HOME"
-	globalConfig        = "config.json"
+	globalConfigFile    = "config.json"
 	defaultManifest     = "composer.json"
 	manifestExtension   = ".json"
 	lockExtension       = ".lock"
@@ -29,9 +29,10 @@ const (
 var envReference = regexp.MustCompile(envReferencePattern)
 
 type Layout struct {
-	Dir       string
-	VendorDir string
-	Manifest  string
+	Dir          string
+	VendorDir    string
+	Manifest     string
+	GlobalConfig string
 }
 
 func (l Layout) Lock() string {
@@ -60,11 +61,11 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 		return Layout{}, m, err
 	}
 	root := filepath.Dir(name)
-	vendor, err := l.vendorDir(m)
+	vendor, global, err := l.vendorDir(m)
 	if err != nil {
 		return Layout{}, m, err
 	}
-	return Layout{Dir: root, VendorDir: l.setting(vendor, root), Manifest: name}, m, nil
+	return Layout{Dir: root, VendorDir: l.setting(vendor, root), Manifest: name, GlobalConfig: global}, m, nil
 }
 
 type locator struct {
@@ -106,25 +107,26 @@ func (l locator) setting(p, base string) string {
 	return l.expand(p, base)
 }
 
-func (l locator) vendorDir(m manifest) (string, error) {
+func (l locator) vendorDir(m manifest) (vendor, global string, err error) {
 	if v, ok := l.env(vendorDirEnv); ok {
-		return v, nil
+		return v, token.TextNone, nil
 	}
 	if m.Config.VendorDir != token.TextNone {
-		return m.Config.VendorDir, nil
+		return m.Config.VendorDir, token.TextNone, nil
 	}
 	home, ok := l.home()
 	if !ok {
-		return defaultVendorDir, nil
+		return defaultVendorDir, token.TextNone, nil
 	}
-	g, err := readManifest(l.host.FS, filepath.Join(home, globalConfig))
+	global = filepath.Join(home, globalConfigFile)
+	g, err := readManifest(l.host.FS, global)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return defaultVendorDir, nil
+		return defaultVendorDir, global, nil
 	case err != nil:
-		return token.TextNone, err
+		return token.TextNone, token.TextNone, err
 	case g.Config.VendorDir != token.TextNone:
-		return g.Config.VendorDir, nil
+		return g.Config.VendorDir, global, nil
 	}
-	return defaultVendorDir, nil
+	return defaultVendorDir, global, nil
 }
