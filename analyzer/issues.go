@@ -626,7 +626,7 @@ type subject struct {
 func (s subject) String() string {
 	switch {
 	case !s.value.IsNil():
-		return s.value.String()
+		return s.value.Describe()
 	case s.class != token.TextNone:
 		return s.class + token.TextDoubleColon + s.name
 	}
@@ -652,17 +652,17 @@ func (i Issue) Message() string {
 	case shapeCount:
 		return fmt.Sprintf(info.format, i.subject, i.counts[0], i.counts[1])
 	case shapeArgument:
-		return fmt.Sprintf(info.format, i.name, i.subject, i.types[0], i.types[1])
+		return fmt.Sprintf(info.format, i.name, i.subject, i.types[0].Describe(), i.types[1].Describe())
 	case shapeParameter:
-		return fmt.Sprintf(info.format, i.parameter(), i.subject, i.types[0], i.types[1])
+		return fmt.Sprintf(info.format, i.parameter(), i.subject, i.types[0].Describe(), i.types[1].Describe())
 	case shapeReturn:
-		return fmt.Sprintf(info.format, i.subject, i.types[0], i.types[1])
+		return fmt.Sprintf(info.format, i.subject, i.types[0].Describe(), i.types[1].Describe())
 	case shapeNameType:
-		return fmt.Sprintf(info.format, i.name, i.types[0])
+		return fmt.Sprintf(info.format, i.name, i.types[0].Describe())
 	case shapeSubjectName:
 		return fmt.Sprintf(info.format, i.subject, i.name)
 	case shapeSubjectNameType:
-		return fmt.Sprintf(info.format, i.subject, i.name, i.types[0])
+		return fmt.Sprintf(info.format, i.subject, i.name, i.types[0].Describe())
 	case shapeFormatted:
 		return i.name
 	}
