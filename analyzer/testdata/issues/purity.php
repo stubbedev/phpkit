@@ -56,3 +56,26 @@ function conditional_calls(callable $impure, callable $pure, array $items, strin
     matched($text);
     matched($text, $found);
 }
+
+class Rates
+{
+    /** @phpstan-pure */
+    public static function rate(int $base): int
+    {
+        return $base * 2;
+    }
+
+    public function own(): void
+    {
+        $this::rate(1);
+    }
+}
+
+/** @param class-string<Rates> $rates */
+function dynamic_static_calls(Rates $object, string $rates): void
+{
+    $object::rate(1);
+    $rates::rate(1);
+    $object::rate('high');
+    echo $rates::rate('high');
+}

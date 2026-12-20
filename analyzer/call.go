@@ -1830,14 +1830,14 @@ func open(k codex.Class) bool { return k.Decl().Kind() == symbols.Trait }
 
 func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
-	ref, k, ok := a.class(c.Class(), s)
+	target, ok := a.staticTarget(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
 	if !ok || !named {
 		a.args(c.Args(), s)
 		return types.Type{}
 	}
-	receiver := a.arena.Named(k.Name(), ref.Late)
-	forwarding := ref.Late == types.Exact && a.withinHierarchyOf(k)
+	receiver, k := target.receiver, target.class
+	forwarding := target.late == types.Exact && a.withinHierarchyOf(k)
 	if forwarding && classKeyword(c.Class(), a.src.Text) {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
 	}
@@ -1852,7 +1852,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.calledThrows(c.Expr(), d, args)
 	defer a.dropArguments(args)
-	a.unusedResult(c.Expr(), d, args)
+	if !target.classString {
+		a.unusedResult(c.Expr(), d, args)
+	}
 	if !found {
 		t, _ := a.missingMethod(StaticCall, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, c.Span())
 		return t
@@ -1863,10 +1865,41 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if onThis {
-		a.calledOnThis(d, ref.Late == types.Static, s)
+		a.calledOnThis(d, target.late == types.Static, s)
 	}
 	a.staticStateWritten(k, look.Member(), s)
 	return t
+}
+
+type staticTarget struct {
+	receiver    types.Type
+	class       codex.Class
+	late        types.Late
+	classString bool
+}
+
+func (a *Analyzer) staticTarget(ref ast.Expr, s *scope) (staticTarget, bool) {
+	if _, named := codex.ClassOf(ref, a.src); named || classKeyword(ref, a.src.Text) {
+		r, k, ok := a.class(ref, s)
+		if !ok {
+			return staticTarget{}, false
+		}
+		return staticTarget{receiver: a.arena.Named(k.Name(), r.Late), class: k, late: r.Late}, true
+	}
+	t := a.expr(ref, s)
+	if t.IsNil() || t.NumAtoms() != 1 {
+		return staticTarget{}, false
+	}
+	target := staticTarget{receiver: t, late: types.Static}
+	if t.Kind() == types.KindClassString {
+		target.receiver, target.classString = t.Of(), true
+	}
+	if target.receiver.IsNil() || target.receiver.Kind() != types.KindNamed {
+		return staticTarget{}, false
+	}
+	k, ok := a.classNamed(target.receiver.Class())
+	target.class = k
+	return target, ok
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {

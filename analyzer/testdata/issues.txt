@@ -177,6 +177,11 @@ purity.php:23:5 unused-pure-result calling add on its own has no effect: it is p
 purity.php:26:10 undefined-variable variable $list is not defined
 purity.php:55:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 purity.php:56:5 unused-pure-result calling App\Purity\matched on its own has no effect: it is pure and its result is not used
+purity.php:70:9 unused-pure-result calling rate on its own has no effect: it is pure and its result is not used
+purity.php:77:5 unused-pure-result calling rate on its own has no effect: it is pure and its result is not used
+purity.php:79:5 unused-pure-result calling rate on its own has no effect: it is pure and its result is not used
+purity.php:79:19 invalid-argument argument $base of App\Purity\Rates::rate expects int, 'high' given
+purity.php:80:23 invalid-argument argument $base of App\Purity\Rates::rate expects int, 'high' given
 remembered.php:31:16 null-method-call method code() called on null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist
