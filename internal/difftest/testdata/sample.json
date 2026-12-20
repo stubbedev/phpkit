@@ -1,7 +1,7 @@
 {
     "totals": {
         "errors": 0,
-        "file_errors": 13
+        "file_errors": 19
     },
     "files": {
         "testdata/sample/box.php": {
@@ -97,6 +97,47 @@
                     "line": 9,
                     "ignorable": true,
                     "identifier": "variable.undefined"
+                }
+            ]
+        },
+        "testdata/sample/repeats.php": {
+            "errors": 6,
+            "messages": [
+                {
+                    "message": "Cannot access property $a on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
+                },
+                {
+                    "message": "Cannot access property $a on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
+                },
+                {
+                    "message": "Cannot access property $b on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
+                },
+                {
+                    "message": "Cannot access property $c on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
+                },
+                {
+                    "message": "Cannot access property $d on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
+                },
+                {
+                    "message": "Cannot access property $e on Sample\\Pair|null.",
+                    "line": 17,
+                    "ignorable": true,
+                    "identifier": "property.nonObject"
                 }
             ]
         }

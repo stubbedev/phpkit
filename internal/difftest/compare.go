@@ -135,13 +135,22 @@ func (r *Result) unexpected(issues []Issue, matchOf []int) {
 	for i, issue := range issues {
 		p := r.precision[issue.Code]
 		p.Total++
-		if matched[i] || r.isVerified(issue) || r.isConfirmed(issue) {
+		if matched[i] || repeatsMatched(issue, issues, matched) || r.isVerified(issue) || r.isConfirmed(issue) {
 			p.Matched++
 		} else {
 			r.Unexpected = append(r.Unexpected, issue)
 		}
 		r.precision[issue.Code] = p
 	}
+}
+
+func repeatsMatched(issue Issue, issues []Issue, matched []bool) bool {
+	for j, other := range issues {
+		if matched[j] && other == issue {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *Result) found(findings []Finding, matchOf []int) {
@@ -181,7 +190,16 @@ func (m mapping) match(issues []Issue, findings []Finding) []int {
 		}
 		return false
 	}
+	order := make([]int, 0, len(issues))
+	var repeats []int
 	for i := range issues {
+		if slices.Contains(issues[:i], issues[i]) {
+			repeats = append(repeats, i)
+			continue
+		}
+		order = append(order, i)
+	}
+	for _, i := range append(order, repeats...) {
 		clear(seen)
 		augment(i)
 	}

@@ -16,7 +16,7 @@ precision possibly-invalid-return-statement       0 / 0       100.0%
 precision null-method-call                        0 / 0       100.0%
 precision possibly-null-method-call               1 / 1       100.0%
 precision null-property-access                    0 / 0       100.0%
-precision possibly-null-property-access           0 / 0       100.0%
+precision possibly-null-property-access           6 / 6       100.0%
 precision invalid-method-call                     0 / 0       100.0%
 precision invalid-property-access                 0 / 0       100.0%
 precision unused-pragma                           0 / 0       100.0%
@@ -91,7 +91,7 @@ precision too-wide-throws-type                    0 / 0       100.0%
 precision invalid-throws-tag                      0 / 0       100.0%
 precision already-caught                          0 / 0       100.0%
 precision circular-type-alias                     0 / 0       100.0%
-precision all                                    12 / 12      100.0%
+precision all                                    18 / 18      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
 recall    interface.notFound                      0 / 0       100.0%
@@ -108,7 +108,7 @@ recall    argument.type                           1 / 1       100.0%
 recall    return.type                             1 / 1       100.0%
 recall    method.nonObject                        1 / 1       100.0%
 recall    staticMethod.nonObject                  0 / 0       100.0%
-recall    property.nonObject                      0 / 0       100.0%
+recall    property.nonObject                      5 / 5       100.0%
 recall    staticProperty.nonObject                0 / 0       100.0%
 recall    phpDoc.parseError                       0 / 0       100.0%
 recall    parameter.unresolvableType              0 / 0       100.0%
@@ -235,7 +235,7 @@ recall    catch.alreadyCaught                     0 / 0       100.0%
 recall    typeAlias.circular                      0 / 0       100.0%
 recall    throws.unusedType                       0 / 0       100.0%
 recall    throws.notThrowable                     0 / 0       100.0%
-recall    all                                    12 / 12      100.0%
+recall    all                                    17 / 17      100.0%
 
 
 
