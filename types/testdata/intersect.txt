@@ -50,6 +50,7 @@ callable string callable-string
 callable numeric-string never
 numeric-string callable-string never
 "iterable<int, string>" "array<int|string, string|int>" "array<int, string>"
+array "iterable<mixed, string>" "array<string>"
 Box<int|string> Box<int|bool> Box<int>
 Suit Suit::Hearts Suit::Hearts
 Suit::Hearts Suit::Spades never

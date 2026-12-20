@@ -209,7 +209,7 @@ func (c *Checker) iterableParts(dst *Arena, x Type) [2]Type {
 	if !key.IsNil() || !value.IsNil() {
 		traversable = dst.Named(token.TextTraversable, Exact, c.orMixed(key), c.orMixed(value))
 	}
-	return [2]Type{dst.Array(key, value, MaybeEmpty), traversable}
+	return [2]Type{dst.Array(c.intersect(dst, c.orMixed(key), c.known.arrayKey), value, MaybeEmpty), traversable}
 }
 
 func (c *Checker) orMixed(t Type) Type {

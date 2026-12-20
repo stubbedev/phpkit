@@ -35,6 +35,8 @@ list<int> array<int> no
 "array<string, int>" "array{a: int, b: int}" yes
 "array<string, int>" "array{a: int, b: string}" no
 non-empty-array<int> array<int> no
+"array<array-key, mixed>" "array<mixed, string>" yes
+"array<string, mixed>" "array<mixed, string>" no
 "array{a: int}" "array{a: int}" yes
 "array{a: int}" "array{a: int, b: int}" no
 "array{a: int, ...}" "array{a: int, b: int}" yes

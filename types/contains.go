@@ -530,7 +530,7 @@ func (c *Checker) inArray(y, x Type) bool {
 }
 
 func (c *Checker) keyIn(container, key Type) bool {
-	if key.Kind() == KindTemplate && freeBound(key.Bound()) {
+	if key.Kind() == KindMixed || key.Kind() == KindTemplate && freeBound(key.Bound()) {
 		key = c.known.arrayKey
 	}
 	return c.contains(container, key)

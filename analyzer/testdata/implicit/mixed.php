@@ -31,4 +31,13 @@ final class Names
         $data = json_decode($json, true);
         return $this->name($data['name']);
     }
+
+    /** @param iterable<string> $values */
+    public function iterated(iterable $values): ?string
+    {
+        if ($values instanceof \Traversable) {
+            $values = iterator_to_array($values);
+        }
+        return array_shift($values);
+    }
 }
