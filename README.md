@@ -306,7 +306,10 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
 
 - `Load` reads the maps in `vendor/composer`, or `composer.json` before
   `composer install` (`Source()` says which). It honours `COMPOSER`,
-  `COMPOSER_VENDOR_DIR` and the global config as Composer does.
+  `COMPOSER_VENDOR_DIR` and the global config as Composer does, including
+  `{$key}` references between config settings. `Autoload.Dir()` is the
+  working directory, as in Composer, even when `COMPOSER` names a manifest
+  elsewhere.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
