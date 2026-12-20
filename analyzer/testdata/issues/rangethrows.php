@@ -71,3 +71,53 @@ function huge(): array
         return [];
     }
 }
+
+/** @return list<float> */
+function floats(): array
+{
+    try {
+        return range(1.0, 2.0, 0.5);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}
+
+/** @return list<string> */
+function letters(): array
+{
+    try {
+        return range('a', 'z');
+    } catch (\ValueError $e) {
+        return [];
+    }
+}
+
+/** @return list<string> */
+function lettersBackwards(): array
+{
+    try {
+        return range('a', 'z', -1);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}
+
+/** @return list<int|float> */
+function hugeFloat(): array
+{
+    try {
+        return range(0, 1e300);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}
+
+/** @return list<int> */
+function longMedium(): array
+{
+    try {
+        return range(0, 1000);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}

@@ -72,10 +72,6 @@ const (
 	splitLengthAt                  = 1
 	assertDescriptionAt            = 1
 	unserializeOptionsAt           = 1
-	rangeStepAt                    = 2
-	rangeDefaultStep               = 1
-	rangePreciseLimit              = 1 << 53
-	rangeSizeLimit                 = 0x2000000
 	optionAllowedClasses           = "allowed_classes"
 	optionMaxDepth                 = "max_depth"
 	classNameHighByte              = 0x80
@@ -387,11 +383,11 @@ func rangeThrows(c thrownCall) types.Type {
 	case c.spread() || len(c.args) < 2:
 		return c.declared
 	}
-	starts, okStarts := c.preciseInts(0)
-	ends, okEnds := c.preciseInts(1)
+	starts, okStarts := c.literalsOf(0, rangeBoundAtom)
+	ends, okEnds := c.literalsOf(1, rangeBoundAtom)
 	steps, okSteps := c.from.arena.IntLit(rangeDefaultStep), true
 	if len(c.args) > rangeStepAt {
-		steps, okSteps = c.preciseInts(rangeStepAt)
+		steps, okSteps = c.literalsOf(rangeStepAt, rangeStepAtom)
 	}
 	if !okStarts || !okEnds || !okSteps {
 		return c.declared
@@ -399,7 +395,7 @@ func rangeThrows(c thrownCall) types.Type {
 	for start := range starts.Atoms() {
 		for end := range ends.Atoms() {
 			for step := range steps.Atoms() {
-				if !c.validRange(start.IntValue(), end.IntValue(), step.IntValue()) {
+				if c.from.rangeMightThrow(rangeArgs{start: start, end: end, step: step}) {
 					return c.declared
 				}
 			}
@@ -408,27 +404,9 @@ func rangeThrows(c thrownCall) types.Type {
 	return types.Type{}
 }
 
-func (c thrownCall) preciseInts(i int) (types.Type, bool) {
+func (c thrownCall) literalsOf(i int, accepted func(types.Type) bool) (types.Type, bool) {
 	t, ok := c.nativeLiteral(i)
-	return t, ok && c.from.allOf(t, func(atom types.Type) bool {
-		return atom.Kind() == types.KindIntLit && absInt(atom.IntValue()) <= rangePreciseLimit
-	})
-}
-
-func (c thrownCall) validRange(start, end, step int64) bool {
-	span := absInt(end - start)
-	switch {
-	case start == end, step == 0, span < absInt(step), span/absInt(step)+1 >= rangeSizeLimit:
-		return false
-	}
-	return !c.since(token.PHP83) || step > 0 || start > end
-}
-
-func absInt(n int64) int64 {
-	if n < 0 {
-		return -n
-	}
-	return n
+	return t, ok && c.from.allOf(t, accepted)
 }
 
 func roundThrows(c thrownCall) types.Type {

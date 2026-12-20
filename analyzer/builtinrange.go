@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	rangeStepAt           = 2
+	rangeDefaultStep      = 1
+	rangePreciseLimit     = 1 << 53
+	rangeSizeLimit        = 0x2000000
 	rangeLengthThreshold  = 50
 	rangeIntegerStepLimit = 1 << 63
 )
@@ -449,6 +453,25 @@ func (r rangeArgs) length() (float64, bool) {
 	return math.Floor(length) + 1, true
 }
 
+func (a *Analyzer) rangeMightThrow(r rangeArgs) bool {
+	length, ok := r.length()
+	switch {
+	case !ok && !r.characters(), ok && length >= rangeSizeLimit:
+		return true
+	}
+	runtime := rangeUndecided
+	if !ok || length <= arrayCountLimit {
+		mark := len(a.typeBuf)
+		values, accepted := r.call(a.arena, a.typeBuf)
+		a.typeBuf = values[:mark]
+		runtime = rangeAccepted
+		if !accepted {
+			runtime = rangeRejected
+		}
+	}
+	return r.rejects(a.cb.Version(), runtime) != rangeAccepted
+}
+
 func (r rangeArgs) rejects(version token.Version, runtime rangeVerdict) rangeVerdict {
 	if version < token.PHP83 {
 		return r.rejectsBefore83()
@@ -518,7 +541,7 @@ func imprecise(t types.Type) bool {
 func beyondPrecise(t types.Type) bool {
 	if t.Kind() == types.KindIntLit {
 		v := t.IntValue()
-		return v == math.MinInt64 || absInt(v) > rangePreciseLimit
+		return v < -rangePreciseLimit || v > rangePreciseLimit
 	}
 	return math.Abs(rangeNumber(t)) > rangePreciseLimit
 }

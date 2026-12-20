@@ -190,7 +190,7 @@
 3 unused-pure-result "purity.php" "calling rate on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling str_pad on its own has no effect: it is pure and its result is not used"
 1 unused-pure-result "purity.php" "calling strlen on its own has no effect: it is pure and its result is not used"
-2 dead-catch "rangethrows.php" "ValueError is caught, but the try block never throws it"
+6 dead-catch "rangethrows.php" "ValueError is caught, but the try block never throws it"
 1 null-method-call "remembered.php" "method code() called on null"
 1 possibly-null-method-call "remembered.php" "method code() called on App\\Remembered\\Stream|null, which might be null"
 1 non-existent-method "requirements.php" "method App\\Requirements\\Bad::missing() does not exist"
