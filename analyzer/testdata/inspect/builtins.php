@@ -294,3 +294,8 @@ function callbackParameters(array $names): void
         $labelled = $prefix . $position . $name;
     }, '#');
 }
+
+function titled(string $text): ?string
+{
+    return preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text);
+}

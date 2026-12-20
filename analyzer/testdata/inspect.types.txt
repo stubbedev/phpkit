@@ -756,6 +756,15 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
         $labelled = $prefix . $position . $name;
     }, '#') => true
 293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
+300:34 '/\b./u' => '/\\b./u'
+300:88 $match => array<string>
+300:95 0 => 0
+300:88 $match[0] => string
+300:80 ucfirst($match[0]) => string
+300:44 static fn (array $match): string => ucfirst($match[0]) => Closure(array $match): string
+300:100 $text => string
+300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
+300:5 scope $text: string
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

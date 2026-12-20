@@ -1130,16 +1130,31 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
 		t := a.native(p.Type())
-		if t.IsNil() && i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) {
-			t = expected[i]
+		local := t
+		if i < len(expected) && !p.Variadic() && !isUnknown(expected[i]) {
+			if t.IsNil() {
+				t = expected[i]
+			}
+			local = a.narrowedParam(t, expected[i])
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
-		s.set(name, a.paramType(t, variadic(p)))
+		s.set(name, a.paramType(local, variadic(p)))
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
 			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil() || p.Variadic(),
 		}))
 	}
 	return a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)]
+}
+
+func (a *Analyzer) narrowedParam(native, inferred types.Type) types.Type {
+	t := a.check.Intersect(a.arena, native, inferred)
+	switch {
+	case t.Kind() == types.KindNever:
+		return native
+	case a.anyOf(native, isNull):
+		return a.arena.Union(t, a.arena.Null())
+	}
+	return t
 }
 
 func (a *Analyzer) native(t ast.Type) types.Type {
