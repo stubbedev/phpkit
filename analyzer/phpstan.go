@@ -117,6 +117,7 @@ const (
 	idParameterDefaultValue       = "parameter.defaultValue"
 	idPropertyDefaultValue        = "property.defaultValue"
 	idArgumentTemplateType        = "argument.templateType"
+	idGenericsNotSubtype          = "generics.notSubtype"
 )
 
 type identifier struct {
@@ -252,6 +253,7 @@ var phpstanIdentifiers = []identifier{
 	{idParameterDefaultValue, []Code{InvalidParamDefault}},
 	{idPropertyDefaultValue, []Code{InvalidPropertyDefault}},
 	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
+	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound}},
 }
 
 var identifierCodes = func() map[string]codeSet {

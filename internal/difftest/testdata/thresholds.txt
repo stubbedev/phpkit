@@ -72,6 +72,7 @@ precision absent-coalesced-offset 0.666
 precision invalid-param-default 0.857
 precision invalid-property-default 0.000
 precision unresolvable-template-type 0.800
+precision template-argument-out-of-bound 0.900
 precision all 0.963
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -187,4 +188,5 @@ recall nullCoalesce.expr 0.666
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
 recall argument.templateType 0.222
+recall generics.notSubtype 0.818
 recall all 0.867

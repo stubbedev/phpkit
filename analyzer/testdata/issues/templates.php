@@ -33,3 +33,26 @@ function use_box(Box $box, \ReflectionClass $class): void
     $box->get('key');
     $class->getAttributes();
 }
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+class Map
+{
+    /** @return static<mixed, TValue> */
+    public function keys(): static
+    {
+        return $this;
+    }
+
+    /** @param Map<int, string> $other */
+    public function merge(Map $other): void
+    {
+    }
+
+    /** @param Map<float, string> $other */
+    public function wrong(Map $other): void
+    {
+    }
+}

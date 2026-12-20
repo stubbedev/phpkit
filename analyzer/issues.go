@@ -96,6 +96,7 @@ const (
 	InvalidParamDefault
 	InvalidPropertyDefault
 	UnresolvableTemplate
+	TemplateArgumentOutOfBound
 	numCodes
 )
 
@@ -183,6 +184,7 @@ const (
 	codeInvalidParamDefault                    = "invalid-param-default"
 	codeInvalidPropertyDefault                 = "invalid-property-default"
 	codeUnresolvableTemplate                   = "unresolvable-template-type"
+	codeTemplateArgumentOutOfBound             = "template-argument-out-of-bound"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -265,6 +267,7 @@ const (
 	psalmInvalidParamDefault                    = "InvalidParamDefault"
 	psalmInvalidPropertyDefault                 = "InvalidPropertyAssignmentValue"
 	psalmUnresolvableTemplate                   = "InvalidTemplateParam"
+	psalmTemplateArgumentOutOfBound             = "InvalidTemplateParam"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -346,6 +349,7 @@ const (
 	msgInvalidParamDefault           = "the default of $%s of %s is %s, which %s does not accept"
 	msgInvalidPropertyDefault        = "the default of property $%s of %s is %s, which %s does not accept"
 	msgUnresolvableTemplate          = "%s cannot infer its template type %s from the arguments"
+	msgTemplateArgumentOutOfBound    = "type %s in %s is not within the bound %s of template type %s of %s"
 )
 
 type shape uint8
@@ -454,6 +458,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidParamDefault:                    {codeInvalidParamDefault, psalmInvalidParamDefault, 2, shapeArgument, msgInvalidParamDefault},
 	InvalidPropertyDefault:                 {codeInvalidPropertyDefault, psalmInvalidPropertyDefault, 3, shapeArgument, msgInvalidPropertyDefault},
 	UnresolvableTemplate:                   {codeUnresolvableTemplate, psalmUnresolvableTemplate, 5, shapeSubjectName, msgUnresolvableTemplate},
+	TemplateArgumentOutOfBound:             {codeTemplateArgumentOutOfBound, psalmTemplateArgumentOutOfBound, 2, shapeFormatted, msgTemplateArgumentOutOfBound},
 }
 
 const (

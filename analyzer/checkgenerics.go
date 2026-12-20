@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/php-parser-go/ast"
@@ -176,4 +177,53 @@ func iterableClass(name string) bool {
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(TemplateArgumentOutOfBound) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed || atom.Len() == 0 {
+			return true
+		}
+		g, ok := a.classNamed(atom.Class())
+		if !ok {
+			return true
+		}
+		for i := range min(atom.Len(), g.Decl().NumTemplates()) {
+			tpl := g.Decl().Template(i)
+			bound, arg := a.arena.Import(tpl.Bound()), atom.At(i)
+			if isUnknown(bound) || types.HasTemplate(bound) || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
+				continue
+			}
+			if !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {
+				a.reportFormatted(TemplateArgumentOutOfBound, at, []any{arg, atom, bound, tpl.Name(), g.Name()})
+			}
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
+	for p := range m.Params() {
+		a.templateArguments(p.DocType(), at)
+	}
+	a.templateArguments(m.DocType(), at)
+}
+
+func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
+	head := headOf(decl)
+	for h := range decl.Inherits() {
+		if h.NumArgs() > 0 {
+			a.templateArguments(a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...), head)
+		}
+	}
+	for m := range decl.Members() {
+		at := memberHead(m)
+		if m.Origin() != codex.Declared {
+			at = head
+		}
+		a.memberTemplateArguments(m, at)
+	}
 }
