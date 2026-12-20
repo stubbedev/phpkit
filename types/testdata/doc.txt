@@ -157,11 +157,11 @@ decimal-int-string|non-decimal-int-string string
 decimal-int-string|numeric-string numeric-string
 "literal-string&decimal-int-string" "decimal-int-string&literal-string"
 non-decimal-int-string|'12' "'12'|non-decimal-int-string"
-pure-closure pure-closure
-static-closure static-closure
-static-pure-closure static-pure-closure
-"static-closure(int): void" "static-closure(int): void"
-"static-pure-closure(): int" "static-pure-closure(): int"
+pure-closure pure-Closure
+static-closure static-Closure
+static-pure-closure static-pure-Closure
+"static-closure(int): void" "static-Closure(int): void"
+"static-pure-closure(): int" "static-pure-Closure(): int"
 "__recursive<array<string, string|__recursion>>" "__recursive<array<string, __recursion|string>>"
 "__recursive<array<int>>" "array<int>"
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, __recursion|__recursion<2>|int>>>>"

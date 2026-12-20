@@ -39,16 +39,16 @@ arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns 
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
 callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
-callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, pure-closure(int $value): null given
-callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, pure-closure(int $first, int $second): null given
-callables.php:61:12 invalid-argument argument $callback of App\Callables\silent expects callable(): void, pure-closure(): 1 given
-callables.php:62:15 invalid-argument argument $callback of App\Callables\fractions expects callable(float): string, pure-closure(int $value): 'x' given
+callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int): null given
+callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, Closure(int, int): null given
+callables.php:61:12 invalid-argument argument $callback of App\Callables\silent expects callable(): void, Closure(): 1 given
+callables.php:62:15 invalid-argument argument $callback of App\Callables\fractions expects callable(float): string, Closure(int): 'x' given
 callables.php:63:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'strlen' given
 callables.php:64:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'App\\Callables\\described' given
 callables.php:65:13 invalid-argument argument $callback of App\Callables\closure expects Closure(int): int, 'abs' given
-callables.php:66:13 invalid-argument argument $callback of App\Callables\unbound expects static-closure(int): int, pure-closure(int $value): int given
+callables.php:66:13 invalid-argument argument $callback of App\Callables\unbound expects Closure(int): int, Closure(int): int given
 callables.php:72:14 invalid-argument argument #2 of callable(int, string): void expects string, 2 given
-callables.php:83:12 invalid-argument argument $callback of App\Callables\purely expects pure-callable(int): int, Closure(int $value): int given
+callables.php:83:12 invalid-argument argument $callback of App\Callables\purely expects pure-callable(int): int, Closure(int): int given
 calledmethods.php:19:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:26:9 null-method-call method send() called on null
 calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null

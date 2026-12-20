@@ -9,3 +9,10 @@ lowercase-string lowercase-string string
 decimal-int-string decimal-int-string decimal-int-string
 non-falsy-string non-falsy-string non-falsy-string
 "__recursive<array<string, string|__recursion>>" "__recursive<array<string, __recursion|string>>" "array<string, *RECURSION*|string>"
+pure-closure pure-Closure pure-Closure
+static-closure static-Closure static-Closure
+static-pure-closure static-pure-Closure static-pure-Closure
+"static-closure(int $a): void" "static-Closure(int $a): void" "Closure(int): void"
+"pure-closure(int &$a, string ...$rest): int" "pure-Closure(int &$a, string ...$rest): int" "Closure(int, string ...): int"
+"pure-callable(int $a=): int" "pure-callable(int $a=): int" "pure-callable(int=): int"
+"callable(int $a): void" "callable(int $a): void" "callable(int): void"

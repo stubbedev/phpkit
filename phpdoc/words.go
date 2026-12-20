@@ -59,6 +59,9 @@ const (
 	prefixPHPStan = "phpstan-"
 	prefixPhan    = "phan-"
 
+	prefixPureType   = "pure-"
+	prefixStaticType = "static-"
+
 	TextParamTag      = string(rune(token.CharAt)) + nameParam
 	TextThrowsTag     = string(rune(token.CharAt)) + nameThrows
 	TextUnion         = string(rune(token.CharVerticalBar))
@@ -94,7 +97,7 @@ const (
 	KeywordNoReturn                = "no-return"
 	KeywordNoreturn                = "noreturn"
 	KeywordNonEmptyMixed           = "non-empty-mixed"
-	KeywordPureCallable            = "pure-callable"
+	KeywordPureCallable            = prefixPureType + token.TextCallable
 	KeywordResource                = "resource"
 	KeywordClosedResource          = "closed-resource"
 	KeywordOpenResource            = "open-resource"
@@ -159,9 +162,12 @@ const (
 	TextWildcard                   = string(rune(token.CharAsterisk))
 	KeywordClosure                 = "closure"
 	KeywordQualifiedClosure        = token.TextNamespaceSeparator + KeywordClosure
-	KeywordPureClosure             = "pure-closure"
-	KeywordStaticClosure           = "static-closure"
-	KeywordStaticPureClosure       = "static-pure-closure"
+	KeywordPureClosure             = prefixPureType + KeywordClosure
+	KeywordStaticClosure           = prefixStaticType + KeywordClosure
+	KeywordStaticPureClosure       = prefixStaticType + KeywordPureClosure
+	TextPureClosure                = prefixPureType + token.TextClosure
+	TextStaticClosure              = prefixStaticType + token.TextClosure
+	TextStaticPureClosure          = prefixStaticType + TextPureClosure
 	KeywordClassStringMap          = "class-string-map"
 )
 

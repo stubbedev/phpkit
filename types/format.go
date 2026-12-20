@@ -515,9 +515,13 @@ func (t Type) appendItem(b []byte, v verbosity) []byte {
 }
 
 func (t Type) appendCallable(b []byte, v verbosity) []byte {
-	b = append(b, callableWord(t)...)
 	if !t.HasSignature() {
-		return b
+		return append(b, callableWord(t)...)
+	}
+	if v == valueLevel && t.Form() == Closure {
+		b = append(b, token.TextClosure...)
+	} else {
+		b = append(b, callableWord(t)...)
 	}
 	if templates := t.templateIDs(); len(templates) > 0 {
 		b = append(b, token.CharLessThan)
@@ -546,11 +550,14 @@ func (t Type) appendDeclaration(b []byte, v verbosity) []byte {
 
 func (t Type) appendParam(b []byte, v verbosity) []byte {
 	b = t.ParamType().appendAt(b, v)
-	name := t.Name()
-	if t.ByRef() || t.Variadic() || name != token.TextNone {
+	name, byRef := t.Name(), t.ByRef()
+	if v == valueLevel {
+		name, byRef = token.TextNone, false
+	}
+	if byRef || t.Variadic() || name != token.TextNone {
 		b = append(b, token.CharSpace)
 	}
-	if t.ByRef() {
+	if byRef {
 		b = append(b, token.CharAmpersand)
 	}
 	if t.Variadic() {

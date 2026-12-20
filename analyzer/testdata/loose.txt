@@ -4,7 +4,7 @@ maybes.php:85:22 invalid-argument argument $number of App\Loose\Arguments::whole
 maybes.php:86:22 invalid-argument argument $number of App\Loose\Arguments::whole expects int, float given
 maybes.php:87:22 invalid-argument argument $shape of App\Loose\Arguments::shape expects App\Loose\Shape, App\Loose\Circle given
 maybes.php:88:25 invalid-argument argument $count of App\Loose\Arguments::positive expects int<1, max>, 0 given
-maybes.php:89:24 invalid-argument argument $check of App\Loose\Arguments::checked expects callable(int, string): bool, pure-closure(): void given
+maybes.php:89:24 invalid-argument argument $check of App\Loose\Arguments::checked expects callable(int, string): bool, Closure(): void given
 maybes.php:92:24 invalid-argument argument $circles of App\Loose\Arguments::circles expects array<App\Loose\Circle>, array{'circle'} given
 maybes.php:93:21 invalid-argument argument $flag of App\Loose\Arguments::flag expects 8|16, int given
 maybes.php:103:18 invalid-array-access offset 0 read on int

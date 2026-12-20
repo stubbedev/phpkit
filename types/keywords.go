@@ -127,14 +127,14 @@ var floatKeywords = [...]struct {
 }
 
 var callableKeywords = [...]struct {
-	word string
-	spec CallableSpec
+	word, text string
+	spec       CallableSpec
 }{
-	{token.TextCallable, CallableSpec{}},
-	{phpdoc.KeywordPureCallable, CallableSpec{Pure: true}},
-	{phpdoc.KeywordPureClosure, CallableSpec{Form: Closure, Pure: true}},
-	{phpdoc.KeywordStaticClosure, CallableSpec{Form: Closure, Static: true}},
-	{phpdoc.KeywordStaticPureClosure, CallableSpec{Form: Closure, Pure: true, Static: true}},
+	{token.TextCallable, token.TextCallable, CallableSpec{}},
+	{phpdoc.KeywordPureCallable, phpdoc.KeywordPureCallable, CallableSpec{Pure: true}},
+	{phpdoc.KeywordPureClosure, phpdoc.TextPureClosure, CallableSpec{Form: Closure, Pure: true}},
+	{phpdoc.KeywordStaticClosure, phpdoc.TextStaticClosure, CallableSpec{Form: Closure, Static: true}},
+	{phpdoc.KeywordStaticPureClosure, phpdoc.TextStaticPureClosure, CallableSpec{Form: Closure, Pure: true, Static: true}},
 }
 
 func withTables(m map[string]func(*Arena) Type) map[string]func(*Arena) Type {
@@ -162,7 +162,7 @@ func callableBase(word string) (CallableSpec, bool) {
 func callableWord(t Type) string {
 	for _, k := range callableKeywords {
 		if k.spec.Form == t.Form() && k.spec.Pure == t.Pure() && k.spec.Static == t.Static() {
-			return k.word
+			return k.text
 		}
 	}
 	return token.TextClosure
