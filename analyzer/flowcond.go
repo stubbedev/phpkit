@@ -413,3 +413,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 var autoloads = map[string]bool{
 	token.TextClassExists: true, token.TextInterfaceExists: true, token.TextTraitExists: true, token.TextEnumExists: true,
 }
+
+func autoloadedOneName(t types.Type) bool {
+	return t.Kind() == types.KindStringLit || t.Kind() == types.KindClassStringLit
+}

@@ -329,6 +329,7 @@ func (a *Analyzer) assertionBinds(call asserting, site callSite, argTypes []type
 func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type, want codex.AssertKind) []assertedArg {
 	mark := len(a.flow.asserted)
 	params, binds := a.assertionBinds(call, site, argTypes)
+	autoload := autoloads[token.ToLowerASCII(call.declared.member.Name())]
 	for n := range call.declared.member.NumAssertions() {
 		assertion := call.declared.member.Assertion(n)
 		negated, applies := applying(assertion, want)
@@ -336,7 +337,7 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 			continue
 		}
 		for i, p := range params {
-			if p.name != assertion.Target() || i >= site.args.Args().Len() {
+			if p.name != assertion.Target() || i >= site.args.Args().Len() || autoload && autoloadedOneName(argTypes[i]) {
 				continue
 			}
 			asserted := a.expand(a.bind(assertion.Type(), binds, callee{}))

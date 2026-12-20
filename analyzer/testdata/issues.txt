@@ -61,6 +61,7 @@ calledmethods.php:147:9 possibly-null-method-call method send() called on App\Ca
 calledmethods.php:189:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+classexists.php:16:9 impossible-condition class_exists($name) is always false
 combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
 combinethrows.php:34:14 dead-catch ValueError is caught, but the try block never throws it
 combinethrows.php:71:30 invalid-argument argument $keys of array_combine expects array<int|string>, array{1, 1.5, true, null} given
