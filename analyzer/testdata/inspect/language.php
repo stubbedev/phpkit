@@ -61,3 +61,13 @@ final class Optional
         }
     }
 }
+
+/** @param array<int, string> $rows */
+function nestedWrites(array $rows): void
+{
+    $grouped = [];
+    foreach ($rows as $line => $row) {
+        $grouped[$line + 1]['row'] = $row;
+    }
+    $written = $grouped;
+}

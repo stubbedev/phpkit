@@ -657,6 +657,25 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 60:13 scope $this: $this(Inspect\Language\Optional)
 59:31 scope $this: $this(Inspect\Language\Optional)
 59:9 scope $this: $this(Inspect\Language\Optional)
+68:16 [] => array{}
+68:5 $grouped = [] => array{}
+68:5 scope $rows: array<int, string>
+69:14 $rows => array<int, string>
+70:9 $grouped => array<int, array{row: string}>
+70:18 $line => int
+70:26 1 => 1
+70:18 $line + 1 => int
+70:9 $grouped[$line + 1] => array{row: string}
+70:29 'row' => 'row'
+70:9 $grouped[$line + 1]['row'] => string
+70:38 $row => string
+70:9 $grouped[$line + 1]['row'] = $row => string
+70:9 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+69:38 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+69:5 scope $rows: array<int, string>, $grouped: array{}
+72:16 $grouped => array<int, array{row: string}>
+72:5 $written = $grouped => array<int, array{row: string}>
+72:5 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int?, $row: string?
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'

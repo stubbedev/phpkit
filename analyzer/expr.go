@@ -262,6 +262,12 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			if a.rec != nil {
 				a.rec.expr(target, value)
 			}
+			if inner, ok := ast.As[ast.ArrayDimFetch](d.Array()); ok && rewritable(inner) {
+				a.quiet++
+				a.assign(d.Array(), a.stored(d, element(container), key, value), s)
+				a.quiet--
+				return
+			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
 				s.forget(path)
 				s.narrowPath(path, a.stored(d, container, key, value))
@@ -287,6 +293,39 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	default:
 		a.expr(target, s)
 	}
+}
+
+func rewritable(d ast.ArrayDimFetch) bool {
+	if !d.Dim().IsNil() && !pure(d.Dim()) {
+		return false
+	}
+	switch inner := d.Array(); inner.Kind() {
+	case ast.KindVariable:
+		return true
+	case ast.KindArrayDimFetch:
+		return rewritable(ast.Narrow[ast.ArrayDimFetch](inner))
+	}
+	return pathable(d.Array())
+}
+
+func pure(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindVariable, ast.KindLiteral, ast.KindConstFetch, ast.KindClassConstFetch:
+		return true
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		return pure(b.Left()) && pure(b.Right())
+	case ast.KindPropertyFetch:
+		return pathable(e)
+	}
+	return false
+}
+
+func element(t types.Type) types.Type {
+	if t.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	return t
 }
 
 func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type) types.Type {
