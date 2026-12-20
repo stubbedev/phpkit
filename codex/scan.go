@@ -353,6 +353,9 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			scanThis(n)
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
+				if lambdaByRef(n) {
+					flags |= WritesAnyProperty
+				}
 				ast.Walk(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
 						return false
@@ -372,17 +375,19 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			case ast.KindNew:
 				flags |= RunsOutside
 			case ast.KindMethodCall:
-				if name, ok := s.ownCall(ast.Narrow[ast.MethodCall](n)); ok {
+				name, called := s.ownCall(ast.Narrow[ast.MethodCall](n))
+				if called == 0 {
 					s.called = add(s.called, name)
-				} else {
-					flags |= RunsOutside
 				}
+				flags |= called
 			case ast.KindStaticCall:
-				if name, ok := s.ownStaticCall(ast.Narrow[ast.StaticCall](n)); ok {
+				name, called := s.ownStaticCall(ast.Narrow[ast.StaticCall](n))
+				if called == 0 {
 					s.called = add(s.called, name)
-				} else {
-					flags |= RunsOutside
 				}
+				flags |= called
+			case ast.KindInclude, ast.KindEval:
+				flags |= WritesAnyProperty
 			}
 			writeTargets(n, write)
 			return true
@@ -414,26 +419,35 @@ func writeTargets(n ast.Node, write func(ast.Expr)) {
 	}
 }
 
-func (s *scanner) ownCall(call ast.MethodCall) (string, bool) {
+func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {
 	if call.Nullsafe() || !IsThis(call.Object(), s.src) {
-		return token.TextNone, false
+		return token.TextNone, RunsOutside
 	}
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())
 	if !ok {
-		return token.TextNone, false
+		return token.TextNone, WritesAnyProperty
 	}
-	return name.Span().Text(s.src), true
+	return name.Span().Text(s.src), 0
 }
 
-func (s *scanner) ownStaticCall(call ast.StaticCall) (string, bool) {
-	if _, self := SelfNamed(call.Class(), s.source()); !self {
-		return token.TextNone, false
-	}
+func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())
-	if !ok {
-		return token.TextNone, false
+	switch _, self := SelfNamed(call.Class(), s.source()); {
+	case !ok:
+		return token.TextNone, WritesAnyProperty
+	case self, IsThis(call.Class(), s.src):
+		return name.Span().Text(s.src), 0
+	case call.Class().Kind() != ast.KindConstFetch:
+		return token.TextNone, WritesAnyProperty
 	}
-	return name.Span().Text(s.src), true
+	return token.TextNone, RunsOutside
+}
+
+func lambdaByRef(n ast.Node) bool {
+	if n.Kind() == ast.KindClosure {
+		return ast.Narrow[ast.Closure](n).ByRef()
+	}
+	return ast.Narrow[ast.ArrowFunction](n).ByRef()
 }
 
 func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
