@@ -37,6 +37,11 @@ function described(string $text): int
     return strlen($text);
 }
 
+/** @param static-closure(int): int $callback */
+function unbound(\Closure $callback): void
+{
+}
+
 /**
  * @template T
  * @param callable(): T $make
@@ -58,6 +63,7 @@ function passes(): void
     numbers('strlen');
     numbers('App\Callables\described');
     closure('abs');
+    unbound(fn (int $value): int => $value);
 }
 
 /** @param callable(int, string): void $sink */

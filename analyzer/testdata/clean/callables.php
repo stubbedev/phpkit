@@ -32,6 +32,11 @@ function numbers(callable $callback): void
 {
 }
 
+/** @param static-closure(int): int $callback */
+function unbound(\Closure $callback): void
+{
+}
+
 /**
  * @template T
  * @param callable(): T $make
@@ -52,5 +57,9 @@ function passes(): int
     widened(fn (float $value) => 'x');
     fractions(fn (float $value) => 'x');
     numbers('abs');
+    unbound(static fn (int $value): int => $value);
+    unbound(static function (int $value): int {
+        return $value;
+    });
     return produce(fn () => 1);
 }

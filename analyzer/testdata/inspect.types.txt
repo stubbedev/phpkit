@@ -761,7 +761,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 300:95 0 => 0
 300:88 $match[0] => string
 300:80 ucfirst($match[0]) => string
-300:44 static fn (array $match): string => ucfirst($match[0]) => Closure(array $match): string
+300:44 static fn (array $match): string => ucfirst($match[0]) => static-closure(array $match): string
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
 300:5 scope $text: string
@@ -803,7 +803,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 320:84 $header => string
 320:77 strlen($header) => int<0, max>
 320:67 max($max, strlen($header)) => int<0, max>
-320:38 static fn ($max, $header) => max($max, strlen($header)) => Closure(int<0, max> $max, string $header): int<0, max>
+320:38 static fn ($max, $header) => max($max, strlen($header)) => static-closure(int<0, max> $max, string $header): int<0, max>
 320:95 0 => 0
 320:15 array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
 320:5 $widest = array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
@@ -817,7 +817,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 321:38 static function ($carry, $header) {
         $seen = $carry;
         return 'x';
-    } => Closure('a'|'x' $carry, string $header): 'x'
+    } => static-closure('a'|'x' $carry, string $header): 'x'
 324:8 'a' => 'a'
 321:15 array_reduce($headers, static function ($carry, $header) {
         $seen = $carry;
@@ -832,7 +832,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 325:68 $carry => string|null
 325:77 $header => string
 325:68 $carry . $header => string
-325:37 static fn ($carry, $header) => $carry . $header => Closure(string|null $carry, string $header): string
+325:37 static fn ($carry, $header) => $carry . $header => static-closure(string|null $carry, string $header): string
 325:14 array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 scope $headers: list<string>, $widest: int<0, max>, $labels: 'a'|'x'

@@ -1186,7 +1186,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		end[i] = v.typ
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -1207,7 +1207,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		a.expr(f.Body(), inner)
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), Signature: true, Params: params, Return: a.orMixed(returns)})
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
