@@ -1,5 +1,6 @@
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
+overrides.php:57:9 void-return-value App\Overrides\Square::nothing returns 2, but its return type is void
 unions.php:31:5 possibly-null-method-call method m() called on App\UnionReceivers\A|null, which might be null
 calls.php:7:5 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 calls.php:8:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
@@ -22,11 +23,14 @@ calls.php:33:5 unused-pure-result calling App\Implicit\Point on its own has no e
 calls.php:34:5 unused-pure-result calling App\Implicit\Assigned on its own has no effect: it is pure and its result is not used
 calls.php:37:5 unused-pure-result calling sget on its own has no effect: it is pure and its result is not used
 calls.php:38:5 unused-pure-result calling late on its own has no effect: it is pure and its result is not used
+calls.php:40:5 unused-pure-result calling sget on its own has no effect: it is pure and its result is not used
 calls.php:41:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 declarations.php:129:9 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 hooks.php:71:5 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
 hooks.php:85:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used
 hooks.php:86:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used
+overrides.php:73:5 unused-pure-result calling plain on its own has no effect: it is pure and its result is not used
+overrides.php:78:5 unused-pure-result calling side on its own has no effect: it is pure and its result is not used
 unions.php:29:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
 unions.php:32:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
 unions.php:33:5 unused-pure-result calling viaUnion on its own has no effect: it is pure and its result is not used

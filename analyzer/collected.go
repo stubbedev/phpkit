@@ -133,7 +133,7 @@ func (a *Analyzer) functionEffects(fn codex.Member, body ast.Block) *effects {
 }
 
 func (a *Analyzer) methodEffects(k codex.Class, m codex.Member, body ast.Block) *effects {
-	if k.Decl().Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || overrides(k, m.Name()) {
+	if k.Decl().Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || inheritsPurity(k, m.Name()) {
 		return nil
 	}
 	if !constructor(m) {
@@ -176,9 +176,10 @@ func mayHaveSideEffects(m codex.Member) bool {
 	return returns.Kind() != types.KindNamed || returns.Late() != types.This
 }
 
-func overrides(k codex.Class, name string) bool {
+func inheritsPurity(k codex.Class, name string) bool {
 	for ancestor := range k.Ancestors() {
-		if ancestor.DeclaresMethod(name) {
+		m, ok := ancestor.DeclaredMethod(name)
+		if ok && (ancestor.Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || !mayHaveSideEffects(m)) {
 			return true
 		}
 	}

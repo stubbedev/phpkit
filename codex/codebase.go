@@ -513,24 +513,25 @@ func (cl *class) ownArena() *types.Arena {
 }
 
 func implicitInterfaces(decl ClassLike, version token.Version) []string {
+	_, stringable := decl.DeclaredMethod(token.TextToString)
 	switch {
 	case decl.Kind() == symbols.Enum && decl.Backing().IsNil():
 		return []string{token.TextUnitEnum}
 	case decl.Kind() == symbols.Enum:
 		return []string{token.TextBackedEnum}
-	case version >= token.PHP80 && decl.DeclaresMethod(token.TextToString):
+	case version >= token.PHP80 && stringable:
 		return []string{token.TextStringable}
 	}
 	return nil
 }
 
-func (c ClassLike) DeclaresMethod(name string) bool {
+func (c ClassLike) DeclaredMethod(name string) (Member, bool) {
 	for m := range c.Members() {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
-			return true
+			return m, true
 		}
 	}
-	return false
+	return Member{}, false
 }
 
 func (cl *class) addAncestor(p *class, args list) bool {
