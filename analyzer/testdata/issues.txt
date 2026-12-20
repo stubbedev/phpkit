@@ -404,6 +404,7 @@ traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Nest
 traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Nested::take has parameter $values with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nested::keep has parameter $values with no value type in iterable type array
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
+traitselfname.php:40:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put
 traitwalks.php:22:9 null-method-call method send() called on null

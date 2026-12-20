@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -116,12 +117,13 @@ func (s *scanner) constFetch(fetch ast.ConstFetch) types.Type {
 }
 
 func (s *scanner) source() Source {
-	return Source{s.src, s.names, Enclosing{Self: s.scope.self, Parent: s.scope.parent}}
+	return Source{s.src, s.names, Enclosing{Self: s.scope.self, Parent: s.scope.parent, Kind: s.scope.kind}}
 }
 
 type Enclosing struct {
 	Self   string
 	Parent string
+	Kind   symbols.ClassKind
 }
 
 type ClassRef struct {
@@ -141,7 +143,7 @@ func ClassOf(e ast.Expr, src Source) (ClassRef, bool) {
 
 func SelfNamed(e ast.Expr, src Source) (types.Late, bool) {
 	r, ok := ClassOf(e, src)
-	return r.Late, ok && src.In.Self != token.TextNone && strings.EqualFold(r.Name, src.In.Self)
+	return r.Late, ok && src.In.Self != token.TextNone && strings.EqualFold(r.Name, src.In.Self) && (src.In.Kind != symbols.Trait || ClassKeyword(e, src.Text))
 }
 
 func ClassNamed(name ast.Name, src Source) (ClassRef, bool) {

@@ -344,7 +344,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 }
 
 func enclosing(k codex.Class) codex.Enclosing {
-	return codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}
+	return codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent(), Kind: k.Decl().Kind()}
 }
 
 func (a *Analyzer) rescoped(k codex.Class) func() {

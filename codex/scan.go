@@ -25,6 +25,7 @@ type named struct {
 
 type scope struct {
 	self, parent string
+	kind         symbols.ClassKind
 	templates    []named
 	fnTemplates  []named
 	aliases      []named
@@ -202,7 +203,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r := classRecord{kind: d.Kind, name: s.intern(name), span: d.Span, nameSpan: nameSpan}
 	_, _, r.flags = symbols.Modifiers(d.Modifiers)
 	s.clearScope()
-	s.scope.self = name
+	s.scope.self, s.scope.kind = name, d.Kind
 	if !d.Parent.IsNil() {
 		s.scope.parent = names.NameOf(s.names, d.Parent, s.src)
 		r.parent = s.intern(s.scope.parent)
