@@ -35,3 +35,22 @@ function attributeName(\ReflectionClass $class, string $attribute): ?string
     }
     return null;
 }
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+class Plucked
+{
+    /** @return static<array-key, mixed> */
+    public function pluck()
+    {
+        return $this->copy();
+    }
+
+    /** @return static */
+    public function copy()
+    {
+        return $this;
+    }
+}

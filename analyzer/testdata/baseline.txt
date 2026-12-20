@@ -29,5 +29,6 @@
 2 non-existent-class "corpus.php" "class Missing\\ParseException does not exist"
 1 non-existent-property "corpus.php" "property object::$name does not exist"
 1 possibly-invalid-argument "corpus.php" "argument $outOf of App\\Corpus\\Lottery::__construct expects int<1, max>|null, int|null given"
+1 invalid-return-statement "corpus.php" "App\\Corpus\\Plucked::pluck returns $this(App\\Corpus\\Plucked<TKey, TValue>), declared static(App\\Corpus\\Plucked<array-key, mixed>)"
 1 non-existent-class "keywordclass.php" "class string does not exist"
 1 invalid-argument "keywordclass.php" "argument $message of App\\Sales\\Messages::addMessage expects string, \\string given"

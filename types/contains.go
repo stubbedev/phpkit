@@ -364,13 +364,25 @@ func (c *Checker) inNamed(y, x Type) bool {
 		case Contravariant:
 			fits = c.contains(got, want)
 		default:
-			fits = c.contains(want, got) && c.contains(got, want)
+			fits = c.contains(want, got) && c.contains(got, want) || c.benevolent(want, got) || c.benevolent(got, want)
 		}
 		if !fits {
 			return false
 		}
 	}
 	return true
+}
+
+func (c *Checker) benevolent(key, other Type) bool {
+	if key.Kind() != KindArrayKey {
+		return false
+	}
+	for at := range other.NumAtoms() {
+		if x := other.Atom(at); x.Kind() != KindTemplate && c.atomIn(key, x) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Checker) inObjectShape(y, x Type) bool {

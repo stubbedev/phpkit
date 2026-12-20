@@ -304,3 +304,15 @@ class Container
         return static::$instance ??= new static();
     }
 }
+
+/** @return string[] */
+function upperParts(string $value): array
+{
+    return explode(',', $value);
+}
+
+/** @return Collection<int, string> */
+function upperCollection(string $value): Collection
+{
+    return new Collection(upperParts($value));
+}
