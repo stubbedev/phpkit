@@ -26,9 +26,11 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 	if err := json.Unmarshal(data, &top); err != nil {
 		return fmt.Errorf(errDecoding, l.globalManifest, err)
 	}
-	settings, _, err := phpArrayEntries(top[configSection])
-	if err != nil {
-		return fmt.Errorf(errDecoding, l.globalManifest, err)
+	var settings map[string]json.RawMessage
+	if section, ok := top[configSection]; ok {
+		if settings, _, err = phpArrayEntries(section); err != nil {
+			return fmt.Errorf(errDecoding, l.globalManifest, err)
+		}
 	}
 	if err := maps.Clone(created).merge(withoutHome(settings)); err != nil {
 		return fmt.Errorf(errInFile, l.globalManifest, err)

@@ -8,4 +8,5 @@
 "home key ignored" "" `{"config": {"home": 5}}` ""
 "global settings" "" `{"config": {"vendor-dir": "elsewhere", "preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": "source"}}`
 "no global composer.json" "" "" ""
+"no config section" "" `{"name": "vendor/global"}` ""
 "project is the home" "" "" "" COMPOSER_HOME /proj
