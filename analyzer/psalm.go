@@ -120,7 +120,7 @@ var psalmIssueTypes = []identifier{
 	{psalmArgumentTypeCoercion, psalmArgument},
 	{psalmMixedArgument, psalmArgument},
 	{psalmMixedArgumentTypeCoercion, psalmArgument},
-	{psalmInvalidReturnStatement, psalmReturnStatement},
+	{psalmInvalidReturnStatement, append([]Code{VoidResultUsed}, psalmReturnStatement...)},
 	{psalmNullableReturnStatement, psalmReturnStatement},
 	{psalmFalsableReturnStatement, psalmReturnStatement},
 	{psalmLessSpecificReturnStatement, psalmReturnStatement},
