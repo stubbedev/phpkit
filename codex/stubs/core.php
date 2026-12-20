@@ -324,7 +324,7 @@ class ReflectionClass implements Reflector, Stringable
     /**
      * @template TAttribute of object
      * @param class-string<TAttribute>|string|null $name
-     * @return list<ReflectionAttribute<TAttribute>>
+     * @return ($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
@@ -334,7 +334,7 @@ class ReflectionClassConstant implements Reflector, Stringable
     /**
      * @template TAttribute of object
      * @param class-string<TAttribute>|string|null $name
-     * @return list<ReflectionAttribute<TAttribute>>
+     * @return ($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
@@ -344,7 +344,7 @@ abstract class ReflectionFunctionAbstract implements Reflector, Stringable
     /**
      * @template TAttribute of object
      * @param class-string<TAttribute>|string|null $name
-     * @return list<ReflectionAttribute<TAttribute>>
+     * @return ($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
@@ -354,7 +354,7 @@ class ReflectionParameter implements Reflector, Stringable
     /**
      * @template TAttribute of object
      * @param class-string<TAttribute>|string|null $name
-     * @return list<ReflectionAttribute<TAttribute>>
+     * @return ($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
@@ -364,7 +364,7 @@ class ReflectionProperty implements Reflector, Stringable
     /**
      * @template TAttribute of object
      * @param class-string<TAttribute>|string|null $name
-     * @return list<ReflectionAttribute<TAttribute>>
+     * @return ($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }

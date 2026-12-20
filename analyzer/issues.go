@@ -95,6 +95,7 @@ const (
 	AbsentCoalescedOffset
 	InvalidParamDefault
 	InvalidPropertyDefault
+	UnresolvableTemplate
 	numCodes
 )
 
@@ -181,6 +182,7 @@ const (
 	codeAbsentCoalescedOffset                  = "absent-coalesced-offset"
 	codeInvalidParamDefault                    = "invalid-param-default"
 	codeInvalidPropertyDefault                 = "invalid-property-default"
+	codeUnresolvableTemplate                   = "unresolvable-template-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -262,6 +264,7 @@ const (
 	psalmAbsentCoalescedOffset                  = "TypeDoesNotContainType"
 	psalmInvalidParamDefault                    = "InvalidParamDefault"
 	psalmInvalidPropertyDefault                 = "InvalidPropertyAssignmentValue"
+	psalmUnresolvableTemplate                   = "InvalidTemplateParam"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -342,6 +345,7 @@ const (
 	msgAbsentCoalescedOffset         = "%s on the left side of ?? never exists"
 	msgInvalidParamDefault           = "the default of $%s of %s is %s, which %s does not accept"
 	msgInvalidPropertyDefault        = "the default of property $%s of %s is %s, which %s does not accept"
+	msgUnresolvableTemplate          = "%s cannot infer its template type %s from the arguments"
 )
 
 type shape uint8
@@ -449,6 +453,7 @@ var codeTable = [MaxCodes]codeInfo{
 	AbsentCoalescedOffset:                  {codeAbsentCoalescedOffset, psalmAbsentCoalescedOffset, 1, shapeName, msgAbsentCoalescedOffset},
 	InvalidParamDefault:                    {codeInvalidParamDefault, psalmInvalidParamDefault, 2, shapeArgument, msgInvalidParamDefault},
 	InvalidPropertyDefault:                 {codeInvalidPropertyDefault, psalmInvalidPropertyDefault, 3, shapeArgument, msgInvalidPropertyDefault},
+	UnresolvableTemplate:                   {codeUnresolvableTemplate, psalmUnresolvableTemplate, 5, shapeSubjectName, msgUnresolvableTemplate},
 }
 
 const (

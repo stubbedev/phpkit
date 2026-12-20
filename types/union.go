@@ -510,3 +510,12 @@ func (a *Arena) widen(mark int, k Kind, to Type) {
 	a.scratch = a.scratch[:mark+len(rest)]
 	a.insert(mark, to)
 }
+
+func HasTemplateNamed(t, template Type) bool {
+	found := false
+	t.Walk(func(atom Type) bool {
+		found = found || atom.Kind() == KindTemplate && atom.Name() == template.Name() && atom.Owner() == template.Owner()
+		return !found && atom.has(flagTemplate)
+	})
+	return found
+}

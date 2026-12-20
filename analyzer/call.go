@@ -234,6 +234,13 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	for _, m := range matched {
 		a.infer(m.param.typ, m.arg.typ, &binds)
 	}
+	var returns types.Type
+	if !c.returns.IsNil() {
+		returns = a.conditionals(c.returns, c, matched, binds)
+		if a.enabled.has(UnresolvableTemplate) && !spreads(args) {
+			a.unresolvedTemplates(c, returns, matched, binds, at)
+		}
+	}
 	if a.reports(argumentCodes) {
 		for _, m := range matched {
 			if m.param.flags&symbols.ByRef != 0 && !m.param.out.IsNil() {
@@ -262,10 +269,10 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 		a.outs = append(a.outs, written{m.arg.variable, a.bind(m.param.written, binds, c)})
 	}
-	if c.returns.IsNil() {
+	if returns.IsNil() {
 		return types.Type{}, binds
 	}
-	return a.expand(a.bind(a.conditionals(c.returns, c, matched, binds), binds, c)), binds
+	return a.expand(a.bind(returns, binds, c)), binds
 }
 
 func rawBound(binds []bound, template types.Type) types.Type {
@@ -1478,4 +1485,55 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		return types.Type{}
 	}
 	return a.expand(k.Type())
+}
+
+func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []pairing, binds []bound, at ast.Span) {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, p := range c.params {
+		a.typeBuf = callTemplates(p.typ, c.subject, a.typeBuf, mark)
+	}
+	for _, t := range a.typeBuf[mark:] {
+		if !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
+			continue
+		}
+		a.report(Issue{Code: UnresolvableTemplate, Span: at, subject: c.subject, name: t.Name()})
+	}
+}
+
+func callTemplates(t types.Type, who subject, out []types.Type, from int) []types.Type {
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() == types.KindTemplate && (who.class == token.TextNone || strings.Contains(atom.Owner(), token.TextDoubleColon)) &&
+			!slices.ContainsFunc(out[from:], func(o types.Type) bool { return sameTemplate(o, atom) }) {
+			out = append(out, atom)
+		}
+		return true
+	})
+	return out
+}
+
+func (a *Analyzer) resolved(template types.Type, c callee, matched []pairing, binds []bound) bool {
+	if raw := rawBound(binds, template); !raw.IsNil() && raw.Kind() != types.KindNever {
+		return true
+	}
+	for _, p := range c.params {
+		if p.def.IsNil() || !types.HasTemplateNamed(p.typ, template) || slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == p.name }) {
+			continue
+		}
+		var fromDefault []bound
+		a.infer(p.typ, p.def, &fromDefault)
+		if !rawBound(fromDefault, template).IsNil() {
+			return true
+		}
+	}
+	for _, m := range matched {
+		if types.HasTemplateNamed(m.param.typ, template) && m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
+			return true
+		}
+	}
+	return false
+}
+
+func spreads(args []argument) bool {
+	return slices.ContainsFunc(args, func(arg argument) bool { return arg.unpack })
 }

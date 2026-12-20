@@ -83,6 +83,7 @@
 1 void-return-value "returns.php" "App\\Returns\\Log::forward returns void, but its return type is void"
 1 empty-return-statement "returns.php" "App\\Returns\\Log::count should return int, but the return statement is empty"
 1 never-return-statement "returns.php" "App\\Returns\\Log::stop should never return, but has a return statement"
+1 unresolvable-template-type "templates.php" "App\\Templates\\Box::unless cannot infer its template type TUnless from the arguments"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"

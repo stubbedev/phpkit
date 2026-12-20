@@ -116,6 +116,7 @@ const (
 	idNullCoalesceExpr            = "nullCoalesce.expr"
 	idParameterDefaultValue       = "parameter.defaultValue"
 	idPropertyDefaultValue        = "property.defaultValue"
+	idArgumentTemplateType        = "argument.templateType"
 )
 
 type identifier struct {
@@ -250,6 +251,7 @@ var phpstanIdentifiers = []identifier{
 	{idNullCoalesceExpr, []Code{NonNullableCoalesce}},
 	{idParameterDefaultValue, []Code{InvalidParamDefault}},
 	{idPropertyDefaultValue, []Code{InvalidPropertyDefault}},
+	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
 }
 
 var identifierCodes = func() map[string]codeSet {
