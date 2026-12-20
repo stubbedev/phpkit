@@ -340,7 +340,7 @@ func newHooks(e Extensions) hooks {
 	return hooks{
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
-		selfOuts: prepare(e.SelfOuts), checks: prepare(checks),
+		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),
 		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,
 		declarations: e.Declarations,
 	}

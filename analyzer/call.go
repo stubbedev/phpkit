@@ -362,7 +362,9 @@ func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 	value := l.args[l.i].value
 	binds := slices.Clone(seed)
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
-	defer func() { a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points] }()
+	defer func() {
+		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
+	}()
 	for round := range maxPasses {
 		probe := a.clone(s)
 		a.frameLambda(l.d, l.i, l.args)

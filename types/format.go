@@ -161,7 +161,9 @@ func (t Type) AppendTo(b []byte) []byte {
 	return b
 }
 
-func isMixed(t Type) bool { return t.Kind() == KindMixed && t.Mixed() == MixedAny && t.Subtracted().IsNil() }
+func isMixed(t Type) bool {
+	return t.Kind() == KindMixed && t.Mixed() == MixedAny && t.Subtracted().IsNil()
+}
 
 func isImplicitMixed(t Type) bool { return isMixed(t) && !t.Explicit() }
 

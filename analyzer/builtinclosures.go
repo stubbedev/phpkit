@@ -3,10 +3,10 @@ package analyzer
 import "github.com/stubbedev/phpkit/types"
 
 const (
-	functionArrayFilter        = "array_filter"
-	functionArrayAny           = "array_any"
-	functionArrayAll           = "array_all"
-	functionArrayWalk          = "array_walk"
+	functionArrayFilter = "array_filter"
+	functionArrayAny    = "array_any"
+	functionArrayAll    = "array_all"
+	functionArrayWalk   = "array_walk"
 )
 
 const (
@@ -24,12 +24,12 @@ const (
 type closureParams func(c Call) ([]types.Type, bool)
 
 var builtinClosureParams = map[string]closureParams{
-	functionArrayFilter:        filteredParams,
-	functionArrayFind:          valueKeyParams,
-	functionArrayFindKey:       valueKeyParams,
-	functionArrayAny:           valueKeyParams,
-	functionArrayAll:           valueKeyParams,
-	functionArrayWalk:          walkedParams,
+	functionArrayFilter:  filteredParams,
+	functionArrayFind:    valueKeyParams,
+	functionArrayFindKey: valueKeyParams,
+	functionArrayAny:     valueKeyParams,
+	functionArrayAll:     valueKeyParams,
+	functionArrayWalk:    walkedParams,
 }
 
 type builtinClosureTyping struct{}
