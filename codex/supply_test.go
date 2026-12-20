@@ -40,7 +40,7 @@ func TestSuppliedClasses(t *testing.T) {
 		short := name[strings.LastIndexByte(name, token.CharBackslash)+1:]
 		return fmt.Sprintf(supplyPath, short), fmt.Sprintf(string(template), short, base), true
 	})
-	lines := append([]string{lineStart}, w.describe(supplyFactory)...)
+	lines := append([]string{lineStart}, w.describeFile(supplyFactory)...)
 	declared := map[string]bool{}
 	for _, step := range casefile.Read(t, supplySteps) {
 		op, file := step[0], step[1]
@@ -56,7 +56,19 @@ func TestSuppliedClasses(t *testing.T) {
 			w.remove(path)
 		}
 		lines = append(lines, fmt.Sprintf(lineSupplied, op, file))
-		lines = append(lines, w.describe(supplyFactory)...)
+		lines = append(lines, w.describeFile(supplyFactory)...)
 	}
 	golden.Check(t, supplyGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
+}
+
+func (w workspace) describeFile(name string) []string {
+	k, ok := w.cb.Class(name)
+	if !ok {
+		return []string{fmt.Sprintf(lineMissing, name)}
+	}
+	var lines []string
+	for c := range k.Decl().File().Classes() {
+		lines = append(lines, w.describe(c.Name())...)
+	}
+	return lines
 }

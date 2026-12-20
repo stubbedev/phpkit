@@ -229,10 +229,7 @@ func (c *Codebase) decl(name string) (ClassLike, bool) {
 		}
 		return ClassLike{}, false
 	}
-	f, ok := c.file(d.Path)
-	if !ok {
-		f, ok = c.suppliedFile(name, d.Path)
-	}
+	f, ok := c.declaringFile(name, d.Path)
 	if !ok {
 		return ClassLike{}, false
 	}
@@ -240,8 +237,15 @@ func (c *Codebase) decl(name string) (ClassLike, bool) {
 	return ClassLike{f, uint32(i)}, ok
 }
 
+func (c *Codebase) declaringFile(name, path string) (*File, bool) {
+	if f, ok := c.file(path); ok {
+		return f, true
+	}
+	return c.suppliedFile(name, path)
+}
+
 func (c *Codebase) anonymous(name, path string, start uint32) (ClassLike, bool) {
-	f, ok := c.file(path)
+	f, ok := c.declaringFile(name, path)
 	if !ok {
 		return ClassLike{}, false
 	}
