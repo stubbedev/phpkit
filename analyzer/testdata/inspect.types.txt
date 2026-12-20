@@ -972,6 +972,51 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 27:9 scope $f: never, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
 26:20 scope $f: never, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
 26:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: positive-float?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: non-negative-float|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
+40:18 $f => float
+40:14 abs($f) => float
+40:5 $plain = abs($f) => float
+40:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int
+41:16 $i => int
+41:12 abs($i) => int<0, max>
+41:5 $int = abs($i) => int<0, max>
+41:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float
+42:21 3 => 3
+42:20 -3 => -3
+42:16 abs(-3) => 3
+42:5 $literal = abs(-3) => 3
+42:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>
+43:17 abs(PHP_INT_MIN) => float|int<0, max>
+43:5 $smallest = abs(PHP_INT_MIN) => float|int<0, max>
+43:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3
+44:19 2.5 => 2.5
+44:18 -2.5 => -2.5
+44:14 abs(-2.5) => 2.5
+44:5 $float = abs(-2.5) => 2.5
+44:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>
+45:17 $positive => positive-float
+45:13 abs($positive) => positive-float
+45:5 $kept = abs($positive) => positive-float
+45:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5
+46:20 $spanning => float<-2.5, 1.0>
+46:16 abs($spanning) => float<0.0, 2.5>
+46:5 $spanned = abs($spanning) => float<0.0, 2.5>
+46:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: positive-float
+47:20 $negative => float<-3.0, -1.0>
+47:16 abs($negative) => float<1.0, 3.0>
+47:5 $flipped = abs($negative) => float<1.0, 3.0>
+47:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: positive-float, $spanned: float<0.0, 2.5>
+48:20 $ints => int<-5, 3>
+48:16 abs($ints) => int<0, 5>
+48:5 $intSpan = abs($ints) => int<0, 5>
+48:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: positive-float, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>
+49:20 $belowTwo => int<min, -2>
+49:16 abs($belowTwo) => int<2, max>
+49:5 $intFlip = abs($belowTwo) => int<2, max>
+49:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: positive-float, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>
+50:18 $mixed => float|int
+50:14 abs($mixed) => float|int<0, max>
+50:5 $union = abs($mixed) => float|int<0, max>
+50:5 scope $f: float, $i: int, $positive: positive-float, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: positive-float, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On

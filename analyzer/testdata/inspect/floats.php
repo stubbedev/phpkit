@@ -27,3 +27,25 @@ function compared(float $f, int|float $n, ?float $nullable): void
         $never = $f;
     }
 }
+
+/**
+ * @param positive-float $positive
+ * @param float<-2.5, 1.0> $spanning
+ * @param float<-3.0, -1.0> $negative
+ * @param int<-5, 3> $ints
+ * @param int<min, -2> $belowTwo
+ */
+function absolute(float $f, int $i, $positive, $spanning, $negative, $ints, $belowTwo, int|float $mixed): void
+{
+    $plain = abs($f);
+    $int = abs($i);
+    $literal = abs(-3);
+    $smallest = abs(PHP_INT_MIN);
+    $float = abs(-2.5);
+    $kept = abs($positive);
+    $spanned = abs($spanning);
+    $flipped = abs($negative);
+    $intSpan = abs($ints);
+    $intFlip = abs($belowTwo);
+    $union = abs($mixed);
+}

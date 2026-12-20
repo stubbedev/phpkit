@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"maps"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -19,6 +20,7 @@ const (
 	functionPregReplace         = "preg_replace"
 	functionPregReplaceCallback = "preg_replace_callback"
 	functionHrtime              = "hrtime"
+	functionAbs                 = "abs"
 	functionArraySearch         = "array_search"
 	functionBase64Decode        = "base64_decode"
 	functionCountChars          = "count_chars"
@@ -73,6 +75,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionSubstrReplace:       replacedAt(0),
 	functionStrtr:               replacedAt(0),
 	functionHrtime:              hrtime,
+	functionAbs:                 absolute,
 	functionArraySearch:         arraySearch,
 	functionBase64Decode:        base64Decode,
 	functionCountChars:          countChars,
@@ -297,6 +300,65 @@ func hrtime(c Call) (types.Type, bool) {
 		return ar.Union(ar.Int(), ar.Float()), true
 	}
 	return types.Type{}, false
+}
+
+func absolute(c Call) (types.Type, bool) {
+	n, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	parts := make([]types.Type, 0, n.NumAtoms())
+	for atom := range n.Atoms() {
+		abs, ok := absoluteAtom(c.Arena, atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		parts = append(parts, abs)
+	}
+	return c.Arena.Union(parts...), true
+}
+
+func absoluteAtom(ar *types.Arena, atom types.Type) (types.Type, bool) {
+	switch atom.Kind() {
+	case types.KindIntLit:
+		if v := atom.IntValue(); v != math.MinInt64 {
+			return ar.IntLit(max(v, -v)), true
+		}
+		return ar.FloatLit(-float64(atom.IntValue())), true
+	case types.KindInt:
+		return absoluteInts(ar, atom)
+	case types.KindFloatLit:
+		return ar.FloatLit(math.Abs(atom.FloatValue())), true
+	case types.KindFloat:
+		return absoluteFloats(ar, atom), true
+	}
+	return types.Type{}, false
+}
+
+func absoluteInts(ar *types.Arena, atom types.Type) (types.Type, bool) {
+	r := atom.Range()
+	switch {
+	case r.HasMin && r.Min >= 0:
+		return atom, true
+	case r.HasMax && r.Max == math.MinInt64:
+		return types.Type{}, false
+	}
+	inverted := types.Range{Max: -r.Min, HasMax: r.HasMin && r.Min != math.MinInt64}
+	if !r.HasMax || r.Max >= 0 {
+		return ar.IntRange(types.Range{HasMin: true, Max: max(inverted.Max, r.Max), HasMax: inverted.HasMax && r.HasMax}), true
+	}
+	return ar.IntRange(types.Range{Min: -r.Max, HasMin: true, Max: inverted.Max, HasMax: inverted.HasMax}), true
+}
+
+func absoluteFloats(ar *types.Arena, atom types.Type) types.Type {
+	r, ok := atom.FloatRange()
+	switch {
+	case !ok, r.Min >= 0:
+		return atom
+	case r.Max <= 0:
+		return ar.FloatRange(types.FloatRange{Min: -r.Max, Max: -r.Min})
+	}
+	return ar.FloatRange(types.FloatRange{Max: max(-r.Min, r.Max)})
 }
 
 func arraySearch(c Call) (types.Type, bool) {
