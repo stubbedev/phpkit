@@ -68,6 +68,8 @@ func (a *Arena) operate(op Operator, args []Type) (Type, bool) {
 		return a.intMask(args)
 	case op == OffsetOf && len(args) == offsetArgs:
 		return a.offset(args[0], args[1])
+	case op == New && len(args) == 1:
+		return a.instantiated(args[0])
 	}
 	return Type{}, false
 }
@@ -111,7 +113,7 @@ func (a *Arena) intMask(args []Type) (Type, bool) {
 			}
 		}
 	}
-	if n == len(masks) {
+	if n == len(masks) || int64(n) == all+1 {
 		return a.IntRange(Range{Min: 0, HasMin: true, Max: all, HasMax: true}), true
 	}
 	mark := len(a.parts)
@@ -155,4 +157,25 @@ func (a *Arena) offsetAtom(container, key Type) (Type, bool) {
 		return rest, !rest.IsNil()
 	}
 	return Type{}, false
+}
+
+func (a *Arena) instantiated(of Type) (Type, bool) {
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for at := range of.NumAtoms() {
+		switch atom := of.Atom(at); atom.Kind() {
+		case KindNamed:
+			a.parts = append(a.parts, a.Import(atom))
+		case KindClassStringLit:
+			a.parts = append(a.parts, a.Named(atom.Class(), Exact))
+		case KindClassString:
+			if atom.Of().IsNil() {
+				return Type{}, false
+			}
+			a.parts = append(a.parts, a.Import(atom.Of()))
+		default:
+			return Type{}, false
+		}
+	}
+	return a.Union(a.parts[mark:]...), true
 }
