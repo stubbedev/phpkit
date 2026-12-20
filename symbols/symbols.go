@@ -213,6 +213,23 @@ type records struct {
 	names     []text
 }
 
+type recordMarks struct {
+	classes, members, params, functions, constants, includes, aliases, parts, names, guards int
+}
+
+func (r *records) mark(guards int) recordMarks {
+	return recordMarks{
+		classes: len(r.classes), members: len(r.members), params: len(r.params), functions: len(r.functions), constants: len(r.constants),
+		includes: len(r.includes), aliases: len(r.aliases), parts: len(r.parts), names: len(r.names), guards: guards,
+	}
+}
+
+func (r *records) rollback(m recordMarks) {
+	r.classes, r.members, r.params, r.functions = r.classes[:m.classes], r.members[:m.members], r.params[:m.params], r.functions[:m.functions]
+	r.constants, r.includes, r.aliases = r.constants[:m.constants], r.includes[:m.includes], r.aliases[:m.aliases]
+	r.parts, r.names = r.parts[:m.parts], r.names[:m.names]
+}
+
 type Table struct {
 	block   unsafe.Pointer
 	text    string

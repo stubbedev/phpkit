@@ -60,7 +60,7 @@ func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
 func (e *Evaluator) Exec(s ast.Stmt) {
 	name, value, ok := e.assignment(s)
 	if !ok {
-		e.forget(s.Node())
+		e.forgetWrites(s.Node())
 		return
 	}
 	if v, ok := e.Eval(value); ok {

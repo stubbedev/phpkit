@@ -70,19 +70,20 @@ var classDecls = [ast.NumKinds]func(ast.Node) ClassDecl{
 }
 
 type builder struct {
-	src       string
-	names     *names.Table
-	top       consteval.Evaluator
-	local     consteval.Evaluator
-	scope     *consteval.Evaluator
-	enterTop  func(ast.Node) bool
-	enter     func(ast.Node) bool
-	enterCall func(ast.Node) bool
-	t         records
-	text      []byte
-	scratch   []consteval.Part
-	guards    []guard
-	interned  intern.Set
+	src        string
+	names      *names.Table
+	top        consteval.Evaluator
+	local      consteval.Evaluator
+	scope      *consteval.Evaluator
+	unresolved bool
+	enterTop   func(ast.Node) bool
+	enter      func(ast.Node) bool
+	enterCall  func(ast.Node) bool
+	t          records
+	text       []byte
+	scratch    []consteval.Part
+	guards     []guard
+	interned   intern.Set
 }
 
 type guard struct {
@@ -141,10 +142,38 @@ func (b *builder) visitTop(n ast.Node) bool {
 	if !functionScopes[n.Kind()] {
 		return b.visit(n)
 	}
-	b.scope = &b.local
-	ast.Walk(n, b.enter)
-	b.scope = &b.top
+	b.functionScope(n)
 	return false
+}
+
+func (b *builder) functionScope(n ast.Node) {
+	b.local, b.scope, b.unresolved = consteval.New(b.src, b.names), &b.local, false
+	start := b.t.mark(len(b.guards))
+	ast.Walk(n, b.enter)
+	if body, ok := functionBody(n); ok && b.unresolved {
+		b.guards = b.guards[:min(len(b.guards), start.guards)]
+		b.t.rollback(start)
+		b.local = consteval.New(b.src, b.names)
+		ast.Walk(n, func(c ast.Node) bool { return c.ID() != body.ID() && b.enter(c) })
+		for _, st := range body.Stmts().All() {
+			ast.Walk(st, b.enter)
+			b.local.Exec(st)
+		}
+	}
+	b.scope = &b.top
+}
+
+func functionBody(n ast.Node) (ast.Block, bool) {
+	var body ast.Block
+	switch n.Kind() {
+	case ast.KindFunctionDecl:
+		body = ast.Narrow[ast.FunctionDecl](n).Body()
+	case ast.KindMethod:
+		body = ast.Narrow[ast.Method](n).Body()
+	case ast.KindClosure:
+		body = ast.Narrow[ast.Closure](n).Body()
+	}
+	return body, !body.IsNil()
 }
 
 func (b *builder) visit(n ast.Node) bool {
@@ -528,7 +557,7 @@ func (b *builder) nameArg(c ast.Call, i int) (string, bool) {
 }
 
 func (b *builder) define(c ast.Call) {
-	name, ok := b.nameArg(c, 0)
+	name, ok := b.declaredName(c, 0)
 	if !ok {
 		return
 	}
@@ -543,12 +572,18 @@ func (b *builder) define(c ast.Call) {
 	})
 }
 
+func (b *builder) declaredName(c ast.Call, i int) (string, bool) {
+	name, ok := b.nameArg(c, i)
+	b.unresolved = b.unresolved || !ok && b.scope != &b.top
+	return name, ok
+}
+
 func (b *builder) classAlias(c ast.Call) {
-	original, ok := b.nameArg(c, 0)
+	original, ok := b.declaredName(c, 0)
 	if !ok {
 		return
 	}
-	alias, ok := b.nameArg(c, 1)
+	alias, ok := b.declaredName(c, 1)
 	if !ok {
 		return
 	}

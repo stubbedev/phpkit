@@ -19,6 +19,8 @@
 `function App\defaults [] "" ()`
 `function App\guarded_helper [guarded] "" ()`
 `function App\unguarded_helper [] "" ()`
+`function App\tokens [] "" ()`
+`function App\passed [] "" ()`
 `const App\VERSION = '1.0' at "VERSION" [text:1.0] []`
 `const App\DEBUG = false at "DEBUG" [text:] []`
 `const LEGACY = 1 at "'LEGACY'" [text:1] []`
@@ -37,6 +39,8 @@
 `const LOOP_C = $value at "$name" [text:8] [guarded]`
 `const IN_FUNCTION = 9 at "'IN_FUNCTION'" [text:9] [guarded]`
 `const AFTER_GUARD = 10 at "'AFTER_GUARD'" [text:10] []`
+`const FN_A = $id at "$name" [] [guarded]`
+`const FN_B = $id at "$name" [] [guarded]`
 `require_once from file "bootstrap.php" at "require_once __DIR__ . '/bootstrap.php'" [dir:bootstrap.php]`
 `include from file "../config/app.php" at "include $root . '/config/app.php'" [dir:../config/app.php]`
 `require from include path "lib/legacy.php" at "require 'lib/legacy.php'" [text:lib/legacy.php]`

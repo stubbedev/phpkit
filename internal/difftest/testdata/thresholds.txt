@@ -49,7 +49,7 @@ precision invalid-yield 0.000
 precision mismatching-docblock-param-type 0.000
 precision mismatching-docblock-return-type 0.000
 precision missing-template-parameter 0.980
-precision all 0.914
+precision all 0.917
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000

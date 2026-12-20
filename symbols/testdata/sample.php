@@ -58,3 +58,5 @@ function defaults() { if (!defined('IN_FUNCTION')) { define('IN_FUNCTION', 9); }
 if (!function_exists('App\guarded_helper')) { function guarded_helper() {} }
 if (!\class_exists(GuardedClass::class)) { final class GuardedClass {} }
 if (!function_exists('App\other_helper')) { function unguarded_helper() {} }
+function tokens() { $names = ['FN_A', 'FN_B']; $id = -1; foreach ($names as $name) { if (!defined($name)) { define($name, $id); $id--; } } }
+function passed() { $names = ['PASSED']; foreach ($names as $name) { rename_it($name); define($name, 1); } }
