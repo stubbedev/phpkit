@@ -167,6 +167,13 @@ func (t Type) Bound() Type {
 	return t.child(t.n().e)
 }
 
+func (t Type) Alias() Type {
+	if t.Kind() != KindAppliedAlias {
+		return Type{}
+	}
+	return t.child(t.n().e)
+}
+
 func (t Type) Body() Type {
 	if t.Kind() != KindRecursive {
 		return Type{}

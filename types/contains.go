@@ -113,7 +113,7 @@ func (c *Checker) atomIn(container, x Type) bool {
 				return true
 			}
 		}
-	case KindOperator, KindClassConst, KindAlias:
+	case KindOperator, KindClassConst, KindAlias, KindAppliedAlias:
 		return c.contains(container, c.upperBound(x))
 	}
 	return false

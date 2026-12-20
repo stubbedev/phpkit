@@ -41,6 +41,22 @@ func (a *Arena) shift(t Type, by, bound uint32) Type {
 	})
 }
 
+func (a *Arena) RecursiveOver(body Type, self func(Type) bool) (Type, bool) {
+	return a.enclose(a.bindSelf(body, self, 1))
+}
+
+func (a *Arena) bindSelf(t Type, self func(Type) bool, level uint32) Type {
+	return a.Map(t, func(atom Type) (Type, bool) {
+		switch {
+		case self(atom):
+			return a.Recursion(level), true
+		case atom.Kind() == KindRecursive:
+			return a.Recursive(a.bindSelf(atom.Body(), self, level+1)), true
+		}
+		return Type{}, false
+	})
+}
+
 func (a *Arena) enclose(body Type) (Type, bool) {
 	switch {
 	case !refersTo(body, 1):

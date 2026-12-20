@@ -153,8 +153,9 @@ type inheritRecord struct {
 }
 
 type aliasRecord struct {
-	name text
-	typ  types.ID
+	name      text
+	typ       types.ID
+	templates list
 }
 
 type adaptationRecord struct {
@@ -424,8 +425,14 @@ type Alias struct {
 	i uint32
 }
 
-func (a Alias) Name() string     { return a.f.str(a.f.aliases[a.i].name) }
-func (a Alias) Type() types.Type { return a.f.typ(a.f.aliases[a.i].typ) }
+func (a Alias) r() *aliasRecord { return &a.f.aliases[a.i] }
+
+func (a Alias) Name() string     { return a.f.str(a.r().name) }
+func (a Alias) Type() types.Type { return a.f.typ(a.r().typ) }
+
+func (a Alias) Templates() iter.Seq[Template] {
+	return span(a.r().templates, func(i uint32) Template { return Template{a.f, i} })
+}
 
 type Adaptation struct {
 	f *File

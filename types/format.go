@@ -102,6 +102,9 @@ func (t Type) AppendTo(b []byte) []byte {
 		return append(b, t.Name()...)
 	case KindAlias, KindTemplate:
 		return append(b, t.Name()...)
+	case KindAppliedAlias:
+		b = append(b, t.Alias().Name()...)
+		return append(t.appendElems(append(b, token.CharLessThan)), token.CharGreaterThan)
 	case KindParamRef:
 		return append(append(b, token.CharDollar), t.Name()...)
 	case KindIntersection:

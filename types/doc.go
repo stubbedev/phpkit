@@ -290,10 +290,16 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 			return Type{}, err
 		}
 		named, err := r.name(base)
-		if err != nil || named.Kind() != KindNamed {
-			return Type{}, fmt.Errorf(errGenericBase, base.Text())
+		if err != nil {
+			return Type{}, err
 		}
-		return r.a.Named(named.Class(), Exact, iterationArgs(r.a, named.Class(), args)...), nil
+		switch named.Kind() {
+		case KindNamed:
+			return r.a.Named(named.Class(), Exact, iterationArgs(r.a, named.Class(), args)...), nil
+		case KindAlias:
+			return r.a.AppliedAlias(named, args...), nil
+		}
+		return Type{}, fmt.Errorf(errGenericBase, base.Text())
 	}
 	word := r.word(base.Text())
 	if first := firstElem(t); word == phpdoc.KeywordClassStringMap || first.Kind() == phpdoc.KindTemplate {

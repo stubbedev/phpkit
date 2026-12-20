@@ -3,6 +3,7 @@ package codex
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
@@ -155,6 +156,14 @@ func (s *scanner) ownerText(o templateOwner) string {
 	return packed.Text(s.owner)
 }
 
+func ownedBy(owner string, o templateOwner) bool {
+	if len(owner) < len(o.class) || !strings.EqualFold(owner[:len(o.class)], o.class) {
+		return false
+	}
+	rest, ok := strings.CutPrefix(owner[len(o.class):], token.TextDoubleColon)
+	return ok && rest == o.member
+}
+
 type templateDecl struct {
 	name              string
 	bound, lower, def phpdoc.Type
@@ -204,8 +213,12 @@ func (s *scanner) aliases(doc *phpdoc.Doc) list {
 		s.scope.aliases = append(s.scope.aliases, named{local, s.arena.Alias(from.Class(), name)})
 	}
 	first := len(s.f.aliases)
+	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
 	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
-		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(t.Ident.Text(s.src)), typ: s.docType(t.Type)})
+		name := t.Ident.Text(s.src)
+		s.scope.fnTemplates = s.scope.fnTemplates[:0]
+		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
+		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(name), typ: s.docType(t.Type), templates: templates})
 	}
 	return s.since(first, len(s.f.aliases))
 }

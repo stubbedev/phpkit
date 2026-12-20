@@ -56,6 +56,7 @@ var layouts = [numKinds]fields{
 	KindCallable:       typeA | listCD,
 	KindParam:          typeA | typeB | textCD,
 	KindRecursive:      typeA,
+	KindAppliedAlias:   typeE | listCD,
 }
 
 func (f fields) has(x fields) bool { return f&x != 0 }

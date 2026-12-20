@@ -44,6 +44,7 @@ const (
 	KindOperator
 	KindClassConst
 	KindAlias
+	KindAppliedAlias
 	KindRecursive
 	KindRecursion
 	KindNull
@@ -66,7 +67,7 @@ func (s kindSet) has(k Kind) bool { return s&(1<<k) != 0 }
 var (
 	textKinds     = kinds(KindStringLit, KindClassStringLit, KindParamRef, KindNamed, KindEnumCase, KindClassConst, KindAlias, KindTemplate)
 	secondKinds   = kinds(KindEnumCase, KindClassConst, KindAlias, KindTemplate)
-	listKinds     = kinds(KindUnion, KindIntersection, KindNamed, KindShape, KindObjectShape, KindCallable, KindConditional, KindOperator)
+	listKinds     = kinds(KindUnion, KindIntersection, KindNamed, KindShape, KindObjectShape, KindCallable, KindConditional, KindOperator, KindAppliedAlias)
 	keyedKinds    = kinds(KindArray, KindIterable, KindShape, KindShapeItem)
 	valuedKinds   = kinds(KindArray, KindList, KindIterable, KindShape, KindShapeItem)
 	objectKinds   = kinds(KindObject, KindObjectShape, KindNamed, KindEnumCase)
@@ -78,7 +79,7 @@ var (
 	scalarKinds   = intKinds | floatKinds | stringKinds | boolKinds | kinds(KindScalar, KindNumeric, KindArrayKey)
 	numericKinds  = intKinds | floatKinds | kinds(KindNumeric)
 	arrayKeyKinds = intKinds | stringKinds | kinds(KindArrayKey)
-	unresolved    = kinds(KindTemplate, KindConditional, KindIntersection, KindOperator, KindClassConst, KindAlias)
+	unresolved    = kinds(KindTemplate, KindConditional, KindIntersection, KindOperator, KindClassConst, KindAlias, KindAppliedAlias)
 )
 
 type MixedKind uint8

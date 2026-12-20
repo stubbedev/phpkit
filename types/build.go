@@ -226,6 +226,10 @@ func (a *Arena) FallbackConstant(name string) Type {
 
 func (a *Arena) Alias(class, name string) Type { return a.add(a.pair(KindAlias, class, name)) }
 
+func (a *Arena) AppliedAlias(alias Type, args ...Type) Type {
+	return a.withList(node{kind: KindAppliedAlias, e: uint32(a.own(alias))}, args)
+}
+
 func (a *Arena) Template(name, owner string, bound Type) Type {
 	n := a.pair(KindTemplate, name, owner)
 	n.e = uint32(a.own(bound))

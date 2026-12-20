@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/lexer"
@@ -15,30 +16,64 @@ const (
 )
 
 func (c *Codebase) Expand(dst *types.Arena, t types.Type) types.Type {
-	return c.expand(dst, t, 0)
+	return c.expand(dst, t, expansion{})
 }
 
-func (c *Codebase) expand(dst *types.Arena, t types.Type, depth int) types.Type {
-	if depth > maxExpanded {
+type expansion struct {
+	depth   int
+	aliases []types.Type
+}
+
+func (e expansion) deeper() expansion { return expansion{e.depth + 1, e.aliases} }
+
+func (e expansion) expanding(alias types.Type) bool {
+	return slices.ContainsFunc(e.aliases, func(t types.Type) bool { return types.Equal(t, alias) })
+}
+
+func (c *Codebase) expand(dst *types.Arena, t types.Type, e expansion) types.Type {
+	if e.depth > maxExpanded {
 		return dst.Import(t)
 	}
 	return dst.Map(t, func(atom types.Type) (types.Type, bool) {
-		out, ok := c.expandAtom(dst, atom, depth)
+		switch atom.Kind() {
+		case types.KindAlias, types.KindAppliedAlias:
+			return c.expandAlias(dst, atom, e)
+		}
+		out, ok := c.expandAtom(dst, atom, e)
 		if !ok {
 			return types.Type{}, false
 		}
-		return c.expand(dst, out, depth+1), true
+		return c.expand(dst, out, e.deeper()), true
 	})
 }
 
-func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, depth int) (types.Type, bool) {
+func (c *Codebase) expandAlias(dst *types.Arena, atom types.Type, e expansion) (types.Type, bool) {
+	if e.expanding(atom) {
+		return atom, true
+	}
+	ref, applied := atom, types.Type{}
+	if atom.Kind() == types.KindAppliedAlias {
+		ref, applied = atom.Alias(), atom
+	}
+	body, ok := c.alias(dst, ref, applied)
+	if !ok {
+		return atom, true
+	}
+	inner := e.deeper()
+	inner.aliases = append(slices.Clip(e.aliases), atom)
+	out, ok := dst.RecursiveOver(c.expand(dst, body, inner), func(t types.Type) bool { return types.Equal(t, atom) })
+	if !ok {
+		return atom, true
+	}
+	return out, true
+}
+
+func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (types.Type, bool) {
 	switch atom.Kind() {
-	case types.KindAlias:
-		return c.alias(atom.Class(), atom.Name())
 	case types.KindClassConst:
 		return c.classConst(dst, atom)
 	case types.KindOperator:
-		return c.operator(dst, atom, depth)
+		return c.operator(dst, atom, e)
 	case types.KindNamed:
 		return c.namedConstant(atom)
 	}
@@ -79,14 +114,40 @@ func constantShaped(name string) bool {
 	return upper
 }
 
-func (c *Codebase) alias(class, name string) (types.Type, bool) {
-	k, ok := c.Class(class)
+func (c *Codebase) alias(dst *types.Arena, ref, applied types.Type) (types.Type, bool) {
+	k, ok := c.Class(ref.Class())
 	if !ok {
 		return types.Type{}, false
 	}
-	for a := range k.Decl().Aliases() {
-		if a.Name() == name && !a.Type().IsNil() {
+	decl := k.Decl()
+	for a := range decl.Aliases() {
+		if a.Name() != ref.Name() || a.Type().IsNil() {
+			continue
+		}
+		if a.r().templates.count == 0 {
 			return a.Type(), true
+		}
+		owner := templateOwner{class: decl.Name(), member: a.Name()}
+		return dst.Map(a.Type(), func(atom types.Type) (types.Type, bool) {
+			return a.bind(dst, owner, applied, atom)
+		}), true
+	}
+	return types.Type{}, false
+}
+
+func (a Alias) bind(dst *types.Arena, owner templateOwner, applied, atom types.Type) (types.Type, bool) {
+	if atom.Kind() != types.KindTemplate || !ownedBy(atom.Owner(), owner) {
+		return types.Type{}, false
+	}
+	i := 0
+	for t := range a.Templates() {
+		switch {
+		case t.Name() != atom.Name():
+			i++
+		case i < applied.Len():
+			return applied.At(i), true
+		default:
+			return templateArg(t, func() *types.Arena { return dst }), true
 		}
 	}
 	return types.Type{}, false
@@ -133,11 +194,11 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 	return dst.Union(found...), true
 }
 
-func (c *Codebase) operator(dst *types.Arena, op types.Type, depth int) (types.Type, bool) {
+func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {
 	if _, _, projection := op.Projection(); projection || op.Len() != 1 {
 		return types.Type{}, false
 	}
-	arg := c.expand(dst, op.At(0), depth+1)
+	arg := c.expand(dst, op.At(0), e.deeper())
 	var parts []types.Type
 	for atom := range arg.Atoms() {
 		part, ok := c.project(dst, op.Operator(), atom)

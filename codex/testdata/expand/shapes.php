@@ -5,6 +5,14 @@ namespace E;
 /**
  * @phpstan-type Point array{x: int, y: int}
  * @phpstan-type Points list<Point>
+ * @phpstan-type Pair<T, U = string> array{first: T, second: U}
+ * @psalm-type Bounded<T of int> list<T>
+ * @phpstan-type Selection array<string, true|Selection>
+ * @phpstan-type Tree<T> array{value: T, children: list<Tree<T>>}
+ * @phpstan-type Loop int|Loop
+ * @phpstan-type Spiral<T> T|Spiral<T>
+ * @phpstan-type Forest list<Branch>
+ * @phpstan-type Branch array{leaf: int}|Forest
  */
 class Shapes
 {
@@ -51,13 +59,46 @@ class Shapes
 
     /** @return Missing::X */
     public function missing() {}
+
+    /** @return Pair<int, bool> */
+    public function pair() {}
+
+    /** @return Pair<int> */
+    public function pairDefault() {}
+
+    /** @return Bounded */
+    public function bounded() {}
+
+    /** @return list<Pair<Point, Bounded<positive-int>>> */
+    public function nested() {}
+
+    /** @return Selection */
+    public function selection() {}
+
+    /** @return Tree<int> */
+    public function tree() {}
+
+    /** @return Loop */
+    public function loop() {}
+
+    /** @return Spiral<int> */
+    public function spiral() {}
+
+    /** @return Forest */
+    public function forest() {}
 }
 
-/** @phpstan-import-type Point from Shapes as Spot */
+/**
+ * @phpstan-import-type Point from Shapes as Spot
+ * @phpstan-import-type Pair from Shapes
+ */
 class User
 {
     /** @return Spot|null */
     public function at() {}
+
+    /** @return Pair<float, Spot> */
+    public function pair() {}
 }
 
 enum Suit: string
