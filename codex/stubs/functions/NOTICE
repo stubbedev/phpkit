@@ -5,7 +5,8 @@ Copyright (c) 2015 Rasmus Lerdorf, Copyright (c) 2015 Andrew Morrison, MIT licen
 They also take doc types from phpstan/php-8-stubs 0.4.48, used under its MIT license below;
 its stubs are taken from php-src and used under the PHP License below.
 The files keep the doc types of the signatures only. A declaration whose types differ
-between PHP versions is in the directory of each version instead.
+between PHP versions is instead in the directory of the version it applies to, or, when
+it applies to that version and every later one, in the directory named by the version and +.
 
 MIT License
 

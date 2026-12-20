@@ -1,6 +1,8 @@
 package codex_test
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -15,6 +17,8 @@ import (
 const (
 	builtinCases    = "builtins.txt"
 	builtinsGolden  = "testdata/builtins.golden"
+	digestGolden    = "testdata/builtins_digest.golden"
+	lineDigest      = "%s %x\n"
 	builtinClass    = "class"
 	builtinFunction = "function"
 	errNoFunction   = "function %s is not in the codebase"
@@ -49,4 +53,13 @@ func TestBuiltins(t *testing.T) {
 		}
 	}
 	golden.Check(t, builtinsGolden, strings.Join(d, token.TextNewline)+token.TextNewline)
+}
+
+func TestBuiltinsDigest(t *testing.T) {
+	var b strings.Builder
+	for v := token.PHP74; v <= token.Latest; v++ {
+		decls := describeDecls(codex.Builtins(v))
+		fmt.Fprintf(&b, lineDigest, v, sha256.Sum256([]byte(strings.Join(decls, token.TextNewline))))
+	}
+	golden.Check(t, digestGolden, b.String())
 }

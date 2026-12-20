@@ -58,8 +58,14 @@ func scanBuiltins(v token.Version) *File {
 		ast.Walk(t.Program(), s.visit)
 	})
 	s.markBase()
+	patterns := make([]string, 0, v+2)
+	patterns = append(patterns, path.Join(functionsDir, stubsPattern))
+	for from := token.PHP80; from <= v; from++ {
+		patterns = append(patterns, path.Join(functionsDir, from.Onwards(), stubsPattern))
+	}
+	patterns = append(patterns, path.Join(functionsDir, v.String(), stubsPattern))
 	var functions []string
-	for _, pattern := range [...]string{path.Join(functionsDir, stubsPattern), path.Join(functionsDir, v.String(), stubsPattern)} {
+	for _, pattern := range patterns {
 		matched, err := fs.Glob(stubs, pattern)
 		if err != nil {
 			panic(fmt.Sprintf(errBuiltins, v, pattern, err))

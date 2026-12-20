@@ -161,6 +161,14 @@ func (d *description) class(c codex.ClassLike) {
 }
 
 func describe(f *codex.File, src string) []string {
+	d := describeDecls(f)
+	for i := range f.Issues() {
+		d.add(lineIssue, i.Span().Text(src), i.Message())
+	}
+	return d
+}
+
+func describeDecls(f *codex.File) description {
 	var d description
 	for c := range f.Classes() {
 		d.class(c)
@@ -170,9 +178,6 @@ func describe(f *codex.File, src string) []string {
 	}
 	for c := range f.Constants() {
 		d.add(lineConstant, c.Name(), show(c.Value()), show(c.DocType()))
-	}
-	for i := range f.Issues() {
-		d.add(lineIssue, i.Span().Text(src), i.Message())
 	}
 	return d
 }

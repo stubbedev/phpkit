@@ -50,6 +50,7 @@ func ParseVersion(s string) (Version, error) {
 
 const (
 	versionSeparator   = "."
+	versionOnwards     = "+"
 	msgFutureVersion   = "a major version after PHP 8"
 	errVersionFormat   = "PHP version %q: want major.minor"
 	errVersionNumber   = errVersionFormat + ": %w"
@@ -60,6 +61,8 @@ func (v Version) String() string {
 	major, minor := v.parts()
 	return major + versionSeparator + minor
 }
+
+func (v Version) Onwards() string { return v.String() + versionOnwards }
 
 func (v Version) Digits() string {
 	major, minor := v.parts()

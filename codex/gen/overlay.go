@@ -389,8 +389,8 @@ func qualifyGlobal(typ string) string {
 func globalName(name string, _ uint32) string { return name }
 
 type versioned struct {
-	common []*decl
-	only   [target + 1][]*decl
+	onwards [target + 1][]*decl
+	only    [target + 1][]*decl
 }
 
 type inputs struct {
@@ -428,30 +428,38 @@ func buildVersioned(b base, g groups, in inputs, n narrower, rep *report) (versi
 			rendered[v][d.identity()] = p.b.String()
 		}
 	}
-	shared := func(d *decl) bool {
-		text := rendered[target][d.identity()]
-		for v := range target {
-			if other, ok := rendered[v][d.identity()]; !ok || other != text {
-				return false
-			}
-		}
-		return true
-	}
 	var out versioned
 	for _, d := range built[target] {
-		if shared(d) {
-			out.common = append(out.common, d)
-		}
+		from, _ := onwardsFrom(&rendered, d.identity())
+		out.onwards[from] = append(out.onwards[from], d)
 	}
 	for v := token.PHP74; v <= target; v++ {
 		for _, d := range built[v] {
-			if !shared(d) {
+			if from, ok := onwardsFrom(&rendered, d.identity()); !ok || from > v {
 				out.only[v] = append(out.only[v], d)
 			}
 		}
 		rep.versioned += len(out.only[v])
+		if v > token.PHP74 {
+			rep.versioned += len(out.onwards[v])
+		}
 	}
 	return out, nil
+}
+
+func onwardsFrom(rendered *[target + 1]map[identity]string, id identity) (token.Version, bool) {
+	text, ok := rendered[target][id]
+	if !ok {
+		return 0, false
+	}
+	from := target
+	for from > token.PHP74 {
+		if other, ok := rendered[from-1][id]; !ok || other != text {
+			break
+		}
+		from--
+	}
+	return from, true
 }
 
 type identity struct{ group, key string }
