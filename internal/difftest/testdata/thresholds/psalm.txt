@@ -133,12 +133,12 @@ recall InaccessibleProperty 0.000
 recall InaccessibleClassConstant 0.000
 recall NonStaticSelfCall 0.000
 recall InvalidStaticInvocation 0.000
-recall InvalidPropertyAssignmentValue 0.000
+recall InvalidPropertyAssignmentValue 0.133
 recall PossiblyInvalidPropertyAssignmentValue 0.500
 recall PossiblyNullPropertyAssignmentValue 0.800
 recall PossiblyFalsePropertyAssignmentValue 0.888
-recall PropertyTypeCoercion 0.103
-recall MixedPropertyTypeCoercion 0.274
+recall PropertyTypeCoercion 0.137
+recall MixedPropertyTypeCoercion 0.575
 recall AbstractInstantiation 0.000
 recall InterfaceInstantiation 0.000
 recall UnimplementedAbstractMethod 0.000
@@ -194,4 +194,4 @@ recall MixedFunctionCall 0.545
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.322
+recall all 0.323

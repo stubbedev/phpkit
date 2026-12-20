@@ -254,6 +254,10 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+offsetproperties.php:16:9 invalid-property-assignment-value property $list of App\OffsetProperties\Registry expects list<int>|null, non-empty-array<int<0, max>, int> given
+offsetproperties.php:17:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<int<0, max>|string, int> given
+offsetproperties.php:18:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<string, 'x'|int> given
+offsetproperties.php:19:9 possibly-invalid-property-assignment-value property $seen of App\OffsetProperties\Registry expects WeakMap<object, bool>|null, non-empty-array<mixed, true>|WeakMap<object, bool> given
 opaquetemplates.php:26:9 possibly-invalid-return-statement App\OpaqueTemplates\Box::literal returns 1, declared T
 opaquetemplates.php:31:20 possibly-invalid-argument argument $value of App\OpaqueTemplates\Box::set expects T, 1 given
 opaquetemplates.php:36:9 possibly-invalid-property-assignment-value property $value of App\OpaqueTemplates\Box expects T, 2 given

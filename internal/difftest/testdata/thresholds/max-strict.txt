@@ -168,7 +168,7 @@ recall classConstant.protected 0.000
 recall staticMethod.nonStatic 0.000
 recall property.readOnlyAssignOutOfClass 0.000
 recall property.readOnlyAssignNotInConstructor 0.000
-recall assign.propertyType 0.553
+recall assign.propertyType 0.661
 recall new.abstract 0.000
 recall new.interface 0.000
 recall new.enum 0.000
@@ -257,4 +257,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.693
+recall all 0.694

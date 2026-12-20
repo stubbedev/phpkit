@@ -336,6 +336,17 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				}
 				return
 			}
+			if p, ok := ast.As[ast.PropertyFetch](d.Array()); ok && !container.IsNil() {
+				a.quiet++
+				object := a.expr(p.Object(), s)
+				a.quiet--
+				a.offsetWrittenProperty(p, object, d, container, key, value)
+				if path, ok := a.pathOf(d.Array()); ok {
+					s.forget(path)
+					s.narrowPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)))
+				}
+				return
+			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
 				s.forget(path)
 				s.narrowPath(path, a.stored(d, container, key, value))

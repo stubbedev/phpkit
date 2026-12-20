@@ -2475,6 +2475,27 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 	}
 }
 
+func (a *Analyzer) offsetWrittenProperty(p ast.PropertyFetch, object types.Type, d ast.ArrayDimFetch, current, key, value types.Type) {
+	name, ok := memberName(p.Name(), a.src.Text)
+	if !ok || object.Kind() != types.KindNamed {
+		return
+	}
+	k, ok := a.classNamed(object.Class())
+	if !ok {
+		return
+	}
+	look, ok := k.Property(name)
+	if !ok {
+		return
+	}
+	declared := a.propertyType(k, look, object)
+	base := declared
+	if declared.IsUnion() {
+		base = a.filter(declared, func(atom types.Type) bool { return a.check.Intersect(a.arena, atom, current).Kind() != types.KindNever })
+	}
+	a.assignable(k, declared, access{kind: propertyWrite, name: name, at: p.Span(), value: a.stored(d, base, key, value)})
+}
+
 func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {
 	name, ok := memberName(p.Name(), a.src.Text)
 	if !ok {
