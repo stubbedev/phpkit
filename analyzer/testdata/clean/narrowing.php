@@ -96,3 +96,38 @@ function plainArrays(array $values): void
     takesMap($values);
     takesOptions($values);
 }
+
+function correlated(string $text): string
+{
+    $result = preg_match('/\A(\w+)\z/', $text, $matches);
+    assert($result === 1);
+    return $matches[1];
+}
+
+function looselyCompared(string $text): string
+{
+    if (1 == preg_match('/MSIE (.*?);/i', $text, $match)) {
+        return $match[0];
+    }
+    return '';
+}
+
+function strictlyCompared(mixed $value): string
+{
+    if (is_string($value) === true) {
+        return $value;
+    }
+    if (false === is_int($value)) {
+        return '';
+    }
+    return (string) $value;
+}
+
+function truthyMatches(string $via): string
+{
+    preg_match('~^(HTTP/)?([1-9]\.[0-9])\b~', $via, $matches);
+    if ($matches) {
+        return 'HTTP/' . $matches[2];
+    }
+    return '';
+}

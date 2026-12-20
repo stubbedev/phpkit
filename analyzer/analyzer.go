@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/pcre"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -64,6 +65,7 @@ type Analyzer struct {
 	asserting  map[ast.NodeID]asserting
 	signatures map[signatureKey][]parameter
 	signed     []parameter
+	patterns   map[string]*pcre.Pattern
 }
 
 type function struct {
@@ -95,6 +97,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, signatures: map[signatureKey][]parameter{},
+		patterns: map[string]*pcre.Pattern{},
 	}
 	a.visitUnknown = a.collectUnknown
 	return a

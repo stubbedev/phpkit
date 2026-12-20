@@ -135,14 +135,7 @@ var builtinReturns = map[string]builtinReturn{
 
 type builtinReturning struct{}
 
-func (builtinReturning) Callees() []Callee {
-	names := slices.Sorted(maps.Keys(builtinReturns))
-	out := make([]Callee, len(names))
-	for i, name := range names {
-		out[i] = Callee{Name: name}
-	}
-	return out
-}
+func (builtinReturning) Callees() []Callee { return calleesOf(builtinReturns) }
 
 func (builtinReturning) ReturnType(c Call) (types.Type, bool) {
 	ret, ok := builtinReturns[c.Callee.Name]
@@ -152,9 +145,52 @@ func (builtinReturning) ReturnType(c Call) (types.Type, bool) {
 	return ret(c)
 }
 
+type builtinOut func(c Call, arg int) (types.Type, bool)
+
+var builtinOuts = map[string]builtinOut{
+	functionArrayPop:   entryRemoved,
+	functionArrayShift: entryRemoved,
+}
+
+type builtinWriting struct{}
+
+func (builtinWriting) Callees() []Callee { return calleesOf(builtinOuts) }
+
+func (builtinWriting) ParameterOut(c Call, arg int) (types.Type, bool) {
+	return builtinOuts[c.Callee.Name](c, arg)
+}
+
+func calleesOf[V any](table map[string]V) []Callee {
+	names := slices.Sorted(maps.Keys(table))
+	out := make([]Callee, len(names))
+	for i, name := range names {
+		out[i] = Callee{Name: name}
+	}
+	return out
+}
+
 func withBuiltins(e Extensions) Extensions {
 	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{})
+	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
+	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	return e
+}
+
+func entryRemoved(c Call, arg int) (types.Type, bool) {
+	if arg != 0 {
+		return types.Type{}, false
+	}
+	arrays := c.from.filter(c.Args[0], isArray)
+	if arrays.Kind() == types.KindNever {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		key, value := c.from.keyValue(atom)
+		if atom.IsList() {
+			return c.Arena.List(value, types.MaybeEmpty), true
+		}
+		return c.Arena.Array(key, value, types.MaybeEmpty), true
+	}), true
 }
 
 func (c Call) arg(i int) (types.Type, bool) {

@@ -708,29 +708,11 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	params := a.memberParams(fn)
 	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, c.Span())
-	a.entryRemoved(fn.Name(), args)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, c.Span())
+	a.parameterOutHooks(call, codex.Class{}, args, c.Span())
 	a.checkCall(call, codex.Class{}, args, c.Span())
 	return call.Returns
-}
-
-func (a *Analyzer) entryRemoved(function string, args []argument) {
-	if len(args) == 0 || args[0].variable == token.TextNone || !strings.EqualFold(function, functionArrayPop) && !strings.EqualFold(function, functionArrayShift) {
-		return
-	}
-	arrays := a.filter(args[0].typ, isArray)
-	if arrays.Kind() == types.KindNever {
-		return
-	}
-	shortened := a.arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
-		key, value := a.keyValue(atom)
-		if atom.IsList() {
-			return a.arena.List(value, types.MaybeEmpty), true
-		}
-		return a.arena.Array(key, value, types.MaybeEmpty), true
-	})
-	a.outs = append(a.outs, written{args[0].variable, shortened})
 }
 
 func (a *Analyzer) functionReturn(c Call, args []argument, at ast.Span) types.Type {
@@ -1212,6 +1194,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 
 func (a *Analyzer) methodHooks(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
 	c.Returns = a.methodReturn(c, k, args, at)
+	a.parameterOutHooks(c, k, args, at)
 	a.checkCall(c, k, args, at)
 	return c.Returns
 }

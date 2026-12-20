@@ -25,6 +25,7 @@ go get github.com/stubbedev/phpkit
 | `cursor` | Find the call argument, array key or member access at a cursor |
 | `names` | Resolve class, function and constant names to fully qualified ones |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
+| `pcre` | Read what a PCRE pattern captures: its groups and the text each matches |
 | `symbols` | List what a file declares and includes |
 | `consteval` | Evaluate constant expressions without running PHP |
 | `composer` | Read Composer's autoload rules and find a class's file |
@@ -489,6 +490,7 @@ Extensions teach the analyzer what code does at run time. Each field of
 | Field | Interface method | Gives |
 | --- | --- | --- |
 | `ReturnTypes` | `ReturnType(Call) (Type, bool)` | the return type of a call |
+| `ParameterOuts` | `ParameterOut(Call, arg) (Type, bool)` | a by-reference argument's type after the call |
 | `Specifiers` | `Specify(Call, AssertKind) []Narrowing` | narrowing when the call is a condition |
 | `ClosureThis` | `ClosureThis(Call, arg) (Type, bool)` | `$this` in a closure argument |
 | `SelfOuts` | `SelfOut(Call) (Type, bool)` | the receiver's type after the call |

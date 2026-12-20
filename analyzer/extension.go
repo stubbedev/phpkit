@@ -123,6 +123,11 @@ type TypeSpecifyingExtension interface {
 	Specify(c Call, when codex.AssertKind) []Narrowing
 }
 
+type ParameterOutExtension interface {
+	Targeted
+	ParameterOut(c Call, arg int) (types.Type, bool)
+}
+
 type ClosureThisExtension interface {
 	Targeted
 	ClosureThis(c Call, arg int) (types.Type, bool)
@@ -175,6 +180,7 @@ type DeclarationExtension interface {
 
 type Extensions struct {
 	ReturnTypes   []ReturnTypeExtension
+	ParameterOuts []ParameterOutExtension
 	Specifiers    []TypeSpecifyingExtension
 	ClosureThis   []ClosureThisExtension
 	SelfOuts      []SelfOutExtension
@@ -192,6 +198,7 @@ func Join(sets ...Extensions) Extensions {
 	var out Extensions
 	for _, s := range sets {
 		out.ReturnTypes = append(out.ReturnTypes, s.ReturnTypes...)
+		out.ParameterOuts = append(out.ParameterOuts, s.ParameterOuts...)
 		out.Specifiers = append(out.Specifiers, s.Specifiers...)
 		out.ClosureThis = append(out.ClosureThis, s.ClosureThis...)
 		out.SelfOuts = append(out.SelfOuts, s.SelfOuts...)
@@ -275,6 +282,7 @@ type numbered struct {
 
 type hooks struct {
 	returns       targets[ReturnTypeExtension]
+	parameterOuts targets[ParameterOutExtension]
 	specifiers    targets[TypeSpecifyingExtension]
 	guards        targets[GuardingExtension]
 	closures      targets[ClosureThisExtension]
@@ -288,6 +296,7 @@ type hooks struct {
 	declarations  []DeclarationExtension
 	lower         []byte
 	matched       []ReturnTypeExtension
+	writing       []ParameterOutExtension
 	noted         []TypeSpecifyingExtension
 	guarding      []GuardingExtension
 	bound         []ClosureThisExtension
@@ -304,7 +313,7 @@ func newHooks(e Extensions) hooks {
 		checks[i] = numbered{c, i}
 	}
 	return hooks{
-		returns: prepare(e.ReturnTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
+		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		selfOuts: prepare(e.SelfOuts), checks: prepare(checks),
 		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,
 		declarations: e.Declarations,
@@ -363,6 +372,32 @@ func (a *Analyzer) checkCall(c Call, k codex.Class, args []argument, at ast.Span
 		}
 		h.ran = append(h.ran, e.n)
 		e.CheckCall(c)
+	}
+}
+
+func (a *Analyzer) parameterOutHooks(c Call, k codex.Class, args []argument, at ast.Span) {
+	h := &a.hooks
+	if !h.parameterOuts.hooked(c.Kind) {
+		return
+	}
+	mark := len(h.writing)
+	defer func() { h.writing = h.writing[:mark] }()
+	h.writing = h.parameterOuts.appendCalled(h.writing, c.Kind, k, h.lowered(c.Callee.Name))
+	if len(h.writing) == mark {
+		return
+	}
+	c = a.hookCall(c, args, at)
+	defer a.dropCall(c)
+	for i, arg := range args {
+		if arg.variable == token.TextNone {
+			continue
+		}
+		for _, e := range h.writing[mark:] {
+			if t, ok := e.ParameterOut(c, i); ok {
+				a.outs = append(a.outs, written{arg.variable, t})
+				break
+			}
+		}
 	}
 }
 
