@@ -780,6 +780,24 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
 308:12 $matches => array<string|list<string>>
 308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<string|list<string>>, $found: false|int
+313:18 $path => string
+313:13 stat($path) => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+313:5 $stat = stat($path) => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+313:5 scope $file: SplFileObject, $path: string
+314:12 $file => SplFileObject
+314:12 $file->fstat() => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+314:27 'size' => 'size'
+314:12 $file->fstat()['size'] => int
+314:38 $stat => false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+314:48 false => false
+314:38 $stat === false => bool
+314:56 0 => 0
+314:60 $stat => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+314:66 'mtime' => 'mtime'
+314:60 $stat['mtime'] => int
+314:38 $stat === false ? 0 : $stat['mtime'] => int
+314:12 $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']) => int
+314:5 scope $file: SplFileObject, $path: string, $stat: false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

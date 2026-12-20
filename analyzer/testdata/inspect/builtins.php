@@ -307,3 +307,9 @@ function matchedByName(string $text, bool $all): array
     $found = $match('/\w+/', $text, $matches);
     return $matches;
 }
+
+function statSizes(\SplFileObject $file, string $path): int
+{
+    $stat = stat($path);
+    return $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']);
+}
