@@ -403,7 +403,11 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	name := m.Name().Span().Text(a.src.Text)
 	declaring := k
 	look, ok := k.Method(name)
-	if trait != (codex.Class{}) && (!ok || look.Member().Span() != m.Span()) {
+	switch {
+	case trait == (codex.Class{}):
+	case ok && (look.Member().File() != a.file || look.Member().Span() != m.Span()):
+		return function{}, nil, false
+	case !ok:
 		declaring = trait
 		look, ok = trait.Method(name)
 	}

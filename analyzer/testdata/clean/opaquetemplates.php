@@ -178,3 +178,53 @@ function fallback($value, $default = null): mixed
     return $value ?? evaluate($default);
 }
 
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+trait Makes
+{
+    /**
+     * @template TMakeKey of array-key
+     * @template TMakeValue
+     * @param iterable<TMakeKey, TMakeValue> $items
+     * @return static<TMakeKey, TMakeValue>
+     */
+    public static function make(iterable $items)
+    {
+        return new static($items);
+    }
+}
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ */
+final class Lazy
+{
+    /** @use Makes<TKey, TValue> */
+    use Makes;
+
+    /** @param iterable<TKey, TValue> $source */
+    public function __construct(private iterable $source)
+    {
+    }
+
+    /**
+     * @template TMakeKey of array-key
+     * @template TMakeValue
+     * @param iterable<TMakeKey, TMakeValue> $items
+     * @return static<TMakeKey, TMakeValue>
+     */
+    public static function make(iterable $items)
+    {
+        return new static($items);
+    }
+
+    /** @return iterable<TKey, TValue> */
+    public function source(): iterable
+    {
+        return $this->source;
+    }
+}
+
