@@ -33,18 +33,21 @@ const (
 var envReference = regexp.MustCompile(envReferencePattern)
 
 type Layout struct {
-	Dir            string
-	VendorDir      string
-	Manifest       string
-	GlobalConfig   string
-	globalAuth     string
-	localAuth      string
-	cafile         string
-	capath         string
-	globalManifest string
-	probes         probes
-	envNames       string
-	envPrefixes    string
+	Dir             string
+	VendorDir       string
+	Manifest        string
+	GlobalConfig    string
+	globalAuth      string
+	localAuth       string
+	cafile          string
+	capath          string
+	globalManifest  string
+	globalLocalAuth string
+	globalCafile    string
+	globalCapath    string
+	probes          probes
+	envNames        string
+	envPrefixes     string
 }
 
 type probes [numProbes]string
@@ -57,7 +60,7 @@ func (l Layout) Lock() string {
 }
 
 func (l Layout) Inputs() []string {
-	inputs := make([]string, 0, 7+numProbes+int(numGenerated))
+	inputs := make([]string, 0, 10+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
 	for _, probe := range l.probes {
 		if probe != token.TextNone {
@@ -65,7 +68,7 @@ func (l Layout) Inputs() []string {
 		}
 	}
 	inputs = append(inputs, l.GlobalConfig, l.globalAuth, l.localAuth)
-	for _, optional := range [...]string{l.cafile, l.capath, l.globalManifest} {
+	for _, optional := range [...]string{l.cafile, l.capath, l.globalManifest, l.globalLocalAuth, l.globalCafile, l.globalCapath} {
 		if optional != token.TextNone {
 			inputs = append(inputs, optional)
 		}
@@ -131,6 +134,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	layout := Layout{
 		Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global,
 		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath, globalManifest: l.globalManifest,
+		globalLocalAuth: l.globalLocalAuth, globalCafile: l.globalCafile, globalCapath: l.globalCapath,
 	}
 	copy(layout.probes[:], l.probed)
 	layout.envNames, layout.envPrefixes = l.env.packed()
@@ -144,19 +148,22 @@ type factoryDirs struct {
 }
 
 type locator struct {
-	host           Host
-	env            *envReads
-	dir            string
-	manifest       manifest
-	config         config
-	probed         []string
-	global         string
-	globalAuth     string
-	localAuth      string
-	cafile         string
-	capath         string
-	globalManifest string
-	evaluating     []string
+	host            Host
+	env             *envReads
+	dir             string
+	manifest        manifest
+	config          config
+	probed          []string
+	global          string
+	globalAuth      string
+	localAuth       string
+	cafile          string
+	capath          string
+	globalManifest  string
+	globalLocalAuth string
+	globalCafile    string
+	globalCapath    string
+	evaluating      []string
 }
 
 func (l *locator) manifestName() (string, bool, error) {

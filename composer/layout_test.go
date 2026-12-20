@@ -27,6 +27,8 @@ const (
 	rootPackageError    = "package"
 	rootPackageCases    = "root_packages.txt"
 	globalComposerCases = "global_composer.txt"
+	globalLinkCases     = "global_composer_links.txt"
+	linkedGlobalDir     = "/linked"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
@@ -341,5 +343,25 @@ func TestGlobalComposer(t *testing.T) {
 			continue
 		}
 		checkInputs(t, name, fsys, c.env)
+	}
+}
+
+func TestLinkedGlobalComposer(t *testing.T) {
+	for _, c := range casefile.Fixed(t, globalLinkCases, 4) {
+		name := c[0]
+		target := path.Join(linkedGlobalDir, composer.ManifestFile)
+		fsys := fstest.MapFS{
+			composer.ManifestFile:                          file(emptyJSON),
+			path.Join(isolatedHome, composer.ManifestFile): &fstest.MapFile{Mode: fs.ModeSymlink, Data: []byte(path.Join(token.TextParentDir, target))},
+			target: file(c[2]),
+		}
+		if c[3] != token.TextNone {
+			fsys[path.Join(linkedGlobalDir, composer.AuthFile)] = file(c[3])
+		}
+		if c[1] != token.TextNone {
+			checkLocateError(t, name, locateError(t, c[1]), host(fsys, nil))
+			continue
+		}
+		checkInputs(t, name, fsys, nil)
 	}
 }

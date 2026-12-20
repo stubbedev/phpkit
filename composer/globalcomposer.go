@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"path/filepath"
 )
 
 func (l *locator) checkGlobalComposer(created config, manifestDir string) error {
@@ -33,13 +34,49 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 			return fmt.Errorf(errDecoding, l.globalManifest, err)
 		}
 	}
-	if err := maps.Clone(created).merge(withoutHome(settings)); err != nil {
+	global := &locator{host: l.host, env: l.env, dir: l.dir, config: maps.Clone(created)}
+	if err := global.config.merge(withoutHome(settings)); err != nil {
 		return fmt.Errorf(errInFile, l.globalManifest, err)
+	}
+	reached, err := l.reachGlobalRootPackage(global)
+	if !reached || err != nil {
+		return err
 	}
 	if err := checkRootPackage(data, rootVersion{globalRootVersion, true}); errors.Is(err, errRootTypeError) {
 		return fmt.Errorf(errInFile, l.globalManifest, err)
 	}
 	return nil
+}
+
+func (l *locator) reachGlobalRootPackage(global *locator) (bool, error) {
+	realManifest, err := physicalPath(l.host.FS, filepath.Dir(l.globalManifest), filepath.Base(l.globalManifest))
+	if err != nil {
+		return false, err
+	}
+	l.globalLocalAuth = filepath.Join(filepath.Dir(realManifest), authFile)
+	auth, err := readLocalAuthFile(l.host.FS, l.globalLocalAuth)
+	if err != nil {
+		return false, nil
+	}
+	if err := global.config.merge(auth); err != nil {
+		return false, fmt.Errorf(errInFile, l.globalManifest, err)
+	}
+	if err := global.mergeAuthEnv(); err != nil {
+		return false, err
+	}
+	if _, err := global.vendorDir(); err != nil {
+		return false, fmt.Errorf(errInFile, l.globalManifest, err)
+	}
+	disabled, err := global.get(keyDisableTLS)
+	if err != nil || disabled == true {
+		return err == nil, err
+	}
+	err = global.checkTLS()
+	l.globalCafile, l.globalCapath = global.cafile, global.capath
+	if errors.Is(err, ErrEnvironment) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 func withoutHome(settings map[string]json.RawMessage) map[string]json.RawMessage {

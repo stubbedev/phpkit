@@ -1,0 +1,7 @@
+# Name, error ("" or setting or package), the global composer.json the isolated home links to in another directory, the
+# auth.json next to it ("" for none). Composer reads the auth.json beside the real path of the global composer.json and
+# swallows the Exception a broken one raises before the root package, but not the TypeError merging it raises.
+"broken auth before an integer link key" "" `{"require": {"123": "*"}}` `{`
+"empty auth before an integer link key" package `{"require": {"123": "*"}}` {}
+"no auth before an integer link key" package `{"require": {"123": "*"}}` ""
+"auth that cannot merge" setting {} `{"github-oauth": "x"}`

@@ -2,7 +2,8 @@
 # environment variables and values. Unless the project is the home dir, Composer's createGlobalComposer() loads the
 # home composer.json and swallows every Exception doing so, but not the TypeError Config::merge() raises on its config
 # or the ones RootPackageLoader raises on an integer link key or a branch alias target that is not a string, unless an
-# Exception comes first.
+# Exception comes first: the HTTP downloader refusing the cafile or capath the merged config names comes before the root
+# package.
 "integer key" setting `{"config": {"0": "x"}}` ""
 "merge with the global config" setting `{"config": {"preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": 5}}`
 "schema violation" "" `{"name": "BAD", "config": {"0": "x"}}` ""
@@ -25,3 +26,7 @@
 "branch alias target not a string" package `{"version": "dev-master", "extra": {"branch-alias": {"dev-master": null}}}` ""
 "branch alias of the default version" "" `{"extra": {"branch-alias": {"1.0.0": null}}}` ""
 "branch alias after an invalid constraint" "" `{"version": "dev-master", "require": {"a/b": "1.0||"}, "extra": {"branch-alias": {"dev-master": null}}}` ""
+"missing cafile before an integer link key" "" `{"config": {"cafile": "missing.pem"}, "require": {"123": "*"}}` ""
+"missing capath before an integer link key" "" `{"config": {"capath": "missing"}, "require": {"123": "*"}}` ""
+"missing cafile with tls disabled" package `{"config": {"cafile": "missing.pem", "disable-tls": true}, "require": {"123": "*"}}` ""
+"tls enabled again" "" `{"config": {"disable-tls": false}, "require": {"123": "*"}}` `{"config": {"cafile": "missing.pem", "disable-tls": true}}`
