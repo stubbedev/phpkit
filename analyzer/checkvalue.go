@@ -297,14 +297,22 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 		return !ok
 	case types.KindCallable:
 		return atom.Form() != types.Closure
-	case types.KindStringLit:
-		return numericText(atom.Literal())
-	case types.KindString:
-		return atom.StringFlags()&types.Numeric != 0
+	case types.KindStringLit, types.KindString:
+		return numericString(atom)
 	case types.KindClassString, types.KindClassStringLit:
 		return false
 	}
 	return true
+}
+
+func numericString(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindStringLit:
+		return numericText(atom.Literal())
+	case types.KindString:
+		return atom.StringFlags()&types.Numeric != 0
+	}
+	return false
 }
 
 func numericText(s string) bool {

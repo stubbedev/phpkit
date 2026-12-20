@@ -27,6 +27,7 @@ const (
 	functionIsSubclassOf   = "is_subclass_of"
 	functionArrayPop       = "array_pop"
 	functionArrayShift     = "array_shift"
+	functionCtypeDigit     = "ctype_digit"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	existsSuffix           = string(rune(guardMark))
 	typeNameNull           = "NULL"
@@ -884,7 +885,30 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 			a.refineNonEmpty(target, s)
 		}
 	}
+	a.narrowDigits(c, s, truthy)
 	a.applyAssertions(c, s, want)
+}
+
+func (a *Analyzer) narrowDigits(c ast.Expr, s *scope, truthy bool) {
+	name, args, ok := a.calledFunction(c)
+	if !ok || name != functionCtypeDigit || args.Args().Len() == 0 {
+		return
+	}
+	text := args.Args().At(0).Value()
+	ar := a.arena
+	numeric := ar.String(types.Numeric)
+	digits := ar.Union(ar.IntRange(types.Range{Min: token.CharDigitZero, Max: token.CharDigitNine, HasMin: true, HasMax: true}), ar.IntRange(types.Range{Min: 256, HasMin: true}))
+	a.quiet++
+	current := a.expr(text, s)
+	a.quiet--
+	if truthy && !current.IsNil() && a.allOf(current, numericString) {
+		return
+	}
+	if !truthy {
+		a.refine(text, s, refinement{removed: digits})
+		return
+	}
+	a.refine(text, s, refinement{to: ar.Union(digits, numeric), exact: true})
 }
 
 func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {

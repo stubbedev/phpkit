@@ -465,3 +465,12 @@ function trimmedEach(array $prefixes): void
     }
     $trimmed = $prefixes;
 }
+
+function digits(mixed $value): void
+{
+    if (ctype_digit($value)) {
+        $digits = $value;
+    } else {
+        $other = $value;
+    }
+}
