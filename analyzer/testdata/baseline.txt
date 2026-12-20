@@ -49,7 +49,7 @@
 1 invalid-argument "callables.php" "argument $callback of App\\Callables\\variadic expects callable(int ...): void, pure-closure(int $first, int $second): null given"
 1 possibly-invalid-argument "callables.php" "argument #1 of callable(T): void expects T, int given"
 1 null-method-call "calledmethods.php" "method send() called on null"
-4 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
+6 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 1 non-existent-property "comparedproperty.php" "property object::$concrete does not exist"
 1 non-existent-property "comparedproperty.php" "property object::$environments does not exist"
 1 redundant-condition "comparisons.php" "$count >= 0 is always true"

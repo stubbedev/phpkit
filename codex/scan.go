@@ -31,26 +31,27 @@ type scope struct {
 }
 
 type scanner struct {
-	path       string
-	src        string
-	names      *names.Table
-	arena      *types.Arena
-	f          records
-	text       []byte
-	interned   intern.Set
-	doc        phpdoc.Doc
-	classDoc   phpdoc.Doc
-	paramDoc   phpdoc.Doc
-	owner      []byte
-	scope      scope
-	visit      func(ast.Node) bool
-	base       base
-	table      *symbols.Table
-	defines    []uint32
-	next       int
-	written    []text
-	called     []text
-	redeclared []redeclared
+	path         string
+	src          string
+	names        *names.Table
+	arena        *types.Arena
+	f            records
+	text         []byte
+	interned     intern.Set
+	doc          phpdoc.Doc
+	classDoc     phpdoc.Doc
+	paramDoc     phpdoc.Doc
+	owner        []byte
+	scope        scope
+	visit        func(ast.Node) bool
+	base         base
+	table        *symbols.Table
+	defines      []uint32
+	next         int
+	written      []text
+	called       []text
+	lambdaWrites []text
+	redeclared   []redeclared
 }
 
 var scanners = sync.Pool{New: func() any {
@@ -279,14 +280,15 @@ func readsArguments(function string) bool {
 }
 
 type bodyScan struct {
-	flags  BodyFlags
-	writes list
-	calls  list
+	flags        BodyFlags
+	writes       list
+	calls        list
+	lambdaWrites list
 }
 
 func (s *scanner) body(body ast.Block) bodyScan {
 	var flags BodyFlags
-	s.written, s.called = s.written[:0], s.called[:0]
+	s.written, s.called, s.lambdaWrites = s.written[:0], s.called[:0], s.lambdaWrites[:0]
 	add := func(to []text, name string) []text {
 		t := s.intern(name)
 		if slices.Contains(to, t) {
@@ -301,10 +303,24 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			s.written = add(s.written, name)
 		}
 	}
+	lambdaWrite := func(target ast.Expr) {
+		if name, written := s.ownState(target); written == WritesThis {
+			s.lambdaWrites = add(s.lambdaWrites, name)
+		}
+	}
 	if !body.IsNil() {
 		ast.Walk(body, func(n ast.Node) bool {
 			switch n.Kind() {
-			case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+			case ast.KindClosure, ast.KindArrowFunction:
+				ast.Walk(n, func(c ast.Node) bool {
+					if c.Kind() == ast.KindFunctionDecl {
+						return false
+					}
+					writeTargets(c, lambdaWrite)
+					return true
+				})
+				return false
+			case ast.KindFunctionDecl:
 				return false
 			case ast.KindCall:
 				flags |= RunsOutside
@@ -325,19 +341,8 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				} else {
 					flags |= RunsOutside
 				}
-			case ast.KindAssign:
-				write(ast.Narrow[ast.Assign](n).Target())
-			case ast.KindPostfix:
-				write(ast.Narrow[ast.Postfix](n).Operand())
-			case ast.KindUnary:
-				if u := ast.Narrow[ast.Unary](n); u.Op() == token.Increment || u.Op() == token.Decrement {
-					write(u.Operand())
-				}
-			case ast.KindUnset:
-				for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
-					write(v)
-				}
 			}
+			writeTargets(n, write)
 			return true
 		})
 	}
@@ -345,7 +350,26 @@ func (s *scanner) body(body ast.Block) bodyScan {
 	s.f.names = append(s.f.names, s.written...)
 	mid := len(s.f.names)
 	s.f.names = append(s.f.names, s.called...)
-	return bodyScan{flags: flags, writes: s.since(first, mid), calls: s.since(mid, len(s.f.names))}
+	last := len(s.f.names)
+	s.f.names = append(s.f.names, s.lambdaWrites...)
+	return bodyScan{flags: flags, writes: s.since(first, mid), calls: s.since(mid, last), lambdaWrites: s.since(last, len(s.f.names))}
+}
+
+func writeTargets(n ast.Node, write func(ast.Expr)) {
+	switch n.Kind() {
+	case ast.KindAssign:
+		write(ast.Narrow[ast.Assign](n).Target())
+	case ast.KindPostfix:
+		write(ast.Narrow[ast.Postfix](n).Operand())
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](n); u.Op() == token.Increment || u.Op() == token.Decrement {
+			write(u.Operand())
+		}
+	case ast.KindUnset:
+		for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+			write(v)
+		}
+	}
 }
 
 func (s *scanner) ownCall(call ast.MethodCall) (string, bool) {

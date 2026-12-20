@@ -90,3 +90,40 @@ class Notifier
         $this->sent++;
     }
 }
+
+final class Relay
+{
+    private ?Socket $socket = null;
+
+    public function opened(): void
+    {
+        $this->open();
+        $this->socket->send();
+    }
+
+    public function escaped(): void
+    {
+        $this->socket = new Socket();
+        $this->escape();
+        $this->socket->send();
+    }
+
+    private function open(): void
+    {
+        $this->socket = new Socket();
+    }
+
+    private function escape(): void
+    {
+        dispatch();
+    }
+
+    private function arm(): void
+    {
+        $reset = fn () => $this->socket = null;
+    }
+}
+
+function dispatch(): void
+{
+}

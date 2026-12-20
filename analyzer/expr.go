@@ -1118,6 +1118,23 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 	return this.typ, ok
 }
 
+type lambdaFrame struct {
+	pure, impurity bool
+	exit           *scope
+}
+
+func (a *Analyzer) enterLambda() lambdaFrame {
+	outer := lambdaFrame{a.fn.pure, a.impurity, a.fn.exit}
+	a.fn.pure, a.impurity, a.fn.exit = false, false, nil
+	return outer
+}
+
+func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
+	pure := !a.impurity && !a.impureSyntax(params, body)
+	a.fn.pure, a.impurity, a.fn.exit = outer.pure, outer.impurity, outer.exit
+	return pure
+}
+
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()

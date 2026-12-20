@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -96,7 +97,8 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 			continue
 		}
 		w := written{variable: key}
-		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) {
+		property, _ := propertyOf(strings.TrimPrefix(key, token.TextThis))
+		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !lambdaWritten(a.walking.class, property) {
 			w.typ = v.typ
 		}
 		a.calledPaths = append(a.calledPaths, w)

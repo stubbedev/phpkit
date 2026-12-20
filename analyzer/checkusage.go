@@ -120,20 +120,6 @@ func (a *Analyzer) callEffect(e ast.Expr, t types.Type) types.Type {
 	return t
 }
 
-type lambdaPurity struct{ pure, impurity bool }
-
-func (a *Analyzer) enterLambda() lambdaPurity {
-	outer := lambdaPurity{a.fn.pure, a.impurity}
-	a.fn.pure, a.impurity = false, false
-	return outer
-}
-
-func (a *Analyzer) leaveLambda(outer lambdaPurity, params ast.Nodes[ast.Param], body ast.Node) bool {
-	pure := !a.impurity && !a.impureSyntax(params, body)
-	a.fn.pure, a.impurity = outer.pure, outer.impurity
-	return pure
-}
-
 func (a *Analyzer) impureSyntax(params ast.Nodes[ast.Param], body ast.Node) bool {
 	for _, p := range params.All() {
 		if p.ByRef() {

@@ -60,7 +60,8 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 	case effect == writesReceiver:
 		s.forgetPaths(key, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
-			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
+			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes) ||
+				own.escapes && lambdaWritten(a.fn.class, property)
 		})
 	case !own.unknown:
 		s.forgetPaths(key, func(rest string) bool {
@@ -160,4 +161,19 @@ func (a *Analyzer) ownWrites(d declared) ownWrites {
 		}
 	}
 	return own
+}
+
+func lambdaWritten(k codex.Class, property string) bool {
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Method || look.Declaring().Name() != k.Name() && look.Declaring().Kind() != symbols.Trait {
+			continue
+		}
+		for written := range m.LambdaWrites() {
+			if written == property {
+				return true
+			}
+		}
+	}
+	return false
 }

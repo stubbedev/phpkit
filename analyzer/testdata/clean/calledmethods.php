@@ -122,3 +122,22 @@ class Parser
         return ++$this->state;
     }
 }
+
+final class Lazy
+{
+    private ?Connection $connection = null;
+
+    public function find(): string
+    {
+        $this->connection = new Connection();
+        $this->prepare();
+        return $this->connection->query();
+    }
+
+    private function prepare(): void
+    {
+        $reset = function (): void {
+            $this->connection = null;
+        };
+    }
+}
