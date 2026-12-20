@@ -49,6 +49,7 @@ precision invalid-yield 1.000
 precision mismatching-docblock-param-type 1.000
 precision mismatching-docblock-return-type 1.000
 precision missing-template-parameter 1.000
+precision missing-type-arguments 1.000
 precision missing-iterable-value-type 1.000
 precision missing-parameter-type 1.000
 precision missing-return-type 1.000

@@ -49,6 +49,7 @@ precision invalid-yield 1.000
 precision mismatching-docblock-param-type 1.000
 precision mismatching-docblock-return-type 1.000
 precision missing-template-parameter 1.000
+precision missing-type-arguments 1.000
 precision missing-iterable-value-type 1.000
 precision missing-parameter-type 1.000
 precision missing-return-type 1.000
@@ -103,7 +104,7 @@ recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.844
-recall return.type 0.790
+recall return.type 0.796
 recall method.nonObject 0.918
 recall staticMethod.nonObject 0.000
 recall property.nonObject 0.500
@@ -231,4 +232,4 @@ recall catch.neverThrown 0.500
 recall catch.alreadyCaught 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.900
+recall all 0.901
