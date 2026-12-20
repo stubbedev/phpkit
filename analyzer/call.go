@@ -1597,7 +1597,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
-		value := a.arena.Mixed(types.MixedAny)
+		value := a.unconstrained(t)
 		for _, b := range binds {
 			if b.template.Name() == t.Name() && strings.EqualFold(b.template.Owner(), k.Name()) {
 				value = b.value
@@ -1606,6 +1606,15 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) unconstrained(t codex.Template) types.Type {
+	for _, limit := range [...]types.Type{t.Default(), t.Bound()} {
+		if !limit.IsNil() {
+			return a.arena.Import(limit)
+		}
+	}
+	return a.arena.Mixed(types.MixedAny)
 }
 
 func (a *Analyzer) declaredInstance(k codex.Class, late types.Late, declared types.Type) types.Type {

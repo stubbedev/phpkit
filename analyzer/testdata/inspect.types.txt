@@ -2690,6 +2690,12 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 615:14 $maybe => array{2, 3}|array{3}
 615:5 $grown = $maybe => array{2, 3}|array{3}
 615:5 scope $flag: bool, $nothing: array{1}, $first: array{1}, $maybe: array{2, 3}|array{3}
+633:16 new Unbound() => Inspect\Language\Unbound<Inspect\Language\Shaped, mixed, int>
+633:5 $unbound = new Unbound() => Inspect\Language\Unbound<Inspect\Language\Shaped, mixed, int>
+633:5 scope 
+634:16 new \SplObjectStorage() => SplObjectStorage<object, mixed>
+634:5 $storage = new \SplObjectStorage() => SplObjectStorage<object, mixed>
+634:5 scope $unbound: Inspect\Language\Unbound<Inspect\Language\Shaped, mixed, int>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

@@ -614,3 +614,22 @@ function appendedToNull(bool $flag): void
     $maybe[] = 3;
     $grown = $maybe;
 }
+
+interface Shaped
+{
+}
+
+/**
+ * @template TShape of Shaped
+ * @template TFree
+ * @template TCount = int
+ */
+final class Unbound
+{
+}
+
+function unboundTemplates(): void
+{
+    $unbound = new Unbound();
+    $storage = new \SplObjectStorage();
+}
