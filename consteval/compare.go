@@ -33,7 +33,7 @@ func identicalArrays(left, right Value) (bool, bool) {
 		return false, true
 	}
 	for i, item := range left.items {
-		if item.Key.key() != right.items[i].Key.key() {
+		if !sameKey(item.Key, right.items[i].Key) {
 			return false, true
 		}
 		if same, known := identical(item.Value, right.items[i].Value); !known || !same {
@@ -95,9 +95,8 @@ func looseArraysEqual(left, right Value) (bool, bool) {
 }
 
 func (v Value) item(key Value) (Value, bool) {
-	k := key.key()
 	for _, item := range v.items {
-		if item.Key.key() == k {
+		if sameKey(item.Key, key) {
 			return item.Value, true
 		}
 	}

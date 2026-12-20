@@ -44,7 +44,7 @@ type Value struct {
 	text    string
 	num     int64
 	items   []Item
-	parts   []Part
+	parts   *[]Part
 }
 
 type Item struct {
@@ -107,6 +107,8 @@ type itemKey struct {
 }
 
 func (v Value) key() itemKey { return itemKey{v.kind, v.text, v.num} }
+
+func sameKey(a, b Value) bool { return a.kind == b.kind && a.num == b.num && a.text == b.text }
 
 func StringValue(s string) Value { return Value{kind: String, text: s} }
 

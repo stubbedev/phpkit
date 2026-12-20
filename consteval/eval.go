@@ -17,6 +17,7 @@ const (
 	anyBase          = 0
 	minDirnameLevels = 1
 	keyBuffer        = 64
+	argStackSize     = 8
 	doubleQuote      = string(rune(token.CharDoubleQuote))
 )
 
@@ -39,15 +40,16 @@ func constantReference(r names.Resolved) (Value, bool) {
 	if r.Fallback {
 		kind = PartConstantOrGlobal
 	}
-	return Value{kind: Composite, parts: []Part{{kind, r.Name}}}, true
+	return Value{kind: Composite, parts: &[]Part{{kind, r.Name}}}, true
 }
 
 type Evaluator struct {
-	src    string
-	names  *names.Table
-	opts   Options
-	vars   map[string]Value
-	opaque bool
+	src      string
+	names    *names.Table
+	opts     Options
+	vars     map[string]Value
+	opaque   bool
+	argStack []Value
 }
 
 func New(src string, table *names.Table, opts Options) Evaluator {
@@ -500,24 +502,29 @@ func (e *Evaluator) match(m ast.Match) Value {
 	return e.Eval(fallback)
 }
 
-func (e *Evaluator) args(list ast.ArgList) ([]Value, bool) {
-	args := list.Args()
-	values := make([]Value, 0, args.Len())
-	for _, arg := range args.All() {
-		if !arg.Name().IsNil() || arg.Unpack() || arg.Placeholder() {
-			return nil, false
-		}
-		values = append(values, e.Eval(arg.Value()))
+func (e *Evaluator) pushArgs(list ast.ArgList) bool {
+	if e.argStack == nil {
+		e.argStack = make([]Value, 0, argStackSize)
 	}
-	return values, !list.RestPlaceholder()
+	for _, arg := range list.Args().All() {
+		if !arg.Name().IsNil() || arg.Unpack() || arg.Placeholder() {
+			return false
+		}
+		value := e.Eval(arg.Value())
+		e.argStack = append(e.argStack, value)
+	}
+	return !list.RestPlaceholder()
 }
 
 func (e *Evaluator) apply(fn Function, list ast.ArgList) Value {
-	args, ok := e.args(list)
-	if !ok || !fn.accepts(len(args)) {
-		return UnknownValue()
+	mark := len(e.argStack)
+	result := UnknownValue()
+	if e.pushArgs(list) && fn.accepts(len(e.argStack)-mark) {
+		result = fn.Call(e.argStack[mark:])
 	}
-	return fn.Call(args)
+	clear(e.argStack[mark:])
+	e.argStack = e.argStack[:mark]
+	return result
 }
 
 func (e *Evaluator) callee(c ast.Call, dst []byte) ([]byte, bool) {
@@ -552,7 +559,8 @@ func (e *Evaluator) staticCall(c ast.StaticCall) Value {
 	if !ok {
 		return UnknownValue()
 	}
-	fn, ok := e.opts.Functions[MethodKey(class, c.Name().Span().Text(e.src))]
+	var buf [keyBuffer]byte
+	fn, ok := e.opts.Functions[string(appendMethodKey(buf[:0], class, c.Name().Span().Text(e.src)))]
 	if !ok {
 		return UnknownValue()
 	}

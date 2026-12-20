@@ -38,7 +38,7 @@ type Part struct {
 
 func (v Value) Parts() ([]Part, bool) {
 	if v.kind == Composite {
-		return v.parts, true
+		return *v.parts, true
 	}
 	return v.AppendParts(nil)
 }
@@ -46,7 +46,7 @@ func (v Value) Parts() ([]Part, bool) {
 func (v Value) AppendParts(dst []Part) ([]Part, bool) {
 	switch v.kind {
 	case Composite:
-		return append(dst, v.parts...), true
+		return append(dst, *v.parts...), true
 	case Path:
 		return append(dst, Part{PartDir, v.text}), true
 	case ThisFile:
@@ -78,5 +78,5 @@ func composite(left, right Value) (Value, bool) {
 			parts = append(parts, p)
 		}
 	}
-	return Value{kind: Composite, parts: parts}, true
+	return Value{kind: Composite, parts: &parts}, true
 }

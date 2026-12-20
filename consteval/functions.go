@@ -50,8 +50,12 @@ type Functions map[string]Function
 
 func FunctionKey(name string) string { return token.ToLowerASCII(name) }
 
-func MethodKey(class, method string) string {
-	return token.ToLowerASCII(class + token.TextDoubleColon + method)
+func MethodKey(class, method string) string { return string(appendMethodKey(nil, class, method)) }
+
+func appendMethodKey(dst []byte, class, method string) []byte {
+	dst = token.AppendLowerASCII(dst, class)
+	dst = append(dst, token.TextDoubleColon...)
+	return token.AppendLowerASCII(dst, method)
 }
 
 func Strict(minArgs, maxArgs int, call func(args []Value) Value) Function {

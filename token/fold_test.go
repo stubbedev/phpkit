@@ -15,7 +15,11 @@ const (
 	errCaseText = "ToUpperASCII(%q) = %q, ToLowerASCII = %q, want %q %q"
 	errCase     = "%q: UpperASCII %q LowerASCII %q IsUpperASCII %v IsLowerASCII %v, want %q %q %v %v"
 	errLetter   = "IsLetterASCII(%q) = %v, want %v"
+	errToLower  = "ToLowerASCII(%q) = %q, want %q"
+	errLowerNew = "ToLowerASCII(%q) allocated %v times for text that is already lowercase"
 )
+
+var lowered string
 
 func TestFoldASCII(t *testing.T) {
 	prefix := []byte(foldCases)
@@ -29,6 +33,12 @@ func TestFoldASCII(t *testing.T) {
 		}
 		if got := AppendLowerASCII(prefix, a); string(got[len(prefix):]) != lower || string(got[:len(prefix)]) != foldCases {
 			t.Errorf(errLower, a, got, lower)
+		}
+		if got := ToLowerASCII(a); got != lower {
+			t.Errorf(errToLower, a, got, lower)
+		}
+		if allocs := testing.AllocsPerRun(1, func() { lowered = ToLowerASCII(lower) }); allocs != 0 {
+			t.Errorf(errLowerNew, lower, allocs)
 		}
 	}
 }
