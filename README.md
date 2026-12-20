@@ -1,15 +1,16 @@
 # php-parser-go
 
-A lossless PHP lexer and a fault-tolerant PHP parser in Go. It reads PHP
-without running PHP.
+A Go library that reads and understands PHP without running it: a lossless
+lexer and a fault-tolerant parser, symbol tables and a project index that
+resolve names the way Composer and PHP do, a type model, a codebase of
+classes, functions and constants with their native and doc types, and a
+static analyzer with PHPStan and Psalm semantics and plugins for the major
+frameworks.
 
 The lexer matches `token_get_all` and the parser matches PHP's own grammar for
 PHP 7.4 and 8.0 to 8.6, version by version, with `short_open_tag` off (`<?` is
 inline HTML). CI checks both against real PHP binaries over the Laravel and
 Symfony sources, and the parser's operator trees against nikic/php-parser.
-
-It was built for the [Tusk PHP language server](https://github.com/Tusk-PHP/lsp)
-and split out of it with its history.
 
 ```sh
 go get github.com/stubbedev/php-parser-go
@@ -860,4 +861,10 @@ Without the corpus or a PHP they skip locally and fail in CI.
 
 ## License
 
-MIT, as the language server it comes from.
+MIT.
+
+## Credits
+
+The lexer and parser were first written for the
+[Tusk PHP language server](https://github.com/Tusk-PHP/lsp) and split out of
+it with their history.

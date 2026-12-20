@@ -2,9 +2,9 @@
 
 ## What this repo is
 
-A library for reading and understanding PHP without running it. It is consumed
-only as a Go library (the Tusk language server is the main consumer); there is
-no standalone CLI and none is to be added.
+A library for reading and understanding PHP without running it. It is a
+standalone project consumed only as a Go library; there is no standalone CLI
+and none is to be added.
 
 ## Direction
 
