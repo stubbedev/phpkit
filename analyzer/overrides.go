@@ -43,7 +43,6 @@ type classScan struct {
 	handsOutClosures bool
 	thisEscapes      bool
 	overrides        []overrideWrite
-	traits           []scannedMethod
 }
 
 type overrideWrite struct {
@@ -73,14 +72,11 @@ func (c *classScan) add(m scannedMethod, src codex.Source, bodies bool) {
 }
 
 func (c *classScan) declaredMethod(member codex.Member) (*scannedMethod, bool) {
-	declares := func(m scannedMethod) bool { return m.file == member.File() && m.method.Span() == member.Span() }
-	if i := slices.IndexFunc(c.methods, declares); i >= 0 {
-		return &c.methods[i], true
+	i := slices.IndexFunc(c.methods, func(m scannedMethod) bool { return m.file == member.File() && m.method.Span() == member.Span() })
+	if i < 0 {
+		return nil, false
 	}
-	if i := slices.IndexFunc(c.traits, declares); i >= 0 {
-		return &c.traits[i], true
-	}
-	return nil, false
+	return &c.methods[i], true
 }
 
 func (c *classScan) walkedBefore(m *scannedMethod, current string) bool {
@@ -326,7 +322,7 @@ func (a *Analyzer) classScan() *classScan {
 	for i, m := range a.walking.members.All() {
 		if use, ok := ast.As[ast.TraitUse](m); ok {
 			for _, name := range use.Traits().All() {
-				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i)
+				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i, bodies)
 			}
 		}
 	}
@@ -337,18 +333,24 @@ func (a *Analyzer) classScan() *classScan {
 	return c
 }
 
-func (a *Analyzer) scanTrait(c *classScan, name string, at int) {
+func (a *Analyzer) scanTrait(c *classScan, name string, at int, bodies bool) {
 	trait, _ := a.cb.Class(name)
 	file := trait.Decl().File()
 	in := a.fileInput(file)
-	for _, m := range classDeclAt(in.Tree, trait.Decl().Span()).Members.All() {
+	decl := classDeclAt(in.Tree, trait.Decl().Span())
+	src := codex.Source{Text: in.Src, Names: in.Names, In: enclosing(trait)}
+	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
 			continue
 		}
-		name := method.Name().Span().Text(in.Src)
-		if c.index(name) < 0 && !slices.ContainsFunc(c.traits, func(m scannedMethod) bool { return strings.EqualFold(m.name, name) }) {
-			c.traits = append(c.traits, scannedMethod{method: method, name: name, trait: trait, file: file, at: at, rank: unranked})
+		scanned := scannedMethod{method: method, name: method.Name().Span().Text(in.Src), trait: trait, file: file, at: at, rank: unranked}
+		switch {
+		case c.index(scanned.name) < 0:
+			c.add(scanned, src, bodies)
+		case bodies:
+			c.add(scanned, src, bodies)
+			c.methods = c.methods[:len(c.methods)-1]
 		}
 	}
 }
@@ -369,12 +371,14 @@ func classDeclAt(tree *ast.File, at ast.Span) symbols.ClassDecl {
 func (c *classScan) rankMethods() {
 	rank := 0
 	for i, m := range c.methods {
-		if strings.EqualFold(m.name, token.TextConstructor) {
+		if m.trait == (codex.Class{}) && strings.EqualFold(m.name, token.TextConstructor) {
 			c.rankMethod(i, &rank)
 		}
 	}
-	for i := range c.methods {
-		c.rankMethod(i, &rank)
+	for i, m := range c.methods {
+		if m.trait == (codex.Class{}) {
+			c.rankMethod(i, &rank)
+		}
 	}
 }
 
@@ -384,7 +388,7 @@ func (c *classScan) rankMethod(i int, rank *int) {
 	}
 	c.methods[i].rank = ranking
 	for _, call := range c.methods[i].calls {
-		if j := c.index(call.name); j >= 0 {
+		if j := c.index(call.name); j >= 0 && c.methods[j].trait == (codex.Class{}) {
 			c.rankMethod(j, rank)
 		}
 	}

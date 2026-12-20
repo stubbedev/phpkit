@@ -76,3 +76,26 @@ final class Sink
         $this->socket->send();
     }
 }
+
+final class Amp extends Station
+{
+    use Unsetting;
+
+    private ?Socket $socket = null;
+
+    public function mute(): void
+    {
+        $this->socket = new Socket();
+    }
+
+    public function play(): void
+    {
+        $this->open();
+        $this->socket->send();
+    }
+
+    private function open(): void
+    {
+        $this->socket = new Socket();
+    }
+}

@@ -29,3 +29,11 @@ trait Muting
         $this->socket = null;
     }
 }
+
+trait Unsetting
+{
+    public function mute(): void
+    {
+        unset($this->socket);
+    }
+}

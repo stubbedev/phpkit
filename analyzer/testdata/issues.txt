@@ -329,7 +329,9 @@ traitvariance.php:11:5 invalid-template-variance template type TValue is declare
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put
 traitwalks.php:22:9 null-method-call method send() called on null
 traitwalks.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+traitwalks.php:49:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 traitwalks.php:76:9 null-method-call method send() called on null
+traitwalks.php:94:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition
