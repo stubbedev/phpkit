@@ -1884,13 +1884,13 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 212:18 $key => string
 212:11 $lists[$key] => non-empty-list<1|2|3>
 212:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
-213:16 $lists => non-empty-array<string, list<int>>
+213:16 $lists => array<string, list<int>>
 213:23 $key => string
 213:16 $lists[$key] => list<int>
 213:32 [] => array{}
 213:16 $lists[$key] ?? [] => list<int>
 213:5 $removed = $lists[$key] ?? [] => list<int>
-213:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
+213:5 scope $lists: array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
 219:13 $key => string
 219:21 5 => 5
 219:5 $counts[$key] = 5 => 5
@@ -2395,12 +2395,90 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 511:14 array_key_first($literal) => 'a'
 511:5 $known = array_key_first($literal) => 'a'
 511:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}, $anyFirst: 'a'|'b'
+522:14 1 => 1
+522:17 2 => 2
+522:13 [1, 2] => array{1, 2}
+522:5 $pair = [1, 2] => array{1, 2}
+522:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int
+523:11 $pair => array{1, 2}
+523:17 1 => 1
+523:11 $pair[1] => 2
+523:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1, 2}
+524:13 $pair => array{1}
+524:5 $last = $pair => array{1}
+524:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}
+525:16 1 => 1
+525:19 2 => 2
+525:22 3 => 3
+525:15 [1, 2, 3] => array{1, 2, 3}
+525:5 $triple = [1, 2, 3] => array{1, 2, 3}
+525:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}
+526:11 $triple => array{1, 2, 3}
+526:19 1 => 1
+526:11 $triple[1] => 2
+526:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{1, 2, 3}
+527:15 $triple => array{0: 1, 2: 3}
+527:5 $gapped = $triple => array{0: 1, 2: 3}
+527:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}
+528:11 $list => list<int>
+528:17 0 => 0
+528:11 $list[0] => int
+528:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}
+529:16 $list => array<int<1, max>, int>
+529:5 $shifted = $list => array<int<1, max>, int>
+529:5 scope $list: array<int<1, max>, int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}
+530:11 $map => non-empty-array<string, int>
+530:16 'x' => 'x'
+530:11 $map['x'] => int
+530:5 scope $list: array<int<1, max>, int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>
+531:15 $map => array<string, int>
+531:5 $mapped = $map => array<string, int>
+531:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>
+532:14 $shape => array{a: int, b?: string, c: bool}
+532:5 $named = $shape => array{a: int, b?: string, c: bool}
+532:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>
+533:11 $named => array{a: int, b?: string, c: bool}
+533:18 'a' => 'a'
+533:11 $named['a'] => int
+533:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{a: int, b?: string, c: bool}
+534:15 $shape => array{a: int, b?: string, c: bool}
+534:5 $chosen = $shape => array{a: int, b?: string, c: bool}
+534:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}
+535:11 $chosen => array{a: int, b?: string, c: bool}
+535:19 $either => 'a'|'c'
+535:11 $chosen[$either] => bool|int|string
+535:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a: int, b?: string, c: bool}
+536:12 $shape => array{a: int, b?: string, c: bool}
+536:5 $any = $shape => array{a: int, b?: string, c: bool}
+536:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a?: int, b?: string, c?: bool}
+537:11 $any => array{a: int, b?: string, c: bool}
+537:16 $name => string
+537:11 $any[$name] => bool|int|string
+537:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a?: int, b?: string, c?: bool}, $any: array{a: int, b?: string, c: bool}
+538:19 1 => 1
+538:22 2 => 2
+538:25 3 => 3
+538:18 [1, 2, 3] => array{1, 2, 3}
+538:5 $positions = [1, 2, 3] => array{1, 2, 3}
+538:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a?: int, b?: string, c?: bool}, $any: array{a?: int, b?: string, c?: bool}
+539:11 $positions => array{1, 2, 3}
+539:22 $at => int
+539:11 $positions[$at] => 1|2|3
+539:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a?: int, b?: string, c?: bool}, $any: array{a?: int, b?: string, c?: bool}, $positions: array{1, 2, 3}
+544:11 $untyped => array
+544:20 0 => 0
+544:11 $untyped[0] => mixed
+544:5 scope $untyped: array
+545:13 $untyped => array
+545:5 $kept = $untyped => array
+545:5 scope $untyped: array
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
+language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:9 $o => object
 15:9 $o instanceof Widget => bool

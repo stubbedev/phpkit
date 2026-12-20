@@ -382,6 +382,80 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	if path, ok := a.pathOf(e); ok {
 		s.dropPath(path)
 	}
+	d, ok := ast.As[ast.ArrayDimFetch](e)
+	if !ok || d.Dim().IsNil() || !pure(d.Dim()) {
+		return
+	}
+	v, ok := ast.As[ast.Variable](d.Array())
+	if !ok {
+		return
+	}
+	name := ast.VariableName(a.src.Text, v)
+	current, found := s.get(name)
+	if !found || current.maybe || current.typ.IsNil() {
+		return
+	}
+	a.quiet++
+	key := a.arena.CastKey(a.expr(d.Dim(), s))
+	a.quiet--
+	if key.IsNil() {
+		return
+	}
+	s.set(name, a.withoutOffset(current.typ, key))
+}
+
+func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
+	ar := a.arena
+	literal := literalKey(key)
+	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindShape:
+			return a.shapeWithoutOffset(atom, key, literal), true
+		case types.KindArray, types.KindList:
+			arrayKey, value := a.keyValue(atom)
+			switch {
+			case !literal:
+				return ar.Array(arrayKey, value, types.MaybeEmpty), true
+			case arrayKey.Kind() == types.KindArrayKey || !a.check.Contains(arrayKey, key):
+				return atom, true
+			}
+			if left := a.check.Subtract(ar, arrayKey, key, &a.cases); left.Kind() != types.KindNever {
+				return ar.Array(left, value, types.MaybeEmpty), true
+			}
+			return ar.Shape(types.ShapeSpec{}), true
+		}
+		return atom, true
+	})
+}
+
+func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types.Type {
+	ar := a.arena
+	spec := shape.Spec()
+	items := make([]types.Type, 0, len(spec.Items))
+	changed := false
+	for _, item := range spec.Items {
+		switch {
+		case literal && types.Equal(item.Key(), key):
+			changed = true
+			continue
+		case !literal && !item.Optional() && a.unsetsKey(key, item.Key()):
+			changed = true
+			item = ar.ShapeItem(item.Key(), item.Value(), true)
+		}
+		items = append(items, item)
+	}
+	if !changed {
+		return shape
+	}
+	spec.Items, spec.List, spec.NonEmpty = items, false, false
+	return ar.Shape(spec)
+}
+
+func (a *Analyzer) unsetsKey(key, itemKey types.Type) bool {
+	if a.allOf(key, literalKey) {
+		return a.anyOf(key, func(atom types.Type) bool { return types.Equal(atom, itemKey) })
+	}
+	return a.check.Contains(key, itemKey)
 }
 
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)

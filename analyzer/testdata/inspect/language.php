@@ -510,3 +510,37 @@ function keyOrder(array $declared, int $i, bool $c): void
     $anyFirst = array_key_first($either);
     $known = array_key_first($literal);
 }
+
+/**
+ * @param list<int> $list
+ * @param non-empty-array<string, int> $map
+ * @param array{a: int, b?: string, c: bool} $shape
+ * @param 'a'|'c' $either
+ */
+function unsets(array $list, array $map, array $shape, string $either, string $name, int $at): void
+{
+    $pair = [1, 2];
+    unset($pair[1]);
+    $last = $pair;
+    $triple = [1, 2, 3];
+    unset($triple[1]);
+    $gapped = $triple;
+    unset($list[0]);
+    $shifted = $list;
+    unset($map['x']);
+    $mapped = $map;
+    $named = $shape;
+    unset($named['a']);
+    $chosen = $shape;
+    unset($chosen[$either]);
+    $any = $shape;
+    unset($any[$name]);
+    $positions = [1, 2, 3];
+    unset($positions[$at]);
+}
+
+function unsetsUntyped(array $untyped): void
+{
+    unset($untyped[0]);
+    $kept = $untyped;
+}
