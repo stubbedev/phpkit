@@ -562,7 +562,10 @@ func (c *Checker) inList(y, x Type) bool {
 	if y.NonEmpty() && !x.NonEmpty() || !x.IsList() {
 		return false
 	}
-	_, value := c.arrayParams(x)
+	key, value := c.arrayParams(x)
+	if bound := y.KeyBound(); !bound.IsNil() && !c.contains(bound, key) {
+		return false
+	}
 	return c.contains(y.Value(), value)
 }
 
@@ -593,6 +596,9 @@ func (c *Checker) arrayParams(x Type) (Type, Type) {
 	case KindArray:
 		return x.Key(), x.Value()
 	case KindList:
+		if bound := x.KeyBound(); !bound.IsNil() {
+			return bound, x.Value()
+		}
 		return c.known.listKey, x.Value()
 	}
 	return c.scratch.shapeParams(x)

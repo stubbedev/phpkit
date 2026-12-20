@@ -211,6 +211,13 @@ func (t Type) Key() Type {
 	return t.child(t.n().a)
 }
 
+func (t Type) KeyBound() Type {
+	if t.Kind() != KindList {
+		return Type{}
+	}
+	return t.child(t.n().a)
+}
+
 func (t Type) Value() Type {
 	if !t.is(valuedKinds) {
 		return Type{}

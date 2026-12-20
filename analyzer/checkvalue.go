@@ -187,7 +187,13 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 			case absent:
 				missing = true
 			}
-		case types.KindArray, types.KindList, types.KindIterable, types.KindString, types.KindStringLit, types.KindNamed,
+		case types.KindList:
+			if a.listPresence(atom, key) == absent {
+				missing = true
+			} else {
+				found = true
+			}
+		case types.KindArray, types.KindIterable, types.KindString, types.KindStringLit, types.KindNamed,
 			types.KindClassString, types.KindClassStringLit, types.KindMixed, types.KindNull:
 			found = true
 		}
@@ -670,20 +676,31 @@ func (a *Analyzer) offsetPresence(d ast.ArrayDimFetch, s *scope) presence {
 	container := a.expr(d.Array(), s)
 	key := a.arena.CastKey(a.expr(d.Dim(), s))
 	a.quiet--
-	if key.IsNil() || !a.allOf(container, func(atom types.Type) bool { return atom.Kind() == types.KindShape }) {
+	if key.IsNil() || !a.allOf(container, func(atom types.Type) bool { return atom.Kind() == types.KindShape || atom.Kind() == types.KindList }) {
 		return maybePresent
 	}
-	return a.shapesPresence(container, key)
-}
-
-func (a *Analyzer) shapesPresence(shapes, key types.Type) presence {
-	out := shapePresence(shapes.Atom(0), key)
-	for atom := range shapes.Atoms() {
-		if shapePresence(atom, key) != out {
+	out := a.atomPresence(container.Atom(0), key)
+	for atom := range container.Atoms() {
+		if a.atomPresence(atom, key) != out {
 			return maybePresent
 		}
 	}
 	return out
+}
+
+func (a *Analyzer) atomPresence(atom, key types.Type) presence {
+	if atom.Kind() == types.KindList {
+		return a.listPresence(atom, key)
+	}
+	return shapePresence(atom, key)
+}
+
+func (a *Analyzer) listPresence(list, key types.Type) presence {
+	bound := list.KeyBound()
+	if bound.IsNil() || a.anyOf(key, func(k types.Type) bool { return a.check.Contains(bound, k) }) {
+		return maybePresent
+	}
+	return absent
 }
 
 var arrayKeyCodes = codes(InvalidArrayOffset, PossiblyInvalidArrayOffset)

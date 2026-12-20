@@ -76,6 +76,9 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 func (a *Arena) drop(mark int) { a.parts = a.parts[:mark] }
 
 func (a *Arena) rebuilt(from Type, n node) Type {
+	if n.kind == KindList {
+		n.a = a.listBound(a.Type(ID(n.a)))
+	}
 	f := layouts[n.kind]
 	if f.has(textAB) {
 		n.a, n.b = a.intern(from.text())

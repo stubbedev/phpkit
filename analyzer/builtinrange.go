@@ -204,7 +204,17 @@ func (r rangeArgs) longType(ar *types.Arena, version token.Version, steps types.
 		low, high = start, end
 	}
 	x, y := low.IntValue(), high.IntValue()
-	return ar.List(ar.IntRange(types.Range{Min: min(x, y), Max: max(x, y), HasMin: true, HasMax: true}), types.NonEmptySize)
+	lo, hi := min(x, y), max(x, y)
+	value := ar.IntRange(types.Range{Min: lo, Max: hi, HasMin: true, HasMax: true})
+	if start.Kind() != types.KindIntLit || end.Kind() != types.KindIntLit || step.Kind() != types.KindIntLit ||
+		step.IntValue() == math.MinInt64 || lo < 0 && hi > math.MaxInt64+lo {
+		return ar.List(value, types.NonEmptySize)
+	}
+	stride := step.IntValue()
+	if stride < 0 {
+		stride = -stride
+	}
+	return ar.BoundedList(ar.IntRange(types.Range{Max: (hi - lo) / stride, HasMin: true, HasMax: true}), value, types.NonEmptySize)
 }
 
 func floatList(ar *types.Arena, start, end types.Type) types.Type {

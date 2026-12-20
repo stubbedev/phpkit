@@ -225,7 +225,7 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
 		key, value := c.from.keyValue(atom)
 		if atom.IsList() {
-			return c.Arena.List(value, types.MaybeEmpty), true
+			return c.Arena.BoundedList(c.Arena.ListKey(atom), value, types.MaybeEmpty), true
 		}
 		return c.Arena.Array(key, value, types.MaybeEmpty), true
 	}), true
@@ -288,7 +288,7 @@ func replacedKey(ar *types.Arena, array types.Type) types.Type {
 	case types.KindArray:
 		return array.Key()
 	case types.KindList:
-		return listKey(ar)
+		return ar.ListKey(array)
 	}
 	return ar.ArrayKey()
 }

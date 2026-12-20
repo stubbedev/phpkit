@@ -279,6 +279,22 @@ purity.php:80:23 invalid-argument argument $base of App\Purity\Rates::rate expec
 purity.php:88:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 purity.php:89:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 purity.php:92:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
+rangekeys.php:9:10 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
+rangekeys.php:10:10 undefined-array-index offset -1 does not exist on non-empty-list<int<1, 100>>
+rangekeys.php:11:10 absent-coalesced-offset $r[150] on the left side of ?? never exists
+rangekeys.php:35:10 undefined-array-index offset 250 does not exist on non-empty-list<int<1, 200>>
+rangekeys.php:37:10 undefined-array-index offset 150 does not exist on non-empty-list<int<1, 100>>
+rangekeys.php:44:10 undefined-array-index offset 200 does not exist on non-empty-list<int<5, 1000>>
+rangekeys.php:49:10 undefined-array-index offset 1006 does not exist on non-empty-list<int<-5, 1000>>
+rangekeys.php:92:13 redundant-condition $k < 100 is always true
+rangekeys.php:97:9 impossible-condition $last > 99 is always false
+rangemore.php:11:75 undefined-array-index offset 100 does not exist on list<int<1, 100>>
+rangemore.php:12:77 undefined-array-index offset 100 does not exist on list<int<1, 100>>
+rangemore.php:26:47 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
+rangemore.php:26:63 undefined-array-index offset 'a' does not exist on non-empty-list<int<1, 100>>
+rangemore.php:29:80 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
+rangemore.php:33:60 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
+rangemore.php:33:96 undefined-array-index offset 30 does not exist on array{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'}
 rangethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:20:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:40:14 dead-catch ValueError is caught, but the try block never throws it

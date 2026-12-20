@@ -560,14 +560,20 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	for _, m := range matched {
-		if m.param.flags&symbols.ByRef == 0 || m.param.written.IsNil() || m.arg.unpack {
+		if m.param.flags&symbols.ByRef == 0 || m.arg.unpack {
+			continue
+		}
+		out := m.param.written
+		if out.IsNil() {
+			out = a.arena.Unbounded(m.arg.typ)
+		}
+		if out.IsNil() || m.param.written.IsNil() && types.Equal(out, m.arg.typ) {
 			continue
 		}
 		path, pathed := a.pathOf(m.arg.value)
 		if m.arg.variable == token.TextNone && !pathed {
 			continue
 		}
-		out := m.param.written
 		if a.anyOf(out, isConditional) {
 			out = a.conditionals(out, c, matched, binds)
 		}

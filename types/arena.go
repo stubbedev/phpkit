@@ -51,7 +51,7 @@ var layouts = [numKinds]fields{
 	KindConditional:    listCD,
 	KindOperator:       listCD,
 	KindArray:          typeA | typeB,
-	KindList:           typeB,
+	KindList:           typeA | typeB,
 	KindIterable:       typeA | typeB,
 	KindShape:          typeA | typeB | listCD,
 	KindShapeItem:      typeA | typeB,

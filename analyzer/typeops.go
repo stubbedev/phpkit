@@ -118,7 +118,7 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 		case types.KindArray, types.KindIterable:
 			pair(atom.Key(), atom.Value())
 		case types.KindList:
-			pair(ar.IntRange(types.Range{HasMin: true}), atom.Value())
+			pair(ar.ListKey(atom), atom.Value())
 		case types.KindShape:
 			for j := range atom.Len() {
 				item := atom.At(j)

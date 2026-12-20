@@ -54,8 +54,8 @@ const (
 )
 
 type arrayArg struct {
-	key, value     types.Type
-	list, nonEmpty bool
+	key, value, listKey types.Type
+	list, nonEmpty      bool
 }
 
 func (c Call) arrayAt(i int) (arrayArg, bool) {
@@ -64,7 +64,12 @@ func (c Call) arrayAt(i int) (arrayArg, bool) {
 		return arrayArg{}, false
 	}
 	key, value := c.from.keyValue(t)
-	return arrayArg{key: key, value: value, list: c.from.allOf(t, types.Type.IsList), nonEmpty: c.from.allOf(t, types.Type.NonEmpty)}, true
+	list := c.from.allOf(t, types.Type.IsList)
+	a := arrayArg{key: key, value: value, list: list, nonEmpty: c.from.allOf(t, types.Type.NonEmpty)}
+	if list {
+		a.listKey = c.Arena.ListKey(t)
+	}
+	return a, true
 }
 
 func (c Call) flagAt(i int) (set, ok bool) {
@@ -90,7 +95,7 @@ func sizeOf(nonEmpty bool) types.Size {
 func (c Call) kept(a arrayArg, nonEmpty bool) types.Type {
 	key := a.key
 	if a.list {
-		key = listKey(c.Arena)
+		key = a.listKey
 	}
 	return c.Arena.Array(key, a.value, sizeOf(nonEmpty))
 }
@@ -287,7 +292,7 @@ func arrayReplace(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 		if a.list {
-			a.key = listKey(c.Arena)
+			a.key = a.listKey
 		}
 		keys[i], values[i] = a.key, a.value
 		nonEmpty = nonEmpty || a.nonEmpty
@@ -330,7 +335,7 @@ func arrayRand(c Call) (types.Type, bool) {
 	}
 	key := a.key
 	if a.list {
-		key = listKey(c.Arena)
+		key = a.listKey
 	}
 	if len(c.Args) < 2 {
 		return key, true
@@ -371,7 +376,7 @@ func arrayChangeKeyCase(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	})
 	if a.list {
-		key = listKey(c.Arena)
+		key = a.listKey
 	}
 	return c.Arena.Array(key, a.value, sizeOf(a.nonEmpty)), true
 }
@@ -414,7 +419,7 @@ func arrayFindKey(c Call) (types.Type, bool) {
 	}
 	key := a.key
 	if a.list {
-		key = listKey(c.Arena)
+		key = a.listKey
 	}
 	return c.Arena.Union(key, c.Arena.Null()), true
 }
@@ -454,7 +459,7 @@ func (c Call) edgeKey(t types.Type, at edge) types.Type {
 		if at == firstEdge {
 			return c.Arena.IntLit(0)
 		}
-		return listKey(c.Arena)
+		return c.Arena.ListKey(t)
 	}
 	key, _ := c.from.keyValue(t)
 	return key
@@ -513,7 +518,7 @@ func arrayKeys(c Call) (types.Type, bool) {
 	}
 	key := a.key
 	if a.list {
-		key = listKey(c.Arena)
+		key = a.listKey
 	}
 	return c.Arena.List(key, sizeOf(a.nonEmpty)), true
 }

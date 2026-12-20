@@ -449,12 +449,24 @@ func (a *Arena) arrayParams(t Type) (Type, Type) {
 	case KindArray:
 		return t.Key(), t.Value()
 	case KindList:
-		return a.listKey(), t.Value()
+		return a.ListKey(t), t.Value()
 	}
 	return a.shapeParams(t)
 }
 
 func (a *Arena) listKey() Type { return a.IntRange(Range{HasMin: true}) }
+
+func (a *Arena) ListKey(lists Type) Type {
+	var key Type
+	for i := range lists.NumAtoms() {
+		bound := lists.Atom(i).KeyBound()
+		if bound.IsNil() {
+			return a.listKey()
+		}
+		key = a.Union(key, bound)
+	}
+	return key
+}
 
 func (a *Arena) shapeParams(shape Type) (Type, Type) {
 	var key, value Type
@@ -490,7 +502,7 @@ func (a *Arena) mergeArrays(y, x Type) Type {
 	s := size(y.NonEmpty() && x.NonEmpty())
 	value := a.Union(vy, vx)
 	if y.IsList() && x.IsList() {
-		return a.List(value, s)
+		return a.BoundedList(a.Union(ky, kx), value, s)
 	}
 	return a.Array(a.Union(ky, kx), value, s)
 }

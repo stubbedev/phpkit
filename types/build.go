@@ -320,6 +320,31 @@ func (a *Arena) List(value Type, s Size) Type {
 	return a.add(node{kind: KindList, flags: sizeFlag(s), b: uint32(a.own(value))})
 }
 
+func (a *Arena) BoundedList(key, value Type, s Size) Type {
+	return a.add(node{kind: KindList, flags: sizeFlag(s), a: a.listBound(key), b: uint32(a.own(value))})
+}
+
+func (a *Arena) Unbounded(t Type) Type {
+	return a.Map(t, func(atom Type) (Type, bool) {
+		if atom.KeyBound().IsNil() {
+			return Type{}, false
+		}
+		n := *a.Import(atom).n()
+		n.a = 0
+		return a.add(n), true
+	})
+}
+
+func (a *Arena) listBound(key Type) uint32 {
+	if key.IsNil() || !key.is(intKinds) {
+		return 0
+	}
+	if r := key.Range(); !r.HasMin || r.Min != 0 || !r.HasMax {
+		return 0
+	}
+	return uint32(a.own(key))
+}
+
 func (a *Arena) Iterable(key, value Type) Type {
 	return a.add(node{kind: KindIterable, a: uint32(a.own(key)), b: uint32(a.own(value))})
 }
