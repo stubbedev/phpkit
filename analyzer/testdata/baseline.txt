@@ -81,6 +81,8 @@
 1 missing-return-type "keywordclass.php" "App\\Sales\\Messages::addMessage has no return type"
 1 incomplete-type-arguments "lesstypes.php" "App\\LessTypes\\Pairs<int> in the @extends tag does not give all template types of App\\LessTypes\\Pairs: TKey, TValue, TExtra"
 2 possibly-invalid-argument "memberasserts.php" "argument $value of App\\MemberAsserts\\takesInt expects int, int|null given"
+2 non-existent-method "methodexists.php" "method App\\MethodExists\\Holder::missing() does not exist"
+1 possibly-null-method-call "methodexists.php" "method use() called on App\\MethodExists\\Item|null, which might be null"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array"
 1 missing-iterable-value-type "missingtypes.php" "App\\MissingTypes\\Declarations has PHPDoc tag @property for property $loose with no value type in iterable type array"

@@ -24,6 +24,7 @@ const (
 	functionArrayPop       = "array_pop"
 	functionArrayShift     = "array_shift"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
+	existsSuffix           = string(rune(guardMark))
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
 	strictArgument         = 2
@@ -744,7 +745,7 @@ func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	s.narrowPath(base+pathSeparator+name+calledSuffix, types.Type{})
+	s.narrowPath(base+pathSeparator+name+existsSuffix, types.Type{})
 	if strings.EqualFold(name, token.TextToString) {
 		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
 	}
@@ -755,7 +756,7 @@ func (a *Analyzer) methodGuarded(object ast.Expr, name string, s *scope) bool {
 	if !ok {
 		return false
 	}
-	a.keyBuf = append(append(append(append(a.keyBuf[:0], base...), pathSeparator...), name...), calledSuffix...)
+	a.keyBuf = append(append(append(append(a.keyBuf[:0], base...), pathSeparator...), name...), existsSuffix...)
 	return s.has(a.keyBuf)
 }
 
