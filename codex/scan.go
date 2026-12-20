@@ -62,6 +62,7 @@ var scanners = sync.Pool{New: func() any {
 const (
 	anonymousPrefix    = "class@anonymous"
 	anonymousSeparator = string(token.CharColon)
+	noProperty         = ""
 )
 
 func anonymousName(path string, start uint32) string {
@@ -382,18 +383,18 @@ func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
 				continue
 			}
 			if ast.VariableName(s.src, v) != token.TextThis {
-				return "", 0
+				return noProperty, 0
 			}
 			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {
 				return name.Span().Text(s.src), WritesThis
 			}
-			return "", WritesThis | WritesAnyProperty
+			return noProperty, WritesThis | WritesAnyProperty
 		case ast.KindArrayDimFetch:
 			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
 		case ast.KindStaticPropertyFetch, ast.KindArray, ast.KindList:
-			return "", WritesThis | WritesAnyProperty
+			return noProperty, WritesThis | WritesAnyProperty
 		default:
-			return "", 0
+			return noProperty, 0
 		}
 	}
 }
