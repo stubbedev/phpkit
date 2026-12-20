@@ -43,6 +43,9 @@ const (
 	WritesThis
 	WritesAnyProperty
 	RunsOutside
+	ImpureGetHook
+	ThrowingGetHook
+	ThrowingSetHook
 )
 
 type Origin uint8

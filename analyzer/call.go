@@ -2069,6 +2069,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	look, ok := k.Property(name)
 	if ok {
 		a.propertyAccess(k, look, propertyAccess, at)
+		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
 		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.propertyType(k, look, receiver)), true
 	}
@@ -2158,6 +2159,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		return a.property(k, receiver, x.name, x.at)
 	}
 	a.propertyAccess(k, look, propertyWrite, x.at)
+	a.writeHook(look.Member())
 	a.readonlyWrite(k, look, x.object, x.at)
 	declared := a.propertyType(k, look, receiver)
 	a.assignable(k, declared, x)

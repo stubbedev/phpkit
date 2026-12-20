@@ -313,6 +313,22 @@ func (a *Analyzer) thisProperty(e ast.Expr) bool {
 	return ok && !p.Nullsafe() && isThis(p.Object(), a.src.Text) && p.Name().Kind() == ast.KindIdentifierExpr
 }
 
+func (a *Analyzer) readHook(p codex.Member) {
+	hooks := p.Body()
+	if hooks&codex.ImpureGetHook != 0 {
+		a.impurity = true
+	}
+	if hooks&(codex.ImpureGetHook|codex.ThrowingGetHook) != 0 {
+		a.impureAt()
+	}
+}
+
+func (a *Analyzer) writeHook(p codex.Member) {
+	if p.Body()&codex.ThrowingSetHook != 0 {
+		a.impureAt()
+	}
+}
+
 func (a *Analyzer) impureAt() {
 	if a.fn.effects != nil {
 		a.fn.effects.impure = true

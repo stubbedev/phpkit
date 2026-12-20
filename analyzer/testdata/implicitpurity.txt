@@ -1,4 +1,5 @@
 declarations.php:144:18 dead-catch Exception is caught, but the try block never throws it
+hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
 calls.php:7:5 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 calls.php:8:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 calls.php:9:5 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
@@ -21,3 +22,4 @@ calls.php:34:5 unused-pure-result calling App\Implicit\Assigned on its own has n
 calls.php:37:5 unused-pure-result calling sget on its own has no effect: it is pure and its result is not used
 calls.php:38:5 unused-pure-result calling late on its own has no effect: it is pure and its result is not used
 declarations.php:129:9 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
+hooks.php:71:5 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used

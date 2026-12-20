@@ -64,6 +64,8 @@ const (
 	anonymousPrefix    = "class@anonymous"
 	anonymousSeparator = string(token.CharColon)
 	noProperty         = ""
+	hookGet            = "get"
+	hookSet            = "set"
 )
 
 func anonymousName(path string, start uint32) string {
@@ -497,7 +499,7 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 	r := memberRecord{
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
-		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted,
+		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, body: bodyScan{flags: s.hooks(p.Hooks())},
 	}
 	if doc, ok := s.parse(&s.paramDoc, p.Doc()); ok {
 		r.docFlags = docFlags(doc)
@@ -570,13 +572,46 @@ func (s *scanner) property(p ast.Property) {
 			docType = s.docType(t.Type)
 		}
 	}
+	hooks := bodyScan{flags: s.hooks(p.Hooks())}
 	for _, item := range p.Items().All() {
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Property, name: s.intern(ast.VariableName(s.src, item.Var())),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags, docFlags: docs,
+			visibility: vis, setVisibility: set, flags: flags, docFlags: docs, body: hooks,
 		})
 	}
+}
+
+func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
+	var flags BodyFlags
+	for _, h := range hooks.All() {
+		doc, ok := s.parse(&s.paramDoc, h.Doc())
+		if !ok {
+			continue
+		}
+		throws := s.throwsSomething(doc)
+		switch name := h.Name().Span().Text(s.src); {
+		case strings.EqualFold(name, hookGet):
+			if docFlags(doc)&Impure != 0 {
+				flags |= ImpureGetHook
+			}
+			if throws {
+				flags |= ThrowingGetHook
+			}
+		case strings.EqualFold(name, hookSet) && throws:
+			flags |= ThrowingSetHook
+		}
+	}
+	return flags
+}
+
+func (s *scanner) throwsSomething(doc *phpdoc.Doc) bool {
+	for t := range doc.TagsOf(phpdoc.TagThrows) {
+		if id := s.docType(t.Type); id != 0 && s.arena.Type(id).Kind() != types.KindVoid {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *scanner) classConst(c ast.ClassConst) {
