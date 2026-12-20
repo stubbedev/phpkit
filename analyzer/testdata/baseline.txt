@@ -168,6 +168,8 @@
 2 dead-catch "nestedtries.php" "RuntimeException is caught, but the try block never throws it"
 1 dead-catch "nestedtries.php" "Throwable is caught, but the try block never throws it"
 1 too-wide-throws-type "nestedtries.php" "App\\NestedTries\\caughtInside never throws Exception, so it can be removed from the @throws tag"
+1 too-many-arguments "newfromobject.php" "NewFromObject\\Point::__construct expects at most 1 arguments, 3 given"
+1 invalid-argument "newfromobject.php" "argument $x of NewFromObject\\Point::__construct expects int, 'not an int' given"
 1 impossible-condition "newinstanceof.php" "$base instanceof Child is always false"
 1 impossible-condition "newinstanceof.php" "$base instanceof Marker is always false"
 1 non-existent-class "newmissing.php" "class App\\NewMissing\\Absent does not exist"

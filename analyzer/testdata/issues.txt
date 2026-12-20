@@ -218,6 +218,8 @@ nestedtries.php:59:14 dead-catch Exception is caught, but the try block never th
 nestedtries.php:71:14 dead-catch Throwable is caught, but the try block never throws it
 nestedtries.php:83:14 dead-catch App\NestedTries\Denied is caught, but the try block never throws it
 nestedtries.php:89:1 too-wide-throws-type App\NestedTries\caughtInside never throws Exception, so it can be removed from the @throws tag
+newfromobject.php:22:13 too-many-arguments NewFromObject\Point::__construct expects at most 1 arguments, 3 given
+newfromobject.php:22:24 invalid-argument argument $x of NewFromObject\Point::__construct expects int, 'not an int' given
 newinstanceof.php:34:9 impossible-condition $base instanceof Child is always false
 newinstanceof.php:37:9 impossible-condition $base instanceof Marker is always false
 newmissing.php:12:10 non-existent-class class App\NewMissing\Missing does not exist
