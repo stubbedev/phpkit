@@ -224,3 +224,32 @@ final class Items
         return [$either, $number];
     }
 }
+
+class Disc extends Circle
+{
+}
+
+/**
+ * @template TValue
+ */
+class Bag
+{
+    /**
+     * @template TMapped
+     * @param callable(TValue): TMapped $map
+     * @return static<TMapped>
+     */
+    public function map(callable $map): static
+    {
+        return $this;
+    }
+
+    /**
+     * @param Box<Circle> $circles
+     * @return Box<Disc>
+     */
+    public function discs(Box $circles): Box
+    {
+        return $circles;
+    }
+}

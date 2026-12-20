@@ -291,7 +291,7 @@ func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
-	if given.Kind() != types.KindNamed || declared.Len() == 0 {
+	if given.Kind() != types.KindNamed || declared.Len() == 0 || declared.Late() != types.Exact {
 		return false
 	}
 	lifted, ok := a.cb.Lift(a.arena, given, declared.Class())
