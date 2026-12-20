@@ -335,3 +335,37 @@ function steppedPair(): void
     $pair[1]++;
     $stepped = $pair;
 }
+
+/** @template TValue */
+final class Bag
+{
+    /** @param list<TValue> $items */
+    public function __construct(private array $items)
+    {
+    }
+
+    /**
+     * @template TInitial
+     * @template TResult
+     * @param callable(TInitial|TResult, TValue): TResult $callback
+     * @param TInitial $initial
+     * @return TInitial|TResult
+     */
+    public function reduce(callable $callback, mixed $initial = null): mixed
+    {
+        $result = $initial;
+        foreach ($this->items as $item) {
+            $result = $callback($result, $item);
+        }
+        return $result;
+    }
+}
+
+/** @param Bag<int> $bag */
+function counted(Bag $bag): void
+{
+    $counts = $bag->reduce(static function ($carry, $value) {
+        $carry[1]++;
+        return $carry;
+    }, [0, 0]);
+}

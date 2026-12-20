@@ -1930,6 +1930,45 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 336:16 $pair => list{0: 0, 1: 1}
 336:5 $stepped = $pair => list{0: 0, 1: 1}
 336:5 scope $pair: list{0: 0, 1: 1}
+356:19 $initial => TInitial
+356:9 $result = $initial => TInitial
+356:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial
+357:18 $this => $this(Inspect\Language\Bag<TValue>)
+357:18 $this->items => list<TValue>
+358:23 $callback => callable(TInitial|TResult, TValue): TResult
+358:33 $result => TInitial|TResult
+358:42 $item => TValue
+358:23 $callback($result, $item) => TResult
+358:13 $result = $callback($result, $item) => TResult
+358:13 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue
+357:41 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue
+357:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial
+360:16 $result => TInitial|TResult
+360:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue?
+367:15 $bag => Inspect\Language\Bag<int>
+368:9 $carry => non-empty-array<int<0, max>, int>
+368:16 1 => 1
+368:9 $carry[1] => int
+368:9 $carry[1]++ => int
+368:9 scope $carry: non-empty-array<int<0, max>, int>, $value: int
+369:16 $carry => non-empty-array<int<0, max>, int>
+369:9 scope $carry: non-empty-array<int<0, max>, int>, $value: int
+367:28 static function ($carry, $value) {
+        $carry[1]++;
+        return $carry;
+    } => static-pure-closure(non-empty-array<int<0, max>, int> $carry, int $value): non-empty-array<int<0, max>, int>
+370:9 0 => 0
+370:12 0 => 0
+370:8 [0, 0] => list{0: 0, 1: 0}
+367:15 $bag->reduce(static function ($carry, $value) {
+        $carry[1]++;
+        return $carry;
+    }, [0, 0]) => non-empty-array<int<0, max>, int>
+367:5 $counts = $bag->reduce(static function ($carry, $value) {
+        $carry[1]++;
+        return $carry;
+    }, [0, 0]) => non-empty-array<int<0, max>, int>
+367:5 scope $bag: Inspect\Language\Bag<int>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

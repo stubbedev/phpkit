@@ -361,6 +361,12 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 	value := l.args[l.i].value
 	binds := slices.Clone(seed)
+	l.expected.Return().Walk(func(t types.Type) bool {
+		if t.Kind() == types.KindTemplate && l.c.owns(t) && !slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, t) }) {
+			binds = append(binds, bound{template: t, value: a.arena.Never(), raw: a.arena.Never()})
+		}
+		return true
+	})
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 	defer func() {
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
