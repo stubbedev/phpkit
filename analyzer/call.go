@@ -985,9 +985,11 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			return a.closureOf(callable)
 		}
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
-		t := a.callValue(callable, args, c.Span(), subject{value: callable})
-		a.dropArguments(args)
-		return t
+		defer a.dropArguments(args)
+		if a.allOf(callable, a.functionName) {
+			return a.calledByName(callable, args, c.Span())
+		}
+		return a.callValue(callable, args, c.Span(), subject{value: callable})
 	}
 	fn, name, ok := a.function(fetch.Name())
 	if !ok {
@@ -1010,12 +1012,52 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	if c.Args().RestPlaceholder() {
 		return a.closureFrom(params, a.expand(fn.Type()))
 	}
-	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, c.Span())
+	return a.invokeFunction(fn, params, args, c.Span())
+}
+
+func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
+	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
-	call.Returns = a.functionReturn(call, args, c.Span())
-	a.parameterOutHooks(call, codex.Class{}, args, c.Span())
-	a.checkCall(call, codex.Class{}, args, c.Span())
+	call.Returns = a.functionReturn(call, args, at)
+	a.parameterOutHooks(call, codex.Class{}, args, at)
+	a.checkCall(call, codex.Class{}, args, at)
 	return call.Returns
+}
+
+func (a *Analyzer) functionName(t types.Type) bool {
+	if t.Kind() != types.KindStringLit || strings.Contains(t.Literal(), token.TextDoubleColon) {
+		return false
+	}
+	_, ok := a.cb.Function(t.Literal())
+	return ok
+}
+
+func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) types.Type {
+	mark, outs := len(a.typeBuf), len(a.outs)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	if names.IsUnion() {
+		a.quiet++
+		defer func() { a.quiet-- }()
+	}
+	for name := range names.Atoms() {
+		fn, _ := a.cb.Function(name.Literal())
+		a.typeBuf = append(a.typeBuf, a.invokeFunction(fn, a.memberParams(fn), args, at))
+	}
+	a.outs = append(a.outs[:outs], mergedWrites(a.arena, a.outs[outs:])...)
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func mergedWrites(ar *types.Arena, writes []written) []written {
+	var merged []written
+	for _, w := range writes {
+		i := slices.IndexFunc(merged, func(m written) bool { return m.variable == w.variable })
+		if i < 0 {
+			merged = append(merged, w)
+			continue
+		}
+		merged[i].typ = ar.Union(merged[i].typ, w.typ)
+	}
+	return merged
 }
 
 func (a *Analyzer) functionReturn(c Call, args []argument, at ast.Span) types.Type {
@@ -1030,14 +1072,12 @@ func (a *Analyzer) functionReturn(c Call, args []argument, at ast.Span) types.Ty
 }
 
 func (a *Analyzer) valueDeclared(callable types.Type, at ast.Span) declared {
-	for i := range callable.NumAtoms() {
-		atom := callable.Atom(i)
-		if atom.Kind() != types.KindStringLit || strings.Contains(atom.Literal(), token.TextDoubleColon) {
+	for atom := range callable.Atoms() {
+		if !a.functionName(atom) {
 			continue
 		}
-		if fn, ok := a.cb.Function(atom.Literal()); ok {
-			return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: true}
-		}
+		fn, _ := a.cb.Function(atom.Literal())
+		return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: true}
 	}
 	return declared{callable: callable}
 }

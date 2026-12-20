@@ -299,3 +299,11 @@ function titled(string $text): ?string
 {
     return preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text);
 }
+
+/** @return array<mixed> */
+function matchedByName(string $text, bool $all): array
+{
+    $match = $all ? 'preg_match_all' : 'preg_match';
+    $found = $match('/\w+/', $text, $matches);
+    return $matches;
+}

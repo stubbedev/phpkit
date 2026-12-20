@@ -56,3 +56,14 @@ final class Globbing
         return $this->glob($pattern, $globbed);
     }
 }
+
+final class Matching
+{
+    /** @return array<mixed> */
+    public function matched(string $text, int $flags): array
+    {
+        $match = $flags > 0 ? 'preg_match_all' : 'preg_match';
+        $match('/\w+/', $text, $matches, $flags | PREG_UNMATCHED_AS_NULL);
+        return $matches;
+    }
+}
