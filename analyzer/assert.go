@@ -63,6 +63,94 @@ func callSiteOf(e ast.Expr) callSite {
 	return callSite{}
 }
 
+func (site callSite) target(n Narrowing) ast.Expr {
+	if n.Link > 0 {
+		e, ok := linkedCall(site.object, n.Link)
+		if !ok {
+			return ast.Expr{}
+		}
+		site = callSiteOf(e)
+	}
+	if n.Arg == Receiver {
+		return site.object
+	}
+	if n.Arg < 0 || n.Arg >= site.args.Args().Len() {
+		return ast.Expr{}
+	}
+	return site.args.Args().At(n.Arg).Value()
+}
+
+func linkedCall(object ast.Expr, k int) (ast.Expr, bool) {
+	e := object
+	for ; k > 1 && !e.IsNil() && e.Kind() == ast.KindMethodCall; k-- {
+		e = ast.Narrow[ast.MethodCall](e).Object()
+	}
+	if k > 1 || e.IsNil() {
+		return ast.Expr{}, false
+	}
+	switch e.Kind() {
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		return e, true
+	}
+	return ast.Expr{}, false
+}
+
+func (a *Analyzer) linkOf(object ast.Expr, k int, s *scope) (Link, bool) {
+	e, ok := linkedCall(object, k)
+	if !ok {
+		return Link{}, false
+	}
+	probe := a.clone(s)
+	a.quiet++
+	defer func() {
+		a.quiet--
+		a.release(probe)
+	}()
+	l, ok := a.linkCallee(e, probe)
+	if !ok {
+		return Link{}, false
+	}
+	mark := len(a.hooks.linked)
+	for _, arg := range callSiteOf(e).args.Args().All() {
+		a.hooks.linked = append(a.hooks.linked, a.expr(arg.Value(), probe))
+	}
+	l.Args = a.hooks.linked[mark:len(a.hooks.linked):len(a.hooks.linked)]
+	return l, true
+}
+
+func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
+	switch e.Kind() {
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		name, ok := memberName(m.Name(), a.src.Text)
+		if !ok {
+			return Link{}, false
+		}
+		d := a.methodDeclared(a.expr(m.Object(), s), name, m.Span())
+		if d.class == (codex.Class{}) {
+			return Link{}, false
+		}
+		return Link{Kind: MethodCall, Callee: d.callee()}, true
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](e)
+		_, k, ok := a.class(c.Class(), s)
+		name, named := memberName(c.Name(), a.src.Text)
+		if !ok || !named {
+			return Link{}, false
+		}
+		return Link{Kind: StaticCall, Callee: Callee{Class: k.Name(), Name: name}}, true
+	}
+	fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](e).Callee())
+	if !ok {
+		return Link{}, false
+	}
+	fn, _, found := a.function(fetch.Name())
+	if !found {
+		return Link{}, false
+	}
+	return Link{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}}, true
+}
+
 func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
 	call, ok := a.asserting[e.ID()]
 	if !ok {
@@ -237,17 +325,13 @@ func (a *Analyzer) specify(call asserting, site callSite, argTypes []types.Type,
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
 	defer a.leaveCall(a.enterCall(s))
-	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: receiver}, args, d.at)
+	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: receiver, chain: site.object}, args, d.at)
 	defer a.dropCall(c)
+	linked := len(a.hooks.linked)
+	defer func() { a.hooks.linked = a.hooks.linked[:linked] }()
 	apply := func(e TypeSpecifyingExtension) {
 		for _, n := range e.Specify(c, want) {
-			target := site.object
-			if n.Arg != Receiver {
-				if n.Arg < 0 || n.Arg >= site.args.Args().Len() {
-					continue
-				}
-				target = site.args.Args().At(n.Arg).Value()
-			}
+			target := site.target(n)
 			if target.IsNil() {
 				continue
 			}

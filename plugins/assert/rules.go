@@ -70,16 +70,14 @@ func (v variant) method(name string) string {
 
 func plain() variant { return variant{prefix: token.TextNone} }
 
-func nullOr(prefix string) variant {
-	return variant{prefix: prefix, wrap: func(a *types.Arena, t types.Type) types.Type { return a.Union(t, a.Null()) }}
-}
+func orNull(a *types.Arena, t types.Type) types.Type { return a.Union(t, a.Null()) }
 
-func all(prefix string) variant {
-	return variant{prefix: prefix, wrap: func(a *types.Arena, t types.Type) types.Type { return a.Iterable(a.Mixed(types.MixedAny), t) }}
-}
+func eachOf(a *types.Arena, t types.Type) types.Type { return a.Iterable(a.Mixed(types.MixedAny), t) }
+
+func nullOr(prefix string) variant { return variant{prefix: prefix, wrap: orNull} }
+
+func all(prefix string) variant { return variant{prefix: prefix, wrap: eachOf} }
 
 func allNullOr(prefix string) variant {
-	return variant{prefix: prefix, wrap: func(a *types.Arena, t types.Type) types.Type {
-		return a.Iterable(a.Mixed(types.MixedAny), a.Union(t, a.Null()))
-	}}
+	return variant{prefix: prefix, wrap: func(a *types.Arena, t types.Type) types.Type { return eachOf(a, orNull(a, t)) }}
 }

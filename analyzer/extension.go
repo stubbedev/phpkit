@@ -36,6 +36,20 @@ type Call struct {
 	at       ast.Span
 	args     []argument
 	scope    *scope
+	chain    ast.Expr
+}
+
+type Link struct {
+	Kind   CallKind
+	Callee Callee
+	Args   []types.Type
+}
+
+func (c Call) Link(k int) (Link, bool) {
+	if k == 0 {
+		return Link{Kind: c.Kind, Callee: c.Callee, Args: c.Args}, true
+	}
+	return c.from.linkOf(c.chain, k, c.scope)
 }
 
 const (
@@ -104,6 +118,7 @@ type Guard struct {
 }
 
 type Narrowing struct {
+	Link    int
 	Arg     int
 	Type    types.Type
 	Negated bool
@@ -305,6 +320,7 @@ type hooks struct {
 	ran           []int
 	ranFrom       int
 	names         []string
+	linked        []types.Type
 }
 
 func newHooks(e Extensions) hooks {
