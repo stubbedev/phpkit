@@ -929,6 +929,15 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 124:16 $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
 124:5 $written = $tokens => non-empty-array<int, string|array{0: int, 1: string, 2: int}>
 124:5 scope $tokens: non-empty-array<int, string|array{0: int, 1: string, 2: int}>, $at: int, $text: string
+130:36 $pairs => list<array{0: int, 1: string}>
+130:26 array_pop($pairs) => array{0: int, 1: string}|null
+130:5 [$position, $name] = array_pop($pairs) => array{0: int, 1: string}|null
+130:5 scope $pairs: list<array{0: int, 1: string}>
+131:15 $position => int
+131:28 $name => string
+131:14 [$position => $name] => non-empty-array<int, string>
+131:5 $named = [$position => $name] => non-empty-array<int, string>
+131:5 scope $pairs: list<array{0: int, 1: string}>, $position: int, $name: string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

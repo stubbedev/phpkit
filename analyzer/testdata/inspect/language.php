@@ -123,3 +123,10 @@ function nestedElementWrite(array $tokens, int $at, string $text): void
     $tokens[$at][1] = $text;
     $written = $tokens;
 }
+
+/** @param list<array{int, string}> $pairs */
+function destructuredNullable(array $pairs): void
+{
+    [$position, $name] = array_pop($pairs);
+    $named = [$position => $name];
+}

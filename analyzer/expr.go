@@ -437,23 +437,49 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 	} else {
 		items = ast.Narrow[ast.List](target).Items()
 	}
-	_, element := a.keyValue(value)
 	for i, item := range items.All() {
 		if item.IsNil() {
 			continue
 		}
-		t := element
-		if value.Kind() == types.KindShape {
-			key := a.arena.IntLit(int64(i))
-			if !item.Key().IsNil() {
-				key = a.arena.CastKey(a.expr(item.Key(), s))
-			}
-			if found, ok := shapeItem(value, key); ok {
-				t = found
-			}
+		key := a.arena.IntLit(int64(i))
+		if !item.Key().IsNil() {
+			key = a.arena.CastKey(a.expr(item.Key(), s))
 		}
-		a.assign(item.Value(), t, s)
+		a.assign(item.Value(), a.destructured(value, key), s)
 	}
+}
+
+func (a *Analyzer) destructured(value, key types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range value.Atoms() {
+		switch {
+		case atom.Kind() == types.KindNull:
+		case isArray(atom):
+			if v, ok := a.arrayElement(atom, key); ok {
+				a.typeBuf = append(a.typeBuf, v)
+			}
+		default:
+			return types.Type{}
+		}
+	}
+	if len(a.typeBuf) == mark {
+		return types.Type{}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
+	if array.Kind() == types.KindShape {
+		if found, ok := shapeItem(array, key); ok {
+			return found, true
+		}
+		if literalKey(key) && !array.Unsealed() {
+			return types.Type{}, false
+		}
+	}
+	_, v := a.keyValue(array)
+	return v, true
 }
 
 func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
@@ -919,20 +945,10 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	for i := range array.NumAtoms() {
 		atom := array.Atom(i)
 		switch atom.Kind() {
-		case types.KindShape:
-			cast := a.arena.CastKey(key)
-			if found, ok := shapeItem(atom, cast); ok {
-				a.typeBuf = append(a.typeBuf, found)
-				continue
+		case types.KindShape, types.KindArray, types.KindList, types.KindIterable:
+			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok {
+				a.typeBuf = append(a.typeBuf, v)
 			}
-			if literalKey(cast) && !atom.Unsealed() {
-				continue
-			}
-			_, v := a.keyValue(atom)
-			a.typeBuf = append(a.typeBuf, v)
-		case types.KindArray, types.KindList, types.KindIterable:
-			_, v := a.keyValue(atom)
-			a.typeBuf = append(a.typeBuf, v)
 		case types.KindString, types.KindStringLit:
 			a.typeBuf = append(a.typeBuf, a.arena.String(0))
 		case types.KindNamed:
