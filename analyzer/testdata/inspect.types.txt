@@ -997,7 +997,7 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 38:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string, $onMaybe: int, $fromObjects: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $fromClassStrings: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
-classunion.php:35:16 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|null, which might be null
+classunion.php:35:16 possibly-null-method-call method next() called on class-string<Inspect\ClassUnion\Counter>|null, which might be null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string

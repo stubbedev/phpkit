@@ -1880,13 +1880,21 @@ var accessCodesOf = [...]accessCodes{
 }
 
 type access struct {
-	kind   accessKind
-	name   string
-	args   []argument
-	at     ast.Span
-	value  types.Type
-	object ast.Expr
-	linked bool
+	kind      accessKind
+	name      string
+	args      []argument
+	at        ast.Span
+	value     types.Type
+	object    ast.Expr
+	linked    bool
+	described types.Type
+}
+
+func (x access) describing(object types.Type) types.Type {
+	if x.described.IsNil() {
+		return object
+	}
+	return x.described
 }
 
 func (x access) has(k codex.Class) bool {
@@ -1984,7 +1992,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		if !ok {
 			if unchecked {
-				a.report(typed(c.possiblyNull, at, x.name, object))
+				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
 			return types.Type{}
 		}
@@ -1994,7 +2002,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		nulls, invalid = 0, types.Type{}
 	}
 	if !invalid.IsNil() && others == 0 {
-		a.report(typed(c.invalid, at, x.name, object))
+		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
 	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
@@ -2008,7 +2016,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	case nulls > 0 && others == 0:
 		a.report(named(c.null, at, x.name))
 	case nulls > 0:
-		a.report(typed(c.possiblyNull, at, x.name, object))
+		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
 }
@@ -2264,7 +2272,7 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	if d.ok {
 		a.staticAccess(d.class, d.look, c.Span(), s)
 	}
-	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span()}, s)
+	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source}, s)
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {

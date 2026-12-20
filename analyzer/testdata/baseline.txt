@@ -162,6 +162,8 @@
 1 discarded-result "nodiscard.php" "the result of acquire is discarded, but it is marked #[\\NoDiscard]"
 1 useless-void-cast "nodiscard.php" "App\\NoDiscard\\mayDrop allows discarding its result, so the (void) cast is not needed"
 1 invalid-no-discard "nodiscard.php" "#[\\NoDiscard] cannot be used on App\\NoDiscard\\nothing, which returns nothing"
+1 possibly-null-method-call "nullableclassstring.php" "method make() called on App\\NullableClassString\\Widget|null, which might be null"
+1 possibly-null-method-call "nullableclassstring.php" "method make() called on class-string<App\\NullableClassString\\Widget>|null, which might be null"
 1 possibly-null-method-call "nullablereceiver.php" "method queue() called on NullableReceiver\\Mailer|null, which might be null"
 1 possibly-null-method-call "nullablereceiver.php" "method send() called on NullableReceiver\\Mailer|null, which might be null"
 1 unnecessary-nullsafe "nullsafe.php" "?-> on $p?->help on the left side of ?? is unnecessary: use -> instead"
