@@ -135,7 +135,7 @@ recall notIdentical.alwaysTrue 0.800
 recall notIdentical.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.888
-recall function.alreadyNarrowedType 0.611
+recall function.alreadyNarrowedType 0.666
 recall function.impossibleType 0.666
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -232,4 +232,4 @@ recall catch.neverThrown 0.500
 recall catch.alreadyCaught 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.899
+recall all 0.900
