@@ -11,7 +11,7 @@ precision too-few-arguments 0.000
 precision too-many-arguments 0.000
 precision invalid-argument 0.980
 precision possibly-invalid-argument 0.905
-precision invalid-return-statement 0.850
+precision invalid-return-statement 0.911
 precision possibly-invalid-return-statement 0.942
 precision null-method-call 0.000
 precision possibly-null-method-call 0.969
@@ -49,7 +49,7 @@ precision invalid-yield 0.000
 precision mismatching-docblock-param-type 0.000
 precision mismatching-docblock-return-type 0.000
 precision missing-template-parameter 0.980
-precision all 0.931
+precision all 0.934
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000
@@ -89,7 +89,7 @@ recall booleanOr.alwaysFalse 0.000
 recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.000
 recall identical.alwaysTrue 0.000
-recall identical.alwaysFalse 0.666
+recall identical.alwaysFalse 0.833
 recall notIdentical.alwaysTrue 0.666
 recall notIdentical.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.625

@@ -93,3 +93,41 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 25:17 str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
 25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<string|array<string>>
 25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: false|int<0, max>, $decoded: string, $strictly: false|string, $counted: string, $counts: array<int, int>, $pieces: false|list<non-empty-string>, $offsets: false|non-empty-list<list{0: string, 1: int<0, max>}>, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
+35:25 $name => non-empty-string
+35:14 strtolower($name) => non-empty-lowercase-string
+35:5 $lower = strtolower($name) => non-empty-lowercase-string
+35:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string
+36:25 'Hello' => 'Hello'
+36:14 strtoupper('Hello') => 'HELLO'
+36:5 $upper = strtoupper('Hello') => 'HELLO'
+36:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string
+37:22 $name => non-empty-string
+37:14 ucfirst($name) => non-empty-string
+37:5 $first = ucfirst($name) => non-empty-string
+37:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO'
+38:23 'hello big world' => 'hello big world'
+38:15 ucwords('hello big world') => 'Hello Big World'
+38:5 $titled = ucwords('hello big world') => 'Hello Big World'
+38:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string
+39:22 '\\' => '\\'
+39:28 $name => non-empty-string
+39:14 explode('\\', $name) => non-empty-list<string>
+39:5 $split = explode('\\', $name) => non-empty-list<string>
+39:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World'
+40:24 ',' => ','
+40:29 $text => string
+40:37 1 => 1
+40:36 -1 => -1
+40:16 explode(',', $text, -1) => list<string>
+40:5 $limited = explode(',', $text, -1) => list<string>
+40:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>
+41:23 '\\' => '\\'
+41:29 $parts => non-empty-list<non-empty-string>
+41:15 implode('\\', $parts) => non-falsy-string
+41:5 $joined = implode('\\', $parts) => non-falsy-string
+41:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>
+42:22 ',' => ','
+42:27 $words => list<string>
+42:14 implode(',', $words) => string
+42:5 $glued = implode(',', $words) => string
+42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string

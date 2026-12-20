@@ -24,3 +24,20 @@ function builtins(array $list, array $map, array $filled, \Iterator $iterator, s
     $last = array_key_last($filled);
     $replaced = str_replace('a', 'b', $unknown);
 }
+
+/**
+ * @param non-empty-string $name
+ * @param non-empty-list<non-empty-string> $parts
+ * @param list<string> $words
+ */
+function strings(string $name, array $parts, array $words, string $text): void
+{
+    $lower = strtolower($name);
+    $upper = strtoupper('Hello');
+    $first = ucfirst($name);
+    $titled = ucwords('hello big world');
+    $split = explode('\\', $name);
+    $limited = explode(',', $text, -1);
+    $joined = implode('\\', $parts);
+    $glued = implode(',', $words);
+}

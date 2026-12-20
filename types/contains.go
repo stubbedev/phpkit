@@ -256,6 +256,25 @@ func stringIn(want StringFlags, x Type) bool {
 	return false
 }
 
+func StringFlagsOf(t Type) (StringFlags, bool) {
+	all := ^StringFlags(0)
+	for at := range t.NumAtoms() {
+		switch x := t.Atom(at); x.Kind() {
+		case KindString:
+			all &= x.StringFlags()
+		case KindStringLit:
+			all &= literalFlags(x.Literal())
+		case KindClassStringLit:
+			all &= literalFlags(x.Class())
+		case KindClassString:
+			all &= NonEmpty | NonFalsy
+		default:
+			return 0, false
+		}
+	}
+	return all, !t.IsNil()
+}
+
 func literalFlags(v string) StringFlags {
 	f := Literal
 	if v != token.TextNone {

@@ -3,6 +3,9 @@ package analyzer
 import (
 	"maps"
 	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/stubbedev/php-parser-go/token"
 	"github.com/stubbedev/php-parser-go/types"
@@ -23,6 +26,19 @@ const (
 	functionIteratorToArray     = "iterator_to_array"
 	functionArrayKeyFirst       = "array_key_first"
 	functionArrayKeyLast        = "array_key_last"
+	functionStrToLower          = "strtolower"
+	functionStrToUpper          = "strtoupper"
+	functionMbStrToLower        = "mb_strtolower"
+	functionMbStrToUpper        = "mb_strtoupper"
+	functionLcfirst             = "lcfirst"
+	functionUcfirst             = "ucfirst"
+	functionMbLcfirst           = "mb_lcfirst"
+	functionMbUcfirst           = "mb_ucfirst"
+	functionUcwords             = "ucwords"
+	functionExplode             = "explode"
+	functionImplode             = "implode"
+	functionJoin                = "join"
+	wordDelimiters              = " \t\r\n\f\v"
 )
 
 const (
@@ -52,6 +68,18 @@ var builtinReturns = map[string]builtinReturn{
 	functionIteratorToArray:     iteratorToArray,
 	functionArrayKeyFirst:       arrayKeyEnd,
 	functionArrayKeyLast:        arrayKeyEnd,
+	functionStrToLower:          caseChange{fold: asciiLower, lower: forced}.returns,
+	functionStrToUpper:          caseChange{fold: asciiUpper, upper: forced}.returns,
+	functionMbStrToLower:        caseChange{fold: strings.ToLower, lower: forced}.returns,
+	functionMbStrToUpper:        caseChange{fold: strings.ToUpper, upper: forced}.returns,
+	functionLcfirst:             caseChange{fold: firstByte(asciiLower), lower: kept}.returns,
+	functionUcfirst:             caseChange{fold: firstByte(asciiUpper), upper: kept}.returns,
+	functionMbLcfirst:           caseChange{fold: firstRune(unicode.ToLower), lower: kept}.returns,
+	functionMbUcfirst:           caseChange{fold: firstRune(unicode.ToUpper), upper: kept}.returns,
+	functionUcwords:             caseChange{fold: ucwords, upper: kept}.returns,
+	functionExplode:             explode,
+	functionImplode:             implode,
+	functionJoin:                implode,
 }
 
 type builtinReturning struct{}
@@ -250,4 +278,170 @@ func arrayKeyEnd(c Call) (types.Type, bool) {
 		return key, true
 	}
 	return c.Arena.Union(key, c.Arena.Null()), true
+}
+
+type caseMode uint8
+
+const (
+	unchanged caseMode = iota
+	kept
+	forced
+)
+
+type caseChange struct {
+	fold         func(string) string
+	lower, upper caseMode
+}
+
+func (cc caseChange) returns(c Call) (types.Type, bool) {
+	if len(c.Args) == 0 {
+		return types.Type{}, false
+	}
+	in := c.Args[0]
+	if folded, ok := foldLiterals(c.Arena, in, cc.fold); ok && len(c.Args) == 1 {
+		return folded, true
+	}
+	flags, ok := types.StringFlagsOf(in)
+	if !ok {
+		return types.Type{}, false
+	}
+	out := emptiness(flags)
+	if cc.lower == forced || cc.lower == kept && flags&types.Lowercase != 0 {
+		out |= types.Lowercase
+	}
+	if cc.upper == forced || cc.upper == kept && flags&types.Uppercase != 0 {
+		out |= types.Uppercase
+	}
+	return c.Arena.String(out), true
+}
+
+func emptiness(flags types.StringFlags) types.StringFlags {
+	switch {
+	case flags&types.Numeric != 0:
+		return types.Numeric
+	case flags&types.NonFalsy != 0:
+		return types.NonFalsy
+	}
+	return flags & types.NonEmpty
+}
+
+func foldLiterals(ar *types.Arena, t types.Type, fold func(string) string) (types.Type, bool) {
+	if t.IsNil() {
+		return types.Type{}, false
+	}
+	var buf [4]types.Type
+	parts := buf[:0]
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindStringLit || !utf8.ValidString(atom.Literal()) {
+			return types.Type{}, false
+		}
+		parts = append(parts, ar.StringLit(fold(atom.Literal())))
+	}
+	return ar.Union(parts...), true
+}
+
+func asciiLower(s string) string { return token.ToLowerASCII(s) }
+
+func asciiUpper(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < utf8.RuneSelf {
+			return unicode.ToUpper(r)
+		}
+		return r
+	}, s)
+}
+
+func firstByte(fold func(string) string) func(string) string {
+	return func(s string) string {
+		if s == token.TextNone {
+			return s
+		}
+		return fold(s[:1]) + s[1:]
+	}
+}
+
+func firstRune(fold func(rune) rune) func(string) string {
+	return func(s string) string {
+		r, size := utf8.DecodeRuneInString(s)
+		if size == 0 {
+			return s
+		}
+		return string(fold(r)) + s[size:]
+	}
+}
+
+func ucwords(s string) string {
+	b := []byte(s)
+	start := true
+	for i, c := range b {
+		if start {
+			b[i] = asciiUpper(string(c))[0]
+		}
+		start = strings.IndexByte(wordDelimiters, c) >= 0
+	}
+	return string(b)
+}
+
+const (
+	explodeSeparatorArg = 0
+	explodeStringArg    = 1
+	explodeLimitArg     = 2
+)
+
+func explode(c Call) (types.Type, bool) {
+	ar := c.Arena
+	separator, ok := c.arg(explodeSeparatorArg)
+	if !ok {
+		return types.Type{}, false
+	}
+	if flags, ok := types.StringFlagsOf(separator); !ok || flags&types.NonEmpty == 0 {
+		return types.Type{}, false
+	}
+	size := types.NonEmptySize
+	if len(c.Args) > explodeLimitArg {
+		limit, ok := c.intArg(explodeLimitArg)
+		if !ok {
+			return types.Type{}, false
+		}
+		if limit < 0 {
+			size = types.MaybeEmpty
+		}
+	}
+	return ar.List(ar.String(0), size), true
+}
+
+func implode(c Call) (types.Type, bool) {
+	ar := c.Arena
+	var separator, array types.Type
+	switch len(c.Args) {
+	case 1:
+		separator, array = ar.StringLit(token.TextNone), c.Args[0]
+	case 2:
+		separator, array = c.Args[0], c.Args[1]
+	default:
+		return types.Type{}, false
+	}
+	if isUnknown(array) || !c.from.allOf(array, isArray) {
+		return types.Type{}, false
+	}
+	sep, ok := types.StringFlagsOf(separator)
+	if !ok {
+		sep = 0
+	}
+	_, value := c.from.keyValue(array)
+	values, ok := types.StringFlagsOf(value)
+	if !ok {
+		values = 0
+	}
+	var out types.StringFlags
+	if c.from.allOf(array, func(t types.Type) bool { return t.NonEmpty() }) {
+		switch {
+		case values&types.NonFalsy != 0 || sep&types.NonFalsy != 0:
+			out |= types.NonFalsy
+		case values&types.NonEmpty != 0 || sep&types.NonEmpty != 0:
+			out |= types.NonEmpty
+		}
+	}
+	out |= values & sep & (types.Lowercase | types.Uppercase | types.Literal)
+	return ar.String(out), true
 }
