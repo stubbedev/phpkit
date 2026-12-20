@@ -108,7 +108,7 @@ type locator struct {
 func (l *locator) manifestName() (string, bool) {
 	v, _ := l.host.LookupEnv(manifestEnv)
 	if v = strings.Trim(v, phpTrimmed); v != token.TextNone {
-		return l.expand(v, l.dir), true
+		return resolve(l.dir, v), true
 	}
 	return filepath.Join(l.dir, defaultManifest), false
 }
