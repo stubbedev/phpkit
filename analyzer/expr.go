@@ -179,7 +179,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		operand := ast.Narrow[ast.Throw](e).Operand()
 		outer := a.flow.throwing
 		a.flow.throwing = operand.ID()
-		a.thrown(a.expr(operand, s), operand.Span())
+		a.thrown(a.expr(operand, s), operand.Span(), s)
 		a.flow.throwing = outer
 		return ar.Never()
 	case ast.KindYield:

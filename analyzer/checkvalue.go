@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -522,16 +523,19 @@ func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
 
 var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)
 
-func (a *Analyzer) thrown(t types.Type, at ast.Span) {
+func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	if isUnknown(t) || !a.reports(throwCodes) {
 		return
 	}
-	t = a.toCheck(a.expand(t), a.throwable)
+	t = a.expand(t)
+	if a.unknownThrownClasses(t, at, s) {
+		return
+	}
+	t = a.toCheck(t, a.throwable)
 	fits, misses := 0, 0
 	for atom := range t.Atoms() {
 		switch {
-		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever, unboundTemplate(atom),
-			atom.Kind() == types.KindNamed && a.unknownClass(atom):
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever, unboundTemplate(atom):
 		case a.throwable(atom):
 			fits++
 		default:
@@ -545,6 +549,33 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span) {
 	default:
 		a.report(named(PossiblyInvalidThrow, at, t.String()))
 	}
+}
+
+func (a *Analyzer) unknownThrownClasses(t types.Type, at ast.Span, s *scope) bool {
+	unknown := false
+	for atom := range t.Atoms() {
+		if atom.Kind() == types.KindIntersection {
+			for part := range atom.Elems() {
+				unknown = a.unknownThrownClass(t, part, at, s) || unknown
+			}
+			continue
+		}
+		unknown = a.unknownThrownClass(t, atom, at, s) || unknown
+	}
+	return unknown
+}
+
+func (a *Analyzer) unknownThrownClass(thrown, atom types.Type, at ast.Span, s *scope) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	if k, ok := a.classNamed(atom.Class()); ok && k.Decl().Kind() != symbols.Trait {
+		return false
+	}
+	if !guarded(s, names.Class, atom.Class()) {
+		a.report(Issue{Code: NonExistentClass, Span: at, subject: subject{value: thrown}, name: atom.Class()})
+	}
+	return true
 }
 
 func (a *Analyzer) throwable(atom types.Type) bool {

@@ -99,7 +99,7 @@ precision mixed-iterator 1.000
 precision mixed-conversion 1.000
 precision all 1.000
 recall variable.undefined 0.222
-recall class.notFound 0.958
+recall class.notFound 0.969
 recall interface.notFound 0.000
 recall trait.notFound 0.000
 recall function.notFound 0.000

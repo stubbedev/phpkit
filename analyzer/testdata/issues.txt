@@ -326,6 +326,14 @@ throwpoints.php:241:14 already-caught LogicException is already caught by an ear
 throwpoints.php:241:32 already-caught Throwable is already caught by an earlier catch, so this one never runs
 throwpoints.php:249:14 dead-catch RuntimeException is caught, but the try block never throws it
 throwpoints.php:258:14 dead-catch RuntimeException is caught, but the try block never throws it
+throwunknown.php:7:15 non-existent-class class App\ThrowUnknown\Missing does not exist
+throwunknown.php:7:11 non-existent-class class App\ThrowUnknown\Missing does not exist
+throwunknown.php:14:14 non-existent-class class App\ThrowUnknown\MissingFirst does not exist
+throwunknown.php:14:27 non-existent-class class App\ThrowUnknown\MissingSecond does not exist
+throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingFirst does not exist
+throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingSecond does not exist
+throwunknown.php:27:1 non-existent-class class App\ThrowUnknown\Missing does not exist
+throwunknown.php:29:11 non-existent-class class App\ThrowUnknown\Missing does not exist
 traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\First::$bare type with generic ArrayAccess but no type arguments
 traitdeclarations.php:18:5 non-existent-class class App\TraitDeclarations\Absent does not exist
 traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\Second::$bare type with generic ArrayAccess but no type arguments
