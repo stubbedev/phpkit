@@ -20,12 +20,14 @@ const (
     } catch (CompileError $e) {
         echo $path, "\t", $e->getLine(), ": ", str_replace("\n", " ", $e->getMessage()), "\n";
     }`
-	lintScript = `    $file = tempnam(sys_get_temp_dir(), 'lint');
-    file_put_contents($file, $source);
-    $output = [];
-    exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file) . ' 2>&1', $output, $status);
-    unlink($file);
-    echo $path, "\t", $status === 0 ? "` + phpParsesClean + `" : "error", "\n";`
+	lintScript = `    $lint = proc_open([PHP_BINARY, '-l'], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $pipes);
+    fwrite($pipes[0], $source);
+    fclose($pipes[0]);
+    stream_get_contents($pipes[1]);
+    stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    echo $path, "\t", proc_close($lint) === 0 ? "` + phpParsesClean + `" : "error", "\n";`
 	phpParsesClean      = "ok"
 	lineMessage         = "%d: %s"
 	carriageReturn      = string(rune(token.CharCarriageReturn))
