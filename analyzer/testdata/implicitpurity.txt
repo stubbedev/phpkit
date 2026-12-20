@@ -17,6 +17,7 @@ declarations.php:144:18 dead-catch Exception is caught, but the try block never 
 hooks.php:85:15 invalid-argument argument $f of App\HookPurity\takesPure expects pure-callable(): int, Closure(): int given
 lambdathrows.php:28:5 too-wide-throws-type App\LambdaThrows\L::thrower never throws RuntimeException, so it can be removed from the @throws tag
 overrides.php:57:9 void-return-value App\Overrides\Square::nothing returns 2, but its return type is void
+parentconstructor.php:73:5 unused-pure-result calling EmptyConstructor\NoConstructor on its own has no effect: it is pure and its result is not used
 unions.php:31:5 possibly-null-method-call method m() called on App\UnionReceivers\A|null, which might be null
 builtins.php:35:5 unused-pure-result calling mapped on its own has no effect: it is pure and its result is not used
 builtins.php:37:5 unused-pure-result calling filtered on its own has no effect: it is pure and its result is not used
@@ -59,6 +60,11 @@ lambdas.php:73:5 unused-pure-result calling staticClosure on its own has no effe
 lambdathrows.php:45:5 unused-pure-result calling docClosure on its own has no effect: it is pure and its result is not used
 overrides.php:73:5 unused-pure-result calling plain on its own has no effect: it is pure and its result is not used
 overrides.php:78:5 unused-pure-result calling side on its own has no effect: it is pure and its result is not used
+parentconstructor.php:67:5 unused-pure-result calling EmptyConstructor\Empty1 on its own has no effect: it is pure and its result is not used
+parentconstructor.php:68:5 unused-pure-result calling EmptyConstructor\Assigns on its own has no effect: it is pure and its result is not used
+parentconstructor.php:69:5 unused-pure-result calling EmptyConstructor\Promoted on its own has no effect: it is pure and its result is not used
+parentconstructor.php:71:5 unused-pure-result calling EmptyConstructor\Child1 on its own has no effect: it is pure and its result is not used
+parentconstructor.php:72:5 unused-pure-result calling EmptyConstructor\Child2 on its own has no effect: it is pure and its result is not used
 traits.php:16:9 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 traits.php:17:9 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 traits.php:18:9 unused-pure-result calling tvalue on its own has no effect: it is pure and its result is not used

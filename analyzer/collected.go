@@ -181,7 +181,7 @@ func mayHaveSideEffects(m codex.Member) bool {
 func inheritsPurity(k codex.Class, name string) bool {
 	for ancestor := range k.Ancestors() {
 		m, ok := ancestor.DeclaredMethod(name)
-		if ok && (ancestor.Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || !mayHaveSideEffects(m)) {
+		if ok && (ancestor.Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || !constructor(m) && !mayHaveSideEffects(m)) {
 			return true
 		}
 	}
