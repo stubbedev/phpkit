@@ -50,7 +50,7 @@
 1 invalid-docblock "docerrors.php" "phpdoc: expected \">\", found the end of the tag"
 2 invalid-docblock "docerrors.php" "phpdoc: expected a type, found \"$count\""
 1 invalid-docblock "docerrors.php" "phpdoc: expected a type, found \"$value\""
-2 invalid-docblock "docerrors.php" "phpdoc: expected a type, found the end of the tag"
+3 invalid-docblock "docerrors.php" "phpdoc: expected a type, found the end of the tag"
 1 unused-pure-result "docerrors.php" "calling strlen on its own has no effect: it is pure and its result is not used"
 5 dead-catch "exceptions.php" "App\\Exceptions\\Denied is caught, but the try block never throws it"
 2 dead-catch "exceptions.php" "Exception is caught, but the try block never throws it"

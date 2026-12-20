@@ -568,8 +568,8 @@ func (a *Analyzer) memberHookDocs(members ast.Nodes[ast.Member]) {
 
 func (a *Analyzer) propertyHookDocs(hooks ast.Nodes[ast.PropertyHook]) {
 	for _, h := range hooks.All() {
-		if at, ok := a.tree.DocBefore(h.Span().Start); ok {
-			a.doc.Parse(a.src.Text, at)
+		if doc := h.Doc(); doc != (ast.Span{}) {
+			a.doc.Parse(a.src.Text, doc)
 			a.docErrors()
 		}
 	}

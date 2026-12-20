@@ -43,3 +43,11 @@ function inline(array $items): int
     /** @var int< $count */
     return $count;
 }
+
+class HookedAfterAttributes
+{
+    public int $depth {
+        #[\Deprecated]
+        final /** @return int< */ get => 1;
+    }
+}
