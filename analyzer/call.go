@@ -804,6 +804,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	defer a.dropArguments(args)
+	a.unusedResult(c.Expr(), d, args)
 	params := a.memberParams(fn)
 	if c.Args().RestPlaceholder() {
 		return a.closureFrom(params, a.expand(fn.Type()))
@@ -1116,6 +1117,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
 	defer a.dropArguments(args)
+	a.unusedResult(m.Expr(), d, args)
 	if m.Args().RestPlaceholder() {
 		if !d.ok || d.class == (codex.Class{}) {
 			return a.firstClass()
@@ -1487,6 +1489,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
 	defer a.dropArguments(args)
+	a.unusedResult(c.Expr(), d, args)
 	if !found {
 		t, _ := a.missingMethod(StaticCall, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, c.Span())
 		return t

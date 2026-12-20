@@ -1,6 +1,6 @@
 class App\Collection [final] doc=deprecated,immutable,consistent-constructor parent="App\\Base" interfaces=[App\Contracts\Repository Countable] traits=[App\HasItems App\HasKeys] backing=-
-  template TModel of App\Model = - variance=1
-  template TKey of array-key = int variance=0
+  template TModel of App\Model super - = - variance=1
+  template TKey of array-key super - = int variance=0
   inherit 0 App\Base<TModel>
   inherit 1 App\Contracts\Repository<TKey, TModel>
   alias Row = array{id: int, name: non-empty-string}
@@ -13,27 +13,27 @@ class App\Collection [final] doc=deprecated,immutable,consistent-constructor par
   property items private/private [] doc= origin=0 native=array doc-type=array<TKey, TModel> value=array{} self-out=- throws=
   property label public/public [static] doc= origin=0 native=string|null doc-type=- value=null self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $rows [promoted] native=array doc-type=- out=- default=-
-    param $id [promoted,optional] native=int|string doc-type=- out=- default='x'
-    param $model [promoted,optional] native=App\Model|null doc-type=- out=- default=null
+    param $rows [promoted] native=array doc-type=- out=- default=- doc=
+    param $id [promoted,optional] native=int|string doc-type=- out=- default='x' doc=
+    param $model [promoted,optional] native=App\Model|null doc-type=- out=- default=null doc=
   property rows public/public [readonly,promoted] doc= origin=0 native=array doc-type=list<Row> value=- self-out=- throws=
   property id protected/protected [promoted] doc= origin=0 native=int|string doc-type=- value='x' self-out=- throws=
   property model public/private [promoted] doc= origin=0 native=App\Model|null doc-type=- value=null self-out=- throws=
   method map public/public [] doc= origin=0 native=array doc-type=list<T> value=- self-out=static(App\Collection<int>) throws=RuntimeException
-    template T of - = - variance=0
-    param $map [] native=callable doc-type=callable(TModel): T out=- default=-
-    param $count [byref,optional] native=int|null doc-type=- out=int default=null
-    param $fallback [optional] native=App\Model|null doc-type=- out=- default=null
-    assert 1 this->model null negated=true
+    template T of - super - = - variance=0
+    param $map [] native=callable doc-type=callable(TModel): T out=- default=- doc=
+    param $count [byref,optional] native=int|null doc-type=- out=int default=null doc=
+    param $fallback [optional] native=App\Model|null doc-type=- out=- default=null doc=
+    assert 1 this->model null negated=true call=false
   method reference protected/protected [abstract,byref] doc= origin=0 native=static(App\Collection) doc-type=- value=- self-out=- throws=
   method count public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
   property first public/public [] doc= origin=1 native=- doc-type=TModel|null value=- self-out=- throws=
   property count public/public [] doc= origin=2 native=- doc-type=int value=- self-out=- throws=
   method make public/public [static] doc= origin=4 native=- doc-type=App\Collection value=- self-out=- throws=
-    param $key [] native=- doc-type=TKey out=- default=-
-    param $names [variadic,optional] native=- doc-type=string out=- default=-
+    param $key [] native=- doc-type=TKey out=- default=- doc=
+    param $names [variadic,optional] native=- doc-type=string out=- default=- doc=
   method rows public/public [] doc= origin=4 native=- doc-type=list<Row> value=- self-out=- throws=
-    param $where [optional] native=- doc-type=Filter out=- default=-
+    param $where [optional] native=- doc-type=Filter out=- default=- doc=
 interface App\Shape [] doc= parent="" interfaces=[Countable Stringable] traits=[] backing=-
 trait App\HasItems [] doc= parent="" interfaces=[] traits=[] backing=-
   method get public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
@@ -42,11 +42,11 @@ enum App\Suit [] doc= parent="" interfaces=[App\Shape] traits=[] backing=string
   case Spades public/public [] doc= origin=0 native=- doc-type=- value='S' self-out=- throws=
   constant Wild public/public [] doc= origin=0 native=- doc-type=- value=App\Suit::Spades self-out=- throws=
 function App\make public/public [] doc= origin=0 native=object doc-type=T value=- self-out=- throws=
-  template T of object = - variance=0
-  param $class [] native=string doc-type=class-string<T> out=- default=-
-  param $times [optional] native=int doc-type=- out=- default=-
+  template T of object super - = - variance=0
+  param $class [] native=string doc-type=class-string<T> out=- default=- doc=
+  param $times [optional] native=int doc-type=- out=- default=- doc=
 function App\wide public/public [] doc= origin=0 native=App\A|App\B|App\C|App\D|App\E|App\F|App\G|App\H|App\I|App\J|App\K|App\L|App\M|App\N|App\O|App\P|App\Q|App\R|null doc-type=- value=- self-out=- throws=
-  param $value [] native=App\A|App\B|App\C|App\D|App\E|App\F|App\G|App\H|App\I|App\J|App\K|App\L|App\M|App\N|App\O|App\P|App\Q|App\R doc-type=- out=- default=-
+  param $value [] native=App\A|App\B|App\C|App\D|App\E|App\F|App\G|App\H|App\I|App\J|App\K|App\L|App\M|App\N|App\O|App\P|App\Q|App\R doc-type=- out=- default=- doc=
 const App\VERSION value='1.2' doc-type=-
 const App\DEBUG value=false doc-type=-
 const App\ROOT value=non-empty-string doc-type=-

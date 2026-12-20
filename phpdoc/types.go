@@ -311,7 +311,7 @@ func (t Type) format(b *strings.Builder) {
 		for _, part := range [...]struct {
 			text string
 			typ  Type
-		}{{textOf, t.Bound()}, {textSuper, t.Lower()}, {textDefault, t.Default()}} {
+		}{{TextOf, t.Bound()}, {textSuper, t.Lower()}, {textDefault, t.Default()}} {
 			if !part.typ.IsNil() {
 				b.WriteString(part.text)
 				part.typ.format(b)

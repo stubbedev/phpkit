@@ -69,6 +69,8 @@ exceptions.php:172:1 invalid-throws-tag @throws of App\Exceptions\partlyNotThrow
 exceptions.php:172:1 too-wide-throws-type App\Exceptions\partlyNotThrowable never throws App\Exceptions\Plain, so it can be removed from the @throws tag
 exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
+exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
 invocation.php:23:5 possibly-invalid-function-call invoking Closure|null, which might not be callable
@@ -84,6 +86,8 @@ keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given
 lesstypes.php:17:1 incomplete-type-arguments App\LessTypes\Pairs<int> in the @extends tag does not give all template types of App\LessTypes\Pairs: TKey, TValue, TExtra
+memberasserts.php:56:14 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
+memberasserts.php:57:21 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 missingtypes.php:11:5 missing-iterable-value-type App\MissingTypes\Declarations::$plain type with no value type in iterable type array
 missingtypes.php:12:5 missing-property-type property App\MissingTypes\Declarations::$untyped has no type
 missingtypes.php:16:5 missing-iterable-value-type App\MissingTypes\Declarations::__construct has parameter $promoted with no value type in iterable type array
@@ -127,6 +131,8 @@ purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it i
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
 purity.php:26:10 undefined-variable variable $list is not defined
+purity.php:55:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
+purity.php:56:5 unused-pure-result calling App\Purity\matched on its own has no effect: it is pure and its result is not used
 remembered.php:31:16 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist

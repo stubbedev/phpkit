@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
@@ -30,7 +32,6 @@ func (a *Analyzer) noteCall(e ast.Expr, d declared) {
 	if !d.ok {
 		return
 	}
-	a.unusedResult(e, d)
 	a.resultUse(e, d)
 	a.throwsOf(e.Span(), d.member)
 	a.calledThrows(e, d)
@@ -93,13 +94,85 @@ func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) 
 func (a *Analyzer) assertions(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) {
 	mark := len(a.flow.asserted)
 	for _, target := range a.asserted(call, site, argTypes, want) {
-		if target.negated {
-			a.refine(target.arg, s, refinement{removed: target.typ})
-		} else {
-			a.refine(target.arg, s, refinement{to: target.typ})
-		}
+		a.refine(target.arg, s, assertedRefinement(target.typ, target.negated))
 	}
 	a.flow.asserted = a.flow.asserted[:mark]
+	a.memberAssertions(call, site, argTypes, s, want)
+}
+
+func assertedRefinement(t types.Type, negated bool) refinement {
+	if negated {
+		return refinement{removed: t}
+	}
+	return refinement{to: t}
+}
+
+func memberTarget(assertion codex.Assertion) bool {
+	return assertion.Member() != token.TextNone || assertion.Target() == token.TextThis
+}
+
+func applying(assertion codex.Assertion, want codex.AssertKind) (negated, applies bool) {
+	negated, applies = assertion.Negated(), assertion.Kind() == want
+	if !applies && !assertion.Equality() && opposite(assertion.Kind(), want) {
+		negated, applies = !negated, true
+	}
+	return negated, applies
+}
+
+func (a *Analyzer) memberAssertions(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) {
+	m := call.declared.member
+	var params []parameter
+	var binds []bound
+	for n := range m.NumAssertions() {
+		assertion := m.Assertion(n)
+		negated, applies := applying(assertion, want)
+		if !applies || !memberTarget(assertion) {
+			continue
+		}
+		if params == nil {
+			params, binds = a.assertionBinds(call, site, argTypes)
+		}
+		object := site.object
+		if assertion.Target() != token.TextThis {
+			i := slices.IndexFunc(params, func(p parameter) bool { return p.name == assertion.Target() })
+			if i < 0 || i >= site.args.Args().Len() {
+				continue
+			}
+			object = site.args.Args().At(i).Value()
+		}
+		if object.IsNil() {
+			continue
+		}
+		r := assertedRefinement(a.expand(a.bind(assertion.Type(), binds, callee{})), negated)
+		if assertion.Member() == token.TextNone {
+			a.refine(object, s, r)
+			continue
+		}
+		a.refineMember(object, assertion.Member(), assertion.Call(), s, r)
+	}
+}
+
+func (a *Analyzer) refineMember(object ast.Expr, name string, call bool, s *scope, r refinement) {
+	base, ok := a.objectPath(object)
+	if !ok {
+		return
+	}
+	x, key := access{kind: propertyAccess, name: name, at: object.Span()}, base+pathSeparator+name
+	if call {
+		x.kind, key = methodAccess, key+calledSuffix
+	}
+	var current types.Type
+	if i := s.find(key); i >= 0 {
+		current = s.vars[i].typ
+	}
+	if current.IsNil() {
+		a.quiet++
+		current = a.orMixed(a.onObjects(a.expr(object, s), false, object.Span(), x, s))
+		a.quiet--
+	}
+	if changed := a.refined(current, r); !changed.IsNil() {
+		s.narrowPath(key, changed)
+	}
 }
 
 type assertedArg struct {
@@ -111,8 +184,7 @@ type assertedArg struct {
 	equality bool
 }
 
-func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type, want codex.AssertKind) []assertedArg {
-	mark := len(a.flow.asserted)
+func (a *Analyzer) assertionBinds(call asserting, site callSite, argTypes []types.Type) ([]parameter, []bound) {
 	params := a.declaredParams(call.declared)
 	var binds []bound
 	c := callee{params: params}
@@ -125,13 +197,16 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 			a.infer(p.typ, argTypes[i], &binds)
 		}
 	}
+	return params, binds
+}
+
+func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type, want codex.AssertKind) []assertedArg {
+	mark := len(a.flow.asserted)
+	params, binds := a.assertionBinds(call, site, argTypes)
 	for n := range call.declared.member.NumAssertions() {
 		assertion := call.declared.member.Assertion(n)
-		negated, applies := assertion.Negated(), assertion.Kind() == want
-		if !applies && !assertion.Equality() && opposite(assertion.Kind(), want) {
-			negated, applies = !negated, true
-		}
-		if !applies {
+		negated, applies := applying(assertion, want)
+		if !applies || memberTarget(assertion) {
 			continue
 		}
 		for i, p := range params {

@@ -21,6 +21,15 @@ var docFlagOf = [...]DocFlags{
 	phpdoc.TagDeprecated: Deprecated, phpdoc.TagInternal: Internal, phpdoc.TagFinal: Final,
 	phpdoc.TagImmutable: Immutable, phpdoc.TagReadonly: Readonly, phpdoc.TagPure: Pure,
 	phpdoc.TagConsistentConstructor: ConsistentConstructor, phpdoc.TagImpure: Impure,
+	phpdoc.TagAllowPrivateMutation: AllowPrivateMutation, phpdoc.TagReadonlyAllowPrivateMutation: Readonly | AllowPrivateMutation,
+}
+
+var paramDocFlagOf = [...]struct {
+	tag  phpdoc.TagKind
+	flag ParamDocFlags
+}{
+	{phpdoc.TagParamImmediatelyInvokedCallable, ImmediatelyInvoked}, {phpdoc.TagParamLaterInvokedCallable, LaterInvoked},
+	{phpdoc.TagPureUnlessCallableIsImpure, PureUnlessCallableIsImpure}, {phpdoc.TagPureUnlessParameterPassed, PureUnlessParameterPassed},
 }
 
 var prefixRank = [...]uint8{phpdoc.NoPrefix: 0, phpdoc.Phan: 1, phpdoc.Psalm: 2, phpdoc.PHPStan: 3}
@@ -88,6 +97,18 @@ func docFlags(doc *phpdoc.Doc) DocFlags {
 	return flags
 }
 
+func (s *scanner) paramDocFlags(doc *phpdoc.Doc, name string) ParamDocFlags {
+	var flags ParamDocFlags
+	for _, f := range paramDocFlagOf {
+		for t := range doc.TagsOf(f.tag) {
+			if t.VariableName(s.src) == name {
+				flags |= f.flag
+			}
+		}
+	}
+	return flags
+}
+
 func (s *scanner) bestTag(doc *phpdoc.Doc, kind phpdoc.TagKind, variable string) (*phpdoc.Tag, bool) {
 	var best *phpdoc.Tag
 	for t := range doc.TagsOf(kind) {
@@ -134,16 +155,35 @@ func (s *scanner) ownerText(o templateOwner) string {
 	return packed.Text(s.owner)
 }
 
+type templateDecl struct {
+	name              string
+	bound, lower, def phpdoc.Type
+	variance          phpdoc.Variance
+}
+
 func (s *scanner) templates(doc *phpdoc.Doc, o templateOwner, into *[]named) list {
 	first := len(s.f.templates)
 	for t := range doc.TagsOf(phpdoc.TagTemplate) {
-		name := t.Ident.Text(s.src)
-		bound := s.typeOrMixed(t.Bound)
-		r := templateRecord{name: s.intern(name), bound: bound.ID(), def: s.typeOrMixed(t.Default).ID(), variance: types.Variance(t.Variance)}
-		*into = append(*into, named{name, s.arena.Template(name, s.ownerText(o), bound)})
-		s.f.templates = append(s.f.templates, r)
+		s.template(templateDecl{t.Ident.Text(s.src), t.Bound, t.Lower, t.Default, t.Variance}, o, into)
 	}
 	return s.since(first, len(s.f.templates))
+}
+
+func (s *scanner) declaredTemplates(decls phpdoc.Type, o templateOwner, into *[]named) list {
+	first := len(s.f.templates)
+	for d := range decls.Elems() {
+		s.template(templateDecl{d.Text(), d.Bound(), d.Lower(), d.Default(), phpdoc.Invariant}, o, into)
+	}
+	return s.since(first, len(s.f.templates))
+}
+
+func (s *scanner) template(d templateDecl, o templateOwner, into *[]named) {
+	bound := s.typeOrMixed(d.bound)
+	*into = append(*into, named{d.name, s.arena.Template(d.name, s.ownerText(o), bound)})
+	s.f.templates = append(s.f.templates, templateRecord{
+		name: s.intern(d.name), bound: bound.ID(), lower: s.typeOrMixed(d.lower).ID(), def: s.typeOrMixed(d.def).ID(),
+		variance: types.Variance(d.variance),
+	})
 }
 
 func (s *scanner) aliases(doc *phpdoc.Doc) list {
@@ -216,8 +256,8 @@ func (s *scanner) assertions(doc *phpdoc.Doc) list {
 				continue
 			}
 			s.f.asserts = append(s.f.asserts, assertRecord{
-				target: s.intern(t.VariableName(s.src)), typ: id, kind: k.kind, negated: t.Flags&phpdoc.TagNegated != 0,
-				equality: t.Flags&phpdoc.TagEquality != 0,
+				target: s.intern(t.VariableName(s.src)), member: s.intern(t.Member.Text(s.src)), typ: id, kind: k.kind,
+				negated: t.Flags&phpdoc.TagNegated != 0, equality: t.Flags&phpdoc.TagEquality != 0, call: t.Flags&phpdoc.TagMethodCall != 0,
 			})
 		}
 	}
@@ -239,9 +279,17 @@ func (s *scanner) pseudoMembers(doc *phpdoc.Doc) {
 }
 
 func (s *scanner) pseudoMethod(t *phpdoc.Tag) {
-	r := memberRecord{kind: symbols.Method, name: s.intern(t.Ident.Text(s.src)), span: t.Span, nameSpan: t.Ident, origin: PseudoMethod}
+	name := t.Ident.Text(s.src)
+	r := memberRecord{kind: symbols.Method, name: s.intern(name), span: t.Span, nameSpan: t.Ident, origin: PseudoMethod}
 	if t.Flags&phpdoc.TagStatic != 0 {
 		r.flags |= symbols.Static
+	}
+	s.scope.fnTemplates = s.scope.fnTemplates[:0]
+	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
+	if !t.Templates.IsNil() {
+		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
+		s.f.signatures = append(s.f.signatures, signatureRecord{templates: templates})
+		r.signature = uint32(len(s.f.signatures))
 	}
 	first := len(s.f.params)
 	for p := range t.Type.Elems() {

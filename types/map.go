@@ -53,8 +53,8 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 		return a.rebuilt(t, n)
 	}
 	mark := len(a.parts)
-	for at := range t.Len() {
-		child := t.At(at)
+	for _, id := range t.all() {
+		child := Type{t.a, id}
 		sub := a.Map(child, replace)
 		changed = changed || sub.a != child.a || sub.id != child.id
 		a.parts = append(a.parts, sub)

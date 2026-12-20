@@ -187,6 +187,7 @@ const (
 	TagPureUnlessCallableIsImpure
 	TagPureUnlessParameterPassed
 	TagAllowPrivateMutation
+	TagReadonlyAllowPrivateMutation
 	numTagKinds
 )
 
@@ -241,7 +242,8 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagParamLaterInvokedCallable:       {nameParamLaterInvokedCallable, []string{nameParamLaterInvokedCallable}, (*parser).variableTag, plainOrPHPStan},
 	TagPureUnlessCallableIsImpure:      {namePureUnlessCallableIsImpure, []string{namePureUnlessCallableIsImpure}, (*parser).variableTag, plainOrPHPStan},
 	TagPureUnlessParameterPassed:       {namePureUnlessParameterPassed, []string{namePureUnlessParameterPassed}, (*parser).variableTag, plainOrPHPStan},
-	TagAllowPrivateMutation:            {nameAllowPrivateMutation, []string{nameAllowPrivateMutation, nameReadonlyAllowPrivateMutation}, (*parser).noGrammar, notPrefixed},
+	TagAllowPrivateMutation:            {nameAllowPrivateMutation, []string{nameAllowPrivateMutation}, (*parser).noGrammar, notPrefixed},
+	TagReadonlyAllowPrivateMutation:    {nameReadonlyAllowPrivateMutation, []string{nameReadonlyAllowPrivateMutation}, (*parser).noGrammar, notPrefixed},
 }
 
 var tagNames = func() map[string]tagName {

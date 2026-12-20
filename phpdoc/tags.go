@@ -178,7 +178,6 @@ func (p *parser) assertTag(t *Tag) {
 		}
 		t.Flags |= TagMethodCall
 	}
-	t.Variable.End = p.end()
 }
 
 func (p *parser) plainName(id TypeID) bool {

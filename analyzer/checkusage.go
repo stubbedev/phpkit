@@ -59,16 +59,50 @@ func (a *Analyzer) impure(callee codex.Member, at ast.Span) {
 	a.report(named(ImpureFunctionCall, at, a.fn.subject.String()))
 }
 
-func (a *Analyzer) unusedResult(e ast.Expr, d declared) {
+func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
+	if !d.ok || e.ID() != a.flow.statement || !a.enabled.has(UnusedPureResult) {
+		return
+	}
 	m := d.member
-	if e.ID() != a.flow.statement || m.Doc()&codex.Pure == 0 || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 ||
-		!a.enabled.has(UnusedPureResult) || !sideEffectFree(argumentsOf(e)) {
+	if !a.pureCall(d, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e)) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
 		return
 	}
 	a.report(named(UnusedPureResult, e.Span(), d.name))
+}
+
+const conditionallyPure = codex.PureUnlessCallableIsImpure | codex.PureUnlessParameterPassed
+
+func (a *Analyzer) pureCall(d declared, args []argument) bool {
+	if d.member.Doc()&codex.Pure != 0 {
+		return true
+	}
+	conditional := false
+	for p := range d.member.Params() {
+		conditional = conditional || p.Doc()&conditionallyPure != 0
+	}
+	if !conditional {
+		return false
+	}
+	for i, arg := range args {
+		p, ok := d.param(i, arg.name)
+		switch {
+		case arg.unpack:
+			return false
+		case !ok:
+		case p.Doc()&codex.PureUnlessParameterPassed != 0:
+			return false
+		case p.Doc()&codex.PureUnlessCallableIsImpure != 0 && !a.allOf(arg.typ, pureCallback):
+			return false
+		}
+	}
+	return true
+}
+
+func pureCallback(t types.Type) bool {
+	return t.Kind() == types.KindNull || t.Kind() == types.KindCallable && t.Pure()
 }
 
 func argumentsOf(e ast.Expr) ast.Node {

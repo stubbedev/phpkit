@@ -208,3 +208,57 @@ class OpenRepository
         return $this->fetch();
     }
 }
+
+class Runner
+{
+    /**
+     * @param-immediately-invoked-callable $callback
+     * @throws void
+     */
+    public function now(callable $callback): void
+    {
+    }
+
+    /**
+     * @param-later-invoked-callable $callback
+     * @throws void
+     */
+    public function later(callable $callback): void
+    {
+    }
+}
+
+/**
+ * @param-later-invoked-callable $callback
+ * @throws void
+ */
+function defer(callable $callback): void
+{
+}
+
+function invokedVariable(Runner $runner): void
+{
+    $callback = function (): void {
+        throw new Denied('denied');
+    };
+    try {
+        $runner->now($callback);
+    } catch (Denied $e) {
+    }
+}
+
+function laterLiteral(Runner $runner): void
+{
+    try {
+        $runner->later(function (): void {
+            throw new Denied('denied');
+        });
+    } catch (Denied $e) {
+    }
+    try {
+        defer(function (): void {
+            throw new Denied('denied');
+        });
+    } catch (Denied $e) {
+    }
+}

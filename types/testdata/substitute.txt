@@ -11,3 +11,4 @@ U|T int int|U
 key-of<T> "array{a: int}" "key-of<array{a: int}>"
 "(T is int ? string : bool)" int "(int is int ? string : bool)"
 int string int
+"Closure<X of T>(X $a): T" int "Closure<X of int>(X $a): int"

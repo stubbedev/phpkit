@@ -20,7 +20,7 @@
 "@template-implements I<T>" `implements type=I<T>`
 "@phpstan-type Pair = array{int, int}" `type prefix=2 type=array{int, int} ident="Pair"`
 "@psalm-import-type Pair from Other as P" `import-type prefix=1 from=Other ident="Pair" alias="P"`
-"@psalm-assert-if-true !null $this->x" `assert-if-true prefix=1 type=null var="$this->x" member="x" flags=8`
+"@psalm-assert-if-true !null $this->x" `assert-if-true prefix=1 type=null var="$this" member="x" flags=8`
 "@param-closure-this  $this  $callback" `param-closure-this type=$this var="$callback"`
 "@phpstan-param-closure-this static $macro" `param-closure-this prefix=2 type=static var="$macro"`
 "@phpstan-self-out self<T>" `self-out prefix=2 type=self<T>`
@@ -45,15 +45,15 @@
 "@pure-unless-callable-is-impure $cb" `pure-unless-callable-is-impure var="$cb"`
 "@phpstan-pure-unless-parameter-passed $x" `pure-unless-parameter-passed prefix=2 var="$x"`
 "@phpstan-allow-private-mutation" `allow-private-mutation prefix=2`
-"@phpstan-readonly-allow-private-mutation" `allow-private-mutation prefix=2`
+"@phpstan-readonly-allow-private-mutation" `readonly-allow-private-mutation prefix=2`
 "@template T of Foo super Bar = Baz the T" `template bound=Foo lower=Bar default=Baz ident="T" desc="the T"`
 "@template-contravariant T" `template ident="T" variance=2`
 "@phpstan-type Pair<T, U of int = 1> = array{T, U}" `type prefix=2 type=array{T, U} templates=<T, U of int = 1> ident="Pair"`
 "@psalm-type Pair = array{int, int}\n * The pair." `type prefix=1 type=array{int, int} ident="Pair" desc="The pair."`
 "@method static Foo create<T of Bar, U>(T $a, ?U ...$b) made" `method type=(T $a, ?U ...$b): Foo templates=<T of Bar, U> ident="create" desc="made" flags=1`
 "@method int foo(int $a = self::A_*, array $b = ['x' => 1, array(2),], $c = -1.5)" `method type=(int $a=, array $b=, $c=): int ident="foo"`
-"@phpstan-assert int $this->count() when counted" `assert prefix=2 type=int var="$this->count()" member="count" desc="when counted" flags=32`
-"@phpstan-assert-if-false =int $x->y" `assert-if-false prefix=2 type=int var="$x->y" member="y" flags=16`
+"@phpstan-assert int $this->count() when counted" `assert prefix=2 type=int var="$this" member="count" desc="when counted" flags=32`
+"@phpstan-assert-if-false =int $x->y" `assert-if-false prefix=2 type=int var="$x" member="y" flags=16`
 "@phpstan-param-out non-empty-list<int> $out" `param-out prefix=2 type=non-empty-list<int> var="$out"`
 "@phpstan-this-out static<T>" `self-out prefix=2 type=static<T>`
 "@psalm-inheritors A|B" `sealed prefix=1 type=A|B`

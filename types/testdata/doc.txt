@@ -105,3 +105,4 @@ object{} object{}
 "Box<*>" "Box<*>"
 Foo::* Foo::*
 "callable(int &): void" "callable(int &): void"
+"Closure<X of Foo>(X $a): X" "Closure<X of Foo>(X $a): X"

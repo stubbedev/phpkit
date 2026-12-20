@@ -201,12 +201,37 @@ func (t Type) HasSignature() bool   { return t.has(flagHasSignature) }
 func (t Type) IsUnion() bool        { return t.Kind() == KindUnion }
 func (t Type) IsIntersection() bool { return t.Kind() == KindIntersection }
 
-func (t Type) ids() []ID {
+func (t Type) all() []ID {
 	n := t.n()
 	if !listKinds.has(n.kind) {
 		return nil
 	}
 	return t.a.list(*n)
+}
+
+func (t Type) ids() []ID {
+	all := t.all()
+	if t.Kind() == KindCallable {
+		return all[t.n().b:]
+	}
+	return all
+}
+
+func (t Type) templateIDs() []ID {
+	if t.Kind() != KindCallable {
+		return nil
+	}
+	return t.all()[:t.n().b]
+}
+
+func (t Type) Templates() iter.Seq[Type] {
+	return func(yield func(Type) bool) {
+		for _, id := range t.templateIDs() {
+			if !yield(Type{t.a, id}) {
+				return
+			}
+		}
+	}
 }
 
 func (t Type) Len() int { return len(t.ids()) }

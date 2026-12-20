@@ -101,7 +101,7 @@ func (a *Analyzer) declaredThrows(m codex.Member) {
 
 func (a *Analyzer) calledThrows(e ast.Expr, d declared) {
 	a.flow.noted = append(a.flow.noted, e.ID())
-	if a.cb.Builtin(d.member.File()) || passesCallback(e) || d.kind == FunctionCall && a.takesCallback(d.member) {
+	if a.cb.Builtin(d.member.File()) || a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member) {
 		a.throwsAnything()
 		return
 	}
@@ -110,7 +110,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared) {
 
 func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Member) {
 	switch {
-	case passesCallback(n.Expr()):
+	case a.invokesCallback(constructorArgs(n), declared{member: ctor}):
 		a.throwsAnything()
 	case !a.cb.Builtin(ctor.File()) && tagged(ctor):
 		a.declaredThrows(ctor)
@@ -126,31 +126,43 @@ func tagged(m codex.Member) bool {
 	return false
 }
 
-func passesCallback(e ast.Expr) bool {
-	var args ast.ArgList
+func callArgs(e ast.Expr) ast.ArgList {
 	switch e.Kind() {
 	case ast.KindCall:
-		args = ast.Narrow[ast.Call](e).Args()
+		return ast.Narrow[ast.Call](e).Args()
 	case ast.KindMethodCall:
-		args = ast.Narrow[ast.MethodCall](e).Args()
+		return ast.Narrow[ast.MethodCall](e).Args()
 	case ast.KindStaticCall:
-		args = ast.Narrow[ast.StaticCall](e).Args()
-	case ast.KindNew:
-		args = constructorArgs(ast.Narrow[ast.New](e))
-	default:
-		return false
+		return ast.Narrow[ast.StaticCall](e).Args()
 	}
-	for _, arg := range args.Args().All() {
-		switch arg.Value().Kind() {
-		case ast.KindClosure, ast.KindArrowFunction:
+	return ast.ArgList{}
+}
+
+func (a *Analyzer) invokesCallback(args ast.ArgList, d declared) bool {
+	for i, arg := range args.Args().All() {
+		name := token.TextNone
+		if !arg.Name().IsNil() {
+			name = arg.Name().Span().Text(a.src.Text)
+		}
+		p, ok := d.param(i, name)
+		switch {
+		case ok && p.Doc()&codex.LaterInvoked != 0:
+		case ok && p.Doc()&codex.ImmediatelyInvoked != 0, closureLiteral(arg.Value()):
 			return true
 		}
 	}
 	return false
 }
 
+func closureLiteral(e ast.Expr) bool {
+	return e.Kind() == ast.KindClosure || e.Kind() == ast.KindArrowFunction
+}
+
 func (a *Analyzer) takesCallback(m codex.Member) bool {
 	for p := range m.Params() {
+		if p.Doc()&codex.LaterInvoked != 0 {
+			continue
+		}
 		if a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return t.Kind() == types.KindCallable || plainClosure(t) }) {
 			return true
 		}

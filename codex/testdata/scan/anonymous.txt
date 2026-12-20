@@ -5,8 +5,8 @@ class App\Base [] doc= parent="" interfaces=[] traits=[] backing=-
 class class@anonymoustestdata/scan/anonymous.php:240 [] doc= parent="App\\Base" interfaces=[App\Shape] traits=[] backing=-
   property items public/public [] doc= origin=0 native=array doc-type=list<int> value=array{} self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $id [promoted] native=int doc-type=- out=- default=-
-    param $label [promoted] native=string doc-type=- out=- default=-
+    param $id [promoted] native=int doc-type=- out=- default=- doc=
+    param $label [promoted] native=string doc-type=- out=- default=- doc=
   property id private/private [promoted] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
   property label public/public [readonly,promoted] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   method copy public/public [] doc= origin=0 native=class@anonymoustestdata/scan/anonymous.php:240 doc-type=- value=- self-out=- throws=

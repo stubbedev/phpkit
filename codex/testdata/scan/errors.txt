@@ -1,12 +1,12 @@
 class Broken [] doc= parent="" interfaces=[] traits=[] backing=-
   method a public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
   method b public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
-    param $x [] native=- doc-type=- out=- default=-
+    param $x [] native=- doc-type=- out=- default=- doc=
   method c public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
 class WrongParent [] doc= parent="" interfaces=[] traits=[] backing=-
 class Promoted [] doc= parent="" interfaces=[] traits=[] backing=-
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $x [promoted] native=- doc-type=- out=- default=-
+    param $x [promoted] native=- doc-type=- out=- default=- doc=
   property x public/public [promoted] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
 function outside public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
 function psalm public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=

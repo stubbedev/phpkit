@@ -28,14 +28,14 @@ const (
 	indent       = "  "
 	errGlob      = "no sources in %s"
 	lineClass    = "%s %s [%s] doc=%s parent=%q interfaces=%v traits=%v backing=%s"
-	lineTemplate = "%stemplate %s of %s = %s variance=%d"
+	lineTemplate = "%stemplate %s of %s super %s = %s variance=%d"
 	lineInherit  = "%sinherit %d %s<%s>"
 	lineAlias    = "%salias %s = %s"
 	lineMixin    = "%smixin %s"
 	lineAdapt    = "%sadapt %s::%s as %q insteadof %v visibility=%s changes=%v"
 	lineMember   = "%s%s %s %s/%s [%s] doc=%s origin=%d native=%s doc-type=%s value=%s self-out=%s throws=%s"
-	lineParam    = "%sparam $%s [%s] native=%s doc-type=%s out=%s default=%s"
-	lineAssert   = "%sassert %d %s %s negated=%v"
+	lineParam    = "%sparam $%s [%s] native=%s doc-type=%s out=%s default=%s doc=%s"
+	lineAssert   = "%sassert %d %s->%s %s negated=%v call=%v"
 	lineFunction = "function"
 	lineConstant = "const %s value=%s doc-type=%s"
 	lineIssue    = "issue %q: %s"
@@ -44,7 +44,11 @@ const (
 
 var (
 	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
-	docFlagNames = [...]string{docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard}
+	docFlagNames = [...]string{
+		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
+		docAllowPrivateMutation,
+	}
+	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed}
 )
 
 const (
@@ -65,6 +69,12 @@ const (
 	docConsistentConstructor = "consistent-constructor"
 	docImpure                = "impure"
 	docNoDiscard             = "no-discard"
+	docAllowPrivateMutation  = "allow-private-mutation"
+
+	paramImmediatelyInvoked         = "immediately-invoked"
+	paramLaterInvoked               = "later-invoked"
+	paramPureUnlessCallableIsImpure = "pure-unless-callable-is-impure"
+	paramPureUnlessParameterPassed  = "pure-unless-parameter-passed"
 )
 
 func setNames(set uint16, words []string) string {
@@ -108,17 +118,20 @@ func flags(fl symbols.Flags) string { return setNames(uint16(fl), flagNames[:]) 
 
 func docs(f codex.DocFlags) string { return setNames(uint16(f), docFlagNames[:]) }
 
+func paramDocs(f codex.ParamDocFlags) string { return setNames(uint16(f), paramDocFlagNames[:]) }
+
 func (d *description) member(prefix, kind string, m codex.Member) {
 	d.add(lineMember, prefix, kind, m.Name(), m.Visibility(), m.SetVisibility(), flags(m.Flags()), docs(m.Doc()), m.Origin(),
 		show(m.Native()), show(m.DocType()), show(m.Value()), show(m.SelfOut()), shows(m.Throws()))
 	for t := range m.Templates() {
-		d.add(lineTemplate, prefix+indent, t.Name(), show(t.Bound()), show(t.Default()), t.Variance())
+		d.add(lineTemplate, prefix+indent, t.Name(), show(t.Bound()), show(t.Lower()), show(t.Default()), t.Variance())
 	}
 	for p := range m.Params() {
-		d.add(lineParam, prefix+indent, p.Name(), flags(p.Flags()), show(p.Native()), show(p.DocType()), show(p.Out()), show(p.Default()))
+		d.add(lineParam, prefix+indent, p.Name(), flags(p.Flags()), show(p.Native()), show(p.DocType()), show(p.Out()), show(p.Default()),
+			paramDocs(p.Doc()))
 	}
 	for a := range m.Assertions() {
-		d.add(lineAssert, prefix+indent, a.Kind(), a.Target(), show(a.Type()), a.Negated())
+		d.add(lineAssert, prefix+indent, a.Kind(), a.Target(), a.Member(), show(a.Type()), a.Negated(), a.Call())
 	}
 }
 
@@ -126,7 +139,7 @@ func (d *description) class(c codex.ClassLike) {
 	d.add(lineClass, c.Kind(), c.Name(), flags(c.Flags()), docs(c.Doc()), c.Parent(), slices.Collect(c.Interfaces()),
 		slices.Collect(c.Traits()), show(c.Backing()))
 	for t := range c.Templates() {
-		d.add(lineTemplate, indent, t.Name(), show(t.Bound()), show(t.Default()), t.Variance())
+		d.add(lineTemplate, indent, t.Name(), show(t.Bound()), show(t.Lower()), show(t.Default()), t.Variance())
 	}
 	for h := range c.Inherits() {
 		d.add(lineInherit, indent, h.Kind(), h.Name(), shows(h.Args()))

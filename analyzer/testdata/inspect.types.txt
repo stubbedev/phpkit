@@ -378,6 +378,16 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
+8:5 $wrap => Closure<T>(T $value): list<T>
+8:11 1 => 1
+8:5 $wrap(1) => list<1>
+8:5 scope $wrap: Closure<T>(T $value): list<T>
+18:16 $args => array
+18:9 scope $name: string, $args: array
+24:19 1 => 1
+24:5 Wrapper::wrap(1) => list<1>
+24:5 scope 
+callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string

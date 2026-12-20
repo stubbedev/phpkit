@@ -356,9 +356,27 @@ func (t Type) appendCallable(b []byte) []byte {
 	if !t.HasSignature() {
 		return b
 	}
+	if templates := t.templateIDs(); len(templates) > 0 {
+		b = append(b, token.CharLessThan)
+		for i, id := range templates {
+			if i > 0 {
+				b = append(b, phpdoc.TextListSeparator...)
+			}
+			b = Type{t.a, id}.appendDeclaration(b)
+		}
+		b = append(b, token.CharGreaterThan)
+	}
 	b = append(t.appendElems(append(b, token.CharLeftParen)), token.CharRightParen)
 	if r := t.Return(); !r.IsNil() {
 		b = appendOperand(append(b, phpdoc.TextTypeSeparator...), r)
+	}
+	return b
+}
+
+func (t Type) appendDeclaration(b []byte) []byte {
+	b = append(b, t.Name()...)
+	if bound := t.Bound(); !bound.IsNil() {
+		b = bound.AppendTo(append(b, phpdoc.TextOf...))
 	}
 	return b
 }

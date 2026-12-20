@@ -22,6 +22,16 @@ const (
 	ConsistentConstructor
 	Impure
 	NoDiscard
+	AllowPrivateMutation
+)
+
+type ParamDocFlags uint16
+
+const (
+	ImmediatelyInvoked ParamDocFlags = 1 << iota
+	LaterInvoked
+	PureUnlessCallableIsImpure
+	PureUnlessParameterPassed
 )
 
 type BodyFlags uint8
@@ -123,12 +133,13 @@ type paramRecord struct {
 	def         types.ID
 	span        ast.Span
 	flags       symbols.Flags
-	_           uint16
+	docFlags    ParamDocFlags
 }
 
 type templateRecord struct {
 	name     text
 	bound    types.ID
+	lower    types.ID
 	def      types.ID
 	variance types.Variance
 	_        [3]uint8
@@ -158,11 +169,12 @@ type adaptationRecord struct {
 
 type assertRecord struct {
 	target   text
+	member   text
 	typ      types.ID
 	kind     AssertKind
 	negated  bool
 	equality bool
-	_        [1]uint8
+	call     bool
 }
 
 type constantRecord struct {
@@ -366,6 +378,7 @@ func (p Param) r() *paramRecord { return &p.f.params[p.i] }
 
 func (p Param) Name() string            { return p.f.str(p.r().name) }
 func (p Param) Flags() symbols.Flags    { return p.r().flags }
+func (p Param) Doc() ParamDocFlags      { return p.r().docFlags }
 func (p Param) Span() ast.Span          { return p.r().span }
 func (p Param) Native() types.Type      { return p.f.typ(p.r().native) }
 func (p Param) DocType() types.Type     { return p.f.typ(p.r().docType) }
@@ -389,6 +402,7 @@ func (t Template) r() *templateRecord { return &t.f.templates[t.i] }
 
 func (t Template) Name() string             { return t.f.str(t.r().name) }
 func (t Template) Bound() types.Type        { return t.f.typ(t.r().bound) }
+func (t Template) Lower() types.Type        { return t.f.typ(t.r().lower) }
 func (t Template) Default() types.Type      { return t.f.typ(t.r().def) }
 func (t Template) Variance() types.Variance { return t.r().variance }
 
@@ -434,6 +448,8 @@ type Assertion struct {
 func (a Assertion) r() *assertRecord { return &a.f.asserts[a.i] }
 
 func (a Assertion) Target() string   { return a.f.str(a.r().target) }
+func (a Assertion) Member() string   { return a.f.str(a.r().member) }
+func (a Assertion) Call() bool       { return a.r().call }
 func (a Assertion) Type() types.Type { return a.f.typ(a.r().typ) }
 func (a Assertion) Kind() AssertKind { return a.r().kind }
 func (a Assertion) Negated() bool    { return a.r().negated }

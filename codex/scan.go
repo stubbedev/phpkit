@@ -459,6 +459,7 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 			if t, ok := s.bestTag(doc, phpdoc.TagParamClosureThis, name); ok {
 				r.closureThis = s.docType(t.Type)
 			}
+			r.docFlags = s.paramDocFlags(doc, name)
 		}
 		s.f.params = append(s.f.params, r)
 	}

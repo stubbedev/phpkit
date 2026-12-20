@@ -1,0 +1,20 @@
+class App\Tags\Box [] doc=allow-private-mutation parent="" interfaces=[] traits=[] backing=-
+  template T of object super App\Tags\Child = App\Tags\Child variance=0
+  property count public/public [] doc=readonly,allow-private-mutation origin=0 native=int doc-type=- value=0 self-out=- throws=
+  property value public/public [] doc= origin=0 native=- doc-type=int|null value=- self-out=- throws=
+  method run public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $now [] native=callable doc-type=callable(): void out=- default=- doc=immediately-invoked
+    param $later [] native=callable doc-type=callable(): void out=- default=- doc=later-invoked
+  method has public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $box [] native=App\Tags\Box doc-type=- out=- default=- doc=
+    assert 0 box->count int negated=false call=false
+    assert 1 this->value null negated=true call=false
+    assert 1 this->current int negated=false call=true
+  method current public/public [] doc= origin=0 native=int|null doc-type=- value=- self-out=- throws=
+  method wrap public/public [static] doc= origin=4 native=- doc-type=list<U> value=- self-out=- throws=
+    template U of T super - = - variance=0
+    param $item [] native=- doc-type=U out=- default=- doc=
+class App\Tags\Child [] doc= parent="" interfaces=[] traits=[] backing=-
+function App\Tags\apply public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  param $callback [] native=callable doc-type=- out=- default=- doc=pure-unless-callable-is-impure
+  param $matches [byref,optional] native=array|null doc-type=- out=- default=null doc=pure-unless-parameter-passed

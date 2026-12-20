@@ -48,6 +48,7 @@ type CallableSpec struct {
 	Form      CallableForm
 	Pure      bool
 	Signature bool
+	Templates []Type
 	Params    []Type
 	Return    Type
 }
@@ -254,14 +255,20 @@ func (a *Arena) Param(p ParamSpec) Type {
 }
 
 func (a *Arena) Callable(c CallableSpec) Type {
-	n := node{kind: KindCallable, aux: uint8(c.Form), a: uint32(a.own(c.Return))}
+	n := node{kind: KindCallable, aux: uint8(c.Form), a: uint32(a.own(c.Return)), b: uint32(len(c.Templates))}
 	if c.Pure {
 		n.flags |= flagPure
 	}
 	if c.Signature {
 		n.flags |= flagHasSignature
 	}
-	return a.withList(n, c.Params)
+	if len(c.Templates) == 0 {
+		return a.withList(n, c.Params)
+	}
+	mark := len(a.parts)
+	defer a.drop(mark)
+	a.parts = append(append(a.parts, c.Templates...), c.Params...)
+	return a.withList(n, a.parts[mark:])
 }
 
 func (a *Arena) Conditional(c ConditionalSpec) Type {

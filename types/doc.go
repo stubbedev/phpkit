@@ -24,7 +24,8 @@ const (
 	errUnknownKeyword = "unknown type keyword %q"
 	errArguments      = "%s takes %d to %d type arguments, got %d"
 	errNotInClass     = "%s outside a class"
-	errDeclaration    = "template declaration %s is not supported in a type argument"
+	errDeclaration    = "template declaration %s is only allowed as the key of an array or class-string-map"
+	errDependentKey   = "the template %s of %s is bound by %s, which is not %s"
 	errConstKey       = "class constant key %s is not supported in a shape"
 	errLiteral        = "reading the literal %s: %w"
 	errRangeBound     = "int range bound %s is neither an integer, min nor max"
@@ -286,6 +287,9 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 		return r.a.Named(named.Class(), Exact, iterationArgs(r.a, named.Class(), args)...), nil
 	}
 	word := r.word(base.Text())
+	if first := firstElem(t); word == phpdoc.KeywordClassStringMap || first.Kind() == phpdoc.KindTemplate {
+		return r.dependentArray(t, word, first)
+	}
 	switch word {
 	case token.TextInt:
 		return r.intRange(t)
@@ -305,6 +309,84 @@ func (r *docReader) generic(t phpdoc.Type) (Type, error) {
 	}
 	return spec.build(r.a, args), nil
 }
+
+func firstElem(t phpdoc.Type) phpdoc.Type {
+	for e := range t.Elems() {
+		return e
+	}
+	return phpdoc.Type{}
+}
+
+func (r *docReader) dependentArray(t phpdoc.Type, word string, key phpdoc.Type) (Type, error) {
+	size := MaybeEmpty
+	switch word {
+	case token.TextArray, phpdoc.KeywordClassStringMap:
+	case phpdoc.KeywordNonEmptyArray:
+		size = NonEmptySize
+	default:
+		return Type{}, fmt.Errorf(errDeclaration, key)
+	}
+	if t.Len() != maxArguments {
+		return Type{}, fmt.Errorf(errArguments, word, maxArguments, maxArguments, t.Len())
+	}
+	var value phpdoc.Type
+	for e := range t.Elems() {
+		value = e
+	}
+	classes := word == phpdoc.KeywordClassStringMap
+	defer r.scoped(len(r.locals))
+	tpl, err := r.keyDeclaration(key, t, classes)
+	if err != nil {
+		return Type{}, err
+	}
+	out, err := r.read(value)
+	if err != nil {
+		return Type{}, err
+	}
+	if classes {
+		return r.a.Array(r.a.ClassString(AnyClass, tpl), out, size), nil
+	}
+	return r.a.Array(tpl, out, size), nil
+}
+
+func (r *docReader) keyDeclaration(key, owner phpdoc.Type, classes bool) (Type, error) {
+	var bound Type
+	switch {
+	case key.Kind() == phpdoc.KindTemplate:
+		b, err := r.read(key.Bound())
+		if err != nil {
+			return Type{}, err
+		}
+		bound = b
+	case classes && key.Kind() == phpdoc.KindName:
+		bound = r.a.Object()
+	default:
+		return Type{}, fmt.Errorf(errDeclaration, key)
+	}
+	want, fits := phpdoc.KeywordArrayKey, keyBound
+	if classes {
+		want, fits = token.TextObject, objectBound
+	}
+	if !allAtoms(bound, fits) {
+		return Type{}, fmt.Errorf(errDependentKey, key.Text(), owner, bound, want)
+	}
+	return r.local(key.Text(), owner.String(), bound), nil
+}
+
+func allAtoms(t Type, test func(Type) bool) bool {
+	for atom := range t.Atoms() {
+		if !test(atom) {
+			return false
+		}
+	}
+	return true
+}
+
+func keyBound(t Type) bool {
+	return t.is(arrayKeyKinds) || t.Kind() == KindOperator && t.Operator() == KeyOf
+}
+
+func objectBound(t Type) bool { return t.is(objectKinds) }
 
 func (r *docReader) genericClass(t, base phpdoc.Type) (Type, error) {
 	class, err := r.keyword(base)
@@ -371,7 +453,7 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	next := int64(0)
 	for e := range t.Elems() {
 		if e.Kind() == phpdoc.KindShapeRest {
-			if err := r.rest(e, &spec); err != nil {
+			if err := r.rest(e, &spec, t); err != nil {
 				return Type{}, err
 			}
 			continue
@@ -417,7 +499,10 @@ func (r *docReader) shapeKey(key phpdoc.Type, next int64) (Type, error) {
 	return r.a.ArrayKeyLit(text), nil
 }
 
-func (r *docReader) rest(e phpdoc.Type, spec *ShapeSpec) error {
+func (r *docReader) rest(e phpdoc.Type, spec *ShapeSpec, shape phpdoc.Type) error {
+	if key := firstElem(e); key.Kind() == phpdoc.KindTemplate {
+		return r.dependentRest(e, spec, shape, key)
+	}
 	defer r.a.drop(len(r.a.parts))
 	args, err := r.all(e)
 	if err != nil {
@@ -429,6 +514,27 @@ func (r *docReader) rest(e phpdoc.Type, spec *ShapeSpec) error {
 	case maxArguments:
 		spec.RestKey, spec.RestValue = args[0], args[1]
 	}
+	return nil
+}
+
+func (r *docReader) dependentRest(e phpdoc.Type, spec *ShapeSpec, shape, key phpdoc.Type) error {
+	if e.Len() != maxArguments {
+		return fmt.Errorf(errArguments, token.TextEllipsis, maxArguments, maxArguments, e.Len())
+	}
+	defer r.scoped(len(r.locals))
+	tpl, err := r.keyDeclaration(key, shape, false)
+	if err != nil {
+		return err
+	}
+	var value phpdoc.Type
+	for v := range e.Elems() {
+		value = v
+	}
+	out, err := r.read(value)
+	if err != nil {
+		return err
+	}
+	spec.RestKey, spec.RestValue = tpl, out
 	return nil
 }
 
@@ -448,13 +554,16 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 	}
 	spec.Signature = true
 	defer r.scoped(len(r.locals))
-	for decl := range t.Templates() {
-		if err := r.declare(decl, t.String()); err != nil {
-			return Type{}, err
-		}
-	}
 	mark := len(r.a.parts)
 	defer r.a.drop(mark)
+	for decl := range t.Templates() {
+		tpl, err := r.declare(decl, t.String())
+		if err != nil {
+			return Type{}, err
+		}
+		r.a.parts = append(r.a.parts, tpl)
+	}
+	templates := len(r.a.parts)
 	for p := range t.Elems() {
 		param, err := r.param(p)
 		if err != nil {
@@ -462,7 +571,7 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 		}
 		r.a.parts = append(r.a.parts, param)
 	}
-	spec.Params = r.a.parts[mark:]
+	spec.Templates, spec.Params = r.a.parts[mark:templates], r.a.parts[templates:]
 	if ret := t.Return(); !ret.IsNil() {
 		out, err := r.read(ret)
 		if err != nil {
@@ -475,17 +584,22 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 
 func (r *docReader) scoped(mark int) { r.locals = r.locals[:mark] }
 
-func (r *docReader) declare(decl phpdoc.Type, owner string) error {
+func (r *docReader) declare(decl phpdoc.Type, owner string) (Type, error) {
 	var bound Type
 	if b := decl.Bound(); !b.IsNil() {
 		out, err := r.read(b)
 		if err != nil {
-			return err
+			return Type{}, err
 		}
 		bound = out
 	}
-	r.locals = append(r.locals, localTemplate{decl.Text(), r.a.Template(decl.Text(), owner, bound)})
-	return nil
+	return r.local(decl.Text(), owner, bound), nil
+}
+
+func (r *docReader) local(name, owner string, bound Type) Type {
+	tpl := r.a.Template(name, owner, bound)
+	r.locals = append(r.locals, localTemplate{name, tpl})
+	return tpl
 }
 
 func (r *docReader) param(p phpdoc.Type) (Type, error) {
