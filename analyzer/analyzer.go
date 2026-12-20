@@ -472,7 +472,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if !ok {
 		return
 	}
-	own := trait == (codex.Class{}) && k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
+	own := k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
 	if own {
 		f.effects = a.methodEffects(k, f.member, m.Body())
 	}

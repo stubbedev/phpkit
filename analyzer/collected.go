@@ -428,7 +428,11 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 	}
 	declaring := d.look.Declaring()
 	if declaring.Kind() == symbols.Trait {
-		return callableKey{}, false
+		user, ok := a.traitUser(d.class, declaring)
+		if !ok {
+			return callableKey{}, false
+		}
+		declaring = user
 	}
 	key := methodCallable(declaring.Name(), d.member.Name())
 	switch e.Kind() {
@@ -440,6 +444,22 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 	return key, true
 }
 
+func (a *Analyzer) traitUser(k codex.Class, trait codex.ClassLike) (codex.ClassLike, bool) {
+	users := a.cb.TraitUsers(trait.Name(), a.analysed)
+	brings := func(c codex.ClassLike) bool {
+		return slices.ContainsFunc(users, func(u codex.TraitUser) bool { return u.Class == c })
+	}
+	if brings(k.Decl()) {
+		return k.Decl(), true
+	}
+	for ancestor := range k.Ancestors() {
+		if brings(ancestor) {
+			return ancestor, true
+		}
+	}
+	return codex.ClassLike{}, false
+}
+
 func exactTarget(m codex.Member, declaring codex.ClassLike) bool {
 	return m.Visibility() == symbols.Private || m.Flags()&symbols.Final != 0 || final(declaring)
 }
@@ -449,7 +469,7 @@ func final(c codex.ClassLike) bool {
 }
 
 func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
-	if len(targets) == 0 || slices.ContainsFunc(targets, undeclared) || e.ID() != a.flow.statement || a.inTrait() || a.fn.trait != (codex.Class{}) || !a.reportable(UnusedPureResult, e.Span()) {
+	if len(targets) == 0 || slices.ContainsFunc(targets, undeclared) || e.ID() != a.flow.statement || a.inTrait() || !a.reportable(UnusedPureResult, e.Span()) {
 		return
 	}
 	d := targets[len(targets)-1]
@@ -464,7 +484,7 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
 		return
 	}
 	f := a.collectedFile()
-	if slices.ContainsFunc(f.calls, func(c unusedCall) bool { return c.issue.Span == e.Span() }) {
+	if slices.ContainsFunc(f.calls, func(c unusedCall) bool { return c.issue.Span == e.Span() && slices.Equal(c.callees, keys) }) {
 		return
 	}
 	issue := named(UnusedPureResult, e.Span(), d.name)
