@@ -268,10 +268,7 @@ func (a *Analyzer) narrowTo(current, target types.Type) types.Type {
 	if isUnknown(current) {
 		return target
 	}
-	if t := a.check.Intersect(a.arena, current, target); t.Kind() != types.KindNever {
-		return t
-	}
-	return target
+	return a.check.Intersect(a.arena, current, target)
 }
 
 func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {

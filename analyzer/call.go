@@ -929,7 +929,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
-		a.report(named(UnsafeNewStatic, n.Span(), k.Name()))
+		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
 	}
 	object := a.arena.Named(k.Name(), ref.Late)
 	args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
@@ -1741,4 +1741,11 @@ func (a *Analyzer) resolved(template types.Type, c callee, matched []pairing, bi
 
 func spreads(args []argument) bool {
 	return slices.ContainsFunc(args, func(arg argument) bool { return arg.unpack })
+}
+
+func (a *Analyzer) declaringName(k codex.Class) string {
+	if a.fn.trait != (codex.Class{}) {
+		return a.fn.trait.Name()
+	}
+	return k.Name()
 }

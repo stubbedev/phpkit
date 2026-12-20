@@ -356,7 +356,10 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span) {
 	t = a.toCheck(a.expand(t), func(atom types.Type) bool { return a.callability(atom) == types.AlwaysTruthy })
 	var yes, no, maybe int
 	for atom := range t.Atoms() {
-		if atom.Kind() == types.KindNull && a.strict&StrictNulls == 0 || isUnknown(atom) || atom.Kind() == types.KindNever || unboundTemplate(atom) {
+		if isUnknown(atom) || unboundTemplate(atom) {
+			return
+		}
+		if atom.Kind() == types.KindNull && a.strict&StrictNulls == 0 || atom.Kind() == types.KindNever {
 			continue
 		}
 		switch a.callability(atom) {

@@ -105,6 +105,7 @@ const (
 	DiscardedResult
 	UselessVoidCast
 	InvalidNoDiscard
+	TraitUnused
 	numCodes
 )
 
@@ -201,6 +202,7 @@ const (
 	codeDiscardedResult                        = "discarded-result"
 	codeUselessVoidCast                        = "useless-void-cast"
 	codeInvalidNoDiscard                       = "invalid-no-discard"
+	codeTraitUnused                            = "trait-unused"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -292,6 +294,7 @@ const (
 	psalmDiscardedResult                        = "UnusedFunctionCall"
 	psalmUselessVoidCast                        = "UnusedFunctionCall"
 	psalmInvalidNoDiscard                       = "InvalidAttribute"
+	psalmTraitUnused                            = "UnusedClass"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -382,6 +385,7 @@ const (
 	msgDiscardedResult               = "the result of %s is discarded, but it is marked #[\\NoDiscard]"
 	msgUselessVoidCast               = "%s allows discarding its result, so the (void) cast is not needed"
 	msgInvalidNoDiscard              = "#[\\NoDiscard] cannot be used on %s, which returns nothing"
+	msgTraitUnused                   = "trait %s is used by no analysed class, so its methods are not analysed"
 )
 
 type shape uint8
@@ -499,6 +503,7 @@ var codeTable = [MaxCodes]codeInfo{
 	DiscardedResult:                        {codeDiscardedResult, psalmDiscardedResult, 0, shapeName, msgDiscardedResult},
 	UselessVoidCast:                        {codeUselessVoidCast, psalmUselessVoidCast, 0, shapeName, msgUselessVoidCast},
 	InvalidNoDiscard:                       {codeInvalidNoDiscard, psalmInvalidNoDiscard, 0, shapeName, msgInvalidNoDiscard},
+	TraitUnused:                            {codeTraitUnused, psalmTraitUnused, 4, shapeName, msgTraitUnused},
 }
 
 const (

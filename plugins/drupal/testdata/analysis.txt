@@ -74,9 +74,9 @@ web/modules/custom/mymod/src/Usage/fields.php:23:15 non-existent-property proper
 web/modules/custom/mymod/src/Usage/injection.php:10 $greeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
 web/modules/custom/mymod/src/Usage/injection.php:15 $config = \Drupal::service('config.factory') => Drupal\Core\Config\ConfigFactory
 web/modules/custom/mymod/src/Usage/injection.php:24 $traitGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
-web/modules/custom/mymod/src/Usage/injection.php:34 $enumGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
-web/modules/custom/mymod/src/Usage/injection.php:43 $entityGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
-web/modules/custom/mymod/src/Usage/injection.php:49 $functionGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:40 $enumGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:49 $entityGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
+web/modules/custom/mymod/src/Usage/injection.php:55 $functionGreeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
 web/modules/custom/mymod/src/Usage/injection.php:10:16 drupal-dependency-injection \Drupal calls should be avoided in classes, use dependency injection instead
 web/modules/custom/mymod/src/Usage/queries.php:8 $query = $manager->getStorage('node')->getQuery() => Drupal\Core\Entity\Query\QueryInterface<Drupal\node\Entity\Node>
 web/modules/custom/mymod/src/Usage/queries.php:9 $ids = $query->accessCheck(TRUE)->condition('status', 1)->execute() => array<int, string>

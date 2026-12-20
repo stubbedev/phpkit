@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -69,12 +70,14 @@ type Analyzer struct {
 	signatures map[signatureKey][]parameter
 	signed     []parameter
 	patterns   map[string]*pcre.Pattern
+	analysed   func(path string) bool
 }
 
 type function struct {
 	subject   subject
 	member    codex.Member
 	class     codex.Class
+	trait     codex.Class
 	inClass   bool
 	static    bool
 	pure      bool
@@ -100,7 +103,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.Extensions)),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, signatures: map[signatureKey][]parameter{},
-		patterns: map[string]*pcre.Pattern{},
+		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed,
 	}
 	a.visitUnknown = a.collectUnknown
 	return a
@@ -263,11 +266,74 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
 		}
-		if !method.Body().IsNil() {
-			a.method(k, method)
-		}
+	}
+	if k.Decl().Kind() == symbols.Trait {
+		a.traitBodies(k, decl)
+	} else {
+		a.methodBodies(k, codex.Class{}, decl)
 	}
 	a.src.In, a.declaring = outer, outerClass
+}
+
+func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
+	for _, m := range decl.Members.All() {
+		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
+			a.method(k, trait, method)
+		}
+	}
+}
+
+var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, MatchNotExhaustive)
+
+func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl) {
+	mark := len(a.issues)
+	var passes []int
+	for _, u := range a.cb.TraitUsers(trait.Name()) {
+		if a.analysed != nil && !a.analysed(u.Path) {
+			continue
+		}
+		user := a.cb.Declared(u.Class)
+		passes = append(passes, len(a.issues))
+		a.src.In, a.declaring = codex.Enclosing{Self: user.Name(), Parent: user.Decl().Parent()}, user
+		a.methodBodies(user, trait, decl)
+	}
+	a.src.In, a.declaring = codex.Enclosing{Self: trait.Name(), Parent: trait.Decl().Parent()}, trait
+	if len(passes) == 0 {
+		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
+		return
+	}
+	a.issues = append(a.issues[:mark], traitIssues(a.issues[mark:], passes, mark)...)
+}
+
+func traitIssues(issues []Issue, passes []int, mark int) []Issue {
+	var out []Issue
+	for _, issue := range issues {
+		if slices.ContainsFunc(out, func(other Issue) bool {
+			return other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
+		}) {
+			continue
+		}
+		if consensusCodes.has(issue.Code) && !everyPass(issues, passes, mark, issue) {
+			continue
+		}
+		out = append(out, issue)
+	}
+	return out
+}
+
+func everyPass(issues []Issue, passes []int, mark int, issue Issue) bool {
+	for i, start := range passes {
+		end := mark + len(issues)
+		if i+1 < len(passes) {
+			end = passes[i+1]
+		}
+		if !slices.ContainsFunc(issues[start-mark:end-mark], func(other Issue) bool {
+			return other.Span == issue.Span && other.Code == issue.Code
+		}) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) classNamed(name string) (codex.Class, bool) {
@@ -302,15 +368,20 @@ func (a *Analyzer) declarationHooks(k codex.Class, n ast.Node, members ast.Nodes
 	}
 }
 
-func (a *Analyzer) method(k codex.Class, m ast.Method) {
+func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	name := m.Name().Span().Text(a.src.Text)
+	declaring := k
 	look, ok := k.Method(name)
+	if trait != (codex.Class{}) && (!ok || look.Member().Span() != m.Span()) {
+		declaring = trait
+		look, ok = trait.Method(name)
+	}
 	if !ok {
 		return
 	}
 	_, _, flags := symbols.Modifiers(m.Modifiers())
 	f := function{
-		subject: subject{class: k.Name(), name: name}, member: look.Member(), class: k, inClass: true, static: flags&symbols.Static != 0,
+		subject: subject{class: k.Name(), name: name}, member: look.Member(), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
 		returns: look.Type(a.arena), pure: look.Member().Doc()&codex.Pure != 0,
 	}
 	s := a.fresh()
@@ -321,7 +392,7 @@ func (a *Analyzer) method(k codex.Class, m ast.Method) {
 	default:
 		s.set(token.TextThis, a.ownType(k))
 	}
-	for _, p := range a.lookupParams(k, look) {
+	for _, p := range a.lookupParams(declaring, look) {
 		s.set(p.name, a.paramType(p.typ, p.flags))
 	}
 	a.body(f, m.Body(), s)

@@ -22,6 +22,7 @@ type Config struct {
 	Severities [MaxCodes]Severity
 	Strict     Strictness
 	Extensions Extensions
+	Analysed   func(path string) bool
 }
 
 func Configure(level Level) Config {

@@ -95,12 +95,16 @@ operators.php:59:15 invalid-array-offset array key $ratio has the invalid type f
 operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type string|array<string>
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
+paramtags.php:14:7 trait-unused trait App\ParamTags\Formats is used by no analysed class, so its methods are not analysed
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
 purity.php:26:10 undefined-variable variable $list is not defined
 remembered.php:31:16 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
+requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist
+requirements.php:25:16 non-existent-method method App\Requirements\Bad::save() does not exist
+requirements.php:25:33 non-existent-method method App\Requirements\Bad::missing() does not exist
 requirements.php:39:1 missing-required-ancestor interface App\Requirements\Stored requires the implementing class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to implement App\Requirements\HasName, but it does not

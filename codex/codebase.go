@@ -31,6 +31,7 @@ const (
 type classMap = map[string]*class
 
 type source struct {
+	path    string
 	file    *File
 	aliases []string
 }
@@ -48,6 +49,7 @@ type Codebase struct {
 	dirty     classMap
 	misses    int
 	users     map[string][]*class
+	traitUses map[string][]string
 	shadows   map[ClassLike]*class
 	visiting  []string
 	parents   []*class
@@ -57,7 +59,7 @@ type Codebase struct {
 }
 
 func New(index *project.Index, version token.Version) *Codebase {
-	c := &Codebase{index: index, builtins: Builtins(version), version: version, files: map[string]source{}, users: map[string][]*class{}}
+	c := &Codebase{index: index, builtins: Builtins(version), version: version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}}
 	c.checkers.New = func() any { return types.NewChecker(c) }
 	c.read.Store(&classMap{})
 	return c
@@ -69,7 +71,8 @@ func (c *Codebase) Set(path string, f *File) []string {
 	key := hostfs.Key(path)
 	old := c.files[key]
 	c.dropShadows(old.file)
-	now := source{file: f, aliases: c.aliasKeys(path)}
+	c.indexTraitUses(key, old.file, f)
+	now := source{path: path, file: f, aliases: c.aliasKeys(path)}
 	c.files[key] = now
 	return c.retrySupply(c.invalidateAll(old, now))
 }
@@ -101,6 +104,7 @@ func (c *Codebase) Remove(path string) []string {
 	}
 	delete(c.files, key)
 	c.dropShadows(old.file)
+	c.indexTraitUses(key, old.file, nil)
 	return c.retrySupply(c.invalidateAll(old, source{aliases: c.aliasKeys(path)}))
 }
 
@@ -927,4 +931,74 @@ func (l Lookup) ParamClosureThis(dst *types.Arena, i int) types.Type {
 		return l.inClass(dst, docs.Param(i).ClosureThis(), l.r.docsOwner)
 	}
 	return types.Type{}
+}
+
+type TraitUser struct {
+	Path  string
+	Class ClassLike
+}
+
+func (c *Codebase) TraitUsers(trait string) []TraitUser {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var out []TraitUser
+	pending := []string{trait}
+	seen := map[string]bool{traitKey(trait): true}
+	for len(pending) > 0 {
+		name := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		for _, key := range c.traitUses[traitKey(name)] {
+			src := c.files[key]
+			for k := range src.file.Classes() {
+				if !usesTrait(k, name) {
+					continue
+				}
+				if k.Kind() != symbols.Trait {
+					out = append(out, TraitUser{Path: src.path, Class: k})
+					continue
+				}
+				if lower := traitKey(k.Name()); !seen[lower] {
+					seen[lower] = true
+					pending = append(pending, k.Name())
+				}
+			}
+		}
+	}
+	slices.SortFunc(out, func(x, y TraitUser) int {
+		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Class.Span().Start, y.Class.Span().Start))
+	})
+	return out
+}
+
+func traitKey(name string) string { return token.ToLowerASCII(lexer.TrimLeadingSeparator(name)) }
+
+func (c *Codebase) indexTraitUses(key string, old, now *File) {
+	for _, f := range [...]*File{old, now} {
+		if f == nil {
+			continue
+		}
+		for k := range f.Classes() {
+			for used := range k.Traits() {
+				t := traitKey(used)
+				keys := slices.DeleteFunc(c.traitUses[t], func(k string) bool { return k == key })
+				if f == now {
+					keys = append(keys, key)
+				}
+				if len(keys) == 0 {
+					delete(c.traitUses, t)
+					continue
+				}
+				c.traitUses[t] = keys
+			}
+		}
+	}
+}
+
+func usesTrait(k ClassLike, trait string) bool {
+	for used := range k.Traits() {
+		if traitKey(used) == traitKey(trait) {
+			return true
+		}
+	}
+	return false
 }

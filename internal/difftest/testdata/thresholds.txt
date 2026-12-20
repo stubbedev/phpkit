@@ -3,7 +3,7 @@ precision undefined-variable 0.000
 precision possibly-undefined-variable 0.333
 precision non-existent-class 0.980
 precision non-existent-function 0.000
-precision non-existent-method 0.931
+precision non-existent-method 0.967
 precision non-existent-property 0.869
 precision non-existent-class-constant 0.000
 precision non-existent-constant 0.000
@@ -12,7 +12,7 @@ precision too-many-arguments 0.000
 precision invalid-argument 0.980
 precision possibly-invalid-argument 0.927
 precision invalid-return-statement 0.944
-precision possibly-invalid-return-statement 0.942
+precision possibly-invalid-return-statement 0.944
 precision null-method-call 0.000
 precision possibly-null-method-call 0.977
 precision null-property-access 0.000
@@ -22,7 +22,7 @@ precision invalid-property-access 0.000
 precision unused-pragma 0.000
 precision missing-return-statement 0.882
 precision unreachable-code 0.900
-precision redundant-condition 0.928
+precision redundant-condition 0.933
 precision impossible-condition 0.980
 precision match-not-exhaustive 0.000
 precision inaccessible-method 0.000
@@ -63,7 +63,7 @@ precision unknown-param-tag 0.941
 precision invalid-iterator 0.000
 precision possibly-invalid-iterator 0.875
 precision invalid-function-call 0.000
-precision possibly-invalid-function-call 0.857
+precision possibly-invalid-function-call 0.875
 precision invalid-throw 0.000
 precision possibly-invalid-throw 0.000
 precision invalid-unary-operand 0.500
@@ -71,7 +71,7 @@ precision non-nullable-coalesce 0.666
 precision absent-coalesced-offset 0.666
 precision invalid-param-default 0.857
 precision invalid-property-default 0.000
-precision unresolvable-template-type 0.800
+precision unresolvable-template-type 0.888
 precision template-argument-out-of-bound 0.900
 precision invalid-array-offset 0.000
 precision possibly-invalid-array-offset 0.909
@@ -81,7 +81,8 @@ precision unused-pure-result 0.000
 precision discarded-result 0.000
 precision useless-void-cast 0.000
 precision invalid-no-discard 0.000
-precision all 0.968
+precision trait-unused 0.750
+precision all 0.969
 recall variable.undefined 0.500
 recall class.notFound 0.922
 recall interface.notFound 0.000
@@ -94,8 +95,8 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.000
-recall argument.type 0.723
-recall return.type 0.652
+recall argument.type 0.753
+recall return.type 0.665
 recall method.nonObject 0.895
 recall staticMethod.nonObject 0.000
 recall property.nonObject 0.500
@@ -126,7 +127,7 @@ recall notIdentical.alwaysTrue 0.666
 recall notIdentical.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.625
 recall instanceof.alwaysFalse 0.875
-recall function.alreadyNarrowedType 0.307
+recall function.alreadyNarrowedType 0.384
 recall function.impossibleType 0.666
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -169,7 +170,7 @@ recall missingType.iterableValue 0.940
 recall missingType.parameter 0.631
 recall missingType.return 0.000
 recall missingType.property 0.000
-recall new.static 0.943
+recall new.static 0.980
 recall generics.variance 0.942
 recall function.void 0.000
 recall method.void 0.800
@@ -187,7 +188,7 @@ recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.000
 recall foreach.nonIterable 0.875
-recall callable.nonCallable 0.666
+recall callable.nonCallable 0.777
 recall throw.notThrowable 0.000
 recall unaryOp.invalid 0.500
 recall nullCoalesce.variable 0.000
@@ -195,7 +196,7 @@ recall nullCoalesce.offset 0.666
 recall nullCoalesce.expr 0.666
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
-recall argument.templateType 0.222
+recall argument.templateType 0.444
 recall generics.notSubtype 0.818
 recall offsetAccess.invalidOffset 0.909
 recall class.missingExtends 0.000
@@ -215,4 +216,5 @@ recall method.inVoidCast 0.000
 recall staticMethod.inVoidCast 0.000
 recall callable.inVoidCast 0.000
 recall attribute.target 0.000
-recall all 0.873
+recall trait.unused 0.600
+recall all 0.880

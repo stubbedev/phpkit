@@ -134,6 +134,7 @@ const (
 	idStaticMethodInVoidCast      = "staticMethod.inVoidCast"
 	idCallableInVoidCast          = "callable.inVoidCast"
 	idAttributeTarget             = "attribute.target"
+	idTraitUnused                 = "trait.unused"
 	idMethodResultUnused          = "method.resultUnused"
 	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 )
@@ -290,6 +291,7 @@ var phpstanIdentifiers = []identifier{
 	{idStaticMethodInVoidCast, []Code{UselessVoidCast}},
 	{idCallableInVoidCast, []Code{UselessVoidCast}},
 	{idAttributeTarget, []Code{InvalidNoDiscard}},
+	{idTraitUnused, []Code{TraitUnused}},
 }
 
 var identifierCodes = func() map[string]codeSet {

@@ -26,6 +26,12 @@ trait Helper {
 
 }
 
+final class HelperUser {
+
+  use Helper;
+
+}
+
 enum Status {
 
   case On;

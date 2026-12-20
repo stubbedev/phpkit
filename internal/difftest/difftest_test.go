@@ -36,7 +36,7 @@ const (
 func TestSample(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
 	findings := readReport(t, sampleReport)
-	issues := difftest.Analyze(analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)), files)
+	issues := difftest.Analyze(analyzer.New(cb, analysedOnly(t, files)), files)
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
@@ -77,7 +77,7 @@ func TestPHPStan(t *testing.T) {
 		findings[i].Path = relative(t, root, findings[i].Path)
 	}
 	cb, files := codextest.Composer(t, root).Load(t, phpstanPHP, strings.Fields(readFile(t, pathsFile)))
-	issues := difftest.Analyze(analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)), files)
+	issues := difftest.Analyze(analyzer.New(cb, analysedOnly(t, files)), files)
 	for i := range issues {
 		issues[i].Path = relative(t, root, issues[i].Path)
 	}
@@ -98,6 +98,21 @@ func TestPHPStan(t *testing.T) {
 	if err := thresholds.Check(metrics); err != nil {
 		t.Error(err)
 	}
+}
+
+func analysedOnly(t *testing.T, files []codextest.File) analyzer.Config {
+	t.Helper()
+	analysed := make(map[string]bool, len(files))
+	for _, f := range files {
+		abs, err := filepath.Abs(f.Path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		analysed[abs] = true
+	}
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Analysed = func(path string) bool { return analysed[path] }
+	return cfg
 }
 
 func relative(t *testing.T, root, path string) string {

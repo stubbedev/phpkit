@@ -393,8 +393,12 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 	}
 	a.flow.asserted = a.flow.asserted[:assertedMark]
 	a.typeBuf = a.typeBuf[:typeMark]
-	if !seen {
+	if !seen || truth == types.AlwaysTruthy && autoloads[token.ToLowerASCII(call.declared.member.Name())] {
 		return types.MaybeTruthy
 	}
 	return truth
+}
+
+var autoloads = map[string]bool{
+	token.TextClassExists: true, token.TextInterfaceExists: true, token.TextTraitExists: true, token.TextEnumExists: true,
 }

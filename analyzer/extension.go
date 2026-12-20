@@ -415,7 +415,10 @@ func (a *Analyzer) dropCall(c Call) {
 
 func (a *Analyzer) caller() Callee {
 	var c Callee
-	if a.fn.inClass {
+	switch {
+	case a.fn.trait != codex.Class{}:
+		c.Class = a.fn.trait.Name()
+	case a.fn.inClass:
 		c.Class = a.fn.class.Name()
 	}
 	if a.fn.member != (codex.Member{}) {
