@@ -54,3 +54,38 @@ class Changeable
         return new static();
     }
 }
+
+class Unchecked
+{
+    public function __construct(int $size)
+    {
+    }
+
+    public static function wrong(): static
+    {
+        return new static('large');
+    }
+
+    public static function none(): static
+    {
+        return new static();
+    }
+}
+
+/** @phpstan-consistent-constructor */
+class Checked
+{
+    public function __construct(int $size)
+    {
+    }
+
+    public static function wrong(): static
+    {
+        return new static('large');
+    }
+
+    public static function none(): static
+    {
+        return new static();
+    }
+}
