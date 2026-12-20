@@ -1270,6 +1270,25 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 231:17 $sum > 0 ? $sum : 0 => __benevolent<int|float>
 231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<int|float>
 231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<int|float>, $scaled: float, $both: __benevolent<int|float|array>, $remainder: int, $shifted: __benevolent<int|float>
+240:9 self::$mode => stdClass|null
+240:23 $mode => stdClass
+240:9 self::$mode = $mode => stdClass
+240:9 scope $mode: stdClass
+245:13 null => null
+245:22 self::$mode => stdClass|null
+245:13 null !== self::$mode => bool
+246:20 self::$mode => stdClass
+246:13 scope 
+245:35 scope 
+245:9 scope 
+248:19 self::$mode => null
+248:9 $before = self::$mode => null
+248:9 scope 
+249:19 new \stdClass() => stdClass
+249:9 self::set(new \stdClass()) => void
+249:9 scope $before: null
+250:16 self::$mode => stdClass|null
+250:9 scope $before: null
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

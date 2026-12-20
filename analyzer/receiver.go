@@ -70,6 +70,33 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 	}
 }
 
+func (a *Analyzer) staticStateWritten(k codex.Class, m codex.Member, s *scope) {
+	if receiverEffectOf(m) != writesReceiver || !a.withinHierarchyOf(k) {
+		return
+	}
+	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
+	written := func(v variable) bool {
+		owner, _, ok := strings.Cut(v.name, token.TextDoubleColon)
+		if !v.path || !ok {
+			return false
+		}
+		switch strings.ToLower(owner) {
+		case token.TextSelf, token.TextStatic, token.TextParent:
+			return true
+		}
+		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
+	}
+	var keys []string
+	for _, v := range s.vars {
+		if written(v) {
+			keys = append(keys, v.name)
+		}
+	}
+	for _, key := range keys {
+		s.dropPath(key)
+	}
+}
+
 func (a *Analyzer) preservable(property string, escapes bool) bool {
 	look, ok := a.fn.class.Property(property)
 	if !ok || look.Declaring().Name() != a.fn.class.Name() {

@@ -1851,6 +1851,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if onThis {
 		a.calledOnThis(d, ref.Late == types.Static, s)
 	}
+	a.staticStateWritten(k, look.Member(), s)
 	return t
 }
 

@@ -230,3 +230,23 @@ function mixedSums(mixed $value, int $count, float $ratio): void
     $shifted = $sum - 1;
     $positive = $sum > 0 ? $sum : 0;
 }
+
+final class ColorModes
+{
+    private static ?\stdClass $mode = null;
+
+    public static function set(\stdClass $mode): void
+    {
+        self::$mode = $mode;
+    }
+
+    public static function get(): ?\stdClass
+    {
+        if (null !== self::$mode) {
+            return self::$mode;
+        }
+        $before = self::$mode;
+        self::set(new \stdClass());
+        return self::$mode;
+    }
+}
