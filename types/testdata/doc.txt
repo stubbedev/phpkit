@@ -156,7 +156,7 @@ decimal-int-string decimal-int-string
 non-decimal-int-string non-decimal-int-string
 decimal-int-string|non-decimal-int-string string
 decimal-int-string|numeric-string numeric-string
-"literal-string&decimal-int-string" "literal-string&decimal-int-string"
+"literal-string&decimal-int-string" "decimal-int-string&literal-string"
 non-decimal-int-string|'12' "'12'|non-decimal-int-string"
 pure-closure pure-closure
 static-closure static-closure
@@ -168,3 +168,5 @@ static-pure-closure static-pure-closure
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, __recursion|__recursion<2>|int>>>>"
 "array{Foo::BAR: int, Foo::class: string}" "array{Foo::BAR: int, Foo: string}"
 "array{self::BAR?: int}" "array{App\\Model::BAR?: int}"
+"non-empty-lowercase-string" "lowercase-string&non-empty-string"
+"int|(numeric-string&uppercase-string)" "int|(numeric-string&uppercase-string)"

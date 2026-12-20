@@ -108,7 +108,7 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		}
 		return r.joined(t, a.Union)
 	case phpdoc.KindIntersection:
-		return r.joined(t, a.Intersection)
+		return r.joined(t, a.docIntersection)
 	case phpdoc.KindArray:
 		inner, err := r.read(t.Inner())
 		if err != nil {

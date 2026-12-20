@@ -42,7 +42,7 @@ instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot 
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
-oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<literal-string&non-falsy-string|null> given
+oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist

@@ -272,10 +272,24 @@ func appendFloat(b []byte, v float64) []byte {
 	return b
 }
 
+func shownStringPart(part, f StringFlags, v verbosity) bool {
+	return f&part != 0 && (v != valueLevel || part&caseFlags == 0) && !impliedPart(part, f)
+}
+
+func shownStringParts(f StringFlags, v verbosity) int {
+	n := 0
+	for _, part := range stringParts {
+		if shownStringPart(part.flag, f, v) {
+			n++
+		}
+	}
+	return n
+}
+
 func appendStringFlags(b []byte, f StringFlags, v verbosity) []byte {
 	start := len(b)
 	for _, part := range stringParts {
-		if f&part.flag == 0 || v == valueLevel && part.flag&caseFlags != 0 || impliedPart(part.flag, f) {
+		if !shownStringPart(part.flag, f, v) {
 			continue
 		}
 		if len(b) > start {
@@ -386,6 +400,10 @@ func (t Type) appendUnion(b []byte, v verbosity) []byte {
 	for i, m := range members {
 		if i > 0 {
 			b = append(b, phpdoc.TextUnion...)
+		}
+		if m.t.Kind() == KindString && shownStringParts(m.t.StringFlags(), v) > 1 {
+			b = append(append(append(b, token.CharLeftParen), text[m.start:m.end]...), token.CharRightParen)
+			continue
 		}
 		b = append(b, text[m.start:m.end]...)
 	}

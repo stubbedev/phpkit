@@ -285,6 +285,17 @@ func (a *Arena) Intersection(parts ...Type) Type {
 	return a.withList(node{kind: KindIntersection}, parts)
 }
 
+func (a *Arena) docIntersection(parts ...Type) Type {
+	if !slices.ContainsFunc(parts, func(t Type) bool { return !refinableStrings.has(t.Kind()) }) {
+		folded := parts[0]
+		for _, part := range parts[1:] {
+			folded = a.normalizer().Intersect(a, folded, part)
+		}
+		return folded
+	}
+	return a.Intersection(parts...)
+}
+
 func sizeFlag(s Size) flag {
 	switch s {
 	case NonEmptySize:
