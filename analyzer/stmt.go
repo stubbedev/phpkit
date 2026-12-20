@@ -95,6 +95,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.try(ast.Narrow[ast.Try](st), s)
 	case ast.KindReturn:
 		a.returnStmt(ast.Narrow[ast.Return](st), s)
+	case ast.KindGoto:
+		a.goTo(ast.Narrow[ast.Goto](st), s)
 	case ast.KindBreak:
 		a.jump(st.Kind(), ast.Narrow[ast.Break](st).Levels(), s)
 	case ast.KindContinue:

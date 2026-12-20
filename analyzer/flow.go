@@ -205,8 +205,9 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 	live := !s.exited
 	var last ast.Stmt
 	for i, st := range stmts.All() {
-		if st.Kind() == ast.KindLabel {
-			s.exited, live = false, true
+		if l, ok := ast.As[ast.Label](st); ok {
+			a.land(l.Name().Span().Text(a.src.Text), s)
+			live = !s.exited
 		}
 		if !s.exited {
 			a.flow.last = 0
@@ -223,6 +224,26 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 		}
 		a.declaration(st.Node())
 	}
+}
+
+func (a *Analyzer) goTo(g ast.Goto, s *scope) {
+	if !s.exited {
+		a.fn.gotos = append(a.fn.gotos, jumped{label: g.Label().Span().Text(a.src.Text), scope: a.clone(s)})
+	}
+	s.exited = true
+}
+
+func (a *Analyzer) land(label string, s *scope) {
+	pending := a.fn.gotos[:0]
+	for _, j := range a.fn.gotos {
+		if j.label != label {
+			pending = append(pending, j)
+			continue
+		}
+		a.absorb(s, j.scope)
+		a.release(j.scope)
+	}
+	a.fn.gotos = pending
 }
 
 func reachable(st ast.Stmt) bool {

@@ -96,6 +96,12 @@ type function struct {
 	generator generator
 	exits     int
 	exit      *scope
+	gotos     []jumped
+}
+
+type jumped struct {
+	label string
+	scope *scope
 }
 
 type generator uint8
@@ -464,7 +470,7 @@ func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}
+	f.body, f.generator, f.exits, f.declared, f.yields, f.gotos = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, nil
 	a.fn = f
 	a.walkBody(body, s)
 	a.fn = outer

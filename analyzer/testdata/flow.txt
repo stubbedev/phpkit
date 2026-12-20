@@ -14,6 +14,7 @@ app.php:139:1 missing-iterable-value-type Flow\afterBreak has parameter $items w
 app.php:143:9 unreachable-code code after break is unreachable
 app.php:147:9 unreachable-code code after continue is unreachable
 app.php:158:5 unreachable-code code after if is unreachable
+app.php:164:5 unreachable-code code after goto is unreachable
 app.php:180:5 unreachable-code code after if is unreachable
 app.php:185:9 redundant-condition $leaf instanceof Node is always true
 app.php:188:9 impossible-condition $text instanceof Node is always false
