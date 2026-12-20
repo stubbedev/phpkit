@@ -666,7 +666,8 @@ var (
 )
 
 func compareNumbers(x, y Type) int {
-	vx, vy := numberValue(x), numberValue(y)
+	vx, _ := x.NumberValue()
+	vy, _ := y.NumberValue()
 	if nx, ny := math.IsNaN(vx), math.IsNaN(vy); nx || ny {
 		return cmp.Compare(boolOrder(nx), boolOrder(ny))
 	}
@@ -677,13 +678,6 @@ func compareNumbers(x, y Type) int {
 		return c
 	}
 	return cmp.Compare(boolOrder(x.Kind() == KindFloatLit), boolOrder(y.Kind() == KindFloatLit))
-}
-
-func numberValue(t Type) float64 {
-	if t.Kind() == KindIntLit {
-		return float64(t.IntValue())
-	}
-	return t.FloatValue()
 }
 
 func compareRanges(x, y Range) int {

@@ -127,3 +127,14 @@ function arithmetic(float $f, $positive, $bounded, $spanning, $ints, $nonNegativ
     $intByFloat = $ints / 2.0;
     $intMinusFloat = 10 - $bounded;
 }
+
+const FOLDED_MIN = -9223372036854775807 - 1;
+const FOLDED_OVER = 9223372036854775807 + 1;
+const FOLDED_MIXED = 1 + 2.5;
+
+function folded(): void
+{
+    $min = FOLDED_MIN;
+    $over = FOLDED_OVER;
+    $mixed = FOLDED_MIXED;
+}

@@ -197,10 +197,39 @@ func (s *scanner) unary(u ast.Unary) types.Type {
 }
 
 func (s *scanner) binary(b ast.Binary) types.Type {
-	if b.Op() != token.Dot {
-		return types.Type{}
+	switch b.Op() {
+	case token.Dot:
+		return s.arena.Concat(s.valueType(b.Left()), s.valueType(b.Right()))
+	case token.Plus, token.Minus:
+		return s.sum(b.Op(), s.valueType(b.Left()), s.valueType(b.Right()))
 	}
-	return s.arena.Concat(s.valueType(b.Left()), s.valueType(b.Right()))
+	return types.Type{}
+}
+
+func (s *scanner) sum(op token.Kind, l, r types.Type) types.Type {
+	if l.Kind() == types.KindIntLit && r.Kind() == types.KindIntLit {
+		if total, ok := intSum(op, l.IntValue(), r.IntValue()); ok {
+			return s.arena.IntLit(total)
+		}
+	}
+	x, okX := l.NumberValue()
+	y, okY := r.NumberValue()
+	switch {
+	case !okX || !okY:
+		return types.Type{}
+	case op == token.Minus:
+		return s.arena.FloatLit(x - y)
+	}
+	return s.arena.FloatLit(x + y)
+}
+
+func intSum(op token.Kind, x, y int64) (int64, bool) {
+	if op == token.Minus {
+		difference := x - y
+		return difference, (x >= 0) == (y >= 0) || (difference >= 0) == (x >= 0)
+	}
+	total := x + y
+	return total, (x >= 0) != (y >= 0) || (total >= 0) == (x >= 0)
 }
 
 func (s *scanner) array(arr ast.Array) types.Type {

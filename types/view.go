@@ -65,6 +65,16 @@ func (t Type) bounds() Range {
 
 func (t Type) FloatValue() float64 { n := t.n(); return math.Float64frombits(join(n.a, n.b)) }
 
+func (t Type) NumberValue() (float64, bool) {
+	switch t.Kind() {
+	case KindIntLit:
+		return float64(t.IntValue()), true
+	case KindFloatLit:
+		return t.FloatValue(), true
+	}
+	return 0, false
+}
+
 func (t Type) FloatRange() (FloatRange, bool) {
 	r, ok := t.floatOrdinals()
 	if !ok {

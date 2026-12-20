@@ -1126,38 +1126,39 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 42:16 abs(-3) => 3
 42:5 $literal = abs(-3) => 3
 42:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>
-43:17 abs(PHP_INT_MIN) => float|int<0, max>
-43:5 $smallest = abs(PHP_INT_MIN) => float|int<0, max>
+43:21 PHP_INT_MIN => -9223372036854775808
+43:17 abs(PHP_INT_MIN) => 9.223372036854776E+18
+43:5 $smallest = abs(PHP_INT_MIN) => 9.223372036854776E+18
 43:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3
 44:19 2.5 => 2.5
 44:18 -2.5 => -2.5
 44:14 abs(-2.5) => 2.5
 44:5 $float = abs(-2.5) => 2.5
-44:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>
+44:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18
 45:17 $positive => float<5.0E-324, max>
 45:13 abs($positive) => float<5.0E-324, max>
 45:5 $kept = abs($positive) => float<5.0E-324, max>
-45:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5
+45:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5
 46:20 $spanning => float<-2.5, 1.0>
 46:16 abs($spanning) => float<0.0, 2.5>
 46:5 $spanned = abs($spanning) => float<0.0, 2.5>
-46:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: float<5.0E-324, max>
+46:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>
 47:20 $negative => float<-3.0, -1.0>
 47:16 abs($negative) => float<1.0, 3.0>
 47:5 $flipped = abs($negative) => float<1.0, 3.0>
-47:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>
+47:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>
 48:20 $ints => int<-5, 3>
 48:16 abs($ints) => int<0, 5>
 48:5 $intSpan = abs($ints) => int<0, 5>
-48:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>
+48:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>
 49:20 $belowTwo => int<min, -2>
 49:16 abs($belowTwo) => int<2, max>
 49:5 $intFlip = abs($belowTwo) => int<2, max>
-49:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>
+49:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>
 50:18 $mixed => float|int
 50:14 abs($mixed) => float|int<0, max>
 50:5 $union = abs($mixed) => float|int<0, max>
-50:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: float|int<0, max>, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
+50:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
 62:23 true => true
 62:16 hrtime(true) => __benevolent<float<1.0, max>|int<1, max>>
 62:5 $hrFloat = hrtime(true) => __benevolent<float<1.0, max>|int<1, max>>
@@ -1406,6 +1407,18 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 128:22 10 - $bounded => float<8.0, 9.0>
 128:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
 128:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN, $intByFloat: float<0.5, 5.0>
+131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+137:12 FOLDED_MIN => -9223372036854775808
+137:5 $min = FOLDED_MIN => -9223372036854775808
+137:5 scope 
+138:13 FOLDED_OVER => 9.223372036854776E+18
+138:5 $over = FOLDED_OVER => 9.223372036854776E+18
+138:5 scope $min: -9223372036854775808
+139:14 FOLDED_MIXED => 3.5
+139:5 $mixed = FOLDED_MIXED => 3.5
+139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 23:9 $value => mixed
 23:9 $value instanceof Wrapped => bool
