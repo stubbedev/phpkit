@@ -428,17 +428,13 @@ func kebab(name string) string {
 		switch {
 		case c == snakeSeparator:
 			c = wordSeparator
-		case upper(c):
-			if i > 0 && (lower(name[i-1]) || upper(name[i-1]) && i+1 < len(name) && lower(name[i+1])) {
+		case token.IsUpperASCII(c):
+			if i > 0 && (token.IsLowerASCII(name[i-1]) || token.IsUpperASCII(name[i-1]) && i+1 < len(name) && token.IsLowerASCII(name[i+1])) {
 				b = append(b, wordSeparator)
 			}
-			c += token.CharLowerA - token.CharUpperA
+			c = token.LowerASCII(c)
 		}
 		b = append(b, c)
 	}
 	return string(b)
 }
-
-func upper(c byte) bool { return c >= token.CharUpperA && c <= token.CharUpperZ }
-
-func lower(c byte) bool { return c >= token.CharLowerA && c <= token.CharLowerZ }

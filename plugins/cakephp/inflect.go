@@ -45,7 +45,7 @@ func underscore(camel string) string {
 	b.Grow(len(camel) + len(camel)/4)
 	for i := range len(camel) {
 		c := camel[i]
-		if c >= token.CharUpperA && c <= token.CharUpperZ {
+		if token.IsUpperASCII(c) {
 			if i > 0 {
 				b.WriteByte(token.CharUnderscore)
 			}

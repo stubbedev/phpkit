@@ -1,0 +1,13 @@
+# A byte, its ASCII uppercase and lowercase forms, whether it is an ASCII uppercase letter and whether it is an ASCII lowercase letter.
+a A a false true
+z Z z false true
+A A a true false
+Z Z z true false
+m M m false true
+0 0 0 false false
+_ _ _ false false
+@ @ @ false false
+[ [ [ false false
+"`" "`" "`" false false
+{ { { false false
+"\xe9" "\xe9" "\xe9" false false

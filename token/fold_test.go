@@ -7,10 +7,13 @@ import (
 )
 
 const (
-	foldCases  = "fold.txt"
-	errCompare = "CompareFoldASCII(%q, %q) = %d, want %d"
-	errEqual   = "EqualFoldASCII(%q, %q) = %v, want %v"
-	errLower   = "AppendLowerASCII(%q) = %q, want %q"
+	foldCases   = "fold.txt"
+	errCompare  = "CompareFoldASCII(%q, %q) = %d, want %d"
+	errEqual    = "EqualFoldASCII(%q, %q) = %v, want %v"
+	errLower    = "AppendLowerASCII(%q) = %q, want %q"
+	caseCases   = "ascii_case.txt"
+	errCaseText = "ToUpperASCII(%q) = %q, ToLowerASCII = %q, want %q %q"
+	errCase     = "%q: UpperASCII %q LowerASCII %q IsUpperASCII %v IsLowerASCII %v, want %q %q %v %v"
 )
 
 func TestFoldASCII(t *testing.T) {
@@ -25,6 +28,20 @@ func TestFoldASCII(t *testing.T) {
 		}
 		if got := AppendLowerASCII(prefix, a); string(got[len(prefix):]) != lower || string(got[:len(prefix)]) != foldCases {
 			t.Errorf(errLower, a, got, lower)
+		}
+	}
+}
+
+func TestCaseASCII(t *testing.T) {
+	for _, c := range casefile.Fixed(t, caseCases, 5) {
+		b, upper, lower := c[0][0], c[1][0], c[2][0]
+		isUpper, isLower := casefile.Bool(t, c[3]), casefile.Bool(t, c[4])
+		gotUpper, gotLower, gotIsUpper, gotIsLower := UpperASCII(b), LowerASCII(b), IsUpperASCII(b), IsLowerASCII(b)
+		if ToUpperASCII(c[0]) != c[1] || ToLowerASCII(c[0]) != c[2] {
+			t.Errorf(errCaseText, c[0], ToUpperASCII(c[0]), ToLowerASCII(c[0]), c[1], c[2])
+		}
+		if gotUpper != upper || gotLower != lower || gotIsUpper != isUpper || gotIsLower != isLower {
+			t.Errorf(errCase, b, gotUpper, gotLower, gotIsUpper, gotIsLower, upper, lower, isUpper, isLower)
 		}
 	}
 }

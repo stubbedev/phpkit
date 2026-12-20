@@ -124,9 +124,9 @@ func constantShaped(name string) bool {
 	upper := false
 	for i := range len(last) {
 		switch c := last[i]; {
-		case token.CharUpperA <= c && c <= token.CharUpperZ:
+		case token.IsUpperASCII(c):
 			upper = true
-		case token.CharLowerA <= c && c <= token.CharLowerZ:
+		case token.IsLowerASCII(c):
 			return false
 		}
 	}

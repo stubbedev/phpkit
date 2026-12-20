@@ -734,9 +734,20 @@ func Keyword(label string) (Kind, bool) {
 	return Invalid, false
 }
 
+func IsUpperASCII(c byte) bool { return CharUpperA <= c && c <= CharUpperZ }
+
+func IsLowerASCII(c byte) bool { return CharLowerA <= c && c <= CharLowerZ }
+
 func LowerASCII(c byte) byte {
-	if CharUpperA <= c && c <= CharUpperZ {
+	if IsUpperASCII(c) {
 		return c + CharLowerA - CharUpperA
+	}
+	return c
+}
+
+func UpperASCII(c byte) byte {
+	if IsLowerASCII(c) {
+		return c - (CharLowerA - CharUpperA)
 	}
 	return c
 }
