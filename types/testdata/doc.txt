@@ -70,7 +70,13 @@ int|positive-int int
 "int<0, 5>|int<6, 9>" "int<0, 9>"
 string|non-empty-string string
 non-empty-string|'a' non-empty-string
-non-empty-string|'' non-empty-string|''
+non-empty-string|'' string
+non-falsy-string|'0' non-empty-string
+non-falsy-string|'0'|'' string
+"non-falsy-string|''" "non-falsy-string|''"
+"non-empty-lowercase-string|''" lowercase-string
+"numeric-string|'0'" numeric-string
+"literal-string|non-empty-string" "non-empty-string|literal-string"
 mixed|int mixed
 never|int int
 array-key|int|string array-key

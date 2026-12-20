@@ -112,11 +112,12 @@ func (a *Arena) Benevolent(ts ...Type) Type {
 func (a *Arena) truncate(mark int) { a.scratch = a.scratch[:mark] }
 
 var (
-	openKinds     = kinds(KindMixed, KindIntersection, KindConditional)
-	generalArrays = kinds(KindArray, KindList)
-	opaqueKinds   = unresolved | kinds(KindNever)
-	equalOnly     = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
-	holds         = [numKinds]kindSet{
+	openKinds        = kinds(KindMixed, KindIntersection, KindConditional)
+	generalArrays    = kinds(KindArray, KindList)
+	opaqueKinds      = unresolved | kinds(KindNever)
+	refinableStrings = kinds(KindString, KindStringLit)
+	equalOnly        = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
+	holds            = [numKinds]kindSet{
 		KindBool:        boolKinds,
 		KindInt:         intKinds,
 		KindFloat:       floatKinds,
@@ -148,7 +149,8 @@ var (
 		KindIntLit:      kinds(KindInt),
 		KindFloat:       floatKinds,
 		KindFloatLit:    kinds(KindFloat),
-		KindString:      kinds(KindString),
+		KindString:      kinds(KindString, KindStringLit),
+		KindStringLit:   kinds(KindString),
 		KindMixed:       kinds(KindNull),
 		KindNull:        kinds(KindMixed),
 		KindArray:       arrayKinds,
@@ -286,8 +288,8 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 		return a.IntRange(r), true
 	case floatKinds.has(ky) && floatKinds.has(kx) && (ky == KindFloat || kx == KindFloat):
 		return a.mergeFloats(y, x)
-	case ky == KindString && kx == KindString:
-		return a.mergeDecimal(y.StringFlags(), x.StringFlags())
+	case refinableStrings.has(ky) && refinableStrings.has(kx):
+		return a.mergeStrings(y, x)
 	case ky == KindMixed && !y.Subtracted().IsNil():
 		return a.mixedBeside(y, x)
 	case kx == KindMixed && !x.Subtracted().IsNil():
@@ -394,17 +396,6 @@ func (a *Arena) mergeFloats(y, x Type) (Type, bool) {
 		return Type{}, false
 	}
 	return a.floatOrdinals(r), true
-}
-
-func (a *Arena) mergeDecimal(y, x StringFlags) (Type, bool) {
-	if x&DecimalInt != 0 {
-		y, x = x, y
-	}
-	rest := x &^ NonDecimalInt
-	if x&NonDecimalInt == 0 || y != normalFlags(rest|DecimalInt) {
-		return Type{}, false
-	}
-	return a.String(rest), true
 }
 
 func (a *Arena) mergeNamed(y, x Type) (Type, bool) {

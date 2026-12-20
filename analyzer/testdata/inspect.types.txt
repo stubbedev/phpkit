@@ -1298,8 +1298,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 262:38 $part => string
 262:29 ['text', $part] => list{0: 'text', 1: string}
 262:17 $tokens[] = ['text', $part] => list{0: 'text', 1: string}
-262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string
-261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string
+262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string
+261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string
 263:23 $part => string
 263:33 '' => ''
 263:23 $part === '' => bool
@@ -1311,20 +1311,20 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 264:70 true => true
 264:29 ['variable', $part, $name, $name, false, true] => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
 264:17 $tokens[] = ['variable', $part, $name, $name, false, true] => list{0: 'variable', 1: '', 2: string, 3: string, 4: false, 5: true}
-264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: ''
-263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: ''
+264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: ''
+263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: ''
 266:30 'variable' => 'variable'
 266:42 $part => non-empty-string
 266:49 $name => string
 266:56 $name => string
 266:29 ['variable', $part, $name, $name] => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
 266:17 $tokens[] = ['variable', $part, $name, $name] => list{0: 'variable', 1: non-empty-string, 2: string, 3: string}
-266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: non-empty-string
-265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: non-empty-string
-261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string
-260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string
+266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: non-empty-string
+265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: non-empty-string
+261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string
+260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string
 260:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: array{}
-269:26 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>
+269:26 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>
 269:19 \count($tokens) => int<0, max>
 269:37 1 => 1
 269:19 \count($tokens) - 1 => int<-1, max>
@@ -1334,33 +1334,33 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 269:40 $i >= 0 => bool
 269:51 $i => int<0, max>
 269:49 --$i => int<-1, max>
-270:22 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>
+270:22 $tokens => list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>
 270:30 $i => int<0, max>
-270:22 $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
-270:13 $token = $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
-270:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}?
+270:22 $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
+270:13 $token = $tokens[$i] => list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
+270:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}?
 271:17 'variable' => 'variable'
-271:32 $token => list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
+271:32 $token => list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
 271:39 0 => 0
 271:32 $token[0] => 'text'|'variable'
 271:17 'variable' === $token[0] => bool
-271:47 $token => list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
+271:47 $token => list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
 271:54 5 => 5
 271:47 $token[5] => true
 271:60 false => false
 271:47 $token[5] ?? false => bool
 271:45 !($token[5] ?? false) => bool
 271:17 'variable' === $token[0] && !($token[5] ?? false) => bool
-272:24 $token => list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
+272:24 $token => list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
 272:31 3 => 3
 272:24 $token[3] => string
-272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
-271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
-271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}
-269:55 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}?
-269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?
+272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
+271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
+271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}
+269:55 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: int<0, max>, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}?
+269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?
 275:16 $name => string
-275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: -1, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: non-empty-string|'', 2: string, 3: string, 4?: false, 5?: true}?
+275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}>, $part: string?, $i: -1, $token: list{0: 'text', 1: string}|list{0: 'variable', 1: string, 2: string, 3: string, 4?: false, 5?: true}?
 284:18 $routes => list<array{0: mixed, 1: mixed}>
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
