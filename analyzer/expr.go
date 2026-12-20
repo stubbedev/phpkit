@@ -242,7 +242,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	switch target.Kind() {
 	case ast.KindVariable:
-		s.set(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target)), value)
+		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
+		s.set(name, a.annotated(name, value))
 	case ast.KindArray, ast.KindList:
 		a.destructure(target, value, s)
 	case ast.KindPropertyFetch:

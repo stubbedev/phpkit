@@ -14,20 +14,44 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	if a.rec != nil {
 		a.rec.stmt(st, s)
 	}
-	mark := len(a.declared)
+	mark, outer := len(a.declared), a.declaredFrom
 	a.inlineDoc(st)
+	a.declaredFrom = mark
+	assigned := a.assignedVariable(st)
 	for _, v := range a.declared[mark:] {
-		s.set(v.variable, v.typ)
+		if _, exists := s.get(v.variable); v.variable != assigned && (exists || s.extracted() || a.fn.body.IsNil()) {
+			s.set(v.variable, v.typ)
+		}
 	}
 	evaluated := len(a.flow.evaluated)
 	a.dispatch(st, s)
 	a.flow.evaluated = a.flow.evaluated[:evaluated]
-	for _, v := range a.declared[mark:] {
-		if current, ok := s.get(v.variable); ok && !isUnknown(current.typ) {
-			s.set(v.variable, v.typ)
+	a.declared, a.declaredFrom = a.declared[:mark], outer
+}
+
+func (a *Analyzer) assignedVariable(st ast.Stmt) string {
+	e, ok := ast.As[ast.ExprStmt](st)
+	if !ok {
+		return token.TextNone
+	}
+	as, ok := ast.As[ast.Assign](e.Expr())
+	if !ok {
+		return token.TextNone
+	}
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok {
+		return token.TextNone
+	}
+	return ast.VariableName(a.src.Text, v)
+}
+
+func (a *Analyzer) annotated(name string, t types.Type) types.Type {
+	for _, v := range a.declared[a.declaredFrom:] {
+		if v.variable == name {
+			return v.typ
 		}
 	}
-	a.declared = a.declared[:mark]
+	return t
 }
 
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
@@ -79,7 +103,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		for _, v := range ast.Narrow[ast.Global](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
-				s.set(name, a.global(name))
+				s.set(name, a.annotated(name, a.global(name)))
 			}
 		}
 	case ast.KindStatic:
@@ -87,7 +111,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if !v.Default().IsNil() {
 				a.expr(v.Default(), s)
 			}
-			s.set(ast.VariableName(a.src.Text, v.Var()), a.arena.Mixed(types.MixedAny))
+			name := ast.VariableName(a.src.Text, v.Var())
+			s.set(name, a.annotated(name, a.arena.Mixed(types.MixedAny)))
 		}
 	case ast.KindUnset:
 		for _, v := range ast.Narrow[ast.Unset](st).Vars().All() {

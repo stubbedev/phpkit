@@ -58,6 +58,7 @@ type Analyzer struct {
 	outs          []written
 	learned       []fact
 	declared      []written
+	declaredFrom  int
 	exits         []exit
 	flow          flow
 

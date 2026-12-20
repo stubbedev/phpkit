@@ -362,3 +362,18 @@ function tapped($value, callable $callback)
     $callback($value);
     return $value;
 }
+
+class Interaction
+{
+    public ?string $method = null;
+
+    public static function tryFrom(?Interaction $found): ?self
+    {
+        /** @var self|null $self */
+        if (!$self = $found) {
+            return null;
+        }
+        $self->method = 'interact';
+        return $self;
+    }
+}
