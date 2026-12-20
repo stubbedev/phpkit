@@ -139,6 +139,11 @@ final class Mixing
         return call_user_func($factory);
     }
 
+    public function calledUnknown(mixed $factory): string
+    {
+        return call_user_func($factory);
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');

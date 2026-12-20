@@ -652,6 +652,9 @@ func callUserFunc(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	callable := c.Args[0]
+	if isUnknown(callable) {
+		return c.Arena.ExplicitMixed(), true
+	}
 	c.from.quiet++
 	defer func() { c.from.quiet-- }()
 	return c.from.callValue(callable, c.args[1:], c.at, subject{value: callable}), true
