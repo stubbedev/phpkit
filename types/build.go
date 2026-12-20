@@ -95,6 +95,10 @@ func (a *Arena) mixedWithout(m, subtracted Type) Type {
 	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & flagExplicit, a: uint32(a.own(subtracted))})
 }
 
+func (a *Arena) implicitMixed(m Type) Type {
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), a: m.n().a})
+}
+
 func (a *Arena) keepExplicit(t, source Type) Type {
 	if !source.Explicit() || t.Kind() != KindMixed || t.Explicit() {
 		return t

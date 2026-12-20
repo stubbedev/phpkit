@@ -250,7 +250,7 @@ func (a *Arena) insert(j joining, x Type) {
 			continue
 		}
 		if k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
-			a.scratch[mark+i] = a.absorbArray(a.Type(id), x).id
+			a.scratch[mark+i] = a.absorbed(a.Type(id), x).id
 			return
 		}
 	}
@@ -261,7 +261,7 @@ func (a *Arena) insert(j joining, x Type) {
 			kept = append(kept, id)
 			continue
 		}
-		x = a.absorbArray(x, a.Type(id))
+		x = a.absorbed(x, a.Type(id))
 	}
 	a.scratch = kept
 	if generic {
@@ -282,6 +282,13 @@ func (a *Arena) insert(j joining, x Type) {
 		return
 	}
 	a.scratch = append(a.scratch, x.id)
+}
+
+func (a *Arena) absorbed(container, x Type) Type {
+	if container.Explicit() && x.Kind() == KindMixed && !x.Explicit() {
+		return a.implicitMixed(container)
+	}
+	return a.absorbArray(container, x)
 }
 
 func (a *Arena) absorbArray(container, x Type) Type {
@@ -334,6 +341,9 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 }
 
 func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
+	if m.Explicit() && other.Kind() == KindMixed && !other.Explicit() {
+		m = a.implicitMixed(m)
+	}
 	subtracted := m.Subtracted()
 	mark := len(a.parts)
 	defer a.drop(mark)

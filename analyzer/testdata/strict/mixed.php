@@ -195,4 +195,12 @@ final class Mixing
     {
         return $this->name(...func_get_args());
     }
+
+    public function absorbedSubtracted(mixed $declared, $untyped, bool $first): string
+    {
+        if ($untyped !== 'a') {
+            return $this->name($first ? $declared : $untyped);
+        }
+        return '';
+    }
 }

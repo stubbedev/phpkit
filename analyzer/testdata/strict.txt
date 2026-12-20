@@ -5,6 +5,7 @@ mixed.php:147:5 missing-parameter-type App\Strict\Mixing::widest has parameter $
 mixed.php:169:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
 mixed.php:176:5 missing-iterable-value-type App\Strict\Mixing::arrowInferred has parameter $values with no value type in iterable type array
 mixed.php:182:5 missing-parameter-type App\Strict\Mixing::castExplicit has parameter $untyped with no type
+mixed.php:199:5 missing-parameter-type App\Strict\Mixing::absorbedSubtracted has parameter $untyped with no type
 mixed.php:25:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:32:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, non-empty-mixed given
 mixed.php:44:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, nonnull given
