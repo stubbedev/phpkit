@@ -103,3 +103,25 @@ class Cupboard extends Shelf
 
     public function rows(): Base { return new Users(); }
 }
+
+/**
+ * @template T
+ */
+interface Mappable
+{
+    /**
+     * @template U
+     * @param callable(T): U $callback
+     * @return static<U>
+     */
+    public function map(callable $callback);
+}
+
+/**
+ * @template T
+ * @implements Mappable<T>
+ */
+final class Mapped implements Mappable
+{
+    public function map(callable $callback) { return $this; }
+}

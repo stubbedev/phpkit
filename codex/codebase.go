@@ -884,12 +884,21 @@ func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
 	decl := from.cls.decl
 	args := cut(l.c.args, from.args)
 	trait := decl.Kind() == symbols.Trait
-	return dst.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), decl.Name()) && (trait || atom.Late() != types.Exact) {
+	var into types.Mapping
+	into = func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindNamed || !strings.EqualFold(atom.Class(), decl.Name()) || !trait && atom.Late() == types.Exact {
+			return decl.argOf(args, atom)
+		}
+		if atom.Len() != l.c.decl.NumTemplates() {
 			return dst.Named(l.c.decl.Name(), atom.Late()), true
 		}
-		return decl.argOf(args, atom)
-	})
+		mapped := make([]types.Type, atom.Len())
+		for i := range mapped {
+			mapped[i] = dst.Map(atom.At(i), into)
+		}
+		return dst.Named(l.c.decl.Name(), atom.Late(), mapped...), true
+	}
+	return dst.Map(t, into)
 }
 
 func (l Lookup) Type(dst *types.Arena) types.Type {
