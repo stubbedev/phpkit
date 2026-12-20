@@ -163,7 +163,7 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 }
 
 func assigned(e ast.Expr) ast.Expr {
-	if as, ok := ast.As[ast.Assign](e); ok && as.Op() == token.Equals {
+	if as, ok := ast.As[ast.Assign](e); ok {
 		return as.Target()
 	}
 	return e

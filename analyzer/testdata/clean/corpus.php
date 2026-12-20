@@ -328,3 +328,27 @@ function anchored(mixed $pattern): string
 {
     return '#^(?:' . preg_replace('/\(\?=\)/', '', $pattern) . ')$#';
 }
+
+class Route
+{
+    public function compile(): string
+    {
+        return '';
+    }
+}
+
+class Routes
+{
+    public function get(string $name): ?Route
+    {
+        return null;
+    }
+}
+
+function compiledRoute(Routes $routes, ?Route $route, string $name): string
+{
+    if (null === $route ??= $routes->get($name)) {
+        throw new \InvalidArgumentException($name);
+    }
+    return $route->compile();
+}
