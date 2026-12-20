@@ -1,0 +1,5 @@
+# Name, global config path, global config, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
+"xdg cache dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" HOME /home/u
+"xdg cache dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /xc/composer/deps manifest "" HOME /home/u XDG_CACHE_HOME /xc
+"legacy cache dir" /home/u/.composer/cache/files {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.composer/cache/deps manifest "" HOME /home/u
+"legacy home without cache" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /home/u/.cache/composer/deps manifest "" HOME /home/u

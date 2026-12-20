@@ -1,0 +1,9 @@
+# Name, composer.json, then environment variables and values. Locate and Load fail with ErrSetting.
+cycle `{"config": {"vendor-dir": "{$bin-dir}"}}`
+unset `{"config": {"vendor-dir": "{$nothing}"}}`
+"greedy reference" `{"config": {"root": "r", "vendor-dir": "{$root}/{$root}"}}`
+"not a string setting" `{"config": {"vendor-dir": "{$lock}"}}`
+"no home" `{"config": {"vendor-dir": "{$home}/deps"}}`
+"no home for data dir" `{"config": {"vendor-dir": "{$data-dir}/deps"}}`
+array `{"config": {"list": [], "vendor-dir": "{$list}"}}`
+float `{"config": {"n": 1.5, "vendor-dir": "{$n}"}}`

@@ -4,3 +4,15 @@ config `{"config": {"vendor-dir": "lib/deps/"}}` lib/deps manifest ""
 home `{"config": {"vendor-dir": "~/deps"}}` /home/u/deps manifest "" HOME /home/u
 "unset env var" `{"config": {"vendor-dir": "$UNSET/deps"}}` /deps manifest ""
 "env var" `{"config": {"vendor-dir": "$SHARED/deps"}}` /srv/deps manifest "" SHARED /srv
+"setting reference" `{"config": {"bin-dir": "tools", "vendor-dir": "{$bin-dir}/deps"}}` tools/deps manifest ""
+"custom setting reference" `{"config": {"root": "lib", "vendor-dir": "{$root}/deps"}}` lib/deps manifest ""
+"env setting reference" `{"config": {"vendor-dir": "{$bin-dir}/deps"}}` /opt/bin/deps manifest "" COMPOSER_BIN_DIR /opt/bin
+"data dir reference" `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /c/deps manifest "" COMPOSER_HOME /c
+"cache dir reference" `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /c/cache/deps manifest "" COMPOSER_HOME /c
+"cache files dir reference" `{"config": {"vendor-dir": "{$cache-files-dir}/deps"}}` /k/files/deps manifest "" COMPOSER_CACHE_DIR /k
+"process timeout reference" `{"config": {"process-timeout": " 12.7s", "vendor-dir": "t{$process-timeout}"}}` t12 manifest ""
+"default process timeout reference" `{"config": {"vendor-dir": "t{$process-timeout}"}}` t300 manifest ""
+"boolean setting reference" `{"config": {"flag": true, "vendor-dir": "v{$flag}"}}` v1 manifest ""
+"number setting reference" `{"config": {"n": 7, "vendor-dir": "v{$n}"}}` v7 manifest ""
+"reference trailing separator" `{"config": {"root": "/srv/", "vendor-dir": "{$root}"}}` /srv manifest ""
+"home override reference" `{"config": {"home": "/h/", "vendor-dir": "{$home}/deps"}}` /h/deps manifest "" COMPOSER_HOME /c

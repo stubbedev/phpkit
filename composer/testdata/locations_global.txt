@@ -1,3 +1,6 @@
 # Name, global config path, global config, composer.json, vendor dir, source, first candidate of App\A, then environment variables and values.
 "global env" /c/config.json `{"config": {"vendor-dir": "{$home}/deps"}}` {} /c/deps manifest "" COMPOSER_HOME /c
 "project over global" /c/config.json `{"config": {"vendor-dir": "global"}}` `{"config": {"vendor-dir": "local"}}` local manifest "" COMPOSER_HOME /c
+"global data dir" /c/config.json `{"config": {"data-dir": "/d"}}` `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /d/deps manifest "" COMPOSER_HOME /c
+"global home" /c/config.json `{"config": {"home": "/h"}}` `{"config": {"vendor-dir": "{$home}/deps"}}` /h/deps manifest "" COMPOSER_HOME /c
+"project setting over global" /c/config.json `{"config": {"root": "global"}}` `{"config": {"root": "local", "vendor-dir": "{$root}"}}` local manifest "" COMPOSER_HOME /c

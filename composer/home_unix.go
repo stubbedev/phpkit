@@ -14,6 +14,9 @@ const (
 	xdgComposerDir = "composer"
 	legacyHomeDir  = ".composer"
 	numHomeProbes  = 2
+	xdgDataEnv     = "XDG_DATA_HOME"
+	localDir       = ".local"
+	shareDir       = "share"
 )
 
 func (l *locator) userDir() (string, bool) { return l.env(userHomeEnv) }
@@ -41,4 +44,16 @@ func (l *locator) defaultHome() homeLookup {
 		}
 	}
 	return h
+}
+
+func (l *locator) platformDataDir(home string) string {
+	user, _ := l.userDir()
+	if home == filepath.Join(user, legacyHomeDir) {
+		return home
+	}
+	data, ok := l.env(xdgDataEnv)
+	if !ok {
+		data = filepath.Join(user, localDir, shareDir)
+	}
+	return filepath.Join(data, xdgComposerDir)
 }

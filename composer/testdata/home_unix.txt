@@ -4,3 +4,6 @@
 "global legacy" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} legacy manifest "" HOME /home/u
 "no home" /home/u/.composer/config.json `{"config": {"vendor-dir": "legacy"}}` {} vendor manifest ""
 "home placeholder" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$home}/deps"}}` /home/u/.composer/deps manifest "" HOME /home/u
+"xdg data dir" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.local/share/composer/deps manifest "" HOME /home/u
+"xdg data dir env" /home/u/.config/composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /xd/composer/deps manifest "" HOME /home/u XDG_DATA_HOME /xd
+"legacy data dir" /home/u/.composer/config.json {} `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /home/u/.composer/deps manifest "" HOME /home/u

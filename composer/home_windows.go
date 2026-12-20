@@ -3,10 +3,11 @@ package composer
 import "path/filepath"
 
 const (
-	userProfileEnv = "USERPROFILE"
-	appDataEnv     = "APPDATA"
-	appDataHomeDir = "Composer"
-	numHomeProbes  = 0
+	userProfileEnv  = "USERPROFILE"
+	appDataEnv      = "APPDATA"
+	appDataHomeDir  = "Composer"
+	localAppDataEnv = "LOCALAPPDATA"
+	numHomeProbes   = 0
 )
 
 func (l *locator) userDir() (string, bool) {
@@ -31,4 +32,13 @@ func (l *locator) defaultHome() homeLookup {
 		return homeLookup{}
 	}
 	return homeLookup{dir: filepath.Join(appData, appDataHomeDir), found: true}
+}
+
+func (l *locator) platformDataDir(home string) string { return home }
+
+func (l *locator) platformCacheDir(home string) string {
+	if local, ok := l.env(localAppDataEnv); ok {
+		return filepath.Join(local, appDataHomeDir)
+	}
+	return filepath.Join(home, cacheSubdir)
 }

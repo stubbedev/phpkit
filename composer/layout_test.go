@@ -1,6 +1,7 @@
 package composer_test
 
 import (
+	"errors"
 	"io/fs"
 	"path/filepath"
 	"slices"
@@ -15,11 +16,13 @@ import (
 const (
 	manifestLayoutCases = "layout_manifest.txt"
 	globalLayoutCases   = "layout_global.txt"
+	settingErrorCases   = "setting_errors.txt"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
 	errOpened           = "%s: Load opened %q, inputs %q"
 	errInputsSource     = "%s: source %s with every input present"
+	errSettingFailure   = "%s: %v, want %v"
 )
 
 type layoutCase struct {
@@ -62,7 +65,7 @@ func TestLayoutManifest(t *testing.T) {
 	for _, c := range manifestLayouts(t) {
 		name, manifest, lock := c.fields[0], abs(c.fields[2]), abs(c.fields[3])
 		layout := locate(t, c.fsys, c.env)
-		if layout.Manifest != manifest || layout.Lock() != lock || layout.Dir != filepath.Dir(manifest) {
+		if layout.Manifest != manifest || layout.Lock() != lock || layout.Dir != projectDir {
 			t.Errorf(errManifestLayout, name, layout.Manifest, layout.Lock(), layout.Dir)
 		}
 	}
@@ -127,5 +130,17 @@ func checkInputs(t *testing.T, name string, fsys fstest.MapFS, env map[string]st
 	}
 	if a.Source() != composer.Generated {
 		t.Errorf(errInputsSource, name, a.Source())
+	}
+}
+
+func TestSettingErrors(t *testing.T) {
+	for _, c := range envCases(t, settingErrorCases, 2) {
+		h := host(fstest.MapFS{composer.ManifestFile: file(c.fields[1])}, c.env)
+		if _, err := composer.Locate(h, projectDir); !errors.Is(err, composer.ErrSetting) {
+			t.Errorf(errSettingFailure, c.fields[0], err, composer.ErrSetting)
+		}
+		if _, err := composer.Load(h, projectDir); !errors.Is(err, composer.ErrSetting) {
+			t.Errorf(errSettingFailure, c.fields[0], err, composer.ErrSetting)
+		}
 	}
 }
