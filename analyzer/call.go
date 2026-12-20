@@ -1477,12 +1477,6 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	return t
 }
 
-func (a *Analyzer) forgetState(object ast.Expr, s *scope) {
-	if key, ok := a.stateKey(object); ok {
-		s.forget(key)
-	}
-}
-
 func (a *Analyzer) stateKey(object ast.Expr) (string, bool) {
 	if key, ok := a.pathOf(object); ok {
 		return key, true

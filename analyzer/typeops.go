@@ -338,7 +338,7 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
-	return isUnknown(t) && !(a.strict&StrictMixed != 0 && (t.Explicit() || t.Mixed() == types.MixedFalsy || a.strict&StrictImplicitMixed != 0 && !t.IsNil()))
+	return isUnknown(t) && (a.strict&StrictMixed == 0 || !t.Explicit() && t.Mixed() != types.MixedFalsy && (a.strict&StrictImplicitMixed == 0 || t.IsNil()))
 }
 
 func (a *Analyzer) withinLower(declared, atom types.Type) bool {

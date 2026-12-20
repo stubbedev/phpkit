@@ -112,7 +112,7 @@ func (c *Checker) atomIn(container, x Type) bool {
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
-		return !(c.accepting && freeBound(x.Bound())) && c.contains(container, x.Bound())
+		return (!c.accepting || !freeBound(x.Bound())) && c.contains(container, x.Bound())
 	case KindConditional:
 		return c.contains(container, x.Then()) && c.contains(container, x.Else())
 	case KindIntersection:

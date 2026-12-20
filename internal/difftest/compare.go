@@ -56,8 +56,10 @@ type Result struct {
 }
 
 func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified, confirming []Reference) Result {
-	r := Result{mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{},
-		verified: verified, used: make([]bool, len(verified)), confirmers: make([]confirmer, len(confirming))}
+	r := Result{
+		mapping: mappings[t], precision: map[analyzer.Code]Ratio{}, recall: map[string]Ratio{},
+		verified: verified, used: make([]bool, len(verified)), confirmers: make([]confirmer, len(confirming)),
+	}
 	for i, ref := range confirming {
 		findings, _ := mappings[ref.Tool].byPath(ref.Findings)
 		r.confirmers[i] = confirmer{mappings[ref.Tool], findings}

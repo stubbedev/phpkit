@@ -29,8 +29,10 @@ var paramDocFlagOf = [...]struct {
 	tag  phpdoc.TagKind
 	flag ParamDocFlags
 }{
-	{phpdoc.TagParamImmediatelyInvokedCallable, ImmediatelyInvoked}, {phpdoc.TagParamLaterInvokedCallable, LaterInvoked},
-	{phpdoc.TagPureUnlessCallableIsImpure, PureUnlessCallableIsImpure}, {phpdoc.TagPureUnlessParameterPassed, PureUnlessParameterPassed},
+	{phpdoc.TagParamImmediatelyInvokedCallable, ImmediatelyInvoked},
+	{phpdoc.TagParamLaterInvokedCallable, LaterInvoked},
+	{phpdoc.TagPureUnlessCallableIsImpure, PureUnlessCallableIsImpure},
+	{phpdoc.TagPureUnlessParameterPassed, PureUnlessParameterPassed},
 }
 
 var prefixRank = [...]uint8{phpdoc.NoPrefix: 0, phpdoc.Phan: 1, phpdoc.Psalm: 2, phpdoc.PHPStan: 3}
