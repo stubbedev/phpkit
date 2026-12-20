@@ -274,6 +274,10 @@ templates.php:31:5 unresolvable-template-type App\Templates\Box::unless cannot i
 templates.php:34:5 unused-pure-result calling getAttributes on its own has no effect: it is pure and its result is not used
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map
 templates.php:55:5 template-argument-out-of-bound type float in App\Templates\Map<float, string> is not within the bound array-key of template type TKey of App\Templates\Map
+throwinstance.php:17:14 dead-catch RuntimeException is caught, but the try block never throws it
+throwinstance.php:25:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
+throwinstance.php:41:14 dead-catch InvalidArgumentException is caught, but the try block never throws it
+throwinstance.php:58:18 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwpoints.php:10:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
 throwpoints.php:19:14 dead-catch ArithmeticError is caught, but the try block never throws it
 throwpoints.php:28:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
