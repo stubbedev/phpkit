@@ -798,6 +798,44 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 314:38 $stat === false ? 0 : $stat['mtime'] => int
 314:12 $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']) => int
 314:5 scope $file: SplFileObject, $path: string, $stat: false|array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
+320:28 $headers => list<string>
+320:71 $max => int<0, max>
+320:84 $header => string
+320:77 strlen($header) => int<0, max>
+320:67 max($max, strlen($header)) => int<0, max>
+320:38 static fn ($max, $header) => max($max, strlen($header)) => Closure(int<0, max> $max, string $header): int<0, max>
+320:95 0 => 0
+320:15 array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
+320:5 $widest = array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
+320:5 scope $headers: list<string>
+321:28 $headers => list<string>
+322:17 $carry => 'a'|'x'
+322:9 $seen = $carry => 'a'|'x'
+322:9 scope $carry: 'a'|'x', $header: string
+323:16 'x' => 'x'
+323:9 scope $carry: 'a'|'x', $header: string, $seen: 'a'|'x'
+321:38 static function ($carry, $header) {
+        $seen = $carry;
+        return 'x';
+    } => Closure('a'|'x' $carry, string $header): 'x'
+324:8 'a' => 'a'
+321:15 array_reduce($headers, static function ($carry, $header) {
+        $seen = $carry;
+        return 'x';
+    }, 'a') => 'a'|'x'
+321:5 $labels = array_reduce($headers, static function ($carry, $header) {
+        $seen = $carry;
+        return 'x';
+    }, 'a') => 'a'|'x'
+321:5 scope $headers: list<string>, $widest: int<0, max>
+325:27 $headers => list<string>
+325:68 $carry => string|null
+325:77 $header => string
+325:68 $carry . $header => string
+325:37 static fn ($carry, $header) => $carry . $header => Closure(string|null $carry, string $header): string
+325:14 array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
+325:5 $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
+325:5 scope $headers: list<string>, $widest: int<0, max>, $labels: 'a'|'x'
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

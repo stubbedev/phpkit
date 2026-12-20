@@ -206,16 +206,21 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		if !isLambda(arg.Value()) {
 			continue
 		}
-		if this, scope, ok := a.closureBinding(d, i, args); ok {
-			a.closureThis, a.closureScope = this, scope
-		} else {
-			a.closureThis = a.boundThis(d, i, args[i].name, args)
-		}
-		a.closureParams = a.expectedParams(d, i, args[i].name, args)
+		params := a.expectedParams(d, i, args, s)
+		a.frameLambda(d, i, args)
+		a.closureParams = params
 		a.argument(&args[i], arg, i, s, d)
 		a.closureParams = nil
 	}
 	return args
+}
+
+func (a *Analyzer) frameLambda(d declared, i int, args []argument) {
+	if this, scope, ok := a.closureBinding(d, i, args); ok {
+		a.closureThis, a.closureScope = this, scope
+		return
+	}
+	a.closureThis = a.boundThis(d, i, args[i].name, args)
 }
 
 func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declared) {
@@ -294,7 +299,7 @@ func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) t
 	return a.expand(a.bind(this, binds, c))
 }
 
-func (a *Analyzer) expectedParams(d declared, i int, name string, args []argument) []types.Type {
+func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) []types.Type {
 	if params, ok := a.extendedParams(d, i, args); ok {
 		return params
 	}
@@ -302,7 +307,7 @@ func (a *Analyzer) expectedParams(d declared, i int, name string, args []argumen
 		return nil
 	}
 	c := callee{params: a.declaredParams(d), receiver: d.receiver}
-	j, ok := c.paramIndex(i, name)
+	j, ok := c.paramIndex(i, args[i].name)
 	if !ok {
 		return nil
 	}
@@ -310,24 +315,86 @@ func (a *Analyzer) expectedParams(d declared, i int, name string, args []argumen
 		c.class = d.class
 	}
 	var binds []bound
+	passed := make([]string, 0, len(args))
 	for k, arg := range args {
 		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
 			a.infer(q.typ, arg.typ, &binds)
+			passed = append(passed, q.name)
 		}
 	}
+	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
 	expected, ok := signatureOf(c.params[j].typ)
 	if !ok {
 		return nil
 	}
+	if accumulates(expected) {
+		binds = a.accumulated(lambda{d: d, i: i, args: args, c: c, expected: expected}, binds, s)
+	}
+	return a.boundParams(expected, binds, c)
+}
+
+type lambda struct {
+	d        declared
+	i        int
+	args     []argument
+	c        callee
+	expected types.Type
+}
+
+func accumulates(expected types.Type) bool {
+	for k := range expected.Len() {
+		if sharesTemplate(expected.At(k).ParamType(), expected.Return()) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []types.Type {
 	params := make([]types.Type, expected.Len())
 	for k := range expected.Len() {
-		param := expected.At(k).ParamType()
-		if sharesTemplate(param, expected.Return()) {
-			continue
-		}
-		params[k] = a.expand(a.bind(param, binds, c))
+		params[k] = a.expand(a.bind(expected.At(k).ParamType(), binds, c))
 	}
 	return params
+}
+
+func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
+	value := l.args[l.i].value
+	binds := slices.Clone(seed)
+	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
+	defer func() { a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points] }()
+	for round := range maxPasses {
+		probe := a.clone(s)
+		a.frameLambda(l.d, l.i, l.args)
+		a.closureParams = a.boundParams(l.expected, binds, l.c)
+		a.quiet++
+		closure := a.expr(value, probe)
+		a.quiet--
+		a.closureParams = nil
+		a.release(probe)
+		next := slices.Clone(binds)
+		for atom := range closure.Atoms() {
+			if atom.Kind() == types.KindCallable && atom.HasSignature() {
+				a.infer(l.expected.Return(), atom.Return(), &next)
+			}
+		}
+		if round >= widenAfter {
+			for k := range next {
+				if k < len(binds) {
+					next[k].raw = a.widened(binds[k].raw, next[k].raw)
+				}
+			}
+		}
+		if a.sameBinds(binds, next) {
+			return next
+		}
+		binds = next
+	}
+	return seed
+}
+
+func (a *Analyzer) sameBinds(before, after []bound) bool {
+	return slices.EqualFunc(before, after, func(x, y bound) bool { return types.Equal(x.raw, y.raw) })
 }
 
 func signatureOf(t types.Type) (types.Type, bool) {
@@ -442,11 +509,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			a.infer(p.typ, value, &binds)
 		}
 	}
-	for _, p := range c.params {
-		if !p.def.IsNil() && !slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == p.name }) {
-			a.infer(p.typ, a.expand(p.def), &binds)
-		}
-	}
+	a.inferDefaults(c, func(name string) bool {
+		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
+	}, &binds)
 	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
 	var returns types.Type
 	if !c.returns.IsNil() {
@@ -766,6 +831,14 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 		}
 	case types.KindCallable:
 		a.inferCallable(param, arg, binds)
+	}
+}
+
+func (a *Analyzer) inferDefaults(c callee, passed func(name string) bool, binds *[]bound) {
+	for _, p := range c.params {
+		if !p.def.IsNil() && !passed(p.name) {
+			a.infer(p.typ, a.expand(p.def), binds)
+		}
 	}
 }
 

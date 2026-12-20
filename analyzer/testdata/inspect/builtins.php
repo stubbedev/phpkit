@@ -313,3 +313,14 @@ function statSizes(\SplFileObject $file, string $path): int
     $stat = stat($path);
     return $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']);
 }
+
+/** @param list<string> $headers */
+function reducedWidths(array $headers): void
+{
+    $widest = array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0);
+    $labels = array_reduce($headers, static function ($carry, $header) {
+        $seen = $carry;
+        return 'x';
+    }, 'a');
+    $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header);
+}
