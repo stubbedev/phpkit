@@ -4,3 +4,45 @@
 "@param ) $x" `phpdoc: expected a type, found ")"`
 "@template" "phpdoc: expected a name, found the end of the tag"
 "@return Foo::" "phpdoc: expected a constant name, found the end of the tag"
+"@return ?int|null" `phpdoc: expected whitespace before the description, found "|"`
+"@return int|?string" `phpdoc: expected a type, found "?"`
+"@return Foo<>" `phpdoc: expected a type, found ">"`
+"@return object{a: int, ...}" `phpdoc: expected a name, found "..."`
+"@return object{int}" `phpdoc: expected ":", found "}"`
+"@return list{int, ...<int, string>}" `phpdoc: expected ">", found ","`
+"@return non-empty-array{...<int, string>}" `phpdoc: expected ">", found ","`
+"@return callable(int)" `phpdoc: expected whitespace before the description, found "("`
+"@return Closure(): Closure(): void" `phpdoc: expected whitespace before the description, found "("`
+"@param callable(...mixed): mixed $callback" `phpdoc: expected a variable, found "("`
+"@return list<\\SIG*>" `phpdoc: expected ">", found "*"`
+"@return (FILTER_*)|null" `phpdoc: expected ")", found "*"`
+"@return *" `phpdoc: expected a type, found "*"`
+"@return $x" `phpdoc: expected a type, found "$x"`
+"@return ($x)" `phpdoc: expected "is", found ")"`
+"@return array<T is int ? A : B>" `phpdoc: expected ">", found "is"`
+"@param int" "phpdoc: expected a variable, found the end of the tag"
+"@param int\n * $x" "phpdoc: expected a variable, found the end of the tag"
+"@param Foo $this" `phpdoc: expected a variable, found "$this"`
+"@property int" "phpdoc: expected a variable, found the end of the tag"
+"@param-out int" "phpdoc: expected a variable, found the end of the tag"
+"@param-immediately-invoked-callable" "phpdoc: expected a variable, found the end of the tag"
+"@extends Foo" `phpdoc: expected "<", found the end of the tag`
+"@implements Foo<int>[]" `phpdoc: expected whitespace before the description, found "["`
+"@phpstan-type Foo int with text" `phpdoc: expected the end of the line, found "with"`
+"@phpstan-type Foo<> int" `phpdoc: expected a name, found ">"`
+"@phpstan-import-type A from B extra" `phpdoc: expected the end of the line, found "extra"`
+"@phpstan-import-type A from B<int>" `phpdoc: expected the end of the line, found "<"`
+"@phpstan-assert int" "phpdoc: expected a variable, found the end of the tag"
+"@phpstan-assert int $x->" "phpdoc: expected a property or method name, found the end of the tag"
+"@phpstan-assert int $x->m(" `phpdoc: expected ")", found the end of the tag`
+"@method foo(): int" "phpdoc: expected a method name, found the end of the tag"
+"@method foo(int)" `phpdoc: expected a variable, found ")"`
+"@method foo(int $a,)" `phpdoc: expected a variable, found ")"`
+"@method foo($a = new Foo)" `phpdoc: expected ")", found "Foo"`
+"@method foo($a = $b)" `phpdoc: expected a constant expression, found "$b"`
+"@method static()" `phpdoc: expected a type, found ")"`
+"@method foo<>()" `phpdoc: expected a type, found ">"`
+"@template T of" "phpdoc: expected a type, found the end of the tag"
+"@template T of Foo|" "phpdoc: expected a type, found the end of the tag"
+"@var int|" "phpdoc: expected a type, found the end of the tag"
+"@var int[x y]" `phpdoc: expected whitespace before the description, found "["`

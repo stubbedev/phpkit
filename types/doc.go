@@ -3,6 +3,7 @@ package types
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,7 +24,8 @@ const (
 	errUnknownKeyword = "unknown type keyword %q"
 	errArguments      = "%s takes %d to %d type arguments, got %d"
 	errNotInClass     = "%s outside a class"
-	errVariable       = "variable %s is not a type"
+	errDeclaration    = "template declaration %s is not supported in a type argument"
+	errConstKey       = "class constant key %s is not supported in a shape"
 	errLiteral        = "reading the literal %s: %w"
 	errRangeBound     = "int range bound %s is neither an integer, min nor max"
 	errGenericBase    = "%s takes no type arguments"
@@ -33,7 +35,6 @@ const (
 	errType           = "%s: %w"
 	errEmptyType      = "empty type"
 
-	textThis     = wordThis
 	intBase      = 0
 	intBits      = 64
 	maxArguments = 2
@@ -42,8 +43,14 @@ const (
 var errNoType = errors.New(errEmptyType)
 
 type docReader struct {
-	a     *Arena
-	scope Scope
+	a      *Arena
+	scope  Scope
+	locals []localTemplate
+}
+
+type localTemplate struct {
+	name string
+	typ  Type
 }
 
 func (a *Arena) FromDoc(t phpdoc.Type, scope Scope) (Type, error) {
@@ -78,10 +85,7 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		return r.keyword(t)
 	case phpdoc.KindName:
 		return r.name(t)
-	case phpdoc.KindVariable:
-		if t.Text() != textThis {
-			return Type{}, fmt.Errorf(errVariable, t.Text())
-		}
+	case phpdoc.KindThis:
 		return r.self(t.Text(), This)
 	case phpdoc.KindInt, phpdoc.KindFloat, phpdoc.KindString:
 		return r.literal(t)
@@ -135,6 +139,8 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		return a.Operator(CovariantArg, inner), nil
 	case phpdoc.KindWildcard:
 		return a.Operator(AnyArg), nil
+	case phpdoc.KindTemplate:
+		return Type{}, fmt.Errorf(errDeclaration, t)
 	}
 	return Type{}, fmt.Errorf(errUnknownKeyword, t.Text())
 }
@@ -222,6 +228,11 @@ func (r *docReader) joined(t phpdoc.Type, join func(...Type) Type) (Type, error)
 func (r *docReader) name(t phpdoc.Type) (Type, error) {
 	text := t.Text()
 	if !strings.ContainsRune(text, token.CharBackslash) {
+		for _, local := range slices.Backward(r.locals) {
+			if local.name == text {
+				return local.typ, nil
+			}
+		}
 		if tpl, ok := r.scope.Template(text); ok {
 			return r.a.Import(tpl), nil
 		}
@@ -398,6 +409,8 @@ func (r *docReader) shapeKey(key phpdoc.Type, next int64) (Type, error) {
 			return Type{}, fmt.Errorf(errLiteral, key.Text(), errNoType)
 		}
 		text = v
+	case phpdoc.KindConstFetch:
+		return Type{}, fmt.Errorf(errConstKey, key)
 	default:
 		text = key.Text()
 	}
@@ -434,6 +447,12 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 		return Type{}, fmt.Errorf(errCallableBase, base)
 	}
 	spec.Signature = true
+	defer r.scoped(len(r.locals))
+	for decl := range t.Templates() {
+		if err := r.declare(decl, t.String()); err != nil {
+			return Type{}, err
+		}
+	}
 	mark := len(r.a.parts)
 	defer r.a.drop(mark)
 	for p := range t.Elems() {
@@ -452,6 +471,21 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 		spec.Return = out
 	}
 	return r.a.Callable(spec), nil
+}
+
+func (r *docReader) scoped(mark int) { r.locals = r.locals[:mark] }
+
+func (r *docReader) declare(decl phpdoc.Type, owner string) error {
+	var bound Type
+	if b := decl.Bound(); !b.IsNil() {
+		out, err := r.read(b)
+		if err != nil {
+			return err
+		}
+		bound = out
+	}
+	r.locals = append(r.locals, localTemplate{decl.Text(), r.a.Template(decl.Text(), owner, bound)})
+	return nil
 }
 
 func (r *docReader) param(p phpdoc.Type) (Type, error) {

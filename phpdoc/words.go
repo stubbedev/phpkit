@@ -44,6 +44,14 @@ const (
 	nameRequireImplements     = "require-implements"
 	nameSealed                = "sealed"
 	nameRemoved               = "removed"
+	nameInheritors            = "inheritors"
+
+	nameParamImmediatelyInvokedCallable = "param-immediately-invoked-callable"
+	nameParamLaterInvokedCallable       = "param-later-invoked-callable"
+	namePureUnlessCallableIsImpure      = "pure-unless-callable-is-impure"
+	namePureUnlessParameterPassed       = "pure-unless-parameter-passed"
+	nameAllowPrivateMutation            = "allow-private-mutation"
+	nameReadonlyAllowPrivateMutation    = "readonly-allow-private-mutation"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"
@@ -59,10 +67,17 @@ const (
 	TextNot           = wordNot + string(rune(token.CharSpace))
 	TextThen          = string(rune(token.CharSpace)) + string(rune(token.CharQuestion)) + string(rune(token.CharSpace))
 	TextElse          = string(rune(token.CharSpace)) + string(rune(token.CharColon)) + string(rune(token.CharSpace))
+	textOf            = string(rune(token.CharSpace)) + wordOf + string(rune(token.CharSpace))
+	textSuper         = string(rune(token.CharSpace)) + wordSuper + string(rune(token.CharSpace))
+	textDefault       = string(rune(token.CharSpace)) + string(rune(token.CharEquals)) + string(rune(token.CharSpace))
+	TextThis          = token.TextVariablePrefix + token.TextThis
+	textEndTagStart   = string(rune(token.CharLessThan)) + string(rune(token.CharSlash))
+	textEndTagEnd     = string(rune(token.CharGreaterThan))
 
 	wordIs            = "is"
 	wordNot           = "not"
 	wordOf            = "of"
+	wordSuper         = "super"
 	wordCovariant     = KeywordCovariant
 	wordContravariant = KeywordContravariant
 )
@@ -139,9 +154,7 @@ var keywords = set(
 	KeywordInteger, KeywordDouble, KeywordBoolean, KeywordNeverReturn, KeywordNeverReturns, KeywordNoReturn, KeywordNoreturn, KeywordNonEmptyMixed, KeywordPureCallable, KeywordResource, KeywordClosedResource, KeywordOpenResource, KeywordScalar, KeywordNumeric, KeywordNumber, KeywordArrayKey, KeywordList, KeywordNonEmptyList, KeywordNonEmptyArray, KeywordAssociativeArray, KeywordClassString, KeywordInterfaceString, KeywordTraitString, KeywordEnumString, KeywordCallableString, KeywordNumericString, KeywordNonEmptyString, KeywordNonFalsyString, KeywordTruthyString, KeywordLiteralString, KeywordNonEmptyLiteralString, KeywordLowercaseString, KeywordNonEmptyLowercaseString, KeywordUppercaseString, KeywordNonEmptyUppercaseString, KeywordPositiveInt, KeywordNegativeInt, KeywordNonPositiveInt, KeywordNonNegativeInt, KeywordNonZeroInt, KeywordLiteralInt, KeywordIntMask, KeywordIntMaskOf, KeywordKeyOf, KeywordValueOf, KeywordPropertiesOf, KeywordTemplateType, KeywordNew, KeywordEmpty, KeywordMax, KeywordMin, KeywordCallableObject, KeywordCallableArray, KeywordEmptyScalar, KeywordNonEmptyScalar, KeywordStringAndStringable, KeywordStringNotStringable, KeywordBenevolent,
 )
 
-var shapeKeywords = set(token.TextArray, KeywordList, token.TextObject, KeywordNonEmptyArray, KeywordNonEmptyList)
-
-var callableKeywords = set(token.TextCallable, KeywordPureCallable, KeywordClosure, KeywordQualifiedClosure, KeywordPureClosure)
+var shapeKeywords = set(token.TextArray, KeywordList, KeywordNonEmptyArray, KeywordNonEmptyList)
 
 func set(words ...string) map[string]struct{} {
 	m := make(map[string]struct{}, len(words))

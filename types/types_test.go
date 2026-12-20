@@ -15,6 +15,8 @@ import (
 
 const (
 	docCases        = "doc.txt"
+	lateCases       = "late.txt"
+	callableCases   = "callable_templates.txt"
 	errorCases      = "errors.txt"
 	containsCases   = "contains.txt"
 	hierarchyFile   = "hierarchy.txt"
@@ -50,6 +52,7 @@ const (
 	errSubstituted = "%s with T as %s: got %s, want %s"
 	errIntersect   = "%s and %s: got %s, want %s"
 	errSubtract    = "%s without %s: got %s, want %s"
+	errTemplate    = "%s: first parameter is kind %d %s owned by %q bound by %s, want a template owned by %q bound by %s"
 )
 
 type scope struct{ a *types.Arena }
@@ -87,9 +90,13 @@ func mustConvert(tb testing.TB, a *types.Arena, src string) types.Type {
 	return t
 }
 
+func readableCases(t *testing.T) [][]string {
+	return append(casefile.Fixed(t, docCases, 2), casefile.Fixed(t, lateCases, 2)...)
+}
+
 func TestFromDoc(t *testing.T) {
 	a := types.NewArena()
-	for _, c := range casefile.Fixed(t, docCases, 2) {
+	for _, c := range readableCases(t) {
 		if got := mustConvert(t, a, c[0]).String(); got != c[1] {
 			t.Errorf(errGot, c[0], got, c[1])
 		}
@@ -106,6 +113,21 @@ func TestFromDocErrors(t *testing.T) {
 	}
 }
 
+func TestCallableTemplates(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Fixed(t, callableCases, 4) {
+		src, printed, owner, bound := c[0], c[1], c[2], c[3]
+		got := mustConvert(t, a, src)
+		if got.String() != printed {
+			t.Errorf(errGot, src, got, printed)
+		}
+		first := got.At(0).ParamType()
+		if first.Kind() != types.KindTemplate || first.Owner() != owner || first.Bound().String() != bound {
+			t.Errorf(errTemplate, src, first.Kind(), first, first.Owner(), first.Bound(), owner, bound)
+		}
+	}
+}
+
 func TestPrintedTypesConvertToThemselves(t *testing.T) {
 	a := types.NewArena()
 	for _, c := range casefile.Fixed(t, docCases, 2) {
@@ -118,7 +140,7 @@ func TestPrintedTypesConvertToThemselves(t *testing.T) {
 
 func TestHashConsing(t *testing.T) {
 	a := types.NewArena()
-	for _, c := range casefile.Fixed(t, docCases, 2) {
+	for _, c := range readableCases(t) {
 		first, second := mustConvert(t, a, c[0]), mustConvert(t, a, c[0])
 		if first.ID() != second.ID() {
 			t.Errorf(errBuiltTwice, c[0], first.ID(), second.ID())
@@ -128,7 +150,7 @@ func TestHashConsing(t *testing.T) {
 
 func TestImport(t *testing.T) {
 	from, to := types.NewArena(), types.NewArena()
-	for _, c := range casefile.Fixed(t, docCases, 2) {
+	for _, c := range readableCases(t) {
 		original := mustConvert(t, from, c[0])
 		if copied := to.Import(original); copied.Arena() != to || !types.Equal(original, copied) || copied.String() != c[1] {
 			t.Errorf(errImported, c[0], copied)

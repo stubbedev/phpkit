@@ -32,6 +32,8 @@ const (
 	tokStar
 	tokEllipsis
 	tokBang
+	tokArrow
+	tokDoubleArrow
 	tokOther
 )
 
@@ -69,6 +71,7 @@ var tokTexts = func() (texts [tokOther + 1]string) {
 		texts[p.kind] = string(rune(p.char))
 	}
 	texts[tokDoubleColon], texts[tokEllipsis] = token.TextDoubleColon, token.TextEllipsis
+	texts[tokArrow], texts[tokDoubleArrow] = token.TextObjectOperator, token.TextDoubleArrow
 	return texts
 }()
 
@@ -76,6 +79,7 @@ type tok struct {
 	kind  tokKind
 	span  ast.Span
 	space bool
+	line  bool
 }
 
 func isIdentStart(c byte) bool {
@@ -97,13 +101,13 @@ type scanner struct {
 	end int
 }
 
-func (s *scanner) skipSpace() bool {
+func (s *scanner) skipSpace() (space, line bool) {
 	start, lineStart := s.at, false
 	for s.at < s.end {
 		c := s.src[s.at]
 		switch {
 		case token.IsLineBreak(c):
-			lineStart = true
+			lineStart, line = true, true
 		case isSpace(c):
 		case c == token.CharAsterisk && lineStart:
 			lineStart = false
@@ -114,21 +118,21 @@ func (s *scanner) skipSpace() bool {
 			}
 			s.at += len(rest) - 1
 		default:
-			return s.at > start
+			return s.at > start, line
 		}
 		s.at++
 	}
-	return s.at > start
+	return s.at > start, line
 }
 
 func (s *scanner) next() tok {
-	space := s.skipSpace()
+	space, line := s.skipSpace()
 	start := s.at
 	if s.at >= s.end {
-		return tok{kind: tokEnd, span: s.span(start), space: space}
+		return tok{kind: tokEnd, span: s.span(start), space: space, line: line}
 	}
 	kind := s.scan()
-	return tok{kind: kind, span: s.span(start), space: space}
+	return tok{kind: kind, span: s.span(start), space: space, line: line}
 }
 
 func (s *scanner) span(start int) ast.Span { return ast.Span{Start: uint32(start), End: uint32(s.at)} }
@@ -150,7 +154,7 @@ func (s *scanner) scan() tokKind {
 		s.at++
 		s.ident()
 		return tokVariable
-	case token.IsDigit(c), c == token.CharMinus && token.IsDigit(s.peekByte(1)):
+	case token.IsDigit(c), (c == token.CharMinus || c == token.CharPlus || c == token.CharDot) && token.IsDigit(s.peekByte(1)):
 		return s.number()
 	case c == token.CharSingleQuote || c == token.CharDoubleQuote:
 		s.quoted(c)
@@ -161,6 +165,12 @@ func (s *scanner) scan() tokKind {
 	case c == token.CharColon && s.peekByte(1) == token.CharColon:
 		s.at += len(token.TextDoubleColon)
 		return tokDoubleColon
+	case c == token.CharMinus && s.peekByte(1) == token.CharGreaterThan:
+		s.at += len(token.TextObjectOperator)
+		return tokArrow
+	case c == token.CharEquals && s.peekByte(1) == token.CharGreaterThan:
+		s.at += len(token.TextDoubleArrow)
+		return tokDoubleArrow
 	}
 	s.at++
 	if k := punctuation[c]; k != tokEnd {
@@ -184,7 +194,7 @@ func (s *scanner) ident() {
 }
 
 func (s *scanner) number() tokKind {
-	if s.src[s.at] == token.CharMinus {
+	if c := s.src[s.at]; c == token.CharMinus || c == token.CharPlus {
 		s.at++
 	}
 	kind := tokInt

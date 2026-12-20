@@ -65,10 +65,17 @@ func (s *scanner) parse(doc *phpdoc.Doc, at ast.Span) (*phpdoc.Doc, bool) {
 		return nil, false
 	}
 	doc.Parse(s.src, at)
-	for _, e := range doc.Errors {
-		s.issue(e.Span, e.Message)
-	}
 	return doc, true
+}
+
+func (s *scanner) statementDoc(doc *phpdoc.Doc, at ast.Span) (*phpdoc.Doc, bool) {
+	doc, ok := s.parse(doc, at)
+	if ok {
+		for _, e := range doc.Errors {
+			s.issue(e.Span, e.Message)
+		}
+	}
+	return doc, ok
 }
 
 func docFlags(doc *phpdoc.Doc) DocFlags {

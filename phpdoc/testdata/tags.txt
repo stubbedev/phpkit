@@ -20,7 +20,7 @@
 "@template-implements I<T>" `implements type=I<T>`
 "@phpstan-type Pair = array{int, int}" `type prefix=2 type=array{int, int} ident="Pair"`
 "@psalm-import-type Pair from Other as P" `import-type prefix=1 from=Other ident="Pair" alias="P"`
-"@psalm-assert-if-true !null $this->x" `assert-if-true prefix=1 type=null var="$this->x" flags=8`
+"@psalm-assert-if-true !null $this->x" `assert-if-true prefix=1 type=null var="$this->x" member="x" flags=8`
 "@param-closure-this  $this  $callback" `param-closure-this type=$this var="$callback"`
 "@phpstan-param-closure-this static $macro" `param-closure-this prefix=2 type=static var="$macro"`
 "@phpstan-self-out self<T>" `self-out prefix=2 type=self<T>`
@@ -32,3 +32,41 @@
 "@readonly" `readonly`
 "@phpstan-pure" `pure prefix=2`
 "@phpstan-consistent-constructor" `consistent-constructor prefix=2`
+"@param &...$rest" `param var="$rest" flags=6`
+"@param callable(int): void $cb" `param type=callable(int): void var="$cb"`
+"@var int $this" `var type=int var="$this"`
+"@var int [x]" `var type=int desc="[x]"`
+"@var A|B &$x" `var type=A|B desc="&$x"`
+"@type int" `type ident="int" flags=64`
+"@assert int" `assert type=int flags=64`
+"@psalm-throws Foo|" `throws prefix=1 flags=64`
+"@param-immediately-invoked-callable $cb now" `param-immediately-invoked-callable var="$cb" desc="now"`
+"@phpstan-param-later-invoked-callable $cb" `param-later-invoked-callable prefix=2 var="$cb"`
+"@pure-unless-callable-is-impure $cb" `pure-unless-callable-is-impure var="$cb"`
+"@phpstan-pure-unless-parameter-passed $x" `pure-unless-parameter-passed prefix=2 var="$x"`
+"@phpstan-allow-private-mutation" `allow-private-mutation prefix=2`
+"@phpstan-readonly-allow-private-mutation" `allow-private-mutation prefix=2`
+"@template T of Foo super Bar = Baz the T" `template bound=Foo lower=Bar default=Baz ident="T" desc="the T"`
+"@template-contravariant T" `template ident="T" variance=2`
+"@phpstan-type Pair<T, U of int = 1> = array{T, U}" `type prefix=2 type=array{T, U} templates=<T, U of int = 1> ident="Pair"`
+"@psalm-type Pair = array{int, int}\n * The pair." `type prefix=1 type=array{int, int} ident="Pair" desc="The pair."`
+"@method static Foo create<T of Bar, U>(T $a, ?U ...$b) made" `method type=(T $a, ?U ...$b): Foo templates=<T of Bar, U> ident="create" desc="made" flags=1`
+"@method int foo(int $a = self::A_*, array $b = ['x' => 1, array(2),], $c = -1.5)" `method type=(int $a=, array $b=, $c=): int ident="foo"`
+"@phpstan-assert int $this->count() when counted" `assert prefix=2 type=int var="$this->count()" member="count" desc="when counted" flags=32`
+"@phpstan-assert-if-false =int $x->y" `assert-if-false prefix=2 type=int var="$x->y" member="y" flags=16`
+"@phpstan-param-out non-empty-list<int> $out" `param-out prefix=2 type=non-empty-list<int> var="$out"`
+"@phpstan-this-out static<T>" `self-out prefix=2 type=static<T>`
+"@psalm-inheritors A|B" `sealed prefix=1 type=A|B`
+"@phpstan-sealed A|B" `sealed prefix=2 type=A|B`
+"@phpstan-require-extends Foo" `require-extends prefix=2 type=Foo`
+"@psalm-require-implements Bar" `require-implements prefix=1 type=Bar`
+"@throws \\Foo|\\Bar" `throws type=\Foo|\Bar`
+"@phpstan-impure" `impure prefix=2`
+"@psalm-readonly" `readonly prefix=1`
+"@mixin Foo" `mixin type=Foo`
+"@use Trait<int>" `use type=Trait<int>`
+"@phpstan-import-type Pair from Other" `import-type prefix=2 from=Other ident="Pair"`
+"@method Image crop(float $t = .5)" `method type=(float $t=): Image ident="crop"`
+"@psalm-param int" `param prefix=1 type=int flags=64`
+"@phan-return array<int" `return prefix=3 flags=64`
+"@psalm-assert int" `assert prefix=1 type=int flags=64`

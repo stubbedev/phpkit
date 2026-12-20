@@ -1,0 +1,3 @@
+# A callable declaring templates, how it prints, then the owner and bound of the template its first parameter has.
+"\\Closure<X of Foo>(X $a): X" "Closure(X $a): X" "\\Closure<X of Foo>(X $a): X" Foo
+"callable<X, Y of list<X>>(Y): X" "callable(Y): X" "callable<X, Y of list<X>>(Y): X" list<X>

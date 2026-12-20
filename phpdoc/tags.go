@@ -1,37 +1,74 @@
 package phpdoc
 
-import "github.com/stubbedev/phpkit/token"
+import (
+	"strconv"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 func (p *parser) noGrammar(*Tag) {}
 
 func (p *parser) required() Type { return p.typeOf(p.typ()) }
 
-func (p *parser) typeTag(t *Tag) { t.Type = p.required() }
-
-func (p *parser) variable(t *Tag) {
-	if !p.failed && p.at(tokVariable) {
-		t.Variable = p.advance().span
+func (p *parser) description() {
+	if p.failed {
+		return
+	}
+	switch c := p.cur(); {
+	case c.kind == tokEnd:
+	case c.kind == tokPipe, c.kind == tokAmp && !p.atReference(), !c.space:
+		p.fail(descWhitespace)
 	}
 }
 
-func (p *parser) varTag(t *Tag) {
+func (p *parser) describedType(t *Tag) {
 	t.Type = p.required()
-	p.variable(t)
+	p.description()
+}
+
+func (p *parser) requiredVariable(t *Tag) {
+	if p.failed {
+		return
+	}
+	if !p.atVariable() {
+		p.fail(descVariable)
+		return
+	}
+	t.Variable = p.advance().span
+}
+
+func (p *parser) variableTag(t *Tag) { p.requiredVariable(t) }
+
+func (p *parser) typedVariableTag(t *Tag) {
+	t.Type = p.required()
+	p.requiredVariable(t)
+}
+
+func (p *parser) varTag(t *Tag) {
+	if t.Type = p.required(); p.failed {
+		return
+	}
+	if c := p.cur(); c.kind == tokVariable {
+		t.Variable = p.advance().span
+		return
+	}
+	p.description()
 }
 
 func (p *parser) paramTag(t *Tag) {
-	if !p.at(tokVariable) && !p.at(tokAmp) && !p.at(tokEllipsis) {
+	if !p.atReference() && !p.at(tokEllipsis) && !p.atVariable() {
 		if t.Type = p.required(); p.failed {
 			return
 		}
 	}
-	if p.accept(tokAmp) {
+	if p.atReference() {
+		p.advance()
 		t.Flags |= TagByRef
 	}
 	if p.accept(tokEllipsis) {
 		t.Flags |= TagVariadic
 	}
-	p.variable(t)
+	p.requiredVariable(t)
 }
 
 func (p *parser) ident(t *Tag) bool {
@@ -44,17 +81,33 @@ func (p *parser) ident(t *Tag) bool {
 }
 
 func (p *parser) templateTag(t *Tag) {
-	if !p.ident(t) {
+	id := p.templateDecl()
+	if p.failed {
 		return
 	}
-	if p.word(wordOf) || p.word(token.TextAs) {
-		p.advance()
-		if t.Bound = p.required(); p.failed {
-			return
-		}
+	decl := p.typeOf(id)
+	t.Ident, t.Bound, t.Lower, t.Default = decl.Span(), decl.Bound(), decl.Lower(), decl.Default()
+	p.description()
+}
+
+func (p *parser) extendsTag(t *Tag) {
+	if !p.at(tokIdent) {
+		p.fail(descName)
+		return
 	}
-	if p.accept(tokEquals) {
-		t.Default = p.required()
+	c := p.advance()
+	base := p.leaf(p.nameKind(c), c)
+	if !p.at(tokLess) {
+		p.fail(strconv.Quote(tokTexts[tokLess]))
+		return
+	}
+	t.Type = p.typeOf(p.generic(base))
+	p.description()
+}
+
+func (p *parser) lineEnd() {
+	if !p.failed && !p.at(tokEnd) {
+		p.fail(descEndOfLine)
 	}
 }
 
@@ -62,26 +115,38 @@ func (p *parser) typeAliasTag(t *Tag) {
 	if !p.ident(t) {
 		return
 	}
+	if p.at(tokLess) {
+		if t.Templates = p.typeOf(p.templates(0)); p.failed {
+			return
+		}
+	}
 	p.accept(tokEquals)
 	t.Type = p.required()
+	p.lineEnd()
 }
 
 func (p *parser) importTypeTag(t *Tag) {
 	if !p.ident(t) {
 		return
 	}
-	if !p.word(token.TextFrom) {
+	if !p.acceptWord(token.TextFrom) {
 		p.fail(token.TextFrom)
 		return
 	}
-	p.advance()
-	if t.From = p.required(); p.failed || !p.word(token.TextAs) {
+	if !p.at(tokIdent) {
+		p.fail(descName)
 		return
 	}
-	p.advance()
-	if p.at(tokIdent) {
+	from := p.advance()
+	t.From = p.typeOf(p.leaf(p.nameKind(from), from))
+	if p.acceptWord(token.TextAs) {
+		if !p.at(tokIdent) {
+			p.fail(descName)
+			return
+		}
 		t.Alias = p.advance().span
 	}
+	p.lineEnd()
 }
 
 func (p *parser) assertTag(t *Tag) {
@@ -91,87 +156,107 @@ func (p *parser) assertTag(t *Tag) {
 	if p.accept(tokEquals) {
 		t.Flags |= TagEquality
 	}
-	if t.Type = p.required(); p.failed || !p.at(tokVariable) {
+	if t.Type = p.required(); p.failed {
+		return
+	}
+	if !p.at(tokVariable) {
+		p.fail(descVariable)
 		return
 	}
 	t.Variable = p.advance().span
-	for c := p.cur(); c.kind != tokEnd && !c.space; c = p.cur() {
-		t.Variable.End = p.advance().span.End
+	if !p.accept(tokArrow) {
+		return
 	}
+	if !p.at(tokIdent) {
+		p.fail(descMember)
+		return
+	}
+	t.Member = p.advance().span
+	if p.accept(tokLeftParen) {
+		if !p.expect(tokRightParen) {
+			return
+		}
+		t.Flags |= TagMethodCall
+	}
+	t.Variable.End = p.end()
+}
+
+func (p *parser) plainName(id TypeID) bool {
+	kind := p.d.nodes[id].kind
+	return kind == KindName || kind == KindKeyword
 }
 
 func (p *parser) methodTag(t *Tag) {
-	var static tok
-	if next := p.peekAt(1); p.word(token.TextStatic) && (next.kind != tokLeftParen || next.space) {
-		static = p.advance()
-		t.Flags |= TagStatic
-	}
-	ret := p.typ()
+	first := p.typ()
 	if p.failed {
 		return
 	}
-	switch kind := p.d.nodes[ret].kind; {
+	named := first
+	static := p.plainName(first) && p.d.nodes[first].span.Text(p.d.src) == token.TextStatic
+	if static {
+		if named = p.typ(); p.failed {
+			return
+		}
+	}
+	var ret TypeID
+	switch {
 	case p.at(tokIdent):
-		t.Ident = p.advance().span
-	case kind == KindName || kind == KindKeyword:
-		t.Ident, ret = p.d.nodes[ret].span, 0
-		if t.Flags&TagStatic != 0 {
-			ret = p.leaf(KindKeyword, static)
-			t.Flags &^= TagStatic
+		ret, t.Ident = named, p.advance().span
+		if static {
+			t.Flags |= TagStatic
+		}
+	case p.plainName(named):
+		t.Ident = p.d.nodes[named].span
+		if static {
+			ret = first
 		}
 	default:
 		p.fail(descMethodName)
 		return
 	}
-	if p.attached(tokLess) {
-		p.skipBalanced(tokLess, tokGreater)
+	if p.at(tokLess) {
+		mark, start := len(p.stack), p.advance().span.Start
+		if !p.items(tokGreater, (*parser).templateDecl, 0) {
+			return
+		}
+		t.Templates = p.typeOf(p.withList(node{kind: KindGeneric, span: p.spanFrom(start)}, mark))
 	}
 	if !p.expect(tokLeftParen) {
 		return
 	}
 	mark := len(p.stack)
-	if !p.list(tokRightParen, (*parser).methodParam) {
+	if !p.items(tokRightParen, (*parser).methodParam, allowEmpty) {
 		return
 	}
 	t.Type = p.typeOf(p.withList(node{kind: KindCallable, b: ret, span: p.spanFrom(t.Ident.Start)}, mark))
 }
 
 func (p *parser) methodParam() TypeID {
-	id := p.param()
-	if p.failed || p.d.nodes[id].flags&flagOptional == 0 {
-		return id
-	}
-	depth := 0
-	for c := p.cur(); c.kind != tokEnd; c = p.cur() {
-		switch c.kind {
-		case tokLeftParen, tokLeftBracket, tokLeftBrace:
-			depth++
-		case tokRightParen, tokRightBracket, tokRightBrace:
-			if depth == 0 {
-				return id
-			}
-			depth--
-		case tokComma:
-			if depth == 0 {
-				return id
-			}
-		}
-		p.advance()
-	}
-	return id
-}
-
-func (p *parser) skipBalanced(open, close tokKind) {
-	depth := 0
-	for c := p.cur(); c.kind != tokEnd; c = p.cur() {
-		p.advance()
-		switch c.kind {
-		case open:
-			depth++
-		case close:
-			if depth--; depth == 0 {
-				return
-			}
+	start := p.cur().span.Start
+	n := node{kind: KindParam}
+	if p.at(tokIdent) || p.at(tokLeftParen) || p.at(tokQuestion) {
+		if n.a = p.typ(); p.failed {
+			return 0
 		}
 	}
+	if p.atReference() {
+		p.advance()
+		n.flags |= flagByRef
+	}
+	if p.accept(tokEllipsis) {
+		n.flags |= flagVariadic
+	}
+	if !p.atVariable() {
+		p.fail(descVariable)
+		return 0
+	}
+	n.b = p.leaf(KindVariable, p.advance())
+	if p.accept(tokEquals) {
+		n.flags |= flagOptional
+		if p.constExpr(); p.failed {
+			return 0
+		}
+	}
+	n.span = p.spanFrom(start)
+	return p.add(n)
 }

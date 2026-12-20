@@ -39,6 +39,7 @@ type scanner struct {
 	text     []byte
 	interned intern.Set
 	doc      phpdoc.Doc
+	classDoc phpdoc.Doc
 	paramDoc phpdoc.Doc
 	owner    []byte
 	scope    scope
@@ -183,7 +184,8 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r.interfaces = s.nameList(interfaces)
 	r.backing = s.native(d.Backing)
 	inherits := len(s.f.inherits)
-	if doc, ok := s.parse(&s.doc, d.Doc); ok {
+	doc, hasDoc := s.statementDoc(&s.classDoc, d.Doc)
+	if hasDoc {
 		r.docFlags = docFlags(doc)
 		r.templates = s.templates(doc, templateOwner{class: name}, &s.scope.templates)
 		r.aliases = s.aliases(doc)
@@ -199,7 +201,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	for _, m := range d.Members.All() {
 		s.member(m)
 	}
-	if doc, ok := s.parse(&s.doc, d.Doc); ok {
+	if hasDoc {
 		s.pseudoMembers(doc)
 	}
 	r.members = s.since(first, len(s.f.members))
@@ -214,7 +216,7 @@ func (s *scanner) traitUses(members ast.Nodes[ast.Member]) (list, list) {
 			for _, n := range use.Traits().All() {
 				s.f.names = append(s.f.names, s.intern(names.NameOf(s.names, n, s.src)))
 			}
-			if doc, ok := s.parse(&s.paramDoc, use.Doc()); ok {
+			if doc, ok := s.statementDoc(&s.paramDoc, use.Doc()); ok {
 				s.inherit(doc, useTag)
 			}
 		}
@@ -254,7 +256,7 @@ func (s *scanner) member(m ast.Member) {
 	case ast.KindEnumCase:
 		c := ast.Narrow[ast.EnumCase](m)
 		r := memberRecord{kind: symbols.Case, name: s.intern(c.Name().Span().Text(s.src)), span: c.Span(), nameSpan: c.Name().Span(), value: s.value(c.Value())}
-		if doc, ok := s.parse(&s.doc, c.Doc()); ok {
+		if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 			r.docFlags = docFlags(doc)
 		}
 		s.f.members = append(s.f.members, r)
@@ -346,7 +348,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 		r.flags |= symbols.ByRef
 	}
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
-	doc, hasDoc := s.parse(&s.doc, sig.doc)
+	doc, hasDoc := s.statementDoc(&s.doc, sig.doc)
 	var d signatureRecord
 	if hasDoc {
 		d.templates = s.templates(doc, sig.owner, &s.scope.fnTemplates)
@@ -468,7 +470,7 @@ func (s *scanner) property(p ast.Property) {
 	native := s.native(p.Type())
 	var docType types.ID
 	var docs DocFlags
-	if doc, ok := s.parse(&s.doc, p.Doc()); ok {
+	if doc, ok := s.statementDoc(&s.doc, p.Doc()); ok {
 		docs = docFlags(doc)
 		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
 			docType = s.docType(t.Type)
@@ -488,7 +490,7 @@ func (s *scanner) classConst(c ast.ClassConst) {
 	native := s.native(c.Type())
 	var docType types.ID
 	var docs DocFlags
-	if doc, ok := s.parse(&s.doc, c.Doc()); ok {
+	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 		docs = docFlags(doc)
 		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
 			docType = s.docType(t.Type)
@@ -504,7 +506,7 @@ func (s *scanner) classConst(c ast.ClassConst) {
 
 func (s *scanner) constants(c ast.Const) {
 	var docType types.ID
-	if doc, ok := s.parse(&s.doc, c.Doc()); ok {
+	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
 			docType = s.docType(t.Type)
 		}

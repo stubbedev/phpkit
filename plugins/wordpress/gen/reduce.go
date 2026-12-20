@@ -97,10 +97,8 @@ func (r *reducer) reduceDoc(src string, span ast.Span) string {
 }
 
 func (r *reducer) valid(t *phpdoc.Tag) bool {
-	for _, e := range r.doc.Errors {
-		if e.Start >= t.Span.Start && e.Start <= t.Span.End {
-			return false
-		}
+	if t.Flags&phpdoc.TagInvalid != 0 {
+		return false
 	}
 	r.arena.Reset()
 	for _, typ := range [...]phpdoc.Type{t.Type, t.Bound, t.Default, t.From} {

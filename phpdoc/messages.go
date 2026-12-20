@@ -8,4 +8,9 @@ const (
 	descName          = "a name"
 	descConstant      = "a constant name"
 	descMethodName    = "a method name"
+	descVariable      = "a variable"
+	descMember        = "a property or method name"
+	descWhitespace    = "whitespace before the description"
+	descEndOfLine     = "the end of the line"
+	descConstExpr     = "a constant expression"
 )

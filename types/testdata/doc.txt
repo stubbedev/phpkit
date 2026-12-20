@@ -42,10 +42,7 @@ interface-string interface-string
 Foo::class Foo::class
 Foo::BAR Foo::BAR
 Foo::BAR_* Foo::BAR_*
-FILTER_* FILTER_*
 self App\Model
-static static(App\Model)
-$this $this(App\Model)
 parent App\Base
 T T
 T|null T|null
@@ -99,3 +96,12 @@ list<mixed> list<mixed>
 array|int[] array<mixed>
 "Box<covariant Foo>" "Box<covariant Foo>"
 "Box<contravariant Foo, *>" "Box<contravariant Foo, *>"
+"int-mask<1, 2, 4>" "int-mask<1, 2, 4>"
+"int-mask-of<Foo::FLAG_*>" "int-mask-of<Foo::FLAG_*>"
+"template-type<T, Foo, 'T'>" "template-type<T, Foo, 'T'>"
+new<Foo> new<Foo>
+"list{int, ...<string>}" "list{0: int, ...<string>}"
+object{} object{}
+"Box<*>" "Box<*>"
+Foo::* Foo::*
+"callable(int &): void" "callable(int &): void"

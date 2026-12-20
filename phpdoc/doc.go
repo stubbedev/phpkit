@@ -16,6 +16,8 @@ const (
 	TagVariadic
 	TagNegated
 	TagEquality
+	TagMethodCall
+	TagInvalid
 )
 
 type Tag struct {
@@ -27,9 +29,12 @@ type Tag struct {
 	Flags       TagFlags
 	Type        Type
 	Bound       Type
+	Lower       Type
 	Default     Type
 	From        Type
+	Templates   Type
 	Variable    ast.Span
+	Member      ast.Span
 	Ident       ast.Span
 	Alias       ast.Span
 	Description ast.Span
@@ -179,7 +184,7 @@ func (d *Doc) Names() iter.Seq[Type] {
 func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] {
 	return func(yield func(*Tag) bool) {
 		for i := range d.Tags {
-			if d.Tags[i].Kind == kind && !yield(&d.Tags[i]) {
+			if t := &d.Tags[i]; t.Kind == kind && t.Flags&TagInvalid == 0 && !yield(t) {
 				return
 			}
 		}

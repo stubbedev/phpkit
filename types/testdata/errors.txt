@@ -2,4 +2,7 @@
 "int<a, 5>" "int<a, 5>: int range bound a"
 "list<int, string>" "list<int, string>: list takes 1 to 1 type arguments, got 2"
 int-mask "int-mask: unknown type keyword"
-$x "$x: variable $x is not a type"
+$x `phpdoc: expected a type, found "$x"`
+FILTER_* `phpdoc: expected whitespace before the description, found "*"`
+"array{Foo::BAR: int}" "array{Foo::BAR: int}: class constant key Foo::BAR is not supported"
+"array<K of key-of<T>, T[K]>" "array<K of key-of<T>, T[K]>: template declaration K of key-of<T> is not supported"

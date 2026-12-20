@@ -268,6 +268,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
 	a.declarationHooks(k, n, decl.Members)
+	a.memberHookDocs(decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok {
@@ -527,9 +528,50 @@ func (a *Analyzer) inlineDoc(st ast.Stmt) {
 		return
 	}
 	a.doc.Parse(a.src.Text, at)
+	if ownsDoc(st) {
+		a.docErrors()
+	}
 	a.declared = a.inlineVars(a.declared)
 	for range a.doc.TagsOf(phpdoc.TagThrows) {
 		a.throwsAnything()
+	}
+}
+
+func ownsDoc(st ast.Stmt) bool {
+	switch st.Kind() {
+	case ast.KindConst:
+		return false
+	case ast.KindExprStmt:
+		return ast.Narrow[ast.ExprStmt](st).Expr().Kind() == ast.KindAssign
+	}
+	return true
+}
+
+func (a *Analyzer) docErrors() {
+	for _, e := range a.doc.Errors {
+		a.report(named(InvalidDocblock, e.Span, e.Message))
+	}
+}
+
+func (a *Analyzer) memberHookDocs(members ast.Nodes[ast.Member]) {
+	for _, m := range members.All() {
+		switch m.Kind() {
+		case ast.KindProperty:
+			a.propertyHookDocs(ast.Narrow[ast.Property](m).Hooks())
+		case ast.KindMethod:
+			for _, p := range ast.Narrow[ast.Method](m).Params().All() {
+				a.propertyHookDocs(p.Hooks())
+			}
+		}
+	}
+}
+
+func (a *Analyzer) propertyHookDocs(hooks ast.Nodes[ast.PropertyHook]) {
+	for _, h := range hooks.All() {
+		if at, ok := a.tree.DocBefore(h.Span().Start); ok {
+			a.doc.Parse(a.src.Text, at)
+			a.docErrors()
+		}
 	}
 }
 

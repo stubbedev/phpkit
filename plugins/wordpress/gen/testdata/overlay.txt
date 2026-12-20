@@ -23,4 +23,11 @@ class wpdb {
  */
 public function get_results($query = \null) {}
 }
+class wpdb_child {
+/**
+ * @param int $count
+ * @return list<int>
+ */
+public function rows($count) {}
+}
 }

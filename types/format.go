@@ -11,7 +11,7 @@ import (
 
 const (
 	wordNonNull   = "nonnull"
-	wordThis      = token.TextVariablePrefix + token.TextThis
+	wordThis      = phpdoc.TextThis
 	floatPoint    = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
 	decimal       = 10
 	floatFormat   = 'f'

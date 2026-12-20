@@ -17,3 +17,14 @@ class WrongParent {}
 
 /** @return self */
 function outside() {}
+
+class Promoted
+{
+    public function __construct(
+        /** @var list<int */
+        public $x,
+    ) {}
+}
+
+/** @psalm-return list<int */
+function psalm() {}

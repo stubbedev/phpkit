@@ -47,6 +47,14 @@ corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
+docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
+docerrors.php:8:25 invalid-docblock phpdoc: expected a type, found the end of the tag
+docerrors.php:14:29 invalid-docblock phpdoc: expected a type, found "$value"
+docerrors.php:31:19 invalid-docblock phpdoc: expected a type, found "$count"
+docerrors.php:33:23 invalid-docblock phpdoc: expected ">", found "$items"
+docerrors.php:37:20 invalid-docblock phpdoc: expected a type, found the end of the tag
+docerrors.php:40:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+docerrors.php:43:19 invalid-docblock phpdoc: expected a type, found "$count"
 exceptions.php:46:14 dead-catch RuntimeException is caught, but the try block never throws it
 exceptions.php:56:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:65:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it

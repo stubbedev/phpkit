@@ -71,6 +71,7 @@ var (
 	callableKinds    = kinds(KindCallable)
 	constFetchKinds  = kinds(KindConstFetch)
 	conditionalKinds = kinds(KindConditional)
+	templateKinds    = kinds(KindTemplate)
 )
 
 func (t Type) pick(s kindSet, id TypeID) Type {
@@ -82,7 +83,20 @@ func (t Type) pick(s kindSet, id TypeID) Type {
 
 func (t Type) Inner() Type { return t.pick(innerKinds, t.node().a) }
 
-func (t Type) Base() Type { return t.pick(baseKinds, t.node().a) }
+func (t Type) Base() Type {
+	base := t.pick(baseKinds, t.node().a)
+	if t.Kind() == KindCallable && base.Kind() == KindGeneric {
+		return base.Base()
+	}
+	return base
+}
+
+func (t Type) Templates() iter.Seq[Type] {
+	if head := t.pick(callableKinds, t.node().a); head.Kind() == KindGeneric {
+		return head.Elems()
+	}
+	return func(func(Type) bool) {}
+}
 
 func (t Type) Key() Type {
 	if t.Kind() == KindOffset {
@@ -99,18 +113,22 @@ func (t Type) Class() Type { return t.pick(constFetchKinds, t.node().a) }
 
 func (t Type) Name() Type { return t.pick(nameKinds, t.node().b) }
 
-func (t Type) part(i int) Type {
+func (t Type) part(s kindSet, i int) Type {
 	n := t.node()
-	if !conditionalKinds.has(n.kind) {
+	if !s.has(n.kind) {
 		return Type{d: t.d}
 	}
 	return Type{t.d, t.d.lists[n.list+uint32(i)]}
 }
 
-func (t Type) Subject() Type { return t.part(conditionSubject) }
-func (t Type) Target() Type  { return t.part(conditionTarget) }
-func (t Type) Then() Type    { return t.part(conditionThen) }
-func (t Type) Else() Type    { return t.part(conditionElse) }
+func (t Type) Subject() Type { return t.part(conditionalKinds, conditionSubject) }
+func (t Type) Target() Type  { return t.part(conditionalKinds, conditionTarget) }
+func (t Type) Then() Type    { return t.part(conditionalKinds, conditionThen) }
+func (t Type) Else() Type    { return t.part(conditionalKinds, conditionElse) }
+
+func (t Type) Bound() Type   { return t.part(templateKinds, templateBound) }
+func (t Type) Lower() Type   { return t.part(templateKinds, templateLower) }
+func (t Type) Default() Type { return t.part(templateKinds, templateDefault) }
 
 func (t Type) Elems() iter.Seq[Type] {
 	return func(yield func(Type) bool) {
@@ -148,16 +166,29 @@ const (
 	conditionElse
 )
 
+const (
+	templateBound = iota
+	templateLower
+	templateDefault
+	templateParts
+)
+
 func (t Type) String() string {
 	var b strings.Builder
 	t.format(&b)
 	return b.String()
 }
 
-var compound = kinds(KindUnion, KindIntersection, KindConditional)
+var (
+	compound   = kinds(KindUnion, KindIntersection)
+	returnKind = compound | callableKinds
+	postfixed  = returnKind | kinds(KindNullable)
+)
 
-func (t Type) formatOperand(b *strings.Builder) {
-	if compound.has(t.Kind()) && t.Kind() != KindConditional {
+func (t Type) formatOperand(b *strings.Builder) { t.formatWrapped(b, compound) }
+
+func (t Type) formatWrapped(b *strings.Builder, wrap kindSet) {
+	if wrap.has(t.Kind()) {
 		b.WriteByte(token.CharLeftParen)
 		t.format(b)
 		b.WriteByte(token.CharRightParen)
@@ -204,10 +235,10 @@ func (t Type) format(b *strings.Builder) {
 		t.formatList(b)
 		b.WriteByte(token.CharGreaterThan)
 	case KindArray:
-		t.Inner().formatOperand(b)
+		t.Inner().formatWrapped(b, postfixed)
 		b.WriteString(textArraySuffix)
 	case KindOffset:
-		t.Inner().formatOperand(b)
+		t.Inner().formatWrapped(b, postfixed)
 		b.WriteByte(token.CharLeftBracket)
 		t.Key().format(b)
 		b.WriteByte(token.CharRightBracket)
@@ -233,13 +264,13 @@ func (t Type) format(b *strings.Builder) {
 			b.WriteByte(token.CharGreaterThan)
 		}
 	case KindCallable:
-		t.Base().format(b)
+		Type{t.d, t.node().a}.format(b)
 		b.WriteByte(token.CharLeftParen)
 		t.formatList(b)
 		b.WriteByte(token.CharRightParen)
 		if r := t.Return(); !r.IsNil() {
 			b.WriteString(TextTypeSeparator)
-			r.formatOperand(b)
+			r.formatWrapped(b, returnKind)
 		}
 	case KindParam:
 		t.Inner().format(b)
@@ -275,6 +306,17 @@ func (t Type) format(b *strings.Builder) {
 			b.WriteString(token.TextDoubleColon)
 		}
 		t.Name().format(b)
+	case KindTemplate:
+		b.WriteString(t.Text())
+		for _, part := range [...]struct {
+			text string
+			typ  Type
+		}{{textOf, t.Bound()}, {textSuper, t.Lower()}, {textDefault, t.Default()}} {
+			if !part.typ.IsNil() {
+				b.WriteString(part.text)
+				part.typ.format(b)
+			}
+		}
 	case KindVariance:
 		b.WriteString([...]string{Covariant: wordCovariant, Contravariant: wordContravariant}[t.Variance()])
 		b.WriteByte(token.CharSpace)

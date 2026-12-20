@@ -21,6 +21,9 @@ const (
 
 	fieldType        = "type"
 	fieldBound       = "bound"
+	fieldLower       = "lower"
+	fieldTemplates   = "templates"
+	fieldMember      = "member"
 	fieldDefault     = "default"
 	fieldFrom        = "from"
 	fieldVar         = "var"
@@ -47,21 +50,23 @@ const (
 	accessorsParam   = "B"
 	accessorsName    = "$b"
 
-	errReturnType  = "%s: %v"
-	errType        = "%s: %s %s, want %s %s"
-	errTagCount    = "%s: %d tags, errors %v"
-	errTag         = "%s:\n got %s\nwant %s"
-	errSummary     = "summary %q, want %q"
-	errDescription = "description %q, want %q"
-	errTags        = "%d tags, errors %v"
-	errDescribed   = "got %s, want %s"
-	errErrors      = "%s: errors %v, want %s"
-	errAbsentBound = "absent bound: %s %q"
-	errCondition   = "condition %q is %q"
-	errShapeItems  = "shape items %v"
-	errCallable    = "callable %s"
-	errParam       = "param %s"
-	errConditional = "a conditional has no inner type or elements"
+	errReturnType    = "%s: %v"
+	errType          = "%s: %s %s, want %s %s"
+	errTagCount      = "%s: %d tags, errors %v"
+	errTag           = "%s:\n got %s\nwant %s"
+	errSummary       = "summary %q, want %q"
+	errDescription   = "description %q, want %q"
+	errTags          = "%d tags, errors %v"
+	errDescribed     = "got %s, want %s"
+	errErrors        = "%s: errors %v, want %s"
+	errNotInvalid    = "%s: the tag is not marked invalid"
+	errInvalidListed = "%s: TagsOf lists the invalid tag"
+	errAbsentBound   = "absent bound: %s %q"
+	errCondition     = "condition %q is %q"
+	errShapeItems    = "shape items %v"
+	errCallable      = "callable %s"
+	errParam         = "param %s"
+	errConditional   = "a conditional has no inner type or elements"
 )
 
 func parse(src string) *phpdoc.Doc {
@@ -98,7 +103,7 @@ func describe(d *phpdoc.Doc, src string, tag *phpdoc.Tag) string {
 	for _, f := range []struct {
 		name string
 		typ  phpdoc.Type
-	}{{fieldType, tag.Type}, {fieldBound, tag.Bound}, {fieldDefault, tag.Default}, {fieldFrom, tag.From}} {
+	}{{fieldType, tag.Type}, {fieldBound, tag.Bound}, {fieldLower, tag.Lower}, {fieldDefault, tag.Default}, {fieldFrom, tag.From}, {fieldTemplates, tag.Templates}} {
 		if !f.typ.IsNil() {
 			fmt.Fprintf(&b, describeType, f.name, f.typ)
 		}
@@ -106,7 +111,7 @@ func describe(d *phpdoc.Doc, src string, tag *phpdoc.Tag) string {
 	for _, f := range []struct {
 		name string
 		span ast.Span
-	}{{fieldVar, tag.Variable}, {fieldIdent, tag.Ident}, {fieldAlias, tag.Alias}, {fieldDesc, tag.Description}} {
+	}{{fieldVar, tag.Variable}, {fieldMember, tag.Member}, {fieldIdent, tag.Ident}, {fieldAlias, tag.Alias}, {fieldDesc, tag.Description}} {
 		if f.span.End > 0 {
 			fmt.Fprintf(&b, describeSpan, f.name, f.span.Text(src))
 		}
@@ -173,6 +178,12 @@ func TestErrors(t *testing.T) {
 		d := parse(tagStart + tag + commentEnd)
 		if len(d.Errors) != 1 || d.Errors[0].Message != want {
 			t.Errorf(errErrors, tag, d.Errors, want)
+		}
+		if len(d.Tags) != 1 || d.Tags[0].Flags&phpdoc.TagInvalid == 0 {
+			t.Errorf(errNotInvalid, tag)
+		}
+		for range d.TagsOf(d.Tags[0].Kind) {
+			t.Errorf(errInvalidListed, tag)
 		}
 	}
 }

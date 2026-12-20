@@ -57,4 +57,20 @@ namespace {
         {
         }
     }
+    /**
+     * @extends wpdb
+     * @template T
+     */
+    class wpdb_child extends wpdb
+    {
+        /**
+         * @param T
+         * @param int $count
+         * @psalm-return list<int
+         * @return list<int>
+         */
+        public function rows($count)
+        {
+        }
+    }
 }

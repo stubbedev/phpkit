@@ -1,0 +1,5 @@
+# A doc type bound to the class it is read in, then its canonical form, which is not PHPDoc syntax.
+static static(App\Model)
+$this $this(App\Model)
+$this[] array<$this(App\Model)>
+"($this is Foo ? int : string)" "($this(App\\Model) is Foo ? int : string)"

@@ -50,7 +50,7 @@ func TestCorpusDocsReparseAsPrinted(t *testing.T) {
 				if tag.Span.Start < doc.Doc.Start || tag.Span.End > doc.Doc.End {
 					t.Errorf(errTagOutside, path, tag.Span, doc.Doc)
 				}
-				for _, typ := range []phpdoc.Type{tag.Type, tag.Bound, tag.Default, tag.From} {
+				for _, typ := range []phpdoc.Type{tag.Type, tag.Bound, tag.Lower, tag.Default, tag.From} {
 					if typ.IsNil() || tag.Kind == phpdoc.TagMethod {
 						continue
 					}

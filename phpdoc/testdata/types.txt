@@ -16,16 +16,46 @@
 "callable(int, string=): void" "callable(int, string=): void" Callable
 "\\Closure(Foo &$a, int ...$rest): ?Bar" "\\Closure(Foo &$a, int ...$rest): ?Bar" Callable
 "($x is int ? A : B)" "($x is int ? A : B)" Conditional
-"T is not null ? T : U" "(T is not null ? T : U)" Conditional
+"(T is not null ? T : U)" "(T is not null ? T : U)" Conditional
 "Foo::BAR" "Foo::BAR" ConstFetch
 "self::STATUS_*" "self::STATUS_*" ConstFetch
 "'a'|'b'|1|-2|1.5" "'a'|'b'|1|-2|1.5" Union
-"$this" "$this" Variable
+"$this" "$this" This
 "Generator<covariant T, *>" "Generator<covariant T, *>" Generic
 "int<0, max>" "int<0, max>" Generic
-"list<\\SIG*>" "list<\\SIG*>" Generic
-"(FILTER_*)|null" "FILTER_*|null" Union
-"callable(...mixed): mixed" "callable(mixed ...): mixed" Callable
 "array{a: int, // the a\n * b: int}" "array{a: int, b: int}" Shape
 "non-empty-string" "non-empty-string" Keyword
 "key-of<T>" "key-of<T>" Generic
+"Closure<T of Foo>(T $a): T" "Closure<T of Foo>(T $a): T" Callable
+"callable<T, U = int,>(T, U): array<T>" "callable<T, U = int>(T, U): array<T>" Callable
+"Foo(int): void" "Foo(int): void" Callable
+"callable(int &): void" "callable(int &): void" Callable
+"array<K of key-of<T>, T[K]>" "array<K of key-of<T>, T[K]>" Generic
+"array{...<K of key-of<T>, T[K]>}" "array{...<K of key-of<T>, T[K]>}" Shape
+"array{a: int, ...<string>,}" "array{a: int, ...<string>}" Shape
+"array{Foo::BAR: int, Foo::BAZ?: string}" "array{Foo::BAR: int, Foo::BAZ?: string}" Shape
+"array{-1: int, 'a b': string}" "array{-1: int, 'a b': string}" Shape
+"array{}" "array{}" Shape
+"object{}" "object{}" Shape
+"object{'a': int, b?: string,}" "object{'a': int, b?: string}" Shape
+"list{int, ...<string>}" "list{int, ...<string>}" Shape
+"array{a: int}[]" "array{a: int}[]" Array
+"?Foo[]" "?Foo[]" Nullable
+"Foo []" "Foo[]" Array
+"array<int, string,>" "array<int, string>" Generic
+"Foo::*" "Foo::*" ConstFetch
+"Foo::A_*_B" "Foo::A_*_B" ConstFetch
+"($x is int ? A : $x is string ? B : C)" "($x is int ? A : ($x is string ? B : C))" Conditional
+"($this is Foo ? A : B)" "($this is Foo ? A : B)" Conditional
+"(T is not ?int ? A : B)" "(T is not ?int ? A : B)" Conditional
+"$this[]" "$this[]" Array
+"+1" "+1" Int
+"string <b>bold</b>" "string" Keyword
+"int-mask<1, 2, 4>" "int-mask<1, 2, 4>" Generic
+"int-mask-of<Foo::FLAG_*>" "int-mask-of<Foo::FLAG_*>" Generic
+"template-type<T, Foo, 'T'>" "template-type<T, Foo, 'T'>" Generic
+"new<T>" "new<T>" Generic
+"value-of<Suit>" "value-of<Suit>" Generic
+"callable((callable(): int)): (callable(): int)" "callable(callable(): int): (callable(): int)" Callable
+"(callable(): int)[]" "(callable(): int)[]" Array
+"(?int)[]" "(?int)[]" Array
