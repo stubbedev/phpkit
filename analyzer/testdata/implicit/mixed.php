@@ -129,3 +129,33 @@ final class Streams
         return $cache;
     }
 }
+
+final class Invocations
+{
+    /**
+     * @param string|list<string> $text
+     */
+    public function cut($text, int $start): string
+    {
+        $cut = function ($text, $start): string {
+            return mb_substr($text, $start);
+        };
+        if (!is_array($text)) {
+            return $cut($text, $start);
+        }
+        $out = '';
+        foreach ($text as $line) {
+            $out .= $cut($line, 0);
+        }
+
+        return $out;
+    }
+
+    public function returned(): \Closure
+    {
+        $cut = fn ($text) => mb_substr($text, 1);
+        $cut('text');
+
+        return $cut;
+    }
+}

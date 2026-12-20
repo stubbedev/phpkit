@@ -38,13 +38,7 @@ func (a *Analyzer) staticSites(body ast.Block) []staticVar {
 }
 
 func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) []staticVar {
-	rec, outs, overwritten, writes := a.rec, a.outs, a.overwritten, len(a.writes)
-	a.rec, a.outs, a.overwritten = nil, nil, nil
-	a.quiet++
-	defer func() {
-		a.quiet--
-		a.rec, a.outs, a.overwritten, a.writes = rec, outs, overwritten, a.writes[:writes]
-	}()
+	defer a.observing()()
 	f := a.fn
 	for range staticPasses {
 		exit := a.fresh()
@@ -74,6 +68,16 @@ func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) []s
 		}
 	}
 	return nil
+}
+
+func (a *Analyzer) observing() func() {
+	rec, outs, overwritten, writes := a.rec, a.outs, a.overwritten, len(a.writes)
+	a.rec, a.outs, a.overwritten = nil, nil, nil
+	a.quiet++
+	return func() {
+		a.quiet--
+		a.rec, a.outs, a.overwritten, a.writes = rec, outs, overwritten, a.writes[:writes]
+	}
 }
 
 func (a *Analyzer) staticType(name string, declared types.Type) types.Type {
