@@ -77,6 +77,7 @@ precision invalid-array-offset 0.000
 precision possibly-invalid-array-offset 0.888
 precision missing-required-ancestor 0.000
 precision disallowed-subtype 0.000
+precision unused-pure-result 0.000
 precision all 0.964
 recall variable.undefined 0.500
 recall class.notFound 0.910
@@ -199,4 +200,7 @@ recall class.missingImplements 0.000
 recall class.disallowedSubtype 0.000
 recall interface.disallowedSubtype 0.000
 recall enum.disallowedSubtype 0.000
+recall function.resultUnused 0.000
+recall method.resultUnused 0.000
+recall staticMethod.resultUnused 0.000
 recall all 0.867

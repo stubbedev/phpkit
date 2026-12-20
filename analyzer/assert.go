@@ -30,6 +30,7 @@ func (a *Analyzer) noteCall(e ast.Expr, d declared) {
 	if !d.ok {
 		return
 	}
+	a.unusedResult(e, d)
 	a.throwsOf(e.Span(), d.member)
 	h := &a.hooks
 	asserts := d.member.NumAssertions() > 0

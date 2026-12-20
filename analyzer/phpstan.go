@@ -124,6 +124,9 @@ const (
 	idClassDisallowedSubtype      = "class.disallowedSubtype"
 	idInterfaceDisallowedSubtype  = "interface.disallowedSubtype"
 	idEnumDisallowedSubtype       = "enum.disallowedSubtype"
+	idFunctionResultUnused        = "function.resultUnused"
+	idMethodResultUnused          = "method.resultUnused"
+	idStaticMethodResultUnused    = "staticMethod.resultUnused"
 )
 
 type identifier struct {
@@ -266,6 +269,9 @@ var phpstanIdentifiers = []identifier{
 	{idClassDisallowedSubtype, []Code{DisallowedSubtype}},
 	{idInterfaceDisallowedSubtype, []Code{DisallowedSubtype}},
 	{idEnumDisallowedSubtype, []Code{DisallowedSubtype}},
+	{idFunctionResultUnused, []Code{UnusedPureResult}},
+	{idMethodResultUnused, []Code{UnusedPureResult}},
+	{idStaticMethodResultUnused, []Code{UnusedPureResult}},
 }
 
 var identifierCodes = func() map[string]codeSet {

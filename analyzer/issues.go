@@ -101,6 +101,7 @@ const (
 	PossiblyInvalidArrayOffset
 	MissingRequiredAncestor
 	DisallowedSubtype
+	UnusedPureResult
 	numCodes
 )
 
@@ -193,6 +194,7 @@ const (
 	codePossiblyInvalidArrayOffset             = "possibly-invalid-array-offset"
 	codeMissingRequiredAncestor                = "missing-required-ancestor"
 	codeDisallowedSubtype                      = "disallowed-subtype"
+	codeUnusedPureResult                       = "unused-pure-result"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -280,6 +282,7 @@ const (
 	psalmPossiblyInvalidArrayOffset             = "PossiblyInvalidArrayOffset"
 	psalmMissingRequiredAncestor                = "InvalidExtendClass"
 	psalmDisallowedSubtype                      = "InvalidExtendClass"
+	psalmUnusedPureResult                       = "UnusedFunctionCall"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -366,6 +369,7 @@ const (
 	msgPossiblyInvalidArrayOffset    = "array key %s might have the invalid type %s"
 	msgMissingRequiredAncestor       = "%s %s requires %s to %s %s, but it does not"
 	msgDisallowedSubtype             = "%s is not allowed to be a subtype of sealed %s"
+	msgUnusedPureResult              = "calling %s on its own has no effect: it is pure and its result is not used"
 )
 
 type shape uint8
@@ -479,6 +483,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyInvalidArrayOffset:             {codePossiblyInvalidArrayOffset, psalmPossiblyInvalidArrayOffset, 7, shapeNameType, msgPossiblyInvalidArrayOffset},
 	MissingRequiredAncestor:                {codeMissingRequiredAncestor, psalmMissingRequiredAncestor, 2, shapeFormatted, msgMissingRequiredAncestor},
 	DisallowedSubtype:                      {codeDisallowedSubtype, psalmDisallowedSubtype, 0, shapeFormatted, msgDisallowedSubtype},
+	UnusedPureResult:                       {codeUnusedPureResult, psalmUnusedPureResult, 4, shapeName, msgUnusedPureResult},
 }
 
 const (

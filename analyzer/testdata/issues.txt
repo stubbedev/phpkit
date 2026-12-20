@@ -83,6 +83,9 @@ operators.php:59:15 invalid-array-offset array key $ratio has the invalid type f
 operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type string|array<string>
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
+purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
+purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
 requirements.php:39:1 missing-required-ancestor interface App\Requirements\Stored requires the implementing class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to extend App\Requirements\Model, but it does not
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to implement App\Requirements\HasName, but it does not
@@ -93,6 +96,7 @@ returns.php:18:9 empty-return-statement App\Returns\Log::count should return int
 returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
 returns.php:41:19 void-result-used the result of write is used, but it returns void
 templates.php:31:5 unresolvable-template-type App\Templates\Box::unless cannot infer its template type TUnless from the arguments
+templates.php:34:5 unused-pure-result calling getAttributes on its own has no effect: it is pure and its result is not used
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map
 templates.php:55:5 template-argument-out-of-bound type float in App\Templates\Map<float, string> is not within the bound array-key of template type TKey of App\Templates\Map
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
