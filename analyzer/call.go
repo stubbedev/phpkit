@@ -2068,8 +2068,11 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 }
 
 func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
-	ref, k, ok := a.class(c.Class(), s)
 	name, named := memberName(c.Name(), a.src.Text)
+	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) {
+		return a.classOfObject(a.expr(c.Class(), s))
+	}
+	ref, k, ok := a.class(c.Class(), s)
 	if !ok || !named {
 		return types.Type{}
 	}
@@ -2090,6 +2093,19 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	a.constantAccess(k, look, c.Span())
 	a.memberUsed(k, look, c.Span())
 	return a.expand(look.Type(a.arena))
+}
+
+func (a *Analyzer) classOfObject(object types.Type) types.Type {
+	if object.IsNil() || !a.allOf(object, a.objectTyped) {
+		return types.Type{}
+	}
+	return a.arena.Map(object, func(atom types.Type) (types.Type, bool) {
+		return a.arena.ClassString(types.AnyClass, atom), true
+	})
+}
+
+func (a *Analyzer) objectTyped(t types.Type) bool {
+	return isObject(t) || isTemplate(t) && !isUnknown(t.Bound()) && a.allOf(t.Bound(), isObject)
 }
 
 func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {

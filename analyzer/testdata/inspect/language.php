@@ -170,3 +170,20 @@ function legacyFlags(array $options): int
 {
     return $options['flags'] ?? $options['type'] ?? 0;
 }
+
+function caseClass(\BackedEnum $case): string
+{
+    $class = null;
+    $class ??= $case::class;
+    return $class;
+}
+
+/**
+ * @template T of \BackedEnum
+ * @param T $case
+ * @return class-string<T>
+ */
+function templateCaseClass(\BackedEnum $case): string
+{
+    return $case::class;
+}

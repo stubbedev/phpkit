@@ -1097,6 +1097,19 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 171:33 $options['type'] ?? 0 => 0
 171:12 $options['flags'] ?? $options['type'] ?? 0 => int
 171:5 scope $options: array{flags?: int}
+176:14 null => null
+176:5 $class = null => null
+176:5 scope $case: BackedEnum
+177:5 $class => null
+177:16 $case => BackedEnum
+177:16 $case::class => class-string<BackedEnum>
+177:5 $class ??= $case::class => class-string<BackedEnum>
+177:5 scope $case: BackedEnum, $class: null
+178:12 $class => class-string<BackedEnum>
+178:5 scope $case: BackedEnum, $class: class-string<BackedEnum>
+188:12 $case => T
+188:12 $case::class => class-string<T>
+188:5 scope $case: T
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
