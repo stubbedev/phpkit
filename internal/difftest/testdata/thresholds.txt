@@ -10,8 +10,8 @@ precision non-existent-constant 0.000
 precision too-few-arguments 0.000
 precision too-many-arguments 0.000
 precision invalid-argument 0.980
-precision possibly-invalid-argument 0.927
-precision invalid-return-statement 0.944
+precision possibly-invalid-argument 0.929
+precision invalid-return-statement 0.945
 precision possibly-invalid-return-statement 0.944
 precision null-method-call 0.000
 precision possibly-null-method-call 0.977
@@ -22,7 +22,7 @@ precision invalid-property-access 0.000
 precision unused-pragma 0.000
 precision missing-return-statement 0.882
 precision unreachable-code 0.900
-precision redundant-condition 0.933
+precision redundant-condition 0.941
 precision impossible-condition 0.980
 precision match-not-exhaustive 0.000
 precision inaccessible-method 0.000
@@ -88,15 +88,15 @@ recall class.notFound 0.922
 recall interface.notFound 0.000
 recall trait.notFound 0.000
 recall function.notFound 0.000
-recall method.notFound 0.941
+recall method.notFound 0.942
 recall staticMethod.notFound 0.666
 recall property.notFound 0.799
 recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.000
-recall argument.type 0.753
-recall return.type 0.665
+recall argument.type 0.757
+recall return.type 0.667
 recall method.nonObject 0.895
 recall staticMethod.nonObject 0.000
 recall property.nonObject 0.500
@@ -127,7 +127,7 @@ recall notIdentical.alwaysTrue 0.666
 recall notIdentical.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.625
 recall instanceof.alwaysFalse 0.875
-recall function.alreadyNarrowedType 0.384
+recall function.alreadyNarrowedType 0.466
 recall function.impossibleType 0.666
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -165,7 +165,7 @@ recall encapsedStringPart.nonString 0.333
 recall generator.valueType 0.000
 recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
-recall missingType.generics 0.850
+recall missingType.generics 0.851
 recall missingType.iterableValue 0.940
 recall missingType.parameter 0.631
 recall missingType.return 0.000
@@ -187,7 +187,7 @@ recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.000
-recall foreach.nonIterable 0.875
+recall foreach.nonIterable 0.909
 recall callable.nonCallable 0.777
 recall throw.notThrowable 0.000
 recall unaryOp.invalid 0.500
@@ -217,4 +217,4 @@ recall staticMethod.inVoidCast 0.000
 recall callable.inVoidCast 0.000
 recall attribute.target 0.000
 recall trait.unused 0.600
-recall all 0.880
+recall all 0.881
