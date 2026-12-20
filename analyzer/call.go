@@ -2165,6 +2165,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 	if a.rec != nil {
 		a.rec.expr(p.Expr(), t)
 	}
+	a.assignedProperty(p, value)
 	if key, ok := a.pathOf(p.Expr()); ok {
 		s.setPath(key, a.storedProperty(object, p, value))
 		a.wroteProperty(p, key)

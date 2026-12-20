@@ -15,6 +15,8 @@ type walking struct {
 	class   codex.Class
 	trait   codex.Class
 	members ast.Nodes[ast.Member]
+	current string
+	scan    *classScan
 }
 
 type calledKey struct {
@@ -23,7 +25,8 @@ type calledKey struct {
 }
 
 type calledExit struct {
-	from, to uint32
+	from, to                 uint32
+	assignedFrom, assignedTo uint32
 }
 
 func isThis(e ast.Expr, src string) bool {
@@ -51,8 +54,12 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 		if a.fn.exit != nil {
 			a.writes = append(a.writes, w.variable)
 		}
-		if !w.typ.IsNil() {
-			s.setPath(w.variable, w.typ)
+		if w.typ.IsNil() {
+			continue
+		}
+		property, _ := propertyOf(strings.TrimPrefix(w.variable, token.TextThis))
+		if overridden, ok := a.overrideAssigned(property); ok {
+			s.setPath(w.variable, a.arena.Union(w.typ, overridden))
 		}
 	}
 }
@@ -65,18 +72,26 @@ func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
 	if exit, ok := a.called[key]; ok {
 		return exit
 	}
-	a.called[key] = calledExit{}
-	if !a.traitsFollowed(d.class) {
-		return calledExit{}
-	}
-	for _, m := range a.walking.members.All() {
-		if method, ok := ast.As[ast.Method](m); ok && method.Span() == d.member.Span() && !method.Body().IsNil() {
-			exit := a.walkCalled(method)
-			a.called[key] = exit
-			return exit
+	if a.traitsFollowed(d.class) {
+		for _, m := range a.walking.members.All() {
+			if method, ok := ast.As[ast.Method](m); ok && method.Span() == d.member.Span() && !method.Body().IsNil() {
+				return a.walkOf(method)
+			}
 		}
 	}
+	a.called[key] = calledExit{}
 	return calledExit{}
+}
+
+func (a *Analyzer) walkOf(method ast.Method) calledExit {
+	key := calledKey{class: a.walking.class.Name(), at: method.Span().Start}
+	if exit, ok := a.called[key]; ok {
+		return exit
+	}
+	a.called[key] = calledExit{}
+	exit := a.walkCalled(method)
+	a.called[key] = exit
+	return exit
 }
 
 func (a *Analyzer) walkCalled(method ast.Method) calledExit {
@@ -84,6 +99,10 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 	if !ok {
 		return calledExit{}
 	}
+	current := a.walking.current
+	a.walking.current = method.Name().Span().Text(a.src.Text)
+	defer func() { a.walking.current = current }()
+	assigned := len(a.assigned)
 	exit := a.fresh()
 	exit.exited = true
 	f.exit = exit
@@ -109,12 +128,24 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 	a.writes = a.writes[:mark]
 	a.release(s)
 	a.release(exit)
-	return calledExit{from: uint32(from), to: uint32(len(a.calledPaths))}
+	assignedFrom := len(a.calledAssigned)
+	a.calledAssigned = append(a.calledAssigned, a.assigned[assigned:]...)
+	a.assigned = a.assigned[:assigned]
+	return calledExit{from: uint32(from), to: uint32(len(a.calledPaths)), assignedFrom: uint32(assignedFrom), assignedTo: uint32(len(a.calledAssigned))}
 }
 
 func (a *Analyzer) exitThrough(s *scope) {
 	if a.fn.exit != nil {
 		a.absorb(a.fn.exit, s)
+	}
+}
+
+func (a *Analyzer) assignedProperty(p ast.PropertyFetch, value types.Type) {
+	if a.fn.exit == nil {
+		return
+	}
+	if name, ok := memberName(p.Name(), a.src.Text); ok {
+		a.assigned = append(a.assigned, assignment{property: name, typ: value})
 	}
 }
 

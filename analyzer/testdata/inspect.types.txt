@@ -1607,6 +1607,197 @@ language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$ro
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+18:9 $this => $this(Inspect\Overrides\Before)
+18:9 $this->value => int|string
+18:24 'reset' => 'reset'
+18:9 $this->value = 'reset' => 'reset'
+18:9 scope $this: $this(Inspect\Overrides\Before)
+23:9 $this => $this(Inspect\Overrides\Before)
+23:9 $this->value => int|string
+23:24 1 => 1
+23:9 $this->value = 1 => 1
+23:9 scope $this: $this(Inspect\Overrides\Before)
+28:9 $this => $this(Inspect\Overrides\Before)
+28:9 $this->fill() => void
+28:9 scope $this: $this(Inspect\Overrides\Before)
+29:17 $this => $this(Inspect\Overrides\Before)
+29:17 $this->value => 1|'reset'
+29:9 $seen = $this->value => 1|'reset'
+29:9 scope $this: $this(Inspect\Overrides\Before)
+39:9 $this => $this(Inspect\Overrides\After)
+39:9 $this->value => int|string
+39:24 1 => 1
+39:9 $this->value = 1 => 1
+39:9 scope $this: $this(Inspect\Overrides\After)
+44:9 $this => $this(Inspect\Overrides\After)
+44:9 $this->fill() => void
+44:9 scope $this: $this(Inspect\Overrides\After)
+45:17 $this => $this(Inspect\Overrides\After)
+45:17 $this->value => int|string
+45:9 $seen = $this->value => int|string
+45:9 scope $this: $this(Inspect\Overrides\After)
+50:9 $this => $this(Inspect\Overrides\After)
+50:9 $this->value => int|string
+50:24 'reset' => 'reset'
+50:9 $this->value = 'reset' => 'reset'
+50:9 scope $this: $this(Inspect\Overrides\After)
+60:9 $this => $this(Inspect\Overrides\NotOverride)
+60:9 $this->value => int|string
+60:24 'other' => 'other'
+60:9 $this->value = 'other' => 'other'
+60:9 scope $this: $this(Inspect\Overrides\NotOverride)
+65:9 $this => $this(Inspect\Overrides\NotOverride)
+65:9 $this->value => int|string
+65:24 1 => 1
+65:9 $this->value = 1 => 1
+65:9 scope $this: $this(Inspect\Overrides\NotOverride)
+70:9 $this => $this(Inspect\Overrides\NotOverride)
+70:9 $this->fill() => void
+70:9 scope $this: $this(Inspect\Overrides\NotOverride)
+71:17 $this => $this(Inspect\Overrides\NotOverride)
+71:17 $this->value => 1
+71:9 $seen = $this->value => 1
+71:9 scope $this: $this(Inspect\Overrides\NotOverride)
+82:9 $this => $this(Inspect\Overrides\NonPlain)
+82:9 $this->value => int|list<int>
+82:24 [] => array{}
+82:9 $this->value = [] => array{}
+82:9 scope $this: $this(Inspect\Overrides\NonPlain)
+83:9 $this => $this(Inspect\Overrides\NonPlain)
+83:9 $this->value => array{}
+83:9 $this->value[] => 2
+83:26 2 => 2
+83:9 $this->value[] = 2 => 2
+83:9 scope $this: $this(Inspect\Overrides\NonPlain)
+88:9 $this => $this(Inspect\Overrides\NonPlain)
+88:9 $this->value => int|list<int>
+88:24 1 => 1
+88:9 $this->value = 1 => 1
+88:9 scope $this: $this(Inspect\Overrides\NonPlain)
+93:9 $this => $this(Inspect\Overrides\NonPlain)
+93:9 $this->fill() => void
+93:9 scope $this: $this(Inspect\Overrides\NonPlain)
+94:17 $this => $this(Inspect\Overrides\NonPlain)
+94:17 $this->value => int|list<int>
+94:9 $seen = $this->value => int|list<int>
+94:9 scope $this: $this(Inspect\Overrides\NonPlain)
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:16 $this => $this(Inspect\Overrides2\Base)
+9:9 scope $this: $this(Inspect\Overrides2\Base)
+23:9 $this => $this(Inspect\Overrides2\Fluent)
+23:9 $this->value => int|string
+23:24 'reset' => 'reset'
+23:9 $this->value = 'reset' => 'reset'
+23:9 scope $this: $this(Inspect\Overrides2\Fluent)
+24:16 $this => $this(Inspect\Overrides2\Fluent)
+24:9 scope $this: $this(Inspect\Overrides2\Fluent)
+29:9 $this => $this(Inspect\Overrides2\Fluent)
+29:9 $this->value => int|string
+29:24 1 => 1
+29:9 $this->value = 1 => 1
+29:9 scope $this: $this(Inspect\Overrides2\Fluent)
+34:9 $this => $this(Inspect\Overrides2\Fluent)
+34:9 $this->fill() => void
+34:9 scope $this: $this(Inspect\Overrides2\Fluent)
+35:17 $this => $this(Inspect\Overrides2\Fluent)
+35:17 $this->value => int|string
+35:9 $seen = $this->value => int|string
+35:9 scope $this: $this(Inspect\Overrides2\Fluent)
+45:9 $this => $this(Inspect\Overrides2\Helper)
+45:9 $this->value => int|string|null
+45:24 null => null
+45:9 $this->value = null => null
+45:9 scope $this: $this(Inspect\Overrides2\Helper)
+50:9 $this => $this(Inspect\Overrides2\Helper)
+50:9 $this->assignNull() => void
+50:9 scope $this: $this(Inspect\Overrides2\Helper)
+51:16 'x' => 'x'
+51:9 strlen('x') => int<0, max>
+51:9 scope $this: $this(Inspect\Overrides2\Helper)
+56:9 $this => $this(Inspect\Overrides2\Helper)
+56:9 $this->value => int|string|null
+56:24 1 => 1
+56:9 $this->value = 1 => 1
+56:9 scope $this: $this(Inspect\Overrides2\Helper)
+61:9 $this => $this(Inspect\Overrides2\Helper)
+61:9 $this->fill() => void
+61:9 scope $this: $this(Inspect\Overrides2\Helper)
+62:17 $this => $this(Inspect\Overrides2\Helper)
+62:17 $this->value => 1|null
+62:9 $seen = $this->value => 1|null
+62:9 scope $this: $this(Inspect\Overrides2\Helper)
+72:9 $this => $this(Inspect\Overrides2\Closures)
+72:9 $this->value => int|string|null
+72:24 'c' => 'c'
+72:9 $this->value = 'c' => 'c'
+72:9 scope $this: $this(Inspect\Overrides2\Closures)
+73:16 'x' => 'x'
+73:9 strlen('x') => int<0, max>
+73:9 scope $this: $this(Inspect\Overrides2\Closures)
+78:9 $this => $this(Inspect\Overrides2\Closures)
+78:9 $this->value => int|string|null
+78:24 1 => 1
+78:9 $this->value = 1 => 1
+78:9 scope $this: $this(Inspect\Overrides2\Closures)
+80:13 $this => $this(Inspect\Overrides2\Closures)
+80:13 $this->value => int|string|null
+80:28 'closure' => 'closure'
+80:13 $this->value = 'closure' => 'closure'
+80:13 scope $this: $this(Inspect\Overrides2\Closures)
+79:14 function (): void {
+            $this->value = 'closure';
+        } => Closure(): void
+79:9 $f = function (): void {
+            $this->value = 'closure';
+        } => Closure(): void
+79:9 scope $this: $this(Inspect\Overrides2\Closures)
+86:9 $this => $this(Inspect\Overrides2\Closures)
+86:9 $this->fill() => void
+86:9 scope $this: $this(Inspect\Overrides2\Closures)
+87:17 $this => $this(Inspect\Overrides2\Closures)
+87:17 $this->value => int|string|null
+87:9 $seen = $this->value => int|string|null
+87:9 scope $this: $this(Inspect\Overrides2\Closures)
+97:14 new self() => Inspect\Overrides2\Other
+97:9 $o = new self() => Inspect\Overrides2\Other
+97:9 scope $this: $this(Inspect\Overrides2\Other)
+98:9 $o => Inspect\Overrides2\Other
+98:9 $o->value => int|string|null
+98:21 'other' => 'other'
+98:9 $o->value = 'other' => 'other'
+98:9 scope $this: $this(Inspect\Overrides2\Other), $o: Inspect\Overrides2\Other
+103:9 $this => $this(Inspect\Overrides2\Other)
+103:9 $this->value => int|string|null
+103:24 1 => 1
+103:9 $this->value = 1 => 1
+103:9 scope $this: $this(Inspect\Overrides2\Other)
+108:9 $this => $this(Inspect\Overrides2\Other)
+108:9 $this->fill() => void
+108:9 scope $this: $this(Inspect\Overrides2\Other)
+109:17 $this => $this(Inspect\Overrides2\Other)
+109:17 $this->value => 1|'other'
+109:9 $seen = $this->value => 1|'other'
+109:9 scope $this: $this(Inspect\Overrides2\Other)
+119:9 $this => $this(Inspect\Overrides2\NotFinal)
+119:9 $this->value => int|string|null
+119:24 'c' => 'c'
+119:9 $this->value = 'c' => 'c'
+119:9 scope $this: $this(Inspect\Overrides2\NotFinal)
+124:9 $this => $this(Inspect\Overrides2\NotFinal)
+124:9 $this->value => int|string|null
+124:24 1 => 1
+124:9 $this->value = 1 => 1
+124:9 scope $this: $this(Inspect\Overrides2\NotFinal)
+129:9 $this => $this(Inspect\Overrides2\NotFinal)
+129:9 $this->fill() => void
+129:9 scope $this: $this(Inspect\Overrides2\NotFinal)
+130:17 $this => $this(Inspect\Overrides2\NotFinal)
+130:17 $this->value => 1|'c'
+130:9 $seen = $this->value => 1|'c'
+130:9 scope $this: $this(Inspect\Overrides2\NotFinal)
+overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:17 $tree => __recursive<array<string, __recursion|int>>
 14:23 'a' => 'a'
 14:17 $tree['a'] => __recursive<array<string, __recursion|int>>|int

@@ -68,22 +68,24 @@ type Analyzer struct {
 	exits         []exit
 	flow          flow
 
-	spare       []*scope
-	params      []parameter
-	pairs       []pairing
-	argBuf      []argument
-	typeBuf     []types.Type
-	keyBuf      []byte
-	expanded    map[types.Type]types.Type
-	asserting   map[ast.NodeID]asserting
-	called      map[calledKey]calledExit
-	walking     walking
-	calledPaths []written
-	writes      []string
-	signatures  map[signatureKey][]parameter
-	signed      []parameter
-	patterns    map[string]*pcre.Pattern
-	analysed    func(path string) bool
+	spare          []*scope
+	params         []parameter
+	pairs          []pairing
+	argBuf         []argument
+	typeBuf        []types.Type
+	keyBuf         []byte
+	expanded       map[types.Type]types.Type
+	asserting      map[ast.NodeID]asserting
+	called         map[calledKey]calledExit
+	walking        walking
+	calledPaths    []written
+	assigned       []assignment
+	calledAssigned []assignment
+	writes         []string
+	signatures     map[signatureKey][]parameter
+	signed         []parameter
+	patterns       map[string]*pcre.Pattern
+	analysed       func(path string) bool
 }
 
 type function struct {
@@ -161,6 +163,7 @@ func (a *Analyzer) run(in Input) {
 	clear(a.asserting)
 	clear(a.called)
 	a.calledPaths = a.calledPaths[:0]
+	a.calledAssigned = a.calledAssigned[:0]
 	a.hooks.noted = a.hooks.noted[:0]
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	clear(a.signatures)
@@ -338,6 +341,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	defer func() { a.walking = outer }()
 	for _, m := range decl.Members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
+			a.walking.current = method.Name().Span().Text(a.src.Text)
 			a.method(k, trait, method)
 		}
 	}
