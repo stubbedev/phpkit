@@ -239,7 +239,7 @@ func getClassThrows(c thrownCall) types.Type {
 	case len(c.args) == 0:
 		return c.class(token.TextError)
 	}
-	if object := c.args[0].value; object.Kind() == ast.KindNew || isThis(object, c.from.src.Text) {
+	if object := c.args[0].value; object.Kind() == ast.KindNew || codex.IsThis(object, c.from.src.Text) {
 		return types.Type{}
 	}
 	return c.class(token.TextTypeError)

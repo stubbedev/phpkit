@@ -30,11 +30,6 @@ type calledExit struct {
 	assignedFrom, assignedTo uint32
 }
 
-func isThis(e ast.Expr, src string) bool {
-	v, ok := ast.As[ast.Variable](e)
-	return ok && ast.VariableName(src, v) == token.TextThis
-}
-
 func runsExactly(d declared) bool {
 	return d.member.Visibility() == symbols.Private || d.member.Flags()&symbols.Final != 0 || d.class.Decl().Flags()&symbols.Final != 0
 }
@@ -47,15 +42,16 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 	if a.fn.exit != nil && d.member.Body()&codex.WritesThis != 0 {
 		a.writes = append(a.writes, token.TextThis)
 	}
-	exit := a.calledExitOf(d, exactly)
-	if exit.to > exit.from {
-		s.forget(token.TextThis)
+	known := true
+	if a.fn.inClass && d.member.Flags()&symbols.Static == 0 {
+		known = a.thisWritten(d, exactly, s)
 	}
+	exit := a.calledExitOf(d, exactly)
 	for _, w := range a.calledPaths[exit.from:exit.to] {
 		if a.fn.exit != nil {
 			a.writes = append(a.writes, w.variable)
 		}
-		if w.typ.IsNil() {
+		if w.typ.IsNil() || !known || s.find(w.variable) >= 0 {
 			continue
 		}
 		property, _ := propertyOf(strings.TrimPrefix(w.variable, token.TextThis))
@@ -173,7 +169,7 @@ func (a *Analyzer) assignedProperty(p ast.PropertyFetch, value types.Type) {
 }
 
 func (a *Analyzer) wroteProperty(p ast.PropertyFetch, key string) {
-	if a.fn.exit != nil && isThis(p.Object(), a.src.Text) {
+	if a.fn.exit != nil && codex.IsThis(p.Object(), a.src.Text) {
 		a.writes = append(a.writes, key)
 	}
 }

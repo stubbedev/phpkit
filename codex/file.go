@@ -46,6 +46,7 @@ const (
 	ImpureGetHook
 	ThrowingGetHook
 	ThrowingSetHook
+	LetsThisOut
 )
 
 type Origin uint8

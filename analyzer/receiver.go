@@ -41,34 +41,37 @@ func receiverEffectOf(m codex.Member) receiverEffect {
 func callablePure(p codex.Param) bool { return p.Doc()&codex.PureUnlessCallableIsImpure != 0 }
 
 func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
-	key, ok := a.stateKey(object)
-	if !ok {
+	if codex.IsThis(object, a.src.Text) && a.fn.inClass || receiverEffectOf(d.member) != writesReceiver {
 		return
 	}
-	effect := receiverEffectOf(d.member)
-	if !isThis(object, a.src.Text) || !a.fn.inClass {
-		if effect == writesReceiver {
-			s.forget(key)
-		}
-		return
-	}
-	own := a.ownWrites(d)
-	switch {
-	case effect == keepsReceiver:
-	case effect == writesReceiver && own.unknown:
+	if key, ok := a.stateKey(object); ok {
 		s.forget(key)
+	}
+}
+
+func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
+	effect := receiverEffectOf(d.member)
+	if effect == keepsReceiver {
+		return true
+	}
+	own := a.ownWrites(d, exactly)
+	switch {
+	case own.unknown && effect == writesReceiver:
+		s.forget(token.TextThis)
+	case own.unknown:
 	case effect == writesReceiver:
-		s.forgetPaths(key, func(rest string) bool {
+		s.forgetPaths(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
 			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes) ||
 				own.escapes && lambdaWritten(a.fn.class, property)
 		})
-	case !own.unknown:
-		s.forgetPaths(key, func(rest string) bool {
+	default:
+		s.forgetPaths(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
 			return isProperty && slices.Contains(own.properties, property)
 		})
 	}
+	return !own.unknown
 }
 
 func (a *Analyzer) staticStateWritten(k codex.Class, m codex.Member, s *scope) {
@@ -120,24 +123,38 @@ func propertyOf(rest string) (string, bool) {
 	return rest[:end], true
 }
 
-func (a *Analyzer) ownWrites(d declared) ownWrites {
+type ownCall struct {
+	look  codex.Lookup
+	exact bool
+}
+
+func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	var own ownWrites
 	class := a.fn.class
 	if a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
 		own.unknown = true
 		return own
 	}
-	pending := []codex.Lookup{d.look}
+	pending := []ownCall{{look: d.look, exact: exactly}}
 	var visited []codex.Member
-	for len(pending) > 0 {
-		look := pending[len(pending)-1]
+	followedOut := false
+	for {
+		if len(pending) == 0 {
+			if !own.escapes || followedOut {
+				return own
+			}
+			followedOut = true
+			pending = thisLetOutCalls(class, pending)
+			continue
+		}
+		call := pending[len(pending)-1]
 		pending = pending[:len(pending)-1]
-		m := look.Member()
-		if !ownCode(class, look) || m.Flags()&symbols.Abstract != 0 {
+		m := call.look.Member()
+		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 {
 			own.escapes = true
 			continue
 		}
-		if !runsExactly(declared{member: m, class: class}) {
+		if !call.exact && !runsExactly(declared{member: m, class: class}) {
 			own.escapes = true
 		}
 		if slices.Contains(visited, m) {
@@ -161,10 +178,28 @@ func (a *Analyzer) ownWrites(d declared) ownWrites {
 				own.escapes = true
 				continue
 			}
-			pending = append(pending, called)
+			pending = append(pending, ownCall{look: called})
 		}
 	}
-	return own
+}
+
+func thisLetOutCalls(k codex.Class, pending []ownCall) []ownCall {
+	letOut := false
+	for look := range k.Members() {
+		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Member().Body()&codex.LetsThisOut != 0 {
+			letOut = true
+			break
+		}
+	}
+	if !letOut {
+		return pending
+	}
+	for look := range k.Members() {
+		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Visibility() != symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
+			pending = append(pending, ownCall{look: look, exact: true})
+		}
+	}
+	return pending
 }
 
 func ownCode(k codex.Class, look codex.Lookup) bool {

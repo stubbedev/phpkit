@@ -51,6 +51,7 @@ type scanner struct {
 	written      []text
 	called       []text
 	lambdaWrites []text
+	heldThis     []ast.NodeID
 	redeclared   []redeclared
 }
 
@@ -310,14 +311,30 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			s.lambdaWrites = add(s.lambdaWrites, name)
 		}
 	}
+	s.heldThis = s.heldThis[:0]
+	src := s.source()
+	holdThis := func(e ast.Expr, use ThisUse) {
+		s.heldThis = append(s.heldThis, e.ID())
+		if use == ThisLetOut {
+			flags |= LetsThisOut
+		}
+	}
+	scanThis := func(n ast.Node) {
+		ThisOperands(n, src, holdThis)
+		if IsThis(ast.Narrow[ast.Expr](n), s.src) && !slices.Contains(s.heldThis, n.ID()) {
+			flags |= WritesThis | WritesAnyProperty | LetsThisOut
+		}
+	}
 	if !body.IsNil() {
 		ast.Walk(body, func(n ast.Node) bool {
+			scanThis(n)
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
 				ast.Walk(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
 						return false
 					}
+					scanThis(c)
 					writeTargets(c, lambdaWrite)
 					return true
 				})
@@ -375,8 +392,7 @@ func writeTargets(n ast.Node, write func(ast.Expr)) {
 }
 
 func (s *scanner) ownCall(call ast.MethodCall) (string, bool) {
-	v, ok := ast.As[ast.Variable](call.Object())
-	if !ok || call.Nullsafe() || ast.VariableName(s.src, v) != token.TextThis {
+	if call.Nullsafe() || !IsThis(call.Object(), s.src) {
 		return token.TextNone, false
 	}
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())

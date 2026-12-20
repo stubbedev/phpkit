@@ -215,6 +215,7 @@
 1 template-argument-out-of-bound "templates.php" "type float in App\\Templates\\Map<float, string> is not within the bound array-key of template type TKey of App\\Templates\\Map"
 1 template-argument-out-of-bound "templates.php" "type mixed in static(App\\Templates\\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\\Templates\\Map"
 1 unused-pure-result "templates.php" "calling getAttributes on its own has no effect: it is pure and its result is not used"
+4 possibly-invalid-argument "thisescapes.php" "argument $string of strlen expects string, string|null given"
 5 dead-catch "throwinstance.php" "App\\ThrowInstance\\SpecificFailure is caught, but the try block never throws it"
 1 dead-catch "throwinstance.php" "InvalidArgumentException is caught, but the try block never throws it"
 1 dead-catch "throwinstance.php" "RuntimeException is caught, but the try block never throws it"

@@ -1325,7 +1325,7 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 		}
 		return classTarget{receiver: a.arena.Named(k.Name(), r.Late), class: k, late: r.Late}, true
 	}
-	if classKeyword(ref, a.src.Text) {
+	if codex.ClassKeyword(ref, a.src.Text) {
 		return classTarget{}, false
 	}
 	return a.classOfType(a.expr(ref, s))
@@ -1386,15 +1386,6 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		}
 	}
 	return types.Type{}, false
-}
-
-func classKeyword(e ast.Expr, src string) bool {
-	fetch, ok := ast.As[ast.ConstFetch](e)
-	if !ok {
-		return false
-	}
-	text := fetch.Name().Span().Text(src)
-	return strings.EqualFold(text, token.TextSelf) || strings.EqualFold(text, token.TextStatic) || strings.EqualFold(text, token.TextParent)
 }
 
 func (a *Analyzer) className(name ast.Name) (string, bool) {
@@ -1531,7 +1522,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		}
 		binds = a.constructorCalled(k, ctor, object, args, n.Span())
 	}
-	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && classKeyword(n.Class(), a.src.Text) {
+	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && codex.ClassKeyword(n.Class(), a.src.Text) {
 		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
@@ -1763,7 +1754,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if d.ok {
 		a.receiverWritten(m.Object(), d, s)
 	}
-	if isThis(m.Object(), a.src.Text) {
+	if codex.IsThis(m.Object(), a.src.Text) {
 		a.calledOnThis(d, true, s)
 	}
 	if key, ok := a.pathOf(m.Expr()); ok {
@@ -2149,7 +2140,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	receiver, k := target.receiver, target.class
 	forwarding := target.late == types.Exact && a.withinHierarchyOf(k)
-	if forwarding && classKeyword(c.Class(), a.src.Text) {
+	if forwarding && codex.ClassKeyword(c.Class(), a.src.Text) {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
 	}
 	this, onThis := s.get(token.TextThis)

@@ -255,7 +255,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 	case ast.KindNew:
 		nw := ast.Narrow[ast.New](n)
 		_, named := codex.ClassOf(nw.Class(), a.src)
-		return nw.Anonymous().IsNil() && named && !classKeyword(nw.Class(), a.src.Text)
+		return nw.Anonymous().IsNil() && named && !codex.ClassKeyword(nw.Class(), a.src.Text)
 	}
 	return false
 }
@@ -282,7 +282,7 @@ func safeDivision(op token.Kind, divisor ast.Expr) bool {
 
 func (a *Analyzer) namedClass(ref ast.Expr) bool {
 	_, named := codex.ClassOf(ref, a.src)
-	return named || classKeyword(ref, a.src.Text)
+	return named || codex.ClassKeyword(ref, a.src.Text)
 }
 
 func (a *Analyzer) localTarget(e ast.Expr) bool {
@@ -316,7 +316,7 @@ func (a *Analyzer) thisProperty(e ast.Expr) bool {
 		e = ast.Narrow[ast.ArrayDimFetch](e).Array()
 	}
 	p, ok := ast.As[ast.PropertyFetch](e)
-	return ok && !p.Nullsafe() && isThis(p.Object(), a.src.Text) && p.Name().Kind() == ast.KindIdentifierExpr
+	return ok && !p.Nullsafe() && codex.IsThis(p.Object(), a.src.Text) && p.Name().Kind() == ast.KindIdentifierExpr
 }
 
 func (a *Analyzer) readHook(p codex.Member) {
@@ -402,7 +402,7 @@ func (a *Analyzer) constructed(n ast.New, k codex.Class) {
 	if a.fn.effects != nil && !a.fn.effects.impure {
 		a.dependOn(n.Expr(), targets, nil)
 	}
-	if !classKeyword(n.Class(), a.src.Text) {
+	if !codex.ClassKeyword(n.Class(), a.src.Text) {
 		a.possiblyUnused(n.Expr(), targets)
 	}
 }

@@ -135,45 +135,20 @@ func (b *bodyScan) walk(root ast.Node, closure bool) {
 }
 
 func (b *bodyScan) enter(n ast.Node, closure bool) {
+	codex.ThisOperands(n, b.src, b.holdThis)
 	e := ast.Narrow[ast.Expr](n)
 	switch n.Kind() {
 	case ast.KindVariable:
-		if isThis(e, b.src.Text) && !slices.Contains(b.contained, n.ID()) {
+		if codex.IsThis(e, b.src.Text) && !slices.Contains(b.contained, n.ID()) {
 			b.unknown(closure)
 			b.class.thisEscapes = true
 		}
-	case ast.KindPropertyFetch:
-		b.contain(ast.Narrow[ast.PropertyFetch](e).Object())
-	case ast.KindInstanceOf:
-		b.contain(ast.Narrow[ast.InstanceOf](e).Operand())
-	case ast.KindBinary:
-		bin := ast.Narrow[ast.Binary](e)
-		switch bin.Op() {
-		case token.IsIdentical, token.IsNotIdentical, token.IsEqual, token.IsNotEqual:
-			b.contain(bin.Left())
-			b.contain(bin.Right())
-		}
-	case ast.KindClassConstFetch:
-		b.contain(ast.Narrow[ast.ClassConstFetch](e).Class())
-	case ast.KindStaticPropertyFetch:
-		b.contain(ast.Narrow[ast.StaticPropertyFetch](e).Class())
 	case ast.KindMethodCall:
 		b.methodCall(ast.Narrow[ast.MethodCall](e), closure)
 	case ast.KindStaticCall:
 		b.staticCall(ast.Narrow[ast.StaticCall](e), closure)
-	case ast.KindCall:
-		for _, arg := range ast.Narrow[ast.Call](e).Args().Args().All() {
-			if !arg.Unpack() && isThis(arg.Value(), b.src.Text) {
-				b.contain(arg.Value())
-				b.class.thisEscapes = true
-			}
-		}
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
-		if as.Target().Kind() == ast.KindStaticPropertyFetch && isThis(as.Value(), b.src.Text) {
-			b.contain(as.Value())
-			b.class.thisEscapes = true
-		}
 		b.write(as.Target(), !as.ByRef() && as.Target().Kind() == ast.KindPropertyFetch, closure)
 		if as.ByRef() {
 			b.write(as.Value(), false, closure)
@@ -211,17 +186,17 @@ func (b *bodyScan) unknown(closure bool) {
 	}
 }
 
-func (b *bodyScan) contain(e ast.Expr) {
-	if isThis(e, b.src.Text) {
-		b.contained = append(b.contained, e.ID())
+func (b *bodyScan) holdThis(e ast.Expr, use codex.ThisUse) {
+	b.contained = append(b.contained, e.ID())
+	if use == codex.ThisLetOut {
+		b.class.thisEscapes = true
 	}
 }
 
 func (b *bodyScan) methodCall(m ast.MethodCall, closure bool) {
-	if !isThis(m.Object(), b.src.Text) {
+	if !codex.IsThis(m.Object(), b.src.Text) {
 		return
 	}
-	b.contain(m.Object())
 	name, ok := memberName(m.Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
@@ -235,8 +210,7 @@ func (b *bodyScan) staticCall(c ast.StaticCall, closure bool) {
 	late, self := codex.SelfNamed(class, b.src)
 	exact := false
 	switch {
-	case isThis(class, b.src.Text):
-		b.contain(class)
+	case codex.IsThis(class, b.src.Text):
 	case self:
 		exact = late == types.Exact
 	case class.Kind() == ast.KindConstFetch:
