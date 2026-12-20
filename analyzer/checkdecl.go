@@ -40,6 +40,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 		return
 	}
 	head := headOf(k.Decl())
+	a.unknownAncestors(k.Decl(), head)
 	a.finalParent(k, head)
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
@@ -79,6 +80,28 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			}
 			a.knownClasses(m, memberHead(m))
 		}
+	}
+}
+
+func (a *Analyzer) unknownAncestors(decl codex.ClassLike, head ast.Span) {
+	if !a.enabled.has(NonExistentClass) {
+		return
+	}
+	if parent := decl.Parent(); parent != token.TextNone {
+		a.knownAncestor(parent, head)
+	}
+	for name := range decl.Interfaces() {
+		a.knownAncestor(name, head)
+		// PHPStan's ExistingClassesInInterfaceExtendsRule returns after the first extended interface.
+		if decl.Kind() == symbols.Interface {
+			return
+		}
+	}
+}
+
+func (a *Analyzer) knownAncestor(name string, head ast.Span) {
+	if _, ok := a.classNamed(name); !ok {
+		a.report(named(NonExistentClass, head, name))
 	}
 }
 
