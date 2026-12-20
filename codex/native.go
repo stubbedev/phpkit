@@ -97,3 +97,22 @@ func namedType(a *types.Arena, name ast.Name, src Source) (types.Type, bool) {
 	var buf [keyBuffer]byte
 	return a.Keyword(string(token.AppendLowerASCII(buf[:0], name.Span().Text(src.Text))))
 }
+
+var magicReturns = func() map[string]func(*types.Arena) types.Type {
+	void := (*types.Arena).Void
+	m := map[string]func(*types.Arena) types.Type{
+		token.TextConstructor: void, token.TextDestructor: void, token.TextUnsetMethod: void, token.TextWakeup: void,
+		token.TextCloneMethod: void, token.TextSet: void, token.TextUnserializeMethod: void,
+		token.TextToString:    func(a *types.Arena) types.Type { return a.String(0) },
+		token.TextIssetMethod: (*types.Arena).Bool,
+		token.TextSleep:       func(a *types.Arena) types.Type { return a.Array(a.Int(), a.String(0), types.MaybeEmpty) },
+		token.TextSerializeMethod: func(a *types.Arena) types.Type {
+			return a.Array(a.ExplicitMixed(), a.ExplicitMixed(), types.MaybeEmpty)
+		},
+	}
+	lowered := make(map[string]func(*types.Arena) types.Type, len(m))
+	for name, build := range m {
+		lowered[token.ToLowerASCII(name)] = build
+	}
+	return lowered
+}()

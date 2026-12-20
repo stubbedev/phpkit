@@ -305,6 +305,9 @@ func (s *scanner) method(m ast.Method) {
 		params: m.Params(), returns: m.ReturnType(), byRef: m.ByRef(),
 	})
 	r.span, r.body = m.Span(), s.bodyFlags(m.Body())
+	if magic, ok := magicReturns[token.ToLowerASCII(name)]; ok {
+		r.native = magic(s.arena).ID()
+	}
 	var flags symbols.Flags
 	r.visibility, r.setVisibility, flags = symbols.Modifiers(m.Modifiers())
 	r.flags |= flags
