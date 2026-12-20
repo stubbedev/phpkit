@@ -71,3 +71,17 @@ function positional(callable $sink): void
 {
     $sink(1, 2);
 }
+
+/** @param pure-callable(int): int $callback */
+function purely(callable $callback): void
+{
+}
+
+function passes_purity(): void
+{
+    purely(fn (int $value): int => $value + 1);
+    purely(function (int $value): int {
+        echo $value;
+        return $value;
+    });
+}

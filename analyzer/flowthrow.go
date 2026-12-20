@@ -283,9 +283,10 @@ func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
 
 func plainTarget(e ast.Expr) bool { return e.Kind() == ast.KindVariable }
 
-func (a *Analyzer) convertedThrows(t types.Type) {
+func (a *Analyzer) implicitToString(t types.Type) {
 	if !a.inert(t) {
 		a.throwsAnything()
+		a.impurity = true
 	}
 }
 

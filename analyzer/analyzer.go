@@ -42,6 +42,8 @@ type Analyzer struct {
 	rec           *inspection
 	strictTypes   bool
 	fn            function
+	impurity      bool
+	pureCallee    ast.NodeID
 	quiet         int
 	silent        codeSet
 	closureThis   types.Type
@@ -502,8 +504,9 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	if sites := a.closureSites(body); len(sites) > 0 {
 		a.fn.closures = a.inferClosures(body, s, sites)
 	}
+	statement, voided := a.flow.statement, a.flow.voided
 	a.walkBody(body, s)
-	a.fn = outer
+	a.fn, a.flow.statement, a.flow.voided = outer, statement, voided
 }
 
 func (a *Analyzer) generator() bool { return a.generatorKind() == generatorYes }

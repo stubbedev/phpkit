@@ -240,7 +240,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 88:56 $value => int
 88:65 1 => 1
 88:56 $value > 1 => bool
-88:31 fn (int $value): bool => $value > 1 => Closure(int $value): bool
+88:31 fn (int $value): bool => $value > 1 => pure-closure(int $value): bool
 88:14 array_find($map, fn (int $value): bool => $value > 1) => int|null
 88:5 $found = array_find($map, fn (int $value): bool => $value > 1) => int|null
 88:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>
@@ -330,14 +330,14 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 108:41 $value => int
 108:50 2 => 2
 108:41 $value * 2 => int
-108:26 fn ($value) => $value * 2 => Closure(int $value): int
+108:26 fn ($value) => $value * 2 => pure-closure(int $value): int
 108:53 $map => array<string, int>
 108:16 array_map(fn ($value) => $value * 2, $map) => array<string, int>
 108:5 $doubled = array_map(fn ($value) => $value * 2, $map) => array<string, int>
 108:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>
 109:23 $path => string
 109:44 $text => string
-109:30 fn ($text) => $text => Closure(string $text): string
+109:30 fn ($text) => $text => pure-closure(string $text): string
 109:13 transform($path, fn ($text) => $text) => string
 109:5 $same = transform($path, fn ($text) => $text) => string
 109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>, $doubled: array<string, int>
@@ -377,7 +377,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 134:5 $listed = $items => list<string>
 134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
 140:53 $name => string
-140:25 fn (string $name): mixed => $name => Closure(string $name): mixed
+140:25 fn (string $name): mixed => $name => pure-closure(string $name): mixed
 140:60 $names => non-empty-array<int, string>
 140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
 140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
@@ -698,7 +698,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 280:19 function ($left, $right): int {
         $compared = strlen($left) <=> strlen($right);
         return $compared;
-    } => Closure(string $left, string $right): int
+    } => pure-closure(string $left, string $right): int
 280:5 usort($names, function ($left, $right): int {
         $compared = strlen($left) <=> strlen($right);
         return $compared;
@@ -708,7 +708,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 289:48 $name => string
 289:58 '' => ''
 289:48 $name !== '' => bool
-289:34 fn ($name) => $name !== '' => Closure(string $name): bool
+289:34 fn ($name) => $name !== '' => pure-closure(string $name): bool
 289:13 array_filter($names, fn ($name) => $name !== '') => array<int, string>
 289:5 $kept = array_filter($names, fn ($name) => $name !== '') => array<int, string>
 289:5 scope $names: array<int, string>
@@ -716,7 +716,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 290:53 $position => int
 290:65 0 => 0
 290:53 $position > 0 => bool
-290:35 fn ($position) => $position > 0 => Closure(int $position): bool
+290:35 fn ($position) => $position > 0 => pure-closure(int $position): bool
 290:68 ARRAY_FILTER_USE_KEY => 2
 290:14 array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
 290:5 $byKey = array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
@@ -726,7 +726,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 291:80 $name => string
 291:73 strlen($name) => int<0, max>
 291:61 $position > strlen($name) => bool
-291:36 fn ($name, $position) => $position > strlen($name) => Closure(string $name, int $position): bool
+291:36 fn ($name, $position) => $position > strlen($name) => pure-closure(string $name, int $position): bool
 291:88 ARRAY_FILTER_USE_BOTH => 1
 291:15 array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
 291:5 $byBoth = array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
@@ -736,7 +736,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 292:77 $name => string
 292:70 strlen($name) => int<0, max>
 292:58 $position > strlen($name) => bool
-292:33 fn ($name, $position) => $position > strlen($name) => Closure(string $name, int $position): bool
+292:33 fn ($name, $position) => $position > strlen($name) => pure-closure(string $name, int $position): bool
 292:14 array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
 292:5 $found = array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
 292:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>
@@ -750,7 +750,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 294:9 scope $name: string, $position: int, $prefix: '#'
 293:24 function ($name, $position, $prefix): void {
         $labelled = $prefix . $position . $name;
-    } => Closure(string $name, int $position, '#' $prefix): void
+    } => pure-closure(string $name, int $position, '#' $prefix): void
 295:8 '#' => '#'
 293:5 array_walk($names, function ($name, $position, $prefix): void {
         $labelled = $prefix . $position . $name;
@@ -761,7 +761,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 300:95 0 => 0
 300:88 $match[0] => string
 300:80 ucfirst($match[0]) => string
-300:44 static fn (array $match): string => ucfirst($match[0]) => static-closure(array $match): string
+300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-closure(array $match): string
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
 300:5 scope $text: string
@@ -803,7 +803,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 320:84 $header => string
 320:77 strlen($header) => int<0, max>
 320:67 max($max, strlen($header)) => int<0, max>
-320:38 static fn ($max, $header) => max($max, strlen($header)) => static-closure(int<0, max> $max, string $header): int<0, max>
+320:38 static fn ($max, $header) => max($max, strlen($header)) => static-pure-closure(int<0, max> $max, string $header): int<0, max>
 320:95 0 => 0
 320:15 array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
 320:5 $widest = array_reduce($headers, static fn ($max, $header) => max($max, strlen($header)), 0) => int<0, max>
@@ -817,7 +817,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 321:38 static function ($carry, $header) {
         $seen = $carry;
         return 'x';
-    } => static-closure('a'|'x' $carry, string $header): 'x'
+    } => static-pure-closure('a'|'x' $carry, string $header): 'x'
 324:8 'a' => 'a'
 321:15 array_reduce($headers, static function ($carry, $header) {
         $seen = $carry;
@@ -832,7 +832,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 325:68 $carry => string|null
 325:77 $header => string
 325:68 $carry . $header => string
-325:37 static fn ($carry, $header) => $carry . $header => static-closure(string|null $carry, string $header): string
+325:37 static fn ($carry, $header) => $carry . $header => static-pure-closure(string|null $carry, string $header): string
 325:14 array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 scope $headers: list<string>, $widest: int<0, max>, $labels: 'a'|'x'

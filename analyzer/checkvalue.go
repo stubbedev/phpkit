@@ -65,7 +65,7 @@ func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type 
 }
 
 func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
-	a.convertedThrows(t)
+	a.implicitToString(t)
 	if isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
 		return
 	}

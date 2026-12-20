@@ -79,3 +79,43 @@ function dynamic_static_calls(Rates $object, string $rates): void
     $object::rate('high');
     echo $rates::rate('high');
 }
+
+/**
+ * @param list<int> $items
+ */
+function lambda_calls(Money $money, Wallet $wallet, array $items, int $offset): void
+{
+    mapped(fn (int $item): int => $item + $offset, $items);
+    mapped(static function (int $item): int {
+        return strlen((string) $item);
+    }, $items);
+    mapped(fn (int $item): int => $money->add($item), $items);
+    mapped(function (int $item): int {
+        echo $item;
+        return $item;
+    }, $items);
+    mapped(fn (int $item): int => $item + $GLOBALS['offset'], $items);
+    mapped(function (int $item) use ($money): int {
+        $money->log('mapped');
+        return $item;
+    }, $items);
+    mapped(function (int $item) use (&$offset): int {
+        return $item + $offset;
+    }, $items);
+    mapped(fn (int &$item): int => $item, $items);
+    mapped(function (int $item) use ($wallet): int {
+        $wallet->total = $item;
+        return $item;
+    }, $items);
+    mapped(fn (int $item): int => strlen("{$wallet}"), $items);
+}
+
+class Wallet
+{
+    public int $total = 0;
+
+    public function __toString(): string
+    {
+        return (string) $this->total;
+    }
+}

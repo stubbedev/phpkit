@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -50,7 +51,11 @@ func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 }
 
 func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
-	if !a.fn.pure || a.pureCall(callee, args) || !a.enabled.has(ImpureFunctionCall) {
+	if a.pureCall(callee, args) {
+		return
+	}
+	a.impurity = true
+	if !a.fn.pure || !a.enabled.has(ImpureFunctionCall) {
 		return
 	}
 	if returns := callee.Type(); returns.IsNil() || returns.Kind() != types.KindVoid {
@@ -64,7 +69,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	m := d.member
-	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e)) {
+	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e), args) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
@@ -101,6 +106,84 @@ func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
 	return true
 }
 
+func (a *Analyzer) pureCalled(e ast.Expr, d declared, args []argument) {
+	if d.ok && a.pureCall(d.member, args) {
+		a.pureCallee = e.ID()
+	}
+}
+
+func (a *Analyzer) callEffect(e ast.Expr, t types.Type) types.Type {
+	if a.pureCallee != e.ID() {
+		a.impurity = true
+	}
+	a.pureCallee = 0
+	return t
+}
+
+type lambdaPurity struct{ pure, impurity bool }
+
+func (a *Analyzer) enterLambda() lambdaPurity {
+	outer := lambdaPurity{a.fn.pure, a.impurity}
+	a.fn.pure, a.impurity = false, false
+	return outer
+}
+
+func (a *Analyzer) leaveLambda(outer lambdaPurity, params ast.Nodes[ast.Param], body ast.Node) bool {
+	pure := !a.impurity && !a.impureSyntax(params, body)
+	a.fn.pure, a.impurity = outer.pure, outer.impurity
+	return pure
+}
+
+func (a *Analyzer) impureSyntax(params ast.Nodes[ast.Param], body ast.Node) bool {
+	for _, p := range params.All() {
+		if p.ByRef() {
+			return true
+		}
+	}
+	impure := false
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl, ast.KindClassDecl:
+			return false
+		case ast.KindEcho, ast.KindInlineHTML, ast.KindGlobal, ast.KindStatic, ast.KindPrint, ast.KindExit, ast.KindEval,
+			ast.KindInclude, ast.KindYield, ast.KindYieldFrom, ast.KindStaticPropertyFetch:
+			impure = true
+		case ast.KindInterpolatedString:
+			impure = impure || ast.Narrow[ast.InterpolatedString](n).Token() == token.Backtick
+		case ast.KindVariable:
+			impure = impure || superglobals[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))]
+		case ast.KindAssign:
+			impure = impure || writesProperty(ast.Narrow[ast.Assign](n).Target())
+		case ast.KindUnary:
+			u := ast.Narrow[ast.Unary](n)
+			impure = impure || (u.Op() == token.Increment || u.Op() == token.Decrement) && writesProperty(u.Operand())
+		case ast.KindPostfix:
+			impure = impure || writesProperty(ast.Narrow[ast.Postfix](n).Operand())
+		case ast.KindForeach:
+			f := ast.Narrow[ast.Foreach](n)
+			impure = impure || writesProperty(f.Key()) || writesProperty(f.Value())
+		case ast.KindUnset:
+			for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+				impure = impure || writesProperty(v)
+			}
+		}
+		return !impure
+	})
+	return impure
+}
+
+func writesProperty(target ast.Expr) bool {
+	if target.IsNil() {
+		return false
+	}
+	found := false
+	ast.Walk(target, func(n ast.Node) bool {
+		found = found || n.Kind() == ast.KindPropertyFetch
+		return !found
+	})
+	return found
+}
+
 func pureCallback(t types.Type) bool {
 	return t.Kind() == types.KindNull || t.Kind() == types.KindCallable && t.Pure()
 }
@@ -117,12 +200,15 @@ func argumentsOf(e ast.Expr) ast.Node {
 	return e.Node()
 }
 
-func sideEffectFree(n ast.Node) bool {
+func sideEffectFree(n ast.Node, args []argument) bool {
 	free := true
 	ast.Walk(n, func(c ast.Node) bool {
 		switch c.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction:
+			free = free && slices.ContainsFunc(args, func(arg argument) bool { return arg.value.ID() == c.ID() && arg.typ.Pure() })
+			return false
 		case ast.KindAssign, ast.KindPostfix, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew,
-			ast.KindInclude, ast.KindEval, ast.KindExit, ast.KindThrow, ast.KindYield, ast.KindYieldFrom, ast.KindClosure, ast.KindArrowFunction:
+			ast.KindInclude, ast.KindEval, ast.KindExit, ast.KindThrow, ast.KindYield, ast.KindYieldFrom:
 			free = false
 		case ast.KindUnary:
 			if op := ast.Narrow[ast.Unary](c).Op(); op == token.Increment || op == token.Decrement {

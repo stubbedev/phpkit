@@ -181,13 +181,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindYieldFrom:
 		a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)
 	case ast.KindCall:
-		return a.written(a.call(ast.Narrow[ast.Call](e), s), s)
+		return a.callEffect(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s))
 	case ast.KindNew:
-		return a.written(a.newExpr(ast.Narrow[ast.New](e), s), s)
+		return a.callEffect(e, a.written(a.newExpr(ast.Narrow[ast.New](e), s), s))
 	case ast.KindMethodCall:
-		return a.written(a.methodCall(ast.Narrow[ast.MethodCall](e), s), s)
+		return a.callEffect(e, a.written(a.methodCall(ast.Narrow[ast.MethodCall](e), s), s))
 	case ast.KindStaticCall:
-		return a.written(a.staticCall(ast.Narrow[ast.StaticCall](e), s), s)
+		return a.callEffect(e, a.written(a.staticCall(ast.Narrow[ast.StaticCall](e), s), s))
 	case ast.KindPropertyFetch:
 		return a.propertyFetch(ast.Narrow[ast.PropertyFetch](e), s)
 	case ast.KindStaticPropertyFetch:
@@ -684,8 +684,8 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	a.operands(op, l, r, ast.Span{Start: left.Span().Start, End: right.Span().End})
 	switch op {
 	case token.Dot:
-		a.convertedThrows(l)
-		a.convertedThrows(r)
+		a.implicitToString(l)
+		a.implicitToString(r)
 		return ar.Concat(l, r)
 	case token.Plus, token.Minus, token.Asterisk, token.Pow:
 		return a.arithmetic(op, l, r)
@@ -1178,16 +1178,18 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	params := a.signature(c.Params(), inner)
 	returns := a.native(c.ReturnType())
+	outer := a.enterLambda()
 	f := a.fn
 	f.returns, f.subject, f.closure = returns, subject{name: token.TextFunction}, true
 	a.body(f, c.Body(), inner)
+	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
 	end := make([]types.Type, len(cl.refs))
 	for i, ref := range cl.refs {
 		v, _ := inner.get(ref.variable)
 		end[i] = v.typ
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -1202,13 +1204,15 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	params := a.signature(f.Params(), inner)
 	returns := a.native(f.ReturnType())
+	outer := a.enterLambda()
 	if returns.IsNil() {
 		returns = a.expr(f.Body(), inner)
 	} else {
 		a.expr(f.Body(), inner)
 	}
+	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), Signature: true, Params: params, Return: a.orMixed(returns)})
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {

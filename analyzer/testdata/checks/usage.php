@@ -70,3 +70,13 @@ function conditional(int $x, callable $pure, callable $any): int
     emit($x, 'sink');
     return $x;
 }
+
+/** @pure */
+function deferred(int $x): \Closure
+{
+    $later = fn (): int => $x + hidden();
+    return function () use ($later): void {
+        log('deferred');
+        $later();
+    };
+}

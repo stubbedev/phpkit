@@ -38,15 +38,16 @@ arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expec
 arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
-callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int $value): null given
-callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, Closure(int $first, int $second): null given
-callables.php:61:12 invalid-argument argument $callback of App\Callables\silent expects callable(): void, Closure(): 1 given
-callables.php:62:15 invalid-argument argument $callback of App\Callables\fractions expects callable(float): string, Closure(int $value): 'x' given
+callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, pure-closure(int $value): null given
+callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, pure-closure(int $first, int $second): null given
+callables.php:61:12 invalid-argument argument $callback of App\Callables\silent expects callable(): void, pure-closure(): 1 given
+callables.php:62:15 invalid-argument argument $callback of App\Callables\fractions expects callable(float): string, pure-closure(int $value): 'x' given
 callables.php:63:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'strlen' given
 callables.php:64:13 invalid-argument argument $callback of App\Callables\numbers expects callable(int): int, 'App\\Callables\\described' given
 callables.php:65:13 invalid-argument argument $callback of App\Callables\closure expects Closure(int): int, 'abs' given
-callables.php:66:13 invalid-argument argument $callback of App\Callables\unbound expects static-closure(int): int, Closure(int $value): int given
+callables.php:66:13 invalid-argument argument $callback of App\Callables\unbound expects static-closure(int): int, pure-closure(int $value): int given
 callables.php:72:14 invalid-argument argument #2 of callable(int, string): void expects string, 2 given
+callables.php:83:12 invalid-argument argument $callback of App\Callables\purely expects pure-callable(int): int, Closure(int $value): int given
 calledmethods.php:19:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:26:9 null-method-call method send() called on null
 calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
@@ -183,6 +184,9 @@ purity.php:77:5 unused-pure-result calling rate on its own has no effect: it is 
 purity.php:79:5 unused-pure-result calling rate on its own has no effect: it is pure and its result is not used
 purity.php:79:19 invalid-argument argument $base of App\Purity\Rates::rate expects int, 'high' given
 purity.php:80:23 invalid-argument argument $base of App\Purity\Rates::rate expects int, 'high' given
+purity.php:88:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
+purity.php:89:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
+purity.php:92:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 remembered.php:31:16 null-method-call method code() called on null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist
