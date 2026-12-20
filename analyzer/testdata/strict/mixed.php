@@ -244,3 +244,18 @@ function joinedMixed(mixed $value, string $text): string
     $value .= 'x';
     return $text;
 }
+
+/**
+ * @param array<mixed> $results
+ */
+function unionedMixed(mixed $explicit, array $keys, array $results, bool $pick): int
+{
+    $found = 0;
+    foreach ($keys as $key) {
+        if (!is_null($key)) {
+            $either = $pick ? $key : $explicit;
+            $found += array_key_exists($either, $results) ? 1 : 0;
+        }
+    }
+    return $found;
+}

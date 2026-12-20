@@ -46,4 +46,5 @@ mixed.php:235:14 mixed-iterator foreach over mixed, which is not iterable
 mixed.php:236:28 invalid-argument argument $row of App\Strict\rowWidth expects array<string>, mixed given
 mixed.php:243:14 invalid-operand . on '?' and mixed
 mixed.php:244:5 invalid-operand . on mixed and 'x'
+mixed.php:251:1 missing-iterable-value-type App\Strict\unionedMixed has parameter $keys with no value type in iterable type array
 templatekeys.php:26:51 invalid-argument argument $counts of App\Strict\TemplateKeys::named expects array<string, int>, array<TKey, int> given
