@@ -250,7 +250,13 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		return
 	case token.IsIdentical, token.IsNotIdentical:
 	case token.IsEqual, token.IsNotEqual:
-		a.narrowCount(b, s, truthy)
+		if a.narrowCount(b, s, truthy) {
+			return
+		}
+		positive := (b.Op() == token.IsEqual) == truthy
+		if !a.comparedCall(b.Left(), b.Right(), s, positive) {
+			a.comparedCall(b.Right(), b.Left(), s, positive)
+		}
 		return
 	case token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
 		if !a.narrowCount(b, s, truthy) {
@@ -264,6 +270,9 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		return
 	}
 	positive := (b.Op() == token.IsIdentical) == truthy
+	if a.comparedCall(b.Left(), b.Right(), s, positive) || a.comparedCall(b.Right(), b.Left(), s, positive) {
+		return
+	}
 	if a.narrowKind(b.Left(), b.Right(), s, positive) || a.narrowKind(b.Right(), b.Left(), s, positive) {
 		return
 	}
@@ -280,12 +289,32 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		if !literal(value) {
 			continue
 		}
+		a.comparedTruth(pair[0], value, s, positive)
 		if positive {
 			a.refine(pair[0], s, refinement{to: value})
 		} else {
 			a.refine(pair[0], s, refinement{removed: value})
 		}
 		return
+	}
+}
+
+func (a *Analyzer) comparedTruth(target ast.Expr, value types.Type, s *scope, positive bool) {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok {
+		return
+	}
+	name := ast.VariableName(a.src.Text, v)
+	current, found := s.get(name)
+	if !found || current.typ.IsNil() {
+		return
+	}
+	rest := a.check.Subtract(a.arena, current.typ, value, &a.cases)
+	switch {
+	case types.Truthiness(value) == types.AlwaysTruthy && types.Truthiness(rest) == types.AlwaysFalsy:
+		s.when(name, positive)
+	case types.Truthiness(value) == types.AlwaysFalsy && types.Truthiness(rest) == types.AlwaysTruthy:
+		s.when(name, !positive)
 	}
 }
 
@@ -682,7 +711,7 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 
 func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
-	if !ok || !a.checked(as.Value()) || s.exited {
+	if !ok || !a.checked(as.Value()) && !a.specified(as.Value()) || s.exited {
 		return
 	}
 	subject := ast.VariableName(a.src.Text, v)
@@ -701,4 +730,48 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		}
 		a.release(branch)
 	}
+}
+
+func (a *Analyzer) specified(e ast.Expr) bool {
+	call, ok := a.asserting[e.ID()]
+	return ok && (!call.specs.empty() || call.guarded)
+}
+
+func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) bool {
+	returns, ok := a.calleeReturn(side)
+	if !ok {
+		return false
+	}
+	a.quiet++
+	value := a.expr(other, s)
+	a.quiet--
+	if !literal(value) {
+		return false
+	}
+	rest := a.check.Subtract(a.arena, a.expand(a.branches(returns)), value, &a.cases)
+	switch {
+	case types.Truthiness(value) == types.AlwaysTruthy && types.Truthiness(rest) == types.AlwaysFalsy:
+		a.narrow(side, s, positive)
+	case types.Truthiness(value) == types.AlwaysFalsy && types.Truthiness(rest) == types.AlwaysTruthy:
+		a.narrow(side, s, !positive)
+	default:
+		return false
+	}
+	return true
+}
+
+func (a *Analyzer) calleeReturn(e ast.Expr) (types.Type, bool) {
+	if call, ok := a.asserting[e.ID()]; ok {
+		return call.declared.member.Type(), true
+	}
+	c, ok := ast.As[ast.Call](e)
+	if !ok {
+		return types.Type{}, false
+	}
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return types.Type{}, false
+	}
+	fn, _, found := a.function(fetch.Name())
+	return fn.Type(), found
 }
