@@ -373,11 +373,21 @@ func (c *Checker) inNamed(y, x Type) bool {
 	}
 	for i := range min(y.Len(), lifted.Len()) {
 		want, got := y.At(i), lifted.At(i)
-		if isMixed(want) || isMixed(got) {
+		if _, inner, ok := got.Projection(); ok {
+			got = inner
+		}
+		variance := c.h.Variance(y.Class(), i)
+		if projected, inner, ok := want.Projection(); ok {
+			if inner.IsNil() {
+				continue
+			}
+			want, variance = inner, projected
+		}
+		if isMixed(want) || isMixed(got) || got.IsNil() {
 			continue
 		}
 		var fits bool
-		switch c.h.Variance(y.Class(), i) {
+		switch variance {
 		case Covariant:
 			fits = c.contains(want, got)
 		case Contravariant:

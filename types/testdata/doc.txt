@@ -97,3 +97,5 @@ __benevolent<mixed[]|false> __benevolent<false|array<mixed>>
 iterable<mixed> iterable<mixed>
 list<mixed> list<mixed>
 array|int[] array<mixed>
+"Box<covariant Foo>" "Box<covariant Foo>"
+"Box<contravariant Foo, *>" "Box<contravariant Foo, *>"

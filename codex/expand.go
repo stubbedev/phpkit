@@ -134,7 +134,7 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 }
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, depth int) (types.Type, bool) {
-	if op.Len() != 1 {
+	if _, _, projection := op.Projection(); projection || op.Len() != 1 {
 		return types.Type{}, false
 	}
 	arg := c.expand(dst, op.At(0), depth+1)

@@ -125,9 +125,16 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 	case phpdoc.KindConstFetch:
 		return r.constFetch(t)
 	case phpdoc.KindVariance:
-		return r.read(t.Inner())
+		inner, err := r.read(t.Inner())
+		if err != nil {
+			return Type{}, err
+		}
+		if t.Variance() == phpdoc.Contravariant {
+			return a.Operator(ContravariantArg, inner), nil
+		}
+		return a.Operator(CovariantArg, inner), nil
 	case phpdoc.KindWildcard:
-		return a.Mixed(MixedAny), nil
+		return a.Operator(AnyArg), nil
 	}
 	return Type{}, fmt.Errorf(errUnknownKeyword, t.Text())
 }

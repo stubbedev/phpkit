@@ -61,3 +61,7 @@ A A&B yes
 A&B A no
 "string" __benevolent<string|false> no
 __benevolent<string|false> string|false yes
+"Box<covariant Base>" "Box<Child>" yes
+"Box<*>" "Box<Child>" yes
+"Box<contravariant Child>" "Box<Base>" yes
+"Box<contravariant Child>" "Box<Other>" no

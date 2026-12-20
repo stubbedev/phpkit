@@ -781,7 +781,14 @@ func (c ClassLike) boundArg(dst *types.Arena, named, atom types.Type) (types.Typ
 	case !ok:
 		return types.Type{}, false
 	case i < named.Len():
-		return named.At(i), true
+		arg := named.At(i)
+		variance, inner, projected := arg.Projection()
+		if !projected {
+			return arg, true
+		}
+		if variance == types.Covariant {
+			return inner, true
+		}
 	}
 	return templateArg(c.Template(i), func() *types.Arena { return dst }), true
 }

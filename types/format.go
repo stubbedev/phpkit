@@ -32,6 +32,7 @@ var (
 	operatorWords = [numOperators]string{
 		KeyOf: phpdoc.KeywordKeyOf, ValueOf: phpdoc.KeywordValueOf, IntMask: phpdoc.KeywordIntMask, IntMaskOf: phpdoc.KeywordIntMaskOf,
 		PropertiesOf: phpdoc.KeywordPropertiesOf, New: phpdoc.KeywordNew, TemplateType: phpdoc.KeywordTemplateType,
+		CovariantArg: phpdoc.KeywordCovariant, ContravariantArg: phpdoc.KeywordContravariant,
 	}
 	simpleWords = [numKinds]string{
 		KindNever: token.TextNever, KindVoid: token.TextVoid, KindNull: token.TextNull, KindBool: token.TextBool,
@@ -396,9 +397,14 @@ func (t Type) appendConditional(b []byte) []byte {
 }
 
 func (t Type) appendOperator(b []byte) []byte {
-	if t.Operator() == OffsetOf {
+	switch t.Operator() {
+	case OffsetOf:
 		b = t.At(0).AppendTo(b)
 		return append(t.At(1).AppendTo(append(b, token.CharLeftBracket)), token.CharRightBracket)
+	case CovariantArg, ContravariantArg:
+		return t.At(0).AppendTo(append(append(b, operatorWords[t.Operator()]...), token.CharSpace))
+	case AnyArg:
+		return append(b, phpdoc.TextWildcard...)
 	}
 	b = append(b, operatorWords[t.Operator()]...)
 	return append(t.appendElems(append(b, token.CharLessThan)), token.CharGreaterThan)

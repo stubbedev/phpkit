@@ -291,3 +291,18 @@ func (t Type) Subject() Type { return t.part(conditionSubject) }
 func (t Type) Target() Type  { return t.part(conditionTarget) }
 func (t Type) Then() Type    { return t.part(conditionThen) }
 func (t Type) Else() Type    { return t.part(conditionElse) }
+
+func (t Type) Projection() (Variance, Type, bool) {
+	if t.Kind() != KindOperator {
+		return Invariant, Type{}, false
+	}
+	switch t.Operator() {
+	case CovariantArg:
+		return Covariant, t.At(0), true
+	case ContravariantArg:
+		return Contravariant, t.At(0), true
+	case AnyArg:
+		return Invariant, Type{}, true
+	}
+	return Invariant, Type{}, false
+}

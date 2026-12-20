@@ -153,6 +153,9 @@ const (
 	New
 	TemplateType
 	OffsetOf
+	CovariantArg
+	ContravariantArg
+	AnyArg
 	numOperators
 )
 

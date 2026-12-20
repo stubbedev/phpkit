@@ -194,7 +194,10 @@ func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
 		for i := range min(atom.Len(), g.Decl().NumTemplates()) {
 			tpl := g.Decl().Template(i)
 			bound, arg := a.arena.Import(tpl.Bound()), atom.At(i)
-			if isUnknown(bound) || types.HasTemplate(bound) || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
+			if _, inner, ok := arg.Projection(); ok {
+				arg = inner
+			}
+			if arg.IsNil() || isUnknown(bound) || types.HasTemplate(bound) || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
 				continue
 			}
 			if !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {

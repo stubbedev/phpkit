@@ -59,3 +59,39 @@ function never_returns(): never
 {
     throw new \LogicException();
 }
+
+class Animal
+{
+}
+
+class Cat extends Animal
+{
+}
+
+/** @template T of Animal */
+final class Shelter
+{
+    /** @param T $animal */
+    public function __construct(public Animal $animal)
+    {
+    }
+}
+
+/** @param Shelter<covariant Animal> $shelter */
+function covariantShelter(Shelter $shelter): Animal
+{
+    return $shelter->animal;
+}
+
+/** @param Shelter<*> $shelter */
+function anyShelter(Shelter $shelter): void
+{
+}
+
+function shelters(): void
+{
+    /** @var Shelter<Cat> $cats */
+    $cats = new Shelter(new Cat());
+    covariantShelter($cats);
+    anyShelter($cats);
+}

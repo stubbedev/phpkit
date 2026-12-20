@@ -58,8 +58,8 @@ const (
 	wordIs            = "is"
 	wordNot           = "not"
 	wordOf            = "of"
-	wordCovariant     = "covariant"
-	wordContravariant = "contravariant"
+	wordCovariant     = KeywordCovariant
+	wordContravariant = KeywordContravariant
 )
 
 const (
@@ -121,6 +121,9 @@ const (
 	KeywordStringAndStringable     = "__stringandstringable"
 	KeywordStringNotStringable     = "__stringnotstringable"
 	KeywordBenevolent              = "__benevolent"
+	KeywordCovariant               = "covariant"
+	KeywordContravariant           = "contravariant"
+	TextWildcard                   = string(rune(token.CharAsterisk))
 	KeywordClosure                 = "closure"
 	KeywordQualifiedClosure        = token.TextNamespaceSeparator + KeywordClosure
 	KeywordPureClosure             = "pure-closure"

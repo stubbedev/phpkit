@@ -111,7 +111,11 @@ func (a *Analyzer) variance(t types.Type, position types.Variance, site variance
 		}
 	case types.KindNamed:
 		for i := range t.Len() {
-			a.variance(t.At(i), compose(position, a.cb.Variance(t.Class(), i)), site)
+			arg, declared := t.At(i), a.cb.Variance(t.Class(), i)
+			if projected, inner, ok := arg.Projection(); ok {
+				arg, declared = inner, projected
+			}
+			a.variance(arg, compose(position, declared), site)
 		}
 	case types.KindCallable:
 		for p := range t.Elems() {
