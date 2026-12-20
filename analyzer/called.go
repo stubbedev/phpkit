@@ -83,12 +83,12 @@ func (a *Analyzer) walkCalled(method ast.Method) calledExit {
 	exit := a.fresh()
 	exit.exited = true
 	f.exit = exit
-	mark, rec := len(a.writes), a.rec
-	a.rec = nil
+	mark, rec, outs := len(a.writes), a.rec, a.outs
+	a.rec, a.outs = nil, nil
 	a.quiet++
 	a.body(f, method.Body(), s)
 	a.quiet--
-	a.rec = rec
+	a.rec, a.outs = rec, outs
 	a.absorb(exit, s)
 	from := len(a.calledPaths)
 	for _, key := range a.writes[mark:] {

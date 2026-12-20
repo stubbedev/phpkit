@@ -66,3 +66,30 @@ class Repository
         $this->connection = new Connection();
     }
 }
+
+final class Router
+{
+    /**
+     * @return list<string>
+     */
+    public function allowed(string $path): array
+    {
+        $allow = [];
+        $this->collect($path, $allow);
+        if ($allow) {
+            return $allow;
+        }
+        return ['GET'];
+    }
+
+    /**
+     * @param list<string> $allow
+     */
+    private function collect(string $path, array &$allow): void
+    {
+        if ($path === '') {
+            throw new \InvalidArgumentException();
+        }
+        $allow = [$path];
+    }
+}
