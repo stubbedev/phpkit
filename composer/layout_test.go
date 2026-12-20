@@ -26,6 +26,7 @@ const (
 	environmentError    = "environment"
 	rootPackageError    = "package"
 	rootPackageCases    = "root_packages.txt"
+	globalComposerCases = "global_composer.txt"
 	errManifestLayout   = "%s: manifest %s, lock %s, dir %s"
 	errGlobalLayout     = "%s: global config %q, want %q"
 	errLoadLayout       = "%s: Load has layout %+v, Locate %+v"
@@ -286,5 +287,22 @@ func TestRootPackages(t *testing.T) {
 		if _, err := composer.Load(h, projectDir); err != nil {
 			t.Errorf(errLocateFailure, c[1], err, nil)
 		}
+	}
+}
+
+func TestGlobalComposer(t *testing.T) {
+	for _, c := range envCases(t, globalComposerCases, 4) {
+		name := c.fields[0]
+		fsys := fstest.MapFS{composer.ManifestFile: file(emptyJSON)}
+		for _, f := range [...][2]string{{composer.ManifestFile, c.fields[2]}, {composer.GlobalConfigFile, c.fields[3]}} {
+			if f[1] != token.TextNone {
+				fsys[path.Join(isolatedHome, f[0])] = file(f[1])
+			}
+		}
+		if c.fields[1] != token.TextNone {
+			checkLocateError(t, name, locateError(t, c.fields[1]), host(fsys, c.env))
+			continue
+		}
+		checkInputs(t, name, fsys, c.env)
 	}
 }

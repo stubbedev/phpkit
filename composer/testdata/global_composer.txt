@@ -1,0 +1,11 @@
+# Name, error ("" or setting), composer.json in the isolated home ("" for none), config.json there ("" for none), then
+# environment variables and values. Unless the project is the home dir, Composer's createGlobalComposer() loads the
+# home composer.json and swallows every Exception doing so, but not the TypeError Config::merge() raises on its config.
+"integer key" setting `{"config": {"0": "x"}}` ""
+"merge with the global config" setting `{"config": {"preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": 5}}`
+"schema violation" "" `{"name": "BAD", "config": {"0": "x"}}` ""
+"invalid json" "" `{` ""
+"home key ignored" "" `{"config": {"home": 5}}` ""
+"global settings" "" `{"config": {"vendor-dir": "elsewhere", "preferred-install": {"*": "dist"}}}` `{"config": {"preferred-install": "source"}}`
+"no global composer.json" "" "" ""
+"project is the home" "" "" "" COMPOSER_HOME /proj

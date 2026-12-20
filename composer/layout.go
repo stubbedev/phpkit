@@ -34,15 +34,16 @@ const (
 var envReference = regexp.MustCompile(envReferencePattern)
 
 type Layout struct {
-	Dir          string
-	VendorDir    string
-	Manifest     string
-	GlobalConfig string
-	globalAuth   string
-	localAuth    string
-	cafile       string
-	capath       string
-	probes       probes
+	Dir            string
+	VendorDir      string
+	Manifest       string
+	GlobalConfig   string
+	globalAuth     string
+	localAuth      string
+	cafile         string
+	capath         string
+	globalManifest string
+	probes         probes
 }
 
 type probes [numProbes]string
@@ -55,7 +56,7 @@ func (l Layout) Lock() string {
 }
 
 func (l Layout) Inputs() []string {
-	inputs := make([]string, 0, 6+numProbes+int(numGenerated))
+	inputs := make([]string, 0, 7+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
 	for _, probe := range l.probes {
 		if probe != token.TextNone {
@@ -63,7 +64,7 @@ func (l Layout) Inputs() []string {
 		}
 	}
 	inputs = append(inputs, l.GlobalConfig, l.globalAuth, l.localAuth)
-	for _, optional := range [...]string{l.cafile, l.capath} {
+	for _, optional := range [...]string{l.cafile, l.capath, l.globalManifest} {
 		if optional != token.TextNone {
 			inputs = append(inputs, optional)
 		}
@@ -104,6 +105,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err := l.createConfig(); err != nil {
 		return Layout{}, m, err
 	}
+	created := maps.Clone(l.config)
 	realManifest, err := physicalPath(host.FS, filepath.Dir(name), filepath.Base(name))
 	if err != nil {
 		return Layout{}, m, err
@@ -118,9 +120,12 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err := l.evaluateComposer(); err != nil {
 		return Layout{}, m, err
 	}
+	if err := l.checkGlobalComposer(created, filepath.Dir(name)); err != nil {
+		return Layout{}, m, err
+	}
 	layout := Layout{
 		Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global,
-		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath,
+		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath, globalManifest: l.globalManifest,
 	}
 	copy(layout.probes[:], l.probed)
 	return layout, m, nil
@@ -133,18 +138,19 @@ type factoryDirs struct {
 }
 
 type locator struct {
-	host       Host
-	env        environment
-	dir        string
-	manifest   manifest
-	config     config
-	probed     []string
-	global     string
-	globalAuth string
-	localAuth  string
-	cafile     string
-	capath     string
-	evaluating []string
+	host           Host
+	env            environment
+	dir            string
+	manifest       manifest
+	config         config
+	probed         []string
+	global         string
+	globalAuth     string
+	localAuth      string
+	cafile         string
+	capath         string
+	globalManifest string
+	evaluating     []string
 }
 
 func (l *locator) manifestName() (string, bool, error) {
@@ -209,9 +215,7 @@ func (l *locator) mergeProject(localAuth string) error {
 	if _, err := l.get(keyHome); err != nil {
 		return err
 	}
-	project := maps.Clone(l.manifest.Config)
-	delete(project, keyHome)
-	if err := l.config.merge(project); err != nil {
+	if err := l.config.merge(withoutHome(l.manifest.Config)); err != nil {
 		return err
 	}
 	l.localAuth = localAuth
