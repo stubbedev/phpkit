@@ -117,10 +117,17 @@ func compareKeys(a, b Key) int {
 func FormatThresholds(metrics []Metric, margin float64, floor Thresholds) string {
 	var b strings.Builder
 	for _, m := range metrics {
-		minimum := max(m.Ratio.threshold(margin), floor[m.Key])
+		minimum := max(m.threshold(margin), floor[m.Key])
 		fmt.Fprintf(&b, thresholdLine, m.Key.Kind, m.Key.Name, strconv.FormatFloat(minimum, decimalFormat, thresholdPrecision, floatBits))
 	}
 	return b.String()
+}
+
+func (m Metric) threshold(margin float64) float64 {
+	if m.Key.Kind == Precision {
+		return math.Floor(m.Ratio.Value()*thresholdScale) / thresholdScale
+	}
+	return m.Ratio.threshold(margin)
 }
 
 func (r Ratio) threshold(margin float64) float64 {
