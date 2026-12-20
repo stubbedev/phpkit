@@ -1,4 +1,4 @@
-max-strict phpstan 9 internal/difftest/testdata/max-strict.neon
+max-strict phpstan 10 internal/difftest/testdata/max-strict.neon
 level5 phpstan 5 testdata/phpstan/phpstan.neon
 level8 phpstan 8 testdata/phpstan/phpstan.neon
 level9 phpstan 9 testdata/phpstan/phpstan.neon

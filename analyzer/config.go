@@ -3,11 +3,12 @@ package analyzer
 type Level uint8
 
 const (
-	MaxLevel     Level = 9
-	DefaultLevel Level = 8
-	optional           = MaxLevel + 1
-	nullsLevel   Level = 8
-	mixedLevel   Level = 9
+	MaxLevel           Level = 10
+	DefaultLevel       Level = 8
+	optional                 = MaxLevel + 1
+	nullsLevel         Level = 8
+	mixedLevel         Level = 9
+	implicitMixedLevel Level = 10
 )
 
 type Strictness uint8
@@ -15,6 +16,7 @@ type Strictness uint8
 const (
 	StrictNulls Strictness = 1 << iota
 	StrictMixed
+	StrictImplicitMixed
 	StrictFloats
 )
 
@@ -37,6 +39,9 @@ func Configure(level Level) Config {
 	}
 	if level >= mixedLevel {
 		c.Strict |= StrictMixed
+	}
+	if level >= implicitMixedLevel {
+		c.Strict |= StrictImplicitMixed
 	}
 	return c
 }
