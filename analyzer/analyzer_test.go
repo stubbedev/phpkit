@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -40,6 +41,8 @@ const (
 	inspectGolden  = "inspect.types.txt"
 	extProject     = "extensions"
 	anonProject    = "anonymous"
+	partialProject = "partial"
+	partialSkipped = "skipped.php"
 	errMismatch    = "output differs from %s:\n got:\n%s\nwant:\n%s"
 	errUnknownCode = "unknown code %q in %s"
 	errFiltered    = "the baseline leaves %d issues, want %d"
@@ -96,6 +99,15 @@ func TestAnonymousClasses(t *testing.T) {
 	files := b.Read(codextest.Sources(t, filepath.Join(testdata, anonProject)), func(string) bool { return true })
 	a := analyzer.New(b.Codebase, analyzer.Configure(analyzer.DefaultLevel))
 	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
+}
+
+func TestPartialAnalysis(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, partialProject))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Analysed = func(path string) bool { return filepath.Base(path) != partialSkipped }
+	analysed := slices.DeleteFunc(files, func(f codextest.File) bool { return !cfg.Analysed(f.Path) })
+	a := analyzer.New(cb, cfg)
+	golden.Check(t, filepath.Join(testdata, partialProject+goldenExt), strings.Join(issueLines(a, analysed), token.TextNewline))
 }
 
 func TestLevels(t *testing.T) {

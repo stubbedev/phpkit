@@ -115,6 +115,9 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed,
 	}
+	if a.analysed == nil {
+		a.analysed = func(string) bool { return true }
+	}
 	a.visitUnknown = a.collectUnknown
 	return a
 }
@@ -313,10 +316,7 @@ var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableC
 func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl) {
 	mark := len(a.issues)
 	var passes []int
-	for _, u := range a.cb.TraitUsers(trait.Name()) {
-		if a.analysed != nil && !a.analysed(u.Path) {
-			continue
-		}
+	for _, u := range a.cb.TraitUsers(trait.Name(), a.analysed) {
 		user := a.cb.Declared(u.Class)
 		passes = append(passes, len(a.issues))
 		a.src.In, a.declaring = codex.Enclosing{Self: user.Name(), Parent: user.Decl().Parent()}, user

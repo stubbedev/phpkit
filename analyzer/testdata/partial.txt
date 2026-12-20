@@ -1,0 +1,1 @@
+reached.php:5:7 trait-unused trait Partial\Reached is used by no analysed class, so its methods are not analysed

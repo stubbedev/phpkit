@@ -992,7 +992,7 @@ type TraitUser struct {
 	Class ClassLike
 }
 
-func (c *Codebase) TraitUsers(trait string) []TraitUser {
+func (c *Codebase) TraitUsers(trait string, within func(path string) bool) []TraitUser {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var out []TraitUser
@@ -1003,6 +1003,9 @@ func (c *Codebase) TraitUsers(trait string) []TraitUser {
 		pending = pending[:len(pending)-1]
 		for _, key := range c.traitUses[traitKey(name)] {
 			src := c.files[key]
+			if !within(src.path) {
+				continue
+			}
 			for k := range src.file.Classes() {
 				if !usesTrait(k, name) {
 					continue
