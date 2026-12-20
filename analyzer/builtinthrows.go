@@ -628,11 +628,11 @@ const (
 
 var builtinMemberThrows = map[signatureKey]builtinThrow{
 	{token.TextDateInterval, token.TextConstructor}:      dateIntervalThrows,
-	{token.TextDateInterval, methodCreateFromDateString}: dateThrows(token.TextDateMalformedSpan),
+	{token.TextDateInterval, methodCreateFromDateString}: parsedDateThrows(token.TextDateMalformedSpan, relativeDate),
 	{token.TextDateTime, token.TextConstructor}:          dateTimeThrows,
 	{token.TextDateTimeImmutable, token.TextConstructor}: dateTimeThrows,
-	{token.TextDateTime, methodModify}:                   dateThrows(token.TextDateMalformed),
-	{token.TextDateTimeImmutable, methodModify}:          dateThrows(token.TextDateMalformed),
+	{token.TextDateTime, methodModify}:                   parsedDateThrows(token.TextDateMalformed, dateText),
+	{token.TextDateTimeImmutable, methodModify}:          parsedDateThrows(token.TextDateMalformed, dateText),
 	{token.TextDateTime, methodSub}:                      dateThrows(token.TextDateBadOperation),
 	{token.TextDateTimeImmutable, methodSub}:             dateThrows(token.TextDateBadOperation),
 	{token.TextDateTimeZone, token.TextConstructor}:      dateTimeZoneThrows,
@@ -641,7 +641,7 @@ var builtinMemberThrows = map[signatureKey]builtinThrow{
 	{token.TextReflectionMethod, token.TextConstructor}:  reflectionMemberThrows(token.TextReflectionFailure, methodNamed),
 	{token.TextReflectionProp, token.TextConstructor}:    reflectionMemberThrows(token.TextReflectionFailure, instancePropertyNamed),
 	{token.TextReflectionFunc, token.TextConstructor}:    reflectionFunctionThrows,
-	{token.TextSimpleXMLElement, token.TextConstructor}:  thrownClass(token.TextException),
+	{token.TextSimpleXMLElement, token.TextConstructor}:  simpleXMLThrows,
 	{token.TextDOMDocument, methodCreateElement}:         createElementThrows,
 	{token.TextDsMap, methodGet}:                         dsMapThrows,
 	{token.TextDsMap, methodRemove}:                      dsMapThrows,
@@ -666,14 +666,8 @@ func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall) {
 	}
 }
 
-func thrownClass(name string) builtinThrow {
-	return func(c thrownCall) types.Type { return c.class(name) }
-}
-
 func createElementThrows(c thrownCall) types.Type {
-	if len(c.args) > 0 && c.from.allOf(c.args[0].typ, func(atom types.Type) bool {
-		return atom.Kind() == types.KindStringLit && asciiXMLName(atom.Literal())
-	}) {
+	if c.firstText(asciiXMLName) {
 		return types.Type{}
 	}
 	return c.class(token.TextDOMException)
@@ -698,20 +692,47 @@ func (c thrownCall) dateException(since string) types.Type {
 	return c.class(token.TextException)
 }
 
-func dateIntervalThrows(c thrownCall) types.Type { return c.dateException(token.TextDateMalformedSpan) }
+func (c thrownCall) firstText(parses func(string) bool) bool {
+	return len(c.args) > 0 && c.from.allOf(c.args[0].typ, func(atom types.Type) bool {
+		return atom.Kind() == types.KindStringLit && parses(atom.Literal())
+	})
+}
+
+func dateIntervalThrows(c thrownCall) types.Type {
+	if c.firstText(isoDuration) {
+		return types.Type{}
+	}
+	return c.dateException(token.TextDateMalformedSpan)
+}
 
 func dateTimeThrows(c thrownCall) types.Type {
-	if len(c.args) == 0 {
+	if len(c.args) == 0 || c.firstText(dateText) {
 		return types.Type{}
 	}
 	return c.dateException(token.TextDateMalformed)
 }
 
 func dateTimeZoneThrows(c thrownCall) types.Type {
-	if len(c.args) == 0 {
+	if len(c.args) == 0 || c.firstText(timeZoneText) {
 		return types.Type{}
 	}
 	return c.dateException(token.TextDateBadTimeZone)
+}
+
+func parsedDateThrows(thrown string, parses func(string) bool) builtinThrow {
+	return func(c thrownCall) types.Type {
+		if len(c.args) == 0 || !c.since(token.PHP83) || c.firstText(parses) {
+			return types.Type{}
+		}
+		return c.class(thrown)
+	}
+}
+
+func simpleXMLThrows(c thrownCall) types.Type {
+	if c.firstText(xmlDocument) {
+		return types.Type{}
+	}
+	return c.class(token.TextException)
 }
 
 func dateThrows(thrown string) builtinThrow {

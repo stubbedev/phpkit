@@ -75,6 +75,16 @@ corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
 createelement.php:9:14 dead-catch DOMException is caught, but the try block never throws it
 createelement.php:19:14 dead-catch DOMException is caught, but the try block never throws it
+datethrows.php:9:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:18:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:27:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:54:14 dead-catch DateMalformedStringException is caught, but the try block never throws it
+datethrows.php:63:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:81:14 dead-catch DateMalformedIntervalStringException is caught, but the try block never throws it
+datethrows.php:90:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:99:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:108:14 dead-catch Exception is caught, but the try block never throws it
+datethrows.php:117:14 dead-catch Exception is caught, but the try block never throws it
 docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
 docerrors.php:8:25 invalid-docblock phpdoc: expected a type, found the end of the tag
 docerrors.php:14:29 invalid-docblock phpdoc: expected a type, found "$value"
