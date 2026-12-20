@@ -23,7 +23,7 @@ precision unused-pragma 0.000
 precision missing-return-statement 0.882
 precision unreachable-code 0.900
 precision redundant-condition 0.866
-precision impossible-condition 0.976
+precision impossible-condition 0.980
 precision match-not-exhaustive 0.000
 precision inaccessible-method 0.000
 precision inaccessible-property 0.000
@@ -94,7 +94,7 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.000
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.428
+recall booleanAnd.alwaysFalse 0.571
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanNot.alwaysTrue 0.000
@@ -157,4 +157,12 @@ recall return.void 0.800
 recall return.empty 0.750
 recall return.never 0.000
 recall parameter.notFound 0.941
+recall smaller.alwaysTrue 0.000
+recall smaller.alwaysFalse 0.625
+recall smallerOrEqual.alwaysTrue 0.000
+recall smallerOrEqual.alwaysFalse 0.000
+recall greater.alwaysTrue 0.000
+recall greater.alwaysFalse 0.000
+recall greaterOrEqual.alwaysTrue 0.000
+recall greaterOrEqual.alwaysFalse 0.000
 recall all 0.867

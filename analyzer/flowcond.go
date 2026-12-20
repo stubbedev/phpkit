@@ -196,12 +196,78 @@ func (a *Analyzer) binaryTruth(b ast.Binary, mark int) types.Truth {
 	case token.IsNotIdentical:
 		truth = negate(a.identity(b, mark))
 		a.condition(b.Expr(), truth)
+	case token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual:
+		truth = a.comparison(b, mark)
+		a.condition(b.Expr(), truth)
 	case token.BooleanAnd, token.And:
 		truth = a.logical(b, mark, types.AlwaysFalsy)
 	case token.BooleanOr, token.Or:
 		truth = a.logical(b, mark, types.AlwaysTruthy)
 	}
 	return truth
+}
+
+func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
+	l, lok := a.evaluatedType(b.Left(), mark)
+	r, rok := a.evaluatedType(b.Right(), mark)
+	if !lok || !rok || stored(b.Left()) || stored(b.Right()) || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
+		return types.MaybeTruthy
+	}
+	lr, ok := intBounds(l)
+	if !ok {
+		return types.MaybeTruthy
+	}
+	rr, ok := intBounds(r)
+	if !ok {
+		return types.MaybeTruthy
+	}
+	switch b.Op() {
+	case token.GreaterThan:
+		lr, rr = rr, lr
+		fallthrough
+	case token.LessThan:
+		return ordered(below(lr, rr, 0), above(lr, rr, 0))
+	case token.IsGreaterOrEqual:
+		lr, rr = rr, lr
+	}
+	return ordered(below(lr, rr, 1), above(lr, rr, 1))
+}
+
+func ordered(always, never bool) types.Truth {
+	switch {
+	case always:
+		return types.AlwaysTruthy
+	case never:
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
+
+func below(l, r types.Range, slack int64) bool {
+	return l.HasMax && r.HasMin && l.Max < r.Min+slack
+}
+
+func above(l, r types.Range, slack int64) bool {
+	return l.HasMin && r.HasMax && l.Min >= r.Max+slack
+}
+
+func intBounds(t types.Type) (types.Range, bool) {
+	var out types.Range
+	for i := range t.NumAtoms() {
+		atom := t.Atom(i)
+		if !isInt(atom) {
+			return types.Range{}, false
+		}
+		r := atom.Range()
+		if i == 0 {
+			out = r
+			continue
+		}
+		out.HasMin = out.HasMin && r.HasMin
+		out.HasMax = out.HasMax && r.HasMax
+		out.Min, out.Max = min(out.Min, r.Min), max(out.Max, r.Max)
+	}
+	return out, !t.IsNil()
 }
 
 func isBoolean(t types.Type) bool {

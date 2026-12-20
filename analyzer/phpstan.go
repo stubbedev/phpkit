@@ -99,6 +99,14 @@ const (
 	idReturnEmpty                 = "return.empty"
 	idReturnNever                 = "return.never"
 	idParameterNotFound           = "parameter.notFound"
+	idSmallerAlwaysTrue           = "smaller.alwaysTrue"
+	idSmallerAlwaysFalse          = "smaller.alwaysFalse"
+	idSmallerOrEqualAlwaysTrue    = "smallerOrEqual.alwaysTrue"
+	idSmallerOrEqualAlwaysFalse   = "smallerOrEqual.alwaysFalse"
+	idGreaterAlwaysTrue           = "greater.alwaysTrue"
+	idGreaterAlwaysFalse          = "greater.alwaysFalse"
+	idGreaterOrEqualAlwaysTrue    = "greaterOrEqual.alwaysTrue"
+	idGreaterOrEqualAlwaysFalse   = "greaterOrEqual.alwaysFalse"
 )
 
 type identifier struct {
@@ -216,6 +224,14 @@ var phpstanIdentifiers = []identifier{
 	{idReturnEmpty, []Code{EmptyReturn}},
 	{idReturnNever, []Code{NeverReturnStatement}},
 	{idParameterNotFound, []Code{UnknownParamTag}},
+	{idSmallerAlwaysTrue, []Code{RedundantCondition}},
+	{idSmallerAlwaysFalse, []Code{ImpossibleCondition}},
+	{idSmallerOrEqualAlwaysTrue, []Code{RedundantCondition}},
+	{idSmallerOrEqualAlwaysFalse, []Code{ImpossibleCondition}},
+	{idGreaterAlwaysTrue, []Code{RedundantCondition}},
+	{idGreaterAlwaysFalse, []Code{ImpossibleCondition}},
+	{idGreaterOrEqualAlwaysTrue, []Code{RedundantCondition}},
+	{idGreaterOrEqualAlwaysFalse, []Code{ImpossibleCondition}},
 }
 
 var identifierCodes = func() map[string]codeSet {

@@ -157,6 +157,14 @@ recall    return.void                             0 / 0       100.0%
 recall    return.empty                            0 / 0       100.0%
 recall    return.never                            0 / 0       100.0%
 recall    parameter.notFound                      0 / 0       100.0%
+recall    smaller.alwaysTrue                      0 / 0       100.0%
+recall    smaller.alwaysFalse                     0 / 0       100.0%
+recall    smallerOrEqual.alwaysTrue               0 / 0       100.0%
+recall    smallerOrEqual.alwaysFalse              0 / 0       100.0%
+recall    greater.alwaysTrue                      0 / 0       100.0%
+recall    greater.alwaysFalse                     0 / 0       100.0%
+recall    greaterOrEqual.alwaysTrue               0 / 0       100.0%
+recall    greaterOrEqual.alwaysFalse              0 / 0       100.0%
 recall    all                                    11 / 11      100.0%
 
 
