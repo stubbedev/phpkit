@@ -1915,6 +1915,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 319:9 scope $rows: list<mixed>, $row: non-empty-array<mixed, mixed>, $items: list{0: 1, 1: 2}?
 317:29 scope $rows: list<mixed>, $row: mixed, $items: list{0: 1, 1: 2}?
 317:5 scope $rows: list<mixed>
+329:14 $enum => class-string<T>
+329:5 scope $enum: class-string<T>
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

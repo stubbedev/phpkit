@@ -319,3 +319,12 @@ function literalOffsetWrites(array $rows): void
         $items = $row['items'];
     }
 }
+
+/**
+ * @template T of \BackedEnum
+ * @param class-string<T> $enum
+ */
+function enumCases(string $enum): void
+{
+    $cases = $enum::cases();
+}
