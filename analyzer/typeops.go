@@ -167,14 +167,22 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	if a.check.Contains(declared, given) {
 		return acceptsAll
 	}
-	given = a.lenient(given)
 	if a.strict&StrictNulls == 0 && given.IsUnion() {
 		given = a.without(given, types.KindNull)
 	}
-	callables := a.anyOf(declared, func(t types.Type) bool { return t.Kind() == types.KindCallable })
 	fits, misses := 0, 0
 	for i := range given.NumAtoms() {
+		if atom := given.Atom(i); plainArray(atom) && atom.Kind() != types.KindIterable && !a.plainArrayFits(declared, atom) {
+			misses++
+		}
+	}
+	given = a.lenient(given)
+	callables := a.anyOf(declared, func(t types.Type) bool { return t.Kind() == types.KindCallable })
+	for i := range given.NumAtoms() {
 		atom := given.Atom(i)
+		if atom.Kind() == types.KindNever {
+			continue
+		}
 		if a.check.Contains(declared, atom) || callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) {
 			fits++
 		} else {
@@ -298,6 +306,22 @@ func plainClosure(t types.Type) bool {
 
 func unresolved(t types.Type) bool {
 	return t.Kind() == types.KindClassConst || t.Kind() == types.KindAlias
+}
+
+func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
+	return a.anyOf(declared, func(d types.Type) bool {
+		switch d.Kind() {
+		case types.KindIterable, types.KindCallable:
+			return true
+		case types.KindArray:
+			return !d.NonEmpty() || array.NonEmpty()
+		case types.KindList:
+			return array.Kind() == types.KindList && (!d.NonEmpty() || array.NonEmpty())
+		case types.KindShape:
+			return !d.NonEmpty()
+		}
+		return isUnknown(d)
+	})
 }
 
 func plainArray(t types.Type) bool {

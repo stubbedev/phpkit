@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Arrays;
+
+/**
+ * @param list<string> $list
+ */
+function takesList(array $list): void
+{
+}
+
+/**
+ * @param non-empty-array<string> $filled
+ */
+function takesFilled(array $filled): void
+{
+}
+
+/**
+ * @param array{name: string} $shape
+ */
+function takesShape(array $shape): void
+{
+}
+
+function takesString(string $text): void
+{
+}
+
+/**
+ * @param array<mixed> $values
+ */
+function plain(array $values): void
+{
+    takesList($values);
+    takesFilled($values);
+    takesShape($values);
+    takesString($values);
+}

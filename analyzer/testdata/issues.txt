@@ -29,6 +29,10 @@ app.php:214:10 non-existent-property property object::$field does not exist
 app.php:223:9 invalid-return-statement App\Typed::ints returns $this(App\Typed<T>), declared App\Typed<int>
 app.php:240:15 invalid-argument argument $listener of App\subscribe expects callable, list{0: App\Listener, 1: 'hidden'} given
 app.php:241:15 invalid-argument argument $listener of App\subscribe expects callable, list{0: App\Listener, 1: 'missing'} given
+arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects list<string>, array<mixed> given
+arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
+arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
+arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
 comparisons.php:11:9 impossible-condition $count < 0 is always false
 comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true
