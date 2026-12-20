@@ -468,6 +468,8 @@ func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds
 			then, otherwise = otherwise, then
 		}
 		switch {
+		case subject.Kind() == types.KindTemplate && !subject.Bound().IsNil():
+			return a.distributed(atom.Target(), subject, then, otherwise), true
 		case isUnknown(subject) || subject.Kind() == types.KindTemplate:
 			return a.arena.Union(then, otherwise), true
 		case a.check.Contains(atom.Target(), subject):
@@ -477,6 +479,24 @@ func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds
 		}
 		return a.arena.Union(then, otherwise), true
 	})
+}
+
+func (a *Analyzer) distributed(target, template, then, otherwise types.Type) types.Type {
+	bound := a.expand(template.Bound())
+	outside := a.check.Subtract(a.arena, bound, target, &a.cases)
+	narrowed := a.arena.Map(otherwise, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindTemplate && sameTemplate(atom, template) {
+			return outside, true
+		}
+		return types.Type{}, false
+	})
+	switch {
+	case outside.Kind() == types.KindNever:
+		return then
+	case a.check.Intersect(a.arena, bound, target).Kind() == types.KindNever:
+		return narrowed
+	}
+	return a.arena.Union(then, narrowed)
 }
 
 type pairing struct {
