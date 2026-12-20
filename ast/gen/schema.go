@@ -667,6 +667,7 @@ type PropertyItem struct {
 type PropertyHook struct {
 	Span
 	Attrs     []*AttributeGroup
+	Doc       Span
 	Modifiers []*Modifier
 	ByRef     bool
 	Name      *Identifier

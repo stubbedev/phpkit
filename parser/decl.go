@@ -550,8 +550,9 @@ func (p *parser) hooks() ast.Nodes[ast.PropertyHook] {
 }
 
 func (p *parser) hook() ast.PropertyHook {
-	start := p.start()
+	start, from := p.start(), p.pos
 	d := ast.PropertyHookData{Attrs: p.attributes(), Modifiers: p.modifiers()}
+	d.Doc = p.docSince(from)
 	p.checkModifiers(d.Modifiers, onHook)
 	if isAmpersand(p.peek()) {
 		p.next()

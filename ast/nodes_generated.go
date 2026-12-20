@@ -491,7 +491,7 @@ var kindLayouts = [NumKinds]layout{
 	KindEnumDecl:            {inline: false, slots: []slot{slotNodes, slotSpan, slotChild, slotChild, slotNodes, slotNodes}},
 	KindClassConst:          {inline: false, slots: []slot{slotNodes, slotSpan, slotNodes, slotChild, slotNodes}},
 	KindPropertyItem:        {inline: false, slots: []slot{slotChild, slotChild}},
-	KindPropertyHook:        {inline: false, slots: []slot{slotNodes, slotNodes, slotChild, slotNodes, slotChild}},
+	KindPropertyHook:        {inline: false, slots: []slot{slotNodes, slotSpan, slotNodes, slotChild, slotNodes, slotChild}},
 	KindProperty:            {inline: false, slots: []slot{slotNodes, slotSpan, slotNodes, slotChild, slotNodes, slotNodes}},
 	KindMethod:              {inline: false, slots: []slot{slotNodes, slotSpan, slotNodes, slotChild, slotNodes, slotChild, slotChild}},
 	KindTraitAdaptation:     {inline: false, slots: []slot{slotChild, slotChild, slotNodes, slotChild, slotChild}},
@@ -3102,19 +3102,22 @@ func (PropertyHook) is(k Kind) bool { return k == KindPropertyHook }
 
 func (n PropertyHook) Attrs() Nodes[AttributeGroup] { return Nodes[AttributeGroup]{n.f, n.word(0)} }
 
-func (n PropertyHook) Modifiers() Nodes[Modifier] { return Nodes[Modifier]{n.f, n.word(1)} }
+func (n PropertyHook) Doc() Span { return Span{n.word(1), n.word(2)} }
+
+func (n PropertyHook) Modifiers() Nodes[Modifier] { return Nodes[Modifier]{n.f, n.word(3)} }
 
 func (n PropertyHook) ByRef() bool { return n.flag(0) }
 
-func (n PropertyHook) Name() Identifier { return Identifier{node: n.at(n.word(2))} }
+func (n PropertyHook) Name() Identifier { return Identifier{node: n.at(n.word(4))} }
 
-func (n PropertyHook) Params() Nodes[Param] { return Nodes[Param]{n.f, n.word(3)} }
+func (n PropertyHook) Params() Nodes[Param] { return Nodes[Param]{n.f, n.word(5)} }
 
-func (n PropertyHook) Body() Node { return Node{node: n.at(n.word(4))} }
+func (n PropertyHook) Body() Node { return Node{node: n.at(n.word(6))} }
 
 type PropertyHookData struct {
 	Span      Span
 	Attrs     Nodes[AttributeGroup]
+	Doc       Span
 	Modifiers Nodes[Modifier]
 	ByRef     bool
 	Name      Identifier
@@ -3123,8 +3126,8 @@ type PropertyHookData struct {
 }
 
 func (b *Builder) AddPropertyHook(d PropertyHookData) PropertyHook {
-	w, at := b.reserve(5)
-	w[0], w[1], w[2], w[3], w[4] = d.Attrs.off, d.Modifiers.off, uint32(d.Name.id), d.Params.off, uint32(d.Body.id)
+	w, at := b.reserve(7)
+	w[0], w[1], w[2], w[3], w[4], w[5], w[6] = d.Attrs.off, d.Doc.Start, d.Doc.End, d.Modifiers.off, uint32(d.Name.id), d.Params.off, uint32(d.Body.id)
 	return PropertyHook{node: b.add(KindPropertyHook, d.Span, token.Invalid, bit(d.ByRef, 0), at)}
 }
 

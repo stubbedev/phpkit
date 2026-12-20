@@ -1,0 +1,8 @@
+# Source with doc comments on property hooks, then the doc comment of each hook in source order.
+"<?php\nclass C {\n    /** Prop. */\n    public int $a {\n        /** Get. */\n        get => 1;\n        set {}\n    }\n    public int $b {\n        #[A] /** After attribute. */ get => 2;\n        /** Before attribute. */ #[B] set(int $v) {}\n    }\n    public int $c {\n        final /** After modifier. */ get => 3;\n    }\n    public function __construct(public int $d { /** Promoted. */ get => 4; }) {}\n}\n"
+"/** Get. */"
+""
+"/** After attribute. */"
+"/** Before attribute. */"
+"/** After modifier. */"
+"/** Promoted. */"

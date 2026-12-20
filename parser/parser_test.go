@@ -30,6 +30,7 @@ const (
 	unclosedDimCases         = "unclosed_dims.txt"
 	paramDocCases            = "param_docs.txt"
 	memberDocCases           = "member_docs.txt"
+	hookDocCases             = "hook_docs.txt"
 	unterminatedStringCases  = "unterminated_strings.txt"
 	versionedSyntaxCases     = "versioned_syntax.txt"
 	removedSyntaxCases       = "removed_syntax.txt"
@@ -153,6 +154,8 @@ const (
 	errFunctionDoc         = "function doc %q"
 	errParamDoc            = "param %d doc %q, want %q"
 	errMemberDoc           = "member %d doc %q, want %q"
+	errHookDoc             = "hook %d doc %q, want %q"
+	errHookCount           = "%d hooks, want %d"
 	errStatementDoc        = "statement doc %q, %v"
 	errClosureDoc          = "closure doc %q, %v"
 	errNoDocBefore         = "%q has no doc right before it, got %q"
@@ -558,6 +561,31 @@ func TestDocCommentsSurviveAttributesAndModifiers(t *testing.T) {
 			t.Errorf(errMemberDoc, i, got, w)
 		}
 	}
+}
+
+func TestPropertyHooksKeepTheirDocComments(t *testing.T) {
+	cases := casefile.Strings(t, hookDocCases)
+	src, want := cases[0], cases[1:]
+	file := mustParse(t, src, token.Latest)
+	if len(file.Errors) != 0 {
+		t.Fatalf(errErrors, file.Errors)
+	}
+	var docs []string
+	ast.Walk(file.Program(), func(n ast.Node) bool {
+		if h, ok := ast.As[ast.PropertyHook](n); ok {
+			docs = append(docs, h.Doc().Text(src))
+		}
+		return true
+	})
+	if len(docs) != len(want) {
+		t.Fatalf(errHookCount, len(docs), len(want))
+	}
+	for i, w := range want {
+		if docs[i] != w {
+			t.Errorf(errHookDoc, i, docs[i], w)
+		}
+	}
+	checkTree(t, src, token.Latest)
 }
 
 func TestDocBeforeIsTheDocCommentRightBeforeAToken(t *testing.T) {
