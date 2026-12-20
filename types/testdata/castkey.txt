@@ -5,3 +5,6 @@ numeric-string numeric-string
 '12' 12
 '012' '012'
 true 1
+int|string int|string
+'5'|true 5|1
+mixed array-key

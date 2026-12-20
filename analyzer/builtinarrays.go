@@ -511,13 +511,8 @@ func (c Call) keyOf(t types.Type) types.Type {
 		if key := ar.CastKey(atom); !key.IsNil() {
 			return key, true
 		}
-		switch atom.Kind() {
-		case types.KindFloat, types.KindFloatLit:
+		if atom.Kind() == types.KindFloat || atom.Kind() == types.KindFloatLit {
 			return ar.Int(), true
-		case types.KindTemplate:
-			if bound := atom.Bound(); !bound.IsNil() && c.from.check.Contains(ar.ArrayKey(), bound) {
-				return atom, true
-			}
 		}
 		return ar.ArrayKey(), true
 	})

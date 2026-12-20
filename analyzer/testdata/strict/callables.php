@@ -85,3 +85,38 @@ final class Exporter
         return $code;
     }
 }
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ * @param array<TKey, TValue> $assoc
+ * @return array<array-key, mixed>
+ */
+function copied(array $assoc): array
+{
+    $result = [];
+    foreach ($assoc as $key => $value) {
+        $result[$key] = $value;
+    }
+    return $result;
+}
+
+final class Grouping
+{
+    /**
+     * @param list<int|string> $keys
+     * @param mixed $extra
+     * @return array<self>
+     */
+    public function groups(array $keys, mixed $extra): array
+    {
+        $results = [];
+        foreach ($keys as $key) {
+            $results[$extra] = $this;
+            if (!array_key_exists($key, $results)) {
+                $results[$key] = $this;
+            }
+        }
+        return $results;
+    }
+}

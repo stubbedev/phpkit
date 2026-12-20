@@ -43,6 +43,22 @@ func (a *Arena) Keyword(lower string) (Type, bool) {
 }
 
 func (a *Arena) CastKey(t Type) Type {
+	if !t.IsUnion() {
+		return a.castKeyAtom(t)
+	}
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for atom := range t.Atoms() {
+		key := a.castKeyAtom(atom)
+		if key.IsNil() {
+			return Type{}
+		}
+		a.parts = append(a.parts, key)
+	}
+	return a.Union(a.parts[mark:]...)
+}
+
+func (a *Arena) castKeyAtom(t Type) Type {
 	switch t.Kind() {
 	case KindIntLit:
 		return t
@@ -63,8 +79,12 @@ func (a *Arena) CastKey(t Type) Type {
 		return a.Import(t)
 	case KindBool:
 		return a.IntRange(Range{Min: 0, Max: 1, HasMin: true, HasMax: true})
-	case KindArrayKey:
+	case KindArrayKey, KindMixed:
 		return a.ArrayKey()
+	case KindTemplate:
+		if b := t.Bound(); !b.IsNil() && allAtoms(b, keyBound) {
+			return a.Import(t)
+		}
 	}
 	return Type{}
 }
