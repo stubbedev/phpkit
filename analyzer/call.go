@@ -2550,14 +2550,20 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
-	if !ok || !isVariable {
+	if !isVariable {
 		return types.Type{}
+	}
+	name := ast.VariableName(a.src.Text, v)
+	if !ok {
+		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
+			return a.property(k, receiver, name, p.Span())
+		})
 	}
 	k, receiver := target.class, target.receiver
 	if target.late == types.Exact && strings.EqualFold(p.Class().Span().Text(a.src.Text), token.TextSelf) {
 		receiver = a.arena.Named(k.Name(), types.Static)
 	}
-	t := a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, ast.VariableName(a.src.Text, v), p.Span()) })
+	t := a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, name, p.Span()) })
 	if key, ok := a.pathOf(p.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ
@@ -2572,8 +2578,13 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.classOfObject(a.expr(c.Class(), s))
 	}
 	target, ok := a.class(c.Class(), s)
-	if !ok || !named {
+	switch {
+	case !named:
 		return types.Type{}
+	case !ok:
+		return a.eachClass(target, func(k codex.Class, _ types.Type) (types.Type, bool) {
+			return a.fetchedConstant(target, k, name, c.Span())
+		})
 	}
 	k := target.class
 	if strings.EqualFold(name, token.TextClass) {
@@ -2582,10 +2593,55 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		}
 		return a.arena.ClassStringLit(k.Name())
 	}
+	return a.memberOf(target, func() (types.Type, bool) { return a.fetchedConstant(target, k, name, c.Span()) })
+}
+
+func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name string, at ast.Span) (types.Type, bool) {
 	if _, isCase := k.Case(name); isCase {
-		return a.arena.EnumCase(k.Name(), name)
+		return a.arena.EnumCase(k.Name(), name), true
 	}
-	return a.memberOf(target, func() (types.Type, bool) { return a.classConstant(k, name, c.Span()) })
+	t, ok := a.classConstant(k, name, at)
+	if look, found := k.Constant(name); found && a.onObject(target) && a.overridable(k, look.Member()) {
+		return types.Type{}, ok
+	}
+	return t, ok
+}
+
+func (a *Analyzer) onObject(target classTarget) bool {
+	return target.dynamic && a.anyOf(target.source, func(atom types.Type) bool {
+		_, literal := a.classObject(atom)
+		return !literal
+	})
+}
+
+func (a *Analyzer) overridable(k codex.Class, constant codex.Member) bool {
+	return !a.finalClass(k) && constant.Flags()&symbols.Final == 0 && constant.DocType().IsNil() && constant.Native().IsNil()
+}
+
+func (a *Analyzer) eachClass(target classTarget, fetch func(codex.Class, types.Type) (types.Type, bool)) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(target.receiver, a.typeBuf)
+	objects := a.typeBuf[mark:]
+	if len(objects) < 2 {
+		return types.Type{}
+	}
+	results := len(a.typeBuf)
+	for _, object := range objects {
+		if object.Kind() != types.KindNamed {
+			return types.Type{}
+		}
+		k, ok := a.classNamed(object.Class())
+		if !ok {
+			return types.Type{}
+		}
+		t := a.memberOf(target, func() (types.Type, bool) { return fetch(k, object) })
+		if t.IsNil() {
+			return types.Type{}
+		}
+		a.typeBuf = append(a.typeBuf, t)
+	}
+	return a.arena.Union(a.typeBuf[results:]...)
 }
 
 func (a *Analyzer) classConstant(k codex.Class, name string, at ast.Span) (types.Type, bool) {
