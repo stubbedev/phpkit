@@ -1917,6 +1917,19 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 317:5 scope $rows: list<mixed>
 329:14 $enum => class-string<T>
 329:5 scope $enum: class-string<T>
+334:14 0 => 0
+334:17 0 => 0
+334:13 [0, 0] => list{0: 0, 1: 0}
+334:5 $pair = [0, 0] => list{0: 0, 1: 0}
+334:5 scope 
+335:5 $pair => list{0: 0, 1: 0}
+335:11 1 => 1
+335:5 $pair[1] => 0
+335:5 $pair[1]++ => 0
+335:5 scope $pair: list{0: 0, 1: 0}
+336:16 $pair => list{0: 0, 1: 1}
+336:5 $stepped = $pair => list{0: 0, 1: 1}
+336:5 scope $pair: list{0: 0, 1: 1}
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array

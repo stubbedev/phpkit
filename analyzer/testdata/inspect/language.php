@@ -328,3 +328,10 @@ function enumCases(string $enum): void
 {
     $cases = $enum::cases();
 }
+
+function steppedPair(): void
+{
+    $pair = [0, 0];
+    $pair[1]++;
+    $stepped = $pair;
+}

@@ -93,6 +93,14 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		}
 		return
 	}
+	if operand.Kind() == ast.KindArrayDimFetch {
+		a.quiet++
+		defer func() { a.quiet-- }()
+		if next := a.stepped(op, a.expr(operand, s)); !next.IsNil() {
+			a.assign(operand, next, s)
+			return
+		}
+	}
 	path, ok := a.pathOf(operand)
 	if !ok {
 		return
