@@ -37,6 +37,8 @@ declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is gen
 declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
+oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<non-falsy-string&literal-string|null> given
+oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, list{0: null, 1: 1} given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Receipt does not exist

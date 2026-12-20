@@ -245,6 +245,8 @@ func (t Type) NonEmpty() bool {
 	return t.has(flagNonEmpty)
 }
 
+func (t Type) Oversized() bool { return t.has(flagOversized) }
+
 func (t Type) Optional() bool { return t.has(flagOptional) }
 func (t Type) ByRef() bool    { return t.has(flagByRef) }
 func (t Type) Variadic() bool { return t.has(flagVariadic) }

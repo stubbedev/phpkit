@@ -192,4 +192,5 @@ const (
 	flagFallback
 	flagBenevolent
 	flagExplicit
+	flagOversized
 )

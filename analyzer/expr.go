@@ -495,6 +495,8 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 	return v, true
 }
 
+const arrayCountLimit = 256
+
 func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	ar := a.arena
 	mark := len(a.typeBuf)
@@ -532,12 +534,19 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		items++
 	}
 	entries := len(a.typeBuf) - mark
+	oversized := items > arrayCountLimit
 	if shaped {
 		shape := lastByKey(a.entryColumn(mark, entries, entryItem))
-		return ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0})
+		if !oversized {
+			return ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0})
+		}
+		implicit = isList(shape)
 	}
 	size := types.MaybeEmpty
-	if items > 0 {
+	switch {
+	case oversized:
+		size = types.OversizedSize
+	case items > 0:
 		size = types.NonEmptySize
 	}
 	if implicit {

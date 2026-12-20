@@ -20,6 +20,7 @@ type Size uint8
 const (
 	MaybeEmpty Size = iota
 	NonEmptySize
+	OversizedSize
 )
 
 type Range struct {
@@ -254,8 +255,11 @@ func (a *Arena) Intersection(parts ...Type) Type {
 }
 
 func sizeFlag(s Size) flag {
-	if s == NonEmptySize {
+	switch s {
+	case NonEmptySize:
 		return flagNonEmpty
+	case OversizedSize:
+		return flagNonEmpty | flagOversized
 	}
 	return 0
 }

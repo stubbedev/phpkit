@@ -231,6 +231,8 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			fits++
 		case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 			opaque++
+		case atom.Oversized() && a.maybeAccepted(declared, atom):
+			fits++
 		default:
 			misses++
 		}
