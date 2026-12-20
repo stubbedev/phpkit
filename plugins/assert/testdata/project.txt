@@ -12,7 +12,7 @@ BeberleiChecks.php:36 $notInstance = $b => int|App\Thing
 BeberleiChecks.php:38 $subclass = $c => class-string<App\Thing>|App\Thing
 BeberleiChecks.php:40 $choice = $d => 1|2
 BeberleiChecks.php:46 $nullOrString = $a => string|null
-BeberleiChecks.php:48 $allInt = $b => iterable<mixed, int>
+BeberleiChecks.php:48 $allInt = $b => iterable<int>
 BeberleiChecks.php:50 $nullOrInstance = $c => App\Widget|null
 BeberleiChecks.php:52 $allNotNull = $d => mixed
 WebmozartChecks.php:12 $string = $a => string
@@ -54,8 +54,8 @@ WebmozartChecks.php:98 $minLength = $d => non-empty-string
 WebmozartChecks.php:100 $lengthBetween = $e => string
 WebmozartChecks.php:102 $minCount = $f => non-empty-array
 WebmozartChecks.php:108 $nullOrString = $a => string|null
-WebmozartChecks.php:110 $allInt = $b => iterable<mixed, int>
-WebmozartChecks.php:112 $allNullOrInstance = $c => iterable<mixed, App\Widget|null>
+WebmozartChecks.php:110 $allInt = $b => iterable<int>
+WebmozartChecks.php:112 $allNullOrInstance = $c => iterable<App\Widget|null>
 WebmozartChecks.php:114 $allStringArray = $d => array<string>
 WebmozartChecks.php:116 $unchanged = $e => mixed
 WebmozartChecks.php:118 $email = $e => mixed

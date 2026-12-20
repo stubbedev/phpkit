@@ -29,7 +29,7 @@ dbal.php:11 $connection = $em->getConnection() => Doctrine\DBAL\Connection
 dbal.php:12 $row = $connection->fetchAssociative('SELECT 1') => false|array<string, mixed>
 dbal.php:13 $value = $connection->fetchOne('SELECT 1') => mixed
 dbal.php:14 $rows = $connection->fetchAllAssociative('SELECT 1') => list<array<string, mixed>>
-dbal.php:15 $column = $connection->fetchFirstColumn('SELECT 1') => list
+dbal.php:15 $column = $connection->fetchFirstColumn('SELECT 1') => list<mixed>
 dbal.php:21 $criteria = Criteria::create()->where('x')->orderBy(['email' => 'ASC']) => Doctrine\Common\Collections\Criteria
 dbal.php:22 $matched = $em->getRepository(User::class)->matching($criteria) => Doctrine\Common\Collections\AbstractLazyCollection<int, App\Entity\User>&Doctrine\Common\Collections\Selectable<int, App\Entity\User>
 dbal.php:23 $first = $matched->first() => false|App\Entity\User
@@ -46,7 +46,7 @@ queries.php:18 $arrays = $filtered->getQuery()->getResult(AbstractQuery::HYDRATE
 queries.php:19 $arrayResult = $filtered->getQuery()->getArrayResult() => list<array<string, mixed>>
 queries.php:20 $maybe = $filtered->getQuery()->getOneOrNullResult() => App\Entity\User|null
 queries.php:21 $single = $filtered->getQuery()->getSingleResult() => App\Entity\User
-queries.php:22 $iterated = $filtered->getQuery()->toIterable() => iterable<mixed, App\Entity\User>
+queries.php:22 $iterated = $filtered->getQuery()->toIterable() => iterable<App\Entity\User>
 queries.php:23 $executed = $filtered->getQuery()->execute() => list<App\Entity\User>
 queries.php:24 $fromEm = $em->createQueryBuilder()->select('p')->from(Post::class, 'p')->getQuery()->getResult() => list<App\Entity\Post>
 queries.php:25 $fromFirst = $em->createQueryBuilder()->from(Post::class, 'p')->select('p')->getQuery()->getOneOrNullResult() => App\Entity\Post|null

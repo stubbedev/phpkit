@@ -34,7 +34,7 @@ demo.php:70 $slashed = wp_slash("it's") => 'it\\\'s'
 demo.php:71 $unslashed = stripslashes_from_strings_only('it\\\'s') => 'it\'s'
 demo.php:72 $normalized = normalize_whitespace('  a  ') => non-falsy-string
 demo.php:77 $objects = $db->get_results('SELECT 1') => list<stdClass>|null
-demo.php:78 $arrays = $db->get_results('SELECT 1', ARRAY_A) => list<array>
+demo.php:78 $arrays = $db->get_results('SELECT 1', ARRAY_A) => list<array<mixed>>
 demo.php:79 $query = new WP_Query(['post_type' => 'post']) => WP_Query
 demo.php:80 $found = $query->get_posts() => array<int|WP_Post>
 demo.php:81 $option = get_option('demo') => mixed

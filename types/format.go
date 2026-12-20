@@ -114,7 +114,11 @@ func (t Type) AppendTo(b []byte) []byte {
 		return t.appendList(b)
 	case KindIterable:
 		b = append(b, token.TextIterable...)
-		if !isMixed(t.Key()) || !isMixed(t.Value()) {
+		switch key, value := t.Key(), t.Value(); {
+		case isImplicitMixed(key) && isImplicitMixed(value):
+		case isImplicitMixed(key):
+			b = appendAngled(b, value)
+		default:
 			b = append(t.appendKeyValue(append(b, token.CharLessThan)), token.CharGreaterThan)
 		}
 		return b
@@ -139,6 +143,8 @@ func (t Type) AppendTo(b []byte) []byte {
 }
 
 func isMixed(t Type) bool { return t.Kind() == KindMixed && t.Mixed() == MixedAny }
+
+func isImplicitMixed(t Type) bool { return isMixed(t) && !t.Explicit() }
 
 func appendAngled(b []byte, t Type) []byte {
 	return append(t.AppendTo(append(b, token.CharLessThan)), token.CharGreaterThan)
@@ -277,7 +283,7 @@ func (t Type) appendArray(b []byte) []byte {
 	b = append(b, word...)
 	key, value := t.Key(), t.Value()
 	switch {
-	case key.Kind() == KindArrayKey && isMixed(value):
+	case key.Kind() == KindArrayKey && isImplicitMixed(value):
 		return b
 	case key.Kind() == KindArrayKey:
 		return appendAngled(b, value)
@@ -291,7 +297,7 @@ func (t Type) appendList(b []byte) []byte {
 		word = phpdoc.KeywordNonEmptyList
 	}
 	b = append(b, word...)
-	if v := t.Value(); !isMixed(v) {
+	if v := t.Value(); !isImplicitMixed(v) {
 		b = appendAngled(b, v)
 	}
 	return b

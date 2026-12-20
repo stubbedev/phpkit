@@ -183,6 +183,8 @@ func (t Type) Unsealed() bool { return t.has(flagUnsealed) }
 
 func (t Type) Fallback() bool { return t.has(flagFallback) }
 
+func (t Type) Explicit() bool { return t.Kind() == KindMixed && t.has(flagExplicit) }
+
 func (t Type) Benevolent() bool { return t.IsUnion() && t.has(flagBenevolent) }
 func (t Type) IsList() bool {
 	switch t.Kind() {

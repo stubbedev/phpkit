@@ -174,4 +174,5 @@ const (
 	flagTemplate
 	flagFallback
 	flagBenevolent
+	flagExplicit
 )

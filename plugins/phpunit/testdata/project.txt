@@ -27,7 +27,7 @@ AssertsTest.php:83 $notEmpty = $b => non-falsy-string
 AssertsTest.php:85 $nonEmptyArray = $c => non-empty-array
 AssertsTest.php:91 $internal = $a => string
 AssertsTest.php:93 $notInternal = $b => string
-AssertsTest.php:95 $instances = $c => iterable<mixed, App\Invoice>
+AssertsTest.php:95 $instances = $c => iterable<App\Invoice>
 AssertsTest.php:97 $equals = $d => mixed
 AssertsTest.php:103 $fnInstance = $a => App\Invoice
 AssertsTest.php:105 $fnString = $b => string

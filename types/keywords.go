@@ -122,7 +122,7 @@ var keywordTypes = map[string]func(*Arena) Type{
 	phpdoc.KeywordNeverReturns:            (*Arena).Never,
 	phpdoc.KeywordNoReturn:                (*Arena).Never,
 	phpdoc.KeywordNoreturn:                (*Arena).Never,
-	token.TextMixed:                       mixedOf(MixedAny),
+	token.TextMixed:                       func(a *Arena) Type { return a.ExplicitMixed() },
 	phpdoc.KeywordNonEmptyMixed:           mixedOf(MixedTruthy),
 	phpdoc.KeywordEmpty:                   mixedOf(MixedFalsy),
 	token.TextObject:                      (*Arena).Object,
