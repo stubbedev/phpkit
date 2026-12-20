@@ -231,6 +231,9 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 	case ky == KindMixed && kx == KindNull, ky == KindNull && kx == KindMixed:
 		return a.Mixed(MixedAny), true
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
+		if emptyBeside(y, x) || emptyBeside(x, y) {
+			return Type{}, false
+		}
 		return a.mergeArrays(y, x), true
 	case ky == KindNamed && kx == KindNamed:
 		return a.mergeNamed(y, x)
@@ -243,6 +246,11 @@ func (a *Arena) merge(y, x Type) (Type, bool) {
 		return a.Iterable(a.Union(y.Key(), x.Key()), a.Union(y.Value(), x.Value())), true
 	}
 	return Type{}, false
+}
+
+func emptyBeside(empty, other Type) bool {
+	return empty.Kind() == KindShape && empty.Len() == 0 && !empty.Unsealed() &&
+		other.Kind() == KindShape && !other.Unsealed() && other.NonEmpty()
 }
 
 func (a *Arena) mergeRanges(y, x Range) (Type, bool) {
@@ -317,7 +325,7 @@ func (a *Arena) shapeParams(shape Type) (Type, Type) {
 }
 
 func (a *Arena) mergeArrays(y, x Type) Type {
-	if y.Kind() == KindShape && x.Kind() == KindShape && (y.IsList() == x.IsList() || y.Len() == 0 || x.Len() == 0) {
+	if y.Kind() == KindShape && x.Kind() == KindShape {
 		return a.mergeShapes(y, x)
 	}
 	ky, vy := a.arrayParams(y)

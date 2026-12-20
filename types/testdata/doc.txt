@@ -80,7 +80,7 @@ array-key|int|string array-key
 list<int>|list<string> list<int|string>
 "list<int>|array<string, int>" "array<int<0, max>|string, int>"
 "array{a: int}|array{a: string, b: bool}" "array{a: int|string, b?: bool}"
-"array{}|array{a: int}" "array{a?: int}"
+"array{}|array{a: int}" "array{}|array{a: int}"
 array{}|list<int> list<int>
 "array{a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, 9: int, a: bool}|array{9: string, j: int, k: int, l: int, m: int, n: int, o: int, p: int, a: string, j: float}" "array{a: int|string, b?: int, c?: int, d?: int, e?: int, f?: int, g?: int, h?: int, 9: int|string, j?: int, k?: int, l?: int, m?: int, n?: int, o?: int, p?: int}"
 Foo<int>|Foo<string> Foo<int|string>
