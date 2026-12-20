@@ -343,6 +343,16 @@ spread.php:20:28 invalid-argument argument $count of App\Spread\Target::pair exp
 spread.php:26:28 invalid-argument argument $label of App\Spread\Target::pair expects string, int given
 spread.php:31:28 invalid-argument argument $label of App\Spread\Target::pair expects string, 2 given
 spread.php:37:57 invalid-argument argument $counts of App\Spread\Target::many expects int, 'a' given
+staticgeneric.php:16:9 invalid-return-statement StaticGeneric\Box::self returns $this(StaticGeneric\Box<T>), declared static(StaticGeneric\Box<T>)
+staticgeneric.php:22:16 unsafe-new-static new static() in StaticGeneric\Box is unsafe: a subclass can change the constructor
+staticgeneric.php:28:16 unsafe-new-static new static() in StaticGeneric\Box is unsafe: a subclass can change the constructor
+staticgeneric.php:64:9 invalid-return-statement StaticGeneric\Crate::viaBare returns $this(StaticGeneric\Crate<T>), declared static(StaticGeneric\Crate<T>)
+staticgeneric.php:70:18 unsafe-new-static new static() in StaticGeneric\Crate is unsafe: a subclass can change the constructor
+staticgeneric.php:72:9 possibly-invalid-return-statement StaticGeneric\Crate::viaVar returns $this(StaticGeneric\Crate<T>)|static(StaticGeneric\Crate<T>), declared static(StaticGeneric\Crate<T>)
+staticgeneric.php:78:9 possibly-invalid-return-statement StaticGeneric\Crate::maybe returns $this(StaticGeneric\Crate<T>)|null, declared static(StaticGeneric\Crate<T>)|null
+staticgenerickept.php:16:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
+staticgenerickept.php:28:9 invalid-return-statement StaticGenericKept\Box::cloned returns $this(StaticGenericKept\Box<T>), declared static(StaticGenericKept\Box<T>)
+staticgenerickept.php:51:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
 staticnullable.php:13:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
 staticnullable.php:18:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
 staticnullable.php:24:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null

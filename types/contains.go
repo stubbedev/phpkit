@@ -68,6 +68,13 @@ func (c *Checker) Accepts(container, input Type) bool {
 	return c.Contains(container, input)
 }
 
+func (c *Checker) AcceptsJointly(dst *Arena, container, input Type, cases Cases) bool {
+	outer := c.accepting
+	c.accepting = true
+	defer func() { c.accepting = outer }()
+	return c.Subtract(dst, input, container, cases).Kind() == KindNever
+}
+
 func (c *Checker) leave() {
 	if c.depth--; c.depth == 0 && c.scratch.Len() > scratchLimit {
 		c.scratch.Reset()
@@ -439,7 +446,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) {
 		return false
 	}
-	if y.Late() == Static && y.Len() > 0 && x.Late() == This {
+	if y.Late() == Static && y.Len() > 0 && !c.h.Final(y.Class()) && (x.Late() == This || c.accepting && x.Late() != Static) {
 		return false
 	}
 	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact {

@@ -400,7 +400,7 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 	if !declared.IsUnion() {
 		return false
 	}
-	return a.check.Subtract(a.arena, atom, declared, &a.cases).Kind() == types.KindNever
+	return a.check.AcceptsJointly(a.arena, declared, atom, &a.cases)
 }
 
 func (a *Analyzer) lenient(t types.Type) types.Type { return a.arena.Map(t, a.lenientAtom) }
