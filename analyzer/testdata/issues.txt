@@ -284,6 +284,17 @@ spread.php:20:28 invalid-argument argument $count of App\Spread\Target::pair exp
 spread.php:26:28 invalid-argument argument $label of App\Spread\Target::pair expects string, int given
 spread.php:31:28 invalid-argument argument $label of App\Spread\Target::pair expects string, 2 given
 spread.php:37:57 invalid-argument argument $counts of App\Spread\Target::many expects int, 'a' given
+templatekeyarguments.php:24:5 missing-iterable-value-type App\TemplateKeyArguments\Bag::run has parameter $plain with no value type in iterable type array
+templatekeyarguments.php:26:21 possibly-invalid-argument argument $key of App\TemplateKeyArguments\Bag::take expects TKey, array-key given
+templatekeyarguments.php:27:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, array given
+templatekeyarguments.php:28:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, array<mixed> given
+templatekeyarguments.php:30:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, array<int, mixed> given
+templatekeyarguments.php:31:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, array<TValue> given
+templatekeyarguments.php:33:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, iterable<int, mixed> given
+templatekeyarguments.php:34:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, iterable<array-key, TValue> given
+templatekeyarguments.php:39:24 invalid-argument argument $entries of App\TemplateKeyArguments\Bag::entries expects array<TKey, mixed>, array<int, mixed> given
+templatekeyreturns.php:18:9 invalid-return-statement App\TemplateKeyReturns\Bag::other returns $this(App\TemplateKeyReturns\Bag<TKey, TValue>), declared static(App\TemplateKeyReturns\Bag<TKey, TOther>)
+templatekeyreturns.php:24:9 invalid-return-statement App\TemplateKeyReturns\Bag::ints returns $this(App\TemplateKeyReturns\Bag<TKey, TValue>), declared static(App\TemplateKeyReturns\Bag<TKey, int>)
 templates.php:31:5 unresolvable-template-type App\Templates\Box::unless cannot infer its template type TUnless from the arguments
 templates.php:34:5 unused-pure-result calling getAttributes on its own has no effect: it is pure and its result is not used
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map

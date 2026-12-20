@@ -91,10 +91,10 @@ recall NoInterfaceProperties 0.750
 recall UndefinedConstant 0.000
 recall TooFewArguments 0.500
 recall TooManyArguments 0.000
-recall InvalidArgument 0.499
+recall InvalidArgument 0.668
 recall InvalidScalarArgument 0.792
 recall NullArgument 0.000
-recall PossiblyInvalidArgument 0.330
+recall PossiblyInvalidArgument 0.338
 recall PossiblyNullArgument 0.633
 recall PossiblyFalseArgument 0.724
 recall ArgumentTypeCoercion 0.452
@@ -194,4 +194,4 @@ recall MixedFunctionCall 0.000
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.321
+recall all 0.322

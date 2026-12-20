@@ -233,7 +233,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}
 	fits, opaque, misses := 0, 0, 0
 	for i := range given.NumAtoms() {
-		if atom := given.Atom(i); plainArray(atom) && atom.Kind() != types.KindIterable && !a.plainArrayFits(declared, atom) {
+		if atom := given.Atom(i); plainArray(atom) && !a.plainArrayFits(declared, atom) {
 			misses++
 		}
 	}
@@ -403,18 +403,29 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 	return a.check.Subtract(a.arena, atom, declared, &a.cases).Kind() == types.KindNever
 }
 
-func (a *Analyzer) lenient(t types.Type) types.Type {
+func (a *Analyzer) lenient(t types.Type) types.Type { return a.arena.Map(t, a.lenientAtom) }
+
+func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
+	switch {
+	case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom) && a.uncheckedMixed(atom.Value()), unresolved(atom),
+		atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
+		return a.arena.Never(), true
+	case isTemplate(atom):
+		return atom, true
+	case atom.Kind() == types.KindNamed && atom.Len() > 0:
+		return a.lenientArgs(atom)
+	case atom.Kind() == types.KindCallable:
+		return a.arena.MapSignature(atom, sameType, a.lenientReturn), true
+	}
+	return types.Type{}, false
+}
+
+func (a *Analyzer) lenientArg(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		switch {
-		case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom) && a.uncheckedMixed(atom.Value()), unresolved(atom), atom.Kind() == types.KindArrayKey,
-			atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
+		if atom.Kind() == types.KindArrayKey {
 			return a.arena.Never(), true
-		case atom.Kind() == types.KindNamed && atom.Len() > 0:
-			return a.lenientArgs(atom)
-		case atom.Kind() == types.KindCallable:
-			return a.arena.MapSignature(atom, sameType, a.lenientReturn), true
 		}
-		return types.Type{}, false
+		return a.lenientAtom(atom)
 	})
 }
 
@@ -442,8 +453,8 @@ func (a *Analyzer) lenientArgs(named types.Type) (types.Type, bool) {
 	changed := -1
 	var first types.Type
 	for i := range named.Len() {
-		if arg := named.At(i); !isUnknown(arg) {
-			if l := a.lenient(arg); l != arg {
+		if arg := named.At(i); !isUnknown(arg) && !isTemplate(arg) {
+			if l := a.lenientArg(arg); l != arg {
 				changed, first = i, l
 				break
 			}
@@ -459,8 +470,8 @@ func (a *Analyzer) lenientArgs(named types.Type) (types.Type, bool) {
 		switch {
 		case i == changed:
 			arg = first
-		case i > changed && !isUnknown(arg):
-			arg = a.lenient(arg)
+		case i > changed && !isUnknown(arg) && !isTemplate(arg):
+			arg = a.lenientArg(arg)
 		}
 		a.typeBuf = append(a.typeBuf, arg)
 	}
@@ -507,7 +518,9 @@ func unresolved(t types.Type) bool {
 func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 	return a.anyOf(declared, func(d types.Type) bool {
 		switch d.Kind() {
-		case types.KindIterable, types.KindCallable:
+		case types.KindIterable:
+			return a.plainKeyFits(d.Key(), array)
+		case types.KindCallable:
 			return true
 		case types.KindArray:
 			return !d.NonEmpty() || array.NonEmpty()
@@ -518,6 +531,20 @@ func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 		}
 		return isUnknown(d)
 	})
+}
+
+func (a *Analyzer) plainKeyFits(declared, array types.Type) bool {
+	key, _ := a.keyValue(array)
+	if array.Kind() == types.KindArray && isUnknown(key) {
+		key = a.arena.ArrayKey()
+	}
+	switch a.accepts(declared, key) {
+	case acceptsAll:
+		return true
+	case acceptsSome:
+		return a.strict&StrictMaybes == 0
+	}
+	return false
 }
 
 func plainArray(t types.Type) bool {

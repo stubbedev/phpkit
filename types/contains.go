@@ -27,6 +27,7 @@ type Checker struct {
 	depth     int
 	assumed   []assumption
 	accepting bool
+	parameter bool
 }
 
 type assumption struct{ y, x Type }
@@ -99,6 +100,9 @@ func (c *Checker) atomIn(container, x Type) bool {
 		if c.atom(y, x) {
 			return true
 		}
+	}
+	if c.accepting && !c.parameter && x.Kind() == KindArrayKey {
+		return c.atomIn(container, c.known.integer) || c.atomIn(container, c.known.str)
 	}
 	if parts, n := c.split(x); n > 0 {
 		for _, part := range parts[:n] {
@@ -530,12 +534,22 @@ func (c *Checker) inArray(y, x Type) bool {
 		return false
 	}
 	key, value := c.arrayParams(x)
-	return c.keyIn(y.Key(), key) && c.contains(y.Value(), value)
+	return c.arrayKeyIn(y.Key(), key) && c.contains(y.Value(), value)
+}
+
+func (c *Checker) arrayKeyIn(container, key Type) bool {
+	if c.accepting && (key.Kind() == KindArrayKey || key.Kind() == KindMixed) {
+		return true
+	}
+	return c.keyIn(container, key)
 }
 
 func (c *Checker) keyIn(container, key Type) bool {
-	if key.Kind() == KindMixed || key.Kind() == KindTemplate && freeBound(key.Bound()) {
+	switch {
+	case key.Kind() == KindMixed:
 		key = c.known.arrayKey
+	case key.Kind() == KindTemplate && freeBound(key.Bound()):
+		return c.contains(container, c.known.integer) && c.contains(container, c.known.str)
 	}
 	return c.contains(container, key)
 }
@@ -697,6 +711,12 @@ func (c *Checker) inCallable(y, x Type) bool {
 	return c.signatureIn(y, x)
 }
 
+func (c *Checker) paramIn(got, want Type) bool {
+	c.parameter = !c.parameter
+	defer func() { c.parameter = !c.parameter }()
+	return c.contains(got, want)
+}
+
 func (c *Checker) signatureIn(y, x Type) bool {
 	n := x.Len()
 	if lastVariadic(x) {
@@ -711,7 +731,7 @@ func (c *Checker) signatureIn(y, x Type) bool {
 			continue
 		}
 		want := y.At(i)
-		if optionalParam(want) && !optionalParam(got) || !c.contains(got.ParamType(), want.ParamType()) {
+		if optionalParam(want) && !optionalParam(got) || !c.paramIn(got.ParamType(), want.ParamType()) {
 			return false
 		}
 	}
