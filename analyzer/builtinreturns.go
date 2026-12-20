@@ -104,6 +104,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayChunk:          arrayChunk,
 	functionArrayColumn:         arrayColumn,
 	functionArrayReplace:        arrayReplace,
+	functionArrayMerge:          arrayMerge,
 	functionArrayPop:            arrayTake,
 	functionArrayShift:          arrayTake,
 	functionArrayRand:           arrayRand,

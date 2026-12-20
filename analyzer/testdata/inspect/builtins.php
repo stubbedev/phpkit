@@ -324,3 +324,11 @@ function reducedWidths(array $headers): void
     }, 'a');
     $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header);
 }
+
+/** @param list<string> $headers */
+function mergedHeaders(array $headers, string $header, mixed $extra): void
+{
+    $split = array_merge($headers, preg_split('/\s*,\s*/', $header));
+    $loose = array_merge($headers, $extra);
+    $kept = array_merge($headers, $headers);
+}

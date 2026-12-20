@@ -836,12 +836,30 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 325:14 array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 scope $headers: list<string>, $widest: int<0, max>, $labels: 'a'|'x'
+331:26 $headers => list<string>
+331:47 '/\s*,\s*/' => '/\\s*,\\s*/'
+331:60 $header => string
+331:36 preg_split('/\s*,\s*/', $header) => false|list<string>
+331:14 array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
+331:5 $split = array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
+331:5 scope $headers: list<string>, $header: string, $extra: mixed
+332:26 $headers => list<string>
+332:36 $extra => mixed
+332:14 array_merge($headers, $extra) => array
+332:5 $loose = array_merge($headers, $extra) => array
+332:5 scope $headers: list<string>, $header: string, $extra: mixed, $split: array
+333:25 $headers => list<string>
+333:35 $headers => list<string>
+333:13 array_merge($headers, $headers) => list<string>
+333:5 $kept = array_merge($headers, $headers) => list<string>
+333:5 scope $headers: list<string>, $header: string, $extra: mixed, $split: array, $loose: array
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
+builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, false|list<string> given
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>

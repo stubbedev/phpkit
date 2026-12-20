@@ -3,6 +3,7 @@ package analyzer
 import (
 	"slices"
 
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -17,6 +18,7 @@ const (
 	functionArrayChunk          = "array_chunk"
 	functionArrayColumn         = "array_column"
 	functionArrayReplace        = "array_replace"
+	functionArrayMerge          = "array_merge"
 	functionArrayRand           = "array_rand"
 	functionArrayChangeKeyCase  = "array_change_key_case"
 	functionArrayCountValues    = "array_count_values"
@@ -295,6 +297,19 @@ func arrayReplace(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return c.Arena.Array(c.Arena.Union(keys[:n]...), c.Arena.Union(values[:n]...), sizeOf(nonEmpty)), true
+}
+
+func arrayMerge(c Call) (types.Type, bool) {
+	for _, t := range c.Args {
+		if t.Kind() == types.KindMixed || !t.IsNil() && !c.from.allOf(t, mergeable) {
+			return casts[token.ArrayCast](c.Arena), true
+		}
+	}
+	return types.Type{}, false
+}
+
+func mergeable(atom types.Type) bool {
+	return isArray(atom) || isTemplate(atom)
 }
 
 func arrayTake(c Call) (types.Type, bool) {
