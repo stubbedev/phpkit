@@ -1293,15 +1293,15 @@ func constructorArgs(n ast.New) ast.ArgList {
 
 func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
+	object := a.arena.Named(k.Name(), late)
+	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
+	defer a.dropArguments(args)
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()
 	case hasCtor:
-		a.constructorThrows(n, k, ctor.Member())
+		a.constructorThrows(n, k, ctor, args)
 	}
-	object := a.arena.Named(k.Name(), late)
-	args := a.arguments(constructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
-	defer a.dropArguments(args)
 	var binds []bound
 	if hasCtor {
 		a.methodAccess(k, ctor, n.Span())

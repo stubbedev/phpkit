@@ -167,9 +167,7 @@ var builtinThrows = map[string]builtinThrow{
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument) {
 	declared := a.thrownClasses(builtinThrowTags[fn.Name()])
 	if throws, ok := builtinThrows[fn.Name()]; ok {
-		if t := throws(thrownCall{from: a, args: args, declared: declared}); !t.IsNil() {
-			a.throwsType(t, false)
-		}
+		a.extensionThrows(throws, thrownCall{from: a, args: args, declared: declared})
 		return
 	}
 	switch {
@@ -477,4 +475,166 @@ func (a *Analyzer) mayContainConstant(e ast.Expr, t types.Type, name string) boo
 		}
 		return true
 	})
+}
+
+const (
+	methodModify               = "modify"
+	methodSub                  = "sub"
+	methodCreateFromDateString = "createFromDateString"
+	methodCreateElement        = "createElement"
+	methodGet                  = "get"
+	methodRemove               = "remove"
+	dsMapDefaultAt             = 1
+)
+
+var builtinMemberThrows = map[signatureKey]builtinThrow{
+	{token.TextDateInterval, token.TextConstructor}:      dateIntervalThrows,
+	{token.TextDateInterval, methodCreateFromDateString}: dateThrows(token.TextDateMalformedSpan),
+	{token.TextDateTime, token.TextConstructor}:          dateTimeThrows,
+	{token.TextDateTimeImmutable, token.TextConstructor}: dateTimeThrows,
+	{token.TextDateTime, methodModify}:                   dateThrows(token.TextDateMalformed),
+	{token.TextDateTimeImmutable, methodModify}:          dateThrows(token.TextDateMalformed),
+	{token.TextDateTime, methodSub}:                      dateThrows(token.TextDateBadOperation),
+	{token.TextDateTimeImmutable, methodSub}:             dateThrows(token.TextDateBadOperation),
+	{token.TextDateTimeZone, token.TextConstructor}:      dateTimeZoneThrows,
+	{token.TextReflectionClass, token.TextConstructor}:   reflectionClassThrows,
+	{token.TextReflectionConst, token.TextConstructor}:   reflectionMemberThrows(token.TextException, classConstantNamed),
+	{token.TextReflectionMethod, token.TextConstructor}:  reflectionMemberThrows(token.TextReflectionFailure, methodNamed),
+	{token.TextReflectionProp, token.TextConstructor}:    reflectionMemberThrows(token.TextReflectionFailure, instancePropertyNamed),
+	{token.TextReflectionFunc, token.TextConstructor}:    reflectionFunctionThrows,
+	{token.TextSimpleXMLElement, token.TextConstructor}:  thrownClass(token.TextException),
+	{token.TextDOMDocument, methodCreateElement}:         thrownClass(token.TextDOMException),
+	{token.TextDsMap, methodGet}:                         dsMapThrows,
+	{token.TextDsMap, methodRemove}:                      dsMapThrows,
+}
+
+func builtinMemberThrow(look codex.Lookup) (builtinThrow, bool) {
+	throws, ok := builtinMemberThrows[signatureKey{look.Declaring().Name(), look.Name()}]
+	return throws, ok
+}
+
+func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument) {
+	if throws, ok := builtinMemberThrow(look); ok {
+		a.extensionThrows(throws, thrownCall{from: a, args: args})
+		return
+	}
+	a.throwsAnything()
+}
+
+func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall) {
+	if t := throws(c); !t.IsNil() {
+		a.throwsType(t, false)
+	}
+}
+
+func thrownClass(name string) builtinThrow {
+	return func(c thrownCall) types.Type { return c.class(name) }
+}
+
+func (c thrownCall) dateException(since string) types.Type {
+	if c.since(token.PHP83) {
+		return c.class(since)
+	}
+	return c.class(token.TextException)
+}
+
+func dateIntervalThrows(c thrownCall) types.Type { return c.dateException(token.TextDateMalformedSpan) }
+
+func dateTimeThrows(c thrownCall) types.Type {
+	if len(c.args) == 0 {
+		return types.Type{}
+	}
+	return c.dateException(token.TextDateMalformed)
+}
+
+func dateTimeZoneThrows(c thrownCall) types.Type {
+	if len(c.args) == 0 {
+		return types.Type{}
+	}
+	return c.dateException(token.TextDateBadTimeZone)
+}
+
+func dateThrows(thrown string) builtinThrow {
+	return func(c thrownCall) types.Type {
+		if len(c.args) == 0 || !c.since(token.PHP83) {
+			return types.Type{}
+		}
+		return c.class(thrown)
+	}
+}
+
+func reflectionClassThrows(c thrownCall) types.Type {
+	if len(c.args) > 0 && !isUnknown(c.args[0].typ) && c.from.allOf(c.args[0].typ, c.from.classOrObject) {
+		return types.Type{}
+	}
+	return c.class(token.TextReflectionFailure)
+}
+
+func (a *Analyzer) classOrObject(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindClassString, types.KindClassStringLit, types.KindNamed, types.KindObject, types.KindEnumCase:
+		return true
+	case types.KindStringLit:
+		_, ok := a.classNamed(atom.Literal())
+		return ok
+	}
+	return false
+}
+
+func classConstantNamed(k codex.Class, name string) bool {
+	_, constant := k.Constant(name)
+	_, enumCase := k.Case(name)
+	return constant || enumCase
+}
+
+func methodNamed(k codex.Class, name string) bool {
+	_, ok := k.Method(name)
+	return ok
+}
+
+func instancePropertyNamed(k codex.Class, name string) bool {
+	look, ok := k.Property(name)
+	return ok && look.Member().Flags()&symbols.Static == 0
+}
+
+func reflectionMemberThrows(thrown string, has func(k codex.Class, name string) bool) builtinThrow {
+	return func(c thrownCall) types.Type {
+		if c.spread() || len(c.args) < 2 {
+			return c.class(thrown)
+		}
+		classes, members := c.args[0].typ, c.args[1].typ
+		if !c.from.allOf(members, isTextLiteral) || !c.from.allOf(classes, func(atom types.Type) bool {
+			name, ok := atom.StringValue()
+			if !ok {
+				return false
+			}
+			k, found := c.from.classNamed(name)
+			return found && c.from.allOf(members, func(member types.Type) bool { return has(k, member.Literal()) })
+		}) {
+			return c.class(thrown)
+		}
+		return types.Type{}
+	}
+}
+
+func isTextLiteral(atom types.Type) bool { return atom.Kind() == types.KindStringLit }
+
+func reflectionFunctionThrows(c thrownCall) types.Type {
+	if len(c.args) == 0 || c.spread() || !c.from.allOf(c.args[0].typ, func(atom types.Type) bool {
+		if atom.Kind() != types.KindStringLit {
+			return false
+		}
+		_, ok := c.from.cb.Function(atom.Literal())
+		return ok || atom.Literal() == token.TextNone
+	}) {
+		return c.class(token.TextReflectionFailure)
+	}
+	return types.Type{}
+}
+
+func dsMapThrows(c thrownCall) types.Type {
+	if len(c.args) > dsMapDefaultAt {
+		return types.Type{}
+	}
+	return c.class(token.TextOutOfBounds)
 }

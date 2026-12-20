@@ -115,16 +115,20 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	case d.kind == FunctionCall:
 		a.builtinFunctionThrows(d.member, args)
 	default:
-		a.throwsAnything()
+		a.builtinMethodThrows(d.look, args)
 	}
 }
 
-func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Member) {
+func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup, args []argument) {
+	m := ctor.Member()
+	throws, extended := builtinMemberThrow(ctor)
 	switch {
-	case a.invokesCallback(constructorArgs(n), declared{member: ctor}):
+	case a.invokesCallback(constructorArgs(n), declared{member: m}):
 		a.throwsAnything()
-	case !a.cb.Builtin(ctor.File()) && tagged(ctor):
-		a.declaredThrows(ctor)
+	case a.cb.Builtin(m.File()) && extended:
+		a.extensionThrows(throws, thrownCall{from: a, args: args})
+	case !a.cb.Builtin(m.File()) && tagged(m):
+		a.declaredThrows(m)
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
 		a.throwsAnything()
 	}

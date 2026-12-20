@@ -179,3 +179,43 @@ function encoded(array $value): string|false
 {
     return json_encode($value);
 }
+
+final class Inspected
+{
+    public int $count = 0;
+
+    public function run(): void
+    {
+    }
+}
+
+/**
+ * @param class-string|object $class
+ * @return \ReflectionClass<object>|null
+ */
+function reflect(string|object $class): ?\ReflectionClass
+{
+    try {
+        return new \ReflectionClass($class);
+    } catch (\ReflectionException $e) {
+        return null;
+    }
+}
+
+function runner(): ?\ReflectionMethod
+{
+    try {
+        return new \ReflectionMethod(Inspected::class, 'run');
+    } catch (\ReflectionException $e) {
+        return null;
+    }
+}
+
+function today(): ?\DateTimeImmutable
+{
+    try {
+        return new \DateTimeImmutable();
+    } catch (\Exception $e) {
+        return null;
+    }
+}

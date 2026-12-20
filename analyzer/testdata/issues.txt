@@ -209,6 +209,9 @@ throwpoints.php:152:14 dead-catch ValueError is caught, but the try block never 
 throwpoints.php:161:14 dead-catch ValueError is caught, but the try block never throws it
 throwpoints.php:170:14 dead-catch AssertionError is caught, but the try block never throws it
 throwpoints.php:178:1 too-wide-throws-type App\ThrowPoints\encoded never throws JsonException, so it can be removed from the @throws tag
+throwpoints.php:200:14 dead-catch ReflectionException is caught, but the try block never throws it
+throwpoints.php:209:14 dead-catch ReflectionException is caught, but the try block never throws it
+throwpoints.php:218:14 dead-catch Exception is caught, but the try block never throws it
 unknown.php:7:5 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist

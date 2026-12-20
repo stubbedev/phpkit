@@ -124,3 +124,44 @@ function restore(string $data): mixed
         return null;
     }
 }
+
+final class Inspected
+{
+    public static int $count = 0;
+}
+
+function counter(): ?\ReflectionProperty
+{
+    try {
+        return new \ReflectionProperty(Inspected::class, 'count');
+    } catch (\ReflectionException $e) {
+        return null;
+    }
+}
+
+function parsed(string $date): ?\DateTimeImmutable
+{
+    try {
+        return new \DateTimeImmutable($date);
+    } catch (\DateMalformedStringException $e) {
+        return null;
+    }
+}
+
+function earlier(\DateTimeImmutable $date, \DateInterval $interval): ?\DateTimeImmutable
+{
+    try {
+        return $date->sub($interval);
+    } catch (\DateInvalidOperationException $e) {
+        return null;
+    }
+}
+
+function element(\DOMDocument $document, string $name): ?\DOMElement
+{
+    try {
+        return $document->createElement($name);
+    } catch (\DOMException $e) {
+        return null;
+    }
+}
