@@ -97,3 +97,14 @@ function vivified(array|false $words, int $at): void
     $words[$at] = 'word';
     $written = $words;
 }
+
+/** @param list<string>|false $words */
+function laterIterations(array|false $words, int $count): void
+{
+    for ($i = 0; $i < $count; $i++) {
+        if ($i !== 0) {
+            $previous = $words;
+        }
+        $words[$i] = 'word';
+    }
+}

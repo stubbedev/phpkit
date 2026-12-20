@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -213,8 +215,13 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if len(x.vars) != len(y.vars) || x.exited != y.exited {
+	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) {
 		return false
+	}
+	for _, f := range x.facts {
+		if !slices.Contains(y.facts, f) {
+			return false
+		}
 	}
 	for _, v := range x.vars {
 		if i := y.find(v.name); i < 0 || y.vars[i] != v {

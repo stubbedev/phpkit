@@ -857,6 +857,27 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 98:16 $words => non-empty-array<int, string>
 98:5 $written = $words => non-empty-array<int, string>
 98:5 scope $words: non-empty-array<int, string>, $at: int
+104:15 0 => 0
+104:10 $i = 0 => 0
+104:18 $i => int<0, max>
+104:23 $count => int
+104:18 $i < $count => bool
+104:31 $i => int<0, max>
+104:31 $i++ => int<0, max>
+105:13 $i => int<0, max>
+105:20 0 => 0
+105:13 $i !== 0 => bool
+106:25 $words => non-empty-array<int<0, max>, string>
+106:13 $previous = $words => non-empty-array<int<0, max>, string>
+106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: bool|array<int<0, max>, string>?
+105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: bool|array<int<0, max>, string>?
+105:9 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
+108:16 $i => int<0, max>
+108:22 'word' => 'word'
+108:9 $words[$i] = 'word' => 'word'
+108:9 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
+104:37 scope $words: false|array<int<0, max>, string>, $count: int, $i: int<0, max>, $previous: bool|array<int<0, max>, string>?
+104:5 scope $words: false|list<string>, $count: int
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
