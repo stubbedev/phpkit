@@ -262,12 +262,31 @@ func arrayCombineThrows(c thrownCall) types.Type {
 	if c.spread() || len(c.args) < 2 {
 		return c.declared
 	}
+	if keys, values := c.args[0].typ, c.args[1].typ; keys.Kind() == types.KindShape && values.Kind() == types.KindShape {
+		if keys.Len() != values.Len() {
+			return c.declared
+		}
+		if scalarKeys(keys) {
+			return types.Type{}
+		}
+	}
 	keys, okKeys := ast.As[ast.Variable](c.args[0].value)
 	values, okValues := ast.As[ast.Variable](c.args[1].value)
 	if okKeys && okValues && ast.VariableName(c.from.src.Text, keys) == ast.VariableName(c.from.src.Text, values) {
 		return types.Type{}
 	}
 	return c.declared
+}
+
+func scalarKeys(keys types.Type) bool {
+	for i := range keys.Len() {
+		switch keys.At(i).Value().Kind() {
+		case types.KindIntLit, types.KindStringLit, types.KindFloatLit, types.KindTrue, types.KindFalse, types.KindNull:
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func assertThrows(c thrownCall) types.Type {

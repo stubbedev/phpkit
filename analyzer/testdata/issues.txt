@@ -57,6 +57,10 @@ calledmethods.php:101:9 possibly-null-method-call method send() called on App\Ca
 calledmethods.php:108:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
+combinethrows.php:34:14 dead-catch ValueError is caught, but the try block never throws it
+combinethrows.php:71:30 invalid-argument argument $keys of array_combine expects array<int|string>, list{0: 1, 1: 1.5, 2: true, 3: null} given
+combinethrows.php:72:14 dead-catch ValueError is caught, but the try block never throws it
 comparedproperty.php:15:13 non-existent-property property object::$environments does not exist
 comparedproperty.php:19:20 non-existent-property property object::$concrete does not exist
 comparisons.php:11:9 impossible-condition $count < 0 is always false

@@ -51,6 +51,8 @@
 1 null-method-call "calledmethods.php" "method send() called on null"
 6 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 2 possibly-null-method-call "calledtraits.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
+1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, list{0: 1, 1: 1.5, 2: true, 3: null} given"
+3 dead-catch "combinethrows.php" "ValueError is caught, but the try block never throws it"
 1 non-existent-property "comparedproperty.php" "property object::$concrete does not exist"
 1 non-existent-property "comparedproperty.php" "property object::$environments does not exist"
 1 redundant-condition "comparisons.php" "$count >= 0 is always true"
