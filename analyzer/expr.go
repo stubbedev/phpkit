@@ -259,7 +259,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		value := a.expr(as.Value(), s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
-			a.assign(as.Target(), value, s)
+			a.assignHeld(as, value, s)
 		}
 		a.rememberCondition(as, s)
 		return value
@@ -276,6 +276,20 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
 	a.assign(as.Target(), value, s)
 	return value
+}
+
+func (a *Analyzer) assignHeld(as ast.Assign, value types.Type, s *scope) {
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok {
+		a.assign(as.Target(), value, s)
+		return
+	}
+	origin := a.held(as.Value(), s)
+	a.assign(as.Target(), value, s)
+	name := ast.VariableName(a.src.Text, v)
+	if isCall(origin) && !a.heldThrough(origin, name, s) {
+		s.hold(name, origin)
+	}
 }
 
 func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {

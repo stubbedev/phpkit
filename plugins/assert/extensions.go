@@ -11,7 +11,7 @@ import (
 func Extensions(cb *codex.Codebase) analyzer.Extensions {
 	r := &resolver{cb: cb}
 	beberlei := r.beberlei()
-	chained := newChains(beberlei)
+	chained := newChains(cb, beberlei)
 	return analyzer.Extensions{Specifiers: slices.Concat(
 		extension.Specifiers(slices.Concat(r.webmozart().rules(), beberlei.rules())),
 		[]analyzer.TypeSpecifyingExtension{chainAssertion{chained}, lazyAssertion{chained}},

@@ -59,4 +59,59 @@ final class BeberleiChains
         Assert::lazy()->that($e, 'e')->string();
         $unverified = $e;
     }
+
+    public function held(mixed $a, mixed $b, mixed $c, mixed $d, mixed $e, mixed $f, mixed $g, mixed $h, bool $flag): void
+    {
+        $that = Assert::that($a);
+        $that->string();
+        $heldString = $a;
+        $chain = Assert::that($b)->nullOr();
+        $chain->integer();
+        $heldNullOr = $b;
+        $copied = Assert::thatAll($c);
+        $copy = $copied;
+        $copy->string();
+        $heldCopy = $c;
+        $reassigned = Assert::that($d);
+        $reassigned = Assert::that($e);
+        $reassigned->string();
+        $replaced = $d;
+        $replacing = $e;
+        if ($flag) {
+            $branched = Assert::that($f);
+        } else {
+            $branched = Assert::that($g);
+        }
+        $branched->string();
+        $branchedOne = $f;
+        $branchedOther = $g;
+        $same = Assert::that($h);
+        if ($flag) {
+            $same->integer();
+            $insideBranch = $h;
+        }
+        $sameBranch = $h;
+    }
+
+    public function reassigned(mixed $a, mixed $b): void
+    {
+        $that = Assert::that($a);
+        $that = $that->nullOr();
+        $that->string();
+        $selfReferring = $a;
+        $first = Assert::that($b);
+        $second = $first->nullOr();
+        $first = $second->nullOr();
+        $first->integer();
+        $mutual = $b;
+    }
+
+    public function subclass(mixed $a, mixed $b): void
+    {
+        StrictAssert::that($a)->string();
+        $subclassStart = $a;
+        $that = StrictAssert::thatNullOr($b);
+        $that->integer();
+        $subclassHeld = $b;
+    }
 }

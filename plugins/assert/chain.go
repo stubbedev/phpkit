@@ -71,6 +71,7 @@ func starts() []start {
 }
 
 type chains struct {
+	cb     *codex.Codebase
 	listed []check
 	checks map[string]check
 	starts []start
@@ -79,8 +80,8 @@ type chains struct {
 	out    []analyzer.Narrowing
 }
 
-func newChains(l library) *chains {
-	c := &chains{listed: l.checks, checks: make(map[string]check, len(l.checks)), starts: starts()}
+func newChains(cb *codex.Codebase, l library) *chains {
+	c := &chains{cb: cb, listed: l.checks, checks: make(map[string]check, len(l.checks)), starts: starts()}
 	for _, ch := range l.checks {
 		c.checks[token.ToLowerASCII(ch.name)] = ch
 	}
@@ -94,7 +95,7 @@ func (c *chains) check(name string) (check, bool) {
 
 func (c *chains) started(l analyzer.Link) (modifiers, bool) {
 	for _, s := range c.starts {
-		static := l.Kind == analyzer.StaticCall && l.Callee.Class == classAssert && strings.EqualFold(l.Callee.Name, s.name)
+		static := l.Kind == analyzer.StaticCall && strings.EqualFold(l.Callee.Name, s.name) && c.cb.Extends(l.Callee.Class, classAssert)
 		function := l.Kind == analyzer.FunctionCall && strings.EqualFold(l.Callee.Name, namespaceAssert+s.name)
 		if static || function {
 			return s.mods, true

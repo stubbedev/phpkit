@@ -62,9 +62,9 @@ func callSiteOf(e ast.Expr) callSite {
 	return callSite{}
 }
 
-func (site callSite) target(n Narrowing) ast.Expr {
+func (a *Analyzer) target(site callSite, n Narrowing, s *scope) ast.Expr {
 	if n.Link > 0 {
-		e, ok := linkedCall(site.object, n.Link)
+		e, ok := a.linkedCall(site.object, n.Link, s)
 		if !ok {
 			return ast.Expr{}
 		}
@@ -79,23 +79,60 @@ func (site callSite) target(n Narrowing) ast.Expr {
 	return site.args.Args().At(n.Arg).Value()
 }
 
-func linkedCall(object ast.Expr, k int) (ast.Expr, bool) {
-	e := object
+func (a *Analyzer) linkedCall(object ast.Expr, k int, s *scope) (ast.Expr, bool) {
+	e := a.held(object, s)
 	for ; k > 1 && !e.IsNil() && e.Kind() == ast.KindMethodCall; k-- {
-		e = ast.Narrow[ast.MethodCall](e).Object()
+		e = a.held(ast.Narrow[ast.MethodCall](e).Object(), s)
 	}
-	if k > 1 || e.IsNil() {
+	if k > 1 || e.IsNil() || !isCall(e) {
 		return ast.Expr{}, false
 	}
+	return e, true
+}
+
+func isCall(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		return e, true
+		return true
 	}
-	return ast.Expr{}, false
+	return false
+}
+
+func (a *Analyzer) held(e ast.Expr, s *scope) ast.Expr {
+	v, ok := ast.As[ast.Variable](e)
+	if !ok {
+		return e
+	}
+	if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok && !held.origin.IsNil() {
+		return held.origin
+	}
+	return e
+}
+
+func (a *Analyzer) heldThrough(origin ast.Expr, name string, s *scope) bool {
+	e := origin
+	for {
+		for e.Kind() == ast.KindMethodCall {
+			e = ast.Narrow[ast.MethodCall](e).Object()
+		}
+		v, ok := ast.As[ast.Variable](e)
+		if !ok {
+			return false
+		}
+		root := ast.VariableName(a.src.Text, v)
+		if root == name {
+			return true
+		}
+		held, ok := s.get(root)
+		if !ok || held.origin.IsNil() {
+			return false
+		}
+		e = held.origin
+	}
 }
 
 func (a *Analyzer) linkOf(object ast.Expr, k int, s *scope) (Link, bool) {
-	e, ok := linkedCall(object, k)
+	e, ok := a.linkedCall(object, k, s)
 	if !ok {
 		return Link{}, false
 	}
@@ -330,7 +367,7 @@ func (a *Analyzer) specify(call asserting, site callSite, argTypes []types.Type,
 	defer func() { a.hooks.linked = a.hooks.linked[:linked] }()
 	apply := func(e TypeSpecifyingExtension) {
 		for _, n := range e.Specify(c, want) {
-			target := site.target(n)
+			target := a.target(site, n, s)
 			if target.IsNil() {
 				continue
 			}

@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -17,11 +18,12 @@ const (
 )
 
 type variable struct {
-	name  string
-	typ   types.Type
-	alias uint32
-	maybe bool
-	path  bool
+	name   string
+	typ    types.Type
+	origin ast.Expr
+	alias  uint32
+	maybe  bool
+	path   bool
 }
 
 type fact struct {
@@ -90,6 +92,12 @@ func (s *scope) set(name string, t types.Type) {
 			s.vars[j].typ, s.vars[j].maybe = t, false
 			s.forgetIndexed(s.vars[j].name)
 		}
+	}
+}
+
+func (s *scope) hold(name string, origin ast.Expr) {
+	if i := s.find(name); i >= 0 {
+		s.vars[i].origin = origin
 	}
 }
 
@@ -323,6 +331,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			v.maybe = v.maybe || other.maybe
 			if v.alias != other.alias {
 				v.alias = 0
+			}
+			if v.origin != other.origin {
+				v.origin = ast.Expr{}
 			}
 		case v.path:
 			continue
