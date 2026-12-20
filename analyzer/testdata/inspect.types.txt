@@ -927,6 +927,62 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 353:19 array_values($listed) => list{0: int, 1?: string}
 353:5 $listValues = array_values($listed) => list{0: int, 1?: string}
 353:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}, $literalKeys: array{'x', 5}, $windowed: list{0: 1, 1: 3|'two', 2?: 3}, $listKeys: list{0: 0, 1?: 1}
+365:23 1 => 1
+365:26 2 => 2
+365:22 [1, 2] => array{1, 2}
+365:16 count([1, 2]) => 2
+365:5 $literal = count([1, 2]) => 2
+365:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int
+366:23 $filled => non-empty-list<int>
+366:17 count($filled) => int<1, max>
+366:5 $nonEmpty = count($filled) => int<1, max>
+366:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2
+367:18 $list => list<int>
+367:12 count($list) => int<0, max>
+367:5 $any = count($list) => int<0, max>
+367:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>
+368:21 $optional => array{a?: int, b?: string}
+368:15 count($optional) => int<0, 2>
+368:5 $ranged = count($optional) => int<0, 2>
+368:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>
+369:22 $unsealed => array{a: int, ...<string>}
+369:16 count($unsealed) => int<1, max>
+369:5 $atLeast = count($unsealed) => int<1, max>
+369:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>
+370:21 $flag => bool
+370:30 1 => 1
+370:29 [1] => array{1}
+370:36 1 => 1
+370:39 2 => 2
+370:42 3 => 3
+370:35 [1, 2, 3] => array{1, 2, 3}
+370:21 $flag ? [1] : [1, 2, 3] => array{1, 2, 3}|array{1}
+370:15 count($flag ? [1] : [1, 2, 3]) => 1|3
+370:5 $either = count($flag ? [1] : [1, 2, 3]) => 1|3
+370:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>
+371:24 $nested => list<list<int>>
+371:33 COUNT_RECURSIVE => 1
+371:18 count($nested, COUNT_RECURSIVE) => int<0, max>
+371:5 $recursive = count($nested, COUNT_RECURSIVE) => int<0, max>
+371:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3
+372:19 $filled => non-empty-list<int>
+372:28 COUNT_RECURSIVE => 1
+372:13 count($filled, COUNT_RECURSIVE) => int<1, max>
+372:5 $flat = count($filled, COUNT_RECURSIVE) => int<1, max>
+372:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>
+373:26 $filled => non-empty-list<int>
+373:35 $mode => int
+373:20 count($filled, $mode) => int<1, max>
+373:5 $unknownMode = count($filled, $mode) => int<1, max>
+373:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>, $flat: int<1, max>
+374:21 $countable => Countable
+374:15 count($countable) => int<0, max>
+374:5 $object = count($countable) => int<0, max>
+374:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>, $flat: int<1, max>, $unknownMode: int<1, max>
+375:21 $optional => array{a?: int, b?: string}
+375:14 sizeof($optional) => int<0, 2>
+375:5 $alias = sizeof($optional) => int<0, 2>
+375:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>, $flat: int<1, max>, $unknownMode: int<1, max>, $object: int<0, max>
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable
@@ -934,6 +990,7 @@ builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $v
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
 builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, list<string>|false given
+builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int given
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
@@ -2289,7 +2346,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 493:27 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}
 493:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}
 496:15 $optional => array{a?: int, b?: string}
-496:9 count($optional) => int<0, max>
+496:9 count($optional) => int<0, 2>
 496:28 0 => 0
 496:9 count($optional) > 0 => bool
 497:20 $optional => non-empty-array{a?: int, b?: string}

@@ -282,19 +282,10 @@ func (c Call) printfValues() printfCall {
 	}
 	_, value := c.from.keyValue(values)
 	call := printfCall{c: c, values: []types.Type{value}}
-	if values.Kind() == types.KindShape && !values.Unsealed() && !optionalItems(values) {
+	if values.Kind() == types.KindShape && !values.Unsealed() && requiredItems(values) == values.Len() {
 		call.count, call.known = values.Len(), true
 	}
 	return call
-}
-
-func optionalItems(shape types.Type) bool {
-	for i := range shape.Len() {
-		if shape.At(i).Optional() {
-			return true
-		}
-	}
-	return false
 }
 
 func (p printfCall) all(fits func(types.Type) bool) bool {

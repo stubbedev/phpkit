@@ -136,6 +136,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionNext:                edgeRead{at: anyEdge, missing: (*types.Arena).False, always: true}.returns,
 	functionPrev:                edgeRead{at: anyEdge, missing: (*types.Arena).False, always: true}.returns,
 	functionKey:                 edgeRead{at: anyEdge, key: true, missing: (*types.Arena).Null}.returns,
+	functionCount:               arraySize,
+	functionSizeof:              arraySize,
 	functionMin:                 minMax,
 	functionMax:                 minMax,
 	functionGetenv:              getenv,

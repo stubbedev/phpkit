@@ -48,6 +48,7 @@ const (
 	functionKey                 = "key"
 	functionMin                 = "min"
 	functionMax                 = "max"
+	countNormal                 = 0
 )
 
 const (
@@ -581,6 +582,60 @@ func (c Call) shapePositions(shape types.Type, part func(types.Type) types.Type,
 		last++
 	}
 	return ar.Shape(spec)
+}
+
+func arraySize(c Call) (types.Type, bool) {
+	ar := c.Arena
+	t, ok := c.arg(0)
+	if !ok || !c.from.allOf(t, isArray) {
+		return types.Type{}, false
+	}
+	if !c.countsTopLevel(t) {
+		if c.from.allOf(t, types.Type.NonEmpty) {
+			return ar.IntRange(types.Range{Min: 1, HasMin: true}), true
+		}
+		return types.Type{}, false
+	}
+	return ar.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case atom.Kind() != types.KindShape:
+		case !atom.Unsealed():
+			required := int64(requiredItems(atom))
+			if required == int64(atom.Len()) {
+				return ar.IntLit(required), true
+			}
+			return ar.IntRange(types.Range{Min: required, Max: int64(atom.Len()), HasMin: true, HasMax: true}), true
+		default:
+			return ar.IntRange(types.Range{Min: int64(requiredItems(atom)), HasMin: true}), true
+		}
+		if atom.NonEmpty() {
+			return ar.IntRange(types.Range{Min: 1, HasMin: true}), true
+		}
+		return listKey(ar), true
+	}), true
+}
+
+func (c Call) countsTopLevel(t types.Type) bool {
+	if len(c.Args) < 2 {
+		return true
+	}
+	if mode := c.Args[1]; mode.Kind() == types.KindIntLit && mode.IntValue() == countNormal {
+		return true
+	}
+	_, value := c.from.keyValue(t)
+	return !c.from.anyOf(value, func(atom types.Type) bool {
+		return mayBeArray(atom) || atom.Kind() == types.KindMixed || isTemplate(atom)
+	})
+}
+
+func requiredItems(shape types.Type) int {
+	n := 0
+	for item := range shape.Elems() {
+		if !item.Optional() {
+			n++
+		}
+	}
+	return n
 }
 
 func arrayFlip(c Call) (types.Type, bool) {

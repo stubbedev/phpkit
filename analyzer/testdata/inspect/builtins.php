@@ -352,3 +352,25 @@ function positions(array $sealed, array $optional, array $unsealed, array $liste
     $listKeys = array_keys($listed);
     $listValues = array_values($listed);
 }
+
+/**
+ * @param non-empty-list<int> $filled
+ * @param list<int> $list
+ * @param array{a?: int, b?: string} $optional
+ * @param array{a: int, ...<string>} $unsealed
+ * @param list<list<int>> $nested
+ */
+function sizes(array $filled, array $list, array $optional, array $unsealed, array $nested, \Countable $countable, bool $flag, int $mode): void
+{
+    $literal = count([1, 2]);
+    $nonEmpty = count($filled);
+    $any = count($list);
+    $ranged = count($optional);
+    $atLeast = count($unsealed);
+    $either = count($flag ? [1] : [1, 2, 3]);
+    $recursive = count($nested, COUNT_RECURSIVE);
+    $flat = count($filled, COUNT_RECURSIVE);
+    $unknownMode = count($filled, $mode);
+    $object = count($countable);
+    $alias = sizeof($optional);
+}
