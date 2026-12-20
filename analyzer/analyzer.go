@@ -88,6 +88,7 @@ type Analyzer struct {
 	analysed       func(path string) bool
 	collected      map[string]*collectedFile
 	pure           map[callableKey]bool
+	targetBuf      []declared
 }
 
 type function struct {

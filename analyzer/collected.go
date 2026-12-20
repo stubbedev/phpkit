@@ -32,8 +32,8 @@ type declaration struct {
 }
 
 type unusedCall struct {
-	issue  Issue
-	callee callableKey
+	issue   Issue
+	callees []callableKey
 }
 
 type collectedFile struct {
@@ -54,10 +54,12 @@ func (e *effects) accept(call ast.NodeID) {
 	}
 }
 
-func (e *effects) depend(call ast.NodeID, dependency callableKey) {
+func (e *effects) depend(call ast.NodeID, dependencies []callableKey) {
 	e.accept(call)
-	if !slices.Contains(e.dependencies, dependency) {
-		e.dependencies = append(e.dependencies, dependency)
+	for _, k := range dependencies {
+		if !slices.Contains(e.dependencies, k) {
+			e.dependencies = append(e.dependencies, k)
+		}
 	}
 }
 
@@ -69,7 +71,7 @@ func (a *Analyzer) Collected(file *codex.File) []Issue {
 	pure := a.pureCallables()
 	var issues []Issue
 	for _, c := range f.calls {
-		if pure[c.callee] {
+		if !slices.ContainsFunc(c.callees, func(k callableKey) bool { return !pure[k] }) {
 			issues = append(issues, c.issue)
 		}
 	}
@@ -335,29 +337,47 @@ func (a *Analyzer) impureAt() {
 	}
 }
 
-func (a *Analyzer) collectCall(e ast.Expr, d declared) {
+func (a *Analyzer) collectCall(e ast.Expr, targets []declared) {
 	if a.fn.effects != nil && !a.fn.effects.impure {
-		a.dependOn(e, d)
+		a.dependOn(e, targets)
 	}
-	a.possiblyUnused(e, d)
+	a.possiblyUnused(e, targets)
 }
 
-func (a *Analyzer) dependOn(e ast.Expr, d declared) {
+func (a *Analyzer) dependOn(e ast.Expr, targets []declared) {
 	eff := a.fn.effects
-	if !d.ok || d.kind != FunctionCall && a.cb.Builtin(d.member.File()) || takesReference(d.member) {
+	if len(targets) == 0 || slices.ContainsFunc(targets, a.opaque) {
 		eff.impure = true
 		return
 	}
-	if noImpurePoint(d.member) {
+	if !slices.ContainsFunc(targets, func(d declared) bool { return !noImpurePoint(d.member) }) {
 		eff.accept(e.ID())
 		return
 	}
-	key, ok := a.callTarget(e, d)
+	keys, ok := a.callTargets(e, targets)
 	if !ok {
 		eff.impure = true
 		return
 	}
-	eff.depend(e.ID(), key)
+	eff.depend(e.ID(), keys)
+}
+
+func undeclared(d declared) bool { return !d.ok }
+
+func (a *Analyzer) opaque(d declared) bool {
+	return undeclared(d) || d.kind != FunctionCall && a.cb.Builtin(d.member.File()) || takesReference(d.member)
+}
+
+func (a *Analyzer) callTargets(e ast.Expr, targets []declared) ([]callableKey, bool) {
+	keys := make([]callableKey, 0, len(targets))
+	for _, d := range targets {
+		key, ok := a.callTarget(e, d)
+		if !ok {
+			return nil, false
+		}
+		keys = append(keys, key)
+	}
+	return keys, true
 }
 
 func (a *Analyzer) invokedPure(c ast.Call) {
@@ -374,12 +394,12 @@ func (a *Analyzer) constructed(n ast.New, k codex.Class) {
 		}
 		return
 	}
-	d := declared{member: ctor.Member(), look: ctor, class: k, name: k.Name(), kind: MethodCall, ok: true}
+	targets := []declared{{member: ctor.Member(), look: ctor, class: k, name: k.Name(), kind: MethodCall, ok: true}}
 	if a.fn.effects != nil && !a.fn.effects.impure {
-		a.dependOn(n.Expr(), d)
+		a.dependOn(n.Expr(), targets)
 	}
 	if !classKeyword(n.Class(), a.src.Text) {
-		a.possiblyUnused(n.Expr(), d)
+		a.possiblyUnused(n.Expr(), targets)
 	}
 }
 
@@ -416,17 +436,18 @@ func final(c codex.ClassLike) bool {
 	return c.Flags()&symbols.Final != 0 || c.Kind() == symbols.Enum
 }
 
-func (a *Analyzer) possiblyUnused(e ast.Expr, d declared) {
-	if !d.ok || e.ID() != a.flow.statement || a.inTrait() || a.fn.trait != (codex.Class{}) || !a.reportable(UnusedPureResult, e.Span()) {
+func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
+	if len(targets) == 0 || slices.ContainsFunc(targets, undeclared) || e.ID() != a.flow.statement || a.inTrait() || a.fn.trait != (codex.Class{}) || !a.reportable(UnusedPureResult, e.Span()) {
 		return
 	}
+	d := targets[len(targets)-1]
 	if e.Kind() != ast.KindNew && (partial(callArgs(e)) || constructor(d.member)) {
 		return
 	}
 	if c, ok := ast.As[ast.StaticCall](e); ok && (!a.namedClass(c.Class()) || a.lateOverridable(c, d)) {
 		return
 	}
-	key, ok := a.callTarget(e, d)
+	keys, ok := a.callTargets(e, targets)
 	if !ok {
 		return
 	}
@@ -436,7 +457,7 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, d declared) {
 	}
 	issue := named(UnusedPureResult, e.Span(), d.name)
 	issue.Severity = a.severities[UnusedPureResult]
-	f.calls = append(f.calls, unusedCall{issue: issue, callee: key})
+	f.calls = append(f.calls, unusedCall{issue: issue, callees: keys})
 }
 
 func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {
@@ -445,9 +466,4 @@ func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {
 		return false
 	}
 	return !exactTarget(d.member, d.look.Declaring()) && !final(d.class.Decl())
-}
-
-func singleObject(object types.Type, d declared) declared {
-	d.ok = d.ok && object.NumAtoms() == 1 && object.Kind() == types.KindNamed
-	return d
 }

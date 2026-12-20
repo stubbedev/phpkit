@@ -1158,7 +1158,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), d)
+	a.collectCall(c.Expr(), []declared{d})
 	defer a.dropArguments(args)
 	a.impure(fn, args, c.Span())
 	a.pureCalled(c.Expr(), d, args)
@@ -1563,12 +1563,19 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
 	a.calledThrows(m.Expr(), d, args)
-	a.collectCall(m.Expr(), singleObject(object, d))
 	defer a.dropArguments(args)
+	mark := len(a.targetBuf)
+	defer func() { a.targetBuf = a.targetBuf[:mark] }()
+	nullable, resolved := a.receiverMethods(object, name)
+	methods := a.targetBuf[mark:]
+	if !resolved || nullable && !m.Nullsafe() {
+		methods = nil
+	}
+	a.collectCall(m.Expr(), methods)
 	if object.NumAtoms() == 1 {
 		a.pureCalled(m.Expr(), d, args)
 	}
-	if a.pureOnEveryReceiver(m, object, name, args) {
+	if resolved && (!nullable || m.Nullsafe() || !a.enabled.has(PossiblyNullMethodCall)) && a.purePerReceiver(a.targetBuf[mark:], args) {
 		a.unusedResult(m.Expr(), d, args)
 	}
 	if m.Args().RestPlaceholder() {
@@ -1975,7 +1982,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), d)
+	a.collectCall(c.Expr(), []declared{d})
 	defer a.dropArguments(args)
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {

@@ -78,23 +78,35 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
-func (a *Analyzer) pureOnEveryReceiver(m ast.MethodCall, object types.Type, name string, args []argument) bool {
+func (a *Analyzer) receiverMethods(object types.Type, name string) (nullable, resolved bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
+	found := len(a.targetBuf)
 	for _, atom := range a.typeBuf[mark:] {
-		if atom.Kind() == types.KindNull && (m.Nullsafe() || !a.enabled.has(PossiblyNullMethodCall)) {
+		if atom.Kind() == types.KindNull {
+			nullable = true
 			continue
 		}
 		if atom.Kind() != types.KindNamed {
-			return false
+			return nullable, false
 		}
 		k, ok := a.classNamed(atom.Class())
 		if !ok {
-			return false
+			return nullable, false
 		}
 		look, ok := k.Method(name)
-		if !ok || !a.pureCall(look.Member(), args) {
+		if !ok {
+			return nullable, false
+		}
+		a.targetBuf = append(a.targetBuf, declared{member: look.Member(), look: look, class: k, receiver: atom, name: name, kind: MethodCall, ok: true})
+	}
+	return nullable, len(a.targetBuf) > found
+}
+
+func (a *Analyzer) purePerReceiver(methods []declared, args []argument) bool {
+	for _, d := range methods {
+		if !a.pureCall(d.member, args) {
 			return false
 		}
 	}
