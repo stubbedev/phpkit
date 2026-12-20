@@ -20,6 +20,7 @@ type exit struct {
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	e := exit{loop: true}
+	var iterates bool
 	switch st.Kind() {
 	case ast.KindFor:
 		a.exprs(ast.Narrow[ast.For](st).Init(), s)
@@ -29,12 +30,14 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.iterated(t, f.Subject().Span())
 		a.iterationThrows(f, t)
 		e.key, e.value = a.iterate(t)
+		iterates = a.allOf(t, nonEmptyArray)
 	}
 	a.exits = append(a.exits, e)
 	head := a.clone(s)
 	a.quiet++
 	back, out := a.pass(st, head)
 	a.quiet--
+	iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 	a.release(out)
 	next := a.rejoin(s, back)
 	a.release(head)
@@ -42,6 +45,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
+		if iterates {
+			a.release(out)
+			out = a.exhausted(st, back)
+		}
 		next = a.rejoin(s, back)
 		if round >= widenAfter {
 			a.widen(next, head)
@@ -141,6 +148,30 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	back := a.enter(d.Cond(), body)
 	return back, body
 }
+
+func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
+	out := a.clone(back)
+	a.quiet++
+	defer func() { a.quiet-- }()
+	switch st.Kind() {
+	case ast.KindWhile:
+		a.release(a.enter(ast.Narrow[ast.While](st).Cond(), out))
+	case ast.KindFor:
+		conds := ast.Narrow[ast.For](st).Cond()
+		n := conds.Len()
+		if n == 0 {
+			out.exited = true
+			return out
+		}
+		for k := range n - 1 {
+			a.expr(conds.At(k), out)
+		}
+		a.release(a.enter(conds.At(n-1), out))
+	}
+	return out
+}
+
+func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
 
 func (a *Analyzer) forBody(f ast.For, body *scope) {
 	a.stmt(f.Body(), body)
