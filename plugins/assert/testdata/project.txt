@@ -59,3 +59,5 @@ WebmozartChecks.php:112 $allNullOrInstance = $c => iterable<App\Widget|null>
 WebmozartChecks.php:114 $allStringArray = $d => array<string>
 WebmozartChecks.php:116 $unchanged = $e => mixed
 WebmozartChecks.php:118 $email = $e => mixed
+WebmozartChecks.php:89:5 missing-iterable-value-type App\WebmozartChecks::comparisons has parameter $f with no value type in iterable type array
+WebmozartChecks.php:105:5 missing-iterable-value-type App\WebmozartChecks::variants has parameter $d with no value type in iterable type array

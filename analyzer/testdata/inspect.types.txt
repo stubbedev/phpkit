@@ -24,6 +24,7 @@
 12:5 scope $n: int|null, $list: array, $a: 1, $b: list{0: 1, 1: 'two'}, $c: int?
 15:10 $c => int
 15:5 scope $n: int|null, $list: array, $a: 1, $b: list{0: 1, 1: 'two'}, $c: int?, $key: array-key?, $value: mixed?
+app.php:5:1 missing-iterable-value-type Inspect\inspect has parameter $list with no value type in iterable type array
 app.php:15:10 possibly-undefined-variable variable $c might not be defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:27 'x' => 'x'
@@ -131,3 +132,4 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 42:14 implode(',', $words) => string
 42:5 $glued = implode(',', $words) => string
 42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: non-empty-lowercase-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
+builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type

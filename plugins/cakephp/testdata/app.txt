@@ -52,8 +52,11 @@ ArticlesTable.php:39 $missing = $this->Nope =>
 ArticlesTable.php:40 $wrongSlug = $this->slug(5) => string
 ArticlesTable.php:23:5 missing-template-parameter Cake\ORM\Query\SelectQuery is generic but its type arguments are not given
 ArticlesTable.php:23:5 missing-template-parameter Cake\ORM\Query\SelectQuery is generic but its type arguments are not given
+ArticlesTable.php:11:5 missing-iterable-value-type App\Model\Table\ArticlesTable::initialize has parameter $config with no value type in iterable type array
 ArticlesTable.php:40:34 invalid-argument argument $text of App\Model\Table\ArticlesTable::slug expects string, 5 given
 ArticlesTable.php:41:9 non-existent-method method App\Model\Entity\User::undefinedMethod() does not exist
+CommentsTable.php:11:5 missing-iterable-value-type App\Model\Table\CommentsTable::initialize has parameter $config with no value type in iterable type array
+UsersTable.php:10:5 missing-iterable-value-type App\Model\Table\UsersTable::initialize has parameter $config with no value type in iterable type array
 AppView.php:12 $html = $this->Html => Cake\View\Helper\HtmlHelper
 AppView.php:13 $link = $this->Html->link('a', '/') => string
 AppView.php:14 $loaded = $this->loadHelper('Html') => Cake\View\Helper\HtmlHelper

@@ -86,6 +86,10 @@ const (
 	idParameterPhpDocType         = "parameter.phpDocType"
 	idReturnPhpDocType            = "return.phpDocType"
 	idMissingGenerics             = "missingType.generics"
+	idMissingIterableValue        = "missingType.iterableValue"
+	idMissingParameter            = "missingType.parameter"
+	idMissingReturn               = "missingType.return"
+	idMissingProperty             = "missingType.property"
 )
 
 type identifier struct {
@@ -190,6 +194,10 @@ var phpstanIdentifiers = []identifier{
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},
 	{idReturnPhpDocType, []Code{MismatchingDocblockReturnType}},
 	{idMissingGenerics, []Code{MissingTemplateParameter}},
+	{idMissingIterableValue, []Code{MissingIterableValueType}},
+	{idMissingParameter, []Code{MissingParameterType}},
+	{idMissingReturn, []Code{MissingReturnType}},
+	{idMissingProperty, []Code{MissingPropertyType}},
 }
 
 var identifierCodes = func() map[string]codeSet {

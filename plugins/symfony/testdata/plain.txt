@@ -14,6 +14,8 @@ GreetCommand.php:25 $isPolite = $input->getOption('polite') => mixed
 GreetCommand.php:26 $word = $input->getOption('greeting') => mixed
 GreetCommand.php:27 $times = $input->getOption('times') => mixed
 GreetCommand.php:28 $labels = $input->getOption('tags') => mixed
+GreetCommand.php:10:5 missing-iterable-value-type App\Command\GreetCommand::__invoke has parameter $extraNames with no value type in iterable type array
+GreetCommand.php:10:5 missing-iterable-value-type App\Command\GreetCommand::__invoke has parameter $tags with no value type in iterable type array
 ImportCommand.php:27 $early = $input->getArgument('file') => mixed
 ImportCommand.php:28 $earlyLimit = $input->getArgument('limit') => mixed
 ImportCommand.php:29 $missingOption = $input->getOption('nope') => mixed

@@ -2,6 +2,7 @@ ArticleRepository.php:6:1 missing-template-parameter Doctrine\ODM\MongoDB\Reposi
 PostRepository.php:10 $found = $this->findBy(['views' => 100]) => list<App\Entity\Post>
 PostRepository.php:11 $one = $this->find(1) => App\Entity\Post|null
 PostRepository.php:6:1 missing-template-parameter Doctrine\ORM\EntityRepository is generic but its type arguments are not given
+PostRepository.php:8:5 missing-iterable-value-type App\Repository\PostRepository::popular return type with no value type in iterable type array
 checks.php:10 $users = $em->getRepository(User::class) => App\Repository\UserRepository
 checks.php:11 $known = $users->findBy(['email' => 'a', 'slug' => 's', 'posts' => 1], ['createdAt' => 'DESC']) => list<App\Entity\User>
 checks.php:12 $unknownField = $users->findBy(['password' => 'x']) => list<App\Entity\User>

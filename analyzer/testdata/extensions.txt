@@ -15,6 +15,8 @@ checks.php:28:1 ext-legacy declared Ext\Legacy
 checks.php:30:5 ext-legacy declared legacyRun
 checks.php:39:1 ext-legacy declared Ext\legacyHelper
 hooks.php:5:15 unused-parameter parameter $values is never read
+hooks.php:55:5 missing-iterable-value-type Ext\Dynamic::__call has parameter $arguments with no value type in iterable type array
+hooks.php:60:5 missing-iterable-value-type Ext\Dynamic::__callStatic has parameter $arguments with no value type in iterable type array
 hooks.php:55:28 unused-parameter parameter $name is never read
 hooks.php:55:42 unused-parameter parameter $arguments is never read
 hooks.php:60:41 unused-parameter parameter $name is never read
@@ -33,4 +35,4 @@ hooks.php:133:5 ext-dump dump of 1 in Ext\hooks, names values
 hooks.php:140:5 ext-dump dump of Ext\Tool, mixed in Ext\globals, names |
 hooks.php:147:17 unused-parameter parameter $unused is never read
 hooks.php:155:9 ext-dump dump of 1 in Ext\Handler::hook_form, names 
-35 issues, 0 after the baseline
+37 issues, 0 after the baseline

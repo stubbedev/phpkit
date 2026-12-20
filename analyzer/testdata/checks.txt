@@ -1,6 +1,7 @@
 access.php:42:9 readonly-property-write property Checks\Access\Vault::$owner is readonly here
 access.php:56:16 inaccessible-method method Checks\Access\Safe::hidden() is not visible here
 access.php:61:9 inaccessible-property property Checks\Access\Safe::$count is not visible here
+access.php:72:5 missing-iterable-value-type Checks\Access\Magic::__call has parameter $args with no value type in iterable type array
 access.php:80:5 inaccessible-method method Checks\Access\Vault::guarded() is not visible here
 access.php:81:5 inaccessible-method method Checks\Access\Vault::hidden() is not visible here
 access.php:82:10 inaccessible-property property Checks\Access\Vault::$code is not visible here
@@ -27,6 +28,7 @@ declarations.php:101:5 invalid-return-statement Checks\Declarations\mismatch ret
 declarations.php:112:5 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:112:5 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:125:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
+declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all return type with no value type in iterable type array
 declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 declarations.php:150:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
@@ -57,17 +59,20 @@ values.php:48:10 invalid-array-access offset 0 read on int
 values.php:49:10 invalid-array-access offset 0 read on false|list<int>
 values.php:50:10 invalid-array-access offset 'size' read on Checks\Values\Box|null
 values.php:56:10 undefined-array-index offset 'right' does not exist on array{left: 1}
+values.php:59:1 missing-iterable-value-type Checks\Values\operands has parameter $list with no value type in iterable type array
 values.php:61:10 invalid-operand + on array and 1
 values.php:62:10 array-to-string-conversion echo converts array to a string
 values.php:63:10 invalid-operand * on Checks\Values\Box and 2
 values.php:64:10 invalid-operand * on 'abc' and 2
 values.php:66:10 invalid-operand . on 'x' and array
 values.php:68:10 invalid-operand . on string and Checks\Values\Box
+values.php:71:1 missing-iterable-value-type Checks\Values\conversions has parameter $list with no value type in iterable type array
 values.php:73:10 array-to-string-conversion echo converts array to a string
 values.php:75:5 array-to-string-conversion print converts Checks\Values\Box to a string
 values.php:77:10 array-to-string-conversion (string) converts object|null to a string
 values.php:78:14 array-to-string-conversion interpolation converts Checks\Values\Box to a string
 values.php:87:5 invalid-yield Checks\Values\produce yields 1, declared string
 values.php:88:5 invalid-yield Checks\Values\produce yields 'key', declared int
+values.php:91:1 missing-iterable-value-type Checks\Values\replaced has parameter $many with no value type in iterable type array
 values.php:94:17 invalid-argument argument $string of strlen expects string, array<string> given
 values.php:95:17 possibly-invalid-argument argument $string of strlen expects string, string|null given

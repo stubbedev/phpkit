@@ -15,7 +15,9 @@ app.php:85:5 possibly-invalid-return-statement App\possiblyWrongReturn returns '
 app.php:91:12 possibly-null-method-call method name() called on App\Owner|null, which might be null
 app.php:97:5 null-method-call method name() called on null
 app.php:102:5 invalid-method-call method name() called on int
+app.php:105:1 missing-iterable-value-type App\coalesced has parameter $values with no value type in iterable type array
 app.php:107:52 non-existent-function function unknownThing does not exist
+app.php:131:5 missing-iterable-value-type App\Manager::config return type with no value type in iterable type array
 app.php:157:33 non-existent-method method App\Registry::missing() does not exist
 app.php:160:54 non-existent-method method App\Manager::absent() does not exist
 app.php:162:32 non-existent-method method App\Plain::gone() does not exist
@@ -32,4 +34,5 @@ corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
 keywordclass.php:11:5 non-existent-class class string does not exist
+keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given

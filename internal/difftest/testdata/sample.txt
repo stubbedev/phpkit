@@ -49,7 +49,11 @@ precision invalid-yield                           0 / 0       100.0%
 precision mismatching-docblock-param-type         0 / 0       100.0%
 precision mismatching-docblock-return-type        0 / 0       100.0%
 precision missing-template-parameter              0 / 0       100.0%
-precision all                                    10 / 10      100.0%
+precision missing-iterable-value-type             1 / 1       100.0%
+precision missing-parameter-type                  0 / 0       100.0%
+precision missing-return-type                     0 / 0       100.0%
+precision missing-property-type                   0 / 0       100.0%
+precision all                                    11 / 11      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
 recall    interface.notFound                      0 / 0       100.0%
@@ -133,9 +137,12 @@ recall    generator.valueType                     0 / 0       100.0%
 recall    parameter.phpDocType                    0 / 0       100.0%
 recall    return.phpDocType                       0 / 0       100.0%
 recall    missingType.generics                    0 / 0       100.0%
-recall    all                                    10 / 10      100.0%
+recall    missingType.iterableValue               1 / 1       100.0%
+recall    missingType.parameter                   0 / 0       100.0%
+recall    missingType.return                      0 / 0       100.0%
+recall    missingType.property                    0 / 0       100.0%
+recall    all                                    11 / 11      100.0%
 
 
 
 function.resultUnused                   1
-missingType.iterableValue               1

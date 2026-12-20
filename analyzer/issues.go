@@ -73,6 +73,10 @@ const (
 	MismatchingDocblockReturnType
 	InvalidEnumCaseValue
 	MissingTemplateParameter
+	MissingIterableValueType
+	MissingParameterType
+	MissingReturnType
+	MissingPropertyType
 	numCodes
 )
 
@@ -137,6 +141,10 @@ const (
 	codeMismatchingDocblockReturnType          = "mismatching-docblock-return-type"
 	codeInvalidEnumCaseValue                   = "invalid-enum-case-value"
 	codeMissingTemplateParameter               = "missing-template-parameter"
+	codeMissingIterableValueType               = "missing-iterable-value-type"
+	codeMissingParameterType                   = "missing-parameter-type"
+	codeMissingReturnType                      = "missing-return-type"
+	codeMissingPropertyType                    = "missing-property-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -196,6 +204,10 @@ const (
 	psalmMismatchingDocblockReturnType          = "MismatchingDocblockReturnType"
 	psalmInvalidEnumCaseValue                   = "InvalidEnumCaseValue"
 	psalmMissingTemplateParameter               = "MissingTemplateParam"
+	psalmMissingIterableValueType               = ""
+	psalmMissingParameterType                   = "MissingParamType"
+	psalmMissingReturnType                      = "MissingReturnType"
+	psalmMissingPropertyType                    = "MissingPropertyType"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -254,6 +266,10 @@ const (
 	msgMismatchingDocblockReturnType = "@return of %s is %s, which the native %s does not allow"
 	msgInvalidEnumCaseValue          = "case %s has a value of type %s, which the backing type does not allow"
 	msgMissingTemplateParameter      = "%s is generic but its type arguments are not given"
+	msgMissingIterableValueType      = "%s %s with no value type in iterable type %s"
+	msgMissingParameterType          = "%s has parameter $%s with no type"
+	msgMissingReturnType             = "%s has no return type"
+	msgMissingPropertyType           = "property %s has no type"
 )
 
 type shape uint8
@@ -266,6 +282,8 @@ const (
 	shapeReturn
 	shapeNameType
 	shapeFormatted
+	shapeSubjectName
+	shapeSubjectNameType
 )
 
 type codeInfo struct {
@@ -337,6 +355,10 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockReturnType:          {codeMismatchingDocblockReturnType, psalmMismatchingDocblockReturnType, 2, shapeReturn, msgMismatchingDocblockReturnType},
 	InvalidEnumCaseValue:                   {codeInvalidEnumCaseValue, psalmInvalidEnumCaseValue, 0, shapeNameType, msgInvalidEnumCaseValue},
 	MissingTemplateParameter:               {codeMissingTemplateParameter, psalmMissingTemplateParameter, 6, shapeName, msgMissingTemplateParameter},
+	MissingIterableValueType:               {codeMissingIterableValueType, psalmMissingIterableValueType, 6, shapeSubjectNameType, msgMissingIterableValueType},
+	MissingParameterType:                   {codeMissingParameterType, psalmMissingParameterType, 6, shapeSubjectName, msgMissingParameterType},
+	MissingReturnType:                      {codeMissingReturnType, psalmMissingReturnType, 6, shapeName, msgMissingReturnType},
+	MissingPropertyType:                    {codeMissingPropertyType, psalmMissingPropertyType, 6, shapeName, msgMissingPropertyType},
 }
 
 const (
@@ -444,6 +466,10 @@ func (i Issue) Message() string {
 		return fmt.Sprintf(info.format, i.subject, i.types[0], i.types[1])
 	case shapeNameType:
 		return fmt.Sprintf(info.format, i.name, i.types[0])
+	case shapeSubjectName:
+		return fmt.Sprintf(info.format, i.subject, i.name)
+	case shapeSubjectNameType:
+		return fmt.Sprintf(info.format, i.subject, i.name, i.types[0])
 	case shapeFormatted:
 		return i.name
 	}

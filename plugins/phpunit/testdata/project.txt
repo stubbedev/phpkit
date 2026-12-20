@@ -32,6 +32,8 @@ AssertsTest.php:97 $equals = $d => mixed
 AssertsTest.php:103 $fnInstance = $a => App\Invoice
 AssertsTest.php:105 $fnString = $b => string
 AssertsTest.php:107 $fnPresent = $c => App\Invoice
+AssertsTest.php:78:5 missing-iterable-value-type Tests\AssertsTest::testEmptiness has parameter $c with no value type in iterable type array
+AssertsTest.php:88:5 missing-iterable-value-type Tests\AssertsTest::testInternalAndContainers has parameter $c with no value type in iterable type iterable
 MocksTest.php:16 $invoices = $this->createMock(Invoices::class) => PHPUnit\Framework\MockObject\MockObject&App\Invoices
 MocksTest.php:17 $clock = $this->createStub(Clock::class) => PHPUnit\Framework\MockObject\Stub&App\Clock
 MocksTest.php:18 $configured = $this->createConfiguredMock(Clock::class, ['now' => 1]) => PHPUnit\Framework\MockObject\MockObject&App\Clock

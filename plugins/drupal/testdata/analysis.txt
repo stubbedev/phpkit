@@ -1,9 +1,41 @@
+web/core/includes/bootstrap.inc:6:1 missing-parameter-type t has parameter $string with no type
+web/core/includes/bootstrap.inc:6:1 missing-iterable-value-type t has parameter $args with no value type in iterable type array
+web/core/modules/node/node.module:5:1 missing-parameter-type node_node_access has parameter $operation with no type
+web/core/modules/node/node.module:5:1 missing-parameter-type node_node_access has parameter $account with no type
+web/core/modules/node/node.module:5:1 missing-return-type node_node_access has no return type
+web/core/modules/node/node.module:9:1 missing-parameter-type node_title_list has parameter $nodes with no type
+web/core/modules/node/node.module:9:1 missing-parameter-type node_title_list has parameter $title with no type
+web/core/modules/node/node.module:9:1 missing-return-type node_title_list has no return type
 web/core/modules/node/node.module:9:26 unused-parameter parameter $nodes is never read
 web/core/modules/node/node.module:9:34 unused-parameter parameter $title is never read
+web/core/modules/node/src/Hook/NodeCron.php:10:3 missing-parameter-type Drupal\node\Hook\NodeCron::run has parameter $ignored with no type
+web/core/modules/node/src/Hook/NodeCron.php:13:3 missing-parameter-type Drupal\node\Hook\NodeCron::other has parameter $reported with no type
 web/core/modules/node/src/Hook/NodeCron.php:13:25 unused-parameter parameter $reported is never read
+web/core/modules/node/src/Hook/NodeHooks.php:10:3 missing-parameter-type Drupal\node\Hook\NodeHooks::access has parameter $operation with no type
+web/core/modules/node/src/Hook/NodeHooks.php:10:3 missing-parameter-type Drupal\node\Hook\NodeHooks::access has parameter $account with no type
+web/core/modules/node/src/Hook/NodeHooks.php:15:3 missing-parameter-type Drupal\node\Hook\NodeHooks::helper has parameter $unused with no type
 web/core/modules/node/src/Hook/NodeHooks.php:15:47 unused-parameter parameter $unused is never read
+web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form with no type
+web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form_state with no type
+web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form_id with no type
+web/core/profiles/minimal/minimal.profile:3:1 missing-return-type minimal_form_install_configure_form_alter has no return type
 web/core/themes/stark/stark.theme:4 $variables['title'] = t('Stark') => string
+web/core/themes/stark/stark.theme:3:1 missing-parameter-type stark_preprocess_page has parameter $variables with no type
+web/core/themes/stark/stark.theme:3:1 missing-parameter-type stark_preprocess_page has parameter $hook with no type
+web/core/themes/stark/stark.theme:3:1 missing-return-type stark_preprocess_page has no return type
+web/modules/custom/mymod/mymod.install:3:1 missing-parameter-type mymod_install has parameter $is_syncing with no type
+web/modules/custom/mymod/mymod.install:3:1 missing-return-type mymod_install has no return type
 web/modules/custom/mymod/mymod.module:13 $form['#title'] = t('Node') => string
+web/modules/custom/mymod/mymod.module:6:1 missing-return-type mymod_entity_insert has no return type
+web/modules/custom/mymod/mymod.module:9:1 missing-return-type mymod_node_insert has no return type
+web/modules/custom/mymod/mymod.module:12:1 missing-parameter-type mymod_form_node_form_alter has parameter $form with no type
+web/modules/custom/mymod/mymod.module:12:1 missing-parameter-type mymod_form_node_form_alter has parameter $form_id with no type
+web/modules/custom/mymod/mymod.module:12:1 missing-return-type mymod_form_node_form_alter has no return type
+web/modules/custom/mymod/mymod.module:16:1 missing-parameter-type mymod_form_alter has parameter $form with no type
+web/modules/custom/mymod/mymod.module:16:1 missing-parameter-type mymod_form_alter has parameter $form_id with no type
+web/modules/custom/mymod/mymod.module:16:1 missing-return-type mymod_form_alter has no return type
+web/modules/custom/mymod/mymod.module:19:1 missing-parameter-type mymod_helper has parameter $unused with no type
+web/modules/custom/mymod/mymod.module:19:1 missing-return-type mymod_helper has no return type
 web/modules/custom/mymod/mymod.module:19:23 unused-parameter parameter $unused is never read
 web/modules/custom/mymod/src/Usage/entities.php:11 $nodeStorage = \Drupal::entityTypeManager()->getStorage('node') => Drupal\node\NodeStorage<Drupal\node\Entity\Node>
 web/modules/custom/mymod/src/Usage/entities.php:12 $userStorage = $manager->getStorage('user') => Drupal\Core\Entity\Sql\SqlContentEntityStorage<Drupal\user\Entity\User>
@@ -82,3 +114,4 @@ web/modules/custom/mymod/src/Usage/services.php:32 $wrong = \Drupal::service('my
 web/modules/custom/mymod/src/Usage/services.php:33 $nope = \Drupal::service('mymod.greeter')->missing() => 
 web/modules/custom/mymod/src/Usage/services.php:32:53 invalid-argument argument $name of Drupal\mymod\Greeter::greet expects string, 1 given
 web/modules/custom/mymod/src/Usage/services.php:33:11 non-existent-method method Drupal\mymod\Greeter::missing() does not exist
+web/sites/default/modules/sitemod/sitemod.module:3:1 missing-return-type sitemod_cron has no return type

@@ -30,6 +30,7 @@ const (
 	listSeparator  = ", "
 	codeSeparator  = ","
 	noCodes        = "-"
+	codeOff        = "!"
 	configsFile    = "configs.txt"
 	configFields   = 3
 	levelsProject  = "issues"
@@ -54,11 +55,15 @@ func configured(t *testing.T, level, extra string) analyzer.Config {
 		return cfg
 	}
 	for name := range strings.SplitSeq(extra, codeSeparator) {
+		severity := analyzer.Warning
+		if off, ok := strings.CutPrefix(name, codeOff); ok {
+			name, severity = off, analyzer.Off
+		}
 		code, ok := analyzer.ParseCode(name)
 		if !ok {
 			t.Fatalf(errUnknownCode, name, configsFile)
 		}
-		cfg.Severities[code] = analyzer.Warning
+		cfg.Severities[code] = severity
 	}
 	return cfg
 }

@@ -39,5 +39,5 @@ function nothingToSuppress(): void
 
 function unknownIdentifiers(): void
 {
-    expectsInt('c'); // @phpstan-ignore missingType.iterableValue
+    expectsInt('c'); // @phpstan-ignore phpstanApi.runtimeReflection
 }
