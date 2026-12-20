@@ -96,3 +96,4 @@ __benevolent<int> int
 __benevolent<mixed[]|false> __benevolent<false|array<mixed>>
 iterable<mixed> iterable<mixed>
 list<mixed> list<mixed>
+array|int[] array<mixed>

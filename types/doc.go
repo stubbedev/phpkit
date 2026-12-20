@@ -92,6 +92,9 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		}
 		return a.Union(inner, a.Null()), nil
 	case phpdoc.KindUnion:
+		if hasElem(t, phpdoc.KindArray) {
+			return r.joined(t, r.unionWithSuffixedArray)
+		}
 		return r.joined(t, a.Union)
 	case phpdoc.KindIntersection:
 		return r.joined(t, a.Intersection)
@@ -169,6 +172,35 @@ func (r *docReader) keyword(t phpdoc.Type) (Type, error) {
 		return Type{}, fmt.Errorf(errUnknownKeyword, t.Text())
 	}
 	return out, nil
+}
+
+func hasElem(t phpdoc.Type, k phpdoc.TypeKind) bool {
+	for e := range t.Elems() {
+		if e.Kind() == k {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *docReader) unionWithSuffixedArray(parts ...Type) Type {
+	a := r.a
+	for i, part := range parts {
+		switch {
+		case part.Kind() == KindArray && isImplicitMixed(part.Value()):
+			parts[i] = a.Array(part.Key(), a.ExplicitMixed(), sizeOf(part))
+		case part.Kind() == KindIterable && isImplicitMixed(part.Value()):
+			parts[i] = a.Iterable(part.Key(), a.ExplicitMixed())
+		}
+	}
+	return a.Union(parts...)
+}
+
+func sizeOf(t Type) Size {
+	if t.NonEmpty() {
+		return NonEmptySize
+	}
+	return MaybeEmpty
 }
 
 func (r *docReader) joined(t phpdoc.Type, join func(...Type) Type) (Type, error) {
