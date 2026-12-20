@@ -1,175 +1,445 @@
 package composer
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
-	"math"
+	"maps"
+	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
+	"sync"
 
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	settingEnvPrefix      = "COMPOSER_"
-	settingDirSuffix      = "-dir"
-	settingTrimmed        = token.TextPathSeparator + token.TextNamespaceSeparator
-	settingRefPattern     = `\{\$(.+)\}`
-	phpNumericPattern     = `^[ \t\n\r\v\f]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`
-	phpTrue               = "1"
-	keyHome               = "home"
-	keyVendorDir          = "vendor-dir"
-	keyBinDir             = "bin-dir"
-	keyDataDir            = "data-dir"
-	keyCacheDir           = "cache-dir"
-	keyCacheFilesDir      = "cache-files-dir"
-	keyCacheRepoDir       = "cache-repo-dir"
-	keyCacheVcsDir        = "cache-vcs-dir"
-	keyCafile             = "cafile"
-	keyCapath             = "capath"
-	keyProcessTimeout     = "process-timeout"
-	keyCacheReadOnly      = "cache-read-only"
-	keyHtaccessProtect    = "htaccess-protect"
-	keyDisableTLS         = "disable-tls"
-	keySecureHTTP         = "secure-http"
-	keyUseGithubAPI       = "use-github-api"
-	keyLock               = "lock"
-	keySourceFallback     = "source-fallback"
-	keyCacheTTL           = "cache-ttl"
-	keyCacheFilesMaxsize  = "cache-files-maxsize"
-	keyCacheFilesTTL      = "cache-files-ttl"
-	keyBinCompat          = "bin-compat"
-	keyDiscardChanges     = "discard-changes"
-	keyGithubProtocols    = "github-protocols"
-	keyAudit              = "audit"
-	keyPolicy             = "policy"
-	defaultBinDir         = "{$" + keyVendorDir + "}/bin"
-	defaultCacheFilesDir  = "{$" + keyCacheDir + "}/files"
-	defaultCacheRepoDir   = "{$" + keyCacheDir + "}/repo"
-	defaultCacheVcsDir    = "{$" + keyCacheDir + "}/vcs"
-	defaultProcessTimeout = "300"
+	settingEnvPrefix       = "COMPOSER_"
+	settingDirSuffix       = "-dir"
+	settingTrimmed         = slash + backslash
+	settingRefPattern      = `\{\$(.+)\}`
+	configAbsolutePattern  = `(?i)^(?:/|[a-z]:|[a-z0-9.]+://|\\\\)`
+	configURLPattern       = `(?i)^[a-z0-9.]+://`
+	maxsizePattern         = `(?i)^` + phpSpaces + `*([0-9.]+)` + phpSpaces + `*(?:([kmg])(?:i?b)?)?` + phpSpaces + `*$`
+	maxsizeKilo            = "k"
+	maxsizeMega            = "m"
+	maxsizeGiga            = "g"
+	maxsizeUnit            = 1024
+	binCompatEnv           = "COMPOSER_BIN_COMPAT"
+	discardChangesEnv      = "COMPOSER_DISCARD_CHANGES"
+	policyEnv              = "COMPOSER_POLICY"
+	discardStash           = "stash"
+	envTrue                = "true"
+	envOn                  = "on"
+	envOff                 = "off"
+	keyHome                = "home"
+	keyVendorDir           = "vendor-dir"
+	keyBinDir              = "bin-dir"
+	keyDataDir             = "data-dir"
+	keyCacheDir            = "cache-dir"
+	keyCacheFilesDir       = "cache-files-dir"
+	keyCacheRepoDir        = "cache-repo-dir"
+	keyCacheVcsDir         = "cache-vcs-dir"
+	keyCafile              = "cafile"
+	keyCapath              = "capath"
+	keyProcessTimeout      = "process-timeout"
+	keyCacheReadOnly       = "cache-read-only"
+	keyHtaccessProtect     = "htaccess-protect"
+	keyDisableTLS          = "disable-tls"
+	keySecureHTTP          = "secure-http"
+	keyUseGithubAPI        = "use-github-api"
+	keyLock                = "lock"
+	keySourceFallback      = "source-fallback"
+	keyStrictPSRAutoloader = "strict-psr-autoloader"
+	keyCacheTTL            = "cache-ttl"
+	keyCacheFilesMaxsize   = "cache-files-maxsize"
+	keyCacheFilesTTL       = "cache-files-ttl"
+	keyBinCompat           = "bin-compat"
+	keyDiscardChanges      = "discard-changes"
+	keyGithubProtocols     = "github-protocols"
+	keyAutoloaderSuffix    = "autoloader-suffix"
+	keyAudit               = "audit"
+	keyAuditIgnore         = "ignore"
+	keyPolicy              = "policy"
+	keyPreferredInstall    = "preferred-install"
+	keyBitbucketOAuth      = "bitbucket-oauth"
+	keyGithubOAuth         = "github-oauth"
+	keyGitlabOAuth         = "gitlab-oauth"
+	keyGitlabToken         = "gitlab-token"
+	keyHTTPBasic           = "http-basic"
+	keyBearer              = "bearer"
+	keyCustomHeaders       = "custom-headers"
+	keyClientCertificate   = "client-certificate"
+	keyForgejoToken        = "forgejo-token"
+	keyGitlabDomains       = "gitlab-domains"
+	keyGithubDomains       = "github-domains"
+	binCompatAuto          = "auto"
+	binCompatFull          = "full"
+	binCompatProxy         = "proxy"
+	binCompatSymlink       = "symlink"
+	defaultConfig          = `{
+		"process-timeout": 300,
+		"use-include-path": false,
+		"allow-plugins": [],
+		"use-parent-dir": "prompt",
+		"preferred-install": "dist",
+		"audit": {"ignore": [], "abandoned": "fail"},
+		"policy": true,
+		"notify-on-install": true,
+		"github-protocols": ["https", "ssh", "git"],
+		"gitlab-protocol": null,
+		"vendor-dir": "vendor",
+		"bin-dir": "{$vendor-dir}/bin",
+		"cache-dir": "{$home}/cache",
+		"data-dir": "{$home}",
+		"cache-files-dir": "{$cache-dir}/files",
+		"cache-repo-dir": "{$cache-dir}/repo",
+		"cache-vcs-dir": "{$cache-dir}/vcs",
+		"cache-ttl": 15552000,
+		"cache-files-ttl": null,
+		"cache-files-maxsize": "300MiB",
+		"cache-read-only": false,
+		"bin-compat": "auto",
+		"discard-changes": false,
+		"autoloader-suffix": null,
+		"sort-packages": false,
+		"optimize-autoloader": false,
+		"strict-psr-autoloader": false,
+		"classmap-authoritative": false,
+		"apcu-autoloader": false,
+		"prepend-autoloader": true,
+		"update-with-minimal-changes": false,
+		"github-domains": ["github.com"],
+		"bitbucket-expose-hostname": true,
+		"disable-tls": false,
+		"secure-http": true,
+		"secure-svn-domains": [],
+		"cafile": null,
+		"capath": null,
+		"github-expose-hostname": true,
+		"gitlab-domains": ["gitlab.com"],
+		"store-auths": "prompt",
+		"platform": [],
+		"archive-format": "tar",
+		"archive-dir": ".",
+		"htaccess-protect": true,
+		"use-github-api": true,
+		"lock": true,
+		"platform-check": "php-only",
+		"bitbucket-oauth": [],
+		"github-oauth": [],
+		"gitlab-oauth": [],
+		"gitlab-token": [],
+		"http-basic": [],
+		"bearer": [],
+		"custom-headers": [],
+		"bump-after-update": false,
+		"allow-missing-requirements": false,
+		"client-certificate": [],
+		"forgejo-domains": ["codeberg.org"],
+		"forgejo-token": [],
+		"source-fallback": false
+	}`
 )
 
 var (
-	settingRef = regexp.MustCompile(settingRefPattern)
-	phpNumeric = regexp.MustCompile(phpNumericPattern)
+	settingRef     = regexp.MustCompile(settingRefPattern)
+	configAbsolute = regexp.MustCompile(configAbsolutePattern)
+	configURL      = regexp.MustCompile(configURLPattern)
+	maxsize        = regexp.MustCompile(maxsizePattern)
+	defaults       = sync.OnceValue(decodeDefaults)
 )
 
-type settingDefault func(*locator) (string, error)
+var (
+	arrayMergedSettings = []string{
+		keyBitbucketOAuth, keyGithubOAuth, keyGitlabOAuth, keyGitlabToken, keyHTTPBasic, keyBearer, keyCustomHeaders,
+		keyClientCertificate, keyForgejoToken, keyGitlabDomains, keyGithubDomains, keyAudit,
+	}
+	binCompatValues      = []string{binCompatAuto, binCompatFull, binCompatProxy, binCompatSymlink}
+	discardChangesValues = []string{discardStash, envTrue, phpFalse, phpTrue, phpZero}
+	boolEnvValues        = []string{phpZero, phpTrue, phpFalse, envTrue, envOff, envOn}
+	boolEnvTrue          = []string{phpTrue, envTrue, envOn}
+	htaccessProtected    = []string{keyHome, keyCacheDir, keyDataDir}
+)
 
-func fixedDefault(v string) settingDefault {
-	return func(*locator) (string, error) { return v, nil }
+type config map[string]any
+
+func decodeDefaults() config {
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(defaultConfig), &raw); err != nil {
+		panic(err)
+	}
+	c := make(config, len(raw))
+	for key, v := range raw {
+		value, err := decodePHP(v)
+		if err != nil {
+			panic(err)
+		}
+		c[key] = value
+	}
+	return c
 }
 
-var envSettings = map[string]settingDefault{
-	keyVendorDir:      fixedDefault(defaultVendorDir),
-	keyBinDir:         fixedDefault(defaultBinDir),
-	keyDataDir:        func(l *locator) (string, error) { return l.factory.data, nil },
-	keyCacheDir:       func(l *locator) (string, error) { return l.factory.cache, nil },
-	keyCacheFilesDir:  fixedDefault(defaultCacheFilesDir),
-	keyCacheRepoDir:   fixedDefault(defaultCacheRepoDir),
-	keyCacheVcsDir:    fixedDefault(defaultCacheVcsDir),
-	keyCafile:         fixedDefault(token.TextNone),
-	keyCapath:         fixedDefault(token.TextNone),
-	keyProcessTimeout: fixedDefault(defaultProcessTimeout),
+func newConfig(factory factoryDirs) config {
+	c := maps.Clone(defaults())
+	c[keyHome], c[keyCacheDir], c[keyDataDir] = factory.home, factory.cache, factory.data
+	return c
 }
 
-var unevaluatedSettings = []string{
-	keyCacheReadOnly, keyHtaccessProtect, keyDisableTLS, keySecureHTTP, keyUseGithubAPI, keyLock, keySourceFallback,
-	keyCacheTTL, keyCacheFilesMaxsize, keyCacheFilesTTL, keyBinCompat, keyDiscardChanges, keyGithubProtocols, keyAudit, keyPolicy,
+func (c config) merge(settings map[string]json.RawMessage) error {
+	for _, key := range slices.Sorted(maps.Keys(settings)) {
+		raw := settings[key]
+		v, err := decodePHP(raw)
+		if err != nil {
+			return fmt.Errorf(errSettingValue, key, raw, err)
+		}
+		if c[key], err = c.merged(key, v, raw); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (c config) merged(key string, v any, raw json.RawMessage) (any, error) {
+	old := c[key]
+	_, oldArray := old.(phpArray)
+	_, array := v.(phpArray)
+	switch {
+	case slices.Contains(arrayMergedSettings, key):
+		if !array || key == keyAudit && !auditIgnoreMerges(raw) {
+			return nil, fmt.Errorf(errSettingMerge, key, raw, ErrSetting)
+		}
+	case key == keyPreferredInstall && old != nil && (array || oldArray):
+		if !stringOrArray(v) || !stringOrArray(old) {
+			return nil, fmt.Errorf(errSettingMerge, key, raw, ErrSetting)
+		}
+		if !array {
+			return old, nil
+		}
+	case key == keyPolicy:
+		if v == true || array {
+			return phpArray(0), nil
+		}
+		if v != false {
+			return old, nil
+		}
+	}
+	return v, nil
+}
+
+func auditIgnoreMerges(raw json.RawMessage) bool {
+	var audit map[string]json.RawMessage
+	if json.Unmarshal(raw, &audit) != nil {
+		return true
+	}
+	ignore, ok := audit[keyAuditIgnore]
+	if !ok {
+		return true
+	}
+	v, err := decodePHP(ignore)
+	_, array := v.(phpArray)
+	return err == nil && (v == nil || array)
+}
+
+func stringOrArray(v any) bool {
+	switch v.(type) {
+	case string, phpArray:
+		return true
+	}
+	return false
 }
 
 func (l *locator) setting(key string) (string, error) {
-	if slices.Contains(l.evaluating, key) {
-		return token.TextNone, fmt.Errorf(errSettingCycle, key, ErrSetting)
-	}
-	l.evaluating = append(l.evaluating, key)
-	defer func() { l.evaluating = l.evaluating[:len(l.evaluating)-1] }()
-	if fallback, ok := envSettings[key]; ok {
-		return l.envSetting(key, fallback)
-	}
-	if key == keyHome {
-		return l.homeSetting()
-	}
-	if slices.Contains(unevaluatedSettings, key) {
-		return token.TextNone, fmt.Errorf(errSettingUnevaluated, key, ErrSetting)
-	}
-	v, ok, err := l.configured(key)
+	v, err := l.get(key)
 	if err != nil {
 		return token.TextNone, err
 	}
+	s, ok := phpString(v)
 	if !ok {
-		return token.TextNone, fmt.Errorf(errSettingUnset, key, ErrSetting)
+		return token.TextNone, fmt.Errorf(errSettingArray, key, ErrSetting)
 	}
-	return l.process(v)
+	return s, nil
+}
+
+func (l *locator) get(key string) (any, error) {
+	if slices.Contains(l.evaluating, key) {
+		return nil, fmt.Errorf(errSettingCycle, key, ErrSetting)
+	}
+	l.evaluating = append(l.evaluating, key)
+	defer func() { l.evaluating = l.evaluating[:len(l.evaluating)-1] }()
+	v := l.config[key]
+	switch key {
+	case keyVendorDir, keyBinDir, keyDataDir, keyCacheDir, keyCacheFilesDir, keyCacheRepoDir, keyCacheVcsDir, keyCafile, keyCapath:
+		return l.pathSetting(key)
+	case keyProcessTimeout:
+		if env, ok := l.env.get(settingEnv(key)); ok {
+			return max(0, phpStringInt(env)), nil
+		}
+		return phpMaxZero(v), nil
+	case keyCacheReadOnly, keyHtaccessProtect:
+		if env, ok := l.env.get(settingEnv(key)); ok {
+			return phpFlag(env), nil
+		}
+		return phpFlag(v), nil
+	case keyDisableTLS, keyUseGithubAPI, keyLock, keySourceFallback, keyStrictPSRAutoloader:
+		return phpFlag(v), nil
+	case keySecureHTTP:
+		disabled, err := l.get(keyDisableTLS)
+		return disabled != true && phpFlag(v), err
+	case keyCacheTTL:
+		return nonNegativeInt(key, v)
+	case keyCacheFilesMaxsize:
+		return l.cacheFilesMaxsize(v)
+	case keyCacheFilesTTL:
+		if v != nil {
+			return nonNegativeInt(key, v)
+		}
+		return l.get(keyCacheTTL)
+	case keyHome:
+		return l.home(v)
+	case keyBinCompat:
+		return l.binCompat(v)
+	case keyDiscardChanges:
+		return l.discardChanges(v)
+	case keyGithubProtocols:
+		return nil, fmt.Errorf(errSettingArray, key, ErrSetting)
+	case keyAutoloaderSuffix:
+		if v == token.TextNone {
+			return nil, nil
+		}
+	case keyPolicy:
+		return l.policy(v)
+	}
+	if s, ok := v.(string); ok {
+		return l.process(s)
+	}
+	return v, nil
 }
 
 func settingEnv(key string) string {
 	return settingEnvPrefix + strings.ToUpper(strings.ReplaceAll(key, string(rune(token.CharMinus)), string(rune(token.CharUnderscore))))
 }
 
-func (l *locator) rawEnvSetting(key string, fallback settingDefault) (string, error) {
-	if v, ok := l.env.get(settingEnv(key)); ok {
+func (l *locator) pathSetting(key string) (string, error) {
+	v := l.config[key]
+	if env, ok := l.env.get(settingEnv(key)); ok {
+		v = env
+	}
+	if s, ok := v.(string); ok {
+		processed, err := l.process(s)
+		if err != nil {
+			return token.TextNone, err
+		}
+		v = processed
+	}
+	s, ok := phpString(v)
+	if !ok {
+		return token.TextNone, fmt.Errorf(errSettingArray, key, ErrSetting)
+	}
+	s, err := l.expandPath(strings.TrimRight(s, settingTrimmed))
+	if err != nil || !strings.HasSuffix(key, settingDirSuffix) {
+		return s, err
+	}
+	return configRealpath(l.dir, s), nil
+}
+
+func configRealpath(base, p string) string {
+	switch {
+	case !configAbsolute.MatchString(p):
+		return filepath.Join(base, p)
+	case configURL.MatchString(p):
+		return p
+	}
+	return hostfs.OnVolumeOf(p, base)
+}
+
+func nonNegativeInt(key string, v any) (int64, error) {
+	n, ok := phpInt(v)
+	if !ok {
+		return 0, fmt.Errorf(errSettingInvalid, key, v, ErrSetting)
+	}
+	return max(0, n), nil
+}
+
+func (l *locator) cacheFilesMaxsize(v any) (int64, error) {
+	s, ok := phpString(v)
+	if !ok {
+		return 0, fmt.Errorf(errSettingArray, keyCacheFilesMaxsize, ErrSetting)
+	}
+	m := maxsize.FindStringSubmatch(s)
+	if m == nil {
+		return 0, fmt.Errorf(errSettingInvalid, keyCacheFilesMaxsize, s, ErrSetting)
+	}
+	size := 0.0
+	if num := phpNumeric.FindStringSubmatch(m[1]); num != nil {
+		size, _ = parseFloat(num[1])
+	}
+	switch strings.ToLower(m[2]) {
+	case maxsizeGiga:
+		size *= maxsizeUnit * maxsizeUnit * maxsizeUnit
+	case maxsizeMega:
+		size *= maxsizeUnit * maxsizeUnit
+	case maxsizeKilo:
+		size *= maxsizeUnit
+	}
+	return nonNegativeInt(keyCacheFilesMaxsize, size)
+}
+
+func (l *locator) home(v any) (string, error) {
+	s, ok := v.(string)
+	if !ok {
+		return token.TextNone, fmt.Errorf(errSettingInvalid, keyHome, v, ErrSetting)
+	}
+	s, err := l.expandPath(s)
+	if err != nil {
+		return token.TextNone, err
+	}
+	s, err = l.process(s)
+	return strings.TrimRight(s, settingTrimmed), err
+}
+
+func (l *locator) binCompat(v any) (any, error) {
+	if env, ok := l.env.truthy(binCompatEnv); ok {
+		v = env
+	}
+	if s, ok := v.(string); v == true || ok && slices.Contains(binCompatValues, s) {
 		return v, nil
 	}
-	v, ok, err := l.configured(key)
-	if err != nil || ok {
-		return v, err
-	}
-	return fallback(l)
+	return nil, fmt.Errorf(errSettingInvalid, keyBinCompat, v, ErrSetting)
 }
 
-func (l *locator) envSetting(key string, fallback settingDefault) (string, error) {
-	v, err := l.rawEnvSetting(key, fallback)
-	if err != nil {
-		return token.TextNone, err
+func (l *locator) discardChanges(v any) (any, error) {
+	env, ok := l.env.get(discardChangesEnv)
+	switch {
+	case !ok:
+	case !slices.Contains(discardChangesValues, env):
+		return nil, fmt.Errorf(errEnvInvalid, discardChangesEnv, env, ErrSetting)
+	case env == discardStash:
+		return env, nil
+	default:
+		return phpFlag(env), nil
 	}
-	if key == keyProcessTimeout {
-		return phpTimeout(v), nil
+	switch v {
+	case true, false, discardStash:
+		return v, nil
 	}
-	if v, err = l.process(v); err != nil {
-		return token.TextNone, err
-	}
-	if v, err = l.expandPath(strings.TrimRight(v, settingTrimmed)); err != nil {
-		return token.TextNone, err
-	}
-	if strings.HasSuffix(key, settingDirSuffix) {
-		return resolve(l.dir, v), nil
+	return nil, fmt.Errorf(errSettingInvalid, keyDiscardChanges, v, ErrSetting)
+}
+
+func (l *locator) policy(v any) (any, error) {
+	env, ok := l.env.get(policyEnv)
+	switch {
+	case !ok || env == token.TextNone:
+		return v, nil
+	case !slices.Contains(boolEnvValues, env):
+		return nil, fmt.Errorf(errEnvInvalid, policyEnv, env, ErrSetting)
+	case !slices.Contains(boolEnvTrue, env):
+		return false, nil
+	case v == false:
+		return true, nil
 	}
 	return v, nil
-}
-
-func phpTimeout(v string) string {
-	m := phpNumeric.FindStringSubmatch(v)
-	if m == nil {
-		return strconv.Itoa(0)
-	}
-	f, _ := strconv.ParseFloat(m[1], 64)
-	switch {
-	case f <= 0:
-		return strconv.Itoa(0)
-	case f >= math.MaxInt64:
-		return strconv.FormatInt(math.MaxInt64, 10)
-	}
-	return strconv.FormatInt(int64(f), 10)
-}
-
-func (l *locator) homeSetting() (string, error) {
-	v, ok, err := l.configured(keyHome)
-	if err != nil {
-		return token.TextNone, err
-	}
-	if !ok {
-		v = l.factory.home
-	}
-	if v, err = l.expandPath(v); err != nil {
-		return token.TextNone, err
-	}
-	v, err = l.process(v)
-	return strings.TrimRight(v, settingTrimmed), err
 }
 
 func (l *locator) process(v string) (string, error) {
@@ -180,7 +450,8 @@ func (l *locator) process(v string) (string, error) {
 	var b strings.Builder
 	last := 0
 	for _, ref := range refs {
-		value, err := l.setting(v[ref[2]:ref[3]])
+		key := v[ref[2]:ref[3]]
+		value, err := l.setting(key)
 		if err != nil {
 			return token.TextNone, err
 		}
@@ -190,42 +461,4 @@ func (l *locator) process(v string) (string, error) {
 	}
 	b.WriteString(v[last:])
 	return b.String(), nil
-}
-
-func (l *locator) configured(key string) (string, bool, error) {
-	if !l.layered {
-		return token.TextNone, false, nil
-	}
-	if raw, ok := l.manifest.Config[key]; ok && key != keyHome {
-		return phpString(key, raw)
-	}
-	if raw, ok := l.globalSettings[key]; ok {
-		return phpString(key, raw)
-	}
-	return token.TextNone, false, nil
-}
-
-func phpString(key string, raw json.RawMessage) (string, bool, error) {
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.UseNumber()
-	var v any
-	if err := d.Decode(&v); err != nil {
-		return token.TextNone, false, fmt.Errorf(errSettingValue, key, raw, err)
-	}
-	switch v := v.(type) {
-	case string:
-		return v, true, nil
-	case bool:
-		if v {
-			return phpTrue, true, nil
-		}
-		return token.TextNone, true, nil
-	case nil:
-		return token.TextNone, true, nil
-	case json.Number:
-		if n, err := v.Int64(); err == nil {
-			return strconv.FormatInt(n, 10), true, nil
-		}
-	}
-	return token.TextNone, false, fmt.Errorf(errSettingValue, key, raw, ErrSetting)
 }

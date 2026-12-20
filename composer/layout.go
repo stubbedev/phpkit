@@ -1,10 +1,10 @@
 package composer
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -104,16 +104,14 @@ type factoryDirs struct {
 }
 
 type locator struct {
-	host           Host
-	env            environment
-	dir            string
-	manifest       manifest
-	factory        factoryDirs
-	probed         []string
-	global         string
-	globalSettings map[string]json.RawMessage
-	layered        bool
-	evaluating     []string
+	host       Host
+	env        environment
+	dir        string
+	manifest   manifest
+	config     config
+	probed     []string
+	global     string
+	evaluating []string
 }
 
 func (l *locator) manifestName() (string, bool) {
@@ -129,7 +127,7 @@ func (l *locator) createConfig() error {
 	if err != nil {
 		return err
 	}
-	l.factory = factory
+	l.config = newConfig(factory)
 	home, err := l.setting(keyHome)
 	if err != nil {
 		return err
@@ -139,7 +137,31 @@ func (l *locator) createConfig() error {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	l.globalSettings, l.layered = g.Config, true
+	if err := l.config.merge(g.Config); err != nil {
+		return err
+	}
+	if err := l.evaluateCreatedConfig(); err != nil {
+		return err
+	}
+	project := maps.Clone(l.manifest.Config)
+	delete(project, keyHome)
+	return l.config.merge(project)
+}
+
+func (l *locator) evaluateCreatedConfig() error {
+	protect, err := l.get(keyHtaccessProtect)
+	if err != nil {
+		return err
+	}
+	evaluated := []string{keyHome}
+	if protect == true {
+		evaluated = htaccessProtected
+	}
+	for _, key := range evaluated {
+		if _, err := l.get(key); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -163,11 +185,11 @@ func (l *locator) expandPath(p string) (string, error) {
 		return user + slash + rest, err
 	}
 	if m := envReference.FindStringSubmatchIndex(p); m != nil {
-		name := p[m[2]:m[3]]
-		if m[2] < 0 {
-			name = p[m[4]:m[5]]
+		start, end := m[2], m[3]
+		if start < 0 {
+			start, end = m[4], m[5]
 		}
-		return l.envValue(name) + p[m[1]:], nil
+		return l.envValue(p[start:end]) + p[m[1]:], nil
 	}
 	return p, nil
 }

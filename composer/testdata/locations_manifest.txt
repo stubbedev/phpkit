@@ -10,7 +10,14 @@ home `{"config": {"vendor-dir": "~/deps"}}` /home/u/deps manifest "" HOME /home/
 "data dir reference" `{"config": {"vendor-dir": "{$data-dir}/deps"}}` /c/deps manifest "" COMPOSER_HOME /c
 "cache dir reference" `{"config": {"vendor-dir": "{$cache-dir}/deps"}}` /c/cache/deps manifest "" COMPOSER_HOME /c
 "cache files dir reference" `{"config": {"vendor-dir": "{$cache-files-dir}/deps"}}` /k/files/deps manifest "" COMPOSER_CACHE_DIR /k
-"process timeout reference" `{"config": {"process-timeout": " 12.7s", "vendor-dir": "t{$process-timeout}"}}` t12 manifest ""
+"process timeout reference" `{"config": {"process-timeout": " 12.7s", "vendor-dir": "t{$process-timeout}"}}` t0 manifest ""
+"env process timeout reference" `{"config": {"vendor-dir": "t{$process-timeout}"}}` t12 manifest "" COMPOSER_PROCESS_TIMEOUT " 12.7s"
+"numeric process timeout" `{"config": {"process-timeout": " 12.5 ", "vendor-dir": "t{$process-timeout}"}}` "t 12.5 " manifest ""
+"word process timeout" `{"config": {"process-timeout": "abc", "vendor-dir": "t{$process-timeout}"}}` tabc manifest ""
+"float process timeout" `{"config": {"process-timeout": 1.5, "vendor-dir": "t{$process-timeout}"}}` t1.5 manifest ""
+"boolean process timeout" `{"config": {"process-timeout": true, "vendor-dir": "t{$process-timeout}"}}` t1 manifest ""
+"null process timeout" `{"config": {"process-timeout": null, "vendor-dir": "t{$process-timeout}"}}` t0 manifest ""
+"negative process timeout" `{"config": {"process-timeout": -4, "vendor-dir": "t{$process-timeout}"}}` t0 manifest ""
 "default process timeout reference" `{"config": {"vendor-dir": "t{$process-timeout}"}}` t300 manifest ""
 "boolean setting reference" `{"config": {"flag": true, "vendor-dir": "v{$flag}"}}` v1 manifest ""
 "number setting reference" `{"config": {"n": 7, "vendor-dir": "v{$n}"}}` v7 manifest ""
@@ -20,3 +27,51 @@ home `{"config": {"vendor-dir": "~/deps"}}` /home/u/deps manifest "" HOME /home/
 "empty home" `{"config": {"vendor-dir": "~/deps"}}` /deps manifest "" HOME ""
 "tilde backslash" `{"config": {"vendor-dir": "~\\deps"}}` ~\deps manifest "" HOME /home/u
 "trailing home separator" `{"config": {"vendor-dir": "{$home}/deps"}}` /c/deps manifest "" COMPOSER_HOME /c/
+"unset reference" `{"config": {"vendor-dir": "v{$nothing}"}}` v manifest ""
+"greedy reference" `{"config": {"root": "r", "vendor-dir": "{$root}/{$root}"}}` . manifest ""
+"null vendor dir" `{"config": {"vendor-dir": null}}` . manifest ""
+"null setting reference" `{"config": {"n": null, "vendor-dir": "v{$n}"}}` v manifest ""
+"false setting reference" `{"config": {"n": false, "vendor-dir": "v{$n}"}}` v manifest ""
+"float setting reference" `{"config": {"n": 1.5, "vendor-dir": "v{$n}"}}` v1.5 manifest ""
+"whole float setting reference" `{"config": {"n": 2.0, "vendor-dir": "v{$n}"}}` v2 manifest ""
+"large float setting reference" `{"config": {"n": 1e20, "vendor-dir": "v{$n}"}}` v1.0E+20 manifest ""
+"rounded float setting reference" `{"config": {"n": 99999999999999.9, "vendor-dir": "v{$n}"}}` v1.0E+14 manifest ""
+"small float setting reference" `{"config": {"n": 0.00001, "vendor-dir": "v{$n}"}}` v1.0E-5 manifest ""
+"precise float setting reference" `{"config": {"n": 0.30000000000000004, "vendor-dir": "v{$n}"}}` v0.3 manifest ""
+"negative zero setting reference" `{"config": {"n": -0.0, "vendor-dir": "v{$n}"}}` v-0 manifest ""
+"integer overflow setting reference" `{"config": {"n": 9223372036854775808, "vendor-dir": "v{$n}"}}` v9.2233720368548E+18 manifest ""
+"default lock reference" `{"config": {"vendor-dir": "v{$lock}"}}` v1 manifest ""
+"false string lock reference" `{"config": {"lock": "false", "vendor-dir": "v{$lock}"}}` v manifest ""
+"array lock reference" `{"config": {"lock": [1], "vendor-dir": "v{$lock}"}}` v1 manifest ""
+"default secure http reference" `{"config": {"vendor-dir": "v{$secure-http}"}}` v1 manifest ""
+"secure http without tls" `{"config": {"disable-tls": true, "vendor-dir": "v{$secure-http}"}}` v manifest ""
+"cache read only env" `{"config": {"cache-read-only": true, "vendor-dir": "v{$cache-read-only}"}}` v manifest "" COMPOSER_CACHE_READ_ONLY false
+"htaccess protect env" `{"config": {"vendor-dir": "v{$htaccess-protect}"}}` v manifest "" COMPOSER_HTACCESS_PROTECT 0
+"default cache ttl" `{"config": {"vendor-dir": "v{$cache-ttl}"}}` v15552000 manifest ""
+"negative cache ttl" `{"config": {"cache-ttl": "-5", "vendor-dir": "v{$cache-ttl}"}}` v0 manifest ""
+"float cache ttl" `{"config": {"cache-ttl": 1.9, "vendor-dir": "v{$cache-ttl}"}}` v1 manifest ""
+"default cache files ttl" `{"config": {"cache-ttl": 60, "vendor-dir": "v{$cache-files-ttl}"}}` v60 manifest ""
+"cache files ttl" `{"config": {"cache-files-ttl": "7x", "vendor-dir": "v{$cache-files-ttl}"}}` v7 manifest ""
+"default cache files maxsize" `{"config": {"vendor-dir": "v{$cache-files-maxsize}"}}` v314572800 manifest ""
+"kilo cache files maxsize" `{"config": {"cache-files-maxsize": "1.5k", "vendor-dir": "v{$cache-files-maxsize}"}}` v1536 manifest ""
+"giga cache files maxsize" `{"config": {"cache-files-maxsize": " 2 GB ", "vendor-dir": "v{$cache-files-maxsize}"}}` v2147483648 manifest ""
+"dotted cache files maxsize" `{"config": {"cache-files-maxsize": "1.2.3m", "vendor-dir": "v{$cache-files-maxsize}"}}` v1258291 manifest ""
+"default bin compat" `{"config": {"vendor-dir": "v{$bin-compat}"}}` vauto manifest ""
+"true bin compat" `{"config": {"bin-compat": true, "vendor-dir": "v{$bin-compat}"}}` v1 manifest ""
+"env bin compat" `{"config": {"vendor-dir": "v{$bin-compat}"}}` vproxy manifest "" COMPOSER_BIN_COMPAT proxy
+"zero env bin compat" `{"config": {"vendor-dir": "v{$bin-compat}"}}` vauto manifest "" COMPOSER_BIN_COMPAT 0
+"stash discard changes" `{"config": {"discard-changes": "stash", "vendor-dir": "v{$discard-changes}"}}` vstash manifest ""
+"env discard changes" `{"config": {"vendor-dir": "v{$discard-changes}"}}` v1 manifest "" COMPOSER_DISCARD_CHANGES true
+"default policy" `{"config": {"vendor-dir": "v{$policy}"}}` v1 manifest ""
+"disabled policy" `{"config": {"policy": false, "vendor-dir": "v{$policy}"}}` v manifest ""
+"env enabled policy" `{"config": {"policy": false, "vendor-dir": "v{$policy}"}}` v1 manifest "" COMPOSER_POLICY on
+"env disabled policy" `{"config": {"vendor-dir": "v{$policy}"}}` v manifest "" COMPOSER_POLICY 0
+"empty autoloader suffix" `{"config": {"autoloader-suffix": "", "vendor-dir": "v{$autoloader-suffix}"}}` v manifest ""
+"autoloader suffix" `{"config": {"autoloader-suffix": "{$lock}x", "vendor-dir": "v{$autoloader-suffix}"}}` v1x manifest ""
+"default preferred install" `{"config": {"vendor-dir": "v{$preferred-install}"}}` vdist manifest ""
+"default platform check" `{"config": {"vendor-dir": "v{$platform-check}"}}` vphp-only manifest ""
+"boolean allow plugins" `{"config": {"allow-plugins": true, "vendor-dir": "v{$allow-plugins}"}}` v1 manifest ""
+"default cafile" `{"config": {"vendor-dir": "v{$cafile}"}}` v manifest ""
+"digit colon" `{"config": {"vendor-dir": "1:x"}}` 1:x manifest ""
+"percent env var" `{"config": {"vendor-dir": "%SHARED%/deps"}}` /srv/deps manifest "" SHARED /srv
+"env var newline" "{\"config\": {\"vendor-dir\": \"$SHARED/a\\nb\"}}" "/srv/a\nb" manifest "" SHARED /srv

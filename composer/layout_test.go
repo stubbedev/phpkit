@@ -3,6 +3,7 @@ package composer_test
 import (
 	"errors"
 	"io/fs"
+	"path"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -149,9 +150,13 @@ func locateError(t *testing.T, name string) error {
 }
 
 func TestLocateErrors(t *testing.T) {
-	for _, c := range envCases(t, locateErrorCases, 3) {
+	for _, c := range envCases(t, locateErrorCases, 4) {
 		want := locateError(t, c.fields[1])
-		h := host(fstest.MapFS{composer.ManifestFile: file(c.fields[2])}, c.env)
+		fsys := fstest.MapFS{composer.ManifestFile: file(c.fields[2])}
+		if global := c.fields[3]; global != token.TextNone {
+			fsys[path.Join(isolatedHome, composer.GlobalConfigFile)] = file(global)
+		}
+		h := host(fsys, c.env)
 		if _, err := composer.Locate(h, projectDir); !errors.Is(err, want) {
 			t.Errorf(errLocateFailure, c.fields[0], err, want)
 		}
