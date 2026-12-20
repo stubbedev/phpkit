@@ -1,5 +1,5 @@
 mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has parameter $values with no value type in iterable type array
-mixed.php:86:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
+mixed.php:95:5 missing-iterable-value-type App\Strict\Mixing::absorbed has parameter $values with no value type in iterable type array
 mixed.php:25:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:32:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, non-empty-mixed given
 mixed.php:44:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, nonnull given
@@ -7,3 +7,4 @@ mixed.php:51:28 invalid-argument argument $name of App\Strict\Mixing::name expec
 mixed.php:56:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:61:9 invalid-property-assignment-value property $format of App\Strict\Mixing expects string|null, mixed given
 mixed.php:83:30 invalid-argument argument $named of App\Strict\Mixing::shaped expects array{name?: string}, array{name: mixed} given
+mixed.php:90:32 invalid-argument argument $name of App\Strict\Mixing::name expects string, empty given

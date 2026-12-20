@@ -83,6 +83,15 @@ final class Mixing
         return $this->shaped(['name' => $this->options->option('name')]);
     }
 
+    public function falsy(): string
+    {
+        static $flag;
+        if (!$flag) {
+            return $this->name($flag);
+        }
+        return '';
+    }
+
     public function absorbed(array $values, int $n): string
     {
         $value = $n > 0 ? $values['a'] : $this->options->option('a');

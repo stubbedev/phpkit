@@ -234,7 +234,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
-	return isUnknown(t) && !(a.strict&StrictMixed != 0 && t.Explicit())
+	return isUnknown(t) && !(a.strict&StrictMixed != 0 && (t.Explicit() || t.Mixed() == types.MixedFalsy))
 }
 
 func (a *Analyzer) withinLower(declared, atom types.Type) bool {
