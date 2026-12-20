@@ -45,6 +45,7 @@ type Analyzer struct {
 	quiet         int
 	silent        codeSet
 	closureThis   types.Type
+	closureScope  codex.Class
 	closureParams []types.Type
 	declaring     codex.Class
 	anonymous     []ast.ClassDecl
@@ -280,7 +281,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		return
 	}
 	outer, outerClass := a.src.In, a.declaring
-	a.src.In, a.declaring = codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}, k
+	a.src.In, a.declaring = enclosing(k), k
 	a.declarations(k, decl)
 	a.classMissingTypes(k)
 	a.classVariance(k)
@@ -306,6 +307,23 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.src.In, a.declaring = outer, outerClass
 }
 
+func enclosing(k codex.Class) codex.Enclosing {
+	return codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent()}
+}
+
+func (a *Analyzer) rescoped(k codex.Class) func() {
+	if k == (codex.Class{}) {
+		return func() {}
+	}
+	in, declaring, class, inClass := a.src.In, a.declaring, a.fn.class, a.fn.inClass
+	a.src.In, a.declaring = enclosing(k), k
+	a.fn.class, a.fn.inClass = k, true
+	return func() {
+		a.src.In, a.declaring = in, declaring
+		a.fn.class, a.fn.inClass = class, inClass
+	}
+}
+
 func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	outer := a.walking
 	a.walking = walking{class: k, trait: trait, members: decl.Members}
@@ -325,10 +343,10 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl) {
 	for _, u := range a.cb.TraitUsers(trait.Name(), a.analysed) {
 		user := a.cb.Declared(u.Class)
 		passes = append(passes, len(a.issues))
-		a.src.In, a.declaring = codex.Enclosing{Self: user.Name(), Parent: user.Decl().Parent()}, user
+		a.src.In, a.declaring = enclosing(user), user
 		a.methodBodies(user, trait, decl)
 	}
-	a.src.In, a.declaring = codex.Enclosing{Self: trait.Name(), Parent: trait.Decl().Parent()}, trait
+	a.src.In, a.declaring = enclosing(trait), trait
 	if len(passes) == 0 {
 		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
 		return

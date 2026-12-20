@@ -206,7 +206,11 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		if !isLambda(arg.Value()) {
 			continue
 		}
-		a.closureThis = a.boundThis(d, i, args[i].name, args)
+		if this, scope, ok := a.closureBinding(d, i, args); ok {
+			a.closureThis, a.closureScope = this, scope
+		} else {
+			a.closureThis = a.boundThis(d, i, args[i].name, args)
+		}
 		a.closureParams = a.expectedParams(d, i, args[i].name, args)
 		a.argument(&args[i], arg, i, s, d)
 		a.closureParams = nil
@@ -230,6 +234,36 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	default:
 		at.typ = a.expr(arg.Value(), s)
 	}
+}
+
+const (
+	methodBind   = "bind"
+	bindScopeArg = 2
+)
+
+func (a *Analyzer) closureBinding(d declared, i int, args []argument) (types.Type, codex.Class, bool) {
+	if i != 0 || d.kind != StaticCall || !strings.EqualFold(d.class.Name(), token.TextClosure) || !strings.EqualFold(d.name, methodBind) || len(args) <= bindScopeArg {
+		return types.Type{}, codex.Class{}, false
+	}
+	k, ok := a.scopeClass(args[bindScopeArg].typ)
+	if !ok {
+		return types.Type{}, codex.Class{}, false
+	}
+	return a.arena.Named(k.Name(), types.Exact), k, true
+}
+
+func (a *Analyzer) scopeClass(t types.Type) (codex.Class, bool) {
+	switch t.Kind() {
+	case types.KindNamed, types.KindClassStringLit:
+		return a.classNamed(t.Class())
+	case types.KindStringLit:
+		return a.classNamed(t.Literal())
+	case types.KindClassString:
+		if of := t.Of(); of.Kind() == types.KindNamed {
+			return a.classNamed(of.Class())
+		}
+	}
+	return codex.Class{}, false
 }
 
 func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) types.Type {

@@ -929,6 +929,12 @@ func shapeItem(shape, key types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
+func (a *Analyzer) takeScope() codex.Class {
+	k := a.closureScope
+	a.closureScope = codex.Class{}
+	return k
+}
+
 func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 	bound := a.closureThis
 	a.closureThis = types.Type{}
@@ -941,6 +947,7 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
+	defer a.rescoped(a.takeScope())()
 	expected := a.closureParams
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
@@ -1012,6 +1019,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	this, bound := a.takeThis(s)
+	defer a.rescoped(a.takeScope())()
 	inner := a.clone(s)
 	inner.exited = false
 	if bound && !f.Static() {
