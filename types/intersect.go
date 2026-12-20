@@ -1,6 +1,10 @@
 package types
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 var (
 	overlapKinds = kinds(KindObject, KindObjectShape, KindNamed, KindCallable, KindIterable)
@@ -87,10 +91,12 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 	case xk == KindString && yk == KindString:
 		return dst.flaggedString(x.StringFlags() | y.StringFlags()), true
 	case xk == KindCallable && yk == KindString:
-		if x.Pure() || x.HasSignature() || x.Form() == Closure {
+		if x.Form() == Closure {
 			return dst.Never(), true
 		}
 		return dst.flaggedString(y.StringFlags() | CallableString), true
+	case xk == KindCallable && yk == KindNamed && strings.EqualFold(y.Class(), token.TextClosure):
+		return dst.Import(y), true
 	case xk == KindClassString && yk == KindClassString:
 		return c.intersectClassStrings(dst, x, y), true
 	case xk == KindNamed && yk == KindNamed:

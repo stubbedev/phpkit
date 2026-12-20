@@ -106,6 +106,9 @@ templates.php:31:5 unresolvable-template-type App\Templates\Box::unless cannot i
 templates.php:34:5 unused-pure-result calling getAttributes on its own has no effect: it is pure and its result is not used
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map
 templates.php:55:5 template-argument-out-of-bound type float in App\Templates\Map<float, string> is not within the bound array-key of template type TKey of App\Templates\Map
+unknown.php:7:5 non-existent-class class Missing\Parser does not exist
+unknown.php:11:31 non-existent-class class Missing\Parser does not exist
+unknown.php:12:16 non-existent-class class Missing\Parser does not exist
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains

@@ -222,3 +222,35 @@ final class Generator
         }
     }
 }
+
+/**
+ * @param list<callable(string): void> $autoloaders
+ */
+function autoloaders(array $autoloaders): int
+{
+    $found = 0;
+    foreach ($autoloaders as $autoloader) {
+        if ($autoloader instanceof \Closure) {
+            $found++;
+        } elseif (is_string($autoloader)) {
+            $found += 2;
+        }
+    }
+    return $found;
+}
+
+/**
+ * @param list<string>|null $argv
+ */
+function arguments(?array $argv = null): int
+{
+    $argv ??= $_SERVER['argv'] ?? [];
+    $count = 0;
+    foreach ($argv as $argument) {
+        if (!is_scalar($argument) && !$argument instanceof \Stringable) {
+            return -1;
+        }
+        $count++;
+    }
+    return $count;
+}

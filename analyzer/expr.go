@@ -227,7 +227,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		current := a.expr(as.Target(), s)
 		a.silent = outer
 		a.coalesceChecked(as.Target(), current, s)
-		value := a.arena.Union(a.without(current, types.KindNull), a.expr(as.Value(), s))
+		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
 		a.assign(as.Target(), value, s)
 		return value
 	}
@@ -462,7 +462,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		l := a.expr(left, s)
 		a.silent = outer
 		a.coalesceChecked(left, l, s)
-		r := a.expr(right, s)
+		r := a.orMixed(a.expr(right, s))
 		if isUnknown(l) {
 			return types.Type{}
 		}
