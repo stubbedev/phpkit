@@ -383,6 +383,14 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		}
 		value := a.orMixed(a.expr(item.Value(), s))
 		if item.Unpack() {
+			if spread, ok := a.spreadItems(value, &next); ok {
+				implicit = implicit && value.IsList()
+				for _, entry := range spread {
+					a.typeBuf = append(a.typeBuf, entry, entry.Key(), entry.Value())
+				}
+				items += len(spread)
+				continue
+			}
 			shaped, implicit = false, implicit && a.allOf(value, func(t types.Type) bool { return t.IsList() })
 			k, v := a.keyValue(value)
 			a.typeBuf = append(a.typeBuf, types.Type{}, k, v)
@@ -402,7 +410,7 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	}
 	entries := len(a.typeBuf) - mark
 	if shaped {
-		shape := a.entryColumn(mark, entries, entryItem)
+		shape := lastByKey(a.entryColumn(mark, entries, entryItem))
 		return ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0})
 	}
 	size := types.MaybeEmpty
@@ -414,6 +422,37 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	}
 	key := a.orMixed(ar.Union(a.entryColumn(mark, entries, entryKey)...))
 	return ar.Array(key, a.orMixed(ar.Union(a.entryColumn(mark, entries, entryValue)...)), size)
+}
+
+func lastByKey(items []types.Type) []types.Type {
+	out := items[:0]
+	for _, item := range items {
+		if at := slices.IndexFunc(out, func(earlier types.Type) bool { return types.Equal(earlier.Key(), item.Key()) }); at >= 0 {
+			out[at] = item
+			continue
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
+func (a *Analyzer) spreadItems(value types.Type, next *int64) ([]types.Type, bool) {
+	if value.Kind() != types.KindShape || value.Unsealed() {
+		return nil, false
+	}
+	out := make([]types.Type, 0, value.Len())
+	for item := range value.Elems() {
+		if item.Optional() {
+			return nil, false
+		}
+		key := item.Key()
+		if key.Kind() == types.KindIntLit {
+			key = a.arena.IntLit(*next)
+			*next++
+		}
+		out = append(out, a.arena.ShapeItem(key, item.Value(), false))
+	}
+	return out, true
 }
 
 const (
@@ -467,6 +506,15 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 			return types.Type{}
 		}
 		return ar.Union(a.without(l, types.KindNull), r)
+	case token.Pipe:
+		value := a.expr(left, s)
+		callable := a.expr(right, s)
+		a.invocable(callable, right.Span())
+		mark := len(a.argBuf)
+		a.argBuf = append(a.argBuf, argument{typ: value, span: left.Span(), value: left})
+		args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
+		defer a.dropArguments(args)
+		return a.callValue(callable, args, ast.Span{Start: left.Span().Start, End: right.Span().End}, subject{value: callable})
 	case token.BooleanAnd, token.And:
 		a.shortCircuit(left, right, true, s)
 		return ar.Bool()

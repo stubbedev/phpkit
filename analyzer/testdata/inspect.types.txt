@@ -391,6 +391,74 @@ builtins.php:107:23 invalid-argument argument $separator of explode expects non-
 35:9 $all = [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => list{0: 'a'|'b', 1: int|string, 2: int<0, 7>, 3: 1|2, 4: 'x', 5: 'h'|'s', 6: array{a: int, b?: string}, 7: ArrayObject<int, string>}
 35:9 scope $this: $this(Inspect\Docs\Types), $key: 'a'|'b', $value: int|string, $mask: int<0, 7>, $constants: 1|2, $wildcard: 'x', $backing: 'h'|'s', $pair: array{a: int, b?: string}, $made: ArrayObject<int, string>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:23 $this => $this(Inspect\Language\Status)
+13:13 self::On => Inspect\Language\Status::On
+13:25 'on' => 'on'
+14:13 self::Off => Inspect\Language\Status::Off
+14:26 'off' => 'off'
+12:16 match ($this) {
+            self::On => 'on',
+            self::Off => 'off',
+        } => 'off'|'on'
+12:9 scope $this: $this(Inspect\Language\Status)
+21:26 1 => 1
+21:13 Status::from(1) => Inspect\Language\Status::On
+21:5 $from = Status::from(1) => Inspect\Language\Status::On
+21:5 scope $status: Inspect\Language\Status, $text: string
+22:30 5 => 5
+22:14 Status::tryFrom(5) => null
+22:5 $tried = Status::tryFrom(5) => null
+22:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On
+23:14 Status::cases() => list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}
+23:5 $cases = Status::cases() => list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}
+23:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null
+24:13 $status => Inspect\Language\Status
+24:13 $status->name => 'Off'|'On'
+24:5 $name = $status->name => 'Off'|'On'
+24:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}
+25:14 $status => Inspect\Language\Status
+25:14 $status->value => 0|1
+25:5 $value = $status->value => 0|1
+25:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On'
+26:15 Status::On => Inspect\Language\Status::On
+26:15 Status::On->name => 'On'
+26:5 $onName = Status::On->name => 'On'
+26:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1
+27:15 strlen(...) => Closure(string $string): int<0, max>
+27:5 $length = strlen(...) => Closure(string $string): int<0, max>
+27:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On'
+28:14 $status => Inspect\Language\Status
+28:14 $status->label(...) => Closure(): string
+28:5 $label = $status->label(...) => Closure(): string
+28:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>
+29:20 'a' => 'a'
+29:27 1 => 1
+29:19 ['a' => 1] => array{a: 1}
+29:35 'b' => 'b'
+29:42 'x' => 'x'
+29:34 ['b' => 'x'] => array{b: 'x'}
+29:52 3 => 3
+29:55 4 => 4
+29:51 [3, 4] => list{0: 3, 1: 4}
+29:15 [...['a' => 1], ...['b' => 'x'], ...[3, 4]] => array{a: 1, b: 'x', 0: 3, 1: 4}
+29:5 $spread = [...['a' => 1], ...['b' => 'x'], ...[3, 4]] => array{a: 1, b: 'x', 0: 3, 1: 4}
+29:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string
+30:21 'a' => 'a'
+30:28 1 => 1
+30:31 'b' => 'b'
+30:38 2 => 2
+30:45 'a' => 'a'
+30:52 'x' => 'x'
+30:44 ['a' => 'x'] => array{a: 'x'}
+30:20 ['a' => 1, 'b' => 2, ...['a' => 'x']] => array{a: 'x', b: 2}
+30:5 $overwritten = ['a' => 1, 'b' => 2, ...['a' => 'x']] => array{a: 'x', b: 2}
+30:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}
+31:14 $text => string
+31:23 strlen(...) => Closure(string $string): int<0, max>
+31:14 $text |> strlen(...) => int<0, max>
+31:5 $piped = $text |> strlen(...) => int<0, max>
+31:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: list{0: Inspect\Language\Status::On, 1: Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}, $overwritten: array{a: 'x', b: 2}
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string
 7:54 $versioned => array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
