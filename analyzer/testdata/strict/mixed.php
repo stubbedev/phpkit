@@ -85,7 +85,7 @@ final class Mixing
 
     public function falsy(): string
     {
-        static $flag;
+        $flag = $this->options->option('flag');
         if (!$flag) {
             return $this->name($flag);
         }

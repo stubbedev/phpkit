@@ -84,3 +84,48 @@ final class Splicing
         }
     }
 }
+
+final class Streams
+{
+    /** @return resource */
+    public function opened()
+    {
+        static $stream;
+
+        if ($stream) {
+            return $stream;
+        }
+
+        $stream = fopen('php://stdout', 'w');
+        if (false === $stream) {
+            throw new \RuntimeException('closed');
+        }
+
+        return $stream;
+    }
+
+    public function counted(): int
+    {
+        static $count = 0;
+
+        return ++$count;
+    }
+
+    public function enclosed(): \Closure
+    {
+        return function (): int {
+            static $count = 0;
+
+            return $count;
+        };
+    }
+
+    public function dynamic(string $name): string
+    {
+        static $cache;
+
+        $$name = 'value';
+
+        return $cache;
+    }
+}

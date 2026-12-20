@@ -110,11 +110,12 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		}
 	case ast.KindStatic:
 		for _, v := range ast.Narrow[ast.Static](st).Vars().All() {
+			declared := a.arena.Null()
 			if !v.Default().IsNil() {
-				a.expr(v.Default(), s)
+				declared = a.expr(v.Default(), s)
 			}
 			name := ast.VariableName(a.src.Text, v.Var())
-			s.set(name, a.annotated(name, a.arena.Mixed(types.MixedAny)))
+			s.set(name, a.annotated(name, a.staticType(name, declared)))
 		}
 	case ast.KindUnset:
 		for _, v := range ast.Narrow[ast.Unset](st).Vars().All() {

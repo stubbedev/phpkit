@@ -101,6 +101,7 @@ type function struct {
 	exits     int
 	exit      *scope
 	gotos     []jumped
+	statics   []staticVar
 }
 
 type jumped struct {
@@ -491,8 +492,11 @@ func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.gotos = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, nil
+	f.body, f.generator, f.exits, f.declared, f.yields, f.gotos, f.statics = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, nil, nil
 	a.fn = f
+	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {
+		a.fn.statics = a.inferStatics(body, s, sites)
+	}
 	a.walkBody(body, s)
 	a.fn = outer
 }
