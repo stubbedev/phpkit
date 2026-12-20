@@ -7,3 +7,4 @@ vendor/symfony/http-foundation
 vendor/symfony/routing
 vendor/symfony/string
 vendor/symfony/finder
+vendor/symfony/console
