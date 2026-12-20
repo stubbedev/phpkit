@@ -41,3 +41,20 @@ function strings(string $name, array $parts, array $words, string $text): void
     $joined = implode('\\', $parts);
     $glued = implode(',', $words);
 }
+
+/**
+ * @template T of int
+ * @param T $value
+ * @return T
+ */
+function defaulted(int $value = 5): int
+{
+    return $value;
+}
+
+function matches(string $text): void
+{
+    preg_match('/x/', $text, $plain);
+    preg_match('/x/', $text, $offsets, PREG_OFFSET_CAPTURE);
+    $five = defaulted();
+}

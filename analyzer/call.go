@@ -251,6 +251,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	for _, m := range matched {
 		a.infer(m.param.typ, m.arg.typ, &binds)
 	}
+	for _, p := range c.params {
+		if !p.def.IsNil() && !slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == p.name }) {
+			a.infer(p.typ, a.expand(p.def), &binds)
+		}
+	}
 	var returns types.Type
 	if !c.returns.IsNil() {
 		returns = a.conditionals(c.returns, c, matched, binds)
@@ -267,7 +272,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if a.anyOf(want, isConditional) {
 				want = a.conditionals(want, c, matched, binds)
 			}
-			want = a.bind(want, binds, c)
+			want = a.bindArgument(want, binds, c)
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, types: [2]types.Type{want, m.arg.typ}}
 			switch a.accepts(a.templateBounds(want), m.arg.typ) {
 			case acceptsNone:
@@ -284,7 +289,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		if m.param.flags&symbols.ByRef == 0 || m.arg.variable == token.TextNone || m.param.written.IsNil() {
 			continue
 		}
-		a.outs = append(a.outs, written{m.arg.variable, a.bind(m.param.written, binds, c)})
+		out := m.param.written
+		if a.anyOf(out, isConditional) {
+			out = a.conditionals(out, c, matched, binds)
+		}
+		a.outs = append(a.outs, written{m.arg.variable, a.bind(out, binds, c)})
 	}
 	if returns.IsNil() {
 		return types.Type{}, binds
@@ -397,10 +406,13 @@ func (c callee) paramIndex(i int, name string) (int, bool) {
 func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner() == y.Owner() }
 
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
-	if isUnknown(value) {
+	if value.IsNil() {
 		return
 	}
-	if limit := template.Bound(); !limit.IsNil() && !isUnknown(limit) && !types.HasTemplate(limit) {
+	if limit := a.expand(template.Bound()); !limit.IsNil() && !isUnknown(limit) && !types.HasTemplate(limit) {
+		if isUnknown(value) {
+			value = limit
+		}
 		value = a.filter(value, func(atom types.Type) bool { return isTemplate(atom) || a.check.Contains(limit, atom) })
 	}
 	if value.Kind() == types.KindNever {
@@ -427,7 +439,7 @@ func (a *Analyzer) generalize(t types.Type) types.Type {
 }
 
 func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
-	if param.IsNil() || isUnknown(arg) || !types.HasTemplate(param) {
+	if param.IsNil() || arg.IsNil() || !types.HasTemplate(param) {
 		return
 	}
 	switch param.Kind() {
@@ -536,13 +548,23 @@ func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 			continue
 		}
 		for j := range min(param.Len(), atom.Len()) {
-			a.infer(param.At(j).ParamType(), atom.At(j).ParamType(), binds)
+			if given := atom.At(j).ParamType(); !isUnknown(given) || given.Explicit() {
+				a.infer(param.At(j).ParamType(), given, binds)
+			}
 		}
 		a.infer(param.Return(), atom.Return(), binds)
 	}
 }
 
 func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
+	return a.substitute(t, binds, c, func(b bound) types.Type { return b.raw })
+}
+
+func (a *Analyzer) bindArgument(t types.Type, binds []bound, c callee) types.Type {
+	return a.substitute(t, binds, c, func(b bound) types.Type { return b.value })
+}
+
+func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(bound) types.Type) types.Type {
 	if t.IsNil() || !types.HasTemplate(t) && c.receiver.IsNil() {
 		return a.arena.Import(t)
 	}
@@ -551,7 +573,7 @@ func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
 		case types.KindTemplate:
 			for _, b := range binds {
 				if sameTemplate(b.template, atom) {
-					return b.value, true
+					return pick(b), true
 				}
 			}
 			if v, ok := a.classArg(c, atom); ok {
@@ -565,9 +587,21 @@ func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
 			if atom.Late() != types.Exact && !c.receiver.IsNil() {
 				return a.lateBound(atom, binds, c), true
 			}
+			if atom.Len() > 0 && types.HasTemplate(atom) {
+				return a.boundArguments(atom, atom.Class(), atom.Late(), binds, c), true
+			}
 		}
 		return types.Type{}, false
 	})
+}
+
+func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late, binds []bound, c callee) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range atom.Len() {
+		a.typeBuf = append(a.typeBuf, a.bindArgument(atom.At(i), binds, c))
+	}
+	return a.arena.Named(class, late, a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
@@ -600,12 +634,7 @@ func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Typ
 	if late != types.Exact {
 		late = atom.Late()
 	}
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for i := range atom.Len() {
-		a.typeBuf = append(a.typeBuf, a.bind(atom.At(i), binds, c))
-	}
-	return a.arena.Named(c.receiver.Class(), late, a.typeBuf[mark:]...)
+	return a.boundArguments(atom, c.receiver.Class(), late, binds, c)
 }
 
 type signatureKey struct {
