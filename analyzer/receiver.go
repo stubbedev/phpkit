@@ -62,8 +62,7 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	case effect == writesReceiver:
 		s.forgetPaths(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
-			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes) ||
-				own.escapes && lambdaWritten(a.fn.class, property)
+			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
 		})
 	default:
 		s.forgetPaths(token.TextThis, func(rest string) bool {
@@ -144,6 +143,10 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 				return own
 			}
 			followedOut = true
+			if !a.handedOutCalls(class, &own, &pending) {
+				own.unknown = true
+				return own
+			}
 			pending = thisLetOutCalls(class, pending)
 			continue
 		}
@@ -181,6 +184,26 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 			pending = append(pending, ownCall{look: called})
 		}
 	}
+}
+
+func (a *Analyzer) handedOutCalls(k codex.Class, own *ownWrites, pending *[]ownCall) bool {
+	c := a.classScan()
+	calls := c.handedOut
+	if c.handsOutClosures {
+		if c.closures.unknown {
+			return false
+		}
+		for _, name := range c.closures.writes {
+			own.properties = addName(own.properties, name)
+		}
+		calls = append(slices.Clip(calls), c.closures.calls...)
+	}
+	for _, call := range calls {
+		if look, ok := k.Method(call.name); ok {
+			*pending = append(*pending, ownCall{look: look, exact: call.exact})
+		}
+	}
+	return true
 }
 
 func thisLetOutCalls(k codex.Class, pending []ownCall) []ownCall {

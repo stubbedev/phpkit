@@ -112,6 +112,10 @@ dynamicnew.php:48:5 unused-pure-result calling App\DynamicNew\Pure on its own ha
 dynamicthrows.php:32:14 dead-catch LogicException is caught, but the try block never throws it
 dynamicthrows.php:39:9 unused-pure-result calling App\DynamicThrows\Quiet on its own has no effect: it is pure and its result is not used
 dynamicthrows.php:40:14 dead-catch RuntimeException is caught, but the try block never throws it
+escapingclosures.php:27:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+escapingclosures.php:58:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+escapingclosures.php:87:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+escapingclosures.php:113:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 exceptions.php:46:14 dead-catch RuntimeException is caught, but the try block never throws it
 exceptions.php:56:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:65:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it

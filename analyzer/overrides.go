@@ -58,12 +58,10 @@ type bodyScan struct {
 	contained []ast.NodeID
 }
 
-func (c *classScan) add(m scannedMethod, src codex.Source, bodies bool) {
+func (c *classScan) add(m scannedMethod, src codex.Source) {
 	c.methods = append(c.methods, m)
-	if bodies {
-		b := bodyScan{class: c, at: len(c.methods) - 1, src: src}
-		b.walk(m.method.Body().Node(), false)
-	}
+	b := bodyScan{class: c, at: len(c.methods) - 1, src: src}
+	b.walk(m.method.Body().Node(), false)
 }
 
 func (c *classScan) declaredMethod(member codex.Member) (*scannedMethod, bool) {
@@ -284,27 +282,26 @@ func (a *Analyzer) classScan() *classScan {
 	}
 	c := &classScan{}
 	a.walking.scan = c
-	bodies := a.walking.class.Decl().Parent() != token.TextNone
 	for i, m := range a.walking.members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
-			c.add(scannedMethod{method: method, name: method.Name().Span().Text(a.src.Text), file: a.file, at: i}, a.src, true)
+			c.add(scannedMethod{method: method, name: method.Name().Span().Text(a.src.Text), file: a.file, at: i}, a.src)
 		}
 	}
 	for i, m := range a.walking.members.All() {
 		if use, ok := ast.As[ast.TraitUse](m); ok {
 			for _, name := range use.Traits().All() {
-				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i, bodies)
+				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i)
 			}
 		}
 	}
 	c.positions = c.walkPositions(a.walking.members, a.src.Text)
-	if bodies {
+	if a.walking.class.Decl().Parent() != token.TextNone {
 		c.overrides = a.overrideWrites(c)
 	}
 	return c
 }
 
-func (a *Analyzer) scanTrait(c *classScan, name string, at int, bodies bool) {
+func (a *Analyzer) scanTrait(c *classScan, name string, at int) {
 	trait, _ := a.cb.Class(name)
 	file := trait.Decl().File()
 	in := a.fileInput(file)
@@ -316,11 +313,9 @@ func (a *Analyzer) scanTrait(c *classScan, name string, at int, bodies bool) {
 			continue
 		}
 		scanned := scannedMethod{method: method, name: method.Name().Span().Text(in.Src), trait: trait, file: file, at: at}
-		switch {
-		case c.index(scanned.name) < 0:
-			c.add(scanned, src, bodies)
-		case bodies:
-			c.add(scanned, src, bodies)
+		replaced := c.index(scanned.name) >= 0
+		c.add(scanned, src)
+		if replaced {
 			c.methods = c.methods[:len(c.methods)-1]
 		}
 	}
