@@ -208,10 +208,10 @@ func arrayFillKeys(c Call) (types.Type, bool) {
 
 func arrayChunk(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
-	preserve, known := c.flagAt(2)
-	if !ok || !known {
+	if !ok {
 		return types.Type{}, false
 	}
+	preserve, _ := c.flagAt(2)
 	chunk := c.Arena.List(a.value, types.NonEmptySize)
 	if preserve {
 		chunk = c.kept(a, true)
