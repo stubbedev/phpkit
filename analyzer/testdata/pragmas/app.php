@@ -41,3 +41,44 @@ function unknownIdentifiers(): void
 {
     expectsInt('c'); // @phpstan-ignore phpstanApi.runtimeReflection
 }
+
+enum Suit
+{
+    case Hearts;
+}
+
+/** @psalm-suppress UndefinedClass */
+function enumInstance(): void
+{
+    new Suit();
+}
+
+/** @psalm-suppress RedundantNullsafeOperator */
+function nullsafe(\DateTimeImmutable $date): string
+{
+    return $date?->format('Y');
+}
+
+class Sealed
+{
+    final public function run(): void
+    {
+    }
+}
+
+class Unsealed extends Sealed
+{
+    /** @psalm-suppress MethodSignatureMismatch */
+    public function run(): void
+    {
+    }
+}
+
+/**
+ * @param array{a: int} $values
+ * @psalm-suppress InvalidArrayOffset
+ */
+function missingKey(array $values): int
+{
+    return $values['b'];
+}

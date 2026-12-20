@@ -93,7 +93,7 @@ var psalmIssueTypes = []identifier{
 	{psalmUndefinedGlobalVariable, undefinedVariable},
 	{psalmPossiblyUndefinedVariable, undefinedVariable},
 	{psalmPossiblyUndefinedGlobalVariable, undefinedVariable},
-	{psalmUndefinedClass, psalmNonExistentClass},
+	{psalmUndefinedClass, append([]Code{EnumInstantiation}, psalmNonExistentClass...)},
 	{psalmUndefinedDocblockClass, psalmNonExistentClass},
 	{psalmUndefinedTrait, psalmNonExistentClass},
 	{psalmUndefinedFunction, []Code{NonExistentFunction}},
@@ -216,12 +216,4 @@ var psalmIssueTypes = []identifier{
 	{psalmRedundantNullsafeOperator, []Code{UnnecessaryNullsafe}},
 }
 
-func PsalmIssueTypes() iter.Seq2[string, []Code] {
-	return func(yield func(string, []Code) bool) {
-		for _, t := range psalmIssueTypes {
-			if !yield(t.name, t.codes) {
-				return
-			}
-		}
-	}
-}
+func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

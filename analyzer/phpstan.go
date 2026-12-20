@@ -321,9 +321,11 @@ func addIdentifier(id identifier) {
 	identifierCodes[id.name] = identifierCodes[id.name].union(codes(id.codes...))
 }
 
-func PHPStanIdentifiers() iter.Seq2[string, []Code] {
+func PHPStanIdentifiers() iter.Seq2[string, []Code] { return identifiers(phpstanIdentifiers) }
+
+func identifiers(list []identifier) iter.Seq2[string, []Code] {
 	return func(yield func(string, []Code) bool) {
-		for _, id := range phpstanIdentifiers {
+		for _, id := range list {
 			if !yield(id.name, id.codes) {
 				return
 			}

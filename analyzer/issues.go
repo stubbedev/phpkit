@@ -256,15 +256,15 @@ const (
 	psalmPossiblyInvalidPropertyAssignmentValue = "PossiblyInvalidPropertyAssignmentValue"
 	psalmAbstractInstantiation                  = "AbstractInstantiation"
 	psalmInterfaceInstantiation                 = "InterfaceInstantiation"
-	psalmEnumInstantiation                      = "EnumInstantiation"
+	psalmEnumInstantiation                      = psalmUndefinedClass
 	psalmUnimplementedAbstractMethod            = "UnimplementedAbstractMethod"
 	psalmIncompatibleParameterType              = "MethodSignatureMismatch"
 	psalmIncompatibleReturnType                 = "ImplementedReturnTypeMismatch"
-	psalmOverrideFinalMethod                    = "OverriddenFinalMethod"
+	psalmOverrideFinalMethod                    = psalmIncompatibleParameterType
 	psalmExtendFinalClass                       = "InvalidExtendClass"
 	psalmInvalidOverrideAttribute               = "InvalidOverride"
 	psalmInvalidNamedArgument                   = "InvalidNamedArgument"
-	psalmUndefinedArrayIndex                    = "UndefinedArrayOffset"
+	psalmUndefinedArrayIndex                    = psalmInvalidArrayOffset
 	psalmPossiblyUndefinedArrayIndex            = "PossiblyUndefinedArrayOffset"
 	psalmInvalidArrayAccess                     = "InvalidArrayAccess"
 	psalmInvalidOperand                         = "InvalidOperand"
@@ -273,7 +273,7 @@ const (
 	psalmInternalUsage                          = "InternalMethod"
 	psalmMissingThrowsDocblock                  = "MissingThrowsDocblock"
 	psalmImpureFunctionCall                     = "ImpureFunctionCall"
-	psalmInvalidYield                           = "InvalidYield"
+	psalmInvalidYield                           = psalmMissingReturnStatement
 	psalmMismatchingDocblockParamType           = "MismatchingDocblockParamType"
 	psalmMismatchingDocblockReturnType          = "MismatchingDocblockReturnType"
 	psalmInvalidEnumCaseValue                   = "InvalidEnumCaseValue"
@@ -312,7 +312,7 @@ const (
 	psalmInvalidNoDiscard                       = "InvalidAttribute"
 	psalmTraitUnused                            = "UnusedClass"
 	psalmTooWideReturnType                      = "LessSpecificReturnType"
-	psalmUnnecessaryNullsafe                    = "RedundantCondition"
+	psalmUnnecessaryNullsafe                    = psalmRedundantNullsafeOperator
 	psalmIncompleteTypeArguments                = "MissingTemplateParam"
 	psalmDeadCatch                              = ""
 	psalmTooWideThrowsType                      = ""
