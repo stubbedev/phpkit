@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -24,6 +25,7 @@ const (
 	homePlaceholder     = "{$home}"
 	userHome            = "~"
 	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)(.*)$`
+	phpTrimmed          = token.TextBlanks + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab))
 )
 
 var envReference = regexp.MustCompile(envReferencePattern)
@@ -79,11 +81,11 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
 	}
 	l := &locator{host: host, dir: filepath.Clean(dir)}
-	name := filepath.Join(l.dir, defaultManifest)
-	if v, ok := l.env(manifestEnv); ok {
-		name = l.expand(v, l.dir)
-	}
+	name, fromEnv := l.manifestName()
 	m, err := readManifest(host.FS, name)
+	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
+		err = fmt.Errorf(errManifestDir, manifestEnv, name, ErrManifestDir)
+	}
 	if err != nil {
 		return Layout{}, m, err
 	}
@@ -101,6 +103,14 @@ type locator struct {
 	dir          string
 	homeResolved bool
 	homeLookup   homeLookup
+}
+
+func (l *locator) manifestName() (string, bool) {
+	v, _ := l.host.LookupEnv(manifestEnv)
+	if v = strings.Trim(v, phpTrimmed); v != token.TextNone {
+		return l.expand(v, l.dir), true
+	}
+	return filepath.Join(l.dir, defaultManifest), false
 }
 
 func (l *locator) env(name string) (string, bool) {

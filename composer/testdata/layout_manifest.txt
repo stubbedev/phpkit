@@ -10,3 +10,5 @@ default composer.json composer.json composer.lock
 "upper case extension" app.JSON app.JSON app.JSON.lock COMPOSER app.JSON
 "json not last" app.json.dist app.json.dist app.json.dist.lock COMPOSER app.json.dist
 "only extension" .json .json .lock COMPOSER .json
+"padded env" sub/app.json sub/app.json sub/app.lock COMPOSER "\t sub/app.json \r\n\v"
+"blank env" composer.json composer.json composer.lock COMPOSER " \t\n"

@@ -83,6 +83,10 @@ const (
 	packageAExtra  = `{"x": 1}`
 	noManifest     = "no manifest"
 	missingOther   = "other manifest missing"
+	envDir         = "env names a directory"
+	paddedEnvDir   = "padded env names a directory"
+	manifestSubdir = "sub"
+	paddedSubdir   = " sub\t"
 	notAMap        = "not a map"
 	dynamicEntry   = "dynamic entry"
 	partGenerated  = "partly generated"
@@ -391,6 +395,7 @@ func TestLoadFails(t *testing.T) {
 	delete(partial, generatedFile(composer.VendorDir, composer.FilesFile))
 	dynamic := generatedFS(t, composer.VendorDir, fixture(t, dynamicFixture), token.TextNone)
 	globalConfig := path.Join(globalDir, composer.GlobalConfigFile)
+	inSubdir := fstest.MapFS{path.Join(manifestSubdir, composer.ManifestFile): file(emptyJSON)}
 	for _, c := range []struct {
 		name    string
 		fsys    fstest.MapFS
@@ -400,6 +405,8 @@ func TestLoadFails(t *testing.T) {
 	}{
 		{noManifest, fstest.MapFS{}, nil, fs.ErrNotExist, false},
 		{missingOther, fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, map[string]string{composer.ManifestEnv: otherManifest}, fs.ErrNotExist, false},
+		{envDir, inSubdir, map[string]string{composer.ManifestEnv: manifestSubdir}, composer.ErrManifestDir, false},
+		{paddedEnvDir, inSubdir, map[string]string{composer.ManifestEnv: paddedSubdir}, composer.ErrManifestDir, false},
 		{notAMap, broken, nil, composer.ErrFormat, true},
 		{dynamicEntry, dynamic, nil, composer.ErrFormat, true},
 		{partGenerated, partial, nil, fs.ErrNotExist, true},
