@@ -291,3 +291,50 @@ function encoded(mixed $value, int $options): string
 {
     return json_encode($value, $options | JSON_THROW_ON_ERROR);
 }
+
+/**
+ * @param string[] $aliases
+ * @return string[]
+ */
+function aliases(iterable $aliases): array
+{
+    $list = [];
+    foreach ($aliases as $alias) {
+        $list[] = $alias;
+    }
+    return \is_array($aliases) ? $aliases : $list;
+}
+
+/**
+ * @param resource $stream
+ */
+function stream($stream): bool
+{
+    return \is_resource($stream) && 'stream' === get_resource_type($stream);
+}
+
+/**
+ * @implements \IteratorAggregate<Node>
+ */
+final class Node implements \IteratorAggregate
+{
+    /**
+     * @return \Traversable<int, Node>
+     */
+    public function getIterator(): \Traversable
+    {
+        yield $this;
+    }
+}
+
+/**
+ * @param \RecursiveIterator<int, string> $iterator
+ */
+function rendered(\RecursiveIterator $iterator): int
+{
+    $length = 0;
+    foreach (new \RecursiveTreeIterator($iterator) as $line) {
+        $length += strlen($line);
+    }
+    return $length;
+}

@@ -316,9 +316,6 @@ function is_double(mixed $value): bool {}
 /** @phpstan-assert-if-true callable $value */
 function is_callable(mixed $value, bool $syntax_only = false, &$callable_name = null): bool {}
 
-/** @phpstan-assert-if-true resource $value */
-function is_resource(mixed $value): bool {}
-
 /** @phpstan-assert-if-true class-string $class */
 function class_exists(string $class, bool $autoload = true): bool {}
 

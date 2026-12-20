@@ -133,12 +133,41 @@ func (a *Analyzer) iterable(atom types.Type) bool {
 }
 
 func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
-	lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable)
-	if !ok || lifted.Len() < 2 {
-		return a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
+	key, value := a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
+	if lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable); ok && lifted.Len() >= 2 {
+		key, value = lifted.At(0), lifted.At(1)
 	}
-	return lifted.At(0), lifted.At(1)
+	if !isUnknown(key) && !isUnknown(value) {
+		return key, value
+	}
+	k, ok := a.classNamed(named.Class())
+	if !ok || !k.Extends(token.TextIterator) {
+		return key, value
+	}
+	if isUnknown(key) {
+		key = a.iteratorReturn(k, named, methodKey, key)
+	}
+	if isUnknown(value) {
+		value = a.iteratorReturn(k, named, methodCurrent, value)
+	}
+	return key, value
 }
+
+func (a *Analyzer) iteratorReturn(k codex.Class, receiver types.Type, method string, fallback types.Type) types.Type {
+	look, ok := k.Method(method)
+	if !ok {
+		return fallback
+	}
+	if t := a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})); !isUnknown(t) {
+		return t
+	}
+	return fallback
+}
+
+const (
+	methodKey     = "key"
+	methodCurrent = "current"
+)
 
 func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 	if isUnknown(t) {

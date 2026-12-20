@@ -23,6 +23,14 @@ func (a *Analyzer) described(native, doc types.Type) types.Type {
 	if !nullable && a.anyOf(doc, isNull) {
 		doc = a.without(doc, types.KindNull)
 	}
+	if a.without(native, types.KindNull).Kind() == types.KindIterable {
+		doc = a.arena.Map(doc, func(atom types.Type) (types.Type, bool) {
+			if atom.Kind() != types.KindArray {
+				return types.Type{}, false
+			}
+			return a.arena.Iterable(atom.Key(), atom.Value()), true
+		})
+	}
 	if !a.check.Contains(native, doc) {
 		return native
 	}
