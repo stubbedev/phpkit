@@ -172,8 +172,14 @@ func (t Type) appendRange(b []byte) []byte {
 }
 
 func appendFloat(b []byte, v float64) []byte {
+	if math.IsInf(v, 0) {
+		if v < 0 {
+			b = append(b, token.CharMinus)
+		}
+		return append(b, token.TextInf...)
+	}
 	b = strconv.AppendFloat(b, v, floatFormat, shortestFloat, float64Bits)
-	if v == math.Trunc(v) && !math.IsInf(v, 0) {
+	if v == math.Trunc(v) {
 		b = append(b, floatPoint...)
 	}
 	return b

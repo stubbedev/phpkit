@@ -268,6 +268,8 @@ const (
 	TextExtract            = "extract"
 	TextParseStr           = "parse_str"
 	TextDirectorySeparator = "DIRECTORY_SEPARATOR"
+	TextInf                = "INF"
+	TextNan                = "NAN"
 )
 
 const (

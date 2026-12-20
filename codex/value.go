@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"math"
 	"strconv"
 	"strings"
 
@@ -90,6 +91,10 @@ func KeywordConstant(a *types.Arena, name string) (types.Type, bool) {
 		return a.False(), true
 	case strings.EqualFold(name, token.TextNull):
 		return a.Null(), true
+	case name == token.TextInf:
+		return a.FloatLit(math.Inf(1)), true
+	case name == token.TextNan:
+		return a.Float(), true
 	}
 	return types.Type{}, false
 }
