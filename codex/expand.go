@@ -76,6 +76,25 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 		return c.operator(dst, atom, e)
 	case types.KindNamed:
 		return c.namedConstant(atom)
+	case types.KindShapeItem:
+		return c.constKey(dst, atom)
+	}
+	return types.Type{}, false
+}
+
+func (c *Codebase) constKey(dst *types.Arena, item types.Type) (types.Type, bool) {
+	key := item.Key()
+	if key.Kind() != types.KindClassConst {
+		return types.Type{}, false
+	}
+	value, ok := c.classConst(dst, key)
+	if !ok {
+		return types.Type{}, false
+	}
+	cast := dst.CastKey(value)
+	switch cast.Kind() {
+	case types.KindIntLit, types.KindStringLit:
+		return dst.ShapeItem(cast, item.Value(), item.Optional()), true
 	}
 	return types.Type{}, false
 }

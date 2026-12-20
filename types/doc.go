@@ -27,7 +27,6 @@ const (
 	errNotInClass     = "%s outside a class"
 	errDeclaration    = "template declaration %s is only allowed as the key of an array or class-string-map"
 	errDependentKey   = "the template %s of %s is bound by %s, which is not %s"
-	errConstKey       = "class constant key %s is not supported in a shape"
 	errLiteral        = "reading the literal %s: %w"
 	errRangeBound     = "int range bound %s is neither an integer, min nor max"
 	errFloatBound     = "float range bound %s is neither a number, min nor max"
@@ -603,11 +602,22 @@ func (r *docReader) shapeKey(key phpdoc.Type, next int64) (Type, error) {
 		}
 		text = v
 	case phpdoc.KindConstFetch:
-		return Type{}, fmt.Errorf(errConstKey, key)
+		return r.constKey(key)
 	default:
 		text = key.Text()
 	}
 	return r.a.ArrayKeyLit(text), nil
+}
+
+func (r *docReader) constKey(key phpdoc.Type) (Type, error) {
+	t, err := r.constFetch(key)
+	if err != nil {
+		return Type{}, err
+	}
+	if t.Kind() == KindClassStringLit {
+		return r.a.ArrayKeyLit(t.Class()), nil
+	}
+	return t, nil
 }
 
 func (r *docReader) rest(e phpdoc.Type, spec *ShapeSpec, shape phpdoc.Type) error {

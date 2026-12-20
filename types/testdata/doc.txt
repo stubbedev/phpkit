@@ -135,3 +135,5 @@ static-pure-closure static-pure-closure
 "__recursive<array<string, string|__recursion>>" "__recursive<array<string, string|__recursion>>"
 "__recursive<array<int>>" "array<int>"
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>"
+"array{Foo::BAR: int, Foo::class: string}" "array{Foo::BAR: int, Foo: string}"
+"array{self::BAR?: int}" "array{App\\Model::BAR?: int}"

@@ -23,6 +23,8 @@ class Shapes
     const LIMIT = self::STATUS_ON;
     const UNQUALIFIED = GLOBAL_LIMIT;
     const QUALIFIED = \E\GLOBAL_LIMIT;
+    const KEY = 'name';
+    const INDEX = '7';
 
     /** @return Point */
     public function point() {}
@@ -86,6 +88,9 @@ class Shapes
 
     /** @return Forest */
     public function forest() {}
+
+    /** @return array{self::KEY: string, self::INDEX?: int, self::STATUS_ON: bool, Suit::Hearts: int, Missing::X: float} */
+    public function keyed() {}
 }
 
 /**

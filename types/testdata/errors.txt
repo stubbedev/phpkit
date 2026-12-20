@@ -4,7 +4,6 @@
 int-mask "int-mask: unknown type keyword"
 $x `phpdoc: expected a type, found "$x"`
 FILTER_* `phpdoc: expected whitespace before the description, found "*"`
-"array{Foo::BAR: int}" "array{Foo::BAR: int}: class constant key Foo::BAR is not supported"
 "list<K of int, K>" "list<K of int, K>: template declaration K of int is only allowed as the key of an array or class-string-map"
 "array<K of float, K>" "array<K of float, K>: the template K of array<K of float, K> is bound by float, which is not array-key"
 "class-string-map<T of int, T>" "class-string-map<T of int, T>: the template T of class-string-map<T of int, T> is bound by int, which is not object"
