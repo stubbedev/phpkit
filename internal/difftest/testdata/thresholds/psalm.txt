@@ -70,7 +70,7 @@ recall UndefinedVariable 0.000
 recall UndefinedGlobalVariable 0.000
 recall PossiblyUndefinedVariable 0.700
 recall PossiblyUndefinedGlobalVariable 0.000
-recall UndefinedClass 0.822
+recall UndefinedClass 0.911
 recall UndefinedDocblockClass 0.055
 recall UndefinedTrait 0.000
 recall UndefinedFunction 0.000

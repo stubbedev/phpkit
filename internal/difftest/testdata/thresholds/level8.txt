@@ -93,7 +93,7 @@ precision already-caught 1.000
 precision circular-type-alias 1.000
 precision all 1.000
 recall variable.undefined 0.600
-recall class.notFound 0.922
+recall class.notFound 0.958
 recall interface.notFound 0.000
 recall trait.notFound 0.000
 recall function.notFound 0.000
@@ -174,13 +174,13 @@ recall encapsedStringPart.nonString 0.333
 recall generator.valueType 0.000
 recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
-recall missingType.generics 0.855
-recall missingType.iterableValue 0.945
-recall missingType.parameter 0.814
+recall missingType.generics 0.980
+recall missingType.iterableValue 0.979
+recall missingType.parameter 0.962
 recall missingType.return 0.500
 recall missingType.property 0.000
 recall new.static 0.980
-recall generics.variance 0.942
+recall generics.variance 0.980
 recall function.void 0.000
 recall method.void 0.800
 recall staticMethod.void 0.666
@@ -235,4 +235,4 @@ recall catch.alreadyCaught 0.000
 recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
-recall all 0.902
+recall all 0.928
