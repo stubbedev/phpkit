@@ -389,7 +389,7 @@ var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
 func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 	if isUnknown(t) {
 		if !a.uncheckedMixed(t) {
-			a.report(named(MixedIterator, at, t.String()))
+			a.report(named(MixedIterator, at, t.Describe()))
 		}
 		return
 	}
@@ -411,9 +411,9 @@ func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 	switch {
 	case misses == 0:
 	case fits == 0:
-		a.report(named(InvalidIterator, at, t.String()))
+		a.report(named(InvalidIterator, at, t.Describe()))
 	default:
-		a.report(named(PossiblyInvalidIterator, at, t.String()))
+		a.report(named(PossiblyInvalidIterator, at, t.Describe()))
 	}
 }
 
@@ -462,9 +462,9 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span) {
 	}
 	switch {
 	case no > 0 && yes == 0 && maybe == 0:
-		a.report(named(InvalidFunctionCall, at, t.String()))
+		a.report(named(InvalidFunctionCall, at, t.Describe()))
 	case (no > 0 || maybe > 0) && !a.inTrait():
-		a.report(named(PossiblyInvalidFunctionCall, at, t.String()))
+		a.report(named(PossiblyInvalidFunctionCall, at, t.Describe()))
 	}
 }
 
@@ -551,9 +551,9 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	switch {
 	case misses == 0:
 	case fits == 0:
-		a.report(named(InvalidThrow, at, t.String()))
+		a.report(named(InvalidThrow, at, t.Describe()))
 	default:
-		a.report(named(PossiblyInvalidThrow, at, t.String()))
+		a.report(named(PossiblyInvalidThrow, at, t.Describe()))
 	}
 }
 

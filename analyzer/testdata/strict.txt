@@ -51,7 +51,9 @@ mixed.php:265:10 mixed-conversion echo cannot convert mixed
 mixed.php:266:15 mixed-conversion (int) cannot convert mixed
 mixed.php:266:30 mixed-conversion (float) cannot convert mixed
 mixed.php:267:26 mixed-conversion (string) cannot convert mixed
+subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterable
+subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 templatekeys.php:26:51 invalid-argument argument $counts of App\Strict\TemplateKeys::named expects array<string, int>, array<TKey, int> given
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
-throwmixed.php:15:11 invalid-throw throwing mixed~Countable, which is not Throwable
+throwmixed.php:15:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:18:1 missing-parameter-type App\Strict\ThrowMixed\implicit has parameter $error with no type
