@@ -424,3 +424,15 @@ function keyOrKeys(mixed $keys): void
         $one = $keys;
     }
 }
+
+/** @param int|false|array{a?: int} $maybe */
+function issetOffset($maybe, string $url): void
+{
+    if (isset($maybe['a'])) {
+        $held = $maybe;
+    }
+    $parts = parse_url($url);
+    if (isset($parts['path'])) {
+        $path = $parts['path'];
+    }
+}

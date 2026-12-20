@@ -1025,7 +1025,10 @@ func (a *Analyzer) requireKey(array ast.Expr, key types.Type, s *scope) {
 	if i < 0 || s.vars[i].typ.IsNil() {
 		return
 	}
-	s.vars[i].typ = a.arena.Map(s.vars[i].typ, func(atom types.Type) (types.Type, bool) {
+	holding := a.filter(s.vars[i].typ, func(atom types.Type) bool {
+		return (a.offsetAccessible(atom) || a.maybeOffsetAccessible(atom)) && (!isString(atom) || key.Kind() != types.KindStringLit)
+	})
+	s.vars[i].typ = a.arena.Map(holding, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindShape {
 			return types.Type{}, false
 		}

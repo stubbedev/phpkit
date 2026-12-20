@@ -2050,6 +2050,30 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 424:9 scope $keys: TKey
 423:12 scope $keys: TKey
 421:5 scope $keys: array<TKey>|TKey
+431:15 $maybe => array{a: int}
+431:22 'a' => 'a'
+431:15 $maybe['a'] => int
+431:9 isset($maybe['a']) => bool
+432:17 $maybe => array{a: int}
+432:9 $held = $maybe => array{a: int}
+432:9 scope $maybe: array{a: int}, $url: string
+431:29 scope $maybe: array{a: int}, $url: string
+431:5 scope $maybe: array{a?: int}|int|false, $url: string
+434:24 $url => string
+434:14 parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+434:5 $parts = parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+434:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?
+435:15 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:22 'path' => 'path'
+435:15 $parts['path'] => string
+435:9 isset($parts['path']) => bool
+436:17 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+436:24 'path' => 'path'
+436:17 $parts['path'] => string
+436:9 $path = $parts['path'] => string
+436:9 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:32 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
