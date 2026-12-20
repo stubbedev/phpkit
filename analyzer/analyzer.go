@@ -309,10 +309,10 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	mark := len(a.issues)
 	a.declarations(k, decl, contexts)
 	a.classMissingTypes(k, contexts)
+	a.classVariance(k, contexts)
 	if trait {
 		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
 	}
-	a.classVariance(k)
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
 	a.circularAliases(k.Decl())

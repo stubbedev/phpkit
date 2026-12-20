@@ -42,39 +42,49 @@ type varianceSite struct {
 	at       ast.Span
 }
 
-func (a *Analyzer) classVariance(k codex.Class) {
-	decl := k.Decl()
-	if !a.enabled.has(TemplateVarianceViolation) || !hasVariantTemplate(decl) {
+func (a *Analyzer) classVariance(k codex.Class, contexts []codex.Class) {
+	if !a.enabled.has(TemplateVarianceViolation) {
 		return
 	}
-	head := headOf(decl)
-	for h := range decl.Inherits() {
-		for i := range h.NumArgs() {
-			a.variance(h.Arg(i), compose(types.Covariant, a.cb.Variance(h.Name(), i)), varianceSite{k, inAncestor, []any{h.Name(), k.Name()}, head})
+	decl := k.Decl()
+	if decl.Kind() != symbols.Trait && hasVariantTemplate(decl) {
+		head := headOf(decl)
+		for h := range decl.Inherits() {
+			for i := range h.NumArgs() {
+				a.variance(h.Arg(i), compose(types.Covariant, a.cb.Variance(h.Name(), i)), varianceSite{k, inAncestor, []any{h.Name(), k.Name()}, head})
+			}
 		}
 	}
+	for _, in := range contexts {
+		if hasVariantTemplate(in.Decl()) {
+			a.memberVariance(decl, in)
+		}
+	}
+}
+
+func (a *Analyzer) memberVariance(decl codex.ClassLike, in codex.Class) {
 	for m := range decl.Members() {
 		if m.Origin() != codex.Declared || m.Visibility() == symbols.Private {
 			continue
 		}
 		switch m.Kind() {
 		case symbols.Method:
-			look, ok := k.Method(m.Name())
-			if !ok || look.Member().Span() != m.Span() || strings.EqualFold(m.Name(), token.TextConstructor) {
+			look, ok := in.Method(m.Name())
+			if !ok || look.Member() != m || strings.EqualFold(m.Name(), token.TextConstructor) {
 				continue
 			}
-			where := subject{class: k.Name(), name: m.Name()}.String()
+			where := subject{class: in.Name(), name: m.Name()}.String()
 			for i := range m.NumParams() {
-				a.variance(look.ParamType(a.arena, i), types.Contravariant, varianceSite{k, inParameter, []any{m.Param(i).Name(), where}, memberHead(m)})
+				a.variance(look.ParamType(a.arena, i), types.Contravariant, varianceSite{in, inParameter, []any{m.Param(i).Name(), where}, memberHead(m)})
 			}
-			a.variance(look.Type(a.arena), types.Covariant, varianceSite{k, inReturn, []any{where}, memberHead(m)})
+			a.variance(look.Type(a.arena), types.Covariant, varianceSite{in, inReturn, []any{where}, memberHead(m)})
 		case symbols.Property:
 			position := types.Invariant
 			if m.Flags()&symbols.Readonly != 0 || m.Doc()&codex.Readonly != 0 || m.SetVisibility() == symbols.Private {
 				position = types.Covariant
 			}
-			where := subject{class: k.Name(), name: token.TextVariablePrefix + m.Name()}.String()
-			a.variance(m.Type(), position, varianceSite{k, inProperty, []any{where}, memberHead(m)})
+			where := subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}.String()
+			a.variance(m.Type(), position, varianceSite{in, inProperty, []any{where}, memberHead(m)})
 		}
 	}
 }

@@ -248,6 +248,8 @@
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Overriding::$items type with no value type in iterable type array"
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Overriding::keep has parameter $values with no value type in iterable type array"
 1 trait-unused "traitmissingtypes.php" "trait App\\TraitMissingTypes\\Unused is used by no analysed class, so its methods are not analysed"
+1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\First::put"
+1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\Second::put"
 1 circular-type-alias "typealiases.php" "type alias Itself has a circular definition"
 1 circular-type-alias "typealiases.php" "type alias Loop has a circular definition"
 1 circular-type-alias "typealiases.php" "type alias Ping has a circular definition"
