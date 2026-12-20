@@ -797,6 +797,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	a.instantiable(k, ref.Late, n.Span())
 	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
+	if ref.Late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
+		a.report(named(UnsafeNewStatic, n.Span(), k.Name()))
+	}
 	object := a.arena.Named(k.Name(), ref.Late)
 	args := a.arguments(n.Args(), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
 	defer a.dropArguments(args)
@@ -805,7 +808,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.methodAccess(k, ctor, n.Span())
 		a.memberUsed(k, ctor, n.Span())
 		params := a.lookupParams(k, ctor)
-		if ref.Late == types.Static && !a.consistentConstructor(k, ctor) {
+		if ref.Late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
@@ -828,12 +831,14 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	return a.arena.Named(k.Name(), ref.Late, a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup) bool {
+func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCtor bool) bool {
 	if a.cb.Final(k.Name()) || k.Decl().Doc()&codex.Final != 0 {
 		return true
 	}
-	if m := ctor.Member(); m.Flags()&symbols.Final != 0 || m.Doc()&codex.Final != 0 {
-		return true
+	if hasCtor {
+		if m := ctor.Member(); m.Flags()&symbols.Final != 0 || m.Doc()&codex.Final != 0 {
+			return true
+		}
 	}
 	if declaresConsistentConstructor(k.Decl()) {
 		return true

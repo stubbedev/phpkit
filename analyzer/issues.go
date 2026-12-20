@@ -77,6 +77,7 @@ const (
 	MissingParameterType
 	MissingReturnType
 	MissingPropertyType
+	UnsafeNewStatic
 	numCodes
 )
 
@@ -145,6 +146,7 @@ const (
 	codeMissingParameterType                   = "missing-parameter-type"
 	codeMissingReturnType                      = "missing-return-type"
 	codeMissingPropertyType                    = "missing-property-type"
+	codeUnsafeNewStatic                        = "unsafe-new-static"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -208,6 +210,7 @@ const (
 	psalmMissingParameterType                   = "MissingParamType"
 	psalmMissingReturnType                      = "MissingReturnType"
 	psalmMissingPropertyType                    = "MissingPropertyType"
+	psalmUnsafeNewStatic                        = "UnsafeInstantiation"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -270,6 +273,7 @@ const (
 	msgMissingParameterType          = "%s has parameter $%s with no type"
 	msgMissingReturnType             = "%s has no return type"
 	msgMissingPropertyType           = "property %s has no type"
+	msgUnsafeNewStatic               = "new static() in %s is unsafe: a subclass can change the constructor"
 )
 
 type shape uint8
@@ -359,6 +363,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MissingParameterType:                   {codeMissingParameterType, psalmMissingParameterType, 6, shapeSubjectName, msgMissingParameterType},
 	MissingReturnType:                      {codeMissingReturnType, psalmMissingReturnType, 6, shapeName, msgMissingReturnType},
 	MissingPropertyType:                    {codeMissingPropertyType, psalmMissingPropertyType, 6, shapeName, msgMissingPropertyType},
+	UnsafeNewStatic:                        {codeUnsafeNewStatic, psalmUnsafeNewStatic, 0, shapeName, msgUnsafeNewStatic},
 }
 
 const (

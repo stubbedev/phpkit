@@ -1,0 +1,4 @@
+corpus.php:35:16 unsafe-new-static new static() in Corpus\Collection is unsafe: a subclass can change the constructor
+corpus.php:72:16 unsafe-new-static new static() in Corpus\Lottery is unsafe: a subclass can change the constructor
+corpus.php:304:38 unsafe-new-static new static() in Corpus\Container is unsafe: a subclass can change the constructor
+precision.php:36:16 unsafe-new-static new static() in Precision\Fluent is unsafe: a subclass can change the constructor

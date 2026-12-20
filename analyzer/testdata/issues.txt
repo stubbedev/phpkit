@@ -22,6 +22,7 @@ app.php:157:33 non-existent-method method App\Registry::missing() does not exist
 app.php:160:54 non-existent-method method App\Manager::absent() does not exist
 app.php:162:32 non-existent-method method App\Plain::gone() does not exist
 app.php:173:14 possibly-undefined-variable variable $started might not be defined
+app.php:191:16 unsafe-new-static new static() in App\Pairs is unsafe: a subclass can change the constructor
 app.php:202:13 invalid-argument argument $pairs of App\numbers expects App\Pairs<int, int>, App\Pairs<int, string> given
 app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
@@ -33,6 +34,8 @@ corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
+instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
+instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
 keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given

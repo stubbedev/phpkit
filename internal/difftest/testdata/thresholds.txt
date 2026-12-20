@@ -53,7 +53,8 @@ precision missing-iterable-value-type 0.980
 precision missing-parameter-type 0.923
 precision missing-return-type 0.000
 precision missing-property-type 0.000
-precision all 0.961
+precision unsafe-new-static 0.980
+precision all 0.962
 recall variable.undefined 0.500
 recall class.notFound 0.910
 recall interface.notFound 0.000
@@ -141,4 +142,5 @@ recall missingType.iterableValue 0.940
 recall missingType.parameter 0.631
 recall missingType.return 0.000
 recall missingType.property 0.000
-recall all 0.858
+recall new.static 0.943
+recall all 0.863
