@@ -52,10 +52,21 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 	return true
 }
 
+func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type {
+	if !t.Benevolent() {
+		return t
+	}
+	if kept := a.filter(t, keep); kept.Kind() != types.KindNever {
+		return kept
+	}
+	return t
+}
+
 func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 	if isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
 		return
 	}
+	t = a.toCheck(t, a.stringable)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(t, a.typeBuf)
@@ -205,6 +216,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	}
 	switch op {
 	case token.Dot:
+		l, r = a.toCheck(l, a.stringable), a.toCheck(r, a.stringable)
 		if a.anyOf(l, isArray) || a.anyOf(r, isArray) || !a.anyOf(l, a.stringable) || !a.anyOf(r, a.stringable) {
 			a.report(Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}})
 		}
@@ -218,6 +230,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	default:
 		return
 	}
+	l, r = a.toCheck(l, a.arithmeticOperand), a.toCheck(r, a.arithmeticOperand)
 	if a.anyOf(l, a.arithmeticOperand) && a.anyOf(r, a.arithmeticOperand) {
 		return
 	}

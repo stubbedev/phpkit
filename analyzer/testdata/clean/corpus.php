@@ -323,3 +323,8 @@ function prepared(\PDO $pdo): \PDOStatement
     $statement->execute();
     return $statement;
 }
+
+function anchored(mixed $pattern): string
+{
+    return '#^(?:' . preg_replace('/\(\?=\)/', '', $pattern) . ')$#';
+}
