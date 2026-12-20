@@ -383,6 +383,7 @@ const (
 	msgMismatchingDocblockReturnType = "@return of %s is %s, which the native %s does not allow"
 	msgInvalidEnumCaseValue          = "case %s has a value of type %s, which the backing type does not allow"
 	msgMissingTemplateParameter      = "%s is generic but its type arguments are not given"
+	msgMissingTypeArguments          = "%s %s with generic %s but no type arguments"
 	msgMissingIterableValueType      = "%s %s with no value type in iterable type %s"
 	msgMissingParameterType          = "%s has parameter $%s with no type"
 	msgMissingReturnType             = "%s has no return type"
@@ -511,7 +512,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockReturnType:          {codeMismatchingDocblockReturnType, psalmMismatchingDocblockReturnType, 2, shapeReturn, msgMismatchingDocblockReturnType},
 	InvalidEnumCaseValue:                   {codeInvalidEnumCaseValue, psalmInvalidEnumCaseValue, 0, shapeNameType, msgInvalidEnumCaseValue},
 	MissingTemplateParameter:               {codeMissingTemplateParameter, psalmMissingTemplateParameter, 6, shapeName, msgMissingTemplateParameter},
-	MissingTypeArguments:                   {codeMissingTypeArguments, psalmMissingTypeArguments, 6, shapeName, msgMissingTemplateParameter},
+	MissingTypeArguments:                   {codeMissingTypeArguments, psalmMissingTypeArguments, 6, shapeSubjectNameType, msgMissingTypeArguments},
 	MissingIterableValueType:               {codeMissingIterableValueType, psalmMissingIterableValueType, 6, shapeSubjectNameType, msgMissingIterableValueType},
 	MissingParameterType:                   {codeMissingParameterType, psalmMissingParameterType, 6, shapeSubjectName, msgMissingParameterType},
 	MissingReturnType:                      {codeMissingReturnType, psalmMissingReturnType, 6, shapeName, msgMissingReturnType},

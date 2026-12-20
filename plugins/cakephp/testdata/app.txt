@@ -50,8 +50,8 @@ ArticlesTable.php:37 $slug = $this->slug('Hello') => string
 ArticlesTable.php:38 $byTitle = $this->findByTitle('x') => Cake\ORM\Query\SelectQuery<App\Model\Entity\Article>
 ArticlesTable.php:39 $missing = $this->Nope => 
 ArticlesTable.php:40 $wrongSlug = $this->slug(5) => string
-ArticlesTable.php:23:5 missing-type-arguments Cake\ORM\Query\SelectQuery is generic but its type arguments are not given
-ArticlesTable.php:23:5 missing-type-arguments Cake\ORM\Query\SelectQuery is generic but its type arguments are not given
+ArticlesTable.php:23:5 missing-type-arguments App\Model\Table\ArticlesTable::findPublished has parameter $query with generic Cake\ORM\Query\SelectQuery but no type arguments
+ArticlesTable.php:23:5 missing-type-arguments App\Model\Table\ArticlesTable::findPublished return type with generic Cake\ORM\Query\SelectQuery but no type arguments
 ArticlesTable.php:11:5 missing-iterable-value-type App\Model\Table\ArticlesTable::initialize has parameter $config with no value type in iterable type array
 ArticlesTable.php:40:34 invalid-argument argument $text of App\Model\Table\ArticlesTable::slug expects string, 5 given
 ArticlesTable.php:41:9 non-existent-method method App\Model\Entity\User::undefinedMethod() does not exist

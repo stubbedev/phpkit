@@ -49,47 +49,48 @@ func (a *Analyzer) inheritsGeneric(decl codex.ClassLike, name string, head ast.S
 	a.report(named(MissingTemplateParameter, head, g.Name()))
 }
 
-func (a *Analyzer) memberGenerics(k codex.Class, m codex.Member, at ast.Span) {
+func (a *Analyzer) memberGenerics(in codex.Class, m codex.Member, at ast.Span) {
 	if !a.enabled.has(MissingTypeArguments) {
 		return
 	}
-	switch m.Kind() {
-	case symbols.Method:
-		look, ok := k.Method(m.Name())
-		if !ok || look.Member().Span() != m.Span() {
-			a.signatureGenerics(m, at)
+	switch {
+	case m.Origin() != codex.Declared:
+		pseudoTypes(subject{name: in.Name()}, m, at, a.typeGenerics)
+	case m.Kind() == symbols.Method:
+		where := subject{class: in.Name(), name: m.Name()}
+		look, ok := in.Method(m.Name())
+		if !ok || look.Member() != m {
+			a.signatureGenerics(m, where, at)
 			return
 		}
 		for i := range m.NumParams() {
-			a.typeGenerics(look.ParamType(a.arena, i), subject{class: m.Name(), name: m.Param(i).Name()}, at)
+			a.typeGenerics(look.ParamType(a.arena, i), missingType{where, whereParameter + m.Param(i).Name(), at})
 		}
-		a.typeGenerics(look.Type(a.arena), subject{class: m.Name()}, at)
-	case symbols.Property:
-		look, ok := k.Property(m.Name())
-		if !ok || look.Member().Span() != m.Span() {
-			a.typeGenerics(m.Type(), subject{class: m.Name()}, at)
-			return
+		a.typeGenerics(look.Type(a.arena), missingType{where, whereReturn, at})
+	case m.Kind() == symbols.Property:
+		typ := m.Type()
+		if look, ok := in.Property(m.Name()); ok && look.Member() == m {
+			typ = look.Type(a.arena)
 		}
-		a.typeGenerics(look.Type(a.arena), subject{class: m.Name()}, at)
+		a.typeGenerics(typ, missingType{subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}, whereType, at})
 	}
 }
 
 func (a *Analyzer) functionGenerics(fn codex.Member) {
 	if a.enabled.has(MissingTypeArguments) {
-		a.signatureGenerics(fn, memberHead(fn))
+		a.signatureGenerics(fn, subject{name: fn.Name()}, memberHead(fn))
 	}
 	a.knownClasses(fn, memberHead(fn))
 }
 
-func (a *Analyzer) signatureGenerics(m codex.Member, at ast.Span) {
-	for i := range m.NumParams() {
-		p := m.Param(i)
-		a.typeGenerics(p.Type(), subject{class: m.Name(), name: p.Name()}, at)
+func (a *Analyzer) signatureGenerics(m codex.Member, where subject, at ast.Span) {
+	for p := range m.Params() {
+		a.typeGenerics(p.Type(), missingType{where, whereParameter + p.Name(), at})
 	}
-	a.typeGenerics(m.Type(), subject{class: m.Name()}, at)
+	a.typeGenerics(m.Type(), missingType{where, whereReturn, at})
 }
 
-func (a *Analyzer) typeGenerics(t types.Type, where subject, at ast.Span) {
+func (a *Analyzer) typeGenerics(t types.Type, m missingType) {
 	if t.IsNil() {
 		return
 	}
@@ -98,7 +99,7 @@ func (a *Analyzer) typeGenerics(t types.Type, where subject, at ast.Span) {
 	a.typeBuf = a.bareGenerics(t, a.typeBuf)
 	for i, g := range a.typeBuf[mark:] {
 		if !seenClass(a.typeBuf[mark:mark+i], g.Class()) {
-			a.report(Issue{Code: MissingTypeArguments, Span: at, subject: where, name: g.Class()})
+			a.report(Issue{Code: MissingTypeArguments, Span: m.at, subject: m.where, name: m.what, types: [2]types.Type{g}})
 		}
 	}
 }

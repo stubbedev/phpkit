@@ -38,17 +38,21 @@ func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 	head := headOf(k.Decl())
 	class := subject{name: k.Name()}
 	for m := range k.Decl().Members() {
-		switch m.Origin() {
-		case codex.Declared:
-		case codex.PseudoMethod:
-			for p := range m.Params() {
-				a.iterableValues(p.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicParameter + p.Name(), head})
-			}
-			a.iterableValues(m.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicReturn, head})
-		default:
-			a.iterableValues(m.Type(), missingType{class, whereMagicProperty + m.Name(), head})
+		if m.Origin() != codex.Declared {
+			pseudoTypes(class, m, head, a.iterableValues)
 		}
 	}
+}
+
+func pseudoTypes(class subject, m codex.Member, at ast.Span, check func(types.Type, missingType)) {
+	if m.Origin() != codex.PseudoMethod {
+		check(m.Type(), missingType{class, whereMagicProperty + m.Name(), at})
+		return
+	}
+	for p := range m.Params() {
+		check(p.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicParameter + p.Name(), at})
+	}
+	check(m.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicReturn, at})
 }
 
 func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
