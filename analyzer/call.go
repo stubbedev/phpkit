@@ -1553,6 +1553,11 @@ func (a *Analyzer) methodDeclared(object types.Type, name string, at ast.Span) d
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
+	for _, atom := range a.typeBuf[mark:] {
+		if atom.Kind() == types.KindIntersection {
+			a.typeBuf = slices.AppendSeq(a.typeBuf, atom.Elems())
+		}
+	}
 	first := declared{name: name, at: at, kind: MethodCall}
 	for _, atom := range a.typeBuf[mark:] {
 		if atom.Kind() != types.KindNamed {
