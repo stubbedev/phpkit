@@ -1,0 +1,120 @@
+package composer
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	manifestEnv         = "COMPOSER"
+	vendorDirEnv        = "COMPOSER_VENDOR_DIR"
+	homeEnv             = "COMPOSER_HOME"
+	userHomeEnv         = "HOME"
+	globalConfig        = "config.json"
+	defaultManifest     = "composer.json"
+	defaultVendorDir    = "vendor"
+	homePlaceholder     = "{$home}"
+	userHome            = "~"
+	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)(.*)$`
+)
+
+var envReference = regexp.MustCompile(envReferencePattern)
+
+type Layout struct {
+	Dir       string
+	VendorDir string
+}
+
+func Locate(host Host, dir string) (Layout, error) {
+	layout, _, err := locate(host, dir)
+	return layout, err
+}
+
+func locate(host Host, dir string) (Layout, manifest, error) {
+	if !filepath.IsAbs(dir) {
+		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
+	}
+	l := locator{host, filepath.Clean(dir)}
+	name := filepath.Join(l.dir, defaultManifest)
+	if v, ok := l.env(manifestEnv); ok {
+		name = l.expand(v, l.dir)
+	}
+	m, err := readManifest(host.FS, name)
+	if err != nil {
+		return Layout{}, m, err
+	}
+	root := filepath.Dir(name)
+	vendor, err := l.vendorDir(m)
+	if err != nil {
+		return Layout{}, m, err
+	}
+	return Layout{Dir: root, VendorDir: l.setting(vendor, root)}, m, nil
+}
+
+type locator struct {
+	host Host
+	dir  string
+}
+
+func (l locator) env(name string) (string, bool) {
+	v, ok := l.host.LookupEnv(name)
+	return v, ok && v != token.TextNone
+}
+
+func (l locator) home() (string, bool) {
+	if v, ok := l.env(homeEnv); ok {
+		return l.expand(v, l.dir), true
+	}
+	return l.defaultHome()
+}
+
+func (l locator) expand(p, base string) string {
+	if rest, ok := strings.CutPrefix(p, userHome); ok && rest != token.TextNone && isSeparator(rest[0]) {
+		if user, ok := l.userDir(); ok {
+			p = user + rest
+		}
+	} else if m := envReference.FindStringSubmatch(p); m != nil {
+		p = l.envValue(m[1]+m[2]) + m[3]
+	}
+	return resolve(base, p)
+}
+
+func isSeparator(c byte) bool { return c == token.CharSlash || c == token.CharBackslash }
+
+func (l locator) setting(p, base string) string {
+	if strings.Contains(p, homePlaceholder) {
+		if home, ok := l.home(); ok {
+			p = strings.ReplaceAll(p, homePlaceholder, home)
+		}
+	}
+	return l.expand(p, base)
+}
+
+func (l locator) vendorDir(m manifest) (string, error) {
+	if v, ok := l.env(vendorDirEnv); ok {
+		return v, nil
+	}
+	if m.Config.VendorDir != token.TextNone {
+		return m.Config.VendorDir, nil
+	}
+	home, ok := l.home()
+	if !ok {
+		return defaultVendorDir, nil
+	}
+	g, err := readManifest(l.host.FS, filepath.Join(home, globalConfig))
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return defaultVendorDir, nil
+	case err != nil:
+		return token.TextNone, err
+	case g.Config.VendorDir != token.TextNone:
+		return g.Config.VendorDir, nil
+	}
+	return defaultVendorDir, nil
+}

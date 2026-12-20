@@ -12,14 +12,14 @@ const (
 	appDataHomeDir = "Composer"
 )
 
-func (l loader) userDir() (string, bool) {
+func (l locator) userDir() (string, bool) {
 	if v, ok := l.env(userHomeEnv); ok {
 		return v, true
 	}
 	return l.env(userProfileEnv)
 }
 
-func (l loader) envValue(name string) string {
+func (l locator) envValue(name string) string {
 	if name == userHomeEnv {
 		v, _ := l.userDir()
 		return v
@@ -28,7 +28,7 @@ func (l loader) envValue(name string) string {
 	return v
 }
 
-func (l loader) defaultHome() (string, bool) {
+func (l locator) defaultHome() (string, bool) {
 	appData, ok := l.env(appDataEnv)
 	if !ok {
 		return token.TextNone, false

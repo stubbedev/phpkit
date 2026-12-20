@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -34,25 +33,10 @@ var sourceNames = [numSources]string{Generated: generatedName, Manifest: manifes
 func (s Source) String() string { return sourceNames[s] }
 
 const (
-	generatedName       = "generated"
-	manifestName        = "manifest"
-	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)(.*)$`
+	generatedName = "generated"
+	manifestName  = "manifest"
+	generatedDir  = "composer"
 )
-
-const (
-	manifestEnv      = "COMPOSER"
-	vendorDirEnv     = "COMPOSER_VENDOR_DIR"
-	homeEnv          = "COMPOSER_HOME"
-	userHomeEnv      = "HOME"
-	globalConfig     = "config.json"
-	defaultManifest  = "composer.json"
-	defaultVendorDir = "vendor"
-	generatedDir     = "composer"
-	homePlaceholder  = "{$home}"
-	userHome         = "~"
-)
-
-var envReference = regexp.MustCompile(envReferencePattern)
 
 type rule struct {
 	prefix string
@@ -61,8 +45,7 @@ type rule struct {
 
 type Autoload struct {
 	source        Source
-	dir           string
-	vendorDir     string
+	layout        Layout
 	authoritative bool
 	psr4          []rule
 	psr4At        map[string]int
@@ -78,36 +61,6 @@ type Autoload struct {
 	extra         json.RawMessage
 }
 
-type loader struct {
-	host Host
-	dir  string
-}
-
-func (l loader) env(name string) (string, bool) {
-	v, ok := l.host.LookupEnv(name)
-	return v, ok && v != token.TextNone
-}
-
-func (l loader) home() (string, bool) {
-	if v, ok := l.env(homeEnv); ok {
-		return l.expand(v, l.dir), true
-	}
-	return l.defaultHome()
-}
-
-func (l loader) expand(p, base string) string {
-	if rest, ok := strings.CutPrefix(p, userHome); ok && rest != token.TextNone && isSeparator(rest[0]) {
-		if user, ok := l.userDir(); ok {
-			p = user + rest
-		}
-	} else if m := envReference.FindStringSubmatch(p); m != nil {
-		p = l.envValue(m[1]+m[2]) + m[3]
-	}
-	return resolve(base, p)
-}
-
-func isSeparator(c byte) bool { return c == token.CharSlash || c == token.CharBackslash }
-
 func isAbsolute(p string) bool {
 	return strings.HasPrefix(p, token.TextPathSeparator) || strings.HasPrefix(p, hostfs.UNCPrefix) || (len(p) > 1 && p[1] == token.CharColon)
 }
@@ -119,73 +72,25 @@ func resolve(base, p string) string {
 	return hostfs.OnVolumeOf(p, base)
 }
 
-func (l loader) setting(p, base string) string {
-	if strings.Contains(p, homePlaceholder) {
-		if home, ok := l.home(); ok {
-			p = strings.ReplaceAll(p, homePlaceholder, home)
-		}
-	}
-	return l.expand(p, base)
-}
-
 func Load(host Host, dir string) (*Autoload, error) {
-	if !filepath.IsAbs(dir) {
-		return nil, fmt.Errorf(errNotAbsolute, dir)
-	}
-	l := loader{host, filepath.Clean(dir)}
-	name := filepath.Join(l.dir, defaultManifest)
-	if v, ok := l.env(manifestEnv); ok {
-		name = l.expand(v, l.dir)
-	}
-	m, err := readManifest(host.FS, name)
+	layout, m, err := locate(host, dir)
 	if err != nil {
 		return nil, err
 	}
-	root := filepath.Dir(name)
-	vendor, err := l.vendorDir(m)
-	if err != nil {
-		return nil, err
-	}
-	a := &Autoload{
-		dir: root, vendorDir: l.setting(vendor, root), extra: m.Extra,
-		psr4At: map[string]int{}, classMap: map[string]string{},
-	}
-	switch err := a.readGenerated(host.FS, filepath.Join(a.vendorDir, generatedDir)); {
+	a := &Autoload{layout: layout, extra: m.Extra, psr4At: map[string]int{}, classMap: map[string]string{}}
+	switch err := a.readGenerated(host.FS, filepath.Join(layout.VendorDir, generatedDir)); {
 	case errors.Is(err, errNotGenerated):
 		a.source = Manifest
-		a.addManifest(root, m)
+		a.addManifest(layout.Dir, m)
 	case err != nil:
 		return nil, err
 	}
 	return a, nil
 }
 
-func (l loader) vendorDir(m manifest) (string, error) {
-	if v, ok := l.env(vendorDirEnv); ok {
-		return v, nil
-	}
-	if m.Config.VendorDir != token.TextNone {
-		return m.Config.VendorDir, nil
-	}
-	home, ok := l.home()
-	if !ok {
-		return defaultVendorDir, nil
-	}
-	g, err := readManifest(l.host.FS, filepath.Join(home, globalConfig))
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		return defaultVendorDir, nil
-	case err != nil:
-		return token.TextNone, err
-	case g.Config.VendorDir != token.TextNone:
-		return g.Config.VendorDir, nil
-	}
-	return defaultVendorDir, nil
-}
-
 func (a *Autoload) Source() Source         { return a.source }
-func (a *Autoload) Dir() string            { return a.dir }
-func (a *Autoload) VendorDir() string      { return a.vendorDir }
+func (a *Autoload) Dir() string            { return a.layout.Dir }
+func (a *Autoload) VendorDir() string      { return a.layout.VendorDir }
 func (a *Autoload) Authoritative() bool    { return a.authoritative }
 func (a *Autoload) IncludePaths() []string { return append([]string(nil), a.includePaths...) }
 func (a *Autoload) Extra() json.RawMessage { return slices.Clone(a.extra) }

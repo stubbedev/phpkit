@@ -16,14 +16,14 @@ const (
 	legacyHomeDir  = ".composer"
 )
 
-func (l loader) userDir() (string, bool) { return l.env(userHomeEnv) }
+func (l locator) userDir() (string, bool) { return l.env(userHomeEnv) }
 
-func (l loader) envValue(name string) string {
+func (l locator) envValue(name string) string {
 	v, _ := l.env(name)
 	return v
 }
 
-func (l loader) defaultHome() (string, bool) {
+func (l locator) defaultHome() (string, bool) {
 	user, ok := l.userDir()
 	if !ok {
 		return token.TextNone, false

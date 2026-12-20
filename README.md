@@ -305,6 +305,8 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
 - `Load` reads the maps in `vendor/composer`, or `composer.json` before
   `composer install` (`Source()` says which). It honours `COMPOSER`,
   `COMPOSER_VENDOR_DIR` and the global config as Composer does.
+- `Locate` finds the project root and vendor dir the same way without reading
+  the maps, for `Installed` or when only the layout is needed.
 - `Candidates` does not touch the disk; the first that exists is the file.
 - Rules added with `AddPSR4` or `AddClassMap` change the index as `Set` does.
 

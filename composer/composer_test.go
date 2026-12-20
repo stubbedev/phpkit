@@ -102,6 +102,8 @@ const (
 	errExtra         = "extra %s"
 	errAddRule       = "adding %q: %v"
 	errRuleAccepted  = "adding %q: %v, want %v"
+	errLocate        = "%s: located %+v, %v, Load found %+v"
+	errLocateFailed  = "%s: Locate succeeded where Load fails on the manifest"
 )
 
 var projectDir = hostfstest.Path(projectName)
@@ -262,6 +264,10 @@ func checkLocations(t *testing.T, cases []location) {
 		if a.VendorDir() != abs(c.vendor) || a.Source() != c.source || first != abs(c.first) {
 			t.Errorf(errLocation, c.name, a.VendorDir(), a.Source(), first)
 		}
+		layout, err := composer.Locate(host(c.fsys, c.env), projectDir)
+		if want := (composer.Layout{Dir: a.Dir(), VendorDir: a.VendorDir()}); err != nil || layout != want {
+			t.Errorf(errLocate, c.name, layout, err, want)
+		}
 	}
 }
 
@@ -340,6 +346,17 @@ func TestGenerated(t *testing.T) {
 	checkCandidates(t, a, authoritativeCandidateCases)
 }
 
+func checkLocate(t *testing.T, name string, h composer.Host, locates bool) {
+	t.Helper()
+	layout, err := composer.Locate(h, projectDir)
+	if locates && err != nil {
+		t.Errorf(errLocate, name, layout, err, nil)
+	}
+	if !locates && err == nil {
+		t.Errorf(errLocateFailed, name)
+	}
+}
+
 func TestLoadFails(t *testing.T) {
 	broken := generatedFS(t, composer.VendorDir, fixture(t, returnIntFixture), token.TextNone)
 	partial := generatedFS(t, composer.VendorDir, fixture(t, returnArrayFixture), token.TextNone)
@@ -347,20 +364,23 @@ func TestLoadFails(t *testing.T) {
 	dynamic := generatedFS(t, composer.VendorDir, fixture(t, dynamicFixture), token.TextNone)
 	globalConfig := path.Join(globalDir, composer.GlobalConfig)
 	for _, c := range []struct {
-		name string
-		fsys fstest.MapFS
-		env  map[string]string
-		want error
+		name    string
+		fsys    fstest.MapFS
+		env     map[string]string
+		want    error
+		locates bool
 	}{
-		{noManifest, fstest.MapFS{}, nil, fs.ErrNotExist},
-		{missingOther, fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, map[string]string{composer.ManifestEnv: otherManifest}, fs.ErrNotExist},
-		{notAMap, broken, nil, composer.ErrFormat},
-		{dynamicEntry, dynamic, nil, composer.ErrFormat},
-		{partGenerated, partial, nil, fs.ErrNotExist},
+		{noManifest, fstest.MapFS{}, nil, fs.ErrNotExist, false},
+		{missingOther, fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, map[string]string{composer.ManifestEnv: otherManifest}, fs.ErrNotExist, false},
+		{notAMap, broken, nil, composer.ErrFormat, true},
+		{dynamicEntry, dynamic, nil, composer.ErrFormat, true},
+		{partGenerated, partial, nil, fs.ErrNotExist, true},
 	} {
-		if _, err := composer.Load(host(c.fsys, c.env), projectDir); !errors.Is(err, c.want) {
+		h := host(c.fsys, c.env)
+		if _, err := composer.Load(h, projectDir); !errors.Is(err, c.want) {
 			t.Errorf(errLoad, c.name, err, c.want)
 		}
+		checkLocate(t, c.name, h, c.locates)
 	}
 	for _, c := range []struct {
 		name string
@@ -371,11 +391,17 @@ func TestLoadFails(t *testing.T) {
 		{badGlobal, withGlobal(globalConfig, invalidJSON, emptyJSON), map[string]string{composer.HomeEnv: globalDir}},
 		{badPSR4For, fstest.MapFS{composer.ManifestFile: file(badPSR4)}, nil},
 	} {
-		if _, err := composer.Load(host(c.fsys, c.env), projectDir); err == nil {
+		h := host(c.fsys, c.env)
+		if _, err := composer.Load(h, projectDir); err == nil {
 			t.Errorf(errLoaded, c.name)
 		}
+		checkLocate(t, c.name, h, false)
 	}
-	if _, err := composer.Load(host(fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, nil), filepath.Join(relativeDir, projectName)); err == nil {
+	relative := host(fstest.MapFS{composer.ManifestFile: file(emptyJSON)}, nil)
+	if _, err := composer.Load(relative, filepath.Join(relativeDir, projectName)); err == nil {
+		t.Error(errLoadedRel)
+	}
+	if _, err := composer.Locate(relative, filepath.Join(relativeDir, projectName)); err == nil {
 		t.Error(errLoadedRel)
 	}
 }
