@@ -607,9 +607,10 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 		}
 		key := a.arena.IntLit(int64(i))
 		if !item.Key().IsNil() {
-			key = a.arena.CastKey(a.expr(item.Key(), s))
+			key = a.expr(item.Key(), s)
 		}
-		a.assign(item.Value(), a.destructured(value, key), s)
+		a.destructuredOffset(value, key, target.Span())
+		a.assign(item.Value(), a.destructured(value, a.arena.CastKey(key)), s)
 	}
 }
 

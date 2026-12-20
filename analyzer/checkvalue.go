@@ -171,23 +171,47 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	if key.IsNil() {
 		return
 	}
-	raw := key
-	key = a.arena.CastKey(key)
+	a.missingOffset(offsetLookup{atoms: atoms, array: array, key: key, at: d.Span()})
+}
+
+type offsetLookup struct {
+	atoms []types.Type
+	array types.Type
+	key   types.Type
+	at    ast.Span
+}
+
+func (a *Analyzer) missingOffset(l offsetLookup) {
+	key := a.arena.CastKey(l.key)
 	if !a.allOf(key, literalKey) {
 		return
 	}
 	found, missing, maybe := false, false, false
-	if generalArrays(atoms) {
-		found, missing = a.generalArrayPresence(atoms, raw)
+	if generalArrays(l.atoms) {
+		found, missing = a.generalArrayPresence(l.atoms, l.key)
 	} else {
-		found, missing, maybe = a.readPresence(atoms, key)
+		found, missing, maybe = a.readPresence(l.atoms, key)
 	}
 	switch {
 	case missing && !found && !maybe:
-		a.report(typed(UndefinedArrayIndex, d.Span(), raw.String(), array))
+		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
 	case missing || maybe:
-		a.report(typed(PossiblyUndefinedArrayIndex, d.Span(), raw.String(), array))
+		a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
 	}
+}
+
+func (a *Analyzer) destructuredOffset(array, key types.Type, at ast.Span) {
+	if !a.reports(offsetCodes) || key.IsNil() {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(array, a.typeBuf)
+	atoms := a.typeBuf[mark:]
+	if len(atoms) == 0 || slices.ContainsFunc(atoms, func(atom types.Type) bool { return !isArray(atom) }) {
+		return
+	}
+	a.missingOffset(offsetLookup{atoms: atoms, array: array, key: key, at: at})
 }
 
 func (a *Analyzer) readPresence(atoms []types.Type, key types.Type) (found, missing, maybe bool) {

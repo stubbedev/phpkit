@@ -119,6 +119,24 @@ deadcatchbody.php:42:14 dead-catch App\DeadCatchBody\Denied is caught, but the t
 deadcatchbody.php:38:1 too-wide-throws-type App\DeadCatchBody\declaredFromDead never throws LogicException, so it can be removed from the @throws tag
 deadcatchbody.php:52:18 dead-catch App\DeadCatchBody\Denied is caught, but the try block never throws it
 deadcatchbody.php:55:14 dead-catch RuntimeException is caught, but the try block never throws it
+destructuredoffsets.php:4:34 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:6:39 undefined-array-index offset 0 does not exist on array{a: int}
+destructuredoffsets.php:8:36 undefined-array-index offset 2 does not exist on array{int, int}
+destructuredoffsets.php:10:36 undefined-array-index offset 'x' does not exist on array<int, string>
+destructuredoffsets.php:12:59 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:14:43 undefined-array-index offset 'c' does not exist on array{b: int}
+destructuredoffsets.php:16:37 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
+destructuredoffsets.php:18:39 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:20:50 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:22:45 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:26:66 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:28:47 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:30:35 undefined-array-index offset 'x' does not exist on list<int>
+destructuredoffsets.php:30:53 undefined-array-index offset -1 does not exist on list<int>
+destructuredoffsets.php:32:68 undefined-array-index offset 5 does not exist on array{a: 1}
+destructuredoffsets.php:32:82 undefined-array-index offset 'b' does not exist on non-empty-array<'a', 1>
+destructuredoffsets.php:34:90 undefined-array-index offset 'b' does not exist on non-empty-array<'a', 1|2>
+destructuredoffsets.php:36:73 undefined-array-index offset 'x' does not exist on list<int>
 docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
 docerrors.php:8:25 invalid-docblock phpdoc: expected a type, found the end of the tag
 docerrors.php:14:29 invalid-docblock phpdoc: expected a type, found "$value"
@@ -412,6 +430,7 @@ rangemore.php:12:77 undefined-array-index offset 100 does not exist on list<int<
 rangemore.php:25:57 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:26:47 undefined-array-index offset '100' does not exist on non-empty-list<int<1, 100>>
 rangemore.php:26:63 undefined-array-index offset 'a' does not exist on non-empty-list<int<1, 100>>
+rangemore.php:27:59 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:29:80 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:32:86 undefined-array-index offset 103 does not exist on non-empty-list<int<0, 1000>>
 rangemore.php:33:60 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
