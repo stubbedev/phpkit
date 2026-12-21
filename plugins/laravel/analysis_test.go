@@ -31,10 +31,12 @@ const (
 	concreteCases = "concretes.txt"
 	castCases     = "cast_types.txt"
 	casterCases   = "casters.txt"
+	factoryCases  = "model_factories.txt"
 	textUnknown   = "none"
 	errConcrete   = "the container builds %s as %q, want %q"
 	errCastType   = "%s casts to %s, want %s"
 	errCaster     = "%s has caster %s, want %s"
+	errFactoryOf  = "%s has factory %s, want %s"
 	errNamedRoot  = "facade %s has root %q by name, want %q"
 
 	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
@@ -141,6 +143,19 @@ func TestCaster(t *testing.T) {
 		}
 		if got != c[1] {
 			t.Errorf(errCaster, c[0], got, c[1])
+		}
+	}
+}
+
+func TestFactoryOf(t *testing.T) {
+	cb, _, _ := discover(t, fixture)
+	for _, c := range casefile.Fixed(t, factoryCases, 2) {
+		got, ok := laravel.FactoryOf(cb, c[0])
+		if !ok {
+			got = textUnknown
+		}
+		if got != c[1] {
+			t.Errorf(errFactoryOf, c[0], got, c[1])
 		}
 	}
 }

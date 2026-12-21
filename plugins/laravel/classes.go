@@ -44,5 +44,7 @@ const (
 	classCloud            = `Illuminate\Contracts\Filesystem\Cloud`
 	classFilesystemAdapt  = `Illuminate\Filesystem\FilesystemAdapter`
 	classFactory          = `Illuminate\Database\Eloquent\Factories\Factory`
+	classHasFactory       = `Illuminate\Database\Eloquent\Factories\HasFactory`
+	classUseFactory       = `Illuminate\Database\Eloquent\Attributes\UseFactory`
 	classMacroable        = `Illuminate\Support\Traits\Macroable`
 )

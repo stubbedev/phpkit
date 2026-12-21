@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -14,6 +15,8 @@ const (
 	factoryMethod      = "factory"
 	newFactoryMethod   = "newFactory"
 	factoryModel       = "model"
+	factoryProperty    = "factory"
+	useFactoryParam    = "factoryClass"
 	appNamespace       = `App\`
 	modelsNamespace    = `App\Models\`
 	factoriesNamespace = `Database\Factories\`
@@ -68,15 +71,62 @@ func (r *resolver) declaredFactory(k codex.Class) string {
 			return strings.Clone(t.Class())
 		}
 	}
+	f, _ := conventionalFactory(r.cb, k)
+	return f
+}
+
+func conventionalFactory(cb *codex.Codebase, k codex.Class) (string, bool) {
 	relative, ok := strings.CutPrefix(k.Name(), modelsNamespace)
 	if !ok {
 		relative = strings.TrimPrefix(k.Name(), appNamespace)
 	}
-	f, ok := r.cb.Class(factoriesNamespace + relative + factorySuffix)
+	f, ok := cb.Class(factoriesNamespace + relative + factorySuffix)
 	if !ok {
-		return token.TextNone
+		return token.TextNone, false
 	}
-	return strings.Clone(f.Name())
+	return strings.Clone(f.Name()), true
+}
+
+func FactoryOf(cb *codex.Codebase, model string) (string, bool) {
+	k, ok := cb.Class(model)
+	if !ok || !k.Extends(classModel) {
+		return token.TextNone, false
+	}
+	if look, ok := k.Method(newFactoryMethod); ok && !strings.EqualFold(look.Declaring().Name(), classHasFactory) {
+		return factoryClass(cb, look.Type(types.NewArena()))
+	}
+	if look, ok := k.Property(factoryProperty); ok && look.Member().Flags()&symbols.Static != 0 {
+		return factoryClass(cb, look.Member().Value())
+	}
+	if f, ok := useFactory(k.Decl()); ok {
+		return factoryClass(cb, f)
+	}
+	return conventionalFactory(cb, k)
+}
+
+func factoryClass(cb *codex.Codebase, t types.Type) (string, bool) {
+	if t.Kind() != types.KindNamed && t.Kind() != types.KindClassStringLit {
+		return token.TextNone, false
+	}
+	f, ok := cb.Class(t.Class())
+	if !ok || !f.Extends(classFactory) {
+		return token.TextNone, false
+	}
+	return f.Name(), true
+}
+
+func useFactory(decl codex.ClassLike) (types.Type, bool) {
+	for attr := range decl.Attributes() {
+		if !strings.EqualFold(attr.Name(), classUseFactory) {
+			continue
+		}
+		for arg := range attr.Args().Elems() {
+			if key, named := arg.Key().StringValue(); arg.Key().Kind() == types.KindIntLit || named && key == useFactoryParam {
+				return arg.Value(), true
+			}
+		}
+	}
+	return types.Type{}, false
 }
 
 func (r *resolver) countFactory(c analyzer.Call) (types.Type, bool) {

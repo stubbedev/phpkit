@@ -1,0 +1,7 @@
+# Models and the factory FactoryOf says Model::factory() builds at runtime, or "none".
+App\Models\User Database\Factories\UserFactory
+App\Models\Ticket Database\Factories\Makers\TicketMaker
+App\Models\Badge Database\Factories\Makers\BadgeMaker
+App\Models\Coupon Database\Factories\Makers\CouponMaker
+App\Models\Profile none
+App\Services\Clock none
