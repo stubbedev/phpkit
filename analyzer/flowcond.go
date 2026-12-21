@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"iter"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
@@ -433,17 +435,179 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 	strict, _ := a.evaluatedType(list.At(strictArgument).Value(), mark)
 	needle, _ := a.evaluatedType(list.At(0).Value(), mark)
 	haystack, _ := a.evaluatedType(list.At(1).Value(), mark)
-	if strict.Kind() != types.KindTrue || !a.known(needle) || !a.allOf(haystack, generalArray) || a.allOf(haystack, types.Type.NonEmpty) {
+	if strict.Kind() != types.KindTrue || !a.known(needle) || !a.known(haystack) || !a.allOf(haystack, isArray) {
 		return types.MaybeTruthy
 	}
-	if _, values := a.keyValue(haystack); settled(values) && a.relation(needle, values) == types.AlwaysFalsy {
+	_, values := a.keyValue(haystack)
+	if !settled(values) && values.Kind() != types.KindNever {
+		return types.MaybeTruthy
+	}
+	if !a.membershipDecidable(needle, haystack, values) {
+		return types.MaybeTruthy
+	}
+	items, literal := ast.As[ast.Array](list.At(1).Value())
+	if literal && a.itemComparisonsUndecided(list.At(0).Value(), items) {
+		return types.MaybeTruthy
+	}
+	switch a.membershipRelation(needle, values) {
+	case types.AlwaysFalsy:
+		return types.AlwaysFalsy
+	case types.AlwaysTruthy:
+		if literal || a.allOf(haystack, types.Type.NonEmpty) {
+			return types.AlwaysTruthy
+		}
+	}
+	return types.MaybeTruthy
+}
+
+func (a *Analyzer) itemComparisonsUndecided(needle ast.Expr, haystack ast.Array) bool {
+	booleanItems := false
+	for _, item := range haystack.Items().All() {
+		if item.Unpack() {
+			return true
+		}
+		if kind, ok := a.keywordConstant(item.Value()); ok && kind != types.KindNull {
+			booleanItems = true
+		}
+	}
+	if _, ok := a.keywordConstant(needle); ok {
+		return haystack.Items().Len() > 1
+	}
+	return booleanItems && needle.Kind() != ast.KindLiteral
+}
+
+func (a *Analyzer) keywordConstant(e ast.Expr) (types.Kind, bool) {
+	c, ok := ast.As[ast.ConstFetch](e)
+	if !ok {
+		return 0, false
+	}
+	t, keyword := codex.KeywordConstant(a.arena, c.Name().Span().Text(a.src.Text))
+	if !keyword || t.Kind() == types.KindFloatLit {
+		return 0, false
+	}
+	return t.Kind(), true
+}
+
+func (a *Analyzer) membershipRelation(needle, values types.Type) types.Truth {
+	if finiteCount(needle) == 0 {
+		return a.relation(needle, values)
+	}
+	contained, disjoint := true, true
+	for value := range finiteValues(a.arena, needle) {
+		switch a.relation(value, values) {
+		case types.AlwaysTruthy:
+			disjoint = false
+		case types.AlwaysFalsy:
+			contained = false
+		default:
+			contained, disjoint = false, false
+		}
+	}
+	switch {
+	case contained:
+		return types.AlwaysTruthy
+	case disjoint:
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
 }
 
-func generalArray(t types.Type) bool {
-	return t.Kind() == types.KindArray || t.Kind() == types.KindList
+func (a *Analyzer) membershipDecidable(needle, haystack, values types.Type) bool {
+	covers := a.relation(values, needle)
+	needles, haystackValues := finiteCount(needle), finiteCount(values)
+	if !a.anyOf(haystack, isShape) {
+		if a.allOf(haystack, types.Type.NonEmpty) {
+			return needles == 1 && haystackValues == 1 && covers != types.MaybeTruthy
+		}
+		if covers != types.AlwaysFalsy {
+			return false
+		}
+	}
+	if haystack.Kind() == types.KindShape && haystack.Len() == 0 {
+		return true
+	}
+	if haystack.NumAtoms() == 1 && values.Kind() == types.KindNever {
+		return false
+	}
+	if covers != types.AlwaysFalsy && !a.guaranteedNeedles(needle, haystack) {
+		return false
+	}
+	return covers != types.AlwaysTruthy || needles > 0 && haystackValues > 0
+}
+
+func (a *Analyzer) guaranteedNeedles(needle, haystack types.Type) bool {
+	if finiteCount(needle) == 0 {
+		return false
+	}
+	for array := range haystack.Atoms() {
+		if array.Kind() != types.KindShape {
+			return false
+		}
+		for value := range finiteValues(a.arena, needle) {
+			found := false
+			for item := range array.Elems() {
+				if !item.Optional() && finiteCount(item.Value()) == 1 && a.check.Contains(item.Value(), value) {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func finiteCount(t types.Type) int {
+	n := 0
+	for atom := range t.Atoms() {
+		switch atom.Kind() {
+		case types.KindIntLit, types.KindFloatLit, types.KindStringLit, types.KindClassStringLit, types.KindTrue, types.KindFalse, types.KindNull, types.KindEnumCase:
+			n++
+		case types.KindBool:
+			n += 2
+		case types.KindInt:
+			r := atom.Range()
+			if !r.HasMin || !r.HasMax || uint64(r.Max-r.Min) > types.ScalarsLimit {
+				return 0
+			}
+			n += int(r.Max-r.Min) + 1
+		default:
+			return 0
+		}
+	}
+	if n > types.ScalarsLimit {
+		return 0
+	}
+	return n
+}
+
+func finiteValues(ar *types.Arena, t types.Type) iter.Seq[types.Type] {
+	return func(yield func(types.Type) bool) {
+		for atom := range t.Atoms() {
+			switch atom.Kind() {
+			case types.KindBool:
+				if !yield(ar.True()) || !yield(ar.False()) {
+					return
+				}
+			case types.KindInt:
+				r := atom.Range()
+				for v := r.Min; ; v++ {
+					if !yield(ar.IntLit(v)) {
+						return
+					}
+					if v == r.Max {
+						break
+					}
+				}
+			default:
+				if !yield(atom) {
+					return
+				}
+			}
+		}
+	}
 }
 
 var classExistsKinds = map[string]func(symbols.ClassKind) bool{

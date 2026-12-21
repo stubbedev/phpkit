@@ -85,6 +85,25 @@ inarray.php:22:9 impossible-condition in_array(3, $small, true) is always false
 inarray.php:26:10 impossible-condition in_array(1.5, $numbers, true) is always false
 inarray.php:29:9 impossible-condition in_array(['a'], $nested, true) is always false
 inarray.php:31:9 impossible-condition in_array(needle: $text, haystack: $numbers, strict: true) is always false
+inarray.php:70:9 redundant-condition in_array($letter, ['a', 'b'], true) is always true
+inarray.php:71:9 impossible-condition in_array($letter, ['c', 'd'], true) is always false
+inarray.php:72:9 impossible-condition in_array($number, ['a', 'b'], true) is always false
+inarray.php:73:9 redundant-condition in_array('a', ['a', 'b'], true) is always true
+inarray.php:76:9 redundant-condition in_array('a', $optional, true) is always true
+inarray.php:80:9 impossible-condition in_array('c', $either, true) is always false
+inarray.php:82:9 impossible-condition in_array(5, $small, true) is always false
+inarray.php:83:9 redundant-condition in_array($range, [0, 1, 2, 3], true) is always true
+inarray.php:87:9 impossible-condition in_array(5, $empty, true) is always false
+inarray.php:90:9 redundant-condition in_array(Suit::Hearts, [Suit::Hearts], true) is always true
+inarray.php:108:9 redundant-condition in_array($maybeLetter, ['a', null], true) is always true
+inarray.php:109:9 redundant-condition in_array($letter, [null, 'a', 'b'], true) is always true
+inarray.php:113:9 impossible-condition in_array($flag, [1, 2], true) is always false
+inarray.php:114:9 impossible-condition in_array('x', [true, 'y'], true) is always false
+inarray.php:115:9 redundant-condition in_array('y', [true, 'y'], true) is always true
+inarray.php:116:9 impossible-condition in_array(null, ['a'], true) is always false
+inarray.php:117:9 redundant-condition in_array(null, [null], true) is always true
+inarray.php:121:9 impossible-condition in_array(true, [false], true) is always false
+inarray.php:122:9 redundant-condition in_array('a', ['a', null], true) is always true
 instantiation.php:51:17 invalid-argument argument $sides of Checks\Instantiation\Square::__construct expects int, 'four' given
 instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__construct() is not visible here
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
