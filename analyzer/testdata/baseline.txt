@@ -584,6 +584,7 @@
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $classString is class-string<VarTagNativeClassNames\\Model>, which the assigned class-string<VarTagNativeClassNames\\Model>&literal-string does not allow"
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $fromNullable is class-string<VarTagNativeClassNames\\Model>, which the assigned (class-string<VarTagNativeClassNames\\Model>&literal-string)|null does not allow"
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $fromObject is class-string<VarTagNativeClassNames\\Model>, which the assigned class-string&literal-string does not allow"
+1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $fromUnion is class-string<VarTagNativeClassNames\\Sub>, which the assigned class-string<VarTagNativeClassNames\\Model>&literal-string does not allow"
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $int is int, which the assigned class-string<VarTagNativeClassNames\\Model>&literal-string does not allow"
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $literal is literal-string, which the assigned class-string<VarTagNativeClassNames\\Model>&literal-string does not allow"
 1 mismatching-docblock-var-type "vartagnativeclassnames.php" "@var of $subclass is class-string<VarTagNativeClassNames\\Sub>, which the assigned class-string<VarTagNativeClassNames\\Model>&literal-string does not allow"

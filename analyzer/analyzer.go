@@ -760,7 +760,7 @@ func (a *Analyzer) expand(t types.Type) types.Type {
 	if e, ok := a.expanded[t]; ok {
 		return e
 	}
-	e := a.arena.Evaluate(a.cb.Expand(a.arena, t))
+	e := a.arena.Normalize(a.arena.Evaluate(a.cb.Expand(a.arena, t)))
 	a.expanded[t] = e
 	return e
 }

@@ -2,12 +2,27 @@ package types
 
 type Mapping func(atom Type) (Type, bool)
 
+type mapping struct {
+	replace     Mapping
+	renormalize bool
+}
+
 func (a *Arena) Map(t Type, replace Mapping) Type {
+	return a.mapped(t, mapping{replace: replace})
+}
+
+func (a *Arena) Normalize(t Type) Type {
+	return a.mapped(t, mapping{replace: unreplaced, renormalize: true})
+}
+
+func unreplaced(Type) (Type, bool) { return Type{}, false }
+
+func (a *Arena) mapped(t Type, m mapping) Type {
 	if t.IsNil() {
 		return t
 	}
 	if !t.IsUnion() {
-		if replaced, ok := replace(t); ok {
+		if replaced, ok := m.replace(t); ok {
 			return a.Import(replaced)
 		}
 	}
@@ -16,15 +31,15 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 		changed := t.a != a
 		for at := range t.Len() {
 			atom := t.At(at)
-			sub := a.Map(atom, replace)
+			sub := a.mapped(atom, m)
 			changed = changed || sub.a != atom.a || sub.id != atom.id
 			a.parts = append(a.parts, sub)
 		}
 		out := t
 		switch {
-		case changed && t.Benevolent():
+		case (changed || m.renormalize) && t.Benevolent():
 			out = a.Benevolent(a.parts[mark:]...)
-		case changed:
+		case changed || m.renormalize:
 			out = a.Union(a.parts[mark:]...)
 		}
 		a.drop(mark)
@@ -42,7 +57,7 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 			continue
 		}
 		child := t.child(*field.at)
-		sub := a.Map(child, replace)
+		sub := a.mapped(child, m)
 		changed = changed || sub.a != child.a || sub.id != child.id
 		*field.at = uint32(sub.id)
 	}
@@ -58,7 +73,7 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 	mark := len(a.parts)
 	for _, id := range t.all() {
 		child := Type{t.a, id}
-		sub := a.Map(child, replace)
+		sub := a.mapped(child, m)
 		changed = changed || sub.a != child.a || sub.id != child.id
 		a.parts = append(a.parts, sub)
 	}

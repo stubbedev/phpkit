@@ -1555,6 +1555,26 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 105:9 scope $this: $this(Inspect\Docs\Revealing), $names: array
 docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+15:33 enforced bool $flag
+17:17 $a => DocUnions\Model
+17:5 $declared = $a => DocUnions\Model
+17:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool
+18:20 $b => DocUnions\Shape
+18:5 $implemented = $b => DocUnions\Shape
+18:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model
+19:17 $c => DocUnions\Model|null
+19:5 $nullable = $c => DocUnions\Model|null
+19:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape
+20:15 $d => array<DocUnions\Model>
+20:5 $nested = $d => array<DocUnions\Model>
+20:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape, $nullable: DocUnions\Model|null
+21:20 $flag => bool
+21:28 new Model() => DocUnions\Model
+21:42 new Sub() => DocUnions\Sub
+21:20 $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
+21:5 $constructed = $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
+21:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape, $nullable: DocUnions\Model|null, $nested: array<DocUnions\Model>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:16 1 => 1
 19:9 scope $this: $this(Inspect\EnforcedMembers\Holder)

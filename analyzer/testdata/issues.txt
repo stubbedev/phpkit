@@ -750,6 +750,7 @@ vartagnativeclassnames.php:30:5 mismatching-docblock-var-type @var of $fromObjec
 vartagnativeclassnames.php:34:5 mismatching-docblock-var-type @var of $literal is literal-string, which the assigned class-string<VarTagNativeClassNames\Model>&literal-string does not allow
 vartagnativeclassnames.php:38:21 possibly-null-class-constant-fetch constant class fetched on VarTagNativeClassNames\Model|null, which might be null
 vartagnativeclassnames.php:38:5 mismatching-docblock-var-type @var of $fromNullable is class-string<VarTagNativeClassNames\Model>, which the assigned (class-string<VarTagNativeClassNames\Model>&literal-string)|null does not allow
+vartagnativeclassnames.php:40:5 mismatching-docblock-var-type @var of $fromUnion is class-string<VarTagNativeClassNames\Sub>, which the assigned class-string<VarTagNativeClassNames\Model>&literal-string does not allow
 vartagnativeclassnames.php:42:5 mismatching-docblock-var-type @var of $anything is mixed, which the assigned class-string<Countable>&literal-string does not allow
 vartagnativeclassnames.php:67:21 invalid-class-constant-fetch constant class fetched on 1
 vartagnativeconstants.php:22:9 mismatching-docblock-var-type @var of $fromSelf is string, which the assigned 1 does not allow
