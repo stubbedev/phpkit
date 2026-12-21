@@ -92,6 +92,32 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 20:5 $g = $numbers + $numbers => list<int>
 20:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}, $f: non-empty-array<string, int|string>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:33 enforced int $count
+12:21 $filled => non-empty-array<int, string>
+12:30 $count => int
+12:10 array_rand($filled, $count) => int|non-empty-list<int>
+12:5 $a = array_rand($filled, $count) => int|non-empty-list<int>
+12:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>
+13:21 $filled => non-empty-array<int, string>
+13:30 $several => int<2, max>
+13:10 array_rand($filled, $several) => non-empty-list<int>
+13:5 $b = array_rand($filled, $several) => non-empty-list<int>
+13:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>
+14:21 $filled => non-empty-array<int, string>
+14:30 1 => 1
+14:10 array_rand($filled, 1) => int
+14:5 $c = array_rand($filled, 1) => int
+14:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>
+15:21 $shape => array{a: 1, b: 2}
+15:29 $count => int
+15:10 array_rand($shape, $count) => 'a'|'b'|non-empty-list<'a'|'b'>
+15:5 $d = array_rand($shape, $count) => 'a'|'b'|non-empty-list<'a'|'b'>
+15:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>, $c: int
+16:21 [] => array{}
+16:10 array_rand([]) => int|string
+16:5 $e = array_rand([]) => int|string
+16:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>, $c: int, $d: 'a'|'b'|non-empty-list<'a'|'b'>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:80 enforced string $text
 13:27 'x' => 'x'
 13:32 $list => list<string>

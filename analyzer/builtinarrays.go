@@ -471,20 +471,29 @@ func arrayRand(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	key := a.key
-	if a.list {
+	switch {
+	case types.Truthiness(c.Args[0]) == types.AlwaysFalsy:
+		key = c.Arena.Union(c.Arena.Int(), c.Arena.String(0))
+	case a.list:
 		key = a.listKey
 	}
 	if len(c.Args) < 2 {
 		return key, true
 	}
-	n, ok := c.intArg(1)
-	if !ok {
-		return types.Type{}, false
-	}
-	if n == 1 {
+	keys := c.Arena.List(key, types.NonEmptySize)
+	n := c.Args[1]
+	switch {
+	case n.Kind() == types.KindIntLit && n.IntValue() == 1:
 		return key, true
+	case !isUnknown(n) && c.from.allOf(n, pickedSeveral):
+		return keys, true
 	}
-	return c.Arena.List(key, types.NonEmptySize), true
+	return c.Arena.Union(key, keys), true
+}
+
+func pickedSeveral(t types.Type) bool {
+	r := t.Range()
+	return (t.Kind() == types.KindInt || t.Kind() == types.KindIntLit) && r.HasMin && r.Min >= 2
 }
 
 func arrayChangeKeyCase(c Call) (types.Type, bool) {
