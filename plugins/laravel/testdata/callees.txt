@@ -21,6 +21,33 @@ auth.php:22:5 auth() => auth
 auth.php:23:5 auth() => auth
 auth.php:24:5 Auth::user()->isAdmin() => App\Models\User::isAdmin
 auth.php:24:5 Auth::user() => Illuminate\Support\Facades\Auth::user
+chunks.php:12:5 $query->chunk(100, function (Collection $rows): void {
+        $typedRows = $rows;
+    }) => Illuminate\Database\Query\Builder::chunk
+chunks.php:15:5 $query->chunkById(100, function ($rows): void {
+        $byId = $rows;
+    }, 'id', 'alias') => Illuminate\Database\Query\Builder::chunkById
+chunks.php:18:5 $query->each(function ($row): void {
+        $eachRow = $row;
+    }) => Illuminate\Database\Query\Builder::each
+chunks.php:21:5 $users->chunk(100, function ($rows): void {
+        $userChunk = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:24:5 $users->chunkByIdDesc(100, function ($rows): void {
+        $userRows = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunkByIdDesc
+chunks.php:27:5 $users->each(function ($user): void {
+        $eachUser = $user;
+    }) => Illuminate\Database\Eloquent\Builder::each
+chunks.php:30:5 User::chunk(100, function ($rows): void {
+        $staticRows = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:33:5 Comment::chunk(100, function ($rows): void {
+        $commentRows = $rows;
+    }) => App\Builders\CommentBuilder::chunk
+chunks.php:36:5 Comment::each(function ($comment): void {
+        $eachComment = $comment;
+    }) => App\Builders\CommentBuilder::each
 container.php:10:17 $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
 container.php:15:15 Storage::disk('local')->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
 container.php:15:15 Storage::disk('local') => Illuminate\Support\Facades\Storage::disk

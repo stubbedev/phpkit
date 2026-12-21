@@ -7,6 +7,9 @@ namespace Illuminate\Database\Eloquent;
  */
 class Builder
 {
+    /** @use \Illuminate\Database\Concerns\BuildsQueries<TModel> */
+    use \Illuminate\Database\Concerns\BuildsQueries;
+
     /** @return $this */
     public function where(string $column, mixed $value = null)
     {
@@ -27,14 +30,6 @@ class Builder
     /** @return TModel */
     public function create(array $attributes = [])
     {
-    }
-
-    /**
-     * @param  callable(\Illuminate\Support\Collection<int, TModel>, int): mixed  $callback
-     */
-    public function chunk(int $count, callable $callback): bool
-    {
-        return true;
     }
 
     public function __call($method, $parameters)

@@ -3,6 +3,9 @@ namespace Illuminate\Database\Query;
 
 class Builder
 {
+    /** @use \Illuminate\Database\Concerns\BuildsQueries<\stdClass> */
+    use \Illuminate\Database\Concerns\BuildsQueries;
+
     /** @return $this */
     public function whereIn(string $column, array $values)
     {

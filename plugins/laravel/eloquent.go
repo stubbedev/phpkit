@@ -185,10 +185,10 @@ func (r *resolver) onBuilder(target codex.Class, b, model types.Type) forwarding
 	own := target.Binding(r.arena, b)
 	eloquent, ok := r.cb.Class(classEloquentBuilder)
 	if !ok {
-		return forwarding{bind: own, self: b, sig: declared{}}
+		return forwarding{bind: own, self: b, sig: through{target}}
 	}
 	ancestor := eloquent.Binding(r.arena, r.arena.Named(eloquent.Name(), types.Exact, model))
-	return forwarding{self: b, sig: declared{}, bind: func(atom types.Type) (types.Type, bool) {
+	return forwarding{self: b, sig: through{eloquent}, bind: func(atom types.Type) (types.Type, bool) {
 		if t, ok := own(atom); ok {
 			return t, true
 		}

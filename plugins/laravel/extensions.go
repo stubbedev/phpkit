@@ -163,12 +163,25 @@ func (inherited) param(dst *types.Arena, look codex.Lookup, i int) types.Type {
 	return look.ParamType(dst, i)
 }
 
-type declared struct{}
+type through struct{ class codex.Class }
 
-func (declared) returns(_ *types.Arena, look codex.Lookup) types.Type { return look.Member().Type() }
+func (t through) returns(dst *types.Arena, look codex.Lookup) types.Type {
+	if in, ok := t.inherited(look); ok {
+		return in.Type(dst)
+	}
+	return look.Member().Type()
+}
 
-func (declared) param(_ *types.Arena, look codex.Lookup, i int) types.Type {
+func (t through) param(dst *types.Arena, look codex.Lookup, i int) types.Type {
+	if in, ok := t.inherited(look); ok {
+		return in.ParamType(dst, i)
+	}
 	return look.Member().Param(i).Type()
+}
+
+func (t through) inherited(look codex.Lookup) (codex.Lookup, bool) {
+	in, ok := t.class.Method(look.Name())
+	return in, ok && strings.EqualFold(in.Declaring().Name(), look.Declaring().Name())
 }
 
 func (r *resolver) plain(k codex.Class) forwarding {

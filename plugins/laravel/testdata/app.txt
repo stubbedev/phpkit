@@ -14,6 +14,15 @@ auth.php:21 $namedRequest = $req->user(guard: 'admin') => App\Models\Admin|null
 auth.php:22:19 possibly-invalid-argument argument $user of Illuminate\Contracts\Auth\Factory::login expects Illuminate\Contracts\Auth\Authenticatable, App\Models\Admin|null given
 auth.php:23:5 non-existent-method method Illuminate\Contracts\Auth\Factory::missing() does not exist
 auth.php:24:5 possibly-null-method-call method isAdmin() called on App\Models\User|null, which might be null
+chunks.php:13 $typedRows = $rows => Illuminate\Support\Collection<int, stdClass>
+chunks.php:16 $byId = $rows => Illuminate\Support\Collection<int, stdClass>
+chunks.php:19 $eachRow = $row => stdClass
+chunks.php:22 $userChunk = $rows => Illuminate\Support\Collection<int, App\Models\User>
+chunks.php:25 $userRows = $rows => Illuminate\Support\Collection<int, App\Models\User>
+chunks.php:28 $eachUser = $user => App\Models\User
+chunks.php:31 $staticRows = $rows => Illuminate\Support\Collection<int, App\Models\User>
+chunks.php:34 $commentRows = $rows => Illuminate\Support\Collection<int, App\Models\Comment>
+chunks.php:37 $eachComment = $comment => App\Models\Comment
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11 $missing = $disk->assertGone('a') => 
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse
