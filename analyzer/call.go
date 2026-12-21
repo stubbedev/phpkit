@@ -2993,7 +2993,11 @@ func (a *Analyzer) classConstant(k codex.Class, name string, at ast.Span) (types
 	}
 	a.constantAccess(k, look, at)
 	a.memberUsed(k, look, at)
-	return a.expand(look.Type(a.arena)), true
+	t := a.expand(look.Type(a.arena))
+	if dynamicClassConstant(k.Name(), look.Name()) {
+		return a.arena.GeneralizeLessSpecific(t), true
+	}
+	return t, true
 }
 
 func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool)) types.Type {

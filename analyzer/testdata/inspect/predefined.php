@@ -21,3 +21,15 @@ function predefined(): void
     $stillNan = NAN * 2;
     $nanText = (string) NAN;
 }
+
+final class Cache extends \Memcached
+{
+}
+
+function dynamicClassConstants(): void
+{
+    $json = \Memcached::HAVE_JSON;
+    $lowercase = \memcached::HAVE_SASL;
+    $inherited = Cache::HAVE_JSON;
+    $fixed = \Memcached::OPT_COMPRESSION;
+}

@@ -4123,6 +4123,18 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 22:16 (string) NAN => 'NAN'
 22:5 $nanText = (string) NAN => 'NAN'
 22:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string, $epsilon: float, $largest: float, $debug: bool, $all: int, $include: string, $nan: NAN, $stillNan: NAN
+31:13 \Memcached::HAVE_JSON => bool
+31:5 $json = \Memcached::HAVE_JSON => bool
+31:5 scope 
+32:18 \memcached::HAVE_SASL => bool
+32:5 $lowercase = \memcached::HAVE_SASL => bool
+32:5 scope $json: bool
+33:18 Cache::HAVE_JSON => false
+33:5 $inherited = Cache::HAVE_JSON => false
+33:5 scope $json: bool, $lowercase: bool
+34:14 \Memcached::OPT_COMPRESSION => -1001
+34:5 $fixed = \Memcached::OPT_COMPRESSION => -1001
+34:5 scope $json: bool, $lowercase: bool, $inherited: false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:73 enforced int $i
 14:81 enforced float $f
