@@ -41,6 +41,7 @@ type written struct {
 type parameter struct {
 	name     string
 	typ      types.Type
+	native   types.Type
 	out      types.Type
 	written  types.Type
 	def      types.Type
@@ -249,9 +250,11 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	case isVariable && a.readsReference(d, i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)
 		at.typ = a.expr(arg.Value(), s)
+		s.dropNative(at.variable)
 	case isVariable && d.byRef(i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)
 		at.typ = a.reference(v, at.variable, s)
+		s.dropNative(at.variable)
 	case d.byRef(i, at.name):
 		outer := a.silence(offsetCodes)
 		at.typ = a.expr(arg.Value(), s)
@@ -1188,7 +1191,10 @@ func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typeOf func(in
 			name: p.Name(), typ: a.decided(native, typeOf(i), p.Default()), out: p.Out(), def: p.Default(),
 			flags: p.Flags(),
 		}
-		next.enforced = !native.IsNil() && types.Equal(next.typ, a.decided(native, types.Type{}, p.Default()))
+		if !native.IsNil() {
+			next.native = a.decided(native, types.Type{}, p.Default())
+		}
+		next.enforced = !native.IsNil() && types.Equal(next.typ, next.native)
 		switch {
 		case !next.out.IsNil():
 			next.written = next.out

@@ -22,6 +22,7 @@ const (
 type variable struct {
 	name   string
 	typ    types.Type
+	native types.Type
 	origin ast.Expr
 	alias  uint32
 	maybe  bool
@@ -91,7 +92,7 @@ func (s *scope) set(name string, t types.Type) {
 	}
 	for j := range s.vars {
 		if j != i && s.vars[j].alias == alias {
-			s.vars[j].typ, s.vars[j].maybe = t, false
+			s.vars[j].typ, s.vars[j].native, s.vars[j].maybe = t, types.Type{}, false
 			s.forgetIndexed(s.vars[j].name)
 		}
 	}
@@ -108,6 +109,14 @@ func (s *scope) names() []string {
 }
 
 func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
+
+func (s *scope) declareNative(name string, native types.Type) { s.vars[s.find(name)].native = native }
+
+func (s *scope) dropNative(name string) {
+	if i := s.find(name); i >= 0 {
+		s.vars[i].native = types.Type{}
+	}
+}
 
 func (s *scope) hold(name string, origin ast.Expr) {
 	if i := s.find(name); i >= 0 {
@@ -348,6 +357,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			}
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
+			}
+			if v.native != other.native {
+				v.native = types.Type{}
 			}
 		case v.path:
 			continue

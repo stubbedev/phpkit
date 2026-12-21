@@ -523,6 +523,9 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s *scope) {
 	for i, p := range params {
 		s.set(p.name, a.paramType(p.typ, p.flags))
+		if p.flags&symbols.Variadic == 0 && !p.native.IsNil() {
+			s.declareNative(p.name, p.native)
+		}
 		if a.rec != nil && i < nodes.Len() {
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -66,7 +67,7 @@ func (a *Analyzer) annotatedTarget(target ast.Expr, t types.Type) types.Type {
 	return a.annotated(token.TextNone, t)
 }
 
-func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
+func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type, s *scope) {
 	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
 		return
 	}
@@ -82,7 +83,7 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 	if !a.allOf(annotated, concreteAnnotation) {
 		return
 	}
-	native, ok := a.nativeOfConstant(as.Value(), value)
+	native, ok := a.nativeOfConstant(as.Value(), value, s)
 	if !ok {
 		return
 	}
@@ -95,6 +96,8 @@ func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
 	switch {
 	case e.Kind() == ast.KindNew || native.Kind() == types.KindEnumCase:
 		return a.check.Contains(native, annotated)
+	case fetchedOnVariable(e):
+		return a.allOf(annotated, mayNameClass)
 	case e.Kind() == ast.KindClassConstFetch && a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
 		return a.varTagIterableFits(native, annotated)
 	}
@@ -166,7 +169,7 @@ func concreteAnnotation(t types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, bool) {
+func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type, s *scope) (types.Type, bool) {
 	switch e.Kind() {
 	case ast.KindLiteral:
 		return value, true
@@ -176,7 +179,11 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 			return value, true
 		}
 	case ast.KindClassConstFetch:
-		return a.nativeOfClassConstant(ast.Narrow[ast.ClassConstFetch](e))
+		c := ast.Narrow[ast.ClassConstFetch](e)
+		if fetchedOnVariable(e) {
+			return a.nativeOfObjectClass(c, ast.Narrow[ast.Variable](c.Class()), s)
+		}
+		return a.nativeOfClassConstant(c)
 	case ast.KindArray:
 		if ast.Narrow[ast.Array](e).Items().Len() == 0 {
 			return a.explicitMixedArray(), true
@@ -195,6 +202,59 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 		}
 	}
 	return types.Type{}, false
+}
+
+func fetchedOnVariable(e ast.Expr) bool {
+	c, ok := ast.As[ast.ClassConstFetch](e)
+	return ok && c.Class().Kind() == ast.KindVariable
+}
+
+func mayNameClass(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindStringLit, types.KindClassStringLit, types.KindNull, types.KindIntersection:
+		return true
+	}
+	return false
+}
+
+func (a *Analyzer) nativeOfObjectClass(c ast.ClassConstFetch, v ast.Variable, s *scope) (types.Type, bool) {
+	name, identified := memberName(c.Name(), a.src.Text)
+	if !identified || !strings.EqualFold(name, token.TextClass) || s.extracted() {
+		return types.Type{}, false
+	}
+	held, ok := s.get(ast.VariableName(a.src.Text, v))
+	if !ok || held.native.IsNil() || !a.allOf(held.native, nullOrObject) || !a.allOf(held.typ, a.extensibleObjectOrNull) {
+		return types.Type{}, false
+	}
+	return a.arena.Map(held.native, func(atom types.Type) (types.Type, bool) {
+		if isNull(atom) {
+			return atom, true
+		}
+		var of types.Type
+		if atom.Kind() == types.KindNamed {
+			of = a.arena.Named(atom.Class(), types.Exact)
+		}
+		return a.arena.Intersection(a.arena.ClassString(types.AnyClass, of), a.arena.String(types.Literal)), true
+	}), true
+}
+
+func nullOrObject(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindNull, types.KindObject, types.KindNamed:
+		return true
+	}
+	return false
+}
+
+func (a *Analyzer) extensibleObjectOrNull(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindNull, types.KindObject:
+		return true
+	case types.KindNamed:
+		k, ok := a.classNamed(t.Class())
+		return ok && !a.finalClass(k) && k.Decl().Kind() != symbols.Enum
+	}
+	return false
 }
 
 func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, bool) {
