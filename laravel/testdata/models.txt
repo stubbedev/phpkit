@@ -1,11 +1,23 @@
-# Each class in models/Post.php with the model metadata read from it: the class, then "table" and the table, "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast (the $casts property merged with what casts() returns), "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
-App\Models\Post table blog_posts
+# Each class in models/Post.php with the model metadata read from it: the class, then "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast in the $casts property, "unread-cast" with an attribute whose cast in $casts could not be evaluated, "method-cast" with an attribute and the cast casts() returns, "field" with a model property or date constant and the value it declares (for casts, the number of casts read), "unread" with one it declares but whose value could not be evaluated, "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
 App\Models\Post fillable title body
 App\Models\Post guarded id
-App\Models\Post cast is_draft boolean
 App\Models\Post cast published_at datetime
-App\Models\Post cast tags array
+App\Models\Post unread-cast options
+App\Models\Post method-cast is_draft boolean
+App\Models\Post method-cast tags array
+App\Models\Post field table blog_posts
+App\Models\Post field primaryKey uuid
+App\Models\Post field keyType string
+App\Models\Post field incrementing false
+App\Models\Post field timestamps true
+App\Models\Post field casts 1
+App\Models\Post field CREATED_AT made_at
+App\Models\Post field UPDATED_AT ""
+App\Models\Post unread DELETED_AT
 App\Models\Post relation author belongsTo App\Models\User
 App\Models\Post relation comments hasMany App\Models\Comment
 App\Models\Post relation commentable morphTo ""
 App\Models\Plain none
+App\Models\Unread unread table
+App\Models\Unread unread timestamps
+App\Models\Unread unread casts

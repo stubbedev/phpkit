@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -12,16 +13,18 @@ import (
 	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/symbols"
-	"github.com/stubbedev/phpkit/token"
 )
 
 const (
 	modelCases    = "models.txt"
 	modelFixture  = "testdata/models/Post.php"
-	tableField    = "table"
 	fillableField = "fillable"
 	guardedField  = "guarded"
 	castField     = "cast"
+	methodCast    = "method-cast"
+	unreadCast    = "unread-cast"
+	fieldRead     = "field"
+	fieldUnread   = "unread"
 	relationField = "relation"
 	noneField     = "none"
 	errModels     = "models:\n got %q\nwant %q"
@@ -32,9 +35,6 @@ func modelRows(class string, m laravel.Model, found bool) [][]string {
 		return [][]string{{class, noneField}}
 	}
 	var rows [][]string
-	if m.Table != token.TextNone {
-		rows = append(rows, []string{class, tableField, m.Table})
-	}
 	if m.Fillable != nil {
 		rows = append(rows, append([]string{class, fillableField}, m.Fillable...))
 	}
@@ -44,10 +44,49 @@ func modelRows(class string, m laravel.Model, found bool) [][]string {
 	for _, attr := range slices.Sorted(maps.Keys(m.Casts)) {
 		rows = append(rows, []string{class, castField, attr, m.Casts[attr]})
 	}
+	for _, attr := range m.UnreadCasts {
+		rows = append(rows, []string{class, unreadCast, attr})
+	}
+	for _, attr := range slices.Sorted(maps.Keys(m.MethodCasts)) {
+		rows = append(rows, []string{class, methodCast, attr, m.MethodCasts[attr]})
+	}
+	for _, f := range []laravel.ModelField{
+		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,
+		laravel.FieldCasts, laravel.FieldCreatedAt, laravel.FieldUpdatedAt, laravel.FieldDeletedAt,
+	} {
+		switch {
+		case m.Read.Has(f):
+			rows = append(rows, []string{class, fieldRead, f.Name(), fieldValue(m, f)})
+		case m.Unread.Has(f):
+			rows = append(rows, []string{class, fieldUnread, f.Name()})
+		}
+	}
 	for _, r := range m.Relations {
 		rows = append(rows, []string{class, relationField, r.Method, r.Kind.String(), r.Related})
 	}
 	return rows
+}
+
+func fieldValue(m laravel.Model, f laravel.ModelField) string {
+	switch f {
+	case laravel.FieldTable:
+		return m.Table
+	case laravel.FieldPrimaryKey:
+		return m.PrimaryKey
+	case laravel.FieldKeyType:
+		return m.KeyType
+	case laravel.FieldIncrementing:
+		return strconv.FormatBool(m.Incrementing)
+	case laravel.FieldTimestamps:
+		return strconv.FormatBool(m.Timestamps)
+	case laravel.FieldCreatedAt:
+		return m.CreatedAt
+	case laravel.FieldUpdatedAt:
+		return m.UpdatedAt
+	case laravel.FieldDeletedAt:
+		return m.DeletedAt
+	}
+	return strconv.Itoa(len(m.Casts))
 }
 
 func TestModelOf(t *testing.T) {

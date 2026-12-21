@@ -468,7 +468,11 @@ the manifest at `laravel.PackagesCachePath` when it exists, which is
 `ServicesCachePath`, `RoutesCachePath` and `EventsCachePath` resolve the other
 bootstrap cache files the same way), `laravel.DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
-fillable, guarded, casts and relations. `laravel.Framework` finds the
+key, timestamp settings, fillable, guarded, casts and relations.
+`laravel.ReadMigrations` reads `database/migrations` as Larastan's schema
+aggregator does, and `Migrations.Schema` gives each column's type and
+nullability; `laravel.DefaultTable` names a model's table as Eloquent does.
+`laravel.Framework` finds the
 `laravel/framework` directory; `laravel.FrameworkDir` does the same over
 packages already read with `composer.Installed`.
 
@@ -715,7 +719,7 @@ Each package is `plugins/<name>`; `app` is what its `Discover` returned.
 
 | Plugin | Calls | Types and reports |
 | --- | --- | --- |
-| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)` | auth users, Eloquent builders, scopes, relations, casts, factories, macros, facades bound in providers, as Larastan; `app.Facades()` lists the facades it resolved |
+| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)` | auth users, Eloquent builders, scopes, relations, model columns from the migrations with their casts, factories, macros, facades bound in providers, as Larastan; `app.Facades()` lists the facades it resolved |
 | Symfony | `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`, `symfony.Plugin(cb, app)` | container services, parameters, console input, forms, messenger; unknown options and private services |
 | Doctrine | `doctrine.Discover(fsys, sources)`, `doctrine.Plugin(cb, mapping)` | repositories, magic finders, query results; unknown fields and DQL classes |
 | WordPress | `wordpress.Discover(fsys, sources)`, `wordpress.Plugin(cb, site)` | core functions by argument, filters, globals; hook callback arity, action and filter returns |

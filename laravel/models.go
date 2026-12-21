@@ -1,7 +1,6 @@
 package laravel
 
 import (
-	"maps"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -11,11 +10,60 @@ import (
 )
 
 const (
-	tableProperty    = "table"
-	fillableProperty = "fillable"
-	guardedProperty  = "guarded"
-	castsName        = "casts"
+	tableProperty        = "table"
+	fillableProperty     = "fillable"
+	guardedProperty      = "guarded"
+	castsName            = "casts"
+	primaryKeyProperty   = "primaryKey"
+	keyTypeProperty      = "keyType"
+	incrementingProperty = "incrementing"
+	timestampsProperty   = "timestamps"
+	createdAtConstant    = "CREATED_AT"
+	updatedAtConstant    = "UPDATED_AT"
+	deletedAtConstant    = "DELETED_AT"
 )
+
+type ModelField uint8
+
+const (
+	FieldTable ModelField = iota
+	FieldPrimaryKey
+	FieldKeyType
+	FieldIncrementing
+	FieldTimestamps
+	FieldCasts
+	FieldCreatedAt
+	FieldUpdatedAt
+	FieldDeletedAt
+	NumModelFields
+)
+
+var modelFieldNames = [NumModelFields]string{
+	FieldTable: tableProperty, FieldPrimaryKey: primaryKeyProperty, FieldKeyType: keyTypeProperty,
+	FieldIncrementing: incrementingProperty, FieldTimestamps: timestampsProperty, FieldCasts: castsName,
+	FieldCreatedAt: createdAtConstant, FieldUpdatedAt: updatedAtConstant, FieldDeletedAt: deletedAtConstant,
+}
+
+func (f ModelField) Name() string { return modelFieldNames[f] }
+
+func (f ModelField) Constant() bool { return f >= FieldCreatedAt }
+
+func modelField(name string, constant bool) (ModelField, bool) {
+	for f := range NumModelFields {
+		if f.Constant() == constant && f.Name() == name {
+			return f, true
+		}
+	}
+	return 0, false
+}
+
+type ModelFields uint16
+
+func (s ModelFields) Has(f ModelField) bool { return s&(1<<f) != 0 }
+
+func (s ModelFields) with(f ModelField) ModelFields { return s | 1<<f }
+
+func (s ModelFields) without(f ModelField) ModelFields { return s &^ (1 << f) }
 
 type RelationKind uint8
 
@@ -80,11 +128,22 @@ type Relation struct {
 }
 
 type Model struct {
-	Table     string
-	Fillable  []string
-	Guarded   []string
-	Casts     map[string]string
-	Relations []Relation
+	Table        string
+	PrimaryKey   string
+	KeyType      string
+	Incrementing bool
+	Timestamps   bool
+	CreatedAt    string
+	UpdatedAt    string
+	DeletedAt    string
+	Fillable     []string
+	Guarded      []string
+	Casts        map[string]string
+	UnreadCasts  []string
+	MethodCasts  map[string]string
+	Relations    []Relation
+	Read         ModelFields
+	Unread       ModelFields
 }
 
 func ModelOf(f *phpfile.File, decl symbols.ClassDecl) (Model, bool) {
@@ -98,54 +157,94 @@ func ModelOf(f *phpfile.File, decl symbols.ClassDecl) (Model, bool) {
 			found = r.property(&m, ast.Narrow[ast.Property](member)) || found
 		case ast.KindMethod:
 			found = r.method(&m, ast.Narrow[ast.Method](member)) || found
+		case ast.KindClassConst:
+			found = r.constant(&m, ast.Narrow[ast.ClassConst](member)) || found
 		}
-	}
-	if r.castsMethod != nil {
-		m.Casts = mergedCasts(m.Casts, r.castsMethod)
 	}
 	return m, found
 }
 
-func mergedCasts(property, method map[string]string) map[string]string {
-	if property == nil {
-		return method
-	}
-	maps.Copy(property, method)
-	return property
-}
-
 type modelReader struct {
-	f           *phpfile.File
-	in          *consteval.Evaluator
-	castsMethod map[string]string
+	f  *phpfile.File
+	in *consteval.Evaluator
 }
 
 func (r modelReader) property(m *Model, p ast.Property) bool {
 	found := false
 	for _, item := range p.Items().All() {
+		name := r.f.Variable(item.Var())
+		if field, ok := modelField(name, false); ok {
+			m.Unread = m.Unread.with(field)
+			if !item.Default().IsNil() {
+				r.field(m, field, r.in.Eval(item.Default()))
+			}
+			found = true
+			continue
+		}
 		if item.Default().IsNil() {
 			continue
 		}
 		value := r.in.Eval(item.Default())
-		switch r.f.Variable(item.Var()) {
-		case tableProperty:
-			table, ok := value.Text()
-			if !ok {
-				continue
-			}
-			m.Table = strings.Clone(table)
+		switch name {
 		case fillableProperty:
 			m.Fillable = texts(value)
 		case guardedProperty:
 			m.Guarded = texts(value)
-		case castsName:
-			m.Casts = textMap(value)
 		default:
 			continue
 		}
 		found = true
 	}
 	return found
+}
+
+func (r modelReader) constant(m *Model, c ast.ClassConst) bool {
+	found := false
+	for _, item := range c.Items().All() {
+		field, ok := modelField(item.Name().Span().Text(r.f.Src), true)
+		if !ok {
+			continue
+		}
+		m.Unread = m.Unread.with(field)
+		r.field(m, field, r.in.Eval(item.Value()))
+		found = true
+	}
+	return found
+}
+
+func (r modelReader) field(m *Model, field ModelField, v consteval.Value) {
+	text, isText := v.Text()
+	known := isText
+	switch field {
+	case FieldTable:
+		m.Table, known = strings.Clone(text), isText || v.Kind() == consteval.Null
+	case FieldPrimaryKey:
+		m.PrimaryKey = strings.Clone(text)
+	case FieldKeyType:
+		m.KeyType = strings.Clone(text)
+	case FieldIncrementing:
+		m.Incrementing, known = v.Bool()
+	case FieldTimestamps:
+		m.Timestamps, known = v.Bool()
+	case FieldCreatedAt, FieldUpdatedAt, FieldDeletedAt:
+		known = isText || v.Kind() == consteval.Null
+		*m.dateColumn(field) = strings.Clone(text)
+	case FieldCasts:
+		m.Casts, m.UnreadCasts, known = castMap(v)
+	}
+	if known {
+		m.Read, m.Unread = m.Read.with(field), m.Unread.without(field)
+	}
+}
+
+func (m *Model) dateColumn(field ModelField) *string {
+	switch field {
+	case FieldCreatedAt:
+		return &m.CreatedAt
+	case FieldUpdatedAt:
+		return &m.UpdatedAt
+	}
+	return &m.DeletedAt
 }
 
 func (r *modelReader) method(m *Model, method ast.Method) bool {
@@ -159,7 +258,7 @@ func (r *modelReader) method(m *Model, method ast.Method) bool {
 			continue
 		}
 		if strings.EqualFold(name, castsName) && ret.Value().Kind() == ast.KindArray {
-			r.castsMethod = textMap(r.in.Eval(ret.Value()))
+			m.MethodCasts = textMap(r.in.Eval(ret.Value()))
 			return true
 		}
 		if relation, ok := r.relation(name, ret.Value()); ok {
@@ -205,6 +304,26 @@ func texts(v consteval.Value) []string {
 		}
 	}
 	return out
+}
+
+func castMap(v consteval.Value) (map[string]string, []string, bool) {
+	if v.Kind() != consteval.Array || !v.Complete() {
+		return nil, nil, false
+	}
+	casts := make(map[string]string, v.Items().Len())
+	var unread []string
+	for _, item := range v.Items().All() {
+		key, isKey := item.Key.StringCast()
+		if !isKey {
+			return nil, nil, false
+		}
+		if value, isText := item.Value.Text(); isText {
+			casts[strings.Clone(key)] = strings.Clone(value)
+			continue
+		}
+		unread = append(unread, strings.Clone(key))
+	}
+	return casts, unread, true
 }
 
 func textMap(v consteval.Value) map[string]string {

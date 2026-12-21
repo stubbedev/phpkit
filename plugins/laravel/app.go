@@ -11,29 +11,23 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
-	authConfig      = "auth.php"
-	defaultsKey     = "defaults"
-	guardKey        = "guard"
-	guardsKey       = "guards"
-	providersKey    = "providers"
-	providerKey     = "provider"
-	driverKey       = "driver"
-	modelKey        = "model"
-	sessionDriver   = "session"
-	coreAliases     = "registerCoreContainerAliases"
-	facadeAccessor  = "getFacadeAccessor"
-	macroNeedle     = macroMethod + token.TextLeftParen
-	castsNeedle     = castsName
-	relationNeedle  = token.TextVariablePrefix + token.TextThis + token.TextObjectOperator
-	hasRelation     = "has"
-	belongsRelation = "belongsTo"
-	morphRelation   = "morph"
+	authConfig     = "auth.php"
+	defaultsKey    = "defaults"
+	guardKey       = "guard"
+	guardsKey      = "guards"
+	providersKey   = "providers"
+	providerKey    = "provider"
+	driverKey      = "driver"
+	modelKey       = "model"
+	sessionDriver  = "session"
+	coreAliases    = "registerCoreContainerAliases"
+	facadeAccessor = "getFacadeAccessor"
+	macroNeedle    = macroMethod + token.TextLeftParen
 )
 
 type guard struct {
@@ -55,8 +49,8 @@ type App struct {
 	facades      map[string]string
 	accessors    map[string]string
 	bound        map[string]string
-	casts        map[extension.Member]string
-	relations    map[extension.Member]string
+	models       map[string]discovery.Model
+	migrations   discovery.Migrations
 	arena        *types.Arena
 }
 
@@ -68,7 +62,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, bound: map[string]string{},
-		casts: map[extension.Member]string{}, relations: map[extension.Member]string{}, arena: types.NewArena(),
+		models: map[string]discovery.Model{}, arena: types.NewArena(),
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {
 		return nil, err
@@ -80,6 +74,9 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 		return nil, err
 	}
 	if err := app.resolveFacades(fsys, autoload); err != nil {
+		return nil, err
+	}
+	if app.migrations, err = discovery.ReadMigrations(fsys, discovery.MigrationsDir(autoload.Dir())); err != nil {
 		return nil, err
 	}
 	app.arena.Freeze()
@@ -176,19 +173,26 @@ func (app *App) coreAliases(f *phpfile.File) error {
 	return nil
 }
 
+var modelNeedles = func() [][]byte {
+	needles := make([][]byte, 0, discovery.NumModelFields)
+	for f := range discovery.NumModelFields {
+		needle := f.Name()
+		if !f.Constant() {
+			needle = token.TextVariablePrefix + needle
+		}
+		needles = append(needles, []byte(needle))
+	}
+	return needles
+}()
+
 func interesting(src []byte) bool {
-	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || mentionsFacades(src) {
+	if bytes.Contains(src, []byte(macroNeedle)) || mentionsFacades(src) {
 		return true
 	}
-	for i := 0; ; {
-		at := bytes.Index(src[i:], []byte(relationNeedle))
-		if at < 0 {
-			return false
-		}
-		rest := src[i+at+len(relationNeedle):]
-		if bytes.HasPrefix(rest, []byte(hasRelation)) || bytes.HasPrefix(rest, []byte(belongsRelation)) || bytes.HasPrefix(rest, []byte(morphRelation)) {
+	for _, needle := range modelNeedles {
+		if bytes.Contains(src, needle) {
 			return true
 		}
-		i += at + len(relationNeedle)
 	}
+	return false
 }

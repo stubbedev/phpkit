@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -19,6 +20,7 @@ const (
 	accessorPrefix     = "get"
 	accessorSuffix     = "Attribute"
 	castSeparator      = ":"
+	relationResultArg  = 2
 	wordSeparator      = "_"
 	dynamicWhereParam  = "parameters"
 	encryptedCast      = "encrypted"
@@ -38,56 +40,83 @@ const (
 	castDouble            = "double"
 	castDecimal           = "decimal"
 	castString            = "string"
-	castHashed            = "hashed"
 	castBool              = "bool"
 	castBoolean           = "boolean"
+	castObject            = "object"
 	castArray             = "array"
 	castJSON              = "json"
 	castCollection        = "collection"
 	castDate              = "date"
 	castDatetime          = "datetime"
-	castCustomDatetime    = "custom_datetime"
 	castImmutableDate     = "immutable_date"
 	castImmutableDatetime = "immutable_datetime"
-	castImmutableCustom   = "immutable_custom_datetime"
+	castUsingMethod       = "castUsing"
+	castGetMethod         = "get"
 )
 
-type typeOf func(r *resolver) types.Type
+type castOf func(r *resolver, column discovery.Column) types.Type
 
-func intType(r *resolver) types.Type    { return r.arena.Int() }
-func floatType(r *resolver) types.Type  { return r.arena.Float() }
-func stringType(r *resolver) types.Type { return r.arena.String(0) }
-func boolType(r *resolver) types.Type   { return r.arena.Bool() }
-func arrayType(r *resolver) types.Type {
-	return r.arena.Array(r.arena.ArrayKey(), r.arena.Mixed(types.MixedAny), types.MaybeEmpty)
+func intCast(r *resolver, column discovery.Column) types.Type {
+	if column.Type == discovery.ColumnInt || column.Type == discovery.ColumnNonNegativeInt {
+		return r.originalType(column)
+	}
+	return r.arena.Int()
 }
-func collectionType(r *resolver) types.Type  { return r.mixedGeneric(discovery.ClassCollection) }
-func arrayObjectType(r *resolver) types.Type { return r.mixedGeneric(classArrayObject) }
-func stringableType(r *resolver) types.Type  { return r.arena.Named(classStringable, types.Exact) }
-func carbonType(r *resolver) types.Type      { return r.arena.Named(classCarbon, types.Exact) }
-func immutableType(r *resolver) types.Type   { return r.arena.Named(classCarbonImmutable, types.Exact) }
+func floatCast(r *resolver, _ discovery.Column) types.Type   { return r.arena.Float() }
+func decimalCast(r *resolver, _ discovery.Column) types.Type { return r.arena.String(types.Numeric) }
+func stringCast(r *resolver, _ discovery.Column) types.Type  { return r.arena.String(0) }
+func boolCast(r *resolver, _ discovery.Column) types.Type    { return r.arena.Bool() }
+func objectCast(r *resolver, _ discovery.Column) types.Type {
+	return r.arena.Named(token.TextStdClass, types.Exact)
+}
+
+func arrayCast(r *resolver, _ discovery.Column) types.Type {
+	return r.arena.Array(r.benevolentKey(), r.arena.Mixed(types.MixedAny), types.MaybeEmpty)
+}
+
+func collectionCast(r *resolver, _ discovery.Column) types.Type {
+	return r.mixedGeneric(discovery.ClassCollection)
+}
+
+func arrayObjectCast(r *resolver, _ discovery.Column) types.Type {
+	return r.mixedGeneric(classArrayObject)
+}
+
+func stringableCast(r *resolver, _ discovery.Column) types.Type {
+	return r.arena.Named(classStringable, types.Exact)
+}
+
+func carbonCast(r *resolver, _ discovery.Column) types.Type {
+	return r.arena.Named(classCarbon, types.Exact)
+}
+
+func immutableCast(r *resolver, _ discovery.Column) types.Type {
+	return r.arena.Named(classCarbonImmutable, types.Exact)
+}
+
+func asCollectionCast(r *resolver, _ discovery.Column) types.Type {
+	collection := r.arena.Named(discovery.ClassCollection, types.Exact, r.benevolentKey(), r.arena.Mixed(types.MixedAny))
+	return r.arena.Benevolent(collection, r.arena.Null())
+}
+
+func (r *resolver) benevolentKey() types.Type {
+	return r.arena.Benevolent(r.arena.Int(), r.arena.String(0))
+}
 
 func (r *resolver) mixedGeneric(class string) types.Type {
 	return r.arena.Named(class, types.Exact, r.arena.ArrayKey(), r.arena.Mixed(types.MixedAny))
 }
 
-var castTypes = map[string]typeOf{
-	castInt: intType, castInteger: intType, castTimestamp: intType,
-	castReal: floatType, castFloat: floatType, castDouble: floatType,
-	castDecimal: stringType, castString: stringType, castHashed: stringType, encryptedCast: stringType,
-	castBool: boolType, castBoolean: boolType,
-	castArray: arrayType, castJSON: arrayType, castCollection: collectionType,
-	castDate: carbonType, castDatetime: carbonType, castCustomDatetime: carbonType,
-	castImmutableDate: immutableType, castImmutableDatetime: immutableType, castImmutableCustom: immutableType,
+var castTypes = map[string]castOf{
+	castInt: intCast, castInteger: intCast, castTimestamp: intCast,
+	castReal: floatCast, castFloat: floatCast, castDouble: floatCast,
+	castDecimal: decimalCast, castString: stringCast, castBool: boolCast, castBoolean: boolCast, castObject: objectCast,
+	castArray: arrayCast, castJSON: arrayCast, castCollection: collectionCast,
+	castDate: carbonCast, castDatetime: carbonCast, castImmutableDate: immutableCast, castImmutableDatetime: immutableCast,
+	classAsArrayObject: arrayObjectCast, classAsEncArrayObject: arrayObjectCast,
+	classAsCollection: asCollectionCast, classAsEncCollection: asCollectionCast,
+	classAsStringable: stringableCast,
 }
-
-var castClasses = map[string]typeOf{
-	classAsCollection: collectionType, classAsEnumCollection: collectionType, classAsEncCollection: collectionType,
-	classAsArrayObject: arrayObjectType, classAsEnumArrayObj: arrayObjectType, classAsEncArrayObject: arrayObjectType,
-	classAsStringable: stringableType,
-}
-
-var manyRelations = [...]string{classHasMany, classMorphMany, classBelongsToMany, classHasManyThrough}
 
 func (r *resolver) eloquentReturns() []extension.Return {
 	return []extension.Return{
@@ -210,10 +239,8 @@ func (r *resolver) property(k codex.Class, name string) types.Type {
 			return r.concreteArg(t, classAttribute)
 		}
 	}
-	for decl := range extension.Declarations(k) {
-		if cast, ok := r.app.casts[extension.Member{Class: decl.Name(), Name: name}]; ok {
-			return r.castType(cast)
-		}
+	if t := r.databaseProperty(k, name); !t.IsNil() {
+		return t
 	}
 	if look, ok := k.Method(name); ok {
 		return r.relation(look)
@@ -233,25 +260,55 @@ func (r *resolver) concreteArg(t types.Type, ancestor string) types.Type {
 	return arg
 }
 
-func (r *resolver) castType(cast string) types.Type {
-	kind, rest, _ := strings.Cut(cast, castSeparator)
-	if strings.EqualFold(kind, encryptedCast) && rest != token.TextNone {
-		return r.castType(rest)
+func (r *resolver) castType(cast string, column discovery.Column) types.Type {
+	cast = castName(cast)
+	if of, ok := castTypes[cast]; ok {
+		return of(r, column)
 	}
-	if of, ok := castTypes[strings.ToLower(kind)]; ok {
-		return of(r)
-	}
-	k, ok := r.cb.Class(kind)
+	k, ok := r.cb.Class(cast)
 	if !ok {
-		return types.Type{}
+		return r.originalType(column)
 	}
-	if of, ok := castClasses[k.Name()]; ok {
-		return of(r)
+	if k.Decl().Kind() == symbols.Enum {
+		return r.arena.Named(k.Name(), types.Exact)
 	}
-	if !k.Extends(classCastsAttributes) {
-		return types.Type{}
+	if k.Extends(classCastable) {
+		look, ok := k.Method(castUsingMethod)
+		if !ok {
+			return types.Type{}
+		}
+		using := look.Type(r.arena)
+		if using.Kind() != types.KindNamed || using.Len() > 0 {
+			return types.Type{}
+		}
+		if k, ok = r.cb.Class(using.Class()); !ok {
+			return types.Type{}
+		}
 	}
-	return r.concreteArg(r.arena.Named(k.Name(), types.Exact), classCastsAttributes)
+	switch {
+	case k.Extends(classCastsAttributes):
+		look, ok := k.Method(castGetMethod)
+		if !ok {
+			return types.Type{}
+		}
+		t, bound := r.bound(look.Type(r.arena), r.plain(k))
+		if !bound || types.HasTemplate(t) {
+			return types.Type{}
+		}
+		return t
+	case k.Extends(classCastsInbound):
+		return r.originalType(column)
+	}
+	return r.arena.Mixed(types.MixedAny)
+}
+
+func castName(cast string) string {
+	for part := range strings.SplitSeq(cast, castSeparator) {
+		if part != encryptedCast {
+			return part
+		}
+	}
+	return cast
 }
 
 func (r *resolver) relation(look codex.Lookup) types.Type {
@@ -259,21 +316,13 @@ func (r *resolver) relation(look codex.Lookup) types.Type {
 	if t.Kind() != types.KindNamed || !r.cb.Extends(t.Class(), classRelation) {
 		return types.Type{}
 	}
-	related := r.concreteArg(t, classRelation)
-	if related.Kind() != types.KindNamed || strings.EqualFold(related.Class(), classModel) {
-		name, ok := r.app.relations[extension.Member{Class: look.Declaring().Name(), Name: strings.ToLower(look.Name())}]
-		if !ok {
-			return types.Type{}
-		}
-		related = r.arena.Named(name, types.Exact)
+	lifted, ok := r.cb.Lift(r.arena, t, classRelation)
+	if !ok || lifted.Len() <= relationResultArg {
+		return types.Type{}
 	}
-	for _, many := range manyRelations {
-		if r.cb.Extends(t.Class(), many) {
-			return r.arena.Named(classEloquentCollect, types.Exact, r.arena.Int(), related)
-		}
+	result := lifted.At(relationResultArg)
+	if types.HasTemplate(result) {
+		return types.Type{}
 	}
-	if r.cb.Extends(t.Class(), classBelongsTo) {
-		return related
-	}
-	return r.arena.Union(related, r.arena.Null())
+	return result
 }

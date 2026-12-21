@@ -39,31 +39,47 @@ eloquent.php:13 $badScope = User::active('no') => Illuminate\Database\Eloquent\B
 eloquent.php:14 $dynamic = User::whereEmail('x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:15 $first = User::where('email', 'x')->first() => App\Models\User|null
 eloquent.php:16 $posts = $user->posts => Illuminate\Database\Eloquent\Collection<int, App\Models\Post>
-eloquent.php:17 $profile = $user->profile => App\Models\Profile|null
-eloquent.php:18 $author = (new Post())->author => App\Models\User
+eloquent.php:17 $profile = $user->profile => Illuminate\Database\Eloquent\Model|null
+eloquent.php:18 $author = (new Post())->author => Illuminate\Database\Eloquent\Model|null
 eloquent.php:19 $active = $user->active => bool
-eloquent.php:20 $logins = $user->logins => int
-eloquent.php:21 $seen = $user->seen_at => Illuminate\Support\Carbon
-eloquent.php:22 $tags = $user->tags => Illuminate\Support\Collection<array-key, mixed>
-eloquent.php:23 $secret = $user->secret => array
-eloquent.php:24 $status = $user->status => 
+eloquent.php:20 $logins = $user->logins => int|null
+eloquent.php:21 $seen = $user->seen_at => Carbon\Carbon|null
+eloquent.php:22 $tags = $user->tags => __benevolent<Illuminate\Support\Collection<__benevolent<int|string>, mixed>|null>
+eloquent.php:23 $secret = $user->secret => array<__benevolent<int|string>, mixed>
+eloquent.php:24 $status = $user->status => App\Enums\Status|null
 eloquent.php:25 $balance = $user->balance => float
 eloquent.php:26 $display = $user->display_name => string
 eloquent.php:27 $age = $user->age => int
 eloquent.php:28 $email = $user->email => string
 eloquent.php:29 $other = $user->unknown_column => 
-eloquent.php:30 $builder = Post::query() => App\Builders\PostBuilder
-eloquent.php:31 $published = Post::published() => App\Builders\PostBuilder
-eloquent.php:32 $instance = $user->where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
-eloquent.php:37 $created = \App\Models\Comment::create([]) => App\Models\Comment
-eloquent.php:38 $selected = User::select('a', 'b') => Illuminate\Database\Eloquent\Builder<App\Models\User>
-eloquent.php:39 $relationFirst = $user->posts()->first() => App\Models\Post|null
-eloquent.php:40 $relationCreate = $user->posts()->create([]) => App\Models\Post
-eloquent.php:45 $label = match ($user->status) {
+eloquent.php:30 $id = $user->id => int<0, max>
+eloquent.php:31 $nickname = $user->nickname => string|null
+eloquent.php:32 $role = $user->role => 'admin'|'member'
+eloquent.php:33 $created = $user->created_at => Carbon\Carbon|null
+eloquent.php:34 $ghost = $user->ghost => 
+eloquent.php:35 $methodCast = $user->method_cast => string
+eloquent.php:36 $userID = (new Post())->user_id => int<0, max>
+eloquent.php:37 $postPublished = (new Post())->published_at => string|null
+eloquent.php:38 $adminID = (new \App\Models\Admin())->id => int
+eloquent.php:39 $adminColumn = (new \App\Models\Admin())->email => 
+eloquent.php:40 $legacyKey = (new \App\Models\Legacy())->legacy_id => int<0, max>
+eloquent.php:41 $legacyCreated = (new \App\Models\Legacy())->created_at => string|null
+eloquent.php:42 $legacyID = (new \App\Models\Legacy())->id => 
+eloquent.php:43 $legacyPayload = (new \App\Models\Legacy())->payload => array<__benevolent<int|string>, mixed>|null
+eloquent.php:44 $customColumn = (new \App\Models\Custom())->email => 
+eloquent.php:45 $builder = Post::query() => App\Builders\PostBuilder
+eloquent.php:46 $published = Post::published() => App\Builders\PostBuilder
+eloquent.php:47 $instance = $user->where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:52 $created = \App\Models\Comment::create([]) => App\Models\Comment
+eloquent.php:53 $selected = User::select('a', 'b') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:54 $relationFirst = $user->posts()->first() => App\Models\Post|null
+eloquent.php:55 $relationCreate = $user->posts()->create([]) => App\Models\Post
+eloquent.php:60 $label = match ($user->status) {
         null => 'none',
         \App\Enums\Status::Active => 'active',
     } => 'active'|'none'
 eloquent.php:13:30 invalid-argument argument $flag of App\Models\User::active expects bool, 'no' given
+eloquent.php:64:21 possibly-null-property-access property $value read on App\Enums\Status|null, which might be null
 facades.php:10 $now = Clock::now() => int
 facades.php:11 $sent = Mail::send('a') => bool
 facades.php:12 $host = Mail::host() => string

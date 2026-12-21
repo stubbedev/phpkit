@@ -27,6 +27,21 @@ function models(User $user): void
     $age = $user->age;
     $email = $user->email;
     $other = $user->unknown_column;
+    $id = $user->id;
+    $nickname = $user->nickname;
+    $role = $user->role;
+    $created = $user->created_at;
+    $ghost = $user->ghost;
+    $methodCast = $user->method_cast;
+    $userID = (new Post())->user_id;
+    $postPublished = (new Post())->published_at;
+    $adminID = (new \App\Models\Admin())->id;
+    $adminColumn = (new \App\Models\Admin())->email;
+    $legacyKey = (new \App\Models\Legacy())->legacy_id;
+    $legacyCreated = (new \App\Models\Legacy())->created_at;
+    $legacyID = (new \App\Models\Legacy())->id;
+    $legacyPayload = (new \App\Models\Legacy())->payload;
+    $customColumn = (new \App\Models\Custom())->email;
     $builder = Post::query();
     $published = Post::published();
     $instance = $user->where('email', 'x');
@@ -52,4 +67,9 @@ function enumCasts(User $user): string
 function nullableEnumCast(User $user): ?string
 {
     return $user->status?->value;
+}
+
+function nullableColumns(User $user, Post $post): bool
+{
+    return $user->logins === null || $user->seen_at === null || $post->published_at === null || $post->author === null;
 }

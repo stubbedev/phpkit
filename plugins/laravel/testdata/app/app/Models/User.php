@@ -24,13 +24,15 @@ class User extends Model implements Authenticatable
         'seen_at' => 'datetime:Y-m-d',
         'tags' => AsCollection::class,
         'secret' => 'encrypted:array',
+        'status' => Status::class,
+        'balance' => Money::class,
+        'ghost' => 'integer',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => Status::class,
-            'balance' => Money::class,
+            'method_cast' => 'integer',
         ];
     }
 

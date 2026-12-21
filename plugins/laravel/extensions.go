@@ -16,6 +16,8 @@ import (
 type resolver struct {
 	cb        *codex.Codebase
 	app       *App
+	eloquent  eloquentModels
+	schema    discovery.Schema
 	arena     *types.Arena
 	concrete  map[string]string
 	returns   []extension.Return
@@ -30,9 +32,11 @@ const extraArguments = "arguments"
 
 func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
 	concrete := concretes(cb, app)
+	models := eloquentModels{cb: cb, app: app}
+	schema := app.migrations.Schema(models.keys)
 	return func() analyzer.Extensions {
 		r := &resolver{
-			cb: cb, app: app, arena: types.NewArena(), concrete: concrete,
+			cb: cb, app: app, eloquent: models, schema: schema, arena: types.NewArena(), concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
 			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
 		}

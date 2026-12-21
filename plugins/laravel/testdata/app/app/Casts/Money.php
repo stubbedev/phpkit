@@ -8,4 +8,8 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
  */
 class Money implements CastsAttributes
 {
+    public function get($model, string $key, mixed $value, array $attributes): float
+    {
+        return 0.0;
+    }
 }

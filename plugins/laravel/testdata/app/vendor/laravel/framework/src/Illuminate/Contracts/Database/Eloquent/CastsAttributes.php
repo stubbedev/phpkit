@@ -7,4 +7,9 @@ namespace Illuminate\Contracts\Database\Eloquent;
  */
 interface CastsAttributes
 {
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return TGet|null
+     */
+    public function get($model, string $key, mixed $value, array $attributes);
 }

@@ -7,10 +7,12 @@ const (
 	classEloquentCollect  = `Illuminate\Database\Eloquent\Collection`
 	classArrayObject      = `Illuminate\Database\Eloquent\Casts\ArrayObject`
 	classStringable       = `Illuminate\Support\Stringable`
-	classCarbon           = `Illuminate\Support\Carbon`
+	classCarbon           = `Carbon\Carbon`
 	classCarbonImmutable  = `Carbon\CarbonImmutable`
 	classAttribute        = `Illuminate\Database\Eloquent\Casts\Attribute`
 	classCastsAttributes  = `Illuminate\Contracts\Database\Eloquent\CastsAttributes`
+	classCastsInbound     = `Illuminate\Contracts\Database\Eloquent\CastsInboundAttributes`
+	classCastable         = `Illuminate\Contracts\Database\Eloquent\Castable`
 	classAsCollection     = `Illuminate\Database\Eloquent\Casts\AsCollection`
 	classAsEnumCollection = `Illuminate\Database\Eloquent\Casts\AsEnumCollection`
 	classAsEncCollection  = `Illuminate\Database\Eloquent\Casts\AsEncryptedCollection`

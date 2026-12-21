@@ -7,7 +7,6 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -104,12 +103,5 @@ func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl)
 	if !ok {
 		return
 	}
-	for attr, cast := range model.Casts {
-		app.casts[extension.Member{Class: strings.Clone(class), Name: attr}] = cast
-	}
-	for _, r := range model.Relations {
-		if r.Related != token.TextNone {
-			app.relations[extension.Member{Class: strings.Clone(class), Name: strings.ToLower(r.Method)}] = r.Related
-		}
-	}
+	app.models[strings.ToLower(class)] = model
 }

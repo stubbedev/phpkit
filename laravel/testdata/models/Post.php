@@ -9,18 +9,31 @@ class Post extends Model
 {
     const STATUS = 'status';
 
+    const CREATED_AT = 'made_at';
+
+    const UPDATED_AT = null;
+
+    const DELETED_AT = self::STATUS . '_gone';
+
     protected $table = 'blog_posts';
+
+    protected $primaryKey = 'uuid';
+
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
+    public $timestamps = true;
 
     protected $fillable = ['title', 'body', self::STATUS];
 
     protected $guarded = ['id'];
 
-    protected $casts = ['published_at' => 'datetime'];
+    protected $casts = ['published_at' => 'datetime', 'options' => AsCollection::using(Option::class)];
 
     protected function casts(): array
     {
         return [
-            'options' => AsCollection::using(Option::class),
             'tags' => 'array',
             'is_' . 'draft' => 'boolean',
         ];
@@ -53,4 +66,13 @@ class Plain
     {
         return $this->other();
     }
+}
+
+class Unread extends Model
+{
+    protected $table;
+
+    protected $casts = [...self::CASTS];
+
+    public $timestamps = SOME_CONSTANT;
 }

@@ -1,0 +1,65 @@
+# A migrations directory under testdata, a table and a column, then what the schema read from the migrations knows of the column, as larastan's SchemaAggregator reads it: "missing", "unknown", or "present" with the column's type, "nullable" or "required", and its enum or set options.
+migrations items id present non-negative-int required
+migrations items count present int required
+migrations items maybe_count present int nullable
+migrations items not_null_count present int required
+migrations items positive present non-negative-int required
+migrations items unsigned_count present non-negative-int required
+migrations items published_at present string nullable
+migrations items name present string required
+migrations items meta present string nullable
+migrations items active present bool required
+migrations items price present float required
+migrations items shape present mixed required
+migrations items note present mixed required
+migrations items kind present enum required a b
+migrations items flags present set nullable x
+migrations items open_kind present enum required
+migrations items created_at present string nullable
+migrations items updated_at present string nullable
+migrations items deleted_at present string nullable
+migrations items remember_token present string nullable
+migrations items uuid present string required
+migrations items target_type present string required
+migrations items target_id present int required
+migrations items maybe_type present string nullable
+migrations items maybe_id present int nullable
+migrations items owner_type present string required
+migrations items owner_id present non-negative-int required
+migrations items ref_type present string required
+migrations items ref_id present string required
+migrations items added present int required
+migrations items replaced_by_later_create missing
+migrations down_only id missing
+migrations links item_id present non-negative-int required
+migrations links other_item present non-negative-int nullable
+migrations links missing_id present int required
+migrations links unsigned_missing present non-negative-int required
+migrations links uuid_item present string required
+migrations links renamed_from missing
+migrations links renamed_to present string required
+migrations links dropped missing
+migrations links dropped_a missing
+migrations links dropped_b missing
+migrations links changed present string nullable
+migrations links conditional present string required
+migrations links looped missing
+migrations links not_the_blueprint missing
+migrations links after_column present string nullable
+migrations arrowed flag present bool required
+migrations renamed_tables id missing
+migrations final_tables id present non-negative-int required
+migrations final_tables after_rename present string required
+migrations dropped_table id missing
+migrations moved id missing
+migrations moved_to id present non-negative-int required
+migrations unknown_model id unknown
+migrations constant_column id unknown
+migrations untyped_closure id missing
+migrations raw id missing
+migrations broken id missing
+migrations first pk present non-negative-int required
+migrations first label present string required
+migrations absent_table id missing
+migrations_constant known id unknown
+migrations_constant other id unknown
