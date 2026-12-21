@@ -186,6 +186,7 @@
 1 excess-type-arguments "excesstypearguments.php" "App\\ExcessTypeArguments\\Pair<int, string, bool> gives 3 type arguments, but App\\ExcessTypeArguments\\Pair takes 2"
 2 excess-type-arguments "excesstypearguments.php" "App\\ExcessTypeArguments\\Plain<int> gives 1 type arguments, but App\\ExcessTypeArguments\\Plain takes 0"
 1 excess-type-arguments "excesstypearguments.php" "Exception<int> gives 1 type arguments, but Exception takes 0"
+1 invalid-array-access "extraoffsets.php" "offset 0 accessed on DOMElement"
 1 invalid-return-statement "falsymixed.php" "App\\FalsyMixed\\opened returns 0|0.0|''|'0'|array{}|false, declared resource"
 1 invalid-return-statement "genericreturns.php" "App\\GenericReturns\\Bag::plainUnionKey returns App\\GenericReturns\\Bag<int|string, int>, declared App\\GenericReturns\\Bag<int, int>"
 1 invalid-return-statement "genericreturns.php" "App\\GenericReturns\\Bag::valuesAsInts returns App\\GenericReturns\\Bag<TKey, TValue>, declared App\\GenericReturns\\Bag<TKey, int>"

@@ -245,6 +245,7 @@ excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Plain
 excesstypearguments.php:45:1 excess-type-arguments Exception<int> gives 1 type arguments, but Exception takes 0
 excesstypearguments.php:52:1 excess-type-arguments App\ExcessTypeArguments\Box<int, string> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
 excesstypearguments.php:59:5 excess-type-arguments App\ExcessTypeArguments\Box<int, int> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
+extraoffsets.php:10:76 invalid-array-access offset 0 accessed on DOMElement
 falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
 genericreturns.php:17:9 invalid-return-statement App\GenericReturns\Bag::valuesAsInts returns App\GenericReturns\Bag<TKey, TValue>, declared App\GenericReturns\Bag<TKey, int>
 genericreturns.php:26:9 invalid-return-statement App\GenericReturns\Bag::plainUnionKey returns App\GenericReturns\Bag<int|string, int>, declared App\GenericReturns\Bag<int, int>

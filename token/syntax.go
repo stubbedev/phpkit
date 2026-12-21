@@ -338,4 +338,14 @@ const (
 	TextRecursiveFilterIterator  = "RecursiveFilterIterator"
 	TextRecursiveRegexIterator   = "RecursiveRegexIterator"
 	TextReflectionObject         = "ReflectionObject"
+
+	TextDOMNodeList        = "DOMNodeList"
+	TextDomNamedNodeMap    = `Dom\NamedNodeMap`
+	TextDomNodeList        = `Dom\NodeList`
+	TextDomHTMLCollection  = `Dom\HTMLCollection`
+	TextDomDtdNamedNodeMap = `Dom\DtdNamedNodeMap`
+	TextPDORow             = "PDORow"
+	TextResourceBundle     = "ResourceBundle"
+	TextFFICData           = `FFI\CData`
+	TextThreaded           = "Threaded"
 )

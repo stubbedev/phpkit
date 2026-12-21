@@ -26,6 +26,11 @@ const (
 	classBcNumber           = "BcMath\\Number"
 )
 
+var extraOffsetAccessible = [...]string{
+	token.TextDOMNamedNodeMap, token.TextDomNamedNodeMap, token.TextDOMNodeList, token.TextDomNodeList, token.TextDomHTMLCollection,
+	token.TextDomDtdNamedNodeMap, token.TextPDORow, token.TextResourceBundle, token.TextFFICData, token.TextSimpleXMLElement, token.TextThreaded,
+}
+
 var (
 	propertyCodes = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue)
 	offsetCodes   = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex, InvalidArrayAccess)
@@ -198,7 +203,7 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return !ok || k.Extends(token.TextArrayAccess)
+		return !ok || k.Extends(token.TextArrayAccess) || slices.ContainsFunc(extraOffsetAccessible[:], k.Extends)
 	case types.KindIntersection:
 		for i := range atom.Len() {
 			if a.offsetAccessible(atom.At(i)) {
