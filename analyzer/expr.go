@@ -852,8 +852,6 @@ func binaryOp(op token.Kind) token.Kind {
 	return op
 }
 
-const maxFolded = 64
-
 var bitwiseOps = [token.NumKinds]func(x, y int64) int64{
 	token.Ampersand:  func(x, y int64) int64 { return x & y },
 	token.BitwiseOr:  func(x, y int64) int64 { return x | y },
@@ -867,7 +865,7 @@ func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 		return a.arena.String(0)
 	case isUnknown(l) || isUnknown(r) || a.anyOf(l, isString) || a.anyOf(r, isString):
 		return types.Type{}
-	case !a.allOf(l, isIntLit) || !a.allOf(r, isIntLit) || l.NumAtoms()*r.NumAtoms() > maxFolded:
+	case !a.allOf(l, isIntLit) || !a.allOf(r, isIntLit) || l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit:
 		if mask, ok := maskOf(l, r); ok && op == token.Ampersand {
 			return a.arena.IntRange(types.Range{Min: 0, Max: mask, HasMin: true, HasMax: true})
 		}
@@ -929,8 +927,8 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	var ints, floats types.Type
 	if li, ri := a.filter(l, isInt), a.filter(r, isInt); li.Kind() != types.KindNever && ri.Kind() != types.KindNever {
 		ints = ar.Int()
-		if op == token.Plus || op == token.Minus {
-			ints = a.rangeSum(op, li, ri)
+		if op == token.Plus || op == token.Minus || op == token.Asterisk {
+			ints = a.integerArithmetic(op, li, ri)
 		}
 	}
 	switch {
@@ -983,7 +981,7 @@ func (a *Analyzer) asNumber(t types.Type) types.Type {
 		case types.KindTrue:
 			return a.arena.IntLit(1), true
 		case types.KindBool:
-			return a.arena.IntRange(types.Range{Min: 0, Max: 1, HasMin: true, HasMax: true}), true
+			return a.arena.Union(a.arena.IntLit(0), a.arena.IntLit(1)), true
 		case types.KindArrayKey:
 			return a.arena.Int(), true
 		}
@@ -991,59 +989,126 @@ func (a *Analyzer) asNumber(t types.Type) types.Type {
 	})
 }
 
-func (a *Analyzer) rangeSum(op token.Kind, l, r types.Type) types.Type {
-	if a.allOf(l, isIntLit) && a.allOf(r, isIntLit) && l.NumAtoms()*r.NumAtoms() <= maxFolded {
-		if folded, ok := a.foldSum(op, l, r); ok {
-			return folded
-		}
+func (a *Analyzer) integerArithmetic(op token.Kind, l, r types.Type) types.Type {
+	if l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit {
+		return a.arena.IntRange(intervalArithmetic(op, bounds(l), bounds(r)))
 	}
-	if !bounded(l) && !bounded(r) {
-		return a.arena.Int()
+	if a.allOf(l, isIntLit) && a.allOf(r, isIntLit) {
+		return a.foldInts(op, l, r)
 	}
-	x, y := bounds(l), bounds(r)
-	if op == token.Minus {
-		y = types.Range{Min: -y.Max, HasMin: y.HasMax && y.Max != math.MinInt64, Max: -y.Min, HasMax: y.HasMin && y.Min != math.MinInt64}
-	}
-	sum := types.Range{HasMin: x.HasMin && y.HasMin, HasMax: x.HasMax && y.HasMax}
-	if sum.HasMin {
-		sum.Min, sum.HasMin = addChecked(x.Min, y.Min)
-	}
-	if sum.HasMax {
-		sum.Max, sum.HasMax = addChecked(x.Max, y.Max)
-	}
-	return a.arena.IntRange(sum)
-}
-
-func (a *Analyzer) foldSum(op token.Kind, l, r types.Type) (types.Type, bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range l.NumAtoms() {
 		for j := range r.NumAtoms() {
-			y := r.Atom(j).IntValue()
-			if op == token.Minus {
-				if y == math.MinInt64 {
-					return types.Type{}, false
-				}
-				y = -y
-			}
-			sum, ok := addChecked(l.Atom(i).IntValue(), y)
-			if !ok {
-				return types.Type{}, false
-			}
-			a.typeBuf = append(a.typeBuf, a.arena.IntLit(sum))
+			a.typeBuf = append(a.typeBuf, a.arena.IntRange(intervalArithmetic(op, l.Atom(i).Range(), r.Atom(j).Range())))
 		}
 	}
-	return a.arena.Union(a.typeBuf[mark:]...), true
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
-func bounded(t types.Type) bool {
-	for i := range t.NumAtoms() {
-		atom := t.Atom(i)
-		if r := atom.Range(); atom.Kind() == types.KindIntLit || atom.Kind() == types.KindInt && (r.HasMin || r.HasMax) {
-			return true
+func intervalArithmetic(op token.Kind, x, y types.Range) types.Range {
+	if op == token.Asterisk {
+		return intervalProduct(x, y)
+	}
+	low, high, hasLow, hasHigh := y.Min, y.Max, y.HasMin, y.HasMax
+	if op == token.Minus {
+		low, high, hasLow, hasHigh = y.Max, y.Min, y.HasMax, y.HasMin
+	}
+	var out types.Range
+	if x.HasMin && hasLow {
+		out.Min, out.HasMin = checkedIntOp(op, x.Min, low)
+	}
+	if x.HasMax && hasHigh {
+		out.Max, out.HasMax = checkedIntOp(op, x.Max, high)
+	}
+	return out
+}
+
+func (a *Analyzer) foldInts(op token.Kind, l, r types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range l.NumAtoms() {
+		for j := range r.NumAtoms() {
+			x, y := l.Atom(i).IntValue(), r.Atom(j).IntValue()
+			if v, ok := checkedIntOp(op, x, y); ok {
+				a.typeBuf = append(a.typeBuf, a.arena.IntLit(v))
+			} else {
+				a.typeBuf = append(a.typeBuf, a.arena.FloatLit(calculateFloat(op, float64(x), float64(y))))
+			}
 		}
 	}
-	return false
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func checkedIntOp(op token.Kind, x, y int64) (int64, bool) {
+	switch op {
+	case token.Plus:
+		return addChecked(x, y)
+	case token.Minus:
+		diff := x - y
+		return diff, (x >= 0) == (y >= 0) || (diff >= 0) == (x >= 0)
+	}
+	return mulChecked(x, y)
+}
+
+func mulChecked(x, y int64) (int64, bool) {
+	if x == 0 || y == 0 {
+		return 0, true
+	}
+	product := x * y
+	return product, product/y == x && (y != -1 || x != math.MinInt64)
+}
+
+type productCorner struct {
+	value  int64
+	approx float64
+	exact  bool
+}
+
+func cornerOf(x, y int64, xBounded, yBounded bool, xSign, ySign float64) productCorner {
+	switch {
+	case xBounded && x == 0, yBounded && y == 0:
+		return productCorner{exact: true}
+	case xBounded && yBounded:
+		if v, ok := mulChecked(x, y); ok {
+			return productCorner{value: v, approx: float64(v), exact: true}
+		}
+		return productCorner{approx: float64(x) * float64(y)}
+	}
+	fx, fy := math.Inf(int(xSign)), math.Inf(int(ySign))
+	if xBounded {
+		fx = float64(x)
+	}
+	if yBounded {
+		fy = float64(y)
+	}
+	return productCorner{approx: fx * fy}
+}
+
+func (c productCorner) less(o productCorner) bool {
+	if c.exact && o.exact {
+		return c.value < o.value
+	}
+	return c.approx < o.approx
+}
+
+func intervalProduct(x, y types.Range) types.Range {
+	corners := [...]productCorner{
+		cornerOf(x.Min, y.Min, x.HasMin, y.HasMin, -1, -1),
+		cornerOf(x.Min, y.Max, x.HasMin, y.HasMax, -1, 1),
+		cornerOf(x.Max, y.Min, x.HasMax, y.HasMin, 1, -1),
+		cornerOf(x.Max, y.Max, x.HasMax, y.HasMax, 1, 1),
+	}
+	low, high := corners[0], corners[0]
+	for _, c := range corners[1:] {
+		if c.less(low) {
+			low = c
+		}
+		if high.less(c) {
+			high = c
+		}
+	}
+	return types.Range{Min: low.value, HasMin: low.exact, Max: high.value, HasMax: high.exact}
 }
 
 func bounds(t types.Type) types.Range {
@@ -1095,7 +1160,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 			}
 			return ar.Union(a.arithmetic(token.Minus, ints, ints), a.negatedFloats(operand))
 		}
-		return a.arithmetic(token.Minus, operand, operand)
+		return a.arithmetic(token.Minus, ar.IntLit(0), operand)
 	case token.Plus:
 		return a.arithmetic(token.Plus, operand, ar.IntLit(0))
 	case token.Tilde:
