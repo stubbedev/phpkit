@@ -139,15 +139,19 @@ func (a *Arena) project(op Operator, of Type) (Type, bool) {
 
 func (a *Arena) intMask(args []Type) (Type, bool) {
 	var masks [maxLiterals + 1]int64
-	n, all := 1, int64(0)
+	n, low, high := 1, int64(0), int64(0)
 	for _, arg := range args {
 		for at := range arg.NumAtoms() {
 			bit := arg.Atom(at)
-			if bit.Kind() != KindIntLit || bit.IntValue() < 0 {
+			if bit.Kind() != KindIntLit {
 				return Type{}, false
 			}
 			v := bit.IntValue()
-			all |= v
+			if v < 0 {
+				low = min(low, v)
+			} else {
+				high |= v
+			}
 			for i := range n {
 				if m := masks[i] | v; n < len(masks) && !slices.Contains(masks[:n], m) {
 					masks[n] = m
@@ -156,8 +160,8 @@ func (a *Arena) intMask(args []Type) (Type, bool) {
 			}
 		}
 	}
-	if n == len(masks) || int64(n) == all+1 {
-		return a.IntRange(Range{Min: 0, HasMin: true, Max: all, HasMax: true}), true
+	if n == len(masks) || int64(n) == high-low+1 {
+		return a.IntRange(Range{Min: low, HasMin: true, Max: high, HasMax: true}), true
 	}
 	mark := len(a.parts)
 	defer a.drop(mark)
