@@ -57,11 +57,11 @@ func Plugin(cb *codex.Codebase) analyzer.Plugin {
 	}
 }
 
-func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if !x.Class.Extends(classHigherOrder) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
-	return dst.Import(r.message), true
+	return analyzer.ResolvedMethod{Callable: dst.Import(r.message)}, true
 }
 
 func expectationOr(higher string) func(c analyzer.Call) (types.Type, bool) {

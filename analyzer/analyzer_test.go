@@ -266,12 +266,12 @@ func (nonNull) Specify(c analyzer.Call, when codex.AssertKind) []analyzer.Narrow
 
 type magic struct{}
 
-func (magic) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (magic) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if x.Class.Name() != extMagic || x.Name != extMagicName {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	param := dst.Param(types.ParamSpec{Type: dst.Int(), Name: extMagicParam})
-	return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: dst.String(0)}), true
+	return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: dst.String(0)})}, true
 }
 
 func (magic) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
@@ -444,13 +444,39 @@ func (resetter) SelfOut(c analyzer.Call) (types.Type, bool) {
 
 type flags struct{}
 
-func (flags) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (flags) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if x.Class.Name() != extFlags || x.Name != extPick {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	param := dst.Param(types.ParamSpec{Type: dst.Bool(), Default: dst.True(), Name: extFlag, Optional: true})
 	returns := dst.Conditional(types.ConditionalSpec{Subject: dst.ParamRef(extFlag), Target: dst.True(), Then: dst.Int(), Else: dst.String(0)})
-	return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: returns}), true
+	return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: returns})}, true
+}
+
+const (
+	calleesProject = "callees"
+	calleesFacade  = `Callees\Facade`
+	calleesTarget  = `Callees\Target`
+	calleesForward = "forward"
+)
+
+type forwarder struct{}
+
+func (forwarder) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
+	if x.Class.Name() != calleesFacade || x.Name != calleesForward {
+		return analyzer.ResolvedMethod{}, false
+	}
+	callable := dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: dst.Int()})
+	return analyzer.ResolvedMethod{Callable: callable, Callee: analyzer.Callee{Class: calleesTarget, Name: calleesForward}}, true
+}
+
+func TestCallees(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, calleesProject))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Plugins = []analyzer.Plugin{func() analyzer.Extensions {
+		return analyzer.Extensions{Methods: []analyzer.MethodsExtension{forwarder{}}}
+	}}
+	golden.Check(t, filepath.Join(testdata, calleesProject+goldenExt), codextest.CalleeReport(analyzer.New(cb, cfg), files, codextest.Base))
 }
 
 func TestExtensions(t *testing.T) {

@@ -87,15 +87,15 @@ func (r *resolver) modelOf(entity string) (codex.Class, bool) {
 	return r.cb.Class(name)
 }
 
-func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if !x.Class.Extends(classBaseService) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
-	return extension.Imported(dst, r.methods.Get(x.Class.Name(), x.Name, func() types.Type {
-		look, ok := r.serviceMethod(x.Name)
+	return extension.ImportedMethod(dst, r.methods.Get(x.Class.Name(), x.Name, func() analyzer.ResolvedMethod {
+		k, look, ok := r.serviceMethod(x.Name)
 		if !ok {
-			return types.Type{}
+			return analyzer.ResolvedMethod{}
 		}
-		return extension.Callable(r.arena, look, look.Type(r.arena))
+		return extension.Forwarded(k, look, extension.Callable(r.arena, look, look.Type(r.arena)))
 	}))
 }

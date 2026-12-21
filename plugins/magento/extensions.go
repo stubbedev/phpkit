@@ -87,21 +87,21 @@ func (o *objectManager) implementation(name string) string {
 
 type dataObject struct{}
 
-func (dataObject) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (dataObject) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if len(x.Name) <= magicPrefix || !x.Class.Extends(classDataObject) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	switch x.Name[:magicPrefix] {
 	case getWord:
-		return accessor(dst, indexParam, dst.Mixed(types.MixedAny)), true
+		return analyzer.ResolvedMethod{Callable: accessor(dst, indexParam, dst.Mixed(types.MixedAny))}, true
 	case magicSet:
-		return accessor(dst, valueParam, x.Receiver), true
+		return analyzer.ResolvedMethod{Callable: accessor(dst, valueParam, x.Receiver)}, true
 	case magicUnset:
-		return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: x.Receiver}), true
+		return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: x.Receiver})}, true
 	case magicHas:
-		return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: dst.Bool()}), true
+		return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: dst.Bool()})}, true
 	}
-	return types.Type{}, false
+	return analyzer.ResolvedMethod{}, false
 }
 
 func accessor(dst *types.Arena, param string, returns types.Type) types.Type {

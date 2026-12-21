@@ -1,0 +1,15 @@
+calls.php:87:5 $child->run() => Callees\Child::run
+calls.php:88:5 $either->run() => Callees\Base::run, Callees\Other::run
+calls.php:89:5 Child::make() => Callees\Child::make
+calls.php:90:5 $magic->anything(1) => Callees\Magic::__call
+calls.php:91:5 $facade->forward(2) => Callees\Target::forward
+calls.php:92:5 $mixed->forward(3) => Callees\Target::forward
+calls.php:93:5 $bag['key'] => Callees\Bag::offsetGet
+calls.php:94:5 helper(helper(4)) => Callees\helper
+calls.php:94:12 helper(4) => Callees\helper
+calls.php:95:5 new Child() => Callees\Child::__construct
+calls.php:96:14 $child->run(...) => Callees\Child::run
+calls.php:97:5 $maybe?->run() => Callees\Base::run
+calls.php:99:5 $named(5) => Callees\helper
+calls.php:102:9 $item->run() => Callees\Child::run
+calls.php:106:9 $current->run() => Callees\Child::run, Callees\Other::run

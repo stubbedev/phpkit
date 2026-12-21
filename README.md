@@ -556,8 +556,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 - An `Analyzer` serves one goroutine: make one per goroutine over the same
   codebase.
 - `a.Inspect(in, arena)` also records every expression's type
-  (`TypeOf`, `TypeAt`) and the variables in scope (`VariablesAt`); `File`
-  records none and is cheaper.
+  (`TypeOf`, `TypeAt`), the variables in scope (`VariablesAt`) and the
+  members each call runs (`Callees`: per receiver class, the method found on
+  it, a `__call` it falls back to, or the declared method a `Methods`
+  extension forwards to); `File` records none and is cheaper.
 
 Comments suppress issues as PHPStan, Psalm and mago spell them:
 `@phpstan-ignore-line`, `@phpstan-ignore-next-line`, `@phpstan-ignore
@@ -593,7 +595,8 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Specifiers` | `Specify(Call, AssertKind) []Narrowing` | narrowing when the call is a condition |
 | `ClosureThis` | `ClosureThis(Call, arg) (Type, bool)` | `$this` in a closure argument |
 | `SelfOuts` | `SelfOut(Call) (Type, bool)` | the receiver's type after the call |
-| `Methods`, `Properties` | `Method`/`Property(dst, MemberAccess) (Type, bool)` | members a class has at run time |
+| `Methods` | `Method(dst, MemberAccess) (ResolvedMethod, bool)` | methods a class has at run time, and the declared method each forwards to |
+| `Properties` | `Property(dst, MemberAccess) (Type, bool)` | properties a class has at run time |
 | `PropertyTypes` | `PropertyType(dst, MemberAccess, declared) (Type, bool)` | a refined declared property type |
 | `Globals` | `Global(dst, name) (Type, bool)` | the type of `global $x` |
 | `Contracts` | `Contracted(Callee) bool` | functions whose unused parameters a contract requires |

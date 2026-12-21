@@ -42,14 +42,14 @@ type resolver struct {
 	tablesOf map[string]string
 	rebound  extension.Members[types.Type]
 	props    extension.Members[types.Type]
-	methods  extension.Members[types.Type]
+	methods  extension.Members[analyzer.ResolvedMethod]
 }
 
 func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
 	return func() analyzer.Extensions {
 		r := &resolver{
 			cb: cb, app: app, arena: types.NewArena(), names: map[registered]string{}, entities: map[string]string{},
-			rebound: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+			rebound: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, methods: extension.Members[analyzer.ResolvedMethod]{},
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes([]extension.Return{
@@ -397,28 +397,28 @@ func (r *resolver) associated(a association) types.Type {
 	return r.arena.Union(e, r.arena.Null())
 }
 
-func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	k := x.Class
 	if k.Extends(classAssociation) {
 		target, ok := r.target(x.Receiver)
 		if !ok {
-			return types.Type{}, false
+			return analyzer.ResolvedMethod{}, false
 		}
 		k = target
 	}
 	if !k.Extends(classTable) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
-	return extension.Imported(dst, r.methods.Get(k.Name(), x.Name, func() types.Type { return r.tableMethod(k, x.Name) }))
+	return extension.ImportedMethod(dst, r.methods.Get(k.Name(), x.Name, func() analyzer.ResolvedMethod { return r.tableMethod(k, x.Name) }))
 }
 
-func (r *resolver) tableMethod(k codex.Class, name string) types.Type {
+func (r *resolver) tableMethod(k codex.Class, name string) analyzer.ResolvedMethod {
 	if look, ok := k.Method(name); ok {
 		ret := r.reboundReturn(k, name)
 		if ret.IsNil() {
 			ret = look.Type(r.arena)
 		}
-		return extension.Callable(r.arena, look, ret)
+		return extension.Forwarded(k, look, extension.Callable(r.arena, look, ret))
 	}
 	for t := range r.discovered(k) {
 		for _, behavior := range t.behaviors {
@@ -431,7 +431,7 @@ func (r *resolver) tableMethod(k codex.Class, name string) types.Type {
 				continue
 			}
 			if look, ok := b.Method(name); ok {
-				return extension.Callable(r.arena, look, look.Type(r.arena))
+				return extension.Forwarded(b, look, extension.Callable(r.arena, look, look.Type(r.arena)))
 			}
 		}
 	}
@@ -440,7 +440,7 @@ func (r *resolver) tableMethod(k codex.Class, name string) types.Type {
 		if ret.IsNil() {
 			ret = r.arena.Named(classSelectQuery, types.Exact)
 		}
-		return extension.Variadic(r.arena, magicArguments, ret)
+		return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, magicArguments, ret)}
 	}
-	return types.Type{}
+	return analyzer.ResolvedMethod{}
 }

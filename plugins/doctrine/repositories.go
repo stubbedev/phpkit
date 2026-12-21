@@ -156,10 +156,10 @@ var magicMethods = [...]magicMethod{
 	{methodCountBy, false, 1, cardinality},
 }
 
-func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	at := magicPrefix(x.Name)
 	if at < 0 {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	receiver := x.Receiver
 	if receiver.Kind() != types.KindNamed {
@@ -167,12 +167,12 @@ func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type
 	}
 	o, ok := r.owner(receiver)
 	if !ok || o.model.manager == odm && !magicMethods[at].odm || !x.Class.Extends(repositoryBases[o.model.manager]) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	t := r.magic.Get(o.model.class, x.Name, func() types.Type {
 		return r.magicMethod(o.model, at, x.Name[len(magicMethods[at].prefix):])
 	})
-	return extension.Imported(dst, t)
+	return extension.ImportedMethod(dst, analyzer.ResolvedMethod{Callable: t})
 }
 
 func magicPrefix(name string) int {

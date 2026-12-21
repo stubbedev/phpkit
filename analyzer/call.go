@@ -1163,6 +1163,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			a.invokedPure(c)
 		}
 		if a.allOf(callable, a.functionName) {
+			defer a.leaveCallee(a.enterCallee(c.ID()))
 			return a.calledByName(callable, args, c.Span())
 		}
 		return a.callValue(callable, args, c.Span(), subject{value: callable})
@@ -1188,13 +1189,16 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args)
 	params := a.memberParams(fn)
+	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
+		a.noteCallee(Callee{Name: fn.Name()})
 		return a.closureFrom(params, a.expand(fn.Type()))
 	}
 	return a.invokeFunction(fn, params, args, c.Span())
 }
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
+	a.noteCallee(Callee{Name: fn.Name()})
 	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
@@ -1458,6 +1462,7 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 	}
 	args := a.arguments(n.Args(), s, callee)
 	defer a.dropArguments(args)
+	defer a.leaveCallee(a.enterCallee(n.ID()))
 	for _, k := range classes {
 		a.instantiable(k, types.Exact, n.Span())
 		ctor, hasCtor := k.Method(token.TextConstructor)
@@ -1582,7 +1587,9 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
+		outer := a.enterCallee(n.ID())
 		binds = a.constructorCalled(k, ctor, object, args, n.Span())
+		a.leaveCallee(outer)
 	}
 	a.unusedConstruction(n, k, args)
 	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && codex.ClassKeyword(n.Class(), a.src.Text) {
@@ -1632,6 +1639,7 @@ func (a *Analyzer) instanceOf(k codex.Class, late types.Late, args ...types.Type
 }
 
 func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object types.Type, args []argument, at ast.Span) []bound {
+	a.noteCallee(Callee{Class: k.Name(), Name: ctor.Name()})
 	a.methodAccess(k, ctor, at)
 	a.memberUsed(k, ctor, at)
 	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object}, args, at)
@@ -1818,7 +1826,11 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if resolved && (!nullable || m.Nullsafe() || !a.enabled.has(PossiblyNullMethodCall)) && a.purePerReceiver(a.targetBuf[mark:], args) {
 		a.unusedResult(m.Expr(), d, args)
 	}
+	defer a.leaveCallee(a.enterCallee(m.ID()))
 	if m.Args().RestPlaceholder() {
+		for _, method := range a.targetBuf[mark:] {
+			a.noteCallee(Callee{Class: method.class.Name(), Name: method.look.Name()})
+		}
 		if !d.ok || d.class == (codex.Class{}) {
 			return a.firstClass()
 		}
@@ -2107,8 +2119,9 @@ var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextC
 func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	call := Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
 	for _, e := range a.hooks.methods {
-		if callable, ok := e.Method(a.arena, x); ok {
-			call.Returns = a.callValue(callable, args, at, subject{class: x.Class.Name(), name: x.Name})
+		if m, ok := e.Method(a.arena, x); ok {
+			a.noteCallee(m.Callee)
+			call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
 			return a.methodHooks(call, x.Class, args, at), true
 		}
 	}
@@ -2122,12 +2135,14 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 		}
 		return types.Type{}, false
 	}
+	a.noteCallee(Callee{Class: x.Class.Name(), Name: look.Name()})
 	call.Returns = a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: x.Receiver, class: x.Class}))
 	t := a.methodHooks(call, x.Class, args, at)
 	return t, !t.IsNil()
 }
 
 func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, args []argument, at ast.Span) types.Type {
+	a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
 	a.impure(look.Member(), args, at)
@@ -2253,12 +2268,14 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if !target.classString {
 		a.unusedResult(c.Expr(), d, args)
 	}
+	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if !found {
 		t, _ := a.missingMethod(StaticCall, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, c.Span())
 		return t
 	}
 	a.staticAccess(k, look, c.Span(), s)
 	if c.Args().RestPlaceholder() {
+		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 		return a.closureFrom(a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
@@ -2287,7 +2304,11 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	if len(methods) > 0 && !target.classString && a.purePerReceiver(methods, args) {
 		a.unusedResult(c.Expr(), d, args)
 	}
+	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
+		for _, method := range a.targetBuf[mark:] {
+			a.noteCallee(Callee{Class: method.class.Name(), Name: method.look.Name()})
+		}
 		return a.firstClass()
 	}
 	if d.ok {

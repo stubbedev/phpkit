@@ -159,8 +159,13 @@ type MemberAccess struct {
 	Name     string
 }
 
+type ResolvedMethod struct {
+	Callable types.Type
+	Callee   Callee
+}
+
 type MethodsExtension interface {
-	Method(dst *types.Arena, x MemberAccess) (types.Type, bool)
+	Method(dst *types.Arena, x MemberAccess) (ResolvedMethod, bool)
 }
 
 type PropertiesExtension interface {

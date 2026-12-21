@@ -22,16 +22,17 @@ const (
 
 var universalCrates = [...]string{classDefaultTemplate, classRow, classActiveRow, classSessionSection, classSimpleIdentity, classHtml}
 
-func (r resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	switch {
 	case x.Class.Extends(classHtml):
-		return htmlMethod(dst, x)
+		t, ok := htmlMethod(dst, x)
+		return analyzer.ResolvedMethod{Callable: t}, ok
 	case smart(x.Class) && strings.HasPrefix(x.Name, eventPrefix):
 		if _, ok := x.Class.Property(x.Name); ok {
-			return extension.Variadic(dst, magicArgument, dst.Void()), true
+			return analyzer.ResolvedMethod{Callable: extension.Variadic(dst, magicArgument, dst.Void())}, true
 		}
 	}
-	return types.Type{}, false
+	return analyzer.ResolvedMethod{}, false
 }
 
 func htmlMethod(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

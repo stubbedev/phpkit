@@ -27,11 +27,74 @@ type statementScope struct {
 }
 
 type inspection struct {
-	tree   *ast.File
-	arena  *types.Arena
-	types  []types.ID
-	scopes []statementScope
-	vars   []Variable
+	tree    *ast.File
+	arena   *types.Arena
+	types   []types.ID
+	scopes  []statementScope
+	vars    []Variable
+	sites   []resolution
+	passes  uint32
+	calls   []callRange
+	callees []Callee
+}
+
+type calleeSite struct {
+	node ast.NodeID
+	pass uint32
+}
+
+type resolution struct {
+	site   calleeSite
+	callee Callee
+}
+
+type callRange struct {
+	node        ast.NodeID
+	first, last uint32
+}
+
+func (a *Analyzer) enterCallee(n ast.NodeID) calleeSite {
+	outer := a.calleeSite
+	if a.rec != nil {
+		a.rec.passes++
+		a.calleeSite = calleeSite{node: n, pass: a.rec.passes}
+		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
+	}
+	return outer
+}
+
+func (a *Analyzer) leaveCallee(outer calleeSite) { a.calleeSite = outer }
+
+func (a *Analyzer) noteCallee(c Callee) {
+	if a.rec != nil {
+		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite, callee: c})
+	}
+}
+
+func (in *inspection) finishCalls() {
+	slices.SortStableFunc(in.sites, func(x, y resolution) int {
+		return cmp.Or(cmp.Compare(x.site.node, y.site.node), cmp.Compare(x.site.pass, y.site.pass))
+	})
+	for end := len(in.sites); end > 0; {
+		latest := in.sites[end-1].site
+		start := end - 1
+		for start > 0 && in.sites[start-1].site == latest {
+			start--
+		}
+		first := uint32(len(in.callees))
+		for _, r := range in.sites[start:end] {
+			if r.callee != (Callee{}) && !slices.Contains(in.callees[first:], r.callee) {
+				in.callees = append(in.callees, r.callee)
+			}
+		}
+		if last := uint32(len(in.callees)); last > first {
+			in.calls = append(in.calls, callRange{node: latest.node, first: first, last: last})
+		}
+		for end = start; end > 0 && in.sites[end-1].site.node == latest.node; end-- {
+		}
+	}
+	slices.Reverse(in.calls)
+	in.sites = nil
 }
 
 func (in *inspection) expr(e ast.Expr, t types.Type) {
@@ -76,6 +139,19 @@ func (in *inspection) finish() {
 		kept = append(kept, s)
 	}
 	in.scopes = kept
+	in.finishCalls()
+}
+
+func (r Result) Callees(n ast.NodeID) []Callee {
+	if r.inspection == nil {
+		return nil
+	}
+	calls := r.inspection.calls
+	i, ok := slices.BinarySearchFunc(calls, n, func(c callRange, id ast.NodeID) int { return cmp.Compare(c.node, id) })
+	if !ok {
+		return nil
+	}
+	return r.inspection.callees[calls[i].first:calls[i].last:calls[i].last]
 }
 
 func (r Result) TypeOf(n ast.NodeID) types.Type {

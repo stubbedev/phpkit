@@ -45,11 +45,11 @@ func Plugin(cb *codex.Codebase) analyzer.Plugin {
 	}
 }
 
-func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	if !x.Class.Extends(classObjectProphecy) {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
-	return dst.Import(r.method), true
+	return analyzer.ResolvedMethod{Callable: dst.Import(r.method)}, true
 }
 
 func (r *resolver) prophesize(c analyzer.Call) (types.Type, bool) {

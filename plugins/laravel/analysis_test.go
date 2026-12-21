@@ -16,6 +16,7 @@ const (
 	fixture     = "testdata/app"
 	analysedDir = "app/Http"
 	goldenFile  = "testdata/app.txt"
+	calleesFile = "testdata/callees.txt"
 
 	parallelAnalyzers = 4
 	errParallelReport = "analyzer %d reported:\n%s\nwant:\n%s"
@@ -41,6 +42,11 @@ func configured(cb *codex.Codebase, app *laravel.App) analyzer.Config {
 func TestExtensions(t *testing.T) {
 	cb, files, app := discover(t)
 	golden.Check(t, goldenFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
+func TestCallees(t *testing.T) {
+	cb, files, app := discover(t)
+	golden.Check(t, calleesFile, codextest.CalleeReport(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 }
 
 func BenchmarkAnalyze(b *testing.B) {

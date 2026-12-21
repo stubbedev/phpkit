@@ -1,6 +1,7 @@
 package extension
 
 import (
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/types"
@@ -58,3 +59,12 @@ func Bound(self types.Type, bind types.Mapping) types.Mapping {
 }
 
 func unbound(atom types.Type) (types.Type, bool) { return atom, false }
+
+func Forwarded(k codex.Class, look codex.Lookup, callable types.Type) analyzer.ResolvedMethod {
+	return analyzer.ResolvedMethod{Callable: callable, Callee: analyzer.Callee{Class: k.Name(), Name: look.Name()}}
+}
+
+func ImportedMethod(dst *types.Arena, m analyzer.ResolvedMethod) (analyzer.ResolvedMethod, bool) {
+	t, ok := Imported(dst, m.Callable)
+	return analyzer.ResolvedMethod{Callable: t, Callee: m.Callee}, ok
+}

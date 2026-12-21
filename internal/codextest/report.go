@@ -18,6 +18,8 @@ const (
 	lineType      = "%s:%d %s => %s"
 	lineIssue     = "%s:%d:%d %s %s"
 	lineFiltered  = "%s:%d:%d filtered %s %s"
+	lineCallees   = "%s:%d:%d %s => %s"
+	calleeSep     = ", "
 	benchPlain    = "plain"
 	benchExtended = "extensions"
 )
@@ -65,6 +67,32 @@ func ReportFiltered(a *analyzer.Analyzer, files []File, label func(File) string,
 			line, col := positions.Position(issue.Span.Start)
 			lines = append(lines, fmt.Sprintf(format, name, line+1, col+1, issue.Code, issue.Message()))
 		}
+	}
+	return strings.Join(lines, token.TextNewline)
+}
+
+func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	var lines []string
+	for _, f := range files {
+		name := label(f)
+		result := a.Inspect(f.Input(), types.NewArena())
+		positions := ast.NewLines(f.Src)
+		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+			callees := result.Callees(n.ID())
+			if len(callees) == 0 {
+				return true
+			}
+			named := make([]string, len(callees))
+			for i, c := range callees {
+				named[i] = c.Name
+				if c.Class != token.TextNone {
+					named[i] = c.Class + token.TextDoubleColon + c.Name
+				}
+			}
+			line, col := positions.Position(n.Span().Start)
+			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, n.Span().Text(f.Src), strings.Join(named, calleeSep)))
+			return true
+		})
 	}
 	return strings.Join(lines, token.TextNewline)
 }

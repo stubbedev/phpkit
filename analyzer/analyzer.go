@@ -40,6 +40,7 @@ type Analyzer struct {
 	issues        []Issue
 	pragmas       pragmas
 	rec           *inspection
+	calleeSite    calleeSite
 	strictTypes   bool
 	fn            function
 	impurity      bool

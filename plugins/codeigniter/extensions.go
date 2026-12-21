@@ -49,14 +49,14 @@ type resolver struct {
 	rows    extension.Memo[types.Type]
 	models  map[string]string
 	props   extension.Members[types.Type]
-	methods extension.Members[types.Type]
+	methods extension.Members[analyzer.ResolvedMethod]
 }
 
 func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
 	return func() analyzer.Extensions {
 		r := &resolver{
 			cb: cb, app: app, arena: types.NewArena(), rows: extension.Memo[types.Type]{},
-			props: extension.Members[types.Type]{}, methods: extension.Members[types.Type]{},
+			props: extension.Members[types.Type]{}, methods: extension.Members[analyzer.ResolvedMethod]{},
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes([]extension.Return{
@@ -127,14 +127,14 @@ func (r *resolver) service(c analyzer.Call) (types.Type, bool) {
 	if name.Kind() != types.KindStringLit {
 		return types.Type{}, false
 	}
-	look, ok := r.serviceMethod(name.Literal())
+	_, look, ok := r.serviceMethod(name.Literal())
 	if !ok {
 		return c.Arena.Null(), true
 	}
 	return look.Type(c.Arena), true
 }
 
-func (r *resolver) serviceMethod(name string) (codex.Lookup, bool) {
+func (r *resolver) serviceMethod(name string) (codex.Class, codex.Lookup, bool) {
 	for _, class := range serviceClasses {
 		k, ok := r.cb.Class(class)
 		if !ok {
@@ -142,8 +142,8 @@ func (r *resolver) serviceMethod(name string) (codex.Lookup, bool) {
 		}
 		look, ok := k.Method(name)
 		if ok && look.Member().Flags()&symbols.Static != 0 && look.Visibility() == symbols.Public && !strings.EqualFold(look.Declaring().Name(), classBaseService) {
-			return look, true
+			return k, look, true
 		}
 	}
-	return codex.Lookup{}, false
+	return codex.Class{}, codex.Lookup{}, false
 }

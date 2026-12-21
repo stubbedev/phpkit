@@ -165,27 +165,27 @@ func specific(t types.Type) bool {
 	return true
 }
 
-func (r resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
+func (r resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	s, ok := hostSection(x.Class)
 	if !ok {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	plugin, ok := r.service(dst, s, x.Name)
 	if !ok {
-		return types.Type{}, false
+		return analyzer.ResolvedMethod{}, false
 	}
 	return r.invocation(dst, plugin), true
 }
 
-func (r resolver) invocation(dst *types.Arena, plugin types.Type) types.Type {
+func (r resolver) invocation(dst *types.Arena, plugin types.Type) analyzer.ResolvedMethod {
 	if plugin.Kind() == types.KindNamed {
 		if k, ok := r.cb.Class(plugin.Class()); ok {
 			if look, ok := k.Method(token.TextInvoke); ok {
-				return extension.BoundCallable(dst, look, extension.Late(plugin))
+				return extension.Forwarded(k, look, extension.BoundCallable(dst, look, extension.Late(plugin)))
 			}
 		}
 	}
-	return extension.Variadic(dst, pluginArgument, plugin)
+	return analyzer.ResolvedMethod{Callable: extension.Variadic(dst, pluginArgument, plugin)}
 }
 
 func (r resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

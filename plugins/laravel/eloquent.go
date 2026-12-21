@@ -124,21 +124,21 @@ func (r *resolver) builderOf(k codex.Class) types.Type {
 	return r.arena.Named(class, types.Exact)
 }
 
-func (r *resolver) modelMethod(k codex.Class, name string) types.Type {
+func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMethod {
 	model := r.arena.Named(k.Name(), types.Exact)
 	b := r.builder(k)
 	if look, ok := k.Method(scopePrefix + name); ok {
-		return r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: r.params(look, r.plain(k), 1), Return: b})
+		return extension.Forwarded(k, look, r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: r.params(look, r.plain(k), 1), Return: b}))
 	}
 	if target, ok := r.cb.Class(b.Class()); ok {
-		if t, ok := r.forward(target, name, r.onBuilder(target, b, model)); ok {
-			return t
+		if m, ok := r.forward(target, name, r.onBuilder(target, b, model)); ok {
+			return m
 		}
 	}
 	if extension.HasPrefixFold(name, wherePrefix) {
-		return extension.Variadic(r.arena, dynamicWhereParam, b)
+		return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, dynamicWhereParam, b)}
 	}
-	return types.Type{}
+	return analyzer.ResolvedMethod{}
 }
 
 func (r *resolver) onBuilder(target codex.Class, b, model types.Type) forwarding {

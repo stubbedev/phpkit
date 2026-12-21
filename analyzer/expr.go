@@ -1296,6 +1296,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	defer a.dropArguments(args)
 	outer := a.silence(offsetCallCodes)
 	defer func() { a.silent = outer }()
+	defer a.leaveCallee(a.enterCallee(d.ID()))
 	return a.callLookup(MethodCall, k, look, object, args, d.Span()), true
 }
 
