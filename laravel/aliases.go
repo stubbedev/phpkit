@@ -1,8 +1,6 @@
 package laravel
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -26,7 +24,6 @@ const (
 	configDir        = "config"
 	appConfig        = "app.php"
 	aliasesKey       = "aliases"
-	ignoreAll        = "*"
 	ClassFacade      = `Illuminate\Support\Facades\Facade`
 	ClassCollection  = `Illuminate\Support\Collection`
 	collectFunction  = "collect"
@@ -45,6 +42,7 @@ const (
 
 var (
 	ErrNotLaravel = errors.New(msgNotLaravel)
+	ErrNotClass   = errors.New(msgNotClass)
 	errNoAliases  = errors.New(msgNoAliases)
 
 	emptyArray = []byte(emptyArrayJSON)
@@ -52,60 +50,6 @@ var (
 )
 
 type Aliases map[string]string
-
-type discovery struct {
-	Laravel laravelExtra `json:"laravel"`
-}
-
-func (d *discovery) UnmarshalJSON(data []byte) error {
-	type plain discovery
-	return unmarshalObject(data, (*plain)(d))
-}
-
-type laravelExtra struct {
-	Providers    castList    `json:"providers"`
-	Aliases      castAliases `json:"aliases"`
-	DontDiscover []string    `json:"dont-discover"`
-}
-
-type castList []string
-
-func (l *castList) UnmarshalJSON(data []byte) error {
-	if !startsWith(data, token.CharDoubleQuote) {
-		return json.Unmarshal(data, (*[]string)(l))
-	}
-	var one string
-	err := json.Unmarshal(data, &one)
-	*l = castList{one}
-	return err
-}
-
-type castAliases map[string]string
-
-func (a *castAliases) UnmarshalJSON(data []byte) error {
-	if !startsWith(data, token.CharLeftBrace) {
-		*a = nil
-		return nil
-	}
-	return json.Unmarshal(data, (*map[string]string)(a))
-}
-
-func startsWith(data []byte, c byte) bool {
-	data = bytes.TrimSpace(data)
-	return len(data) > 0 && data[0] == c
-}
-
-func (l *laravelExtra) UnmarshalJSON(data []byte) error {
-	type plain laravelExtra
-	return unmarshalObject(data, (*plain)(l))
-}
-
-func unmarshalObject(data []byte, into any) error {
-	if bytes.Equal(bytes.TrimSpace(data), emptyArray) {
-		return nil
-	}
-	return json.Unmarshal(data, into)
-}
 
 func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool)) (Aliases, error) {
 	packages, err := composer.Installed(fsys, autoload.VendorDir())
@@ -124,13 +68,15 @@ func DiscoverWith(fsys fs.FS, autoload *composer.Autoload, env func(name string)
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := packageManifest(fsys, autoload, env, knownPackages(packages))
+	manifest, err := readManifest(fsys, autoload, env, knownPackages(packages))
 	if err != nil {
 		return nil, err
 	}
-	for _, p := range manifest {
-		maps.Copy(aliases, p.Aliases)
+	discovered, err := manifest.aliases()
+	if err != nil {
+		return nil, err
 	}
+	maps.Copy(aliases, discovered)
 	return aliases, nil
 }
 
@@ -156,38 +102,6 @@ func FrameworkDir(packages []composer.Package) (string, error) {
 		return token.TextNone, ErrNotLaravel
 	}
 	return packages[i].Dir, nil
-}
-
-func discoveredPackages(rootExtra json.RawMessage, packages []composer.Package) ([]laravelExtra, error) {
-	var root discovery
-	if err := unmarshalExtra(rootExtra, &root); err != nil {
-		return nil, fmt.Errorf(errExtra, rootPackage, err)
-	}
-	ignored := root.Laravel.DontDiscover
-	extras := make([]discovery, len(packages))
-	for i, p := range packages {
-		if err := unmarshalExtra(p.Extra, &extras[i]); err != nil {
-			return nil, fmt.Errorf(errExtra, p.Name, err)
-		}
-		ignored = append(ignored, extras[i].Laravel.DontDiscover...)
-	}
-	if slices.Contains(root.Laravel.DontDiscover, ignoreAll) {
-		return nil, nil
-	}
-	discovered := make([]laravelExtra, 0, len(packages))
-	for i, p := range packages {
-		if !slices.Contains(ignored, p.Name) {
-			discovered = append(discovered, extras[i].Laravel)
-		}
-	}
-	return discovered, nil
-}
-
-func unmarshalExtra(extra json.RawMessage, into *discovery) error {
-	if len(extra) == 0 {
-		return nil
-	}
-	return into.UnmarshalJSON(extra)
 }
 
 func (a Aliases) Source() string {
@@ -314,6 +228,9 @@ func literal(f *phpfile.File, x ast.Expr) (Aliases, error) {
 	}
 	aliases := make(Aliases, v.Items().Len())
 	for _, item := range v.Items().All() {
+		if item.Key.Kind() == consteval.Int {
+			continue
+		}
 		alias, isText := item.Key.Text()
 		class, isClass := item.Value.Text()
 		if !isText || !isClass {

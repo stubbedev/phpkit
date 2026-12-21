@@ -9,3 +9,6 @@
 "providers given as one string" vendor/composer/installed.json installed_cast.json "" "" Acme\AProvider Shelved\KitProvider
 "cached providers given as one string" bootstrap/cache/packages.php packages_cast.php "" "" Shelved\KitProvider Shelved\ListProvider
 "no installed packages" vendor/composer/installed.json "" "" not-exist
+"providers filtered after merging" vendor/composer/installed.json installed_filtered.json "" "" Acme\AProvider Acme\CProvider
+"cached providers filtered" bootstrap/cache/packages.php packages_filtered.php "" "" Acme\AProvider
+"a provider that is not a class" vendor/composer/installed.json installed_not_class.json "" not-class

@@ -2,3 +2,4 @@
 "framework config" "" "" "" App Illuminate\Support\Facades\App Redis Illuminate\Support\Facades\Redis Example App\Facades\Example
 "app config with an array" config/app.php app_with_array.php "" Str Illuminate\Support\Str Log Illuminate\Support\Facades\Log
 "cached manifest adds nothing" bootstrap/cache/packages.php packages.php "" App Illuminate\Support\Facades\App Redis Illuminate\Support\Facades\Redis Example App\Facades\Example
+"integer keys name no class" config/app.php app_with_numeric_alias.php "" Str Illuminate\Support\Str

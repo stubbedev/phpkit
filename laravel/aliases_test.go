@@ -32,6 +32,7 @@ const (
 	notStatic        = "not-static"
 	notExist         = "not-exist"
 	notLaravel       = "not-laravel"
+	notClass         = "not-class"
 	routeFacade      = `Illuminate\Support\Facades\Route`
 	routeAlias       = "Route"
 	errFixture       = "reading fixture %s: %v"
@@ -47,6 +48,7 @@ var wantErrors = map[string]error{
 	notStatic:      phpfile.ErrNotStatic,
 	notExist:       fs.ErrNotExist,
 	notLaravel:     laravel.ErrNotLaravel,
+	notClass:       laravel.ErrNotClass,
 }
 
 func readFile(t *testing.T, name string) []byte {

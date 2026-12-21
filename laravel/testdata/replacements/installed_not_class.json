@@ -1,0 +1,4 @@
+{"packages": [
+        {"name": "laravel/framework", "install-path": "../laravel/framework"},
+        {"name": "acme/a", "install-path": "../acme/a", "extra": {"laravel": {"providers": [5], "aliases": {"A": true}}}}
+    ]}
