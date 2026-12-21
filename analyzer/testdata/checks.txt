@@ -106,6 +106,13 @@ inarray.php:116:9 impossible-condition in_array(null, ['a'], true) is always fal
 inarray.php:117:9 redundant-condition in_array(null, [null], true) is always true
 inarray.php:121:9 impossible-condition in_array(true, [false], true) is always false
 inarray.php:122:9 redundant-condition in_array('a', ['a', null], true) is always true
+inheritedpropertydocs.php:4:71 mismatching-docblock-property-type @var of property Checks\InheritedPropertyDocs\UsesTr::$x is string, which its native type int does not allow
+inheritedpropertydocs.php:5:7 trait-unused trait Checks\InheritedPropertyDocs\Unused is used by no analysed class, so its methods are not analysed
+inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\InheritedPropertyDocs\Promo::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:7:25 missing-parameter-type Checks\InheritedPropertyDocs\Promo::__construct has parameter $html with no type
+inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:12:41 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:15:44 incompatible-property-type property class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an45/analyzer/testdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
 instanceoftargets.php:20:1 missing-parameter-type Checks\Instanceof\f has parameter $im with no type
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
 instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
@@ -170,6 +177,40 @@ propertyconditions.php:42:13 redundant-condition null !== $this->options is alwa
 propertyconditions.php:50:13 impossible-condition $this->callback is always false
 propertyconditions.php:54:13 redundant-condition $this->callback is always true
 propertyconditions.php:64:13 redundant-condition self::$shared is always true
+propertydocs.php:9:5 missing-property-type property Checks\PropertyDocs\Base::$none has no type
+propertydocs.php:10:5 missing-property-type property Checks\PropertyDocs\Base::$none2 has no type
+propertydocs.php:20:23 missing-iterable-value-type Checks\PropertyDocs\Base::$plain type with no value type in iterable type array
+propertydocs.php:29:28 incompatible-property-type property Checks\PropertyDocs\Child::$html is int|string, which is not within the overridden string
+propertydocs.php:31:21 incompatible-property-type property Checks\PropertyDocs\Child::$narrow is int, which is not within the overridden string
+propertydocs.php:39:24 incompatible-property-type property Checks\PropertyDocs\Child::$tv is string, which is not within the overridden int
+propertydocs.php:40:28 incompatible-property-type property Checks\PropertyDocs\Child::$arr is array<int>, which is not within the overridden array<string, int>
+propertydocs.php:41:28 incompatible-property-type property Checks\PropertyDocs\Child::$list is array<int>, which is not within the overridden list<int>
+propertydocs.php:42:27 incompatible-property-type property Checks\PropertyDocs\Child::$st is Checks\PropertyDocs\Child|null, which is not within the overridden static(Checks\PropertyDocs\Child)|null
+propertydocs.php:45:24 incompatible-property-type property Checks\PropertyDocs\Child::$cs is string, which is not within the overridden class-string
+propertydocs.php:46:33 incompatible-property-type property Checks\PropertyDocs\Child::$stat is array<int, int>, which is not within the overridden array<int, string>
+propertydocs.php:47:24 incompatible-property-type property Checks\PropertyDocs\Child::$pub is string, which is not within the overridden int
+propertydocs.php:33:5 missing-property-type property Checks\PropertyDocs\Child::$none2 has no type
+propertydocs.php:51:27 incompatible-property-type property Checks\PropertyDocs\GrandChild::$html is float|int, which is not within the overridden int|string
+propertydocs.php:57:29 incompatible-property-type property Checks\PropertyDocs\Raw::$html is string|null, which is not within the overridden string
+propertydocs.php:55:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
+propertydocs.php:59:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\Impl::$hp is string, which its native type int does not allow
+propertydocs.php:59:52 invalid-property-default the default of property $hp of Checks\PropertyDocs\Impl is 1, which string does not accept
+propertydocs.php:62:24 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$a is string, which its native type int does not allow
+propertydocs.php:63:28 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$b is int|string, which its native type int does not allow
+propertydocs.php:65:29 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$d is string|null, which its native type int|null does not allow
+propertydocs.php:66:22 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$e is Checks\PropertyDocs\D, which its native type stdClass does not allow
+propertydocs.php:67:28 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$f is Countable, which its native type Iterator does not allow
+propertydocs.php:68:33 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$g is array<int>|null, which its native type array does not allow
+propertydocs.php:69:26 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$h is int|null, which its native type int does not allow
+propertydocs.php:73:21 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$l is int, which its native type float does not allow
+propertydocs.php:74:26 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
+propertydocs.php:75:27 non-existent-class class Checks\PropertyDocs\Undefined does not exist
+propertydocs.php:76:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$p is string, which its native type int does not allow
+propertydocs.php:62:24 invalid-property-default the default of property $a of Checks\PropertyDocs\D is 1, which string does not accept
+propertydocs.php:73:21 invalid-property-default the default of property $l of Checks\PropertyDocs\D is 1.0, which int does not accept
+propertydocs.php:75:27 invalid-property-default the default of property $n of Checks\PropertyDocs\D is 1, which Checks\PropertyDocs\Undefined does not accept
+propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
+propertydocs.php:81:57 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used

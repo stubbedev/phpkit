@@ -17,7 +17,7 @@ const classOverride = "Override"
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag)
+		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -72,8 +72,13 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Property:
-			if look, ok := in.Property(m.Name()); !ok || look.Member() != m {
+			look, ok := in.Property(m.Name())
+			if !ok || look.Member() != m {
 				continue
+			}
+			a.docblockProperty(in, m)
+			if decl.Kind() != symbols.Trait {
+				a.overriddenProperty(in, look)
 			}
 			if m.Flags()&symbols.Promoted == 0 {
 				a.memberGenerics(in, m, memberHead(m))
@@ -81,6 +86,38 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.knownClasses(m, memberHead(m))
 		}
 	}
+}
+
+func (a *Analyzer) docblockProperty(k codex.Class, m codex.Member) {
+	native, doc := m.Native(), m.DocType()
+	if !a.enabled.has(MismatchingDocblockPropertyType) || native.IsNil() || isUnknown(doc) || a.anyOf(doc, a.unknownClass) {
+		return
+	}
+	if !a.check.Contains(a.expand(a.arena.Import(native)), a.expand(a.arena.Import(doc))) {
+		where := subject{class: k.Name(), name: token.TextVariablePrefix + m.Name()}
+		a.report(Issue{Code: MismatchingDocblockPropertyType, Span: memberHead(m), subject: where, types: [2]types.Type{doc, native}})
+	}
+}
+
+func (a *Analyzer) overriddenProperty(k codex.Class, look codex.Lookup) {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok || !a.enabled.has(IncompatiblePropertyType) || look.Member().DocType().IsNil() {
+		return
+	}
+	overridden, ok := parent.Property(look.Name())
+	if !ok || overridden.Visibility() == symbols.Private || !types.Equal(look.Member().Native(), overridden.Member().Native()) {
+		return
+	}
+	owner, ok := a.classNamed(overridden.Declaring().Name())
+	if !ok {
+		return
+	}
+	own, inherited := look.Type(a.arena), a.inContext(k, owner, overridden.Type(a.arena))
+	if isUnknown(inherited) || a.anyOf(own, a.unknownClass) || a.anyOf(inherited, a.unknownClass) || a.check.Contains(a.expand(inherited), a.expand(own)) {
+		return
+	}
+	where := subject{class: k.Name(), name: token.TextVariablePrefix + look.Name()}
+	a.report(Issue{Code: IncompatiblePropertyType, Span: memberHead(look.Member()), subject: where, types: [2]types.Type{own, inherited}})
 }
 
 func (a *Analyzer) unknownAncestors(decl codex.ClassLike, head ast.Span) {
