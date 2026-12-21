@@ -469,3 +469,15 @@ class JsonApiInformation
         ]);
     }
 }
+
+/**
+ * @param list<int> $list
+ * @param int<0, max> $index
+ */
+function poppedWithinCount(array $list, int $index): int
+{
+    if ($index < count($list)) {
+        return array_pop($list);
+    }
+    return 0;
+}

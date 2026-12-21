@@ -570,18 +570,29 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	a.quiet++
 	n := a.expr(bound, s)
 	a.quiet--
-	if n.Kind() != types.KindIntLit {
+	limit, ok := intMin(n)
+	if !ok {
 		return true
 	}
-	limit := n.IntValue()
 	switch {
 	case op == token.GreaterThan && limit >= 0,
 		op == token.IsGreaterOrEqual && limit >= 1,
 		(op == token.IsIdentical || op == token.IsEqual) && limit >= 1,
-		(op == token.IsNotIdentical || op == token.IsNotEqual) && limit == 0:
+		(op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
 		a.refineNonEmpty(target, s)
 	}
 	return true
+}
+
+func intMin(t types.Type) (int64, bool) {
+	switch t.Kind() {
+	case types.KindIntLit:
+		return t.IntValue(), true
+	case types.KindInt:
+		r := t.Range()
+		return r.Min, r.HasMin
+	}
+	return 0, false
 }
 
 func (a *Analyzer) refineNonEmpty(target ast.Expr, s *scope) {
