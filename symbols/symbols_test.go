@@ -26,23 +26,24 @@ import (
 )
 
 const (
-	testdata       = "testdata"
-	sampleFile     = "sample.php"
-	buildCases     = "build.txt"
-	flagByRef      = "byref"
-	flagVariadic   = "variadic"
-	flagPromoted   = "promoted"
-	flagOptional   = "optional"
-	flagGuarded    = "guarded"
-	flagSeparator  = ","
-	partSeparator  = " "
-	paramSeparator = "; "
-	sourceSuffix   = " "
-	scribble       = 'x'
-	foldedUser     = `app\user`
-	userClass      = `App\User`
-	varTagStart    = "/** @var "
-	commentEnd     = " */"
+	testdata        = "testdata"
+	sampleFile      = "sample.php"
+	buildCases      = "build.txt"
+	flagByRef       = "byref"
+	flagVariadic    = "variadic"
+	flagPromoted    = "promoted"
+	flagOptional    = "optional"
+	flagGuarded     = "guarded"
+	flagExplicitSet = "explicit-set"
+	flagSeparator   = ","
+	partSeparator   = " "
+	paramSeparator  = "; "
+	sourceSuffix    = " "
+	scribble        = 'x'
+	foldedUser      = `app\user`
+	userClass       = `App\User`
+	varTagStart     = "/** @var "
+	commentEnd      = " */"
 
 	describePart     = "%s:%s"
 	describeParts    = "[%s]"
@@ -103,7 +104,7 @@ func build(tb testing.TB, src string) *symbols.Table {
 
 func flags(f symbols.Flags) string {
 	var out []string
-	for i, name := range []string{token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, flagGuarded} {
+	for i, name := range []string{token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, flagGuarded, flagExplicitSet} {
 		if f&(1<<i) != 0 {
 			out = append(out, name)
 		}

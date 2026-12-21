@@ -2,8 +2,8 @@
 `class App\User [final] extends [Base\Model] implements [Contracts\Jsonable Contracts\Arrayable] traits [App\HasName Traits\Timestamps] backing "" doc "/** A user. */"`
 `  constant LIMIT public/public [] "int" () = 10`
 `  property instance private/private [static] "?self" () = null`
-`  property name public/private [] "string" () = `
-`  property email public/private [] "string" () = 'x'`
+`  property name public/private [explicit-set] "string" () = `
+`  property email public/private [explicit-set] "string" () = 'x'`
 `  method __construct public/public [] "" (int|string $id [readonly,promoted] = ; ?\Base\Model $rest [variadic,promoted] = ) = `
 `  property id protected/protected [readonly,promoted] "int|string" () = `
 `  property rest private/private [promoted] "?\\Base\\Model" () = `
@@ -14,6 +14,12 @@
 `  case Active public/public [] "" () = 'a'`
 `  constant DEFAULT public/public [] "" () = self::Active`
 `class App\GuardedClass [final,guarded] extends [] implements [] traits [] backing "" doc ""`
+`class App\Ledger [final] extends [] implements [] traits [] backing "" doc ""`
+`  method __construct public/public [] "" (int $total [readonly,promoted] = ; int $open [readonly,promoted,explicit-set] = ; int $kept [readonly,promoted] = ; int $set [promoted,explicit-set] = ) = `
+`  property total public/protected [readonly,promoted] "int" () = `
+`  property open public/public [readonly,promoted,explicit-set] "int" () = `
+`  property kept protected/protected [readonly,promoted] "int" () = `
+`  property set public/protected [promoted,explicit-set] "int" () = `
 `function App\helper [] "void" (array $a [byref] = )`
 `function App\load [] "" ()`
 `function App\defaults [] "" ()`

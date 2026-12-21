@@ -360,7 +360,7 @@ func VisibilityOf(k token.Kind) (Visibility, bool) {
 }
 
 func Modifiers(ms ast.Nodes[ast.Modifier]) (Visibility, Visibility, Flags) {
-	vis, set, explicitSet := Public, Public, false
+	vis, set := Public, Public
 	var flags Flags
 	for _, m := range ms.All() {
 		if v, ok := VisibilityOf(m.Token()); ok {
@@ -369,11 +369,11 @@ func Modifiers(ms ast.Nodes[ast.Modifier]) (Visibility, Visibility, Flags) {
 		}
 		switch m.Token() {
 		case token.PublicSet:
-			set, explicitSet = Public, true
+			set, flags = Public, flags|ExplicitSet
 		case token.ProtectedSet:
-			set, explicitSet = Protected, true
+			set, flags = Protected, flags|ExplicitSet
 		case token.PrivateSet:
-			set, explicitSet = Private, true
+			set, flags = Private, flags|ExplicitSet
 		case token.Abstract:
 			flags |= Abstract
 		case token.Final:
@@ -384,7 +384,11 @@ func Modifiers(ms ast.Nodes[ast.Modifier]) (Visibility, Visibility, Flags) {
 			flags |= Static
 		}
 	}
-	if !explicitSet {
+	switch {
+	case flags&ExplicitSet != 0:
+	case flags&Readonly != 0 && vis == Public:
+		set = Protected
+	default:
 		set = vis
 	}
 	return vis, set, flags

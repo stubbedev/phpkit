@@ -8,7 +8,7 @@ class class@anonymoustestdata/scan/anonymous.php:240 [] doc= parent="App\\Base" 
     param $id [promoted] native=int doc-type=- out=- default=- doc=
     param $label [promoted] native=string doc-type=- out=- default=- doc=
   property id private/private [promoted] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
-  property label public/public [readonly,promoted] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property label public/protected [readonly,promoted] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   method copy public/public [] doc= origin=0 native=class@anonymoustestdata/scan/anonymous.php:240 doc-type=- value=- self-out=- throws=
 class class@anonymoustestdata/scan/anonymous.php:527 [] doc= parent="" interfaces=[] traits=[] backing=-
   method id public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=

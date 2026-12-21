@@ -105,6 +105,7 @@ const (
 	Promoted
 	Optional
 	Guarded
+	ExplicitSet
 )
 
 type text struct {

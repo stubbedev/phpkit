@@ -62,3 +62,8 @@ if (!\class_exists(GuardedClass::class)) { final class GuardedClass {} }
 if (!function_exists('App\other_helper')) { function unguarded_helper() {} }
 function tokens() { $names = ['FN_A', 'FN_B']; $id = -1; foreach ($names as $name) { if (!defined($name)) { define($name, $id); $id--; } } }
 function passed() { $names = ['PASSED']; foreach ($names as $name) { rename_it($name); define($name, 1); } }
+
+final class Ledger
+{
+    public function __construct(public readonly int $total, public(set) readonly int $open, protected readonly int $kept, public protected(set) int $set) {}
+}

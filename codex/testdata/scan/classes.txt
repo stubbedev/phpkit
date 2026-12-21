@@ -16,7 +16,7 @@ class App\Collection [final] doc=deprecated,immutable,consistent-constructor par
     param $rows [promoted] native=array doc-type=- out=- default=- doc=
     param $id [promoted,optional] native=int|string doc-type=- out=- default='x' doc=
     param $model [promoted,optional] native=App\Model|null doc-type=- out=- default=null doc=
-  property rows public/public [readonly,promoted] doc= origin=0 native=array doc-type=list<Row> value=- self-out=- throws=
+  property rows public/protected [readonly,promoted] doc= origin=0 native=array doc-type=list<Row> value=- self-out=- throws=
   property id protected/protected [promoted] doc= origin=0 native=int|string doc-type=- value='x' self-out=- throws=
   property model public/private [promoted] doc= origin=0 native=App\Model|null doc-type=- value=null self-out=- throws=
   method map public/public [] doc= origin=0 native=array doc-type=list<T> value=- self-out=static(App\Collection<int>) throws=RuntimeException
