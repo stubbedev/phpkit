@@ -1,5 +1,9 @@
 callables.php:82:18 mixed-iterator foreach over mixed, which is not iterable
 callables.php:83:72 invalid-argument argument $array of array_map expects array, mixed given
+castable.php:12:1 missing-iterable-value-type Strict\Castable\castable has parameter $implicit with no value type in iterable type array
+castable.php:14:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<mixed> given
+castable.php:16:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<T> given
+castable.php:17:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<int|T> given
 mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has parameter $values with no value type in iterable type array
 mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter $untyped with no type
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type

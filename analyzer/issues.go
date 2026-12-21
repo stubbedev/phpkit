@@ -130,6 +130,7 @@ const (
 	GetHookNoRead
 	PossiblyInvalidMethodCall
 	PossiblyInvalidPropertyAccess
+	UncastableArrayValues
 	numCodes
 )
 
@@ -250,6 +251,7 @@ const (
 	codeMismatchingDocblockVarType             = "mismatching-docblock-var-type"
 	codeThrowsVoidViolated                     = "throws-void-violated"
 	codeGetHookNoRead                          = "get-hook-no-read"
+	codeUncastableArrayValues                  = "uncastable-array-values"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -357,6 +359,7 @@ const (
 	psalmMismatchingDocblockVarType             = ""
 	psalmThrowsVoidViolated                     = ""
 	psalmGetHookNoRead                          = ""
+	psalmUncastableArrayValues                  = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -365,6 +368,7 @@ const (
 	msgNonExistentMethod             = "method %s::%s() does not exist"
 	msgNonExistentProperty           = "property %s::$%s does not exist"
 	msgGetHookNoRead                 = "the get hook of non-virtual property %s::$%s does not read its value"
+	msgUncastableArrayValues         = "argument #%d of %s expects an array of values castable to %s, %s given"
 	msgNonExistentClassConstant      = "constant %s::%s does not exist"
 	msgNonExistentConstant           = "constant %s does not exist"
 	msgTooFewArguments               = "%s expects at least %d arguments, %d given"
@@ -609,6 +613,7 @@ var codeTable = [MaxCodes]codeInfo{
 	GetHookNoRead:                          {codeGetHookNoRead, psalmGetHookNoRead, 3, shapeMember, msgGetHookNoRead},
 	PossiblyInvalidMethodCall:              {codePossiblyInvalidMethodCall, psalmPossiblyInvalidMethodCall, 7, shapeNameType, msgPossiblyInvalidMethodCall},
 	PossiblyInvalidPropertyAccess:          {codePossiblyInvalidPropertyAccess, psalmPossiblyInvalidPropertyFetch, 7, shapeNameType, msgPossiblyInvalidPropertyAccess},
+	UncastableArrayValues:                  {codeUncastableArrayValues, psalmUncastableArrayValues, 5, shapeFormatted, msgUncastableArrayValues},
 }
 
 const (

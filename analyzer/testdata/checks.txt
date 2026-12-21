@@ -13,6 +13,21 @@ access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open(
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
+castable.php:28:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:30:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<array<int>|int> given
+castable.php:31:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<object> given
+castable.php:33:15 uncastable-array-values argument #1 of join expects an array of values castable to string, list<stdClass> given
+castable.php:34:5 unused-pure-result calling array_diff on its own has no effect: it is pure and its result is not used
+castable.php:34:24 uncastable-array-values argument #2 of array_diff expects an array of values castable to string, list<stdClass> given
+castable.php:35:5 unused-pure-result calling array_diff_assoc on its own has no effect: it is pure and its result is not used
+castable.php:36:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
+castable.php:36:19 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
+castable.php:37:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
+castable.php:37:18 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<stdClass> given
+castable.php:38:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
+castable.php:39:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
+castable.php:41:10 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
+castable.php:42:10 uncastable-array-values argument #1 of sort expects an array of values castable to string and float, list<stdClass> given
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden

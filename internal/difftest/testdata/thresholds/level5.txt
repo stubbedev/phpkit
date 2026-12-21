@@ -105,6 +105,7 @@ precision throws-void-violated 1.000
 precision get-hook-no-read 1.000
 precision possibly-invalid-method-call 1.000
 precision possibly-invalid-property-access 1.000
+precision uncastable-array-values 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.972

@@ -1,0 +1,292 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	functionArrayDiffUassoc          = "array_diff_uassoc"
+	functionArrayIntersectUassoc     = "array_intersect_uassoc"
+	functionPregGrep                 = "preg_grep"
+	functionPregReplaceCallbackArray = "preg_replace_callback_array"
+	functionSetlocale                = "setlocale"
+	functionProcOpen                 = "proc_open"
+	functionPcntlExec                = "pcntl_exec"
+
+	castNameStringAndFloat = "string and float"
+
+	sortRegular       = 0
+	sortNumeric       = 1
+	sortString        = 2
+	sortLocaleString  = 5
+	sortNatural       = 6
+	sortFlagCase      = 8
+	sortFlagsArgument = 1
+	strtrPairsArgs    = 2
+)
+
+type castTarget uint8
+
+const (
+	castToString castTarget = iota
+	castToFloat
+	castToStringAndFloat
+)
+
+var castTargetNames = [...]string{
+	castToString:         token.TextString,
+	castToFloat:          token.TextFloat,
+	castToStringAndFloat: castNameStringAndFloat,
+}
+
+type castedArgument struct {
+	arg int
+	to  castTarget
+}
+
+type castedArguments func(c Call) []castedArgument
+
+var castedArgumentsOf = map[string]castedArguments{
+	functionImplode:             imploded,
+	functionJoin:                imploded,
+	functionArrayIntersect:      everyArgument,
+	functionArrayIntersectAssoc: everyArgument,
+	functionArrayDiff:           everyArgument,
+	functionArrayDiffAssoc:      everyArgument,
+	functionArrayCombine:        argumentsAt(0),
+	functionNatcasesort:         argumentsAt(0),
+	functionNatsort:             argumentsAt(0),
+	functionArrayCountValues:    argumentsAt(0),
+	functionArrayFillKeys:       argumentsAt(0),
+	functionArrayUnique:         sortedBy(sortString),
+	functionSort:                sortedBy(sortRegular),
+	functionRsort:               sortedBy(sortRegular),
+	functionAsort:               sortedBy(sortRegular),
+	functionArsort:              sortedBy(sortRegular),
+}
+
+var moreCastedArgumentsOf = map[string]castedArguments{
+	functionArrayDiffUassoc:          allButLastArgument,
+	functionArrayIntersectUassoc:     allButLastArgument,
+	functionStrtr:                    strtrPairs,
+	functionSubstrReplace:            argumentsAt(0, 1),
+	functionPregGrep:                 argumentsAt(1),
+	functionPregReplaceCallbackArray: argumentsAt(1),
+	functionSetlocale:                argumentsAt(1),
+	functionProcOpen:                 argumentsAt(0, 4),
+	functionPcntlExec:                argumentsAt(1, 2),
+}
+
+var keyIntersectedCasts = []string{functionArrayIntersectAssoc, functionArrayDiffAssoc}
+
+func imploded(c Call) []castedArgument {
+	return []castedArgument{{len(c.Args) - 1, castToString}}
+}
+
+func everyArgument(c Call) []castedArgument {
+	out := make([]castedArgument, len(c.Args))
+	for i := range out {
+		out[i] = castedArgument{i, castToString}
+	}
+	return out
+}
+
+func allButLastArgument(c Call) []castedArgument {
+	return everyArgument(c)[:len(c.Args)-1]
+}
+
+func strtrPairs(c Call) []castedArgument {
+	if len(c.Args) != strtrPairsArgs {
+		return nil
+	}
+	return argumentsAt(1)(c)
+}
+
+func argumentsAt(at ...int) castedArguments {
+	return func(c Call) []castedArgument {
+		out := make([]castedArgument, 0, len(at))
+		for _, i := range at {
+			if i < len(c.Args) {
+				out = append(out, castedArgument{i, castToString})
+			}
+		}
+		return out
+	}
+}
+
+func sortedBy(defaultFlags int64) castedArguments {
+	return func(c Call) []castedArgument {
+		flags := c.Arena.IntLit(defaultFlags)
+		if len(c.Args) > sortFlagsArgument {
+			flags = c.Args[sortFlagsArgument]
+		}
+		to, ok := sortCast(flags)
+		if !ok {
+			return nil
+		}
+		return []castedArgument{{0, to}}
+	}
+}
+
+func sortCast(flags types.Type) (castTarget, bool) {
+	if flags.Kind() == types.KindIntLit && flags.IntValue() == sortRegular {
+		return 0, false
+	}
+	toString, toFloat := true, true
+	if allIntLits(flags) {
+		toString, toFloat = false, false
+		for flag := range flags.Atoms() {
+			switch v := flag.IntValue(); {
+			case v == sortNumeric:
+				toFloat = true
+			case slices.Contains(stringSorts[:], v&^sortFlagCase):
+				toString = true
+			}
+		}
+	}
+	switch {
+	case toString && toFloat:
+		return castToStringAndFloat, true
+	case toString:
+		return castToString, true
+	case toFloat:
+		return castToFloat, true
+	}
+	return 0, false
+}
+
+var stringSorts = [...]int64{sortString, sortLocaleString, sortNatural}
+
+func allIntLits(t types.Type) bool {
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindIntLit {
+			return false
+		}
+	}
+	return true
+}
+
+type castableChecking struct{}
+
+func (castableChecking) Callees() []Callee {
+	return append(calleesOf(castedArgumentsOf), calleesOf(moreCastedArgumentsOf)...)
+}
+
+func (castableChecking) CheckCall(c Call) {
+	a := c.from
+	if !a.enabled.has(UncastableArrayValues) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack || arg.name != token.TextNone }) {
+		return
+	}
+	of, ok := castedArgumentsOf[c.Callee.Name]
+	if !ok && a.features&FeatureCheckMoreCastableFunctions != 0 {
+		of, ok = moreCastedArgumentsOf[c.Callee.Name]
+	}
+	if !ok || len(c.Args) == 0 {
+		return
+	}
+	keyed := slices.Contains(keyIntersectedCasts, c.Callee.Name) && len(c.Args) > 1
+	for _, cast := range of(c) {
+		arrays, ok := a.arraysToCheck(c.Args[cast.arg])
+		if !ok || keyed && !a.keysIntersectWhole(c.Args, cast.arg) || !a.uncastableValues(arrays, cast.to) {
+			continue
+		}
+		c.Report(UncastableArrayValues, cast.arg, cast.arg+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())
+	}
+}
+
+func (a *Analyzer) arraysToCheck(t types.Type) (types.Type, bool) {
+	if isUnknown(t) {
+		return t, false
+	}
+	if a.strict&StrictNulls == 0 && t.Kind() != types.KindNull {
+		t = a.filter(t, func(atom types.Type) bool { return atom.Kind() != types.KindNull })
+	}
+	t = a.toCheck(t, isArray)
+	if a.strict&StrictMaybes == 0 {
+		if arrays := a.filter(t, isArray); arrays.Kind() != types.KindNever {
+			t = arrays
+		}
+	}
+	return t, a.allOf(t, isArray)
+}
+
+func (a *Analyzer) keysIntersectWhole(args []types.Type, at int) bool {
+	if slices.ContainsFunc(args, func(t types.Type) bool { return !a.allOf(t, isArray) || a.anyOf(t, isShape) }) {
+		return false
+	}
+	keys, _ := a.keyValue(args[at])
+	if at > 0 {
+		first, _ := a.keyValue(args[0])
+		return a.check.Contains(first, keys)
+	}
+	others := make([]types.Type, 0, len(args)-1)
+	for _, t := range args[1:] {
+		k, _ := a.keyValue(t)
+		others = append(others, k)
+	}
+	return a.check.Contains(a.arena.Union(others...), keys)
+}
+
+func isShape(t types.Type) bool { return t.Kind() == types.KindShape }
+
+func (a *Analyzer) uncastableValues(arrays types.Type, to castTarget) bool {
+	_, values := a.keyValue(arrays)
+	if isUnknown(values) {
+		return a.checkedMixed(values)
+	}
+	castable := func(atom types.Type) bool { return a.castable(atom, to) }
+	values = a.toCheck(values, castable)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(values, a.typeBuf)
+	atoms := a.typeBuf[mark:]
+	if slices.ContainsFunc(atoms, a.uncheckedValue) {
+		return false
+	}
+	if a.strict&StrictMaybes == 0 {
+		return !slices.ContainsFunc(atoms, castable)
+	}
+	return slices.ContainsFunc(atoms, func(atom types.Type) bool { return !castable(atom) })
+}
+
+func (a *Analyzer) uncheckedValue(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindMixed:
+		return a.uncheckedMixed(atom)
+	case types.KindTemplate:
+		return a.strict&StrictMixed == 0
+	}
+	return false
+}
+
+func (a *Analyzer) castable(atom types.Type, to castTarget) bool {
+	switch atom.Kind() {
+	case types.KindMixed, types.KindTemplate:
+		return false
+	case types.KindObject:
+		return a.strict&StrictMaybes == 0
+	}
+	switch to {
+	case castToString:
+		return a.stringable(atom)
+	case castToFloat:
+		return a.floatable(atom)
+	}
+	return a.stringable(atom) && a.floatable(atom)
+}
+
+func (a *Analyzer) floatable(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
+		return false
+	case types.KindCallable:
+		return atom.Form() != types.Closure
+	case types.KindNamed:
+		k, ok := a.classNamed(atom.Class())
+		return !ok || k.Extends(classGMP) || k.Extends(token.TextSimpleXMLElement)
+	}
+	return true
+}

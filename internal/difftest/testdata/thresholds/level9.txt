@@ -105,6 +105,7 @@ precision throws-void-violated 1.000
 precision get-hook-no-read 1.000
 precision possibly-invalid-method-call 1.000
 precision possibly-invalid-property-access 1.000
+precision uncastable-array-values 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.972
@@ -118,7 +119,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.884
+recall argument.type 0.910
 recall return.type 0.859
 recall method.nonObject 0.843
 recall staticMethod.nonObject 0.666
@@ -263,4 +264,4 @@ recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
-recall all 0.921
+recall all 0.925
