@@ -2264,7 +2264,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.typeBuf = append(a.typeBuf, a.arena.Null())
 	case nulls > 0 && others == 0:
 		a.report(named(c.null, at, x.name))
-	case nulls > 0:
+	case nulls > 0 && scalar.IsNil():
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
