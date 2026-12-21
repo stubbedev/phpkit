@@ -33,33 +33,33 @@ boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
 callablescalar.php:20:10 invalid-argument argument $s of Checks\CallableScalar\text expects string, callable given
 callablescalar.php:21:11 invalid-argument argument $n of Checks\CallableScalar\count expects int|null, callable given
-castable.php:30:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
-castable.php:32:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<array<int>|int> given
-castable.php:33:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<object> given
-castable.php:35:15 uncastable-array-values argument #1 of join expects an array of values castable to string, list<stdClass> given
+castable.php:30:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:32:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<array<int>|int> given
+castable.php:33:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<object> given
+castable.php:35:10 uncastable-array-values argument #1 of join expects an array of values castable to string, list<stdClass> given
 castable.php:36:5 unused-pure-result calling array_diff on its own has no effect: it is pure and its result is not used
-castable.php:36:24 uncastable-array-values argument #2 of array_diff expects an array of values castable to string, list<stdClass> given
+castable.php:36:5 uncastable-array-values argument #2 of array_diff expects an array of values castable to string, list<stdClass> given
 castable.php:37:5 unused-pure-result calling array_diff_assoc on its own has no effect: it is pure and its result is not used
 castable.php:38:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
 castable.php:38:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
-castable.php:38:19 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
+castable.php:38:5 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
 castable.php:39:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-castable.php:39:18 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<stdClass> given
+castable.php:39:5 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<stdClass> given
 castable.php:40:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 castable.php:41:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-castable.php:43:10 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
-castable.php:44:10 uncastable-array-values argument #1 of sort expects an array of values castable to string and float, list<stdClass> given
-castable.php:48:34 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
-castable.php:49:18 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:43:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
+castable.php:44:5 uncastable-array-values argument #1 of sort expects an array of values castable to string and float, list<stdClass> given
+castable.php:48:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:49:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
 castable.php:50:35 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
-castable.php:50:35 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
+castable.php:50:5 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
 castable.php:51:5 unused-pure-result calling array_intersect on its own has no effect: it is pure and its result is not used
-castable.php:51:29 uncastable-array-values argument #2 of array_intersect expects an array of values castable to string, list<stdClass> given
+castable.php:51:5 uncastable-array-values argument #2 of array_intersect expects an array of values castable to string, list<stdClass> given
 castable.php:52:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
-castable.php:52:31 uncastable-array-values argument #1 of array_fill_keys expects an array of values castable to string, list<stdClass> given
-castable.php:53:30 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
-castable.php:54:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
-castable.php:56:10 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
+castable.php:52:5 uncastable-array-values argument #1 of array_fill_keys expects an array of values castable to string, list<stdClass> given
+castable.php:53:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
+castable.php:54:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
+castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden

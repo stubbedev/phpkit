@@ -3,10 +3,10 @@ arraykeysloop.php:10:19 mixed-array-access offset array-key accessed on mixed
 arraykeysloop.php:17:25 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
 arraykeysloop.php:19:19 mixed-array-access offset array-key accessed on mixed
 castable.php:8:1 missing-iterable-value-type Implicit\Castable\castable has parameter $implicit with no value type in iterable type array
-castable.php:10:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, array given
-castable.php:11:21 uncastable-array-values argument #2 of strtr expects an array of values castable to string, list<stdClass> given
-castable.php:12:23 uncastable-array-values argument #1 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
-castable.php:12:33 uncastable-array-values argument #2 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
+castable.php:10:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array given
+castable.php:11:10 uncastable-array-values argument #2 of strtr expects an array of values castable to string, list<stdClass> given
+castable.php:12:5 uncastable-array-values argument #1 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
+castable.php:12:5 uncastable-array-values argument #2 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
 closureusage.php:8:16 invalid-method-call method foo() called on 1
 compoundoffset.php:7:5 mixed-array-access offset 'total' accessed on mixed
 compoundoffset.php:7:5 invalid-operand + on mixed and int

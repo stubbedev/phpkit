@@ -126,9 +126,9 @@ combinethrows.php:71:30 invalid-argument argument $keys of array_combine expects
 combinethrows.php:72:14 dead-catch ValueError is caught, but the try block never throws it
 combinethrows.php:84:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
 combinethrows.php:84:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass|string> given
-combinethrows.php:84:19 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass|string> given
+combinethrows.php:84:5 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass|string> given
 combinethrows.php:85:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<int|stdClass> given
-combinethrows.php:85:19 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<int|stdClass> given
+combinethrows.php:85:5 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<int|stdClass> given
 comparedproperty.php:15:13 non-existent-property property object::$environments does not exist
 comparedproperty.php:19:20 non-existent-property property object::$concrete does not exist
 comparisons.php:11:9 impossible-condition $count < 0 is always false

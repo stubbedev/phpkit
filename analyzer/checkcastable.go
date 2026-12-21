@@ -255,7 +255,7 @@ func (castableChecking) CheckCall(c Call) {
 		if !ok || keyed && !a.keysIntersectWhole(c.Args, cast.arg) || !a.uncastableValues(arrays, cast.to) {
 			continue
 		}
-		c.Report(UncastableArrayValues, cast.arg, cast.position+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())
+		c.Report(UncastableArrayValues, WholeCall, cast.position+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())
 	}
 }
 

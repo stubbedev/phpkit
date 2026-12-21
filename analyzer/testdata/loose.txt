@@ -1,5 +1,5 @@
 callablescalar.php:21:11 invalid-argument argument $n of Loose\CallableScalar\count expects int|null, callable given
-castable.php:13:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:13:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
 classconstantunions.php:16:10 invalid-class-constant-fetch constant C fetched on int
 classconstantunions.php:19:10 invalid-class-constant-fetch constant C fetched on int|object
 classconstantunions.php:20:10 invalid-class-constant-fetch constant C fetched on App\Loose\ClassConstants\Plain|int
