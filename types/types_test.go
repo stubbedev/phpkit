@@ -25,6 +25,7 @@ const (
 	hierarchyFile   = "hierarchy.txt"
 	interfacesFile  = "interfaces.txt"
 	enumCasesFile   = "cases.txt"
+	sealedFile      = "sealed.txt"
 	intersectCases  = "intersect.txt"
 	subtractCases   = "subtract.txt"
 	subtractedMixed = "subtractedmixed.txt"
@@ -191,11 +192,12 @@ type hierarchy struct {
 	parents    map[string][]string
 	interfaces map[string]bool
 	cases      map[string][]string
+	permitted  map[string][]string
 }
 
 func loadHierarchy(tb testing.TB) hierarchy {
 	tb.Helper()
-	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}}
+	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}}
 	for _, c := range casefile.Fixed(tb, hierarchyFile, 2) {
 		key := strings.ToLower(c[0])
 		h.parents[key] = append(h.parents[key], c[1])
@@ -206,6 +208,10 @@ func loadHierarchy(tb testing.TB) hierarchy {
 	for _, c := range casefile.Fixed(tb, enumCasesFile, 2) {
 		key := strings.ToLower(c[0])
 		h.cases[key] = append(h.cases[key], c[1])
+	}
+	for _, c := range casefile.Fixed(tb, sealedFile, 2) {
+		key := strings.ToLower(c[0])
+		h.permitted[key] = append(h.permitted[key], c[1])
 	}
 	return h
 }
@@ -261,6 +267,18 @@ func (h hierarchy) Cases(dst *types.Arena, enum string) (types.Type, bool) {
 		cases[i] = dst.EnumCase(enum, name)
 	}
 	return dst.Union(cases...), true
+}
+
+func (h hierarchy) Permitted(dst *types.Arena, sealed string) (types.Type, bool) {
+	names, ok := h.permitted[strings.ToLower(sealed)]
+	if !ok {
+		return types.Type{}, false
+	}
+	permitted := make([]types.Type, len(names))
+	for i, name := range names {
+		permitted[i] = dst.Named(name, types.Exact)
+	}
+	return dst.Union(permitted...), true
 }
 
 func (h hierarchy) convert(tb testing.TB, a *types.Arena, src string) types.Type {

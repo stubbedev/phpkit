@@ -10,6 +10,7 @@ const pendingBits = 64
 
 type Cases interface {
 	Cases(dst *Arena, enum string) (Type, bool)
+	Permitted(dst *Arena, sealed string) (Type, bool)
 }
 
 func (c *Checker) Subtract(dst *Arena, from, remove Type, cases Cases) Type {
@@ -46,7 +47,7 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 		parts := c.iterableParts(dst, x)
 		return c.subtractParts(dst, x, parts[:], remove, cases)
 	}
-	if all, ok := enumCases(dst, x, remove, cases); ok {
+	if all, ok := membersOf(dst, x, remove, cases); ok {
 		return c.subtract(dst, all, remove, nil)
 	}
 	return c.minusAll(dst, dst.Import(x), remove)
@@ -96,17 +97,35 @@ func pendingBit(at int) uint64 {
 	return 1 << at
 }
 
-func enumCases(dst *Arena, x, remove Type, cases Cases) (Type, bool) {
-	if x.Kind() != KindNamed || x.Len() > 0 {
+func membersOf(dst *Arena, x, remove Type, cases Cases) (Type, bool) {
+	if cases == nil || x.Kind() != KindNamed || x.Len() > 0 {
 		return Type{}, false
 	}
 	for at := range remove.NumAtoms() {
-		r := remove.Atom(at)
-		if r.Kind() == KindEnumCase && strings.EqualFold(r.Class(), x.Class()) {
-			return cases.Cases(dst, x.Class())
+		switch r := remove.Atom(at); r.Kind() {
+		case KindEnumCase:
+			if strings.EqualFold(r.Class(), x.Class()) {
+				return cases.Cases(dst, x.Class())
+			}
+		case KindNamed:
+			if x.Late() != Exact || r.Late() != Exact {
+				continue
+			}
+			if all, ok := cases.Permitted(dst, x.Class()); ok && names(all, r.Class()) {
+				return all, true
+			}
 		}
 	}
 	return Type{}, false
+}
+
+func names(classes Type, class string) bool {
+	for at := range classes.NumAtoms() {
+		if strings.EqualFold(classes.Atom(at).Class(), class) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Checker) minus(dst *Arena, from, r Type) Type {

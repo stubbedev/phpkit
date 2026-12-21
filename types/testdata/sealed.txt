@@ -1,0 +1,4 @@
+# A sealed class, then one of its permitted subtypes.
+Figure Circle
+Figure Square
+Figure Blob

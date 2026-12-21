@@ -27,7 +27,7 @@ type Analyzer struct {
 	check      *types.Checker
 	own        *types.Arena
 	arena      *types.Arena
-	cases      enumCases
+	cases      closedClasses
 	severities [MaxCodes]Severity
 	enabled    codeSet
 	strict     Strictness
@@ -150,7 +150,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	own := types.NewArena()
 	own.NormalizeAgainst(cb)
 	a := &Analyzer{
-		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
+		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},

@@ -1,2 +1,6 @@
 # A class, then a class it extends or implements.
 Child Base
+Circle Figure
+Square Figure
+Blob Figure
+UnitCircle Circle

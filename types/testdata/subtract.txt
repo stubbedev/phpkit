@@ -45,3 +45,7 @@ non-positive-float 0.0 negative-float
 float positive-float float
 "__benevolent<int|string>" "'a'" "__benevolent<int|string>"
 "__benevolent<int|string>" 0 "__benevolent<int<min, -1>|int<1, max>|string>"
+Figure Circle Blob|Square
+Figure Circle|Blob Square
+Figure Circle|Blob|Square never
+Figure UnitCircle Figure

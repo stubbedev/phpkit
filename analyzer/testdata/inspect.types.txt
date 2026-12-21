@@ -6281,6 +6281,32 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 57:5 scope $small: int<1, 5>, $texts: ''|'0'|'a', $filled: non-empty-string, $text: string, $a: int<1, 5>, $b: 0, $c: int, $d: float<1.0, 5.0>, $e: 0.0, $f: bool
 scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has parameter $list with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+26:16 enforced Figure $figure
+28:9 $figure => Inspect\Sealed\Figure
+28:9 $figure instanceof UnitCircle => bool
+29:9 scope $figure: Inspect\Sealed\UnitCircle
+28:40 scope $figure: Inspect\Sealed\UnitCircle
+28:5 scope $figure: Inspect\Sealed\Figure
+31:14 $figure => Inspect\Sealed\Figure
+31:5 $whole = $figure => Inspect\Sealed\Figure
+31:5 scope $figure: Inspect\Sealed\Figure
+32:9 $figure => Inspect\Sealed\Figure
+32:9 $figure instanceof Circle => bool
+33:9 scope $figure: Inspect\Sealed\Circle, $whole: Inspect\Sealed\Figure
+32:36 scope $figure: Inspect\Sealed\Circle, $whole: Inspect\Sealed\Figure
+32:5 scope $figure: Inspect\Sealed\Figure, $whole: Inspect\Sealed\Figure
+35:12 $figure => Inspect\Sealed\Blob|Inspect\Sealed\Square
+35:5 $two = $figure => Inspect\Sealed\Blob|Inspect\Sealed\Square
+35:5 scope $figure: Inspect\Sealed\Blob|Inspect\Sealed\Square, $whole: Inspect\Sealed\Figure
+36:9 $figure => Inspect\Sealed\Blob|Inspect\Sealed\Square
+36:9 $figure instanceof Square => bool
+37:9 scope $figure: Inspect\Sealed\Square, $whole: Inspect\Sealed\Figure, $two: Inspect\Sealed\Blob|Inspect\Sealed\Square
+36:36 scope $figure: Inspect\Sealed\Square, $whole: Inspect\Sealed\Figure, $two: Inspect\Sealed\Blob|Inspect\Sealed\Square
+36:5 scope $figure: Inspect\Sealed\Blob|Inspect\Sealed\Square, $whole: Inspect\Sealed\Figure, $two: Inspect\Sealed\Blob|Inspect\Sealed\Square
+39:13 $figure => Inspect\Sealed\Blob
+39:5 $last = $figure => Inspect\Sealed\Blob
+39:5 scope $figure: Inspect\Sealed\Blob, $whole: Inspect\Sealed\Figure, $two: Inspect\Sealed\Blob|Inspect\Sealed\Square
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 true => true
 14:9 scope $this: $this(Setters\Fast)
 22:16 false => false
