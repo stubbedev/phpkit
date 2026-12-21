@@ -25,6 +25,12 @@ const (
 	metadataCallables = "pureUnlessCallableIsImpureParameters"
 	metadataPassed    = "pureUnlessParameterPassedParameters"
 	errMetadata       = "%s: entry %q is not an array of effects"
+	sideEffectsFile   = "src/Reflection/SideEffects.php"
+	sideEffectsClass  = `PHPStan\Reflection\SideEffects`
+	readsGlobalName   = "READS_GLOBAL"
+	nondeterministic  = "NONDETERMINISTIC"
+	subEffectSep      = "."
+	errSideEffects    = "%s: no constant %s"
 	deltaNew          = "new"
 	deltaOld          = "old"
 	alternativeMarker = "'"
@@ -67,6 +73,7 @@ type mapEntry struct {
 
 type purity struct {
 	effectFree     bool
+	readsStateOnly bool
 	unlessCallable []string
 	unlessPassed   []string
 }
@@ -156,9 +163,14 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 	if !ok {
 		return nil, phpstan.Missing(functionMetadata)
 	}
+	unobserved, err := readUnobservedEffects(files)
+	if err != nil {
+		return nil, err
+	}
 	purities := map[string]purity{}
 	var bad error
-	err := parser.Inspect(string(src), target, func(tree *ast.File) {
+	err = parser.Inspect(string(src), target, func(tree *ast.File) {
+		m := metadataReader{src: string(src), names: names.Resolve(tree, string(src)), constants: unobserved.constants, unobserved: unobserved.effects}
 		for s := range tree.Program().TopLevel() {
 			ret, ok := ast.As[ast.Return](s)
 			if !ok {
@@ -170,13 +182,13 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 				return
 			}
 			for _, item := range entries.Items().All() {
-				key, ok := literalText(item.Key(), string(src))
+				key, ok := literalText(item.Key(), m.src)
 				spec, isArray := ast.As[ast.Array](item.Value())
 				if !ok || !isArray {
-					bad = fmt.Errorf(errMetadata, functionMetadata, item.Key().Span().Text(string(src)))
+					bad = fmt.Errorf(errMetadata, functionMetadata, item.Key().Span().Text(m.src))
 					return
 				}
-				if p := purityOf(spec, string(src)); p.effectFree {
+				if p := m.purityOf(spec); p.effectFree || p.readsStateOnly {
 					purities[strings.ToLower(key)] = p
 				}
 			}
@@ -188,10 +200,56 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 	return purities, bad
 }
 
-func purityOf(spec ast.Array, src string) purity {
+type unobservedEffects struct {
+	constants map[string]string
+	effects   [2]string
+}
+
+func readUnobservedEffects(files genfile.Files) (unobservedEffects, error) {
+	src, ok := files[sideEffectsFile]
+	if !ok {
+		return unobservedEffects{}, phpstan.Missing(sideEffectsFile)
+	}
+	constants := map[string]string{}
+	err := parser.Inspect(string(src), target, func(tree *ast.File) {
+		ast.Walk(tree.Program(), func(n ast.Node) bool {
+			c, ok := ast.As[ast.ClassConst](n)
+			if !ok {
+				return true
+			}
+			for _, item := range c.Items().All() {
+				if value, ok := literalText(item.Value(), string(src)); ok {
+					constants[item.Name().Span().Text(string(src))] = value
+				}
+			}
+			return false
+		})
+	})
+	if err != nil {
+		return unobservedEffects{}, parser.FileError(sideEffectsFile, err)
+	}
+	out := unobservedEffects{constants: constants}
+	for i, name := range [...]string{readsGlobalName, nondeterministic} {
+		effect, ok := constants[name]
+		if !ok {
+			return unobservedEffects{}, fmt.Errorf(errSideEffects, sideEffectsFile, name)
+		}
+		out.effects[i] = effect
+	}
+	return out, nil
+}
+
+type metadataReader struct {
+	src        string
+	names      *names.Table
+	constants  map[string]string
+	unobserved [2]string
+}
+
+func (m metadataReader) purityOf(spec ast.Array) purity {
 	var p purity
 	for _, item := range spec.Items().All() {
-		name, ok := literalText(item.Key(), src)
+		name, ok := literalText(item.Key(), m.src)
 		values, isArray := ast.As[ast.Array](item.Value())
 		if !ok || !isArray {
 			return purity{}
@@ -199,15 +257,41 @@ func purityOf(spec ast.Array, src string) purity {
 		switch name {
 		case metadataEffects:
 			p.effectFree = values.Items().Len() == 0
+			p.readsStateOnly = !p.effectFree && m.onlyUnobserved(values)
 		case metadataCallables:
-			p.unlessCallable = flaggedParams(values, src)
+			p.unlessCallable = flaggedParams(values, m.src)
 		case metadataPassed:
-			p.unlessPassed = flaggedParams(values, src)
+			p.unlessPassed = flaggedParams(values, m.src)
 		default:
 			return purity{}
 		}
 	}
 	return p
+}
+
+func (m metadataReader) onlyUnobserved(effects ast.Array) bool {
+	for _, item := range effects.Items().All() {
+		effect, ok := m.effect(item.Value())
+		if !ok || !slices.ContainsFunc(m.unobserved[:], func(base string) bool {
+			return effect == base || strings.HasPrefix(effect, base+subEffectSep)
+		}) {
+			return false
+		}
+	}
+	return true
+}
+
+func (m metadataReader) effect(e ast.Expr) (string, bool) {
+	fetch, ok := ast.As[ast.ClassConstFetch](e)
+	if !ok {
+		return literalText(e, m.src)
+	}
+	class := fetch.Class().Span()
+	if !strings.EqualFold(m.names.Class(class.Text(m.src), class.Start), sideEffectsClass) {
+		return token.TextNone, false
+	}
+	effect, ok := m.constants[fetch.Name().Span().Text(m.src)]
+	return effect, ok
 }
 
 func flaggedParams(values ast.Array, src string) []string {

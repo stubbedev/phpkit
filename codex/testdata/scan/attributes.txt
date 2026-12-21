@@ -18,7 +18,7 @@ trait Scan\Attributes\Stocks [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 enum Scan\Attributes\Stock [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
-class class@anonymoustestdata/scan/attributes.php:753 [] doc= parent="" interfaces=[] traits=[] backing=-
+class class@anonymoustestdata/scan/attributes.php:828 [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 class Scan\Attributes\LocksTest [final] doc= parent="" interfaces=[] traits=[] backing=-
   constant LIMIT public/public [] doc= origin=0 native=- doc-type=- value=2 self-out=- throws=
@@ -44,4 +44,6 @@ function Scan\Attributes\mustUse public/public [] doc=no-discard origin=0 native
   attribute NoDiscard array{}
 function Scan\Attributes\old public/public [] doc=deprecated origin=0 native=void doc-type=- value=- self-out=- throws=
   attribute Deprecated array{}
+function Scan\Attributes\clock public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  attribute JetBrains\PhpStorm\Pure array{true}
 function Scan\Attributes\anonymous public/public [] doc= origin=0 native=object doc-type=- value=- self-out=- throws=

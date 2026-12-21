@@ -43,7 +43,7 @@ const (
 )
 
 func keepPHPStan(rel string) bool {
-	return rel == genfile.LicenseFile || rel == phpstanLock || rel == functionMetadata || strings.HasPrefix(rel, functionMapPrefix) || strings.HasPrefix(rel, phpstanStubsDir)
+	return rel == genfile.LicenseFile || rel == phpstanLock || rel == functionMetadata || rel == sideEffectsFile || strings.HasPrefix(rel, functionMapPrefix) || strings.HasPrefix(rel, phpstanStubsDir)
 }
 
 func keepStorm(rel string) bool {

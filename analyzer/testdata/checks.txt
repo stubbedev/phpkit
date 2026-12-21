@@ -132,6 +132,9 @@ power.php:27:10 invalid-operand ** on int and stdClass
 power.php:28:10 invalid-operand ** on int|stdClass and 2
 power.php:29:10 invalid-operand ** on callable and stdClass
 power.php:30:5 invalid-operand ** on array<int>|int and 2
+readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
+readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
+readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
 throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used

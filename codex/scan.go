@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/intern"
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
@@ -790,8 +791,17 @@ func (s *scanner) attributeFlags(groups ast.Nodes[ast.AttributeGroup]) DocFlags 
 	var flags DocFlags
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
-			flags |= attributeFlagOf[token.ToLowerASCII(s.attributeName(attr))]
+			name := s.attributeName(attr)
+			flags |= attributeFlagOf[token.ToLowerASCII(name)]
+			if s.path == builtins.Path && strings.EqualFold(name, token.TextJetBrainsPure) && s.mayReadGlobalScope(attr.Args()) {
+				flags |= ReadsStateOnly
+			}
 		}
 	}
 	return flags
+}
+
+func (s *scanner) mayReadGlobalScope(args ast.ArgList) bool {
+	list := args.Args()
+	return list.Len() > 0 && strings.EqualFold(list.At(0).Value().Span().Text(s.src), token.TextTrue)
 }

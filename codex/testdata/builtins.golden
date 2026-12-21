@@ -33,7 +33,7 @@ function explode public/public [] doc=pure origin=0 native=array doc-type=list<s
   param $separator [] native=string doc-type=non-empty-string out=- default=- doc=
   param $string [] native=string doc-type=- out=- default=- doc=
   param $limit [optional] native=int doc-type=- out=- default=PHP_INT_MAX doc=
-function mb_strlen public/public [] doc= origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
+function mb_strlen public/public [] doc=reads-state-only origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
   param $string [] native=string doc-type=- out=- default=- doc=
   param $encoding [optional] native=string|null doc-type=- out=- default=null doc=
 function preg_match public/public [] doc= origin=0 native=int|false doc-type=0|1|false value=- self-out=- throws=

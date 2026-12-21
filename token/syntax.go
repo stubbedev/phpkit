@@ -291,6 +291,7 @@ const (
 	TextGenerator         = "Generator"
 	TextStringable        = "Stringable"
 	TextNoDiscard         = "NoDiscard"
+	TextJetBrainsPure     = `JetBrains\PhpStorm\Pure`
 	TextDeprecatedClass   = "Deprecated"
 	TextArrayAccess       = "ArrayAccess"
 	TextCountable         = "Countable"

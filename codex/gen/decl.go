@@ -28,6 +28,8 @@ const (
 	asterisk     = string(rune(token.CharAsterisk))
 	docClose     = space + token.TextBlockCommentEnd + token.TextNewline
 	fileStart    = token.TextOpenTag + token.TextNewline
+	readsState   = token.TextAttribute + token.TextNamespaceSeparator + token.TextJetBrainsPure + token.TextLeftParen + token.TextTrue + closeParen +
+		string(rune(token.CharRightBracket))
 )
 
 type role uint8
@@ -62,9 +64,12 @@ type callable struct {
 	tail         string
 	nativeReturn bool
 	documented   bool
+	readsState   bool
 	tags         []tag
 	base         codex.Member
 }
+
+func (c *callable) overlaid() bool { return len(c.tags) > 0 || c.readsState }
 
 type member struct {
 	kind symbols.MemberKind
@@ -167,6 +172,9 @@ func (p *printer) member(prefix string, m *member) {
 
 func (p *printer) callable(prefix string, c *callable) {
 	p.docs(prefix, c.tags, c.params)
+	if c.readsState {
+		p.b.WriteString(prefix + readsState + token.TextNewline)
+	}
 	p.b.WriteString(prefix + c.head + token.TextLeftParen)
 	for i, param := range c.params {
 		if i > 0 {

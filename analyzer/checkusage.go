@@ -70,7 +70,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	m := d.member
-	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
+	if m.Doc()&codex.ReadsStateOnly == 0 && !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {

@@ -27,6 +27,7 @@ const (
 	AllMethodsImpure
 	MutationFree
 	Commented
+	ReadsStateOnly
 )
 
 type ParamDocFlags uint16

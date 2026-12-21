@@ -49,7 +49,7 @@ var (
 	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
 	docFlagNames = [...]string{
 		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
-		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree,
+		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree, token.TextNone, docReadsStateOnly,
 	}
 	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed}
 )
@@ -76,6 +76,7 @@ const (
 	docAllMethodsPure        = "all-methods-pure"
 	docAllMethodsImpure      = "all-methods-impure"
 	docMutationFree          = "mutation-free"
+	docReadsStateOnly        = "reads-state-only"
 
 	paramImmediatelyInvoked         = "immediately-invoked"
 	paramLaterInvoked               = "later-invoked"
@@ -86,7 +87,7 @@ const (
 func setNames(set uint16, words []string) string {
 	var out []string
 	for i, w := range words {
-		if set&(1<<i) != 0 {
+		if w != token.TextNone && set&(1<<i) != 0 {
 			out = append(out, w)
 		}
 	}

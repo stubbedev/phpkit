@@ -58,6 +58,8 @@ func useful(tags []tag) bool {
 	return slices.ContainsFunc(tags, func(t tag) bool { return !t.dropped && t.role != roleHead })
 }
 
+func (c *callable) useful() bool { return c.readsState || useful(c.tags) }
+
 func live(tags []tag) bool {
 	return slices.ContainsFunc(tags, func(t tag) bool { return !t.dropped })
 }
@@ -65,14 +67,14 @@ func live(tags []tag) bool {
 func prune(decls []*decl, stats *overlayStats) []*decl {
 	return slices.DeleteFunc(decls, func(d *decl) bool {
 		if d.fn != nil {
-			if !useful(d.fn.tags) {
+			if !d.fn.useful() {
 				return true
 			}
 			stats.functions++
 			return false
 		}
 		c := d.class
-		c.methods = slices.DeleteFunc(c.methods, func(m callable) bool { return !useful(m.tags) })
+		c.methods = slices.DeleteFunc(c.methods, func(m callable) bool { return !m.useful() })
 		c.members = slices.DeleteFunc(c.members, func(m member) bool { return !live(m.tags) })
 		stats.methods += len(c.methods)
 		stats.properties += len(c.members)
@@ -144,7 +146,7 @@ func (o *overlays) function(key string, stub *callable) {
 		return
 	}
 	c := o.callable(m, key, stub, token.TextNone)
-	if len(c.tags) == 0 {
+	if !c.overlaid() {
 		return
 	}
 	name := m.Name()
@@ -210,7 +212,7 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 	}
 	key := methodKey(strings.ToLower(cl.Name()), name)
 	c := o.callable(m, key, stub, cl.Name())
-	if len(c.tags) == 0 {
+	if !c.overlaid() {
 		return
 	}
 	if cl.Kind() == symbols.Interface {
@@ -248,6 +250,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	entry := o.src.fm[key]
 	o.used[key] = true
 	c.tags = append(c.tags, purityTags(entry.purity, c.params)...)
+	c.readsState = entry.purity.readsStateOnly
 	if entry.kind == overloadedEntry {
 		return c
 	}

@@ -13,6 +13,12 @@ function old(): void
 {
 }
 
+#[\JetBrains\PhpStorm\Pure(true)]
+function clock(): int
+{
+    return 1;
+}
+
 final class Locks
 {
     #[\NoDiscard('the lock is released when the result is dropped')]
