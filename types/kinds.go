@@ -198,4 +198,5 @@ const (
 	flagOversized
 	flagInstance
 	flagUnorderedKeys
+	flagOwnTemplates
 )

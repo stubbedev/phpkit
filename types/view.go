@@ -114,6 +114,8 @@ func (t Type) Late() Late { return Late(t.n().aux) }
 
 func (t Type) Instance() bool { return t.Kind() == KindNamed && t.has(flagInstance) }
 
+func (t Type) OwnTemplates() bool { return t.Kind() == KindNamed && t.has(flagOwnTemplates) }
+
 func (t Type) Resource() ResourceState { return ResourceState(t.n().aux) }
 
 func (t Type) callable(bit callableBits) bool {

@@ -135,7 +135,7 @@ corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block n
 corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
-corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns $this(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
+corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns static(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
 createelement.php:9:14 dead-catch DOMException is caught, but the try block never throws it
 createelement.php:19:14 dead-catch DOMException is caught, but the try block never throws it
 datethrows.php:9:14 dead-catch Exception is caught, but the try block never throws it
@@ -558,7 +558,7 @@ spread.php:37:57 invalid-argument argument $counts of App\Spread\Target::many ex
 staticgeneric.php:16:9 invalid-return-statement StaticGeneric\Box::self returns $this(StaticGeneric\Box<T>), declared static(StaticGeneric\Box<T>)
 staticgeneric.php:22:16 unsafe-new-static new static() in StaticGeneric\Box is unsafe: a subclass can change the constructor
 staticgeneric.php:28:16 unsafe-new-static new static() in StaticGeneric\Box is unsafe: a subclass can change the constructor
-staticgeneric.php:64:9 invalid-return-statement StaticGeneric\Crate::viaBare returns $this(StaticGeneric\Crate<T>), declared static(StaticGeneric\Crate<T>)
+staticgeneric.php:64:9 invalid-return-statement StaticGeneric\Crate::viaBare returns static(StaticGeneric\Crate<T>), declared static(StaticGeneric\Crate<T>)
 staticgeneric.php:70:18 unsafe-new-static new static() in StaticGeneric\Crate is unsafe: a subclass can change the constructor
 staticgeneric.php:72:9 possibly-invalid-return-statement StaticGeneric\Crate::viaVar returns $this(StaticGeneric\Crate<T>)|static(StaticGeneric\Crate<T>), declared static(StaticGeneric\Crate<T>)
 staticgeneric.php:78:9 possibly-invalid-return-statement StaticGeneric\Crate::maybe returns $this(StaticGeneric\Crate<T>)|null, declared static(StaticGeneric\Crate<T>)|null
@@ -574,6 +574,12 @@ staticnullable.php:13:12 possibly-null-property-access property $count read on c
 staticnullable.php:18:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
 staticnullable.php:24:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
 staticnullable.php:24:5 invalid-return-statement App\StaticNullable\resolved returns int, declared string
+staticthis.php:27:9 invalid-return-statement Issues\StaticThis\Open::viaCopy returns static(Issues\StaticThis\Open), declared $this(Issues\StaticThis\Open)
+staticthis.php:33:9 invalid-return-statement Issues\StaticThis\Open::viaNative returns static(Issues\StaticThis\Open), declared $this(Issues\StaticThis\Open)
+staticthis.php:60:9 invalid-return-statement Issues\StaticThis\Closed::viaCopy returns Issues\StaticThis\Closed, declared $this(Issues\StaticThis\Closed)
+staticthis.php:73:9 invalid-return-statement Issues\StaticThis\Pairs::widened returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<array-key, mixed>)
+staticthis.php:79:9 invalid-return-statement Issues\StaticThis\Pairs::spelled returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<TKey, TValue>)
+staticthis.php:85:9 invalid-return-statement Issues\StaticThis\Pairs::made returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<array-key, mixed>)
 staticunionpurity.php:58:5 unused-pure-result calling pure on its own has no effect: it is pure and its result is not used
 templatekeyarguments.php:24:5 missing-iterable-value-type App\TemplateKeyArguments\Bag::run has parameter $plain with no value type in iterable type array
 templatekeyarguments.php:26:21 possibly-invalid-argument argument $key of App\TemplateKeyArguments\Bag::take expects TKey, array-key given

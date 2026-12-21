@@ -232,6 +232,10 @@ func (a *Arena) Named(class string, late Late, args ...Type) Type {
 	return a.named(class, late, 0, args)
 }
 
+func (a *Arena) StaticOwnTemplates(class string, templates ...Type) Type {
+	return a.named(class, Static, flagOwnTemplates, templates)
+}
+
 func (a *Arena) Instance(class string, args ...Type) Type {
 	return a.named(class, Exact, flagInstance, args)
 }

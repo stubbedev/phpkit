@@ -1150,6 +1150,9 @@ func ownPart(receiver types.Type, k codex.Class) types.Type {
 
 func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Type {
 	late := c.receiver.Late()
+	if atom.Len() == 0 && atom.Late() == types.Static && late == types.This {
+		return a.staticOfThis(c.receiver)
+	}
 	if atom.Len() == 0 || c.receiver.Kind() != types.KindNamed {
 		return c.receiver
 	}
@@ -1160,6 +1163,19 @@ func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Typ
 		late = atom.Late()
 	}
 	return a.boundArguments(atom, c.receiver.Class(), late, binds, c)
+}
+
+func (a *Analyzer) staticOfThis(this types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = slices.AppendSeq(a.typeBuf, this.Elems())
+	if k, ok := a.classNamed(this.Class()); ok && a.finalClass(k) {
+		return a.arena.Named(this.Class(), types.Exact, a.typeBuf[mark:]...)
+	}
+	if this.Len() == 0 {
+		return a.arena.Named(this.Class(), types.Static)
+	}
+	return a.arena.StaticOwnTemplates(this.Class(), a.typeBuf[mark:]...)
 }
 
 type signatureKey struct {
@@ -1409,7 +1425,11 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 			}
 			return classTarget{receiver: a.arena.Named(r.Name, r.Late), late: r.Late}, false
 		}
-		return classTarget{receiver: a.arena.Named(k.Name(), r.Late), class: k, late: r.Late}, true
+		receiver := a.arena.Named(k.Name(), r.Late)
+		if r.Late == types.Static {
+			receiver = a.ownType(k, types.Static)
+		}
+		return classTarget{receiver: receiver, class: k, late: r.Late}, true
 	}
 	if codex.ClassKeyword(ref, a.src.Text) {
 		return classTarget{}, false
@@ -2388,6 +2408,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	forwarding := target.late == types.Exact && a.withinHierarchyOf(k)
 	if forwarding && codex.ClassKeyword(c.Class(), a.src.Text) {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
+		if own, ok := a.classNamed(a.src.In.Self); ok {
+			receiver = a.ownType(own, types.Static)
+		}
 	}
 	this, onThis := s.get(token.TextThis)
 	onThis = onThis && forwarding

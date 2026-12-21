@@ -5217,6 +5217,21 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 61:5 $seen = $any => 1|2|3|4|5
 61:5 scope $documented: 2, $typed: 3, $any: 1|2|3|4|5, $seen: 3
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:15 new \LogicException() => LogicException
+11:9 throw new \LogicException() => never
+11:9 scope 
+16:17 static::make() => static(Inspect\StaticTemplates\Box<T>)
+16:17 enforced static::make()
+16:9 $made = static::make() => static(Inspect\StaticTemplates\Box<T>)
+16:9 scope 
+17:17 self::make() => static(Inspect\StaticTemplates\Box<T>)
+17:17 enforced self::make()
+17:9 $made = self::make() => static(Inspect\StaticTemplates\Box<T>)
+17:9 scope $made: static(Inspect\StaticTemplates\Box<T>)
+18:17 static::class => class-string<static(Inspect\StaticTemplates\Box<T>)>
+18:9 $name = static::class => class-string<static(Inspect\StaticTemplates\Box<T>)>
+18:9 scope $made: static(Inspect\StaticTemplates\Box<T>)
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:16 enforced int $number
 10:56 enforced float $ratio
 10:70 enforced bool $flag

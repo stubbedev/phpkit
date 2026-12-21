@@ -121,7 +121,7 @@ recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.412
-recall return.type 0.703
+recall return.type 0.705
 recall method.nonObject 0.781
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.958

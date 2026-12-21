@@ -559,6 +559,9 @@ func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 	for t := range k.Decl().Templates() {
 		a.typeBuf = append(a.typeBuf, a.arena.Template(t.Name(), k.Name(), a.arena.Import(t.Bound())))
 	}
+	if late == types.Static && len(a.typeBuf) > mark {
+		return a.arena.StaticOwnTemplates(k.Name(), a.typeBuf[mark:]...)
+	}
 	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
 }
 
