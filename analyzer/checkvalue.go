@@ -194,7 +194,7 @@ func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
 func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit, types.KindBool, types.KindTrue, types.KindFalse,
-		types.KindEnumCase, types.KindResource, types.KindCallable:
+		types.KindEnumCase, types.KindResource, types.KindCallable, types.KindObject:
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
@@ -212,6 +212,8 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 
 func (a *Analyzer) maybeOffsetAccessible(atom types.Type) bool {
 	switch atom.Kind() {
+	case types.KindObject:
+		return true
 	case types.KindCallable:
 		return atom.Form() != types.Closure
 	case types.KindNamed:

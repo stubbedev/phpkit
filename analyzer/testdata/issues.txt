@@ -434,6 +434,9 @@ objectaliaswrites.php:49:13 redundant-condition $this->child->flag is always tru
 objectaliaswrites.php:104:13 impossible-condition $this->done is always false
 objectaliaswrites.php:116:13 redundant-condition $second->done is always true
 objectaliaswrites.php:126:13 impossible-condition $this->items === [] is always false
+objectoffsets.php:7:5 invalid-array-access offset 0 accessed on object
+objectoffsets.php:12:12 invalid-array-access offset 'key' accessed on object
+objectoffsets.php:18:12 invalid-array-access offset 1 accessed on array<int, int>|object
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $quoted with no value type in iterable type array
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $bare with no value type in iterable type array
 offsetkeys.php:5:36 undefined-array-index offset '' does not exist on array<non-empty-string, int>
