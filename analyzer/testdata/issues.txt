@@ -156,6 +156,7 @@ dynamicthrows.php:32:14 dead-catch LogicException is caught, but the try block n
 dynamicthrows.php:39:9 unused-pure-result calling App\DynamicThrows\Quiet on its own has no effect: it is pure and its result is not used
 dynamicthrows.php:40:14 dead-catch RuntimeException is caught, but the try block never throws it
 enumvalueoffsets.php:13:41 undefined-array-index offset 'x' does not exist on array{y: int}
+enumvalueoffsets.php:13:62 undefined-array-index offset 'x' does not exist on array{y: int}
 enumvalueoffsets.php:15:49 undefined-array-index offset 'x' does not exist on array{y: int}
 escapingclosures.php:27:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 escapingclosures.php:58:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -290,6 +291,7 @@ nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
 nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
 nonlitloops.php:29:128 undefined-array-index offset null does not exist on array{a: int}
 nonlitloops.php:31:68 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitloops.php:31:106 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitloops.php:37:69 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitloops.php:39:75 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitloops.php:45:113 undefined-array-index offset 'x' does not exist on array{a: int}
@@ -305,9 +307,11 @@ nonlitoffsets.php:4:76 undefined-array-index offset 3 does not exist on array{a:
 nonlitoffsets.php:6:50 undefined-array-index offset 'x' does not exist on list<int>
 nonlitoffsets.php:6:72 undefined-array-index offset -1 does not exist on list<int>
 nonlitoffsets.php:18:45 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:18:59 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:22:52 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
 nonlitoffsets.php:24:72 undefined-array-index offset 1 does not exist on array<string, int>
 nonlitoffsets.php:30:92 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:30:122 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:32:68 undefined-array-index offset 'a' does not exist on array{}
 nonlitoffsets.php:34:56 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:37:65 undefined-array-index offset 'x' does not exist on array{a: int}
@@ -543,6 +547,7 @@ throwsvoid.php:10:27 throws-void-violated App\ThrowsVoid\viaTag throws App\Throw
 throwsvoid.php:10:27 throws-void-violated App\ThrowsVoid\viaTag throws App\ThrowsVoid\Other, but its @throws tag is void
 throwsvoid.php:14:39 throws-void-violated App\ThrowsVoid\partlyCaught throws App\ThrowsVoid\Other, but its @throws tag is void
 throwsvoid.php:19:41 throws-void-violated App\ThrowsVoid\division throws DivisionByZeroError, but its @throws tag is void
+throwsvoid.php:19:57 throws-void-violated App\ThrowsVoid\division throws DivisionByZeroError, but its @throws tag is void
 throwsvoid.php:21:49 match-not-exhaustive match on $x does not handle int<min, 0>|int<2, max>
 throwsvoid.php:21:42 throws-void-violated App\ThrowsVoid\unmatched throws UnhandledMatchError, but its @throws tag is void
 throwsvoid.php:25:68 throws-void-violated App\ThrowsVoid\Inherits::run throws App\ThrowsVoid\Other, but its @throws tag is void

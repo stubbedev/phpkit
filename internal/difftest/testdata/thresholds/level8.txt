@@ -104,7 +104,7 @@ precision mismatching-docblock-var-type 1.000
 precision throws-void-violated 1.000
 precision all 1.000
 recall variable.undefined 0.600
-recall class.notFound 0.969
+recall class.notFound 0.972
 recall interface.notFound 0.000
 recall trait.notFound 0.000
 recall function.notFound 0.000
@@ -259,4 +259,4 @@ recall typeAlias.circular 0.000
 recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
 recall throws.void 0.000
-recall all 0.938
+recall all 0.939

@@ -234,16 +234,11 @@ const repeatWindow = 4
 func (a *Analyzer) repeated(i Issue) bool {
 	for j := len(a.issues) - 1; j >= max(0, len(a.issues)-repeatWindow); j-- {
 		p := a.issues[j]
-		if p.Code == i.Code && p.subject == i.subject && p.name == i.name && p.position == i.position && p.types == i.types && p.counts == i.counts && a.sameLine(p.Span, i.Span) {
+		if p.Code == i.Code && p.subject == i.subject && p.name == i.name && p.position == i.position && p.types == i.types && p.counts == i.counts && p.Span == i.Span {
 			return true
 		}
 	}
 	return false
-}
-
-func (a *Analyzer) sameLine(x, y ast.Span) bool {
-	from, to := min(x.Start, y.Start), max(x.Start, y.Start)
-	return strings.IndexByte(a.src.Text[from:to], token.CharNewline) < 0
 }
 
 func (a *Analyzer) silence(cs codeSet) codeSet {

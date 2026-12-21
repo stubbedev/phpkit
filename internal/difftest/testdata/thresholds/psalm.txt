@@ -115,7 +115,7 @@ recall NullPropertyFetch 0.000
 recall PossiblyNullPropertyFetch 0.000
 recall InvalidPropertyFetch 0.000
 recall PossiblyInvalidPropertyFetch 0.000
-recall MixedPropertyFetch 0.918
+recall MixedPropertyFetch 0.925
 recall MixedPropertyAssignment 0.973
 recall InvalidDocblock 0.000
 recall MissingDocblockType 0.000
@@ -194,4 +194,4 @@ recall MixedFunctionCall 0.545
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.323
+recall all 0.324
