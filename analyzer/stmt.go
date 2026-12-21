@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
@@ -72,7 +74,7 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 		return
 	}
 	fits := a.check.Intersect(a.arena, native, annotated).Kind() != types.KindNever
-	if as.Value().Kind() == ast.KindNew {
+	if as.Value().Kind() == ast.KindNew || native.Kind() == types.KindEnumCase {
 		fits = a.check.Contains(native, annotated)
 	}
 	if !fits {
@@ -103,6 +105,8 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 		case types.KindTrue, types.KindFalse, types.KindNull:
 			return value, true
 		}
+	case ast.KindClassConstFetch:
+		return a.nativeOfClassConstant(ast.Narrow[ast.ClassConstFetch](e))
 	case ast.KindArray:
 		if ast.Narrow[ast.Array](e).Items().Len() == 0 {
 			return a.explicitMixedArray(), true
@@ -118,6 +122,30 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 		}
 	}
 	return types.Type{}, false
+}
+
+func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, bool) {
+	r, named := codex.ClassOf(c.Class(), a.src)
+	name, identified := memberName(c.Name(), a.src.Text)
+	if !named || !identified || r.Late != types.Exact {
+		return types.Type{}, false
+	}
+	k, ok := a.classNamed(r.Name)
+	if !ok {
+		return types.Type{}, false
+	}
+	if strings.EqualFold(name, token.TextClass) {
+		return a.arena.ClassStringLit(k.Name()), true
+	}
+	if _, isCase := k.Case(name); isCase {
+		return a.arena.EnumCase(k.Name(), name), true
+	}
+	look, found := k.Constant(name)
+	if !found {
+		return types.Type{}, false
+	}
+	value := a.expand(look.Member().Value())
+	return value, !value.IsNil() && !a.anyOf(value, isArray)
 }
 
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {

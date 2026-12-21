@@ -660,12 +660,23 @@ vartagnameless.php:8:5 mismatching-docblock-var-type @var of $label is string, w
 vartagnative.php:16:5 mismatching-docblock-var-type @var of $a is string, which the assigned 1 does not allow
 vartagnative.php:24:5 mismatching-docblock-var-type @var of $e is int, which the assigned 'x' does not allow
 vartagnative.php:28:5 mismatching-docblock-var-type @var of $g is int, which the assigned null does not allow
+vartagnative.php:34:5 mismatching-docblock-var-type @var of $j is int, which the assigned 'holder' does not allow
 vartagnative.php:38:5 mismatching-docblock-var-type @var of $l is VarTagNative\Animal, which the assigned VarTagNative\Dog does not allow
 vartagnative.php:40:5 mismatching-docblock-var-type @var of $m is int, which the assigned VarTagNative\Dog does not allow
 vartagnative.php:44:5 mismatching-docblock-var-type @var of $o is string, which the assigned array<mixed> does not allow
 vartagnative.php:46:5 mismatching-docblock-var-type @var of $p is 2, which the assigned 1 does not allow
 vartagnative.php:48:5 mismatching-docblock-var-type @var of $q is float, which the assigned 1 does not allow
 vartagnative.php:50:5 mismatching-docblock-var-type @var of $r is int, which the assigned 1.5 does not allow
+vartagnativeconstants.php:22:9 mismatching-docblock-var-type @var of $fromSelf is string, which the assigned 1 does not allow
+vartagnativeconstants.php:34:9 mismatching-docblock-var-type @var of $fromParent is string, which the assigned 1 does not allow
+vartagnativeconstants.php:42:5 mismatching-docblock-var-type @var of $count is string, which the assigned 1 does not allow
+vartagnativeconstants.php:46:5 mismatching-docblock-var-type @var of $documented is string, which the assigned 1 does not allow
+vartagnativeconstants.php:48:5 mismatching-docblock-var-type @var of $range is int<2, 3>, which the assigned 1 does not allow
+vartagnativeconstants.php:50:5 mismatching-docblock-var-type @var of $typed is string, which the assigned 1 does not allow
+vartagnativeconstants.php:52:5 mismatching-docblock-var-type @var of $alias is string, which the assigned 1 does not allow
+vartagnativeconstants.php:54:5 mismatching-docblock-var-type @var of $case is string, which the assigned VarTagNativeConstants\Suit::Hearts does not allow
+vartagnativeconstants.php:56:5 mismatching-docblock-var-type @var of $suit is VarTagNativeConstants\Suit, which the assigned VarTagNativeConstants\Suit::Hearts does not allow
+vartagnativeconstants.php:60:5 mismatching-docblock-var-type @var of $wrongName is int, which the assigned VarTagNativeConstants\Limits::class does not allow
 vartagnativekinds.php:16:5 mismatching-docblock-var-type @var of $b is class-string, which the assigned 'nope' does not allow
 vartagnativekinds.php:22:5 mismatching-docblock-var-type @var of $e is numeric-string, which the assigned 'abc' does not allow
 vartagnativekinds.php:24:5 mismatching-docblock-var-type @var of $f is non-empty-string, which the assigned '' does not allow
