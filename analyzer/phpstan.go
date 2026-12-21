@@ -47,6 +47,10 @@ const (
 	idIdenticalAlwaysFalse        = "identical.alwaysFalse"
 	idNotIdenticalAlwaysTrue      = "notIdentical.alwaysTrue"
 	idNotIdenticalAlwaysFalse     = "notIdentical.alwaysFalse"
+	idEqualAlwaysTrue             = "equal.alwaysTrue"
+	idEqualAlwaysFalse            = "equal.alwaysFalse"
+	idNotEqualAlwaysTrue          = "notEqual.alwaysTrue"
+	idNotEqualAlwaysFalse         = "notEqual.alwaysFalse"
 	idInstanceofAlwaysTrue        = "instanceof.alwaysTrue"
 	idInstanceofAlwaysFalse       = "instanceof.alwaysFalse"
 	idFunctionAlreadyNarrowed     = "function.alreadyNarrowedType"
@@ -226,6 +230,10 @@ var phpstanIdentifiers = []identifier{
 	{idIdenticalAlwaysFalse, []Code{ImpossibleCondition}},
 	{idNotIdenticalAlwaysTrue, []Code{RedundantCondition}},
 	{idNotIdenticalAlwaysFalse, []Code{ImpossibleCondition}},
+	{idEqualAlwaysTrue, []Code{RedundantCondition}},
+	{idEqualAlwaysFalse, []Code{ImpossibleCondition}},
+	{idNotEqualAlwaysTrue, []Code{RedundantCondition}},
+	{idNotEqualAlwaysFalse, []Code{ImpossibleCondition}},
 	{idInstanceofAlwaysTrue, []Code{RedundantCondition}},
 	{idInstanceofAlwaysFalse, []Code{ImpossibleCondition}},
 	{idFunctionAlreadyNarrowed, []Code{RedundantCondition}},

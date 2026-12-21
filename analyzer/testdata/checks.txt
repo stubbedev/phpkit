@@ -109,6 +109,18 @@ instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
+looseequal.php:7:9 redundant-condition 1 == '1' is always true
+looseequal.php:10:9 impossible-condition 'abc' == 0 is always false
+looseequal.php:13:9 redundant-condition null == false is always true
+looseequal.php:16:9 redundant-condition '1e1' == '10' is always true
+looseequal.php:19:9 impossible-condition true != 'x' is always false
+looseequal.php:22:9 impossible-condition 'abc' == null is always false
+looseequal.php:29:9 impossible-condition NAN == NAN is always false
+looseequal.php:32:9 redundant-condition $f != NAN is always true
+looseequal.php:39:9 impossible-condition $i == 'abc' is always false
+looseequal.php:42:9 impossible-condition $s == [] is always false
+looseequal.php:45:9 impossible-condition $f == [1] is always false
+looseequal.php:60:9 impossible-condition $i == 'abc' is always false
 numberobjects.php:26:10 invalid-operand ** on GMP and string
 numberobjects.php:27:10 invalid-operand * on GMP and float
 numberobjects.php:28:10 invalid-operand * on BcMath\Number and float

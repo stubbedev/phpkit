@@ -152,6 +152,10 @@ recall identical.alwaysTrue 0.000
 recall identical.alwaysFalse 0.857
 recall notIdentical.alwaysTrue 0.800
 recall notIdentical.alwaysFalse 0.000
+recall equal.alwaysTrue 0.000
+recall equal.alwaysFalse 0.000
+recall notEqual.alwaysTrue 0.000
+recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.888
 recall function.alreadyNarrowedType 0.722

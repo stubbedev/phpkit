@@ -27,8 +27,8 @@ var logicOps = map[token.Kind]logicOp{
 var binaryOps = [token.NumKinds]func(left, right Value) Value{
 	token.IsIdentical:      relation(identical, true),
 	token.IsNotIdentical:   relation(identical, false),
-	token.IsEqual:          relation(looseEqual, true),
-	token.IsNotEqual:       relation(looseEqual, false),
+	token.IsEqual:          relation(LooselyEqual, true),
+	token.IsNotEqual:       relation(LooselyEqual, false),
 	token.LessThan:         ordered(func(order int) bool { return order < 0 }),
 	token.GreaterThan:      ordered(func(order int) bool { return order > 0 }),
 	token.IsSmallerOrEqual: ordered(func(order int) bool { return order <= 0 }),

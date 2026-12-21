@@ -2,9 +2,11 @@ package analyzer
 
 import (
 	"iter"
+	"math"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -216,6 +218,12 @@ func (a *Analyzer) binaryTruth(b ast.Binary, mark int) types.Truth {
 	case token.IsNotIdentical:
 		truth = negate(a.identity(b, mark))
 		a.condition(b.Expr(), truth)
+	case token.IsEqual:
+		truth = a.looseEquality(b, mark)
+		a.condition(b.Expr(), truth)
+	case token.IsNotEqual:
+		truth = negate(a.looseEquality(b, mark))
+		a.condition(b.Expr(), truth)
 	case token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual:
 		truth = a.comparison(b, mark)
 		a.condition(b.Expr(), truth)
@@ -314,6 +322,55 @@ func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
+	l, lok := a.evaluatedType(b.Left(), mark)
+	r, rok := a.evaluatedType(b.Right(), mark)
+	if !lok || !rok || stored(b.Left()) || stored(b.Right()) || !a.known(l) || !a.known(r) {
+		return types.MaybeTruthy
+	}
+	if a.allOf(l, isNaN) || a.allOf(r, isNaN) {
+		return types.AlwaysFalsy
+	}
+	if a.cb.Version() < token.PHP80 || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
+		return types.MaybeTruthy
+	}
+	if lv, ok := scalarValue(l); ok {
+		if rv, ok := scalarValue(r); ok {
+			if equal, known := consteval.LooselyEqual(lv, rv); known {
+				return ordered(equal, !equal)
+			}
+		}
+	}
+	if a.neverLooselyEqual(l, r) || a.neverLooselyEqual(r, l) {
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
+
+func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
+	return a.allOf(t, isInt) && a.allOf(other, nonNumericText) || a.allOf(t, numberOrString) && a.allOf(other, isArray)
+}
+
+func isNaN(t types.Type) bool { return t.Kind() == types.KindFloatLit && math.IsNaN(t.FloatValue()) }
+
+func numberOrString(t types.Type) bool { return isNumber(t) || isString(t) }
+
+func scalarValue(t types.Type) (consteval.Value, bool) {
+	switch t.Kind() {
+	case types.KindNull:
+		return consteval.Value{}, true
+	case types.KindTrue, types.KindFalse:
+		return consteval.BoolValue(t.Kind() == types.KindTrue), true
+	case types.KindIntLit:
+		return consteval.IntValue(t.IntValue()), true
+	case types.KindFloatLit:
+		return consteval.FloatValue(t.FloatValue()), true
+	case types.KindStringLit:
+		return consteval.StringValue(t.Literal()), true
+	}
+	return consteval.Value{}, false
 }
 
 func shares(t, value types.Type) bool {

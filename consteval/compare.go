@@ -43,7 +43,7 @@ func identicalArrays(left, right Value) (bool, bool) {
 	return true, true
 }
 
-func looseEqual(left, right Value) (bool, bool) {
+func LooselyEqual(left, right Value) (bool, bool) {
 	if !left.determinate() || !right.determinate() {
 		return false, false
 	}
@@ -87,7 +87,7 @@ func looseArraysEqual(left, right Value) (bool, bool) {
 		if !found {
 			return false, true
 		}
-		if same, known := looseEqual(item.Value, other); !known || !same {
+		if same, known := LooselyEqual(item.Value, other); !known || !same {
 			return same, known
 		}
 	}
