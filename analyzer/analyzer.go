@@ -102,6 +102,7 @@ type function struct {
 	subject      subject
 	member       codex.Member
 	throws       codex.Member
+	voidThrows   bool
 	class        codex.Class
 	trait        codex.Class
 	inClass      bool
@@ -293,7 +294,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		s := a.fresh()
 		a.bindParams(a.memberParams(fn), fd.Params(), s)
 		effects := a.functionEffects(fn, fd.Body())
-		a.body(function{subject: subject{name: fn.Name()}, member: fn, throws: fn, returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, effects: effects}, fd.Body(), s)
+		a.body(function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, effects: effects}, fd.Body(), s)
 		a.release(s)
 		a.declare(functionCallable(fn.Name()), effects)
 		return
@@ -503,8 +504,9 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 		return function{}, nil, false
 	}
 	_, _, flags := symbols.Modifiers(m.Modifiers())
+	throws := a.inheritedThrows(look)
 	f := function{
-		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: a.inheritedThrows(look), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
+		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
 		returns: look.Type(a.arena), pure: look.Member().Doc()&codex.Pure != 0,
 	}
 	s := a.fresh()

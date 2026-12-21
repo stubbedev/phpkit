@@ -38,7 +38,7 @@ const (
 	PureUnlessParameterPassed
 )
 
-type BodyFlags uint8
+type BodyFlags uint16
 
 const (
 	ReadsArguments BodyFlags = 1 << iota
@@ -49,6 +49,8 @@ const (
 	ThrowingGetHook
 	ThrowingSetHook
 	LetsThisOut
+	VoidThrowsGetHook
+	VoidThrowsSetHook
 )
 
 type Origin uint8

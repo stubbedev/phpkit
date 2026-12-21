@@ -538,7 +538,7 @@ func (a *Analyzer) tooWideThrows(points []throwPoint) {
 }
 
 func (a *Analyzer) voidThrows(points []throwPoint) {
-	if a.inClosure() || a.fn.throws == (codex.Member{}) || !a.reports(throwsVoidCodes) || !declaresVoidThrows(a.fn.throws) {
+	if a.inClosure() || !a.fn.voidThrows || !a.reports(throwsVoidCodes) {
 		return
 	}
 	for _, p := range points {

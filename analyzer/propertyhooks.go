@@ -46,10 +46,14 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		if body.IsNil() {
 			continue
 		}
-		f := function{subject: subject{class: k.Name(), name: p.name}, class: k, trait: trait, inClass: true, returns: typ}
+		set := strings.EqualFold(h.Name().Span().Text(a.src.Text), token.TextHookSet)
+		voidHook := codex.VoidThrowsGetHook
+		if set {
+			voidHook = codex.VoidThrowsSetHook
+		}
+		f := function{subject: subject{class: k.Name(), name: p.name}, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ}
 		s := a.fresh()
 		s.set(token.TextThis, this)
-		set := strings.EqualFold(h.Name().Span().Text(a.src.Text), token.TextHookSet)
 		if set {
 			f.returns = a.arena.Void()
 			s.set(a.hookParam(h, typ))
@@ -89,4 +93,5 @@ func (a *Analyzer) inFunction(f function, run func()) {
 	throws := a.openThrows()
 	defer a.closeThrows(throws)
 	run()
+	a.voidThrows(a.flow.points[throws.from:])
 }

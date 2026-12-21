@@ -560,6 +560,9 @@ throwsvoid.php:21:49 match-not-exhaustive match on $x does not handle int<min, 0
 throwsvoid.php:21:42 throws-void-violated App\ThrowsVoid\unmatched throws UnhandledMatchError, but its @throws tag is void
 throwsvoid.php:25:68 throws-void-violated App\ThrowsVoid\Inherits::run throws App\ThrowsVoid\Other, but its @throws tag is void
 throwsvoid.php:27:66 throws-void-violated App\ThrowsVoid\Ctor::__construct throws App\ThrowsVoid\Failure, but its @throws tag is void
+throwsvoid.php:37:51 throws-void-violated App\ThrowsVoid\Hooked::read throws App\ThrowsVoid\Failure, but its @throws tag is void
+throwsvoid.php:38:71 throws-void-violated App\ThrowsVoid\Hooked::written throws App\ThrowsVoid\Other, but its @throws tag is void
+throwsvoid.php:39:53 throws-void-violated App\ThrowsVoid\Hooked::called throws App\ThrowsVoid\Failure, but its @throws tag is void
 throwunknown.php:7:15 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:7:11 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:14:14 non-existent-class class App\ThrowUnknown\MissingFirst does not exist

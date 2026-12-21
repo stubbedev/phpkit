@@ -641,7 +641,7 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 		if !ok {
 			continue
 		}
-		throws := s.throwsSomething(doc)
+		throws, void := s.throwsSomething(doc), s.throwsVoid(doc)
 		switch name := h.Name().Span().Text(s.src); {
 		case strings.EqualFold(name, token.TextHookGet):
 			if docFlags(doc)&Impure != 0 {
@@ -650,8 +650,16 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 			if throws {
 				flags |= ThrowingGetHook
 			}
-		case strings.EqualFold(name, token.TextHookSet) && throws:
-			flags |= ThrowingSetHook
+			if void {
+				flags |= VoidThrowsGetHook
+			}
+		case strings.EqualFold(name, token.TextHookSet):
+			if throws {
+				flags |= ThrowingSetHook
+			}
+			if void {
+				flags |= VoidThrowsSetHook
+			}
 		}
 	}
 	return flags
@@ -664,6 +672,21 @@ func (s *scanner) throwsSomething(doc *phpdoc.Doc) bool {
 		}
 	}
 	return false
+}
+
+func (s *scanner) throwsVoid(doc *phpdoc.Doc) bool {
+	declared := false
+	for t := range doc.TagsOf(phpdoc.TagThrows) {
+		id := s.docType(t.Type)
+		if id == 0 {
+			continue
+		}
+		if s.arena.Type(id).Kind() != types.KindVoid {
+			return false
+		}
+		declared = true
+	}
+	return declared
 }
 
 func (s *scanner) classConst(c ast.ClassConst) {

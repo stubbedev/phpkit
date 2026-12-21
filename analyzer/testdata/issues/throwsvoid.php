@@ -32,3 +32,19 @@ function constructs(): void { new Ctor(); }
  * @throws Failure
  */
 function voidAndMore(): void { throw new Failure(); }
+final class Hooked
+{
+    public int $read { /** @throws void */ get => throw new Failure(); }
+    public int $written { /** @throws void */ set { if ($value < 0) { throw new Other(); } $this->written = $value; } }
+    public int $called { /** @throws void */ get => self::fails(); }
+    public int $listed {
+        /**
+         * @throws void
+         * @throws Failure
+         */
+        get => throw new Failure();
+    }
+    public int $untagged { get => throw new Failure(); }
+    /** @throws Failure */
+    private static function fails(): int { throw new Failure(); }
+}
