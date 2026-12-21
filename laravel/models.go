@@ -1,6 +1,7 @@
 package laravel
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -134,6 +135,12 @@ type UnreadCast struct {
 	Expr      ast.NodeID
 }
 
+type CastTable struct {
+	Casts   map[string]string
+	Unread  []UnreadCast
+	Partial bool
+}
+
 type Model struct {
 	Table              string
 	PrimaryKey         string
@@ -147,9 +154,8 @@ type Model struct {
 	Guarded            []string
 	Casts              map[string]string
 	UnreadCasts        []UnreadCast
-	MethodCasts        map[string]string
-	UnreadMethodCasts  []UnreadCast
-	PartialMethodCasts bool
+	MethodCasts        CastTable
+	FirstReturnedCasts CastTable
 	Relations          []Relation
 	Read               ModelFields
 	Unread             ModelFields
@@ -240,7 +246,8 @@ func (r modelReader) field(m *Model, field ModelField, x ast.Expr) {
 		known = isText || v.Kind() == consteval.Null
 		*m.dateColumn(field) = strings.Clone(text)
 	case FieldCasts:
-		m.Casts, m.UnreadCasts, known = r.castMap(x, v)
+		table := r.castMap(x, v)
+		m.Casts, m.UnreadCasts, known = table.Casts, table.Unread, !table.Partial
 	}
 	if known {
 		m.Read, m.Unread = m.Read.with(field), m.Unread.without(field)
@@ -279,19 +286,55 @@ func (r *modelReader) method(m *Model, method ast.Method) bool {
 }
 
 func (r modelReader) casts(m *Model, method ast.Method) bool {
-	var returned ast.Return
+	var first ast.Return
 	ast.Walk(method.Body().Node(), func(n ast.Node) bool {
-		if ret, ok := ast.As[ast.Return](n); ok && returned.IsNil() {
-			returned = ret
+		if ret, ok := ast.As[ast.Return](n); ok && first.IsNil() {
+			first = ret
 		}
-		return returned.IsNil()
+		return first.IsNil()
 	})
-	if returned.IsNil() || returned.Value().IsNil() || returned.Value().Kind() != ast.KindArray {
+	var own []ast.Expr
+	ast.Walk(method.Body().Node(), func(n ast.Node) bool {
+		if ret, ok := ast.As[ast.Return](n); ok && !ret.Value().IsNil() {
+			own = append(own, ret.Value())
+		}
+		return !nestedFunction(n)
+	})
+	if len(own) == 0 {
 		return false
 	}
-	casts, unread, complete := r.castMap(returned.Value(), r.in.Eval(returned.Value()))
-	m.MethodCasts, m.UnreadMethodCasts, m.PartialMethodCasts = casts, unread, !complete
+	if !first.Value().IsNil() && first.Value().Kind() == ast.KindArray {
+		m.FirstReturnedCasts = r.castMap(first.Value(), r.in.Eval(first.Value()))
+	}
+	m.MethodCasts = CastTable{Casts: map[string]string{}, Partial: len(own) > 1}
+	for _, x := range own {
+		table := r.castMap(x, r.in.Eval(x))
+		m.MethodCasts.overlay(table)
+	}
 	return true
+}
+
+func nestedFunction(n ast.Node) bool {
+	if _, ok := symbols.ClassDeclOf(n); ok {
+		return true
+	}
+	switch n.Kind() {
+	case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+		return true
+	}
+	return false
+}
+
+func (t *CastTable) overlay(other CastTable) {
+	for attribute, cast := range other.Casts {
+		t.Unread = slices.DeleteFunc(t.Unread, func(u UnreadCast) bool { return u.Attribute == attribute })
+		t.Casts[attribute] = cast
+	}
+	for _, u := range other.Unread {
+		delete(t.Casts, u.Attribute)
+		t.Unread = append(slices.DeleteFunc(t.Unread, func(known UnreadCast) bool { return known.Attribute == u.Attribute }), u)
+	}
+	t.Partial = t.Partial || other.Partial
 }
 
 func (r modelReader) relation(method string, x ast.Expr) (Relation, bool) {
@@ -334,9 +377,9 @@ func texts(v consteval.Value) []string {
 	return out
 }
 
-func (r modelReader) castMap(x ast.Expr, v consteval.Value) (map[string]string, []UnreadCast, bool) {
+func (r modelReader) castMap(x ast.Expr, v consteval.Value) CastTable {
 	if v.Kind() != consteval.Array {
-		return nil, nil, false
+		return CastTable{Partial: true}
 	}
 	casts := make(map[string]string, v.Items().Len())
 	var unread []UnreadCast
@@ -351,7 +394,7 @@ func (r modelReader) castMap(x ast.Expr, v consteval.Value) (map[string]string, 
 		}
 		unread = append(unread, UnreadCast{Attribute: strings.Clone(key), Expr: r.itemExpr(x, key)})
 	}
-	return casts, unread, v.Complete()
+	return CastTable{Casts: casts, Unread: unread, Partial: !v.Complete()}
 }
 
 func (r modelReader) itemExpr(x ast.Expr, key string) ast.NodeID {

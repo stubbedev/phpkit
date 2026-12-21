@@ -178,11 +178,11 @@ func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery
 	if r.options&ParseModelCastsMethod == 0 {
 		return declaredCast(look.Type(r.arena), name)
 	}
-	model := r.app.models[strings.ToLower(look.Declaring().Name())]
-	if model.PartialMethodCasts {
+	casts := r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts
+	if casts.Partial {
 		return token.TextNone, discovery.Missing
 	}
-	return castIn(model.MethodCasts, model.UnreadMethodCasts, name)
+	return castIn(casts.Casts, casts.Unread, name)
 }
 
 func declaredCast(casts types.Type, name string) (string, discovery.Presence) {

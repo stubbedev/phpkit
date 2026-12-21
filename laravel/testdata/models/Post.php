@@ -122,3 +122,17 @@ class SpreadCasts extends Model
 {
     protected $casts = ['options' => 'array', ...['options' => AsCollection::using(Option::class)]];
 }
+
+class BranchedCasts extends Model
+{
+    protected function casts(): array
+    {
+        $fallback = function () {
+            return ['price' => 'float'];
+        };
+        if (rand(0, 1)) {
+            return ['price' => 'integer', 'total' => 'integer'];
+        }
+        return ['total' => 'float', 'paid' => 'boolean'];
+    }
+}

@@ -24,8 +24,9 @@ const (
 	castField     = "cast"
 	methodCast    = "method-cast"
 	unreadCast    = "unread-cast"
-	unreadMethod  = "unread-method-cast"
-	partialMethod = "partial-method-casts"
+	firstReturned = "first-returned-cast"
+	unreadSuffix  = "-unread"
+	partialSuffix = "-partial"
 	fieldRead     = "field"
 	fieldUnread   = "unread"
 	relationField = "relation"
@@ -50,15 +51,8 @@ func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]s
 	for _, cast := range m.UnreadCasts {
 		rows = append(rows, []string{class, unreadCast, cast.Attribute, castExpr(f, cast)})
 	}
-	for _, attr := range slices.Sorted(maps.Keys(m.MethodCasts)) {
-		rows = append(rows, []string{class, methodCast, attr, m.MethodCasts[attr]})
-	}
-	for _, cast := range m.UnreadMethodCasts {
-		rows = append(rows, []string{class, unreadMethod, cast.Attribute, castExpr(f, cast)})
-	}
-	if m.PartialMethodCasts {
-		rows = append(rows, []string{class, partialMethod})
-	}
+	rows = append(rows, castTableRows(f, class, methodCast, m.MethodCasts)...)
+	rows = append(rows, castTableRows(f, class, firstReturned, m.FirstReturnedCasts)...)
 	for _, field := range []laravel.ModelField{
 		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,
 		laravel.FieldCasts, laravel.FieldCreatedAt, laravel.FieldUpdatedAt, laravel.FieldDeletedAt,
@@ -72,6 +66,20 @@ func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]s
 	}
 	for _, r := range m.Relations {
 		rows = append(rows, []string{class, relationField, r.Method, r.Kind.String(), r.Related})
+	}
+	return rows
+}
+
+func castTableRows(f *phpfile.File, class, label string, t laravel.CastTable) [][]string {
+	var rows [][]string
+	for _, attr := range slices.Sorted(maps.Keys(t.Casts)) {
+		rows = append(rows, []string{class, label, attr, t.Casts[attr]})
+	}
+	for _, cast := range t.Unread {
+		rows = append(rows, []string{class, label + unreadSuffix, cast.Attribute, castExpr(f, cast)})
+	}
+	if t.Partial {
+		rows = append(rows, []string{class, label + partialSuffix})
 	}
 	return rows
 }
