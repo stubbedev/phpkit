@@ -276,7 +276,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			callable = a.literalCallable(atom.Literal())
 		}
 		switch {
-		case accepted || literal && callable == trinaryYes && a.callableNameFits(declared, atom) || !literal && callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
+		case accepted || literal && callable == trinaryYes && a.callableNameFits(declared, atom) || !literal && callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom) || a.callableItemsFit(declared, atom):
 			fits++
 		case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
 			opaque++
@@ -655,6 +655,38 @@ func (a *Analyzer) widenParamFloats(t types.Type) types.Type {
 		}
 		return a.arena.MapSignature(atom, a.widenFloats, a.widenParamFloats), true
 	})
+}
+
+func (a *Analyzer) callableItemsFit(declared, given types.Type) bool {
+	if given.Kind() != types.KindShape {
+		return false
+	}
+	return a.anyOf(declared, func(d types.Type) bool {
+		if !isArray(d) && d.Kind() != types.KindIterable {
+			return false
+		}
+		spec := given.Spec()
+		named := false
+		for i, item := range spec.Items {
+			want := itemWanted(d, item.Key())
+			if a.anyOf(want, func(w types.Type) bool { return callableKind(w) || isArray(w) }) && a.accepts(want, item.Value()) == acceptsAll {
+				spec.Items[i], named = a.arena.ShapeItem(item.Key(), want, item.Optional()), true
+			}
+		}
+		return named && a.checkAccepts(d, a.arena.Shape(spec))
+	})
+}
+
+func itemWanted(declared, key types.Type) types.Type {
+	if declared.Kind() != types.KindShape {
+		return declared.Value()
+	}
+	for item := range declared.Elems() {
+		if types.Equal(item.Key(), key) {
+			return item.Value()
+		}
+	}
+	return types.Type{}
 }
 
 func (a *Analyzer) callableName(t types.Type) bool {
