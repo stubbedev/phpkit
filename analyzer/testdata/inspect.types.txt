@@ -120,6 +120,29 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 16:5 $e = array_rand([]) => int|string
 16:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>, $c: int, $d: 'a'|'b'|non-empty-list<'a'|'b'>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:35 enforced string $text
+9:69 enforced float $number
+11:21 $filled => non-empty-string
+11:20 ~$filled => non-empty-string
+11:5 $stillFilled = ~$filled => non-empty-string
+11:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float
+12:16 $text => string
+12:15 ~$text => string
+12:5 $string = ~$text => string
+12:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float, $stillFilled: non-empty-string
+13:17 5 => 5
+13:16 ~5 => -6
+13:5 $literal = ~5 => -6
+13:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float, $stillFilled: non-empty-string, $string: string
+14:14 $either => int<1, 8>|string
+14:13 ~$either => int<-9, -2>|string
+14:5 $both = ~$either => int<-9, -2>|string
+14:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float, $stillFilled: non-empty-string, $string: string, $literal: -6
+15:15 $number => float
+15:14 ~$number => int
+15:5 $whole = ~$number => int
+15:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float, $stillFilled: non-empty-string, $string: string, $literal: -6, $both: int<-9, -2>|string
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:18 enforced string $plain
 10:13 '3' => '3'
 10:19 '1' => '1'

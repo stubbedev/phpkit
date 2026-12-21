@@ -1454,19 +1454,27 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	case token.Plus:
 		return a.arithmetic(token.Plus, operand, ar.IntLit(0))
 	case token.Tilde:
-		if operand.Kind() == types.KindIntLit {
-			return ar.IntLit(^operand.IntValue())
+		if isUnknown(operand) {
+			return ar.Int()
 		}
-		if a.allOf(operand, isString) {
-			return ar.String(0)
-		}
-		return ar.Int()
+		return ar.Map(operand, a.bitwiseNot)
 	case token.Increment, token.Decrement:
 		if next := a.stepped(u.Op(), operand); !next.IsNil() {
 			return next
 		}
 	}
 	return operand
+}
+
+func (a *Analyzer) bitwiseNot(atom types.Type) (types.Type, bool) {
+	if flags, ok := types.StringFlagsOf(atom); ok {
+		return a.arena.String(flags & types.NonEmpty), true
+	}
+	if !isInt(atom) {
+		return a.arena.Int(), true
+	}
+	r := atom.Range()
+	return a.arena.IntRange(types.Range{Min: ^r.Max, Max: ^r.Min, HasMin: r.HasMax, HasMax: r.HasMin}), true
 }
 
 func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
