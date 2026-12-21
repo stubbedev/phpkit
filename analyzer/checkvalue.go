@@ -54,8 +54,34 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
 		return !ok || convertsItself(k) || convertsNumerically(k)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.stringable(part) {
+				return true
+			}
+		}
+		return false
 	}
 	return true
+}
+
+func anonymousObject(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindObject:
+		return true
+	case types.KindIntersection:
+		object := false
+		for part := range atom.Elems() {
+			switch part.Kind() {
+			case types.KindNamed, types.KindEnumCase:
+				return false
+			case types.KindObject:
+				object = true
+			}
+		}
+		return object
+	}
+	return false
 }
 
 func convertsNumerically(k codex.Class) bool {
@@ -85,7 +111,7 @@ func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 	if !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !a.stringable(atom) }) {
 		return
 	}
-	if a.strict&StrictMaybes == 0 && slices.ContainsFunc(atoms, func(atom types.Type) bool { return a.stringable(atom) || atom.Kind() == types.KindObject }) {
+	if a.strict&StrictMaybes == 0 && slices.ContainsFunc(atoms, func(atom types.Type) bool { return a.stringable(atom) || anonymousObject(atom) }) {
 		return
 	}
 	a.report(typed(ArrayToStringConversion, at, context, t))
@@ -469,6 +495,9 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 			return
 		}
 		l, r = a.toCheck(l, a.stringable), a.toCheck(r, a.stringable)
+		if a.strict&StrictMaybes == 0 && (a.allOf(l, anonymousObject) || a.allOf(r, anonymousObject)) {
+			return
+		}
 		if a.strict&StrictMaybes != 0 && (a.anyOf(l, isArray) || a.anyOf(r, isArray)) || !a.anyOf(l, a.stringable) || !a.anyOf(r, a.stringable) {
 			invalid.types = [2]types.Type{l, r}
 			a.report(invalid)

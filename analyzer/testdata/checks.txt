@@ -189,6 +189,16 @@ values.php:204:10 invalid-operand & on string and string|false
 values.php:215:21 invalid-argument argument $string of str_repeat expects string, object&callable given
 values.php:216:17 invalid-argument argument $num1 of intdiv expects int, object&callable given
 values.php:220:21 invalid-argument argument $string of str_repeat expects string, callable&Countable given
+values.php:231:10 array-to-string-conversion (string) converts object&callable to a string
+values.php:232:10 array-to-string-conversion (string) converts non-empty-array&callable to a string
+values.php:233:10 array-to-string-conversion (string) converts callable&Countable to a string
+values.php:235:10 array-to-string-conversion echo converts object&callable to a string
+values.php:236:10 array-to-string-conversion echo converts callable&Countable to a string
+values.php:237:13 array-to-string-conversion interpolation converts object&callable to a string
+values.php:238:13 array-to-string-conversion interpolation converts callable&Countable to a string
+values.php:239:10 invalid-operand . on 'a' and object&callable
+values.php:240:10 invalid-operand . on 'a' and callable&Countable
+values.php:242:10 invalid-operand . on 'a' and object
 access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
 access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
