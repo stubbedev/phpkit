@@ -34,6 +34,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		t := a.expr(f.Subject(), s)
 		a.iterated(t, f.Subject().Span())
 		a.iterationThrows(f, t)
+		if a.allOf(t, emptyShape) {
+			a.unentered(f, t, s)
+			return
+		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
 			a.unroll(f, t, keys, s)
 			return
@@ -255,6 +259,23 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 }
 
 func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
+
+func emptyShape(t types.Type) bool { return sealedShape(t) && t.Len() == 0 }
+
+func (a *Analyzer) unentered(f ast.Foreach, iterated types.Type, s *scope) {
+	key, value := a.iterate(iterated)
+	a.exits = append(a.exits, exit{loop: true, final: true, key: key, value: value})
+	body, entry := a.pass(f.Stmt(), s)
+	a.release(body)
+	a.release(entry)
+	last := a.exits[len(a.exits)-1]
+	a.exits = a.exits[:len(a.exits)-1]
+	for _, dropped := range [...]*scope{last.scope, last.next} {
+		if dropped != nil {
+			a.release(dropped)
+		}
+	}
+}
 
 func (a *Analyzer) forBody(f ast.For, body *scope) {
 	a.stmt(f.Body(), body)

@@ -632,6 +632,7 @@ unrolledforeach.php:17:107 undefined-array-index offset 1 does not exist on arra
 unrolledforeach.php:18:113 undefined-array-index offset 2 does not exist on array{1, 3}
 unrolledforeach.php:20:98 undefined-array-index offset 'w' does not exist on array{x: int}|array{y: int, z: int}
 unrolledforeach.php:21:124 possibly-undefined-array-index offset 'a'|'b' might not exist on array{a: 1}
+unrolledforeach.php:22:80 undefined-array-index offset 1 does not exist on array{1}
 unrolledforeach.php:24:80 unreachable-code code after foreach is unreachable
 unrolledforeach.php:25:132 undefined-array-index offset 3 does not exist on array{2: 'y'}
 unrolledforeach.php:26:147 undefined-array-index offset 2 does not exist on array{1, 2}
