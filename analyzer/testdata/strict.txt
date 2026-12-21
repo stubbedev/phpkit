@@ -104,3 +104,12 @@ templatekeys.php:26:51 invalid-argument argument $counts of App\Strict\TemplateK
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:15:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:18:1 missing-parameter-type App\Strict\ThrowMixed\implicit has parameter $error with no type
+traitdocs.php:25:5 mismatching-docblock-return-type @return of with is static(TraitDocs\Unrelated), which the native TraitDocs\Message does not allow
+traitdocs.php:25:5 mismatching-docblock-return-type @return of with is static(TraitDocs\Base), which the native TraitDocs\Message does not allow
+traitdocs.php:30:5 missing-iterable-value-type TraitDocs\Unrelated::names return type with no value type in iterable type array
+traitdocs.php:35:5 missing-iterable-value-type TraitDocs\Unrelated::take has parameter $sizes with no value type in iterable type array
+traitdocs.php:39:5 missing-return-type TraitDocs\Unrelated::detach has no return type
+traitdocs.php:30:5 missing-iterable-value-type TraitDocs\Base::names return type with no value type in iterable type array
+traitdocs.php:35:5 missing-iterable-value-type TraitDocs\Base::take has parameter $sizes with no value type in iterable type array
+traitdocs.php:39:5 missing-return-type TraitDocs\Base::detach has no return type
+traitdocs.php:73:5 invalid-return-statement TraitDocs\declaredOnParent returns array, declared list<string>

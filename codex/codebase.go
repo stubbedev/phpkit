@@ -673,7 +673,7 @@ func (c *Codebase) members(cl *class, direct directParents) {
 	for _, pass := range memberPasses {
 		for i := own.first; i < own.first+own.count; i++ {
 			if r := &f.members[i]; pass.own(r) {
-				set.add(resolved{name: f.str(r.name), member: i, docs: i, owner: ownClass, docsOwner: ownClass, kind: r.kind, visibility: r.visibility})
+				set.add(set.documented(resolved{name: f.str(r.name), member: i, docs: i, owner: ownClass, docsOwner: ownClass, kind: r.kind, visibility: r.visibility}))
 			}
 		}
 		for _, t := range direct.traitClasses() {
@@ -691,7 +691,6 @@ func (c *Codebase) members(cl *class, direct directParents) {
 	}
 	slices.SortStableFunc(set.out, compareResolved)
 	set.out = slices.CompactFunc(set.out, func(a, b resolved) bool { return compareResolved(a, b) == 0 })
-	set.inheritDocs()
 	cl.members = slices.Clone(set.out)
 	c.scratch, c.owners = set.out[:0], set.owners[:0]
 }
@@ -727,6 +726,7 @@ func (s *memberSet) addTrait(t *class, keep func(*memberRecord) bool) {
 			continue
 		}
 		r.owner, r.docsOwner = s.mapped(r.owner), s.mapped(r.docsOwner)
+		r = s.documented(r)
 		for a := range s.cl.decl.Adaptations() {
 			if !strings.EqualFold(a.Method(), r.name) || a.Trait() != token.TextNone && !strings.EqualFold(a.Trait(), t.decl.Name()) {
 				continue
@@ -763,19 +763,17 @@ func (s *memberSet) excluded(trait, method string) bool {
 	return false
 }
 
-func (s *memberSet) inheritDocs() {
-	for i := range s.out {
-		r := &s.out[i]
-		if r.owner != ownClass || documented(s.cl.memberOf(r)) {
-			continue
-		}
-		for _, a := range s.cl.ancestors {
-			if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && documented(a.cls.docsOf(inherited)) {
-				r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
-				break
-			}
+func (s *memberSet) documented(r resolved) resolved {
+	if documented(s.cl.memberOf(&r)) {
+		return r
+	}
+	for _, a := range s.cl.ancestors {
+		if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && documented(a.cls.docsOf(inherited)) {
+			r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
+			break
 		}
 	}
+	return r
 }
 
 func documented(m Member) bool {
@@ -943,6 +941,10 @@ func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
 		return doc
 	}
 	return own
+}
+
+func (l Lookup) InClass(dst *types.Arena, declared types.Type) types.Type {
+	return l.inClass(dst, declared, l.r.owner)
 }
 
 func (l Lookup) SelfOut(dst *types.Arena) types.Type {

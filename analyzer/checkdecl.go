@@ -68,7 +68,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				continue
 			}
 			a.overrides(in, look, memberHead(m))
-			a.docblockSignature(m, memberHead(m))
+			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Property:
@@ -371,7 +371,7 @@ func (a *Analyzer) enumCases(k codex.Class) {
 	}
 }
 
-func (a *Analyzer) docblockSignature(m codex.Member, head ast.Span) {
+func (a *Analyzer) docblockSignature(m codex.Member, inClass func(types.Type) types.Type, head ast.Span) {
 	a.throwsTag(m, head)
 	if !a.reports(signatureCodes) {
 		return
@@ -379,12 +379,12 @@ func (a *Analyzer) docblockSignature(m codex.Member, head ast.Span) {
 	subject := subject{name: m.Name()}
 	for i := range m.NumParams() {
 		p := m.Param(i)
-		if a.mismatched(p.Native(), p.DocType()) {
-			a.report(Issue{Code: MismatchingDocblockParamType, Span: head, subject: subject, name: p.Name(), types: [2]types.Type{p.DocType(), p.Native()}})
+		if doc := inClass(p.DocType()); a.mismatched(p.Native(), doc) {
+			a.report(Issue{Code: MismatchingDocblockParamType, Span: head, subject: subject, name: p.Name(), types: [2]types.Type{doc, p.Native()}})
 		}
 	}
-	if a.mismatched(m.Native(), m.DocType()) {
-		a.report(Issue{Code: MismatchingDocblockReturnType, Span: head, subject: subject, types: [2]types.Type{m.DocType(), m.Native()}})
+	if doc := inClass(m.DocType()); a.mismatched(m.Native(), doc) {
+		a.report(Issue{Code: MismatchingDocblockReturnType, Span: head, subject: subject, types: [2]types.Type{doc, m.Native()}})
 	}
 }
 
@@ -392,7 +392,7 @@ func (a *Analyzer) mismatched(native, doc types.Type) bool {
 	if isUnknown(native) || isUnknown(doc) || a.anyOf(doc, a.unknownClass) {
 		return false
 	}
-	doc = a.arena.Map(a.arena.Import(doc), func(atom types.Type) (types.Type, bool) {
+	doc = a.arena.Map(doc, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindTemplate {
 			return types.Type{}, false
 		}

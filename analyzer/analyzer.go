@@ -288,7 +288,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.implicitlyNullableParams(fd.Params())
 		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
-		a.docblockSignature(fn, memberHead(fn))
+		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 		s := a.fresh()
 		a.bindParams(a.memberParams(fn), fd.Params(), s)
 		effects := a.functionEffects(fn, fd.Body())
