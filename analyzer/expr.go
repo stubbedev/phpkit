@@ -878,6 +878,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	case token.Slash, token.Percent:
 		a.divisionThrows(r, at)
 	}
+	if a.hasNoResult(op, l, r) {
+		return types.Type{}
+	}
 	if number, other, ok := a.numberObjectOperation(op, l, r); ok && a.numberObjectAccepts(number, other) {
 		return ar.Class(number.class)
 	}
@@ -1412,6 +1415,9 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 			return ar.Class(number.class)
 		}
 		a.unaryOperand(u, operand)
+		if u.Op() != token.Tilde && a.hasNoResult(token.Minus, operand, ar.IntLit(0)) {
+			return types.Type{}
+		}
 	}
 	switch u.Op() {
 	case token.Bang:

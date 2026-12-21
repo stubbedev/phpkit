@@ -1975,6 +1975,253 @@ facts.php:33:5 possibly-undefined-array-index offset 'c' might not exist on arra
 facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? is never set
 facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+3:15 enforced mixed ...$values
+3:50 $values => list<mixed>
+3:41 var_dump($values) => void
+3:41 enforced var_dump($values)
+3:41 scope $values: list<mixed>
+8:12 enforced string $s
+8:28 enforced int $i
+8:36 enforced ?int $ni
+8:46 enforced int|string $is
+8:72 enforced Obj $o
+8:80 enforced bool $b
+8:89 enforced float $f
+9:10 $s => string
+9:15 1.5 => 1.5
+9:5 show($s + 1.5) => void
+9:5 enforced show($s + 1.5)
+9:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+10:10 $s => string
+10:15 1 => 1
+10:5 show($s + 1) => void
+10:5 enforced show($s + 1)
+10:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+11:10 $s => string
+11:15 2 => 2
+11:5 show($s * 2) => void
+11:5 enforced show($s * 2)
+11:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+12:10 $s => string
+12:15 2 => 2
+12:5 show($s / 2) => void
+12:5 enforced show($s / 2)
+12:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+13:10 $s => string
+13:15 2 => 2
+13:5 show($s % 2) => void
+13:5 enforced show($s % 2)
+13:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+14:10 $s => string
+14:16 2 => 2
+14:10 $s ** 2 => float|int
+14:5 show($s ** 2) => void
+14:5 enforced show($s ** 2)
+14:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+15:10 $s => string
+15:16 2 => 2
+15:5 show($s << 2) => void
+15:5 enforced show($s << 2)
+15:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+16:10 $s => string
+16:15 2 => 2
+16:5 show($s & 2) => void
+16:5 enforced show($s & 2)
+16:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+17:10 $s => string
+17:15 $s => string
+17:10 $s & $s => string
+17:5 show($s & $s) => void
+17:5 enforced show($s & $s)
+17:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+18:10 $ns => numeric-string
+18:16 1 => 1
+18:10 $ns + 1 => float|int
+18:5 show($ns + 1) => void
+18:5 enforced show($ns + 1)
+18:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+19:10 $ni => int|null
+19:16 1 => 1
+19:10 $ni + 1 => int
+19:5 show($ni + 1) => void
+19:5 enforced show($ni + 1)
+19:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+20:10 $is => int|string
+20:16 1 => 1
+20:5 show($is + 1) => void
+20:5 enforced show($is + 1)
+20:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+21:10 $a => array<string, int>
+21:15 1 => 1
+21:5 show($a + 1) => void
+21:5 enforced show($a + 1)
+21:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+22:10 $o => Inspect\FailingOperations\Obj
+22:15 1 => 1
+22:5 show($o - 1) => void
+22:5 enforced show($o - 1)
+22:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+23:10 $o => Inspect\FailingOperations\Obj
+23:16 1 => 1
+23:5 show($o ** 1) => void
+23:5 enforced show($o ** 1)
+23:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+24:10 $b => bool
+24:15 1 => 1
+24:10 $b + 1 => 1|2
+24:5 show($b + 1) => void
+24:5 enforced show($b + 1)
+24:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+25:10 'a' => 'a'
+25:16 1 => 1
+25:5 show('a' + 1) => void
+25:5 enforced show('a' + 1)
+25:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+26:10 $i => int
+26:15 0 => 0
+26:5 show($i / 0) => void
+26:5 enforced show($i / 0)
+26:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+27:10 $i => int
+27:15 0 => 0
+27:5 show($i % 0) => void
+27:5 enforced show($i % 0)
+27:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+28:10 $m => mixed
+28:15 $s => string
+28:5 show($m + $s) => void
+28:5 enforced show($m + $s)
+28:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+29:10 $m => mixed
+29:15 $o => Inspect\FailingOperations\Obj
+29:5 show($m - $o) => void
+29:5 enforced show($m - $o)
+29:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+30:10 $m => mixed
+30:15 $s => string
+30:10 $m % $s => int
+30:5 show($m % $s) => void
+30:5 enforced show($m % $s)
+30:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+31:10 $m => mixed
+31:15 $a => array<string, int>
+31:5 show($m + $a) => void
+31:5 enforced show($m + $a)
+31:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+32:10 $a => array<string, int>
+32:13 $s => string
+32:10 $a[$s] => int
+32:19 $f => float
+32:10 $a[$s] + $f => float
+32:5 show($a[$s] + $f) => void
+32:5 enforced show($a[$s] + $f)
+32:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+33:10 $s => string
+33:5 $x = $s => string
+33:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
+33:14 $x => string
+33:20 1 => 1
+33:14 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: string
+33:23 show($x) => void
+33:23 enforced show($x)
+33:23 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+34:10 $s => string
+34:5 $x = $s => string
+34:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+34:14 $x => string
+34:14 $x++ => string
+34:14 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: string
+34:20 show($x) => void
+34:20 enforced show($x)
+34:20 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+35:11 $s => string
+35:5 show(-$s) => void
+35:5 enforced show(-$s)
+35:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+36:11 $s => string
+36:5 show(+$s) => void
+36:5 enforced show(+$s)
+36:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+37:11 $i => int
+37:10 ~$i => int
+37:5 show(~$i) => void
+37:5 enforced show(~$i)
+37:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+38:11 $a => array<string, int>
+38:5 show(-$a) => void
+38:5 enforced show(-$a)
+38:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+39:10 $s => string
+39:15 1 => 1
+39:19 2 => 2
+39:5 show($s + 1 + 2) => void
+39:5 enforced show($s + 1 + 2)
+39:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+40:11 $s => string
+40:16 1 => 1
+40:21 'a' => 'a'
+40:5 show(($s + 1) . 'a') => void
+40:5 enforced show(($s + 1) . 'a')
+40:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+41:22 ',' => ','
+41:27 $s => string
+41:14 explode(',', $s) => non-empty-list<string>
+41:51 $v => string
+41:56 2 => 2
+41:46 show($v * 2) => void
+41:46 enforced show($v * 2)
+41:46 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: , $k: int<0, max>, $v: string
+41:44 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: , $k: int<0, max>, $v: string
+41:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
+42:5 $ao => ArrayObject<string, int>
+42:9 'a' => 'a'
+42:5 $ao['a'] => int
+42:17 1.5 => 1.5
+42:5 $ao['a'] += 1.5 => float
+42:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: , $k: int<0, max>, $v: string
+42:22 $ao => ArrayObject<string, int>
+42:26 'b' => 'b'
+42:33 $s => string
+42:38 1 => 1
+42:22 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: , $k: int<0, max>, $v: string
+42:22 paths $ao['a']: float
+48:33 $t => T
+48:38 1 => 1
+48:33 $t + 1 => float|int
+48:28 show($t + 1) => void
+48:28 enforced show($t + 1)
+48:28 scope $t: T, $u: U
+48:47 $u => U
+48:52 1 => 1
+48:47 $u + 1 => float|int
+48:42 show($u + 1) => void
+48:42 enforced show($u + 1)
+48:42 scope $t: T, $u: U
+failingoperations.php:8:1 missing-parameter-type Inspect\FailingOperations\f has parameter $m with no type
+failingoperations.php:9:10 invalid-operand + on string and 1.5
+failingoperations.php:10:10 invalid-operand + on string and 1
+failingoperations.php:11:10 invalid-operand * on string and 2
+failingoperations.php:12:10 invalid-operand / on string and 2
+failingoperations.php:13:10 invalid-operand % on string and 2
+failingoperations.php:15:10 invalid-operand << on string and 2
+failingoperations.php:16:10 invalid-operand & on string and 2
+failingoperations.php:20:10 invalid-operand + on int|string and 1
+failingoperations.php:21:10 invalid-operand + on array<string, int> and 1
+failingoperations.php:22:10 invalid-operand - on Inspect\FailingOperations\Obj and 1
+failingoperations.php:23:10 invalid-operand ** on Inspect\FailingOperations\Obj and 1
+failingoperations.php:25:10 invalid-operand + on 'a' and 1
+failingoperations.php:26:10 invalid-operand / on int and 0
+failingoperations.php:27:10 invalid-operand % on int and 0
+failingoperations.php:33:14 invalid-operand + on string and 1
+failingoperations.php:35:10 invalid-unary-operand unary - on string
+failingoperations.php:36:10 invalid-unary-operand unary + on string
+failingoperations.php:38:10 invalid-unary-operand unary - on array<string, int>
+failingoperations.php:39:10 invalid-operand + on string and 1
+failingoperations.php:40:11 invalid-operand + on string and 1
+failingoperations.php:41:51 invalid-operand * on string and 2
+failingoperations.php:42:5 invalid-offset-value ArrayObject<string, int> does not accept float
+failingoperations.php:42:33 invalid-operand + on string and 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:19 enforced float $f
 5:29 enforced int|float $n
@@ -2914,16 +3161,14 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 21:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1
 22:15 7 => 7
 22:19 0 => 0
-22:15 7 / 0 => float|int
-22:5 $byZero = 7 / 0 => float|int
 22:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648
 23:17 10 => 10
 23:5 $compound = 10 => 10
-23:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: float|int
+23:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: 
 24:5 $compound => 10
 24:18 4 => 4
 24:5 $compound /= 4 => 2.5
-24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: float|int, $compound: 10
+24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: , $compound: 10
 intfold.php:22:15 invalid-operand / on 7 and 0
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 4:40 enforced int $n

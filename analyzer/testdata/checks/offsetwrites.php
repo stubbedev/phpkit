@@ -124,4 +124,7 @@ function f($m, $im, string $s, int $i, float $f, bool $b, ?int $ni, array $as, $
     $y4 = $n; $y4['a'] = $s; $y4['b'] = $s; \PHPStan\dumpType($y4['a']);
     $y5 = $sos; $y5[new \stdClass] = 1;
     $y6 = $s; $y6['a'] = 'x';
+    $z1 = $n; $z1['a'] += 1.5;
+    $z2 = $n; $z2['b'] = $s + 1;
+    $z3 = $n; $z3['b'] = $i + 1.5;
 }

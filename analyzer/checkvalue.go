@@ -539,8 +539,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		return
 	}
 	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
-	switch op {
-	case token.Dot:
+	if op == token.Dot {
 		if mixed {
 			a.report(invalid)
 			return
@@ -554,24 +553,41 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 			a.report(invalid)
 		}
 		return
-	case token.Plus, token.Ampersand, token.BitwiseOr, token.BitwiseXor, token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
-	default:
+	}
+	if !numericOperators[op] {
 		return
 	}
 	if mixed && op != token.Pow {
 		a.report(invalid)
 		return
 	}
-	keep := a.arithmeticOperand
-	if op == token.Plus {
-		keep = func(atom types.Type) bool { return isArray(atom) || a.arithmeticOperand(atom) }
-	}
+	keep := a.operandOf(op)
 	l, r = a.toCheck(l, keep), a.toCheck(r, keep)
 	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {
 		return
 	}
 	invalid.types = [2]types.Type{l, r}
 	a.report(invalid)
+}
+
+var numericOperators = [token.NumKinds]bool{
+	token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Percent: true, token.Pow: true,
+	token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true,
+}
+
+func (a *Analyzer) operandOf(op token.Kind) func(types.Type) bool {
+	if op != token.Plus {
+		return a.arithmeticOperand
+	}
+	return func(atom types.Type) bool { return isArray(atom) || a.arithmeticOperand(atom) }
+}
+
+func (a *Analyzer) hasNoResult(op token.Kind, l, r types.Type) bool {
+	if !numericOperators[op] || isUnknown(l) || isUnknown(r) || l.Kind() == types.KindNever || r.Kind() == types.KindNever {
+		return false
+	}
+	keep := a.operandOf(op)
+	return a.operationFails(op, a.toCheck(l, keep), a.toCheck(r, keep))
 }
 
 func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) types.Type {
