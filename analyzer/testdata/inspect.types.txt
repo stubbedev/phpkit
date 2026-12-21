@@ -1158,12 +1158,11 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 307:21 '/\w+/' => '/\\w+/'
 307:30 $text => string
 307:37 $matches => mixed
-307:14 $match('/\w+/', $text, $matches) => int|false
-307:14 enforced $match('/\w+/', $text, $matches)
-307:5 $found = $match('/\w+/', $text, $matches) => int|false
+307:14 $match('/\w+/', $text, $matches) => int<0, max>|false
+307:5 $found = $match('/\w+/', $text, $matches) => int<0, max>|false
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
 308:12 $matches => array<list<string>|string>
-308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<list<string>|string>, $found: int|false
+308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<list<string>|string>, $found: int<0, max>|false
 311:20 enforced \SplFileObject $file
 311:42 enforced string $path
 313:18 $path => string
@@ -6674,6 +6673,33 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 28:9 $value = $pair['value'] => int
 28:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}, $left: array{left: Pair|null, value: int}|null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:18 enforced string $text
+8:36 '/a/' => '/a/'
+8:43 $text => string
+8:21 preg_match_all('/a/', $text) => int<0, max>|false
+8:20 @preg_match_all('/a/', $text) => int<0, max>|false
+8:14 (int) @preg_match_all('/a/', $text) => int<0, max>
+8:5 $found = (int) @preg_match_all('/a/', $text) => int<0, max>
+8:5 scope $text: string, $list: list<int>
+9:20 $list => list<int>
+9:13 sizeof($list) => int<0, max>
+9:5 $size = sizeof($list) => int<0, max>
+9:5 scope $text: string, $list: list<int>, $found: int<0, max>
+10:21 $text => string
+10:28 ' ' => ' '
+10:14 strtok($text, ' ') => non-empty-string|false
+10:5 $token = strtok($text, ' ') => non-empty-string|false
+10:5 scope $text: string, $list: list<int>, $found: int<0, max>, $size: int<0, max>
+11:24 $text => string
+11:31 2 => 2
+11:14 str_split($text, 2) => list<non-empty-string>
+11:5 $bytes = str_split($text, 2) => list<non-empty-string>
+11:5 scope $text: string, $list: list<int>, $found: int<0, max>, $size: int<0, max>, $token: non-empty-string|false
+12:32 $text => string
+12:19 mb_str_split($text) => list<non-empty-string>
+12:5 $characters = mb_str_split($text) => list<non-empty-string>
+12:5 scope $text: string, $list: list<int>, $found: int<0, max>, $size: int<0, max>, $token: non-empty-string|false, $bytes: list<non-empty-string>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:16 enforced string $text
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string
@@ -6715,8 +6741,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 18:24 '/(a)(b)?c/' => '/(a)(b)?c/'
 18:38 $text => string
 18:45 $all => array{list<string>, list<'a'>, list<''|'b'>}
-18:9 preg_match_all('/(a)(b)?c/', $text, $all) => int|false
-18:9 enforced preg_match_all('/(a)(b)?c/', $text, $all)
+18:9 preg_match_all('/(a)(b)?c/', $text, $all) => int<0, max>|false
 19:21 $all => array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
 19:9 $patterns = $all => array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
 19:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
@@ -6726,8 +6751,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 21:38 $text => string
 21:45 $sets => list<list{0: string, 1: 'a', 2?: 'b'}>
 21:52 PREG_SET_ORDER => 2
-21:9 preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER) => int|false
-21:9 enforced preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER)
+21:9 preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER) => int<0, max>|false
 22:20 $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 $ordered = $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>

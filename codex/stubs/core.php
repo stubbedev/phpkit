@@ -352,6 +352,24 @@ function iterator_to_array(Traversable|array $iterator, bool $preserve_keys = tr
 /** @return list<string> */
 function explode(string $separator, string $string, int $limit = PHP_INT_MAX): array {}
 
+/** @return list<non-empty-string> */
+function str_split(string $string, int $length = 1): array {}
+
+/** @return list<non-empty-string> */
+function mb_str_split(string $string, int $length = 1, ?string $encoding = null): array {}
+
+/** @return non-empty-string|false */
+function strtok(string $string, ?string $token = null): string|false {}
+
+/**
+ * @param Countable|array<mixed> $value
+ * @return int<0, max>
+ */
+function sizeof(Countable|array $value, int $mode = COUNT_NORMAL): int {}
+
+/** @return int<0, max>|false */
+function preg_match_all(string $pattern, string $subject, &$matches = null, int $flags = 0, int $offset = 0): int|false {}
+
 /** @return int<0, max> */
 function strlen(string $string): int {}
 
