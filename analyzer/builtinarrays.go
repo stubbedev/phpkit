@@ -115,16 +115,107 @@ func (c Call) renumbered(a arrayArg, nonEmpty bool) types.Type {
 	return c.Arena.Array(key, a.value, sizeOf(nonEmpty))
 }
 
+type sliceSpan struct {
+	offset, length types.Type
+	preserve       bool
+}
+
+func (s sliceSpan) fromStart() bool {
+	return s.offset.Kind() == types.KindIntLit && s.offset.IntValue() == 0
+}
+
+func (s sliceSpan) toEnd() bool { return s.length.IsNil() || s.length.Kind() == types.KindNull }
+
+func (s sliceSpan) literal() bool {
+	if s.offset.Kind() != types.KindIntLit {
+		return false
+	}
+	if s.toEnd() {
+		return true
+	}
+	if s.length.Kind() != types.KindIntLit {
+		return false
+	}
+	offset, length := s.offset.IntValue(), s.length.IntValue()
+	return offset >= 0 || length >= 0 || offset >= length
+}
+
+func (s sliceSpan) window(n int) (from, to int) {
+	size := int64(n)
+	start := s.offset.IntValue()
+	if start < 0 {
+		start = max(size+start, 0)
+	}
+	start = min(start, size)
+	end := size
+	switch {
+	case s.toEnd():
+	case s.length.IntValue() < 0:
+		end = max(size+s.length.IntValue(), start)
+	default:
+		end = min(start+s.length.IntValue(), size)
+	}
+	return int(start), int(end)
+}
+
+func slicesInOrder(atom types.Type) bool {
+	return atom.Kind() == types.KindShape && !atom.Unsealed() && atom.KeyOrderKnown() && requiredItems(atom) == atom.Len()
+}
+
 func arraySlice(c Call) (types.Type, bool) {
-	a, ok := c.arrayAt(0)
+	t, ok := c.arg(0)
 	preserve, known := c.flagAt(3)
-	if !ok || !known {
+	if !ok || !known || len(c.Args) < 2 || !c.from.allOf(t, isArray) {
 		return types.Type{}, false
 	}
-	if preserve {
-		return c.kept(a, false), true
+	s := sliceSpan{offset: c.Args[1], preserve: preserve}
+	if len(c.Args) > 2 {
+		s.length = c.Args[2]
 	}
-	return c.renumbered(a, false), true
+	if s.literal() && c.from.allOf(t, slicesInOrder) {
+		return c.Arena.Map(t, func(shape types.Type) (types.Type, bool) { return c.slicedShape(shape, s), true }), true
+	}
+	a, _ := c.arrayAt(0)
+	return c.slicedArray(a, s), true
+}
+
+func (c Call) slicedShape(shape types.Type, s sliceSpan) types.Type {
+	from, to := s.window(shape.Len())
+	items := make([]types.Type, 0, to-from)
+	next := int64(0)
+	for i := from; i < to; i++ {
+		item := shape.At(i)
+		key := item.Key()
+		if !s.preserve && isInt(key) {
+			key, next = c.Arena.IntLit(next), next+1
+		}
+		items = append(items, c.Arena.ShapeItem(key, item.Value(), false))
+	}
+	return c.Arena.Shape(types.ShapeSpec{Items: items})
+}
+
+func (c Call) slicedArray(a arrayArg, s sliceSpan) types.Type {
+	if s.length.Kind() == types.KindIntLit && s.length.IntValue() == 0 {
+		return c.Arena.Shape(types.ShapeSpec{})
+	}
+	nonEmpty := a.nonEmpty && s.fromStart() && (s.toEnd() || a.list && positiveInt(s.length))
+	switch {
+	case !s.preserve:
+		return c.renumbered(a, nonEmpty)
+	case a.list && s.fromStart():
+		return c.Arena.BoundedList(a.listKey, a.value, sizeOf(nonEmpty))
+	}
+	return c.kept(a, nonEmpty)
+}
+
+func positiveInt(t types.Type) bool {
+	r, ok := intBounds(t)
+	return ok && r.HasMin && r.Min >= 1
+}
+
+func nonPositiveInt(t types.Type) bool {
+	r, ok := intBounds(t)
+	return ok && r.HasMax && r.Max <= 0
 }
 
 func arrayReverse(c Call) (types.Type, bool) {
@@ -232,6 +323,12 @@ func arrayChunk(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
 	if !ok {
 		return types.Type{}, false
+	}
+	if length, ok := c.arg(1); ok && nonPositiveInt(length) {
+		if c.from.cb.Version() >= token.PHP80 {
+			return c.Arena.Never(), true
+		}
+		return c.Arena.Null(), true
 	}
 	preserve, _ := c.flagAt(2)
 	chunk := c.Arena.List(a.value, types.NonEmptySize)
