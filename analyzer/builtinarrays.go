@@ -1,7 +1,10 @@
 package analyzer
 
 import (
+	"cmp"
+	"math"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -795,10 +798,14 @@ func arrayFlip(c Call) (types.Type, bool) {
 }
 
 func minMax(c Call) (types.Type, bool) {
+	pick := extremeOf(c.Callee.Name)
 	if len(c.Args) == 1 {
 		a, ok := c.arrayAt(0)
 		if !ok {
 			return types.Type{}, false
+		}
+		if t, ok := c.extremeOfShapes(c.Args[0], pick); ok {
+			return t, true
 		}
 		return a.value, true
 	}
@@ -810,7 +817,105 @@ func minMax(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 	}
+	if !spreads(c.args) {
+		if t, ok := c.extremeOfPair(pick); ok {
+			return t, true
+		}
+		if t, ok := c.extremeAmong(c.Args, pick); ok {
+			return t, true
+		}
+	}
 	return c.Arena.Union(c.Args...), true
+}
+
+type extreme int
+
+const (
+	extremeMin extreme = iota
+	extremeMax
+)
+
+func extremeOf(function string) extreme {
+	if strings.EqualFold(function, functionMax) {
+		return extremeMax
+	}
+	return extremeMin
+}
+
+func (c Call) extremeOfPair(pick extreme) (types.Type, bool) {
+	if len(c.Args) != 2 {
+		return types.Type{}, false
+	}
+	x, y := c.Args[0], c.Args[1]
+	order, ok := numberOrder(x, y)
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case order < 0 && pick == extremeMax, order > 0 && pick == extremeMin:
+		return y, true
+	case order != 0, pick == extremeMax:
+		return x, true
+	}
+	return c.Arena.Union(y, x), true
+}
+
+func (c Call) extremeAmong(values []types.Type, pick extreme) (types.Type, bool) {
+	result := values[0]
+	for _, value := range values[1:] {
+		order, ok := numberOrder(result, value)
+		if !ok {
+			return types.Type{}, false
+		}
+		if order == 0 {
+			return c.Arena.Union(values...), true
+		}
+		if order < 0 == (pick == extremeMax) {
+			result = value
+		}
+	}
+	return result, true
+}
+
+func (c Call) extremeOfShapes(array types.Type, pick extreme) (types.Type, bool) {
+	mark := len(c.from.typeBuf)
+	defer func() { c.from.typeBuf = c.from.typeBuf[:mark] }()
+	for shape := range array.Atoms() {
+		if shape.Kind() != types.KindShape || shape.Unsealed() || shape.Len() == 0 {
+			return types.Type{}, false
+		}
+		values := len(c.from.typeBuf)
+		for item := range shape.Elems() {
+			c.from.typeBuf = append(c.from.typeBuf, item.Value())
+		}
+		t, ok := c.extremeAmong(c.from.typeBuf[values:], pick)
+		if !ok {
+			return types.Type{}, false
+		}
+		c.from.typeBuf = append(c.from.typeBuf[:values], t)
+	}
+	return c.Arena.Union(c.from.typeBuf[mark:]...), true
+}
+
+func numberOrder(x, y types.Type) (int, bool) {
+	if x.Kind() == types.KindIntLit && y.Kind() == types.KindIntLit {
+		return cmp.Compare(x.IntValue(), y.IntValue()), true
+	}
+	l, lok := literalFloat(x)
+	r, rok := literalFloat(y)
+	if !lok || !rok || math.IsNaN(l) || math.IsNaN(r) {
+		return 0, false
+	}
+	return cmp.Compare(l, r), true
+}
+
+func literalFloat(t types.Type) (float64, bool) {
+	switch t.Kind() {
+	case types.KindIntLit:
+		return float64(t.IntValue()), true
+	case types.KindFloatLit:
+		return t.FloatValue(), true
+	}
+	return 0, false
 }
 
 func (c Call) keyOf(t types.Type) types.Type {

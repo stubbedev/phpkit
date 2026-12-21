@@ -1243,6 +1243,69 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 424:14 array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0) => float|int
 424:5 $typed = array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0) => float|int
 424:5 scope $numbers: list<float|int>, $sum: float|int
+433:19 1 => 1
+433:22 2 => 2
+433:15 max(1, 2) => 2
+433:5 $larger = max(1, 2) => 2
+433:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}
+434:20 1 => 1
+434:23 2 => 2
+434:16 min(1, 2) => 1
+434:5 $smaller = min(1, 2) => 1
+434:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2
+435:20 1 => 1
+435:23 1.0 => 1.0
+435:16 max(1, 1.0) => 1
+435:5 $tiedMax = max(1, 1.0) => 1
+435:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1
+436:20 1 => 1
+436:23 1.0 => 1.0
+436:16 min(1, 1.0) => 1|1.0
+436:5 $tiedMin = min(1, 1.0) => 1|1.0
+436:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1
+437:18 1.5 => 1.5
+437:23 1 => 1
+437:14 max(1.5, 1) => 1.5
+437:5 $mixed = max(1.5, 1) => 1.5
+437:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0
+438:20 1 => 1
+438:23 3 => 3
+438:26 2 => 2
+438:16 max(1, 3, 2) => 3
+438:5 $several = max(1, 3, 2) => 3
+438:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5
+439:24 1 => 1
+439:27 1.0 => 1.0
+439:32 2 => 2
+439:20 min(1, 1.0, 2) => 1|1.0|2
+439:5 $tiedSeveral = min(1, 1.0, 2) => 1|1.0|2
+439:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3
+440:22 1 => 1
+440:25 5 => 5
+440:21 [1, 5] => array{1, 5}
+440:17 max([1, 5]) => 5
+440:5 $fromList = max([1, 5]) => 5
+440:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2
+441:24 3 => 3
+441:27 1.5 => 1.5
+441:32 2 => 2
+441:23 [3, 1.5, 2] => array{3, 1.5, 2}
+441:19 min([3, 1.5, 2]) => 1.5
+441:5 $fromFloats = min([3, 1.5, 2]) => 1.5
+441:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5
+442:23 $either => array{1, 5}|array{7}
+442:19 min($either) => 1|7
+442:5 $fromEither = min($either) => 1|7
+442:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5
+443:25 $optional => array{a?: 3, b: 2}
+443:21 max($optional) => 3
+443:5 $fromOptional = max($optional) => 3
+443:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7
+444:20 NAN => NAN
+444:25 1 => 1
+444:16 max(NAN, 1) => 1|NAN
+444:5 $withNan = max(NAN, 1) => 1|NAN
+444:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7, $fromOptional: 3
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:145:24 invalid-array-access offset 0 read on callable

@@ -423,3 +423,23 @@ function reducedNumbers(array $numbers): void
     $sum = array_reduce($numbers, fn ($carry, $number) => $carry + $number, 0);
     $typed = array_reduce($numbers, fn (float|int $carry, float|int $number): float|int => $carry + $number, 0);
 }
+
+/**
+ * @param array{1, 5}|array{7} $either
+ * @param array{a?: 3, b: 2} $optional
+ */
+function extremes(array $either, array $optional): void
+{
+    $larger = max(1, 2);
+    $smaller = min(1, 2);
+    $tiedMax = max(1, 1.0);
+    $tiedMin = min(1, 1.0);
+    $mixed = max(1.5, 1);
+    $several = max(1, 3, 2);
+    $tiedSeveral = min(1, 1.0, 2);
+    $fromList = max([1, 5]);
+    $fromFloats = min([3, 1.5, 2]);
+    $fromEither = min($either);
+    $fromOptional = max($optional);
+    $withNan = max(NAN, 1);
+}
