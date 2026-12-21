@@ -458,7 +458,7 @@ func (p printfCall) placeholderOnly(f printfFormat, flags types.StringFlags) (ty
 	if at.specifier != printfString {
 		return ar.String(flags | types.Numeric), true
 	}
-	if !p.c.from.allOf(value, func(t types.Type) bool { return isString(t) || isClassString(t) || isInteger(t) }) {
+	if !p.c.from.allOf(value, func(t types.Type) bool { return isString(t) || isClassString(t) || isInt(t) }) {
 		return types.Type{}, false
 	}
 	if texts, ok := p.printedEach(f, at.arg, value); ok {
@@ -487,11 +487,9 @@ func (p printfCall) printedEach(f printfFormat, arg int, value types.Type) (type
 	return p.c.Arena.Union(texts...), true
 }
 
-func isInteger(t types.Type) bool { return t.Kind() == types.KindInt || t.Kind() == types.KindIntLit }
-
 func (a *Analyzer) stringified(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if isInteger(atom) {
+		if isInt(atom) {
 			return a.arena.String(types.Numeric), true
 		}
 		return types.Type{}, false
