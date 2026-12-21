@@ -125,7 +125,7 @@ func stringCompare(text string, other Value) int {
 	if other.kind == Null {
 		return strings.Compare(text, token.TextNone)
 	}
-	num, numeric := numericString(text)
+	num, numeric := NumericString(text)
 	if other.kind != String {
 		if numeric {
 			return cmp.Compare(num.FloatCast(), other.FloatCast())
@@ -133,7 +133,7 @@ func stringCompare(text string, other Value) int {
 		s, _ := other.StringCast()
 		return strings.Compare(text, s)
 	}
-	if otherNum, otherNumeric := numericString(other.text); numeric && otherNumeric {
+	if otherNum, otherNumeric := NumericString(other.text); numeric && otherNumeric {
 		return cmp.Compare(num.FloatCast(), otherNum.FloatCast())
 	}
 	return strings.Compare(text, other.text)

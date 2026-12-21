@@ -71,3 +71,25 @@ function modulos(int $number, $small, $mixedSign, $natural, $negative, $odd, $mi
     $n = $odd % $minusThree;
     $o = $negative % $negative;
 }
+
+/**
+ * @param '3'|'4.5' $either
+ */
+function numericStrings(int $number, $either): void
+{
+    $a = '3' * 2;
+    $b = '3' + '4.5';
+    $c = '3.0' - 1;
+    $d = " 3\n" * 2;
+    $e = '1e3' + 1;
+    $f = '6' / '3';
+    $g = '7' / 2;
+    $h = '7' % 4;
+    $i = '2' ** 3;
+    $j = $number * '3';
+    $k = $number + '3.5';
+    $l = $either * 2;
+    $m = '-3' * 2;
+    $n = '.5' * 2;
+    $o = '9223372036854775808' * 1;
+}

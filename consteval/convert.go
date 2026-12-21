@@ -168,7 +168,7 @@ func (v Value) arithmetic() (Value, bool) {
 	return v.number(), true
 }
 
-func numericString(s string) (Value, bool) {
+func NumericString(s string) (Value, bool) {
 	if !numericPattern.MatchString(s) {
 		return Value{}, false
 	}

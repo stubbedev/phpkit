@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -1042,9 +1043,23 @@ func (a *Analyzer) asNumber(t types.Type) types.Type {
 			return a.arena.Union(a.arena.IntLit(0), a.arena.IntLit(1)), true
 		case types.KindArrayKey:
 			return a.arena.Int(), true
+		case types.KindStringLit:
+			return a.numericLiteral(atom.Literal())
 		}
 		return types.Type{}, false
 	})
+}
+
+func (a *Analyzer) numericLiteral(text string) (types.Type, bool) {
+	v, ok := consteval.NumericString(text)
+	if !ok {
+		return types.Type{}, false
+	}
+	if n, isInt := v.Int(); isInt {
+		return a.arena.IntLit(n), true
+	}
+	f, _ := v.Float()
+	return a.arena.FloatLit(f), true
 }
 
 func (a *Analyzer) integerArithmetic(op token.Kind, l, r types.Type) types.Type {
