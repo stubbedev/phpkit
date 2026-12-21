@@ -81,7 +81,7 @@ const (
 	MorphMany
 	MorphToMany
 	MorphedByMany
-	numRelationKinds
+	NumRelationKinds
 )
 
 const (
@@ -99,7 +99,7 @@ const (
 	relationRelatedParam   = "related"
 )
 
-var relationNames = [numRelationKinds]string{
+var relationNames = [NumRelationKinds]string{
 	HasOne:         relationHasOne,
 	HasMany:        relationHasMany,
 	BelongsTo:      relationBelongsTo,

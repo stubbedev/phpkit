@@ -179,7 +179,7 @@ func (app *App) coreAliases(f *phpfile.File) error {
 }
 
 var modelNeedles = func() [][]byte {
-	needles := make([][]byte, 0, discovery.NumModelFields)
+	needles := make([][]byte, 0, int(discovery.NumModelFields)+int(discovery.NumRelationKinds))
 	for f := range discovery.NumModelFields {
 		needle := f.Name()
 		if !f.Constant() {
@@ -187,8 +187,16 @@ var modelNeedles = func() [][]byte {
 		}
 		needles = append(needles, []byte(needle))
 	}
+	for k := range discovery.NumRelationKinds {
+		needles = append(needles, []byte(k.String()+token.TextLeftParen))
+	}
 	return needles
 }()
+
+func (app *App) Model(class string) (discovery.Model, bool) {
+	m, ok := app.models[strings.ToLower(class)]
+	return m, ok
+}
 
 func interesting(src []byte) bool {
 	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || mentionsFacades(src) {

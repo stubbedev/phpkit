@@ -1,0 +1,5 @@
+# Classes with a relation method App.Model reads from their own declaration, its kind and the related class, or "none" when App has no model for the class.
+App\Models\Profile user belongsTo App\Models\User
+App\Models\Post author belongsTo App\Models\User
+App\Models\Post drafts hasMany App\Models\Note
+App\Services\Clock none

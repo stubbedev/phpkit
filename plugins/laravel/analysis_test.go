@@ -1,6 +1,7 @@
 package laravel_test
 
 import (
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -32,11 +33,13 @@ const (
 	castCases     = "cast_types.txt"
 	casterCases   = "casters.txt"
 	factoryCases  = "model_factories.txt"
+	appModelCases = "app_models.txt"
 	textUnknown   = "none"
 	errConcrete   = "the container builds %s as %q, want %q"
 	errCastType   = "%s casts to %s, want %s"
 	errCaster     = "%s has caster %s, want %s"
 	errFactoryOf  = "%s has factory %s, want %s"
+	errAppModel   = "App.Model(%s) = %v, %v; want relation %v"
 	errNamedRoot  = "facade %s has root %q by name, want %q"
 
 	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
@@ -156,6 +159,24 @@ func TestFactoryOf(t *testing.T) {
 		}
 		if got != c[1] {
 			t.Errorf(errFactoryOf, c[0], got, c[1])
+		}
+	}
+}
+
+func TestAppModel(t *testing.T) {
+	_, _, app := discover(t, fixture)
+	for _, c := range casefile.Read(t, appModelCases) {
+		m, ok := app.Model(c[0])
+		if len(c) == 2 {
+			if ok {
+				t.Errorf(errAppModel, c[0], m, ok, c[1:])
+			}
+			continue
+		}
+		if !ok || !slices.ContainsFunc(m.Relations, func(r schema.Relation) bool {
+			return r.Method == c[1] && r.Kind.String() == c[2] && r.Related == c[3]
+		}) {
+			t.Errorf(errAppModel, c[0], m.Relations, ok, c[1:])
 		}
 	}
 }
