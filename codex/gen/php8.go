@@ -88,7 +88,7 @@ func readPHP8Blocks(src string) ([]php8Block, error) {
 	var blocks []php8Block
 	var bad error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
-		eval := consteval.New(src, names.Resolve(tree, src), consteval.Symbolic())
+		eval := consteval.New(src, names.Resolve(tree, src), consteval.Symbolic(consteval.IndexRuleUnknown))
 		var visit func(root ast.Node, since token.Version)
 		visit = func(root ast.Node, since token.Version) {
 			ast.Walk(root, func(n ast.Node) bool {

@@ -29,8 +29,8 @@ type Options struct {
 
 var symbolicFunctions = Functions{token.TextDirname: dirnameBuiltin}
 
-func Symbolic() Options {
-	return Options{File: Value{kind: ThisFile}, Functions: symbolicFunctions, Constant: symbolicConstant}
+func Symbolic(rule IndexRule) Options {
+	return Options{File: Value{kind: ThisFile}, Functions: symbolicFunctions, Constant: symbolicConstant, IndexRule: rule}
 }
 
 func symbolicConstant(r names.Resolved) (Value, bool) {
@@ -59,7 +59,7 @@ func New(src string, table *names.Table, opts Options) Evaluator {
 }
 
 func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
-	e := New(src, table, Symbolic())
+	e := New(src, table, Symbolic(IndexRuleUnknown))
 	for s := range tree.Program().TopLevel() {
 		if ret, ok := ast.As[ast.Return](s); ok {
 			v := e.Eval(ret.Value())

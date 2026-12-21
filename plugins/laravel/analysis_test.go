@@ -33,7 +33,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
 	cb, files := p.Load(tb, token.Latest, []string{analysedDir})
-	app, err := laravel.Discover(p.FS, p.Autoload, p.Sources)
+	app, err := laravel.Discover(p.FS, p.Autoload, p.Sources, token.Latest)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := laravel.Discover(p.FS, p.Autoload, p.Sources); err != nil {
+		if _, err := laravel.Discover(p.FS, p.Autoload, p.Sources, token.Latest); err != nil {
 			b.Fatal(err)
 		}
 	}

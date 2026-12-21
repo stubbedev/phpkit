@@ -117,7 +117,7 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 
 func newFile(name, src string, tree *ast.File) *File {
 	table := names.Resolve(tree, src)
-	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table, consteval.Symbolic())}
+	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table, consteval.Symbolic(consteval.IndexRuleUnknown))}
 }
 
 func (f *File) Close() error { return f.Tree.Close() }

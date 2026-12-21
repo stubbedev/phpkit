@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -102,7 +103,7 @@ func TestModelOf(t *testing.T) {
 				return true
 			}
 			class, _ := f.Declared(decl)
-			m, found := laravel.ModelOf(f, decl)
+			m, found := laravel.ModelOf(f, decl, token.Latest)
 			got = append(got, modelRows(class, m, found)...)
 			return false
 		})

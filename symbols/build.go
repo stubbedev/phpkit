@@ -76,6 +76,7 @@ type builder struct {
 	top        consteval.Evaluator
 	local      consteval.Evaluator
 	scope      *consteval.Evaluator
+	symbolic   consteval.Options
 	unresolved bool
 	enterTop   func(ast.Node) bool
 	enter      func(ast.Node) bool
@@ -110,8 +111,8 @@ func Parse(src string, version token.Version) (*Table, error) {
 func Build(tree *ast.File, src string, table *names.Table) *Table {
 	b := builders.Get().(*builder)
 	defer b.release()
-	b.src, b.names = src, table
-	b.top, b.local = consteval.New(src, table, consteval.Symbolic()), consteval.New(src, table, consteval.Symbolic())
+	b.src, b.names, b.symbolic = src, table, consteval.Symbolic(consteval.IndexRuleFor(tree.Version))
+	b.top, b.local = consteval.New(src, table, b.symbolic), consteval.New(src, table, b.symbolic)
 	b.walk(tree.Program())
 	l := b.t.layout(b.text)
 	return l.table(l.pack(b.t.sections(), b.text), tree.Version, tree.Mode)
@@ -119,7 +120,7 @@ func Build(tree *ast.File, src string, table *names.Table) *Table {
 
 func (b *builder) release() {
 	b.interned.Reset()
-	b.src, b.names, b.scope = token.TextNone, nil, nil
+	b.src, b.names, b.scope, b.symbolic = token.TextNone, nil, nil, consteval.Options{}
 	b.top, b.local = consteval.Evaluator{}, consteval.Evaluator{}
 	b.t = records{
 		classes: b.t.classes[:0], members: b.t.members[:0], params: b.t.params[:0], functions: b.t.functions[:0],
@@ -148,13 +149,13 @@ func (b *builder) visitTop(n ast.Node) bool {
 }
 
 func (b *builder) functionScope(n ast.Node) {
-	b.local, b.scope, b.unresolved = consteval.New(b.src, b.names, consteval.Symbolic()), &b.local, false
+	b.local, b.scope, b.unresolved = consteval.New(b.src, b.names, b.symbolic), &b.local, false
 	start := b.t.mark(len(b.guards))
 	ast.Walk(n, b.enter)
 	if body, ok := functionBody(n); ok && b.unresolved {
 		b.guards = b.guards[:min(len(b.guards), start.guards)]
 		b.t.rollback(start)
-		b.local = consteval.New(b.src, b.names, consteval.Symbolic())
+		b.local = consteval.New(b.src, b.names, b.symbolic)
 		ast.Walk(n, func(c ast.Node) bool { return c.ID() != body.ID() && b.enter(c) })
 		for _, st := range body.Stmts().All() {
 			ast.Walk(st, b.enter)

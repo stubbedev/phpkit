@@ -125,7 +125,7 @@ func firstPositional(args ast.ArgList) (ast.Expr, bool) {
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	app.containerDecl(f, class, decl)
-	model, ok := discovery.ModelOf(f, decl)
+	model, ok := discovery.ModelOf(f, decl, app.version)
 	if !ok {
 		return
 	}

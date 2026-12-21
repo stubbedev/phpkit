@@ -81,3 +81,8 @@ class Unread extends Model
 
     public $timestamps = SOME_CONSTANT;
 }
+
+class Renamed extends Model
+{
+    protected $table = [-5 => 'old_posts', 'posts'][-4];
+}

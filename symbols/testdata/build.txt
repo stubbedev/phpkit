@@ -45,6 +45,7 @@
 `include from file "../config/app.php" at "include $root . '/config/app.php'" [dir:../config/app.php]`
 `require from include path "lib/legacy.php" at "require 'lib/legacy.php'" [text:lib/legacy.php]`
 `include_once from working dir "local.php" at "include_once './local.php'" [text:./local.php]`
+`include from file "new.php" at "include __DIR__ . '/' . $pages[-4]" [dir:new.php]`
 `require absolute "/etc/php/shared.php" at "require '/etc/php/shared.php'" [text:/etc/php/shared.php]`
 `require dynamic "" at "require $dynamic" []`
 `require dynamic "" at "require $root . '/x.php'" []`

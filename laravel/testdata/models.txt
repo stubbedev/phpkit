@@ -22,3 +22,4 @@ App\Models\Plain none
 App\Models\Unread unread table
 App\Models\Unread unread timestamps
 App\Models\Unread unread casts
+App\Models\Renamed field table posts

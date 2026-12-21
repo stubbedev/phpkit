@@ -54,9 +54,10 @@ type App struct {
 	collected    map[string]string
 	migrations   discovery.Migrations
 	arena        *types.Arena
+	version      token.Version
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, error) {
+func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string, version token.Version) (*App, error) {
 	framework, err := discovery.Framework(fsys, autoload)
 	if err != nil {
 		return nil, err
@@ -64,7 +65,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, bound: map[string]string{},
-		models: map[string]discovery.Model{}, collected: map[string]string{}, arena: types.NewArena(),
+		models: map[string]discovery.Model{}, collected: map[string]string{}, arena: types.NewArena(), version: version,
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {
 		return nil, err

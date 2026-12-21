@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -147,8 +148,8 @@ type Model struct {
 	Unread       ModelFields
 }
 
-func ModelOf(f *phpfile.File, decl symbols.ClassDecl) (Model, bool) {
-	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(f.Name)})
+func ModelOf(f *phpfile.File, decl symbols.ClassDecl, version token.Version) (Model, bool) {
+	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(f.Name), IndexRule: consteval.IndexRuleFor(version)})
 	r := modelReader{f: f, in: &in}
 	var m Model
 	found := false

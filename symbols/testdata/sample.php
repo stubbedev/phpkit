@@ -35,6 +35,8 @@ $root = dirname(__DIR__);
 include $root . '/config/app.php';
 require 'lib/legacy.php';
 include_once './local.php';
+$pages = [-5 => 'old.php', 'new.php'];
+include __DIR__ . '/' . $pages[-4];
 require '/etc/php/shared.php';
 require $dynamic;
 function load() { require $root . '/x.php'; require dirname(__FILE__) . '/y.php'; }

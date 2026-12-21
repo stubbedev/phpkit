@@ -70,7 +70,7 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 		}
 		r.tree = tree
 		r.names = names.Resolve(tree, src)
-		r.eval = consteval.New(src, r.names, consteval.Symbolic())
+		r.eval = consteval.New(src, r.names, consteval.Symbolic(consteval.IndexRuleFor(version)))
 		for s := range tree.Program().TopLevel() {
 			r.stmt(s)
 		}
