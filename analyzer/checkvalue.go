@@ -104,17 +104,58 @@ func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 		return
 	}
 	t = a.toCheck(t, a.stringable)
+	if a.misfits(t, a.stringable) {
+		a.report(typed(ArrayToStringConversion, at, context, t))
+	}
+}
+
+func (a *Analyzer) misfits(t types.Type, fits func(types.Type) bool) bool {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(t, a.typeBuf)
 	atoms := a.typeBuf[mark:]
-	if !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !a.stringable(atom) }) {
-		return
+	if !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !fits(atom) }) {
+		return false
 	}
-	if a.strict&StrictMaybes == 0 && slices.ContainsFunc(atoms, func(atom types.Type) bool { return a.stringable(atom) || anonymousObject(atom) }) {
-		return
+	return a.strict&StrictMaybes != 0 || !slices.ContainsFunc(atoms, func(atom types.Type) bool { return fits(atom) || anonymousObject(atom) })
+}
+
+func (a *Analyzer) destructurable(value types.Type, at ast.Span) bool {
+	if a.checkedMixed(value) {
+		a.report(named(InvalidDestructuring, at, value.Describe()))
+		return false
 	}
-	a.report(typed(ArrayToStringConversion, at, context, t))
+	if a.strict&StrictNulls == 0 && value.IsUnion() {
+		value = a.without(value, types.KindNull)
+	}
+	if isUnknown(value) || !a.misfits(a.toCheck(value, a.destructurableAtom), a.destructurableAtom) {
+		return true
+	}
+	a.report(named(InvalidDestructuring, at, value.Describe()))
+	return false
+}
+
+func (a *Analyzer) destructurableAtom(atom types.Type) bool {
+	switch {
+	case isArray(atom), a.uncheckedMixed(atom), unresolved(atom):
+		return true
+	case unboundTemplate(atom):
+		return a.strict&StrictMixed == 0
+	}
+	switch atom.Kind() {
+	case types.KindNamed:
+		k, ok := a.classNamed(atom.Class())
+		return !ok || k.Extends(token.TextArrayAccess)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.destructurableAtom(part) {
+				return true
+			}
+		}
+	case types.KindNever, types.KindConditional, types.KindParamRef:
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool {

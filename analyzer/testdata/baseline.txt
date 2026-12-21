@@ -145,6 +145,7 @@
 1 undefined-array-index "destructuredoffsets.php" "offset 2 does not exist on array{int, int}"
 1 undefined-array-index "destructuredoffsets.php" "offset 5 does not exist on array{a: 1}"
 1 possibly-undefined-array-index "destructuredoffsets.php" "offset 'b' might not exist on array{a: int, b?: int}"
+1 invalid-destructuring "destructuredoffsets.php" "destructuring array{a: int}|null, which might be no array"
 1 invalid-docblock "docerrors.php" "phpdoc: expected \">\", found \"$items\""
 1 invalid-docblock "docerrors.php" "phpdoc: expected \">\", found the end of the tag"
 2 invalid-docblock "docerrors.php" "phpdoc: expected a type, found \"$count\""

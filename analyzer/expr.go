@@ -634,6 +634,10 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 	if a.rec != nil {
 		a.rec.expr(target, value)
 	}
+	if a.reports(codes(InvalidDestructuring)) && !a.destructurable(value, target.Span()) {
+		outer := a.silence(codes(InvalidDestructuring))
+		defer func() { a.silent = outer }()
+	}
 	for i, item := range destructuredItems(target).All() {
 		if item.IsNil() {
 			continue

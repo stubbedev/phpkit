@@ -196,6 +196,7 @@ const (
 	idPropertyPhpDocType                = "property.phpDocType"
 	idPropertyOnlyWritten               = "property.onlyWritten"
 	idPropertyUnused                    = "property.unused"
+	idOffsetNonArray                    = "offsetAccess.nonArray"
 )
 
 type identifier struct {
@@ -410,6 +411,7 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyPhpDocType, []Code{MismatchingDocblockPropertyType, IncompatiblePropertyType}},
 	{idPropertyOnlyWritten, []Code{UnreadProperty}},
 	{idPropertyUnused, []Code{UnreadProperty}},
+	{idOffsetNonArray, []Code{InvalidDestructuring}},
 }
 
 var identifierCodes = func() map[string]codeSet {

@@ -146,6 +146,7 @@ const (
 	MismatchingDocblockPropertyType
 	IncompatiblePropertyType
 	UnreadProperty
+	InvalidDestructuring
 	numCodes
 )
 
@@ -282,6 +283,7 @@ const (
 	codeMismatchingDocblockPropertyType        = "mismatching-docblock-property-type"
 	codeIncompatiblePropertyType               = "incompatible-property-type"
 	codeUnreadProperty                         = "unread-property"
+	codeInvalidDestructuring                   = "invalid-destructuring"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -405,6 +407,7 @@ const (
 	psalmMismatchingDocblockPropertyType        = "MismatchingDocblockPropertyType"
 	psalmIncompatiblePropertyType               = "NonInvariantDocblockPropertyType"
 	psalmUnreadProperty                         = "UnusedProperty"
+	psalmInvalidDestructuring                   = "InvalidArrayOffset"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -529,6 +532,7 @@ const (
 	msgMismatchingDocblockPropertyType = "@var of property %s is %s, which its native type %s does not allow"
 	msgIncompatiblePropertyType        = "property %s is %s, which is not within the overridden %s"
 	msgUnreadProperty                  = "private property %s::$%s is never read"
+	msgInvalidDestructuring            = "destructuring %s, which might be no array"
 )
 
 type shape uint8
@@ -688,6 +692,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockPropertyType:        {codeMismatchingDocblockPropertyType, psalmMismatchingDocblockPropertyType, 2, shapeReturn, msgMismatchingDocblockPropertyType},
 	IncompatiblePropertyType:               {codeIncompatiblePropertyType, psalmIncompatiblePropertyType, 3, shapeReturn, msgIncompatiblePropertyType},
 	UnreadProperty:                         {codeUnreadProperty, psalmUnreadProperty, 4, shapeMember, msgUnreadProperty},
+	InvalidDestructuring:                   {codeInvalidDestructuring, psalmInvalidDestructuring, 3, shapeName, msgInvalidDestructuring},
 }
 
 const (

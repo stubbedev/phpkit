@@ -169,6 +169,7 @@ destructuredoffsets.php:16:37 possibly-undefined-array-index offset 'b' might no
 destructuredoffsets.php:18:39 undefined-array-index offset 'b' does not exist on array{a: int}
 destructuredoffsets.php:20:50 undefined-array-index offset 'b' does not exist on array{a: int}
 destructuredoffsets.php:22:45 undefined-array-index offset 'b' does not exist on array{a: int}
+destructuredoffsets.php:24:38 invalid-destructuring destructuring array{a: int}|null, which might be no array
 destructuredoffsets.php:26:66 undefined-array-index offset 'b' does not exist on array{a: int}
 destructuredoffsets.php:28:47 undefined-array-index offset 'b' does not exist on array{a: int}
 destructuredoffsets.php:30:35 undefined-array-index offset 'x' does not exist on list<int>

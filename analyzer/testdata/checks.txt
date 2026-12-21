@@ -80,6 +80,39 @@ declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics has parameter $bag with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics return type with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
+destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $aa with generic ArrayAccess but no type arguments
+destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $ao with generic ArrayObject but no type arguments
+destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $nao with generic ArrayObject but no type arguments
+destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $caa with generic ArrayAccess but no type arguments
+destructuringtargets.php:21:1 missing-parameter-type Checks\DestructuringTargets\f has parameter $im with no type
+destructuringtargets.php:21:1 missing-iterable-value-type Checks\DestructuringTargets\f has parameter $na with no value type in iterable type array
+destructuringtargets.php:21:1 missing-iterable-value-type Checks\DestructuringTargets\f has parameter $ao2 with no value type in iterable type array
+destructuringtargets.php:24:5 invalid-destructuring destructuring TI, which might be no array
+destructuringtargets.php:28:5 invalid-destructuring destructuring iterable<int>, which might be no array
+destructuringtargets.php:30:6 invalid-destructuring destructuring array<int>|int, which might be no array
+destructuringtargets.php:31:13 invalid-destructuring destructuring array{int}|null, which might be no array
+destructuringtargets.php:32:13 invalid-destructuring destructuring int, which might be no array
+destructuringtargets.php:33:13 invalid-destructuring destructuring int, which might be no array
+destructuringtargets.php:35:5 invalid-destructuring destructuring int|string, which might be no array
+destructuringtargets.php:36:5 invalid-destructuring destructuring list<int>|false, which might be no array
+destructuringtargets.php:37:5 invalid-destructuring destructuring int, which might be no array
+destructuringtargets.php:38:5 invalid-destructuring destructuring array|null, which might be no array
+destructuringtargets.php:39:5 invalid-destructuring destructuring string, which might be no array
+destructuringtargets.php:40:5 invalid-destructuring destructuring Checks\DestructuringTargets\Obj, which might be no array
+destructuringtargets.php:43:5 invalid-destructuring destructuring ArrayObject|null, which might be no array
+destructuringtargets.php:44:5 invalid-destructuring destructuring object, which might be no array
+destructuringtargets.php:45:5 invalid-destructuring destructuring null, which might be no array
+destructuringtargets.php:46:5 invalid-destructuring destructuring callable, which might be no array
+destructuringtargets.php:47:5 invalid-destructuring destructuring bool, which might be no array
+destructuringtargets.php:48:5 invalid-destructuring destructuring float, which might be no array
+destructuringtargets.php:49:5 invalid-destructuring destructuring Checks\DestructuringTargets\E, which might be no array
+destructuringtargets.php:50:5 invalid-destructuring destructuring array|Checks\DestructuringTargets\Obj, which might be no array
+destructuringtargets.php:52:12 undefined-variable variable $undef is not defined
+destructuringtargets.php:53:5 invalid-destructuring destructuring 5, which might be no array
+destructuringtargets.php:54:12 invalid-destructuring destructuring string, which might be no array
+destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
+destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
+destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
 inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
 inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
 inarray.php:19:9 impossible-condition in_array(null, $numbers, true) is always false
