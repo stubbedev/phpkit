@@ -49,10 +49,8 @@ func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
 
 func (a *Analyzer) stringable(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
+	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase, types.KindCallable:
 		return false
-	case types.KindCallable:
-		return atom.Form() != types.Closure
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
 		return !ok || convertsItself(k) || convertsNumerically(k)

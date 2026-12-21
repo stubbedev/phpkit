@@ -342,10 +342,8 @@ func (a *Analyzer) castable(atom types.Type, to castTarget) bool {
 
 func (a *Analyzer) floatable(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
+	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase, types.KindCallable:
 		return false
-	case types.KindCallable:
-		return atom.Form() != types.Closure
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
 		return !ok || k.Extends(classGMP) || k.Extends(token.TextSimpleXMLElement)

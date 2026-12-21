@@ -149,3 +149,11 @@ function requiredOffsets(array $byNumber, array $list): void
         echo $list['q'];
     }
 }
+
+function callableStrings(callable $callable, callable|int $either): void
+{
+    echo $callable;
+    echo (string) $callable;
+    echo "a{$callable}";
+    echo $either;
+}

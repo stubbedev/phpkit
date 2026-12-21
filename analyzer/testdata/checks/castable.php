@@ -22,8 +22,10 @@ final class Text
  * @param array<int, array<mixed>|T> $nested
  * @param array{a: list<int>} $left
  * @param array{b: int} $right
+ * @param list<callable> $callables
+ * @param list<callable-string> $names
  */
-function castable(array $objects, array $texts, array $intsOrArrays, array $plain, array $numbers, array $elements, array $floats, array $nested, array $left, array $right, int $flags): void
+function castable(array $objects, array $texts, array $intsOrArrays, array $plain, array $numbers, array $elements, array $floats, array $nested, array $left, array $right, int $flags, array $callables, array $names): void
 {
     echo implode(',', $objects);
     echo implode(',', $texts);
@@ -49,4 +51,8 @@ function castable(array $objects, array $texts, array $intsOrArrays, array $plai
     array_intersect($texts, arrays: $objects);
     array_fill_keys(value: 1, keys: $objects);
     sort(flags: SORT_STRING, array: $objects);
+    echo implode(',', $callables);
+    echo implode(',', $names);
+    sort($callables, SORT_NUMERIC);
+    sort($names, SORT_NUMERIC);
 }
