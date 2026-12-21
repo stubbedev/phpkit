@@ -31,6 +31,7 @@ castable.php:35:15 uncastable-array-values argument #1 of join expects an array 
 castable.php:36:5 unused-pure-result calling array_diff on its own has no effect: it is pure and its result is not used
 castable.php:36:24 uncastable-array-values argument #2 of array_diff expects an array of values castable to string, list<stdClass> given
 castable.php:37:5 unused-pure-result calling array_diff_assoc on its own has no effect: it is pure and its result is not used
+castable.php:38:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
 castable.php:38:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
 castable.php:38:19 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
 castable.php:39:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used

@@ -73,3 +73,14 @@ function mixedScalars(): array
         return [];
     }
 }
+
+/**
+ * @param list<\stdClass|string> $objects
+ * @param list<\stdClass|int> $keyed
+ * @param list<int> $values
+ */
+function discarded(array $objects, array $keyed, array $values): void
+{
+    array_combine($objects, $values);
+    array_combine($keyed, $values);
+}

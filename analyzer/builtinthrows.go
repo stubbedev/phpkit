@@ -193,12 +193,33 @@ func arrayCombineThrows(c thrownCall) types.Type {
 			return types.Type{}
 		}
 	}
+	if c.from.unkeyable(c.args[0].typ) {
+		return types.Type{}
+	}
 	keys, okKeys := ast.As[ast.Variable](c.args[0].value)
 	values, okValues := ast.As[ast.Variable](c.args[1].value)
 	if okKeys && okValues && ast.VariableName(c.from.src.Text, keys) == ast.VariableName(c.from.src.Text, values) {
 		return types.Type{}
 	}
 	return c.declared
+}
+
+func (a *Analyzer) unkeyable(keys types.Type) bool {
+	if !a.allOf(keys, isArray) {
+		return false
+	}
+	_, items := a.keyValue(keys)
+	return a.allOf(items, notInteger) && a.anyOf(items, func(atom types.Type) bool { return !a.stringable(atom) })
+}
+
+func notInteger(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindBool, types.KindTrue, types.KindFalse, types.KindFloat, types.KindFloatLit, types.KindString, types.KindStringLit,
+		types.KindClassString, types.KindClassStringLit, types.KindNull, types.KindObject, types.KindNamed, types.KindEnumCase,
+		types.KindArray, types.KindList, types.KindShape, types.KindCallable:
+		return true
+	}
+	return false
 }
 
 func scalarKeys(keys types.Type) bool {
