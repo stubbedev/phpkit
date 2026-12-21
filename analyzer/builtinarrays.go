@@ -797,6 +797,50 @@ func arrayFlip(c Call) (types.Type, bool) {
 	return c.Arena.Array(c.keyOf(a.value), key, sizeOf(a.nonEmpty)), true
 }
 
+func arrayFilterTruthy(c Call) (types.Type, bool) {
+	if len(c.Args) > 1 && c.Args[1].Kind() != types.KindNull {
+		return types.Type{}, false
+	}
+	t, ok := c.arg(0)
+	if !ok || !c.from.allOf(t, isArray) {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(t, c.truthyItems), true
+}
+
+func (c Call) truthyItems(atom types.Type) (types.Type, bool) {
+	if atom.Kind() != types.KindShape {
+		key, value := c.from.keyValue(atom)
+		if value = c.truthyPart(value); value.Kind() == types.KindNever {
+			return c.Arena.Shape(types.ShapeSpec{}), true
+		}
+		return c.Arena.Array(key, value, types.MaybeEmpty), true
+	}
+	mark := len(c.from.typeBuf)
+	defer func() { c.from.typeBuf = c.from.typeBuf[:mark] }()
+	for item := range atom.Elems() {
+		switch types.Truthiness(item.Value()) {
+		case types.AlwaysFalsy:
+		case types.AlwaysTruthy:
+			c.from.typeBuf = append(c.from.typeBuf, item)
+		default:
+			c.from.typeBuf = append(c.from.typeBuf, c.Arena.ShapeItem(item.Key(), c.truthyPart(item.Value()), true))
+		}
+	}
+	spec := atom.Spec()
+	spec.Items, spec.List, spec.NonEmpty = c.from.typeBuf[mark:], false, false
+	if spec.Unsealed {
+		if spec.RestValue = c.truthyPart(spec.RestValue); spec.RestValue.Kind() == types.KindNever {
+			spec.Unsealed, spec.RestKey, spec.RestValue = false, types.Type{}, types.Type{}
+		}
+	}
+	return c.Arena.Shape(spec), true
+}
+
+func (c Call) truthyPart(t types.Type) types.Type {
+	return c.from.check.Intersect(c.Arena, t, c.Arena.Mixed(types.MixedTruthy))
+}
+
 func minMax(c Call) (types.Type, bool) {
 	pick := extremeOf(c.Callee.Name)
 	if len(c.Args) == 1 {

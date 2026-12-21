@@ -138,6 +138,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayValues:         arrayValues,
 	functionArrayKeys:           arrayKeys,
 	functionArrayFlip:           arrayFlip,
+	functionArrayFilter:         arrayFilterTruthy,
 	functionArrayMap:            arrayMap,
 	functionCurrent:             edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,
 	functionPos:                 edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,

@@ -453,3 +453,19 @@ class CollectedResources
         return null;
     }
 }
+
+class JsonApiInformation
+{
+    /** @var array{version?: string, ext?: array, profile?: array, meta?: array} */
+    public static $information = [];
+
+    public static function configure(?string $version = null, array $ext = [], array $profile = [], array $meta = []): void
+    {
+        static::$information = array_filter([
+            'version' => $version,
+            'ext' => $ext,
+            'profile' => $profile,
+            'meta' => $meta,
+        ]);
+    }
+}
