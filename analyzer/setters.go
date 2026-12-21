@@ -59,7 +59,11 @@ func (a *Analyzer) setterWrites(k codex.Class, look codex.Lookup, untold codex.B
 			writes = append(writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
-	for passed := range m.Passes() {
+	passes := m.Passes()
+	if m.Body()&codex.ReturnsThis == 0 && returnsThisOn(k, look, nil) {
+		passes = m.PassesThroughChain()
+	}
+	for passed := range passes {
 		called, ok := k.Method(passed.Method)
 		if !ok || passed.Arg >= called.Member().NumParams() {
 			continue

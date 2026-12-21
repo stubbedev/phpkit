@@ -48,14 +48,16 @@ func (m Member) Stores() iter.Seq[Stored] {
 	}
 }
 
-func (m Member) Passes() iter.Seq[Passed] { return m.passes(handedOwn) }
+func (m Member) Passes() iter.Seq[Passed] { return m.passes(handedOwn, handedOwn) }
 
-func (m Member) ParentPasses() iter.Seq[Passed] { return m.passes(handedParent) }
+func (m Member) ParentPasses() iter.Seq[Passed] { return m.passes(handedParent, handedParent) }
 
-func (m Member) passes(via handedVia) iter.Seq[Passed] {
+func (m Member) PassesThroughChain() iter.Seq[Passed] { return m.passes(handedOwn, handedChained) }
+
+func (m Member) passes(via, or handedVia) iter.Seq[Passed] {
 	return func(yield func(Passed) bool) {
 		for _, h := range m.handed() {
-			if h.arg != handedStored && h.via == via && !yield(Passed{Method: m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
+			if h.arg != handedStored && (h.via == via || h.via == or) && !yield(Passed{Method: m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
 				return
 			}
 		}

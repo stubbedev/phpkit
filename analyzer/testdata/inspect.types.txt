@@ -7846,13 +7846,13 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 212:16 enforced $this->setHandler(null)->setFallback(null)
 212:9 scope $this: $this(SettersChained\ChainBase)
 220:30 enforced int $limit
-222:9 $this => $this(SettersChained\ChainChild)
+222:9 $this => $this(SettersChained\ChainPassing)
 222:9 $this->limit => int
 222:24 $limit => int
 222:9 $this->limit = $limit => int
-222:9 scope $this: $this(SettersChained\ChainChild), $limit: int
-224:16 $this => $this(SettersChained\ChainChild)
-224:9 scope $this: $this(SettersChained\ChainChild), $limit: int
+222:9 scope $this: $this(SettersChained\ChainPassing), $limit: int
+224:16 $this => $this(SettersChained\ChainPassing)
+224:9 scope $this: $this(SettersChained\ChainPassing), $limit: int
 224:9 paths $this->limit: int
 234:16 $this => $this(SettersChained\ChainChild)
 234:35 null => null
@@ -7900,6 +7900,47 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 249:5 $ctx->handler => SettersChained\Handler|null
 249:5 enforced $ctx->handler
 249:5 scope $ctx: SettersChained\ChainBase
+256:26 enforced Handler $handler
+256:44 enforced int $limit
+258:16 $this => $this(SettersChained\ChainPassing)
+258:34 $handler => SettersChained\Handler
+258:16 $this->setHandler($handler) => SettersChained\ChainPassing
+258:16 enforced $this->setHandler($handler)
+258:54 $limit => int
+258:16 $this->setHandler($handler)->setLimit($limit) => SettersChained\ChainPassing
+258:16 enforced $this->setHandler($handler)->setLimit($limit)
+258:9 scope $this: $this(SettersChained\ChainPassing), $handler: SettersChained\Handler, $limit: int
+261:33 enforced Handler $handler
+263:16 $this => $this(SettersChained\ChainPassing)
+263:34 $handler => SettersChained\Handler
+263:16 $this->setHandler($handler) => SettersChained\ChainPassing
+263:16 enforced $this->setHandler($handler)
+263:16 $this->setHandler($handler)->cleared() => SettersChained\ChainPassing
+263:16 enforced $this->setHandler($handler)->cleared()
+263:9 scope $this: $this(SettersChained\ChainPassing), $handler: SettersChained\Handler
+267:33 enforced ChainPassing $ctx
+269:5 $ctx => SettersChained\ChainPassing
+269:16 new Handler() => SettersChained\Handler
+269:31 5 => 5
+269:5 $ctx->both(new Handler(), 5) => SettersChained\ChainPassing
+269:5 enforced $ctx->both(new Handler(), 5)
+269:5 scope $ctx: SettersChained\ChainPassing
+270:5 $ctx => SettersChained\ChainPassing
+270:5 $ctx->handler => SettersChained\Handler|null
+270:5 enforced $ctx->handler
+270:5 scope $ctx: SettersChained\ChainPassing
+270:5 paths $ctx->handler: SettersChained\Handler, $ctx->limit: 5
+271:5 $ctx => SettersChained\ChainPassing
+271:23 new Handler() => SettersChained\Handler
+271:5 $ctx->overwritten(new Handler()) => SettersChained\ChainPassing
+271:5 enforced $ctx->overwritten(new Handler())
+271:5 scope $ctx: SettersChained\ChainPassing
+271:5 paths $ctx->handler: SettersChained\Handler, $ctx->limit: 5
+272:5 $ctx => SettersChained\ChainPassing
+272:5 $ctx->handler => SettersChained\Handler|null
+272:5 enforced $ctx->handler
+272:5 scope $ctx: SettersChained\ChainPassing
+272:5 paths $ctx->limit: 5
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)

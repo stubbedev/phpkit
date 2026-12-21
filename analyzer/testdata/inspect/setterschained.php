@@ -248,3 +248,26 @@ function chainedOpen(ChainBase $ctx): void
     $ctx->cleared()->setHandler(new Handler());
     $ctx->handler;
 }
+
+final class ChainPassing extends ChainBase
+{
+    use ChainLimits;
+
+    public function both(Handler $handler, int $limit): static
+    {
+        return $this->setHandler($handler)->setLimit($limit);
+    }
+
+    public function overwritten(Handler $handler): static
+    {
+        return $this->setHandler($handler)->cleared();
+    }
+}
+
+function passedThroughInherited(ChainPassing $ctx): void
+{
+    $ctx->both(new Handler(), 5);
+    $ctx->handler;
+    $ctx->overwritten(new Handler());
+    $ctx->handler;
+}
