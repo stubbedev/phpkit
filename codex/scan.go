@@ -366,7 +366,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 	holdThis := func(e ast.Expr, use ThisUse) {
 		s.heldThis = append(s.heldThis, e.ID())
 		if use == ThisLetOut {
-			flags |= LetsThisOut | WritesUnnamed
+			flags |= LetsThisOut | HandsThisOut | WritesUnnamed
 		}
 	}
 	var returned ast.Expr
@@ -378,7 +378,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		}
 		flags |= WritesThis | WritesAnyProperty | LetsThisOut
 		if returned.IsNil() || n.ID() != returned.ID() {
-			flags |= WritesUnnamed
+			flags |= HandsThisOut | WritesUnnamed
 		}
 	}
 	if !body.IsNil() {

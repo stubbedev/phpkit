@@ -7856,6 +7856,482 @@ setters.php:28:5 unread-property private property Setters\Base::$hidden is never
 111:5 scope $ctx: SettersKept\Context
 setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() does not exist
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:30 enforced Early $subject
+15:9 $this => $this(SettersMissed\Registry)
+15:9 $this->subject => SettersMissed\Early|null
+15:26 $subject => SettersMissed\Early
+15:9 $this->subject = $subject => SettersMissed\Early
+15:9 scope $this: $this(SettersMissed\Registry), $subject: SettersMissed\Early
+20:13 $this => $this(SettersMissed\Registry)
+20:13 $this->subject => SettersMissed\Early|null
+20:13 enforced $this->subject
+20:32 null => null
+20:13 $this->subject !== null => bool
+21:13 $this => $this(SettersMissed\Registry)
+21:13 $this->subject => SettersMissed\Early
+21:13 $this->subject->handler => SettersMissed\Handler|null
+21:39 null => null
+21:13 $this->subject->handler = null => null
+21:13 scope $this: $this(SettersMissed\Registry)
+21:13 paths $this->subject: SettersMissed\Early
+20:38 scope $this: $this(SettersMissed\Registry)
+20:38 paths $this->subject: SettersMissed\Early
+20:9 scope $this: $this(SettersMissed\Registry)
+30:33 enforced private Registry $registry
+32:9 $registry => SettersMissed\Registry
+32:29 $this => $this(SettersMissed\Early)
+32:9 $registry->register($this) => void
+32:9 enforced $registry->register($this)
+32:9 scope $this: $this(SettersMissed\Early), $registry: SettersMissed\Registry
+35:32 enforced Handler $handler
+37:9 $this => $this(SettersMissed\Early)
+37:9 $this->handler => SettersMissed\Handler|null
+37:26 $handler => SettersMissed\Handler
+37:9 $this->handler = $handler => SettersMissed\Handler
+37:9 scope $this: $this(SettersMissed\Early), $handler: SettersMissed\Handler
+38:9 $this => $this(SettersMissed\Early)
+38:9 $this->registry => SettersMissed\Registry
+38:9 enforced $this->registry
+38:9 $this->registry->announce() => void
+38:9 enforced $this->registry->announce()
+38:9 scope $this: $this(SettersMissed\Early), $handler: SettersMissed\Handler
+38:9 paths $this->handler: SettersMissed\Handler
+40:16 $this => $this(SettersMissed\Early)
+40:9 scope $this: $this(SettersMissed\Early), $handler: SettersMissed\Handler
+40:9 paths $this->handler: SettersMissed\Handler
+43:27 enforced Handler $handler
+45:9 $this => $this(SettersMissed\Early)
+45:9 $this->handler => SettersMissed\Handler|null
+45:26 $handler => SettersMissed\Handler
+45:9 $this->handler = $handler => SettersMissed\Handler
+45:9 scope $this: $this(SettersMissed\Early), $handler: SettersMissed\Handler
+47:16 $this => $this(SettersMissed\Early)
+47:9 scope $this: $this(SettersMissed\Early), $handler: SettersMissed\Handler
+47:9 paths $this->handler: SettersMissed\Handler
+52:9 $this => $this(SettersMissed\Early)
+52:9 $this->registry => SettersMissed\Registry
+52:9 enforced $this->registry
+52:9 $this->registry->announce() => void
+52:9 enforced $this->registry->announce()
+52:9 scope $this: $this(SettersMissed\Early)
+56:16 enforced Early $early
+58:5 $early => SettersMissed\Early
+58:24 new Handler() => SettersMissed\Handler
+58:5 $early->announcing(new Handler()) => SettersMissed\Early
+58:5 enforced $early->announcing(new Handler())
+58:5 scope $early: SettersMissed\Early
+59:5 $early => SettersMissed\Early
+59:5 $early->handler => SettersMissed\Handler|null
+59:5 enforced $early->handler
+59:5 scope $early: SettersMissed\Early
+60:5 $early => SettersMissed\Early
+60:19 new Handler() => SettersMissed\Handler
+60:5 $early->quiet(new Handler()) => SettersMissed\Early
+60:5 enforced $early->quiet(new Handler())
+60:5 scope $early: SettersMissed\Early
+61:5 $early => SettersMissed\Early
+61:5 $early->handler => SettersMissed\Handler|null
+61:5 enforced $early->handler
+61:5 scope $early: SettersMissed\Early
+61:5 paths $early->handler: SettersMissed\Handler
+62:5 $early => SettersMissed\Early
+62:5 $early->ping() => void
+62:5 enforced $early->ping()
+62:5 scope $early: SettersMissed\Early
+62:5 paths $early->handler: SettersMissed\Handler
+63:5 $early => SettersMissed\Early
+63:5 $early->handler => SettersMissed\Handler|null
+63:5 enforced $early->handler
+63:5 scope $early: SettersMissed\Early
+70:33 enforced private Registry $registry
+74:32 enforced Handler $handler
+76:9 $this => $this(SettersMissed\Fluent)
+76:9 $this->handler => SettersMissed\Handler|null
+76:26 $handler => SettersMissed\Handler
+76:9 $this->handler = $handler => SettersMissed\Handler
+76:9 scope $this: $this(SettersMissed\Fluent), $handler: SettersMissed\Handler
+77:9 $this => $this(SettersMissed\Fluent)
+77:9 $this->registry => SettersMissed\Registry
+77:9 enforced $this->registry
+77:9 $this->registry->announce() => void
+77:9 enforced $this->registry->announce()
+77:9 scope $this: $this(SettersMissed\Fluent), $handler: SettersMissed\Handler
+77:9 paths $this->handler: SettersMissed\Handler
+79:16 $this => $this(SettersMissed\Fluent)
+79:9 scope $this: $this(SettersMissed\Fluent), $handler: SettersMissed\Handler
+79:9 paths $this->handler: SettersMissed\Handler
+83:17 enforced Fluent $fluent
+85:5 $fluent => SettersMissed\Fluent
+85:25 new Handler() => SettersMissed\Handler
+85:5 $fluent->announcing(new Handler()) => SettersMissed\Fluent
+85:5 enforced $fluent->announcing(new Handler())
+85:5 scope $fluent: SettersMissed\Fluent
+86:5 $fluent => SettersMissed\Fluent
+86:5 $fluent->handler => SettersMissed\Handler|null
+86:5 enforced $fluent->handler
+86:5 scope $fluent: SettersMissed\Fluent
+86:5 paths $fluent->handler: SettersMissed\Handler
+91:28 enforced ?Handler &$items
+93:18 null => null
+93:9 $items = null => null
+93:9 scope $this: $this(SettersMissed\Sorter), $items: SettersMissed\Handler|null
+96:27 enforced ?Handler $items
+98:16 $items => SettersMissed\Handler|null
+98:27 null => null
+98:16 $items === null => bool
+98:34 0 => 0
+98:38 1 => 1
+98:16 $items === null ? 0 : 1 => 0|1
+98:9 scope $this: $this(SettersMissed\Sorter), $items: SettersMissed\Handler|null
+101:41 enforced ?Handler &$items
+103:18 null => null
+103:9 $items = null => null
+103:9 scope $items: SettersMissed\Handler|null
+109:33 enforced ?Handler &$items
+111:18 null => null
+111:9 $items = null => null
+111:9 scope $this: $this(SettersMissed\Taker), $items: SettersMissed\Handler|null
+119:33 enforced private Sorter $sorter
+123:32 enforced ?Handler $items
+125:9 $this => $this(SettersMissed\Lent)
+125:9 $this->items => SettersMissed\Handler|null
+125:24 $items => SettersMissed\Handler|null
+125:9 $this->items = $items => SettersMissed\Handler|null
+125:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+126:9 $this => $this(SettersMissed\Lent)
+126:21 $this => $this(SettersMissed\Lent)
+126:21 $this->items => SettersMissed\Handler|null
+126:9 $this->drop($this->items) => void
+126:9 enforced $this->drop($this->items)
+126:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+126:9 paths $this->items: SettersMissed\Handler|null
+128:16 $this => $this(SettersMissed\Lent)
+128:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+128:9 paths $this->items: SettersMissed\Handler|null
+131:34 enforced ?Handler $items
+131:51 enforced Sorter $sorter
+133:9 $this => $this(SettersMissed\Lent)
+133:9 $this->items => SettersMissed\Handler|null
+133:24 $items => SettersMissed\Handler|null
+133:9 $this->items = $items => SettersMissed\Handler|null
+133:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+134:9 $sorter => SettersMissed\Sorter
+134:25 $this => $this(SettersMissed\Lent)
+134:25 $this->items => SettersMissed\Handler|null
+134:9 $sorter->shrink($this->items) => void
+134:9 enforced $sorter->shrink($this->items)
+134:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+134:9 paths $this->items: SettersMissed\Handler|null
+136:16 $this => $this(SettersMissed\Lent)
+136:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+136:9 paths $this->items: SettersMissed\Handler|null
+139:37 enforced ?Handler $items
+141:9 $this => $this(SettersMissed\Lent)
+141:9 $this->items => SettersMissed\Handler|null
+141:24 $items => SettersMissed\Handler|null
+141:9 $this->items = $items => SettersMissed\Handler|null
+141:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+142:9 $this => $this(SettersMissed\Lent)
+142:9 $this->sorter => SettersMissed\Sorter
+142:9 enforced $this->sorter
+142:31 $this => $this(SettersMissed\Lent)
+142:31 $this->items => SettersMissed\Handler|null
+142:9 $this->sorter->shrink($this->items) => void
+142:9 enforced $this->sorter->shrink($this->items)
+142:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+142:9 paths $this->items: SettersMissed\Handler|null
+144:16 $this => $this(SettersMissed\Lent)
+144:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+144:9 paths $this->items: SettersMissed\Handler|null
+147:35 enforced ?Handler $items
+149:9 $this => $this(SettersMissed\Lent)
+149:9 $this->items => SettersMissed\Handler|null
+149:24 $items => SettersMissed\Handler|null
+149:9 $this->items = $items => SettersMissed\Handler|null
+149:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+150:30 $this => $this(SettersMissed\Lent)
+150:30 $this->items => SettersMissed\Handler|null
+150:9 Sorter::shrinkStatic($this->items) => void
+150:9 enforced Sorter::shrinkStatic($this->items)
+150:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+150:9 paths $this->items: SettersMissed\Handler|null
+152:16 $this => $this(SettersMissed\Lent)
+152:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+152:9 paths $this->items: SettersMissed\Handler|null
+155:40 enforced ?Handler $items
+157:9 $this => $this(SettersMissed\Lent)
+157:9 $this->items => SettersMissed\Handler|null
+157:24 $items => SettersMissed\Handler|null
+157:9 $this->items = $items => SettersMissed\Handler|null
+157:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+158:19 $this => $this(SettersMissed\Lent)
+158:19 $this->items => SettersMissed\Handler|null
+158:9 new Taker($this->items) => SettersMissed\Taker
+158:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+158:9 paths $this->items: SettersMissed\Handler|null
+160:16 $this => $this(SettersMissed\Lent)
+160:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+160:9 paths $this->items: SettersMissed\Handler|null
+163:34 enforced ?Handler $items
+165:9 $this => $this(SettersMissed\Lent)
+165:9 $this->items => SettersMissed\Handler|null
+165:24 $items => SettersMissed\Handler|null
+165:9 $this->items = $items => SettersMissed\Handler|null
+165:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+166:19 $this => $this(SettersMissed\Lent)
+166:19 $this->sorter => SettersMissed\Sorter
+166:19 enforced $this->sorter
+166:9 $sorter = $this->sorter => SettersMissed\Sorter
+166:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+166:9 paths $this->items: SettersMissed\Handler|null
+167:9 $sorter => SettersMissed\Sorter
+167:25 $this => $this(SettersMissed\Lent)
+167:25 $this->items => SettersMissed\Handler|null
+167:9 $sorter->shrink($this->items) => void
+167:9 enforced $sorter->shrink($this->items)
+167:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+167:9 paths $this->items: SettersMissed\Handler|null
+169:16 $this => $this(SettersMissed\Lent)
+169:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+169:9 paths $this->items: SettersMissed\Handler|null
+172:29 enforced ?Handler $items
+172:46 enforced Sorter $sorter
+174:9 $this => $this(SettersMissed\Lent)
+174:9 $this->items => SettersMissed\Handler|null
+174:24 $items => SettersMissed\Handler|null
+174:9 $this->items = $items => SettersMissed\Handler|null
+174:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+175:9 $this => $this(SettersMissed\Lent)
+175:9 $this->sorter => SettersMissed\Sorter
+175:9 enforced $this->sorter
+175:30 $this => $this(SettersMissed\Lent)
+175:30 $this->items => SettersMissed\Handler|null
+175:9 $this->sorter->count($this->items) => int
+175:9 enforced $this->sorter->count($this->items)
+175:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+175:9 paths $this->items: SettersMissed\Handler|null
+176:9 $sorter => SettersMissed\Sorter
+176:24 $this => $this(SettersMissed\Lent)
+176:24 $this->items => SettersMissed\Handler|null
+176:9 $sorter->count($this->items) => int
+176:9 enforced $sorter->count($this->items)
+176:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+176:9 paths $this->items: SettersMissed\Handler|null
+177:9 $this => $this(SettersMissed\Lent)
+177:24 $this => $this(SettersMissed\Lent)
+177:24 $this->items => SettersMissed\Handler|null
+177:9 $this->counted($this->items) => int
+177:9 enforced $this->counted($this->items)
+177:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+177:9 paths $this->items: SettersMissed\Handler|null
+179:16 $this => $this(SettersMissed\Lent)
+179:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+179:9 paths $this->items: SettersMissed\Handler|null
+182:27 enforced ?Handler &$items
+184:18 null => null
+184:9 $items = null => null
+184:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+187:30 enforced ?Handler $items
+189:16 $items => SettersMissed\Handler|null
+189:27 null => null
+189:16 $items === null => bool
+189:34 0 => 0
+189:38 1 => 1
+189:16 $items === null ? 0 : 1 => 0|1
+189:9 scope $this: $this(SettersMissed\Lent), $items: SettersMissed\Handler|null
+193:15 enforced Lent $lent
+193:27 enforced Sorter $sorter
+195:5 $lent => SettersMissed\Lent
+195:23 new Handler() => SettersMissed\Handler
+195:5 $lent->throughOwn(new Handler()) => SettersMissed\Lent
+195:5 enforced $lent->throughOwn(new Handler())
+195:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+196:5 $lent => SettersMissed\Lent
+196:5 $lent->items => SettersMissed\Handler|null
+196:5 enforced $lent->items
+196:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+196:5 paths $lent->items: SettersMissed\Handler
+197:5 $lent => SettersMissed\Lent
+197:25 new Handler() => SettersMissed\Handler
+197:40 $sorter => SettersMissed\Sorter
+197:5 $lent->throughOther(new Handler(), $sorter) => SettersMissed\Lent
+197:5 enforced $lent->throughOther(new Handler(), $sorter)
+197:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+197:5 paths $lent->items: SettersMissed\Handler
+198:5 $lent => SettersMissed\Lent
+198:5 $lent->items => SettersMissed\Handler|null
+198:5 enforced $lent->items
+198:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+198:5 paths $lent->items: SettersMissed\Handler
+199:5 $lent => SettersMissed\Lent
+199:28 new Handler() => SettersMissed\Handler
+199:5 $lent->throughProperty(new Handler()) => SettersMissed\Lent
+199:5 enforced $lent->throughProperty(new Handler())
+199:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+199:5 paths $lent->items: SettersMissed\Handler
+200:5 $lent => SettersMissed\Lent
+200:5 $lent->items => SettersMissed\Handler|null
+200:5 enforced $lent->items
+200:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+200:5 paths $lent->items: SettersMissed\Handler
+201:5 $lent => SettersMissed\Lent
+201:26 new Handler() => SettersMissed\Handler
+201:5 $lent->throughStatic(new Handler()) => SettersMissed\Lent
+201:5 enforced $lent->throughStatic(new Handler())
+201:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+201:5 paths $lent->items: SettersMissed\Handler
+202:5 $lent => SettersMissed\Lent
+202:5 $lent->items => SettersMissed\Handler|null
+202:5 enforced $lent->items
+202:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+202:5 paths $lent->items: SettersMissed\Handler
+203:5 $lent => SettersMissed\Lent
+203:31 new Handler() => SettersMissed\Handler
+203:5 $lent->throughConstructor(new Handler()) => SettersMissed\Lent
+203:5 enforced $lent->throughConstructor(new Handler())
+203:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+203:5 paths $lent->items: SettersMissed\Handler
+204:5 $lent => SettersMissed\Lent
+204:5 $lent->items => SettersMissed\Handler|null
+204:5 enforced $lent->items
+204:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+204:5 paths $lent->items: SettersMissed\Handler
+205:5 $lent => SettersMissed\Lent
+205:25 new Handler() => SettersMissed\Handler
+205:5 $lent->throughLocal(new Handler()) => SettersMissed\Lent
+205:5 enforced $lent->throughLocal(new Handler())
+205:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+205:5 paths $lent->items: SettersMissed\Handler
+206:5 $lent => SettersMissed\Lent
+206:5 $lent->items => SettersMissed\Handler|null
+206:5 enforced $lent->items
+206:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+206:5 paths $lent->items: SettersMissed\Handler
+207:5 $lent => SettersMissed\Lent
+207:20 new Handler() => SettersMissed\Handler
+207:35 $sorter => SettersMissed\Sorter
+207:5 $lent->byValue(new Handler(), $sorter) => SettersMissed\Lent
+207:5 enforced $lent->byValue(new Handler(), $sorter)
+207:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+207:5 paths $lent->items: SettersMissed\Handler
+208:5 $lent => SettersMissed\Lent
+208:5 $lent->items => SettersMissed\Handler|null
+208:5 enforced $lent->items
+208:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
+208:5 paths $lent->items: SettersMissed\Handler
+217:9 $this => $this(SettersMissed\Grand)
+217:9 $this->handler => SettersMissed\Handler|null
+217:26 null => null
+217:9 $this->handler = null => null
+217:9 scope $this: $this(SettersMissed\Grand)
+227:34 enforced Handler $handler
+229:9 $this => $this(SettersMissed\Child)
+229:9 $this->handler => SettersMissed\Handler|null
+229:26 $handler => SettersMissed\Handler
+229:9 $this->handler = $handler => SettersMissed\Handler
+229:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+230:9 Grand::reset() => void
+230:9 enforced Grand::reset()
+230:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+230:9 paths $this->handler: SettersMissed\Handler
+232:16 $this => $this(SettersMissed\Child)
+232:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+235:38 enforced Handler $handler
+237:9 $this => $this(SettersMissed\Child)
+237:9 $this->handler => SettersMissed\Handler|null
+237:26 $handler => SettersMissed\Handler
+237:9 $this->handler = $handler => SettersMissed\Handler
+237:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+238:9 Unrelated::reset() => void
+238:9 enforced Unrelated::reset()
+238:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+238:9 paths $this->handler: SettersMissed\Handler
+240:16 $this => $this(SettersMissed\Child)
+240:9 scope $this: $this(SettersMissed\Child), $handler: SettersMissed\Handler
+240:9 paths $this->handler: SettersMissed\Handler
+251:16 enforced Child $child
+253:5 $child => SettersMissed\Child
+253:26 new Handler() => SettersMissed\Handler
+253:5 $child->throughGrand(new Handler()) => SettersMissed\Child
+253:5 enforced $child->throughGrand(new Handler())
+253:5 scope $child: SettersMissed\Child
+254:5 $child => SettersMissed\Child
+254:5 $child->handler => SettersMissed\Handler|null
+254:5 enforced $child->handler
+254:5 scope $child: SettersMissed\Child
+254:5 paths $child->handler: SettersMissed\Handler
+255:5 $child => SettersMissed\Child
+255:30 new Handler() => SettersMissed\Handler
+255:5 $child->throughUnrelated(new Handler()) => SettersMissed\Child
+255:5 enforced $child->throughUnrelated(new Handler())
+255:5 scope $child: SettersMissed\Child
+255:5 paths $child->handler: SettersMissed\Handler
+256:5 $child => SettersMissed\Child
+256:5 $child->handler => SettersMissed\Handler|null
+256:5 enforced $child->handler
+256:5 scope $child: SettersMissed\Child
+256:5 paths $child->handler: SettersMissed\Handler
+265:32 enforced ?Handler $handler
+267:9 $this => $this(SettersMissed\Delegating)
+267:9 $this->handler => SettersMissed\Handler|null
+267:26 $handler => SettersMissed\Handler|null
+267:9 $this->handler = $handler => SettersMissed\Handler|null
+267:9 scope $this: $this(SettersMissed\Delegating), $handler: SettersMissed\Handler|null
+269:16 $this => $this(SettersMissed\Delegating)
+269:9 scope $this: $this(SettersMissed\Delegating), $handler: SettersMissed\Handler|null
+269:9 paths $this->handler: SettersMissed\Handler|null
+272:33 enforced ?Handler $fallback
+274:9 $this => $this(SettersMissed\Delegating)
+274:9 $this->fallback => SettersMissed\Handler|null
+274:27 $fallback => SettersMissed\Handler|null
+274:9 $this->fallback = $fallback => SettersMissed\Handler|null
+274:9 scope $this: $this(SettersMissed\Delegating), $fallback: SettersMissed\Handler|null
+276:16 $this => $this(SettersMissed\Delegating)
+276:9 scope $this: $this(SettersMissed\Delegating), $fallback: SettersMissed\Handler|null
+276:9 paths $this->fallback: SettersMissed\Handler|null
+279:31 enforced ?Handler $handler
+281:16 $this => $this(SettersMissed\Delegating)
+281:34 $handler => SettersMissed\Handler|null
+281:16 $this->setHandler($handler) => SettersMissed\Delegating
+281:16 enforced $this->setHandler($handler)
+281:9 scope $this: $this(SettersMissed\Delegating), $handler: SettersMissed\Handler|null
+284:35 enforced ?Handler $handler
+286:16 $this => $this(SettersMissed\Delegating)
+286:34 $handler => SettersMissed\Handler|null
+286:16 $this->setHandler($handler) => SettersMissed\Delegating
+286:16 enforced $this->setHandler($handler)
+286:57 null => null
+286:16 $this->setHandler($handler)->setFallback(null) => SettersMissed\Delegating
+286:16 enforced $this->setHandler($handler)->setFallback(null)
+286:9 scope $this: $this(SettersMissed\Delegating), $handler: SettersMissed\Handler|null
+290:21 enforced Delegating $ctx
+292:5 $ctx => SettersMissed\Delegating
+292:21 new Handler() => SettersMissed\Handler
+292:5 $ctx->delegated(new Handler()) => SettersMissed\Delegating
+292:5 enforced $ctx->delegated(new Handler())
+292:49 new Handler() => SettersMissed\Handler
+292:5 $ctx->delegated(new Handler())->setFallback(new Handler()) => SettersMissed\Delegating
+292:5 enforced $ctx->delegated(new Handler())->setFallback(new Handler())
+292:5 scope $ctx: SettersMissed\Delegating
+293:5 $ctx => SettersMissed\Delegating
+293:5 $ctx->fallback => SettersMissed\Handler|null
+293:5 enforced $ctx->fallback
+293:5 scope $ctx: SettersMissed\Delegating
+293:5 paths $ctx->handler: SettersMissed\Handler
+296:24 enforced Delegating $ctx
+298:5 $ctx => SettersMissed\Delegating
+298:25 new Handler() => SettersMissed\Handler
+298:5 $ctx->chainedInside(new Handler()) => SettersMissed\Delegating
+298:5 enforced $ctx->chainedInside(new Handler())
+298:52 null => null
+298:5 $ctx->chainedInside(new Handler())->setHandler(null) => SettersMissed\Delegating
+298:5 enforced $ctx->chainedInside(new Handler())->setHandler(null)
+298:5 scope $ctx: SettersMissed\Delegating
+299:5 $ctx => SettersMissed\Delegating
+299:5 $ctx->handler => SettersMissed\Handler|null
+299:5 enforced $ctx->handler
+299:5 scope $ctx: SettersMissed\Delegating
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>
 12:37 'a' => 'a'
