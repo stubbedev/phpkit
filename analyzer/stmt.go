@@ -18,10 +18,13 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	mark, outer := len(a.declared), a.declaredFrom
 	assigned := a.assignedVariable(st)
-	a.inlineDoc(st, assigned)
+	a.inlineDoc(st)
 	a.declaredFrom = mark
 	for _, v := range a.declared[mark:] {
-		if _, exists := s.get(v.variable); v.variable != assigned && (exists || s.extracted() || a.fn.body.IsNil()) {
+		if v.variable == token.TextNone || v.variable == assigned {
+			continue
+		}
+		if _, exists := s.get(v.variable); exists || s.extracted() || a.fn.body.IsNil() {
 			s.set(v.variable, v.typ)
 		}
 	}
@@ -56,13 +59,23 @@ func (a *Analyzer) annotated(name string, t types.Type) types.Type {
 	return t
 }
 
+func (a *Analyzer) annotatedTarget(target ast.Expr, t types.Type) types.Type {
+	if target.Kind() != ast.KindVariable {
+		return t
+	}
+	return a.annotated(token.TextNone, t)
+}
+
 func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
 		return
 	}
 	v, ok := ast.As[ast.Variable](as.Target())
-	tag := a.declared[a.declaredFrom]
-	if !ok || tag.variable != ast.VariableName(a.src.Text, v) {
+	if !ok {
+		return
+	}
+	tag, name := a.declared[a.declaredFrom], ast.VariableName(a.src.Text, v)
+	if tag.variable != token.TextNone && tag.variable != name {
 		return
 	}
 	annotated := a.expand(tag.typ)
@@ -78,7 +91,7 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 		fits = a.check.Contains(native, annotated)
 	}
 	if !fits {
-		a.report(Issue{Code: MismatchingDocblockVarType, Span: as.Span(), name: tag.variable, types: [2]types.Type{tag.typ, native}})
+		a.report(Issue{Code: MismatchingDocblockVarType, Span: as.Span(), name: name, types: [2]types.Type{tag.typ, native}})
 	}
 }
 

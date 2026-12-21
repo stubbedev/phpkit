@@ -519,6 +519,7 @@
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"
+2 invalid-method-call "vartagnameless.php" "method value() called on int"
 1 mismatching-docblock-var-type "vartagnameless.php" "@var of $label is string, which the assigned 1 does not allow"
 1 mismatching-docblock-var-type "vartagnative.php" "@var of $a is string, which the assigned 1 does not allow"
 1 mismatching-docblock-var-type "vartagnative.php" "@var of $e is int, which the assigned 'x' does not allow"

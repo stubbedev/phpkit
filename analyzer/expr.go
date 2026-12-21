@@ -270,7 +270,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.annotationOfAssigned(as, value)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
-			a.assignHeld(as, value, s)
+			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
 		}
 		a.rememberCondition(as, s)
 		return value
@@ -1132,8 +1132,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	otherwise := a.expr(t.Else(), whenFalse)
 	a.closureParams = nil
 	if !target.IsNil() {
-		a.assign(target, then, whenTrue)
-		a.assign(target, otherwise, whenFalse)
+		a.assign(target, a.annotatedTarget(target, then), whenTrue)
+		a.assign(target, a.annotatedTarget(target, otherwise), whenFalse)
 	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)

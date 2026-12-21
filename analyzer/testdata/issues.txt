@@ -679,6 +679,8 @@ variance.php:18:1 invalid-template-variance template type TValue is declared cov
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
 vartagnameless.php:8:5 mismatching-docblock-var-type @var of $label is string, which the assigned 1 does not allow
+vartagnameless.php:30:5 invalid-method-call method value() called on int
+vartagnameless.php:31:5 invalid-method-call method value() called on int
 vartagnative.php:16:5 mismatching-docblock-var-type @var of $a is string, which the assigned 1 does not allow
 vartagnative.php:24:5 mismatching-docblock-var-type @var of $e is int, which the assigned 'x' does not allow
 vartagnative.php:28:5 mismatching-docblock-var-type @var of $g is int, which the assigned null does not allow

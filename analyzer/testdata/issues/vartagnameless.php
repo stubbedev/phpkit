@@ -16,3 +16,17 @@ function nameless(): void
     /** @var string */
     echo $label, $count, $both;
 }
+
+/** @return mixed */
+function anything()
+{
+    return 1;
+}
+
+function chained(): void
+{
+    /** @var int */
+    $first = $second = anything();
+    $first->value();
+    $second->value();
+}
