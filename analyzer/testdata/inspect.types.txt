@@ -7500,6 +7500,8 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 236:5 $either => Setters\Context|Setters\Limited
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
+setters.php:210:5 unread-property private property Setters\Limited::$limit is never read
+setters.php:212:5 unread-property private property Setters\Limited::$strategy is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:32 enforced ?Handler $handler
 19:9 $this => $this(SettersChained\Context)

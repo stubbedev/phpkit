@@ -719,6 +719,8 @@ traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Nest
 traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Nested::take has parameter $values with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nested::keep has parameter $values with no value type in iterable type array
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
+traitpropertyuses.php:20:5 unread-property private property App\TraitPropertyUses\UsesTrait::$onlyWritten is never read
+traitpropertyuses.php:21:5 unwritten-property private property App\TraitPropertyUses\UsesTrait::$onlyRead is never written
 traitselfname.php:40:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put

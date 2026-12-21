@@ -565,6 +565,8 @@
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Overriding::$items type with no value type in iterable type array"
 1 missing-iterable-value-type "traitmissingtypes.php" "App\\TraitMissingTypes\\Overriding::keep has parameter $values with no value type in iterable type array"
 1 trait-unused "traitmissingtypes.php" "trait App\\TraitMissingTypes\\Unused is used by no analysed class, so its methods are not analysed"
+1 unread-property "traitpropertyuses.php" "private property App\\TraitPropertyUses\\UsesTrait::$onlyWritten is never read"
+1 unwritten-property "traitpropertyuses.php" "private property App\\TraitPropertyUses\\UsesTrait::$onlyRead is never written"
 1 possibly-invalid-argument "traitselfname.php" "argument $string of strlen expects string, string|null given"
 1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\First::put"
 1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\Second::put"

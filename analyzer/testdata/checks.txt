@@ -518,6 +518,7 @@ unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set
 unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
 unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
 unreadproperties.php:93:13 unread-property private property Checks\UnreadProperties\Arr::$a is never read
+unreadproperties.php:95:44 unread-property private property Checks\UnreadProperties\UsesTr::$d is never read
 unreadproperties.php:98:58 unread-property private property Checks\UnreadProperties\Copy::$q is never read
 unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other::m has parameter $m with no type
 unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type

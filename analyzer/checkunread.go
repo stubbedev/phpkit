@@ -69,9 +69,15 @@ func (a *Analyzer) unreadProperties(k codex.Class, decl symbols.ClassDecl) {
 	}
 	for _, m := range decl.Members.All() {
 		if m.Kind() == ast.KindTraitUse {
-			return
+			if !a.traitsFollowed(k) {
+				return
+			}
+			continue
 		}
 		uses.member(m)
+	}
+	for name := range k.Decl().Traits() {
+		uses.trait(name)
 	}
 	if uses.untracked {
 		return
@@ -161,6 +167,18 @@ func (s propertyShape) backed(src, name string) bool {
 
 func (u *propertyUses) open() bool {
 	return !u.untracked && slices.ContainsFunc(u.properties, func(p usedProperty) bool { return !p.read || !p.written })
+}
+
+func (u *propertyUses) trait(name string) {
+	trait, ok := u.a.cb.Class(name)
+	if !ok || !u.open() {
+		return
+	}
+	defer u.a.enterFile(trait.Decl().File())()
+	decl := classDeclAt(u.a.tree, trait.Decl().Span())
+	for _, m := range decl.Members.All() {
+		u.member(m)
+	}
 }
 
 func (u *propertyUses) src() string { return u.a.src.Text }
