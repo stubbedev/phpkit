@@ -378,6 +378,9 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
+	if declared.Kind() == types.KindShape && given.Kind() != types.KindShape {
+		return a.maybeShaped(declared, given)
+	}
 	kd, vd := a.keyValue(declared)
 	pair := func(key, value types.Type) bool {
 		return a.accepts(kd, key) != acceptsNone && a.accepts(vd, value) != acceptsNone
@@ -387,6 +390,23 @@ func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
 	}
 	for i := range given.Len() {
 		if item := given.At(i); !pair(item.Key(), item.Value()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) maybeShaped(shape, given types.Type) bool {
+	key, value := a.keyValue(given)
+	for i := range shape.Len() {
+		item := shape.At(i)
+		if a.check.Intersect(a.arena, key, item.Key()).Kind() == types.KindNever {
+			if item.Optional() {
+				continue
+			}
+			return false
+		}
+		if a.accepts(item.Value(), value) == acceptsNone {
 			return false
 		}
 	}
