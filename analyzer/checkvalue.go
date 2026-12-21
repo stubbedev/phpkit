@@ -1067,39 +1067,6 @@ func (a *Analyzer) throwable(atom types.Type) bool {
 	return false
 }
 
-var coalesceCodes = codes(NonNullableCoalesce, AbsentCoalescedOffset)
-
-const coalesceSide = " on the left side of ??"
-
-func (a *Analyzer) coalesceChecked(left ast.Expr, t types.Type, s *scope) {
-	if p, ok := ast.As[ast.PropertyFetch](left); ok && p.Nullsafe() {
-		a.report(named(UnnecessaryNullsafe, left.Span(), left.Span().Text(a.src.Text)+coalesceSide))
-	}
-	if !a.reports(coalesceCodes) {
-		return
-	}
-	if d, ok := ast.As[ast.ArrayDimFetch](left); ok && a.offsetPresence(d, s) == absent {
-		a.report(named(AbsentCoalescedOffset, left.Span(), left.Span().Text(a.src.Text)))
-		return
-	}
-	if !a.neverNull(t) {
-		return
-	}
-	switch left.Kind() {
-	case ast.KindVariable:
-		if !a.certainlySet(ast.Narrow[ast.Variable](left), s) {
-			return
-		}
-	case ast.KindArrayDimFetch:
-		if a.offsetPresence(ast.Narrow[ast.ArrayDimFetch](left), s) != present {
-			return
-		}
-	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindVariableVariable, ast.KindClassConstFetch, ast.KindConstFetch:
-		return
-	}
-	a.report(named(NonNullableCoalesce, left.Span(), left.Span().Text(a.src.Text)))
-}
-
 func (a *Analyzer) neverNull(t types.Type) bool {
 	return !t.IsNil() && a.allOf(t, func(atom types.Type) bool {
 		switch atom.Kind() {
@@ -1112,54 +1079,6 @@ func (a *Analyzer) neverNull(t types.Type) bool {
 		}
 		return !unresolved(atom)
 	})
-}
-
-func (a *Analyzer) certainlySet(v ast.Variable, s *scope) bool {
-	name := ast.VariableName(a.src.Text, v)
-	if superglobals[name] || name == token.TextThis {
-		return false
-	}
-	found, ok := s.get(name)
-	return ok && !found.maybe && !s.extracted()
-}
-
-func (a *Analyzer) offsetPresence(d ast.ArrayDimFetch, s *scope) presence {
-	if d.Dim().Kind() != ast.KindLiteral {
-		return maybePresent
-	}
-	switch base := d.Array(); base.Kind() {
-	case ast.KindVariable:
-		if !a.certainlySet(ast.Narrow[ast.Variable](base), s) {
-			return maybePresent
-		}
-	case ast.KindArrayDimFetch:
-		if a.offsetPresence(ast.Narrow[ast.ArrayDimFetch](base), s) != present {
-			return maybePresent
-		}
-	default:
-		return maybePresent
-	}
-	a.quiet++
-	container := a.expr(d.Array(), s)
-	key := a.arena.CastKey(a.expr(d.Dim(), s))
-	a.quiet--
-	if key.IsNil() || !a.allOf(container, func(atom types.Type) bool { return atom.Kind() == types.KindShape || atom.Kind() == types.KindList }) {
-		return maybePresent
-	}
-	out := a.atomPresence(container.Atom(0), key)
-	for atom := range container.Atoms() {
-		if a.atomPresence(atom, key) != out {
-			return maybePresent
-		}
-	}
-	return out
-}
-
-func (a *Analyzer) atomPresence(atom, key types.Type) presence {
-	if atom.Kind() == types.KindList {
-		return a.listPresence(atom, key)
-	}
-	return shapePresence(atom, key)
 }
 
 func (a *Analyzer) listPresence(list, key types.Type) presence {

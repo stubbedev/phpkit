@@ -149,13 +149,23 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return ar.Bool()
 	case ast.KindIsset:
 		outer := a.silence(silencedByIsset)
-		a.exprs(ast.Narrow[ast.Isset](e).Vars(), s)
+		vars := ast.Narrow[ast.Isset](e).Vars()
+		a.exprs(vars, s)
 		a.silent = outer
+		if a.reports(setCodes) {
+			for _, v := range vars.All() {
+				a.checkSet(v, issetCheck, s)
+			}
+		}
 		return ar.Bool()
 	case ast.KindEmpty:
 		outer := a.silence(silencedByIsset)
-		a.expr(ast.Narrow[ast.Empty](e).Operand(), s)
+		operand := ast.Narrow[ast.Empty](e).Operand()
+		a.expr(operand, s)
 		a.silent = outer
+		if a.reports(setCodes) {
+			a.checkSet(operand, emptyCheck, s)
+		}
 		return ar.Bool()
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
@@ -294,7 +304,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		outer := a.silence(silencedByIsset)
 		current := a.expr(as.Target(), s)
 		a.silent = outer
-		a.coalesceChecked(as.Target(), current, s)
+		a.checkSet(as.Target(), coalesceCheck, s)
 		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
 		a.assignRead(as.Target(), value, s)
 		return value
@@ -810,9 +820,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		outer := a.silence(silencedByIsset)
 		l := a.expr(left, s)
 		a.silent = outer
-		a.coalesceChecked(left, l, s)
+		held := a.checkSet(left, coalesceCheck, s)
 		r := a.orMixed(a.expr(right, s))
-		if d, ok := ast.As[ast.ArrayDimFetch](left); ok && a.offsetPresence(d, s) == absent {
+		if held == neverSet {
 			return r
 		}
 		if isUnknown(l) && !l.Explicit() {

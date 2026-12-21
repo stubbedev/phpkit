@@ -110,6 +110,11 @@ precision implicitly-nullable-parameter           0 / 0       100.0%
 precision non-existent-magic-method               0 / 0       100.0%
 precision array-values-of-empty                   0 / 0       100.0%
 precision array-values-of-list                    0 / 0       100.0%
+precision impossible-coalesce                     0 / 0       100.0%
+precision redundant-isset                         0 / 0       100.0%
+precision impossible-isset                        0 / 0       100.0%
+precision redundant-empty                         0 / 0       100.0%
+precision impossible-empty                        0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -285,6 +290,18 @@ recall    throws.notThrowable                     0 / 0       100.0%
 recall    throws.void                             0 / 0       100.0%
 recall    propertyGetHook.noRead                  0 / 0       100.0%
 recall    parameter.implicitlyNullable            0 / 0       100.0%
+recall    nullCoalesce.property                   0 / 0       100.0%
+recall    nullCoalesce.initializedProperty        0 / 0       100.0%
+recall    isset.variable                          0 / 0       100.0%
+recall    isset.offset                            0 / 0       100.0%
+recall    isset.property                          0 / 0       100.0%
+recall    isset.initializedProperty               0 / 0       100.0%
+recall    isset.expr                              0 / 0       100.0%
+recall    empty.variable                          0 / 0       100.0%
+recall    empty.offset                            0 / 0       100.0%
+recall    empty.property                          0 / 0       100.0%
+recall    empty.initializedProperty               0 / 0       100.0%
+recall    empty.expr                              0 / 0       100.0%
 recall    all                                    20 / 20      100.0%
 
 

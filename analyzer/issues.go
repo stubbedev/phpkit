@@ -135,6 +135,11 @@ const (
 	NonExistentMagicMethod
 	ArrayValuesOfEmpty
 	ArrayValuesOfList
+	ImpossibleCoalesce
+	RedundantIsset
+	ImpossibleIsset
+	RedundantEmpty
+	ImpossibleEmpty
 	numCodes
 )
 
@@ -260,6 +265,11 @@ const (
 	codeNonExistentMagicMethod                 = "non-existent-magic-method"
 	codeArrayValuesOfEmpty                     = "array-values-of-empty"
 	codeArrayValuesOfList                      = "array-values-of-list"
+	codeImpossibleCoalesce                     = "impossible-coalesce"
+	codeRedundantIsset                         = "redundant-isset"
+	codeImpossibleIsset                        = "impossible-isset"
+	codeRedundantEmpty                         = "redundant-empty"
+	codeImpossibleEmpty                        = "impossible-empty"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -372,6 +382,11 @@ const (
 	psalmNonExistentMagicMethod                 = ""
 	psalmArrayValuesOfEmpty                     = ""
 	psalmArrayValuesOfList                      = ""
+	psalmImpossibleCoalesce                     = "TypeDoesNotContainType"
+	psalmRedundantIsset                         = psalmRedundantCondition
+	psalmImpossibleIsset                        = psalmImpossibleCondition
+	psalmRedundantEmpty                         = psalmRedundantCondition
+	psalmImpossibleEmpty                        = psalmImpossibleCondition
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -462,7 +477,7 @@ const (
 	msgPossiblyInvalidThrow          = "throwing %s, which might not be Throwable"
 	msgInvalidUnaryOperand           = "unary %s on %s"
 	msgNonNullableCoalesce           = "%s on the left side of ?? is always set and never null"
-	msgAbsentCoalescedOffset         = "%s on the left side of ?? never exists"
+	msgAbsentCoalescedOffset         = "%s on the left side of ?? is never set"
 	msgInvalidParamDefault           = "the default of $%s of %s is %s, which %s does not accept"
 	msgInvalidPropertyDefault        = "the default of property $%s of %s is %s, which %s does not accept"
 	msgUnresolvableTemplate          = "%s cannot infer its template type %s from the arguments"
@@ -485,6 +500,11 @@ const (
 	msgAlreadyCaught                 = "%s is already caught by an earlier catch, so this one never runs"
 	msgTemplateArgumentBelowLower    = "type %s in %s does not include the lower bound %s of template type %s of %s"
 	msgCircularTypeAlias             = "type alias %s has a circular definition"
+	msgImpossibleCoalesce            = "%s on the left side of ?? is always null or undefined"
+	msgRedundantIsset                = "%s in isset() is always set and never null"
+	msgImpossibleIsset               = "%s in isset() is never set"
+	msgRedundantEmpty                = "%s in empty() is always empty"
+	msgImpossibleEmpty               = "%s in empty() is never empty"
 )
 
 type shape uint8
@@ -633,6 +653,11 @@ var codeTable = [MaxCodes]codeInfo{
 	NonExistentMagicMethod:                 {codeNonExistentMagicMethod, psalmNonExistentMagicMethod, 1, shapeMember, msgNonExistentMethod},
 	ArrayValuesOfEmpty:                     {codeArrayValuesOfEmpty, psalmArrayValuesOfEmpty, 5, shapeFormatted, msgArrayValuesOfEmpty},
 	ArrayValuesOfList:                      {codeArrayValuesOfList, psalmArrayValuesOfList, 5, shapeFormatted, msgArrayValuesOfList},
+	ImpossibleCoalesce:                     {codeImpossibleCoalesce, psalmImpossibleCoalesce, 1, shapeName, msgImpossibleCoalesce},
+	RedundantIsset:                         {codeRedundantIsset, psalmRedundantIsset, 4, shapeName, msgRedundantIsset},
+	ImpossibleIsset:                        {codeImpossibleIsset, psalmImpossibleIsset, 4, shapeName, msgImpossibleIsset},
+	RedundantEmpty:                         {codeRedundantEmpty, psalmRedundantEmpty, 4, shapeName, msgRedundantEmpty},
+	ImpossibleEmpty:                        {codeImpossibleEmpty, psalmImpossibleEmpty, 4, shapeName, msgImpossibleEmpty},
 }
 
 const (

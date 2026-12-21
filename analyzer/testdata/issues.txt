@@ -16,6 +16,7 @@ app.php:91:12 possibly-null-method-call method name() called on App\Owner|null, 
 app.php:97:5 null-method-call method name() called on null
 app.php:102:5 invalid-method-call method name() called on int
 app.php:105:1 missing-iterable-value-type App\coalesced has parameter $values with no value type in iterable type array
+app.php:107:12 impossible-coalesce $undefinedButIsset on the left side of ?? is always null or undefined
 app.php:107:52 non-existent-function function unknownThing does not exist
 app.php:131:5 missing-iterable-value-type App\Manager::config return type with no value type in iterable type array
 app.php:157:33 non-existent-method method App\Registry::missing() does not exist
@@ -383,6 +384,10 @@ nonlitoffsets.php:4:55 undefined-array-index offset 'x' does not exist on array{
 nonlitoffsets.php:4:76 undefined-array-index offset 3 does not exist on array{a: int}
 nonlitoffsets.php:6:50 undefined-array-index offset 'x' does not exist on list<int>
 nonlitoffsets.php:6:72 undefined-array-index offset -1 does not exist on list<int>
+nonlitoffsets.php:8:61 impossible-isset $a[$k] in isset() is never set
+nonlitoffsets.php:14:54 absent-coalesced-offset $a[$k] on the left side of ?? is never set
+nonlitoffsets.php:16:62 impossible-isset $a[$k] in isset() is never set
+nonlitoffsets.php:16:79 redundant-empty $a[$k] in empty() is always empty
 nonlitoffsets.php:18:45 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:18:59 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:22:52 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
@@ -397,6 +402,7 @@ nonlitoffsets.php:39:78 undefined-array-index offset 'z' does not exist on array
 nonlitoffsets.php:41:62 undefined-array-index offset 'xy' does not exist on array{a: int}
 nonlitoffsets.php:41:87 undefined-array-index offset 2 does not exist on array{a: int}
 nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:51:58 impossible-isset $a['x'] in isset() is never set
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
 nullablereceiver.php:14:5 possibly-null-method-call method send() called on NullableReceiver\Mailer|null, which might be null
@@ -459,8 +465,9 @@ operators.php:19:15 possibly-invalid-throw throwing Exception|null, which might 
 operators.php:21:9 impossible-condition $count > 2 is always false
 operators.php:31:10 non-nullable-coalesce $set on the left side of ?? is always set and never null
 operators.php:33:10 non-nullable-coalesce $row['id'] on the left side of ?? is always set and never null
-operators.php:35:10 absent-coalesced-offset $row['missing'] on the left side of ?? never exists
+operators.php:35:10 absent-coalesced-offset $row['missing'] on the left side of ?? is never set
 operators.php:36:10 non-nullable-coalesce strtolower($text) on the left side of ?? is always set and never null
+operators.php:37:12 impossible-coalesce $undefined on the left side of ?? is always null or undefined
 operators.php:43:5 invalid-property-default the default of property $environments of App\Operators\Defaults is array{}, which non-empty-array<int, string> does not accept
 operators.php:48:29 invalid-param-default the default of $depth of App\Operators\Defaults::flatten is INF, which int does not accept
 operators.php:59:15 invalid-array-offset array key $ratio has the invalid type float
@@ -502,7 +509,7 @@ purity.php:89:5 unused-pure-result calling App\Purity\mapped on its own has no e
 purity.php:92:5 unused-pure-result calling App\Purity\mapped on its own has no effect: it is pure and its result is not used
 rangekeys.php:9:10 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangekeys.php:10:10 undefined-array-index offset -1 does not exist on non-empty-list<int<1, 100>>
-rangekeys.php:11:10 absent-coalesced-offset $r[150] on the left side of ?? never exists
+rangekeys.php:11:10 absent-coalesced-offset $r[150] on the left side of ?? is never set
 rangekeys.php:35:10 undefined-array-index offset 250 does not exist on non-empty-list<int<1, 200>>
 rangekeys.php:37:10 undefined-array-index offset 150 does not exist on non-empty-list<int<1, 100>>
 rangekeys.php:44:10 undefined-array-index offset 200 does not exist on non-empty-list<int<5, 1000>>

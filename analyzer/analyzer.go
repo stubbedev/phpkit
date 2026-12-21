@@ -367,7 +367,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	a.propertyHookBodies(k, trait, decl.Members)
 }
 
-var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, MatchNotExhaustive)
+var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive)
 
 func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
 	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)

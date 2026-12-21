@@ -1972,7 +1972,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 facts.php:18:5 missing-parameter-type Inspect\Facts\Box::params has parameter $untyped with no type
 facts.php:31:5 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
 facts.php:33:5 possibly-undefined-array-index offset 'c' might not exist on array{a: int}|array{a: string, c: int}
-facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? never exists
+facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? is never set
 facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -4341,7 +4341,8 @@ language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never 
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
-language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? never exists
+language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? is never set
+language.php:190:5 impossible-coalesce $class on the left side of ?? is always null or undefined
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
 language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
 language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
