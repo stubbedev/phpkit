@@ -105,6 +105,9 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 			return true
 		}
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		if name, _, ok := a.calledFunction(e); ok && name == functionInArray {
+			return true
+		}
 		call, ok := a.asserting[e.ID()]
 		return ok && call.asserts
 	}
@@ -367,6 +370,9 @@ func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
 }
 
 func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
+	if name, args, ok := a.calledFunction(e); ok && name == functionInArray {
+		return a.membershipTruth(args, mark)
+	}
 	call, ok := a.asserting[e.ID()]
 	if !ok || !call.asserts || !a.allOf(a.branches(call.declared.member.Type()), isBoolean) {
 		return types.MaybeTruthy
@@ -412,6 +418,32 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		return types.MaybeTruthy
 	}
 	return truth
+}
+
+func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
+	list := args.Args()
+	if list.Len() <= strictArgument {
+		return types.MaybeTruthy
+	}
+	for _, arg := range list.All() {
+		if arg.Unpack() || !arg.Name().IsNil() {
+			return types.MaybeTruthy
+		}
+	}
+	strict, _ := a.evaluatedType(list.At(strictArgument).Value(), mark)
+	needle, _ := a.evaluatedType(list.At(0).Value(), mark)
+	haystack, _ := a.evaluatedType(list.At(1).Value(), mark)
+	if strict.Kind() != types.KindTrue || !a.known(needle) || !a.allOf(haystack, generalArray) || a.allOf(haystack, types.Type.NonEmpty) {
+		return types.MaybeTruthy
+	}
+	if _, values := a.keyValue(haystack); settled(values) && a.relation(needle, values) == types.AlwaysFalsy {
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
+
+func generalArray(t types.Type) bool {
+	return t.Kind() == types.KindArray || t.Kind() == types.KindList
 }
 
 var classExistsKinds = map[string]func(symbols.ClassKind) bool{

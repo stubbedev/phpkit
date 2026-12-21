@@ -66,6 +66,12 @@ declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics has parameter $bag with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics return type with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
+inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
+inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
+inarray.php:19:9 impossible-condition in_array(null, $numbers, true) is always false
+inarray.php:22:9 impossible-condition in_array(3, $small, true) is always false
+inarray.php:26:10 impossible-condition in_array(1.5, $numbers, true) is always false
+inarray.php:29:9 impossible-condition in_array(['a'], $nested, true) is always false
 instantiation.php:51:17 invalid-argument argument $sides of Checks\Instantiation\Square::__construct expects int, 'four' given
 instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__construct() is not visible here
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
