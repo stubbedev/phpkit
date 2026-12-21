@@ -88,6 +88,7 @@ mixed.php:274:5 mixed-array-access offset [] accessed on mixed
 mixed.php:276:36 mixed-array-access offset 1 accessed on mixed
 mixed.php:276:12 invalid-operand + on 4 and mixed
 neverarguments.php:29:5 invalid-return-statement NeverArguments\wanted returns NeverArguments\Pair<int, string>, declared NeverArguments\Pair<never, string>
+parenttemplates.php:42:9 invalid-return-statement ParentTemplates\Map::keys returns array<T>, declared array<K, K>
 returnvar.php:24:9 unknown-var-tag-variable @var names $other, which this statement neither assigns nor can read
 returnvar.php:24:9 invalid-return-statement ReturnVar\Digits::otherVariable returns int, declared int<1, max>
 returnvar.php:31:9 invalid-return-statement ReturnVar\Digits::wrongType returns int<0, max>, declared int<1, max>

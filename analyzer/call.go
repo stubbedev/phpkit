@@ -1160,7 +1160,13 @@ func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
 	if c.class == (codex.Class{}) {
 		return types.Type{}, false
 	}
-	return c.class.Bind(a.arena, ownPart(c.receiver, c.class), atom)
+	own := ownPart(c.receiver, c.class)
+	if own.Kind() == types.KindNamed && !strings.EqualFold(own.Class(), c.class.Name()) {
+		if lifted, ok := a.cb.Lift(a.arena, own, c.class.Name()); ok {
+			own = lifted
+		}
+	}
+	return c.class.Bind(a.arena, own, atom)
 }
 
 func ownPart(receiver types.Type, k codex.Class) types.Type {
