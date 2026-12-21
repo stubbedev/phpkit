@@ -178,6 +178,7 @@ exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never 
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
 genericreturns.php:17:9 invalid-return-statement App\GenericReturns\Bag::valuesAsInts returns App\GenericReturns\Bag<TKey, TValue>, declared App\GenericReturns\Bag<TKey, int>
 genericreturns.php:26:9 invalid-return-statement App\GenericReturns\Bag::plainUnionKey returns App\GenericReturns\Bag<int|string, int>, declared App\GenericReturns\Bag<int, int>
 impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code

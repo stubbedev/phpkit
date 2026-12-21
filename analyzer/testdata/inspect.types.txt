@@ -2129,8 +2129,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 284:18 $routes => list<array{mixed, mixed}>
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
-286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: empty, $hostMatches: array<string>?, $first: mixed?
-285:33 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: empty, $hostMatches: array<string>?, $first: mixed?
+286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
+285:33 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
 285:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 288:17 '{' => '{'
 288:25 $requiredHost => non-empty-mixed
@@ -2170,7 +2170,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string
 296:16 null => null
-296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed?, $requiredHost: empty|non-empty-mixed?, $hostMatches: array<string>?, $first: mixed?
+296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed?, $requiredHost: mixed?, $hostMatches: array<string>?, $first: mixed?
 302:19 $value => mixed
 302:13 clone $value => object
 302:5 $copy = clone $value => object

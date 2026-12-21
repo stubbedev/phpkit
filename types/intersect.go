@@ -43,6 +43,10 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 	switch {
 	case x.Kind() == KindClassString && y.Kind() == KindClassString:
 		return c.intersectClassStrings(dst, x, y)
+	case falsyMixed(y) && x.Kind() == KindMixed && !falsyMixed(x):
+		return c.falsyOf(dst, x)
+	case falsyMixed(x) && y.Kind() == KindMixed && !falsyMixed(y):
+		return c.falsyOf(dst, y)
 	case c.contains(y, x):
 		return dst.Import(x)
 	case c.contains(x, y):
@@ -78,6 +82,10 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 		return dst.Intersection(x, y)
 	}
 	return dst.Never()
+}
+
+func falsyMixed(t Type) bool {
+	return t.Kind() == KindMixed && t.Mixed() == MixedFalsy && t.Subtracted().IsNil()
 }
 
 func (c *Checker) boundExcludes(dst *Arena, template, other Type) bool {
@@ -136,22 +144,26 @@ func (c *Checker) refineMixed(dst *Arena, k MixedKind, y Type) (Type, bool) {
 	case MixedTruthy:
 		return c.subtract(dst, y, c.known.falsy, nil), true
 	case MixedFalsy:
-		mark := len(dst.parts)
-		defer dst.drop(mark)
-		for at := range c.known.falsy.NumAtoms() {
-			falsy := c.known.falsy.Atom(at)
-			if c.contains(y, falsy) {
-				dst.parts = append(dst.parts, dst.Import(falsy))
-			}
-		}
-		if len(dst.parts) == mark {
-			return dst.Never(), true
-		}
-		return dst.Union(dst.parts[mark:]...), true
+		return c.falsyOf(dst, y), true
 	case MixedNonNull:
 		return c.subtract(dst, y, c.known.null, nil), true
 	}
 	return Type{}, false
+}
+
+func (c *Checker) falsyOf(dst *Arena, y Type) Type {
+	mark := len(dst.parts)
+	defer dst.drop(mark)
+	for at := range c.known.falsy.NumAtoms() {
+		falsy := c.known.falsy.Atom(at)
+		if c.contains(y, falsy) {
+			dst.parts = append(dst.parts, dst.Import(falsy))
+		}
+	}
+	if len(dst.parts) == mark {
+		return dst.Never()
+	}
+	return dst.Union(dst.parts[mark:]...)
 }
 
 func intersectRanges(x, y Range) Range {
