@@ -152,7 +152,7 @@ inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\Inheri
 inheritedpropertydocs.php:7:25 missing-parameter-type Checks\InheritedPropertyDocs\Promo::__construct has parameter $html with no type
 inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:12:41 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
-inheritedpropertydocs.php:15:44 incompatible-property-type property class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an47/analyzer/testdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:15:44 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
 instanceoftargets.php:20:1 missing-parameter-type Checks\Instanceof\f has parameter $im with no type
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
 instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
@@ -518,7 +518,7 @@ unreadproperties.php:93:13 unread-property private property Checks\UnreadPropert
 unreadproperties.php:98:58 unread-property private property Checks\UnreadProperties\Copy::$q is never read
 unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other::m has parameter $m with no type
 unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type
-unreadproperties.php:97:18 unread-property private property class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an47/analyzer/testdata/checks/unreadproperties.php:3698::$anon is never read
+unreadproperties.php:97:18 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used

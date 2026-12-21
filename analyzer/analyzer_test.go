@@ -112,11 +112,17 @@ func appendIssues(lines []string, f codextest.File, issues []analyzer.Issue) []s
 func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
-			cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
+			dir := filepath.Join(testdata, c[0])
+			cb, files := codextest.Load(t, dir)
 			cfg := configured(t, c[1], c[2], c[3])
 			cfg.Load = codextest.Loader(t, files)
 			a := analyzer.New(cb, cfg)
-			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))
+			abs, err := filepath.Abs(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out := strings.ReplaceAll(strings.Join(issueLines(a, files), token.TextNewline), abs, filepath.ToSlash(dir))
+			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
 		})
 	}
 }
