@@ -4343,6 +4343,8 @@ language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$ro
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? is never set
 language.php:190:5 impossible-coalesce $class on the left side of ?? is always null or undefined
+language.php:396:5 unread-property private property Inspect\Language\Storage::$seen is never read
+language.php:399:5 unread-property private property Inspect\Language\Storage::$shared is never read
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
 language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
 language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
@@ -4876,6 +4878,7 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 33:5 $job->run() => void
 33:5 enforced $job->run()
 33:5 scope $job: Paths\Job
+paths.php:13:5 unread-property private property Paths\Job::$own is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 PHP_INT_MAX => 2147483647|9223372036854775807
 7:5 $max = PHP_INT_MAX => 2147483647|9223372036854775807
@@ -5937,6 +5940,7 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 235:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 236:5 $either => Setters\Context|Setters\Limited
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
+setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:57 enforced int $n
 20:26 1 => 1

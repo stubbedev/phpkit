@@ -120,6 +120,7 @@ precision unknown-var-tag-variable                0 / 0       100.0%
 precision required-template-after-optional        0 / 0       100.0%
 precision mismatching-docblock-property-type      0 / 0       100.0%
 precision incompatible-property-type              0 / 0       100.0%
+precision unread-property                         0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -312,6 +313,8 @@ recall    varTag.variableNotFound                 0 / 0       100.0%
 recall    varTag.differentVariable                0 / 0       100.0%
 recall    generics.requiredTypeAfterOptional      0 / 0       100.0%
 recall    property.phpDocType                     0 / 0       100.0%
+recall    property.onlyWritten                    0 / 0       100.0%
+recall    property.unused                         0 / 0       100.0%
 recall    all                                    20 / 20      100.0%
 
 

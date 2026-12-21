@@ -180,6 +180,7 @@ propertyconditions.php:64:13 redundant-condition self::$shared is always true
 propertydocs.php:9:5 missing-property-type property Checks\PropertyDocs\Base::$none has no type
 propertydocs.php:10:5 missing-property-type property Checks\PropertyDocs\Base::$none2 has no type
 propertydocs.php:20:23 missing-iterable-value-type Checks\PropertyDocs\Base::$plain type with no value type in iterable type array
+propertydocs.php:15:24 unread-property private property Checks\PropertyDocs\Base::$priv is never read
 propertydocs.php:29:28 incompatible-property-type property Checks\PropertyDocs\Child::$html is int|string, which is not within the overridden string
 propertydocs.php:31:21 incompatible-property-type property Checks\PropertyDocs\Child::$narrow is int, which is not within the overridden string
 propertydocs.php:39:24 incompatible-property-type property Checks\PropertyDocs\Child::$tv is string, which is not within the overridden int
@@ -190,6 +191,7 @@ propertydocs.php:45:24 incompatible-property-type property Checks\PropertyDocs\C
 propertydocs.php:46:33 incompatible-property-type property Checks\PropertyDocs\Child::$stat is array<int, int>, which is not within the overridden array<int, string>
 propertydocs.php:47:24 incompatible-property-type property Checks\PropertyDocs\Child::$pub is string, which is not within the overridden int
 propertydocs.php:33:5 missing-property-type property Checks\PropertyDocs\Child::$none2 has no type
+propertydocs.php:38:21 unread-property private property Checks\PropertyDocs\Child::$priv is never read
 propertydocs.php:51:27 incompatible-property-type property Checks\PropertyDocs\GrandChild::$html is float|int, which is not within the overridden int|string
 propertydocs.php:57:29 incompatible-property-type property Checks\PropertyDocs\Raw::$html is string|null, which is not within the overridden string
 propertydocs.php:55:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
@@ -216,6 +218,7 @@ readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effec
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
 setness.php:20:5 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
 setness.php:10:5 missing-property-type property Checks\Setness\P::$none has no type
+setness.php:20:5 unread-property private property Checks\Setness\P::$aa is never read
 setness.php:28:20 redundant-isset $this->ctor in isset() is always set and never null
 setness.php:30:20 redundant-isset $this->int in isset() is always set and never null
 setness.php:31:20 redundant-isset $this->promoted in isset() is always set and never null
@@ -333,6 +336,49 @@ unknown.php:37:33 non-existent-class class Unknown\Missing\Logger does not exist
 unknown.php:37:33 non-existent-class class Unknown\Missing\Logger does not exist
 unknown.php:32:1 non-existent-class class Unknown\Missing\Connection does not exist
 unknown.php:32:1 non-existent-class class Unknown\Missing\Builder does not exist
+unknown.php:35:5 unread-property private property Unknown\Repository::$cache is never read
+unknown.php:37:33 unread-property private property Unknown\Repository::$logger is never read
+unreadproperties.php:6:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimWritten type with no value type in iterable type array
+unreadproperties.php:8:5 missing-property-type property Checks\UnreadProperties\A::$dimUntyped has no type
+unreadproperties.php:9:5 missing-property-type property Checks\UnreadProperties\A::$dimUntyped2 has no type
+unreadproperties.php:19:5 missing-property-type property Checks\UnreadProperties\A::$refLocal has no type
+unreadproperties.php:20:5 missing-property-type property Checks\UnreadProperties\A::$refSource has no type
+unreadproperties.php:24:5 missing-iterable-value-type Checks\UnreadProperties\A::$unsetDim type with no value type in iterable type array
+unreadproperties.php:27:5 missing-iterable-value-type Checks\UnreadProperties\A::$staticDim type with no value type in iterable type array
+unreadproperties.php:38:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimAccess type with no value type in iterable type array
+unreadproperties.php:40:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimCompound type with no value type in iterable type array
+unreadproperties.php:41:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimInc type with no value type in iterable type array
+unreadproperties.php:42:5 missing-iterable-value-type Checks\UnreadProperties\A::$spreadAppend type with no value type in iterable type array
+unreadproperties.php:44:5 missing-iterable-value-type Checks\UnreadProperties\A::__construct has parameter $promotedDim with no value type in iterable type array
+unreadproperties.php:50:5 missing-iterable-value-type Checks\UnreadProperties\A::m has parameter $in with no value type in iterable type array
+unreadproperties.php:4:5 unread-property private property Checks\UnreadProperties\A::$unused is never read
+unreadproperties.php:5:5 unread-property private property Checks\UnreadProperties\A::$assigned is never read
+unreadproperties.php:6:5 unread-property private property Checks\UnreadProperties\A::$dimWritten is never read
+unreadproperties.php:7:28 unread-property private property Checks\UnreadProperties\A::$dimDoc is never read
+unreadproperties.php:15:5 unread-property private property Checks\UnreadProperties\A::$destructured is never read
+unreadproperties.php:16:5 unread-property private property Checks\UnreadProperties\A::$destructuredKey is never read
+unreadproperties.php:17:5 unread-property private property Checks\UnreadProperties\A::$looped is never read
+unreadproperties.php:18:5 unread-property private property Checks\UnreadProperties\A::$loopKey is never read
+unreadproperties.php:25:5 unread-property private property Checks\UnreadProperties\A::$static is never read
+unreadproperties.php:27:5 unread-property private property Checks\UnreadProperties\A::$staticDim is never read
+unreadproperties.php:28:5 unread-property private property Checks\UnreadProperties\A::$viaOther is never read
+unreadproperties.php:29:5 unread-property private property Checks\UnreadProperties\A::$chained is never read
+unreadproperties.php:30:5 unread-property private property Checks\UnreadProperties\A::$usedValue is never read
+unreadproperties.php:32:5 unread-property private property Checks\UnreadProperties\A::$inClosure is never read
+unreadproperties.php:35:5 unread-property private property Checks\UnreadProperties\A::$static2 is never read
+unreadproperties.php:36:5 unread-property private property Checks\UnreadProperties\A::$ro is never read
+unreadproperties.php:39:5 unread-property private property Checks\UnreadProperties\A::$caught is never read
+unreadproperties.php:44:33 unread-property private property Checks\UnreadProperties\A::$promoted is never read
+unreadproperties.php:44:111 unread-property private property Checks\UnreadProperties\A::$promotedAssigned is never read
+unreadproperties.php:44:142 unread-property private property Checks\UnreadProperties\A::$promotedDim is never read
+unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set and never null
+unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
+unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
+unreadproperties.php:93:13 unread-property private property Checks\UnreadProperties\Arr::$a is never read
+unreadproperties.php:98:58 unread-property private property Checks\UnreadProperties\Copy::$q is never read
+unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other::m has parameter $m with no type
+unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type
+unreadproperties.php:97:18 unread-property private property class@anonymous/home/stubbe/git/private/phpkit/.worktrees/fix-an45/analyzer/testdata/checks/unreadproperties.php:3698::$anon is never read
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used
@@ -345,6 +391,7 @@ usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure c
 usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used
 usage.php:97:16 invalid-argument argument $array of array_flip expects array<int, array-key>, array{Checks\Usage\Inert} given
 usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+values.php:13:33 unread-property private property Checks\Values\Box::$label is never read
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given
 values.php:21:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|null given
@@ -430,6 +477,7 @@ values.php:239:10 invalid-operand . on 'a' and object&callable
 values.php:240:10 invalid-operand . on 'a' and callable&Countable
 values.php:242:10 invalid-operand . on 'a' and object
 vartagvariables.php:7:5 missing-iterable-value-type Checks\VarTags\C::m has parameter $arr with no value type in iterable type array
+vartagvariables.php:6:5 unread-property private property Checks\VarTags\C::$p is never read
 vartagvariables.php:9:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:11:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:17:9 unknown-var-tag-variable @var names $q, which this statement neither assigns nor can read

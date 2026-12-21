@@ -145,6 +145,7 @@ const (
 	RequiredTemplateAfterOptional
 	MismatchingDocblockPropertyType
 	IncompatiblePropertyType
+	UnreadProperty
 	numCodes
 )
 
@@ -280,6 +281,7 @@ const (
 	codeRequiredTemplateAfterOptional          = "required-template-after-optional"
 	codeMismatchingDocblockPropertyType        = "mismatching-docblock-property-type"
 	codeIncompatiblePropertyType               = "incompatible-property-type"
+	codeUnreadProperty                         = "unread-property"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -402,6 +404,7 @@ const (
 	psalmRequiredTemplateAfterOptional          = ""
 	psalmMismatchingDocblockPropertyType        = "MismatchingDocblockPropertyType"
 	psalmIncompatiblePropertyType               = "NonInvariantDocblockPropertyType"
+	psalmUnreadProperty                         = "UnusedProperty"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -525,6 +528,7 @@ const (
 	msgRequiredTemplateAfterOptional   = "template type %s of %s has no default but follows %s, which has one"
 	msgMismatchingDocblockPropertyType = "@var of property %s is %s, which its native type %s does not allow"
 	msgIncompatiblePropertyType        = "property %s is %s, which is not within the overridden %s"
+	msgUnreadProperty                  = "private property %s::$%s is never read"
 )
 
 type shape uint8
@@ -683,6 +687,7 @@ var codeTable = [MaxCodes]codeInfo{
 	RequiredTemplateAfterOptional:          {codeRequiredTemplateAfterOptional, psalmRequiredTemplateAfterOptional, 2, shapeFormatted, msgRequiredTemplateAfterOptional},
 	MismatchingDocblockPropertyType:        {codeMismatchingDocblockPropertyType, psalmMismatchingDocblockPropertyType, 2, shapeReturn, msgMismatchingDocblockPropertyType},
 	IncompatiblePropertyType:               {codeIncompatiblePropertyType, psalmIncompatiblePropertyType, 3, shapeReturn, msgIncompatiblePropertyType},
+	UnreadProperty:                         {codeUnreadProperty, psalmUnreadProperty, 4, shapeMember, msgUnreadProperty},
 }
 
 const (

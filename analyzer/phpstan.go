@@ -194,6 +194,8 @@ const (
 	idVarTagDifferentVariable           = "varTag.differentVariable"
 	idGenericsRequiredTypeAfterOptional = "generics.requiredTypeAfterOptional"
 	idPropertyPhpDocType                = "property.phpDocType"
+	idPropertyOnlyWritten               = "property.onlyWritten"
+	idPropertyUnused                    = "property.unused"
 )
 
 type identifier struct {
@@ -406,6 +408,8 @@ var phpstanIdentifiers = []identifier{
 	{idVarTagDifferentVariable, []Code{UnknownVarTagVariable}},
 	{idGenericsRequiredTypeAfterOptional, []Code{RequiredTemplateAfterOptional}},
 	{idPropertyPhpDocType, []Code{MismatchingDocblockPropertyType, IncompatiblePropertyType}},
+	{idPropertyOnlyWritten, []Code{UnreadProperty}},
+	{idPropertyUnused, []Code{UnreadProperty}},
 }
 
 var identifierCodes = func() map[string]codeSet {

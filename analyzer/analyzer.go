@@ -316,6 +316,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	}
 	a.classTemplateOrder(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
+	a.unreadProperties(k, decl)
 	a.requirements(k)
 	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)

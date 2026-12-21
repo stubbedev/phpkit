@@ -120,6 +120,7 @@ precision unknown-var-tag-variable 1.000
 precision required-template-after-optional 1.000
 precision mismatching-docblock-property-type 1.000
 precision incompatible-property-type 1.000
+precision unread-property 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.972
@@ -312,4 +313,6 @@ recall varTag.variableNotFound 0.500
 recall varTag.differentVariable 0.000
 recall generics.requiredTypeAfterOptional 0.000
 recall property.phpDocType 0.000
+recall property.onlyWritten 0.000
+recall property.unused 0.000
 recall all 0.943

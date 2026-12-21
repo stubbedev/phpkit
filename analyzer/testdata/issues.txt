@@ -320,6 +320,7 @@ missingtypes.php:32:5 missing-iterable-value-type App\MissingTypes\Declarations:
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @property for property $loose with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
+missingtypes.php:16:57 unread-property private property App\MissingTypes\Declarations::$noType is never read
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
 missingtypes.php:72:1 missing-iterable-value-type App\MissingTypes\intersected has parameter $items with no value type in iterable type Countable&Traversable
 multicatch.php:23:27 dead-catch App\MultiCatch\Denied is caught, but the try block never throws it
@@ -445,9 +446,11 @@ offsetproperties.php:16:9 invalid-property-assignment-value property $list of Ap
 offsetproperties.php:17:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<int<0, max>|string, int> given
 offsetproperties.php:18:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<string, 'x'|int> given
 offsetproperties.php:19:9 possibly-invalid-property-assignment-value property $seen of App\OffsetProperties\Registry expects WeakMap<object, bool>|null, non-empty-array<mixed, true>|WeakMap<object, bool> given
+opaquetemplates.php:9:5 unread-property private property App\OpaqueTemplates\Box::$value is never read
 opaquetemplates.php:26:9 possibly-invalid-return-statement App\OpaqueTemplates\Box::literal returns 1, declared T
 opaquetemplates.php:31:20 possibly-invalid-argument argument $value of App\OpaqueTemplates\Box::set expects T, 1 given
 opaquetemplates.php:36:9 possibly-invalid-property-assignment-value property $value of App\OpaqueTemplates\Box expects T, 2 given
+opaquetemplates.php:44:33 unread-property private property App\OpaqueTemplates\Counter::$count is never read
 opaquetemplates.php:56:20 possibly-invalid-argument argument $count of App\OpaqueTemplates\Counter::set expects T, 1 given
 opaquetemplates.php:61:20 invalid-argument argument $count of App\OpaqueTemplates\Counter::set expects T, 'one' given
 opaquetemplates.php:67:9 invalid-return-statement App\OpaqueTemplates\Counter::text returns 'one', declared T
@@ -611,7 +614,9 @@ templates.php:46:9 invalid-return-statement App\Templates\Map::keys returns $thi
 thisanonymous.php:29:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:36:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:69:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+thisescapes.php:82:5 unread-property private property App\ThisEscapes\FluentThis::$count is never read
 thisescapes.php:97:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+thisescapes.php:105:5 unread-property private property App\ThisEscapes\Kept::$count is never read
 thisescapes.php:121:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thishandedout.php:20:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thishandedout.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
