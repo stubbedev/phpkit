@@ -29,6 +29,7 @@ type fluentCall struct {
 }
 
 type propertyWrites struct {
+	a        *Analyzer
 	class    codex.Class
 	property string
 	untold   codex.BodyFlags
@@ -36,21 +37,25 @@ type propertyWrites struct {
 }
 
 func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
-	for _, w := range setterWrites(d.class, d.look, setterUntold(d.class), nil) {
+	for _, w := range a.setterWrites(d.class, d.look, setterUntold(d.class), nil) {
 		if t, ok := a.setterStored(d, w, args); ok {
 			s.setterWrote(object+pathSeparator+w.property, t)
 		}
 	}
 }
 
-func setterWrites(k codex.Class, look codex.Lookup, untold codex.BodyFlags, through []codex.Member) []setterWrite {
+func (a *Analyzer) setterWrites(k codex.Class, look codex.Lookup, untold codex.BodyFlags, through []codex.Member) []setterWrite {
 	m := look.Member()
 	if m.Flags()&symbols.Static != 0 || m.Body()&untold != 0 || slices.Contains(through, m) || writesHooked(k, m) {
 		return nil
 	}
+	callees := a.setterCalleesOf(k, look)
+	if callees.unknown {
+		return nil
+	}
 	var writes []setterWrite
 	for stored := range m.Stores() {
-		if ownProperty(k, look, stored.Property) && !laterWritten(k, m, stored.Property, untold, codex.Member{}) {
+		if ownProperty(k, look, stored.Property) && !callees.writes(stored.Property) && !a.laterWritten(k, m, stored.Property, untold, codex.Member{}) {
 			writes = append(writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
@@ -62,8 +67,8 @@ func setterWrites(k codex.Class, look codex.Lookup, untold codex.BodyFlags, thro
 		if called.Member().Param(passed.Arg).Flags()&symbols.ByRef != 0 {
 			return nil
 		}
-		for _, w := range setterWrites(k, called, untold, append(through, m)) {
-			if w.param == passed.Arg && !writesNamed(m, w.property) && !laterWritten(k, m, w.property, untold, called.Member()) {
+		for _, w := range a.setterWrites(k, called, untold, append(through, m)) {
+			if w.param == passed.Arg && !writesNamed(m, w.property) && !callees.writes(w.property) && !a.laterWritten(k, m, w.property, untold, called.Member()) {
 				writes = append(writes, setterWrite{property: w.property, param: passed.Param})
 			}
 		}
@@ -106,11 +111,11 @@ func setterUntold(k codex.Class) codex.BodyFlags {
 	return codex.WritesUnnamed
 }
 
-func laterWritten(k codex.Class, m codex.Member, property string, untold codex.BodyFlags, writer codex.Member) bool {
+func (a *Analyzer) laterWritten(k codex.Class, m codex.Member, property string, untold codex.BodyFlags, writer codex.Member) bool {
 	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
 		for name := range calls {
 			called, ok := k.Method(name)
-			if !ok || called.Member() != writer && (&propertyWrites{class: k, property: property, untold: untold}).in(called) {
+			if !ok || called.Member() != writer && (&propertyWrites{a: a, class: k, property: property, untold: untold}).in(called) {
 				return true
 			}
 		}
@@ -140,15 +145,15 @@ func fluentReturned(call ast.Expr, on fluentCall, called declared, returned type
 	return fluentCall{call: call, object: on.object, certain: on.certain}
 }
 
-func settersKept(held []setterPath, object string, called declared) []setterPath {
+func (a *Analyzer) settersKept(held []setterPath, object string, called declared) []setterPath {
 	return slices.DeleteFunc(held, func(p setterPath) bool {
-		return pathUnder(p.key, object) && (!called.ok || !keepsSetter(called, p.key[len(object):]))
+		return pathUnder(p.key, object) && (!called.ok || !a.keepsSetter(called, p.key[len(object):]))
 	})
 }
 
-func keepsSetter(called declared, rest string) bool {
+func (a *Analyzer) keepsSetter(called declared, rest string) bool {
 	property, ok := propertyOf(rest)
-	writes := propertyWrites{class: called.class, property: property, untold: setterUntold(called.class)}
+	writes := propertyWrites{a: a, class: called.class, property: property, untold: setterUntold(called.class)}
 	if rest != pathSeparator+property {
 		writes.untold |= codex.RunsOutside
 	}
@@ -161,7 +166,7 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 		return false
 	}
 	w.visited = append(w.visited, m)
-	if m.Body()&w.untold != 0 || abstract(look) || m.Origin() != codex.Declared || writesHooked(w.class, m) || writesNamed(m, w.property) {
+	if m.Body()&w.untold != 0 || abstract(look) || m.Origin() != codex.Declared || writesHooked(w.class, m) || writesNamed(m, w.property) || w.a.setterCalleesOf(w.class, look).writes(w.property) {
 		return true
 	}
 	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {

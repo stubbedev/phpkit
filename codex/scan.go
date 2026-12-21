@@ -411,7 +411,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 						if called == 0 {
 							s.lambdaCalled = add(s.lambdaCalled, name)
 						}
-						flags |= called & WritesUnnamed
+						flags |= called & (WritesUnnamed | CallsNamedClass)
 					}
 					return true
 				})
@@ -579,7 +579,7 @@ func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 	case parentNamed(call.Class(), s.source()):
 		return token.TextNone, RunsOutside | WritesUnnamed
 	}
-	return token.TextNone, RunsOutside
+	return token.TextNone, RunsOutside | CallsNamedClass
 }
 
 func runsUnnamed(n ast.Node) bool {

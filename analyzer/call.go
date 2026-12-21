@@ -2048,7 +2048,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		called := d
 		called.ok = d.ok && object.NumAtoms() == 1
 		if on, ok := a.setterReceiver(m.Object(), inner); ok {
-			s.setters = settersKept(held, on.object, called)
+			s.setters = a.settersKept(held, on.object, called)
 			on.certain = on.certain && called.ok && !m.Nullsafe()
 			if on.certain {
 				a.setterCalled(on.object, d, args, s)
@@ -2537,7 +2537,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		held := slices.Clone(s.setters)
 		a.calledOnThis(d, target.late == types.Static, s)
 		if a.rec != nil {
-			s.setters = settersKept(held, token.TextThis, d)
+			s.setters = a.settersKept(held, token.TextThis, d)
 			a.setterCalled(token.TextThis, d, args, s)
 			a.fluent = fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 		}

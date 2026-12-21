@@ -8259,13 +8259,11 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 254:5 $child->handler => SettersMissed\Handler|null
 254:5 enforced $child->handler
 254:5 scope $child: SettersMissed\Child
-254:5 paths $child->handler: SettersMissed\Handler
 255:5 $child => SettersMissed\Child
 255:30 new Handler() => SettersMissed\Handler
 255:5 $child->throughUnrelated(new Handler()) => SettersMissed\Child
 255:5 enforced $child->throughUnrelated(new Handler())
 255:5 scope $child: SettersMissed\Child
-255:5 paths $child->handler: SettersMissed\Handler
 256:5 $child => SettersMissed\Child
 256:5 $child->handler => SettersMissed\Handler|null
 256:5 enforced $child->handler

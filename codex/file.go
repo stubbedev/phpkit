@@ -56,6 +56,7 @@ const (
 	HookedProperty
 	ReturnsThis
 	HandsThisOut
+	CallsNamedClass
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed
