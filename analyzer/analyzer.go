@@ -687,7 +687,13 @@ func (a *Analyzer) inlineDoc(st ast.Stmt) {
 	if ownsDoc(st) {
 		a.docErrors()
 	}
+	mark := len(a.declared)
 	a.declared = a.inlineVars(a.declared)
+	if st.Kind() != ast.KindConst {
+		for _, v := range a.declared[mark:] {
+			a.iterableValues(v.typ, varTagMissingType(v.variable, st.Span()))
+		}
+	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {
 		a.throwsAnything()
 	}

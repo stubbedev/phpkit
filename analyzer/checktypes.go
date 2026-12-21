@@ -18,6 +18,8 @@ const (
 	whereMagicParameter = "() parameter $"
 	whereMagicReturn    = "() return type"
 	whereMagicProperty  = "has PHPDoc tag @property for property $"
+	whereVarTag         = "PHPDoc tag @var"
+	whereVarTagVariable = "for variable $"
 )
 
 var missingTypeCodes = codes(MissingIterableValueType, MissingParameterType, MissingReturnType, MissingPropertyType, InvalidParamDefault, InvalidPropertyDefault)
@@ -120,6 +122,13 @@ func (a *Analyzer) returnMissingTypes(native, t types.Type, where subject, at as
 		return
 	}
 	a.iterableValues(t, missingType{where, whereReturn, at})
+}
+
+func varTagMissingType(variable string, at ast.Span) missingType {
+	if variable == token.TextNone {
+		return missingType{subject{name: whereVarTag}, whereType, at}
+	}
+	return missingType{subject{name: whereVarTag}, whereVarTagVariable + variable, at}
 }
 
 func isImplicit(t types.Type) bool {

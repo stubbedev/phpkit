@@ -729,6 +729,11 @@ vartagarrayconstants.php:76:5 mismatching-docblock-var-type @var of $keys is arr
 vartagarrayconstants.php:78:5 mismatching-docblock-var-type @var of $withConstant is list<int>, which the assigned array{array{1, 2}, true} does not allow
 vartagarrayconstants.php:80:5 mismatching-docblock-var-type @var of $nested is list<list<string>>, which the assigned array{array{1}} does not allow
 vartagarrayconstants.php:82:5 mismatching-docblock-var-type @var of $scalar is string, which the assigned array{1} does not allow
+vartagiterable.php:22:5 missing-iterable-value-type PHPDoc tag @var for variable $plain with no value type in iterable type array
+vartagiterable.php:26:5 missing-iterable-value-type PHPDoc tag @var for variable $traversable with no value type in iterable type Traversable
+vartagiterable.php:28:5 missing-iterable-value-type PHPDoc tag @var type with no value type in iterable type array
+vartagiterable.php:32:5 missing-iterable-value-type PHPDoc tag @var for variable $row with no value type in iterable type array
+vartagiterable.php:37:9 missing-iterable-value-type PHPDoc tag @var for variable $inner with no value type in iterable type array
 vartagnameless.php:8:5 mismatching-docblock-var-type @var of $label is string, which the assigned 1 does not allow
 vartagnameless.php:30:5 invalid-method-call method value() called on int
 vartagnameless.php:31:5 invalid-method-call method value() called on int
