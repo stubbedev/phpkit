@@ -16,3 +16,19 @@ function relations(Post $post): void
     });
     $mapped = Comment::chunk(10, fn ($comments, $page) => $page);
 }
+
+/** @param list<int> $ids */
+function collected(Post $post, array $ids, int $id): void
+{
+    $related = $post->notes()->get();
+    $plainRelated = $post->comments()->get();
+    $foundMany = \App\Models\Tag::query()->find($ids);
+    $foundOne = \App\Models\Tag::query()->find($id);
+    $findMany = \App\Models\Tag::query()->findMany($ids);
+    $hydrated = \App\Models\Tag::query()->hydrate([]);
+    $relatedMany = $post->notes()->findMany($ids);
+    $relatedFound = $post->notes()->find($ids);
+    $plainHydrated = Comment::query()->hydrate([]);
+    $staticFound = \App\Models\Tag::find($ids);
+    $staticHydrated = \App\Models\Tag::hydrate([]);
+}

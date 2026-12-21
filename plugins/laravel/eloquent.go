@@ -30,6 +30,13 @@ const (
 	newQueryNoScopes   = "newQueryWithoutScopes"
 	newQueryNoRelation = "newQueryWithoutRelationships"
 	getMethod          = "get"
+	findMethod         = "find"
+	findManyMethod     = "findMany"
+	findOrFailMethod   = "findOrFail"
+	findOrNewMethod    = "findOrNew"
+	findOrMethod       = "findOr"
+	hydrateMethod      = "hydrate"
+	fromQueryMethod    = "fromQuery"
 	chunkMethod        = "chunk"
 	chunkByIDMethod    = "chunkById"
 	chunkByIDDesc      = "chunkByIdDesc"
@@ -130,7 +137,11 @@ var castTypes = map[string]castOf{
 func (r *resolver) eloquentReturns() []extension.Return {
 	return []extension.Return{
 		{On: extension.Callees(classModel, queryMethod, newQueryMethod, newModelQuery, newQueryNoScopes, newQueryNoRelation), Of: r.query},
-		{On: extension.Callees(classEloquentBuilder, getMethod), Of: r.collectedRows},
+		{On: slices.Concat(
+			extension.Callees(classEloquentBuilder, collectedFinds[:]...),
+			extension.Callees(classEloquentBuilder, hydrateMethod, fromQueryMethod),
+			extension.Callees(classRelation, collectedFinds[:]...),
+		), Of: r.collectedRows},
 	}
 }
 
@@ -156,16 +167,33 @@ func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) 
 	}, Return: dst.Mixed(types.MixedAny)}), true
 }
 
+var collectedFinds = [...]string{getMethod, findMethod, findManyMethod, findOrFailMethod, findOrNewMethod, findOrMethod}
+
 func (r *resolver) collectedRows(c analyzer.Call) (types.Type, bool) {
-	model := r.concreteArg(c.Receiver, classEloquentBuilder)
-	if model.Kind() != types.KindNamed {
+	collected, resolved := false, true
+	returns := c.Arena.Map(c.Returns, func(atom types.Type) (types.Type, bool) {
+		model, ok := eloquentRows(atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		rows, ok := r.collectionOf(model)
+		collected, resolved = true, resolved && ok
+		return rows, ok
+	})
+	switch {
+	case !collected:
 		return types.Type{}, false
-	}
-	rows, ok := r.collectionOf(model)
-	if !ok {
+	case !resolved:
 		return types.Type{}, true
 	}
-	return c.Arena.Import(rows), true
+	return returns, true
+}
+
+func eloquentRows(t types.Type) (types.Type, bool) {
+	if t.Kind() != types.KindNamed || !strings.EqualFold(t.Class(), classEloquentCollect) || t.Len() != 2 || t.At(1).Kind() != types.KindNamed {
+		return types.Type{}, false
+	}
+	return t.At(1), true
 }
 
 func (r *resolver) collectionOf(model types.Type) (types.Type, bool) {

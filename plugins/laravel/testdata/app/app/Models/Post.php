@@ -18,6 +18,12 @@ class Post extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Note, $this> */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
     /** @return HasMany<Comment, $this> */
     public function comments(): HasMany
     {

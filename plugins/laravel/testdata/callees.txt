@@ -143,3 +143,23 @@ relations.php:12:16 Comment::chunk(10, function ($comments) {
     }) => App\Builders\CommentBuilder::chunk
 relations.php:14:13 $comment->approve() => App\Models\Comment::approve
 relations.php:17:15 Comment::chunk(10, fn ($comments, $page) => $page) => App\Builders\CommentBuilder::chunk
+relations.php:23:16 $post->notes()->get() => Illuminate\Database\Eloquent\Relations\HasMany::get
+relations.php:23:16 $post->notes() => App\Models\Post::notes
+relations.php:24:21 $post->comments()->get() => Illuminate\Database\Eloquent\Relations\HasMany::get
+relations.php:24:21 $post->comments() => App\Models\Post::comments
+relations.php:25:18 \App\Models\Tag::query()->find($ids) => Illuminate\Database\Eloquent\Builder::find
+relations.php:25:18 \App\Models\Tag::query() => App\Models\Tag::query
+relations.php:26:17 \App\Models\Tag::query()->find($id) => Illuminate\Database\Eloquent\Builder::find
+relations.php:26:17 \App\Models\Tag::query() => App\Models\Tag::query
+relations.php:27:17 \App\Models\Tag::query()->findMany($ids) => Illuminate\Database\Eloquent\Builder::findMany
+relations.php:27:17 \App\Models\Tag::query() => App\Models\Tag::query
+relations.php:28:17 \App\Models\Tag::query()->hydrate([]) => Illuminate\Database\Eloquent\Builder::hydrate
+relations.php:28:17 \App\Models\Tag::query() => App\Models\Tag::query
+relations.php:29:20 $post->notes()->findMany($ids) => Illuminate\Database\Eloquent\Builder::findMany
+relations.php:29:20 $post->notes() => App\Models\Post::notes
+relations.php:30:21 $post->notes()->find($ids) => Illuminate\Database\Eloquent\Builder::find
+relations.php:30:21 $post->notes() => App\Models\Post::notes
+relations.php:31:22 Comment::query()->hydrate([]) => App\Builders\CommentBuilder::hydrate
+relations.php:31:22 Comment::query() => App\Models\Comment::query
+relations.php:32:20 \App\Models\Tag::find($ids) => Illuminate\Database\Eloquent\Builder::find
+relations.php:33:23 \App\Models\Tag::hydrate([]) => Illuminate\Database\Eloquent\Builder::hydrate

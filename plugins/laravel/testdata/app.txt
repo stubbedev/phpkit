@@ -113,3 +113,14 @@ relations.php:12 $chunked = Comment::chunk(10, function ($comments) {
         }
     }) => bool
 relations.php:17 $mapped = Comment::chunk(10, fn ($comments, $page) => $page) => bool
+relations.php:23 $related = $post->notes()->get() => App\Collections\TagCollection
+relations.php:24 $plainRelated = $post->comments()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:25 $foundMany = \App\Models\Tag::query()->find($ids) => App\Collections\TagCollection
+relations.php:26 $foundOne = \App\Models\Tag::query()->find($id) => App\Models\Tag|null
+relations.php:27 $findMany = \App\Models\Tag::query()->findMany($ids) => App\Collections\TagCollection
+relations.php:28 $hydrated = \App\Models\Tag::query()->hydrate([]) => App\Collections\TagCollection
+relations.php:29 $relatedMany = $post->notes()->findMany($ids) => App\Collections\TagCollection
+relations.php:30 $relatedFound = $post->notes()->find($ids) => App\Collections\TagCollection
+relations.php:31 $plainHydrated = Comment::query()->hydrate([]) => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+relations.php:32 $staticFound = \App\Models\Tag::find($ids) => App\Collections\TagCollection
+relations.php:33 $staticHydrated = \App\Models\Tag::hydrate([]) => App\Collections\TagCollection

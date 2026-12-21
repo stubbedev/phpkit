@@ -27,6 +27,21 @@ class Builder
     {
     }
 
+    /** @return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel|null) */
+    public function find($id, $columns = ['*'])
+    {
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, TModel> */
+    public function findMany($ids, $columns = ['*'])
+    {
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, TModel> */
+    public function hydrate(array $items)
+    {
+    }
+
     /** @return TModel */
     public function create(array $attributes = [])
     {
