@@ -765,12 +765,12 @@ func (a *Analyzer) checkedMixed(t types.Type) bool {
 
 func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
+	case types.KindArray, types.KindList, types.KindShape, types.KindIterable, types.KindObject, types.KindEnumCase, types.KindResource, types.KindScalar, types.KindCallable:
 		return false
 	case types.KindNamed:
 		return a.convertsToNumber(atom.Class())
-	case types.KindCallable:
-		return atom.Form() != types.Closure
+	case types.KindTemplate:
+		return isUnknown(atom.Bound()) || a.anyOf(a.expand(atom.Bound()), a.arithmeticOperand)
 	case types.KindStringLit, types.KindString:
 		return numericString(atom)
 	case types.KindClassString, types.KindClassStringLit:

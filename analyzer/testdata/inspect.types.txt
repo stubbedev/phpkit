@@ -31,6 +31,62 @@
 app.php:5:1 missing-iterable-value-type Inspect\inspect has parameter $list with no value type in iterable type array
 app.php:15:10 possibly-undefined-variable variable $c might not be defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:19 enforced string $text
+10:33 enforced ?string $nullable
+10:52 enforced object $object
+10:105 enforced int|string $either
+12:16 $text => string
+12:24 1 => 1
+12:27 1 => 1
+12:31 $text => string
+12:38 $text => string
+12:46 2 => 2
+12:49 $text => string
+12:57 2 => 2
+12:60 $text => string
+12:68 2 => 2
+12:71 $text => string
+12:80 2 => 2
+12:84 $text => string
+12:92 $text => string
+12:99 $nullable => string|null
+12:111 1 => 1
+12:114 $object => object
+12:124 1 => 1
+12:127 'x' => 'x'
+12:133 1 => 1
+12:15 [$text - 1, 1 + $text, $text * 2, $text / 2, $text % 2, $text << 2, -$text, +$text, $nullable + 1, $object + 1, 'x' + 1] => array{mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed}
+12:5 $errors = [$text - 1, 1 + $text, $text * 2, $text / 2, $text % 2, $text << 2, -$text, +$text, $nullable + 1, $object + 1, 'x' + 1] => array{mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed}
+12:5 scope $text: string, $nullable: string|null, $object: object, $numeric: numeric-string, $mostly: 5|'x', $either: int|string
+13:17 $text => string
+13:26 2 => 2
+13:17 $text ** 2 => float|int
+13:29 $numeric => numeric-string
+13:40 1 => 1
+13:29 $numeric - 1 => float|int
+13:43 $mostly => 5|'x'
+13:53 1 => 1
+13:56 $either => int|string
+13:66 1 => 1
+13:70 $numeric => numeric-string
+13:69 -$numeric => float|int
+13:16 [$text ** 2, $numeric - 1, $mostly + 1, $either + 1, -$numeric] => array{float|int, float|int, mixed, mixed, float|int}
+13:5 $numbers = [$text ** 2, $numeric - 1, $mostly + 1, $either + 1, -$numeric] => array{float|int, float|int, mixed, mixed, float|int}
+13:5 scope $text: string, $nullable: string|null, $object: object, $numeric: numeric-string, $mostly: 5|'x', $either: int|string, $errors: array{mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed}
+arithmeticerrors.php:12:16 invalid-operand - on string and 1
+arithmeticerrors.php:12:27 invalid-operand + on 1 and string
+arithmeticerrors.php:12:38 invalid-operand * on string and 2
+arithmeticerrors.php:12:49 invalid-operand / on string and 2
+arithmeticerrors.php:12:60 invalid-operand % on string and 2
+arithmeticerrors.php:12:71 invalid-operand << on string and 2
+arithmeticerrors.php:12:83 invalid-unary-operand unary - on string
+arithmeticerrors.php:12:91 invalid-unary-operand unary + on string
+arithmeticerrors.php:12:99 invalid-operand + on string|null and 1
+arithmeticerrors.php:12:114 invalid-operand + on object and 1
+arithmeticerrors.php:12:127 invalid-operand + on 'x' and 1
+arithmeticerrors.php:13:43 invalid-operand + on 5|'x' and 1
+arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:27 $map => array<TKey, TValue>
 14:16 array_flip($map) => array<TValue, TKey>
 14:5 $byValue = array_flip($map) => array<TValue, TKey>
