@@ -13,3 +13,12 @@ function listenerClass($listener): string
     }
     return \Closure::class;
 }
+
+/** @param \Closure|array{class-string, string} $listener */
+function invokeClosure($listener): mixed
+{
+    if (is_array($listener) && is_string($listener[0])) {
+        return null;
+    }
+    return $listener();
+}

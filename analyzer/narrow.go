@@ -885,6 +885,7 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.quiet++
 	a.expr(b.Right(), both)
 	a.quiet--
+	both.exited = both.exited || a.truthAfter(b.Right()) == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
 		before, ok := failed.get(v.name)
