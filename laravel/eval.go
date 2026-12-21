@@ -62,6 +62,7 @@ func (e Environment) Options(file string) consteval.Options {
 		File:      consteval.StringValue(file),
 		Functions: functions,
 		Constant:  e.constant,
+		IndexRule: consteval.IndexRuleFor(e.Version),
 	}
 }
 

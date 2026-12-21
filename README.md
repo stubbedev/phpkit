@@ -315,28 +315,31 @@ opts := consteval.Options{
 		}
 		return builtins.Constant(token.PHP84, r.Effective())
 	},
+	IndexRule: consteval.IndexRuleFor(token.PHP84),
 }
 program := consteval.Prepare(tree, src, resolved)
 value, returned := program.Run(opts)
 ```
 
 The host's `Platform` gives `DIRECTORY_SEPARATOR`, `PATH_SEPARATOR` and
-`PHP_EOL`, which the stubs leave unknown. An array's items are read through
-`Items()`, a read-only view with `Len`, `At` and `All`. A prepared program
-can be run again with other options, for instance for every environment of a
-project, and only repeats the work that depends on them.
+`PHP_EOL`, which the stubs leave unknown. `IndexRule` says where a push after
+negative integer keys lands: at 0 before PHP 8.0, after the largest key from
+8.0 on, and at an unknown key when the version is not given. An array's items
+are read through `Items()`, a read-only view with `Len`, `At` and `All`. A
+prepared program can be run again with other options, for instance for every
+environment of a project, and only repeats the work that depends on them.
 `laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the
 `base_path` family, `storage_path` and the `Str` helpers for Laravel config
 files.
 
 Values can also be built outside PHP: `StringValue`, `IntValue`, `FloatValue`
 and `BoolValue` make scalars, and an `ArrayBuilder` sets keys the way PHP casts
-them, pushes after the highest integer key, and merges arrays with
-`array_merge` semantics. `NewArrayBuilderFrom(v)` starts from a copy of `v` with
-its keys, as `$copy = $v; $copy[$k] = $x` does:
+them, pushes after the highest integer key by the `IndexRule` it is given, and
+merges arrays with `array_merge` semantics. `NewArrayBuilderFrom(v, rule)`
+starts from a copy of `v` with its keys, as `$copy = $v; $copy[$k] = $x` does:
 
 ```go
-b := consteval.NewArrayBuilder(0)
+b := consteval.NewArrayBuilder(0, consteval.IndexRuleFor(token.PHP84))
 b.Merge(framework)
 b.Merge(app)
 config := b.Value()

@@ -3,10 +3,11 @@ package consteval
 import "strings"
 
 type machine struct {
-	opts     Options
-	vars     map[string]Value
-	opaque   bool
-	argStack []Value
+	opts      Options
+	vars      map[string]Value
+	opaque    bool
+	undecided bool
+	argStack  []Value
 }
 
 func (m *machine) set(name string, v Value) {
@@ -110,7 +111,7 @@ func (m *machine) interpolated(c *code, parts []int32) Value {
 }
 
 func (m *machine) array(c *code, entries []entry) Value {
-	b := NewArrayBuilder(len(entries))
+	b := NewArrayBuilder(len(entries), m.opts.IndexRule)
 	for _, e := range entries {
 		value := m.eval(c, e.value)
 		switch {
@@ -122,6 +123,7 @@ func (m *machine) array(c *code, entries []entry) Value {
 			b.Set(m.eval(c, e.key), value)
 		}
 	}
+	m.undecided = m.undecided || b.undecided
 	return b.Value()
 }
 

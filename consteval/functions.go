@@ -162,7 +162,7 @@ func explode(args []Value) Value {
 		return UnknownValue()
 	}
 	parts := strings.Split(s, sep)
-	b := NewArrayBuilder(len(parts))
+	b := NewArrayBuilder(len(parts), IndexRuleUnknown)
 	for _, part := range parts {
 		b.Push(StringValue(part))
 	}
@@ -197,7 +197,7 @@ func arrayFilter(args []Value) Value {
 	if from.kind != Array {
 		return UnknownValue()
 	}
-	b := NewArrayBuilder(len(from.items))
+	b := NewArrayBuilder(len(from.items), IndexRuleUnknown)
 	b.partial = from.partial
 	for _, item := range from.items {
 		truth, known := item.Value.BoolCast()
@@ -215,7 +215,7 @@ func arrayFilter(args []Value) Value {
 }
 
 func arrayMerge(args []Value) Value {
-	b := NewArrayBuilder(0)
+	b := NewArrayBuilder(0, IndexRuleUnknown)
 	for _, arg := range args {
 		if arg.kind != Array {
 			return UnknownValue()
@@ -242,7 +242,7 @@ func parseURL(args []Value) Value {
 	}
 	components := urlComponents(parsed)
 	if len(args) == 1 {
-		b := NewArrayBuilder(len(components))
+		b := NewArrayBuilder(len(components), IndexRuleUnknown)
 		for _, c := range components {
 			if c.set {
 				b.set(StringValue(c.name), c.value)

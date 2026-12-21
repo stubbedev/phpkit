@@ -1,44 +1,84 @@
 package consteval
 
-import "slices"
+import (
+	"math"
+	"slices"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 const (
 	scannedItems = 32
 	noSlot       = -1
 )
 
+type IndexRule uint8
+
+const (
+	IndexRuleUnknown IndexRule = iota
+	IndexRuleFromZero
+	IndexRuleAfterLargest
+)
+
+func IndexRuleFor(v token.Version) IndexRule {
+	if v < token.PHP80 {
+		return IndexRuleFromZero
+	}
+	return IndexRuleAfterLargest
+}
+
 type ArrayBuilder struct {
-	items   []Item
-	index   map[itemKey]int
-	partial bool
-	unknown bool
-	next    int64
+	items         []Item
+	index         map[itemKey]int
+	partial       bool
+	unknown       bool
+	rule          IndexRule
+	hasIntKey     bool
+	largestIntKey int64
+	undecided     bool
 }
 
-func NewArrayBuilder(size int) ArrayBuilder {
-	return ArrayBuilder{items: make([]Item, 0, size)}
+func NewArrayBuilder(size int, rule IndexRule) ArrayBuilder {
+	return ArrayBuilder{items: make([]Item, 0, size), rule: rule}
 }
 
-func NewArrayBuilderFrom(v Value) ArrayBuilder {
+func NewArrayBuilderFrom(v Value, rule IndexRule) ArrayBuilder {
 	if v.kind == Null {
-		return NewArrayBuilder(0)
+		return NewArrayBuilder(0, rule)
 	}
 	if v.kind != Array {
-		return ArrayBuilder{partial: true}
+		return ArrayBuilder{partial: true, rule: rule}
 	}
-	b := ArrayBuilder{items: slices.Clone(v.items), partial: v.partial}
+	b := ArrayBuilder{items: slices.Clone(v.items), partial: v.partial, rule: rule}
 	for _, item := range v.items {
-		switch item.Key.kind {
-		case Unknown:
-			b.unknown = true
-		case Int:
-			b.next = max(b.next, item.Key.num+1)
-		}
+		b.unknown = b.unknown || item.Key.kind == Unknown
+		b.noteKey(item.Key)
 	}
 	if len(b.items) > scannedItems {
 		b.indexItems()
 	}
 	return b
+}
+
+func (b *ArrayBuilder) noteKey(key Value) {
+	if key.kind == Int && (!b.hasIntKey || key.num > b.largestIntKey) {
+		b.hasIntKey, b.largestIntKey = true, key.num
+	}
+}
+
+func (b *ArrayBuilder) nextIndex() (int64, bool) {
+	switch {
+	case !b.hasIntKey:
+		return 0, true
+	case b.largestIntKey == math.MaxInt64:
+		return 0, false
+	case b.largestIntKey+1 >= 0 || b.rule == IndexRuleAfterLargest:
+		return b.largestIntKey + 1, true
+	case b.rule == IndexRuleFromZero:
+		return 0, true
+	}
+	b.undecided = true
+	return 0, false
 }
 
 func (b *ArrayBuilder) certain() bool { return !b.partial && !b.unknown }
@@ -57,9 +97,7 @@ func (b *ArrayBuilder) find(key Value) (int, bool) {
 }
 
 func (b *ArrayBuilder) place(key Value) int {
-	if key.kind == Int && key.num >= b.next {
-		b.next = key.num + 1
-	}
+	b.noteKey(key)
 	if i, ok := b.find(key); ok {
 		return i
 	}
@@ -94,7 +132,11 @@ func (b *ArrayBuilder) nextSlot() int {
 	if !b.certain() {
 		return b.placeUnknown()
 	}
-	return b.place(IntValue(b.next))
+	next, ok := b.nextIndex()
+	if !ok {
+		return b.placeUnknown()
+	}
+	return b.place(IntValue(next))
 }
 
 func (b *ArrayBuilder) slot(key Value) int {
@@ -140,7 +182,7 @@ func (b *ArrayBuilder) Merge(from Value) {
 func (b *ArrayBuilder) Value() Value { return Value{kind: Array, partial: b.partial, items: b.items} }
 
 func listValue(values ...Value) Value {
-	b := NewArrayBuilder(len(values))
+	b := NewArrayBuilder(len(values), IndexRuleUnknown)
 	for _, v := range values {
 		b.Push(v)
 	}

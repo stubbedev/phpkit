@@ -24,6 +24,7 @@ type Options struct {
 	File      Value
 	Functions Functions
 	Constant  func(name names.Resolved) (Value, bool)
+	IndexRule IndexRule
 }
 
 var symbolicFunctions = Functions{token.TextDirname: dirnameBuiltin}

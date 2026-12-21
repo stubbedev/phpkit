@@ -58,7 +58,11 @@ func (c compiler) foldIf(pure bool, start mark, i int32) int32 {
 	if !pure {
 		return i
 	}
-	v := (&machine{}).eval(c.code, i)
+	m := machine{}
+	v := m.eval(c.code, i)
+	if m.undecided {
+		return i
+	}
 	c.truncate(start)
 	return c.constant(v)
 }
@@ -223,7 +227,9 @@ func (c compiler) array(a ast.Array) int32 {
 		laid = laid && !e.unpack && e.key == noOp
 	}
 	if laid && !pure {
-		return c.layout(pending)
+		if i, ok := c.layout(pending); ok {
+			return i
+		}
 	}
 	from, n := int32(len(c.code.entries)), int32(len(pending))
 	for _, e := range pending {
@@ -246,19 +252,24 @@ func (c compiler) compileKey(x ast.Expr) (int32, Value, bool) {
 	return noOp, v, true
 }
 
-func (c compiler) layout(pending []pendingEntry) int32 {
-	b := NewArrayBuilder(len(pending))
+func (c compiler) layout(pending []pendingEntry) (int32, bool) {
+	b := NewArrayBuilder(len(pending), IndexRuleUnknown)
+	for i, e := range pending {
+		if e.keyed {
+			pending[i].slot = int32(b.slot(e.constKey))
+		} else {
+			pending[i].slot = int32(b.nextSlot())
+		}
+	}
+	if b.undecided {
+		return noOp, false
+	}
 	from := int32(len(c.code.entries))
 	for _, e := range pending {
-		if e.keyed {
-			e.slot = int32(b.slot(e.constKey))
-		} else {
-			e.slot = int32(b.nextSlot())
-		}
 		c.code.entries = append(c.code.entries, e.entry)
 	}
 	c.code.values = append(c.code.values, b.Value())
-	return c.emit(op{kind: opLayout, a: from, b: int32(len(pending)), c: int32(len(c.code.values) - 1)})
+	return c.emit(op{kind: opLayout, a: from, b: int32(len(pending)), c: int32(len(c.code.values) - 1)}), true
 }
 
 func (c compiler) discardPending(base int) int32 {

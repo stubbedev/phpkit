@@ -30,16 +30,22 @@ func phpValue(t *testing.T, expr string) consteval.Value {
 	return v
 }
 
+var latestRule = consteval.IndexRuleFor(token.Latest)
+
 func mergedBuilder(base consteval.Value) consteval.ArrayBuilder {
-	b := consteval.NewArrayBuilder(0)
+	b := consteval.NewArrayBuilder(0, latestRule)
 	b.Merge(base)
 	return b
+}
+
+func copiedBuilder(base consteval.Value) consteval.ArrayBuilder {
+	return consteval.NewArrayBuilderFrom(base, latestRule)
 }
 
 func TestArrayBuilderSetAndPush(t *testing.T) {
 	starts := map[string]func(consteval.Value) consteval.ArrayBuilder{
 		builderCases: mergedBuilder,
-		copyCases:    consteval.NewArrayBuilderFrom,
+		copyCases:    copiedBuilder,
 	}
 	for cases, start := range starts {
 		for _, c := range casefile.Fixed(t, cases, 4) {
@@ -60,7 +66,7 @@ func TestArrayBuilderSetAndPush(t *testing.T) {
 func TestArrayBuilderMerge(t *testing.T) {
 	for _, c := range casefile.Fixed(t, mergeCases, 3) {
 		left, right, want := c[0], c[1], c[2]
-		b := consteval.NewArrayBuilder(0)
+		b := consteval.NewArrayBuilder(0, latestRule)
 		b.Merge(phpValue(t, left))
 		b.Merge(phpValue(t, right))
 		if got := constevaltest.Show(b.Value()); got != want {

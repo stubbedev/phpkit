@@ -133,7 +133,7 @@ func entryOf(v token.Version, name string, value consteval.Value) (entry, error)
 func stubValues(v token.Version) map[string]consteval.Value {
 	values := map[string]consteval.Value{}
 	builtins.Inspect(v, func(tree *ast.File, src string, resolved *names.Table) {
-		in := consteval.New(src, resolved, consteval.Options{File: consteval.UnknownValue()})
+		in := consteval.New(src, resolved, consteval.Options{File: consteval.UnknownValue(), IndexRule: consteval.IndexRuleFor(v)})
 		for s := range tree.Program().TopLevel() {
 			decl, ok := ast.As[ast.Const](s)
 			if !ok {
