@@ -180,14 +180,23 @@ func (s *scanner) classConstFetch(fetch ast.ClassConstFetch) types.Type {
 
 func (s *scanner) propertyFetch(fetch ast.PropertyFetch) types.Type {
 	name := fetch.Name()
-	if name.Kind() != ast.KindIdentifierExpr || name.Span().Text(s.src) != token.TextEnumValue {
+	if name.Kind() != ast.KindIdentifierExpr {
+		return types.Type{}
+	}
+	var op types.Operator
+	switch name.Span().Text(s.src) {
+	case token.TextEnumValue:
+		op = types.ValueOf
+	case token.TextEnumName:
+		op = types.CaseName
+	default:
 		return types.Type{}
 	}
 	object := s.valueType(fetch.Object())
 	if object.IsNil() {
 		return types.Type{}
 	}
-	return s.arena.Operator(types.ValueOf, object)
+	return s.arena.Operator(op, object)
 }
 
 func (s *scanner) unary(u ast.Unary) types.Type {
@@ -213,11 +222,19 @@ func (s *scanner) unary(u ast.Unary) types.Type {
 func (s *scanner) binary(b ast.Binary) types.Type {
 	switch b.Op() {
 	case token.Dot:
-		return s.arena.Concat(s.valueType(b.Left()), s.valueType(b.Right()))
+		l, r := s.valueType(b.Left()), s.valueType(b.Right())
+		if deferredValue(l) || deferredValue(r) {
+			return s.arena.Operator(types.Concatenation, l, r)
+		}
+		return s.arena.Concat(l, r)
 	case token.Plus, token.Minus:
 		return s.sum(b.Op(), s.valueType(b.Left()), s.valueType(b.Right()))
 	}
 	return types.Type{}
+}
+
+func deferredValue(t types.Type) bool {
+	return t.Kind() == types.KindClassConst || t.Kind() == types.KindOperator
 }
 
 func (s *scanner) sum(op token.Kind, l, r types.Type) types.Type {

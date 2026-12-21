@@ -77,6 +77,8 @@ enum Suit: string implements Shape
     case Spades = 'S';
 
     const Wild = self::Spades;
+    const WildName = self::Wild->name;
+    const Label = self::Spades->value . '!';
 }
 
 /**

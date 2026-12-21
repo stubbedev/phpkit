@@ -41,6 +41,8 @@ enum App\Suit [] doc= parent="" interfaces=[App\Shape] traits=[] backing=string
   case Hearts public/public [] doc= origin=0 native=- doc-type=- value='H' self-out=- throws=
   case Spades public/public [] doc= origin=0 native=- doc-type=- value='S' self-out=- throws=
   constant Wild public/public [] doc= origin=0 native=- doc-type=- value=App\Suit::Spades self-out=- throws=
+  constant WildName public/public [] doc= origin=0 native=- doc-type=- value=App\Suit::Wild->name self-out=- throws=
+  constant Label public/public [] doc= origin=0 native=- doc-type=- value=value-of<App\Suit::Spades> . '!' self-out=- throws=
 function App\make public/public [] doc= origin=0 native=object doc-type=T value=- self-out=- throws=
   template T of object super - = - variance=0
   param $class [] native=string doc-type=class-string<T> out=- default=- doc=

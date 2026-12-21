@@ -1,3 +1,11 @@
+E\Kind::cases list<static(E\Kind)> => list<static(E\Kind)>
+E\Kind::from static(E\Kind) => static(E\Kind)
+E\Kind::tryFrom static(E\Kind)|null => static(E\Kind)|null
+E\Derived::chained E\Derived::CHAINED => 'cyz'
+E\Derived::joined E\Derived::JOINED => 'cy'
+E\Derived::named E\Derived::NAMED => 'Plain'
+E\Derived::unknown E\Derived::UNKNOWN => non-empty-string
+E\Derived::valued E\Derived::VALUED => 'cf'
 E\Shapes::bounded Bounded => list<int>
 E\Shapes::forest Forest => list<array{leaf: int}|Forest>
 E\Shapes::keyed array{E\Shapes::KEY: string, E\Shapes::INDEX?: int, E\Shapes::STATUS_ON: bool, E\Suit::Hearts: int, E\Missing::X: float} => array{name: string, 7?: int, 1: bool, E\Suit::Hearts: int, E\Missing::X: float}

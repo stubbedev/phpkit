@@ -173,6 +173,8 @@ const (
 	CovariantArg
 	ContravariantArg
 	AnyArg
+	Concatenation
+	CaseName
 	numOperators
 )
 

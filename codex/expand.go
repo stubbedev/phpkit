@@ -214,6 +214,12 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 }
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {
+	switch op.Operator() {
+	case types.Concatenation:
+		return dst.Concat(c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper())), true
+	case types.CaseName:
+		return caseNames(dst, c.expand(dst, op.At(0), e.deeper()))
+	}
 	if _, _, projection := op.Projection(); projection || op.Len() != 1 {
 		return types.Type{}, false
 	}
@@ -261,6 +267,15 @@ func (c *Codebase) project(dst *types.Arena, op types.Operator, atom types.Type)
 		return c.caseValue(atom.Class(), atom.Name())
 	}
 	return types.Type{}, false
+}
+
+func caseNames(dst *types.Arena, cases types.Type) (types.Type, bool) {
+	for atom := range cases.Atoms() {
+		if atom.Kind() != types.KindEnumCase {
+			return types.Type{}, false
+		}
+	}
+	return dst.Map(cases, func(atom types.Type) (types.Type, bool) { return dst.StringLit(atom.Name()), true }), true
 }
 
 func pick(op types.Operator, key, value types.Type) types.Type {
