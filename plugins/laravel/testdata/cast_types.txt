@@ -1,0 +1,12 @@
+# Casts and the type CastType gives an attribute that has the cast and no known column.
+integer int
+decimal:2 numeric-string
+encrypted:array "array<__benevolent<int|string>, mixed>"
+datetime:Y-m-d Carbon\Carbon
+immutable_date Carbon\CarbonImmutable
+collection "Illuminate\\Support\\Collection<array-key, mixed>"
+Illuminate\Database\Eloquent\Casts\AsCollection:App\Collections\TagCollection "__benevolent<Illuminate\\Support\\Collection<__benevolent<int|string>, mixed>|null>"
+App\Enums\Status App\Enums\Status
+App\Casts\Money float
+App\Casts\Price App\Enums\Status|null
+unknown mixed

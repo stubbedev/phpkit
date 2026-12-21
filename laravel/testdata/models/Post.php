@@ -117,3 +117,8 @@ class Renamed extends Model
 {
     protected $table = [-5 => 'old_posts', 'posts'][-4];
 }
+
+class SpreadCasts extends Model
+{
+    protected $casts = ['options' => 'array', ...['options' => AsCollection::using(Option::class)]];
+}

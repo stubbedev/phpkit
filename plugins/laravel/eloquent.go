@@ -72,57 +72,57 @@ const (
 	castGetMethod         = "get"
 )
 
-type castOf func(r *resolver, column discovery.Column) types.Type
+type castOf func(t typing, column discovery.Column) types.Type
 
-func intCast(r *resolver, column discovery.Column) types.Type {
+func intCast(t typing, column discovery.Column) types.Type {
 	if column.Type == discovery.ColumnInt || column.Type == discovery.ColumnNonNegativeInt {
-		return r.originalType(column)
+		return t.originalType(column)
 	}
-	return r.arena.Int()
+	return t.arena.Int()
 }
-func floatCast(r *resolver, _ discovery.Column) types.Type   { return r.arena.Float() }
-func decimalCast(r *resolver, _ discovery.Column) types.Type { return r.arena.String(types.Numeric) }
-func stringCast(r *resolver, _ discovery.Column) types.Type  { return r.arena.String(0) }
-func boolCast(r *resolver, _ discovery.Column) types.Type    { return r.arena.Bool() }
-func objectCast(r *resolver, _ discovery.Column) types.Type {
-	return r.arena.Named(token.TextStdClass, types.Exact)
-}
-
-func arrayCast(r *resolver, _ discovery.Column) types.Type {
-	return r.arena.Array(r.benevolentKey(), r.arena.Mixed(types.MixedAny), types.MaybeEmpty)
+func floatCast(t typing, _ discovery.Column) types.Type   { return t.arena.Float() }
+func decimalCast(t typing, _ discovery.Column) types.Type { return t.arena.String(types.Numeric) }
+func stringCast(t typing, _ discovery.Column) types.Type  { return t.arena.String(0) }
+func boolCast(t typing, _ discovery.Column) types.Type    { return t.arena.Bool() }
+func objectCast(t typing, _ discovery.Column) types.Type {
+	return t.arena.Named(token.TextStdClass, types.Exact)
 }
 
-func collectionCast(r *resolver, _ discovery.Column) types.Type {
-	return r.mixedGeneric(discovery.ClassCollection)
+func arrayCast(t typing, _ discovery.Column) types.Type {
+	return t.arena.Array(t.benevolentKey(), t.arena.Mixed(types.MixedAny), types.MaybeEmpty)
 }
 
-func arrayObjectCast(r *resolver, _ discovery.Column) types.Type {
-	return r.mixedGeneric(classArrayObject)
+func collectionCast(t typing, _ discovery.Column) types.Type {
+	return t.mixedGeneric(discovery.ClassCollection)
 }
 
-func stringableCast(r *resolver, _ discovery.Column) types.Type {
-	return r.arena.Named(classStringable, types.Exact)
+func arrayObjectCast(t typing, _ discovery.Column) types.Type {
+	return t.mixedGeneric(classArrayObject)
 }
 
-func carbonCast(r *resolver, _ discovery.Column) types.Type {
-	return r.arena.Named(classCarbon, types.Exact)
+func stringableCast(t typing, _ discovery.Column) types.Type {
+	return t.arena.Named(classStringable, types.Exact)
 }
 
-func immutableCast(r *resolver, _ discovery.Column) types.Type {
-	return r.arena.Named(classCarbonImmutable, types.Exact)
+func carbonCast(t typing, _ discovery.Column) types.Type {
+	return t.arena.Named(classCarbon, types.Exact)
 }
 
-func asCollectionCast(r *resolver, _ discovery.Column) types.Type {
-	collection := r.arena.Named(discovery.ClassCollection, types.Exact, r.benevolentKey(), r.arena.Mixed(types.MixedAny))
-	return r.arena.Benevolent(collection, r.arena.Null())
+func immutableCast(t typing, _ discovery.Column) types.Type {
+	return t.arena.Named(classCarbonImmutable, types.Exact)
 }
 
-func (r *resolver) benevolentKey() types.Type {
-	return r.arena.Benevolent(r.arena.Int(), r.arena.String(0))
+func asCollectionCast(t typing, _ discovery.Column) types.Type {
+	collection := t.arena.Named(discovery.ClassCollection, types.Exact, t.benevolentKey(), t.arena.Mixed(types.MixedAny))
+	return t.arena.Benevolent(collection, t.arena.Null())
 }
 
-func (r *resolver) mixedGeneric(class string) types.Type {
-	return r.arena.Named(class, types.Exact, r.arena.ArrayKey(), r.arena.Mixed(types.MixedAny))
+func (t typing) benevolentKey() types.Type {
+	return t.arena.Benevolent(t.arena.Int(), t.arena.String(0))
+}
+
+func (t typing) mixedGeneric(class string) types.Type {
+	return t.arena.Named(class, types.Exact, t.arena.ArrayKey(), t.arena.Mixed(types.MixedAny))
 }
 
 var castTypes = map[string]castOf{
@@ -480,21 +480,25 @@ func (r *resolver) concreteArg(t types.Type, ancestor string) types.Type {
 	return arg
 }
 
-func (r *resolver) castType(cast string, column discovery.Column) types.Type {
+func CastType(dst *types.Arena, cb *codex.Codebase, cast string, column discovery.Column) types.Type {
+	return typing{cb: cb, arena: dst}.castType(cast, column)
+}
+
+func (t typing) castType(cast string, column discovery.Column) types.Type {
 	cast = castName(cast)
 	if of, ok := castTypes[cast]; ok {
-		return of(r, column)
+		return of(t, column)
 	}
-	k, ok := r.cb.Class(cast)
+	k, ok := t.cb.Class(cast)
 	if !ok {
-		return r.originalType(column)
+		return t.originalType(column)
 	}
 	if k.Decl().Kind() == symbols.Enum {
-		return r.arena.Named(k.Name(), types.Exact)
+		return t.arena.Named(k.Name(), types.Exact)
 	}
-	self := r.arena.Named(k.Name(), types.Exact)
+	self := t.arena.Named(k.Name(), types.Exact)
 	if k.Extends(classCastable) {
-		k, self = r.castUsing(k, self)
+		k, self = t.castUsing(k, self)
 	}
 	switch {
 	case k.Extends(classCastsAttributes):
@@ -502,30 +506,30 @@ func (r *resolver) castType(cast string, column discovery.Column) types.Type {
 		if !ok {
 			return types.Type{}
 		}
-		t, bound := r.bound(look.Type(r.arena), forwarding{bind: k.Binding(r.arena, self), self: self, sig: inherited{}})
+		got, bound := t.bound(look.Type(t.arena), forwarding{bind: k.Binding(t.arena, self), self: self, sig: inherited{}})
 		if !bound {
 			return types.Type{}
 		}
-		if types.HasTemplate(t) {
-			return r.arena.Mixed(types.MixedAny)
+		if types.HasTemplate(got) {
+			return t.arena.Mixed(types.MixedAny)
 		}
-		return t
+		return got
 	case k.Extends(classCastsInbound):
-		return r.originalType(column)
+		return t.originalType(column)
 	}
-	return r.arena.Mixed(types.MixedAny)
+	return t.arena.Mixed(types.MixedAny)
 }
 
-func (r *resolver) castUsing(castable codex.Class, self types.Type) (codex.Class, types.Type) {
+func (t typing) castUsing(castable codex.Class, self types.Type) (codex.Class, types.Type) {
 	look, ok := castable.Method(castUsingMethod)
 	if !ok {
 		return castable, self
 	}
-	for using := range look.Type(r.arena).Atoms() {
+	for using := range look.Type(t.arena).Atoms() {
 		if using.Kind() != types.KindNamed {
 			continue
 		}
-		if k, ok := r.cb.Class(using.Class()); ok {
+		if k, ok := t.cb.Class(using.Class()); ok {
 			return k, using
 		}
 	}

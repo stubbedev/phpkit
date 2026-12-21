@@ -13,13 +13,17 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+type typing struct {
+	cb    *codex.Codebase
+	arena *types.Arena
+}
+
 type resolver struct {
-	cb        *codex.Codebase
+	typing
 	app       *App
 	eloquent  eloquentModels
 	schema    discovery.Schema
 	options   Option
-	arena     *types.Arena
 	concrete  map[string]string
 	returns   []extension.Return
 	retyped   []extension.ParameterType
@@ -46,11 +50,11 @@ func Plugin(cb *codex.Codebase, app *App, options ...Option) analyzer.Plugin {
 	schema := app.migrations.Schema(models.keys)
 	return func() analyzer.Extensions {
 		r := &resolver{
-			cb: cb, app: app, eloquent: models, schema: schema, options: set, arena: types.NewArena(), concrete: concrete,
+			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: set, concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
 			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
 		}
-		r.returns = slices.Concat(r.authReturns(), r.eloquentReturns(), r.factoryReturns())
+		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()
 		return analyzer.Extensions{
 			ReturnTypes:    extension.ReturnTypes(r.returns),
@@ -293,12 +297,12 @@ func (r *resolver) params(look codex.Lookup, via forwarding, skip int) []types.T
 	return params
 }
 
-func (r *resolver) bound(t types.Type, via forwarding) (types.Type, bool) {
-	if t.IsNil() {
-		return t, true
+func (t typing) bound(typ types.Type, via forwarding) (types.Type, bool) {
+	if typ.IsNil() {
+		return typ, true
 	}
 	lost := false
-	out := r.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+	out := t.arena.Map(typ, func(atom types.Type) (types.Type, bool) {
 		if extension.LateBound(atom) {
 			if via.self.IsNil() {
 				lost = true

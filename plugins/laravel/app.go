@@ -49,7 +49,8 @@ type App struct {
 	macros       []macro
 	facades      map[string]string
 	accessors    map[string]string
-	bound        map[string]string
+	keys         map[string]string
+	bound        map[string]bound
 	models       map[string]discovery.Model
 	migrations   discovery.Migrations
 	arena        *types.Arena
@@ -63,7 +64,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string, version
 	}
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
-		accessors: map[string]string{}, bound: map[string]string{},
+		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{},
 		models: map[string]discovery.Model{}, arena: types.NewArena(), version: version,
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {
@@ -168,7 +169,9 @@ func (app *App) coreAliases(f *phpfile.File) error {
 		key := strings.Clone(name)
 		for _, c := range classes.Items().All() {
 			if class, ok := c.Value.Text(); ok {
-				app.bindings[key] = append(app.bindings[key], strings.Clone(class))
+				class = strings.Clone(class)
+				app.bindings[key] = append(app.bindings[key], class)
+				app.keys[class] = key
 			}
 		}
 	}

@@ -1,0 +1,13 @@
+# Abstracts of the app and the class App.Concrete says the container builds for each, or "none".
+clock App\Services\Clock
+mail App\Services\SmtpMailer
+App\Services\Mailer App\Services\SmtpMailer
+App\Services\Ledger App\Services\Ledger
+cache Illuminate\Cache\CacheManager
+Illuminate\Contracts\Cache\Factory Illuminate\Cache\CacheManager
+cache.store Illuminate\Cache\Repository
+auth.driver Illuminate\Contracts\Auth\Guard
+unseen App\Services\Ledger
+nothing none
+version none
+loop none

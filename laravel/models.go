@@ -129,6 +129,11 @@ type Relation struct {
 	Related string
 }
 
+type UnreadCast struct {
+	Attribute string
+	Expr      ast.NodeID
+}
+
 type Model struct {
 	Table              string
 	PrimaryKey         string
@@ -141,9 +146,9 @@ type Model struct {
 	Fillable           []string
 	Guarded            []string
 	Casts              map[string]string
-	UnreadCasts        []string
+	UnreadCasts        []UnreadCast
 	MethodCasts        map[string]string
-	UnreadMethodCasts  []string
+	UnreadMethodCasts  []UnreadCast
 	PartialMethodCasts bool
 	Relations          []Relation
 	Read               ModelFields
@@ -180,7 +185,7 @@ func (r modelReader) property(m *Model, p ast.Property) bool {
 		if field, ok := modelField(name, false); ok {
 			m.Unread = m.Unread.with(field)
 			if !item.Default().IsNil() {
-				r.field(m, field, r.in.Eval(item.Default()))
+				r.field(m, field, item.Default())
 			}
 			found = true
 			continue
@@ -210,13 +215,14 @@ func (r modelReader) constant(m *Model, c ast.ClassConst) bool {
 			continue
 		}
 		m.Unread = m.Unread.with(field)
-		r.field(m, field, r.in.Eval(item.Value()))
+		r.field(m, field, item.Value())
 		found = true
 	}
 	return found
 }
 
-func (r modelReader) field(m *Model, field ModelField, v consteval.Value) {
+func (r modelReader) field(m *Model, field ModelField, x ast.Expr) {
+	v := r.in.Eval(x)
 	text, isText := v.Text()
 	known := isText
 	switch field {
@@ -234,7 +240,7 @@ func (r modelReader) field(m *Model, field ModelField, v consteval.Value) {
 		known = isText || v.Kind() == consteval.Null
 		*m.dateColumn(field) = strings.Clone(text)
 	case FieldCasts:
-		m.Casts, m.UnreadCasts, known = castMap(v)
+		m.Casts, m.UnreadCasts, known = r.castMap(x, v)
 	}
 	if known {
 		m.Read, m.Unread = m.Read.with(field), m.Unread.without(field)
@@ -283,7 +289,7 @@ func (r modelReader) casts(m *Model, method ast.Method) bool {
 	if returned.IsNil() || returned.Value().IsNil() || returned.Value().Kind() != ast.KindArray {
 		return false
 	}
-	casts, unread, complete := castMap(r.in.Eval(returned.Value()))
+	casts, unread, complete := r.castMap(returned.Value(), r.in.Eval(returned.Value()))
 	m.MethodCasts, m.UnreadMethodCasts, m.PartialMethodCasts = casts, unread, !complete
 	return true
 }
@@ -328,12 +334,12 @@ func texts(v consteval.Value) []string {
 	return out
 }
 
-func castMap(v consteval.Value) (map[string]string, []string, bool) {
+func (r modelReader) castMap(x ast.Expr, v consteval.Value) (map[string]string, []UnreadCast, bool) {
 	if v.Kind() != consteval.Array {
 		return nil, nil, false
 	}
 	casts := make(map[string]string, v.Items().Len())
-	var unread []string
+	var unread []UnreadCast
 	for _, item := range v.Items().All() {
 		key, isKey := item.Key.StringCast()
 		if !isKey {
@@ -343,7 +349,30 @@ func castMap(v consteval.Value) (map[string]string, []string, bool) {
 			casts[strings.Clone(key)] = strings.Clone(value)
 			continue
 		}
-		unread = append(unread, strings.Clone(key))
+		unread = append(unread, UnreadCast{Attribute: strings.Clone(key), Expr: r.itemExpr(x, key)})
 	}
 	return casts, unread, v.Complete()
+}
+
+func (r modelReader) itemExpr(x ast.Expr, key string) ast.NodeID {
+	var found ast.NodeID
+	array, ok := ast.As[ast.Array](x)
+	if !ok {
+		return found
+	}
+	for _, item := range array.Items().All() {
+		if item.Unpack() {
+			if _, overrides := r.in.Eval(item.Value()).Lookup(key); overrides {
+				found = 0
+			}
+			continue
+		}
+		if item.Key().IsNil() {
+			continue
+		}
+		if name, ok := r.in.Eval(item.Key()).StringCast(); ok && name == key {
+			found = item.Value().ID()
+		}
+	}
+	return found
 }

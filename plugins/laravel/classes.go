@@ -2,6 +2,9 @@ package laravel
 
 const (
 	classApplication      = `Illuminate\Foundation\Application`
+	classContainer        = `Illuminate\Container\Container`
+	classContainerContr   = `Illuminate\Contracts\Container\Container`
+	classAppFacade        = `Illuminate\Support\Facades\App`
 	classModel            = `Illuminate\Database\Eloquent\Model`
 	classEloquentBuilder  = `Illuminate\Database\Eloquent\Builder`
 	classEloquentCollect  = `Illuminate\Database\Eloquent\Collection`

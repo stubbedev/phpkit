@@ -32,10 +32,18 @@ const (
 	scopedMethod       = "scoped"
 	scopedIfMethod     = "scopedIf"
 	instanceMethod     = "instance"
+	extendMethod       = "extend"
+	concreteAt         = 1
 )
 
+type bound struct {
+	concrete string
+	named    bool
+	settled  bool
+}
+
 var (
-	bindingMethods    = [...]string{bindMethod, bindIfMethod, singletonMethod, singletonIfMethod, scopedMethod, scopedIfMethod, instanceMethod}
+	bindingMethods    = [...]string{bindMethod, bindIfMethod, singletonMethod, singletonIfMethod, scopedMethod, scopedIfMethod, instanceMethod, extendMethod}
 	bindingProperties = [...]string{bindingsProperty, singletonsProperty}
 	facadeNeedles     = [...]string{facadeAccessor, containerNeedle, helperNeedle, bindingsNeedle, singletonsNeedle}
 )
@@ -44,12 +52,17 @@ func (app *App) Facades() []string {
 	return slices.Sorted(maps.Keys(app.facades))
 }
 
+func (app *App) FacadeRootNamed(facade string) (string, bool) {
+	root, ok := app.facades[facade]
+	return root, ok
+}
+
 func (app *App) FacadeRoot(facade codex.Class) (string, bool) {
-	if root, ok := app.facades[facade.Name()]; ok {
+	if root, ok := app.FacadeRootNamed(facade.Name()); ok {
 		return root, true
 	}
 	for ancestor := range facade.Ancestors() {
-		if root, ok := app.facades[ancestor.Name()]; ok {
+		if root, ok := app.FacadeRootNamed(ancestor.Name()); ok {
 			return root, true
 		}
 	}
@@ -69,13 +82,25 @@ func (app *App) binding(f *phpfile.File, call ast.MethodCall) {
 	if !ok {
 		return
 	}
-	concrete := abstract
-	if args.Len() > 1 {
-		if concrete, ok = concreteOf(f, args.At(1).Value()); !ok {
-			return
+	switch {
+	case args.Len() <= concreteAt:
+		app.bind(abstract, bound{concrete: abstract, settled: true})
+	case !f.Is(call.Name(), extendMethod):
+		app.bind(abstract, app.concreteOf(f, call.Name(), args.At(concreteAt).Value(), abstract))
+	case !returnsGiven(f, args.At(concreteAt).Value()):
+		app.bind(abstract, bound{})
+	}
+}
+
+func (app *App) bind(abstract string, b bound) {
+	if previous, again := app.bound[abstract]; again {
+		b.settled = b.settled && previous.settled && strings.EqualFold(b.concrete, previous.concrete)
+		if b.concrete == token.TextNone {
+			b.concrete, b.named = previous.concrete, previous.named
 		}
 	}
-	app.bound[strings.Clone(abstract)] = strings.Clone(concrete)
+	b.concrete = strings.Clone(b.concrete)
+	app.bound[strings.Clone(abstract)] = b
 }
 
 func onContainer(f *phpfile.File, x ast.Expr) bool {
@@ -90,27 +115,75 @@ func onContainer(f *phpfile.File, x ast.Expr) bool {
 	return ok && f.Function(fetch) == appFunction
 }
 
-func concreteOf(f *phpfile.File, x ast.Expr) (string, bool) {
+func (app *App) concreteOf(f *phpfile.File, method, x ast.Expr, abstract string) bound {
 	switch x.Kind() {
-	case ast.KindNew:
-		class := f.ClassName(ast.Narrow[ast.New](x).Class())
-		return class, class != token.TextNone
 	case ast.KindArrowFunction:
 		fn := ast.Narrow[ast.ArrowFunction](x)
-		if class, ok := concreteOf(f, fn.Body()); ok {
-			return class, true
-		}
-		return f.TypeName(fn.ReturnType())
+		return app.produced(f, fn.Body(), fn.ReturnType(), abstract)
 	case ast.KindClosure:
 		fn := ast.Narrow[ast.Closure](x)
-		if returned, ok := onlyReturn(fn.Body()); ok {
-			if class, ok := concreteOf(f, returned); ok {
-				return class, true
-			}
-		}
-		return f.TypeName(fn.ReturnType())
+		returned, _ := onlyReturn(fn.Body())
+		return app.produced(f, returned, fn.ReturnType(), abstract)
 	}
-	return f.Text(x)
+	if name, ok := f.Text(x); ok && !f.Is(method, instanceMethod) {
+		return bound{concrete: name, named: true, settled: true}
+	}
+	return app.produced(f, x, ast.Type{}, abstract)
+}
+
+func (app *App) produced(f *phpfile.File, x ast.Expr, declared ast.Type, abstract string) bound {
+	if class := constructed(f, x); class != token.TextNone {
+		return bound{concrete: class, settled: true}
+	}
+	class, ok := f.TypeName(declared)
+	if aliased := app.bindings[abstract]; !ok && len(aliased) > 0 {
+		class = aliased[0]
+	}
+	return bound{concrete: class, settled: class != token.TextNone && constructs(f, class)}
+}
+
+func constructed(f *phpfile.File, x ast.Expr) string {
+	created, ok := ast.As[ast.New](x)
+	if !ok {
+		return token.TextNone
+	}
+	return f.ClassName(created.Class())
+}
+
+func constructs(f *phpfile.File, class string) bool {
+	found := false
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		found = found || n.Kind() == ast.KindNew && strings.EqualFold(constructed(f, ast.Narrow[ast.Expr](n)), class)
+		return !found
+	})
+	return found
+}
+
+func returnsGiven(f *phpfile.File, x ast.Expr) bool {
+	var params ast.Nodes[ast.Param]
+	var returned []ast.Expr
+	switch x.Kind() {
+	case ast.KindArrowFunction:
+		fn := ast.Narrow[ast.ArrowFunction](x)
+		params, returned = fn.Params(), append(returned, fn.Body())
+	case ast.KindClosure:
+		fn := ast.Narrow[ast.Closure](x)
+		params = fn.Params()
+		codex.WalkOwnCode(fn.Body().Node(), func(n ast.Node) bool {
+			if ret, ok := ast.As[ast.Return](n); ok {
+				returned = append(returned, ret.Value())
+			}
+			return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction && n.Kind() != ast.KindFunctionDecl
+		})
+	}
+	if params.Len() == 0 || len(returned) == 0 {
+		return false
+	}
+	given := f.Variable(params.At(0).Var())
+	return !slices.ContainsFunc(returned, func(value ast.Expr) bool {
+		v, ok := ast.As[ast.Variable](value)
+		return !ok || f.Variable(v) != given
+	})
 }
 
 func onlyReturn(body ast.Block) (ast.Expr, bool) {
@@ -152,7 +225,7 @@ func (app *App) boundProperty(f *phpfile.File, p ast.Property) {
 			abstract, okAbstract := f.Text(entry.Key())
 			concrete, okConcrete := f.Text(entry.Value())
 			if okAbstract && okConcrete {
-				app.bound[strings.Clone(abstract)] = strings.Clone(concrete)
+				app.bind(abstract, bound{concrete: concrete, named: true, settled: true})
 			}
 		}
 	}
@@ -187,7 +260,7 @@ func (app *App) resolveFacades(fsys fs.FS, autoload *composer.Autoload) error {
 		}
 	}
 	for facade, accessor := range app.accessors {
-		if root, ok := app.root(accessor); ok {
+		if root, ok := app.Concrete(accessor); ok {
 			app.facades[facade] = root
 		}
 	}
@@ -199,14 +272,33 @@ func (app *App) resolveFacades(fsys fs.FS, autoload *composer.Autoload) error {
 	return nil
 }
 
-func (app *App) root(accessor string) (string, bool) {
-	if concrete, ok := app.bound[accessor]; ok {
-		return concrete, true
+func (app *App) Concrete(abstract string) (string, bool) {
+	class, _, ok := app.resolve(abstract)
+	return class, ok
+}
+
+func (app *App) resolve(abstract string) (class string, settled, ok bool) {
+	settled = true
+	for range len(app.bound) + 1 {
+		b, isBound := app.bound[abstract]
+		settled = settled && (!isBound || b.settled)
+		if b.concrete != token.TextNone {
+			if !b.named || strings.EqualFold(b.concrete, abstract) {
+				return b.concrete, settled, true
+			}
+			abstract, ok = b.concrete, true
+			continue
+		}
+		if key, aliased := app.keys[abstract]; aliased && !isBound {
+			abstract = key
+			continue
+		}
+		if aliased := app.bindings[abstract]; len(aliased) > 0 {
+			return aliased[0], settled, true
+		}
+		return abstract, settled, ok || strings.Contains(abstract, token.TextNamespaceSeparator)
 	}
-	if aliased := app.bindings[accessor]; len(aliased) > 0 {
-		return aliased[0], true
-	}
-	return accessor, strings.Contains(accessor, token.TextNamespaceSeparator)
+	return token.TextNone, false, false
 }
 
 func facadeAccessorOf(fsys fs.FS, autoload *composer.Autoload, class string) (accessor string, ok bool, err error) {

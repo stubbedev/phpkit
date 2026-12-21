@@ -49,7 +49,7 @@ type eloquentModel struct {
 	deletedAt    string
 	softDeletes  bool
 	casts        map[string]string
-	unreadCasts  []string
+	unreadCasts  []discovery.UnreadCast
 }
 
 type eloquentModels struct {
@@ -155,8 +155,8 @@ func (m eloquentModel) cast(name string) (string, discovery.Presence) {
 	return token.TextNone, discovery.Missing
 }
 
-func castIn(casts map[string]string, unread []string, name string) (string, discovery.Presence) {
-	if slices.Contains(unread, name) {
+func castIn(casts map[string]string, unread []discovery.UnreadCast, name string) (string, discovery.Presence) {
+	if slices.ContainsFunc(unread, func(cast discovery.UnreadCast) bool { return cast.Attribute == name }) {
 		return token.TextNone, discovery.Unknown
 	}
 	if cast, ok := casts[name]; ok {
@@ -268,20 +268,20 @@ func (r *resolver) columnType(c discovery.Column) types.Type {
 	return r.originalType(c)
 }
 
-func (r *resolver) originalType(c discovery.Column) types.Type {
+func (t typing) originalType(c discovery.Column) types.Type {
 	switch c.Type {
 	case discovery.ColumnMixed:
-		return r.arena.Mixed(types.MixedAny)
+		return t.arena.Mixed(types.MixedAny)
 	case discovery.ColumnInt:
-		return r.arena.Int()
+		return t.arena.Int()
 	case discovery.ColumnNonNegativeInt:
-		return r.arena.IntRange(types.Range{Min: 0, HasMin: true})
+		return t.arena.IntRange(types.Range{Min: 0, HasMin: true})
 	case discovery.ColumnString:
-		return r.arena.String(0)
+		return t.arena.String(0)
 	case discovery.ColumnBool:
-		return r.arena.Bool()
+		return t.arena.Bool()
 	case discovery.ColumnFloat:
-		return r.arena.Float()
+		return t.arena.Float()
 	}
 	return types.Type{}
 }

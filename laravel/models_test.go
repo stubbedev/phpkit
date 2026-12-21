@@ -33,7 +33,7 @@ const (
 	errModels     = "models:\n got %q\nwant %q"
 )
 
-func modelRows(class string, m laravel.Model, found bool) [][]string {
+func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]string {
 	if !found {
 		return [][]string{{class, noneField}}
 	}
@@ -47,33 +47,37 @@ func modelRows(class string, m laravel.Model, found bool) [][]string {
 	for _, attr := range slices.Sorted(maps.Keys(m.Casts)) {
 		rows = append(rows, []string{class, castField, attr, m.Casts[attr]})
 	}
-	for _, attr := range m.UnreadCasts {
-		rows = append(rows, []string{class, unreadCast, attr})
+	for _, cast := range m.UnreadCasts {
+		rows = append(rows, []string{class, unreadCast, cast.Attribute, castExpr(f, cast)})
 	}
 	for _, attr := range slices.Sorted(maps.Keys(m.MethodCasts)) {
 		rows = append(rows, []string{class, methodCast, attr, m.MethodCasts[attr]})
 	}
-	for _, attr := range m.UnreadMethodCasts {
-		rows = append(rows, []string{class, unreadMethod, attr})
+	for _, cast := range m.UnreadMethodCasts {
+		rows = append(rows, []string{class, unreadMethod, cast.Attribute, castExpr(f, cast)})
 	}
 	if m.PartialMethodCasts {
 		rows = append(rows, []string{class, partialMethod})
 	}
-	for _, f := range []laravel.ModelField{
+	for _, field := range []laravel.ModelField{
 		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,
 		laravel.FieldCasts, laravel.FieldCreatedAt, laravel.FieldUpdatedAt, laravel.FieldDeletedAt,
 	} {
 		switch {
-		case m.Read.Has(f):
-			rows = append(rows, []string{class, fieldRead, f.Name(), fieldValue(m, f)})
-		case m.Unread.Has(f):
-			rows = append(rows, []string{class, fieldUnread, f.Name()})
+		case m.Read.Has(field):
+			rows = append(rows, []string{class, fieldRead, field.Name(), fieldValue(m, field)})
+		case m.Unread.Has(field):
+			rows = append(rows, []string{class, fieldUnread, field.Name()})
 		}
 	}
 	for _, r := range m.Relations {
 		rows = append(rows, []string{class, relationField, r.Method, r.Kind.String(), r.Related})
 	}
 	return rows
+}
+
+func castExpr(f *phpfile.File, cast laravel.UnreadCast) string {
+	return f.Tree.Node(cast.Expr).Span().Text(f.Src)
 }
 
 func fieldValue(m laravel.Model, f laravel.ModelField) string {
@@ -112,7 +116,7 @@ func TestModelOf(t *testing.T) {
 			}
 			class, _ := f.Declared(decl)
 			m, found := laravel.ModelOf(f, decl, token.Latest)
-			got = append(got, modelRows(class, m, found)...)
+			got = append(got, modelRows(f, class, m, found)...)
 			return false
 		})
 	})

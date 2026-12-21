@@ -7,10 +7,13 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	schema "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins/laravel"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -24,6 +27,13 @@ const (
 	facadesFile = "testdata/facades.txt"
 	castsFile   = "testdata/casts_declared.txt"
 	parsedCasts = "testdata/casts_parsed.txt"
+
+	concreteCases = "concretes.txt"
+	castCases     = "cast_types.txt"
+	textUnknown   = "none"
+	errConcrete   = "the container builds %s as %q, want %q"
+	errCastType   = "%s casts to %s, want %s"
+	errNamedRoot  = "facade %s has root %q by name, want %q"
 
 	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
 
@@ -90,9 +100,34 @@ func TestFacades(t *testing.T) {
 		if !ok {
 			t.Fatalf(errFacadeRoot, facade)
 		}
+		if named, listed := app.FacadeRootNamed(facade); listed && named != root {
+			t.Errorf(errNamedRoot, facade, named, root)
+		}
 		b.WriteString(facade + facadeRootSeparator + root + token.TextNewline)
 	}
 	golden.Check(t, facadesFile, b.String())
+}
+
+func TestConcrete(t *testing.T) {
+	_, _, app := discover(t, fixture)
+	for _, c := range casefile.Fixed(t, concreteCases, 2) {
+		got, ok := app.Concrete(c[0])
+		if !ok {
+			got = textUnknown
+		}
+		if got != c[1] {
+			t.Errorf(errConcrete, c[0], got, c[1])
+		}
+	}
+}
+
+func TestCastTypeWithoutAColumn(t *testing.T) {
+	cb, _, _ := discover(t, fixture)
+	for _, c := range casefile.Fixed(t, castCases, 2) {
+		if got := laravel.CastType(types.NewArena(), cb, c[0], schema.Column{}).String(); got != c[1] {
+			t.Errorf(errCastType, c[0], got, c[1])
+		}
+	}
 }
 
 func BenchmarkAnalyze(b *testing.B) {

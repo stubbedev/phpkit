@@ -1,21 +1,17 @@
 <?php
 namespace Illuminate\Foundation;
 
-class Application
+class Application extends \Illuminate\Container\Container
 {
-    public function bind(string $abstract, \Closure|string|null $concrete = null, bool $shared = false): void
-    {
-    }
-
-    public function singleton(string $abstract, \Closure|string|null $concrete = null): void
-    {
-    }
-
     public function registerCoreContainerAliases()
     {
         foreach ([
             'auth' => [\Illuminate\Auth\AuthManager::class, \Illuminate\Contracts\Auth\Factory::class],
             'auth.driver' => [\Illuminate\Contracts\Auth\Guard::class],
+            'cache' => [\Illuminate\Cache\CacheManager::class, \Illuminate\Contracts\Cache\Factory::class],
+            'cache.store' => [\Illuminate\Cache\Repository::class, \Illuminate\Contracts\Cache\Repository::class],
+            'url' => [\Illuminate\Routing\UrlGenerator::class],
+            'view' => [\Illuminate\View\Factory::class],
             'filesystem.disk' => [\Illuminate\Contracts\Filesystem\Filesystem::class],
         ] as $key => $aliases) {
             foreach ($aliases as $alias) {
