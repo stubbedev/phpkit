@@ -60,6 +60,7 @@ type record struct {
 	token token.Kind
 	kind  Kind
 	flags uint8
+	_     uint8
 }
 
 type node struct {

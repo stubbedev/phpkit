@@ -36,7 +36,7 @@ var fileFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: 
 	return cache.Schema(func(w io.Writer) {
 		sep := cache.FieldSep
 		fmt.Fprint(w, encodingFormat, sep, unsafe.Sizeof(header{}))
-		cache.Layout(w, reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
+		cache.Layout(w, reflect.TypeFor[header](), reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[templateRecord](), reflect.TypeFor[inheritRecord](), reflect.TypeFor[aliasRecord](),
 			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[attributeRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
 			reflect.TypeFor[issueRecord](), reflect.TypeFor[bodyScan](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())

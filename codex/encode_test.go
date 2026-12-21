@@ -3,6 +3,7 @@ package codex_test
 import (
 	"bytes"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -17,19 +18,20 @@ import (
 )
 
 const (
-	sourceSuffix      = " "
-	scribble          = 'x'
-	caseOtherSource   = "other source"
-	caseOtherPath     = "other path"
-	caseOtherVersion  = "other version"
-	caseOtherMode     = "other mode"
-	caseFlippedByte   = "flipped byte"
-	caseTruncated     = "truncated"
-	caseEmpty         = "empty"
-	errDecodedDiffers = "%s: decoded file differs:\n%s"
-	errDecodeRejects  = "%s: %v, want %v"
-	errPath           = "%s: %v"
-	errSourceChanged  = "%s: the file changed with its source:\n%s"
+	sourceSuffix       = " "
+	scribble           = 'x'
+	caseOtherSource    = "other source"
+	caseOtherPath      = "other path"
+	caseOtherVersion   = "other version"
+	caseOtherMode      = "other mode"
+	caseFlippedByte    = "flipped byte"
+	caseTruncated      = "truncated"
+	caseEmpty          = "empty"
+	errDecodedDiffers  = "%s: decoded file differs:\n%s"
+	errDecodeRejects   = "%s: %v, want %v"
+	errPath            = "%s: %v"
+	errSourceChanged   = "%s: the file changed with its source:\n%s"
+	errEncodingDepends = "%s: the encoding changed after scanning other files"
 )
 
 func scanSources(tb testing.TB) map[string]string {
@@ -113,6 +115,23 @@ func TestScanKeepsNoPartOfTheSource(t *testing.T) {
 		}
 		if got, want := describe(f, src), describe(scan(t, path, src), src); !slices.Equal(got, want) {
 			t.Errorf(errSourceChanged, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
+		}
+	}
+}
+
+func TestEncodeIndependentOfEarlierScans(t *testing.T) {
+	sources := scanSources(t)
+	paths := slices.Sorted(maps.Keys(sources))
+	alone := map[string][]byte{}
+	for _, path := range paths {
+		alone[path] = encode(t, scan(t, path, sources[path]), sources[path])
+	}
+	for _, path := range paths {
+		for _, other := range paths {
+			scan(t, other, sources[other])
+		}
+		if got := encode(t, scan(t, path, sources[path]), sources[path]); !bytes.Equal(got, alone[path]) {
+			t.Errorf(errEncodingDepends, path)
 		}
 	}
 }

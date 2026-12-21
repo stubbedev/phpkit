@@ -108,9 +108,10 @@ type classRecord struct {
 	backing     types.ID
 	span        ast.Span
 	nameSpan    ast.Span
-	kind        symbols.ClassKind
 	docFlags    DocFlags
 	flags       symbols.Flags
+	kind        symbols.ClassKind
+	_           [3]uint8
 }
 
 type memberRecord struct {

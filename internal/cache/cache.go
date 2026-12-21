@@ -124,11 +124,35 @@ func Schema(layout func(w io.Writer)) uint64 {
 
 func Layout(w io.Writer, types ...reflect.Type) {
 	for _, t := range types {
+		if at, ok := padding(t); ok {
+			panic(fmt.Sprintf(msgPadded, t, at))
+		}
 		fmt.Fprint(w, FieldSep, t.Name(), FieldSep, t.Size())
 		for f := range t.Fields() {
 			fmt.Fprint(w, FieldSep, f.Name, FieldSep, f.Type, FieldSep, f.Offset)
 		}
 	}
+}
+
+func padding(t reflect.Type) (uintptr, bool) {
+	if t.Kind() == reflect.Array {
+		at, ok := padding(t.Elem())
+		return at, ok && t.Len() > 0
+	}
+	if t.Kind() != reflect.Struct {
+		return 0, false
+	}
+	var end uintptr
+	for f := range t.Fields() {
+		if f.Offset != end {
+			return end, true
+		}
+		if at, ok := padding(f.Type); ok {
+			return f.Offset + at, true
+		}
+		end = f.Offset + f.Type.Size()
+	}
+	return end, end != t.Size()
 }
 
 func moduleBuild() string {

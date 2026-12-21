@@ -32,7 +32,7 @@ var tableFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number:
 	return cache.Schema(func(w io.Writer) {
 		sep := cache.FieldSep
 		fmt.Fprint(w, encodingFormat, sep, headerSize)
-		cache.Layout(w, reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
+		cache.Layout(w, reflect.TypeFor[header](), reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[functionRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[includeRecord](),
 			reflect.TypeFor[aliasRecord](), reflect.TypeFor[partRecord](), reflect.TypeFor[text](), reflect.TypeFor[ast.Span]())
 		fmt.Fprint(w, sep, consteval.PartConstantOrGlobal,

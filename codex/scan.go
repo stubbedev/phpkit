@@ -312,6 +312,7 @@ func readsArguments(function string) bool {
 
 type bodyScan struct {
 	flags        BodyFlags
+	_            uint16
 	writes       list
 	calls        list
 	lambdaWrites list

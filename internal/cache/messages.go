@@ -11,4 +11,5 @@ const (
 	errVersion        = "parsed for PHP %s, want %s: %w"
 	errMode           = "parsed in mode %d, want %d: %w"
 	errSource         = "parsed from other source: %w"
+	msgPadded         = "cache: %v has padding at byte %d, which would encode whatever memory held before"
 )

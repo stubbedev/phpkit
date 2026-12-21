@@ -14,6 +14,7 @@ type ID uint32
 type node struct {
 	kind  Kind
 	aux   uint8
+	_     uint16
 	flags flag
 	a     uint32
 	b     uint32
