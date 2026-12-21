@@ -842,6 +842,9 @@ func (c Call) truthyPart(t types.Type) types.Type {
 }
 
 func minMax(c Call) (types.Type, bool) {
+	if len(c.Args) == 0 {
+		return types.Type{}, false
+	}
 	pick := extremeOf(c.Callee.Name)
 	if len(c.Args) == 1 {
 		a, ok := c.arrayAt(0)

@@ -2408,6 +2408,17 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 21:5 $constructed = $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
 21:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape, $nullable: DocUnions\Model|null, $nested: array<DocUnions\Model>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:12 min() => mixed
+7:12 enforced min()
+7:5 $low = min() => mixed
+7:5 scope 
+8:13 max() => mixed
+8:13 enforced max()
+8:5 $high = max() => mixed
+8:5 scope $low: mixed
+emptyextremes.php:7:12 too-few-arguments min expects at least 1 arguments, 0 given
+emptyextremes.php:8:13 too-few-arguments max expects at least 1 arguments, 0 given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:16 1 => 1
 19:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
 25:16 [] => array{}
