@@ -139,7 +139,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.442
+recall argument.type 0.443
 recall return.type 0.656
 recall method.nonObject 0.781
 recall staticMethod.nonObject 0.666
@@ -325,4 +325,4 @@ recall offsetAssign.dimType 0.500
 recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
-recall all 0.709
+recall all 0.710

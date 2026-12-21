@@ -1693,6 +1693,135 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 callables.php:28:1 missing-type-arguments referenced has parameter $iterator with generic Iterator but no type arguments
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+18:16 [] => array{}
+18:9 scope $body: callable(): void
+24:17 null => null
+24:5 $previous = null => null
+24:5 scope 
+25:52 enforced int $level
+25:64 enforced string $message
+26:20 $previous => callable|null
+26:9 $handler = $previous => callable|null
+26:9 scope $previous: callable|null, $level: int, $message: string
+28:16 $handler => callable|null
+28:29 null => null
+28:16 $handler !== null => bool
+28:37 $handler => callable
+28:46 $level => int
+28:54 $message => string
+28:68 false => false
+28:37 $handler($level, $message) !== false => bool
+28:16 $handler !== null && $handler($level, $message) !== false => bool
+28:9 scope $previous: callable|null, $level: int, $message: string, $handler: callable|null
+25:35 static function (int $level, string $message) use (&$previous): bool {
+        $handler = $previous;
+
+        return $handler !== null && $handler($level, $message) !== false;
+    } => static-Closure(int $level, string $message): bool
+25:17 set_error_handler(static function (int $level, string $message) use (&$previous): bool {
+        $handler = $previous;
+
+        return $handler !== null && $handler($level, $message) !== false;
+    }) => callable|null
+25:5 $previous = set_error_handler(static function (int $level, string $message) use (&$previous): bool {
+        $handler = $previous;
+
+        return $handler !== null && $handler($level, $message) !== false;
+    }) => callable|null
+25:5 scope $previous: null
+31:19 $job => Inspect\CapturedReferences\Job|null
+31:9 $itself = $job => Inspect\CapturedReferences\Job|null
+31:9 scope $job: Inspect\CapturedReferences\Job|null
+30:20 function () use (&$job): void {
+        $itself = $job;
+    } => Closure(): void
+30:12 new Job(function () use (&$job): void {
+        $itself = $job;
+    }) => Inspect\CapturedReferences\Job
+30:5 $job = new Job(function () use (&$job): void {
+        $itself = $job;
+    }) => Inspect\CapturedReferences\Job
+30:5 scope $previous: callable|null
+34:20 $lines => list<string>|null
+34:9 $earlier = $lines => list<string>|null
+34:9 scope $lines: list<string>|null
+33:23 function () use (&$lines): void {
+        $earlier = $lines;
+    } => Closure(): void
+33:14 Job::run(function () use (&$lines): void {
+        $earlier = $lines;
+    }) => list<string>
+33:5 $lines = Job::run(function () use (&$lines): void {
+        $earlier = $lines;
+    }) => list<string>
+33:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job
+36:27 1 => 1
+36:26 [1] => array{1}
+37:19 $kept => array|null
+37:9 $before = $kept => array|null
+37:9 scope $kept: array|null, $n: 1
+39:16 $n => 1
+39:21 0 => 0
+39:16 $n > 0 => true
+39:9 scope $kept: array|null, $n: 1, $before: array|null
+36:31 function (int $n) use (&$kept): bool {
+        $before = $kept;
+
+        return $n > 0;
+    } => Closure(int $n): true
+36:13 array_filter([1], function (int $n) use (&$kept): bool {
+        $before = $kept;
+
+        return $n > 0;
+    }) => array<0, 1>
+36:5 $kept = array_filter([1], function (int $n) use (&$kept): bool {
+        $before = $kept;
+
+        return $n > 0;
+    }) => array<0, 1>
+36:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>
+42:18 $fresh => null
+42:9 $unset = $fresh => null
+42:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null
+43:20 $other => (literal-string&lowercase-string&non-falsy-string)|null
+43:9 $created = $other => (literal-string&lowercase-string&non-falsy-string)|null
+43:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null, $unset: null
+44:18 'x' => 'x'
+44:9 $other = 'x' => 'x'
+44:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null, $unset: null, $created: (literal-string&lowercase-string&non-falsy-string)|null
+41:15 function () use (&$fresh, &$other): void {
+        $unset = $fresh;
+        $created = $other;
+        $other = 'x';
+    } => Closure(): void
+41:14 [function () use (&$fresh, &$other): void {
+        $unset = $fresh;
+        $created = $other;
+        $other = 'x';
+    }] => array{Closure(): void}
+41:5 $fresh = [function () use (&$fresh, &$other): void {
+        $unset = $fresh;
+        $created = $other;
+        $other = 'x';
+    }] => array{Closure(): void}
+41:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>
+46:28 enforced int $n
+47:9 scope $recursive: , $n: int
+49:16 $n => int
+49:9 scope $recursive: , $n: int, $again: 
+46:18 function (int $n) use (&$recursive): int {
+        $again = $recursive;
+
+        return $n;
+    } => Closure(int $n): int
+46:5 $recursive = function (int $n) use (&$recursive): int {
+        $again = $recursive;
+
+        return $n;
+    } => Closure(int $n): int
+46:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>, $fresh: array{Closure(): void}, $other: (literal-string&lowercase-string&non-falsy-string)|null
+capturedreferences.php:39:16 redundant-condition $n > 0 is always true
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 
 20:18 enforced Widget $widget

@@ -290,7 +290,10 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.branchTarget = as.Target()
 		}
 		a.newForProperty(as, s)
+		outer := a.assigning
+		a.assigning = a.assignmentOf(as)
 		value := a.assignedValue(as, s)
+		a.assigning = outer
 		a.annotationOfAssigned(as, value, s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
@@ -1768,20 +1771,67 @@ func (a *Analyzer) takeThis(s *scope) (types.Type, bool) {
 	return this.typ, ok
 }
 
+type pendingAssignment struct {
+	variable string
+	value    ast.Expr
+	callee   declared
+}
+
+func (a *Analyzer) assignmentOf(as ast.Assign) pendingAssignment {
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok {
+		return pendingAssignment{}
+	}
+	return pendingAssignment{variable: ast.VariableName(a.src.Text, v), value: as.Value()}
+}
+
+func (a *Analyzer) capturedReference(name string, s *scope) types.Type {
+	v, ok := s.get(name)
+	t := v.typ
+	if !ok {
+		t = a.arena.Null()
+	}
+	if name != a.assigning.variable {
+		return t
+	}
+	if a.assigning.value.Kind() == ast.KindClosure {
+		return types.Type{}
+	}
+	d := a.assigning.callee
+	if d.name == token.TextConstructor {
+		return a.either(t, d.receiver)
+	}
+	if !d.ok {
+		return t
+	}
+	c, _ := a.expectingCallee(d, nil)
+	return a.either(t, a.templateBounds(a.branches(a.bind(a.expand(d.returnType(a.arena)), nil, c))))
+}
+
+func (d declared) returnType(arena *types.Arena) types.Type {
+	if d.kind == FunctionCall {
+		return d.member.Type()
+	}
+	return d.look.Type(arena)
+}
+
 type lambdaFrame struct {
+	assigning              pendingAssignment
 	pure, impurity, lambda bool
 	exit                   *scope
 	effects                *effects
 }
 
 func (a *Analyzer) enterLambda() lambdaFrame {
-	outer := lambdaFrame{a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects}
+	outer := lambdaFrame{a.assigning, a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects}
+	a.assigning = pendingAssignment{}
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, false, true, nil, nil
 	return outer
 }
 
 func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
 	pure := !a.impurity && !a.impureSyntax(params, body)
+	a.assigning = outer.assigning
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
 	return pure
 }
@@ -1796,8 +1846,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
 			name := ast.VariableName(a.src.Text, use.Var())
-			v, _ := s.get(name)
-			a.declared = append(a.declared, written{name, v.typ})
+			a.declared = append(a.declared, written{name, a.capturedReference(name, s)})
 		}
 	}
 	refs := a.declared[mark:]

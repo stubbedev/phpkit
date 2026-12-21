@@ -206,6 +206,9 @@ func isLambda(e ast.Expr) bool {
 
 func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument {
 	mark := len(a.argBuf)
+	if value := a.assigning.value; !value.IsNil() && value.Span() == d.at {
+		a.assigning.callee = d
+	}
 	lambdas := false
 	for i, arg := range list.Args().All() {
 		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value()}

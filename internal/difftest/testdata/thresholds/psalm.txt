@@ -100,7 +100,7 @@ recall PossiblyInvalidArgument 0.435
 recall PossiblyNullArgument 0.637
 recall PossiblyFalseArgument 0.707
 recall ArgumentTypeCoercion 0.506
-recall MixedArgument 0.276
+recall MixedArgument 0.277
 recall MixedArgumentTypeCoercion 0.220
 recall InvalidReturnStatement 0.681
 recall NullableReturnStatement 0.749

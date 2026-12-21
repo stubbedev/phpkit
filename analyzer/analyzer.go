@@ -58,6 +58,7 @@ type Analyzer struct {
 	closureReturn  types.Type
 	sends          []lambdaSend
 	branchTarget   ast.Expr
+	assigning      pendingAssignment
 	newProperty    types.Type
 	inferring      []closureSite
 	declaring      codex.Class
