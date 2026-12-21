@@ -123,8 +123,8 @@ func (a *Analyzer) setterCallTargets(site setterSite, n ast.Node) (ast.ArgList, 
 		return call.Args(), targets, found
 	case ast.KindNew:
 		created := ast.Narrow[ast.New](n)
-		class, ok := a.setterClassOf(site, created.Class())
-		if !ok || !created.Anonymous().IsNil() {
+		class, ok := a.setterCreated(site, created)
+		if !ok {
 			return codex.ConstructorArgs(created), nil, false
 		}
 		constructor, found := class.Method(token.TextConstructor)
@@ -166,6 +166,13 @@ func (a *Analyzer) setterClassOf(site setterSite, e ast.Expr) (codex.Class, bool
 	return a.cb.Class(ref.Name)
 }
 
+func (a *Analyzer) setterCreated(site setterSite, created ast.New) (codex.Class, bool) {
+	if !created.Anonymous().IsNil() {
+		return codex.Class{}, false
+	}
+	return a.setterClassOf(site, created.Class())
+}
+
 func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]codex.Class, bool) {
 	if codex.IsThis(object, site.src.Text) {
 		return []codex.Class{site.class}, true
@@ -174,11 +181,19 @@ func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]co
 	switch object.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](object))
-		for p := range site.member.Params() {
-			if p.Name() == name && p.Flags()&(symbols.ByRef|symbols.Variadic) == 0 && site.onlyCalledOn(name) {
-				declared = p.Type()
-			}
+		uses, kept := site.receiverUses(name)
+		param, isParam := site.param(name)
+		switch {
+		case !kept:
+			return nil, false
+		case !isParam && uses.assignments == 1:
+			return a.setterReceiverClasses(site, uses.value)
+		case isParam && uses.assignments == 0 && param.Flags()&(symbols.ByRef|symbols.Variadic) == 0:
+			declared = param.Type()
 		}
+	case ast.KindNew:
+		class, ok := a.setterCreated(site, ast.Narrow[ast.New](object))
+		return []codex.Class{class}, ok
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](object)
 		name, named := ast.As[ast.IdentifierExpr](fetch.Name())
@@ -211,11 +226,32 @@ func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]co
 	return classes, true
 }
 
-func (site setterSite) onlyCalledOn(variable string) bool {
+type setterReceiverUses struct {
+	value       ast.Expr
+	assignments int
+}
+
+func (site setterSite) param(name string) (codex.Param, bool) {
+	for p := range site.member.Params() {
+		if p.Name() == name {
+			return p, true
+		}
+	}
+	return codex.Param{}, false
+}
+
+func (site setterSite) receiverUses(variable string) (setterReceiverUses, bool) {
 	var held []ast.NodeID
+	var uses setterReceiverUses
 	kept := true
 	ast.Walk(site.body, func(n ast.Node) bool {
 		switch n.Kind() {
+		case ast.KindAssign:
+			as := ast.Narrow[ast.Assign](n)
+			if v, ok := ast.As[ast.Variable](as.Target()); ok && ast.VariableName(site.src.Text, v) == variable && as.Op() == token.Equals && !as.ByRef() {
+				held = append(held, v.ID())
+				uses = setterReceiverUses{value: as.Value(), assignments: uses.assignments + 1}
+			}
 		case ast.KindMethodCall:
 			held = append(held, ast.Narrow[ast.MethodCall](n).Object().ID())
 		case ast.KindPropertyFetch:
@@ -230,7 +266,7 @@ func (site setterSite) onlyCalledOn(variable string) bool {
 		}
 		return kept
 	})
-	return kept
+	return uses, kept
 }
 
 func (a *Analyzer) callsAncestorMethod(site setterSite, call ast.StaticCall) bool {

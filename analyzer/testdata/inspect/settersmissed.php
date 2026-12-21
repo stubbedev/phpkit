@@ -396,3 +396,63 @@ function open(Open $open): void
     $open->quiet(new Handler());
     $open->handler;
 }
+
+final class LocalReceiver
+{
+    public ?Handler $items = null;
+
+    public function __construct(private Sorter $sorter)
+    {
+    }
+
+    public function fromProperty(?Handler $items): static
+    {
+        $this->items = $items;
+        $sorter = $this->sorter;
+        $sorter->count($this->items);
+
+        return $this;
+    }
+
+    public function created(?Handler $items): static
+    {
+        $this->items = $items;
+        $sorter = new Sorter();
+        $sorter->count($this->items);
+
+        return $this;
+    }
+
+    public function shrunk(?Handler $items): static
+    {
+        $this->items = $items;
+        $sorter = new Sorter();
+        $sorter->shrink($this->items);
+
+        return $this;
+    }
+
+    public function reassigned(?Handler $items, Shrinker $shrinker, bool $swap): static
+    {
+        $this->items = $items;
+        $sorter = new Sorter();
+        if ($swap) {
+            $sorter = $shrinker;
+        }
+        $sorter->count($this->items);
+
+        return $this;
+    }
+}
+
+function localReceiver(LocalReceiver $local, Shrinker $shrinker): void
+{
+    $local->fromProperty(new Handler());
+    $local->items;
+    $local->created(new Handler());
+    $local->items;
+    $local->shrunk(new Handler());
+    $local->items;
+    $local->reassigned(new Handler(), $shrinker, true);
+    $local->items;
+}

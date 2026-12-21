@@ -8742,6 +8742,144 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 397:5 enforced $open->handler
 397:5 scope $open: SettersMissed\Open
 397:5 paths $open->handler: SettersMissed\Handler
+404:33 enforced private Sorter $sorter
+408:34 enforced ?Handler $items
+410:9 $this => $this(SettersMissed\LocalReceiver)
+410:9 $this->items => SettersMissed\Handler|null
+410:24 $items => SettersMissed\Handler|null
+410:9 $this->items = $items => SettersMissed\Handler|null
+410:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+411:19 $this => $this(SettersMissed\LocalReceiver)
+411:19 $this->sorter => SettersMissed\Sorter
+411:19 enforced $this->sorter
+411:9 $sorter = $this->sorter => SettersMissed\Sorter
+411:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+411:9 paths $this->items: SettersMissed\Handler|null
+412:9 $sorter => SettersMissed\Sorter
+412:24 $this => $this(SettersMissed\LocalReceiver)
+412:24 $this->items => SettersMissed\Handler|null
+412:9 $sorter->count($this->items) => int
+412:9 enforced $sorter->count($this->items)
+412:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+412:9 paths $this->items: SettersMissed\Handler|null
+414:16 $this => $this(SettersMissed\LocalReceiver)
+414:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+414:9 paths $this->items: SettersMissed\Handler|null
+417:29 enforced ?Handler $items
+419:9 $this => $this(SettersMissed\LocalReceiver)
+419:9 $this->items => SettersMissed\Handler|null
+419:24 $items => SettersMissed\Handler|null
+419:9 $this->items = $items => SettersMissed\Handler|null
+419:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+420:19 new Sorter() => SettersMissed\Sorter
+420:9 $sorter = new Sorter() => SettersMissed\Sorter
+420:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+420:9 paths $this->items: SettersMissed\Handler|null
+421:9 $sorter => SettersMissed\Sorter
+421:24 $this => $this(SettersMissed\LocalReceiver)
+421:24 $this->items => SettersMissed\Handler|null
+421:9 $sorter->count($this->items) => int
+421:9 enforced $sorter->count($this->items)
+421:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+421:9 paths $this->items: SettersMissed\Handler|null
+423:16 $this => $this(SettersMissed\LocalReceiver)
+423:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+423:9 paths $this->items: SettersMissed\Handler|null
+426:28 enforced ?Handler $items
+428:9 $this => $this(SettersMissed\LocalReceiver)
+428:9 $this->items => SettersMissed\Handler|null
+428:24 $items => SettersMissed\Handler|null
+428:9 $this->items = $items => SettersMissed\Handler|null
+428:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+429:19 new Sorter() => SettersMissed\Sorter
+429:9 $sorter = new Sorter() => SettersMissed\Sorter
+429:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null
+429:9 paths $this->items: SettersMissed\Handler|null
+430:9 $sorter => SettersMissed\Sorter
+430:25 $this => $this(SettersMissed\LocalReceiver)
+430:25 $this->items => SettersMissed\Handler|null
+430:9 $sorter->shrink($this->items) => void
+430:9 enforced $sorter->shrink($this->items)
+430:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+430:9 paths $this->items: SettersMissed\Handler|null
+432:16 $this => $this(SettersMissed\LocalReceiver)
+432:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+432:9 paths $this->items: SettersMissed\Handler|null
+435:32 enforced ?Handler $items
+435:49 enforced Shrinker $shrinker
+435:69 enforced bool $swap
+437:9 $this => $this(SettersMissed\LocalReceiver)
+437:9 $this->items => SettersMissed\Handler|null
+437:24 $items => SettersMissed\Handler|null
+437:9 $this->items = $items => SettersMissed\Handler|null
+437:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: bool
+438:19 new Sorter() => SettersMissed\Sorter
+438:9 $sorter = new Sorter() => SettersMissed\Sorter
+438:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: bool
+438:9 paths $this->items: SettersMissed\Handler|null
+439:13 $swap => bool
+440:23 $shrinker => SettersMissed\Shrinker
+440:13 $sorter = $shrinker => SettersMissed\Shrinker
+440:13 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: true, $sorter: SettersMissed\Sorter
+440:13 paths $this->items: SettersMissed\Handler|null
+439:20 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: true, $sorter: SettersMissed\Sorter
+439:20 paths $this->items: SettersMissed\Handler|null
+439:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: bool, $sorter: SettersMissed\Sorter
+439:9 paths $this->items: SettersMissed\Handler|null
+442:9 $sorter => SettersMissed\Shrinker|SettersMissed\Sorter
+442:24 $this => $this(SettersMissed\LocalReceiver)
+442:24 $this->items => SettersMissed\Handler|null
+442:9 $sorter->count($this->items) => int
+442:9 enforced $sorter->count($this->items)
+442:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: bool, $sorter: SettersMissed\Shrinker|SettersMissed\Sorter
+442:9 paths $this->items: SettersMissed\Handler|null
+444:16 $this => $this(SettersMissed\LocalReceiver)
+444:9 scope $this: $this(SettersMissed\LocalReceiver), $items: SettersMissed\Handler|null, $shrinker: SettersMissed\Shrinker, $swap: bool, $sorter: SettersMissed\Shrinker|SettersMissed\Sorter
+444:9 paths $this->items: SettersMissed\Handler|null
+448:24 enforced LocalReceiver $local
+448:46 enforced Shrinker $shrinker
+450:5 $local => SettersMissed\LocalReceiver
+450:26 new Handler() => SettersMissed\Handler
+450:5 $local->fromProperty(new Handler()) => SettersMissed\LocalReceiver
+450:5 enforced $local->fromProperty(new Handler())
+450:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+451:5 $local => SettersMissed\LocalReceiver
+451:5 $local->items => SettersMissed\Handler|null
+451:5 enforced $local->items
+451:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+451:5 paths $local->items: SettersMissed\Handler
+452:5 $local => SettersMissed\LocalReceiver
+452:21 new Handler() => SettersMissed\Handler
+452:5 $local->created(new Handler()) => SettersMissed\LocalReceiver
+452:5 enforced $local->created(new Handler())
+452:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+452:5 paths $local->items: SettersMissed\Handler
+453:5 $local => SettersMissed\LocalReceiver
+453:5 $local->items => SettersMissed\Handler|null
+453:5 enforced $local->items
+453:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+453:5 paths $local->items: SettersMissed\Handler
+454:5 $local => SettersMissed\LocalReceiver
+454:20 new Handler() => SettersMissed\Handler
+454:5 $local->shrunk(new Handler()) => SettersMissed\LocalReceiver
+454:5 enforced $local->shrunk(new Handler())
+454:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+454:5 paths $local->items: SettersMissed\Handler
+455:5 $local => SettersMissed\LocalReceiver
+455:5 $local->items => SettersMissed\Handler|null
+455:5 enforced $local->items
+455:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+456:5 $local => SettersMissed\LocalReceiver
+456:24 new Handler() => SettersMissed\Handler
+456:39 $shrinker => SettersMissed\Shrinker
+456:50 true => true
+456:5 $local->reassigned(new Handler(), $shrinker, true) => SettersMissed\LocalReceiver
+456:5 enforced $local->reassigned(new Handler(), $shrinker, true)
+456:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+457:5 $local => SettersMissed\LocalReceiver
+457:5 $local->items => SettersMissed\Handler|null
+457:5 enforced $local->items
+457:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>
