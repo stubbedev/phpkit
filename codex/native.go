@@ -27,6 +27,17 @@ func (s *scanner) native(t ast.Type) types.ID {
 	return out.ID()
 }
 
+func ParamNative(a *types.Arena, native types.Type, def ast.Expr, src string) types.Type {
+	fetch, ok := ast.As[ast.ConstFetch](def)
+	if native.IsNil() || !ok {
+		return native
+	}
+	if null, ok := KeywordConstant(a, fetch.Name().Span().Text(src)); !ok || null.Kind() != types.KindNull {
+		return native
+	}
+	return a.Union(native, a.Null())
+}
+
 type Source struct {
 	Text  string
 	Names *names.Table

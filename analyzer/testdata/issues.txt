@@ -747,6 +747,14 @@ vartagnative.php:44:5 mismatching-docblock-var-type @var of $o is string, which 
 vartagnative.php:46:5 mismatching-docblock-var-type @var of $p is 2, which the assigned 1 does not allow
 vartagnative.php:48:5 mismatching-docblock-var-type @var of $q is float, which the assigned 1 does not allow
 vartagnative.php:50:5 mismatching-docblock-var-type @var of $r is int, which the assigned 1.5 does not allow
+vartagnativecaptured.php:25:9 mismatching-docblock-var-type @var of $name is class-string<VarTagNativeCaptured\Other>, which the assigned class-string<VarTagNativeCaptured\Model>&literal-string does not allow
+vartagnativecaptured.php:30:9 mismatching-docblock-var-type @var of $inner is class-string<VarTagNativeCaptured\Other>, which the assigned class-string<VarTagNativeCaptured\Model>&literal-string does not allow
+vartagnativecaptured.php:35:9 mismatching-docblock-var-type @var of $arg is class-string<VarTagNativeCaptured\Other>, which the assigned class-string<VarTagNativeCaptured\Model>&literal-string does not allow
+vartagnativecaptured.php:46:5 mismatching-docblock-var-type @var of $model is class-string<VarTagNativeCaptured\Model>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
+vartagnativecaptured.php:48:5 mismatching-docblock-var-type @var of $left is class-string<VarTagNativeCaptured\Left>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
+vartagnativecaptured.php:50:5 mismatching-docblock-var-type @var of $exact is class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
+vartagnativecaptured.php:58:16 possibly-null-class-constant-fetch constant class fetched on VarTagNativeCaptured\Model|null, which might be null
+vartagnativecaptured.php:58:9 mismatching-docblock-var-type @var of $arg is class-string<VarTagNativeCaptured\Model>, which the assigned (class-string<VarTagNativeCaptured\Model>&literal-string)|null does not allow
 vartagnativeclassnames.php:13:1 missing-return-type VarTagNativeClassNames\untyped has no return type
 vartagnativeclassnames.php:24:5 mismatching-docblock-var-type @var of $int is int, which the assigned class-string<VarTagNativeClassNames\Model>&literal-string does not allow
 vartagnativeclassnames.php:26:5 mismatching-docblock-var-type @var of $classString is class-string<VarTagNativeClassNames\Model>, which the assigned class-string<VarTagNativeClassNames\Model>&literal-string does not allow

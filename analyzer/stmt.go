@@ -231,8 +231,11 @@ func (a *Analyzer) nativeOfObjectClass(c ast.ClassConstFetch, v ast.Variable, s 
 			return atom, true
 		}
 		var of types.Type
-		if atom.Kind() == types.KindNamed {
+		switch atom.Kind() {
+		case types.KindNamed:
 			of = a.arena.Named(atom.Class(), types.Exact)
+		case types.KindIntersection:
+			of = atom
 		}
 		return a.arena.Intersection(a.arena.ClassString(types.AnyClass, of), a.arena.String(types.Literal)), true
 	}), true
@@ -240,7 +243,7 @@ func (a *Analyzer) nativeOfObjectClass(c ast.ClassConstFetch, v ast.Variable, s 
 
 func nullOrObject(t types.Type) bool {
 	switch t.Kind() {
-	case types.KindNull, types.KindObject, types.KindNamed:
+	case types.KindNull, types.KindObject, types.KindNamed, types.KindIntersection:
 		return true
 	}
 	return false
@@ -253,6 +256,13 @@ func (a *Analyzer) extensibleObjectOrNull(t types.Type) bool {
 	case types.KindNamed:
 		k, ok := a.classNamed(t.Class())
 		return ok && !a.finalClass(k) && k.Decl().Kind() != symbols.Enum
+	case types.KindIntersection:
+		for part := range t.Elems() {
+			if !a.extensibleObjectOrNull(part) {
+				return false
+			}
+		}
+		return true
 	}
 	return false
 }

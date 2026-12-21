@@ -579,7 +579,7 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 	for _, p := range ps.All() {
 		name := ast.VariableName(s.src, p.Var())
 		_, _, flags := symbols.Modifiers(p.Modifiers())
-		r := paramRecord{name: s.intern(name), span: p.Span(), native: s.native(p.Type()), def: s.value(p.Default())}
+		r := paramRecord{name: s.intern(name), span: p.Span(), native: ParamNative(s.arena, s.arena.Type(s.native(p.Type())), p.Default(), s.src).ID(), def: s.value(p.Default())}
 		if p.Modifiers().Len() > 0 {
 			flags |= symbols.Promoted
 		}
@@ -593,9 +593,6 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 			flags |= symbols.Optional
 		}
 		r.flags = flags &^ (symbols.Readonly | symbols.Final)
-		if r.native != 0 && r.def != 0 && s.arena.Type(r.def).Kind() == types.KindNull {
-			r.native = s.arena.Union(s.arena.Type(r.native), s.arena.Null()).ID()
-		}
 		if hasDoc {
 			if t, ok := s.bestTag(doc, phpdoc.TagParam, name); ok {
 				r.docType = s.docType(t.Type)

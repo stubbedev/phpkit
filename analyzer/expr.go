@@ -1587,6 +1587,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		name := ast.VariableName(a.src.Text, use.Var())
 		if v, ok := s.get(name); ok {
 			inner.set(name, v.typ)
+			if !v.native.IsNil() {
+				inner.declareNative(name, v.native)
+			}
 		} else {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
@@ -1640,7 +1643,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	a.closureParams = nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
-		native := a.native(p.Type())
+		native := codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
 		t, local := native, native
 		if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
 			if t.IsNil() {
@@ -1650,6 +1653,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(local, variadic(p)))
+		if !native.IsNil() && !p.Variadic() {
+			s.declareNative(name, native)
+		}
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
 		}
