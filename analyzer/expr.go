@@ -186,9 +186,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
 		key := a.expr(y.Key(), s)
-		a.yielded(y, key, a.expr(y.Value(), s))
+		value := a.expr(y.Value(), s)
+		a.yielded(y, key, value)
+		a.generate(a.yieldedPart(y.Key(), key, (*types.Arena).Int), a.yieldedPart(y.Value(), value, (*types.Arena).Null))
 	case ast.KindYieldFrom:
-		a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)
+		a.generate(a.keyValue(a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)))
 	case ast.KindCall:
 		return a.callEffect(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s))
 	case ast.KindNew:
@@ -1787,7 +1789,14 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	throws := a.openThrows()
 	base := a.flow.base
 	a.flow.base = len(a.flow.catches)
-	returns = a.lambdaReturn(returns, a.expr(f.Body(), inner))
+	generated := a.fn.generated
+	a.fn.generated = [2]types.Type{}
+	inferred := a.expr(f.Body(), inner)
+	if generates(f.Node()) == generatorYes {
+		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
+	}
+	returns = a.lambdaReturn(returns, inferred)
+	a.fn.generated = generated
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())

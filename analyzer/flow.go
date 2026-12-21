@@ -260,6 +260,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 			ends = ends[:len(ends)-1]
 		}
 		a.flow.result = a.inferredReturn(ends)
+		if a.generator() {
+			a.flow.result = a.generatorOf(a.fn.generated, a.flow.result)
+		}
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
 	}
@@ -381,9 +384,6 @@ func terminator(st ast.Stmt, src string) string {
 }
 
 func (a *Analyzer) inferredReturn(returned []types.Type) types.Type {
-	if a.generator() {
-		return types.Type{}
-	}
 	if len(returned) == 0 {
 		return a.arena.Never()
 	}
@@ -491,4 +491,20 @@ func (a *Analyzer) closedMember() bool {
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) generate(key, value types.Type) {
+	a.fn.generated[0] = a.arena.Union(a.fn.generated[0], key)
+	a.fn.generated[1] = a.arena.Union(a.fn.generated[1], value)
+}
+
+func (a *Analyzer) yieldedPart(e ast.Expr, t types.Type, absent func(*types.Arena) types.Type) types.Type {
+	if e.IsNil() {
+		return absent(a.arena)
+	}
+	return t
+}
+
+func (a *Analyzer) generatorOf(generated [2]types.Type, returned types.Type) types.Type {
+	return a.arena.Named(token.TextGenerator, types.Exact, a.orMixed(generated[0]), a.orMixed(generated[1]), a.arena.Mixed(types.MixedAny), a.orMixed(returned))
 }
