@@ -200,7 +200,7 @@ recall generator.valueType 0.000
 recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
 recall missingType.generics 0.980
-recall missingType.iterableValue 0.979
+recall missingType.iterableValue 0.980
 recall missingType.parameter 0.962
 recall missingType.return 0.500
 recall missingType.property 0.000
@@ -266,4 +266,4 @@ recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
 recall parameter.implicitlyNullable 0.000
-recall all 0.700
+recall all 0.701

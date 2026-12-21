@@ -302,6 +302,8 @@
 1 unnecessary-nullsafe "nullsafe.php" "?-> on $p?->help on the left side of ?? is unnecessary: use -> instead"
 1 unnecessary-nullsafe "nullsafe.php" "?-> on $q?->help on the left side of ?? is unnecessary: use -> instead"
 1 unnecessary-nullsafe "nullsafe.php" "?-> on App\\Nullsafe\\P is unnecessary: use -> instead"
+1 missing-iterable-value-type "objectshapevalues.php" "ObjectShapeValues\\Holder::take has parameter $bare with no value type in iterable type array"
+1 missing-iterable-value-type "objectshapevalues.php" "ObjectShapeValues\\Holder::take has parameter $quoted with no value type in iterable type array"
 1 undefined-array-index "offsetkeys.php" "offset '' does not exist on array<int|non-empty-string, int>"
 2 undefined-array-index "offsetkeys.php" "offset '' does not exist on array<non-empty-string, int>"
 1 undefined-array-index "offsetkeys.php" "offset '' does not exist on array<non-falsy-string, int>"

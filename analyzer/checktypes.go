@@ -179,7 +179,7 @@ func valueless(t types.Type, out []types.Type) []types.Type {
 		if isImplicit(t.Value()) {
 			out = append(out, t)
 		}
-	case types.KindShape:
+	case types.KindShape, types.KindObjectShape:
 		for item := range t.Elems() {
 			out = valueless(item.Value(), out)
 		}

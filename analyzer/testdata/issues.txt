@@ -392,6 +392,8 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $quoted with no value type in iterable type array
+objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $bare with no value type in iterable type array
 offsetkeys.php:5:36 undefined-array-index offset '' does not exist on array<non-empty-string, int>
 offsetkeys.php:7:36 undefined-array-index offset 'abc' does not exist on array<numeric-string, int>
 offsetkeys.php:9:36 undefined-array-index offset 'abc' does not exist on array<class-string, int>
