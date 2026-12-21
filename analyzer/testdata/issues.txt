@@ -258,6 +258,9 @@ methodexists.php:43:9 non-existent-method method App\MethodExists\Holder::missin
 methodthrows.php:9:14 dead-catch LogicException is caught, but the try block never throws it
 methodthrows.php:33:14 dead-catch LogicException is caught, but the try block never throws it
 methodthrows.php:42:14 dead-catch LogicException is caught, but the try block never throws it
+missedreports.php:23:5 mismatching-docblock-var-type @var of $a is iterable<string>, which the assigned array{1, 2} does not allow
+missedreports.php:25:5 mismatching-docblock-var-type @var of $b is iterable<string>, which the assigned array{1, 2} does not allow
+missedreports.php:27:5 mismatching-docblock-var-type @var of $c is iterable<int, int>, which the assigned array{1, 2} does not allow
 missedreports.php:33:10 possibly-invalid-property-access property $p read on int|MissedReports\Fin, which might not be an object
 missedreports.php:34:5 possibly-invalid-method-call method m() called on int|MissedReports\Fin, which might not be an object
 missedreports.php:35:10 invalid-property-access property $s read on int|null
@@ -705,6 +708,22 @@ unserializethrows.php:81:14 dead-catch ValueError is caught, but the try block n
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
+vartagarrayconstants.php:19:9 mismatching-docblock-var-type @var of $widened is list<int>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:21:9 mismatching-docblock-var-type @var of $iterable is iterable<string>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:23:9 mismatching-docblock-var-type @var of $keys is array<int, string>, which the assigned array{a: 'x', b: 'y'} does not allow
+vartagarrayconstants.php:25:9 mismatching-docblock-var-type @var of $nested is iterable<list<int>>, which the assigned array{array{1}, array{2}} does not allow
+vartagarrayconstants.php:27:9 mismatching-docblock-var-type @var of $someEmpty is list<list<int>>, which the assigned array{array{}, array{1}} does not allow
+vartagarrayconstants.php:29:9 mismatching-docblock-var-type @var of $keyed is array<string, list<int>>, which the assigned array{a: array{1, 2}, b: array{}} does not allow
+vartagarrayconstants.php:31:9 mismatching-docblock-var-type @var of $scalar is string, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:33:9 mismatching-docblock-var-type @var of $traversable is Traversable<mixed, int>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:35:9 mismatching-docblock-var-type @var of $shape is array{1, 3}, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:37:9 mismatching-docblock-var-type @var of $global is list<string>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:39:9 mismatching-docblock-var-type @var of $globalIterable is iterable<string>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:70:5 mismatching-docblock-var-type @var of $iterable is iterable<string>, which the assigned array{1, 2} does not allow
+vartagarrayconstants.php:76:5 mismatching-docblock-var-type @var of $keys is array<int, int>, which the assigned array{a: 1} does not allow
+vartagarrayconstants.php:78:5 mismatching-docblock-var-type @var of $withConstant is list<int>, which the assigned array{array{1, 2}, true} does not allow
+vartagarrayconstants.php:80:5 mismatching-docblock-var-type @var of $nested is list<list<string>>, which the assigned array{array{1}} does not allow
+vartagarrayconstants.php:82:5 mismatching-docblock-var-type @var of $scalar is string, which the assigned array{1} does not allow
 vartagnameless.php:8:5 mismatching-docblock-var-type @var of $label is string, which the assigned 1 does not allow
 vartagnameless.php:30:5 invalid-method-call method value() called on int
 vartagnameless.php:31:5 invalid-method-call method value() called on int

@@ -86,13 +86,62 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 	if !ok {
 		return
 	}
-	fits := a.check.Intersect(a.arena, native, a.callableNamed(annotated, native)).Kind() != types.KindNever
-	if as.Value().Kind() == ast.KindNew || native.Kind() == types.KindEnumCase {
-		fits = a.check.Contains(native, annotated)
-	}
-	if !fits {
+	if !a.varTagFits(as.Value(), native, annotated) {
 		a.report(Issue{Code: MismatchingDocblockVarType, Span: as.Span(), name: name, types: [2]types.Type{tag.typ, native}})
 	}
+}
+
+func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
+	switch {
+	case e.Kind() == ast.KindNew || native.Kind() == types.KindEnumCase:
+		return a.check.Contains(native, annotated)
+	case e.Kind() == ast.KindClassConstFetch && a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
+		return a.varTagIterableFits(native, annotated)
+	}
+	return a.varTagMaybeFits(native, annotated)
+}
+
+func (a *Analyzer) varTagMaybeFits(native, annotated types.Type) bool {
+	if emptyShape(native) {
+		native = a.explicitMixedArray()
+	}
+	return a.varTagOverlaps(native, a.callableNamed(annotated, native))
+}
+
+func (a *Analyzer) varTagOverlaps(native, annotated types.Type) bool {
+	return a.anyOf(native, func(n types.Type) bool {
+		return a.anyOf(annotated, func(t types.Type) bool {
+			if n.Kind() != types.KindShape || emptyShape(n) || !itemTyped(t) {
+				return a.check.Intersect(a.arena, n, t).Kind() != types.KindNever
+			}
+			nk, nv := a.keyValue(n)
+			tk, tv := a.keyValue(t)
+			return a.check.Intersect(a.arena, nk, tk).Kind() != types.KindNever && a.varTagOverlaps(nv, tv)
+		})
+	})
+}
+
+func itemTyped(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindArray, types.KindList, types.KindIterable:
+		return true
+	}
+	return false
+}
+
+func (a *Analyzer) varTagIterableFits(native, annotated types.Type) bool {
+	if !a.varTagMaybeFits(native, annotated) {
+		return false
+	}
+	if emptyShape(native) {
+		return true
+	}
+	_, value := a.keyValue(native)
+	_, tagged := a.keyValue(annotated)
+	if !types.Equal(native, value) && !types.Equal(annotated, tagged) && a.allOf(value, a.iterable) && a.allOf(tagged, a.iterable) {
+		return a.varTagIterableFits(value, tagged)
+	}
+	return a.check.Contains(value, tagged)
 }
 
 func (a *Analyzer) callableNamed(annotated, native types.Type) types.Type {
@@ -123,7 +172,7 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 		return value, true
 	case ast.KindConstFetch:
 		switch value.Kind() {
-		case types.KindTrue, types.KindFalse, types.KindNull:
+		case types.KindTrue, types.KindFalse, types.KindNull, types.KindShape:
 			return value, true
 		}
 	case ast.KindClassConstFetch:
@@ -131,6 +180,9 @@ func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, b
 	case ast.KindArray:
 		if ast.Narrow[ast.Array](e).Items().Len() == 0 {
 			return a.explicitMixedArray(), true
+		}
+		if literalArray(e) && value.Kind() == types.KindShape {
+			return value, true
 		}
 	case ast.KindNew:
 		nw := ast.Narrow[ast.New](e)
@@ -166,7 +218,7 @@ func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, boo
 		return types.Type{}, false
 	}
 	value := a.expand(look.Member().Value())
-	return value, !value.IsNil() && !a.anyOf(value, isArray)
+	return value, !value.IsNil()
 }
 
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
