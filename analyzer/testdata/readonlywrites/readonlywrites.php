@@ -40,3 +40,22 @@ function write(Point $p, Base $b, Hidden $h): void
     $b->z = 3;
     $h->secret = 4;
 }
+
+/** @template-covariant T */
+readonly class Frozen
+{
+    public int $amount;
+
+    /** @param T $value */
+    public function __construct(public mixed $value)
+    {
+        $this->amount = 1;
+    }
+}
+
+/** @param Frozen<int> $f */
+function freeze(Frozen $f): void
+{
+    $f->amount = 2;
+    $f->value = 3;
+}

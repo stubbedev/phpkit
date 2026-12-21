@@ -135,7 +135,7 @@ func (a *Analyzer) staticAccess(k codex.Class, look codex.Lookup, at ast.Span, s
 
 func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Expr, at ast.Span) {
 	m := look.Member()
-	if m.Flags()&symbols.Readonly == 0 && look.Declaring().Flags()&symbols.Readonly == 0 || !a.enabled.has(ReadonlyPropertyWrite) {
+	if m.Flags()&symbols.Readonly == 0 || !a.enabled.has(ReadonlyPropertyWrite) {
 		return
 	}
 	switch a.vantage() {

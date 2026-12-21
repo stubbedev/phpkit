@@ -3,3 +3,5 @@ readonlywrites.php:32:33 unread-property private property ReadonlyWrites\Hidden:
 readonlywrites.php:39:5 readonly-property-write property ReadonlyWrites\Point::$x is readonly here
 readonlywrites.php:40:5 readonly-property-write property ReadonlyWrites\Base::$z is readonly here
 readonlywrites.php:41:5 inaccessible-property property ReadonlyWrites\Hidden::$secret is not visible here
+readonlywrites.php:59:5 readonly-property-write property ReadonlyWrites\Frozen::$amount is readonly here
+readonlywrites.php:60:5 readonly-property-write property ReadonlyWrites\Frozen::$value is readonly here

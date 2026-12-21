@@ -20,6 +20,12 @@
 `  property open public/public [readonly,promoted,explicit-set] "int" () = `
 `  property kept protected/protected [readonly,promoted] "int" () = `
 `  property set public/protected [promoted,explicit-set] "int" () = `
+`class App\Frozen [readonly] extends [] implements [] traits [] backing "" doc ""`
+`  property amount public/protected [readonly] "int" () = `
+`  property label public/private [readonly,explicit-set] "string" () = `
+`  method __construct public/public [] "" (int $count [promoted] = ; int $hidden [promoted] = ) = `
+`  property count public/protected [readonly,promoted] "int" () = `
+`  property hidden private/private [readonly,promoted] "int" () = `
 `function App\helper [] "void" (array $a [byref] = )`
 `function App\load [] "" ()`
 `function App\defaults [] "" ()`

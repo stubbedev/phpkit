@@ -67,3 +67,11 @@ final class Ledger
 {
     public function __construct(public readonly int $total, public(set) readonly int $open, protected readonly int $kept, public protected(set) int $set) {}
 }
+
+readonly class Frozen
+{
+    public int $amount;
+    public private(set) string $label;
+
+    public function __construct(public int $count, private int $hidden) {}
+}

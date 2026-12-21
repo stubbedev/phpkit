@@ -86,6 +86,7 @@ type builder struct {
 	scratch    []consteval.Part
 	guards     []guard
 	interned   intern.Set
+	classFlags Flags
 }
 
 type guard struct {
@@ -348,6 +349,7 @@ func (b *builder) class(p ClassDecl) {
 	b.nameList(p.Extends)
 	r.extends = b.since(first, len(b.t.names))
 	r.implements = b.nameList(p.Implements)
+	b.classFlags = r.flags
 	r.members, r.traits = b.members(p.Members)
 	b.t.classes = append(packed.Reserve(b.t.classes, 1), r)
 }
@@ -360,8 +362,12 @@ func VisibilityOf(k token.Kind) (Visibility, bool) {
 }
 
 func Modifiers(ms ast.Nodes[ast.Modifier]) (Visibility, Visibility, Flags) {
+	return PropertyModifiers(ms, 0)
+}
+
+func PropertyModifiers(ms ast.Nodes[ast.Modifier], class Flags) (Visibility, Visibility, Flags) {
 	vis, set := Public, Public
-	var flags Flags
+	flags := class & Readonly
 	for _, m := range ms.All() {
 		if v, ok := VisibilityOf(m.Token()); ok {
 			vis = v
@@ -452,7 +458,7 @@ func (b *builder) method(m ast.Method) {
 		if p.Modifiers().Len() == 0 {
 			continue
 		}
-		vis, set, flags := Modifiers(p.Modifiers())
+		vis, set, flags := PropertyModifiers(p.Modifiers(), b.classFlags)
 		b.t.members = append(packed.Reserve(b.t.members, 1), memberRecord{
 			kind: Property, name: b.variable(p.Var()), typ: b.typeText(p.Type()), span: p.Span(), nameSpan: spanOf(p.Var().Expr()),
 			doc: p.Doc(), value: spanOf(p.Default()), visibility: vis, setVisibility: set, flags: flags | Promoted,
@@ -482,7 +488,7 @@ func (b *builder) params(ps ast.Nodes[ast.Param]) list {
 }
 
 func (b *builder) property(p ast.Property) {
-	vis, set, flags := Modifiers(p.Modifiers())
+	vis, set, flags := PropertyModifiers(p.Modifiers(), b.classFlags)
 	typ := b.typeText(p.Type())
 	for _, item := range p.Items().All() {
 		b.t.members = append(packed.Reserve(b.t.members, 1), memberRecord{

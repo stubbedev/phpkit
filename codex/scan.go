@@ -27,6 +27,7 @@ type named struct {
 type scope struct {
 	self, parent string
 	kind         symbols.ClassKind
+	flags        symbols.Flags
 	templates    []named
 	fnTemplates  []named
 	aliases      []named
@@ -211,7 +212,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r := classRecord{kind: d.Kind, name: s.intern(name), span: d.Span, nameSpan: nameSpan}
 	_, _, r.flags = symbols.Modifiers(d.Modifiers)
 	s.clearScope()
-	s.scope.self, s.scope.kind = name, d.Kind
+	s.scope.self, s.scope.kind, s.scope.flags = name, d.Kind, r.flags
 	if !d.Parent.IsNil() {
 		s.scope.parent = names.NameOf(s.names, d.Parent, s.src)
 		r.parent = s.intern(s.scope.parent)
@@ -751,7 +752,7 @@ func (s *scanner) method(m ast.Method) {
 }
 
 func (s *scanner) promoted(p ast.Param, param paramRecord) {
-	vis, set, flags := symbols.Modifiers(p.Modifiers())
+	vis, set, flags := symbols.PropertyModifiers(p.Modifiers(), s.scope.flags)
 	r := memberRecord{
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
@@ -816,7 +817,7 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 }
 
 func (s *scanner) property(p ast.Property) {
-	vis, set, flags := symbols.Modifiers(p.Modifiers())
+	vis, set, flags := symbols.PropertyModifiers(p.Modifiers(), s.scope.flags)
 	native := s.native(p.Type())
 	var docType types.ID
 	var docs DocFlags
