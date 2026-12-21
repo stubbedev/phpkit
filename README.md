@@ -581,8 +581,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   (`TypeOf`, `TypeAt`), the variables in scope (`VariablesAt`), the
   narrowed paths such as `$job->handler` or `$list[$key]` at a statement
   (`Paths`, named like variables, without the leading `$`; also the properties
-  a setter called on the object leaves holding its arguments, which PHPStan does
-  not narrow, so expression types and issues do not use them) and the
+  a setter called on the object leaves holding its arguments, until a call that
+  may write them, which PHPStan does not narrow, so expression types and issues
+  do not use them) and the
   members each call runs (`Callees`: per receiver class, the method found on
   it, a `__call` it falls back to, or the declared method a `Methods`
   extension forwards to); `File` records none and is cheaper.

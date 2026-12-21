@@ -1993,15 +1993,21 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.reassign(m.Object(), out, s)
 	}
 	a.receiverOut = types.Type{}
+	held := slices.Clone(s.setters)
 	if d.ok {
 		a.receiverWritten(m.Object(), d, s)
 	}
 	if codex.IsThis(m.Object(), a.src.Text) {
 		a.calledOnThis(d, true, s)
 	}
-	if a.rec != nil && d.ok && !m.Nullsafe() && object.NumAtoms() == 1 {
+	if a.rec != nil {
 		if key, ok := a.stateKey(m.Object()); ok {
-			a.setterCalled(key, d, args, s)
+			called := d
+			called.ok = d.ok && object.NumAtoms() == 1
+			s.setters = settersKept(held, key, called)
+			if called.ok && !m.Nullsafe() {
+				a.setterCalled(key, d, args, s)
+			}
 		}
 	}
 	if key, ok := a.pathOf(m.Expr()); ok {
@@ -2481,8 +2487,10 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t = closure
 	}
 	if onThis {
+		held := slices.Clone(s.setters)
 		a.calledOnThis(d, target.late == types.Static, s)
 		if a.rec != nil {
+			s.setters = settersKept(held, token.TextThis, d)
 			a.setterCalled(token.TextThis, d, args, s)
 		}
 	}

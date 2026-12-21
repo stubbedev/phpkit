@@ -93,6 +93,21 @@ func laterWritten(k codex.Class, m codex.Member, property string, writer codex.M
 	return false
 }
 
+func settersKept(held []setterPath, object string, called declared) []setterPath {
+	return slices.DeleteFunc(held, func(p setterPath) bool {
+		return pathUnder(p.key, object) && (!called.ok || !keepsSetter(called, p.key[len(object):]))
+	})
+}
+
+func keepsSetter(called declared, rest string) bool {
+	property, ok := propertyOf(rest)
+	writes := propertyWrites{class: called.class, property: property, untold: codex.WritesUnnamed}
+	if rest != pathSeparator+property {
+		writes.untold |= codex.RunsOutside
+	}
+	return ok && !writes.in(called.look)
+}
+
 func (w *propertyWrites) in(look codex.Lookup) bool {
 	m := look.Member()
 	if slices.Contains(w.visited, m) {

@@ -6127,7 +6127,7 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 133:5 $ctx->strategy => Setters\Strategy|null
 133:5 enforced $ctx->strategy
 133:5 scope $ctx: Setters\Context
-133:5 paths $ctx->ratio: 0.5
+133:5 paths $ctx->strategy: Setters\Fast, $ctx->ratio: 0.5
 136:20 enforced Context $ctx
 138:5 $ctx => Setters\Context
 138:29 new Slow() => Setters\Slow
@@ -6171,7 +6171,7 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 149:5 $ctx->ratio => float
 149:5 enforced $ctx->ratio
 149:5 scope $ctx: Setters\Context
-149:5 paths $ctx->ratio: float
+149:5 paths $ctx->strategy: null, $ctx->ratio: float
 152:20 enforced Context $ctx
 154:5 $ctx => Setters\Context
 154:23 new Fast() => Setters\Fast
@@ -6338,13 +6338,13 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 228:5 $narrower->setStrategy(new Fast()) => void
 228:5 enforced $narrower->setStrategy(new Fast())
 228:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
-228:5 paths $limited->strategy: null
+228:5 paths $limited->limit: 3, $limited->strategy: null
 229:5 $narrower => Setters\Narrower
 229:25 4 => 4
 229:5 $narrower->setLimit(4) => void
 229:5 enforced $narrower->setLimit(4)
 229:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
-229:5 paths $limited->strategy: null, $narrower->strategy: Setters\Fast
+229:5 paths $limited->limit: 3, $limited->strategy: null, $narrower->strategy: Setters\Fast
 232:17 enforced Context|Limited $either
 232:42 enforced ?Context $ctx
 234:5 $either => Setters\Context|Setters\Limited
@@ -6359,6 +6359,197 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 236:5 $either => Setters\Context|Setters\Limited
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:29 enforced ?Handler $next
+11:9 $this => $this(SettersKept\Handler)
+11:9 $this->next => SettersKept\Handler|null
+11:23 $next => SettersKept\Handler|null
+11:9 $this->next = $next => SettersKept\Handler|null
+11:9 scope $this: $this(SettersKept\Handler), $next: SettersKept\Handler|null
+27:9 $this => $this(SettersKept\Context)
+27:9 $this->chained => SettersKept\Handler
+27:26 new Handler() => SettersKept\Handler
+27:9 $this->chained = new Handler() => SettersKept\Handler
+27:9 scope $this: $this(SettersKept\Context)
+30:32 enforced ?Handler $handler
+32:9 $this => $this(SettersKept\Context)
+32:9 $this->handler => SettersKept\Handler|null
+32:26 $handler => SettersKept\Handler|null
+32:9 $this->handler = $handler => SettersKept\Handler|null
+32:9 scope $this: $this(SettersKept\Context), $handler: SettersKept\Handler|null
+35:33 enforced ?Handler $fallback
+37:9 $this => $this(SettersKept\Context)
+37:9 $this->fallback => SettersKept\Handler|null
+37:27 $fallback => SettersKept\Handler|null
+37:9 $this->fallback = $fallback => SettersKept\Handler|null
+37:9 scope $this: $this(SettersKept\Context), $fallback: SettersKept\Handler|null
+39:16 $this => $this(SettersKept\Context)
+39:9 scope $this: $this(SettersKept\Context), $fallback: SettersKept\Handler|null
+39:9 paths $this->fallback: SettersKept\Handler|null
+44:9 $this => $this(SettersKept\Context)
+44:9 $this->runs => int
+44:9 enforced $this->runs
+44:9 $this->runs++ => int
+44:9 scope $this: $this(SettersKept\Context)
+49:9 $this => $this(SettersKept\Context)
+49:9 $this->handler => SettersKept\Handler|null
+49:26 null => null
+49:9 $this->handler = null => null
+49:9 scope $this: $this(SettersKept\Context)
+51:16 true => true
+51:9 scope $this: $this(SettersKept\Context)
+51:9 paths $this->handler: null
+56:9 $this => $this(SettersKept\Context)
+56:9 $this->chained => SettersKept\Handler
+56:9 enforced $this->chained
+56:33 null => null
+56:9 $this->chained->setNext(null) => void
+56:9 enforced $this->chained->setNext(null)
+56:9 scope $this: $this(SettersKept\Context)
+58:16 $this => $this(SettersKept\Context)
+58:16 $this->runs => int
+58:16 enforced $this->runs
+58:9 scope $this: $this(SettersKept\Context)
+58:9 paths $this->chained->next: null
+61:27 enforced string $name
+63:9 $this => $this(SettersKept\Context)
+63:16 $name => string
+63:24 null => null
+63:9 $this->$name = null => null
+63:9 scope $this: $this(SettersKept\Context), $name: string
+65:16 true => true
+65:9 scope $this: $this(SettersKept\Context), $name: string
+70:9 $this => $this(SettersKept\Context)
+70:27 new Handler() => SettersKept\Handler
+70:9 $this->setHandler(new Handler()) => void
+70:9 enforced $this->setHandler(new Handler())
+70:9 scope $this: $this(SettersKept\Context)
+71:9 $this => $this(SettersKept\Context)
+71:9 $this->run() => void
+71:9 enforced $this->run()
+71:9 scope $this: $this(SettersKept\Context)
+71:9 paths $this->handler: SettersKept\Handler
+72:9 $this => $this(SettersKept\Context)
+72:9 $this->handler => SettersKept\Handler|null
+72:9 scope $this: $this(SettersKept\Context)
+72:9 paths $this->handler: SettersKept\Handler
+73:27 new Handler() => SettersKept\Handler
+73:9 self::setFallback(new Handler()) => SettersKept\Context
+73:9 enforced self::setFallback(new Handler())
+73:9 scope $this: $this(SettersKept\Context)
+73:9 paths $this->handler: SettersKept\Handler
+74:9 self::run() => void
+74:9 enforced self::run()
+74:9 scope $this: $this(SettersKept\Context)
+74:9 paths $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
+75:9 $this => $this(SettersKept\Context)
+75:9 $this->release() => bool
+75:9 enforced $this->release()
+75:9 scope $this: $this(SettersKept\Context)
+75:9 paths $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
+76:9 $this => $this(SettersKept\Context)
+76:9 $this->handler => null
+76:9 scope $this: $this(SettersKept\Context)
+76:9 paths $this->handler: null, $this->fallback: SettersKept\Handler
+80:15 enforced Context $ctx
+82:5 $ctx => SettersKept\Context
+82:22 new Handler() => SettersKept\Handler
+82:5 $ctx->setHandler(new Handler()) => void
+82:5 enforced $ctx->setHandler(new Handler())
+82:5 scope $ctx: SettersKept\Context
+83:5 $ctx => SettersKept\Context
+83:23 new Handler() => SettersKept\Handler
+83:5 $ctx->setFallback(new Handler()) => SettersKept\Context
+83:5 enforced $ctx->setFallback(new Handler())
+83:5 scope $ctx: SettersKept\Context
+83:5 paths $ctx->handler: SettersKept\Handler
+84:5 $ctx => SettersKept\Context
+84:5 $ctx->run() => void
+84:5 enforced $ctx->run()
+84:5 scope $ctx: SettersKept\Context
+84:5 paths $ctx->handler: SettersKept\Handler, $ctx->fallback: SettersKept\Handler
+85:5 $ctx => SettersKept\Context
+85:5 $ctx->handler => SettersKept\Handler|null
+85:5 enforced $ctx->handler
+85:5 scope $ctx: SettersKept\Context
+85:5 paths $ctx->handler: SettersKept\Handler, $ctx->fallback: SettersKept\Handler
+88:18 enforced Context $ctx
+90:5 $ctx => SettersKept\Context
+90:22 new Handler() => SettersKept\Handler
+90:5 $ctx->setHandler(new Handler()) => void
+90:5 enforced $ctx->setHandler(new Handler())
+90:5 scope $ctx: SettersKept\Context
+91:5 $ctx => SettersKept\Context
+91:23 null => null
+91:5 $ctx->setFallback(null) => SettersKept\Context
+91:5 enforced $ctx->setFallback(null)
+91:5 scope $ctx: SettersKept\Context
+91:5 paths $ctx->handler: SettersKept\Handler
+92:5 $ctx => SettersKept\Context
+92:5 $ctx->release() => bool
+92:5 enforced $ctx->release()
+92:5 scope $ctx: SettersKept\Context
+92:5 paths $ctx->handler: SettersKept\Handler, $ctx->fallback: null
+93:5 $ctx => SettersKept\Context
+93:5 $ctx->handler => SettersKept\Handler|null
+93:5 enforced $ctx->handler
+93:5 scope $ctx: SettersKept\Context
+93:5 paths $ctx->fallback: null
+94:5 $ctx => SettersKept\Context
+94:17 'fallback' => 'fallback'
+94:5 $ctx->clear('fallback') => bool
+94:5 enforced $ctx->clear('fallback')
+94:5 scope $ctx: SettersKept\Context
+94:5 paths $ctx->fallback: null
+95:5 $ctx => SettersKept\Context
+95:5 $ctx->fallback => SettersKept\Handler|null
+95:5 enforced $ctx->fallback
+95:5 scope $ctx: SettersKept\Context
+98:17 enforced Context $ctx
+100:5 $ctx => SettersKept\Context
+100:5 $ctx->chained => SettersKept\Handler
+100:5 enforced $ctx->chained
+100:28 new Handler() => SettersKept\Handler
+100:5 $ctx->chained->setNext(new Handler()) => void
+100:5 enforced $ctx->chained->setNext(new Handler())
+100:5 scope $ctx: SettersKept\Context
+101:5 $ctx => SettersKept\Context
+101:5 $ctx->run() => void
+101:5 enforced $ctx->run()
+101:5 scope $ctx: SettersKept\Context
+101:5 paths $ctx->chained->next: SettersKept\Handler
+102:5 $ctx => SettersKept\Context
+102:5 $ctx->chained => SettersKept\Handler
+102:5 enforced $ctx->chained
+102:5 $ctx->chained->next => SettersKept\Handler|null
+102:5 enforced $ctx->chained->next
+102:5 scope $ctx: SettersKept\Context
+102:5 paths $ctx->chained->next: SettersKept\Handler
+103:5 $ctx => SettersKept\Context
+103:5 $ctx->advance() => int
+103:5 enforced $ctx->advance()
+103:5 scope $ctx: SettersKept\Context
+103:5 paths $ctx->chained->next: SettersKept\Handler
+104:5 $ctx => SettersKept\Context
+104:5 $ctx->chained => SettersKept\Handler
+104:5 enforced $ctx->chained
+104:5 $ctx->chained->next => SettersKept\Handler|null
+104:5 enforced $ctx->chained->next
+104:5 scope $ctx: SettersKept\Context
+107:21 enforced Context $ctx
+109:5 $ctx => SettersKept\Context
+109:22 new Handler() => SettersKept\Handler
+109:5 $ctx->setHandler(new Handler()) => void
+109:5 enforced $ctx->setHandler(new Handler())
+109:5 scope $ctx: SettersKept\Context
+110:5 $ctx => SettersKept\Context
+110:5 scope $ctx: SettersKept\Context
+110:5 paths $ctx->handler: SettersKept\Handler
+111:5 $ctx => SettersKept\Context
+111:5 $ctx->handler => SettersKept\Handler|null
+111:5 enforced $ctx->handler
+111:5 scope $ctx: SettersKept\Context
+setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() does not exist
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:57 enforced int $n
 20:26 1 => 1
