@@ -18,6 +18,21 @@ func ReturnTypes(groups ...[]Return) []analyzer.ReturnTypeExtension {
 	return flatten(groups, func(r Return) analyzer.ReturnTypeExtension { return r })
 }
 
+type ParameterType struct {
+	On []analyzer.Callee
+	Of func(c analyzer.Call, param int) (types.Type, bool)
+}
+
+func (p ParameterType) Callees() []analyzer.Callee { return p.On }
+
+func (p ParameterType) ParameterType(c analyzer.Call, param int) (types.Type, bool) {
+	return p.Of(c, param)
+}
+
+func ParameterTypes(groups ...[]ParameterType) []analyzer.ParameterTypeExtension {
+	return flatten(groups, func(p ParameterType) analyzer.ParameterTypeExtension { return p })
+}
+
 type Check struct {
 	On  []analyzer.Callee
 	Run func(c analyzer.Call)

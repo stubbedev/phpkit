@@ -325,7 +325,7 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
-	c, ok := a.expectingCallee(d)
+	c, ok := a.expectingCallee(d, args)
 	if !ok {
 		return nil
 	}
@@ -352,10 +352,10 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	return a.boundParams(expected, binds, c)
 }
 
-func (a *Analyzer) expectingCallee(d declared) (callee, bool) {
+func (a *Analyzer) expectingCallee(d declared, args []argument) (callee, bool) {
 	switch {
 	case d.ok:
-		c := callee{params: a.declaredParams(d), receiver: d.receiver}
+		c := callee{params: a.retypedParams(d, a.declaredParams(d), args), receiver: d.receiver}
 		if d.kind != FunctionCall && !d.receiver.IsNil() {
 			c.class = d.class
 		}
@@ -475,6 +475,26 @@ func (a *Analyzer) extendedThis(d declared, i int, prior []argument) (types.Type
 	return extendedClosure(a, &a.hooks.closures, &a.hooks.bound, d, prior, func(e ClosureThisExtension, c Call) (types.Type, bool) {
 		return e.ClosureThis(c, i)
 	})
+}
+
+func (a *Analyzer) retypedParams(d declared, params []parameter, args []argument) []parameter {
+	var out []parameter
+	for i := range params {
+		t, ok := extendedClosure(a, &a.hooks.parameterTypes, &a.hooks.retyping, d, args, func(e ParameterTypeExtension, c Call) (types.Type, bool) {
+			return e.ParameterType(c, i)
+		})
+		if !ok {
+			continue
+		}
+		if out == nil {
+			out = slices.Clone(params)
+		}
+		out[i].typ, out[i].written, out[i].enforced = t, t, false
+	}
+	if out == nil {
+		return params
+	}
+	return out
 }
 
 func (a *Analyzer) extendedParams(d declared, i int, prior []argument) ([]types.Type, bool) {
@@ -2196,7 +2216,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
 	a.impure(look.Member(), args, at)
-	params := a.lookupParams(k, look)
+	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: look.Type(a.arena),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,

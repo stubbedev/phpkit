@@ -16,18 +16,19 @@ import (
 )
 
 const (
-	authConfig     = "auth.php"
-	defaultsKey    = "defaults"
-	guardKey       = "guard"
-	guardsKey      = "guards"
-	providersKey   = "providers"
-	providerKey    = "provider"
-	driverKey      = "driver"
-	modelKey       = "model"
-	sessionDriver  = "session"
-	coreAliases    = "registerCoreContainerAliases"
-	facadeAccessor = "getFacadeAccessor"
-	macroNeedle    = macroMethod + token.TextLeftParen
+	authConfig        = "auth.php"
+	defaultsKey       = "defaults"
+	guardKey          = "guard"
+	guardsKey         = "guards"
+	providersKey      = "providers"
+	providerKey       = "provider"
+	driverKey         = "driver"
+	modelKey          = "model"
+	sessionDriver     = "session"
+	coreAliases       = "registerCoreContainerAliases"
+	facadeAccessor    = "getFacadeAccessor"
+	macroNeedle       = macroMethod + token.TextLeftParen
+	collectedByNeedle = "CollectedBy"
 )
 
 type guard struct {
@@ -50,6 +51,7 @@ type App struct {
 	accessors    map[string]string
 	bound        map[string]string
 	models       map[string]discovery.Model
+	collected    map[string]string
 	migrations   discovery.Migrations
 	arena        *types.Arena
 }
@@ -62,7 +64,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, bound: map[string]string{},
-		models: map[string]discovery.Model{}, arena: types.NewArena(),
+		models: map[string]discovery.Model{}, collected: map[string]string{}, arena: types.NewArena(),
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {
 		return nil, err
@@ -186,7 +188,7 @@ var modelNeedles = func() [][]byte {
 }()
 
 func interesting(src []byte) bool {
-	if bytes.Contains(src, []byte(macroNeedle)) || mentionsFacades(src) {
+	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(collectedByNeedle)) || mentionsFacades(src) {
 		return true
 	}
 	for _, needle := range modelNeedles {

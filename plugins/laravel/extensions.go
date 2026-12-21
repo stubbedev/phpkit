@@ -21,6 +21,7 @@ type resolver struct {
 	arena     *types.Arena
 	concrete  map[string]string
 	returns   []extension.Return
+	retyped   []extension.ParameterType
 	methods   extension.Members[analyzer.ResolvedMethod]
 	props     extension.Members[types.Type]
 	models    extension.Memo[types.Type]
@@ -41,9 +42,11 @@ func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
 			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
 		}
 		r.returns = slices.Concat(r.authReturns(), r.eloquentReturns(), r.factoryReturns())
+		r.retyped = r.eloquentParameterTypes()
 		return analyzer.Extensions{
-			ReturnTypes: extension.ReturnTypes(r.returns),
-			Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+			ReturnTypes:    extension.ReturnTypes(r.returns),
+			ParameterTypes: extension.ParameterTypes(r.retyped),
+			Methods:        []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
 			ClosureThis: []analyzer.ClosureThisExtension{macroThis{r}},
 		}
 	}
@@ -149,9 +152,17 @@ func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
 }
 
 type forwarding struct {
-	bind types.Mapping
-	self types.Type
-	sig  signature
+	bind   types.Mapping
+	self   types.Type
+	hooked types.Type
+	sig    signature
+}
+
+func (f forwarding) receiver() types.Type {
+	if f.hooked.IsNil() {
+		return f.self
+	}
+	return f.hooked
 }
 
 type signature interface {
@@ -251,7 +262,13 @@ func (r *resolver) callable(target codex.Class, look codex.Lookup, via forwardin
 	if hooked, ok := r.hookedReturn(target, look, via.self, ret); ok {
 		ret = hooked
 	}
-	return r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: r.params(look, via, 0), Return: ret})
+	params := r.params(look, via, 0)
+	for i := range min(len(params), look.Member().NumParams()) {
+		if t, ok := r.hookedParam(target, look, via.receiver(), i); ok {
+			params[i] = extension.Param(r.arena, look.Member().Param(i), t)
+		}
+	}
+	return r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: params, Return: ret})
 }
 
 func (r *resolver) params(look codex.Lookup, via forwarding, skip int) []types.Type {
@@ -287,12 +304,28 @@ func (r *resolver) bound(t types.Type, via forwarding) (types.Type, bool) {
 
 func (r *resolver) hookedReturn(target codex.Class, look codex.Lookup, self, ret types.Type) (types.Type, bool) {
 	for _, e := range r.returns {
-		for _, callee := range e.On {
-			if callee.Class == token.TextNone || !strings.EqualFold(callee.Name, look.Name()) || !target.Extends(callee.Class) {
-				continue
-			}
-			return e.Of(analyzer.Call{Kind: analyzer.MethodCall, Callee: analyzer.Callee{Class: target.Name(), Name: look.Name()}, Receiver: self, Returns: ret, Arena: r.arena})
+		if forwardedTo(e.On, target, look) {
+			return e.Of(forwardedCall(target, look, self, ret, r.arena))
 		}
 	}
 	return types.Type{}, false
+}
+
+func (r *resolver) hookedParam(target codex.Class, look codex.Lookup, self types.Type, param int) (types.Type, bool) {
+	for _, e := range r.retyped {
+		if forwardedTo(e.On, target, look) {
+			return e.Of(forwardedCall(target, look, self, types.Type{}, r.arena), param)
+		}
+	}
+	return types.Type{}, false
+}
+
+func forwardedTo(on []analyzer.Callee, target codex.Class, look codex.Lookup) bool {
+	return slices.ContainsFunc(on, func(callee analyzer.Callee) bool {
+		return callee.Class != token.TextNone && strings.EqualFold(callee.Name, look.Name()) && target.Extends(callee.Class)
+	})
+}
+
+func forwardedCall(target codex.Class, look codex.Lookup, self, ret types.Type, dst *types.Arena) analyzer.Call {
+	return analyzer.Call{Kind: analyzer.MethodCall, Callee: analyzer.Callee{Class: target.Name(), Name: look.Name()}, Receiver: self, Returns: ret, Arena: dst}
 }

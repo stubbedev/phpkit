@@ -143,6 +143,11 @@ type ParameterOutExtension interface {
 	ParameterOut(c Call, arg int) (types.Type, bool)
 }
 
+type ParameterTypeExtension interface {
+	Targeted
+	ParameterType(c Call, param int) (types.Type, bool)
+}
+
 type ClosureThisExtension interface {
 	Targeted
 	ClosureThis(c Call, arg int) (types.Type, bool)
@@ -204,20 +209,21 @@ type DeclarationExtension interface {
 }
 
 type Extensions struct {
-	ReturnTypes   []ReturnTypeExtension
-	ParameterOuts []ParameterOutExtension
-	Specifiers    []TypeSpecifyingExtension
-	ClosureThis   []ClosureThisExtension
-	ClosureParams []ClosureParamsExtension
-	SelfOuts      []SelfOutExtension
-	Methods       []MethodsExtension
-	Properties    []PropertiesExtension
-	PropertyTypes []PropertyTypeExtension
-	Globals       []GlobalsExtension
-	Contracts     []ContractExtension
-	Checks        []CallCheckExtension
-	Guards        []GuardingExtension
-	Declarations  []DeclarationExtension
+	ReturnTypes    []ReturnTypeExtension
+	ParameterOuts  []ParameterOutExtension
+	ParameterTypes []ParameterTypeExtension
+	Specifiers     []TypeSpecifyingExtension
+	ClosureThis    []ClosureThisExtension
+	ClosureParams  []ClosureParamsExtension
+	SelfOuts       []SelfOutExtension
+	Methods        []MethodsExtension
+	Properties     []PropertiesExtension
+	PropertyTypes  []PropertyTypeExtension
+	Globals        []GlobalsExtension
+	Contracts      []ContractExtension
+	Checks         []CallCheckExtension
+	Guards         []GuardingExtension
+	Declarations   []DeclarationExtension
 }
 
 func join(sets ...Extensions) Extensions {
@@ -225,6 +231,7 @@ func join(sets ...Extensions) Extensions {
 	for _, s := range sets {
 		out.ReturnTypes = append(out.ReturnTypes, s.ReturnTypes...)
 		out.ParameterOuts = append(out.ParameterOuts, s.ParameterOuts...)
+		out.ParameterTypes = append(out.ParameterTypes, s.ParameterTypes...)
 		out.Specifiers = append(out.Specifiers, s.Specifiers...)
 		out.ClosureThis = append(out.ClosureThis, s.ClosureThis...)
 		out.ClosureParams = append(out.ClosureParams, s.ClosureParams...)
@@ -308,33 +315,35 @@ type numbered struct {
 }
 
 type hooks struct {
-	returns       targets[ReturnTypeExtension]
-	parameterOuts targets[ParameterOutExtension]
-	specifiers    targets[TypeSpecifyingExtension]
-	guards        targets[GuardingExtension]
-	closures      targets[ClosureThisExtension]
-	closureParams targets[ClosureParamsExtension]
-	selfOuts      targets[SelfOutExtension]
-	checks        targets[numbered]
-	methods       []MethodsExtension
-	properties    []PropertiesExtension
-	propertyTypes []PropertyTypeExtension
-	globals       []GlobalsExtension
-	contracts     []ContractExtension
-	declarations  []DeclarationExtension
-	lower         []byte
-	matched       []ReturnTypeExtension
-	writing       []ParameterOutExtension
-	noted         []TypeSpecifyingExtension
-	guarding      []GuardingExtension
-	bound         []ClosureThisExtension
-	typing        []ClosureParamsExtension
-	outs          []SelfOutExtension
-	checking      []numbered
-	ran           []int
-	ranFrom       int
-	names         []string
-	linked        []types.Type
+	returns        targets[ReturnTypeExtension]
+	parameterOuts  targets[ParameterOutExtension]
+	parameterTypes targets[ParameterTypeExtension]
+	specifiers     targets[TypeSpecifyingExtension]
+	guards         targets[GuardingExtension]
+	closures       targets[ClosureThisExtension]
+	closureParams  targets[ClosureParamsExtension]
+	selfOuts       targets[SelfOutExtension]
+	checks         targets[numbered]
+	methods        []MethodsExtension
+	properties     []PropertiesExtension
+	propertyTypes  []PropertyTypeExtension
+	globals        []GlobalsExtension
+	contracts      []ContractExtension
+	declarations   []DeclarationExtension
+	lower          []byte
+	matched        []ReturnTypeExtension
+	writing        []ParameterOutExtension
+	retyping       []ParameterTypeExtension
+	noted          []TypeSpecifyingExtension
+	guarding       []GuardingExtension
+	bound          []ClosureThisExtension
+	typing         []ClosureParamsExtension
+	outs           []SelfOutExtension
+	checking       []numbered
+	ran            []int
+	ranFrom        int
+	names          []string
+	linked         []types.Type
 }
 
 func newHooks(e Extensions) hooks {
@@ -343,7 +352,7 @@ func newHooks(e Extensions) hooks {
 		checks[i] = numbered{c, i}
 	}
 	return hooks{
-		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
+		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), parameterTypes: prepare(e.ParameterTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
 		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),
 		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,

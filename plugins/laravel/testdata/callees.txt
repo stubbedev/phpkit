@@ -48,6 +48,25 @@ chunks.php:33:5 Comment::chunk(100, function ($rows): void {
 chunks.php:36:5 Comment::each(function ($comment): void {
         $eachComment = $comment;
     }) => App\Builders\CommentBuilder::each
+chunks.php:39:5 $users->chunk(100, function (\Illuminate\Database\Eloquent\Collection $rows): void {
+        $eloquentRows = $rows->load('posts');
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:40:25 $rows->load('posts') => Illuminate\Database\Eloquent\Collection::load
+chunks.php:42:5 $users->chunk(100, function ($rows): void {
+        $loaded = $rows->load('posts');
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:43:19 $rows->load('posts') => Illuminate\Database\Eloquent\Collection::load
+chunks.php:45:15 $users->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:46:13 \App\Models\Tag::query()->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:46:13 \App\Models\Tag::query() => App\Models\Tag::query
+chunks.php:47:5 \App\Models\Tag::chunk(100, function ($rows): void {
+        $tagRows = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:50:14 \App\Models\Note::query()->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:50:14 \App\Models\Note::query() => App\Models\Note::query
+chunks.php:51:5 \App\Models\Note::chunk(100, function ($rows): void {
+        $noteRows = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunk
 container.php:10:17 $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
 container.php:12:16 $response->assertCreated(1) => Illuminate\Testing\TestResponse::assertCreated
 container.php:13:14 $response->assertCreated('one') => Illuminate\Testing\TestResponse::assertCreated

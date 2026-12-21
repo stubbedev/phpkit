@@ -618,6 +618,7 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | --- | --- | --- |
 | `ReturnTypes` | `ReturnType(Call) (Type, bool)` | the return type of a call |
 | `ParameterOuts` | `ParameterOut(Call, arg) (Type, bool)` | a by-reference argument's type after the call |
+| `ParameterTypes` | `ParameterType(Call, param) (Type, bool)` | a declared method parameter's type in place of the signature's, for checking arguments and typing closures passed to it |
 | `Specifiers` | `Specify(Call, AssertKind) []Narrowing` | narrowing when the call is a condition |
 | `ClosureThis` | `ClosureThis(Call, arg) (Type, bool)` | `$this` in a closure argument |
 | `SelfOuts` | `SelfOut(Call) (Type, bool)` | the receiver's type after the call |

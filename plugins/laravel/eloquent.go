@@ -29,6 +29,15 @@ const (
 	newModelQuery      = "newModelQuery"
 	newQueryNoScopes   = "newQueryWithoutScopes"
 	newQueryNoRelation = "newQueryWithoutRelationships"
+	getMethod          = "get"
+	chunkMethod        = "chunk"
+	chunkByIDMethod    = "chunkById"
+	chunkByIDDesc      = "chunkByIdDesc"
+	chunkCallbackParam = 1
+	chunkPageParam     = "page"
+	chunkRowsParam     = "rows"
+	newCollection      = "newCollection"
+	modelTemplate      = "TModel"
 )
 
 const (
@@ -121,7 +130,83 @@ var castTypes = map[string]castOf{
 func (r *resolver) eloquentReturns() []extension.Return {
 	return []extension.Return{
 		{On: extension.Callees(classModel, queryMethod, newQueryMethod, newModelQuery, newQueryNoScopes, newQueryNoRelation), Of: r.query},
+		{On: extension.Callees(classEloquentBuilder, getMethod), Of: r.collectedRows},
 	}
+}
+
+func (r *resolver) eloquentParameterTypes() []extension.ParameterType {
+	return []extension.ParameterType{
+		{On: extension.Callees(classEloquentBuilder, chunkMethod, chunkByIDMethod, chunkByIDDesc), Of: r.chunkCallback},
+	}
+}
+
+func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) {
+	if param != chunkCallbackParam {
+		return types.Type{}, false
+	}
+	model := r.concreteArg(c.Receiver, classEloquentBuilder)
+	if model.Kind() != types.KindNamed {
+		return types.Type{}, false
+	}
+	rows, _ := r.collectionOf(model)
+	dst := c.Arena
+	return dst.Callable(types.CallableSpec{Signature: true, Params: []types.Type{
+		dst.Param(types.ParamSpec{Type: dst.Import(rows), Name: chunkRowsParam}),
+		dst.Param(types.ParamSpec{Type: dst.Int(), Name: chunkPageParam}),
+	}, Return: dst.Mixed(types.MixedAny)}), true
+}
+
+func (r *resolver) collectedRows(c analyzer.Call) (types.Type, bool) {
+	model := r.concreteArg(c.Receiver, classEloquentBuilder)
+	if model.Kind() != types.KindNamed {
+		return types.Type{}, false
+	}
+	rows, ok := r.collectionOf(model)
+	if !ok {
+		return types.Type{}, true
+	}
+	return c.Arena.Import(rows), true
+}
+
+func (r *resolver) collectionOf(model types.Type) (types.Type, bool) {
+	k, ok := r.cb.Class(model.Class())
+	if !ok {
+		return types.Type{}, false
+	}
+	if look, ok := k.Method(newCollection); ok && !laravelOwn(look.Declaring().Name()) {
+		return r.declaredCollection(look.Member().Type(), model)
+	}
+	for class := k; ; {
+		if collection, ok := r.app.collected[strings.ToLower(class.Name())]; ok {
+			return r.declaredCollection(r.arena.Named(collection, types.Exact), model)
+		}
+		parent, ok := r.cb.Class(class.Decl().Parent())
+		if !ok {
+			break
+		}
+		class = parent
+	}
+	return r.arena.Named(classEloquentCollect, types.Exact, r.arena.Int(), model), true
+}
+
+func (r *resolver) declaredCollection(declared, model types.Type) (types.Type, bool) {
+	if declared.Kind() != types.KindNamed || declared.Len() > 0 {
+		return types.Type{}, false
+	}
+	k, ok := r.cb.Class(declared.Class())
+	if !ok {
+		return types.Type{}, false
+	}
+	templates := slices.Collect(k.Decl().Templates())
+	switch {
+	case len(templates) == 0:
+		return r.arena.Named(k.Name(), types.Exact), true
+	case len(templates) == 2:
+		return r.arena.Named(k.Name(), types.Exact, r.arena.Int(), model), true
+	case len(templates) == 1 && templates[0].Name() == modelTemplate:
+		return r.arena.Named(k.Name(), types.Exact, model), true
+	}
+	return types.Type{}, false
 }
 
 func (r *resolver) query(c analyzer.Call) (types.Type, bool) {
@@ -217,7 +302,7 @@ func (r *resolver) onBuilder(target codex.Class, b, model types.Type) forwarding
 		return forwarding{bind: own, self: b, sig: through{target}}
 	}
 	ancestor := eloquent.Binding(r.arena, r.arena.Named(eloquent.Name(), types.Exact, model))
-	return forwarding{self: b, sig: through{eloquent}, bind: func(atom types.Type) (types.Type, bool) {
+	return forwarding{self: b, hooked: r.arena.Named(eloquent.Name(), types.Exact, model), sig: through{eloquent}, bind: func(atom types.Type) (types.Type, bool) {
 		if t, ok := own(atom); ok {
 			return t, true
 		}

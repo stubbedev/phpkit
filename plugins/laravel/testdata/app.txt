@@ -17,12 +17,19 @@ auth.php:24:5 possibly-null-method-call method isAdmin() called on App\Models\Us
 chunks.php:13 $typedRows = $rows => Illuminate\Support\Collection<int, stdClass>
 chunks.php:16 $byId = $rows => Illuminate\Support\Collection<int, stdClass>
 chunks.php:19 $eachRow = $row => stdClass
-chunks.php:22 $userChunk = $rows => Illuminate\Support\Collection<int, App\Models\User>
-chunks.php:25 $userRows = $rows => Illuminate\Support\Collection<int, App\Models\User>
+chunks.php:22 $userChunk = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:25 $userRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
 chunks.php:28 $eachUser = $user => App\Models\User
-chunks.php:31 $staticRows = $rows => Illuminate\Support\Collection<int, App\Models\User>
-chunks.php:34 $commentRows = $rows => Illuminate\Support\Collection<int, App\Models\Comment>
+chunks.php:31 $staticRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:34 $commentRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 chunks.php:37 $eachComment = $comment => App\Models\Comment
+chunks.php:40 $eloquentRows = $rows->load('posts') => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:43 $loaded = $rows->load('posts') => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:45 $gotten = $users->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:46 $tags = \App\Models\Tag::query()->get() => App\Collections\TagCollection
+chunks.php:48 $tagRows = $rows => App\Collections\TagCollection
+chunks.php:50 $notes = \App\Models\Note::query()->get() => App\Collections\TagCollection
+chunks.php:52 $noteRows = $rows => App\Collections\TagCollection
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11 $missing = $disk->assertGone('a') => 
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse

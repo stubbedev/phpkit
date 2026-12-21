@@ -36,4 +36,19 @@ function chunks(\Illuminate\Database\Query\Builder $query, Builder $users): void
     Comment::each(function ($comment): void {
         $eachComment = $comment;
     });
+    $users->chunk(100, function (\Illuminate\Database\Eloquent\Collection $rows): void {
+        $eloquentRows = $rows->load('posts');
+    });
+    $users->chunk(100, function ($rows): void {
+        $loaded = $rows->load('posts');
+    });
+    $gotten = $users->get();
+    $tags = \App\Models\Tag::query()->get();
+    \App\Models\Tag::chunk(100, function ($rows): void {
+        $tagRows = $rows;
+    });
+    $notes = \App\Models\Note::query()->get();
+    \App\Models\Note::chunk(100, function ($rows): void {
+        $noteRows = $rows;
+    });
 }

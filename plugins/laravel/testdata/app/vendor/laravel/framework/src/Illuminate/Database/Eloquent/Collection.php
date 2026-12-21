@@ -8,4 +8,9 @@ namespace Illuminate\Database\Eloquent;
  */
 class Collection extends \Illuminate\Support\Collection
 {
+    /** @return $this */
+    public function load(string $relations)
+    {
+        return $this;
+    }
 }

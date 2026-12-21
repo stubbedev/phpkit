@@ -42,6 +42,7 @@ func (app *App) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 		if decl, ok := symbols.ClassDeclOf(n); ok {
 			if class, ok := f.Declared(decl); ok {
 				app.classDecl(f, class, decl)
+				app.collectedBy(f, class, n)
 			}
 		}
 		return true
@@ -95,6 +96,28 @@ func (app *App) signature(f *phpfile.File, params ast.Nodes[ast.Param], ret ast.
 	}
 	spec.Return, _ = codex.NativeType(app.arena, ret, src)
 	return app.arena.Callable(spec)
+}
+
+func (app *App) collectedBy(f *phpfile.File, class string, n ast.Node) {
+	c, ok := ast.As[ast.ClassDecl](n)
+	if !ok {
+		return
+	}
+	for _, group := range c.Attrs().All() {
+		for _, attr := range group.Attrs().All() {
+			if r, ok := f.Names.Lookup(attr.Name().ID()); ok && strings.EqualFold(r.Name, classCollectedBy) {
+				app.collected[strings.ToLower(class)] = collectionClass(f, attr.Args().Args())
+			}
+		}
+	}
+}
+
+func collectionClass(f *phpfile.File, args ast.Nodes[ast.Arg]) string {
+	if args.Len() == 0 || !args.At(0).Name().IsNil() {
+		return token.TextNone
+	}
+	class, _ := f.Literal(args.At(0).Value())
+	return strings.TrimPrefix(class, token.TextNamespaceSeparator)
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
