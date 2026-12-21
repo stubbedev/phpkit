@@ -444,6 +444,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
 						s.writeObjectPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)), s.rewritePath)
 					})
+					a.rememberOffset(d, key, value, s)
 				}
 				a.rememberOffset(d, key, value, s)
 				return
