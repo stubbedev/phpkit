@@ -51,6 +51,8 @@ type App struct {
 	accessors    map[string]string
 	keys         map[string]string
 	bound        map[string]bound
+	extended     map[string]bool
+	contextuals  []ContextualBinding
 	models       map[string]discovery.Model
 	migrations   discovery.Migrations
 	arena        *types.Arena
@@ -64,7 +66,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string, version
 	}
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
-		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{},
+		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
 		models: map[string]discovery.Model{}, arena: types.NewArena(), version: version,
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {

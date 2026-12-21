@@ -32,6 +32,7 @@ func (app *App) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 				app.macro(f, params[f.Variable(v)], call.Name(), call.Args())
 			}
 			app.binding(f, call)
+			app.contextual(f, call)
 		case ast.KindMethod:
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {

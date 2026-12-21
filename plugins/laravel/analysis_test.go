@@ -1,6 +1,7 @@
 package laravel_test
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
@@ -34,6 +35,9 @@ const (
 	casterCases   = "casters.txt"
 	factoryCases  = "model_factories.txt"
 	appModelCases = "app_models.txt"
+	bindingsFile  = "testdata/bindings.txt"
+	lineBinding   = "%s => %q settled=%t shared=%t extended=%t\n"
+	lineContext   = "when %s needs %s give %q\n"
 	textUnknown   = "none"
 	errConcrete   = "the container builds %s as %q, want %q"
 	errCastType   = "%s casts to %s, want %s"
@@ -179,6 +183,18 @@ func TestAppModel(t *testing.T) {
 			t.Errorf(errAppModel, c[0], m.Relations, ok, c[1:])
 		}
 	}
+}
+
+func TestBindings(t *testing.T) {
+	_, _, app := discover(t, fixture)
+	var b strings.Builder
+	for _, binding := range app.Bindings() {
+		fmt.Fprintf(&b, lineBinding, binding.Abstract, binding.Concrete, binding.Settled, binding.Shared, binding.Extended)
+	}
+	for _, c := range app.ContextualBindings() {
+		fmt.Fprintf(&b, lineContext, c.When, c.Needs, c.Give)
+	}
+	golden.Check(t, bindingsFile, b.String())
 }
 
 func BenchmarkAnalyze(b *testing.B) {

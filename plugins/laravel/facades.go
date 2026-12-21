@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -33,6 +34,9 @@ const (
 	scopedIfMethod     = "scopedIf"
 	instanceMethod     = "instance"
 	extendMethod       = "extend"
+	whenMethod         = "when"
+	needsMethod        = "needs"
+	giveMethod         = "give"
 	concreteAt         = 1
 )
 
@@ -40,10 +44,26 @@ type bound struct {
 	concrete string
 	named    bool
 	settled  bool
+	shared   bool
+}
+
+type Binding struct {
+	Abstract string
+	Concrete string
+	Settled  bool
+	Shared   bool
+	Extended bool
+}
+
+type ContextualBinding struct {
+	When  string
+	Needs string
+	Give  string
 }
 
 var (
 	bindingMethods    = [...]string{bindMethod, bindIfMethod, singletonMethod, singletonIfMethod, scopedMethod, scopedIfMethod, instanceMethod, extendMethod}
+	sharingMethods    = [...]string{singletonMethod, singletonIfMethod, scopedMethod, scopedIfMethod, instanceMethod}
 	bindingProperties = [...]string{bindingsProperty, singletonsProperty}
 	facadeNeedles     = [...]string{facadeAccessor, containerNeedle, helperNeedle, bindingsNeedle, singletonsNeedle}
 )
@@ -82,19 +102,92 @@ func (app *App) binding(f *phpfile.File, call ast.MethodCall) {
 	if !ok {
 		return
 	}
+	shared := slices.ContainsFunc(sharingMethods[:], func(m string) bool { return f.Is(call.Name(), m) })
 	switch {
+	case f.Is(call.Name(), extendMethod):
+		app.extended[strings.Clone(abstract)] = true
+		if args.Len() > concreteAt && !returnsGiven(f, args.At(concreteAt).Value()) {
+			app.bind(abstract, bound{shared: app.bound[abstract].shared})
+		}
 	case args.Len() <= concreteAt:
-		app.bind(abstract, bound{concrete: abstract, settled: true})
-	case !f.Is(call.Name(), extendMethod):
-		app.bind(abstract, app.concreteOf(f, call.Name(), args.At(concreteAt).Value(), abstract))
-	case !returnsGiven(f, args.At(concreteAt).Value()):
-		app.bind(abstract, bound{})
+		app.bind(abstract, bound{concrete: abstract, settled: true, shared: shared})
+	default:
+		b := app.concreteOf(f, call.Name(), args.At(concreteAt).Value(), abstract)
+		b.shared = shared
+		app.bind(abstract, b)
 	}
 }
+
+func (app *App) contextual(f *phpfile.File, call ast.MethodCall) {
+	needs, ok := ast.As[ast.MethodCall](call.Object())
+	if !ok || !f.Is(call.Name(), giveMethod) || !f.Is(needs.Name(), needsMethod) {
+		return
+	}
+	when, ok := ast.As[ast.MethodCall](needs.Object())
+	if !ok || !f.Is(when.Name(), whenMethod) || !onContainer(f, when.Object()) {
+		return
+	}
+	needed, ok := firstText(f, needs.Args())
+	if !ok {
+		return
+	}
+	give, _ := firstText(f, call.Args())
+	whenArgs := when.Args().Args()
+	if whenArgs.Len() == 0 {
+		return
+	}
+	for _, consumer := range consumers(f, whenArgs.At(0).Value()) {
+		app.contextuals = append(app.contextuals, ContextualBinding{When: strings.Clone(consumer), Needs: strings.Clone(needed), Give: strings.Clone(give)})
+	}
+}
+
+func consumers(f *phpfile.File, x ast.Expr) []string {
+	if one, ok := f.Text(x); ok {
+		return []string{one}
+	}
+	v, ok := f.Eval(x)
+	if !ok || v.Kind() != consteval.Array {
+		return nil
+	}
+	var out []string
+	for _, item := range v.Items().All() {
+		if class, ok := item.Value.Text(); ok {
+			out = append(out, class)
+		}
+	}
+	return out
+}
+
+func firstText(f *phpfile.File, list ast.ArgList) (string, bool) {
+	args := list.Args()
+	if args.Len() == 0 {
+		return token.TextNone, false
+	}
+	return f.Text(args.At(0).Value())
+}
+
+func (app *App) Bindings() []Binding {
+	abstracts := slices.Sorted(maps.Keys(app.bound))
+	for abstract := range app.extended {
+		if _, bound := app.bound[abstract]; !bound {
+			abstracts = append(abstracts, abstract)
+		}
+	}
+	slices.Sort(abstracts)
+	out := make([]Binding, 0, len(abstracts))
+	for _, abstract := range abstracts {
+		b := app.bound[abstract]
+		out = append(out, Binding{Abstract: abstract, Concrete: b.concrete, Settled: b.settled, Shared: b.shared, Extended: app.extended[abstract]})
+	}
+	return out
+}
+
+func (app *App) ContextualBindings() []ContextualBinding { return app.contextuals }
 
 func (app *App) bind(abstract string, b bound) {
 	if previous, again := app.bound[abstract]; again {
 		b.settled = b.settled && previous.settled && strings.EqualFold(b.concrete, previous.concrete)
+		b.shared = b.shared && previous.shared
 		if b.concrete == token.TextNone {
 			b.concrete, b.named = previous.concrete, previous.named
 		}
@@ -221,11 +314,12 @@ func (app *App) boundProperty(f *phpfile.File, p ast.Property) {
 		if !ok || !slices.Contains(bindingProperties[:], f.Variable(item.Var())) {
 			continue
 		}
+		shared := f.Variable(item.Var()) == singletonsProperty
 		for _, entry := range bindings.Items().All() {
 			abstract, okAbstract := f.Text(entry.Key())
 			concrete, okConcrete := f.Text(entry.Value())
 			if okAbstract && okConcrete {
-				app.bind(abstract, bound{concrete: concrete, named: true, settled: true})
+				app.bind(abstract, bound{concrete: concrete, named: true, settled: true, shared: shared})
 			}
 		}
 	}
