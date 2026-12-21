@@ -9,6 +9,7 @@ import (
 var (
 	overlapKinds = kinds(KindObject, KindObjectShape, KindNamed, KindCallable, KindIterable)
 	listLike     = arrayKinds | kinds(KindIterable)
+	classNames   = kinds(KindStringLit, KindClassStringLit)
 	deferred     = unresolved | kinds(KindRecursive)
 )
 
@@ -149,6 +150,11 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 			return dst.Import(y), true
 		}
 		return dst.refineCallable(x, CallableSpec{Form: Closure}), true
+	case xk == KindClassString && classNames.has(yk):
+		if !c.contains(dst.ClassString(x.Filter(), c.anyLate(dst, x.Of())), y) {
+			return dst.Never(), true
+		}
+		return dst.Import(y), true
 	case xk == KindNamed && yk == KindNamed:
 		return c.intersectNamed(dst, x, y)
 	case listLike.has(xk) && listLike.has(yk):
@@ -189,6 +195,15 @@ func (c *Checker) falsyOf(dst *Arena, y Type) Type {
 		return dst.Never()
 	}
 	return dst.Union(dst.parts[mark:]...)
+}
+
+func (c *Checker) anyLate(dst *Arena, of Type) Type {
+	return dst.Map(of, func(atom Type) (Type, bool) {
+		if atom.Kind() != KindNamed || atom.Late() == Exact {
+			return Type{}, false
+		}
+		return dst.Named(atom.Class(), Exact), true
+	})
 }
 
 func intersectRanges(x, y Range) Range {
