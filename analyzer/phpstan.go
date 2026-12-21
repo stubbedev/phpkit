@@ -42,6 +42,8 @@ const (
 	idBooleanOrAlwaysTrue         = "booleanOr.alwaysTrue"
 	idBooleanOrAlwaysFalse        = "booleanOr.alwaysFalse"
 	idBooleanAndLeftAlwaysTrue    = "booleanAnd.leftAlwaysTrue"
+	idArrayValuesEmpty            = "arrayValues.empty"
+	idArrayValuesList             = "arrayValues.list"
 	idBooleanAndLeftAlwaysFalse   = "booleanAnd.leftAlwaysFalse"
 	idBooleanAndRightAlwaysTrue   = "booleanAnd.rightAlwaysTrue"
 	idBooleanAndRightAlwaysFalse  = "booleanAnd.rightAlwaysFalse"
@@ -233,6 +235,8 @@ var phpstanIdentifiers = []identifier{
 	{idBooleanOrAlwaysTrue, []Code{RedundantCondition}},
 	{idBooleanOrAlwaysFalse, []Code{ImpossibleCondition}},
 	{idBooleanAndLeftAlwaysTrue, []Code{RedundantCondition}},
+	{idArrayValuesEmpty, []Code{ArrayValuesOfEmpty}},
+	{idArrayValuesList, []Code{ArrayValuesOfList}},
 	{idBooleanAndLeftAlwaysFalse, []Code{ImpossibleCondition}},
 	{idBooleanAndRightAlwaysTrue, []Code{RedundantCondition}},
 	{idBooleanAndRightAlwaysFalse, []Code{ImpossibleCondition}},

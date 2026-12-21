@@ -108,6 +108,8 @@ precision possibly-invalid-property-access        0 / 0       100.0%
 precision uncastable-array-values                 0 / 0       100.0%
 precision implicitly-nullable-parameter           0 / 0       100.0%
 precision non-existent-magic-method               0 / 0       100.0%
+precision array-values-of-empty                   0 / 0       100.0%
+precision array-values-of-list                    0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -148,6 +150,8 @@ recall    booleanAnd.alwaysFalse                  0 / 0       100.0%
 recall    booleanOr.alwaysTrue                    0 / 0       100.0%
 recall    booleanOr.alwaysFalse                   0 / 0       100.0%
 recall    booleanAnd.leftAlwaysTrue               0 / 0       100.0%
+recall    arrayValues.empty                       0 / 0       100.0%
+recall    arrayValues.list                        0 / 0       100.0%
 recall    booleanAnd.leftAlwaysFalse              0 / 0       100.0%
 recall    booleanAnd.rightAlwaysTrue              0 / 0       100.0%
 recall    booleanAnd.rightAlwaysFalse             0 / 0       100.0%

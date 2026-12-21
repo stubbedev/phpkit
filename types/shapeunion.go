@@ -4,9 +4,9 @@ const keySetsCountedLimit = 62
 
 func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
 	switch {
-	case isEmptyShape(y) && x.has(flagNonEmpty):
+	case IsEmptyShape(y) && x.has(flagNonEmpty):
 		return a.possiblyEmpty(x), true
-	case isEmptyShape(x) && y.has(flagNonEmpty):
+	case IsEmptyShape(x) && y.has(flagNonEmpty):
 		return a.possiblyEmpty(y), true
 	}
 	if y.Unsealed() || x.Unsealed() {

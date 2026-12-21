@@ -153,11 +153,11 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		return dst.mixedWithout(x, dst.subtractedWith(x, r))
 	case xk == KindObject && objectSubtractable.has(rk):
 		return dst.objectWithout(dst.subtractedWith(x, r))
-	case xk == KindShape && !x.NonEmpty() && isEmptyShape(r):
+	case xk == KindShape && !x.NonEmpty() && IsEmptyShape(r):
 		spec := dst.Import(x).Spec()
 		spec.NonEmpty = true
 		return dst.Shape(spec)
-	case (xk == KindArray || xk == KindList) && !x.NonEmpty() && isEmptyShape(r):
+	case (xk == KindArray || xk == KindList) && !x.NonEmpty() && IsEmptyShape(r):
 		if xk == KindList {
 			return dst.List(x.Value(), NonEmptySize)
 		}
@@ -198,7 +198,7 @@ func (c *Checker) stringComplement(dst *Arena, x, r Type) Type {
 	return dst.Union(dst.parts[mark:]...)
 }
 
-func isEmptyShape(t Type) bool { return t.Kind() == KindShape && t.Len() == 0 && !t.Unsealed() }
+func IsEmptyShape(t Type) bool { return t.Kind() == KindShape && t.Len() == 0 && !t.Unsealed() }
 
 func stringMinus(f StringFlags, literal string) StringFlags {
 	switch {

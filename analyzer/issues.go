@@ -133,6 +133,8 @@ const (
 	UncastableArrayValues
 	ImplicitlyNullableParameter
 	NonExistentMagicMethod
+	ArrayValuesOfEmpty
+	ArrayValuesOfList
 	numCodes
 )
 
@@ -256,6 +258,8 @@ const (
 	codeUncastableArrayValues                  = "uncastable-array-values"
 	codeImplicitlyNullableParameter            = "implicitly-nullable-parameter"
 	codeNonExistentMagicMethod                 = "non-existent-magic-method"
+	codeArrayValuesOfEmpty                     = "array-values-of-empty"
+	codeArrayValuesOfList                      = "array-values-of-list"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -366,6 +370,8 @@ const (
 	psalmUncastableArrayValues                  = ""
 	psalmImplicitlyNullableParameter            = ""
 	psalmNonExistentMagicMethod                 = ""
+	psalmArrayValuesOfEmpty                     = ""
+	psalmArrayValuesOfList                      = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -376,6 +382,8 @@ const (
 	msgGetHookNoRead                 = "the get hook of non-virtual property %s::$%s does not read its value"
 	msgUncastableArrayValues         = "argument #%d of %s expects an array of values castable to %s, %s given"
 	msgImplicitlyNullableParameter   = "parameter $%s is implicitly nullable through its default null, which PHP 8.4 deprecates"
+	msgArrayValuesOfEmpty            = "array_values of the empty array %s has no effect"
+	msgArrayValuesOfList             = "array_values of %s, which is already a list, has no effect"
 	msgNonExistentClassConstant      = "constant %s::%s does not exist"
 	msgNonExistentConstant           = "constant %s does not exist"
 	msgTooFewArguments               = "%s expects at least %d arguments, %d given"
@@ -623,6 +631,8 @@ var codeTable = [MaxCodes]codeInfo{
 	UncastableArrayValues:                  {codeUncastableArrayValues, psalmUncastableArrayValues, 5, shapeFormatted, msgUncastableArrayValues},
 	ImplicitlyNullableParameter:            {codeImplicitlyNullableParameter, psalmImplicitlyNullableParameter, 0, shapeName, msgImplicitlyNullableParameter},
 	NonExistentMagicMethod:                 {codeNonExistentMagicMethod, psalmNonExistentMagicMethod, 1, shapeMember, msgNonExistentMethod},
+	ArrayValuesOfEmpty:                     {codeArrayValuesOfEmpty, psalmArrayValuesOfEmpty, 5, shapeFormatted, msgArrayValuesOfEmpty},
+	ArrayValuesOfList:                      {codeArrayValuesOfList, psalmArrayValuesOfList, 5, shapeFormatted, msgArrayValuesOfList},
 }
 
 const (

@@ -36,6 +36,10 @@ arrays.php:46:17 invalid-array-access offset int read on list<string>|false
 arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, string|false given
 arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
+arrayvalues.php:15:22 array-values-of-list array_values of list<int>, which is already a list, has no effect
+arrayvalues.php:17:22 array-values-of-empty array_values of the empty array array{} has no effect
+arrayvalues.php:18:22 array-values-of-list array_values of list<int>, which is already a list, has no effect
+arrayvalues.php:19:22 array-values-of-list array_values of array{1, 2}, which is already a list, has no effect
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
 benevolentoffsets.php:4:1 missing-parameter-type App\BenevolentOffsets\difference has parameter $index with no type
 benevolentoffsets.php:11:15 invalid-array-offset array key $f has the invalid type float
