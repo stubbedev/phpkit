@@ -4,6 +4,14 @@ castable.php:12:1 missing-iterable-value-type Strict\Castable\castable has param
 castable.php:14:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<mixed> given
 castable.php:16:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<T> given
 castable.php:17:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<int|T> given
+closuresignatures.php:30:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, callable(int): string given
+closuresignatures.php:31:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, callable given
+closuresignatures.php:33:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, Closure(int, int): string given
+closuresignatures.php:35:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, callable-string given
+closuresignatures.php:36:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable(int): string given
+closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
+closuresignatures.php:39:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable-string given
+closuresignatures.php:40:17 invalid-argument argument $callable of Strict\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
 mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has parameter $values with no value type in iterable type array
 mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter $untyped with no type
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type

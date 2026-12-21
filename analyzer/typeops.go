@@ -52,7 +52,13 @@ func isScalar(t types.Type) bool {
 }
 
 func (a *Analyzer) callableMisses(declared, atom types.Type) bool {
-	return opaqueCallable(atom) && a.allOf(declared, scalarOrNull) && (a.strict&StrictMaybes != 0 || !a.anyOf(declared, stringLike))
+	if !opaqueCallable(atom) {
+		return false
+	}
+	if a.strict&StrictMaybes == 0 {
+		return a.allOf(declared, scalarOrNull) && !a.anyOf(declared, stringLike)
+	}
+	return a.allOf(declared, func(d types.Type) bool { return scalarOrNull(d) || atom.Form() == types.AnyCallable && onlyClosure(d) })
 }
 
 func scalarOrNull(t types.Type) bool { return isScalar(t) || t.Kind() == types.KindNull }
@@ -256,7 +262,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		opaque++
 	}
 	given = a.lenient(given)
-	callables := a.anyOf(declared, callableKind)
+	callables := a.anyOf(declared, anyCallable)
 	callableNames := a.anyOf(declared, acceptsCallableName)
 	for i := range given.NumAtoms() {
 		atom := given.Atom(i)
@@ -316,6 +322,12 @@ func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {
 }
 
 func callableKind(t types.Type) bool { return t.Kind() == types.KindCallable }
+
+func anyCallable(t types.Type) bool { return callableKind(t) && t.Form() == types.AnyCallable }
+
+func onlyClosure(t types.Type) bool {
+	return callableKind(t) && t.Form() == types.Closure || plainClosure(t)
+}
 
 func opaqueCallable(t types.Type) bool { return t.Kind() == types.KindCallable && !t.HasSignature() }
 
@@ -406,6 +418,14 @@ func (a *Analyzer) maybeSupertype(super, sub types.Type) bool {
 }
 
 func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
+	if declared.Form() == types.Closure && given.Form() != types.Closure {
+		return true
+	}
+	for i := declared.Len(); i < given.Len(); i++ {
+		if extra := given.At(i); !extra.Optional() && !extra.Variadic() {
+			return false
+		}
+	}
 	if a.accepts(declared.Return(), given.Return()) == acceptsNone {
 		return false
 	}
@@ -650,7 +670,7 @@ func (a *Analyzer) callableName(t types.Type) bool {
 }
 
 func acceptsCallableName(t types.Type) bool {
-	return t.Kind() == types.KindCallable || t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
+	return anyCallable(t) || t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
 }
 
 func (a *Analyzer) callableNameFits(declared, name types.Type) bool {

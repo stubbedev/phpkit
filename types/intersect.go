@@ -132,6 +132,8 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		return dst.flaggedString(x.StringFlags() | y.StringFlags()), true
 	case xk == KindCallable && yk == KindCallable && !x.HasSignature() && !y.HasSignature():
 		return dst.Callable(CallableSpec{Form: max(x.Form(), y.Form()), Pure: x.Pure() || y.Pure(), Static: x.Static() || y.Static()}), true
+	case xk == KindCallable && yk == KindCallable && !y.HasSignature():
+		return dst.refineCallable(x, CallableSpec{Form: y.Form(), Pure: y.Pure(), Static: y.Static()}), true
 	case xk == KindCallable && yk == KindString:
 		if x.Form() == Closure {
 			return dst.Never(), true
@@ -143,13 +145,23 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		}
 		return dst.Import(y), true
 	case xk == KindCallable && yk == KindNamed && strings.EqualFold(y.Class(), token.TextClosure):
-		return dst.Import(y), true
+		if !x.HasSignature() {
+			return dst.Import(y), true
+		}
+		return dst.refineCallable(x, CallableSpec{Form: Closure}), true
 	case xk == KindNamed && yk == KindNamed:
 		return c.intersectNamed(dst, x, y)
 	case listLike.has(xk) && listLike.has(yk):
 		return c.intersectArrays(dst, x, y), true
 	}
 	return Type{}, false
+}
+
+func (a *Arena) refineCallable(signature Type, with CallableSpec) Type {
+	with.Form = max(with.Form, signature.Form())
+	with.Pure = with.Pure || signature.Pure()
+	with.Static = with.Static || signature.Static()
+	return a.rebuildSignature(a.Import(signature), with, sameParam, sameParam)
 }
 
 func (c *Checker) refineMixed(dst *Arena, k MixedKind, y Type) (Type, bool) {

@@ -108,6 +108,10 @@ func (a *Arena) rebuilt(from Type, n node) Type {
 }
 
 func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Type {
+	return a.rebuildSignature(callable, CallableSpec{Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static()}, params, returns)
+}
+
+func (a *Arena) rebuildSignature(callable Type, as CallableSpec, params, returns func(Type) Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
 	for tpl := range callable.Templates() {
@@ -120,9 +124,8 @@ func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Typ
 		})
 		a.parts = append(a.parts, param)
 	}
-	origin, _ := callable.Origin()
-	return a.Callable(CallableSpec{
-		Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), Signature: callable.HasSignature(),
-		Templates: a.parts[mark:templates], Params: a.parts[templates:], Return: returns(callable.Return()), Origin: origin,
-	})
+	as.Signature = callable.HasSignature()
+	as.Templates, as.Params, as.Return = a.parts[mark:templates], a.parts[templates:], returns(callable.Return())
+	as.Origin, _ = callable.Origin()
+	return a.Callable(as)
 }

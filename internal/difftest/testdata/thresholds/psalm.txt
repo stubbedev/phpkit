@@ -96,10 +96,10 @@ recall TooManyArguments 0.000
 recall InvalidArgument 0.668
 recall InvalidScalarArgument 0.792
 recall NullArgument 0.000
-recall PossiblyInvalidArgument 0.418
+recall PossiblyInvalidArgument 0.426
 recall PossiblyNullArgument 0.637
 recall PossiblyFalseArgument 0.728
-recall ArgumentTypeCoercion 0.461
+recall ArgumentTypeCoercion 0.480
 recall MixedArgument 0.260
 recall MixedArgumentTypeCoercion 0.216
 recall InvalidReturnStatement 0.681

@@ -3,6 +3,10 @@ castable.php:13:23 uncastable-array-values argument #2 of implode expects an arr
 classconstantunions.php:16:10 invalid-class-constant-fetch constant C fetched on int
 classconstantunions.php:19:10 invalid-class-constant-fetch constant C fetched on int|object
 classconstantunions.php:20:10 invalid-class-constant-fetch constant C fetched on App\Loose\ClassConstants\Plain|int
+closuresignatures.php:33:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, Closure(int, int): string given
+closuresignatures.php:35:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, callable-string given
+closuresignatures.php:39:10 invalid-argument argument $closure of Loose\ClosureSignatures\bare expects Closure, callable-string given
+closuresignatures.php:40:17 invalid-argument argument $callable of Loose\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T
 maybes.php:85:22 invalid-argument argument $number of App\Loose\Arguments::whole expects int, string given

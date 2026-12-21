@@ -81,3 +81,6 @@ Closure pure-callable pure-closure
 array "array<array-key, mixed>" array
 __benevolent<int|float> __benevolent<int|float> __benevolent<int|float>
 __benevolent<int|string> int __benevolent<int>
+"callable(int): string" Closure "Closure(int): string"
+"Closure(int): string" Closure "Closure(int): string"
+callable Closure Closure

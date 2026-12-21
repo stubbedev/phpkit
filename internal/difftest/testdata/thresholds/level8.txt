@@ -123,8 +123,8 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.909
-recall return.type 0.871
+recall argument.type 0.916
+recall return.type 0.882
 recall method.nonObject 0.894
 recall staticMethod.nonObject 0.000
 recall property.nonObject 0.500
@@ -285,4 +285,4 @@ recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
 recall parameter.implicitlyNullable 0.000
-recall all 0.945
+recall all 0.946
