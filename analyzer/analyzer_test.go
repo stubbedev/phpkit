@@ -27,6 +27,8 @@ const (
 	lineLevel          = "level %d: %s"
 	lineType           = "%d:%d %s => %s"
 	lineScope          = "%d:%d scope %s"
+	lineExists         = "%d:%d offset exists %s"
+	lineEnforced       = "%d:%d enforced %s"
 	lineVariable       = "$%s: %s"
 	possiblyMark       = "?"
 	listSeparator      = ", "
@@ -205,6 +207,12 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 			line, col := positions.Position(n.Span().Start)
 			if typ := result.TypeOf(n.ID()); !typ.IsNil() {
 				lines = append(lines, fmt.Sprintf(lineType, line+1, col+1, n.Span().Text(f.Src), typ))
+			}
+			if result.OffsetExists(n.ID()) {
+				lines = append(lines, fmt.Sprintf(lineExists, line+1, col+1, n.Span().Text(f.Src)))
+			}
+			if result.Enforced(n.ID()) {
+				lines = append(lines, fmt.Sprintf(lineEnforced, line+1, col+1, n.Span().Text(f.Src)))
 			}
 			if vars, ok := result.Variables(n.ID()); ok {
 				lines = append(lines, fmt.Sprintf(lineScope, line+1, col+1, scopeText(vars)))

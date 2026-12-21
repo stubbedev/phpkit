@@ -1,4 +1,6 @@
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:18 enforced ?int $n
+5:27 enforced array $list
 7:10 1 => 1
 7:5 $a = 1 => 1
 7:5 scope $n: int|null, $list: array
@@ -40,6 +42,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 16:5 $names = array_flip($filled) => non-empty-array<int, string>
 16:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>, $byValue: array<TValue, TKey>, $positions: array<int, int<0, max>>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:80 enforced string $text
 13:27 'x' => 'x'
 13:32 $list => list<string>
 13:14 array_search('x', $list) => int<0, max>|false
@@ -107,6 +110,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 25:17 str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
 25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
 25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<array{string, int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
+33:60 enforced string $text
 35:25 $name => non-empty-string
 35:14 strtolower($name) => lowercase-string&non-empty-string
 35:5 $lower = strtolower($name) => lowercase-string&non-empty-string
@@ -147,6 +151,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
 52:12 $value => T
 52:5 scope $value: T
+55:18 enforced string $text
 57:16 '/x/' => '/x/'
 57:23 $text => string
 57:30 $plain => array{}|array{non-empty-string}
@@ -161,6 +166,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 59:13 defaulted() => 5
 59:5 $five = defaulted() => 5
 59:5 scope $text: string, $plain: array{}|array{non-empty-string}, $offsets: array{}|array{array{non-empty-string, int<-1, max>}}
+68:70 enforced string $path
 70:27 $list => list<string>
 70:34 1 => 1
 70:15 array_slice($list, 1) => list<string>
@@ -250,6 +256,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 87:5 $diff = array_diff_key($map, $map) => array<string, int>
 87:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int
 88:25 $map => array<string, int>
+88:35 enforced int $value
 88:56 $value => int
 88:65 1 => 1
 88:56 $value > 1 => bool
@@ -364,6 +371,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 127:14 [] => array{}
 127:5 $items = [] => array{}
 127:5 scope $count: 0
+128:26 enforced string $item
 129:9 $count => int<0, max>
 129:9 $count++ => int<0, max>
 129:9 scope $count: int<0, max>, $items: list<string>, $item: string
@@ -389,12 +397,14 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 134:15 $items => list<string>
 134:5 $listed = $items => list<string>
 134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
+140:29 enforced string $name
 140:53 $name => string
 140:25 fn (string $name): mixed => $name => pure-Closure(string $name): mixed
 140:60 $names => non-empty-array<int, string>
 140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
 140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
 140:5 scope $names: non-empty-array<int, string>
+143:25 enforced callable $callback
 145:24 $callback => callable
 145:34 0 => 0
 145:14 is_string($callback[0]) => bool
@@ -409,6 +419,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 146:33 1 => 1
 146:12 "{$class}@{$callback[1]}" => string
 146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: 
+149:18 enforced string $value
+149:33 enforced string $format
 151:19 $value => string
 151:27 $format => string
 151:12 sscanf($value, $format) => array|null
@@ -425,6 +437,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 153:14 sscanf($value, '%d-%2s') => array{int|null, non-falsy-string|null}|null
 153:5 $parts = sscanf($value, '%d-%2s') => array{int|null, non-falsy-string|null}|null
 153:5 scope $value: string, $format: string, $any: array|null, $first: float|int|string|null, $counted: int|null
+160:24 enforced \BackedEnum $backed
+160:45 enforced Labeled $labeled
 162:14 $backed => BackedEnum
 162:14 $backed->value => int|string
 162:5 $value = $backed->value => int|string
@@ -433,6 +447,10 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 163:14 $labeled->value => int|string
 163:5 $label = $labeled->value => int|string
 163:5 scope $backed: BackedEnum, $labeled: Inspect\Labeled, $value: int|string
+166:19 enforced string $value
+166:34 enforced int $number
+166:47 enforced array $values
+166:62 enforced int $filter
 168:27 $value => string
 168:35 FILTER_VALIDATE_BOOLEAN => 258
 168:16 filter_var($value, FILTER_VALIDATE_BOOLEAN) => bool
@@ -477,6 +495,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 176:27 $value => string
 176:35 $filter => int
 176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false, $raw: string, $array: false
+179:21 enforced string $class
+179:36 enforced object $object
+179:52 enforced string $other
 181:24 $class => string
 181:32 \BackedEnum::class => BackedEnum::class
 181:9 is_subclass_of($class, \BackedEnum::class) => bool
@@ -516,6 +537,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 198:17 str_replace('_', '-', $name) => string
 198:5 $replaced = str_replace('_', '-', $name) => string
 198:5 scope $name: 'a_b'|'c_d'|'e_f'|'g_h'
+202:20 enforced object $object
+202:50 enforced string $text
 204:34 $object => object
 204:17 class_implements($object) => array<string, interface-string>
 204:5 $ofObject = class_implements($object) => array<string, interface-string>
@@ -533,6 +556,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 207:15 class_uses($text) => array<string, trait-string>|false
 207:5 $ofText = class_uses($text) => array<string, trait-string>|false
 207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<array<string, interface-string>|false>, $loaded: array<string, class-string>|false
+211:34 enforced string $text
 213:43 $lines => list<non-empty-string>
 213:51 'UTF-8' => 'UTF-8'
 213:60 'utf8' => 'utf8'
@@ -556,6 +580,10 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 216:15 mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => string|false
 216:5 $listed = mb_convert_encoding($text, 'UTF-8', 'ASCII,UTF-8') => string|false
 216:5 scope $lines: list<non-empty-string>, $text: string, $convertedLines: list<string>, $convertedText: string, $detected: string|false
+220:20 enforced string $text
+220:48 enforced int $number
+220:61 enforced false|string $maybe
+220:82 enforced string $format
 222:25 '-%s' => '-%s'
 222:32 $maybe => string|false
 222:17 sprintf('-%s', $maybe) => non-falsy-string
@@ -633,6 +661,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 238:5 scope $path: '/wp-content'
 245:16 null => null
 245:9 scope $this: $this(Inspect\Shortcut)
+249:20 enforced Shortcut $option
+249:38 enforced ?string $text
 251:16 $text => string|null
 251:25 '' => ''
 251:16 $text ?? '' => string
@@ -671,6 +701,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
 258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
 258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+263:22 enforced string $subject
+263:39 enforced ?int $nullable
+263:55 enforced int $limit
 265:29 '/,/' => '/,/'
 265:36 $subject => string
 265:46 $nullable => int|null
@@ -683,6 +716,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 266:16 preg_split('/,/', $subject, $limit) => list<string>|false
 266:5 $limited = preg_split('/,/', $subject, $limit) => list<string>|false
 266:5 scope $subject: string, $nullable: int|null, $limit: int, $unlimited: mixed
+269:28 enforced \PDOStatement $statement
+269:54 enforced string $id
+269:66 enforced string $file
 271:5 $statement => PDOStatement
 271:27 ':id' => ':id'
 271:34 $id => string
@@ -769,6 +805,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
         $labelled = $prefix . $position . $name;
     }, '#') => true
 293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
+298:17 enforced string $text
 300:34 '/\b./u' => '/\\b./u'
 300:88 $match => array<string>
 300:95 0 => 0
@@ -778,6 +815,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
 300:5 scope $text: string
+304:24 enforced string $text
+304:38 enforced bool $all
 306:14 $all => bool
 306:21 'preg_match_all' => 'preg_match_all'
 306:40 'preg_match' => 'preg_match'
@@ -793,6 +832,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
 308:12 $matches => array<list<string>|string>
 308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<list<string>|string>, $found: int|false
+311:20 enforced \SplFileObject $file
+311:42 enforced string $path
 313:18 $path => string
 313:13 stat($path) => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
 313:5 $stat = stat($path) => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
@@ -801,6 +842,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 314:12 $file->fstat() => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
 314:27 'size' => 'size'
 314:12 $file->fstat()['size'] => int
+314:12 offset exists $file->fstat()['size']
 314:38 $stat => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
 314:48 false => false
 314:38 $stat === false => bool
@@ -808,6 +850,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 314:60 $stat => array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}
 314:66 'mtime' => 'mtime'
 314:60 $stat['mtime'] => int
+314:60 offset exists $stat['mtime']
 314:38 $stat === false ? 0 : $stat['mtime'] => int
 314:12 $file->fstat()['size'] + ($stat === false ? 0 : $stat['mtime']) => int
 314:5 scope $file: SplFileObject, $path: string, $stat: array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, 8: int, 9: int, 10: int, 11: int, 12: int, dev: int, ino: int, mode: int, nlink: int, uid: int, gid: int, rdev: int, size: int, atime: int, mtime: int, ctime: int, blksize: int, blocks: int}|false
@@ -849,6 +892,8 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 325:14 array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 $lines = array_reduce($headers, static fn ($carry, $header) => $carry . $header) => string|null
 325:5 scope $headers: list<string>, $widest: int<0, max>, $labels: 'a'|'x'
+329:40 enforced string $header
+329:56 enforced mixed $extra
 331:26 $headers => list<string>
 331:47 '/\s*,\s*/' => '/\\s*,\\s*/'
 331:60 $header => string
@@ -866,6 +911,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 333:13 array_merge($headers, $headers) => list<string>
 333:5 $kept = array_merge($headers, $headers) => list<string>
 333:5 scope $headers: list<string>, $header: string, $extra: mixed, $split: array, $loose: array
+342:84 enforced bool $flag
 344:28 $sealed => array{a: int, b: string}
 344:15 array_values($sealed) => array{int|string, int|string}
 344:5 $values = array_values($sealed) => array{int|string, int|string}
@@ -927,6 +973,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 353:19 array_values($listed) => list{0: int, 1?: string}
 353:5 $listValues = array_values($listed) => list{0: int, 1?: string}
 353:5 scope $sealed: array{a: int, b: string}, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $listed: list{0: int, 1?: string}, $flag: bool, $values: array{int|string, int|string}, $keys: array{'a'|'b', 'a'|'b'}, $maybe: list{0?: int|string, 1?: int|string}, $rest: list{int, ...<string>}, $restKeys: list{'a', ...}, $literal: array{1, 'two'}, $literalKeys: array{'x', 5}, $windowed: list{0: 1, 1: 3|'two', 2?: 3}, $listKeys: list{0: 0, 1?: 1}
+363:93 enforced \Countable $countable
+363:116 enforced bool $flag
+363:128 enforced int $mode
 365:23 1 => 1
 365:26 2 => 2
 365:22 [1, 2] => array{1, 2}
@@ -983,6 +1032,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 375:14 sizeof($optional) => int<0, 2>
 375:5 $alias = sizeof($optional) => int<0, 2>
 375:5 scope $filled: non-empty-list<int>, $list: list<int>, $optional: array{a?: int, b?: string}, $unsealed: array{a: int, ...<string>}, $nested: list<list<int>>, $countable: Countable, $flag: bool, $mode: int, $literal: 2, $nonEmpty: int<1, max>, $any: int<0, max>, $ranged: int<0, 2>, $atLeast: int<1, max>, $either: 1|3, $recursive: int<0, max>, $flat: int<1, max>, $unknownMode: int<1, max>, $object: int<0, max>
+384:73 enforced string $key
 386:11 $map => array<string, int>
 386:5 rsort($map) => true
 386:5 scope $map: array<string, int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string
@@ -1033,6 +1083,12 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 397:15 $lists[$key] => non-empty-list<1|3>
 397:5 $nested = $lists[$key] => non-empty-list<1|3>
 397:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
+405:21 enforced \Exception $exception
+405:44 enforced \Throwable $throwable
+405:67 enforced \LogicException $logic
+405:91 enforced \PDOException $pdo
+405:111 enforced TextCoded $text
+405:128 enforced \UnexpectedValueException|\Error $either
 407:14 $exception => Exception
 407:14 $exception->getCode() => __benevolent<int|string>
 407:5 $loose = $exception->getCode() => __benevolent<int|string>
@@ -1057,6 +1113,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 412:15 $either->getCode() => int
 412:5 $joined = $either->getCode() => int
 412:5 scope $exception: Exception, $throwable: Throwable, $logic: LogicException, $pdo: PDOException, $text: Inspect\TextCoded, $either: Error|UnexpectedValueException, $loose: __benevolent<int|string>, $anyThrowable: __benevolent<int|string>, $integer: int, $database: __benevolent<int|string>, $tagged: string
+415:17 enforced \Memcached $memcached
 417:14 $memcached => Memcached
 417:30 'key' => 'key'
 417:14 $memcached->get('key') => mixed
@@ -1072,6 +1129,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 423:5 $sum = array_reduce($numbers, fn ($carry, $number) => $carry + $number, 0) => float|int
 423:5 scope $numbers: list<float|int>
 424:27 $numbers => list<float|int>
+424:59 enforced float|int $number
 424:92 $carry => float|int
 424:101 $number => float|int
 424:92 $carry + $number => float|int
@@ -1092,11 +1150,16 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
 8:5 scope $wrap: Closure<T>(T $value): list<T>
+16:41 enforced string $name
+16:55 enforced array $args
 18:16 $args => array
 18:9 scope $name: string, $args: array
 24:19 1 => 1
 24:5 Wrapper::wrap(1) => list<1>
 24:5 scope 
+28:41 enforced \Iterator $iterator
+30:19 enforced array &$chunk
+30:34 enforced \Iterator $from
 30:65 $from => Iterator
 30:65 $from->current() => mixed
 30:54 $chunk[] = $from->current() => mixed
@@ -1128,6 +1191,9 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 
+20:18 enforced Widget $widget
+20:49 enforced string $name
+20:63 enforced mixed $any
 22:16 Widget::class => Inspect\ClassExpr\Widget::class
 22:5 $literal = Widget::class => Inspect\ClassExpr\Widget::class
 22:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed
@@ -1202,6 +1268,8 @@ callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has paramet
 45:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed~Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed~Inspect\ClassExpr\Widget
 44:12 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed~Inspect\ClassExpr\Widget, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed~Inspect\ClassExpr\Widget
 42:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int, $made: Inspect\ClassExpr\Widget, $guessed: object?, $narrowedByObject: Inspect\ClassExpr\Widget?, $narrowedByLiteral: Inspect\ClassExpr\Widget?, $notLiteral: mixed~Inspect\ClassExpr\Widget?
+56:18 enforced Widget $widget
+56:49 enforced Gadget $gadget
 58:10 $widget => Inspect\ClassExpr\Widget
 58:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 59:10 $class => class-string<Inspect\ClassExpr\Widget>
@@ -1222,6 +1290,9 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 9:9 scope 
 17:16 '' => ''
 17:9 scope 
+29:16 enforced Counter|Label $object
+29:39 enforced Counter|Label|null $nullable
+29:69 enforced Counter|Blank $partly
 31:18 $object => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 31:18 $object::next() => int|string
 31:5 $onObjects = $object::next() => int|string
@@ -1265,6 +1336,7 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 35:16 [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => array{'a'|'b', int|string, int<0, 7>, 1|2, 'x', 'h'|'s', array{a: int, b?: string}, ArrayObject<int, string>}
 35:9 $all = [$key, $value, $mask, $constants, $wildcard, $backing, $pair, $made] => array{'a'|'b', int|string, int<0, 7>, 1|2, 'x', 'h'|'s', array{a: int, b?: string}, ArrayObject<int, string>}
 35:9 scope $this: $this(Inspect\Docs\Types), $key: 'a'|'b', $value: int|string, $mask: int<0, 7>, $constants: 1|2, $wildcard: 'x', $backing: 'h'|'s', $pair: array{a: int, b?: string}, $made: ArrayObject<int, string>
+49:19 enforced Resolver $resolver
 51:14 $resolver => Inspect\Docs\Resolver
 51:30 Flags::class => Inspect\Docs\Flags::class
 51:14 $resolver->make(Flags::class) => Inspect\Docs\Flags
@@ -1277,6 +1349,7 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 52:5 scope $resolver: Inspect\Docs\Resolver, $flags: Inspect\Docs\Flags
 68:16 self::LOW => 1
 68:9 scope $this: $this(Inspect\Docs\Leveling)
+76:18 enforced Concrete $concrete
 78:14 $concrete => Inspect\Docs\Concrete
 78:14 $concrete->level() => 1|2
 78:5 $level = $concrete->level() => 1|2
@@ -1297,7 +1370,76 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 105:9 scope $this: $this(Inspect\Docs\Revealing), $names: array
 docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:16 $size => int<1, max>
+14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
+18:28 enforced int $native
+18:70 enforced ?int $nullable = null
+18:93 enforced string $plain = 'a'
+28:58 enforced string $key
+30:5 $shape => array{a: int, b?: int}
+30:12 'a' => 'a'
+30:5 $shape['a'] => int
+30:5 offset exists $shape['a']
+30:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+31:5 $shape => array{a: int, b?: int}
+31:12 'b' => 'b'
+31:5 $shape['b'] => int
+31:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+32:5 $union => array{a: int}|array{a: string, c: int}
+32:12 'a' => 'a'
+32:5 $union['a'] => int|string
+32:5 offset exists $union['a']
+32:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+33:5 $union => array{a: int}|array{a: string, c: int}
+33:12 'c' => 'c'
+33:5 $union['c'] => int
+33:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+34:5 $map => array<string, int>
+34:10 'a' => 'a'
+34:5 $map['a'] => int
+34:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+35:5 $map => array<string, int>
+35:10 $key => string
+35:5 $map[$key] => int
+35:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+36:15 'x' => 'x'
+36:22 1 => 1
+36:14 ['x' => 1] => array{x: 1}
+36:5 $local = ['x' => 1] => array{x: 1}
+36:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string
+37:5 $local => array{x: 1}
+37:12 'x' => 'x'
+37:5 $local['x'] => 1
+37:5 offset exists $local['x']
+37:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string, $local: array{x: 1}
+38:5 $local => array{x: 1}
+38:12 'y' => 'y'
+38:20 null => null
+38:5 $local['y'] ?? null => null
+38:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string, $local: array{x: 1}
+43:33 $inferred => 1
+43:15 fn ($inferred) => $inferred => pure-Closure(1 $inferred): 1
+43:45 1 => 1
+43:44 [1] => array{1}
+43:5 array_map(fn ($inferred) => $inferred, [1]) => non-empty-list<1>
+43:5 scope 
+44:34 $typed => 1
+44:15 fn (int $typed) => $typed => pure-Closure(int $typed): 1
+44:43 1 => 1
+44:42 [1] => array{1}
+44:5 array_map(fn (int $typed) => $typed, [1]) => non-empty-list<1>
+44:5 scope 
+facts.php:18:5 missing-parameter-type Inspect\Facts\Box::params has parameter $untyped with no type
+facts.php:31:5 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
+facts.php:33:5 possibly-undefined-array-index offset 'c' might not exist on array{a: int}|array{a: string, c: int}
+facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? never exists
+facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:19 enforced float $f
+5:29 enforced int|float $n
+5:43 enforced ?float $nullable
 7:9 $f => float
 7:14 0.0 => 0.0
 7:9 $f > 0.0 => bool
@@ -1355,6 +1497,9 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 27:9 scope $f: never, $n: float|int, $nullable: float|null, $positive: float<5.0E-324, max>?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: float<0.0, max>|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
 26:20 scope $f: never, $n: float|int, $nullable: float|null, $positive: float<5.0E-324, max>?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: float<0.0, max>|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
 26:5 scope $f: float, $n: float|int, $nullable: float|null, $positive: float<5.0E-324, max>?, $rest: float?, $atMostOne: float<min, 1.0>?, $below: float<min, 2.4999999999999996>?, $nonNegative: float<0.0, max>|int<0, max>?, $negativeInt: float|int<min, -1>?, $nullableBelow: float<min, 1.4999999999999998>|null?
+38:19 enforced float $f
+38:29 enforced int $i
+38:88 enforced int|float $mixed
 40:18 $f => float
 40:14 abs($f) => float
 40:5 $plain = abs($f) => float
@@ -1401,6 +1546,10 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 50:14 abs($mixed) => float|int<0, max>
 50:5 $union = abs($mixed) => float|int<0, max>
 50:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
+60:19 enforced float $f
+60:82 enforced int $i
+60:90 enforced bool $flag
+60:102 enforced mixed $unknown
 62:23 true => true
 62:16 hrtime(true) => __benevolent<float<1.0, max>|int<1, max>>
 62:5 $hrFloat = hrtime(true) => __benevolent<float<1.0, max>|int<1, max>>
@@ -1531,6 +1680,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 92:22 ceil(1.2) => 2.0
 92:5 $ceiledLiteral = ceil(1.2) => 2.0
 92:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float, $ceiled: float<1.0, 2.0>, $floored: float<-3.0, 5.0>
+103:21 enforced float $f
+103:91 enforced int $i
 105:16 $bounded => float<1.0, 2.0>
 105:27 1.0 => 1.0
 105:16 $bounded + 1.0 => float<2.0, 3.0>
@@ -1662,6 +1813,11 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 139:5 $mixed = FOLDED_MIXED => 3.5
 139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+21:17 enforced mixed $value
+21:31 enforced Gadget $gadget
+21:47 enforced Base $base
+21:59 enforced Derived $derived
+21:77 enforced bool $pick
 23:9 $value => mixed
 23:9 $value instanceof Wrapped => bool
 24:9 scope $value: Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool
@@ -1690,6 +1846,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
             self::Off => 'off',
         } => 'off'|'on'
 12:9 scope $this: $this(Inspect\Language\Status)
+19:19 enforced Status $status
+19:35 enforced string $text
 21:26 1 => 1
 21:13 Status::from(1) => Inspect\Language\Status::On
 21:5 $from = Status::from(1) => Inspect\Language\Status::On
@@ -1812,6 +1970,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 87:9 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:5 scope $all: array<Inspect\Language\Named>
+95:39 enforced int $at
 97:12 $at => int
 97:19 'word' => 'word'
 97:5 $words[$at] = 'word' => 'word'
@@ -1819,6 +1978,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 98:16 $words => non-empty-array<int, string>
 98:5 $written = $words => non-empty-array<int, string>
 98:5 scope $words: non-empty-array<int, string>, $at: int
+102:46 enforced int $count
 104:15 0 => 0
 104:10 $i = 0 => 0
 104:18 $i => int<0, max>
@@ -1840,6 +2000,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 108:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
 104:37 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
 104:5 scope $words: list<string>|false, $count: int
+113:45 enforced ?int $count
+113:58 enforced mixed $anything
 115:27 $needles => list<string>|string
 115:19 (array) $needles => list<string>
 115:5 $needleList = (array) $needles => list<string>
@@ -1852,6 +2014,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 117:21 (array) $anything => array<mixed>
 117:5 $anythingList = (array) $anything => array<mixed>
 117:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|array{int}
+121:44 enforced int $at
+121:53 enforced string $text
 123:5 $tokens => list<array{int, string, int}|string>
 123:13 $at => int
 123:5 $tokens[$at] => array{int, string, int}|string
@@ -1872,6 +2036,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 131:14 [$position => $name] => non-empty-array<int, string>
 131:5 $named = [$position => $name] => non-empty-array<int, string>
 131:5 scope $pairs: list<array{int, string}>, $position: int, $name: string
+136:23 enforced string $message
 137:37 $message => string
 137:15 new \RuntimeException($message) => RuntimeException
 137:9 throw new \RuntimeException($message) => never
@@ -1883,6 +2048,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         throw new \RuntimeException($message);
     } => Closure(string $message): never
 136:5 scope 
+145:33 enforced string $path
 147:9 self::$rows => array
 147:33 $path => string
 147:9 self::$rows ??= require $path => mixed
@@ -1890,10 +2056,13 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 148:22 self::$rows => array
 148:16 count(self::$rows) => int<0, max>
 148:9 scope $path: string
+154:29 enforced object $job
 156:16 null => null
 156:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
+159:33 enforced object $job
 161:16 $job => object
 161:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
+164:27 enforced mixed $job
 166:28 $job => mixed
 166:18 is_object($job) => bool
 166:36 $this => $this(Inspect\Language\DelayedJobs)
@@ -1910,6 +2079,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 168:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
 167:28 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
 167:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: mixed
+172:30 enforced mixed $job
 174:28 $job => mixed
 174:18 is_object($job) => bool
 174:36 $this => $this(Inspect\Language\DelayedJobs)
@@ -1936,6 +2106,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 184:33 $options['type'] ?? 0 => 0
 184:12 $options['flags'] ?? $options['type'] ?? 0 => int
 184:5 scope $options: array{flags?: int}
+187:20 enforced \BackedEnum $case
 189:14 null => null
 189:5 $class = null => null
 189:5 scope $case: BackedEnum
@@ -1949,6 +2120,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 201:12 $case => T
 201:12 $case::class => class-string<T>
 201:5 scope $case: T
+205:39 enforced string $key
 207:12 $key => string
 207:21 3 => 3
 207:24 1 => 1
@@ -1988,6 +2160,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 213:16 $lists[$key] ?? [] => list<int>
 213:5 $removed = $lists[$key] ?? [] => list<int>
 213:5 scope $lists: array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
+217:40 enforced string $key
 219:13 $key => string
 219:21 5 => 5
 219:5 $counts[$key] = 5 => 5
@@ -2002,6 +2175,9 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 221:16 $counts[$key] => 6
 221:5 $stepped = $counts[$key] => 6
 221:5 scope $counts: non-empty-array<string, int>, $key: string
+224:20 enforced mixed $value
+224:34 enforced int $count
+224:46 enforced float $ratio
 226:12 $value => mixed
 226:21 $count => int
 226:12 $value + $count => __benevolent<float|int>
@@ -2035,6 +2211,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 231:17 $sum > 0 ? $sum : 0 => __benevolent<float<5.0E-324, max>|int<0, max>>
 231:5 $positive = $sum > 0 ? $sum : 0 => __benevolent<float<5.0E-324, max>|int<0, max>>
 231:5 scope $value: mixed, $count: int, $ratio: float, $sum: __benevolent<float|int>, $scaled: float, $both: __benevolent<array|float|int>, $remainder: int, $shifted: __benevolent<float|int>
+238:32 enforced \stdClass $mode
 240:9 self::$mode => stdClass|null
 240:23 $mode => stdClass
 240:9 self::$mode = $mode => stdClass
@@ -2054,6 +2231,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 249:9 scope $before: null
 250:16 self::$mode => stdClass|null
 250:9 scope $before: null
+257:48 enforced bool $text
+257:60 enforced string $name
 259:19 [] => array{}
 259:9 $tokens = [] => array{}
 259:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string
@@ -2108,6 +2287,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 271:32 $token => array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 271:39 0 => 0
 271:32 $token[0] => 'text'|'variable'
+271:32 offset exists $token[0]
 271:17 'variable' === $token[0] => bool
 271:47 $token => array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 271:54 5 => 5
@@ -2119,6 +2299,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 272:24 $token => array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 272:31 3 => 3
 272:24 $token[3] => string
+272:24 offset exists $token[3]
 272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
@@ -2126,6 +2307,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?
 275:16 $name => string
 275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: -1, $token: array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}?
+282:42 enforced string $host
 284:18 $routes => list<array{mixed, mixed}>
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
@@ -2171,6 +2353,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string
 296:16 null => null
 296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed?, $requiredHost: mixed?, $hostMatches: array<string>?, $first: mixed?
+300:17 enforced mixed $value
+300:31 enforced \stdClass|int $either
 302:19 $value => mixed
 302:13 clone $value => object
 302:5 $copy = clone $value => object
@@ -2179,6 +2363,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 303:15 clone $either => stdClass
 303:5 $object = clone $either => stdClass
 303:5 scope $value: mixed, $either: int|stdClass, $copy: object
+307:35 enforced string $key
 309:26 $key => string
 309:32 $counts => array<string, int>
 309:9 array_key_exists($key, $counts) => bool
@@ -2213,6 +2398,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 335:5 $pair => array{0, 0}
 335:11 1 => 1
 335:5 $pair[1] => 0
+335:5 offset exists $pair[1]
 335:5 $pair[1]++ => 0
 335:5 scope $pair: array{0, 0}
 336:16 $pair => array{0, 1}
@@ -2257,6 +2443,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
         return $carry;
     }, [0, 0]) => non-empty-array<int<0, max>, int>
 367:5 scope $bag: Inspect\Language\Bag<int>
+373:22 enforced string $text
 376:16 $matches => array<string>
 376:25 0 => 0
 376:16 $matches[0] => string
@@ -2309,6 +2496,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 404:25 new \SplObjectStorage() => SplObjectStorage<stdClass, string>
 404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage<stdClass, string>
 404:9 scope $this: $this(Inspect\Language\Storage)
+408:24 enforced mixed $data
 410:13 $data => mixed
 410:22 '' => ''
 410:13 $data ?: '' => ''|non-empty-mixed
@@ -2336,6 +2524,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 424:9 scope $keys: TKey
 423:12 scope $keys: TKey
 421:5 scope $keys: array<TKey>|TKey
+429:30 enforced string $url
 431:15 $maybe => array{a: int}
 431:22 'a' => 'a'
 431:15 $maybe['a'] => int
@@ -2356,10 +2545,12 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 436:17 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 436:24 'path' => 'path'
 436:17 $parts['path'] => string
+436:17 offset exists $parts['path']
 436:9 $path = $parts['path'] => string
 436:9 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 435:32 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 435:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+440:24 enforced callable $callback
 442:18 $callback => callable
 442:9 is_array($callback) => false
 443:19 $callback => callable&array<mixed>
@@ -2374,6 +2565,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 444:9 scope $callback: callable&array<mixed>, $target: class-string|object
 442:30 scope $callback: callable&array<mixed>
 442:5 scope $callback: callable
+453:26 enforced bool $quiet
 455:13 $quiet => bool
 455:22 null => null
 456:20 $line => string
@@ -2404,6 +2596,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 466:16 $prefixes => array<string>
 466:5 $trimmed = $prefixes => array<string>
 466:5 scope $prefixes: array<string>, $locale: array-key?, $prefix: mixed?
+469:17 enforced mixed $value
 471:21 $value => mixed
 471:9 ctype_digit($value) => bool
 472:19 $value => int<48, 57>|int<256, max>|numeric-string
@@ -2415,6 +2608,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 474:9 scope $value: mixed
 473:12 scope $value: mixed
 471:5 scope $value: mixed
+478:16 enforced mixed $value
 480:22 true => true
 481:9 $value => mixed
 481:9 $value instanceof \Stringable => bool
@@ -2451,6 +2645,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 497:9 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
 496:31 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
 496:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}?
+502:36 enforced int $i
+502:44 enforced bool $c
 504:17 'a' => 'a'
 504:24 $i => int
 504:28 'b' => 'b'
@@ -2492,6 +2688,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 511:14 array_key_first($literal) => 'a'
 511:5 $known = array_key_first($literal) => 'a'
 511:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}, $anyFirst: 'a'|'b'
+520:72 enforced string $name
+520:86 enforced int $at
 522:14 1 => 1
 522:17 2 => 2
 522:13 [1, 2] => array{1, 2}
@@ -2500,6 +2698,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 523:11 $pair => array{1, 2}
 523:17 1 => 1
 523:11 $pair[1] => 2
+523:11 offset exists $pair[1]
 523:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1, 2}
 524:13 $pair => array{1}
 524:5 $last = $pair => array{1}
@@ -2513,6 +2712,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 526:11 $triple => array{1, 2, 3}
 526:19 1 => 1
 526:11 $triple[1] => 2
+526:11 offset exists $triple[1]
 526:5 scope $list: list<int>, $map: non-empty-array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{1, 2, 3}
 527:15 $triple => array{0: 1, 2: 3}
 527:5 $gapped = $triple => array{0: 1, 2: 3}
@@ -2537,6 +2737,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 533:11 $named => array{a: int, b?: string, c: bool}
 533:18 'a' => 'a'
 533:11 $named['a'] => int
+533:11 offset exists $named['a']
 533:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{a: int, b?: string, c: bool}
 534:15 $shape => array{a: int, b?: string, c: bool}
 534:5 $chosen = $shape => array{a: int, b?: string, c: bool}
@@ -2544,6 +2745,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 535:11 $chosen => array{a: int, b?: string, c: bool}
 535:19 $either => 'a'|'c'
 535:11 $chosen[$either] => bool|int|string
+535:11 offset exists $chosen[$either]
 535:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a: int, b?: string, c: bool}
 536:12 $shape => array{a: int, b?: string, c: bool}
 536:5 $any = $shape => array{a: int, b?: string, c: bool}
@@ -2562,6 +2764,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 539:22 $at => int
 539:11 $positions[$at] => 1|2|3
 539:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a?: int, b?: string, c?: bool}, $any: array{a?: int, b?: string, c?: bool}, $positions: array{1, 2, 3}
+542:24 enforced array $untyped
 544:11 $untyped => array
 544:20 0 => 0
 544:11 $untyped[0] => mixed
@@ -2569,6 +2772,8 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 545:13 $untyped => array
 545:5 $kept = $untyped => array
 545:5 scope $untyped: array
+553:18 enforced bool $first
+553:31 enforced bool $second
 555:15 1 => 1
 555:14 [1] => array{1}
 555:5 $maybe = [1] => array{1}
@@ -2615,6 +2820,9 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 571:14 [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
 571:5 $after = [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
 571:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int, 0: 'x'}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+574:21 enforced int|string $either
+574:41 enforced int $number
+574:54 enforced ?bool $flag
 576:30 $either => int|string
 576:21 (string) $either => string
 576:9 ctype_digit((string) $either) => bool
@@ -2651,6 +2859,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 589:9 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 588:12 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 586:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
+593:22 enforced mixed $explicit
 595:15 0 => 0
 595:20 1 => 1
 595:5 $explicit[0] = 1 => 1
@@ -2671,6 +2880,9 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 599:15 $implicit => mixed
 599:5 $nested = $implicit => mixed
 599:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+602:28 enforced array $rows
+602:41 enforced int $line
+602:52 enforced int $column
 604:5 $rows => array
 604:11 $line => int
 604:5 $rows[$line] => mixed
@@ -2686,6 +2898,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 605:13 $rows[$line][$column] => stdClass
 605:5 $cell = $rows[$line][$column] => stdClass
 605:5 scope $rows: non-empty-array, $line: int, $column: int
+608:25 enforced bool $flag
 610:16 null => null
 610:5 $nothing = null => null
 610:5 scope $flag: bool
@@ -2714,6 +2927,11 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 634:16 new \SplObjectStorage() => SplObjectStorage<object, mixed>
 634:5 $storage = new \SplObjectStorage() => SplObjectStorage<object, mixed>
 634:5 scope $unbound: Inspect\Language\Unbound<Inspect\Language\Shaped, mixed, int>
+645:25 enforced int $any
+645:61 enforced bool $flag
+645:73 enforced ?string $maybe
+645:137 enforced string $text
+645:151 enforced float $real
 647:15 '1' => '1'
 647:21 $natural => int<0, max>
 647:15 '1' . $natural => lowercase-string&non-falsy-string&numeric-string&uppercase-string
@@ -2809,6 +3027,9 @@ language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped ha
 language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
 language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrites has parameter $rows with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:25 enforced object $o
+13:36 enforced ?object $n
+13:48 enforced bool $flag
 15:9 $o => object
 15:9 $o instanceof Widget => bool
 15:33 $n => object|null
@@ -3029,6 +3250,11 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:73 enforced int $i
+14:81 enforced float $f
+14:91 enforced int|string $is
+14:107 enforced ?int $ni
+14:117 enforced bool $b
 16:22 'a' => 'a'
 16:27 'e' => 'e'
 16:16 range('a', 'e') => array{'a', 'b', 'c', 'd', 'e'}
@@ -3373,14 +3599,17 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 27:17 $pair => array{left: Pair|null, value: int}
 27:23 'left' => 'left'
 27:17 $pair['left'] => array{left: Pair|null, value: int}|null
+27:17 offset exists $pair['left']
 27:9 $left = $pair['left'] => array{left: Pair|null, value: int}|null
 27:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}
 28:18 $pair => array{left: Pair|null, value: int}
 28:24 'value' => 'value'
 28:18 $pair['value'] => int
+28:18 offset exists $pair['value']
 28:9 $value = $pair['value'] => int
 28:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}, $left: array{left: Pair|null, value: int}|null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:16 enforced string $text
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
 7:47 $text => string
 7:54 $versioned => array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}
@@ -3462,9 +3691,11 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 29:13 $assigned => array{non-empty-string, non-empty-string}
 29:23 1 => 1
 29:13 $assigned[1] => non-empty-string
+29:13 offset exists $assigned[1]
 29:5 $word = $assigned[1] => non-empty-string
 29:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}, $branches: array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}?, $assigned: array{non-empty-string, non-empty-string}, $result: 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+18:57 enforced int $n
 20:26 1 => 1
 20:29 2 => 2
 20:25 [1, 2] => array{1, 2}
@@ -3657,6 +3888,7 @@ slicechunk.php:42:34 invalid-argument argument $length of array_chunk expects in
 slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>
 14:35 2 => 2
 14:38 $preserve => bool

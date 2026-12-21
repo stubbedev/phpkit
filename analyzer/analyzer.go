@@ -164,7 +164,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	dst.NormalizeAgainst(a.cb)
 	a.arena = dst
 	defer func() { a.arena = a.own }()
-	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes())}
+	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes()), facts: make([]nodeFact, in.Tree.NumNodes())}
 	a.rec = rec
 	defer func() { a.rec = nil }()
 	a.run(in)
@@ -295,9 +295,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.docblockSignature(fn, memberHead(fn))
 		s := a.fresh()
-		for p := range fn.Params() {
-			s.set(p.Name(), a.paramType(a.decided(a.arena.Import(p.Native()), a.arena.Import(p.Type()), p.Default()), p.Flags()))
-		}
+		a.bindParams(a.memberParams(fn), fd.Params(), s)
 		effects := a.functionEffects(fn, fd.Body())
 		a.body(function{subject: subject{name: fn.Name()}, member: fn, throws: fn, returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, effects: effects}, fd.Body(), s)
 		a.release(s)
@@ -521,10 +519,17 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	default:
 		s.set(token.TextThis, a.ownType(k, types.This))
 	}
-	for _, p := range a.lookupParams(declaring, look) {
-		s.set(p.name, a.paramType(p.typ, p.flags))
-	}
+	a.bindParams(a.lookupParams(declaring, look), m.Params(), s)
 	return f, s, true
+}
+
+func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s *scope) {
+	for i, p := range params {
+		s.set(p.name, a.paramType(p.typ, p.flags))
+		if a.rec != nil && i < nodes.Len() {
+			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
+		}
+	}
 }
 
 func (a *Analyzer) requiredThis(trait codex.ClassLike) types.Type {

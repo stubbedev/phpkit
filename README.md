@@ -563,6 +563,11 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   members each call runs (`Callees`: per receiver class, the method found on
   it, a `__call` it falls back to, or the declared method a `Methods`
   extension forwards to); `File` records none and is cheaper.
+  `OffsetExists(fetch)` says whether an array offset read finds its offset on
+  every array it reads, so it cannot yield `null` with a warning;
+  `Enforced(param)` says whether a parameter's type is its native type alone,
+  with nothing narrowed by a docblock, an inherited `@param` or closure usage,
+  so PHP enforces it.
 
 Comments suppress issues as PHPStan, Psalm and mago spell them:
 `@phpstan-ignore-line`, `@phpstan-ignore-next-line`, `@phpstan-ignore

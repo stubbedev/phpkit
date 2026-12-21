@@ -30,6 +30,7 @@ type inspection struct {
 	tree    *ast.File
 	arena   *types.Arena
 	types   []types.ID
+	facts   []nodeFact
 	scopes  []statementScope
 	vars    []Variable
 	sites   []resolution
@@ -97,9 +98,40 @@ func (in *inspection) finishCalls() {
 	in.sites = nil
 }
 
+type nodeFact uint8
+
+const (
+	factOffsetExists nodeFact = 1 << iota
+	factOffsetMissable
+	factEnforced
+	factDocumented
+)
+
 func (in *inspection) expr(e ast.Expr, t types.Type) {
 	in.types[e.ID()] = in.arena.Import(t).ID()
 }
+
+func (in *inspection) note(n ast.NodeID, yes, no nodeFact, holds bool) {
+	if holds {
+		in.facts[n] |= yes
+		return
+	}
+	in.facts[n] |= no
+}
+
+func (r Result) holds(n ast.NodeID, yes, no nodeFact) bool {
+	if r.inspection == nil || int(n) >= len(r.inspection.facts) {
+		return false
+	}
+	f := r.inspection.facts[n]
+	return f&yes != 0 && f&no == 0
+}
+
+func (r Result) OffsetExists(n ast.NodeID) bool {
+	return r.holds(n, factOffsetExists, factOffsetMissable)
+}
+
+func (r Result) Enforced(param ast.NodeID) bool { return r.holds(param, factEnforced, factDocumented) }
 
 func (in *inspection) stmt(st ast.Stmt, s *scope) {
 	end := uint32(len(in.vars))

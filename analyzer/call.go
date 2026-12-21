@@ -39,12 +39,13 @@ type written struct {
 }
 
 type parameter struct {
-	name    string
-	typ     types.Type
-	out     types.Type
-	written types.Type
-	def     types.Type
-	flags   symbols.Flags
+	name     string
+	typ      types.Type
+	out      types.Type
+	written  types.Type
+	def      types.Type
+	flags    symbols.Flags
+	enforced bool
 }
 
 type callee struct {
@@ -1155,10 +1156,12 @@ func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typeOf func(in
 	mark := len(a.signed)
 	for i := range m.NumParams() {
 		p := m.Param(i)
+		native := a.arena.Import(p.Native())
 		next := parameter{
-			name: p.Name(), typ: a.decided(a.arena.Import(p.Native()), typeOf(i), p.Default()), out: p.Out(), def: p.Default(),
+			name: p.Name(), typ: a.decided(native, typeOf(i), p.Default()), out: p.Out(), def: p.Default(),
 			flags: p.Flags(),
 		}
+		next.enforced = !native.IsNil() && types.Equal(next.typ, a.decided(native, types.Type{}, p.Default()))
 		switch {
 		case !next.out.IsNil():
 			next.written = next.out

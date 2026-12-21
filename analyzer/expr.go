@@ -1194,6 +1194,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	array := a.expr(d.Array(), s)
 	key := a.expr(d.Dim(), s)
 	a.arrayKey(array, key, d.Dim())
+	if a.rec != nil {
+		a.rec.note(d.ID(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
+	}
 	if t, ok := a.pathType(d.Expr(), s); ok {
 		return t
 	}
@@ -1478,8 +1481,8 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	a.closureParams = nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
-		t := a.native(p.Type())
-		local := t
+		native := a.native(p.Type())
+		t, local := native, native
 		if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
 			if t.IsNil() {
 				t = expected[i]
@@ -1488,6 +1491,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(local, variadic(p)))
+		if a.rec != nil {
+			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
+		}
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
 			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil() || p.Variadic(),
 		}))

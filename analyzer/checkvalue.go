@@ -346,6 +346,19 @@ func offsetText(dim ast.Expr, key types.Type, src string) string {
 	return dim.Span().Text(src)
 }
 
+func (a *Analyzer) offsetExists(array, key types.Type) bool {
+	if key.IsNil() {
+		return false
+	}
+	key = a.arena.CastKey(key)
+	return a.allOf(a.unfolded(array), func(atom types.Type) bool {
+		return atom.Kind() == types.KindShape && a.allOf(key, func(k types.Type) bool {
+			item, ok := shapeEntry(atom, k)
+			return ok && !item.Optional()
+		})
+	})
+}
+
 func shapePresence(shape, key types.Type) presence {
 	seen, missing, optional := false, false, false
 	for i := range key.NumAtoms() {
