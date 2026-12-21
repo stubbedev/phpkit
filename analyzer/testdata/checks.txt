@@ -149,6 +149,15 @@ power.php:27:10 invalid-operand ** on int and stdClass
 power.php:28:10 invalid-operand ** on int|stdClass and 2
 power.php:29:10 invalid-operand ** on callable and stdClass
 power.php:30:5 invalid-operand ** on array<int>|int and 2
+propertyconditions.php:23:13 redundant-condition $this->options is always true
+propertyconditions.php:26:33 impossible-condition $this->callback === null is always false
+propertyconditions.php:33:40 impossible-condition $this->untyped === 1 is always false
+propertyconditions.php:36:13 redundant-condition $this->tries > 0 is always true
+propertyconditions.php:39:13 redundant-condition $this->options instanceof \stdClass is always true
+propertyconditions.php:42:13 redundant-condition null !== $this->options is always true
+propertyconditions.php:50:13 impossible-condition $this->callback is always false
+propertyconditions.php:54:13 redundant-condition $this->callback is always true
+propertyconditions.php:64:13 redundant-condition self::$shared is always true
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used

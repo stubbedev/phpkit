@@ -47,7 +47,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, typ
 		}
 		return t, types.MaybeTruthy
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		return t, types.MaybeTruthy
+		return t, truthOf(t)
 	default:
 		return t, undecided
 	}
@@ -168,17 +168,13 @@ func (a *Analyzer) exact(t types.Type) types.Type {
 
 func late(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() != types.Exact }
 
-func stored(e ast.Expr) bool {
-	switch assigned(e).Kind() {
-	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		return true
-	}
-	return false
+func isPropertyFetch(e ast.Expr) bool {
+	return e.Kind() == ast.KindPropertyFetch || e.Kind() == ast.KindStaticPropertyFetch
 }
 
 func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
 	operand, ok := a.evaluatedType(i.Operand(), mark)
-	if !ok || !a.known(operand) || stored(i.Operand()) {
+	if !ok || !a.known(operand) {
 		return types.MaybeTruthy
 	}
 	if ref, ok := codex.ClassOf(i.Class(), a.src); ok {
@@ -238,7 +234,7 @@ func (a *Analyzer) binaryTruth(b ast.Binary, mark int) types.Truth {
 func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || stored(b.Left()) || stored(b.Right()) || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
+	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
 	lr, ok := intBounds(l)
@@ -311,8 +307,10 @@ func negate(t types.Truth) types.Truth {
 func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || l == r && !literal(l) || shares(l, r) || shares(r, l) ||
-		stored(b.Left()) || stored(b.Right()) || a.dynamic(b.Left()) || a.dynamic(b.Right()) || !a.known(l) || !a.known(r) {
+	if !lok || !rok || l == r && !literal(l) || shares(l, r) || shares(r, l) || a.dynamic(b.Left()) || a.dynamic(b.Right()) || !a.known(l) || !a.known(r) {
+		return types.MaybeTruthy
+	}
+	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
 		return types.MaybeTruthy
 	}
 	if literal(l) && types.Equal(l, r) {
@@ -324,10 +322,42 @@ func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 	return types.MaybeTruthy
 }
 
+func (a *Analyzer) maybeUnset(e ast.Expr, mark int) bool {
+	ev, ok := a.evaluation(e, mark)
+	return ok && ev.undeclared
+}
+
+func (a *Analyzer) undeclaredProperty(e ast.Expr, mark int) bool {
+	switch e.Kind() {
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](e)
+		name, ok := memberName(p.Name(), a.src.Text)
+		object, evaluated := a.evaluatedType(p.Object(), mark)
+		return ok && evaluated && a.anyOf(object, func(atom types.Type) bool {
+			return atom.Kind() == types.KindNamed && a.withoutNativeType(atom.Class(), name)
+		})
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](e)
+		ref, ok := codex.ClassOf(p.Class(), a.src)
+		v, named := ast.As[ast.Variable](p.Name())
+		return ok && named && a.withoutNativeType(ref.Name, ast.VariableName(a.src.Text, v))
+	}
+	return false
+}
+
+func (a *Analyzer) withoutNativeType(class, property string) bool {
+	k, ok := a.classNamed(class)
+	if !ok {
+		return false
+	}
+	look, ok := k.Property(property)
+	return ok && look.Member().Native().IsNil()
+}
+
 func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || stored(b.Left()) || stored(b.Right()) || !a.known(l) || !a.known(r) {
+	if !lok || !rok || !a.known(l) || !a.known(r) {
 		return types.MaybeTruthy
 	}
 	if a.allOf(l, isNaN) || a.allOf(r, isNaN) {
@@ -450,7 +480,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		}
 		seen = true
 		arg := argTypes[target.index]
-		if !a.known(arg) || !a.narrowable(assigned(target.arg)) || stored(assigned(target.arg)) {
+		if !a.known(arg) || !a.narrowable(assigned(target.arg)) || isPropertyFetch(assigned(target.arg)) {
 			truth = types.MaybeTruthy
 			continue
 		}

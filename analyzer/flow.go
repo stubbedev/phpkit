@@ -12,9 +12,10 @@ import (
 )
 
 type evaluation struct {
-	id    ast.NodeID
-	typ   types.Type
-	truth types.Truth
+	id         ast.NodeID
+	typ        types.Type
+	truth      types.Truth
+	undeclared bool
 }
 
 type flow struct {
@@ -66,7 +67,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
-	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), t, truth})
+	undeclared := a.undeclaredProperty(e, mark)
+	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), t, truth, undeclared})
 	return t
 }
 

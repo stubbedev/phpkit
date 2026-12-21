@@ -140,10 +140,10 @@ recall ignore.unmatched 0.000
 recall return.missing 0.941
 recall deadCode.unreachable 0.846
 recall if.alwaysTrue 0.000
-recall if.alwaysFalse 0.714
+recall if.alwaysFalse 0.857
 recall elseif.alwaysTrue 0.000
 recall elseif.alwaysFalse 0.000
-recall ternary.alwaysTrue 0.000
+recall ternary.alwaysTrue 0.666
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
 recall booleanAnd.alwaysFalse 0.600
@@ -170,7 +170,7 @@ recall equal.alwaysFalse 0.000
 recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
-recall instanceof.alwaysFalse 0.888
+recall instanceof.alwaysFalse 0.944
 recall function.alreadyNarrowedType 0.750
 recall function.impossibleType 0.727
 recall method.alreadyNarrowedType 0.000
@@ -285,4 +285,4 @@ recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
 recall parameter.implicitlyNullable 0.000
-recall all 0.938
+recall all 0.942
