@@ -137,6 +137,11 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 			return dst.Never(), true
 		}
 		return dst.flaggedString(y.StringFlags() | CallableString), true
+	case xk == KindCallable && yk == KindStringLit:
+		if x.Form() == Closure || isNumericString(y) {
+			return dst.Never(), true
+		}
+		return dst.Import(y), true
 	case xk == KindCallable && yk == KindNamed && strings.EqualFold(y.Class(), token.TextClosure):
 		return dst.Import(y), true
 	case xk == KindNamed && yk == KindNamed:

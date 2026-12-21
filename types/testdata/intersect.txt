@@ -51,6 +51,10 @@ class-string<mixed> class-string<Child> class-string<Child>
 callable string callable-string
 callable numeric-string never
 numeric-string callable-string never
+callable 'strlen' 'strlen'
+'strlen' callable 'strlen'
+callable '12' never
+Closure 'strlen' never
 "iterable<int, string>" "array<int|string, string|int>" "array<int, string>"
 array "iterable<mixed, string>" "array<string>"
 Box<int|string> Box<int|bool> Box<int>
