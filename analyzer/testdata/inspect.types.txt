@@ -5208,6 +5208,51 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:15 'iv' => 'iv'
+8:21 'value' => 'value'
+8:14 ['iv', 'value'] => array{'iv', 'value'}
+9:20 $payload => array<string, mixed>
+9:29 $item => 'iv'|'value'
+9:20 $payload[$item] => mixed
+9:14 isset($payload[$item]) => bool
+9:13 !isset($payload[$item]) => bool
+9:51 $payload => array<string, mixed>
+9:60 $item => 'iv'|'value'
+9:51 $payload[$item] => nonnull
+9:41 is_string($payload[$item]) => bool
+9:41 enforced is_string($payload[$item])
+9:40 !is_string($payload[$item]) => bool
+9:13 !isset($payload[$item]) || !is_string($payload[$item]) => bool
+10:20 '' => ''
+10:13 scope $payload: array<string, mixed>, $item: 'iv'|'value'
+9:69 scope $payload: array<string, mixed>, $item: 'iv'|'value'
+9:9 scope $payload: array<string, mixed>, $item: 'iv'|'value'
+8:40 scope $payload: array<string, mixed>, $item: 'iv'|'value'
+8:5 scope $payload: array<string, mixed>
+13:11 $payload => array<string, mixed>
+13:20 'iv' => 'iv'
+13:11 $payload['iv'] => string
+13:5 $iv = $payload['iv'] => string
+13:5 scope $payload: array<string, mixed>, $item: 'value'
+13:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+14:14 $payload => array<string, mixed>
+14:23 'value' => 'value'
+14:14 $payload['value'] => string
+14:5 $value = $payload['value'] => string
+14:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string
+14:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+15:12 $payload => array<string, mixed>
+15:21 'mac' => 'mac'
+15:12 $payload['mac'] => mixed
+15:5 $mac = $payload['mac'] => mixed
+15:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string, $value: string
+15:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+16:12 $iv => string
+16:18 $value => string
+16:12 $iv . $value => string
+16:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
+16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:37 enforced int $value
 9:16 new static => static(Inspect\NamedStatic\Number)
 9:9 scope $value: int
