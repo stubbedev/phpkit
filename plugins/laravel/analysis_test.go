@@ -25,6 +25,8 @@ const (
 	parallelAnalyzers = 4
 	errParallelReport = "analyzer %d reported:\n%s\nwant:\n%s"
 	errFacadeRoot     = "listed facade %s has no root"
+	errFacadeClass    = "listed facade %s is not in the codebase"
+	inheritedFacade   = `App\Facades\FrozenClock`
 )
 
 func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
@@ -55,10 +57,14 @@ func TestCallees(t *testing.T) {
 }
 
 func TestFacades(t *testing.T) {
-	_, _, app := discover(t)
+	cb, _, app := discover(t)
 	var b strings.Builder
-	for _, facade := range app.Facades() {
-		root, ok := app.FacadeRoot(facade)
+	for _, facade := range append(app.Facades(), inheritedFacade) {
+		k, ok := cb.Class(facade)
+		if !ok {
+			t.Fatalf(errFacadeClass, facade)
+		}
+		root, ok := app.FacadeRoot(k)
 		if !ok {
 			t.Fatalf(errFacadeRoot, facade)
 		}

@@ -92,6 +92,7 @@ facades.php:10 $now = Clock::now() => int
 facades.php:11 $sent = Mail::send('a') => bool
 facades.php:12 $host = Mail::host() => string
 facades.php:14 $unknown = Unbound::anything() => 
+facades.php:15 $frozen = \App\Facades\FrozenClock::now() => int
 factories.php:11 $one = User::factory()->create() => App\Models\User
 factories.php:12 $admin = User::factory()->admin()->create() => App\Models\User
 factories.php:13 $many = User::factory()->count(3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>

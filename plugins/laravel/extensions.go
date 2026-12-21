@@ -132,7 +132,7 @@ func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
 	if k.Extends(classModel) {
 		return r.modelMethod(k, name)
 	}
-	if root, ok := r.app.facades[k.Name()]; ok && k.Extends(discovery.ClassFacade) {
+	if root, ok := r.app.FacadeRoot(k); ok && k.Extends(discovery.ClassFacade) {
 		return r.facadeMethod(root, name)
 	}
 	if concrete, ok := r.concrete[k.Name()]; ok {

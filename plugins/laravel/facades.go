@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/symbols"
@@ -43,9 +44,16 @@ func (app *App) Facades() []string {
 	return slices.Sorted(maps.Keys(app.facades))
 }
 
-func (app *App) FacadeRoot(facade string) (string, bool) {
-	root, ok := app.facades[facade]
-	return root, ok
+func (app *App) FacadeRoot(facade codex.Class) (string, bool) {
+	if root, ok := app.facades[facade.Name()]; ok {
+		return root, true
+	}
+	for ancestor := range facade.Ancestors() {
+		if root, ok := app.facades[ancestor.Name()]; ok {
+			return root, true
+		}
+	}
+	return token.TextNone, false
 }
 
 func mentionsFacades(src []byte) bool {

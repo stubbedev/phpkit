@@ -12,4 +12,5 @@ function facades(): void
     $host = Mail::host();
     Mail::queue('a');
     $unknown = Unbound::anything();
+    $frozen = \App\Facades\FrozenClock::now();
 }
