@@ -430,8 +430,11 @@ func (c *Checker) inClassString(y, x Type) bool {
 		if !filterIn(y.Filter(), x.Filter()) {
 			return false
 		}
-		of := y.Of()
-		return of.IsNil() || isMixed(of) || !x.Of().IsNil() && c.contains(of, x.Of())
+		of, given := y.Of(), x.Of()
+		if given.IsNil() {
+			given = c.known.object
+		}
+		return of.IsNil() || isMixed(of) || c.contains(of, given)
 	}
 	return false
 }
