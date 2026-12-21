@@ -298,3 +298,43 @@ function chainedInside(Delegating $ctx): void
     $ctx->chainedInside(new Handler())->setHandler(null);
     $ctx->handler;
 }
+
+final class Shrinker
+{
+    public function count(?Handler &$items): int
+    {
+        $items = null;
+
+        return 0;
+    }
+}
+
+final class Rebound
+{
+    public ?Handler $items = null;
+
+    public function rebound(?Handler $items, Sorter $sorter, Shrinker $shrinker): static
+    {
+        $this->items = $items;
+        $sorter = $shrinker;
+        $sorter->count($this->items);
+
+        return $this;
+    }
+
+    public function kept(?Handler $items, Sorter $sorter): static
+    {
+        $this->items = $items;
+        $sorter->count($this->items);
+
+        return $this;
+    }
+}
+
+function rebound(Rebound $rebound, Sorter $sorter, Shrinker $shrinker): void
+{
+    $rebound->rebound(new Handler(), $sorter, $shrinker);
+    $rebound->items;
+    $rebound->kept(new Handler(), $sorter);
+    $rebound->items;
+}

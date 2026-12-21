@@ -8150,70 +8150,58 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 196:5 $lent->items => SettersMissed\Handler|null
 196:5 enforced $lent->items
 196:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-196:5 paths $lent->items: SettersMissed\Handler
 197:5 $lent => SettersMissed\Lent
 197:25 new Handler() => SettersMissed\Handler
 197:40 $sorter => SettersMissed\Sorter
 197:5 $lent->throughOther(new Handler(), $sorter) => SettersMissed\Lent
 197:5 enforced $lent->throughOther(new Handler(), $sorter)
 197:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-197:5 paths $lent->items: SettersMissed\Handler
 198:5 $lent => SettersMissed\Lent
 198:5 $lent->items => SettersMissed\Handler|null
 198:5 enforced $lent->items
 198:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-198:5 paths $lent->items: SettersMissed\Handler
 199:5 $lent => SettersMissed\Lent
 199:28 new Handler() => SettersMissed\Handler
 199:5 $lent->throughProperty(new Handler()) => SettersMissed\Lent
 199:5 enforced $lent->throughProperty(new Handler())
 199:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-199:5 paths $lent->items: SettersMissed\Handler
 200:5 $lent => SettersMissed\Lent
 200:5 $lent->items => SettersMissed\Handler|null
 200:5 enforced $lent->items
 200:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-200:5 paths $lent->items: SettersMissed\Handler
 201:5 $lent => SettersMissed\Lent
 201:26 new Handler() => SettersMissed\Handler
 201:5 $lent->throughStatic(new Handler()) => SettersMissed\Lent
 201:5 enforced $lent->throughStatic(new Handler())
 201:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-201:5 paths $lent->items: SettersMissed\Handler
 202:5 $lent => SettersMissed\Lent
 202:5 $lent->items => SettersMissed\Handler|null
 202:5 enforced $lent->items
 202:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-202:5 paths $lent->items: SettersMissed\Handler
 203:5 $lent => SettersMissed\Lent
 203:31 new Handler() => SettersMissed\Handler
 203:5 $lent->throughConstructor(new Handler()) => SettersMissed\Lent
 203:5 enforced $lent->throughConstructor(new Handler())
 203:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-203:5 paths $lent->items: SettersMissed\Handler
 204:5 $lent => SettersMissed\Lent
 204:5 $lent->items => SettersMissed\Handler|null
 204:5 enforced $lent->items
 204:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-204:5 paths $lent->items: SettersMissed\Handler
 205:5 $lent => SettersMissed\Lent
 205:25 new Handler() => SettersMissed\Handler
 205:5 $lent->throughLocal(new Handler()) => SettersMissed\Lent
 205:5 enforced $lent->throughLocal(new Handler())
 205:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-205:5 paths $lent->items: SettersMissed\Handler
 206:5 $lent => SettersMissed\Lent
 206:5 $lent->items => SettersMissed\Handler|null
 206:5 enforced $lent->items
 206:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-206:5 paths $lent->items: SettersMissed\Handler
 207:5 $lent => SettersMissed\Lent
 207:20 new Handler() => SettersMissed\Handler
 207:35 $sorter => SettersMissed\Sorter
 207:5 $lent->byValue(new Handler(), $sorter) => SettersMissed\Lent
 207:5 enforced $lent->byValue(new Handler(), $sorter)
 207:5 scope $lent: SettersMissed\Lent, $sorter: SettersMissed\Sorter
-207:5 paths $lent->items: SettersMissed\Handler
 208:5 $lent => SettersMissed\Lent
 208:5 $lent->items => SettersMissed\Handler|null
 208:5 enforced $lent->items
@@ -8330,6 +8318,76 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 299:5 enforced $ctx->handler
 299:5 scope $ctx: SettersMissed\Delegating
 299:5 paths $ctx->handler: null
+304:27 enforced ?Handler &$items
+306:18 null => null
+306:9 $items = null => null
+306:9 scope $this: $this(SettersMissed\Shrinker), $items: SettersMissed\Handler|null
+308:16 0 => 0
+308:9 scope $this: $this(SettersMissed\Shrinker), $items: null
+316:29 enforced ?Handler $items
+316:46 enforced Sorter $sorter
+316:62 enforced Shrinker $shrinker
+318:9 $this => $this(SettersMissed\Rebound)
+318:9 $this->items => SettersMissed\Handler|null
+318:24 $items => SettersMissed\Handler|null
+318:9 $this->items = $items => SettersMissed\Handler|null
+318:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+319:19 $shrinker => SettersMissed\Shrinker
+319:9 $sorter = $shrinker => SettersMissed\Shrinker
+319:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+319:9 paths $this->items: SettersMissed\Handler|null
+320:9 $sorter => SettersMissed\Shrinker
+320:24 $this => $this(SettersMissed\Rebound)
+320:24 $this->items => SettersMissed\Handler|null
+320:9 $sorter->count($this->items) => int
+320:9 enforced $sorter->count($this->items)
+320:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Shrinker, $shrinker: SettersMissed\Shrinker
+320:9 paths $this->items: SettersMissed\Handler|null
+322:16 $this => $this(SettersMissed\Rebound)
+322:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Shrinker, $shrinker: SettersMissed\Shrinker
+322:9 paths $this->items: SettersMissed\Handler|null
+325:26 enforced ?Handler $items
+325:43 enforced Sorter $sorter
+327:9 $this => $this(SettersMissed\Rebound)
+327:9 $this->items => SettersMissed\Handler|null
+327:24 $items => SettersMissed\Handler|null
+327:9 $this->items = $items => SettersMissed\Handler|null
+327:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+328:9 $sorter => SettersMissed\Sorter
+328:24 $this => $this(SettersMissed\Rebound)
+328:24 $this->items => SettersMissed\Handler|null
+328:9 $sorter->count($this->items) => int
+328:9 enforced $sorter->count($this->items)
+328:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+328:9 paths $this->items: SettersMissed\Handler|null
+330:16 $this => $this(SettersMissed\Rebound)
+330:9 scope $this: $this(SettersMissed\Rebound), $items: SettersMissed\Handler|null, $sorter: SettersMissed\Sorter
+330:9 paths $this->items: SettersMissed\Handler|null
+334:18 enforced Rebound $rebound
+334:36 enforced Sorter $sorter
+334:52 enforced Shrinker $shrinker
+336:5 $rebound => SettersMissed\Rebound
+336:23 new Handler() => SettersMissed\Handler
+336:38 $sorter => SettersMissed\Sorter
+336:47 $shrinker => SettersMissed\Shrinker
+336:5 $rebound->rebound(new Handler(), $sorter, $shrinker) => SettersMissed\Rebound
+336:5 enforced $rebound->rebound(new Handler(), $sorter, $shrinker)
+336:5 scope $rebound: SettersMissed\Rebound, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+337:5 $rebound => SettersMissed\Rebound
+337:5 $rebound->items => SettersMissed\Handler|null
+337:5 enforced $rebound->items
+337:5 scope $rebound: SettersMissed\Rebound, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+338:5 $rebound => SettersMissed\Rebound
+338:20 new Handler() => SettersMissed\Handler
+338:35 $sorter => SettersMissed\Sorter
+338:5 $rebound->kept(new Handler(), $sorter) => SettersMissed\Rebound
+338:5 enforced $rebound->kept(new Handler(), $sorter)
+338:5 scope $rebound: SettersMissed\Rebound, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+339:5 $rebound => SettersMissed\Rebound
+339:5 $rebound->items => SettersMissed\Handler|null
+339:5 enforced $rebound->items
+339:5 scope $rebound: SettersMissed\Rebound, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
+339:5 paths $rebound->items: SettersMissed\Handler
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>

@@ -57,6 +57,7 @@ const (
 	ReturnsThis
 	HandsThisOut
 	CallsNamedClass
+	LendsToCalls
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

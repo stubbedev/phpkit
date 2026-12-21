@@ -37,7 +37,7 @@ type propertyWrites struct {
 }
 
 func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
-	for _, w := range a.setterWrites(d.class, d.look, setterUntold(d.class), nil) {
+	for _, w := range a.setterWrites(d.class, d.look, a.setterUntold(d.class), nil) {
 		if t, ok := a.setterStored(d, w, args); ok {
 			s.setterWrote(object+pathSeparator+w.property, t)
 		}
@@ -94,21 +94,33 @@ func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
 	return true
 }
 
-func setterUntold(k codex.Class) codex.BodyFlags {
+func (a *Analyzer) setterUntold(k codex.Class) codex.BodyFlags {
+	if untold, ok := a.setterUntolds[k.Name()]; ok {
+		return untold
+	}
+	untold := codex.WritesUnnamed
+	if handsThisOut(k) {
+		untold |= codex.RunsOutside
+	}
+	a.setterUntolds[k.Name()] = untold
+	return untold
+}
+
+func handsThisOut(k codex.Class) bool {
 	handsOut := func(m codex.Member) bool { return m.Kind() == symbols.Method && m.Body()&codex.HandsThisOut != 0 }
 	for look := range k.Members() {
 		if handsOut(look.Member()) {
-			return codex.WritesUnnamed | codex.RunsOutside
+			return true
 		}
 	}
 	for ancestor := range k.Ancestors() {
 		for m := range ancestor.Members() {
 			if handsOut(m) {
-				return codex.WritesUnnamed | codex.RunsOutside
+				return true
 			}
 		}
 	}
-	return codex.WritesUnnamed
+	return false
 }
 
 func (a *Analyzer) laterWritten(k codex.Class, m codex.Member, property string, untold codex.BodyFlags, writer codex.Member) bool {
@@ -153,7 +165,7 @@ func (a *Analyzer) settersKept(held []setterPath, object string, called declared
 
 func (a *Analyzer) keepsSetter(called declared, rest string) bool {
 	property, ok := propertyOf(rest)
-	writes := propertyWrites{a: a, class: called.class, property: property, untold: setterUntold(called.class)}
+	writes := propertyWrites{a: a, class: called.class, property: property, untold: a.setterUntold(called.class)}
 	if rest != pathSeparator+property {
 		writes.untold |= codex.RunsOutside
 	}

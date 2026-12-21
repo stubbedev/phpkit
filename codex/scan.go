@@ -342,14 +342,14 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		return append(to, t)
 	}
 	write := func(target ast.Expr) {
-		name, written := s.ownState(target)
+		name, written := OwnState(target, s.src)
 		flags |= written
 		if written == WritesThis {
 			s.written = add(s.written, name)
 		}
 	}
 	lambdaWrite := func(target ast.Expr) {
-		name, written := s.ownState(target)
+		name, written := OwnState(target, s.src)
 		flags |= written & WritesUnnamed
 		if written == WritesThis {
 			s.lambdaWrites = add(s.lambdaWrites, name)
@@ -359,7 +359,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		if e.Kind() != ast.KindPropertyFetch && e.Kind() != ast.KindArrayDimFetch {
 			return
 		}
-		name, written := s.ownState(e)
+		name, written := OwnState(e, s.src)
 		flags |= written & WritesUnnamed
 		if written == WritesThis {
 			s.lent = add(s.lent, name)
@@ -394,6 +394,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			}
 			flags |= s.loopsInto(n)
 			lentBy(n, lend)
+			flags |= lentToCall(n, s.src)
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
 				WalkOwnCode(n, func(c ast.Node) bool {
@@ -406,6 +407,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 					}
 					flags |= s.loopsInto(c)
 					lentBy(c, lend)
+					flags |= lentToCall(c, s.src)
 					writeTargets(c, lambdaWrite)
 					if name, called, ok := s.memberCall(c); ok {
 						if called == 0 {
@@ -594,13 +596,31 @@ func runsUnnamed(n ast.Node) bool {
 	return false
 }
 
+func lentToCall(n ast.Node, src string) BodyFlags {
+	var args ast.ArgList
+	switch n.Kind() {
+	case ast.KindMethodCall, ast.KindStaticCall:
+		args = calledWith(ast.Narrow[ast.Expr](n))
+	case ast.KindNew:
+		args = ConstructorArgs(ast.Narrow[ast.New](n))
+	default:
+		return 0
+	}
+	for _, arg := range args.Args().All() {
+		if _, written := OwnState(arg.Value(), src); written != 0 {
+			return LendsToCalls
+		}
+	}
+	return 0
+}
+
 func (s *scanner) loopsInto(n ast.Node) BodyFlags {
 	loop, ok := ast.As[ast.Foreach](n)
 	if !ok {
 		return 0
 	}
-	_, key := s.ownState(loop.Key())
-	_, value := s.ownState(loop.Value())
+	_, key := OwnState(loop.Key(), s.src)
+	_, value := OwnState(loop.Value(), s.src)
 	if key|value != 0 {
 		return WritesUnnamed
 	}
@@ -628,7 +648,7 @@ func lentBy(n ast.Node, lend func(ast.Expr)) {
 	}
 }
 
-func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
+func OwnState(target ast.Expr, src string) (string, BodyFlags) {
 	for {
 		switch target.Kind() {
 		case ast.KindPropertyFetch:
@@ -638,11 +658,11 @@ func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
 				target = fetch.Object()
 				continue
 			}
-			if ast.VariableName(s.src, v) != token.TextThis {
+			if ast.VariableName(src, v) != token.TextThis {
 				return noProperty, 0
 			}
 			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {
-				return name.Span().Text(s.src), WritesThis
+				return name.Span().Text(src), WritesThis
 			}
 			return noProperty, WritesThis | writesUnnamed
 		case ast.KindArrayDimFetch:

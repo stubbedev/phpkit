@@ -144,7 +144,7 @@ func handsVariable(st ast.Stmt) bool {
 func (s *scanner) handedBy(st ast.Stmt) bool {
 	x := evaluated(st)
 	if as, ok := ast.As[ast.Assign](x); ok {
-		name, written := s.ownState(as.Target())
+		name, written := OwnState(as.Target(), s.src)
 		param, isParam := s.paramOf(as.Value())
 		if written != WritesThis || as.Target().Kind() != ast.KindPropertyFetch || as.Op() != token.Equals || as.ByRef() || !isParam {
 			return false
@@ -237,7 +237,7 @@ func (s *scanner) onlyOnce(body ast.Block, handed []handedRecord) []handedRecord
 				return true
 			}
 			writeTargets(n, func(x ast.Expr) {
-				if name, written := s.ownState(x); written == WritesThis && name == target {
+				if name, written := OwnState(x, s.src); written == WritesThis && name == target {
 					times++
 				}
 			})
