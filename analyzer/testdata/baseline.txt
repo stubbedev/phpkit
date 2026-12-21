@@ -228,6 +228,7 @@
 1 useless-void-cast "nodiscard.php" "App\\NoDiscard\\mayDrop allows discarding its result, so the (void) cast is not needed"
 1 invalid-no-discard "nodiscard.php" "#[\\NoDiscard] cannot be used on App\\NoDiscard\\nothing, which returns nothing"
 1 undefined-variable "nonlitloops.php" "variable $zz is not defined"
+1 undefined-array-index "nonlitloops.php" "offset '1' does not exist on array{a: int}"
 8 undefined-array-index "nonlitloops.php" "offset 'x' does not exist on array{a: int}"
 2 undefined-array-index "nonlitloops.php" "offset 'x'|'y' does not exist on array{a: int}"
 1 undefined-array-index "nonlitloops.php" "offset 1 does not exist on array{a: int}"

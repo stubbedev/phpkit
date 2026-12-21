@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -54,6 +55,26 @@ func (a *Arena) Concat(l, r Type) Type {
 	return a.String(concatFlags(left, right))
 }
 
+func (a *Arena) ToString(t Type) Type {
+	if !t.IsNil() && onlyKinds(t, stringKinds) {
+		return t
+	}
+	s, ok := stringSetOf(t)
+	if t.IsNil() || !ok {
+		return a.String(0)
+	}
+	return a.stringsOf(s)
+}
+
+func onlyKinds(t Type, ks kindSet) bool {
+	for atom := range t.Atoms() {
+		if !ks.has(atom.Kind()) {
+			return false
+		}
+	}
+	return true
+}
+
 func concatFlags(left, right stringSet) StringFlags {
 	var f StringFlags
 	switch {
@@ -82,6 +103,9 @@ func stringSetOf(t Type) (stringSet, bool) {
 			s.add(v)
 		case KindIntLit:
 			s.add(strconv.FormatInt(atom.IntValue(), decimal))
+		case KindFloatLit:
+			text, _ := consteval.FloatValue(atom.FloatValue()).StringCast()
+			s.add(text)
 		case KindTrue:
 			s.add(castTrue)
 		case KindFalse, KindNull:

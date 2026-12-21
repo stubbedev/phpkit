@@ -1,0 +1,26 @@
+<?php
+
+namespace Inspect\StringCast;
+
+/**
+ * @param int<0, max> $natural
+ * @param 5|7 $picked
+ * @param non-empty-string $filled
+ */
+function casts(int $number, int $natural, int $picked, float $ratio, bool $flag, ?string $maybe, string $filled, int|bool $either, \Stringable $object): void
+{
+    $a = (string) $number;
+    $b = (string) $natural;
+    $c = (string) $picked;
+    $d = (string) $ratio;
+    $e = (string) $flag;
+    $f = (string) $maybe;
+    $g = (string) $filled;
+    $h = (string) $either;
+    $i = (string) $object;
+    $j = (string) 1.5;
+    $k = (string) 1e25;
+    $l = (string) null;
+    $m = strval($number);
+    $n = 'a' . 0.1;
+}

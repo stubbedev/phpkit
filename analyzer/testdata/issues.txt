@@ -303,6 +303,7 @@ nonlitloops.php:14:110 undefined-array-index offset 'x'|'y' does not exist on ar
 nonlitloops.php:16:71 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
 nonlitloops.php:18:95 undefined-array-index offset 'x'|'y' does not exist on array{a: int}
 nonlitloops.php:27:59 undefined-array-index offset 1 does not exist on array{a: int}
+nonlitloops.php:29:57 undefined-array-index offset '1' does not exist on array{a: int}
 nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
 nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
 nonlitloops.php:29:128 undefined-array-index offset null does not exist on array{a: int}

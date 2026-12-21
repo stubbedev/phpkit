@@ -2994,7 +2994,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 578:12 scope $either: int<min, -1>|string, $number: int, $flag: bool|null
 576:5 scope $either: int|string, $number: int, $flag: bool|null
 581:30 $number => int
-581:21 (string) $number => string
+581:21 (string) $number => decimal-int-string
 581:9 ctype_digit((string) $number) => bool
 581:9 enforced ctype_digit((string) $number)
 582:22 $number => int
@@ -3007,7 +3007,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 583:12 scope $either: int|string, $number: int<min, -1>, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
 581:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
 586:30 $flag => bool|null
-586:21 (string) $flag => string
+586:21 (string) $flag => ''|'1'
 586:9 ctype_digit((string) $flag) => bool
 586:9 enforced ctype_digit((string) $flag)
 587:16 $flag => true
@@ -4087,6 +4087,70 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 slicechunk.php:42:34 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:16 enforced int $number
+10:56 enforced float $ratio
+10:70 enforced bool $flag
+10:82 enforced ?string $maybe
+10:114 enforced int|bool $either
+10:132 enforced \Stringable $object
+12:19 $number => int
+12:10 (string) $number => decimal-int-string
+12:5 $a = (string) $number => decimal-int-string
+12:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable
+13:19 $natural => int<0, max>
+13:10 (string) $natural => decimal-int-string
+13:5 $b = (string) $natural => decimal-int-string
+13:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string
+14:19 $picked => 5|7
+14:10 (string) $picked => '5'|'7'
+14:5 $c = (string) $picked => '5'|'7'
+14:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string
+15:19 $ratio => float
+15:10 (string) $ratio => '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string)
+15:5 $d = (string) $ratio => '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string)
+15:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7'
+16:19 $flag => bool
+16:10 (string) $flag => ''|'1'
+16:5 $e = (string) $flag => ''|'1'
+16:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string)
+17:19 $maybe => string|null
+17:10 (string) $maybe => string
+17:5 $f = (string) $maybe => string
+17:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1'
+18:19 $filled => non-empty-string
+18:10 (string) $filled => non-empty-string
+18:5 $g = (string) $filled => non-empty-string
+18:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string
+19:19 $either => bool|int
+19:10 (string) $either => ''|decimal-int-string
+19:5 $h = (string) $either => ''|decimal-int-string
+19:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string
+20:19 $object => Stringable
+20:10 (string) $object => string
+20:5 $i = (string) $object => string
+20:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string
+21:19 1.5 => 1.5
+21:10 (string) 1.5 => '1.5'
+21:5 $j = (string) 1.5 => '1.5'
+21:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string
+22:19 1e25 => 1.0E+25
+22:10 (string) 1e25 => '1.0E+25'
+22:5 $k = (string) 1e25 => '1.0E+25'
+22:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string, $j: '1.5'
+23:19 null => null
+23:10 (string) null => ''
+23:5 $l = (string) null => ''
+23:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string, $j: '1.5', $k: '1.0E+25'
+24:17 $number => int
+24:10 strval($number) => decimal-int-string
+24:5 $m = strval($number) => decimal-int-string
+24:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string, $j: '1.5', $k: '1.0E+25', $l: ''
+25:10 'a' => 'a'
+25:16 0.1 => 0.1
+25:10 'a' . 0.1 => 'a0.1'
+25:5 $n = 'a' . 0.1 => 'a0.1'
+25:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string, $j: '1.5', $k: '1.0E+25', $l: '', $m: decimal-int-string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>
