@@ -94,6 +94,7 @@ const (
 	relationMorphMany      = "morphMany"
 	relationMorphToMany    = "morphToMany"
 	relationMorphedByMany  = "morphedByMany"
+	relationRelatedParam   = "related"
 )
 
 var relationNames = [numRelationKinds]string{
@@ -284,8 +285,11 @@ func (r modelReader) relation(method string, x ast.Expr) (Relation, bool) {
 			return Relation{}, false
 		}
 		relation := Relation{Method: strings.Clone(method), Kind: kind}
-		if args := call.Args().Args(); kind != MorphTo && args.Len() > 0 {
-			if related, ok := r.in.Eval(args.At(0).Value()).Text(); ok {
+		if kind == MorphTo {
+			return relation, true
+		}
+		if x, ok := call.Args().Find(0, relationRelatedParam, r.f.Src); ok {
+			if related, ok := r.in.Eval(x).Text(); ok {
 				relation.Related = strings.Clone(related)
 			}
 		}

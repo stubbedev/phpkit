@@ -16,6 +16,7 @@ App\Models\Post field UPDATED_AT ""
 App\Models\Post unread DELETED_AT
 App\Models\Post relation author belongsTo App\Models\User
 App\Models\Post relation comments hasMany App\Models\Comment
+App\Models\Post relation editor belongsTo App\Models\User
 App\Models\Post relation commentable morphTo ""
 App\Models\Plain none
 App\Models\Unread unread table

@@ -16,6 +16,15 @@ import (
 )
 
 const (
+	schemaParamTable    = "table"
+	schemaParamCallback = "callback"
+	schemaParamFrom     = "from"
+	schemaParamTo       = "to"
+	schemaParamType     = "type"
+	schemaParamName     = "name"
+)
+
+const (
 	migrationsDir    = "migrations"
 	downMethod       = "down"
 	schemaFacade     = `Illuminate\Support\Facades\Schema`
@@ -326,34 +335,34 @@ func (r *migrationReader) statement(x ast.Expr) {
 	case tableMethod:
 		r.alterTable(call, false)
 	case dropMethod, dropIfExists:
-		if t, ok := r.literalArg(call, 0); ok {
+		if t, ok := r.literalArg(call, 0, schemaParamTable); ok {
 			r.emit(op{kind: opDropTable, table: t})
 		}
 	case renameMethod:
-		from, fromOK := r.literalArg(call, 0)
-		to, toOK := r.literalArg(call, 1)
+		from, fromOK := r.literalArg(call, 0, schemaParamFrom)
+		to, toOK := r.literalArg(call, 1, schemaParamTo)
 		if fromOK && toOK {
 			r.emit(op{kind: opRenameTable, table: from, to: to})
 		}
 	}
 }
 
-func (r *migrationReader) schemaCall(x ast.Expr) (ast.Nodes[ast.Arg], string, bool) {
+func (r *migrationReader) schemaCall(x ast.Expr) (ast.ArgList, string, bool) {
 	if call, ok := ast.As[ast.StaticCall](x); ok && r.isSchema(call.Class()) {
-		return call.Args().Args(), r.f.Identifier(call.Name()), true
+		return call.Args(), r.f.Identifier(call.Name()), true
 	}
 	call, ok := ast.As[ast.MethodCall](x)
 	if !ok {
-		return ast.Nodes[ast.Arg]{}, token.TextNone, false
+		return ast.ArgList{}, token.TextNone, false
 	}
 	conn, ok := ast.As[ast.StaticCall](call.Object())
 	if !ok || !r.isSchema(conn.Class()) {
-		return ast.Nodes[ast.Arg]{}, token.TextNone, false
+		return ast.ArgList{}, token.TextNone, false
 	}
 	if n := r.f.Identifier(conn.Name()); n != connectionMethod && n != setConnection {
-		return ast.Nodes[ast.Arg]{}, token.TextNone, false
+		return ast.ArgList{}, token.TextNone, false
 	}
-	return call.Args().Args(), r.f.Identifier(call.Name()), true
+	return call.Args(), r.f.Identifier(call.Name()), true
 }
 
 func (r *migrationReader) isSchema(class ast.Expr) bool {
@@ -361,11 +370,12 @@ func (r *migrationReader) isSchema(class ast.Expr) bool {
 	return strings.EqualFold(name, schemaFacade) || strings.EqualFold(name, schemaAlias)
 }
 
-func (r *migrationReader) literalArg(args ast.Nodes[ast.Arg], i int) (string, bool) {
-	if args.Len() <= i {
+func (r *migrationReader) literalArg(args ast.ArgList, position int, name string) (string, bool) {
+	x, ok := args.Find(position, name, r.f.Src)
+	if !ok {
 		return token.TextNone, false
 	}
-	return r.literal(args.At(i).Value())
+	return r.literal(x)
 }
 
 func (r *migrationReader) literal(x ast.Expr) (string, bool) {
@@ -394,11 +404,12 @@ func (r *migrationReader) name(x ast.Expr) (string, nameKind) {
 	return token.TextNone, nameAbsent
 }
 
-func (r *migrationReader) alterTable(args ast.Nodes[ast.Arg], creating bool) {
-	if args.Len() == 0 {
+func (r *migrationReader) alterTable(args ast.ArgList, creating bool) {
+	tableArg, ok := args.Find(0, schemaParamTable, r.f.Src)
+	if !ok {
 		return
 	}
-	table, kind := r.name(args.At(0).Value())
+	table, kind := r.name(tableArg)
 	switch kind {
 	case nameConstant:
 		r.emit(op{kind: opUnknownSchema})
@@ -409,10 +420,11 @@ func (r *migrationReader) alterTable(args ast.Nodes[ast.Arg], creating bool) {
 	if creating {
 		r.emit(op{kind: opCreate, table: table})
 	}
-	if args.Len() < 2 {
+	callback, ok := args.Find(1, schemaParamCallback, r.f.Src)
+	if !ok {
 		return
 	}
-	param, stmts, ok := r.blueprintClosure(args.At(1).Value())
+	param, stmts, ok := r.blueprintClosure(callback)
 	if !ok {
 		return
 	}
@@ -556,14 +568,14 @@ func (r *migrationReader) column(table, current string, c columnCall) string {
 	}
 	method := strings.ToLower(c.method)
 	if method == blueprintAddColumn {
-		method, name = r.addedColumn(c.first.Args().Args())
+		method, name = r.addedColumn(c.first.Args())
 	}
 	return r.alter(table, current, method, name, c)
 }
 
-func (r *migrationReader) addedColumn(args ast.Nodes[ast.Arg]) (string, string) {
-	method, _ := r.literalArg(args, 0)
-	name, _ := r.literalArg(args, 1)
+func (r *migrationReader) addedColumn(args ast.ArgList) (string, string) {
+	method, _ := r.literalArg(args, 0, schemaParamType)
+	name, _ := r.literalArg(args, 1, schemaParamName)
 	method = strings.ToLower(method)
 	if method == blueprintAddColumn {
 		method = token.TextNone
@@ -706,7 +718,7 @@ func (r *migrationReader) alter(table, current, method, name string, c columnCal
 		}
 		set(Column{Type: t, Nullable: c.nullable, Options: r.options(c.second)})
 	case method == blueprintRename:
-		if to, ok := r.literalArg(c.outer.Args().Args(), 0); ok {
+		if to, ok := r.literalArg(c.outer.Args(), 0, schemaParamTo); ok {
 			r.emit(op{kind: opRenameTable, table: current, to: to})
 			return to
 		}

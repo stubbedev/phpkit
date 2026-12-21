@@ -49,6 +49,11 @@ class Post extends Model
         return $this->hasMany(Comment::class)->latest();
     }
 
+    public function editor()
+    {
+        return $this->belongsTo(foreignKey: 'editor_id', related: User::class);
+    }
+
     public function commentable()
     {
         return $this->morphTo('commentable');

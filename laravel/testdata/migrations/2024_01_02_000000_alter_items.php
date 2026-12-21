@@ -62,6 +62,18 @@ return new class extends Migration {
         Schema::create('untyped_closure', function (NotABlueprint $table) {
             $table->id();
         });
+        Schema::create(callback: function (Blueprint $table) {
+            $table->id();
+            $table->addColumn(name: 'named_added', type: 'integer');
+        }, table: 'named_items');
+        Schema::create('named_moved', function (Blueprint $table) {
+            $table->id();
+            $table->rename(to: 'named_renamed');
+        });
+        Schema::create('named_dropped', fn (Blueprint $table) => $table->id());
+        Schema::drop(table: 'named_dropped');
+        Schema::create('named_from', fn (Blueprint $table) => $table->id());
+        Schema::rename(to: 'named_to', from: 'named_from');
         \DB::statement('create table raw (id int)');
     }
 };

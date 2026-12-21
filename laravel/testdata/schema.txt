@@ -53,6 +53,13 @@ migrations final_tables after_rename present string required
 migrations dropped_table id missing
 migrations moved id missing
 migrations moved_to id present non-negative-int required
+migrations named_items id present non-negative-int required
+migrations named_items named_added present int required
+migrations named_moved id missing
+migrations named_renamed id present non-negative-int required
+migrations named_dropped id missing
+migrations named_from id missing
+migrations named_to id present non-negative-int required
 migrations unknown_model id unknown
 migrations constant_column id unknown
 migrations untyped_closure id missing
