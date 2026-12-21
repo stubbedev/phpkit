@@ -1,0 +1,2 @@
+collections.php:9 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+collections.php:10 $rows = Comment::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>

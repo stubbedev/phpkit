@@ -15,6 +15,8 @@ import (
 
 const (
 	fixture     = "testdata/app"
+	partial     = "testdata/partial"
+	partialFile = "testdata/partial.txt"
 	analysedDir = "app/Http"
 	goldenFile  = "testdata/app.txt"
 	calleesFile = "testdata/callees.txt"
@@ -29,9 +31,9 @@ const (
 	inheritedFacade   = `App\Facades\FrozenClock`
 )
 
-func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
+func discover(tb testing.TB, dir string) (*codex.Codebase, []codextest.File, *laravel.App) {
 	tb.Helper()
-	p := codextest.Composer(tb, fixture)
+	p := codextest.Composer(tb, dir)
 	cb, files := p.Load(tb, token.Latest, []string{analysedDir})
 	app, err := laravel.Discover(p.FS, p.Autoload, p.Sources, token.Latest)
 	if err != nil {
@@ -47,17 +49,22 @@ func configured(cb *codex.Codebase, app *laravel.App) analyzer.Config {
 }
 
 func TestExtensions(t *testing.T) {
-	cb, files, app := discover(t)
+	cb, files, app := discover(t, fixture)
 	golden.Check(t, goldenFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 }
 
+func TestPartialFramework(t *testing.T) {
+	cb, files, app := discover(t, partial)
+	golden.Check(t, partialFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
 func TestCallees(t *testing.T) {
-	cb, files, app := discover(t)
+	cb, files, app := discover(t, fixture)
 	golden.Check(t, calleesFile, codextest.CalleeReport(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 }
 
 func TestFacades(t *testing.T) {
-	cb, _, app := discover(t)
+	cb, _, app := discover(t, fixture)
 	var b strings.Builder
 	for _, facade := range append(app.Facades(), inheritedFacade) {
 		k, ok := cb.Class(facade)
@@ -74,7 +81,7 @@ func TestFacades(t *testing.T) {
 }
 
 func BenchmarkAnalyze(b *testing.B) {
-	cb, files, app := discover(b)
+	cb, files, app := discover(b, fixture)
 	codextest.BenchmarkAnalyze(b, cb, files, analyzer.Configure(analyzer.DefaultLevel), configured(cb, app))
 }
 
@@ -89,7 +96,7 @@ func BenchmarkDiscover(b *testing.B) {
 }
 
 func TestParallelAnalyzers(t *testing.T) {
-	cb, files, app := discover(t)
+	cb, files, app := discover(t, fixture)
 	cfg := configured(cb, app)
 	var wg sync.WaitGroup
 	got := make([]string, parallelAnalyzers)

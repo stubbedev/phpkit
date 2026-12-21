@@ -196,6 +196,10 @@ func eloquentRows(t types.Type) (types.Type, bool) {
 	return t.At(1), true
 }
 
+func eloquentCollectionOf(dst *types.Arena, model types.Type) types.Type {
+	return dst.Named(classEloquentCollect, types.Exact, dst.Int(), model)
+}
+
 func (r *resolver) collectionOf(k codex.Class, model types.Type) types.Type {
 	return r.arena.Map(r.declaredCollection(k), func(atom types.Type) (types.Type, bool) {
 		switch atom.Kind() {
@@ -204,6 +208,9 @@ func (r *resolver) collectionOf(k codex.Class, model types.Type) types.Type {
 		case types.KindNamed:
 			if collection, ok := r.cb.Class(atom.Class()); ok && collection.Extends(classEnumerable) {
 				return r.modelCollection(collection, model), true
+			}
+			if strings.EqualFold(atom.Class(), classEloquentCollect) {
+				return eloquentCollectionOf(r.arena, model), true
 			}
 		}
 		return r.arena.Map(atom, extension.Late(model)), true

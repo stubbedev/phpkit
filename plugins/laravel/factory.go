@@ -94,7 +94,7 @@ func (r *resolver) factoryCreate(c analyzer.Call) (types.Type, bool) {
 	}
 	model = c.Arena.Import(model)
 	if c.Receiver.Len() == factoryArgs {
-		return c.Arena.Named(classEloquentCollect, types.Exact, c.Arena.Int(), model), true
+		return eloquentCollectionOf(c.Arena, model), true
 	}
 	return model, true
 }
