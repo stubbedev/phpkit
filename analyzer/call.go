@@ -2868,6 +2868,9 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		}
 		return types.Type{}
 	}
+	if t, ok := predefinedConstant(a.arena, k.Name()); ok {
+		return t
+	}
 	return a.expand(k.Type())
 }
 

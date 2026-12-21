@@ -1541,39 +1541,39 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 42:16 abs(-3) => 3
 42:5 $literal = abs(-3) => 3
 42:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>
-43:21 PHP_INT_MIN => -9223372036854775808
-43:17 abs(PHP_INT_MIN) => 9.223372036854776E+18
-43:5 $smallest = abs(PHP_INT_MIN) => 9.223372036854776E+18
+43:21 PHP_INT_MIN => -9223372036854775808|-2147483648
+43:17 abs(PHP_INT_MIN) => 2147483648|9.223372036854776E+18
+43:5 $smallest = abs(PHP_INT_MIN) => 2147483648|9.223372036854776E+18
 43:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3
 44:19 2.5 => 2.5
 44:18 -2.5 => -2.5
 44:14 abs(-2.5) => 2.5
 44:5 $float = abs(-2.5) => 2.5
-44:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18
+44:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18
 45:17 $positive => float<5.0E-324, max>
 45:13 abs($positive) => float<5.0E-324, max>
 45:5 $kept = abs($positive) => float<5.0E-324, max>
-45:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5
+45:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5
 46:20 $spanning => float<-2.5, 1.0>
 46:16 abs($spanning) => float<0.0, 2.5>
 46:5 $spanned = abs($spanning) => float<0.0, 2.5>
-46:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>
+46:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>
 47:20 $negative => float<-3.0, -1.0>
 47:16 abs($negative) => float<1.0, 3.0>
 47:5 $flipped = abs($negative) => float<1.0, 3.0>
-47:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>
+47:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>
 48:20 $ints => int<-5, 3>
 48:16 abs($ints) => int<0, 5>
 48:5 $intSpan = abs($ints) => int<0, 5>
-48:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>
+48:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>
 49:20 $belowTwo => int<min, -2>
 49:16 abs($belowTwo) => int<2, max>
 49:5 $intFlip = abs($belowTwo) => int<2, max>
-49:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>
+49:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>
 50:18 $mixed => float|int
 50:14 abs($mixed) => float|int<0, max>
 50:5 $union = abs($mixed) => float|int<0, max>
-50:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
+50:5 scope $f: float, $i: int, $positive: float<5.0E-324, max>, $spanning: float<-2.5, 1.0>, $negative: float<-3.0, -1.0>, $ints: int<-5, 3>, $belowTwo: int<min, -2>, $mixed: float|int, $plain: float, $int: int<0, max>, $literal: 3, $smallest: 2147483648|9.223372036854776E+18, $float: 2.5, $kept: float<5.0E-324, max>, $spanned: float<0.0, 2.5>, $flipped: float<1.0, 3.0>, $intSpan: int<0, 5>, $intFlip: int<2, max>
 60:19 enforced float $f
 60:82 enforced int $i
 60:90 enforced bool $flag
@@ -3277,6 +3277,30 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 130:9 scope $this: $this(Inspect\Overrides2\NotFinal)
 overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:12 PHP_INT_MAX => 2147483647|9223372036854775807
+7:5 $max = PHP_INT_MAX => 2147483647|9223372036854775807
+7:5 scope 
+8:13 PHP_INT_SIZE => 4|8
+8:5 $size = PHP_INT_SIZE => 4|8
+8:5 scope $max: 2147483647|9223372036854775807
+9:18 DIRECTORY_SEPARATOR => '/'|'\\'
+9:5 $separator = DIRECTORY_SEPARATOR => '/'|'\\'
+9:5 scope $max: 2147483647|9223372036854775807, $size: 4|8
+10:15 PHP_OS_FAMILY => 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows'
+10:5 $family = PHP_OS_FAMILY => 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows'
+10:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\'
+11:16 PHP_VERSION_ID => int<50207, max>
+11:5 $version = PHP_VERSION_ID => int<50207, max>
+11:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows'
+12:11 PHP_OS => non-falsy-string
+12:5 $os = PHP_OS => non-falsy-string
+12:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>
+13:23 STDERR => resource
+13:31 'x' => 'x'
+13:16 fwrite(STDERR, 'x') => int<0, max>|false
+13:5 $written = fwrite(STDERR, 'x') => int<0, max>|false
+13:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:73 enforced int $i
 14:81 enforced float $f
