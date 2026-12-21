@@ -125,7 +125,7 @@ recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.909
 recall return.type 0.871
-recall method.nonObject 0.964
+recall method.nonObject 0.894
 recall staticMethod.nonObject 0.000
 recall property.nonObject 0.500
 recall staticProperty.nonObject 0.000
@@ -137,7 +137,7 @@ recall return.unresolvableType 0.000
 recall property.unresolvableType 0.000
 recall varTag.unresolvableType 0.000
 recall ignore.unmatched 0.000
-recall return.missing 0.937
+recall return.missing 0.941
 recall deadCode.unreachable 0.846
 recall if.alwaysTrue 0.000
 recall if.alwaysFalse 0.714
@@ -171,8 +171,8 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.888
-recall function.alreadyNarrowedType 0.722
-recall function.impossibleType 0.666
+recall function.alreadyNarrowedType 0.750
+recall function.impossibleType 0.727
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
 recall staticMethod.alreadyNarrowedType 0.000
@@ -204,7 +204,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.454
-recall offsetAccess.nonOffsetAccessible 0.777
+recall offsetAccess.nonOffsetAccessible 0.709
 recall binaryOp.invalid 0.666
 recall assignOp.invalid 0.000
 recall echo.nonString 0.000
@@ -218,8 +218,8 @@ recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
 recall missingType.generics 0.980
 recall missingType.iterableValue 0.980
-recall missingType.parameter 0.962
-recall missingType.return 0.500
+recall missingType.parameter 0.980
+recall missingType.return 0.964
 recall missingType.property 0.000
 recall new.static 0.980
 recall generics.variance 0.980
@@ -232,7 +232,7 @@ recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
 recall smaller.alwaysFalse 0.625
-recall smallerOrEqual.alwaysTrue 0.000
+recall smallerOrEqual.alwaysTrue 0.250
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
@@ -271,7 +271,7 @@ recall method.inVoidCast 0.000
 recall staticMethod.inVoidCast 0.000
 recall callable.inVoidCast 0.000
 recall attribute.target 0.000
-recall trait.unused 0.833
+recall trait.unused 0.888
 recall return.unusedType 0.000
 recall nullsafe.neverNull 0.500
 recall generics.lessTypes 0.875

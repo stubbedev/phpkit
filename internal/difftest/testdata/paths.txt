@@ -9,3 +9,11 @@ vendor/symfony/string
 vendor/symfony/finder
 vendor/symfony/console
 vendor/doctrine/inflector/src
+vendor/laravel/framework/src/Illuminate/Hashing
+vendor/laravel/framework/src/Illuminate/Config
+vendor/laravel/framework/src/Illuminate/Translation
+vendor/laravel/framework/src/Illuminate/Concurrency
+vendor/laravel/framework/src/Illuminate/Macroable
+vendor/symfony/service-contracts
+vendor/symfony/translation-contracts
+vendor/dflydev/dot-access-data/src
