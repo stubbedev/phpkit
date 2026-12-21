@@ -266,7 +266,7 @@ func except(f *phpfile.File, on Aliases, call ast.MethodCall) (Aliases, error) {
 	if !ok || v.Kind() != consteval.Array {
 		return nil, f.NotStatic(call.Node())
 	}
-	for _, item := range v.Items() {
+	for _, item := range v.Items().All() {
 		key, ok := item.Value.Text()
 		if !ok {
 			return nil, f.NotStatic(call.Node())
@@ -281,8 +281,8 @@ func literal(f *phpfile.File, x ast.Expr) (Aliases, error) {
 	if !ok || v.Kind() != consteval.Array {
 		return nil, f.NotStatic(x.Node())
 	}
-	aliases := make(Aliases, len(v.Items()))
-	for _, item := range v.Items() {
+	aliases := make(Aliases, v.Items().Len())
+	for _, item := range v.Items().All() {
 		alias, isText := item.Key.Text()
 		class, isClass := item.Value.Text()
 		if !isText || !isClass {

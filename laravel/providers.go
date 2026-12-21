@@ -54,8 +54,8 @@ func cachedManifest(f *phpfile.File) ([]laravelExtra, error) {
 	if !ok {
 		return nil, f.NotStatic(returned.Node())
 	}
-	manifest := make([]laravelExtra, 0, len(v.Items()))
-	for _, item := range v.Items() {
+	manifest := make([]laravelExtra, 0, v.Items().Len())
+	for _, item := range v.Items().All() {
 		p, ok := manifestPackage(item.Value)
 		if !ok {
 			return nil, f.NotStatic(returned.Node())
@@ -71,7 +71,7 @@ func manifestPackage(v consteval.Value) (laravelExtra, bool) {
 		return p, false
 	}
 	if list, ok := v.Lookup(providersKey); ok {
-		for _, item := range list.Items() {
+		for _, item := range list.Items().All() {
 			class, ok := item.Value.Text()
 			if !ok {
 				return p, false
@@ -80,8 +80,8 @@ func manifestPackage(v consteval.Value) (laravelExtra, bool) {
 		}
 	}
 	if aliases, ok := v.Lookup(aliasesKey); ok {
-		p.Aliases = make(map[string]string, len(aliases.Items()))
-		for _, item := range aliases.Items() {
+		p.Aliases = make(map[string]string, aliases.Items().Len())
+		for _, item := range aliases.Items().All() {
 			alias, isText := item.Key.Text()
 			class, isClass := item.Value.Text()
 			if !isText || !isClass {
@@ -124,8 +124,8 @@ func defaultProvidersIn(f *phpfile.File) ([]string, error) {
 	if !ok || v.Kind() != consteval.Array {
 		return nil, f.NotStatic(list.Node())
 	}
-	providers := make([]string, 0, len(v.Items()))
-	for _, item := range v.Items() {
+	providers := make([]string, 0, v.Items().Len())
+	for _, item := range v.Items().All() {
 		class, ok := item.Value.Text()
 		if !ok {
 			return nil, f.NotStatic(list.Node())

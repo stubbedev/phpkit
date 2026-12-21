@@ -167,7 +167,7 @@ func (app *App) coreAliases(f *phpfile.File) error {
 			continue
 		}
 		key := strings.Clone(name)
-		for _, c := range classes.Items() {
+		for _, c := range classes.Items().All() {
 			if class, ok := c.Value.Text(); ok {
 				app.bindings[key] = append(app.bindings[key], strings.Clone(class))
 			}

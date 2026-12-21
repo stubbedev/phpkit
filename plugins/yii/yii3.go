@@ -43,13 +43,13 @@ func (app *App) readDefinitions(r *reader, autoload *composer.Autoload, packages
 	for _, p := range packages {
 		dirs[p.Name] = p.Dir
 	}
-	for _, env := range environments.Items() {
-		for _, group := range env.Value.Items() {
+	for _, env := range environments.Items().All() {
+		for _, group := range env.Value.Items().All() {
 			name, ok := group.Key.Text()
 			if !ok || !definitionGroup(name) {
 				continue
 			}
-			for _, pkg := range group.Value.Items() {
+			for _, pkg := range group.Value.Items().All() {
 				app.readPackageDefinitions(r, plan, dirs, pkg)
 			}
 		}
@@ -73,7 +73,7 @@ func (app *App) readPackageDefinitions(r *reader, plan *source, dirs map[string]
 	if !installed {
 		return
 	}
-	for _, file := range pkg.Value.Items() {
+	for _, file := range pkg.Value.Items().All() {
 		pattern, ok := file.Value.Text()
 		if !ok {
 			r.fail(fmt.Errorf(errPlan, plan.f.Name, errBadPlan))

@@ -54,8 +54,8 @@ func Show(v consteval.Value) string {
 		f, _ := v.Float()
 		return floatPrefix + strconv.FormatFloat(f, floatFormat, -1, floatBits)
 	case consteval.Array:
-		parts := make([]string, 0, len(v.Items()))
-		for _, item := range v.Items() {
+		parts := make([]string, 0, v.Items().Len())
+		for _, item := range v.Items().All() {
 			parts = append(parts, Show(item.Key)+itemArrow+Show(item.Value))
 		}
 		shown := strings.Join(parts, listSeparator)

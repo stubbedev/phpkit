@@ -146,13 +146,13 @@ func (g generated) badEntry(file generatedFile, key consteval.Value) error {
 }
 
 func (g generated) prefixes(file generatedFile, m consteval.Value, add func(prefix string, dirs []string)) error {
-	for _, item := range m.Items() {
+	for _, item := range m.Items().All() {
 		prefix, ok := item.Key.Text()
 		if !ok || item.Value.Kind() != consteval.Array {
 			return g.badEntry(file, item.Key)
 		}
-		dirs := make([]string, 0, len(item.Value.Items()))
-		for _, d := range item.Value.Items() {
+		dirs := make([]string, 0, item.Value.Items().Len())
+		for _, d := range item.Value.Items().All() {
 			dir, ok := g.path(d.Value)
 			if !ok {
 				return g.badEntry(file, item.Key)
@@ -194,8 +194,8 @@ func (g generated) classMap(a *Autoload) error {
 		return err
 	}
 	items := m.Items()
-	a.classMap = make(map[string]string, len(items))
-	for _, item := range items {
+	a.classMap = make(map[string]string, items.Len())
+	for _, item := range items.All() {
 		class, ok := item.Key.Text()
 		file, isFile := g.file(item.Value)
 		if !ok || !isFile {
@@ -213,11 +213,11 @@ func (g generated) classTable(src string) (classTable, bool) {
 	}
 	header, err := g.returnedArray(classMapGenerated, src[:start+len(token.TextNewline)]+dirsReturn)
 	items := header.Items()
-	if err != nil || len(items) != int(absoluteBase) {
+	if err != nil || items.Len() != int(absoluteBase) {
 		return classTable{}, false
 	}
 	dirs := [numPathBases]string{absoluteBase: g.dir}
-	for i, item := range items {
+	for i, item := range items.All() {
 		dir, ok := g.path(item.Value)
 		if !ok {
 			return classTable{}, false
@@ -232,7 +232,7 @@ func (g generated) files(a *Autoload) error {
 	if err != nil {
 		return err
 	}
-	for _, item := range m.Items() {
+	for _, item := range m.Items().All() {
 		file, ok := g.file(item.Value)
 		if !ok {
 			return g.badEntry(filesGenerated, item.Key)
@@ -250,7 +250,7 @@ func (g generated) includePaths(a *Autoload) error {
 	if err != nil {
 		return err
 	}
-	for _, item := range m.Items() {
+	for _, item := range m.Items().All() {
 		dir, ok := g.path(item.Value)
 		if !ok {
 			return g.badEntry(includePathsGenerated, item.Key)

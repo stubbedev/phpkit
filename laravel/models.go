@@ -198,8 +198,8 @@ func texts(v consteval.Value) []string {
 	if v.Kind() != consteval.Array {
 		return nil
 	}
-	out := make([]string, 0, len(v.Items()))
-	for _, item := range v.Items() {
+	out := make([]string, 0, v.Items().Len())
+	for _, item := range v.Items().All() {
 		if s, ok := item.Value.Text(); ok {
 			out = append(out, strings.Clone(s))
 		}
@@ -211,8 +211,8 @@ func textMap(v consteval.Value) map[string]string {
 	if v.Kind() != consteval.Array {
 		return nil
 	}
-	out := make(map[string]string, len(v.Items()))
-	for _, item := range v.Items() {
+	out := make(map[string]string, v.Items().Len())
+	for _, item := range v.Items().All() {
 		key, isKey := item.Key.StringCast()
 		value, isText := item.Value.Text()
 		if isKey && isText {

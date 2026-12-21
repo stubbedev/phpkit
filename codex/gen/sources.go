@@ -84,7 +84,7 @@ func readStormMap(files genfile.Files) (stormMap, error) {
 				if !wanted || !value.Known() {
 					continue
 				}
-				for _, entry := range value.Items() {
+				for _, entry := range value.Items().All() {
 					key, okKey := entry.Key.Text()
 					file, okFile := entry.Value.Text()
 					if !okKey || !okFile {

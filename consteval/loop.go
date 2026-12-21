@@ -30,8 +30,8 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	if hasKey {
 		keyName = ast.VariableName(e.src, key)
 	}
-	out := make([]Evaluator, 0, len(subject.Items()))
-	for _, item := range subject.Items() {
+	out := make([]Evaluator, 0, len(subject.items))
+	for _, item := range subject.items {
 		it := *e
 		it.vars = maps.Clone(e.vars)
 		it.set(valueName, item.Value)

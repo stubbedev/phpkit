@@ -47,7 +47,7 @@ type php8Map struct {
 type php8Block struct {
 	since   token.Version
 	into    string
-	entries []consteval.Item
+	entries consteval.Items
 }
 
 func readPHP8Map(files genfile.Files) ([target + 1]php8Map, error) {
@@ -67,7 +67,7 @@ func readPHP8Map(files genfile.Files) ([target + 1]php8Map, error) {
 			if b.since > v {
 				continue
 			}
-			for _, e := range b.entries {
+			for _, e := range b.entries.All() {
 				name, okName := e.Key.Text()
 				file, okFile := e.Value.Text()
 				if !okName || !okFile {
@@ -136,16 +136,16 @@ func versionCondition(eval *consteval.Evaluator, cond ast.If) (token.Version, er
 	return token.ParseVersion(fmt.Sprintf(versionIDText, n/versionIDMajor, n/versionIDMinor%versionIDMinor))
 }
 
-func mapEntries(eval *consteval.Evaluator, value ast.Expr) ([]consteval.Item, bool) {
+func mapEntries(eval *consteval.Evaluator, value ast.Expr) (consteval.Items, bool) {
 	if call, ok := ast.As[ast.Call](value); ok {
 		args := call.Args().Args()
 		if args.Len() == 0 {
-			return nil, false
+			return consteval.Items{}, false
 		}
 		value = args.At(args.Len() - 1).Value()
 	}
 	if _, ok := ast.As[ast.Array](value); !ok {
-		return nil, false
+		return consteval.Items{}, false
 	}
 	v := eval.Eval(value)
 	return v.Items(), v.Known()

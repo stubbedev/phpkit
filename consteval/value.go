@@ -1,8 +1,10 @@
 package consteval
 
 import (
+	"iter"
 	"math"
 	"path"
+	"slices"
 	"strconv"
 
 	"github.com/stubbedev/phpkit/token"
@@ -64,7 +66,15 @@ func (v Value) Bool() (bool, bool) { return v.num != 0, v.kind == Bool }
 
 func (v Value) Float() (float64, bool) { return math.Float64frombits(uint64(v.num)), v.kind == Float }
 
-func (v Value) Items() []Item { return v.items }
+func (v Value) Items() Items { return Items{v.items} }
+
+type Items struct{ items []Item }
+
+func (l Items) Len() int { return len(l.items) }
+
+func (l Items) At(i int) Item { return l.items[i] }
+
+func (l Items) All() iter.Seq2[int, Item] { return slices.All(l.items) }
 
 func (v Value) Complete() bool {
 	if v.partial {

@@ -249,7 +249,7 @@ func evalFile(files genfile.Files, name string) (consteval.Value, error) {
 }
 
 func (m functionMap) add(file string, entries consteval.Value, overloaded map[string]bool) error {
-	for _, item := range entries.Items() {
+	for _, item := range entries.Items().All() {
 		key, ok := item.Key.Text()
 		if !ok || item.Value.Kind() != consteval.Array {
 			return fmt.Errorf(errMapEntry, file, key)
@@ -269,15 +269,16 @@ func (m functionMap) add(file string, entries consteval.Value, overloaded map[st
 
 func readEntry(v consteval.Value) (mapEntry, error) {
 	items := v.Items()
-	if len(items) == 0 {
+	if items.Len() == 0 {
 		return mapEntry{}, errNoReturn
 	}
-	returns, ok := items[0].Value.Text()
+	returns, ok := items.At(0).Value.Text()
 	if !ok {
 		return mapEntry{}, errNoReturn
 	}
-	e := mapEntry{kind: signedEntry, returns: returns, params: make([]mapParam, 0, len(items)-1)}
-	for _, item := range items[1:] {
+	e := mapEntry{kind: signedEntry, returns: returns, params: make([]mapParam, 0, items.Len()-1)}
+	for i := 1; i < items.Len(); i++ {
+		item := items.At(i)
 		name, ok := item.Key.Text()
 		typ, okType := item.Value.Text()
 		if !ok || !okType {

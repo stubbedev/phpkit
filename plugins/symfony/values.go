@@ -99,9 +99,9 @@ func constant(dst *types.Arena, v consteval.Value) types.Type {
 		s, _ := v.Text()
 		return dst.StringLit(s)
 	case consteval.Array:
-		entries := make([]entry, 0, len(v.Items()))
+		entries := make([]entry, 0, v.Items().Len())
 		list := true
-		for i, item := range v.Items() {
+		for i, item := range v.Items().All() {
 			value := constant(dst, item.Value)
 			if value.IsNil() {
 				return types.Type{}

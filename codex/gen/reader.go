@@ -402,7 +402,7 @@ func (r *reader) nativeType(groups ast.Nodes[ast.AttributeGroup], declared ast.T
 		args := r.args(a, typeAwareParams[:])
 		best, found := token.TextNone, false
 		var bestVersion token.Version
-		for _, item := range args[argTypeMap].Items() {
+		for _, item := range args[argTypeMap].Items().All() {
 			v, ok := version(item.Key)
 			text, isText := item.Value.Text()
 			if ok && isText && !v.after(r.version) && (!found || v.at >= bestVersion) {
