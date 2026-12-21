@@ -407,11 +407,14 @@ func (a *Analyzer) inferredReturn(returned []types.Type) types.Type {
 
 func returnsValue(t types.Type) bool { return t.Kind() != types.KindVoid }
 
-func (a *Analyzer) inferred(declared types.Type) types.Type {
-	if declared.IsNil() {
-		return a.flow.result
+func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
+	switch {
+	case declared.IsNil():
+		return inferred
+	case inferred.IsNil():
+		return declared
 	}
-	return declared
+	return a.narrowed(declared, inferred)
 }
 
 func (a *Analyzer) missingReturn(body ast.Block) {

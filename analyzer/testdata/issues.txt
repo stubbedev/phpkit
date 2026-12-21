@@ -506,7 +506,7 @@ rangekeys.php:49:10 undefined-array-index offset 1006 does not exist on non-empt
 rangekeys.php:92:13 redundant-condition $k < 100 is always true
 rangekeys.php:97:9 impossible-condition $last > 99 is always false
 rangemore.php:5:74 undefined-array-index offset 150 does not exist on non-empty-array<200|int<0, 99>, int<1, 100>>
-rangemore.php:8:86 undefined-array-index offset 100 does not exist on non-empty-list<int>
+rangemore.php:8:86 undefined-array-index offset 100 does not exist on non-empty-list<int<2, 200>>
 rangemore.php:9:62 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:10:65 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:11:75 undefined-array-index offset 100 does not exist on list<int<1, 100>>
@@ -519,7 +519,7 @@ rangemore.php:29:80 undefined-array-index offset 100 does not exist on non-empty
 rangemore.php:32:86 undefined-array-index offset 103 does not exist on non-empty-list<int<0, 1000>>
 rangemore.php:33:60 undefined-array-index offset 100 does not exist on non-empty-list<int<1, 100>>
 rangemore.php:33:96 undefined-array-index offset 30 does not exist on array{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'}
-rangemore.php:44:142 undefined-array-index offset 100 does not exist on list<string>
+rangemore.php:44:142 undefined-array-index offset 100 does not exist on list<literal-string&non-falsy-string&numeric-string>
 rangemore.php:46:79 undefined-array-index offset 100 does not exist on non-empty-array<int<0, 99>, int<1, 100>>
 rangethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:20:14 dead-catch ValueError is caught, but the try block never throws it

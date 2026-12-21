@@ -525,10 +525,10 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 134:5 scope $count: int<0, max>, $items: list<string>, $collect: Closure(string $item): void, $after: int<0, max>
 140:29 enforced string $name
 140:53 $name => string
-140:25 fn (string $name): mixed => $name => pure-Closure(string $name): mixed
+140:25 fn (string $name): mixed => $name => pure-Closure(string $name): string
 140:60 $names => non-empty-array<int, string>
-140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
-140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, mixed>
+140:15 array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, string>
+140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, string>
 140:5 scope $names: non-empty-array<int, string>
 143:25 enforced callable $callback
 145:24 $callback => callable
@@ -884,7 +884,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 280:19 function ($left, $right): int {
         $compared = strlen($left) <=> strlen($right);
         return $compared;
-    } => pure-Closure(string $left, string $right): int
+    } => pure-Closure(string $left, string $right): int<-1, 1>
 280:5 usort($names, function ($left, $right): int {
         $compared = strlen($left) <=> strlen($right);
         return $compared;
@@ -1199,7 +1199,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 390:54 $left => 1|2
 390:64 $right => 1|2
 390:54 $left <=> $right => int<-1, 1>
-390:19 fn (int $left, int $right): int => $left <=> $right => pure-Closure(int $left, int $right): int
+390:19 fn (int $left, int $right): int => $left <=> $right => pure-Closure(int $left, int $right): int<-1, 1>
 390:5 usort($shape, fn (int $left, int $right): int => $left <=> $right) => true
 390:5 enforced usort($shape, fn (int $left, int $right): int => $left <=> $right)
 390:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>
@@ -2320,6 +2320,33 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 139:5 $mixed = FOLDED_MIXED => 3.5
 139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:16 new static() => static(Inspect\GenericStatic\Box<mixed>)
+13:9 scope $this: $this(Inspect\GenericStatic\Box<T>)
+19:20 $this => $this(Inspect\GenericStatic\Box<T>)
+19:13 scope $this: $this(Inspect\GenericStatic\Box<T>)
+18:14 function (): static {
+            return $this;
+        } => pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+18:9 $f = function (): static {
+            return $this;
+        } => pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+18:9 scope $this: $this(Inspect\GenericStatic\Box<T>)
+21:18 $f => pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+21:9 $probe = $f => pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+21:9 scope $this: $this(Inspect\GenericStatic\Box<T>), $f: pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+22:18 $f => pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+22:18 $f() => $this(Inspect\GenericStatic\Box<T>)
+22:9 $probe = $f() => $this(Inspect\GenericStatic\Box<T>)
+22:9 scope $this: $this(Inspect\GenericStatic\Box<T>), $f: pure-Closure(): $this(Inspect\GenericStatic\Box<T>), $probe: pure-Closure(): $this(Inspect\GenericStatic\Box<T>)
+23:18 new static() => static(Inspect\GenericStatic\Box<mixed>)
+23:9 $probe = new static() => static(Inspect\GenericStatic\Box<mixed>)
+23:9 scope $this: $this(Inspect\GenericStatic\Box<T>), $f: pure-Closure(): $this(Inspect\GenericStatic\Box<T>), $probe: $this(Inspect\GenericStatic\Box<T>)
+24:18 $this => $this(Inspect\GenericStatic\Box<T>)
+24:9 $probe = $this => $this(Inspect\GenericStatic\Box<T>)
+24:9 scope $this: $this(Inspect\GenericStatic\Box<T>), $f: pure-Closure(): $this(Inspect\GenericStatic\Box<T>), $probe: static(Inspect\GenericStatic\Box<mixed>)
+genericstatic.php:13:16 unsafe-new-static new static() in Inspect\GenericStatic\Box is unsafe: a subclass can change the constructor
+genericstatic.php:23:18 unsafe-new-static new static() in Inspect\GenericStatic\Box is unsafe: a subclass can change the constructor
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:27 $this => $this(Inspect\GetClass\Plain)
 9:17 get_class($this) => class-string<$this(Inspect\GetClass\Plain)>
 9:9 $name = get_class($this) => class-string<$this(Inspect\GetClass\Plain)>
@@ -2832,7 +2859,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 15:54 $x => string
 15:61 $y => string
 15:54 $x <=> $y => int<-1, 1>
-15:20 fn (string $x, string $y): int => $x <=> $y => pure-Closure(string $x, string $y): int
+15:20 fn (string $x, string $y): int => $x <=> $y => pure-Closure(string $x, string $y): int<-1, 1>
 15:5 uasort($words, fn (string $x, string $y): int => $x <=> $y) => true
 15:5 enforced uasort($words, fn (string $x, string $y): int => $x <=> $y)
 15:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-list<string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>

@@ -1764,7 +1764,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		end[i] = v.typ
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.inferred(returns))}), end
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.lambdaReturn(returns, a.flow.result))}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -1787,11 +1787,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	throws := a.openThrows()
 	base := a.flow.base
 	a.flow.base = len(a.flow.catches)
-	if returns.IsNil() {
-		returns = a.expr(f.Body(), inner)
-	} else {
-		a.expr(f.Body(), inner)
-	}
+	returns = a.lambdaReturn(returns, a.expr(f.Body(), inner))
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
@@ -1810,7 +1806,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 			if t.IsNil() {
 				t = expected[i]
 			}
-			local = a.narrowedParam(t, expected[i])
+			local = a.narrowed(t, expected[i])
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(local, variadic(p)))
@@ -1827,7 +1823,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 	return a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)]
 }
 
-func (a *Analyzer) narrowedParam(native, inferred types.Type) types.Type {
+func (a *Analyzer) narrowed(native, inferred types.Type) types.Type {
 	t := a.check.Intersect(a.arena, native, inferred)
 	switch {
 	case t.Kind() == types.KindNever:

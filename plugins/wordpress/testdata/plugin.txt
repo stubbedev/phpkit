@@ -52,7 +52,7 @@ demo.php:88:12 possibly-null-property-access property $post_title read on WP_Pos
 demo.php:113:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
 demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3
 demo.php:117:24 wordpress-hook-arguments callback expects 0 parameters, $accepted_args is set to 2
-demo.php:121:24 wordpress-action-return action callback returns int but should not return anything
+demo.php:121:24 wordpress-action-return action callback returns 1 but should not return anything
 demo.php:124:31 wordpress-filter-return filter callback return statement is missing
 demo.php:144:5 wordpress-hook-param-count expected 1 @param tags, found 2
 demo.php:146:5 wordpress-hook-param-count expected 2 @param tags, found 1

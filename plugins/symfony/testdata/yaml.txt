@@ -82,7 +82,7 @@ Integration.php:20 $one = $serializer->deserialize('{}', Post::class, 'json') =>
 Integration.php:21 $many = $serializer->deserialize('[]', Post::class . '[]', 'json') => array<App\Entity\Post>
 Integration.php:22 $nested = $serializer->deserialize('[]', Post::class . '[][]', format: 'json') => array<array<App\Entity\Post>>
 Integration.php:23 $denormalized = $denormalizer->denormalize([], Post::class) => App\Entity\Post
-Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => int
+Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => 42
 Integration.php:25:10 possibly-null-method-call method getResult() called on Symfony\Component\Messenger\Stamp\HandledStamp|null, which might be null
 Locator.php:10 $public = $container->get('app.mailer') => App\Service\Mailer
 Locator.php:11 $private = $container->get('app.clock') => App\Service\Clock
