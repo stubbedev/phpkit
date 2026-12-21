@@ -1,0 +1,9 @@
+# A type to subtract from mixed, a type joined with or given to that subtracted mixed,
+# the union of the two, then whether the subtracted mixed accepts it and whether it contains it.
+'a' mixed mixed yes no
+'a' 'b' mixed~'a' yes yes
+'a' 'a'|'b' mixed yes no
+'a'|'b' 'a' mixed~'b' yes no
+Base Child mixed yes no
+Base Base mixed yes no
+Child Base mixed yes no

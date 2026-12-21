@@ -190,7 +190,7 @@ func (c *Checker) atom(y, x Type) bool {
 	switch y.Kind() {
 	case KindMixed:
 		subtracted := y.Subtracted()
-		return c.inMixed(y.Mixed(), x) && (subtracted.IsNil() || c.intersect(c.scratch, x, subtracted).Kind() == KindNever)
+		return c.inMixed(y.Mixed(), x) && (subtracted.IsNil() || c.accepting || c.intersect(c.scratch, x, subtracted).Kind() == KindNever)
 	case KindBool:
 		return boolKinds.has(x.Kind())
 	case KindInt:

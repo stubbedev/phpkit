@@ -27,6 +27,7 @@ const (
 	enumCasesFile   = "cases.txt"
 	intersectCases  = "intersect.txt"
 	subtractCases   = "subtract.txt"
+	subtractedMixed = "subtractedmixed.txt"
 	generalizeCases = "generalize.txt"
 	evaluateCases   = "evaluate.txt"
 	castKeyCases    = "castkey.txt"
@@ -56,6 +57,8 @@ const (
 	errSubstituted = "%s with T as %s: got %s, want %s"
 	errIntersect   = "%s and %s: got %s, want %s"
 	errSubtract    = "%s without %s: got %s, want %s"
+	errJoined      = "%s joined with %s: got %s, want %s"
+	errAccepts     = "%s accepts %s: got %v, want %v"
 	errTemplate    = "%s: first parameter is kind %d %s owned by %q bound by %s, want a template owned by %q bound by %s"
 )
 
@@ -309,6 +312,26 @@ func TestSubtract(t *testing.T) {
 		from, remove, want := h.convert(t, a, c[0]), h.convert(t, a, c[1]), h.convert(t, a, c[2])
 		if got := checker.Subtract(dst, from, remove, h); !types.Equal(got, want) {
 			t.Errorf(errSubtract, from, remove, got, want)
+		}
+	}
+}
+
+func TestSubtractedMixed(t *testing.T) {
+	h := loadHierarchy(t)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	checker := types.NewChecker(h)
+	for _, c := range casefile.Fixed(t, subtractedMixed, 5) {
+		m := checker.Subtract(a, a.Mixed(types.MixedAny), h.convert(t, a, c[0]), h)
+		other := h.convert(t, a, c[1])
+		if got := a.Union(m, other).String(); got != c[2] {
+			t.Errorf(errJoined, m, other, got, c[2])
+		}
+		if got := checker.Accepts(m, other); got != (c[3] == yes) {
+			t.Errorf(errAccepts, m, other, got, c[3] == yes)
+		}
+		if got := checker.Contains(m, other); got != (c[4] == yes) {
+			t.Errorf(errContains, m, other, got, c[4] == yes)
 		}
 	}
 }

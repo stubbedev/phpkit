@@ -381,21 +381,32 @@ func (a *Arena) objectBeside(o, other Type) (Type, bool) {
 }
 
 func (a *Arena) subtractedBeside(t, other Type) (Type, bool) {
-	subtracted, covering := t.Subtracted(), a.WithoutInstances(other)
-	mark := len(a.parts)
-	defer a.drop(mark)
-	for at := range subtracted.NumAtoms() {
-		if removed := subtracted.Atom(at); !a.contains(covering.id, removed.id) {
-			a.parts = append(a.parts, removed)
-		}
-	}
-	switch len(a.parts) - mark {
-	case subtracted.NumAtoms():
+	c := a.normalizer()
+	subtracted := t.Subtracted()
+	if t.Kind() == KindMixed && !c.inMixed(t.Mixed(), other) {
 		return Type{}, false
-	case 0:
+	}
+	var still Type
+	switch {
+	case c.contains(subtracted, other):
+		still = c.subtract(c.scratch, subtracted, other, nil)
+		if c.intersect(c.scratch, still, other).Kind() != KindNever {
+			return Type{}, true
+		}
+	case other.Kind() == t.Kind():
+		if other.Subtracted().IsNil() {
+			return Type{}, true
+		}
+		still = c.intersect(c.scratch, subtracted, other.Subtracted())
+	case c.contains(other, subtracted):
+		return Type{}, true
+	default:
+		still = c.subtract(c.scratch, subtracted, other, nil)
+	}
+	if still.Kind() == KindNever {
 		return Type{}, true
 	}
-	return a.Union(a.parts[mark:]...), true
+	return a.Import(still), true
 }
 
 func mergeRanges(y, x Range) (Range, bool) {
