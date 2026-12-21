@@ -360,7 +360,7 @@ func (a *Analyzer) expectingCallee(d declared) (callee, bool) {
 			c.class = d.class
 		}
 		return c, true
-	case d.class != codex.Class{} && d.callable.Kind() == types.KindCallable && d.callable.HasSignature():
+	case d.callable.Kind() == types.KindCallable && d.callable.HasSignature():
 		return callee{params: a.callableParams(d.callable), callable: d.callable}, true
 	}
 	return callee{}, false

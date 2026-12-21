@@ -1187,6 +1187,33 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 36:16 $number => mixed
 36:5 $written = $number => mixed
 36:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed, $number: mixed
+49:5 $each => callable(callable(CallableValueRow, int): void): void
+50:18 $row => CallableValueRow
+50:24 $index => int
+50:17 [$row, $index] => array{CallableValueRow, int}
+50:9 $seen = [$row, $index] => array{CallableValueRow, int}
+50:9 scope $row: CallableValueRow, $index: int
+49:11 function ($row, $index): void {
+        $seen = [$row, $index];
+    } => pure-Closure(CallableValueRow $row, int $index): void
+49:5 $each(function ($row, $index): void {
+        $seen = [$row, $index];
+    }) => void
+49:5 scope $each: callable(callable(CallableValueRow, int): void): void, $jobs: array{run: Closure(callable(CallableValueRow): void): void}
+52:5 $jobs => array{run: Closure(callable(CallableValueRow): void): void}
+52:11 'run' => 'run'
+52:5 $jobs['run'] => Closure(callable(CallableValueRow): void): void
+52:5 offset exists $jobs['run']
+53:16 $row => CallableValueRow
+53:9 $ran = $row => CallableValueRow
+53:9 scope $row: CallableValueRow
+52:18 function ($row): void {
+        $ran = $row;
+    } => pure-Closure(CallableValueRow $row): void
+52:5 $jobs['run'](function ($row): void {
+        $ran = $row;
+    }) => void
+52:5 scope $each: callable(callable(CallableValueRow, int): void): void, $jobs: array{run: Closure(callable(CallableValueRow): void): void}
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)

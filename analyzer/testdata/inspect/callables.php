@@ -35,3 +35,21 @@ function referenced(callable $declared, \Iterator $iterator): void
     $declared($number);
     $written = $number;
 }
+
+class CallableValueRow
+{
+}
+
+/**
+ * @param callable(callable(CallableValueRow, int): void): void $each
+ * @param array{run: Closure(callable(CallableValueRow): void): void} $jobs
+ */
+function callableValueParams(callable $each, array $jobs): void
+{
+    $each(function ($row, $index): void {
+        $seen = [$row, $index];
+    });
+    $jobs['run'](function ($row): void {
+        $ran = $row;
+    });
+}
