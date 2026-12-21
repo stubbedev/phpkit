@@ -585,7 +585,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.emptyReturn(r)
 		return
 	}
-	t := a.sendExpr(r.Value(), s, a.returnTarget)
+	t := a.expand(a.annotated(token.TextNone, a.sendExpr(r.Value(), s, a.returnTarget)))
 	if v, ok := ast.As[ast.Variable](r.Value()); ok {
 		a.sent(ast.VariableName(a.src.Text, v), a.returnTarget)
 	}
