@@ -12,6 +12,20 @@ closuresignatures.php:36:10 invalid-argument argument $closure of Strict\Closure
 closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
 closuresignatures.php:39:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable-string given
 closuresignatures.php:40:17 invalid-argument argument $callable of Strict\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
+instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type
+instanceoftargets.php:22:24 invalid-instanceof $u is U, which instanceof cannot test against
+instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
+instanceoftargets.php:25:24 invalid-instanceof $em is mixed, which instanceof cannot test against
+instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
+instanceoftargets.php:28:24 invalid-instanceof $ns is string|null, which instanceof cannot test against
+instanceoftargets.php:29:24 invalid-instanceof $ak is array-key, which instanceof cannot test against
+instanceoftargets.php:30:24 invalid-instanceof $si is int|Strict\Instanceof\S, which instanceof cannot test against
+instanceoftargets.php:32:24 invalid-instanceof $cb is callable, which instanceof cannot test against
+instanceoftargets.php:35:24 invalid-instanceof $sh['a'] is int, which instanceof cannot test against
+instanceoftargets.php:37:24 invalid-instanceof $ni is int|null, which instanceof cannot test against
+instanceoftargets.php:38:24 invalid-instanceof $b is bool, which instanceof cannot test against
+instanceoftargets.php:40:24 invalid-instanceof $sh is array{a: int, b: string}, which instanceof cannot test against
+instanceoftargets.php:41:24 undefined-variable variable $undef is not defined
 mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has parameter $values with no value type in iterable type array
 mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter $untyped with no type
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type

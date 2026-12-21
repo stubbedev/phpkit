@@ -145,7 +145,8 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindInstanceOf:
 		i := ast.Narrow[ast.InstanceOf](e)
 		a.expr(i.Operand(), s)
-		a.class(i.Class(), s)
+		target, _ := a.class(i.Class(), s)
+		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
 		outer := a.silence(silencedByIsset)

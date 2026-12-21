@@ -115,6 +115,7 @@ precision redundant-isset 1.000
 precision impossible-isset 1.000
 precision redundant-empty 1.000
 precision impossible-empty 1.000
+precision invalid-instanceof 1.000
 precision all 1.000
 recall variable.undefined 0.296
 recall class.notFound 0.972
@@ -302,4 +303,5 @@ recall empty.offset 0.000
 recall empty.property 0.000
 recall empty.initializedProperty 0.000
 recall empty.expr 0.000
+recall instanceof.invalidExprType 0.000
 recall all 0.705

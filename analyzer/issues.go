@@ -140,6 +140,7 @@ const (
 	ImpossibleIsset
 	RedundantEmpty
 	ImpossibleEmpty
+	InvalidInstanceOf
 	numCodes
 )
 
@@ -270,6 +271,7 @@ const (
 	codeImpossibleIsset                        = "impossible-isset"
 	codeRedundantEmpty                         = "redundant-empty"
 	codeImpossibleEmpty                        = "impossible-empty"
+	codeInvalidInstanceOf                      = "invalid-instanceof"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -387,6 +389,7 @@ const (
 	psalmImpossibleIsset                        = psalmImpossibleCondition
 	psalmRedundantEmpty                         = psalmRedundantCondition
 	psalmImpossibleEmpty                        = psalmImpossibleCondition
+	psalmInvalidInstanceOf                      = "InvalidArgument"
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -505,6 +508,7 @@ const (
 	msgImpossibleIsset               = "%s in isset() is never set"
 	msgRedundantEmpty                = "%s in empty() is always empty"
 	msgImpossibleEmpty               = "%s in empty() is never empty"
+	msgInvalidInstanceOf             = "%s is %s, which instanceof cannot test against"
 )
 
 type shape uint8
@@ -658,6 +662,7 @@ var codeTable = [MaxCodes]codeInfo{
 	ImpossibleIsset:                        {codeImpossibleIsset, psalmImpossibleIsset, 4, shapeName, msgImpossibleIsset},
 	RedundantEmpty:                         {codeRedundantEmpty, psalmRedundantEmpty, 4, shapeName, msgRedundantEmpty},
 	ImpossibleEmpty:                        {codeImpossibleEmpty, psalmImpossibleEmpty, 4, shapeName, msgImpossibleEmpty},
+	InvalidInstanceOf:                      {codeInvalidInstanceOf, psalmInvalidInstanceOf, 4, shapeNameType, msgInvalidInstanceOf},
 }
 
 const (

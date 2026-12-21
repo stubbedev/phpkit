@@ -1024,6 +1024,31 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	}
 }
 
+func (a *Analyzer) instanceTarget(class ast.Expr, t types.Type) {
+	if !a.enabled.has(InvalidInstanceOf) || a.allOf(t, a.instanceTestable) || t.IsNil() {
+		return
+	}
+	a.report(typed(InvalidInstanceOf, class.Span(), class.Span().Text(a.src.Text), t))
+}
+
+func (a *Analyzer) instanceTestable(atom types.Type) bool {
+	switch {
+	case isObject(atom), isString(atom), a.uncheckedMixed(atom), unresolved(atom):
+		return true
+	case unboundTemplate(atom):
+		return a.strict&StrictMixed == 0
+	case isTemplate(atom):
+		return a.allOf(atom.Bound(), a.instanceTestable)
+	}
+	switch atom.Kind() {
+	case types.KindCallable:
+		return atom.Form() == types.Closure
+	case types.KindClassString, types.KindClassStringLit, types.KindObjectShape, types.KindEnumCase, types.KindNever, types.KindConditional:
+		return true
+	}
+	return false
+}
+
 func (a *Analyzer) unknownThrownClasses(t types.Type, at ast.Span, s *scope) bool {
 	unknown := false
 	for atom := range t.Atoms() {

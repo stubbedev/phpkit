@@ -106,6 +106,18 @@ inarray.php:116:9 impossible-condition in_array(null, ['a'], true) is always fal
 inarray.php:117:9 redundant-condition in_array(null, [null], true) is always true
 inarray.php:121:9 impossible-condition in_array(true, [false], true) is always false
 inarray.php:122:9 redundant-condition in_array('a', ['a', null], true) is always true
+instanceoftargets.php:20:1 missing-parameter-type Checks\Instanceof\f has parameter $im with no type
+instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
+instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
+instanceoftargets.php:28:24 invalid-instanceof $ns is string|null, which instanceof cannot test against
+instanceoftargets.php:29:24 invalid-instanceof $ak is array-key, which instanceof cannot test against
+instanceoftargets.php:30:24 invalid-instanceof $si is Checks\Instanceof\S|int, which instanceof cannot test against
+instanceoftargets.php:32:24 invalid-instanceof $cb is callable, which instanceof cannot test against
+instanceoftargets.php:35:24 invalid-instanceof $sh['a'] is int, which instanceof cannot test against
+instanceoftargets.php:37:24 invalid-instanceof $ni is int|null, which instanceof cannot test against
+instanceoftargets.php:38:24 invalid-instanceof $b is bool, which instanceof cannot test against
+instanceoftargets.php:40:24 invalid-instanceof $sh is array{a: int, b: string}, which instanceof cannot test against
+instanceoftargets.php:41:24 undefined-variable variable $undef is not defined
 instantiation.php:51:17 invalid-argument argument $sides of Checks\Instantiation\Square::__construct expects int, 'four' given
 instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__construct() is not visible here
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
