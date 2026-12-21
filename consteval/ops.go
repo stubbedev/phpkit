@@ -75,8 +75,8 @@ var casts = [token.NumKinds]func(Value) Value{
 		s, _ := v.StringCast()
 		return StringValue(s)
 	}),
-	token.IntCast:   scalarCast(func(v Value) Value { return IntValue(v.toInt()) }),
-	token.FloatCast: scalarCast(func(v Value) Value { return FloatValue(v.toFloat()) }),
+	token.IntCast:   scalarCast(func(v Value) Value { return IntValue(v.IntCast()) }),
+	token.FloatCast: scalarCast(func(v Value) Value { return FloatValue(v.FloatCast()) }),
 	token.BoolCast:  func(v Value) Value { return boolOrUnknown(v.BoolCast()) },
 	token.ArrayCast: castToArray,
 }
@@ -115,7 +115,7 @@ func arithmetic(left, right Value, intOp func(l, r int64) (int64, bool), floatOp
 			return IntValue(result)
 		}
 	}
-	return FloatValue(floatOp(l.toFloat(), r.toFloat()))
+	return FloatValue(floatOp(l.FloatCast(), r.FloatCast()))
 }
 
 func integerOp(apply func(l, r int64) Value) func(left, right Value) Value {
@@ -125,14 +125,14 @@ func integerOp(apply func(l, r int64) Value) func(left, right Value) Value {
 		if !leftNumeric || !rightNumeric || left.kind == String && right.kind == String {
 			return UnknownValue()
 		}
-		return apply(l.toInt(), r.toInt())
+		return apply(l.IntCast(), r.IntCast())
 	}
 }
 
 func multiply(left, right Value) Value { return arithmetic(left, right, multiplyInt, multiplyFloat) }
 
 func divide(left, right Value) Value {
-	if divisor, ok := right.arithmetic(); ok && divisor.toFloat() == 0 {
+	if divisor, ok := right.arithmetic(); ok && divisor.FloatCast() == 0 {
 		return UnknownValue()
 	}
 	return arithmetic(left, right, divideInt, divideFloat)

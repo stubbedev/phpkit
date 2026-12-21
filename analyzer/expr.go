@@ -19,9 +19,6 @@ var compoundOps = [token.NumKinds]token.Kind{
 }
 
 var casts = [token.NumKinds]func(*types.Arena) types.Type{
-	token.IntCast:   (*types.Arena).Int,
-	token.FloatCast: (*types.Arena).Float,
-	token.BoolCast:  (*types.Arena).Bool,
 	token.ArrayCast: func(a *types.Arena) types.Type {
 		return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
 	},
@@ -132,8 +129,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			return ar.ToString(operand)
 		case token.IntCast:
 			a.convertsMixed(operand, conversionIntCast, c.Span())
+			return ar.ToInt(operand)
 		case token.FloatCast:
 			a.convertsMixed(operand, conversionFloatCast, c.Span())
+			return ar.ToFloat(operand)
+		case token.BoolCast:
+			return ar.ToBool(operand)
 		case token.ArrayCast:
 			return a.arrayCast(operand)
 		}

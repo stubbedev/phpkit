@@ -21,6 +21,10 @@ const (
 	functionPregReplaceCallback = "preg_replace_callback"
 	functionAbs                 = "abs"
 	functionStrval              = "strval"
+	functionIntval              = "intval"
+	functionFloatval            = "floatval"
+	functionDoubleval           = "doubleval"
+	functionBoolval             = "boolval"
 	functionArraySearch         = "array_search"
 	functionBase64Decode        = "base64_decode"
 	functionCountChars          = "count_chars"
@@ -76,7 +80,11 @@ var builtinReturns = map[string]builtinReturn{
 	functionStrtr:               replacedAt(0),
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
-	functionStrval:              stringValue,
+	functionStrval:              convertedValue((*types.Arena).ToString),
+	functionIntval:              convertedValue((*types.Arena).ToInt),
+	functionFloatval:            convertedValue((*types.Arena).ToFloat),
+	functionDoubleval:           convertedValue((*types.Arena).ToFloat),
+	functionBoolval:             convertedValue((*types.Arena).ToBool),
 	functionArraySearch:         arraySearch,
 	functionBase64Decode:        base64Decode,
 	functionCountChars:          countChars,
@@ -367,12 +375,14 @@ func replacedKey(ar *types.Arena, array types.Type) types.Type {
 
 func listKey(ar *types.Arena) types.Type { return ar.IntRange(types.Range{HasMin: true}) }
 
-func stringValue(c Call) (types.Type, bool) {
-	v, ok := c.arg(0)
-	if !ok {
-		return types.Type{}, false
+func convertedValue(convert func(*types.Arena, types.Type) types.Type) builtinReturn {
+	return func(c Call) (types.Type, bool) {
+		v, ok := c.arg(0)
+		if !ok {
+			return types.Type{}, false
+		}
+		return convert(c.Arena, v), true
 	}
-	return c.Arena.ToString(v), true
 }
 
 func absolute(c Call) (types.Type, bool) {

@@ -20,6 +20,7 @@ const (
 	exponentFormat    = 'e'
 	floatBits         = 64
 	floatPrecision    = 14
+	intWrap           = 1 << 64
 	leadingNumberExpr = `^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?`
 	numericExpr       = `^[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*$`
 )
@@ -122,7 +123,7 @@ func (v Value) number() Value {
 	return IntValue(0)
 }
 
-func (v Value) toFloat() float64 {
+func (v Value) FloatCast() float64 {
 	n := v.number()
 	if n.kind == Int {
 		return float64(n.num)
@@ -131,16 +132,30 @@ func (v Value) toFloat() float64 {
 	return f
 }
 
-func (v Value) toInt() int64 {
+func (v Value) IntCast() int64 {
 	n := v.number()
 	if n.kind == Int {
 		return n.num
 	}
 	f, _ := n.Float()
-	if math.IsNaN(f) || math.IsInf(f, 0) {
+	switch {
+	case math.IsNaN(f) || math.IsInf(f, 0):
 		return 0
+	case f >= math.MinInt64 && f < math.MaxInt64:
+		return int64(f)
+	case v.kind == String && f > 0:
+		return math.MaxInt64
+	case v.kind == String:
+		return math.MinInt64
 	}
-	return int64(f)
+	wrapped := math.Mod(f, intWrap)
+	if wrapped < 0 {
+		wrapped += intWrap
+	}
+	if wrapped >= -math.MinInt64 {
+		wrapped -= intWrap
+	}
+	return int64(wrapped)
 }
 
 func (v Value) arithmetic() (Value, bool) {

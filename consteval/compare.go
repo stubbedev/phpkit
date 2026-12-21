@@ -118,7 +118,7 @@ func looseCompare(left, right Value) (int, bool) {
 		r, _ := right.BoolCast()
 		return boolCompare(l, r), true
 	}
-	return cmp.Compare(left.toFloat(), right.toFloat()), true
+	return cmp.Compare(left.FloatCast(), right.FloatCast()), true
 }
 
 func stringCompare(text string, other Value) int {
@@ -128,13 +128,13 @@ func stringCompare(text string, other Value) int {
 	num, numeric := numericString(text)
 	if other.kind != String {
 		if numeric {
-			return cmp.Compare(num.toFloat(), other.toFloat())
+			return cmp.Compare(num.FloatCast(), other.FloatCast())
 		}
 		s, _ := other.StringCast()
 		return strings.Compare(text, s)
 	}
 	if otherNum, otherNumeric := numericString(other.text); numeric && otherNumeric {
-		return cmp.Compare(num.toFloat(), otherNum.toFloat())
+		return cmp.Compare(num.FloatCast(), otherNum.FloatCast())
 	}
 	return strings.Compare(text, other.text)
 }
