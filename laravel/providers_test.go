@@ -17,13 +17,19 @@ import (
 )
 
 const (
-	providerCases          = "providers.txt"
-	defaultProviderCases   = "default_providers.txt"
-	configuredAliasCases   = "configured_aliases.txt"
-	packagesCachePathCases = "packages_cache_path.txt"
-	errProviders           = "%s:\n got %v\nwant %v"
-	errPackagesCachePath   = "%s: PackagesCachePath = %s, want %s"
-	errNoDefaults          = "no default providers in the corpus"
+	providerCases        = "providers.txt"
+	defaultProviderCases = "default_providers.txt"
+	configuredAliasCases = "configured_aliases.txt"
+	cachePathCases       = "cache_paths.txt"
+	configCacheName      = "config"
+	servicesCacheName    = "services"
+	packagesCacheName    = "packages"
+	routesCacheName      = "routes"
+	eventsCacheName      = "events"
+	errProviders         = "%s:\n got %v\nwant %v"
+	errCachePath         = "%s: %s cache path = %s, want %s"
+	errCacheFile         = "%s: unknown bootstrap cache %q"
+	errNoDefaults        = "no default providers in the corpus"
 )
 
 func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, want T, equal func(T, T) bool) {
@@ -40,16 +46,24 @@ func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, wa
 	}
 }
 
-func packagesCacheEnv(value string) func(string) (string, bool) {
+func cacheEnv(variable, value string) func(string) (string, bool) {
 	return func(key string) (string, bool) {
-		return value, key == laravel.PackagesCacheVariable && value != token.TextNone
+		return value, key == variable && value != token.TextNone
 	}
+}
+
+var cachePaths = map[string]func(root string, env func(string) (string, bool)) string{
+	configCacheName:   laravel.ConfigCachePath,
+	servicesCacheName: laravel.ServicesCachePath,
+	packagesCacheName: laravel.PackagesCachePath,
+	routesCacheName:   laravel.RoutesCachePath,
+	eventsCacheName:   laravel.EventsCachePath,
 }
 
 func TestProviders(t *testing.T) {
 	for _, c := range casefile.Read(t, providerCases) {
 		name, cache, wantErr, want := c[0], c[3], wantErrors[c[4]], c[5:]
-		env := packagesCacheEnv(cache)
+		env := cacheEnv(laravel.PackagesCacheVariable, cache)
 		fsys := fixture(t, c[1], c[2])
 		a, err := load(t, fsys)
 		var got []string
@@ -60,11 +74,15 @@ func TestProviders(t *testing.T) {
 	}
 }
 
-func TestPackagesCachePath(t *testing.T) {
-	for _, c := range casefile.Fixed(t, packagesCachePathCases, 3) {
-		name, raw, want := c[0], c[1], c[2]
-		if got := filepath.ToSlash(laravel.PackagesCachePath(projectName, packagesCacheEnv(raw))); got != filepath.ToSlash(want) {
-			t.Errorf(errPackagesCachePath, name, got, want)
+func TestBootstrapCachePaths(t *testing.T) {
+	for _, c := range casefile.Fixed(t, cachePathCases, 5) {
+		name, file, variable, raw, want := c[0], c[1], c[2], c[3], c[4]
+		resolve, ok := cachePaths[file]
+		if !ok {
+			t.Fatalf(errCacheFile, name, file)
+		}
+		if got := filepath.ToSlash(resolve(projectName, cacheEnv(variable, raw))); got != filepath.ToSlash(want) {
+			t.Errorf(errCachePath, name, file, got, want)
 		}
 	}
 }

@@ -3,8 +3,6 @@ package laravel
 import (
 	"errors"
 	"io/fs"
-	"path/filepath"
-	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
@@ -14,9 +12,6 @@ import (
 )
 
 const (
-	PackagesCache         = "bootstrap/cache/packages.php"
-	PackagesCacheVariable = "APP_PACKAGES_CACHE"
-	absolutePathPrefixes  = token.TextPathSeparator + token.TextNamespaceSeparator
 	providersKey          = "providers"
 	ClassDefaultProviders = `Illuminate\Support\DefaultProviders`
 	providersProperty     = "providers"
@@ -48,22 +43,6 @@ func packageManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (
 	}
 	manifest, err := cachedManifest(f)
 	return manifest, errors.Join(err, f.Close())
-}
-
-func PackagesCachePath(root string, env func(name string) (string, bool)) string {
-	raw, set := env(PackagesCacheVariable)
-	if !set {
-		return filepath.Join(root, PackagesCache)
-	}
-	v := EnvValue(raw)
-	path, _ := v.StringCast()
-	switch {
-	case v.Kind() == consteval.Null:
-		return filepath.Join(root, PackagesCache)
-	case path != token.TextNone && strings.ContainsRune(absolutePathPrefixes, rune(path[0])):
-		return path
-	}
-	return filepath.Join(root, path)
 }
 
 func cachedManifest(f *phpfile.File) ([]laravelExtra, error) {

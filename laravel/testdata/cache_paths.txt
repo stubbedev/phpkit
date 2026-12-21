@@ -1,0 +1,19 @@
+# Name, the bootstrap cache file, the variable set ("" for none) and its value, then the path Laravel resolves for that file in the project (Application::normalizeCachePath).
+"packages unset" packages "" "" proj/bootstrap/cache/packages.php
+"packages null" packages APP_PACKAGES_CACHE null proj/bootstrap/cache/packages.php
+"packages parenthesised null" packages APP_PACKAGES_CACHE (null) proj/bootstrap/cache/packages.php
+"packages relative to the base path" packages APP_PACKAGES_CACHE storage/packages.php proj/storage/packages.php
+"packages quoted" packages APP_PACKAGES_CACHE "'storage/packages.php'" proj/storage/packages.php
+"packages absolute" packages APP_PACKAGES_CACHE /var/cache/packages.php /var/cache/packages.php
+"packages backslash absolute" packages APP_PACKAGES_CACHE \cache\packages.php \cache\packages.php
+"packages empty is the base path" packages APP_PACKAGES_CACHE empty proj
+"config unset" config "" "" proj/bootstrap/cache/config.php
+"config relative" config APP_CONFIG_CACHE storage/config.php proj/storage/config.php
+"config absolute" config APP_CONFIG_CACHE /tmp/config.php /tmp/config.php
+"config ignores another file's variable" config APP_PACKAGES_CACHE /tmp/packages.php proj/bootstrap/cache/config.php
+"services unset" services "" "" proj/bootstrap/cache/services.php
+"services relative" services APP_SERVICES_CACHE storage/services.php proj/storage/services.php
+"routes unset" routes "" "" proj/bootstrap/cache/routes-v7.php
+"routes absolute" routes APP_ROUTES_CACHE /tmp/routes.php /tmp/routes.php
+"events unset" events "" "" proj/bootstrap/cache/events.php
+"events null" events APP_EVENTS_CACHE null proj/bootstrap/cache/events.php

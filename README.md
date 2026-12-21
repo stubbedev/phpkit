@@ -295,8 +295,10 @@ if driver, ok := value.Lookup("default"); ok {
 
 `Returned` evaluates symbolically: `__DIR__`, `__FILE__` and constants it does
 not know stay references (`Path`, `Composite`) for the caller to resolve.
-`New` takes `Options` that say what the file and its constants are, and `Run`
-runs a file's top-level assignments and evaluates its return the way PHP does:
+`Prepare` compiles a file once (names resolved, literals decoded, constant
+subexpressions folded), and its `Run` takes `Options` that say what the file
+and its constants are, runs the top-level assignments and evaluates the return
+the way PHP does:
 arithmetic, comparisons, casts, ternaries, `match`, interpolation, spreads and
 the functions and constants `Options` supplies. Whatever depends on code it
 cannot run comes back as an `Unknown` value, and an array that may hold entries
@@ -314,12 +316,14 @@ opts := consteval.Options{
 		return builtins.Constant(token.PHP84, r.Effective())
 	},
 }
-e := consteval.New(src, resolved, opts)
-value, returned := e.Run(tree)
+program := consteval.Prepare(tree, src, resolved)
+value, returned := program.Run(opts)
 ```
 
 The host's `Platform` gives `DIRECTORY_SEPARATOR`, `PATH_SEPARATOR` and
-`PHP_EOL`, which the stubs leave unknown.
+`PHP_EOL`, which the stubs leave unknown. A prepared program can be run again
+with other options, for instance for every environment of a project, and only
+repeats the work that depends on them.
 `laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the
 `base_path` family, `storage_path` and the `Str` helpers for Laravel config
 files.
@@ -327,7 +331,8 @@ files.
 Values can also be built outside PHP: `StringValue`, `IntValue`, `FloatValue`
 and `BoolValue` make scalars, and an `ArrayBuilder` sets keys the way PHP casts
 them, pushes after the highest integer key, and merges arrays with
-`array_merge` semantics:
+`array_merge` semantics. `NewArrayBuilderFrom(v)` starts from a copy of `v` with
+its keys, as `$copy = $v; $copy[$k] = $x` does:
 
 ```go
 b := consteval.NewArrayBuilder(0)
@@ -455,7 +460,9 @@ index.Set(laravel.Path, aliasTable)
 `laravel.ConfiguredAliases` is `config('app.aliases')` alone,
 `laravel.Providers` the service providers package discovery registers (from
 the manifest at `laravel.PackagesCachePath` when it exists, which is
-`bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it), `laravel.DefaultProviders`
+`bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it; `ConfigCachePath`,
+`ServicesCachePath`, `RoutesCachePath` and `EventsCachePath` resolve the other
+bootstrap cache files the same way), `laravel.DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
 fillable, guarded, casts and relations. `laravel.Framework` finds the
 `laravel/framework` directory; `laravel.FrameworkDir` does the same over
