@@ -289,9 +289,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if branched {
 			a.branchTarget = as.Target()
 		}
-		if as.Value().Kind() == ast.KindNew {
-			a.newProperty = a.targetPropertyType(as.Target(), s)
-		}
+		a.newForProperty(as, s)
 		value := a.assignedValue(as, s)
 		a.annotationOfAssigned(as, value, s)
 		if !branched || !a.branchTarget.IsNil() {
@@ -306,6 +304,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		current := a.expr(as.Target(), s)
 		a.silent = outer
 		a.checkSet(as.Target(), coalesceCheck, s)
+		a.newForProperty(as, s)
 		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
 		values := a.silence(codes(InvalidOffsetValue))
 		a.assignRead(as.Target(), value, s)
@@ -317,6 +316,12 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	a.assignRead(as.Target(), value, s)
 	a.silent = outer
 	return value
+}
+
+func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {
+	if as.Value().Kind() == ast.KindNew {
+		a.newProperty = a.targetPropertyType(as.Target(), s)
+	}
 }
 
 func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {

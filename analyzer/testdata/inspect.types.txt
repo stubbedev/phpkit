@@ -1973,6 +1973,30 @@ closuresends.php:62:9 invalid-property-assignment-value property $one of Closure
 closuresends.php:63:9 invalid-property-assignment-value property $many of ClosureSends expects array<string, Closure(DateTime): int>, array{x: Closure(DateTime): DateTime} given
 closuresends.php:65:9 invalid-property-assignment-value property $shared of ClosureSends expects callable(DateTime): int, Closure(DateTime): DateTime given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+18:9 $this => $this(Inspect\CoalescedProperties\Tracer)
+18:9 $this->calls => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>|null
+18:26 new \SplObjectStorage() => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+18:9 $this->calls ??= new \SplObjectStorage() => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+18:9 scope $this: $this(Inspect\CoalescedProperties\Tracer)
+19:18 $this => $this(Inspect\CoalescedProperties\Tracer)
+19:18 $this->calls => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+19:9 $calls = $this->calls => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+19:9 scope $this: $this(Inspect\CoalescedProperties\Tracer)
+19:9 paths $this->calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+20:9 $this => $this(Inspect\CoalescedProperties\Tracer)
+20:9 $this->plain => SplObjectStorage|null
+20:9 enforced $this->plain
+20:26 new \SplObjectStorage() => SplObjectStorage
+20:9 $this->plain ??= new \SplObjectStorage() => SplObjectStorage
+20:9 scope $this: $this(Inspect\CoalescedProperties\Tracer), $calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+20:9 paths $this->calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+21:18 $this => $this(Inspect\CoalescedProperties\Tracer)
+21:18 $this->plain => SplObjectStorage
+21:9 $plain = $this->plain => SplObjectStorage
+21:9 scope $this: $this(Inspect\CoalescedProperties\Tracer), $calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
+21:9 paths $this->calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>, $this->plain: SplObjectStorage
+coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\Tracer::$plain type with generic SplObjectStorage but no type arguments
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 26:16 Folded::PRODUCT => 6
 26:5 $product = Folded::PRODUCT => 6
