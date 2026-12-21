@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -34,7 +33,7 @@ const (
 	phpTrimmed          = token.TextBlanks + string(rune(token.CharNewline)) + string(rune(token.CharCarriageReturn)) + string(rune(token.CharVerticalTab)) + phpNul
 )
 
-var phpNumeric = regexp.MustCompile(phpNumericPattern)
+var phpNumeric = lazyRegexp(phpNumericPattern)
 
 type phpArray interface{ size() int }
 
@@ -177,7 +176,7 @@ func phpInt(v any) (int64, bool) {
 }
 
 func phpStringInt(s string) int64 {
-	m := phpNumeric.FindStringSubmatch(s)
+	m := phpNumeric().FindStringSubmatch(s)
 	if m == nil {
 		return 0
 	}
@@ -199,7 +198,7 @@ func phpStringInt(s string) int64 {
 }
 
 func phpNumericString(s string) (float64, bool) {
-	m := phpNumeric.FindStringSubmatch(s)
+	m := phpNumeric().FindStringSubmatch(s)
 	if m == nil || len(m[0]) != len(s) {
 		return 0, false
 	}

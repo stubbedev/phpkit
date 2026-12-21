@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -143,10 +142,10 @@ const (
 )
 
 var (
-	settingRef     = regexp.MustCompile(settingRefPattern)
-	configAbsolute = regexp.MustCompile(configAbsolutePattern)
-	configURL      = regexp.MustCompile(configURLPattern)
-	maxsize        = regexp.MustCompile(maxsizePattern)
+	settingRef     = lazyRegexp(settingRefPattern)
+	configAbsolute = lazyRegexp(configAbsolutePattern)
+	configURL      = lazyRegexp(configURLPattern)
+	maxsize        = lazyRegexp(maxsizePattern)
 	defaults       = sync.OnceValue(decodeDefaults)
 )
 
@@ -400,7 +399,7 @@ func (l *locator) pathSetting(key string) (string, error) {
 }
 
 func configRealpath(base, p string) string {
-	if configAbsolute.MatchString(p) {
+	if configAbsolute().MatchString(p) {
 		return p
 	}
 	return base + slash + p
@@ -419,12 +418,12 @@ func (l *locator) cacheFilesMaxsize(v any) (int64, error) {
 	if !ok {
 		return 0, fmt.Errorf(errSettingArray, keyCacheFilesMaxsize, ErrSetting)
 	}
-	m := maxsize.FindStringSubmatch(s)
+	m := maxsize().FindStringSubmatch(s)
 	if m == nil {
 		return 0, fmt.Errorf(errSettingInvalid, keyCacheFilesMaxsize, s, ErrSetting)
 	}
 	size := 0.0
-	if num := phpNumeric.FindStringSubmatch(m[1]); num != nil {
+	if num := phpNumeric().FindStringSubmatch(m[1]); num != nil {
 		size, _ = parseFloat(num[1])
 	}
 	switch strings.ToLower(m[2]) {
@@ -495,7 +494,7 @@ func (l *locator) policy(v any) (any, error) {
 }
 
 func (l *locator) process(v string) (string, error) {
-	refs := settingRef.FindAllStringSubmatchIndex(v, -1)
+	refs := settingRef().FindAllStringSubmatchIndex(v, -1)
 	if refs == nil {
 		return v, nil
 	}

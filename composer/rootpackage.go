@@ -3,7 +3,6 @@ package composer
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -50,20 +49,20 @@ const (
 )
 
 var (
-	platformPackage  = regexp.MustCompile(platformPackagePattern)
-	packageName      = regexp.MustCompile(packageNamePattern)
+	platformPackage  = lazyRegexp(platformPackagePattern)
+	packageName      = lazyRegexp(packageNamePattern)
 	reservedNames    = strings.Fields(reservedPackageNames)
-	rootVersionDev   = regexp.MustCompile(rootVersionEnvPattern)
-	linkAlias        = regexp.MustCompile(linkAliasPattern)
-	linkFlag         = regexp.MustCompile(linkFlagPattern)
-	linkAliasSource  = regexp.MustCompile(linkAliasSourcePattern)
-	linkExact        = regexp.MustCompile(linkExactPattern)
-	linkReference    = regexp.MustCompile(linkReferencePattern)
-	linkAliasTarget  = regexp.MustCompile(linkAliasTargetPattern)
-	linkBranchSplit  = regexp.MustCompile(linkBranchSplitPattern)
-	linkBranchStrip  = regexp.MustCompile(linkBranchSuffix)
-	linkBranchStart  = regexp.MustCompile(linkBranchStartPattern)
-	numericAlias     = regexp.MustCompile(numericAliasPattern)
+	rootVersionDev   = lazyRegexp(rootVersionEnvPattern)
+	linkAlias        = lazyRegexp(linkAliasPattern)
+	linkFlag         = lazyRegexp(linkFlagPattern)
+	linkAliasSource  = lazyRegexp(linkAliasSourcePattern)
+	linkExact        = lazyRegexp(linkExactPattern)
+	linkReference    = lazyRegexp(linkReferencePattern)
+	linkAliasTarget  = lazyRegexp(linkAliasTargetPattern)
+	linkBranchSplit  = lazyRegexp(linkBranchSplitPattern)
+	linkBranchStrip  = lazyRegexp(linkBranchSuffix)
+	linkBranchStart  = lazyRegexp(linkBranchStartPattern)
+	numericAlias     = lazyRegexp(numericAliasPattern)
 	linkTypes        = []string{linkRequire, linkConflict, linkProvide, linkReplace, linkRequireDev}
 	requireTypes     = []string{linkRequire, linkRequireDev}
 	errRootTypeError = errors.New(msgRootTypeError)
@@ -88,7 +87,7 @@ func projectRootVersion(env *envReads) rootVersion {
 	if !ok {
 		return rootVersion{}
 	}
-	if m := rootVersionDev.FindStringSubmatch(v); m != nil {
+	if m := rootVersionDev().FindStringSubmatch(v); m != nil {
 		v = m[1] + rootVersionDevSuffix
 	}
 	return rootVersion{v, true}
@@ -216,11 +215,11 @@ func aliasesBranch(version, source, target string) bool {
 
 func branchNormalizesToDev(name string) bool {
 	name = phpTrim(name)
-	return semverBranch.MatchString(name) || strings.HasSuffix(semverDevPrefix+name, semverDevSuffix)
+	return semverBranch().MatchString(name) || strings.HasSuffix(semverDevPrefix+name, semverDevSuffix)
 }
 
 func numericAliasPrefix(branch string) (string, bool) {
-	m := numericAlias.FindStringSubmatch(branch)
+	m := numericAlias().FindStringSubmatch(branch)
 	if m == nil {
 		return token.TextNone, false
 	}
@@ -301,7 +300,7 @@ func checkAlias(linkType string, link rootLink) error {
 	if !link.known {
 		return nil
 	}
-	m := linkAlias.FindStringSubmatch(link.constraint)
+	m := linkAlias().FindStringSubmatch(link.constraint)
 	if m == nil {
 		if strings.Contains(link.constraint, aliasSeparator) {
 			return fmt.Errorf(errAliasForm, linkType, link.target, link.constraint, ErrRootPackage)
@@ -325,28 +324,28 @@ func lowercasesName(constraint string) bool {
 
 func flagsStability(constraint string) bool {
 	var constraints []string
-	for _, or := range constraintOr.Split(phpTrim(constraint), -1) {
+	for _, or := range constraintOr().Split(phpTrim(constraint), -1) {
 		constraints = append(constraints, splitConstraintAnd(or)...)
 	}
-	if slices.ContainsFunc(constraints, linkFlag.MatchString) {
+	if slices.ContainsFunc(constraints, linkFlag().MatchString) {
 		return true
 	}
 	return slices.ContainsFunc(constraints, func(c string) bool {
-		c = linkAliasSource.ReplaceAllString(c, linkAliasSourceKeep)
-		return linkExact.MatchString(c) && parseStability(c) != stabilityStable
+		c = linkAliasSource().ReplaceAllString(c, linkAliasSourceKeep)
+		return linkExact().MatchString(c) && parseStability(c) != stabilityStable
 	})
 }
 
 func pinsReference(constraint string) bool {
-	constraint = linkAliasSource.ReplaceAllString(constraint, linkAliasSourceKeep)
-	return linkReference.MatchString(constraint) && parseStability(constraint) == stabilityDev
+	constraint = linkAliasSource().ReplaceAllString(constraint, linkAliasSourceKeep)
+	return linkReference().MatchString(constraint) && parseStability(constraint) == stabilityDev
 }
 
 func requiresBranch(constraint string) bool {
-	constraint = linkAliasTarget.ReplaceAllString(constraint, token.TextNone)
-	return slices.ContainsFunc(linkBranchSplit.Split(phpTrim(constraint), -1), func(c string) bool {
-		c = linkBranchStrip.ReplaceAllString(c, semverRefReplacement)
-		return linkBranchStart.MatchString(c) && parseStability(c) == stabilityDev
+	constraint = linkAliasTarget().ReplaceAllString(constraint, token.TextNone)
+	return slices.ContainsFunc(linkBranchSplit().Split(phpTrim(constraint), -1), func(c string) bool {
+		c = linkBranchStrip().ReplaceAllString(c, semverRefReplacement)
+		return linkBranchStart().MatchString(c) && parseStability(c) == stabilityDev
 	})
 }
 
@@ -367,9 +366,9 @@ func (l *rootPackageLoader) checkLinkNames() error {
 func packageNamingError(name string) error {
 	lower := token.ToLowerASCII(name)
 	switch {
-	case platformPackage.MatchString(lower):
+	case platformPackage().MatchString(lower):
 		return nil
-	case !packageName.MatchString(lower):
+	case !packageName().MatchString(lower):
 		return fmt.Errorf(errPackageName, name, msgPackageNameForm)
 	}
 	vendor, pkg, _ := strings.Cut(lower, slash)

@@ -3,7 +3,6 @@ package composer
 import (
 	"cmp"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -70,25 +69,25 @@ const (
 )
 
 var (
-	semverAlias          = regexp.MustCompile(semverAliasPattern)
-	semverFlag           = regexp.MustCompile(semverFlagPattern)
-	semverBuild          = regexp.MustCompile(semverBuildPattern)
-	semverClassical      = regexp.MustCompile(semverClassicalPattern)
-	semverDate           = regexp.MustCompile(semverDatePattern)
-	semverDev            = regexp.MustCompile(semverDevPattern)
-	semverBranch         = regexp.MustCompile(semverBranchPattern)
-	semverStability      = regexp.MustCompile(semverStabilityPattern)
-	semverRef            = regexp.MustCompile(semverRefPattern)
-	constraintOr         = regexp.MustCompile(constraintOrPattern)
-	constraintFlag       = regexp.MustCompile(constraintFlagPattern)
-	constraintRef        = regexp.MustCompile(constraintRefPattern)
-	constraintAny        = regexp.MustCompile(constraintAnyPattern)
-	constraintTilde      = regexp.MustCompile(constraintTildePattern)
-	constraintCaret      = regexp.MustCompile(constraintCaretPattern)
-	constraintWildcard   = regexp.MustCompile(constraintWildcardPattern)
-	constraintRange      = regexp.MustCompile(constraintRangePattern)
-	constraintComparator = regexp.MustCompile(constraintComparatorPattern)
-	constraintBranch     = regexp.MustCompile(constraintBranchPattern)
+	semverAlias          = lazyRegexp(semverAliasPattern)
+	semverFlag           = lazyRegexp(semverFlagPattern)
+	semverBuild          = lazyRegexp(semverBuildPattern)
+	semverClassical      = lazyRegexp(semverClassicalPattern)
+	semverDate           = lazyRegexp(semverDatePattern)
+	semverDev            = lazyRegexp(semverDevPattern)
+	semverBranch         = lazyRegexp(semverBranchPattern)
+	semverStability      = lazyRegexp(semverStabilityPattern)
+	semverRef            = lazyRegexp(semverRefPattern)
+	constraintOr         = lazyRegexp(constraintOrPattern)
+	constraintFlag       = lazyRegexp(constraintFlagPattern)
+	constraintRef        = lazyRegexp(constraintRefPattern)
+	constraintAny        = lazyRegexp(constraintAnyPattern)
+	constraintTilde      = lazyRegexp(constraintTildePattern)
+	constraintCaret      = lazyRegexp(constraintCaretPattern)
+	constraintWildcard   = lazyRegexp(constraintWildcardPattern)
+	constraintRange      = lazyRegexp(constraintRangePattern)
+	constraintComparator = lazyRegexp(constraintComparatorPattern)
+	constraintBranch     = lazyRegexp(constraintBranchPattern)
 	defaultBranches      = strings.Fields(semverDefaultBranches)
 	preReleaseWords      = strings.Fields(semverPreReleaseWords)
 )
@@ -102,23 +101,23 @@ func normalizeVersion(version string) error {
 
 func versionNormalizes(version string) bool {
 	version = phpTrim(version)
-	if m := semverAlias.FindStringSubmatch(version); m != nil {
+	if m := semverAlias().FindStringSubmatch(version); m != nil {
 		version = m[1]
 	}
-	if m := semverFlag.FindStringIndex(version); m != nil {
+	if m := semverFlag().FindStringIndex(version); m != nil {
 		version = version[:m[0]]
 	}
 	if slices.Contains(defaultBranches, version) || hasPrefixFold(version, semverDevPrefix) {
 		return true
 	}
-	if m := semverBuild.FindStringSubmatch(version); m != nil {
+	if m := semverBuild().FindStringSubmatch(version); m != nil {
 		version = m[1]
 	}
-	if semverClassical.MatchString(version) || semverDate.MatchString(version) {
+	if semverClassical().MatchString(version) || semverDate().MatchString(version) {
 		return true
 	}
-	m := semverDev.FindStringSubmatch(version)
-	return m != nil && semverBranch.MatchString(phpTrim(m[1]))
+	m := semverDev().FindStringSubmatch(version)
+	return m != nil && semverBranch().MatchString(phpTrim(m[1]))
 }
 
 func hasPrefixFold(s, prefix string) bool {
@@ -126,7 +125,7 @@ func hasPrefixFold(s, prefix string) bool {
 }
 
 func parseConstraints(constraints string) error {
-	for _, or := range constraintOr.Split(phpTrim(constraints), -1) {
+	for _, or := range constraintOr().Split(phpTrim(constraints), -1) {
 		for _, and := range splitConstraintAnd(or) {
 			if !constraintParses(and) {
 				return fmt.Errorf(errConstraint, constraints, and)
@@ -184,29 +183,29 @@ func constraintAndContinues(s string, at int) bool {
 }
 
 func constraintParses(c string) bool {
-	if m := semverAlias.FindStringSubmatch(c); m != nil {
+	if m := semverAlias().FindStringSubmatch(c); m != nil {
 		c = m[1]
 	}
-	if m := constraintFlag.FindStringSubmatch(c); m != nil {
+	if m := constraintFlag().FindStringSubmatch(c); m != nil {
 		c = cmp.Or(m[1], semverAnyVersion)
 	}
-	if m := constraintRef.FindStringSubmatch(c); m != nil {
+	if m := constraintRef().FindStringSubmatch(c); m != nil {
 		c = m[1]
 	}
-	if constraintAny.MatchString(c) || constraintWildcard.MatchString(c) {
+	if constraintAny().MatchString(c) || constraintWildcard().MatchString(c) {
 		return true
 	}
-	if m := constraintTilde.FindStringSubmatch(c); m != nil {
+	if m := constraintTilde().FindStringSubmatch(c); m != nil {
 		return !strings.HasPrefix(c, semverTildeOperator) && versionNormalizes(c[1:]+lowerBoundSuffix(m))
 	}
-	if m := constraintCaret.FindStringSubmatch(c); m != nil {
+	if m := constraintCaret().FindStringSubmatch(c); m != nil {
 		return versionNormalizes(c[1:] + lowerBoundSuffix(m))
 	}
-	if m := constraintRange.FindStringSubmatch(c); m != nil {
+	if m := constraintRange().FindStringSubmatch(c); m != nil {
 		return versionNormalizes(m[1]) && versionNormalizes(m[constraintRangeTo])
 	}
-	version := constraintComparator.FindStringSubmatch(c)[constraintVersionGroup]
-	return versionNormalizes(version) || strings.HasSuffix(version, semverDevSuffix) && constraintBranch.MatchString(version)
+	version := constraintComparator().FindStringSubmatch(c)[constraintVersionGroup]
+	return versionNormalizes(version) || strings.HasSuffix(version, semverDevSuffix) && constraintBranch().MatchString(version)
 }
 
 func lowerBoundSuffix(m []string) string {
@@ -217,11 +216,11 @@ func lowerBoundSuffix(m []string) string {
 }
 
 func parseStability(version string) stability {
-	version = semverRef.ReplaceAllString(version, semverRefReplacement)
+	version = semverRef().ReplaceAllString(version, semverRefReplacement)
 	if strings.HasPrefix(version, semverDevPrefix) || strings.HasSuffix(version, semverDevSuffix) {
 		return stabilityDev
 	}
-	m := semverStability.FindStringSubmatch(token.ToLowerASCII(version))
+	m := semverStability().FindStringSubmatch(token.ToLowerASCII(version))
 	switch {
 	case m == nil:
 		return stabilityStable

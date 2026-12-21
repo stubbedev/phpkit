@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
@@ -30,7 +29,7 @@ const (
 	envReferencePattern = `^(?:\$(\w+)|%(\w+)%)`
 )
 
-var envReference = regexp.MustCompile(envReferencePattern)
+var envReference = lazyRegexp(envReferencePattern)
 
 type Layout struct {
 	Dir             string
@@ -184,7 +183,7 @@ func (l *locator) manifestName() (string, bool, error) {
 
 func (l *locator) vendorDir() (string, error) {
 	dir, err := l.setting(keyVendorDir)
-	if err != nil || configURL.MatchString(dir) {
+	if err != nil || configURL().MatchString(dir) {
 		return dir, err
 	}
 	return physicalPath(l.host.FS, l.dir, dir)
@@ -299,7 +298,7 @@ func (l *locator) expandPath(p string) (string, error) {
 		user, err := l.userDirectory()
 		return user + slash + rest, err
 	}
-	if m := envReference.FindStringSubmatchIndex(p); m != nil {
+	if m := envReference().FindStringSubmatchIndex(p); m != nil {
 		start, end := m[2], m[3]
 		if start < 0 {
 			start, end = m[4], m[5]

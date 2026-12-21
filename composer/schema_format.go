@@ -1,7 +1,6 @@
 package composer
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -33,15 +32,15 @@ const (
 )
 
 var (
-	uriHierarchicalRe = regexp.MustCompile(uriHierarchical)
-	uriOpaqueRe       = regexp.MustCompile(uriOpaque)
-	uriMailtoRe       = regexp.MustCompile(uriMailto)
-	uriNewsGroupRe    = regexp.MustCompile(uriNewsGroup)
-	uriTelRe          = regexp.MustCompile(uriTel)
+	uriHierarchicalRe = lazyRegexp(uriHierarchical)
+	uriOpaqueRe       = lazyRegexp(uriOpaque)
+	uriMailtoRe       = lazyRegexp(uriMailto)
+	uriNewsGroupRe    = lazyRegexp(uriNewsGroup)
+	uriTelRe          = lazyRegexp(uriTel)
 )
 
 func validURI(s string) bool {
-	if m := uriHierarchicalRe.FindStringSubmatch(s); m != nil {
+	if m := uriHierarchicalRe().FindStringSubmatch(s); m != nil {
 		if host := m[uriGroupHost]; host != phpFalsyString && strings.Contains(host, hostDotDot) {
 			return false
 		}
@@ -52,17 +51,17 @@ func validURI(s string) bool {
 		n, err := strconv.Atoi(port)
 		return err == nil && n >= uriPortMin && n <= uriPortMax
 	}
-	m := uriOpaqueRe.FindStringSubmatch(s)
+	m := uriOpaqueRe().FindStringSubmatch(s)
 	if m == nil {
 		return false
 	}
 	switch strings.ToLower(m[1]) {
 	case schemeMailto:
-		return uriMailtoRe.MatchString(m[2])
+		return uriMailtoRe().MatchString(m[2])
 	case schemeNews:
-		return uriNewsGroupRe.MatchString(m[2])
+		return uriNewsGroupRe().MatchString(m[2])
 	case schemeTel:
-		return uriTelRe.MatchString(m[2])
+		return uriTelRe().MatchString(m[2])
 	case schemeData, schemeURN, schemeFile:
 		return true
 	}
@@ -94,20 +93,20 @@ const (
 )
 
 var (
-	emailLocalRe = regexp.MustCompile(emailLocal)
-	emailHostRe  = regexp.MustCompile(emailHost)
-	emailV6Re    = regexp.MustCompile(emailV6)
-	emailV6CRe   = regexp.MustCompile(emailV6C)
-	emailV4Re    = regexp.MustCompile(emailV4)
-	emailV6V4Re  = regexp.MustCompile(emailV6V4)
-	emailV6V4CRe = regexp.MustCompile(emailV6V4C)
+	emailLocalRe = lazyRegexp(emailLocal)
+	emailHostRe  = lazyRegexp(emailHost)
+	emailV6Re    = lazyRegexp(emailV6)
+	emailV6CRe   = lazyRegexp(emailV6C)
+	emailV4Re    = lazyRegexp(emailV4)
+	emailV6V4Re  = lazyRegexp(emailV6V4)
+	emailV6V4CRe = lazyRegexp(emailV6V4C)
 )
 
 func validEmail(s string) bool {
 	if len(s) > emailMaxBytes || !utf8.ValidString(s) {
 		return false
 	}
-	local := emailLocalRe.FindStringIndex(s)
+	local := emailLocalRe().FindStringIndex(s)
 	if local == nil || !emailUnitsAllowed([]rune(s)) {
 		return false
 	}
@@ -116,13 +115,13 @@ func validEmail(s string) bool {
 
 func validEmailDomain(domain string) bool {
 	switch {
-	case emailHostRe.MatchString(domain):
+	case emailHostRe().MatchString(domain):
 		return longestLabel(domain) < emailMaxLabel
-	case emailV6Re.MatchString(domain), emailV4Re.MatchString(domain), emailV6V4Re.MatchString(domain):
+	case emailV6Re().MatchString(domain), emailV4Re().MatchString(domain), emailV6V4Re().MatchString(domain):
 		return true
-	case emailV6CRe.MatchString(domain):
+	case emailV6CRe().MatchString(domain):
 		return hexBefore(domain[emailIPv6Prefix:], token.CharColon, token.CharRightBracket) < emailCompPairs
-	case emailV6V4CRe.MatchString(domain):
+	case emailV6V4CRe().MatchString(domain):
 		return hexBefore(domain[emailIPv6Prefix:], token.CharColon, token.CharColon) < emailV4CompPairs
 	}
 	return false

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"regexp"
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
@@ -19,7 +18,7 @@ const (
 	pemX509Certificate        = "X509 CERTIFICATE"
 )
 
-var trustedCertificate = regexp.MustCompile(trustedCertificatePattern)
+var trustedCertificate = lazyRegexp(trustedCertificatePattern)
 
 type derElement struct {
 	class    int
@@ -74,7 +73,7 @@ func checkCAFile(fsys fs.FS, name string) error {
 		return fmt.Errorf(errCAFile, keyCafile, err, ErrEnvironment)
 	case !found:
 		return fmt.Errorf(errCAFile, keyCafile, fmt.Errorf(errInFile, name, errNotReadable), ErrEnvironment)
-	case !holdsCertificate(trustedCertificate.ReplaceAll(data, []byte(trustedCertificateLabel))):
+	case !holdsCertificate(trustedCertificate().ReplaceAll(data, []byte(trustedCertificateLabel))):
 		return fmt.Errorf(errCAFile, keyCafile, fmt.Errorf(errInFile, name, errNotCertificate), ErrEnvironment)
 	}
 	return nil
