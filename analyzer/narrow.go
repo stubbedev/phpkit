@@ -190,17 +190,33 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *sco
 	if !literalKey(key) || isUnknown(container) || !a.anyOf(container, mayBeArray) {
 		return
 	}
+	if !value.IsNil() {
+		a.rememberLiteral(d, key, value, s)
+	}
 	if !a.allOf(container, isArray) {
 		a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
 		return
 	}
-	if value.IsNil() || !container.IsUnion() {
+	if value.IsNil() {
 		return
 	}
-	kept := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
-	if kept.Kind() != types.KindNever && !types.Equal(kept, container) {
-		a.refine(d.Array(), s, refinement{to: kept, exact: true})
+	held := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
+	held = a.arena.Map(held, func(atom types.Type) (types.Type, bool) { return a.holdingAt(atom, key, value) })
+	if held.Kind() != types.KindNever && !types.Equal(held, container) {
+		a.refine(d.Array(), s, refinement{to: held, exact: true})
 	}
+}
+
+func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {
+	if shape.Kind() != types.KindShape {
+		return types.Type{}, false
+	}
+	return a.withItems(shape, func(item types.Type) types.Type {
+		if !types.Equal(item.Key(), key) {
+			return item
+		}
+		return a.arena.ShapeItem(key, a.check.Intersect(a.arena, item.Value(), value), false)
+	})
 }
 
 func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
@@ -234,7 +250,7 @@ func mayBeArray(t types.Type) bool {
 
 func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 	a.define(e, s)
-	if d, ok := ast.As[ast.ArrayDimFetch](e); ok && !d.Dim().IsNil() && constant(d.Dim()) {
+	if d, ok := ast.As[ast.ArrayDimFetch](e); ok && !d.Dim().IsNil() {
 		a.quiet++
 		offset := a.expr(d.Dim(), s)
 		a.quiet--
@@ -248,7 +264,11 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		current := a.expr(e, s)
 		a.quiet--
 		a.silent = outer
-		s.narrowPath(key, a.refined(current, refinement{removed: null}))
+		present := a.refined(current, refinement{removed: null})
+		s.narrowPath(key, present)
+		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
+			a.refineContainer(d, present, s)
+		}
 	}
 	if v, ok := ast.As[ast.Variable](e); ok {
 		a.define(v.Expr(), s)
@@ -311,6 +331,17 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 		return token.TextNone, false
 	}
 	return a.pathKey(e), true
+}
+
+func (a *Analyzer) literalPath(d ast.ArrayDimFetch, key types.Type) (string, bool) {
+	if key.IsNil() || d.Dim().Kind() == ast.KindLiteral || !pathable(d.Expr()) {
+		return token.TextNone, false
+	}
+	if key = a.arena.CastKey(key); !literalKey(key) {
+		return token.TextNone, false
+	}
+	a.keyBuf = append(a.appendPath(a.keyBuf[:0], d.Array()), dimOpen...)
+	return string(append(append(a.keyBuf, key.String()...), token.CharRightBracket)), true
 }
 
 func (a *Analyzer) pathKey(e ast.Expr) string {
@@ -1146,14 +1177,22 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 }
 
 func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
+	return a.withItems(shape, func(item types.Type) types.Type {
+		if item.Optional() && types.Equal(item.Key(), key) {
+			return a.arena.ShapeItem(key, item.Value(), false)
+		}
+		return item
+	})
+}
+
+func (a *Analyzer) withItems(shape types.Type, held func(item types.Type) types.Type) (types.Type, bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	changed := false
 	for item := range shape.Elems() {
-		if item.Optional() && types.Equal(item.Key(), key) {
-			item, changed = a.arena.ShapeItem(item.Key(), item.Value(), false), true
-		}
-		a.typeBuf = append(a.typeBuf, item)
+		kept := held(item)
+		changed = changed || !types.Equal(kept, item)
+		a.typeBuf = append(a.typeBuf, kept)
 	}
 	if !changed {
 		return types.Type{}, false

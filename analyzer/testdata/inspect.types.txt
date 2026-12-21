@@ -4401,6 +4401,181 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 19:13 $m % $m => int
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+11:19 'iv' => 'iv'
+11:25 'value' => 'value'
+11:18 ['iv', 'value'] => array{'iv', 'value'}
+12:25 $payload => array{iv?: mixed, value?: mixed}
+12:34 $item => 'iv'|'value'
+12:25 $payload[$item] => mixed
+12:19 isset($payload[$item]) => bool
+12:17 ! isset($payload[$item]) => bool
+12:57 $payload => array{iv?: mixed, value?: mixed}
+12:66 $item => 'iv'|'value'
+12:57 $payload[$item] => nonnull
+12:47 is_string($payload[$item]) => bool
+12:47 enforced is_string($payload[$item])
+12:45 ! is_string($payload[$item]) => bool
+12:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
+13:24 false => false
+13:17 scope $this: $this(NarrowedOffsets), $payload: array{iv?: mixed, value?: mixed}, $item: 'iv'|'value'
+12:75 scope $this: $this(NarrowedOffsets), $payload: array{iv?: mixed, value?: mixed}, $item: 'iv'|'value'
+12:13 scope $this: $this(NarrowedOffsets), $payload: array{iv?: mixed, value?: mixed}, $item: 'iv'|'value'
+11:44 scope $this: $this(NarrowedOffsets), $payload: array{iv?: mixed, value?: mixed}, $item: 'iv'|'value'
+11:9 scope $this: $this(NarrowedOffsets), $payload: array{iv?: mixed, value?: mixed}
+17:23 $payload => array{iv: string, value: string}
+17:32 'iv' => 'iv'
+17:23 $payload['iv'] => string
+17:23 offset exists $payload['iv']
+17:16 strlen($payload['iv']) => int<0, max>
+17:43 3 => 3
+17:16 strlen($payload['iv']) === 3 => bool
+17:9 scope $this: $this(NarrowedOffsets), $payload: array{iv: string, value: string}, $item: 'value'
+17:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+23:19 'iv' => 'iv'
+23:25 'value' => 'value'
+23:18 ['iv', 'value'] => array{'iv', 'value'}
+24:25 $payload => array<string, mixed>
+24:34 $item => 'iv'|'value'
+24:25 $payload[$item] => mixed
+24:19 isset($payload[$item]) => bool
+24:17 ! isset($payload[$item]) => bool
+24:57 $payload => array<string, mixed>
+24:66 $item => 'iv'|'value'
+24:57 $payload[$item] => nonnull
+24:47 is_string($payload[$item]) => bool
+24:47 enforced is_string($payload[$item])
+24:45 ! is_string($payload[$item]) => bool
+24:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
+25:24 false => false
+25:17 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
+24:75 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
+24:13 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
+23:44 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
+23:9 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>
+29:23 $payload => array<string, mixed>
+29:32 'iv' => 'iv'
+29:23 $payload['iv'] => string
+29:16 strlen($payload['iv']) => int<0, max>
+29:50 $payload => array<string, mixed>
+29:59 'value' => 'value'
+29:50 $payload['value'] => string
+29:43 strlen($payload['value']) => int<0, max>
+29:16 strlen($payload['iv']) === strlen($payload['value']) => bool
+29:9 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'value'
+29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+35:19 $shape => array{a?: int|null, n: array{x: int}}
+35:26 'n' => 'n'
+35:19 $shape['n'] => array{x: int}
+35:31 'x' => 'x'
+35:19 $shape['n']['x'] => int|null
+35:13 isset($shape['n']['x']) => bool
+35:48 $shape => array{a?: int|null, n: array{x: int}}
+35:40 $copy = $shape => array{a?: int|null, n: array{x: int}}
+35:40 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n: array{x: int}}
+35:40 paths $shape['n']['x']: int, $shape['n']: array{x: int}
+35:38 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n: array{x: int}}
+35:38 paths $shape['n']['x']: int, $shape['n']: array{x: int}
+35:9 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n?: array{x?: int|null}}
+36:19 $shape => array{a: int|null, n?: array{x?: int|null}}
+36:26 'a' => 'a'
+36:19 $shape['a'] => int|null
+36:13 isset($shape['a']) => bool
+36:43 $shape => array{a: int, n?: array{x?: int|null}}
+36:35 $copy = $shape => array{a: int, n?: array{x?: int|null}}
+36:35 scope $this: $this(NarrowedOffsets), $shape: array{a: int, n?: array{x?: int|null}}, $copy: array{a?: int|null, n: array{x: int}}?
+36:35 paths $shape['a']: int
+36:33 scope $this: $this(NarrowedOffsets), $shape: array{a: int, n?: array{x?: int|null}}, $copy: array{a?: int|null, n: array{x: int}}?
+36:33 paths $shape['a']: int
+36:9 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n?: array{x?: int|null}}, $copy: array{a?: int|null, n: array{x: int}}?
+37:19 $shape => array{a: int|null, n?: array{x?: int|null}}
+37:26 'a' => 'a'
+37:19 $shape['a'] => int|null
+37:13 isset($shape['a']) => bool
+37:35 $shape => array{a: int, n?: array{x?: int|null}}
+37:42 'a' => 'a'
+37:35 $shape['a'] => int
+37:35 offset exists $shape['a']
+37:49 1 => 1
+37:35 $shape['a'] > 1 => bool
+37:13 isset($shape['a']) && $shape['a'] > 1 => bool
+37:62 $shape => array{a: int<2, max>, n?: array{x?: int|null}}
+37:54 $copy = $shape => array{a: int<2, max>, n?: array{x?: int|null}}
+37:54 scope $this: $this(NarrowedOffsets), $shape: array{a: int<2, max>, n?: array{x?: int|null}}, $copy: array{a: int, n?: array{x?: int|null}}|array{a?: int|null, n: array{x: int}}?
+37:54 paths $shape['a']: int<2, max>
+37:52 scope $this: $this(NarrowedOffsets), $shape: array{a: int<2, max>, n?: array{x?: int|null}}, $copy: array{a: int, n?: array{x?: int|null}}|array{a?: int|null, n: array{x: int}}?
+37:52 paths $shape['a']: int<2, max>
+37:9 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n?: array{x?: int|null}}, $copy: array{a: int, n?: array{x?: int|null}}|array{a?: int|null, n: array{x: int}}?
+42:17 'x' => 'x'
+42:9 $name = 'x' => 'x'
+42:9 scope $this: $this(NarrowedOffsets)
+43:19 $this => $this(NarrowedOffsets)
+43:19 $this->headers => array<string, string|null>
+43:34 $name => 'x'
+43:19 $this->headers[$name] => string|null
+43:13 isset($this->headers[$name]) => bool
+44:21 $this => $this(NarrowedOffsets)
+44:21 $this->headers => array<string, string|null>
+44:36 'x' => 'x'
+44:21 $this->headers['x'] => string
+44:13 $read = $this->headers['x'] => string
+44:13 scope $this: $this(NarrowedOffsets), $name: 'x'
+44:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+45:13 $this => $this(NarrowedOffsets)
+45:13 $this->headers => array<string, string|null>
+45:28 'x' => 'x'
+45:13 $this->headers['x'] => null
+45:35 null => null
+45:13 $this->headers['x'] = null => null
+45:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
+45:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+46:21 $this => $this(NarrowedOffsets)
+46:21 $this->headers => non-empty-array<string, string|null>
+46:36 $name => 'x'
+46:21 $this->headers[$name] => string|null
+46:13 $read = $this->headers[$name] => string|null
+46:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
+46:13 paths $this->headers: non-empty-array<string, string|null>
+43:43 scope $this: $this(NarrowedOffsets), $name: 'x'
+43:43 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+43:9 scope $this: $this(NarrowedOffsets), $name: 'x'
+53:17 'x' => 'x'
+53:9 $name = 'x' => 'x'
+53:9 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>
+54:19 $rows => array<string, string|null>
+54:25 'x' => 'x'
+54:19 $rows['x'] => string|null
+54:13 isset($rows['x']) => bool
+55:21 $rows => array<string, string|null>
+55:27 $name => 'x'
+55:21 $rows[$name] => string
+55:13 $read = $rows[$name] => string
+55:13 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
+55:13 paths $rows['x']: string
+56:13 $rows => array<string, string|null>
+56:19 $name => 'x'
+56:28 null => null
+56:13 $rows[$name] = null => null
+56:13 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x', $read: string
+56:13 paths $rows['x']: string
+57:21 $rows => non-empty-array<string, string|null>
+57:27 'x' => 'x'
+57:21 $rows['x'] => null
+57:13 $read = $rows['x'] => null
+57:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x', $read: string
+57:13 paths $rows[$name]: null, $rows['x']: null
+58:21 'y' => 'y'
+58:13 $name = 'y' => 'y'
+58:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x', $read: null
+58:13 paths $rows[$name]: null, $rows['x']: null
+59:21 $rows => non-empty-array<string, string|null>
+59:27 $name => 'y'
+59:21 $rows[$name] => string|null
+59:13 $read = $rows[$name] => string|null
+59:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'y', $read: null
+59:13 paths $rows['x']: null
+54:32 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
+54:32 paths $rows['x']: string
+54:9 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
 3:24 enforced GMP $gmp
 3:34 enforced BcMath\Number $number
 5:16 $gmp => GMP

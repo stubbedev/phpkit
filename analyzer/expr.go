@@ -384,9 +384,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.quiet++
 				a.assign(d.Array(), a.stored(d, element(container), key, value), s)
 				a.quiet--
-				if path, ok := a.pathOf(target); ok && !value.IsNil() {
-					s.narrowPath(path, value)
-				}
+				a.rememberOffset(d, key, value, s)
 				return
 			}
 			if p, ok := ast.As[ast.PropertyFetch](d.Array()); ok && !container.IsNil() {
@@ -425,9 +423,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		}
 		a.offsetWrite(d, current.typ, key, value, s)
 		s.set(name, a.stored(d, current.typ, key, value))
-		if path, ok := a.pathOf(target); ok && !value.IsNil() {
-			s.narrowPath(path, value)
-		}
+		a.rememberOffset(d, key, value, s)
 	default:
 		a.expr(target, s)
 	}
@@ -1517,6 +1513,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	if t, ok := a.pathType(d.Expr(), s); ok {
 		return t
 	}
+	if t, ok := a.literalPathType(d, key, s); ok {
+		return t
+	}
 	a.offsetRead(d, array, key)
 	if array.IsNil() {
 		return types.Type{}
@@ -1638,6 +1637,33 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 
 func (a *Analyzer) pathType(e ast.Expr, s *scope) (types.Type, bool) {
 	path, ok := a.pathOf(e)
+	if !ok {
+		return types.Type{}, false
+	}
+	i := s.find(path)
+	if i < 0 {
+		return types.Type{}, false
+	}
+	return s.vars[i].typ, true
+}
+
+func (a *Analyzer) rememberOffset(d ast.ArrayDimFetch, key, value types.Type, s *scope) {
+	path, ok := a.pathOf(d.Expr())
+	if !ok || value.IsNil() {
+		return
+	}
+	s.narrowPath(path, value)
+	a.rememberLiteral(d, key, value, s)
+}
+
+func (a *Analyzer) rememberLiteral(d ast.ArrayDimFetch, key, value types.Type, s *scope) {
+	if path, ok := a.literalPath(d, key); ok {
+		s.narrowPath(path, value)
+	}
+}
+
+func (a *Analyzer) literalPathType(d ast.ArrayDimFetch, key types.Type, s *scope) (types.Type, bool) {
+	path, ok := a.literalPath(d, key)
 	if !ok {
 		return types.Type{}, false
 	}
