@@ -51,6 +51,16 @@ func isScalar(t types.Type) bool {
 	return isNumber(t) || isString(t)
 }
 
+func (a *Analyzer) callableMisses(declared, atom types.Type) bool {
+	return opaqueCallable(atom) && a.allOf(declared, scalarOrNull) && (a.strict&StrictMaybes != 0 || !a.anyOf(declared, stringLike))
+}
+
+func scalarOrNull(t types.Type) bool { return isScalar(t) || t.Kind() == types.KindNull }
+
+func stringLike(t types.Type) bool {
+	return isString(t) || t.Kind() == types.KindClassString || t.Kind() == types.KindClassStringLit
+}
+
 func (a *Analyzer) allOf(t types.Type, test func(types.Type) bool) bool {
 	if t.IsNil() {
 		return false
@@ -236,11 +246,13 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}
 	fits, opaque, misses := 0, 0, 0
 	for i := range given.NumAtoms() {
-		if atom := given.Atom(i); plainArray(atom) && !a.plainArrayFits(declared, atom) {
+		if atom := given.Atom(i); plainArray(atom) && !a.plainArrayFits(declared, atom) || a.callableMisses(declared, atom) {
 			misses++
 		}
 	}
-	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool { return a.lenient(atom).Kind() == types.KindNever }) {
+	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool {
+		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom)
+	}) {
 		opaque++
 	}
 	given = a.lenient(given)
