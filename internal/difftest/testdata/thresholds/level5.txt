@@ -154,7 +154,7 @@ recall property.unresolvableType 0.000
 recall varTag.unresolvableType 0.000
 recall ignore.unmatched 0.000
 recall return.missing 0.956
-recall deadCode.unreachable 0.866
+recall deadCode.unreachable 0.875
 recall if.alwaysTrue 0.000
 recall if.alwaysFalse 0.857
 recall elseif.alwaysTrue 0.000
@@ -162,14 +162,14 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.800
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.600
+recall booleanAnd.alwaysFalse 0.615
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanAnd.leftAlwaysTrue 0.500
 recall arrayValues.empty 0.000
 recall arrayValues.list 0.000
 recall booleanAnd.leftAlwaysFalse 0.000
-recall booleanAnd.rightAlwaysTrue 0.500
+recall booleanAnd.rightAlwaysTrue 0.666
 recall booleanAnd.rightAlwaysFalse 0.000
 recall booleanOr.leftAlwaysTrue 0.000
 recall booleanOr.leftAlwaysFalse 0.000
@@ -187,7 +187,7 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.799
+recall function.alreadyNarrowedType 0.827
 recall function.impossibleType 0.750
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -305,7 +305,7 @@ recall nullCoalesce.property 0.833
 recall nullCoalesce.initializedProperty 0.000
 recall isset.variable 0.000
 recall isset.offset 0.000
-recall isset.property 0.000
+recall isset.property 0.900
 recall isset.initializedProperty 0.000
 recall isset.expr 0.000
 recall empty.variable 0.000

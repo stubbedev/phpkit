@@ -80,7 +80,7 @@ recall UndefinedDocblockClass 0.055
 recall UndefinedTrait 0.000
 recall UndefinedFunction 0.000
 recall UndefinedMethod 0.500
-recall UndefinedInterfaceMethod 0.966
+recall UndefinedInterfaceMethod 0.967
 recall UndefinedMagicMethod 0.000
 recall PossiblyUndefinedMethod 0.928
 recall UndefinedPropertyFetch 0.333
@@ -96,14 +96,14 @@ recall TooManyArguments 0.000
 recall InvalidArgument 0.668
 recall InvalidScalarArgument 0.795
 recall NullArgument 0.000
-recall PossiblyInvalidArgument 0.435
+recall PossiblyInvalidArgument 0.436
 recall PossiblyNullArgument 0.637
 recall PossiblyFalseArgument 0.707
 recall ArgumentTypeCoercion 0.506
-recall MixedArgument 0.277
+recall MixedArgument 0.292
 recall MixedArgumentTypeCoercion 0.220
 recall InvalidReturnStatement 0.681
-recall NullableReturnStatement 0.749
+recall NullableReturnStatement 0.769
 recall FalsableReturnStatement 0.777
 recall LessSpecificReturnStatement 0.718
 recall MixedReturnStatement 0.285
@@ -135,9 +135,9 @@ recall InaccessibleProperty 0.000
 recall InaccessibleClassConstant 0.000
 recall NonStaticSelfCall 0.000
 recall InvalidStaticInvocation 0.000
-recall InvalidPropertyAssignmentValue 0.133
+recall InvalidPropertyAssignmentValue 0.166
 recall PossiblyInvalidPropertyAssignmentValue 0.500
-recall PossiblyNullPropertyAssignmentValue 0.800
+recall PossiblyNullPropertyAssignmentValue 0.818
 recall PossiblyFalsePropertyAssignmentValue 0.888
 recall PropertyTypeCoercion 0.235
 recall MixedPropertyTypeCoercion 0.583
@@ -188,7 +188,7 @@ recall InvalidIterator 0.000
 recall NullIterator 0.000
 recall PossiblyInvalidIterator 0.000
 recall PossiblyNullIterator 0.166
-recall PossiblyFalseIterator 0.846
+recall PossiblyFalseIterator 0.857
 recall InvalidFunctionCall 0.000
 recall PossiblyInvalidFunctionCall 0.000
 recall PossiblyNullFunctionCall 0.333
