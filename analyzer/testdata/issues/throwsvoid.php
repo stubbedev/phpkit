@@ -48,3 +48,7 @@ final class Hooked
     /** @throws Failure */
     private static function fails(): int { throw new Failure(); }
 }
+/** @throws void|Failure */
+function voidUnion(): void {}
+/** @throws void */
+function callsVoidUnion(): void { voidUnion(); }

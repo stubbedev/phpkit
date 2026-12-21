@@ -184,9 +184,11 @@ func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 	if origin != thrownImplicitly {
 		a.impureAt()
 	}
-	if !settled(t) {
-		a.throwsAnything()
-		return
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindVoid && !settled(atom) {
+			a.throwsAnything()
+			return
+		}
 	}
 	if a.enabled.intersects(throwPointCodes) {
 		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
@@ -198,10 +200,13 @@ func (a *Analyzer) declaredThrows(m codex.Member, at ast.Span) {
 		a.throwsAnything()
 		return
 	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range m.Throws() {
-		if t = a.expand(a.arena.Import(t)); t.Kind() != types.KindVoid {
-			a.throwsType(t, thrownTagged, at)
-		}
+		a.typeBuf = append(a.typeBuf, a.expand(a.arena.Import(t)))
+	}
+	if t := a.arena.Union(a.typeBuf[mark:]...); t.Kind() != types.KindVoid {
+		a.throwsType(t, thrownTagged, at)
 	}
 }
 
@@ -519,17 +524,16 @@ func (a *Analyzer) tooWideThrows(points []throwPoint) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range a.fn.member.Throws() {
-		t = a.expand(a.arena.Import(t))
-		if t.Kind() == types.KindVoid {
-			return
-		}
-		for atom := range t.Atoms() {
+		for atom := range a.expand(a.arena.Import(t)).Atoms() {
 			a.typeBuf = append(a.typeBuf, atom)
 		}
 	}
 	declared := a.typeBuf[mark:]
+	if !slices.ContainsFunc(declared, func(t types.Type) bool { return t.Kind() != types.KindVoid }) {
+		return
+	}
 	for i, atom := range declared {
-		if !settled(atom) || absorbed(a.check, declared, i) || a.thrownAs(atom, points) {
+		if !settled(atom) && atom.Kind() != types.KindVoid || absorbed(a.check, declared, i) || a.thrownAs(atom, points) {
 			continue
 		}
 		start := a.fn.member.Span().Start
@@ -581,17 +585,15 @@ func (a *Analyzer) throwsTag(m codex.Member, head ast.Span) {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	invalid := false
 	for t := range m.Throws() {
-		t = a.expand(a.arena.Import(t))
-		if t.Kind() == types.KindVoid {
-			return
-		}
-		a.typeBuf = append(a.typeBuf, t)
-		invalid = invalid || a.anyOf(t, a.notThrowable)
+		a.typeBuf = append(a.typeBuf, a.expand(a.arena.Import(t)))
 	}
-	if invalid {
-		a.report(typed(InvalidThrowsTag, head, m.Name(), a.arena.Union(a.typeBuf[mark:]...)))
+	declared := a.arena.Union(a.typeBuf[mark:]...)
+	if declared.Kind() == types.KindVoid {
+		return
+	}
+	if a.anyOf(declared, func(atom types.Type) bool { return atom.Kind() == types.KindVoid || a.notThrowable(atom) }) {
+		a.report(typed(InvalidThrowsTag, head, m.Name(), declared))
 	}
 }
 
