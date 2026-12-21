@@ -74,7 +74,11 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		a.narrowCall(cond, s, truthy)
 		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindAssign:
-		a.narrow(ast.Narrow[ast.Assign](cond).Target(), s, truthy)
+		as := ast.Narrow[ast.Assign](cond)
+		if a.mirrors(as) {
+			a.narrow(as.Value(), s, truthy)
+		}
+		a.narrow(as.Target(), s, truthy)
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindArrayDimFetch:
@@ -137,7 +141,7 @@ func (a *Analyzer) refined(t types.Type, r refinement) types.Type {
 
 func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if as, ok := ast.As[ast.Assign](target); ok {
-		if as.Op() == token.Equals && !as.ByRef() {
+		if a.mirrors(as) {
 			a.refine(as.Value(), s, r)
 		}
 		a.refine(as.Target(), s, r)
@@ -312,6 +316,11 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 		return
 	}
 	s.set(name, a.arena.Mixed(types.MixedAny))
+}
+
+func (a *Analyzer) mirrors(as ast.Assign) bool {
+	target := strings.TrimPrefix(as.Target().Span().Text(a.src.Text), token.TextVariablePrefix)
+	return as.Op() == token.Equals && !as.ByRef() && !indexedBy(as.Value().Span().Text(a.src.Text), target)
 }
 
 func assigned(e ast.Expr) ast.Expr {
@@ -495,11 +504,14 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 	if !positive && (a.coalesced(b.Left(), b.Right(), s) || a.coalesced(b.Right(), b.Left(), s)) {
 		return
 	}
-	for _, pair := range [...][2]ast.Expr{{assigned(b.Left()), b.Right()}, {assigned(b.Right()), b.Left()}} {
+	a.comparedNullsafe(b.Left(), b.Right(), s, positive)
+	a.comparedNullsafe(b.Right(), b.Left(), s, positive)
+	for _, pair := range [...][2]ast.Expr{{b.Left(), b.Right()}, {b.Right(), b.Left()}} {
+		target := assigned(pair[0])
 		if positive {
-			a.offsetFound(pair[0], pair[1], s)
+			a.offsetFound(target, pair[1], s)
 		}
-		if !a.narrowable(pair[0]) {
+		if !a.narrowable(target) {
 			continue
 		}
 		a.quiet++
@@ -511,7 +523,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 			}
 			continue
 		}
-		a.comparedTruth(pair[0], value, s, positive)
+		a.comparedTruth(target, value, s, positive)
 		if positive {
 			a.refine(pair[0], s, refinement{to: value})
 		} else {
@@ -903,6 +915,31 @@ func (a *Analyzer) instanceOfClass(e ast.Expr, s *scope) (types.Type, bool) {
 	t := a.expr(e, s)
 	a.quiet--
 	return a.classObject(t)
+}
+
+func (a *Analyzer) comparedNullsafe(side, other ast.Expr, s *scope, positive bool) {
+	if as, ok := ast.As[ast.Assign](side); ok && a.mirrors(as) {
+		side = as.Value()
+	}
+	if !nullsafe(side) {
+		return
+	}
+	a.quiet++
+	value := a.expr(other, s)
+	a.quiet--
+	if value.Kind() == types.KindNull && !positive || positive && a.neverNull(value) {
+		a.nullsafeReached(side, s)
+	}
+}
+
+func nullsafe(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindMethodCall:
+		return ast.Narrow[ast.MethodCall](e).Nullsafe()
+	case ast.KindPropertyFetch:
+		return ast.Narrow[ast.PropertyFetch](e).Nullsafe()
+	}
+	return false
 }
 
 func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope) {

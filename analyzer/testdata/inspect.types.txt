@@ -120,6 +120,108 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 16:5 $e = array_rand([]) => int|string
 16:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>, $c: int, $d: 'a'|'b'|non-empty-list<'a'|'b'>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:16 null => null
+11:9 scope $this: $this(Inspect\AssignedNarrowing\Element)
+15:25 enforced ?Element $element
+15:44 enforced bool $flag
+17:9 null => null
+17:18 $element => Inspect\AssignedNarrowing\Element|null
+17:18 $element?->name() => string|null
+17:18 enforced $element?->name()
+17:9 null !== $element?->name() => bool
+18:20 $element => Inspect\AssignedNarrowing\Element
+18:9 $reached = $element => Inspect\AssignedNarrowing\Element
+18:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool
+17:37 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool
+20:20 $element => Inspect\AssignedNarrowing\Element|null
+20:9 $perhaps = $element => Inspect\AssignedNarrowing\Element|null
+20:9 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool
+19:12 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool
+17:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool
+22:9 $element => Inspect\AssignedNarrowing\Element|null
+22:9 $element?->name() => string|null
+22:9 enforced $element?->name()
+22:31 'x' => 'x'
+22:9 $element?->name() === 'x' => bool
+23:18 $element => Inspect\AssignedNarrowing\Element
+23:9 $equal = $element => Inspect\AssignedNarrowing\Element
+23:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
+22:36 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
+22:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
+25:9 null => null
+25:18 $element => Inspect\AssignedNarrowing\Element|null
+25:18 $element?->next => Inspect\AssignedNarrowing\Element|null
+25:18 enforced $element?->next
+25:9 null === $element?->next => bool
+26:19 $element => Inspect\AssignedNarrowing\Element|null
+26:9 $absent = $element => Inspect\AssignedNarrowing\Element|null
+26:9 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+25:35 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+28:20 $element => Inspect\AssignedNarrowing\Element
+28:9 $present = $element => Inspect\AssignedNarrowing\Element
+28:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+27:12 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+25:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+30:18 null => null
+30:27 $element => Inspect\AssignedNarrowing\Element|null
+30:27 $element?->name() => string|null
+30:27 enforced $element?->name()
+30:18 null !== $element?->name() => bool
+30:48 $flag => bool
+30:18 null !== $element?->name() && $flag => bool
+30:9 $found = null !== $element?->name() && $flag => bool
+31:17 $element => Inspect\AssignedNarrowing\Element
+31:9 $held = $element => Inspect\AssignedNarrowing\Element
+31:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: true, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?, $found: true
+30:55 scope $element: Inspect\AssignedNarrowing\Element, $flag: true, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?, $found: true
+30:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?
+35:25 enforced ?Element $element
+35:44 enforced ?\DateTimeInterface $time
+37:17 $element => Inspect\AssignedNarrowing\Element|null
+37:17 $element instanceof Element => bool
+37:9 $kept = $element instanceof Element => bool
+38:21 $element => Inspect\AssignedNarrowing\Element
+38:9 $instance = $element => Inspect\AssignedNarrowing\Element
+38:9 scope $element: Inspect\AssignedNarrowing\Element, $time: DateTimeInterface|null, $kept: true
+37:46 scope $element: Inspect\AssignedNarrowing\Element, $time: DateTimeInterface|null, $kept: true
+37:5 scope $element: Inspect\AssignedNarrowing\Element|null, $time: DateTimeInterface|null
+40:9 null => null
+40:28 $time => DateTimeInterface|null
+40:18 $before = $time => DateTimeInterface|null
+40:9 null === $before = $time => bool
+41:20 $time => null
+41:9 $missing = $time => null
+41:9 scope $element: Inspect\AssignedNarrowing\Element|null, $time: null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: null
+40:35 scope $element: Inspect\AssignedNarrowing\Element|null, $time: null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: null
+42:15 0 => 0
+42:19 $time => numeric-string
+42:27 $time => DateTimeInterface
+42:41 'U' => 'U'
+42:27 $time->format('U') => numeric-string
+42:19 $time = $time->format('U') => numeric-string
+42:15 0 > $time = $time->format('U') => bool
+43:22 $time => numeric-string
+43:9 $formatted = $time => numeric-string
+43:9 scope $element: Inspect\AssignedNarrowing\Element|null, $time: numeric-string, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface
+42:47 scope $element: Inspect\AssignedNarrowing\Element|null, $time: numeric-string, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface
+40:5 scope $element: Inspect\AssignedNarrowing\Element|null, $time: DateTimeInterface|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?
+45:21 $element => Inspect\AssignedNarrowing\Element|null
+45:21 $element?->next => Inspect\AssignedNarrowing\Element|null
+45:21 enforced $element?->next
+45:10 $element = $element?->next => Inspect\AssignedNarrowing\Element|null
+45:42 null => null
+45:9 ($element = $element?->next) !== null => bool
+46:18 $element => Inspect\AssignedNarrowing\Element
+46:9 $moved = $element => Inspect\AssignedNarrowing\Element
+46:9 scope $element: Inspect\AssignedNarrowing\Element, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?
+47:18 $element => Inspect\AssignedNarrowing\Element
+47:18 $element->next => Inspect\AssignedNarrowing\Element|null
+47:18 enforced $element->next
+47:9 $after = $element->next => Inspect\AssignedNarrowing\Element|null
+47:9 scope $element: Inspect\AssignedNarrowing\Element, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?, $moved: Inspect\AssignedNarrowing\Element
+45:48 scope $element: Inspect\AssignedNarrowing\Element, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?
+45:5 scope $element: Inspect\AssignedNarrowing\Element|null, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:35 enforced string $text
 9:69 enforced float $number
 11:21 $filled => non-empty-string
