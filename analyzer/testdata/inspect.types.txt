@@ -3674,3 +3674,35 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 16:17 array_combine($values, $values) => array<TValue, TValue>
 16:5 $combined = array_combine($values, $values) => array<TValue, TValue>
 16:5 scope $items: array<TKey, TValue>, $values: list<TValue>, $preserve: bool, $chunks: list<non-empty-list<TValue>>, $kept: list<non-empty-array<TKey, TValue>>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+17:16 1 => 1
+17:9 scope $this: $this(Inspect\Repo)
+27:9 $this => $this(Inspect\Uninferred)
+27:23 new Repo() => Inspect\Repo
+27:9 $this->repo = new Repo() => Inspect\Repo
+27:9 scope $this: $this(Inspect\Uninferred)
+32:16 Resolved::class => Inspect\Resolved::class
+32:9 scope $this: $this(Inspect\Uninferred)
+37:18 Resolved::class => Inspect\Resolved::class
+37:9 $class = Resolved::class => Inspect\Resolved::class
+37:9 scope $this: $this(Inspect\Uninferred)
+38:18 0 => 0
+38:21 1 => 1
+38:13 rand(0, 1) => int
+39:22 Other::class => Inspect\Other::class
+39:13 $class = Other::class => Inspect\Other::class
+39:13 scope $this: $this(Inspect\Uninferred), $class: Inspect\Resolved::class
+38:25 scope $this: $this(Inspect\Uninferred), $class: Inspect\Resolved::class
+38:9 scope $this: $this(Inspect\Uninferred), $class: Inspect\Resolved::class
+41:16 $class => Inspect\Other::class|Inspect\Resolved::class
+41:9 scope $this: $this(Inspect\Uninferred), $class: Inspect\Other::class|Inspect\Resolved::class
+46:21 $this => $this(Inspect\Uninferred)
+46:21 $this->declared() => string
+46:9 $declared = $this->declared() => string
+46:9 scope $this: $this(Inspect\Uninferred)
+47:20 $this => $this(Inspect\Uninferred)
+47:9 scope $this: $this(Inspect\Uninferred), $declared: string
+48:17 $this => $this(Inspect\Uninferred)
+48:9 scope $this: $this(Inspect\Uninferred), $declared: string, $untyped: 
+uninferred.php:23:5 missing-property-type property Inspect\Uninferred::$repo has no type
+uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no return type
