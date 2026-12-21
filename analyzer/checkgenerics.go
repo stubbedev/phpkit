@@ -264,8 +264,30 @@ func checkedBound(bound types.Type) bool {
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
 	for p := range m.Params() {
 		a.templateArguments(p.DocType(), at)
+		a.excessTypeArguments(p.DocType(), at)
 	}
 	a.templateArguments(m.DocType(), at)
+	a.excessTypeArguments(m.DocType(), at)
+}
+
+func (a *Analyzer) excessTypeArguments(t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(ExcessTypeArguments) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed || atom.Len() == 0 {
+			return true
+		}
+		g, ok := a.classNamed(atom.Class())
+		if !ok {
+			return true
+		}
+		templates := g.Decl().NumTemplates()
+		if atom.Len() > templates && (templates > 0 || atom.Len() > iterableArguments || !g.Extends(token.TextTraversable)) {
+			a.reportFormatted(ExcessTypeArguments, at, []any{atom, atom.Len(), g.Name(), templates})
+		}
+		return true
+	})
 }
 
 func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
@@ -280,6 +302,7 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 				continue
 			}
 			a.templateArguments(named, head)
+			a.excessTypeArguments(named, head)
 			a.lessTypeArguments(named, tag, head)
 		}
 	}

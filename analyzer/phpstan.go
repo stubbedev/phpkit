@@ -199,6 +199,8 @@ const (
 	idPropertyNeverRead                 = "property.neverRead"
 	idPropertyOnlyRead                  = "property.onlyRead"
 	idPropertyNeverWritten              = "property.neverWritten"
+	idGenericsNotGeneric                = "generics.notGeneric"
+	idGenericsMoreTypes                 = "generics.moreTypes"
 	idOffsetNonArray                    = "offsetAccess.nonArray"
 	idOffsetAssignDim                   = "offsetAssign.dimType"
 	idOffsetAssignValue                 = "offsetAssign.valueType"
@@ -421,6 +423,8 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyNeverRead, []Code{UnreadProperty}},
 	{idPropertyOnlyRead, []Code{UnwrittenProperty}},
 	{idPropertyNeverWritten, []Code{UnwrittenProperty}},
+	{idGenericsNotGeneric, []Code{ExcessTypeArguments}},
+	{idGenericsMoreTypes, []Code{ExcessTypeArguments}},
 	{idOffsetNonArray, []Code{InvalidDestructuring}},
 	{idOffsetAssignDim, []Code{InvalidOffsetWrite}},
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},

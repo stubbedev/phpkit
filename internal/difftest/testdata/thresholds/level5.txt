@@ -127,6 +127,7 @@ precision invalid-offset-value 1.000
 precision invalid-ancestor-type 1.000
 precision invalid-regex 1.000
 precision unwritten-property 1.000
+precision excess-type-arguments 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.973
@@ -324,6 +325,8 @@ recall property.unused 0.000
 recall property.neverRead 0.000
 recall property.onlyRead 0.000
 recall property.neverWritten 0.000
+recall generics.notGeneric 0.000
+recall generics.moreTypes 0.000
 recall offsetAccess.nonArray 0.000
 recall offsetAssign.dimType 0.500
 recall offsetAssign.valueType 0.500
