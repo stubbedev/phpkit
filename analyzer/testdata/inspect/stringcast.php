@@ -24,3 +24,18 @@ function casts(int $number, int $natural, int $picked, float $ratio, bool $flag,
     $m = strval($number);
     $n = 'a' . 0.1;
 }
+
+/** @param int<1, 3> $small */
+function interpolations(int $number, int $small, string $text, bool $flag, \Stringable $object): void
+{
+    $a = "a{$number}b";
+    $b = "a{$small}b";
+    $c = "$text";
+    $d = "x$text";
+    $e = "{$flag}";
+    $f = "<$object>";
+    $g = "\t$number\n";
+    $h = "cost $5 $number";
+    $i = "$number$number";
+    $j = `ls $text`;
+}

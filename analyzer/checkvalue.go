@@ -95,13 +95,29 @@ func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool
 	return true
 }
 
-func (a *Analyzer) interpolated(parts ast.Nodes[ast.Expr], s *scope) {
-	for _, part := range parts.All() {
+func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
+	folds := n.Token() == token.DoubleQuote
+	folded := a.arena.StringLit(token.TextNone)
+	for _, part := range n.Parts().All() {
 		t := a.expr(part, s)
-		if part.Kind() != ast.KindLiteral && part.Kind() != ast.KindStringPart {
+		if part.Kind() == ast.KindStringPart {
+			text, ok := lexer.UnescapeStringPart(part.Span().Text(a.src.Text))
+			folds = folds && ok
+			t = a.arena.StringLit(text)
+		} else {
 			a.convertsToString(t, conversionInterpolation, part.Span())
 		}
+		if folds {
+			folded = a.arena.Concat(folded, a.arena.ToString(t))
+		}
 	}
+	switch {
+	case n.Token() == token.Backtick:
+		return a.arena.Union(a.arena.String(0), a.arena.False(), a.arena.Null())
+	case !folds:
+		return a.arena.String(0)
+	}
+	return folded
 }
 
 func (a *Analyzer) offsetAccessible(atom types.Type) bool {

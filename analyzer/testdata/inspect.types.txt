@@ -420,7 +420,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 145:5 scope $callback: callable
 146:23 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 146:33 1 => 1
-146:12 "{$class}@{$callback[1]}" => string
+146:12 "{$class}@{$callback[1]}" => non-falsy-string
 146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: 
 149:18 enforced string $value
 149:33 enforced string $format
@@ -4151,6 +4151,51 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 25:10 'a' . 0.1 => 'a0.1'
 25:5 $n = 'a' . 0.1 => 'a0.1'
 25:5 scope $number: int, $natural: int<0, max>, $picked: 5|7, $ratio: float, $flag: bool, $maybe: string|null, $filled: non-empty-string, $either: bool|int, $object: Stringable, $a: decimal-int-string, $b: decimal-int-string, $c: '5'|'7', $d: '-INF'|'INF'|'NAN'|(numeric-string&uppercase-string), $e: ''|'1', $f: string, $g: non-empty-string, $h: ''|decimal-int-string, $i: string, $j: '1.5', $k: '1.0E+25', $l: '', $m: decimal-int-string
+29:25 enforced int $number
+29:50 enforced string $text
+29:64 enforced bool $flag
+29:76 enforced \Stringable $object
+31:13 $number => int
+31:10 "a{$number}b" => lowercase-string&non-falsy-string
+31:5 $a = "a{$number}b" => lowercase-string&non-falsy-string
+31:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable
+32:13 $small => int<1, 3>
+32:10 "a{$small}b" => 'a1b'|'a2b'|'a3b'
+32:5 $b = "a{$small}b" => 'a1b'|'a2b'|'a3b'
+32:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string
+33:11 $text => string
+33:10 "$text" => string
+33:5 $c = "$text" => string
+33:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b'
+34:12 $text => string
+34:10 "x$text" => non-falsy-string
+34:5 $d = "x$text" => non-falsy-string
+34:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string
+35:12 $flag => bool
+35:10 "{$flag}" => ''|'1'
+35:5 $e = "{$flag}" => ''|'1'
+35:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string
+36:12 $object => Stringable
+36:10 "<$object>" => non-falsy-string
+36:5 $f = "<$object>" => non-falsy-string
+36:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1'
+37:13 $number => int
+37:10 "\t$number\n" => lowercase-string&non-falsy-string&uppercase-string
+37:5 $g = "\t$number\n" => lowercase-string&non-falsy-string&uppercase-string
+37:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string
+38:19 $number => int
+38:10 "cost $5 $number" => lowercase-string&non-falsy-string
+38:5 $h = "cost $5 $number" => lowercase-string&non-falsy-string
+38:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string
+39:11 $number => int
+39:18 $number => int
+39:10 "$number$number" => lowercase-string&non-falsy-string&uppercase-string
+39:5 $i = "$number$number" => lowercase-string&non-falsy-string&uppercase-string
+39:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string
+40:14 $text => string
+40:10 `ls $text` => string|false|null
+40:5 $j = `ls $text` => string|false|null
+40:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string, $i: lowercase-string&non-falsy-string&uppercase-string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>

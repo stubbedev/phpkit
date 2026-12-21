@@ -1,0 +1,5 @@
+# The text of a string part between interpolations, then its value and whether escapes decode.
+`cost $5 \$6` `cost $5 $6` true
+`a\\$` `a\$` true
+`\t\x41` "\tA" true
+`\u{110000}` "" false

@@ -46,13 +46,29 @@ func Unquote(lit string) (string, bool) {
 	if lit[0] == token.CharSingleQuote {
 		return singleQuotedValue(body), true
 	}
+	if interpolates(body) {
+		return token.TextNone, false
+	}
+	return UnescapeStringPart(body)
+}
+
+func interpolates(body string) bool {
+	for i := 0; i < len(body); i++ {
+		switch body[i] {
+		case token.CharBackslash:
+			i++
+		case token.CharDollar:
+			return true
+		}
+	}
+	return false
+}
+
+func UnescapeStringPart(body string) (string, bool) {
 	var out strings.Builder
 	out.Grow(len(body))
 	for i := 0; i < len(body); i++ {
 		c := body[i]
-		if c == token.CharDollar {
-			return token.TextNone, false
-		}
 		if c != token.CharBackslash || i+1 == len(body) {
 			out.WriteByte(c)
 			continue

@@ -103,8 +103,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindLiteral:
 		return codex.LiteralType(ar, ast.Narrow[ast.Literal](e), a.src.Text)
 	case ast.KindInterpolatedString:
-		a.interpolated(ast.Narrow[ast.InterpolatedString](e).Parts(), s)
-		return ar.String(0)
+		return a.interpolated(ast.Narrow[ast.InterpolatedString](e), s)
 	case ast.KindMagicConst:
 		return a.magicConst(ast.Narrow[ast.MagicConst](e).Token())
 	case ast.KindVariable:

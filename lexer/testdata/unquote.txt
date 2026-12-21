@@ -20,3 +20,5 @@
 "<<<EOT\nx\nEOT" "" false
 `'mismatched"` "" false
 `'` "" false
+`"a\\$b"` "" false
+`"\{$b}"` "" false
