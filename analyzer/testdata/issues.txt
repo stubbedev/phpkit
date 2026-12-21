@@ -190,7 +190,7 @@ docerrors.php:37:20 invalid-docblock phpdoc: expected a type, found the end of t
 docerrors.php:40:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 docerrors.php:43:19 invalid-docblock phpdoc: expected a type, found "$count"
 docerrors.php:51:31 invalid-docblock phpdoc: expected a type, found the end of the tag
-dynamicnew.php:6:1 non-existent-class class Missing\Thing does not exist
+dynamicnew.php:6:18 non-existent-class class Missing\Thing does not exist
 dynamicnew.php:43:5 unused-pure-result calling App\DynamicNew\Plain on its own has no effect: it is pure and its result is not used
 dynamicnew.php:46:5 too-few-arguments App\DynamicNew\Pure::__construct expects at least 1 arguments, 0 given
 dynamicnew.php:48:5 unused-pure-result calling App\DynamicNew\Pure on its own has no effect: it is pure and its result is not used
@@ -718,10 +718,10 @@ throwunknown.php:14:14 non-existent-class class App\ThrowUnknown\MissingFirst do
 throwunknown.php:14:27 non-existent-class class App\ThrowUnknown\MissingSecond does not exist
 throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingFirst does not exist
 throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingSecond does not exist
-throwunknown.php:27:1 non-existent-class class App\ThrowUnknown\Missing does not exist
+throwunknown.php:27:27 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:29:11 non-existent-class class App\ThrowUnknown\Missing does not exist
 traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\First::$bare type with generic ArrayAccess but no type arguments
-traitdeclarations.php:18:5 non-existent-class class App\TraitDeclarations\Absent does not exist
+traitdeclarations.php:18:29 non-existent-class class App\TraitDeclarations\Absent does not exist
 traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\Second::$bare type with generic ArrayAccess but no type arguments
 traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::$items type with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::keep has parameter $values with no value type in iterable type array
@@ -772,6 +772,7 @@ unknowncallee.php:11:12 too-many-arguments App\UnknownCallee\Plain::__construct 
 unknowncallee.php:16:21 undefined-variable variable $absent is not defined
 unknowncallee.php:16:5 non-existent-method method App\UnknownCallee\Plain::missing() does not exist
 unknowncallee.php:21:15 non-existent-function function Safe\preg_match does not exist
+unknownparams.php:11:9 non-existent-class class Vendor\Absent\Client does not exist
 unknownsummary.php:23:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

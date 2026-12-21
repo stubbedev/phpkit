@@ -609,6 +609,7 @@
 1 non-existent-function "unknowncallee.php" "function Safe\\preg_match does not exist"
 1 non-existent-method "unknowncallee.php" "method App\\UnknownCallee\\Plain::missing() does not exist"
 1 too-many-arguments "unknowncallee.php" "App\\UnknownCallee\\Plain::__construct expects at most 0 arguments, 1 given"
+1 non-existent-class "unknownparams.php" "class Vendor\\Absent\\Client does not exist"
 5 possibly-invalid-argument "unknownsummary.php" "argument $string of strlen expects string, string|null given"
 1 unreachable-code "unrolledforeach.php" "code after foreach is unreachable"
 1 impossible-condition "unrolledforeach.php" "$n < 2 is always false"

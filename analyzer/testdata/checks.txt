@@ -470,7 +470,7 @@ throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
 throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
-unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
+unknown.php:22:17 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Receipt does not exist
 unknown.php:24:5 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:35:5 non-existent-class class Unknown\Missing\Cache does not exist

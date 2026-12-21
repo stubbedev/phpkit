@@ -148,7 +148,7 @@ func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 	}
 	for p := range m.Params() {
 		where := at
-		if p.Flags()&symbols.Promoted != 0 {
+		if m.Origin() == codex.Declared || p.Flags()&symbols.Promoted != 0 {
 			where = p.Span()
 		}
 		a.typeClasses(subject{class: m.Name(), name: p.Name()}, where, p.Native(), p.DocType())
