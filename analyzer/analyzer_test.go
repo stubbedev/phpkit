@@ -117,11 +117,15 @@ func TestAnalyzer(t *testing.T) {
 			cfg := configured(t, c[1], c[2], c[3])
 			cfg.Load = codextest.Loader(t, files)
 			a := analyzer.New(cb, cfg)
-			abs, err := filepath.Abs(dir)
-			if err != nil {
-				t.Fatal(err)
+			paths := make([]string, 0, 2*len(files))
+			for _, f := range files {
+				abs, err := filepath.Abs(f.Path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				paths = append(paths, abs, filepath.ToSlash(f.Path))
 			}
-			out := strings.ReplaceAll(strings.Join(issueLines(a, files), token.TextNewline), abs, filepath.ToSlash(dir))
+			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
 		})
 	}
