@@ -12,3 +12,8 @@
 "<?php class mixed {} function f(): \\mixed {}" 7.4 7.4
 "<?php class never {} function f(): \\never {}" 7.4 8.0
 "<?php $a ? 1 : 2 ?: 3; $a ?: 1 ? 2 : 3;" 7.4 7.4
+"<?php echo namespace\\Parent::X;" 7.4 8.0
+"<?php function f(): \\A\\array {} function g(): \\callable {}" 8.0 8.4
+"<?php class C { function f(): namespace\\static {} }" 8.0 8.4
+"<?php function f(): \\A\\mixed {}" 7.4 7.4
+"<?php function f(): namespace\\A\\never {}" 7.4 8.0

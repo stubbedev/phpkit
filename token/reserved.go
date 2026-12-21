@@ -11,7 +11,7 @@ var (
 	reservedClassNames = map[string]Version{
 		TextBool: PHP74, TextFalse: PHP74, TextFloat: PHP74, TextInt: PHP74, TextNull: PHP74, TextParent: PHP74,
 		TextSelf: PHP74, TextStatic: PHP74, TextString: PHP74, TextTrue: PHP74, TextVoid: PHP74, TextIterable: PHP74,
-		TextObject: PHP74, TextMixed: PHP80, TextNever: PHP81,
+		TextObject: PHP74, TextMixed: PHP80, TextNever: PHP81, TextArray: PHP85, TextCallable: PHP85,
 	}
 )
 

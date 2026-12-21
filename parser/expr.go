@@ -633,12 +633,19 @@ func (p *parser) staticMember(class ast.Expr, start uint32) ast.Expr {
 }
 
 func (p *parser) classConstFetch(class, name ast.Expr, start uint32) ast.Expr {
+	if fetch, ok := ast.As[ast.ConstFetch](class); ok {
+		p.relativeClassConstName(fetch.Name())
+	}
+	return p.addClassConstFetch(class, name, start)
+}
+
+func (p *parser) addClassConstFetch(class, name ast.Expr, start uint32) ast.Expr {
 	return p.b.AddClassConstFetch(ast.ClassConstFetchData{Class: class, Name: name, Span: p.span(start)}).Expr()
 }
 
 func (p *parser) missingClassMember(class ast.Expr, start, nameStart uint32) ast.Expr {
 	p.unexpected(msgExpected + descClassMember)
-	return p.classConstFetch(class, p.badExpr(nameStart), start)
+	return p.addClassConstFetch(class, p.badExpr(nameStart), start)
 }
 
 func (p *parser) keywordStartsNextStatement() bool {

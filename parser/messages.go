@@ -58,6 +58,7 @@ const (
 	msgStandaloneType           = "%s can only be used as a standalone type"
 	msgQualifiedType            = "type declaration %s must be unqualified"
 	msgInvalidClassName         = "%s is an invalid class name"
+	msgReservedTypeName         = "cannot use %s as a type name as it is reserved"
 	msgVariadicNotLast          = "only the last parameter can be variadic"
 	msgNestedTernary            = "unparenthesized `%s` is not supported"
 	msgUnpackAfterNamed         = "cannot use argument unpacking after named arguments"

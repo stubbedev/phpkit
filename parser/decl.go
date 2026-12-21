@@ -320,28 +320,47 @@ func (p *parser) standaloneType(t ast.Type) {
 }
 
 func (p *parser) qualifiedTypeName(n ast.Name) {
-	word, ok := p.qualifiedWord(n)
-	switch {
-	case !ok:
-	case token.IsClassFetchWord(word):
-		p.classReferenceName(n)
-	case token.IsReservedClassName(word, p.version):
-		p.errorAt(n.Span(), fmt.Sprintf(msgQualifiedType, quoted(token.ToLowerASCII(word))))
+	if n.Token() == token.Identifier {
+		return
 	}
+	word, single := p.qualifiedWord(n)
+	_, keyword := token.Keyword(word)
+	switch {
+	case single && n.Token() == token.NameRelative && p.version >= token.PHP85 && token.EqualFoldASCII(word, token.TextStatic):
+		p.unqualifiedType(n, word)
+	case single && token.IsClassFetchWord(word):
+		p.classReferenceName(n)
+	case single && token.IsBuiltinType(word, p.version) && !keyword:
+		p.unqualifiedType(n, word)
+	case token.IsReservedClassName(word, p.version):
+		p.errorAt(n.Span(), fmt.Sprintf(msgReservedTypeName, quoted(n.Span().Text(p.src))))
+	}
+}
+
+func (p *parser) unqualifiedType(n ast.Name, word string) {
+	p.errorAt(n.Span(), fmt.Sprintf(msgQualifiedType, quoted(token.ToLowerASCII(word))))
 }
 
 func (p *parser) qualifiedWord(n ast.Name) (string, bool) {
-	if n.Token() != token.NameFullyQualified && n.Token() != token.NameRelative {
-		return token.TextNone, false
-	}
 	text := n.Span().Text(p.src)
-	return lexer.LastSegment(text), strings.Count(text, token.TextNamespaceSeparator) == 1
+	prefixed := n.Token() == token.NameFullyQualified || n.Token() == token.NameRelative
+	return lexer.LastSegment(text), prefixed && strings.Count(text, token.TextNamespaceSeparator) == 1
 }
 
 func (p *parser) classReferenceName(n ast.Name) {
-	if word, ok := p.qualifiedWord(n); ok && n.Token() == token.NameFullyQualified && token.IsClassFetchWord(word) {
-		p.errorAt(n.Span(), fmt.Sprintf(msgInvalidClassName, quoted(n.Span().Text(p.src))))
+	if word, single := p.qualifiedWord(n); single && n.Token() == token.NameFullyQualified && token.IsClassFetchWord(word) {
+		p.invalidClassName(n)
 	}
+}
+
+func (p *parser) relativeClassConstName(n ast.Name) {
+	if word, single := p.qualifiedWord(n); single && n.Token() == token.NameRelative && p.version >= token.PHP81 && token.IsClassFetchWord(word) {
+		p.invalidClassName(n)
+	}
+}
+
+func (p *parser) invalidClassName(n ast.Name) {
+	p.errorAt(n.Span(), fmt.Sprintf(msgInvalidClassName, quoted(n.Span().Text(p.src))))
 }
 
 func (p *parser) names() ast.Nodes[ast.Name] {
