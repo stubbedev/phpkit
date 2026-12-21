@@ -2720,13 +2720,19 @@ func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
 	if t.Benevolent() {
 		return
 	}
-	nulls, scalars, names, objects := 0, 0, 0, 0
-	for atom := range t.Atoms() {
+	checked := t
+	if a.strict&StrictNulls == 0 && !a.allOf(t, isNull) {
+		checked = withoutNull(a.arena, t)
+	}
+	if a.strict&StrictMaybes == 0 && (plainObject(checked) || checked.IsUnion() && a.anyOf(checked, func(atom types.Type) bool { return a.declaresConstant(atom, name) })) {
+		return
+	}
+	nulls, scalars, names := 0, 0, 0
+	for atom := range checked.Atoms() {
 		switch {
 		case isNull(atom):
 			nulls++
 		case isObject(atom):
-			objects++
 		case isString(atom) || isClassString(atom):
 			names++
 		case notObject(atom.Kind()):
@@ -2736,11 +2742,30 @@ func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
 		}
 	}
 	switch {
-	case scalars > 0 && objects == 0, nulls == t.NumAtoms():
-		a.report(typed(InvalidClassConstantFetch, at, name, t))
-	case scalars == 0 && nulls > 0:
-		a.report(typed(PossiblyNullClassConstantFetch, at, name, t))
+	case scalars > 0, nulls == checked.NumAtoms():
+		a.report(typed(InvalidClassConstantFetch, at, name, checked))
+	case nulls > 0:
+		a.report(typed(PossiblyNullClassConstantFetch, at, name, checked))
+	case names == 0 && plainObject(checked) && !strings.EqualFold(name, token.TextClass):
+		a.report(member(NonExistentClassConstant, at, token.TextObject, name))
 	}
+}
+
+func plainObject(t types.Type) bool {
+	return t.Kind() == types.KindObject && t.Subtracted().IsNil()
+}
+
+func (a *Analyzer) declaresConstant(atom types.Type, name string) bool {
+	if atom.Kind() != types.KindNamed && atom.Kind() != types.KindEnumCase {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	if !ok {
+		return false
+	}
+	_, constant := k.Constant(name)
+	_, enumCase := k.Case(name)
+	return constant || enumCase
 }
 
 func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name string, at ast.Span) (types.Type, bool) {

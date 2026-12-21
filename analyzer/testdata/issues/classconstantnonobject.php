@@ -59,3 +59,16 @@ function more(object $object, Suit $suit, mixed $template, ?int $maybeInt, array
     }
     return $a + $b + $c + $d + $e + $f + $g + $h + $i;
 }
+
+final class Plain
+{
+}
+
+function unions(Keyed|int $keyedOrInt, Keyed|string $keyedOrName, Keyed|int|null $maybe, object|int $objectOrInt, Plain|int $plainOrInt): int
+{
+    $a = $keyedOrInt::C;
+    $b = $keyedOrName::C;
+    $c = $maybe::C;
+    $d = $objectOrInt::C;
+    return $a + $b + $c + $d + $plainOrInt::C;
+}

@@ -1,3 +1,6 @@
+classconstantunions.php:16:10 invalid-class-constant-fetch constant C fetched on int
+classconstantunions.php:19:10 invalid-class-constant-fetch constant C fetched on int|object
+classconstantunions.php:20:10 invalid-class-constant-fetch constant C fetched on App\Loose\ClassConstants\Plain|int
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T
 maybes.php:85:22 invalid-argument argument $number of App\Loose\Arguments::whole expects int, string given
