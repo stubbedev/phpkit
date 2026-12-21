@@ -46,7 +46,7 @@ eloquent.php:20 $logins = $user->logins => int
 eloquent.php:21 $seen = $user->seen_at => Illuminate\Support\Carbon
 eloquent.php:22 $tags = $user->tags => Illuminate\Support\Collection<array-key, mixed>
 eloquent.php:23 $secret = $user->secret => array
-eloquent.php:24 $status = $user->status => App\Enums\Status
+eloquent.php:24 $status = $user->status => 
 eloquent.php:25 $balance = $user->balance => float
 eloquent.php:26 $display = $user->display_name => string
 eloquent.php:27 $age = $user->age => int
@@ -59,6 +59,10 @@ eloquent.php:37 $created = \App\Models\Comment::create([]) => App\Models\Comment
 eloquent.php:38 $selected = User::select('a', 'b') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:39 $relationFirst = $user->posts()->first() => App\Models\Post|null
 eloquent.php:40 $relationCreate = $user->posts()->create([]) => App\Models\Post
+eloquent.php:45 $label = match ($user->status) {
+        null => 'none',
+        \App\Enums\Status::Active => 'active',
+    } => 'active'|'none'
 eloquent.php:13:30 invalid-argument argument $flag of App\Models\User::active expects bool, 'no' given
 facades.php:10 $now = Clock::now() => int
 facades.php:11 $sent = Mail::send('a') => bool

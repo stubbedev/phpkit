@@ -39,3 +39,17 @@ function builders(User $user): void
     $relationFirst = $user->posts()->first();
     $relationCreate = $user->posts()->create([]);
 }
+
+function enumCasts(User $user): string
+{
+    $label = match ($user->status) {
+        null => 'none',
+        \App\Enums\Status::Active => 'active',
+    };
+    return $label . $user->status->value;
+}
+
+function nullableEnumCast(User $user): ?string
+{
+    return $user->status?->value;
+}

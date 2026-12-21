@@ -248,13 +248,10 @@ func (r *resolver) castType(cast string) types.Type {
 	if of, ok := castClasses[k.Name()]; ok {
 		return of(r)
 	}
-	switch {
-	case k.Extends(token.TextUnitEnum):
-		return r.arena.Named(k.Name(), types.Exact)
-	case k.Extends(classCastsAttributes):
-		return r.concreteArg(r.arena.Named(k.Name(), types.Exact), classCastsAttributes)
+	if !k.Extends(classCastsAttributes) {
+		return types.Type{}
 	}
-	return types.Type{}
+	return r.concreteArg(r.arena.Named(k.Name(), types.Exact), classCastsAttributes)
 }
 
 func (r *resolver) relation(look codex.Lookup) types.Type {
