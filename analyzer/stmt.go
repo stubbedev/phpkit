@@ -429,12 +429,12 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, name := range c.Types().All() {
-		class, ok := a.className(name)
+		r, ok := codex.ClassNamed(name, a.src)
 		if !ok {
 			continue
 		}
-		caught := a.arena.Named(class, types.Exact)
-		if _, known := a.classNamed(class); !known {
+		caught := a.arena.Named(r.Name, types.Exact)
+		if _, known := a.classNamed(r.Name); !known {
 			caught = a.arena.Intersection(caught, a.arena.Named(token.TextThrowable, types.Exact))
 		}
 		a.typeBuf = append(a.typeBuf, caught)

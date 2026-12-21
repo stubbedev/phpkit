@@ -282,12 +282,18 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.silent = outer
 		a.coalesceChecked(as.Target(), current, s)
 		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
-		a.assign(as.Target(), value, s)
+		a.assignRead(as.Target(), value, s)
 		return value
 	}
 	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
-	a.assign(as.Target(), value, s)
+	a.assignRead(as.Target(), value, s)
 	return value
+}
+
+func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
+	outer := a.silence(readTargetCodes)
+	a.assign(target, value, s)
+	a.silent = outer
 }
 
 func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, value types.Type, s *scope) {
@@ -1271,6 +1277,8 @@ func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Typ
 	}
 	return a.check.Intersect(ar, value, element), true
 }
+
+var readTargetCodes = codes(MixedArrayAccess)
 
 var offsetCallCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments)
 

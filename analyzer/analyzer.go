@@ -221,7 +221,7 @@ var (
 )
 
 func (a *Analyzer) report(i Issue) {
-	if !a.reportable(i.Code, i.Span) || a.repeated(i) {
+	if !a.reportable(i.Code, i.Span) {
 		return
 	}
 	i.Severity = a.severities[i.Code]
@@ -230,18 +230,6 @@ func (a *Analyzer) report(i Issue) {
 
 func (a *Analyzer) reportable(c Code, at ast.Span) bool {
 	return a.quiet == 0 && a.enabled.has(c) && !a.silent.has(c) && !a.pragmas.suppress(c, at)
-}
-
-const repeatWindow = 4
-
-func (a *Analyzer) repeated(i Issue) bool {
-	for j := len(a.issues) - 1; j >= max(0, len(a.issues)-repeatWindow); j-- {
-		p := a.issues[j]
-		if p.Code == i.Code && p.subject == i.subject && p.name == i.name && p.position == i.position && p.types == i.types && p.counts == i.counts && p.Span == i.Span {
-			return true
-		}
-	}
-	return false
 }
 
 func (a *Analyzer) silence(cs codeSet) codeSet {
@@ -420,6 +408,16 @@ func distinctIssues(issues []Issue) []Issue {
 		if !slices.ContainsFunc(out, func(other Issue) bool {
 			return other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
 		}) {
+			out = append(out, issue)
+		}
+	}
+	return out
+}
+
+func distinctReports(issues []Issue) []Issue {
+	out := issues[:0]
+	for _, issue := range issues {
+		if !slices.Contains(out, issue) {
 			out = append(out, issue)
 		}
 	}

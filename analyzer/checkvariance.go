@@ -106,7 +106,13 @@ func (a *Analyzer) variance(t types.Type, position types.Variance, site variance
 			location := fmt.Sprintf(site.format, site.location...)
 			a.reportFormatted(TemplateVarianceViolation, site.at, []any{t.Name(), varianceNames[declared], varianceNames[position], location})
 		}
-	case types.KindUnion, types.KindIntersection:
+	case types.KindUnion:
+		for i := range t.Len() {
+			if !a.absorbedMember(t, i) {
+				a.variance(t.At(i), position, site)
+			}
+		}
+	case types.KindIntersection:
 		for part := range t.Elems() {
 			a.variance(part, position, site)
 		}
@@ -148,4 +154,18 @@ func (a *Analyzer) declaredVariance(k codex.Class, t types.Type) (types.Variance
 		}
 	}
 	return types.Invariant, false
+}
+
+func (a *Analyzer) absorbedMember(union types.Type, i int) bool {
+	member := union.At(i)
+	for j := range union.Len() {
+		if j == i {
+			continue
+		}
+		other := union.At(j)
+		if a.check.Contains(other, member) && (j < i || !a.check.Contains(member, other)) {
+			return true
+		}
+	}
+	return false
 }

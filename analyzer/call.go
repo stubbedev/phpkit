@@ -2004,8 +2004,11 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		return types.Type{}
 	}
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	mark, reported := len(a.typeBuf), len(a.issues)
+	defer func() {
+		a.typeBuf = a.typeBuf[:mark]
+		a.issues = a.issues[:reported+len(distinctReports(a.issues[reported:]))]
+	}()
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
 	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)

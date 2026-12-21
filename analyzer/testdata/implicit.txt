@@ -1,4 +1,9 @@
 closureusage.php:8:16 invalid-method-call method foo() called on 1
+compoundoffset.php:7:5 mixed-array-access offset 'total' read on mixed
+compoundoffset.php:7:5 invalid-operand + on mixed and int
+compoundoffset.php:8:5 mixed-array-access offset 'label' read on mixed
+compoundoffset.php:8:5 invalid-operand . on mixed and 'x'
+compoundoffset.php:9:5 mixed-array-access offset 'value' read on mixed
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $object with generic ReflectionObject but no type arguments
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $filter with generic RecursiveFilterIterator but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments

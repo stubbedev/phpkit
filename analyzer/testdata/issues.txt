@@ -470,6 +470,16 @@ rangethrows.php:90:14 dead-catch ValueError is caught, but the try block never t
 rangethrows.php:120:14 dead-catch ValueError is caught, but the try block never throws it
 remembered.php:31:16 null-method-call method code() called on null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
+reportonce.php:11:14 non-existent-class class App\ReportOnce\MissingA does not exist
+reportonce.php:11:23 non-existent-class class App\ReportOnce\MissingB does not exist
+reportonce.php:11:32 non-existent-class class App\ReportOnce\MissingC does not exist
+reportonce.php:11:41 non-existent-class class App\ReportOnce\MissingD does not exist
+reportonce.php:11:50 non-existent-class class App\ReportOnce\MissingE does not exist
+reportonce.php:24:22 invalid-argument argument $value of App\ReportOnce\Box::put expects int, 'one' given
+reportonce.php:32:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $items of App\ReportOnce\Stream::replace
+reportonce.php:32:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $items of App\ReportOnce\Stream::replace
+reportonce.php:35:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in the return type of App\ReportOnce\Stream::comparator
+reportonce.php:35:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in the return type of App\ReportOnce\Stream::comparator
 requirements.php:25:33 non-existent-method method App\Requirements\Good::missing() does not exist
 requirements.php:25:16 non-existent-method method App\Requirements\Bad::save() does not exist
 requirements.php:25:33 non-existent-method method App\Requirements\Bad::missing() does not exist
