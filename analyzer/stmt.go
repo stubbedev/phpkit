@@ -73,7 +73,7 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 	if !ok {
 		return
 	}
-	fits := a.check.Intersect(a.arena, native, annotated).Kind() != types.KindNever
+	fits := a.check.Intersect(a.arena, native, a.callableNamed(annotated, native)).Kind() != types.KindNever
 	if as.Value().Kind() == ast.KindNew || native.Kind() == types.KindEnumCase {
 		fits = a.check.Contains(native, annotated)
 	}
@@ -82,19 +82,27 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 	}
 }
 
+func (a *Analyzer) callableNamed(annotated, native types.Type) types.Type {
+	if native.Kind() != types.KindStringLit || !a.callableName(native) {
+		return annotated
+	}
+	return a.arena.Map(annotated, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindString {
+			return atom, true
+		}
+		return a.arena.String(atom.StringFlags() &^ types.CallableString), true
+	})
+}
+
 func concreteAnnotation(t types.Type) bool {
 	switch t.Kind() {
-	case types.KindString:
-		return t.StringFlags()&opaqueStringFlags == 0
-	case types.KindNull, types.KindBool, types.KindTrue, types.KindFalse, types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit,
+	case types.KindString, types.KindNull, types.KindBool, types.KindTrue, types.KindFalse, types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit,
 		types.KindStringLit, types.KindClassString, types.KindClassStringLit, types.KindArray, types.KindList, types.KindShape,
 		types.KindNamed, types.KindObject, types.KindMixed, types.KindScalar, types.KindNumeric, types.KindArrayKey, types.KindIterable:
 		return true
 	}
 	return false
 }
-
-const opaqueStringFlags = types.CallableString | types.DecimalInt | types.NonDecimalInt
 
 func (a *Analyzer) nativeOfConstant(e ast.Expr, value types.Type) (types.Type, bool) {
 	switch e.Kind() {

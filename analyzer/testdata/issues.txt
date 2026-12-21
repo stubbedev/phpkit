@@ -699,6 +699,13 @@ vartagnativescopes.php:15:9 mismatching-docblock-var-type @var of $other is stri
 vartagnativescopes.php:20:9 mismatching-docblock-var-type @var of $inner is string, which the assigned 1 does not allow
 vartagnativescopes.php:31:9 mismatching-docblock-var-type @var of $inMethod is string, which the assigned 1 does not allow
 vartagnativescopes.php:37:1 mismatching-docblock-var-type @var of $top is string, which the assigned 1 does not allow
+vartagnativestrings.php:21:5 mismatching-docblock-var-type @var of $word is callable-string, which the assigned 'abc' does not allow
+vartagnativestrings.php:23:5 mismatching-docblock-var-type @var of $empty is callable-string, which the assigned '' does not allow
+vartagnativestrings.php:25:5 mismatching-docblock-var-type @var of $number is callable-string, which the assigned 1 does not allow
+vartagnativestrings.php:27:5 mismatching-docblock-var-type @var of $either is int|callable-string, which the assigned 'abc' does not allow
+vartagnativestrings.php:33:5 mismatching-docblock-var-type @var of $padded is decimal-int-string, which the assigned '012' does not allow
+vartagnativestrings.php:35:5 mismatching-docblock-var-type @var of $letters is decimal-int-string, which the assigned 'abc' does not allow
+vartagnativestrings.php:37:5 mismatching-docblock-var-type @var of $nonDecimal is non-decimal-int-string, which the assigned '12' does not allow
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
