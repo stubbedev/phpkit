@@ -34,6 +34,24 @@ type jsonValue struct {
 	count int32
 }
 
+func (v jsonValue) isset() bool { return v.kind != kindNull }
+
+func (v jsonValue) truthy() bool {
+	switch v.kind {
+	case kindBool:
+		return v.b
+	case kindInt:
+		return v.i != 0
+	case kindFloat:
+		return v.f != 0
+	case kindString:
+		return phpTruthyString(v.s)
+	case kindArray, kindObject:
+		return v.count > 0
+	}
+	return false
+}
+
 type jsonMember struct {
 	key   string
 	value int32

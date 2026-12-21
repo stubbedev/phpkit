@@ -4,7 +4,8 @@
 # cannot normalize unless a version_normalized other than 9999999-dev stands in for it, a link constraint it cannot
 # parse, a require or require-dev alias whose versions it cannot normalize or that is not of the form it expects, and,
 # for a dev version, an extra.branch-alias target that is not a string, which ArrayLoader::getBranchAlias() reaches
-# unless an earlier entry aliases the version.
+# unless an earlier entry aliases the version. ArrayLoader::configureObject() passes an installation-source that is set
+# and a notification-url that is not empty to string setters, which raise a TypeError for any other value.
 "" `{"name": "vendor/package"}`
 "" `{"name": "vendor/console"}`
 "" `{"name": "vendor/package.jsonx"}`
@@ -55,3 +56,18 @@ package `{"version": "dev-x", "extra": {"branch-alias": {"dev-x": "y-dev", "x": 
 package `{"extra": {"branch-alias": {"1.0-dev": "1.0.x-dev", "x": 1}}}` COMPOSER_ROOT_VERSION 1.0-dev
 "" `{"extra": {"branch-alias": {"1.0.x-dev": "1.0.x-dev", "x": 1}}}` COMPOSER_ROOT_VERSION 1.0-dev
 "" `{"extra": {"branch-alias": {"x": 1}}}`
+package `{"installation-source": 1}`
+package `{"installation-source": false}`
+package `{"installation-source": []}`
+"" `{"installation-source": null}`
+"" `{"installation-source": "dist"}`
+package `{"notification-url": true}`
+package `{"notification-url": {"a": 1}}`
+package `{"notification-url": 1.5}`
+"" `{"notification-url": 0}`
+"" `{"notification-url": 0.0}`
+"" `{"notification-url": "0"}`
+"" `{"notification-url": []}`
+"" `{"notification-url": {}}`
+"" `{"notification-url": false}`
+"" `{"notification-url": "https://example.org"}`

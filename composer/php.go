@@ -133,10 +133,12 @@ func trimFraction(s string) string {
 	return strings.TrimSuffix(strings.TrimRight(s, phpTrailingZero), phpPoint)
 }
 
+func phpTruthyString(s string) bool { return s != token.TextNone && s != phpZero }
+
 func phpBool(v any) bool {
 	switch v := v.(type) {
 	case string:
-		return v != token.TextNone && v != phpZero
+		return phpTruthyString(v)
 	case bool:
 		return v
 	case int64:

@@ -63,7 +63,7 @@ func (r *envReads) get(name string) (string, bool) {
 
 func (r *envReads) truthy(name string) (string, bool) {
 	v, ok := r.get(name)
-	return v, ok && v != token.TextNone && v != phpZero
+	return v, ok && phpTruthyString(v)
 }
 
 func (r *envReads) packed() (names, prefixes string) {

@@ -16,6 +16,8 @@ const (
 	keyVersionNormalized   = "version_normalized"
 	keyExtra               = "extra"
 	extraBranchAlias       = "branch-alias"
+	keyInstallationSource  = "installation-source"
+	keyNotificationURL     = "notification-url"
 	numericAliasPattern    = `(?i)^((?:\d+\.)*\d+)(?:\.x)?-dev` + pcreEnd
 	numericAliasEnd        = "."
 	linkRequire            = "require"
@@ -65,7 +67,16 @@ var (
 	linkTypes        = []string{linkRequire, linkConflict, linkProvide, linkReplace, linkRequireDev}
 	requireTypes     = []string{linkRequire, linkRequireDev}
 	errRootTypeError = errors.New(msgRootTypeError)
+	stringSetters    = []stringSetter{
+		{keyInstallationSource, jsonValue.isset},
+		{keyNotificationURL, jsonValue.truthy},
+	}
 )
+
+type stringSetter struct {
+	key     string
+	reached func(jsonValue) bool
+}
 
 type rootVersion struct {
 	text  string
@@ -116,6 +127,9 @@ func checkRootPackage(data []byte, fallback rootVersion) error {
 	if err := l.checkConstraints(); err != nil {
 		return err
 	}
+	if err := l.checkStringSetters(); err != nil {
+		return err
+	}
 	if err := l.checkBranchAlias(); err != nil {
 		return err
 	}
@@ -129,7 +143,7 @@ func checkRootPackage(data []byte, fallback rootVersion) error {
 
 func (l *rootPackageLoader) set(key string) (int32, bool) {
 	v, ok := l.doc.member(jsonRoot, key)
-	return v, ok && l.doc.values[v].kind != kindNull
+	return v, ok && l.doc.values[v].isset()
 }
 
 func (l *rootPackageLoader) entries(linkType string) []jsonMember {
@@ -149,6 +163,16 @@ func (l *rootPackageLoader) checkVersion() error {
 	}
 	if err := normalizeVersion(l.version.text); err != nil {
 		return fmt.Errorf(errRootVersion, err, ErrRootPackage)
+	}
+	return nil
+}
+
+func (l *rootPackageLoader) checkStringSetters() error {
+	for _, s := range stringSetters {
+		v, ok := l.doc.member(jsonRoot, s.key)
+		if ok && s.reached(l.doc.values[v]) && l.doc.values[v].kind != kindString {
+			return fmt.Errorf(errSetterType, s.key, errRootTypeError, ErrRootPackage)
+		}
 	}
 	return nil
 }
