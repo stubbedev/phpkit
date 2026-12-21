@@ -1709,6 +1709,32 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
 classunion.php:35:16 possibly-null-method-call method next() called on class-string<Inspect\ClassUnion\Counter>|null, which might be null
+11:12 $make => callable(): array<TKey, TValue>
+11:12 $make() => array<TKey, TValue>
+11:5 scope $make: callable(): array<TKey, TValue>
+14:33 enforced string $name
+16:39 $name => string
+16:48 new stdClass() => stdClass
+16:38 [$name => new stdClass()] => non-empty-array<string, stdClass>
+16:22 fn (): array => [$name => new stdClass()] => Closure(): non-empty-array<string, stdClass>
+16:14 keyedBy(fn (): array => [$name => new stdClass()]) => array<string, stdClass>
+16:5 $keyed = keyedBy(fn (): array => [$name => new stdClass()]) => array<string, stdClass>
+16:5 scope $name: string
+17:44 1 => 1
+17:37 scope 
+17:17 function (): ?int { return 1; } => pure-Closure(): (1|null)
+17:5 $nullable = function (): ?int { return 1; } => pure-Closure(): (1|null)
+17:5 scope $name: string, $keyed: array<string, stdClass>
+18:42 new RuntimeException() => RuntimeException
+18:36 throw new RuntimeException() => never
+18:36 scope 
+18:17 function (): int { throw new RuntimeException(); } => Closure(): never
+18:5 $throwing = function (): int { throw new RuntimeException(); } => Closure(): never
+18:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null)
+19:34 1 => 1
+19:17 fn (): string => 1 => pure-Closure(): string
+19:5 $disjoint = fn (): string => 1 => pure-Closure(): string
+19:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null), $throwing: Closure(): never
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 26:16 Folded::PRODUCT => 6

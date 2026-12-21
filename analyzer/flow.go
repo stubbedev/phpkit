@@ -413,6 +413,8 @@ func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
 		return inferred
 	case inferred.IsNil():
 		return declared
+	case inferred.Kind() == types.KindNever:
+		return inferred
 	}
 	return a.narrowed(declared, inferred)
 }
