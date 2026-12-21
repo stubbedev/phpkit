@@ -1662,14 +1662,19 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.leaveCallee(outer)
 	}
 	a.unusedConstruction(n, k, args)
-	switch {
-	case k.Decl().NumTemplates() == 0:
+	if k.Decl().NumTemplates() == 0 {
 		return object
-	case len(binds) > 0 || !codex.ClassKeyword(n.Class(), a.src.Text):
-	case late == types.Static:
-		return a.unresolvedStatic(k)
-	default:
-		return object
+	}
+	unknown := a.arena.ExplicitMixed()
+	if hasCtor && templatedParams(ctor.Member()) {
+		unknown = a.arena.Mixed(types.MixedAny)
+		switch {
+		case len(binds) > 0 || !codex.ClassKeyword(n.Class(), a.src.Text):
+		case late == types.Static:
+			return a.unresolvedStatic(k)
+		default:
+			return object
+		}
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
 	if !resolved && !property.IsNil() {
@@ -1680,7 +1685,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
-		value := a.unconstrained(t)
+		value := a.unconstrained(t, unknown)
 		for _, b := range binds {
 			if b.template.Name() == t.Name() && strings.EqualFold(b.template.Owner(), k.Name()) {
 				value = b.value
@@ -1689,6 +1694,15 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+func templatedParams(m codex.Member) bool {
+	for p := range m.Params() {
+		if types.HasTemplate(p.Type()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) unresolvedStatic(k codex.Class) types.Type {
@@ -1700,13 +1714,13 @@ func (a *Analyzer) unresolvedStatic(k codex.Class) types.Type {
 	return a.arena.Named(k.Name(), types.Static, a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) unconstrained(t codex.Template) types.Type {
+func (a *Analyzer) unconstrained(t codex.Template, unknown types.Type) types.Type {
 	for _, limit := range [...]types.Type{t.Default(), t.Bound()} {
 		if !limit.IsNil() {
 			return a.arena.Import(limit)
 		}
 	}
-	return a.arena.Mixed(types.MixedAny)
+	return unknown
 }
 
 func (a *Analyzer) declaredInstance(k codex.Class, late types.Late, declared types.Type) types.Type {

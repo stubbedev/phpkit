@@ -21,13 +21,14 @@ type Hierarchy interface {
 }
 
 type Checker struct {
-	h         Hierarchy
-	scratch   *Arena
-	known     wellKnown
-	depth     int
-	assumed   []assumption
-	accepting bool
-	parameter bool
+	h           Hierarchy
+	scratch     *Arena
+	known       wellKnown
+	depth       int
+	assumed     []assumption
+	accepting   bool
+	parameter   bool
+	strictMixed bool
 }
 
 type assumption struct{ y, x Type }
@@ -66,6 +67,13 @@ func (c *Checker) Accepts(container, input Type) bool {
 	c.accepting = true
 	defer func() { c.accepting = outer }()
 	return c.Contains(container, input)
+}
+
+func (c *Checker) AcceptsStrictMixed(container, input Type) bool {
+	outer := c.strictMixed
+	c.strictMixed = true
+	defer func() { c.strictMixed = outer }()
+	return c.Accepts(container, input)
 }
 
 func (c *Checker) AcceptsJointly(dst *Arena, container, input Type, cases Cases) bool {
@@ -456,6 +464,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if !ok || lifted.Len() == 0 {
 		return true
 	}
+	strictLate := c.strictMixed && y.Late() == Static && x.Late() == Static
 	for i := range min(y.Len(), lifted.Len()) {
 		want, got := y.At(i), lifted.At(i)
 		if _, inner, ok := got.Projection(); ok {
@@ -468,7 +477,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 			}
 			want, variance = inner, projected
 		}
-		if isMixed(want) || isMixed(got) || got.IsNil() {
+		if isMixed(want) || isMixed(got) && (!strictLate || !got.Explicit()) || got.IsNil() {
 			continue
 		}
 		var fits bool

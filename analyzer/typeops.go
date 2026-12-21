@@ -225,7 +225,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
 	declared = a.looseCallables(declared)
-	if a.check.Accepts(declared, given) {
+	if a.checkAccepts(declared, given) {
 		return acceptsAll
 	}
 	if a.strict&StrictNulls == 0 && given.IsUnion() {
@@ -248,7 +248,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		if atom.Kind() == types.KindNever {
 			continue
 		}
-		accepted := a.check.Accepts(declared, atom)
+		accepted := a.checkAccepts(declared, atom)
 		literal := callableNames && atom.Kind() == types.KindStringLit && !accepted
 		callable := trinaryYes
 		if literal {
@@ -276,6 +276,13 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		return acceptsNone
 	}
 	return acceptsSome
+}
+
+func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
+	if a.strict&StrictMixed != 0 {
+		return a.check.AcceptsStrictMixed(declared, given)
+	}
+	return a.check.Accepts(declared, given)
 }
 
 func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {

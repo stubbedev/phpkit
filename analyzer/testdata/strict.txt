@@ -60,6 +60,17 @@ mixed.php:272:5 mixed-array-access offset 0 read on mixed
 mixed.php:274:5 mixed-array-access offset [] read on mixed
 mixed.php:276:36 mixed-array-access offset 1 read on mixed
 mixed.php:276:12 invalid-operand + on 4 and mixed
+staticnew.php:16:14 unsafe-new-static new static() in StaticNew\Box is unsafe: a subclass can change the constructor
+staticnew.php:18:9 invalid-return-statement StaticNew\Box::unbound returns static(StaticNew\Box<mixed>), declared static(StaticNew\Box<int>)
+staticnew.php:24:16 unsafe-new-static new static() in StaticNew\Box is unsafe: a subclass can change the constructor
+staticnew.php:37:16 unsafe-new-static new static() in StaticNew\Bounded is unsafe: a subclass can change the constructor
+staticnew.php:43:16 unsafe-new-static new static() in StaticNew\Bounded is unsafe: a subclass can change the constructor
+staticnew.php:43:9 invalid-return-statement StaticNew\Bounded::narrower returns static(StaticNew\Bounded<int, string>), declared static(StaticNew\Bounded<1, string>)
+staticnew.php:58:16 unsafe-new-static new static() in StaticNew\Typed is unsafe: a subclass can change the constructor
+staticnew.php:64:16 unsafe-new-static new static() in StaticNew\Typed is unsafe: a subclass can change the constructor
+staticnew.php:64:9 invalid-return-statement StaticNew\Typed::mismatched returns static(StaticNew\Typed<int>), declared static(StaticNew\Typed<string>)
+staticnew.php:78:16 unsafe-new-static new static() in StaticNew\Untyped is unsafe: a subclass can change the constructor
+staticnew.php:78:9 invalid-return-statement StaticNew\Untyped::unbound returns static(StaticNew\Untyped<mixed>), declared static(StaticNew\Untyped<int>)
 subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterable
 subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 subtractedmixed.php:20:5 possibly-invalid-function-call invoking mixed, which might not be callable
