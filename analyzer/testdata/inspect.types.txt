@@ -3363,6 +3363,37 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 27:5 $family = $pick ? $base : $derived => Inspect\HierarchyUnion\Base
 27:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool, $either: mixed~Inspect\HierarchyUnion\Wrapped
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+51:22 $count => int<0, max>
+51:14 new Box($count) => InferredGeneralization\Box<int<0, max>>
+51:39 $list => list<5>
+51:31 new Box($list) => InferredGeneralization\Box<list<5>>
+51:55 $partly => 1|string
+51:47 new Box($partly) => InferredGeneralization\Box<1|string>
+51:73 $text => non-empty-string
+51:65 new Box($text) => InferredGeneralization\Box<non-empty-string>
+51:92 $count => int<0, max>
+51:81 new Number($count) => InferredGeneralization\Number<int<0, max>>
+51:112 5 => 5
+51:101 new Number(5) => InferredGeneralization\Number<5>
+51:129 $literal => 1|2
+51:116 new Producer($literal) => InferredGeneralization\Producer<1|2>
+51:13 [new Box($count), new Box($list), new Box($partly), new Box($text), new Number($count), new Number(5), new Producer($literal)] => array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+51:5 $kept = [new Box($count), new Box($list), new Box($partly), new Box($text), new Number($count), new Number(5), new Producer($literal)] => array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+51:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string
+52:25 $literal => 1|2
+52:17 new Box($literal) => InferredGeneralization\Box<int>
+52:44 $shape => array{int<0, 3>, 'x'}
+52:36 new Box($shape) => InferredGeneralization\Box<array{int, string}>
+52:61 Box::class => InferredGeneralization\Box::class
+52:53 new Box(Box::class) => InferredGeneralization\Box<string>
+52:84 $count => int<0, max>
+52:74 new Keyed($count) => InferredGeneralization\Keyed<int>
+52:103 $text => non-empty-string
+52:93 new Keyed($text) => InferredGeneralization\Keyed<string>
+52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<int>, InferredGeneralization\Box<array{int, string}>, InferredGeneralization\Box<string>, InferredGeneralization\Keyed<int>, InferredGeneralization\Keyed<string>}
+52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<int>, InferredGeneralization\Box<array{int, string}>, InferredGeneralization\Box<string>, InferredGeneralization\Keyed<int>, InferredGeneralization\Keyed<string>}
+52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:19 enforced int $number
 14:32 enforced bool $flag
 16:10 $pair => 1|2

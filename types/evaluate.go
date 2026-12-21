@@ -29,6 +29,27 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
+func (a *Arena) GeneralizeInferred(template, value Type) Type {
+	bound := template.Bound()
+	scalar := !bound.IsNil() && within(bound, scalarKinds)
+	switch {
+	case scalar && within(value, scalarKinds) && (bound.Kind() == KindArrayKey || Equal(bound, a.Union(a.Int(), a.String(0)))):
+		return a.GeneralizeLessSpecific(value)
+	case !scalar && within(value, constantKinds):
+		return a.GeneralizeTemplateArgument(value)
+	}
+	return value
+}
+
+func within(t Type, of kindSet) bool {
+	for atom := range t.Atoms() {
+		if !of.has(atom.Kind()) {
+			return false
+		}
+	}
+	return true
+}
+
 func (a *Arena) GeneralizeTemplateArgument(t Type) Type {
 	return a.Map(t, a.generalizedTemplateArgument)
 }
@@ -37,6 +58,8 @@ func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
 	switch atom.Kind() {
 	case KindInt:
 		return a.Int(), true
+	case KindClassStringLit:
+		return a.String(0), true
 	case KindShape:
 		mark := len(a.parts)
 		defer a.drop(mark)

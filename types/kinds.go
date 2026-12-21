@@ -77,6 +77,7 @@ var (
 	floatKinds       = kinds(KindFloat, KindFloatLit)
 	stringKinds      = kinds(KindString, KindStringLit, KindClassString, KindClassStringLit)
 	boolKinds        = kinds(KindBool, KindTrue, KindFalse)
+	constantKinds    = kinds(KindIntLit, KindFloatLit, KindStringLit, KindClassStringLit, KindTrue, KindFalse, KindNull, KindEnumCase, KindShape)
 	scalarKinds      = intKinds | floatKinds | stringKinds | boolKinds | kinds(KindScalar, KindNumeric, KindArrayKey)
 	numericKinds     = intKinds | floatKinds | kinds(KindNumeric)
 	arrayKeyKinds    = intKinds | stringKinds | kinds(KindArrayKey)
