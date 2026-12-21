@@ -47,6 +47,10 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 		return c.falsyOf(dst, x)
 	case falsyMixed(x) && y.Kind() == KindMixed && !falsyMixed(y):
 		return c.falsyOf(dst, y)
+	case c.rawOf(x, y):
+		return dst.Import(y)
+	case c.rawOf(y, x):
+		return dst.Import(x)
 	case c.contains(y, x):
 		return dst.Import(x)
 	case c.contains(x, y):
@@ -86,6 +90,10 @@ func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
 
 func falsyMixed(t Type) bool {
 	return t.Kind() == KindMixed && t.Mixed() == MixedFalsy && t.Subtracted().IsNil()
+}
+
+func (c *Checker) rawOf(raw, generic Type) bool {
+	return raw.Kind() == KindNamed && generic.Kind() == KindNamed && raw.Len() == 0 && generic.Len() > 0 && c.contains(raw, generic)
 }
 
 func (c *Checker) boundExcludes(dst *Arena, template, other Type) bool {
