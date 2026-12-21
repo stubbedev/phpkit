@@ -43,6 +43,11 @@ func (app *App) Facades() []string {
 	return slices.Sorted(maps.Keys(app.facades))
 }
 
+func (app *App) FacadeRoot(facade string) (string, bool) {
+	root, ok := app.facades[facade]
+	return root, ok
+}
+
 func mentionsFacades(src []byte) bool {
 	return slices.ContainsFunc(facadeNeedles[:], func(needle string) bool { return bytes.Contains(src, []byte(needle)) })
 }

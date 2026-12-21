@@ -20,8 +20,11 @@ const (
 	calleesFile = "testdata/callees.txt"
 	facadesFile = "testdata/facades.txt"
 
+	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
+
 	parallelAnalyzers = 4
 	errParallelReport = "analyzer %d reported:\n%s\nwant:\n%s"
+	errFacadeRoot     = "listed facade %s has no root"
 )
 
 func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *laravel.App) {
@@ -53,7 +56,15 @@ func TestCallees(t *testing.T) {
 
 func TestFacades(t *testing.T) {
 	_, _, app := discover(t)
-	golden.Check(t, facadesFile, strings.Join(app.Facades(), token.TextNewline))
+	var b strings.Builder
+	for _, facade := range app.Facades() {
+		root, ok := app.FacadeRoot(facade)
+		if !ok {
+			t.Fatalf(errFacadeRoot, facade)
+		}
+		b.WriteString(facade + facadeRootSeparator + root + token.TextNewline)
+	}
+	golden.Check(t, facadesFile, b.String())
 }
 
 func BenchmarkAnalyze(b *testing.B) {

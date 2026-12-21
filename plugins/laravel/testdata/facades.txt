@@ -1,3 +1,4 @@
-App\Facades\Clock
-App\Facades\Mail
-Illuminate\Support\Facades\Auth
+App\Facades\Clock => App\Services\Clock
+App\Facades\Ledger => App\Services\Ledger
+App\Facades\Mail => App\Services\SmtpMailer
+Illuminate\Support\Facades\Auth => Illuminate\Auth\AuthManager
