@@ -147,6 +147,14 @@ recall booleanAnd.alwaysTrue 0.000
 recall booleanAnd.alwaysFalse 0.600
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
+recall booleanAnd.leftAlwaysTrue 0.000
+recall booleanAnd.leftAlwaysFalse 0.000
+recall booleanAnd.rightAlwaysTrue 0.000
+recall booleanAnd.rightAlwaysFalse 0.000
+recall booleanOr.leftAlwaysTrue 0.000
+recall booleanOr.leftAlwaysFalse 0.000
+recall booleanOr.rightAlwaysTrue 0.000
+recall booleanOr.rightAlwaysFalse 0.000
 recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.000
 recall identical.alwaysTrue 0.000
@@ -271,4 +279,4 @@ recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
 recall parameter.implicitlyNullable 0.000
-recall all 0.937
+recall all 0.938

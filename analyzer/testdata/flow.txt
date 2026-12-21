@@ -30,6 +30,7 @@ app.php:243:18 impossible-condition $text === 1 is always false
 app.php:243:9 impossible-condition $flag && $text === 1 is always false
 app.php:246:18 redundant-condition $node !== null is always true
 app.php:246:9 redundant-condition $flag || $node !== null is always true
+app.php:249:19 impossible-condition $flag is always false
 app.php:252:14 redundant-condition $node ? 'object' : 'none' is always true
 app.php:258:9 impossible-condition false is always false
 app.php:280:20 match-not-exhaustive match on $suit does not handle Flow\Suit::Clubs

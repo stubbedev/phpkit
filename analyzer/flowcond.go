@@ -383,6 +383,10 @@ func (a *Analyzer) dynamic(e ast.Expr) bool {
 
 func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) types.Truth {
 	left, right := a.sideTruth(b.Left(), mark), a.sideTruth(b.Right(), mark)
+	a.sideCondition(b, b.Left(), left)
+	if b.ID() != a.flow.statement {
+		a.sideCondition(b, b.Right(), right)
+	}
 	var truth types.Truth
 	switch {
 	case left == decisive || right == decisive:
@@ -396,6 +400,13 @@ func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) types.T
 		a.condition(b.Expr(), truth)
 	}
 	return truth
+}
+
+func (a *Analyzer) sideCondition(b ast.Binary, side ast.Expr, truth types.Truth) {
+	if a.checked(side) || truth == types.AlwaysTruthy && b.ID() == a.flow.last {
+		return
+	}
+	a.condition(side, truth)
 }
 
 func (a *Analyzer) sideTruth(e ast.Expr, mark int) types.Truth {

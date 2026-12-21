@@ -124,7 +124,7 @@ recall MissingDocblockType 0.000
 recall UnusedPsalmSuppress 0.000
 recall UnevaluatedCode 0.000
 recall RedundantCondition 0.200
-recall RedundantConditionGivenDocblockType 0.240
+recall RedundantConditionGivenDocblockType 0.280
 recall TypeDoesNotContainType 0.499
 recall TypeDoesNotContainNull 0.399
 recall DocblockTypeContradiction 0.551
