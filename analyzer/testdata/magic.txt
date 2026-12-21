@@ -1,0 +1,3 @@
+magic.php:45:5 non-existent-magic-method method Magic\Forwarder::missing() does not exist
+magic.php:46:5 non-existent-magic-method method Magic\Forwarder::missing() does not exist
+magic.php:47:5 non-existent-magic-method method Magic\Forwarder::missingStatic() does not exist

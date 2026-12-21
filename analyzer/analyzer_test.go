@@ -40,6 +40,7 @@ const (
 	configsFile        = "configs.txt"
 	configFields       = 4
 	bleedingEdge       = "bleeding-edge"
+	reportMagic        = "report-magic-methods"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
 	baselineGolden     = "baseline.txt"
@@ -66,6 +67,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 	case noCodes:
 	case bleedingEdge:
 		cfg.Features = analyzer.BleedingEdge
+	case reportMagic:
+		cfg.Features = analyzer.FeatureReportMagicMethods
 	default:
 		t.Fatalf(errUnknownFeatures, features, configsFile)
 	}

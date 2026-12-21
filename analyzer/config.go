@@ -30,6 +30,7 @@ const (
 	FeatureCheckGenericIterableClasses
 	FeatureCheckSkippedGenericClasses
 	FeatureCheckMoreCastableFunctions
+	FeatureReportMagicMethods
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |

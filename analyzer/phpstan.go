@@ -175,7 +175,7 @@ type identifier struct {
 var (
 	undefinedVariable = []Code{UndefinedVariable, PossiblyUndefinedVariable}
 	nonExistentClass  = []Code{NonExistentClass}
-	nonExistentMethod = []Code{NonExistentMethod}
+	nonExistentMethod = []Code{NonExistentMethod, NonExistentMagicMethod}
 	nonExistentProp   = []Code{NonExistentProperty}
 	argumentCount     = []Code{TooFewArguments, TooManyArguments}
 	argumentType      = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues}

@@ -8,3 +8,4 @@ strict 9 - -
 implicit 10 bleeding-edge -
 implicitpurity 8 - -
 loose 5 - -
+magic 9 report-magic-methods -

@@ -107,6 +107,7 @@ precision possibly-invalid-method-call            0 / 0       100.0%
 precision possibly-invalid-property-access        0 / 0       100.0%
 precision uncastable-array-values                 0 / 0       100.0%
 precision implicitly-nullable-parameter           0 / 0       100.0%
+precision non-existent-magic-method               0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%

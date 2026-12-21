@@ -2280,6 +2280,10 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 		return types.Type{}, false
 	}
 	a.noteCallee(Callee{Class: x.Class.Name(), Name: look.Name()})
+	if a.features&FeatureReportMagicMethods != 0 && !open(x.Class) {
+		a.report(member(NonExistentMagicMethod, at, x.Class.Name(), x.Name))
+		return types.Type{}, false
+	}
 	call.Returns = a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: x.Receiver, class: x.Class}))
 	t := a.methodHooks(call, x.Class, args, at)
 	return t, !t.IsNil()

@@ -132,6 +132,7 @@ const (
 	PossiblyInvalidPropertyAccess
 	UncastableArrayValues
 	ImplicitlyNullableParameter
+	NonExistentMagicMethod
 	numCodes
 )
 
@@ -254,6 +255,7 @@ const (
 	codeGetHookNoRead                          = "get-hook-no-read"
 	codeUncastableArrayValues                  = "uncastable-array-values"
 	codeImplicitlyNullableParameter            = "implicitly-nullable-parameter"
+	codeNonExistentMagicMethod                 = "non-existent-magic-method"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -363,6 +365,7 @@ const (
 	psalmGetHookNoRead                          = ""
 	psalmUncastableArrayValues                  = ""
 	psalmImplicitlyNullableParameter            = ""
+	psalmNonExistentMagicMethod                 = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -619,6 +622,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyInvalidPropertyAccess:          {codePossiblyInvalidPropertyAccess, psalmPossiblyInvalidPropertyFetch, 7, shapeNameType, msgPossiblyInvalidPropertyAccess},
 	UncastableArrayValues:                  {codeUncastableArrayValues, psalmUncastableArrayValues, 5, shapeFormatted, msgUncastableArrayValues},
 	ImplicitlyNullableParameter:            {codeImplicitlyNullableParameter, psalmImplicitlyNullableParameter, 0, shapeName, msgImplicitlyNullableParameter},
+	NonExistentMagicMethod:                 {codeNonExistentMagicMethod, psalmNonExistentMagicMethod, 1, shapeMember, msgNonExistentMethod},
 }
 
 const (
