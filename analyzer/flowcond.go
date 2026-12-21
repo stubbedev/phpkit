@@ -87,6 +87,10 @@ func (a *Analyzer) inTrait() bool {
 	return a.fn.inClass && a.fn.class.Decl().Kind() == symbols.Trait
 }
 
+func (a *Analyzer) traitScope() bool {
+	return a.fn.trait != (codex.Class{}) || a.inTrait()
+}
+
 func (a *Analyzer) ownTruth(e ast.Expr, mark int) types.Truth {
 	if a.checked(e) {
 		return types.MaybeTruthy

@@ -151,6 +151,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionMin:                 minMax,
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
+	functionGetClass:            getClass,
 	functionCallUserFunc:        callUserFunc,
 	functionFilterVar:           filterVar,
 	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
@@ -769,6 +770,40 @@ func getenv(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return ar.Union(ar.String(0), ar.False()), true
+}
+
+func getClass(c Call) (types.Type, bool) {
+	a, ar := c.from, c.Arena
+	inTrait := a.traitScope()
+	if len(c.Args) == 0 {
+		switch {
+		case inTrait:
+			return ar.ClassString(types.AnyClass, types.Type{}), true
+		case a.fn.inClass:
+			return ar.ClassStringLit(a.fn.class.Name()), true
+		}
+		return types.Type{}, false
+	}
+	object := c.Args[0]
+	if object.IsNil() {
+		return types.Type{}, false
+	}
+	if inTrait && a.anyOf(object, func(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() == types.This }) {
+		return ar.ClassString(types.AnyClass, types.Type{}), true
+	}
+	return ar.Map(object, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case atom.Kind() == types.KindObject:
+			return ar.ClassString(types.AnyClass, types.Type{}), true
+		case a.objectTyped(atom):
+			return ar.ClassString(types.AnyClass, atom), true
+		case atom.Kind() == types.KindMixed:
+			return ar.Union(ar.ClassString(types.AnyClass, types.Type{}), ar.False()), true
+		case isTemplate(atom):
+			return ar.Union(ar.ClassString(types.AnyClass, atom), ar.False()), true
+		}
+		return ar.False(), true
+	}), true
 }
 
 var scanfConversions = regexp.MustCompile(scanfPattern)

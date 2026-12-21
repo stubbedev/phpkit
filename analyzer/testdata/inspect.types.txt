@@ -2282,6 +2282,51 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 139:5 $mixed = FOLDED_MIXED => 3.5
 139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:27 $this => $this(Inspect\GetClass\Plain)
+9:17 get_class($this) => class-string<$this(Inspect\GetClass\Plain)>
+9:9 $name = get_class($this) => class-string<$this(Inspect\GetClass\Plain)>
+9:9 scope $this: $this(Inspect\GetClass\Plain)
+10:17 get_class() => Inspect\GetClass\Plain::class
+10:9 $name = get_class() => Inspect\GetClass\Plain::class
+10:9 scope $this: $this(Inspect\GetClass\Plain), $name: class-string<$this(Inspect\GetClass\Plain)>
+22:27 $this => $this(Inspect\GetClass\Sharing)
+22:17 get_class($this) => class-string
+22:9 $name = get_class($this) => class-string
+22:9 scope $this: $this(Inspect\GetClass\Sharing)
+38:16 enforced Plain $plain
+38:30 enforced object $any
+38:43 enforced Sealed $sealed
+38:84 enforced mixed $unknown
+40:23 $plain => Inspect\GetClass\Plain
+40:13 get_class($plain) => class-string<Inspect\GetClass\Plain>
+40:5 $name = get_class($plain) => class-string<Inspect\GetClass\Plain>
+40:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed
+41:23 $any => object
+41:13 get_class($any) => class-string
+41:5 $name = get_class($any) => class-string
+41:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<Inspect\GetClass\Plain>
+42:23 $sealed => Inspect\GetClass\Sealed
+42:13 get_class($sealed) => class-string<Inspect\GetClass\Sealed>
+42:5 $name = get_class($sealed) => class-string<Inspect\GetClass\Sealed>
+42:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string
+43:23 $bounded => T
+43:13 get_class($bounded) => class-string<T>
+43:5 $name = get_class($bounded) => class-string<T>
+43:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<Inspect\GetClass\Sealed>
+44:23 $free => U
+44:13 get_class($free) => class-string<U>|false
+44:5 $name = get_class($free) => class-string<U>|false
+44:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<T>
+45:23 $maybe => Inspect\GetClass\Plain|null
+45:13 get_class($maybe) => class-string<Inspect\GetClass\Plain>|false
+45:5 $name = get_class($maybe) => class-string<Inspect\GetClass\Plain>|false
+45:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<U>|false
+46:23 $unknown => mixed
+46:13 get_class($unknown) => class-string|false
+46:5 $name = get_class($unknown) => class-string|false
+46:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<Inspect\GetClass\Plain>|false
+getclass.php:45:23 possibly-invalid-argument argument $object of get_class expects object, Inspect\GetClass\Plain|null given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:17 enforced mixed $value
 21:31 enforced Gadget $gadget
 21:47 enforced Base $base
