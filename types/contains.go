@@ -484,7 +484,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 			}
 			want, variance = inner, projected
 		}
-		if isMixed(want) || isMixed(got) && (!strictLate || !got.Explicit()) || got.IsNil() {
+		if isMixed(want) || isMixed(got) && (!strictLate || !got.Explicit()) || got.IsNil() || got.Kind() == KindNever {
 			continue
 		}
 		var fits bool

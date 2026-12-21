@@ -261,33 +261,21 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}) {
 		opaque++
 	}
-	given = a.lenient(given)
-	callables := a.anyOf(declared, anyCallable)
-	callableNames := a.anyOf(declared, acceptsCallableName)
 	for i := range given.NumAtoms() {
-		atom := given.Atom(i)
-		if atom.Kind() == types.KindNever {
-			continue
-		}
-		accepted := a.checkAccepts(declared, atom)
-		literal := callableNames && atom.Kind() == types.KindStringLit && !accepted
-		callable := trinaryYes
-		if literal {
-			callable = a.literalCallable(atom.Literal())
-		}
-		switch {
-		case accepted || literal && callable == trinaryYes && a.callableNameFits(declared, atom) || !literal && callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom) || a.callableItemsFit(declared, atom):
-			fits++
-		case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
-			opaque++
-		case literal && callable != trinaryYes:
-			misses++
-		case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
-			opaque++
-		case atom.Oversized() && a.maybeAccepted(declared, atom):
-			fits++
-		default:
-			misses++
+		for atom := range a.lenient(given.Atom(i)).Atoms() {
+			if atom.Kind() == types.KindNever {
+				continue
+			}
+			switch a.atomAccepted(declared, atom) {
+			case acceptsAll:
+				fits++
+			case acceptsSome:
+				opaque++
+			case acceptsNone:
+				if !given.IsUnion() || !a.absorbedMember(given, i) {
+					misses++
+				}
+			}
 		}
 	}
 	switch {
@@ -297,6 +285,29 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		return acceptsNone
 	}
 	return acceptsSome
+}
+
+func (a *Analyzer) atomAccepted(declared, atom types.Type) acceptance {
+	accepted := a.checkAccepts(declared, atom)
+	literal := !accepted && atom.Kind() == types.KindStringLit && a.anyOf(declared, acceptsCallableName)
+	callable := trinaryYes
+	if literal {
+		callable = a.literalCallable(atom.Literal())
+	}
+	switch {
+	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom), !literal && a.anyOf(declared, anyCallable) && a.callableName(atom),
+		a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
+		return acceptsAll
+	case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
+		return acceptsSome
+	case literal && callable != trinaryYes:
+		return acceptsNone
+	case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
+		return acceptsSome
+	case atom.Oversized() && a.maybeAccepted(declared, atom):
+		return acceptsAll
+	}
+	return acceptsNone
 }
 
 func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {

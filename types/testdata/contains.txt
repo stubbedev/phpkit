@@ -30,6 +30,8 @@ static $this yes
 static App\Model no
 App\Model static yes
 Box<Base> Box<Base> yes
+Pair<Base,Base> Pair<never,Base> yes
+Pair<never,Base> Pair<Base,Base> no
 Box<Base> Box<Child> no
 Box<mixed> Box<Child> yes
 Box<Child> Box<mixed> yes
