@@ -56,7 +56,24 @@ type callee struct {
 	receiver types.Type
 	class    codex.Class
 	callable types.Type
+	member   codex.Member
 	extra    bool
+}
+
+func (c callee) defaultOf(template types.Type) types.Type {
+	if c.member == (codex.Member{}) || !c.subject.declares(template) {
+		return types.Type{}
+	}
+	for t := range c.member.Templates() {
+		if t.Name() == template.Name() {
+			return t.Default()
+		}
+	}
+	return types.Type{}
+}
+
+func (s subject) declares(template types.Type) bool {
+	return s.class == token.TextNone || strings.Contains(template.Owner(), token.TextDoubleColon)
 }
 
 func (c callee) owns(template types.Type) bool {
@@ -362,9 +379,9 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 func (a *Analyzer) expectingCallee(d declared, args []argument) (callee, bool) {
 	switch {
 	case d.ok:
-		c := callee{params: a.retypedParams(d, a.declaredParams(d), args), receiver: d.receiver}
+		c := callee{subject: subject{name: d.name}, params: a.retypedParams(d, a.declaredParams(d), args), receiver: d.receiver, member: d.member}
 		if d.kind != FunctionCall && !d.receiver.IsNil() {
-			c.class = d.class
+			c.class, c.subject.class = d.class, d.class.Name()
 		}
 		return c, true
 	case d.callable.Kind() == types.KindCallable && d.callable.HasSignature():
@@ -681,10 +698,10 @@ func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds
 			return a.arena.Union(then, otherwise), true
 		case a.check.Contains(target, subject):
 			return then, true
-		case !a.anyOf(subject, func(x types.Type) bool { return a.check.Contains(target, x) }):
+		case a.check.Intersect(a.arena, target, subject).Kind() == types.KindNever:
 			return otherwise, true
 		}
-		return a.arena.Union(then, otherwise), true
+		return a.arena.Widen(then, otherwise), true
 	})
 }
 
@@ -1005,14 +1022,16 @@ func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
 		}
 		return
 	}
+	rest := a.without(param, types.KindTemplate)
 	for i := range arg.NumAtoms() {
 		atom := arg.Atom(i)
 		if shaped, ok := sameShape(param, atom); ok {
 			a.infer(shaped, atom, binds)
 			continue
 		}
-		rest := a.without(param, types.KindTemplate)
-		a.bindTo(binds, template, a.check.Subtract(a.arena, atom, rest, &a.cases))
+		if !a.check.Contains(rest, atom) {
+			a.bindTo(binds, template, atom)
+		}
 	}
 }
 
@@ -1089,6 +1108,9 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 			}
 			if !c.owns(atom) {
 				return atom, true
+			}
+			if def := c.defaultOf(atom); !def.IsNil() {
+				return a.arena.Import(def), true
 			}
 			if bound := atom.Bound(); !bound.IsNil() {
 				return bound, true
@@ -1312,7 +1334,7 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
 	t, binds := a.invoke(c, args, at)
 	a.noteNativeReturn(a.boundNative(fn.Native(), binds, c))
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
@@ -2349,7 +2371,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.impure(look.Member(), args, at)
 	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
-		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: look.Type(a.arena),
+		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: look.Type(a.arena), member: look.Member(),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	t, binds := a.invoke(c, args, at)
@@ -3153,7 +3175,7 @@ func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []p
 		a.typeBuf = callTemplates(p.typ, c.subject, a.typeBuf, mark)
 	}
 	for _, t := range a.typeBuf[mark:] {
-		if !c.owns(t) || !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
+		if !c.owns(t) || !c.defaultOf(t).IsNil() || !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
 			continue
 		}
 		a.report(Issue{Code: UnresolvableTemplate, Span: at, subject: c.subject, name: t.Name()})
@@ -3162,7 +3184,7 @@ func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []p
 
 func callTemplates(t types.Type, who subject, out []types.Type, from int) []types.Type {
 	t.Walk(func(atom types.Type) bool {
-		if atom.Kind() == types.KindTemplate && (who.class == token.TextNone || strings.Contains(atom.Owner(), token.TextDoubleColon)) &&
+		if atom.Kind() == types.KindTemplate && who.declares(atom) &&
 			!slices.ContainsFunc(out[from:], func(o types.Type) bool { return sameTemplate(o, atom) }) {
 			out = append(out, atom)
 		}
