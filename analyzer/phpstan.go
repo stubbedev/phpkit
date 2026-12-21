@@ -157,6 +157,7 @@ const (
 	idThrowsUnusedType            = "throws.unusedType"
 	idThrowsNotThrowable          = "throws.notThrowable"
 	idThrowsVoid                  = "throws.void"
+	idPropertyGetHookNoRead       = "propertyGetHook.noRead"
 	idImpureFunctionCall          = "impure.functionCall"
 	idImpureMethodCall            = "impure.methodCall"
 )
@@ -336,6 +337,7 @@ var phpstanIdentifiers = []identifier{
 	{idThrowsUnusedType, []Code{TooWideThrowsType}},
 	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
 	{idThrowsVoid, []Code{ThrowsVoidViolated}},
+	{idPropertyGetHookNoRead, []Code{GetHookNoRead}},
 }
 
 var identifierCodes = func() map[string]codeSet {

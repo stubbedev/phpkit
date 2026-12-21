@@ -127,6 +127,7 @@ const (
 	MixedClassConstantFetch
 	MismatchingDocblockVarType
 	ThrowsVoidViolated
+	GetHookNoRead
 	numCodes
 )
 
@@ -244,6 +245,7 @@ const (
 	codeMixedClassConstantFetch                = "mixed-class-constant-fetch"
 	codeMismatchingDocblockVarType             = "mismatching-docblock-var-type"
 	codeThrowsVoidViolated                     = "throws-void-violated"
+	codeGetHookNoRead                          = "get-hook-no-read"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -350,6 +352,7 @@ const (
 	psalmClassConstantFetch                     = ""
 	psalmMismatchingDocblockVarType             = ""
 	psalmThrowsVoidViolated                     = ""
+	psalmGetHookNoRead                          = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -357,6 +360,7 @@ const (
 	msgNonExistentFunction           = "function %s does not exist"
 	msgNonExistentMethod             = "method %s::%s() does not exist"
 	msgNonExistentProperty           = "property %s::$%s does not exist"
+	msgGetHookNoRead                 = "the get hook of non-virtual property %s::$%s does not read its value"
 	msgNonExistentClassConstant      = "constant %s::%s does not exist"
 	msgNonExistentConstant           = "constant %s does not exist"
 	msgTooFewArguments               = "%s expects at least %d arguments, %d given"
@@ -596,6 +600,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedClassConstantFetch:                {codeMixedClassConstantFetch, psalmClassConstantFetch, mixedLevel, shapeNameType, msgInvalidConstantFetch},
 	MismatchingDocblockVarType:             {codeMismatchingDocblockVarType, psalmMismatchingDocblockVarType, 2, shapeNameTypes, msgMismatchingDocblockVarType},
 	ThrowsVoidViolated:                     {codeThrowsVoidViolated, psalmThrowsVoidViolated, 3, shapeNameType, msgThrowsVoidViolated},
+	GetHookNoRead:                          {codeGetHookNoRead, psalmGetHookNoRead, 3, shapeMember, msgGetHookNoRead},
 }
 
 const (

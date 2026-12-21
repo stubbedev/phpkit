@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -38,6 +39,9 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 	look, ok := k.Property(p.name)
 	if !ok || look.Member().File() != a.file || look.Member().Span() != p.owner {
 		return
+	}
+	if trait == (codex.Class{}) {
+		a.getHookReads(k, p)
 	}
 	typ := look.Type(a.arena)
 	this := a.ownType(k, types.This)
@@ -94,4 +98,55 @@ func (a *Analyzer) inFunction(f function, run func()) {
 	defer a.closeThrows(throws)
 	run()
 	a.voidThrows(a.flow.points[throws.from:])
+}
+
+func (a *Analyzer) getHookReads(k codex.Class, p hookedProperty) {
+	if !a.enabled.has(GetHookNoRead) {
+		return
+	}
+	var get, set ast.PropertyHook
+	for _, h := range p.hooks.All() {
+		switch strings.ToLower(h.Name().Span().Text(a.src.Text)) {
+		case token.TextHookGet:
+			get = h
+		case token.TextHookSet:
+			set = h
+		}
+	}
+	if get.IsNil() || get.Body().IsNil() {
+		return
+	}
+	backed := !set.IsNil() && !set.Body().IsNil() && (set.Body().Kind() != ast.KindBlock || a.backingUses(set.Body(), p.name).fetches > 0)
+	uses := a.backingUses(get.Body(), p.name)
+	if uses.reads > 0 || !backed && uses.fetches == 0 {
+		return
+	}
+	a.report(member(GetHookNoRead, get.Span(), k.Name(), p.name))
+}
+
+type backingUses struct {
+	fetches, reads int
+}
+
+func (a *Analyzer) backingUses(body ast.Node, name string) backingUses {
+	var uses backingUses
+	var written []ast.NodeID
+	ast.Walk(body, func(n ast.Node) bool {
+		if as, ok := ast.As[ast.Assign](n); ok && as.Op() == token.Equals {
+			written = append(written, as.Target().ID())
+		}
+		f, ok := ast.As[ast.PropertyFetch](n)
+		if !ok || f.Nullsafe() || !codex.IsThis(f.Object(), a.src.Text) {
+			return true
+		}
+		if fetched, named := memberName(f.Name(), a.src.Text); !named || fetched != name {
+			return true
+		}
+		uses.fetches++
+		if !slices.Contains(written, f.ID()) {
+			uses.reads++
+		}
+		return true
+	})
+	return uses
 }

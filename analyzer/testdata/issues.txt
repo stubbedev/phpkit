@@ -194,6 +194,10 @@ exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try bl
 falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
 genericreturns.php:17:9 invalid-return-statement App\GenericReturns\Bag::valuesAsInts returns App\GenericReturns\Bag<TKey, TValue>, declared App\GenericReturns\Bag<TKey, int>
 genericreturns.php:26:9 invalid-return-statement App\GenericReturns\Bag::plainUnionKey returns App\GenericReturns\Bag<int|string, int>, declared App\GenericReturns\Bag<int, int>
+gethooknoread.php:7:31 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$backedBySet does not read its value
+gethooknoread.php:8:28 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$arrowSet does not read its value
+gethooknoread.php:10:30 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$writesOnly does not read its value
+gethooknoread.php:15:32 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$promoted does not read its value
 impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code
 impurecalls.php:28:9 impure-function-call pure App\ImpureCalls\Meter::width calls impure code
 indexedpaths.php:37:17 invalid-array-access offset int read on list<string>|false
