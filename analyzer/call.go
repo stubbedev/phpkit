@@ -896,7 +896,7 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 		value = a.arena.Union(value, lower)
 	}
 	raw := value
-	value = a.generalize(value)
+	value = a.arena.GeneralizeTemplateArgument(value)
 	weak := a.contravariant
 	for i, b := range *binds {
 		if !sameTemplate(b.template, template) {
@@ -912,15 +912,6 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 		return
 	}
 	*binds = append(*binds, bound{template: template, value: value, raw: raw, weak: weak})
-}
-
-func (a *Analyzer) generalize(t types.Type) types.Type {
-	return a.arena.Map(a.arena.Generalize(t), func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindInt {
-			return types.Type{}, false
-		}
-		return a.arena.Int(), true
-	})
 }
 
 func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {

@@ -29,6 +29,30 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
+func (a *Arena) GeneralizeTemplateArgument(t Type) Type {
+	return a.Map(t, a.generalizedTemplateArgument)
+}
+
+func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
+	switch atom.Kind() {
+	case KindInt:
+		return a.Int(), true
+	case KindShape:
+		mark := len(a.parts)
+		defer a.drop(mark)
+		for item := range atom.Elems() {
+			a.parts = append(a.parts, a.ShapeItem(item.Key(), a.GeneralizeTemplateArgument(item.Value()), item.Optional()))
+		}
+		spec := atom.Spec()
+		spec.Items, spec.UnorderedKeys = a.parts[mark:], true
+		if spec.Unsealed {
+			spec.RestKey, spec.RestValue = a.GeneralizeTemplateArgument(spec.RestKey), a.GeneralizeTemplateArgument(spec.RestValue)
+		}
+		return a.Shape(spec), true
+	}
+	return a.generalized(atom)
+}
+
 func (a *Arena) GeneralizeLessSpecific(t Type) Type { return a.Map(t, a.generalizedLessSpecific) }
 
 func (a *Arena) generalizedLessSpecific(atom Type) (Type, bool) {

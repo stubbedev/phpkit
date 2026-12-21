@@ -396,3 +396,15 @@ function callableResponse(\Throwable $e): bool
 {
     return $e instanceof RequestFailure && is_callable([$e, 'hasResponse']) && $e->hasResponse();
 }
+
+class RecordedPairs
+{
+    /** @var list<array{0: RequestFailure, 1: \Exception|null}> */
+    protected $recorded = [];
+
+    /** @return Collection<int, array{0: RequestFailure, 1: \Exception|null}> */
+    public function recorded()
+    {
+        return new Collection($this->recorded);
+    }
+}
