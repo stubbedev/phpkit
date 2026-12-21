@@ -179,6 +179,9 @@ func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery
 		return declaredCast(look.Type(r.arena), name)
 	}
 	model := r.app.models[strings.ToLower(look.Declaring().Name())]
+	if model.PartialMethodCasts {
+		return token.TextNone, discovery.Missing
+	}
 	return castIn(model.MethodCasts, model.UnreadMethodCasts, name)
 }
 

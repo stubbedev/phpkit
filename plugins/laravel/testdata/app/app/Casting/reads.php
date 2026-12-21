@@ -6,7 +6,7 @@ use App\Models\Invoice;
 use App\Models\Receipt;
 use App\Models\ReceiptCopy;
 
-function reads(Invoice $invoice, Receipt $receipt, ReceiptCopy $copy, Draft $draft): void
+function reads(Invoice $invoice, Receipt $receipt, ReceiptCopy $copy, Draft $draft, \App\Models\PartialReceipt $partial): void
 {
     $invoiceNumber = $invoice->number;
     $invoiceTotal = $invoice->total;
@@ -28,4 +28,6 @@ function reads(Invoice $invoice, Receipt $receipt, ReceiptCopy $copy, Draft $dra
     $receiptUnmigrated = $receipt->unmigrated;
     $copyTotal = $copy->total;
     $draftNumber = $draft->number;
+    $partialTotal = $partial->total;
+    $partialNumber = $partial->number;
 }

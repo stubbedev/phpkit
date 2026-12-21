@@ -25,6 +25,7 @@ const (
 	methodCast    = "method-cast"
 	unreadCast    = "unread-cast"
 	unreadMethod  = "unread-method-cast"
+	partialMethod = "partial-method-casts"
 	fieldRead     = "field"
 	fieldUnread   = "unread"
 	relationField = "relation"
@@ -54,6 +55,9 @@ func modelRows(class string, m laravel.Model, found bool) [][]string {
 	}
 	for _, attr := range m.UnreadMethodCasts {
 		rows = append(rows, []string{class, unreadMethod, attr})
+	}
+	if m.PartialMethodCasts {
+		rows = append(rows, []string{class, partialMethod})
 	}
 	for _, f := range []laravel.ModelField{
 		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,

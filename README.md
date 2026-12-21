@@ -469,6 +469,10 @@ the manifest at `laravel.PackagesCachePath` when it exists, which is
 bootstrap cache files the same way), `laravel.DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
 key, timestamp settings, fillable, guarded, casts and relations.
+`Model.Casts` and `Model.MethodCasts` hold the last cast the class itself writes for
+each attribute. When an entry cannot be evaluated (`...self::BASE`),
+`Unread.Has(FieldCasts)` or `PartialMethodCasts` is set: an unread entry may replace a
+listed cast written before it, or add others.
 `laravel.ReadMigrations` reads `database/migrations` as Larastan's schema
 aggregator does, and `Migrations.Schema` gives each column's type and
 nullability; `laravel.DefaultTable` names a model's table as Eloquent does.

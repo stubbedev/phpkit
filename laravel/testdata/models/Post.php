@@ -87,6 +87,21 @@ class Unread extends Model
     }
 }
 
+class PartialCasts extends Model
+{
+    protected $casts = ['total' => 'integer', 'options' => AsCollection::using(Option::class), ...self::UNREADABLE, 'number' => 'integer', UNREADABLE => 'array'];
+
+    protected function casts(): array
+    {
+        return ['price' => 'integer', ...self::UNREADABLE];
+    }
+}
+
+class RewrittenCasts extends Model
+{
+    protected $casts = ['total' => 'integer', ...['total' => 'float']];
+}
+
 class NestedReturn extends Model
 {
     protected function casts(): array

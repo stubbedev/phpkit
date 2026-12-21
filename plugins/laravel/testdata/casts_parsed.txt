@@ -18,3 +18,5 @@ reads.php:27 $receiptPaidAt = $receipt->paid_at => string
 reads.php:28 $receiptUnmigrated = $receipt->unmigrated => 
 reads.php:29 $copyTotal = $copy->total => int
 reads.php:30 $draftNumber = $draft->number => string
+reads.php:31 $partialTotal = $partial->total => 
+reads.php:32 $partialNumber = $partial->number => 

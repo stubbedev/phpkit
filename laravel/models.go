@@ -130,23 +130,24 @@ type Relation struct {
 }
 
 type Model struct {
-	Table             string
-	PrimaryKey        string
-	KeyType           string
-	Incrementing      bool
-	Timestamps        bool
-	CreatedAt         string
-	UpdatedAt         string
-	DeletedAt         string
-	Fillable          []string
-	Guarded           []string
-	Casts             map[string]string
-	UnreadCasts       []string
-	MethodCasts       map[string]string
-	UnreadMethodCasts []string
-	Relations         []Relation
-	Read              ModelFields
-	Unread            ModelFields
+	Table              string
+	PrimaryKey         string
+	KeyType            string
+	Incrementing       bool
+	Timestamps         bool
+	CreatedAt          string
+	UpdatedAt          string
+	DeletedAt          string
+	Fillable           []string
+	Guarded            []string
+	Casts              map[string]string
+	UnreadCasts        []string
+	MethodCasts        map[string]string
+	UnreadMethodCasts  []string
+	PartialMethodCasts bool
+	Relations          []Relation
+	Read               ModelFields
+	Unread             ModelFields
 }
 
 func ModelOf(f *phpfile.File, decl symbols.ClassDecl, version token.Version) (Model, bool) {
@@ -282,9 +283,9 @@ func (r modelReader) casts(m *Model, method ast.Method) bool {
 	if returned.IsNil() || returned.Value().IsNil() || returned.Value().Kind() != ast.KindArray {
 		return false
 	}
-	casts, unread, ok := castMap(r.in.Eval(returned.Value()))
-	m.MethodCasts, m.UnreadMethodCasts = casts, unread
-	return ok
+	casts, unread, complete := castMap(r.in.Eval(returned.Value()))
+	m.MethodCasts, m.UnreadMethodCasts, m.PartialMethodCasts = casts, unread, !complete
+	return true
 }
 
 func (r modelReader) relation(method string, x ast.Expr) (Relation, bool) {
@@ -328,7 +329,7 @@ func texts(v consteval.Value) []string {
 }
 
 func castMap(v consteval.Value) (map[string]string, []string, bool) {
-	if v.Kind() != consteval.Array || !v.Complete() {
+	if v.Kind() != consteval.Array {
 		return nil, nil, false
 	}
 	casts := make(map[string]string, v.Items().Len())
@@ -336,7 +337,7 @@ func castMap(v consteval.Value) (map[string]string, []string, bool) {
 	for _, item := range v.Items().All() {
 		key, isKey := item.Key.StringCast()
 		if !isKey {
-			return nil, nil, false
+			continue
 		}
 		if value, isText := item.Value.Text(); isText {
 			casts[strings.Clone(key)] = strings.Clone(value)
@@ -344,5 +345,5 @@ func castMap(v consteval.Value) (map[string]string, []string, bool) {
 		}
 		unread = append(unread, strings.Clone(key))
 	}
-	return casts, unread, true
+	return casts, unread, v.Complete()
 }
