@@ -99,7 +99,7 @@ func (a *Analyzer) setterUntold(k codex.Class) codex.BodyFlags {
 		return untold
 	}
 	untold := codex.WritesUnnamed
-	if handsThisOut(k) {
+	if !final(k.Decl()) || handsThisOut(k) {
 		untold |= codex.RunsOutside
 	}
 	a.setterUntolds[k.Name()] = untold

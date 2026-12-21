@@ -338,3 +338,61 @@ function rebound(Rebound $rebound, Sorter $sorter, Shrinker $shrinker): void
     $rebound->kept(new Handler(), $sorter);
     $rebound->items;
 }
+
+final class OpenRegistry
+{
+    private ?Open $subject = null;
+
+    public function register(Open $subject): void
+    {
+        $this->subject = $subject;
+    }
+
+    public function announce(): void
+    {
+        if ($this->subject !== null) {
+            $this->subject->handler = null;
+        }
+    }
+}
+
+class Open
+{
+    public ?Handler $handler = null;
+
+    public function __construct(protected OpenRegistry $registry)
+    {
+    }
+
+    public function announcing(Handler $handler): static
+    {
+        $this->handler = $handler;
+        $this->registry->announce();
+
+        return $this;
+    }
+
+    public function quiet(Handler $handler): static
+    {
+        $this->handler = $handler;
+
+        return $this;
+    }
+}
+
+final class Registered extends Open
+{
+    public function __construct(OpenRegistry $registry)
+    {
+        parent::__construct($registry);
+        $registry->register($this);
+    }
+}
+
+function open(Open $open): void
+{
+    $open->announcing(new Handler());
+    $open->handler;
+    $open->quiet(new Handler());
+    $open->handler;
+}

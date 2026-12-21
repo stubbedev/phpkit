@@ -8397,6 +8397,83 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 339:5 enforced $rebound->items
 339:5 scope $rebound: SettersMissed\Rebound, $sorter: SettersMissed\Sorter, $shrinker: SettersMissed\Shrinker
 339:5 paths $rebound->items: SettersMissed\Handler
+346:30 enforced Open $subject
+348:9 $this => $this(SettersMissed\OpenRegistry)
+348:9 $this->subject => SettersMissed\Open|null
+348:26 $subject => SettersMissed\Open
+348:9 $this->subject = $subject => SettersMissed\Open
+348:9 scope $this: $this(SettersMissed\OpenRegistry), $subject: SettersMissed\Open
+353:13 $this => $this(SettersMissed\OpenRegistry)
+353:13 $this->subject => SettersMissed\Open|null
+353:13 enforced $this->subject
+353:32 null => null
+353:13 $this->subject !== null => bool
+354:13 $this => $this(SettersMissed\OpenRegistry)
+354:13 $this->subject => SettersMissed\Open
+354:13 $this->subject->handler => SettersMissed\Handler|null
+354:39 null => null
+354:13 $this->subject->handler = null => null
+354:13 scope $this: $this(SettersMissed\OpenRegistry)
+354:13 paths $this->subject: SettersMissed\Open
+353:38 scope $this: $this(SettersMissed\OpenRegistry)
+353:38 paths $this->subject: SettersMissed\Open
+353:9 scope $this: $this(SettersMissed\OpenRegistry)
+363:33 enforced protected OpenRegistry $registry
+367:32 enforced Handler $handler
+369:9 $this => $this(SettersMissed\Open)
+369:9 $this->handler => SettersMissed\Handler|null
+369:26 $handler => SettersMissed\Handler
+369:9 $this->handler = $handler => SettersMissed\Handler
+369:9 scope $this: $this(SettersMissed\Open), $handler: SettersMissed\Handler
+370:9 $this => $this(SettersMissed\Open)
+370:9 $this->registry => SettersMissed\OpenRegistry
+370:9 enforced $this->registry
+370:9 $this->registry->announce() => void
+370:9 enforced $this->registry->announce()
+370:9 scope $this: $this(SettersMissed\Open), $handler: SettersMissed\Handler
+370:9 paths $this->handler: SettersMissed\Handler
+372:16 $this => $this(SettersMissed\Open)
+372:9 scope $this: $this(SettersMissed\Open), $handler: SettersMissed\Handler
+372:9 paths $this->handler: SettersMissed\Handler
+375:27 enforced Handler $handler
+377:9 $this => $this(SettersMissed\Open)
+377:9 $this->handler => SettersMissed\Handler|null
+377:26 $handler => SettersMissed\Handler
+377:9 $this->handler = $handler => SettersMissed\Handler
+377:9 scope $this: $this(SettersMissed\Open), $handler: SettersMissed\Handler
+379:16 $this => $this(SettersMissed\Open)
+379:9 scope $this: $this(SettersMissed\Open), $handler: SettersMissed\Handler
+379:9 paths $this->handler: SettersMissed\Handler
+385:33 enforced OpenRegistry $registry
+387:29 $registry => SettersMissed\OpenRegistry
+387:9 parent::__construct($registry) => void
+387:9 enforced parent::__construct($registry)
+387:9 scope $this: $this(SettersMissed\Registered), $registry: SettersMissed\OpenRegistry
+388:9 $registry => SettersMissed\OpenRegistry
+388:29 $this => $this(SettersMissed\Registered)
+388:9 $registry->register($this) => void
+388:9 enforced $registry->register($this)
+388:9 scope $this: $this(SettersMissed\Registered), $registry: SettersMissed\OpenRegistry
+392:15 enforced Open $open
+394:5 $open => SettersMissed\Open
+394:23 new Handler() => SettersMissed\Handler
+394:5 $open->announcing(new Handler()) => SettersMissed\Open
+394:5 enforced $open->announcing(new Handler())
+394:5 scope $open: SettersMissed\Open
+395:5 $open => SettersMissed\Open
+395:5 $open->handler => SettersMissed\Handler|null
+395:5 enforced $open->handler
+395:5 scope $open: SettersMissed\Open
+396:5 $open => SettersMissed\Open
+396:18 new Handler() => SettersMissed\Handler
+396:5 $open->quiet(new Handler()) => SettersMissed\Open
+396:5 enforced $open->quiet(new Handler())
+396:5 scope $open: SettersMissed\Open
+397:5 $open => SettersMissed\Open
+397:5 $open->handler => SettersMissed\Handler|null
+397:5 enforced $open->handler
+397:5 scope $open: SettersMissed\Open
+397:5 paths $open->handler: SettersMissed\Handler
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>
