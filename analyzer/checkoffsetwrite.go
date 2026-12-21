@@ -1,0 +1,179 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	offsetSetKey   = 0
+	offsetSetValue = 1
+)
+
+var offsetWriteCodes = codes(InvalidOffsetWrite, InvalidOffsetValue)
+
+type offsetFit uint8
+
+const (
+	offsetInaccessible offsetFit = iota
+	offsetRejected
+	offsetAccepted
+)
+
+func offsetFits(fits bool) offsetFit {
+	if fits {
+		return offsetAccepted
+	}
+	return offsetRejected
+}
+
+func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	if !a.reports(offsetWriteCodes) {
+		return
+	}
+	a.checkWrittenKey(d, container, key)
+	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
+		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
+	}
+	for {
+		inner, ok := ast.As[ast.ArrayDimFetch](d.Array())
+		if !ok || !rewritable(inner) {
+			return
+		}
+		a.quiet++
+		container = a.expr(inner.Array(), s)
+		key = a.expr(inner.Dim(), s)
+		a.quiet--
+		a.checkWrittenKey(inner, container, key)
+		d = inner
+	}
+}
+
+func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Type) {
+	if d.Dim().IsNil() {
+		key = a.arena.Null()
+	}
+	within := func(fits func(types.Type) bool) bool { return a.keyWithin(key, fits) }
+	if !a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.keyFit(atom, within) }) {
+		return
+	}
+	name := appendedOffset
+	if !d.Dim().IsNil() {
+		name = key.Describe()
+	}
+	a.report(typed(InvalidOffsetWrite, d.Span(), name, container))
+}
+
+func (a *Analyzer) rejectsWrite(container types.Type, fit func(types.Type) offsetFit) bool {
+	if isUnknown(container) {
+		return false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(container, a.typeBuf)
+	accepted, rejected := false, false
+	for _, atom := range a.typeBuf[mark:] {
+		switch fit(atom) {
+		case offsetInaccessible:
+			return false
+		case offsetRejected:
+			rejected = true
+		case offsetAccepted:
+			accepted = true
+		}
+	}
+	return rejected && (!accepted || !a.lenientUnion(container))
+}
+
+func (a *Analyzer) lenientUnion(t types.Type) bool {
+	return t.Benevolent() || a.strict&StrictMaybes == 0
+}
+
+func (a *Analyzer) keyFit(container types.Type, within func(fits func(types.Type) bool) bool) offsetFit {
+	switch {
+	case isArray(container), isNull(container):
+		return offsetAccepted
+	case isString(container):
+		return offsetFits(within(isInt))
+	}
+	return a.offsetSetFit(container, offsetSetKey, func(declared types.Type) bool {
+		return within(func(atom types.Type) bool { return a.check.Contains(declared, atom) })
+	})
+}
+
+func (a *Analyzer) valueFit(container, value types.Type) offsetFit {
+	if isArray(container) || isNull(container) || isString(container) {
+		return offsetAccepted
+	}
+	return a.offsetSetFit(container, offsetSetValue, func(declared types.Type) bool {
+		return a.allOf(value, func(atom types.Type) bool { return unboundTemplate(atom) || a.check.Contains(declared, atom) })
+	})
+}
+
+func (a *Analyzer) offsetSetFit(container types.Type, parameter int, fits func(declared types.Type) bool) offsetFit {
+	switch container.Kind() {
+	case types.KindIntersection:
+		best := offsetInaccessible
+		for part := range container.Elems() {
+			best = max(best, a.offsetSetFit(part, parameter, fits))
+		}
+		return best
+	case types.KindNamed:
+		k, ok := a.classNamed(container.Class())
+		if !ok || !k.Extends(token.TextArrayAccess) {
+			return offsetInaccessible
+		}
+		look, ok := k.Method(methodOffsetSet)
+		if !ok {
+			return offsetInaccessible
+		}
+		params := a.lookupParams(k, look)
+		if parameter >= len(params) {
+			return offsetInaccessible
+		}
+		declared := a.expand(a.bind(params[parameter].typ, nil, callee{receiver: container, class: k}))
+		return offsetFits(isUnknown(declared) || fits(declared))
+	}
+	return offsetInaccessible
+}
+
+func (a *Analyzer) keyWithin(key types.Type, fits func(types.Type) bool) bool {
+	if a.uncheckedMixed(key) {
+		return true
+	}
+	if a.strict&StrictNulls == 0 && key.IsUnion() && !fits(a.arena.Null()) {
+		key = a.without(key, types.KindNull)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range key.Atoms() {
+		if concrete := a.concreteBound(atom); concrete && !fits(atom) {
+			a.typeBuf = a.receivers(atom, a.typeBuf)
+			continue
+		}
+		a.typeBuf = append(a.typeBuf, atom)
+	}
+	test := func(atom types.Type) bool { return unboundTemplate(atom) && a.strict&StrictMixed == 0 || fits(atom) }
+	atoms := a.typeBuf[mark:]
+	if a.lenientUnion(key) {
+		return slices.ContainsFunc(atoms, test)
+	}
+	return !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !test(atom) })
+}
+
+func (a *Analyzer) spoiledByWrite(d ast.ArrayDimFetch, container, key, value types.Type) bool {
+	if d.Dim().IsNil() {
+		key = a.arena.Null()
+	}
+	within := func(fits func(types.Type) bool) bool {
+		return isUnknown(key) || a.allOf(key, func(atom types.Type) bool {
+			return unboundTemplate(atom) || fits(atom) || a.concreteBound(atom) && a.allOf(atom.Bound(), fits)
+		})
+	}
+	return a.anyOf(container, func(atom types.Type) bool {
+		return a.keyFit(atom, within) == offsetRejected || !isUnknown(value) && a.valueFit(atom, value) == offsetRejected
+	})
+}

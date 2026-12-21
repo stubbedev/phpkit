@@ -307,11 +307,15 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.silent = outer
 		a.checkSet(as.Target(), coalesceCheck, s)
 		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
+		values := a.silence(codes(InvalidOffsetValue))
 		a.assignRead(as.Target(), value, s)
+		a.silent = values
 		return value
 	}
 	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
+	outer := a.silence(codes(InvalidOffsetWrite))
 	a.assignRead(as.Target(), value, s)
+	a.silent = outer
 	return value
 }
 
@@ -433,7 +437,9 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			key = a.expr(d.Dim(), s)
 		}
 		a.offsetWrite(d, current.typ, key, value, s)
-		s.set(name, a.stored(d, current.typ, key, value))
+		if !a.allOf(current.typ, isObject) {
+			s.set(name, a.stored(d, current.typ, key, value))
+		}
 		a.rememberOffset(d, key, value, s)
 	default:
 		a.expr(target, s)
@@ -476,6 +482,15 @@ func element(t types.Type) types.Type {
 func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type) types.Type {
 	if container.Kind() == types.KindMixed {
 		return container
+	}
+	if a.anyOf(container, isString) && (d.Dim().IsNil() || !a.allOf(key, isInt)) {
+		container = a.filter(container, func(atom types.Type) bool { return !isString(atom) })
+		if container.Kind() == types.KindNever {
+			return types.Type{}
+		}
+	}
+	if !a.allOf(container, isObject) && a.spoiledByWrite(d, container, key, value) {
+		return types.Type{}
 	}
 	if d.Dim().IsNil() {
 		return a.appended(container, value)
@@ -638,6 +653,8 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 		outer := a.silence(codes(InvalidDestructuring))
 		defer func() { a.silent = outer }()
 	}
+	values := a.silence(codes(InvalidOffsetValue))
+	defer func() { a.silent = values }()
 	for i, item := range destructuredItems(target).All() {
 		if item.IsNil() {
 			continue
@@ -1643,6 +1660,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 		}
 		return
 	}
+	a.checkOffsetWrite(d, container, key, value, s)
 	for i := range container.NumAtoms() {
 		if atom := container.Atom(i); atom.Kind() == types.KindNamed {
 			a.offsetCall(atom, methodOffsetSet, d, key, value)

@@ -4628,6 +4628,178 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 24:13 $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 $back = $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 scope $o: object~(App\Inspect\Shape|App\Inspect\Widget), $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null, $twice: object~(App\Inspect\Shape|App\Inspect\Widget)
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:27 enforced string $k
+8:38 enforced ?string $ns
+8:51 enforced string|\ArrayObject $sa
+8:80 enforced int|string $is
+9:10 $aaa => array<int, string>|ArrayAccess<int, string>
+9:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
+9:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string
+10:5 $x => array<int, string>|ArrayAccess<int, string>
+10:8 'x' => 'x'
+10:15 'x' => 'x'
+10:5 $x['x'] = 'x' => 'x'
+10:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+11:5 show($x) => void
+11:5 enforced show($x)
+11:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+11:5 paths $x['x']: 'x'
+12:10 $aaa => array<int, string>|ArrayAccess<int, string>
+12:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
+12:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+12:5 paths $x['x']: 'x'
+13:5 $x => array<int, string>|ArrayAccess<int, string>
+13:8 1 => 1
+13:13 5 => 5
+13:5 $x[1] = 5 => 5
+13:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+14:5 show($x) => void
+14:5 enforced show($x)
+14:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+14:5 paths $x[1]: 5
+15:10 $aaa => array<int, string>|ArrayAccess<int, string>
+15:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
+15:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+15:5 paths $x[1]: 5
+16:5 $x => array<int, string>|ArrayAccess<int, string>
+16:8 $is => int|string
+16:15 'x' => 'x'
+16:5 $x[$is] = 'x' => 'x'
+16:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+17:5 show($x) => void
+17:5 enforced show($x)
+17:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+17:5 paths $x[$is]: 'x'
+18:10 $q => array<string, list<string>|string>
+18:5 $x = $q => array<string, list<string>|string>
+18:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+18:5 paths $x[$is]: 'x'
+19:5 $x => array<string, list<string>|string>
+19:8 $k => string
+19:5 $x[$k] => list<string>|string
+19:5 $x[$k][] => 'x'
+19:16 'x' => 'x'
+19:5 $x[$k][] = 'x' => 'x'
+19:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<string, list<string>|string>
+20:10 $x => non-empty-array<string, list<string>|string>
+20:14 $x => non-empty-array<string, list<string>|string>
+20:17 $k => string
+20:14 $x[$k] => non-empty-list<string>
+20:5 show($x, $x[$k]) => void
+20:5 enforced show($x, $x[$k])
+20:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<string, list<string>|string>
+20:5 paths $x[$k]: non-empty-list<string>
+21:10 $ls => list<string>|string
+21:5 $x = $ls => list<string>|string
+21:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<string, list<string>|string>
+21:5 paths $x[$k]: non-empty-list<string>
+22:5 $x => list<string>|string
+22:12 'x' => 'x'
+22:5 $x[] = 'x' => 'x'
+22:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: list<string>|string
+23:10 $x => non-empty-list<string>
+23:5 show($x) => void
+23:5 enforced show($x)
+23:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-list<string>
+24:10 $ls => list<string>|string
+24:5 $x = $ls => list<string>|string
+24:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-list<string>
+25:5 $x => list<string>|string
+25:8 'a' => 'a'
+25:15 'x' => 'x'
+25:5 $x['a'] = 'x' => 'x'
+25:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: list<string>|string
+26:10 $x => non-empty-array<'a'|int<0, max>, string>
+26:5 show($x) => void
+26:5 enforced show($x)
+26:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<'a'|int<0, max>, string>
+26:5 paths $x['a']: 'x'
+27:10 $ls => list<string>|string
+27:5 $x = $ls => list<string>|string
+27:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<'a'|int<0, max>, string>
+27:5 paths $x['a']: 'x'
+28:5 $x => list<string>|string
+28:8 1 => 1
+28:13 'x' => 'x'
+28:5 $x[1] = 'x' => 'x'
+28:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: list<string>|string
+29:10 $x => non-empty-array<int<0, max>, string>|non-empty-string
+29:5 show($x) => void
+29:5 enforced show($x)
+29:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<int<0, max>, string>|non-empty-string
+29:5 paths $x[1]: 'x'
+30:10 $ns => string|null
+30:5 $x = $ns => string|null
+30:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: non-empty-array<int<0, max>, string>|non-empty-string
+30:5 paths $x[1]: 'x'
+31:5 $x => string|null
+31:8 'a' => 'a'
+31:15 'x' => 'x'
+31:5 $x['a'] = 'x' => 'x'
+31:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: string|null
+32:10 $x => array{a: 'x'}
+32:5 show($x) => void
+32:5 enforced show($x)
+32:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array{a: 'x'}
+32:5 paths $x['a']: 'x'
+33:10 $sa => ArrayObject|string
+33:5 $x = $sa => ArrayObject|string
+33:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array{a: 'x'}
+33:5 paths $x['a']: 'x'
+34:5 $x => ArrayObject|string
+34:8 'a' => 'a'
+34:15 'x' => 'x'
+34:5 $x['a'] = 'x' => 'x'
+34:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: ArrayObject|string
+35:10 $x => ArrayObject
+35:5 show($x) => void
+35:5 enforced show($x)
+35:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: ArrayObject
+35:5 paths $x['a']: 'x'
+36:10 $s => array{a: array<string>}|ArrayAccess<int, string>
+36:5 $x = $s => array{a: array<string>}|ArrayAccess<int, string>
+36:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: ArrayObject
+36:5 paths $x['a']: 'x'
+37:5 $x => array{a: array<string>}|ArrayAccess<int, string>
+37:8 'a' => 'a'
+37:5 $x['a'] => array<string>|string
+37:5 $x['a'][] => 'x'
+37:17 'x' => 'x'
+37:5 $x['a'][] = 'x' => 'x'
+37:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array{a: array<string>}|ArrayAccess<int, string>
+38:5 show($x) => void
+38:5 enforced show($x)
+38:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+38:5 paths $x['a']: non-empty-array<string>
+39:10 $k => string
+39:5 $x = $k => string
+39:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+39:5 paths $x['a']: non-empty-array<string>
+40:5 $x => string
+40:12 'x' => 'x'
+40:5 $x[] = 'x' => 'x'
+40:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: string
+41:5 show($x) => void
+41:5 enforced show($x)
+41:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+43:15 enforced mixed ...$values
+43:50 $values => list<mixed>
+43:41 var_dump($values) => void
+43:41 enforced var_dump($values)
+43:41 scope $values: list<mixed>
+offsetwrites.php:8:1 missing-type-arguments Inspect\OffsetWrites\f has parameter $sa with generic ArrayObject but no type arguments
+offsetwrites.php:10:5 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
+offsetwrites.php:13:5 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5
+offsetwrites.php:16:5 invalid-offset-write offset int|string cannot be written to array<int, string>|ArrayAccess<int, string>
+offsetwrites.php:19:5 invalid-offset-write offset [] cannot be written to list<string>|string
+offsetwrites.php:22:5 invalid-offset-write offset [] cannot be written to list<string>|string
+offsetwrites.php:25:5 invalid-offset-write offset 'a' cannot be written to list<string>|string
+offsetwrites.php:31:5 invalid-offset-write offset 'a' cannot be written to string|null
+offsetwrites.php:34:5 invalid-offset-write offset 'a' cannot be written to ArrayObject|string
+offsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to array<string>|string
+offsetwrites.php:37:5 invalid-offset-write offset 'a' cannot be written to array{a: array<string>}|ArrayAccess<int, string>
+offsetwrites.php:40:5 invalid-offset-write offset [] cannot be written to string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string
@@ -6402,10 +6574,12 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 13:13 [1] => array{1}
 13:5 $list = [1] => array{1}
 13:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
+13:5 paths $bag['a']: 1
 14:5 $list => array{1}
 14:15 2 => 2
 14:5 $list[] = 2 => 2
 14:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1}
+14:5 paths $bag['a']: 1
 15:6 $a => 1
 15:11 $b => 'x'
 15:10 [$b] => array{'x'}
@@ -6416,6 +6590,7 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 15:18 [1, ['x']] => array{1, array{'x'}}
 15:5 [$a, [$b]] = [1, ['x']] => array{1, array{'x'}}
 15:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}
+15:5 paths $bag['a']: 1
 16:14 $rows => list<array{int, array{string}}>
 16:24 $n => int
 16:29 $s => string
@@ -6424,8 +6599,11 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 17:14 $n => int
 17:18 $s => string
 17:9 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+17:9 paths $bag['a']: 1
 16:35 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+16:35 paths $bag['a']: 1
 16:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x'
+16:5 paths $bag['a']: 1
 19:6 'k' => 'k'
 19:13 $k => true
 19:5 ['k' => $k] => array{k: true}
@@ -6434,6 +6612,7 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 19:19 ['k' => true] => array{k: true}
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
+19:5 paths $bag['a']: 1
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime

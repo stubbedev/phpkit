@@ -207,10 +207,12 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape types.Type, s *scope) (ent
 }
 
 func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
+	outer := a.silence(offsetWriteCodes)
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
 	}
 	a.assign(f.Value(), it.value, body)
+	a.silent = outer
 	if _, dim, ok := a.iterationDim(f); ok && !it.value.IsNil() {
 		body.narrowPath(dim, it.value)
 	}

@@ -26,6 +26,7 @@ hooks.php:95:26 unused-parameter parameter $value is never read
 hooks.php:121:5 ext-dump dump of Ext\Container, Ext\Container, Ext\Tool in Ext\hooks, names ||
 hooks.php:122:5 ext-dump dump of Ext\Tool&Countable in Ext\hooks, names 
 hooks.php:123:5 ext-dump dump of int, string in Ext\hooks, names |
+hooks.php:124:5 invalid-offset-value Ext\Box<int> does not accept 'text'
 hooks.php:125:5 ext-dump dump of Ext\Tool, int, string in Ext\hooks, names ||
 hooks.php:126:5 ext-dump dump of Ext\Tool, Ext\Tool, Ext\Tool in Ext\hooks, names ||
 hooks.php:127:5 non-existent-method method Ext\Decorated::absent() does not exist
@@ -36,4 +37,4 @@ hooks.php:133:5 ext-dump dump of 1 in Ext\hooks, names values
 hooks.php:140:5 ext-dump dump of Ext\Tool, mixed in Ext\globals, names |
 hooks.php:147:17 unused-parameter parameter $unused is never read
 hooks.php:155:9 ext-dump dump of 1 in Ext\Handler::hook_form, names 
-38 issues, 0 after the baseline
+39 issues, 0 after the baseline

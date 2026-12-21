@@ -197,6 +197,63 @@ objectkeyedstorage.php:22:27 invalid-argument argument $value of WeakMap::offset
 objectkeyedstorage.php:23:23 invalid-argument argument $object of WeakMap::offsetUnset expects Checks\ObjectKeyedStorage\Obj, stdClass given
 objectkeyedstorage.php:24:29 invalid-argument argument $object of WeakMap::offsetExists expects Checks\ObjectKeyedStorage\Obj, stdClass given
 objectkeyedstorage.php:24:55 invalid-argument argument $object of WeakMap::offsetGet expects Checks\ObjectKeyedStorage\Obj, stdClass given
+offsetwrites.php:12:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+offsetwrites.php:39:1 missing-parameter-type Checks\OffsetWrites\f has parameter $im with no type
+offsetwrites.php:39:1 template-argument-out-of-bound type K in ArrayObject<K, V> is not within the bound array-key of template type TKey of ArrayObject
+offsetwrites.php:40:15 invalid-offset-write offset 'a' cannot be written to string
+offsetwrites.php:41:15 invalid-offset-write offset string cannot be written to string
+offsetwrites.php:44:15 invalid-offset-write offset [] cannot be written to string
+offsetwrites.php:47:15 invalid-offset-write offset float cannot be written to string
+offsetwrites.php:48:15 invalid-offset-write offset bool cannot be written to string
+offsetwrites.php:49:15 invalid-offset-write offset int|null cannot be written to string
+offsetwrites.php:50:15 invalid-offset-write offset '1' cannot be written to string
+offsetwrites.php:51:15 invalid-offset-write offset int|string cannot be written to string
+offsetwrites.php:53:15 invalid-offset-write offset numeric-string cannot be written to string
+offsetwrites.php:59:18 invalid-offset-write offset 'q' cannot be written to 'abc'
+offsetwrites.php:60:15 invalid-offset-write offset [] cannot be written to ''
+offsetwrites.php:61:17 invalid-offset-write offset [] cannot be written to list<string>|string
+offsetwrites.php:63:17 invalid-offset-write offset 'a' cannot be written to list<string>|string
+offsetwrites.php:65:16 invalid-offset-write offset 'b' cannot be written to string
+offsetwrites.php:66:16 invalid-offset-write offset [] cannot be written to string
+offsetwrites.php:67:16 invalid-offset-write offset 'c' cannot be written to string
+offsetwrites.php:67:16 invalid-offset-write offset 'b' cannot be written to string
+offsetwrites.php:68:16 invalid-offset-write offset 'a' cannot be written to string
+offsetwrites.php:69:18 invalid-offset-write offset 'a' cannot be written to 'a'|'b'
+offsetwrites.php:70:18 invalid-offset-write offset [] cannot be written to 'a'|'b'
+offsetwrites.php:71:17 invalid-offset-write offset 'a' cannot be written to non-empty-string
+offsetwrites.php:72:15 invalid-offset-write offset 'a' cannot be written to Checks\OffsetWrites\Ints
+offsetwrites.php:74:15 invalid-offset-value Checks\OffsetWrites\Ints does not accept 5
+offsetwrites.php:78:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:80:16 invalid-offset-value Checks\OffsetWrites\Native does not accept 'b'
+offsetwrites.php:81:16 invalid-offset-write offset [] cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:83:16 invalid-offset-write offset int|string cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:85:16 invalid-offset-value Checks\OffsetWrites\Native does not accept int|string
+offsetwrites.php:88:17 invalid-offset-write offset 'a' cannot be written to ArrayObject<int, string>
+offsetwrites.php:90:17 invalid-offset-value ArrayObject<int, string> does not accept 1
+offsetwrites.php:93:18 invalid-offset-write offset 1 cannot be written to ArrayObject<K, V>
+offsetwrites.php:94:18 invalid-offset-value ArrayObject<K, V> does not accept 1
+offsetwrites.php:96:18 invalid-offset-write offset stdClass cannot be written to SplObjectStorage<Checks\OffsetWrites\Obj, int>
+offsetwrites.php:98:18 invalid-offset-value SplObjectStorage<Checks\OffsetWrites\Obj, int> does not accept 'x'
+offsetwrites.php:100:18 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native|string
+offsetwrites.php:101:18 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
+offsetwrites.php:103:18 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5
+offsetwrites.php:104:18 invalid-offset-write offset 'a' cannot be written to string|null
+offsetwrites.php:105:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native|null
+offsetwrites.php:106:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:107:16 invalid-offset-write offset 'b' cannot be written to string
+offsetwrites.php:108:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
+offsetwrites.php:109:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
+offsetwrites.php:110:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:113:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:117:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:121:17 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
+offsetwrites.php:122:17 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5
+offsetwrites.php:123:16 invalid-offset-write offset 'b' cannot be written to string
+offsetwrites.php:124:15 invalid-offset-value Checks\OffsetWrites\Native does not accept string
+offsetwrites.php:124:30 invalid-offset-value Checks\OffsetWrites\Native does not accept string
+offsetwrites.php:124:45 non-existent-function function PHPStan\dumpType does not exist
+offsetwrites.php:125:17 invalid-offset-write offset stdClass cannot be written to SplObjectStorage<Checks\OffsetWrites\Obj, int>
+offsetwrites.php:126:15 invalid-offset-write offset 'a' cannot be written to string
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given

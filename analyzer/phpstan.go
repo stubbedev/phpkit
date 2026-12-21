@@ -197,6 +197,8 @@ const (
 	idPropertyOnlyWritten               = "property.onlyWritten"
 	idPropertyUnused                    = "property.unused"
 	idOffsetNonArray                    = "offsetAccess.nonArray"
+	idOffsetAssignDim                   = "offsetAssign.dimType"
+	idOffsetAssignValue                 = "offsetAssign.valueType"
 )
 
 type identifier struct {
@@ -412,6 +414,8 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyOnlyWritten, []Code{UnreadProperty}},
 	{idPropertyUnused, []Code{UnreadProperty}},
 	{idOffsetNonArray, []Code{InvalidDestructuring}},
+	{idOffsetAssignDim, []Code{InvalidOffsetWrite}},
+	{idOffsetAssignValue, []Code{InvalidOffsetValue}},
 }
 
 var identifierCodes = func() map[string]codeSet {
