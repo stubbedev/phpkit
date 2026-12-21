@@ -27,3 +27,8 @@ class Overrides implements Contract { /** @throws Other */ public function run()
 class Ctor { /** @throws void */ public function __construct() { throw new Failure(); } }
 /** @throws void */
 function constructs(): void { new Ctor(); }
+/**
+ * @throws void
+ * @throws Failure
+ */
+function voidAndMore(): void { throw new Failure(); }

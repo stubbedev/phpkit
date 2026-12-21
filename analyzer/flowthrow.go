@@ -552,12 +552,14 @@ func (a *Analyzer) voidThrows(points []throwPoint) {
 }
 
 func declaresVoidThrows(m codex.Member) bool {
+	declared := false
 	for t := range m.Throws() {
-		if t.Kind() == types.KindVoid {
-			return true
+		if t.Kind() != types.KindVoid {
+			return false
 		}
+		declared = true
 	}
-	return false
+	return declared
 }
 
 func absorbed(check *types.Checker, declared []types.Type, i int) bool {
