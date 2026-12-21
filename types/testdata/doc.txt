@@ -28,6 +28,9 @@ Foo[] array<Foo>
 "array{a: int, ...}" "array{a: int, ...}"
 "array{a: int, ...<string, bool>}" "array{a: int, ...<string, bool>}"
 "array{'1': int}" "array{1: int}"
+`array{'foo-bar': int, 'a b': int, '1a': int, '-x': int}` `array{foo-bar: int, 'a b': int, '1a': int, '-x': int}`
+`array{"it's": int, 'say "x"': int, 'A\B': int}` `array{"it's": int, 'say "x"': int, A\B: int}`
+`"a\tb\n"|'c'` `"a\tb\n"|'c'`
 "object{foo: int}" "object{foo: int}"
 "iterable<int, string>" "iterable<int, string>"
 iterable iterable

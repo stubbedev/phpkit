@@ -8,28 +8,32 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	wordNonNull   = "nonnull"
-	wordRecursion = "*RECURSION*"
-	sortedMembers = 16
-	memberWidth   = 16
-	wordThis      = phpdoc.TextThis
-	floatPoint    = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
-	decimal       = 10
-	floatFormat   = 'f'
-	floatDigits   = token.CharLowerE
-	floatExponent = token.CharUpperE
-	shortestFloat = -1
-	float64Bits   = 64
-	fixedFloatMin = -4
-	fixedFloatMax = 17
-	keywordBuffer = 64
+	wordNonNull     = "nonnull"
+	wordRecursion   = "*RECURSION*"
+	sortedMembers   = 16
+	memberWidth     = 16
+	wordThis        = phpdoc.TextThis
+	floatPoint      = string(rune(token.CharDot)) + string(rune(token.CharDigitZero))
+	decimal         = 10
+	floatFormat     = 'f'
+	floatDigits     = token.CharLowerE
+	floatExponent   = token.CharUpperE
+	shortestFloat   = -1
+	float64Bits     = 64
+	fixedFloatMin   = -4
+	fixedFloatMax   = 17
+	keywordBuffer   = 64
+	controlLettered = 7
+	controlLetters  = "abtnvfr"
+	octalShift      = 3
+	octalDigit      = 7
 )
 
 var (
@@ -345,6 +349,9 @@ func impliedPart(part, f StringFlags) bool {
 }
 
 func appendQuoted(b []byte, s string) []byte {
+	if strings.ContainsFunc(s, func(r rune) bool { return r < token.CharSpace }) {
+		return appendEscaped(b, s)
+	}
 	b = append(b, token.CharSingleQuote)
 	for i := range len(s) {
 		if s[i] == token.CharSingleQuote || s[i] == token.CharBackslash {
@@ -353,6 +360,24 @@ func appendQuoted(b []byte, s string) []byte {
 		b = append(b, s[i])
 	}
 	return append(b, token.CharSingleQuote)
+}
+
+func appendEscaped(b []byte, s string) []byte {
+	b = append(b, token.CharDoubleQuote)
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c >= controlLettered && c < controlLettered+byte(len(controlLetters)):
+			b = append(b, token.CharBackslash, controlLetters[c-controlLettered])
+		case c < token.CharSpace:
+			b = append(b, token.CharBackslash, token.CharDigitZero+c>>octalShift>>octalShift, token.CharDigitZero+c>>octalShift&octalDigit, token.CharDigitZero+c&octalDigit)
+		case c == token.CharDoubleQuote || c == token.CharBackslash:
+			b = append(b, token.CharBackslash, c)
+		default:
+			b = append(b, c)
+		}
+	}
+	return append(b, token.CharDoubleQuote)
 }
 
 func (t Type) appendNamed(b []byte, v verbosity) []byte {
@@ -524,8 +549,8 @@ func (t Type) appendShape(b []byte, v verbosity) []byte {
 
 func (t Type) appendItem(b []byte, v verbosity) []byte {
 	key := t.Key()
-	if key.Kind() == KindStringLit && lexer.IsLabel(key.Literal()) {
-		b = append(b, key.Literal()...)
+	if key.Kind() == KindStringLit {
+		b = appendShapeKey(b, key.Literal())
 	} else {
 		b = key.appendAt(b, v)
 	}
@@ -533,6 +558,41 @@ func (t Type) appendItem(b []byte, v verbosity) []byte {
 		b = append(b, token.CharQuestion)
 	}
 	return t.Value().appendAt(append(b, phpdoc.TextTypeSeparator...), v)
+}
+
+func appendShapeKey(b []byte, key string) []byte {
+	quote := byte(token.CharSingleQuote)
+	switch {
+	case strings.ContainsRune(key, token.CharDoubleQuote):
+	case strings.ContainsRune(key, token.CharSingleQuote):
+		quote = token.CharDoubleQuote
+	case keyIdentifier(key):
+		return append(b, key...)
+	}
+	return append(append(append(b, quote), key...), quote)
+}
+
+func keyIdentifier(key string) bool {
+	head := true
+	for i := range len(key) {
+		c := key[i]
+		identifier := token.IsLetterASCII(c) || c == token.CharUnderscore || c >= utf8.RuneSelf
+		switch {
+		case c == token.CharBackslash:
+			if head && i > 0 {
+				return false
+			}
+			head = true
+		case head:
+			if !identifier {
+				return false
+			}
+			head = false
+		case !identifier && !token.IsDigit(c) && c != token.CharMinus:
+			return false
+		}
+	}
+	return !head
 }
 
 func (t Type) appendCallable(b []byte, v verbosity) []byte {
