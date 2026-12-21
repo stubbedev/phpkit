@@ -196,6 +196,9 @@ const (
 	idPropertyPhpDocType                = "property.phpDocType"
 	idPropertyOnlyWritten               = "property.onlyWritten"
 	idPropertyUnused                    = "property.unused"
+	idPropertyNeverRead                 = "property.neverRead"
+	idPropertyOnlyRead                  = "property.onlyRead"
+	idPropertyNeverWritten              = "property.neverWritten"
 	idOffsetNonArray                    = "offsetAccess.nonArray"
 	idOffsetAssignDim                   = "offsetAssign.dimType"
 	idOffsetAssignValue                 = "offsetAssign.valueType"
@@ -415,6 +418,9 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyPhpDocType, []Code{MismatchingDocblockPropertyType, IncompatiblePropertyType}},
 	{idPropertyOnlyWritten, []Code{UnreadProperty}},
 	{idPropertyUnused, []Code{UnreadProperty}},
+	{idPropertyNeverRead, []Code{UnreadProperty}},
+	{idPropertyOnlyRead, []Code{UnwrittenProperty}},
+	{idPropertyNeverWritten, []Code{UnwrittenProperty}},
 	{idOffsetNonArray, []Code{InvalidDestructuring}},
 	{idOffsetAssignDim, []Code{InvalidOffsetWrite}},
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},

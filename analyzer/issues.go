@@ -151,6 +151,7 @@ const (
 	InvalidOffsetValue
 	InvalidAncestorType
 	InvalidRegex
+	UnwrittenProperty
 	numCodes
 )
 
@@ -292,6 +293,7 @@ const (
 	codeInvalidOffsetValue                     = "invalid-offset-value"
 	codeInvalidAncestorType                    = "invalid-ancestor-type"
 	codeInvalidRegex                           = "invalid-regex"
+	codeUnwrittenProperty                      = "unwritten-property"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -420,6 +422,7 @@ const (
 	psalmInvalidOffsetValue                     = "InvalidArrayAssignment"
 	psalmInvalidAncestorType                    = "InvalidDocblock"
 	psalmInvalidRegex                           = "InvalidArgument"
+	psalmUnwrittenProperty                      = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -549,6 +552,7 @@ const (
 	msgInvalidOffsetValue              = "%s does not accept %s"
 	msgInvalidAncestorType             = "%s in @%s is no generic class"
 	msgInvalidRegex                    = "regex %s cannot be compiled: %s"
+	msgUnwrittenProperty               = "private property %s::$%s is never written"
 )
 
 type shape uint8
@@ -713,6 +717,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidOffsetValue:                     {codeInvalidOffsetValue, psalmInvalidOffsetValue, 3, shapeNameType, msgInvalidOffsetValue},
 	InvalidAncestorType:                    {codeInvalidAncestorType, psalmInvalidAncestorType, 2, shapeFormatted, msgInvalidAncestorType},
 	InvalidRegex:                           {codeInvalidRegex, psalmInvalidRegex, 0, shapeFormatted, msgInvalidRegex},
+	UnwrittenProperty:                      {codeUnwrittenProperty, psalmUnwrittenProperty, 4, shapeMember, msgUnwrittenProperty},
 }
 
 const (

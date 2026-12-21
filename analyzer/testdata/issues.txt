@@ -501,6 +501,17 @@ propertyhooks.php:22:38 invalid-argument argument $string of strlen expects stri
 propertyhooks.php:34:13 missing-return-statement App\PropertyHooks\Box::missing can end without returning int
 propertyhooks.php:41:16 undefined-variable variable $nope is not defined
 propertyhooks.php:45:39 invalid-return-statement App\PropertyHooks\Box::promoted returns 'y', declared int
+propertyuses.php:7:5 missing-property-type property App\PropertyUses\Plain::$untyped has no type
+propertyuses.php:7:5 unwritten-property private property App\PropertyUses\Plain::$untyped is never written
+propertyuses.php:8:5 unwritten-property private property App\PropertyUses\Plain::$typed is never written
+propertyuses.php:10:5 unwritten-property private property App\PropertyUses\Plain::$shared is never written
+propertyuses.php:11:5 unread-property private property App\PropertyUses\Plain::$written is never read
+propertyuses.php:12:5 unwritten-property private property App\PropertyUses\Plain::$unsetOnly is never written
+propertyuses.php:13:5 unread-property private property App\PropertyUses\Plain::$unused is never read
+propertyuses.php:66:5 unread-property private property App\PropertyUses\Hooks::$virtualGet is never read
+propertyuses.php:69:5 unread-property private property App\PropertyUses\Hooks::$shortSet is never read
+propertyuses.php:72:5 unread-property private property App\PropertyUses\Hooks::$backed is never read
+propertyuses.php:84:5 unwritten-property private property App\PropertyUses\Hooks::$neverSet is never written
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used

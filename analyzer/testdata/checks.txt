@@ -506,6 +506,7 @@ unreadproperties.php:27:5 unread-property private property Checks\UnreadProperti
 unreadproperties.php:28:5 unread-property private property Checks\UnreadProperties\A::$viaOther is never read
 unreadproperties.php:29:5 unread-property private property Checks\UnreadProperties\A::$chained is never read
 unreadproperties.php:30:5 unread-property private property Checks\UnreadProperties\A::$usedValue is never read
+unreadproperties.php:31:5 unwritten-property private property Checks\UnreadProperties\A::$nested is never written
 unreadproperties.php:32:5 unread-property private property Checks\UnreadProperties\A::$inClosure is never read
 unreadproperties.php:35:5 unread-property private property Checks\UnreadProperties\A::$static2 is never read
 unreadproperties.php:36:5 unread-property private property Checks\UnreadProperties\A::$ro is never read
@@ -520,6 +521,8 @@ unreadproperties.php:93:13 unread-property private property Checks\UnreadPropert
 unreadproperties.php:98:58 unread-property private property Checks\UnreadProperties\Copy::$q is never read
 unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other::m has parameter $m with no type
 unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type
+unreadproperties.php:101:22 unread-property private property Checks\UnreadProperties\Abs::$h is never read
+unreadproperties.php:101:51 unread-property private property Checks\UnreadProperties\Abs::$k is never read
 unreadproperties.php:97:18 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
