@@ -14,7 +14,6 @@ import (
 
 const (
 	macroMethod = "macro"
-	castsName   = "casts"
 	macroArgs   = 2
 )
 
@@ -42,7 +41,6 @@ func (app *App) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 		if decl, ok := symbols.ClassDeclOf(n); ok {
 			if class, ok := f.Declared(decl); ok {
 				app.classDecl(f, class, decl)
-				app.collectedBy(f, class, n)
 			}
 		}
 		return true
@@ -96,31 +94,6 @@ func (app *App) signature(f *phpfile.File, params ast.Nodes[ast.Param], ret ast.
 	}
 	spec.Return, _ = codex.NativeType(app.arena, ret, src)
 	return app.arena.Callable(spec)
-}
-
-func (app *App) collectedBy(f *phpfile.File, class string, n ast.Node) {
-	c, ok := ast.As[ast.ClassDecl](n)
-	if !ok {
-		return
-	}
-	for _, group := range c.Attrs().All() {
-		for _, attr := range group.Attrs().All() {
-			if r, ok := f.Names.Lookup(attr.Name().ID()); ok && strings.EqualFold(r.Name, classCollectedBy) {
-				if arg, ok := firstPositional(attr.Args()); ok {
-					collection, _ := f.Literal(arg)
-					app.collected[strings.ToLower(class)] = strings.TrimPrefix(collection, token.TextNamespaceSeparator)
-				}
-			}
-		}
-	}
-}
-
-func firstPositional(args ast.ArgList) (ast.Expr, bool) {
-	all := args.Args()
-	if all.Len() == 0 || !all.At(0).Name().IsNil() {
-		return ast.Expr{}, false
-	}
-	return all.At(0).Value(), true
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {

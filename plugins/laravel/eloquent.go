@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	discovery "github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -283,8 +284,8 @@ func (r *resolver) declaredCollection(k codex.Class) types.Type {
 
 func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 	for class := k; ; {
-		if collection, ok := r.app.collected[strings.ToLower(class.Name())]; ok {
-			return collection, collection != token.TextNone
+		if collection, ok := collectionAttribute(class.Decl()); ok {
+			return lexer.TrimLeadingSeparator(collection), collection != token.TextNone
 		}
 		parent, ok := r.cb.Class(class.Decl().Parent())
 		if !ok {
@@ -292,6 +293,22 @@ func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 		}
 		class = parent
 	}
+}
+
+func collectionAttribute(decl codex.ClassLike) (string, bool) {
+	for attr := range decl.Attributes() {
+		if !strings.EqualFold(attr.Name(), classCollectedBy) {
+			continue
+		}
+		for arg := range attr.Args().Elems() {
+			if arg.Key().Kind() == types.KindIntLit {
+				collection, _ := arg.Value().StringValue()
+				return collection, true
+			}
+		}
+		return token.TextNone, false
+	}
+	return token.TextNone, false
 }
 
 func (r *resolver) modelCollection(collection codex.Class, model types.Type) types.Type {
