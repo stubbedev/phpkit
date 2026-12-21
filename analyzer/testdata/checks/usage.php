@@ -80,3 +80,22 @@ function deferred(int $x): \Closure
         $later();
     };
 }
+
+final class Inert
+{
+}
+
+final class Assigning
+{
+    public function __construct(public int $x)
+    {
+    }
+}
+
+function constructedArguments(): void
+{
+    array_flip([new Inert()]);
+    count([new \stdClass(), new \Exception('x')]);
+    count([new Assigning(1)]);
+    count([new \ArrayObject([])]);
+}

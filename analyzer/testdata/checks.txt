@@ -115,6 +115,9 @@ usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
 usage.php:48:5 deprecated-usage Checks\Usage\retired is deprecated
 usage.php:68:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure code
+usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used
+usage.php:97:16 invalid-argument argument $array of array_flip expects array<int, array-key>, array{Checks\Usage\Inert} given
+usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given
 values.php:21:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|null given

@@ -70,7 +70,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	m := d.member
-	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !sideEffectFree(argumentsOf(e), args) {
+	if !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
@@ -88,14 +88,14 @@ func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument)
 
 func (a *Analyzer) unusedDynamicConstruction(n ast.New, k codex.Class, args []argument) {
 	_, hasCtor := k.Method(token.TextConstructor)
-	if !a.discardedConstruction(n, args) || !sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) {
+	if !a.discardedConstruction(n, args) || !a.sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) {
 		return
 	}
 	a.report(named(UnusedPureResult, n.Span(), k.Name()))
 }
 
 func (a *Analyzer) discardedConstruction(n ast.New, args []argument) bool {
-	return n.ID() == a.flow.statement && a.enabled.has(UnusedPureResult) && sideEffectFree(n.Args().Node(), args)
+	return n.ID() == a.flow.statement && a.enabled.has(UnusedPureResult) && a.sideEffectFree(n.Args().Node(), args)
 }
 
 func (a *Analyzer) pureConstructor(k codex.Class, args []argument) bool {
@@ -256,14 +256,16 @@ func argumentsOf(e ast.Expr) ast.Node {
 	return e.Node()
 }
 
-func sideEffectFree(n ast.Node, args []argument) bool {
+func (a *Analyzer) sideEffectFree(n ast.Node, args []argument) bool {
 	free := true
 	ast.Walk(n, func(c ast.Node) bool {
 		switch c.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction:
 			free = free && slices.ContainsFunc(args, func(arg argument) bool { return arg.value.ID() == c.ID() && arg.typ.Pure() })
 			return false
-		case ast.KindAssign, ast.KindPostfix, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew,
+		case ast.KindNew:
+			free = a.inertConstruction(ast.Narrow[ast.New](c))
+		case ast.KindAssign, ast.KindPostfix, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall,
 			ast.KindInclude, ast.KindEval, ast.KindExit, ast.KindThrow, ast.KindYield, ast.KindYieldFrom:
 			free = false
 		case ast.KindUnary:
@@ -274,6 +276,19 @@ func sideEffectFree(n ast.Node, args []argument) bool {
 		return free
 	})
 	return free
+}
+
+func (a *Analyzer) inertConstruction(n ast.New) bool {
+	r, named := codex.ClassOf(n.Class(), a.src)
+	if !named || r.Late != types.Exact {
+		return false
+	}
+	k, ok := a.classNamed(r.Name)
+	if !ok {
+		return false
+	}
+	ctor, hasCtor := k.Method(token.TextConstructor)
+	return !hasCtor || ctor.Member().Doc()&codex.Pure != 0 && a.pureConstructor(k, nil)
 }
 
 func (a *Analyzer) resultUse(e ast.Expr, d declared) {
