@@ -446,7 +446,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) {
 		return false
 	}
-	if y.Late() == Static && y.Len() > 0 && !c.h.Final(y.Class()) && (x.Late() == This || c.accepting && x.Late() != Static) {
+	if y.Late() == Static && y.Len() > 0 && !c.h.Final(y.Class()) && (x.Late() == This || x.Late() == Static && x.Len() == 0 || c.accepting && x.Late() != Static) {
 		return false
 	}
 	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact {

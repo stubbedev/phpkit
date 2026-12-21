@@ -1148,7 +1148,7 @@ func ownPart(receiver types.Type, k codex.Class) types.Type {
 
 func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Type {
 	late := c.receiver.Late()
-	if atom.Len() == 0 || c.receiver.Kind() != types.KindNamed || late != types.Exact && c.receiver.Len() == 0 {
+	if atom.Len() == 0 || c.receiver.Kind() != types.KindNamed {
 		return c.receiver
 	}
 	if k, ok := a.classNamed(c.receiver.Class()); !ok || k.Decl().NumTemplates() != atom.Len() {
@@ -1661,7 +1661,13 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.leaveCallee(outer)
 	}
 	a.unusedConstruction(n, k, args)
-	if k.Decl().NumTemplates() == 0 || len(binds) == 0 && codex.ClassKeyword(n.Class(), a.src.Text) {
+	switch {
+	case k.Decl().NumTemplates() == 0:
+		return object
+	case len(binds) > 0 || !codex.ClassKeyword(n.Class(), a.src.Text):
+	case late == types.Static:
+		return a.unresolvedStatic(k)
+	default:
 		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
@@ -1682,6 +1688,15 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) unresolvedStatic(k codex.Class) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for range k.Decl().NumTemplates() {
+		a.typeBuf = append(a.typeBuf, a.arena.Mixed(types.MixedAny))
+	}
+	return a.arena.Named(k.Name(), types.Static, a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) unconstrained(t codex.Template) types.Type {

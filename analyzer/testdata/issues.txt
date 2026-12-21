@@ -537,6 +537,11 @@ staticgeneric.php:78:9 possibly-invalid-return-statement StaticGeneric\Crate::ma
 staticgenerickept.php:16:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
 staticgenerickept.php:28:9 invalid-return-statement StaticGenericKept\Box::cloned returns $this(StaticGenericKept\Box<T>), declared static(StaticGenericKept\Box<T>)
 staticgenerickept.php:51:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
+staticgenerickept.php:58:13 invalid-return-statement StaticGenericKept\Box::narrowed returns static(StaticGenericKept\Box), declared static(StaticGenericKept\Box<T>)
+staticgenericplain.php:16:22 invalid-argument argument $box of StaticGenericPlain\Box::takes expects static(StaticGenericPlain\Box<T>), static(StaticGenericPlain\Box) given
+staticgenericplain.php:18:26 invalid-argument argument $box of StaticGenericPlain\Box::takes expects static(StaticGenericPlain\Box<T>), static(StaticGenericPlain\Box) given
+staticgenericplain.php:25:16 unsafe-new-static new static() in StaticGenericPlain\Box is unsafe: a subclass can change the constructor
+staticgenericplain.php:31:16 unsafe-new-static new static() in StaticGenericPlain\Box is unsafe: a subclass can change the constructor
 staticnullable.php:13:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
 staticnullable.php:18:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
 staticnullable.php:24:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
