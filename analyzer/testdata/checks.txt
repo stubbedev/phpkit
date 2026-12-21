@@ -39,6 +39,15 @@ castable.php:38:5 unused-pure-result calling array_unique on its own has no effe
 castable.php:39:5 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 castable.php:41:10 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 castable.php:42:10 uncastable-array-values argument #1 of sort expects an array of values castable to string and float, list<stdClass> given
+castable.php:46:34 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:47:18 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:48:35 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
+castable.php:48:35 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
+castable.php:49:5 unused-pure-result calling array_intersect on its own has no effect: it is pure and its result is not used
+castable.php:49:29 uncastable-array-values argument #2 of array_intersect expects an array of values castable to string, list<stdClass> given
+castable.php:50:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+castable.php:50:31 uncastable-array-values argument #1 of array_fill_keys expects an array of values castable to string, list<stdClass> given
+castable.php:51:30 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden

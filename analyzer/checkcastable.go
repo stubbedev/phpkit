@@ -3,6 +3,8 @@ package analyzer
 import (
 	"slices"
 
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -25,6 +27,7 @@ const (
 	sortNatural       = 6
 	sortFlagCase      = 8
 	sortFlagsArgument = 1
+	unboundArgument   = -1
 	strtrPairsArgs    = 2
 )
 
@@ -43,11 +46,16 @@ var castTargetNames = [...]string{
 }
 
 type castedArgument struct {
-	arg int
-	to  castTarget
+	arg, position int
+	to            castTarget
 }
 
-type castedArguments func(c Call) []castedArgument
+type castedCall struct {
+	Call
+	bound []int
+}
+
+type castedArguments func(c castedCall) []castedArgument
 
 var castedArgumentsOf = map[string]castedArguments{
 	functionImplode:             imploded,
@@ -82,35 +90,35 @@ var moreCastedArgumentsOf = map[string]castedArguments{
 
 var keyIntersectedCasts = []string{functionArrayIntersectAssoc, functionArrayDiffAssoc}
 
-func imploded(c Call) []castedArgument {
-	return []castedArgument{{len(c.Args) - 1, castToString}}
+func imploded(c castedCall) []castedArgument {
+	return argumentsAt(len(c.bound) - 1)(c)
 }
 
-func everyArgument(c Call) []castedArgument {
+func everyArgument(c castedCall) []castedArgument {
 	out := make([]castedArgument, len(c.Args))
 	for i := range out {
-		out[i] = castedArgument{i, castToString}
+		out[i] = castedArgument{i, i, castToString}
 	}
 	return out
 }
 
-func allButLastArgument(c Call) []castedArgument {
+func allButLastArgument(c castedCall) []castedArgument {
 	return everyArgument(c)[:len(c.Args)-1]
 }
 
-func strtrPairs(c Call) []castedArgument {
-	if len(c.Args) != strtrPairsArgs {
+func strtrPairs(c castedCall) []castedArgument {
+	if len(c.bound) != strtrPairsArgs {
 		return nil
 	}
 	return argumentsAt(1)(c)
 }
 
 func argumentsAt(at ...int) castedArguments {
-	return func(c Call) []castedArgument {
+	return func(c castedCall) []castedArgument {
 		out := make([]castedArgument, 0, len(at))
 		for _, i := range at {
-			if i < len(c.Args) {
-				out = append(out, castedArgument{i, castToString})
+			if arg, ok := c.boundAt(i); ok {
+				out = append(out, castedArgument{arg, i, castToString})
 			}
 		}
 		return out
@@ -118,17 +126,63 @@ func argumentsAt(at ...int) castedArguments {
 }
 
 func sortedBy(defaultFlags int64) castedArguments {
-	return func(c Call) []castedArgument {
+	return func(c castedCall) []castedArgument {
+		array, ok := c.boundAt(0)
+		if !ok {
+			return nil
+		}
 		flags := c.Arena.IntLit(defaultFlags)
-		if len(c.Args) > sortFlagsArgument {
-			flags = c.Args[sortFlagsArgument]
+		if arg, ok := c.boundAt(sortFlagsArgument); ok {
+			flags = c.Args[arg]
 		}
 		to, ok := sortCast(flags)
 		if !ok {
 			return nil
 		}
-		return []castedArgument{{0, to}}
+		return []castedArgument{{array, 0, to}}
 	}
+}
+
+func (c castedCall) boundAt(position int) (int, bool) {
+	if position >= len(c.bound) || c.bound[position] == unboundArgument {
+		return 0, false
+	}
+	return c.bound[position], true
+}
+
+func boundArguments(fn codex.Member, args []argument) ([]int, bool) {
+	bound := make([]int, 0, len(args))
+	for i, arg := range args {
+		at := i
+		if arg.name != token.TextNone {
+			j, ok := paramPosition(fn, arg.name)
+			if !ok {
+				return nil, false
+			}
+			at = j
+		}
+		for len(bound) <= at {
+			bound = append(bound, unboundArgument)
+		}
+		if bound[at] == unboundArgument {
+			bound[at] = i
+		}
+	}
+	for j, i := range bound {
+		if i == unboundArgument && fn.Param(j).Flags()&symbols.Optional == 0 {
+			return nil, false
+		}
+	}
+	return bound, true
+}
+
+func paramPosition(fn codex.Member, name string) (int, bool) {
+	for j := range fn.NumParams() {
+		if fn.Param(j).Name() == name {
+			return j, true
+		}
+	}
+	return 0, false
 }
 
 func sortCast(flags types.Type) (castTarget, bool) {
@@ -177,7 +231,7 @@ func (castableChecking) Callees() []Callee {
 
 func (castableChecking) CheckCall(c Call) {
 	a := c.from
-	if !a.enabled.has(UncastableArrayValues) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack || arg.name != token.TextNone }) {
+	if !a.enabled.has(UncastableArrayValues) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
 		return
 	}
 	of, ok := castedArgumentsOf[c.Callee.Name]
@@ -187,13 +241,21 @@ func (castableChecking) CheckCall(c Call) {
 	if !ok || len(c.Args) == 0 {
 		return
 	}
+	fn, ok := a.cb.Function(c.Callee.Name)
+	if !ok {
+		return
+	}
+	bound, ok := boundArguments(fn, c.args)
+	if !ok {
+		return
+	}
 	keyed := slices.Contains(keyIntersectedCasts, c.Callee.Name) && len(c.Args) > 1
-	for _, cast := range of(c) {
+	for _, cast := range of(castedCall{c, bound}) {
 		arrays, ok := a.arraysToCheck(c.Args[cast.arg])
 		if !ok || keyed && !a.keysIntersectWhole(c.Args, cast.arg) || !a.uncastableValues(arrays, cast.to) {
 			continue
 		}
-		c.Report(UncastableArrayValues, cast.arg, cast.arg+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())
+		c.Report(UncastableArrayValues, cast.arg, cast.position+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())
 	}
 }
 

@@ -44,4 +44,9 @@ function castable(array $objects, array $texts, array $intsOrArrays, array $plai
     sort($nested, $flags);
     echo strtr('x', $objects);
     echo implode(separator: ',', array: $objects);
+    echo implode(array: $objects, separator: ',');
+    array_combine(values: $texts, keys: $objects);
+    array_intersect($texts, arrays: $objects);
+    array_fill_keys(value: 1, keys: $objects);
+    sort(flags: SORT_STRING, array: $objects);
 }
