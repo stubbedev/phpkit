@@ -166,8 +166,27 @@ func (a *Analyzer) keyFit(container types.Type, within func(fits func(types.Type
 		return offsetFits(within(isInt))
 	}
 	return a.offsetSetFit(container, offsetSetKey, func(declared types.Type) bool {
-		return within(func(atom types.Type) bool { return a.check.Contains(declared, atom) })
+		return within(func(atom types.Type) bool {
+			return !a.nullableUnionTemplate(declared, atom) && a.check.Contains(declared, atom)
+		})
 	})
+}
+
+func (a *Analyzer) nullableUnionTemplate(declared, key types.Type) bool {
+	if !isTemplate(key) || !declared.IsUnion() || !a.unionBounded(key) {
+		return false
+	}
+	nullable, holds := false, false
+	for atom := range declared.Atoms() {
+		nullable = nullable || isNull(atom)
+		holds = holds || isTemplate(atom) && atom.Name() == key.Name() && atom.Owner() == key.Owner()
+	}
+	return nullable && holds
+}
+
+func (a *Analyzer) unionBounded(template types.Type) bool {
+	bound := template.Bound()
+	return bound.Kind() == types.KindArrayKey || bound.Benevolent() || bound.IsUnion() && a.strict&StrictMaybes != 0
 }
 
 func (a *Analyzer) valueFit(container, value types.Type) offsetFit {

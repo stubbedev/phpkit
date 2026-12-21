@@ -321,7 +321,7 @@ recall property.phpDocType 0.000
 recall property.onlyWritten 0.000
 recall property.unused 0.000
 recall offsetAccess.nonArray 0.500
-recall offsetAssign.dimType 0.500
+recall offsetAssign.dimType 0.600
 recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
