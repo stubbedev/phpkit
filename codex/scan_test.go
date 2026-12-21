@@ -48,7 +48,7 @@ var (
 	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
 	docFlagNames = [...]string{
 		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
-		docAllowPrivateMutation,
+		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree,
 	}
 	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed}
 )
@@ -72,6 +72,9 @@ const (
 	docImpure                = "impure"
 	docNoDiscard             = "no-discard"
 	docAllowPrivateMutation  = "allow-private-mutation"
+	docAllMethodsPure        = "all-methods-pure"
+	docAllMethodsImpure      = "all-methods-impure"
+	docMutationFree          = "mutation-free"
 
 	paramImmediatelyInvoked         = "immediately-invoked"
 	paramLaterInvoked               = "later-invoked"

@@ -24,6 +24,7 @@ var docFlagOf = [...]DocFlags{
 	phpdoc.TagConsistentConstructor: ConsistentConstructor, phpdoc.TagImpure: Impure,
 	phpdoc.TagAllowPrivateMutation: AllowPrivateMutation, phpdoc.TagReadonlyAllowPrivateMutation: Readonly | AllowPrivateMutation,
 	phpdoc.TagAllMethodsPure: AllMethodsPure, phpdoc.TagAllMethodsImpure: AllMethodsImpure,
+	phpdoc.TagMutationFree: MutationFree,
 }
 
 var paramDocFlagOf = [...]struct {

@@ -54,6 +54,7 @@ const (
 	nameReadonlyAllowPrivateMutation    = "readonly-allow-private-mutation"
 	nameAllMethodsPure                  = "all-methods-pure"
 	nameAllMethodsImpure                = "all-methods-impure"
+	nameMutationFree                    = "mutation-free"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"

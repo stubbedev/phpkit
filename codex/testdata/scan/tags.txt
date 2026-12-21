@@ -10,7 +10,8 @@ class App\Tags\Box [] doc=allow-private-mutation parent="" interfaces=[] traits=
     assert 0 box->count int negated=false call=false
     assert 1 this->value null negated=true call=false
     assert 1 this->current int negated=false call=true
-  method current public/public [] doc= origin=0 native=int|null doc-type=- value=- self-out=- throws=
+  method current public/public [] doc=mutation-free origin=0 native=int|null doc-type=- value=- self-out=- throws=
+  method peek public/public [] doc=mutation-free origin=0 native=int|null doc-type=- value=- self-out=- throws=
   method wrap public/public [static] doc= origin=4 native=- doc-type=list<U> value=- self-out=- throws=
     template U of T super - = - variance=0
     param $item [] native=- doc-type=U out=- default=- doc=

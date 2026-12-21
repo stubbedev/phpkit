@@ -30,7 +30,11 @@ class Box
      */
     public function has(self $box): bool { return true; }
 
+    /** @psalm-mutation-free */
     public function current(): ?int { return $this->value; }
+
+    /** @phpstan-mutation-free */
+    public function peek(): ?int { return $this->value; }
 }
 
 class Child {}
