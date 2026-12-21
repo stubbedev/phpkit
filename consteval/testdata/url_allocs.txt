@@ -1,0 +1,3 @@
+# A URL with a port, then the same URL without one: parsing the second allocates no more than the first.
+`redis://cache:6380/2` `redis://cache/2`
+`https://u:p@h:443/p?q#f` `https://u:p@h/p?q#f`

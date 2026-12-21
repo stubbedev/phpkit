@@ -262,15 +262,23 @@ func parseURL(args []Value) Value {
 
 func urlComponents(u *url.URL) []urlComponent {
 	password, hasPassword := u.User.Password()
-	port, portErr := strconv.ParseInt(u.Port(), decimal, floatBits)
+	port, hasPort := urlPortNumber(u.Port())
 	return []urlComponent{
 		{urlScheme, StringValue(u.Scheme), u.Scheme != token.TextNone},
 		{urlHost, StringValue(u.Hostname()), u.Hostname() != token.TextNone},
-		{urlPort, IntValue(port), portErr == nil},
+		{urlPort, IntValue(port), hasPort},
 		{urlUser, StringValue(u.User.Username()), u.User != nil},
 		{urlPass, StringValue(password), hasPassword},
 		{urlPath, StringValue(u.Path), u.Path != token.TextNone},
 		{urlQuery, StringValue(u.RawQuery), u.RawQuery != token.TextNone},
 		{urlFragment, StringValue(u.Fragment), u.Fragment != token.TextNone},
 	}
+}
+
+func urlPortNumber(port string) (int64, bool) {
+	if port == token.TextNone {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(port, decimal, floatBits)
+	return n, err == nil
 }
