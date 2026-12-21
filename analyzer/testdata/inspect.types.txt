@@ -1316,6 +1316,47 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 33:18 fn (int $x): int => $x => pure-Closure(int $x): int
 33:9 $plain = fn (int $x): int => $x => pure-Closure(int $x): int
 33:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+34:43 $this => $this(Origins\Router)
+34:50 'handle' => 'handle'
+34:42 [$this, 'handle'] => array{$this(Origins\Router), 'handle'}
+34:19 \Closure::fromCallable([$this, 'handle']) => Closure(mixed $value): int
+34:19 origin \Closure::fromCallable([$this, 'handle']) => Origins\Router::handle
+34:9 $method = \Closure::fromCallable([$this, 'handle']) => Closure(mixed $value): int
+34:9 origin $method = \Closure::fromCallable([$this, 'handle']) => Origins\Router::handle
+34:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int
+35:44 'strlen' => 'strlen'
+35:21 \Closure::fromCallable('strlen') => Closure(string $string): int<0, max>
+35:21 origin \Closure::fromCallable('strlen') => strlen
+35:9 $function = \Closure::fromCallable('strlen') => Closure(string $string): int<0, max>
+35:9 origin $function = \Closure::fromCallable('strlen') => strlen
+35:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int
+36:42 'Origins\Router::make' => 'Origins\\Router::make'
+36:19 \Closure::fromCallable('Origins\Router::make') => Closure(string $path): Origins\Router
+36:19 origin \Closure::fromCallable('Origins\Router::make') => Origins\Router::make
+36:9 $static = \Closure::fromCallable('Origins\Router::make') => Closure(string $path): Origins\Router
+36:9 origin $static = \Closure::fromCallable('Origins\Router::make') => Origins\Router::make
+36:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>
+37:43 $f => Closure(mixed $value): int
+37:43 origin $f => Origins\Router::handle
+37:20 \Closure::fromCallable($f) => Closure(mixed $value): int
+37:20 origin \Closure::fromCallable($f) => Origins\Router::handle
+37:9 $wrapped = \Closure::fromCallable($f) => Closure(mixed $value): int
+37:9 origin $wrapped = \Closure::fromCallable($f) => Origins\Router::handle
+37:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router
+38:47 0 => 0
+38:50 1 => 1
+38:42 rand(0, 1) => int
+38:42 enforced rand(0, 1)
+38:57 1 => 1
+38:42 rand(0, 1) === 1 => bool
+38:61 'strlen' => 'strlen'
+38:73 self::class => Origins\Router::class
+38:86 'make' => 'make'
+38:72 [self::class, 'make'] => array{Origins\Router::class, 'make'}
+38:42 rand(0, 1) === 1 ? 'strlen' : [self::class, 'make'] => 'strlen'|array{Origins\Router::class, 'make'}
+38:19 \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
+38:9 $choice = \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
+38:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>

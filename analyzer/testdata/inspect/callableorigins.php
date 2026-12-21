@@ -31,5 +31,10 @@ class Router
         }
         $this->route($either);
         $plain = fn (int $x): int => $x;
+        $method = \Closure::fromCallable([$this, 'handle']);
+        $function = \Closure::fromCallable('strlen');
+        $static = \Closure::fromCallable('Origins\Router::make');
+        $wrapped = \Closure::fromCallable($f);
+        $choice = \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']);
     }
 }

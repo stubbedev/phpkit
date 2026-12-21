@@ -681,13 +681,24 @@ func (a *Analyzer) namedMethod(class, method string) (namedCallee, bool) {
 
 func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
 	c, ok := a.namedCallee(atom)
-	switch {
-	case !ok:
+	if !ok {
 		return types.Type{}, false
-	case c.class == (codex.Class{}):
-		return a.callableFrom(types.CallableSpec{}, a.memberParams(c.member), a.expand(c.member.Type())), true
 	}
-	return a.callableFrom(types.CallableSpec{}, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena))), true
+	return a.calleeCallable(c, types.CallableSpec{}), true
+}
+
+func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.Type {
+	if c.class == (codex.Class{}) {
+		return a.callableFrom(spec, a.memberParams(c.member), a.expand(c.member.Type()))
+	}
+	return a.callableFrom(spec, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena)))
+}
+
+func (c namedCallee) origin() types.CallableOrigin {
+	if c.class == (codex.Class{}) {
+		return types.CallableOrigin{Function: c.member.Name()}
+	}
+	return types.CallableOrigin{Class: c.class.Name(), Function: c.look.Name()}
 }
 
 const (

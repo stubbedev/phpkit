@@ -265,8 +265,9 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 }
 
 const (
-	methodBind   = "bind"
-	bindScopeArg = 2
+	methodBind         = "bind"
+	bindScopeArg       = 2
+	methodFromCallable = "fromCallable"
 )
 
 func (a *Analyzer) closureBinding(d declared, i int, args []argument) (types.Type, codex.Class, bool) {
@@ -2389,6 +2390,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return a.closureFrom(types.CallableOrigin{Class: k.Name(), Function: look.Name()}, a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+	if closure, ok := a.closureFromCallable(k, look, args); ok {
+		t = closure
+	}
 	if onThis {
 		a.calledOnThis(d, target.late == types.Static, s)
 	}
@@ -2473,6 +2477,33 @@ func (a *Analyzer) closureOf(callable types.Type) types.Type {
 		origin, _ := callable.Origin()
 		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return(), Origin: origin})
 	})
+}
+
+func (a *Analyzer) closureFromCallable(k codex.Class, look codex.Lookup, args []argument) (types.Type, bool) {
+	if len(args) != 1 || args[0].unpack || !strings.EqualFold(k.Name(), token.TextClosure) || !strings.EqualFold(look.Name(), methodFromCallable) || args[0].typ.IsNil() {
+		return types.Type{}, false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range args[0].typ.Atoms() {
+		closure, ok := a.closureOfCallable(atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		a.typeBuf = append(a.typeBuf, closure)
+	}
+	return a.arena.Union(a.typeBuf[mark:]...), true
+}
+
+func (a *Analyzer) closureOfCallable(atom types.Type) (types.Type, bool) {
+	if atom.Kind() == types.KindCallable {
+		return a.closureOf(atom), atom.HasSignature()
+	}
+	c, ok := a.namedCallee(atom)
+	if !ok {
+		return types.Type{}, false
+	}
+	return a.calleeCallable(c, types.CallableSpec{Form: types.Closure, Origin: c.origin()}), true
 }
 
 func (a *Analyzer) closureFrom(origin types.CallableOrigin, params []parameter, returns types.Type) types.Type {
