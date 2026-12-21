@@ -576,9 +576,12 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   extension forwards to); `File` records none and is cheaper.
   `OffsetExists(fetch)` says whether an array offset read finds its offset on
   every array it reads, so it cannot yield `null` with a warning;
-  `Enforced(param)` says whether a parameter's type is its native type alone,
-  with nothing narrowed by a docblock, an inherited `@param` or closure usage,
-  so PHP enforces it.
+  `Enforced(node)` says whether PHP enforces the node's type: for a parameter,
+  its type is its native type alone, with nothing narrowed by a docblock, an
+  inherited `@param` or closure usage; for a property fetch or a function,
+  method or static call, the fetched or returned type is exactly the native
+  declaration of every property or callee it resolves to, with nothing from a
+  docblock, an extension or flow narrowing.
 
 Comments suppress issues as PHPStan, Psalm and mago spell them:
 `@phpstan-ignore-line`, `@phpstan-ignore-next-line`, `@phpstan-ignore

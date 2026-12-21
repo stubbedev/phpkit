@@ -55,6 +55,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 15:31 $text => string
 15:38 true => true
 15:17 base64_decode($text, true) => string|false
+15:17 enforced base64_decode($text, true)
 15:5 $strictly = base64_decode($text, true) => string|false
 15:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string
 16:28 $text => string
@@ -147,6 +148,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 42:22 ',' => ','
 42:27 $words => list<string>
 42:14 implode(',', $words) => string
+42:14 enforced implode(',', $words)
 42:5 $glued = implode(',', $words) => string
 42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
 52:12 $value => T
@@ -408,6 +410,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 145:24 $callback => callable
 145:34 0 => 0
 145:14 is_string($callback[0]) => bool
+145:14 enforced is_string($callback[0])
 145:40 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:50 0 => 0
 145:40 $callback[0] => string
@@ -501,6 +504,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 181:24 $class => string
 181:32 \BackedEnum::class => BackedEnum::class
 181:9 is_subclass_of($class, \BackedEnum::class) => bool
+181:9 enforced is_subclass_of($class, \BackedEnum::class)
 182:22 $class => class-string<BackedEnum>
 182:9 $enumClass = $class => class-string<BackedEnum>
 182:9 scope $class: class-string<BackedEnum>, $object: object, $other: string
@@ -509,6 +513,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 184:24 $object => object
 184:33 \BackedEnum::class => BackedEnum::class
 184:9 is_subclass_of($object, \BackedEnum::class) => bool
+184:9 enforced is_subclass_of($object, \BackedEnum::class)
 185:17 $object => BackedEnum
 185:9 $enum = $object => BackedEnum
 185:9 scope $class: string, $object: BackedEnum, $other: string, $enumClass: class-string<BackedEnum>?
@@ -518,6 +523,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 187:22 \BackedEnum::class => BackedEnum::class
 187:42 true => true
 187:9 is_a($other, \BackedEnum::class, true) => bool
+187:9 enforced is_a($other, \BackedEnum::class, true)
 188:18 $other => class-string<BackedEnum>
 188:9 $named = $other => class-string<BackedEnum>
 188:9 scope $class: string, $object: object, $other: class-string<BackedEnum>, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?
@@ -526,6 +532,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 190:14 $object => object
 190:23 \Countable::class => Countable::class
 190:9 is_a($object, \Countable::class) => bool
+190:9 enforced is_a($object, \Countable::class)
 191:22 $object => Countable
 191:9 $countable = $object => Countable
 191:9 scope $class: string, $object: Countable, $other: string, $enumClass: class-string<BackedEnum>?, $enum: BackedEnum?, $named: class-string<BackedEnum>?
@@ -592,6 +599,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 223:22 '%s' => '%s'
 223:28 $text => string
 223:14 sprintf('%s', $text) => string
+223:14 enforced sprintf('%s', $text)
 223:5 $plain = sprintf('%s', $text) => string
 223:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string
 224:24 '%d' => '%d'
@@ -625,11 +633,13 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 229:30 $text => string
 229:37 $text => string
 229:14 sprintf('%s%s', $text, $text) => string
+229:14 enforced sprintf('%s%s', $text, $text)
 229:5 $empty = sprintf('%s%s', $text, $text) => string
 229:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string
 230:24 $format => string
 230:33 $text => string
 230:16 sprintf($format, $text) => string
+230:16 enforced sprintf($format, $text)
 230:5 $dynamic = sprintf($format, $text) => string
 230:5 scope $text: string, $word: non-empty-string, $number: int, $maybe: string|false, $format: string, $prefixed: non-falsy-string, $plain: string, $numeric: lowercase-string&numeric-string, $padded: lowercase-string&numeric-string, $zero: non-empty-string, $literal: 'abc', $joined: non-empty-string, $empty: string
 231:24 '[%s] %s' => '[%s] %s'
@@ -677,6 +687,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 251:5 scope $option: Inspect\Shortcut, $text: string|null
 254:19 $option => Inspect\Shortcut
 254:19 $option->shortcut() => string|null
+254:19 enforced $option->shortcut()
 254:42 '' => ''
 254:19 $option->shortcut() ?? '' => string
 254:46 '|' => '|'
@@ -696,6 +707,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 258:22 (string) $text => string
 258:38 '0' => '0'
 258:9 str_contains((string) $text, '0') => bool
+258:9 enforced str_contains((string) $text, '0')
 259:17 $text => string|null
 259:9 $cast = $text => string|null
 259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
@@ -723,6 +735,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 271:27 ':id' => ':id'
 271:34 $id => string
 271:5 $statement->bindParam(':id', $id) => bool
+271:5 enforced $statement->bindParam(':id', $id)
 271:5 scope $statement: PDOStatement, $id: string, $file: string
 272:14 $id => mixed
 272:5 $bound = $id => mixed
@@ -752,6 +765,10 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
         $compared = strlen($left) <=> strlen($right);
         return $compared;
     }) => true
+280:5 enforced usort($names, function ($left, $right): int {
+        $compared = strlen($left) <=> strlen($right);
+        return $compared;
+    })
 280:5 scope $names: list<string>
 289:26 $names => array<int, string>
 289:48 $name => string
@@ -804,6 +821,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 293:5 array_walk($names, function ($name, $position, $prefix): void {
         $labelled = $prefix . $position . $name;
     }, '#') => true
+293:5 enforced array_walk($names, function ($name, $position, $prefix): void {
+        $labelled = $prefix . $position . $name;
+    }, '#')
 293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
 298:17 enforced string $text
 300:34 '/\b./u' => '/\\b./u'
@@ -811,6 +831,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 300:95 0 => 0
 300:88 $match[0] => string
 300:80 ucfirst($match[0]) => string
+300:80 enforced ucfirst($match[0])
 300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-Closure(array $match): string
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
@@ -828,6 +849,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 307:30 $text => string
 307:37 $matches => mixed
 307:14 $match('/\w+/', $text, $matches) => int|false
+307:14 enforced $match('/\w+/', $text, $matches)
 307:5 $found = $match('/\w+/', $text, $matches) => int|false
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
 308:12 $matches => array<list<string>|string>
@@ -899,11 +921,13 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 331:60 $header => string
 331:36 preg_split('/\s*,\s*/', $header) => list<string>|false
 331:14 array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
+331:14 enforced array_merge($headers, preg_split('/\s*,\s*/', $header))
 331:5 $split = array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
 331:5 scope $headers: list<string>, $header: string, $extra: mixed
 332:26 $headers => list<string>
 332:36 $extra => mixed
 332:14 array_merge($headers, $extra) => array
+332:14 enforced array_merge($headers, $extra)
 332:5 $loose = array_merge($headers, $extra) => array
 332:5 scope $headers: list<string>, $header: string, $extra: mixed, $split: array
 333:25 $headers => list<string>
@@ -1035,12 +1059,14 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 384:73 enforced string $key
 386:11 $map => array<string, int>
 386:5 rsort($map) => true
+386:5 enforced rsort($map)
 386:5 scope $map: array<string, int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string
 387:19 $map => list<int>
 387:5 $descending = $map => list<int>
 387:5 scope $map: list<int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string
 388:13 $full => non-empty-array<string, int>
 388:5 shuffle($full) => true
+388:5 enforced shuffle($full)
 388:5 scope $map: list<int>, $full: non-empty-array<string, int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>
 389:17 $full => non-empty-list<int>
 389:5 $shuffled = $full => non-empty-list<int>
@@ -1051,6 +1077,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 390:54 $left <=> $right => int<-1, 1>
 390:19 fn (int $left, int $right): int => $left <=> $right => pure-Closure(int $left, int $right): int
 390:5 usort($shape, fn (int $left, int $right): int => $left <=> $right) => true
+390:5 enforced usort($shape, fn (int $left, int $right): int => $left <=> $right)
 390:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: array{a: 1, b?: 2}, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>
 391:16 $shape => non-empty-list<1|2>
 391:5 $ordered = $shape => non-empty-list<1|2>
@@ -1063,6 +1090,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 392:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>
 393:10 $literal => array{3, 1, 2}
 393:5 sort($literal) => true
+393:5 enforced sort($literal)
 393:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: array{3, 1, 2}
 394:15 $literal => non-empty-list<1|2|3>
 394:5 $sorted = $literal => non-empty-list<1|2|3>
@@ -1077,6 +1105,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 396:17 $key => string
 396:10 $lists[$key] => array{3, 1}
 396:5 sort($lists[$key]) => true
+396:5 enforced sort($lists[$key])
 396:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
 397:15 $lists => non-empty-array<string, list<int>>
 397:22 $key => string
@@ -1162,6 +1191,7 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 30:34 enforced \Iterator $from
 30:65 $from => Iterator
 30:65 $from->current() => mixed
+30:65 enforced $from->current()
 30:54 $chunk[] = $from->current() => mixed
 30:15 fn (array &$chunk, \Iterator $from) => $chunk[] = $from->current() => Closure(array &$chunk, Iterator $from): mixed
 30:5 $append = fn (array &$chunk, \Iterator $from) => $chunk[] = $from->current() => Closure(array &$chunk, Iterator $from): mixed
@@ -1247,18 +1277,22 @@ callables.php:28:1 missing-type-arguments referenced has parameter $iterator wit
 27:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3
 28:25 $widget => Inspect\ClassExpr\Widget
 28:25 $widget::$count => int
+28:25 enforced $widget::$count
 28:5 $propertyOnObject = $widget::$count => int
 28:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3
 29:30 $class => class-string<Inspect\ClassExpr\Widget>
 29:30 $class::$count => int
+29:30 enforced $class::$count
 29:5 $propertyOnClassString = $class::$count => int
 29:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int
 30:13 $literal => Inspect\ClassExpr\Widget::class
 30:13 $literal::make() => Inspect\ClassExpr\Widget
+30:13 enforced $literal::make()
 30:5 $made = $literal::make() => Inspect\ClassExpr\Widget
 30:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $name: string, $any: mixed, $literal: Inspect\ClassExpr\Widget::class, $fromObject: Inspect\ClassExpr\Widget, $fromClassString: Inspect\ClassExpr\Widget, $fromLiteral: Inspect\ClassExpr\Widget, $constOnObject: 3, $constOnClassString: 3, $propertyOnObject: int, $propertyOnClassString: int
 31:22 $name => string
 31:9 class_exists($name) => bool
+31:9 enforced class_exists($name)
 32:24 $name => class-string
 32:20 new $name() => object
 32:9 $guessed = new $name() => object
@@ -1323,20 +1357,24 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 29:69 enforced Counter|Blank $partly
 31:18 $object => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 31:18 $object::next() => int|string
+31:18 enforced $object::next()
 31:5 $onObjects = $object::next() => int|string
 31:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null
 32:19 $nullable => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null
 32:19 $nullable::next() => int|string
+32:19 enforced $nullable::next()
 32:5 $onNullable = $nullable::next() => int|string
 32:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string
 33:17 $partly => Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter
 33:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string
 34:23 $either => class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>
 34:23 $either::next() => int|string
+34:23 enforced $either::next()
 34:5 $onClassStrings = $either::next() => int|string
 34:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: 
 35:16 $maybe => class-string<Inspect\ClassUnion\Counter>|null
 35:16 $maybe::next() => int
+35:16 enforced $maybe::next()
 35:5 $onMaybe = $maybe::next() => int
 35:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: , $onClassStrings: int|string
 36:24 $object => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
@@ -1373,6 +1411,7 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 52:14 $resolver => Inspect\Docs\Resolver
 52:30 'flags' => 'flags'
 52:14 $resolver->make('flags') => mixed
+52:14 enforced $resolver->make('flags')
 52:5 $named = $resolver->make('flags') => mixed
 52:5 scope $resolver: Inspect\Docs\Resolver, $flags: Inspect\Docs\Flags
 68:16 self::LOW => 1
@@ -1387,17 +1426,83 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 89:9 scope $this: $this(Inspect\Docs\Hidden)
 99:16 $this => $this(Inspect\Docs\Revealing)
 99:16 $this->names => array
+99:16 enforced $this->names
 99:9 scope $this: $this(Inspect\Docs\Revealing)
 104:18 $this => $this(Inspect\Docs\Revealing)
 104:18 $this->names => array
+104:18 enforced $this->names
 104:9 $names = $this->names => array
 104:9 scope $this: $this(Inspect\Docs\Revealing)
 105:19 $this => $this(Inspect\Docs\Revealing)
 105:19 $this->names() => array
+105:19 enforced $this->names()
 105:9 $listed = $this->names() => array
 105:9 scope $this: $this(Inspect\Docs\Revealing), $names: array
 docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+19:16 1 => 1
+19:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
+25:16 [] => array{}
+25:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
+31:16 1 => 1
+31:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
+36:16 $this => $this(Inspect\EnforcedMembers\Holder)
+36:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
+40:23 enforced string $text
+42:19 $text => string
+42:12 strlen($text) => int<0, max>
+42:5 scope $text: string
+45:15 enforced Holder $holder
+47:15 $holder => Inspect\EnforcedMembers\Holder
+47:15 $holder->native => int
+47:15 enforced $holder->native
+47:5 $native = $holder->native => int
+47:5 scope $holder: Inspect\EnforcedMembers\Holder
+48:16 $holder => Inspect\EnforcedMembers\Holder
+48:16 $holder->refined => int<1, max>
+48:5 $refined = $holder->refined => int<1, max>
+48:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int
+49:19 $holder => Inspect\EnforcedMembers\Holder
+49:19 $holder->documented => int
+49:5 $documented = $holder->documented => int
+49:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>
+50:15 Holder::$shared => string
+50:15 enforced Holder::$shared
+50:5 $shared = Holder::$shared => string
+50:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int
+51:17 $holder => Inspect\EnforcedMembers\Holder
+51:17 $holder->native() => int
+51:17 enforced $holder->native()
+51:5 $returned = $holder->native() => int
+51:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string
+52:13 $holder => Inspect\EnforcedMembers\Holder
+52:13 $holder->refined() => list<int>
+52:5 $list = $holder->refined() => list<int>
+52:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int
+53:20 $holder => Inspect\EnforcedMembers\Holder
+53:20 $holder->documented() => int
+53:5 $docReturned = $holder->documented() => int
+53:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>
+54:13 $holder => Inspect\EnforcedMembers\Holder
+54:13 $holder->self() => Inspect\EnforcedMembers\Holder
+54:13 enforced $holder->self()
+54:5 $self = $holder->self() => Inspect\EnforcedMembers\Holder
+54:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int
+55:28 'abc' => 'abc'
+55:15 nativeLength('abc') => int
+55:15 enforced nativeLength('abc')
+55:5 $length = nativeLength('abc') => int
+55:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder
+56:5 $holder => Inspect\EnforcedMembers\Holder
+56:5 $holder->native => int
+56:23 5 => 5
+56:5 $holder->native = 5 => 5
+56:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder, $length: int
+57:17 $holder => Inspect\EnforcedMembers\Holder
+57:17 $holder->native => 5
+57:5 $narrowed = $holder->native => 5
+57:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder, $length: int
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 $size => int<1, max>
 14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
@@ -1606,6 +1711,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 68:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string
 69:18 $f => float
 69:13 sqrt($f) => float
+69:13 enforced sqrt($f)
 69:5 $root = sqrt($f) => float
 69:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>
 70:26 $positive => float<5.0E-324, max>
@@ -1640,6 +1746,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 77:17 $f => float
 77:21 2.0 => 2.0
 77:12 fmod($f, 2.0) => float
+77:12 enforced fmod($f, 2.0)
 77:5 $mod = fmod($f, 2.0) => float
 77:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>
 78:25 $positive => float<5.0E-324, max>
@@ -1669,6 +1776,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 82:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>
 83:22 $f => float
 83:16 round($f) => float
+83:16 enforced round($f)
 83:5 $rounded = round($f) => float
 83:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN
 84:29 $bounded => float<1.0, 2.0>
@@ -1694,6 +1802,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 88:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>
 89:25 $i => int
 89:19 round($i) => float
+89:19 enforced round($i)
 89:5 $roundedInt = round($i) => float
 89:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>
 90:20 $bounded => float<1.0, 2.0>
@@ -1955,6 +2064,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 54:9 scope $this: $this(Inspect\Language\Optional)
 59:13 $this => $this(Inspect\Language\Optional)
 59:13 $this->pattern() => string|null
+59:13 enforced $this->pattern()
 60:24 $this => $this(Inspect\Language\Optional)
 60:24 $this->pattern() => non-falsy-string
 60:13 $pattern = $this->pattern() => non-falsy-string
@@ -2078,10 +2188,12 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 136:5 scope 
 145:33 enforced string $path
 147:9 self::$rows => array
+147:9 enforced self::$rows
 147:33 $path => string
 147:9 self::$rows ??= require $path => mixed
 147:9 scope $path: string
 148:22 self::$rows => array
+148:22 enforced self::$rows
 148:16 count(self::$rows) => int<0, max>
 148:9 scope $path: string
 154:29 enforced object $job
@@ -2093,9 +2205,11 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 164:27 enforced mixed $job
 166:28 $job => mixed
 166:18 is_object($job) => bool
+166:18 enforced is_object($job)
 166:36 $this => $this(Inspect\Language\DelayedJobs)
 166:55 $job => object
 166:36 $this->attributeOf($job) => mixed
+166:36 enforced $this->attributeOf($job)
 166:63 null => null
 166:18 is_object($job) ? $this->attributeOf($job) : null => mixed
 166:9 $delay = is_object($job) ? $this->attributeOf($job) : null => mixed
@@ -2110,9 +2224,11 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 172:30 enforced mixed $job
 174:28 $job => mixed
 174:18 is_object($job) => bool
+174:18 enforced is_object($job)
 174:36 $this => $this(Inspect\Language\DelayedJobs)
 174:51 $job => object
 174:36 $this->delayOf($job) => int|null
+174:36 enforced $this->delayOf($job)
 174:59 null => null
 174:18 is_object($job) ? $this->delayOf($job) : null => int|null
 174:9 $delay = is_object($job) ? $this->delayOf($job) : null => int|null
@@ -2171,6 +2287,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 210:17 $key => string
 210:10 $lists[$key] => array{3, 1, 2}
 210:5 sort($lists[$key]) => true
+210:5 enforced sort($lists[$key])
 210:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
 211:15 $lists => non-empty-array<string, list<int>>
 211:22 $key => string
@@ -2246,6 +2363,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 240:9 scope $mode: stdClass
 245:13 null => null
 245:22 self::$mode => stdClass|null
+245:22 enforced self::$mode
 245:13 null !== self::$mode => bool
 246:20 self::$mode => stdClass
 246:13 scope 
@@ -2256,8 +2374,10 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 248:9 scope 
 249:19 new \stdClass() => stdClass
 249:9 self::set(new \stdClass()) => void
+249:9 enforced self::set(new \stdClass())
 249:9 scope $before: null
 250:16 self::$mode => stdClass|null
+250:16 enforced self::$mode
 250:9 scope $before: null
 257:48 enforced bool $text
 257:60 enforced string $name
@@ -2395,6 +2515,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 309:26 $key => string
 309:32 $counts => array<string, int>
 309:9 array_key_exists($key, $counts) => bool
+309:9 enforced array_key_exists($key, $counts)
 310:18 $counts => non-empty-array<string, int>
 310:9 $found = $counts => non-empty-array<string, int>
 310:9 scope $counts: non-empty-array<string, int>, $key: string
@@ -2543,6 +2664,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 412:5 scope $data: ''|non-empty-mixed, $known: 1|2
 421:18 $keys => array<TKey>|TKey
 421:9 is_array($keys) => bool
+421:9 enforced is_array($keys)
 422:17 $keys => array<TKey>
 422:9 $many = $keys => array<TKey>
 422:9 scope $keys: array<TKey>
@@ -2608,15 +2730,20 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 455:5 runWith($quiet ? null : function ($type, $line): void {
         $written = $line;
     }) => void
+455:5 enforced runWith($quiet ? null : function ($type, $line): void {
+        $written = $line;
+    })
 455:5 scope $quiet: bool
 463:14 $prefixes => array<mixed>
 464:19 $locale => array-key
 464:45 $prefix => mixed
 464:35 is_string($prefix) => bool
+464:35 enforced is_string($prefix)
 464:56 $prefix => string
 464:66 '' => ''
 464:35 is_string($prefix) ? $prefix : '' => string
 464:30 trim(is_string($prefix) ? $prefix : '') => string
+464:30 enforced trim(is_string($prefix) ? $prefix : '')
 464:9 $prefixes[$locale] = trim(is_string($prefix) ? $prefix : '') => string
 464:9 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
 463:47 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
@@ -2627,6 +2754,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 469:17 enforced mixed $value
 471:21 $value => mixed
 471:9 ctype_digit($value) => bool
+471:9 enforced ctype_digit($value)
 472:19 $value => int<48, 57>|int<256, max>|numeric-string
 472:9 $digits = $value => int<48, 57>|int<256, max>|numeric-string
 472:9 scope $value: int<48, 57>|int<256, max>|numeric-string
@@ -2642,6 +2770,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 481:9 $value instanceof \Stringable => bool
 481:48 $value => mixed~Stringable
 481:40 is_null($value) => bool
+481:40 enforced is_null($value)
 481:59 $value => Stringable|null
 482:20 null => null
 480:15 match (true) {
@@ -2854,6 +2983,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 576:30 $either => int|string
 576:21 (string) $either => string
 576:9 ctype_digit((string) $either) => bool
+576:9 enforced ctype_digit((string) $either)
 577:28 $either => int<0, max>|numeric-string
 577:9 $digitsOrNumeric = $either => int<0, max>|numeric-string
 577:9 scope $either: int<0, max>|numeric-string, $number: int, $flag: bool|null
@@ -2866,6 +2996,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 581:30 $number => int
 581:21 (string) $number => string
 581:9 ctype_digit((string) $number) => bool
+581:9 enforced ctype_digit((string) $number)
 582:22 $number => int
 582:9 $unchanged = $number => int
 582:9 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?
@@ -2878,6 +3009,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 586:30 $flag => bool|null
 586:21 (string) $flag => string
 586:9 ctype_digit((string) $flag) => bool
+586:9 enforced ctype_digit((string) $flag)
 587:16 $flag => true
 587:9 $set = $flag => true
 587:9 scope $either: int|string, $number: int, $flag: true, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
@@ -3099,6 +3231,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 23:9 scope $this: $this(Inspect\Overrides\Before)
 28:9 $this => $this(Inspect\Overrides\Before)
 28:9 $this->fill() => void
+28:9 enforced $this->fill()
 28:9 scope $this: $this(Inspect\Overrides\Before)
 29:17 $this => $this(Inspect\Overrides\Before)
 29:17 $this->value => 1|'reset'
@@ -3111,9 +3244,11 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 39:9 scope $this: $this(Inspect\Overrides\After)
 44:9 $this => $this(Inspect\Overrides\After)
 44:9 $this->fill() => void
+44:9 enforced $this->fill()
 44:9 scope $this: $this(Inspect\Overrides\After)
 45:17 $this => $this(Inspect\Overrides\After)
 45:17 $this->value => int|string
+45:17 enforced $this->value
 45:9 $seen = $this->value => int|string
 45:9 scope $this: $this(Inspect\Overrides\After)
 50:9 $this => $this(Inspect\Overrides\After)
@@ -3133,6 +3268,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 65:9 scope $this: $this(Inspect\Overrides\NotOverride)
 70:9 $this => $this(Inspect\Overrides\NotOverride)
 70:9 $this->fill() => void
+70:9 enforced $this->fill()
 70:9 scope $this: $this(Inspect\Overrides\NotOverride)
 71:17 $this => $this(Inspect\Overrides\NotOverride)
 71:17 $this->value => 1
@@ -3156,6 +3292,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 88:9 scope $this: $this(Inspect\Overrides\NonPlain)
 93:9 $this => $this(Inspect\Overrides\NonPlain)
 93:9 $this->fill() => void
+93:9 enforced $this->fill()
 93:9 scope $this: $this(Inspect\Overrides\NonPlain)
 94:17 $this => $this(Inspect\Overrides\NonPlain)
 94:17 $this->value => int|list<int>
@@ -3178,9 +3315,11 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 29:9 scope $this: $this(Inspect\Overrides2\Fluent)
 34:9 $this => $this(Inspect\Overrides2\Fluent)
 34:9 $this->fill() => void
+34:9 enforced $this->fill()
 34:9 scope $this: $this(Inspect\Overrides2\Fluent)
 35:17 $this => $this(Inspect\Overrides2\Fluent)
 35:17 $this->value => int|string
+35:17 enforced $this->value
 35:9 $seen = $this->value => int|string
 35:9 scope $this: $this(Inspect\Overrides2\Fluent)
 45:9 $this => $this(Inspect\Overrides2\Helper)
@@ -3190,6 +3329,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 45:9 scope $this: $this(Inspect\Overrides2\Helper)
 50:9 $this => $this(Inspect\Overrides2\Helper)
 50:9 $this->assignNull() => void
+50:9 enforced $this->assignNull()
 50:9 scope $this: $this(Inspect\Overrides2\Helper)
 51:16 'x' => 'x'
 51:9 strlen('x') => int<0, max>
@@ -3201,6 +3341,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 56:9 scope $this: $this(Inspect\Overrides2\Helper)
 61:9 $this => $this(Inspect\Overrides2\Helper)
 61:9 $this->fill() => void
+61:9 enforced $this->fill()
 61:9 scope $this: $this(Inspect\Overrides2\Helper)
 62:17 $this => $this(Inspect\Overrides2\Helper)
 62:17 $this->value => 1|null
@@ -3233,9 +3374,11 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 79:9 scope $this: $this(Inspect\Overrides2\Closures)
 86:9 $this => $this(Inspect\Overrides2\Closures)
 86:9 $this->fill() => void
+86:9 enforced $this->fill()
 86:9 scope $this: $this(Inspect\Overrides2\Closures)
 87:17 $this => $this(Inspect\Overrides2\Closures)
 87:17 $this->value => int|string|null
+87:17 enforced $this->value
 87:9 $seen = $this->value => int|string|null
 87:9 scope $this: $this(Inspect\Overrides2\Closures)
 97:14 new self() => Inspect\Overrides2\Other
@@ -3253,6 +3396,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 103:9 scope $this: $this(Inspect\Overrides2\Other)
 108:9 $this => $this(Inspect\Overrides2\Other)
 108:9 $this->fill() => void
+108:9 enforced $this->fill()
 108:9 scope $this: $this(Inspect\Overrides2\Other)
 109:17 $this => $this(Inspect\Overrides2\Other)
 109:17 $this->value => 1|'other'
@@ -3270,6 +3414,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 124:9 scope $this: $this(Inspect\Overrides2\NotFinal)
 129:9 $this => $this(Inspect\Overrides2\NotFinal)
 129:9 $this->fill() => void
+129:9 enforced $this->fill()
 129:9 scope $this: $this(Inspect\Overrides2\NotFinal)
 130:17 $this => $this(Inspect\Overrides2\NotFinal)
 130:17 $this->value => 1|'c'
@@ -3703,6 +3848,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 18:38 $text => string
 18:45 $all => array{list<string>, list<'a'>, list<''|'b'>}
 18:9 preg_match_all('/(a)(b)?c/', $text, $all) => int|false
+18:9 enforced preg_match_all('/(a)(b)?c/', $text, $all)
 19:21 $all => array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
 19:9 $patterns = $all => array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
 19:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}
@@ -3713,6 +3859,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 21:45 $sets => list<list{0: string, 1: 'a', 2?: 'b'}>
 21:52 PREG_SET_ORDER => 2
 21:9 preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER) => int|false
+21:9 enforced preg_match_all('/(a)(b)?c/', $text, $sets, PREG_SET_ORDER)
 22:20 $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 $ordered = $sets => non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
 22:9 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>
@@ -3739,6 +3886,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 28:24 1 => 1
 28:12 $result === 1 => bool
 28:5 assert($result === 1) => bool
+28:5 enforced assert($result === 1)
 28:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}, $branches: array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}?, $assigned: array{}|array{non-empty-string, non-empty-string}, $result: 0|1|false
 29:13 $assigned => array{non-empty-string, non-empty-string}
 29:23 1 => 1
@@ -3973,6 +4121,7 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 38:18 0 => 0
 38:21 1 => 1
 38:13 rand(0, 1) => int
+38:13 enforced rand(0, 1)
 39:22 Other::class => Inspect\Other::class
 39:13 $class = Other::class => Inspect\Other::class
 39:13 scope $this: $this(Inspect\Uninferred), $class: Inspect\Resolved::class
@@ -3982,6 +4131,7 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 41:9 scope $this: $this(Inspect\Uninferred), $class: Inspect\Other::class|Inspect\Resolved::class
 46:21 $this => $this(Inspect\Uninferred)
 46:21 $this->declared() => string
+46:21 enforced $this->declared()
 46:9 $declared = $this->declared() => string
 46:9 scope $this: $this(Inspect\Uninferred)
 47:20 $this => $this(Inspect\Uninferred)

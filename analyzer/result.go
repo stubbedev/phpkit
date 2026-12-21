@@ -37,6 +37,12 @@ type inspection struct {
 	passes  uint32
 	calls   []callRange
 	callees []Callee
+	natives map[ast.NodeID]nativeSources
+}
+
+type nativeSources struct {
+	union              types.Type
+	resolved, declared uint32
 }
 
 type calleeSite struct {
@@ -69,7 +75,62 @@ func (a *Analyzer) leaveCallee(outer calleeSite) { a.calleeSite = outer }
 func (a *Analyzer) noteCallee(c Callee) {
 	if a.rec != nil {
 		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite, callee: c})
+		a.rec.resolvedAt(a.calleeSite.node)
 	}
+}
+
+func (a *Analyzer) noteNativeReturn(native types.Type) {
+	if a.rec != nil {
+		a.rec.declaredAt(a.calleeSite.node, native)
+	}
+}
+
+func (a *Analyzer) enterFetch(n ast.NodeID) fetchSite {
+	outer := a.fetchSite
+	a.fetchSite = fetchSite{node: n, active: a.rec != nil}
+	return outer
+}
+
+func (a *Analyzer) leaveFetch(outer fetchSite) { a.fetchSite = outer }
+
+func (a *Analyzer) noteFetched() {
+	if a.fetchSite.active {
+		a.rec.resolvedAt(a.fetchSite.node)
+	}
+}
+
+func (a *Analyzer) noteNativeFetched(native types.Type) {
+	if a.fetchSite.active {
+		a.rec.declaredAt(a.fetchSite.node, native)
+	}
+}
+
+type fetchSite struct {
+	node   ast.NodeID
+	active bool
+}
+
+func (in *inspection) resolvedAt(n ast.NodeID) {
+	if in.natives == nil {
+		in.natives = map[ast.NodeID]nativeSources{}
+	}
+	src := in.natives[n]
+	src.resolved++
+	in.natives[n] = src
+}
+
+func (in *inspection) declaredAt(n ast.NodeID, native types.Type) {
+	if native.IsNil() {
+		return
+	}
+	src := in.natives[n]
+	src.declared++
+	if src.union.IsNil() {
+		src.union = in.arena.Import(native)
+	} else {
+		src.union = in.arena.Union(src.union, in.arena.Import(native))
+	}
+	in.natives[n] = src
 }
 
 func (in *inspection) finishCalls() {
@@ -108,7 +169,11 @@ const (
 )
 
 func (in *inspection) expr(e ast.Expr, t types.Type) {
-	in.types[e.ID()] = in.arena.Import(t).ID()
+	typ := in.arena.Import(t)
+	in.types[e.ID()] = typ.ID()
+	if src, ok := in.natives[e.ID()]; ok {
+		in.note(e.ID(), factEnforced, factDocumented, src.resolved > 0 && src.declared == src.resolved && types.Equal(typ, src.union))
+	}
 }
 
 func (in *inspection) note(n ast.NodeID, yes, no nodeFact, holds bool) {
@@ -131,7 +196,7 @@ func (r Result) OffsetExists(n ast.NodeID) bool {
 	return r.holds(n, factOffsetExists, factOffsetMissable)
 }
 
-func (r Result) Enforced(param ast.NodeID) bool { return r.holds(param, factEnforced, factDocumented) }
+func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
 
 func (in *inspection) stmt(st ast.Stmt, s *scope) {
 	end := uint32(len(in.vars))

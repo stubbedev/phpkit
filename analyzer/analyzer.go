@@ -42,6 +42,7 @@ type Analyzer struct {
 	pragmas       pragmas
 	rec           *inspection
 	calleeSite    calleeSite
+	fetchSite     fetchSite
 	strictTypes   bool
 	fn            function
 	impurity      bool

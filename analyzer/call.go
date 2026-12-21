@@ -1141,6 +1141,13 @@ type signatureKey struct {
 	class, name string
 }
 
+func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types.Type {
+	if native.IsNil() {
+		return native
+	}
+	return a.expand(a.bind(a.arena.Import(native), binds, c))
+}
+
 func (a *Analyzer) lookupParams(k codex.Class, look codex.Lookup) []parameter {
 	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) types.Type { return look.ParamType(a.arena, i) })
 }
@@ -1228,7 +1235,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
 	a.noteCallee(Callee{Name: fn.Name()})
-	t, _ := a.invoke(callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}, args, at)
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), extra: fn.Body()&codex.ReadsArguments != 0}
+	t, binds := a.invoke(c, args, at)
+	a.noteNativeReturn(a.boundNative(fn.Native(), binds, c))
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
@@ -2187,6 +2196,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	t, binds := a.invoke(c, args, at)
+	a.noteNativeReturn(a.boundNative(look.Member().Native(), binds, c))
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
 	if out := look.SelfOut(a.arena); !out.IsNil() {
 		a.receiverOut = a.expand(a.bind(out, binds, c))
@@ -2418,15 +2428,18 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 		a.expr(p.Name(), s)
 		return types.Type{}
 	}
+	defer a.leaveFetch(a.enterFetch(p.ID()))
 	return a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), linked: linked}, s)
 }
 
 func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at ast.Span) (types.Type, bool) {
+	a.noteFetched()
 	look, ok := k.Property(name)
 	if ok {
 		a.propertyAccess(k, look, propertyAccess, at)
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
+		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
 		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.propertyType(k, look, receiver)), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
@@ -2663,6 +2676,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 		return types.Type{}
 	}
 	name := ast.VariableName(a.src.Text, v)
+	defer a.leaveFetch(a.enterFetch(p.ID()))
 	if !ok {
 		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
 			return a.property(k, receiver, name, p.Span())
