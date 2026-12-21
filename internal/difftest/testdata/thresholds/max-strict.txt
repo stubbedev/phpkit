@@ -108,7 +108,7 @@ precision possibly-invalid-property-access 1.000
 precision uncastable-array-values 1.000
 precision implicitly-nullable-parameter 1.000
 precision all 1.000
-recall variable.undefined 0.222
+recall variable.undefined 0.296
 recall class.notFound 0.972
 recall interface.notFound 0.000
 recall trait.notFound 0.000

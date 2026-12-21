@@ -247,7 +247,11 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 	name := ast.VariableName(a.src.Text, v)
 	got, ok := s.get(name)
 	switch {
+	case !ok && name == token.TextThis && a.fn.subject.name == token.TextNone && !a.fn.lambda:
+		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
+		return types.Type{}
 	case !ok && name == token.TextThis:
+		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
 	case !ok && superglobals[name]:
 		return a.explicitMixedArray()
@@ -1769,7 +1773,10 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer a.uncovered()()
 	inner := a.clone(s)
 	inner.exited = false
-	if bound && !f.Static() {
+	switch {
+	case f.Static():
+		inner.unset(token.TextThis)
+	case bound:
 		inner.set(token.TextThis, this)
 	}
 	mark := len(a.typeBuf)
@@ -1778,11 +1785,14 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()
 	throws := a.openThrows()
+	base := a.flow.base
+	a.flow.base = len(a.flow.catches)
 	if returns.IsNil() {
 		returns = a.expr(f.Body(), inner)
 	} else {
 		a.expr(f.Body(), inner)
 	}
+	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.release(inner)

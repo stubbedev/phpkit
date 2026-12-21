@@ -62,3 +62,14 @@ mixedsubtract.php:49:9 impossible-condition $m === 'a' is always false
 mixedsubtract.php:52:12 redundant-condition $m !== 'a' is always true
 objectsubtract.php:22:9 impossible-condition $o instanceof Widget is always false
 objectsubtract.php:36:12 impossible-condition $o instanceof Widget is always false
+thisundefined.php:7:12 undefined-variable variable $this is not defined
+thisundefined.php:10:8 possibly-undefined-variable variable $this might not be defined
+thisundefined.php:13:12 undefined-variable variable $this is not defined
+thisundefined.php:16:18 undefined-variable variable $this is not defined
+thisundefined.php:22:16 undefined-variable variable $this is not defined
+thisundefined.php:28:29 undefined-variable variable $this is not defined
+thisundefined.php:30:20 undefined-variable variable $this is not defined
+thisundefined.php:28:9 unused-variable variable $f is never read
+thisundefined.php:29:9 unused-variable variable $g is never read
+thisundefined.php:32:9 unused-variable variable $i is never read
+thisundefined.php:41:26 unused-parameter parameter $lines is never read
