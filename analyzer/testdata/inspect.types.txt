@@ -9547,7 +9547,6 @@ uniontemplates.php:26:1 required-template-after-optional template type V of Unio
 217:5 $unknown->handler => WrittenBack\Handler|null
 217:5 enforced $unknown->handler
 217:5 scope $unknown: WrittenBack\Unknown
-writtenback.php:187:28 void-result-used the result of reset is used, but it returns void
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime

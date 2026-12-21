@@ -1959,7 +1959,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = len(a.flow.catches)
 	generated := a.fn.generated
 	a.fn.generated = [2]types.Type{}
+	restore := a.discarding(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
+	restore()
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
 	}

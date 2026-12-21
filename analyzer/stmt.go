@@ -300,11 +300,9 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		if c, ok := ast.As[ast.Cast](e); ok && c.Token() == token.VoidCast {
 			a.flow.voided = c.Operand().ID()
 		}
-		outer := a.flow.unusedAt
-		a.flow.unusedAt = len(a.flow.unused)
-		a.flow.unused = discarded(e, a.flow.unused)
+		restore := a.discarding(e)
 		t := a.expr(e, s)
-		a.flow.unused, a.flow.unusedAt = a.flow.unused[:a.flow.unusedAt], outer
+		restore()
 		if t.Kind() == types.KindNever && ends(e) {
 			s.exited = true
 		}
@@ -653,6 +651,13 @@ func (a *Analyzer) conditionalBranches(atom types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return a.arena.Union(a.branches(atom.Then()), a.branches(atom.Else())), true
+}
+
+func (a *Analyzer) discarding(e ast.Expr) (restore func()) {
+	outer := a.flow.unusedAt
+	a.flow.unusedAt = len(a.flow.unused)
+	a.flow.unused = discarded(e, a.flow.unused)
+	return func() { a.flow.unused, a.flow.unusedAt = a.flow.unused[:a.flow.unusedAt], outer }
 }
 
 func discarded(e ast.Expr, out []ast.NodeID) []ast.NodeID {

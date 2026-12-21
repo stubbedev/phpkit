@@ -48,6 +48,7 @@ class Log
         $this->each(function (string $line): void {
             $this->write($line);
         });
+        $this->each(fn (string $line) => $this->write($line));
     }
 
     /** @param callable(string): void $callback */
