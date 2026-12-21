@@ -105,7 +105,7 @@ func (a *Analyzer) setness(e ast.Expr, check setCheck, found setness, s *scope) 
 }
 
 func (a *Analyzer) variableSetness(v ast.Variable, check setCheck, found setness, s *scope) setness {
-	switch a.variablePresence(v, s) {
+	switch a.presenceOf(ast.VariableName(a.src.Text, v), s) {
 	case maybePresent:
 		return maybeSet
 	case absent:
@@ -120,8 +120,7 @@ func (a *Analyzer) variableSetness(v ast.Variable, check setCheck, found setness
 	return found
 }
 
-func (a *Analyzer) variablePresence(v ast.Variable, s *scope) presence {
-	name := ast.VariableName(a.src.Text, v)
+func (a *Analyzer) presenceOf(name string, s *scope) presence {
 	global := a.fn.subject.name == token.TextNone && !a.fn.lambda
 	found, ok := s.get(name)
 	switch {
@@ -170,7 +169,7 @@ func (a *Analyzer) trackedOffset(d ast.ArrayDimFetch, key types.Type, s *scope) 
 func (a *Analyzer) undefinedWithin(e ast.Expr, s *scope) setness {
 	switch e.Kind() {
 	case ast.KindVariable:
-		if a.variablePresence(ast.Narrow[ast.Variable](e), s) == absent {
+		if a.presenceOf(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)), s) == absent {
 			return neverSet
 		}
 	case ast.KindArrayDimFetch:

@@ -141,6 +141,7 @@ const (
 	RedundantEmpty
 	ImpossibleEmpty
 	InvalidInstanceOf
+	UnknownVarTagVariable
 	numCodes
 )
 
@@ -272,6 +273,7 @@ const (
 	codeRedundantEmpty                         = "redundant-empty"
 	codeImpossibleEmpty                        = "impossible-empty"
 	codeInvalidInstanceOf                      = "invalid-instanceof"
+	codeUnknownVarTagVariable                  = "unknown-var-tag-variable"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -390,6 +392,7 @@ const (
 	psalmRedundantEmpty                         = psalmRedundantCondition
 	psalmImpossibleEmpty                        = psalmImpossibleCondition
 	psalmInvalidInstanceOf                      = "InvalidArgument"
+	psalmUnknownVarTagVariable                  = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -509,6 +512,7 @@ const (
 	msgRedundantEmpty                = "%s in empty() is always empty"
 	msgImpossibleEmpty               = "%s in empty() is never empty"
 	msgInvalidInstanceOf             = "%s is %s, which instanceof cannot test against"
+	msgUnknownVarTagVariable         = "@var names $%s, which this statement neither assigns nor can read"
 )
 
 type shape uint8
@@ -663,6 +667,7 @@ var codeTable = [MaxCodes]codeInfo{
 	RedundantEmpty:                         {codeRedundantEmpty, psalmRedundantEmpty, 4, shapeName, msgRedundantEmpty},
 	ImpossibleEmpty:                        {codeImpossibleEmpty, psalmImpossibleEmpty, 4, shapeName, msgImpossibleEmpty},
 	InvalidInstanceOf:                      {codeInvalidInstanceOf, psalmInvalidInstanceOf, 4, shapeNameType, msgInvalidInstanceOf},
+	UnknownVarTagVariable:                  {codeUnknownVarTagVariable, psalmUnknownVarTagVariable, 2, shapeName, msgUnknownVarTagVariable},
 }
 
 const (

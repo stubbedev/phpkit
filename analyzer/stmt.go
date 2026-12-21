@@ -19,7 +19,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	mark, outer := len(a.declared), a.declaredFrom
 	assigned := a.assignedVariable(st)
-	a.inlineDoc(st)
+	a.inlineDoc(st, s)
 	a.declaredFrom = mark
 	for _, v := range a.declared[mark:] {
 		if v.variable == token.TextNone || v.variable == assigned {

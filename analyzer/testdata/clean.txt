@@ -1,4 +1,5 @@
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
+narrowing.php:373:9 unknown-var-tag-variable @var names $self, which this statement neither assigns nor can read
 plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getRepository returns PluginFixes\Repository<object>, declared PluginFixes\Repository<T>
 calibration.php:158:5 unused-pure-result calling Calibration\variadicArgs on its own has no effect: it is pure and its result is not used
 features.php:95:5 unused-pure-result calling Features\covariantShelter on its own has no effect: it is pure and its result is not used

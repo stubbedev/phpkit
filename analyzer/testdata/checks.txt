@@ -380,6 +380,35 @@ values.php:238:13 array-to-string-conversion interpolation converts callable&Cou
 values.php:239:10 invalid-operand . on 'a' and object&callable
 values.php:240:10 invalid-operand . on 'a' and callable&Countable
 values.php:242:10 invalid-operand . on 'a' and object
+vartagvariables.php:7:5 missing-iterable-value-type Checks\VarTags\C::m has parameter $arr with no value type in iterable type array
+vartagvariables.php:9:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:11:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:17:9 unknown-var-tag-variable @var names $q, which this statement neither assigns nor can read
+vartagvariables.php:22:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:22:9 unknown-var-tag-variable @var names $no2, which this statement neither assigns nor can read
+vartagvariables.php:24:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:32:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:36:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:38:18 invalid-iterator foreach over int, which is not iterable
+vartagvariables.php:40:9 unknown-var-tag-variable @var names $i, which this statement neither assigns nor can read
+vartagvariables.php:40:18 invalid-iterator foreach over int, which is not iterable
+vartagvariables.php:42:18 invalid-iterator foreach over int, which is not iterable
+vartagvariables.php:46:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:50:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:52:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:54:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:61:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:63:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:65:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:67:13 unknown-var-tag-variable @var names $i, which this statement neither assigns nor can read
+vartagvariables.php:69:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:71:9 unknown-var-tag-variable @var names $new, which this statement neither assigns nor can read
+vartagvariables.php:73:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:73:32 dead-catch Exception is caught, but the try block never throws it
+vartagvariables.php:75:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:77:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:81:9 unknown-var-tag-variable @var names $this, which this statement neither assigns nor can read
+vartagvariables.php:85:1 missing-iterable-value-type Checks\VarTags\ex has parameter $a with no value type in iterable type array
 access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
 access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used

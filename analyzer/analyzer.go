@@ -684,7 +684,7 @@ func (f *function) templateOwner() string {
 func (d docScope) Self() string   { return d.in.Self }
 func (d docScope) Parent() string { return d.in.Parent }
 
-func (a *Analyzer) inlineDoc(st ast.Stmt) {
+func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	at, ok := a.tree.DocBefore(st.Span().Start)
 	if !ok {
 		return
@@ -693,6 +693,7 @@ func (a *Analyzer) inlineDoc(st ast.Stmt) {
 	if ownsDoc(st) {
 		a.docErrors()
 	}
+	a.varTagNames(st, s)
 	mark := len(a.declared)
 	a.declared = a.inlineVars(a.declared)
 	if st.Kind() != ast.KindConst {

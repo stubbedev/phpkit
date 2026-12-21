@@ -190,6 +190,8 @@ const (
 	idEmptyInitializedProperty        = "empty.initializedProperty"
 	idEmptyExpr                       = "empty.expr"
 	idInstanceofInvalidExprType       = "instanceof.invalidExprType"
+	idVarTagVariableNotFound          = "varTag.variableNotFound"
+	idVarTagDifferentVariable         = "varTag.differentVariable"
 )
 
 type identifier struct {
@@ -398,6 +400,8 @@ var phpstanIdentifiers = []identifier{
 	{idEmptyInitializedProperty, []Code{RedundantEmpty, ImpossibleEmpty}},
 	{idEmptyExpr, []Code{RedundantEmpty, ImpossibleEmpty}},
 	{idInstanceofInvalidExprType, []Code{InvalidInstanceOf}},
+	{idVarTagVariableNotFound, []Code{UnknownVarTagVariable}},
+	{idVarTagDifferentVariable, []Code{UnknownVarTagVariable}},
 }
 
 var identifierCodes = func() map[string]codeSet {
