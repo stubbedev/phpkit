@@ -413,7 +413,7 @@ func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
 				return false
 			}
 		default:
-			if a.accepts(want, got) != acceptsAll || a.accepts(got, want) != acceptsAll {
+			if (a.accepts(want, got) != acceptsAll || a.accepts(got, want) != acceptsAll) && !a.check.BenevolentKey(want, got) {
 				return false
 			}
 		}

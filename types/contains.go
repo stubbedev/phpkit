@@ -507,7 +507,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 		case Contravariant:
 			fits = c.contains(got, want)
 		default:
-			fits = c.contains(want, got) && c.contains(got, want) || c.benevolent(want, got) || c.benevolentGiven(got, want)
+			fits = c.contains(want, got) && c.contains(got, want) || c.BenevolentKey(want, got) || c.benevolentGiven(got, want)
 		}
 		if !fits {
 			return false
@@ -516,15 +516,17 @@ func (c *Checker) inNamed(y, x Type) bool {
 	return true
 }
 
-func (c *Checker) benevolent(key, other Type) bool {
-	if key.Kind() == KindTemplate {
+func (c *Checker) BenevolentKey(key, other Type) bool {
+	template := key.Kind() == KindTemplate
+	if template {
 		key = key.Bound()
 	}
 	if key.Kind() != KindArrayKey {
 		return false
 	}
 	for at := range other.NumAtoms() {
-		if x := other.Atom(at); x.Kind() != KindTemplate && c.atomIn(key, x) {
+		x := other.Atom(at)
+		if x.Kind() != KindTemplate && c.atomIn(key, x) || template && x.Kind() == KindTemplate && c.intersect(c.scratch, key, x.Bound()).Kind() != KindNever {
 			return true
 		}
 	}
@@ -533,7 +535,7 @@ func (c *Checker) benevolent(key, other Type) bool {
 
 func (c *Checker) benevolentGiven(key, declared Type) bool {
 	if key.Kind() == KindTemplate {
-		return c.accepting && c.benevolent(key, declared)
+		return c.accepting && c.BenevolentKey(key, declared)
 	}
 	if key.Kind() != KindArrayKey {
 		return false

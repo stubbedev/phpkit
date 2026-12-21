@@ -30,5 +30,6 @@ stringables.php:15:10 array-to-string-conversion (string) converts callable&Coun
 stringables.php:18:10 array-to-string-conversion echo converts callable&Countable to a string
 stringables.php:20:13 array-to-string-conversion interpolation converts callable&Countable to a string
 stringables.php:22:10 invalid-operand . on 'a' and callable&Countable
+templatearguments.php:46:9 invalid-property-assignment-value property $held of App\Loose\TemplateArguments\Paginator expects App\Loose\TemplateArguments\Held<TValue>, App\Loose\TemplateArguments\Held<TSetValue> given
 templatekeywrites.php:46:9 invalid-offset-write offset TKey cannot be written to $this(Loose\TemplateKeyWrites\ArrayKeyNullable<TKey, TValue>)
 traitstrictloose.php:9:23 invalid-argument argument $string of strlen expects string, TraitStrict\Label given
