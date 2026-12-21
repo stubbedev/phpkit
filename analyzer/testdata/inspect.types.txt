@@ -1365,7 +1365,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:93:28 array-values-of-list array_values of list<string>, which is already a list, has no effect
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
-builtins.php:145:24 invalid-array-access offset 0 read on callable
+builtins.php:145:24 invalid-array-access offset 0 accessed on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given

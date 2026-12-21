@@ -32,7 +32,7 @@ arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects
 arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
 arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
-arrays.php:46:17 invalid-array-access offset int read on list<string>|false
+arrays.php:46:17 invalid-array-access offset int accessed on list<string>|false
 arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, string|false given
 arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
@@ -91,7 +91,7 @@ checkedsides.php:16:9 impossible-condition is_string($number) is always false
 classconstantnonobject.php:19:10 possibly-null-class-constant-fetch constant C fetched on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:20:10 possibly-null-class-constant-fetch constant C fetched on NullableClassConst\Keyed|null, which might be null
 classconstantnonobject.php:21:10 invalid-class-constant-fetch constant C fetched on int
-classconstantnonobject.php:24:10 possibly-null-property-access property $p read on class-string<NullableClassConst\Keyed>|null, which might be null
+classconstantnonobject.php:24:10 possibly-null-property-access property $p accessed on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:25:10 possibly-null-method-call method m() called on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:26:10 possibly-null-class-constant-fetch constant class fetched on NullableClassConst\Keyed|null, which might be null
 classconstantnonobject.php:27:54 possibly-invalid-argument argument $string of strlen expects string, class-string<NullableClassConst\Keyed>|null given
@@ -238,8 +238,8 @@ implicitnullable.php:25:30 implicitly-nullable-parameter parameter $inClosure is
 implicitnullable.php:27:22 implicitly-nullable-parameter parameter $inArrow is implicitly nullable through its default null, which PHP 8.4 deprecates
 impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code
 impurecalls.php:28:9 impure-function-call pure App\ImpureCalls\Meter::width calls impure code
-indexedpaths.php:37:17 invalid-array-access offset int read on list<string>|false
-indexedpaths.php:38:16 invalid-array-access offset int read on list<string>|false
+indexedpaths.php:37:17 invalid-array-access offset int accessed on list<string>|false
+indexedpaths.php:38:16 invalid-array-access offset int accessed on list<string>|false
 indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
@@ -291,20 +291,20 @@ methodthrows.php:42:14 dead-catch LogicException is caught, but the try block ne
 missedreports.php:23:5 mismatching-docblock-var-type @var of $a is iterable<string>, which the assigned array{1, 2} does not allow
 missedreports.php:25:5 mismatching-docblock-var-type @var of $b is iterable<string>, which the assigned array{1, 2} does not allow
 missedreports.php:27:5 mismatching-docblock-var-type @var of $c is iterable<int, int>, which the assigned array{1, 2} does not allow
-missedreports.php:33:10 possibly-invalid-property-access property $p read on int|MissedReports\Fin, which might not be an object
+missedreports.php:33:10 possibly-invalid-property-access property $p accessed on int|MissedReports\Fin, which might not be an object
 missedreports.php:34:5 possibly-invalid-method-call method m() called on int|MissedReports\Fin, which might not be an object
-missedreports.php:35:10 invalid-property-access property $s read on int|null
+missedreports.php:35:10 invalid-property-access property $s accessed on int|null
 missedreports.php:36:5 invalid-method-call method sm() called on int|null
 missedreports.php:37:17 possibly-null-class-constant-fetch constant class fetched on MissedReports\Fin|null, which might be null
 missedreports.php:37:17 possibly-invalid-argument argument $string of strlen expects string, class-string<MissedReports\Fin>|null given
-missedreports.php:42:10 invalid-property-access property $s read on int|null
+missedreports.php:42:10 invalid-property-access property $s accessed on int|null
 missedreports.php:43:5 invalid-method-call method sm() called on int|null
-missedreports.php:44:10 invalid-property-access property $s read on int
+missedreports.php:44:10 invalid-property-access property $s accessed on int
 missedreports.php:45:5 invalid-method-call method sm() called on int
 missedreports.php:46:5 invalid-method-call method sm() called on null
 missedreports.php:47:5 invalid-method-call method sm() called on int|string
 missedreports.php:48:5 possibly-invalid-method-call method sm() called on int|MissedReports\Fin, which might not be an object
-missedreports.php:49:10 possibly-invalid-property-access property $s read on int|MissedReports\Fin, which might not be an object
+missedreports.php:49:10 possibly-invalid-property-access property $s accessed on int|MissedReports\Fin, which might not be an object
 missingtypes.php:11:5 missing-iterable-value-type App\MissingTypes\Declarations::$plain type with no value type in iterable type array
 missingtypes.php:12:5 missing-property-type property App\MissingTypes\Declarations::$untyped has no type
 missingtypes.php:16:5 missing-iterable-value-type App\MissingTypes\Declarations::__construct has parameter $promoted with no value type in iterable type array
@@ -574,9 +574,9 @@ staticgenericplain.php:16:22 invalid-argument argument $box of StaticGenericPlai
 staticgenericplain.php:18:26 invalid-argument argument $box of StaticGenericPlain\Box::takes expects static(StaticGenericPlain\Box<T>), static(StaticGenericPlain\Box) given
 staticgenericplain.php:25:16 unsafe-new-static new static() in StaticGenericPlain\Box is unsafe: a subclass can change the constructor
 staticgenericplain.php:31:16 unsafe-new-static new static() in StaticGenericPlain\Box is unsafe: a subclass can change the constructor
-staticnullable.php:13:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
-staticnullable.php:18:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
-staticnullable.php:24:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
+staticnullable.php:13:12 possibly-null-property-access property $count accessed on class-string<App\StaticNullable\Counter>|null, which might be null
+staticnullable.php:18:12 possibly-null-property-access property $count accessed on App\StaticNullable\Counter|null, which might be null
+staticnullable.php:24:12 possibly-null-property-access property $count accessed on class-string<App\StaticNullable\Counter>|null, which might be null
 staticnullable.php:24:5 invalid-return-statement App\StaticNullable\resolved returns int, declared string
 staticthis.php:27:9 invalid-return-statement Issues\StaticThis\Open::viaCopy returns static(Issues\StaticThis\Open), declared $this(Issues\StaticThis\Open)
 staticthis.php:33:9 invalid-return-statement Issues\StaticThis\Open::viaNative returns static(Issues\StaticThis\Open), declared $this(Issues\StaticThis\Open)

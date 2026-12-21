@@ -4,11 +4,11 @@ castable.php:11:21 uncastable-array-values argument #2 of strtr expects an array
 castable.php:12:23 uncastable-array-values argument #1 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
 castable.php:12:33 uncastable-array-values argument #2 of array_diff_uassoc expects an array of values castable to string, list<stdClass> given
 closureusage.php:8:16 invalid-method-call method foo() called on 1
-compoundoffset.php:7:5 mixed-array-access offset 'total' read on mixed
+compoundoffset.php:7:5 mixed-array-access offset 'total' accessed on mixed
 compoundoffset.php:7:5 invalid-operand + on mixed and int
-compoundoffset.php:8:5 mixed-array-access offset 'label' read on mixed
+compoundoffset.php:8:5 mixed-array-access offset 'label' accessed on mixed
 compoundoffset.php:8:5 invalid-operand . on mixed and 'x'
-compoundoffset.php:9:5 mixed-array-access offset 'value' read on mixed
+compoundoffset.php:9:5 mixed-array-access offset 'value' accessed on mixed
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $object with generic ReflectionObject but no type arguments
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $filter with generic RecursiveFilterIterator but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments
@@ -17,15 +17,15 @@ genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables ha
 mixed.php:24:5 missing-parameter-type App\Implicit\Names::untyped has parameter $value with no type
 mixed.php:21:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:26:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
-mixed.php:32:28 mixed-array-access offset 'name' read on mixed
+mixed.php:32:28 mixed-array-access offset 'name' accessed on mixed
 mixed.php:32:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:119:13 invalid-return-statement function returns mixed, declared int
 mixed.php:129:9 invalid-return-statement App\Implicit\Streams::dynamic returns mixed, declared string
 mixed.php:156:40 invalid-argument argument $string of mb_substr expects string, mixed given
 mixed.php:165:5 missing-parameter-type App\Implicit\Receivers::untyped has parameter $value with no type
 mixed.php:167:9 mixed-method-call method call() called on mixed
-mixed.php:168:18 mixed-property-access property $read read on mixed
-mixed.php:168:32 mixed-array-access offset 'offset' read on mixed
+mixed.php:168:18 mixed-property-access property $read accessed on mixed
+mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
 throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has parameter $error with no type
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable

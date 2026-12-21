@@ -33,18 +33,18 @@ mixed.php:166:26 invalid-argument argument $array of array_pop expects array, mi
 mixed.php:166:9 invalid-return-statement App\Strict\Mixing::poppedMixed returns mixed, declared string
 mixed.php:178:70 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:186:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
-mixed.php:191:28 mixed-array-access offset 0 read on mixed
+mixed.php:191:28 mixed-array-access offset 0 accessed on mixed
 mixed.php:191:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:196:28 invalid-argument argument $name of App\Strict\Mixing::name expects string, mixed given
 mixed.php:209:9 mixed-method-call method call() called on mixed
 mixed.php:210:9 mixed-method-call method called() called on mixed
 mixed.php:211:9 mixed-method-call method callStatic() called on mixed
-mixed.php:212:9 mixed-property-access property $written read on mixed
-mixed.php:213:18 mixed-property-access property $read read on mixed
-mixed.php:213:32 mixed-array-access offset 'offset' read on mixed
-mixed.php:213:56 mixed-array-access offset 'set' read on mixed
-mixed.php:213:72 mixed-array-access offset 'coalesced' read on mixed
-mixed.php:213:107 mixed-property-access property $set read on mixed
+mixed.php:212:9 mixed-property-access property $written accessed on mixed
+mixed.php:213:18 mixed-property-access property $read accessed on mixed
+mixed.php:213:32 mixed-array-access offset 'offset' accessed on mixed
+mixed.php:213:56 mixed-array-access offset 'set' accessed on mixed
+mixed.php:213:72 mixed-array-access offset 'coalesced' accessed on mixed
+mixed.php:213:107 mixed-property-access property $set accessed on mixed
 mixed.php:214:18 mixed-iterator foreach over mixed, which is not iterable
 mixed.php:235:14 mixed-iterator foreach over mixed, which is not iterable
 mixed.php:236:28 invalid-argument argument $row of App\Strict\rowWidth expects array<string>, mixed given
@@ -56,9 +56,9 @@ mixed.php:266:15 mixed-conversion (int) cannot convert mixed
 mixed.php:266:30 mixed-conversion (float) cannot convert mixed
 mixed.php:267:26 mixed-conversion (string) cannot convert mixed
 mixed.php:270:1 missing-iterable-value-type App\Strict\writtenMixed has parameter $rows with no value type in iterable type array
-mixed.php:272:5 mixed-array-access offset 0 read on mixed
-mixed.php:274:5 mixed-array-access offset [] read on mixed
-mixed.php:276:36 mixed-array-access offset 1 read on mixed
+mixed.php:272:5 mixed-array-access offset 0 accessed on mixed
+mixed.php:274:5 mixed-array-access offset [] accessed on mixed
+mixed.php:276:36 mixed-array-access offset 1 accessed on mixed
 mixed.php:276:12 invalid-operand + on 4 and mixed
 staticnew.php:16:14 unsafe-new-static new static() in StaticNew\Box is unsafe: a subclass can change the constructor
 staticnew.php:18:9 invalid-return-statement StaticNew\Box::unbound returns static(StaticNew\Box<mixed>), declared static(StaticNew\Box<int>)

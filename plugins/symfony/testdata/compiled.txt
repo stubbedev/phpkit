@@ -75,7 +75,7 @@ BlogController.php:83 $flagged = $container->get('app.flagged') => object|null
 BlogController.php:85 $unguarded = $container->get('app.flagged') => object|null
 BlogController.php:23:20 symfony-unknown-service service "App\Service\Mailer" is not registered in the container
 BlogController.php:26:20 symfony-unknown-service service "app.missing" is not registered in the container
-BlogController.php:59:14 possibly-null-property-access property $title read on App\Entity\Post|null, which might be null
+BlogController.php:59:14 possibly-null-property-access property $title accessed on App\Entity\Post|null, which might be null
 BlogController.php:85:22 symfony-unknown-service service "app.flagged" is not registered in the container
 Integration.php:16 $envelope = $bus->dispatch(new SendEmail('a')) => Symfony\Component\Messenger\Envelope
 Integration.php:17 $handled = $envelope->last(HandledStamp::class) => Symfony\Component\Messenger\Stamp\HandledStamp|null

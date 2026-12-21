@@ -73,7 +73,7 @@ BlogController.php:76 $optional = $container->get('app.optional') => object|null
 BlogController.php:81 $other = $this->container->get('app.other') => mixed
 BlogController.php:83 $flagged = $container->get('app.flagged') => object|null
 BlogController.php:85 $unguarded = $container->get('app.flagged') => object|null
-BlogController.php:59:14 possibly-null-property-access property $title read on App\Entity\Post|null, which might be null
+BlogController.php:59:14 possibly-null-property-access property $title accessed on App\Entity\Post|null, which might be null
 Integration.php:16 $envelope = $bus->dispatch(new SendEmail('a')) => Symfony\Component\Messenger\Envelope
 Integration.php:17 $handled = $envelope->last(HandledStamp::class) => Symfony\Component\Messenger\Stamp\HandledStamp|null
 Integration.php:18 $stamps = $envelope->all(HandledStamp::class) => list<Symfony\Component\Messenger\Stamp\HandledStamp>
