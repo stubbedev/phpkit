@@ -97,7 +97,7 @@ func KeywordConstant(a *types.Arena, name string) (types.Type, bool) {
 	case name == token.TextInf:
 		return a.FloatLit(math.Inf(1)), true
 	case name == token.TextNan:
-		return a.Float(), true
+		return a.FloatLit(math.NaN()), true
 	}
 	return types.Type{}, false
 }

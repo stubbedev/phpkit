@@ -17,4 +17,7 @@ function predefined(): void
     $debug = ZEND_DEBUG_BUILD;
     $all = E_ALL;
     $include = DEFAULT_INCLUDE_PATH;
+    $nan = NAN;
+    $stillNan = NAN * 2;
+    $nanText = (string) NAN;
 }
