@@ -748,12 +748,8 @@ func (a *Analyzer) yielded(y ast.Yield, key, value types.Type) {
 	if a.fn.yields[0].IsNil() {
 		a.fn.yields[0], a.fn.yields[1] = a.keyValue(a.expand(a.fn.returns))
 	}
-	if !y.Value().IsNil() {
-		a.yieldPart(y, a.fn.yields[1], value)
-	}
-	if !y.Key().IsNil() {
-		a.yieldPart(y, a.fn.yields[0], key)
-	}
+	a.yieldPart(y, a.fn.yields[1], value)
+	a.yieldPart(y, a.fn.yields[0], key)
 }
 
 func (a *Analyzer) yieldPart(y ast.Yield, declared, given types.Type) {

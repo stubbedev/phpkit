@@ -507,6 +507,27 @@ func (a *Analyzer) yieldedPart(e ast.Expr, t types.Type, absent func(*types.Aren
 	return t
 }
 
+const (
+	generatorSend   = 2
+	generatorReturn = 3
+)
+
+func (a *Analyzer) generatorPart(t types.Type, part int) types.Type {
+	if t.IsNil() {
+		return t
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range t.Atoms() {
+		lifted, ok := a.cb.Lift(a.arena, atom, token.TextGenerator)
+		if !ok || lifted.Len() <= part {
+			return types.Type{}
+		}
+		a.typeBuf = append(a.typeBuf, lifted.At(part))
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
 func (a *Analyzer) generatorOf(generated [2]types.Type, returned types.Type) types.Type {
 	return a.arena.Named(token.TextGenerator, types.Exact, a.orMixed(generated[0]), a.orMixed(generated[1]), a.arena.Mixed(types.MixedAny), a.orMixed(returned))
 }

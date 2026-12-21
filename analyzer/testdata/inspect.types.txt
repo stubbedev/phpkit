@@ -2357,9 +2357,11 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 6:11 'a' => 'a'
 6:18 1 => 1
+6:5 yield 'a' => 1 => mixed
 6:5 scope 
 12:55 $items => array<string, int>
 12:85 generatedPairs() => Generator<string, int, mixed, void>
+12:74 yield from generatedPairs() => void
 12:74 scope $items: array<string, int>, $item: int
 12:72 scope $items: array<string, int>, $item: int
 12:46 scope $items: array<string, int>
@@ -5757,3 +5759,44 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 19:19 ['k' => true] => array{k: true}
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:19 'a' => 'a'
+7:13 yield 'a' => DateTime
+7:5 $sent = yield 'a' => DateTime
+7:5 scope 
+8:11 $sent => DateTime
+8:25 'c' => 'c'
+8:11 $sent->format('c') => string
+8:11 enforced $sent->format('c')
+8:5 yield $sent->format('c') => DateTime
+8:5 scope $sent: DateTime
+9:12 1.0 => 1.0
+9:5 scope $sent: DateTime
+15:19 'a' => 'a'
+15:13 yield 'a' => int|string
+15:12 [yield 'a'] => array{int|string}
+15:5 scope 
+21:19 1 => 1
+21:5 scope 
+22:5 scope $sent: 
+32:28 $generator => Generator<int, int, int, bool>
+32:17 yield from $generator => bool
+32:5 $returned = yield from $generator => bool
+32:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>
+33:27 $rows => array<int, int>
+33:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>, $returned: bool
+34:13 $returned => bool
+34:12 [$returned, $nothing] => array{bool, mixed}
+34:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>, $returned: bool, $nothing: 
+40:11 'k' => 'k'
+40:18 'a' => 'a'
+40:5 yield 'k' => 'a' => mixed
+40:5 scope 
+41:11 'a' => 'a'
+41:5 yield 'a' => mixed
+41:5 scope 
+42:5 yield => mixed
+42:5 scope 
+yields.php:41:5 invalid-yield Yields\omitted yields int, declared string
+yields.php:42:5 invalid-yield Yields\omitted yields null, declared string
+yields.php:42:5 invalid-yield Yields\omitted yields int, declared string

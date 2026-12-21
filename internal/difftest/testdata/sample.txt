@@ -214,6 +214,7 @@ recall    cast.int                                0 / 0       100.0%
 recall    cast.double                             0 / 0       100.0%
 recall    encapsedStringPart.nonString            0 / 0       100.0%
 recall    generator.valueType                     0 / 0       100.0%
+recall    generator.keyType                       0 / 0       100.0%
 recall    parameter.phpDocType                    0 / 0       100.0%
 recall    return.phpDocType                       0 / 0       100.0%
 recall    missingType.generics                    0 / 0       100.0%

@@ -106,6 +106,7 @@ const (
 	idCastString                  = "cast.string"
 	idEncapsedStringPart          = "encapsedStringPart.nonString"
 	idGeneratorValueType          = "generator.valueType"
+	idGeneratorKeyType            = "generator.keyType"
 	idParameterPhpDocType         = "parameter.phpDocType"
 	idReturnPhpDocType            = "return.phpDocType"
 	idMissingGenerics             = "missingType.generics"
@@ -299,6 +300,7 @@ var phpstanIdentifiers = []identifier{
 	{idCastDouble, []Code{MixedConversion}},
 	{idEncapsedStringPart, []Code{ArrayToStringConversion, MixedConversion}},
 	{idGeneratorValueType, []Code{InvalidYield}},
+	{idGeneratorKeyType, []Code{InvalidYield}},
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},
 	{idReturnPhpDocType, []Code{MismatchingDocblockReturnType}},
 	{idMissingGenerics, []Code{MissingTemplateParameter, MissingTypeArguments}},

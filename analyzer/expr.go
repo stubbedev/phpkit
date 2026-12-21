@@ -185,12 +185,15 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return ar.Never()
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
-		key := a.expr(y.Key(), s)
-		value := a.expr(y.Value(), s)
+		key := a.yieldedPart(y.Key(), a.expr(y.Key(), s), (*types.Arena).Int)
+		value := a.yieldedPart(y.Value(), a.expr(y.Value(), s), (*types.Arena).Null)
 		a.yielded(y, key, value)
-		a.generate(a.yieldedPart(y.Key(), key, (*types.Arena).Int), a.yieldedPart(y.Value(), value, (*types.Arena).Null))
+		a.generate(key, value)
+		return a.generatorPart(a.expand(a.fn.returns), generatorSend)
 	case ast.KindYieldFrom:
-		a.generate(a.keyValue(a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)))
+		from := a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)
+		a.generate(a.keyValue(from))
+		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
 		return a.callEffect(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s))
 	case ast.KindNew:
