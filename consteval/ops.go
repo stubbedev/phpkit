@@ -24,7 +24,7 @@ var logicOps = map[token.Kind]logicOp{
 	token.Xor: logicXor,
 }
 
-var binaryOps = map[token.Kind]func(left, right Value) Value{
+var binaryOps = [token.NumKinds]func(left, right Value) Value{
 	token.IsIdentical:      relation(identical, true),
 	token.IsNotIdentical:   relation(identical, false),
 	token.IsEqual:          relation(looseEqual, true),
@@ -49,7 +49,7 @@ var binaryOps = map[token.Kind]func(left, right Value) Value{
 	token.BitwiseXor:                        integerOp(func(l, r int64) Value { return IntValue(l ^ r) }),
 }
 
-var unaryOps = map[token.Kind]func(Value) Value{
+var unaryOps = [token.NumKinds]func(Value) Value{
 	token.Bang: func(v Value) Value {
 		b, known := v.BoolCast()
 		return boolOrUnknown(!b, known)
@@ -70,7 +70,7 @@ var unaryOps = map[token.Kind]func(Value) Value{
 	},
 }
 
-var casts = map[token.Kind]func(Value) Value{
+var casts = [token.NumKinds]func(Value) Value{
 	token.StringCast: scalarCast(func(v Value) Value {
 		s, _ := v.StringCast()
 		return StringValue(s)

@@ -1,6 +1,8 @@
 package consteval
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/names"
 )
@@ -15,8 +17,14 @@ type Program struct {
 }
 
 func Prepare(tree *ast.File, src string, table *names.Table) *Program {
-	p := &Program{}
-	c := compiler{src, table, &p.code}
+	scratch := scratchCode.Get().(*code)
+	p := compiler{src, table, scratch}.program(tree)
+	scratch.reset()
+	scratchCode.Put(scratch)
+	return p
+}
+
+func (c compiler) program(tree *ast.File) *Program {
 	mayReturn := false
 	for s := range tree.Program().TopLevel() {
 		switch s.Kind() {
@@ -24,36 +32,36 @@ func Prepare(tree *ast.File, src string, table *names.Table) *Program {
 			ret := ast.Narrow[ast.Return](s)
 			switch {
 			case mayReturn:
-				return p.returning(c.unknown())
+				return c.returning(c.unknown())
 			case ret.Value().IsNil():
-				return p.returning(c.constant(Value{}))
+				return c.returning(c.constant(Value{}))
 			}
-			return p.returning(c.compile(ret.Value()))
+			return c.returning(c.compile(ret.Value()))
 		case ast.KindExprStmt:
 			if x := ast.Narrow[ast.ExprStmt](s).Expr(); x.Kind() == ast.KindAssign {
-				p.steps = append(p.steps, c.compile(x))
+				c.push(c.compile(x))
 				continue
 			}
-			p.steps = append(p.steps, taintStep)
+			c.push(taintStep)
 		case ast.KindUse, ast.KindDeclare, ast.KindNop, ast.KindNamespace, ast.KindInlineHTML,
 			ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
 		default:
-			p.steps = append(p.steps, taintStep)
+			c.push(taintStep)
 			mayReturn = mayReturn || containsReturn(s.Node())
 		}
 	}
 	if mayReturn {
-		return p.returning(c.unknown())
+		return c.returning(c.unknown())
 	}
 	return &Program{}
 }
 
-func (p *Program) returning(result int32) *Program {
-	p.result, p.returns = result, true
-	if p.code.ops[result].kind == opConst {
-		p.steps = nil
+func (c compiler) returning(result int32) *Program {
+	p := &Program{result: result, returns: true}
+	if c.code.ops[result].kind != opConst {
+		p.steps = slices.Clone(c.code.stack)
 	}
-	p.code.layoutArrays()
+	p.code = c.code.clone()
 	return p
 }
 

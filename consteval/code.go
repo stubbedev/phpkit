@@ -1,9 +1,11 @@
 package consteval
 
 import (
+	"slices"
 	"sync"
 
 	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/token"
 )
 
 type opKind uint8
@@ -24,7 +26,8 @@ const (
 	opLogic
 	opCoalesce
 	opConcat
-	opConvert
+	opUnary
+	opCast
 	opTernary
 	opMatch
 	opCall
@@ -37,15 +40,19 @@ type op struct {
 	kind       opKind
 	logic      logicOp
 	whole      bool
+	apply      token.Kind
 	a, b, c, d int32
-	text       string
-	binary     func(left, right Value) Value
-	convert    func(Value) Value
 }
 
 type entry struct {
 	key, value, slot int32
 	unpack           bool
+}
+
+type pendingEntry struct {
+	entry
+	constKey Value
+	keyed    bool
 }
 
 type code struct {
@@ -54,43 +61,31 @@ type code struct {
 	entries   []entry
 	values    []Value
 	constants []names.Resolved
+	variables []string
 	keys      []byte
 	stack     []int32
-	pending   []entry
+	pending   []pendingEntry
 }
 
 func (c *code) reset() {
-	clear(c.ops)
 	clear(c.values)
 	clear(c.constants)
-	c.ops, c.kids, c.entries, c.values, c.constants, c.keys = c.ops[:0], c.kids[:0], c.entries[:0], c.values[:0], c.constants[:0], c.keys[:0]
+	clear(c.variables)
+	c.ops, c.kids, c.entries, c.keys = c.ops[:0], c.kids[:0], c.entries[:0], c.keys[:0]
+	c.stack = c.stack[:0]
+	c.values, c.constants, c.variables = c.values[:0], c.constants[:0], c.variables[:0]
+}
+
+func (c *code) clone() code {
+	return code{
+		ops:       slices.Clone(c.ops),
+		kids:      slices.Clone(c.kids),
+		entries:   slices.Clone(c.entries),
+		values:    slices.Clone(c.values),
+		constants: slices.Clone(c.constants),
+		variables: slices.Clone(c.variables),
+		keys:      slices.Clone(c.keys),
+	}
 }
 
 var scratchCode = sync.Pool{New: func() any { return new(code) }}
-
-func (c *code) layoutArrays() {
-	for i := range c.ops {
-		if o := &c.ops[i]; o.kind == opArray {
-			c.layout(o)
-		}
-	}
-}
-
-func (c *code) layout(o *op) {
-	entries := c.entries[o.a : o.a+o.b]
-	for _, e := range entries {
-		if e.unpack || e.key != noOp && c.ops[e.key].kind != opConst {
-			return
-		}
-	}
-	b := NewArrayBuilder(len(entries))
-	for i, e := range entries {
-		if e.key == noOp {
-			entries[i].slot = int32(b.nextSlot())
-			continue
-		}
-		entries[i].slot = int32(b.slot(c.values[c.ops[e.key].a]))
-	}
-	c.values = append(c.values, b.Value())
-	o.kind, o.c = opLayout, int32(len(c.values)-1)
-}

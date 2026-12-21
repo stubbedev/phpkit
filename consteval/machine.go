@@ -37,7 +37,7 @@ func (m *machine) eval(c *code, i int32) Value {
 	case opConst:
 		return c.values[o.a]
 	case opVariable:
-		return m.variable(o.text)
+		return m.variable(c.variables[o.a])
 	case opFile:
 		return m.opts.File
 	case opDir:
@@ -64,12 +64,12 @@ func (m *machine) eval(c *code, i int32) Value {
 		if o.a != noOp {
 			value = m.eval(c, o.a)
 		}
-		m.set(o.text, value)
+		m.set(c.variables[o.b], value)
 		return value
 	case opTaint:
 		m.taint()
 	case opBinary:
-		return o.binary(m.eval(c, o.a), m.eval(c, o.b))
+		return binaryOps[o.apply](m.eval(c, o.a), m.eval(c, o.b))
 	case opLogic:
 		return m.logic(c, o.logic, o.a, o.b)
 	case opCoalesce:
@@ -79,8 +79,10 @@ func (m *machine) eval(c *code, i int32) Value {
 		return m.eval(c, o.b)
 	case opConcat:
 		return concat(m.eval(c, o.a), m.eval(c, o.b))
-	case opConvert:
-		return o.convert(m.eval(c, o.a))
+	case opUnary:
+		return unaryOps[o.apply](m.eval(c, o.a))
+	case opCast:
+		return casts[o.apply](m.eval(c, o.a))
 	case opTernary:
 		return m.ternary(c, o.a, o.b, o.c)
 	case opMatch:

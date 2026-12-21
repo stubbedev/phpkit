@@ -17,18 +17,27 @@ type compiler struct {
 	code  *code
 }
 
-type mark struct{ ops, kids, entries, values, constants, keys int }
+type mark struct{ ops, kids, entries, values, constants, variables, keys int }
 
 func (c compiler) mark() mark {
-	return mark{len(c.code.ops), len(c.code.kids), len(c.code.entries), len(c.code.values), len(c.code.constants), len(c.code.keys)}
+	return mark{
+		len(c.code.ops), len(c.code.kids), len(c.code.entries), len(c.code.values),
+		len(c.code.constants), len(c.code.variables), len(c.code.keys),
+	}
 }
 
 func (c compiler) truncate(m mark) {
-	clear(c.code.ops[m.ops:])
 	clear(c.code.values[m.values:])
 	clear(c.code.constants[m.constants:])
+	clear(c.code.variables[m.variables:])
 	c.code.ops, c.code.kids, c.code.entries = c.code.ops[:m.ops], c.code.kids[:m.kids], c.code.entries[:m.entries]
 	c.code.values, c.code.constants, c.code.keys = c.code.values[:m.values], c.code.constants[:m.constants], c.code.keys[:m.keys]
+	c.code.variables = c.code.variables[:m.variables]
+}
+
+func (c compiler) variable(name string) int32 {
+	c.code.variables = append(c.code.variables, name)
+	return int32(len(c.code.variables) - 1)
 }
 
 func (c compiler) emit(o op) int32 {
@@ -91,7 +100,7 @@ func (c compiler) compile(x ast.Expr) int32 {
 	case ast.KindArray:
 		return c.array(ast.Narrow[ast.Array](x))
 	case ast.KindVariable:
-		return c.emit(op{kind: opVariable, text: ast.VariableName(c.src, ast.Narrow[ast.Variable](x))})
+		return c.emit(op{kind: opVariable, a: c.variable(ast.VariableName(c.src, ast.Narrow[ast.Variable](x)))})
 	case ast.KindArrayDimFetch:
 		return c.dim(ast.Narrow[ast.ArrayDimFetch](x))
 	case ast.KindAssign:
@@ -197,21 +206,59 @@ func (c compiler) array(a ast.Array) int32 {
 		if item.ByRef() {
 			return c.discardPending(base)
 		}
-		e := entry{key: noOp, value: c.compile(item.Value()), slot: noSlot, unpack: item.Unpack()}
+		e := pendingEntry{key: noOp, value: c.compile(item.Value()), slot: noSlot, unpack: item.Unpack()}
 		if !e.unpack && !item.Key().IsNil() {
-			e.key = c.compile(item.Key())
+			e.key, e.constKey, e.keyed = c.compileKey(item.Key())
 		}
 		c.code.pending = append(c.code.pending, e)
 	}
 	pending := c.code.pending[base:]
-	pure := true
+	defer func() {
+		clear(pending)
+		c.code.pending = c.code.pending[:base]
+	}()
+	pure, laid := true, true
 	for _, e := range pending {
 		pure = pure && c.isConst(e.key) && c.isConst(e.value)
+		laid = laid && !e.unpack && e.key == noOp
+	}
+	if laid && !pure {
+		return c.layout(pending)
 	}
 	from, n := int32(len(c.code.entries)), int32(len(pending))
-	c.code.entries = append(c.code.entries, pending...)
-	c.code.pending = c.code.pending[:base]
+	for _, e := range pending {
+		if e.keyed {
+			e.key = c.constant(e.constKey)
+		}
+		c.code.entries = append(c.code.entries, e.entry)
+	}
 	return c.foldIf(pure, start, c.emit(op{kind: opArray, a: from, b: n}))
+}
+
+func (c compiler) compileKey(x ast.Expr) (int32, Value, bool) {
+	start := c.mark()
+	key := c.compile(x)
+	if !c.isConst(key) {
+		return key, Value{}, false
+	}
+	v := c.code.values[c.code.ops[key].a]
+	c.truncate(start)
+	return noOp, v, true
+}
+
+func (c compiler) layout(pending []pendingEntry) int32 {
+	b := NewArrayBuilder(len(pending))
+	from := int32(len(c.code.entries))
+	for _, e := range pending {
+		if e.keyed {
+			e.slot = int32(b.slot(e.constKey))
+		} else {
+			e.slot = int32(b.nextSlot())
+		}
+		c.code.entries = append(c.code.entries, e.entry)
+	}
+	c.code.values = append(c.code.values, b.Value())
+	return c.emit(op{kind: opLayout, a: from, b: int32(len(pending)), c: int32(len(c.code.values) - 1)})
 }
 
 func (c compiler) discardPending(base int) int32 {
@@ -222,6 +269,7 @@ func (c compiler) discardPending(base int) int32 {
 			c.push(e.key)
 		}
 	}
+	clear(c.code.pending[base:])
 	c.code.pending = c.code.pending[:base]
 	from, n := c.pop(stackBase)
 	return c.emit(op{kind: opDiscard, a: from, b: n})
@@ -245,7 +293,7 @@ func (c compiler) assign(a ast.Assign) int32 {
 	if a.Op() == token.Equals && !a.ByRef() && a.Target().Kind() == ast.KindVariable {
 		value = c.compile(a.Value())
 	}
-	return c.emit(op{kind: opAssign, text: name, a: value})
+	return c.emit(op{kind: opAssign, a: value, b: c.variable(name)})
 }
 
 func assignedName(src string, target ast.Expr) (string, bool) {
@@ -267,12 +315,10 @@ func (c compiler) binary(b ast.Binary) int32 {
 		o.kind = opCoalesce
 	case b.Op() == token.Dot:
 		o.kind = opConcat
+	case binaryOps[b.Op()] != nil:
+		o = op{kind: opBinary, apply: b.Op()}
 	default:
-		apply, ok := binaryOps[b.Op()]
-		if !ok {
-			return c.unknown()
-		}
-		o = op{kind: opBinary, binary: apply}
+		return c.unknown()
 	}
 	start := c.mark()
 	o.a, o.b = c.compile(b.Left()), c.compile(b.Right())
@@ -285,11 +331,10 @@ func (c compiler) unary(u ast.Unary) int32 {
 	if u.Op() == token.At {
 		return operand
 	}
-	apply, ok := unaryOps[u.Op()]
-	if !ok {
+	if unaryOps[u.Op()] == nil {
 		return c.discard(operand)
 	}
-	return c.foldIf(c.isConst(operand), start, c.emit(op{kind: opConvert, a: operand, convert: apply}))
+	return c.foldIf(c.isConst(operand), start, c.emit(op{kind: opUnary, apply: u.Op(), a: operand}))
 }
 
 func (c compiler) discard(i int32) int32 {
@@ -303,13 +348,12 @@ func (c compiler) discard(i int32) int32 {
 }
 
 func (c compiler) cast(x ast.Cast) int32 {
-	convert, ok := casts[x.Token()]
-	if !ok {
+	if casts[x.Token()] == nil {
 		return c.unknown()
 	}
 	start := c.mark()
 	operand := c.compile(x.Operand())
-	return c.foldIf(c.isConst(operand), start, c.emit(op{kind: opConvert, a: operand, convert: convert}))
+	return c.foldIf(c.isConst(operand), start, c.emit(op{kind: opCast, apply: x.Token(), a: operand}))
 }
 
 func (c compiler) ternary(t ast.Ternary) int32 {

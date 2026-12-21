@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/constevaltest"
@@ -85,7 +86,13 @@ type benchProgram struct {
 	program *consteval.Program
 }
 
-func BenchmarkFrameworkConfig(b *testing.B) {
+type benchSource struct {
+	path, text string
+	tree       *ast.File
+	names      *names.Table
+}
+
+func frameworkConfigSources(b *testing.B) []benchSource {
 	phpref.SkipWithoutCorpus(b)
 	pattern := filepath.Join(phpref.VendorDir(), frameworkConfigGlob)
 	paths, err := filepath.Glob(pattern)
@@ -95,7 +102,7 @@ func BenchmarkFrameworkConfig(b *testing.B) {
 	if len(paths) == 0 {
 		b.Fatalf(errNoConfig, pattern)
 	}
-	programs := make([]benchProgram, len(paths))
+	sources := make([]benchSource, len(paths))
 	for i, path := range paths {
 		src, err := os.ReadFile(path)
 		if err != nil {
@@ -104,7 +111,26 @@ func BenchmarkFrameworkConfig(b *testing.B) {
 		text := string(src)
 		tree, err := parser.Parse(text, token.Latest)
 		tree = treetest.Keep(b, tree, err)
-		programs[i] = benchProgram{path, consteval.Prepare(tree, text, names.Resolve(tree, text))}
+		sources[i] = benchSource{path, text, tree, names.Resolve(tree, text)}
+	}
+	return sources
+}
+
+func BenchmarkPrepare(b *testing.B) {
+	sources := frameworkConfigSources(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		for _, s := range sources {
+			consteval.Prepare(s.tree, s.text, s.names)
+		}
+	}
+}
+
+func BenchmarkFrameworkConfig(b *testing.B) {
+	sources := frameworkConfigSources(b)
+	programs := make([]benchProgram, len(sources))
+	for i, s := range sources {
+		programs[i] = benchProgram{s.path, consteval.Prepare(s.tree, s.text, s.names)}
 	}
 	opts := evalEnvironment(b).Options(evalFile)
 	b.ReportAllocs()
