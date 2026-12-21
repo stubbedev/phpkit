@@ -122,6 +122,8 @@
 1 redundant-condition "comparisons.php" "$width <= 3 is always true"
 1 impossible-condition "comparisons.php" "$count < 0 is always false"
 1 impossible-condition "comparisons.php" "$width > 5 is always false"
+1 invalid-offset-write "compoundoffsetkeys.php" "offset 0 cannot be written to ArrayAccess<string, int>|list<int>"
+1 invalid-offset-write "compoundoffsetkeys.php" "offset 0 cannot be written to array<int>|ArrayAccess<string, int>"
 2 non-existent-class "corpus.php" "class Missing\\ParseException does not exist"
 1 non-existent-property "corpus.php" "property object::$name does not exist"
 1 possibly-invalid-argument "corpus.php" "argument $outOf of App\\Corpus\\Lottery::__construct expects int<1, max>|null, int|null given"

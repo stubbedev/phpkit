@@ -68,6 +68,37 @@ func (a *Analyzer) checkCoalescedOffsetValue(target ast.Expr, value types.Type, 
 	a.checkWrittenValue(d, container, value)
 }
 
+func (a *Analyzer) compoundOffsetMaybeHeld(target ast.Expr, s *scope) bool {
+	d, ok := ast.As[ast.ArrayDimFetch](target)
+	if !ok || d.Dim().IsNil() || !rewritable(d) || !a.reports(codes(InvalidOffsetWrite)) {
+		return false
+	}
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	key := a.arena.CastKey(a.expr(d.Dim(), s))
+	a.quiet--
+	if isUnknown(container) || isUnknown(key) {
+		return false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(container, a.typeBuf)
+	return slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return a.arrayMayHold(atom, key) })
+}
+
+func (a *Analyzer) arrayMayHold(atom, key types.Type) bool {
+	switch atom.Kind() {
+	case types.KindShape:
+		return !a.allOf(key, literalKey) || shapePresence(atom, key) != absent
+	case types.KindList:
+		return a.listPresence(atom, key) != absent
+	case types.KindArray:
+		k, _ := a.keyValue(atom)
+		return a.anyOf(key, func(atom types.Type) bool { return a.check.Contains(k, atom) })
+	}
+	return false
+}
+
 func (a *Analyzer) checkWrittenOffset(d ast.ArrayDimFetch, container, key types.Type, s *scope) bool {
 	if a.writtenOffsetInaccessible(d, container, s) {
 		a.report(typed(InvalidArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))

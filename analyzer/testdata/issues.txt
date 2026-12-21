@@ -136,6 +136,8 @@ comparisons.php:11:9 impossible-condition $count < 0 is always false
 comparisons.php:14:9 redundant-condition $width <= 3 is always true
 comparisons.php:17:17 redundant-condition $count >= 0 is always true
 comparisons.php:18:12 impossible-condition $width > 5 is always false
+compoundoffsetkeys.php:10:5 invalid-offset-write offset 0 cannot be written to array<int>|ArrayAccess<string, int>
+compoundoffsetkeys.php:34:5 invalid-offset-write offset 0 cannot be written to ArrayAccess<string, int>|list<int>
 corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
 corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block never throws it
 corpus.php:10:16 non-existent-class class Missing\ParseException does not exist

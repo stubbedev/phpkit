@@ -316,8 +316,12 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.silent = values
 		return value
 	}
+	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
+	if a.compoundOffsetMaybeHeld(as.Target(), s) {
+		silenced = codes(InvalidArrayAccess)
+	}
 	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
-	outer := a.silence(codes(InvalidOffsetWrite, InvalidArrayAccess))
+	outer := a.silence(silenced)
 	a.assignRead(as.Target(), value, s)
 	a.silent = outer
 	return value
