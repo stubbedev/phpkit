@@ -10,3 +10,6 @@ App\Enums\Status App\Enums\Status
 App\Casts\Money float
 App\Casts\Price App\Enums\Status|null
 unknown mixed
+Illuminate\Database\Eloquent\Casts\AsEnumCollection:App\Enums\Status "Illuminate\\Support\\Collection<array-key, App\\Enums\\Status>|null"
+Illuminate\Database\Eloquent\Casts\AsEnumCollection "Illuminate\\Support\\Collection<array-key, UnitEnum>|null"
+App\Casts\Classed mixed

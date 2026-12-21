@@ -15,38 +15,39 @@ import (
 )
 
 const (
-	newEloquentBuilder = "newEloquentBuilder"
-	scopePrefix        = "scope"
-	wherePrefix        = "where"
-	accessorPrefix     = "get"
-	accessorSuffix     = "Attribute"
-	castSeparator      = ":"
-	relationResultArg  = 2
-	wordSeparator      = "_"
-	relationCount      = "_count"
-	dynamicWhereParam  = "parameters"
-	encryptedCast      = "encrypted"
-	queryMethod        = "query"
-	newQueryMethod     = "newQuery"
-	newModelQuery      = "newModelQuery"
-	newQueryNoScopes   = "newQueryWithoutScopes"
-	newQueryNoRelation = "newQueryWithoutRelationships"
-	getMethod          = "get"
-	findMethod         = "find"
-	findManyMethod     = "findMany"
-	findOrFailMethod   = "findOrFail"
-	findOrNewMethod    = "findOrNew"
-	findOrMethod       = "findOr"
-	hydrateMethod      = "hydrate"
-	fromQueryMethod    = "fromQuery"
-	chunkMethod        = "chunk"
-	chunkByIDMethod    = "chunkById"
-	chunkByIDDesc      = "chunkByIdDesc"
-	chunkCallbackParam = 1
-	chunkPageParam     = "page"
-	chunkRowsParam     = "rows"
-	newCollection      = "newCollection"
-	modelTemplate      = "TModel"
+	newEloquentBuilder    = "newEloquentBuilder"
+	scopePrefix           = "scope"
+	wherePrefix           = "where"
+	accessorPrefix        = "get"
+	accessorSuffix        = "Attribute"
+	castSeparator         = ":"
+	castArgumentSeparator = ","
+	relationResultArg     = 2
+	wordSeparator         = "_"
+	relationCount         = "_count"
+	dynamicWhereParam     = "parameters"
+	encryptedCast         = "encrypted"
+	queryMethod           = "query"
+	newQueryMethod        = "newQuery"
+	newModelQuery         = "newModelQuery"
+	newQueryNoScopes      = "newQueryWithoutScopes"
+	newQueryNoRelation    = "newQueryWithoutRelationships"
+	getMethod             = "get"
+	findMethod            = "find"
+	findManyMethod        = "findMany"
+	findOrFailMethod      = "findOrFail"
+	findOrNewMethod       = "findOrNew"
+	findOrMethod          = "findOr"
+	hydrateMethod         = "hydrate"
+	fromQueryMethod       = "fromQuery"
+	chunkMethod           = "chunk"
+	chunkByIDMethod       = "chunkById"
+	chunkByIDDesc         = "chunkByIdDesc"
+	chunkCallbackParam    = 1
+	chunkPageParam        = "page"
+	chunkRowsParam        = "rows"
+	newCollection         = "newCollection"
+	modelTemplate         = "TModel"
 )
 
 const (
@@ -485,11 +486,11 @@ func CastType(dst *types.Arena, cb *codex.Codebase, cast string, column discover
 }
 
 func (t typing) castType(cast string, column discovery.Column) types.Type {
-	cast = castName(cast)
-	if of, ok := castTypes[cast]; ok {
+	name, arguments := castName(cast), castArguments(cast)
+	if of, ok := castTypes[name]; ok {
 		return of(t, column)
 	}
-	k, ok := t.cb.Class(cast)
+	k, ok := t.cb.Class(name)
 	if !ok {
 		return t.originalType(column)
 	}
@@ -497,8 +498,8 @@ func (t typing) castType(cast string, column discovery.Column) types.Type {
 		return t.arena.Named(k.Name(), types.Exact)
 	}
 	self := t.arena.Named(k.Name(), types.Exact)
-	if k.Extends(classCastable) {
-		k, self = t.castUsing(k, self)
+	if using, ok := t.castUsing(k, arguments); ok {
+		k, self = t.castUsingObject(k, self, using)
 	}
 	switch {
 	case k.Extends(classCastsAttributes):
@@ -520,20 +521,103 @@ func (t typing) castType(cast string, column discovery.Column) types.Type {
 	return t.arena.Mixed(types.MixedAny)
 }
 
-func (t typing) castUsing(castable codex.Class, self types.Type) (codex.Class, types.Type) {
-	look, ok := castable.Method(castUsingMethod)
-	if !ok {
-		return castable, self
-	}
-	for using := range look.Type(t.arena).Atoms() {
-		if using.Kind() != types.KindNamed {
+func (t typing) castUsingObject(castable codex.Class, self, using types.Type) (codex.Class, types.Type) {
+	for atom := range using.Atoms() {
+		if atom.Kind() != types.KindNamed {
 			continue
 		}
-		if k, ok := t.cb.Class(using.Class()); ok {
-			return k, using
+		if k, ok := t.cb.Class(atom.Class()); ok {
+			return k, atom
 		}
 	}
 	return castable, self
+}
+
+func Caster(dst *types.Arena, cb *codex.Codebase, cast string) (types.Type, bool) {
+	t := typing{cb: cb, arena: dst}
+	k, ok := cb.Class(castName(cast))
+	if !ok {
+		return types.Type{}, false
+	}
+	using, ok := t.castUsing(k, castArguments(cast))
+	if !ok {
+		return dst.Named(k.Name(), types.Exact), true
+	}
+	var casters []types.Type
+	for atom := range using.Atoms() {
+		switch atom.Kind() {
+		case types.KindNamed:
+			casters = append(casters, atom)
+		case types.KindClassStringLit:
+			casters = append(casters, dst.Named(atom.Class(), types.Exact))
+		case types.KindClassString:
+			if of := atom.Of(); !of.IsNil() && of.Kind() == types.KindNamed {
+				casters = append(casters, of)
+			}
+		}
+	}
+	if len(casters) == 0 {
+		return types.Type{}, false
+	}
+	return dst.Union(casters...), true
+}
+
+func (t typing) castUsing(castable codex.Class, arguments []string) (types.Type, bool) {
+	if !castable.Extends(classCastable) {
+		return types.Type{}, false
+	}
+	look, ok := castable.Method(castUsingMethod)
+	if !ok {
+		return types.Type{}, false
+	}
+	given := t.castUsingTemplates(look, arguments)
+	return t.arena.Map(look.Type(t.arena), func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindTemplate {
+			return types.Type{}, false
+		}
+		if bound, ok := given[atom.Name()]; ok {
+			return bound, true
+		}
+		if bound := atom.Bound(); !bound.IsNil() {
+			return bound, true
+		}
+		return t.arena.Mixed(types.MixedAny), true
+	}), true
+}
+
+func (t typing) castUsingTemplates(look codex.Lookup, arguments []string) map[string]types.Type {
+	given := map[string]types.Type{}
+	for param := range look.Params() {
+		for atom := range param.Type().Atoms() {
+			if atom.Kind() != types.KindShape {
+				continue
+			}
+			for item := range atom.Elems() {
+				at := item.Key().IntValue()
+				if item.Key().Kind() != types.KindIntLit || at < 0 || at >= int64(len(arguments)) {
+					continue
+				}
+				t.bindCastArgument(given, item.Value(), arguments[at])
+			}
+		}
+		break
+	}
+	return given
+}
+
+func (t typing) bindCastArgument(given map[string]types.Type, param types.Type, argument string) {
+	switch param.Kind() {
+	case types.KindTemplate:
+		given[param.Name()] = t.arena.StringLit(argument)
+	case types.KindClassString:
+		of := param.Of()
+		if of.IsNil() || of.Kind() != types.KindTemplate {
+			return
+		}
+		if k, ok := t.cb.Class(argument); ok {
+			given[of.Name()] = t.arena.Named(k.Name(), types.Exact)
+		}
+	}
 }
 
 func castName(cast string) string {
@@ -543,6 +627,14 @@ func castName(cast string) string {
 		}
 	}
 	return cast
+}
+
+func castArguments(cast string) []string {
+	_, arguments, ok := strings.Cut(cast, castSeparator)
+	if !ok {
+		return nil
+	}
+	return strings.Split(arguments, castArgumentSeparator)
 }
 
 func (r *resolver) relation(look codex.Lookup) types.Type {

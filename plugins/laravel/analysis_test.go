@@ -30,9 +30,11 @@ const (
 
 	concreteCases = "concretes.txt"
 	castCases     = "cast_types.txt"
+	casterCases   = "casters.txt"
 	textUnknown   = "none"
 	errConcrete   = "the container builds %s as %q, want %q"
 	errCastType   = "%s casts to %s, want %s"
+	errCaster     = "%s has caster %s, want %s"
 	errNamedRoot  = "facade %s has root %q by name, want %q"
 
 	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
@@ -126,6 +128,19 @@ func TestCastTypeWithoutAColumn(t *testing.T) {
 	for _, c := range casefile.Fixed(t, castCases, 2) {
 		if got := laravel.CastType(types.NewArena(), cb, c[0], schema.Column{}).String(); got != c[1] {
 			t.Errorf(errCastType, c[0], got, c[1])
+		}
+	}
+}
+
+func TestCaster(t *testing.T) {
+	cb, _, _ := discover(t, fixture)
+	for _, c := range casefile.Fixed(t, casterCases, 2) {
+		got := textUnknown
+		if caster, ok := laravel.Caster(types.NewArena(), cb, c[0]); ok {
+			got = caster.String()
+		}
+		if got != c[1] {
+			t.Errorf(errCaster, c[0], got, c[1])
 		}
 	}
 }

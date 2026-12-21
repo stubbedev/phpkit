@@ -1,0 +1,7 @@
+# Casts and the caster object type Caster gives for each, or "none".
+App\Casts\Money App\Casts\Money
+App\Casts\Classed App\Casts\Money
+App\Casts\Price "Illuminate\\Contracts\\Database\\Eloquent\\CastsAttributes<App\\Enums\\Status, int>"
+Illuminate\Database\Eloquent\Casts\AsEnumCollection:App\Enums\Status "Illuminate\\Contracts\\Database\\Eloquent\\CastsAttributes<Illuminate\\Support\\Collection<array-key, App\\Enums\\Status>, iterable<App\\Enums\\Status>>"
+App\Casts\Named none
+unknown none
