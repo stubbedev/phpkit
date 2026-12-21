@@ -219,7 +219,7 @@ recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
-recall greaterOrEqual.alwaysFalse 0.000
+recall greaterOrEqual.alwaysFalse 0.500
 recall foreach.nonIterable 0.933
 recall callable.nonCallable 0.900
 recall throw.notThrowable 0.333
@@ -264,4 +264,4 @@ recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
-recall all 0.940
+recall all 0.941

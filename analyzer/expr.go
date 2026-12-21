@@ -823,17 +823,22 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.implicitToString(l)
 		a.implicitToString(r)
 		return ar.Concat(l, r)
+	case token.Slash, token.Percent:
+		a.divisionThrows(r, at)
+	}
+	if foldedOperators[op] {
+		if folded, ok := a.foldInts(op, l, r); ok {
+			return folded
+		}
+	}
+	switch op {
 	case token.Plus, token.Minus, token.Asterisk, token.Pow:
 		return a.arithmetic(op, l, r)
 	case token.Slash:
-		a.divisionThrows(r, at)
 		return a.quotient(l, r)
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
-	case token.Percent:
-		a.divisionThrows(r, at)
-		return ar.Int()
-	case token.ShiftLeft, token.ShiftRight:
+	case token.Percent, token.ShiftLeft, token.ShiftRight:
 		return ar.Int()
 	case token.Spaceship:
 		return ar.IntRange(types.Range{Min: -1, Max: 1, HasMin: true, HasMax: true})
@@ -851,6 +856,8 @@ func binaryOp(op token.Kind) token.Kind {
 	}
 	return op
 }
+
+var foldedOperators = [token.NumKinds]bool{token.Slash: true, token.Percent: true, token.Pow: true, token.ShiftLeft: true, token.ShiftRight: true}
 
 var bitwiseOps = [token.NumKinds]func(x, y int64) int64{
 	token.Ampersand:  func(x, y int64) int64 { return x & y },
@@ -993,8 +1000,8 @@ func (a *Analyzer) integerArithmetic(op token.Kind, l, r types.Type) types.Type 
 	if l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit {
 		return a.arena.IntRange(intervalArithmetic(op, bounds(l), bounds(r)))
 	}
-	if a.allOf(l, isIntLit) && a.allOf(r, isIntLit) {
-		return a.foldInts(op, l, r)
+	if folded, ok := a.foldInts(op, l, r); ok {
+		return folded
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -1024,20 +1031,101 @@ func intervalArithmetic(op token.Kind, x, y types.Range) types.Range {
 	return out
 }
 
-func (a *Analyzer) foldInts(op token.Kind, l, r types.Type) types.Type {
+func (a *Analyzer) foldInts(op token.Kind, l, r types.Type) (types.Type, bool) {
+	l, r = a.asNumber(l), a.asNumber(r)
+	if !a.allOf(l, isIntLit) || !a.allOf(r, isIntLit) || l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit {
+		return types.Type{}, false
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	divisible := op == token.Slash
 	for i := range l.NumAtoms() {
 		for j := range r.NumAtoms() {
 			x, y := l.Atom(i).IntValue(), r.Atom(j).IntValue()
-			if v, ok := checkedIntOp(op, x, y); ok {
-				a.typeBuf = append(a.typeBuf, a.arena.IntLit(v))
+			v, ok := intOperation(op, x, y)
+			if !ok {
+				return types.Type{}, false
+			}
+			divisible = divisible && x%y == 0
+			if v.overflowed {
+				a.typeBuf = append(a.typeBuf, a.arena.FloatLit(v.float))
 			} else {
-				a.typeBuf = append(a.typeBuf, a.arena.FloatLit(calculateFloat(op, float64(x), float64(y))))
+				a.typeBuf = append(a.typeBuf, a.arena.IntLit(v.int))
 			}
 		}
 	}
-	return a.arena.Union(a.typeBuf[mark:]...)
+	folded := a.arena.Union(a.typeBuf[mark:]...)
+	if ints := a.filter(folded, isIntLit); divisible && ints.Kind() != types.KindNever {
+		return ints, true
+	}
+	return folded, true
+}
+
+type intResult struct {
+	int        int64
+	float      float64
+	overflowed bool
+}
+
+func intOperation(op token.Kind, x, y int64) (intResult, bool) {
+	switch op {
+	case token.Slash:
+		if y == 0 {
+			return intResult{}, false
+		}
+		if x%y == 0 && (y != -1 || x != math.MinInt64) {
+			return intResult{int: x / y}, true
+		}
+		return intResult{float: float64(x) / float64(y), overflowed: true}, true
+	case token.Percent:
+		if y == 0 {
+			return intResult{}, false
+		}
+		return intResult{int: x % y}, true
+	case token.ShiftLeft, token.ShiftRight:
+		if y < 0 {
+			return intResult{}, false
+		}
+		if op == token.ShiftLeft {
+			return intResult{int: x << y}, true
+		}
+		return intResult{int: x >> y}, true
+	case token.Pow:
+		if v, ok := powChecked(x, y); ok {
+			return intResult{int: v}, true
+		}
+		return intResult{float: math.Pow(float64(x), float64(y)), overflowed: true}, true
+	}
+	if v, ok := checkedIntOp(op, x, y); ok {
+		return intResult{int: v}, true
+	}
+	return intResult{float: calculateFloat(op, float64(x), float64(y)), overflowed: true}, true
+}
+
+func powChecked(base, exponent int64) (int64, bool) {
+	if exponent < 0 {
+		return 0, false
+	}
+	result := int64(1)
+	for exponent > 0 {
+		if exponent&1 == 1 {
+			product, ok := mulChecked(result, base)
+			if !ok {
+				return 0, false
+			}
+			result = product
+		}
+		exponent >>= 1
+		if exponent == 0 {
+			break
+		}
+		square, ok := mulChecked(base, base)
+		if !ok {
+			return 0, false
+		}
+		base = square
+	}
+	return result, true
 }
 
 func checkedIntOp(op token.Kind, x, y int64) (int64, bool) {
