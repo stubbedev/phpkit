@@ -250,6 +250,8 @@ const (
 	TextHookGet               = "get"
 	TextHookSet               = "set"
 	TextHookValue             = "value"
+	TextEnumName              = "name"
+	TextEnumValue             = "value"
 	TextToString              = "__toString"
 	TextCloneMethod           = "__clone"
 	TextDestructor            = "__destruct"

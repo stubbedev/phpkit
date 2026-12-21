@@ -755,8 +755,6 @@ var superglobals = map[string]bool{
 }
 
 const (
-	enumName  = "name"
-	enumValue = "value"
-	argv      = "argv"
-	argc      = "argc"
+	argv = "argv"
+	argc = "argc"
 )

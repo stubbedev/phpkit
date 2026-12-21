@@ -120,6 +120,7 @@
 1 unused-pure-result "dynamicthrows.php" "calling App\\DynamicThrows\\Quiet on its own has no effect: it is pure and its result is not used"
 1 dead-catch "dynamicthrows.php" "LogicException is caught, but the try block never throws it"
 1 dead-catch "dynamicthrows.php" "RuntimeException is caught, but the try block never throws it"
+2 undefined-array-index "enumvalueoffsets.php" "offset 'x' does not exist on array{y: int}"
 4 possibly-invalid-argument "escapingclosures.php" "argument $string of strlen expects string, string|null given"
 6 dead-catch "exceptions.php" "App\\Exceptions\\Denied is caught, but the try block never throws it"
 2 dead-catch "exceptions.php" "Exception is caught, but the try block never throws it"

@@ -40,6 +40,8 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 		return s.constFetch(ast.Narrow[ast.ConstFetch](e))
 	case ast.KindClassConstFetch:
 		return s.classConstFetch(ast.Narrow[ast.ClassConstFetch](e))
+	case ast.KindPropertyFetch:
+		return s.propertyFetch(ast.Narrow[ast.PropertyFetch](e))
 	case ast.KindArray:
 		return s.array(ast.Narrow[ast.Array](e))
 	case ast.KindUnary:
@@ -174,6 +176,18 @@ func (s *scanner) classConstFetch(fetch ast.ClassConstFetch) types.Type {
 		return s.arena.ClassStringLit(class)
 	}
 	return s.arena.ClassConst(class, constant)
+}
+
+func (s *scanner) propertyFetch(fetch ast.PropertyFetch) types.Type {
+	name := fetch.Name()
+	if name.Kind() != ast.KindIdentifierExpr || name.Span().Text(s.src) != token.TextEnumValue {
+		return types.Type{}
+	}
+	object := s.valueType(fetch.Object())
+	if object.IsNil() {
+		return types.Type{}
+	}
+	return s.arena.Operator(types.ValueOf, object)
 }
 
 func (s *scanner) unary(u ast.Unary) types.Type {

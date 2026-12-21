@@ -254,6 +254,11 @@ func (c *Codebase) project(dst *types.Arena, op types.Operator, atom types.Type)
 			return types.Type{}, false
 		}
 		return c.caseValues(dst, atom.Class())
+	case types.KindEnumCase:
+		if op != types.ValueOf {
+			return types.Type{}, false
+		}
+		return c.caseValue(atom.Class(), atom.Name())
 	}
 	return types.Type{}, false
 }
@@ -263,6 +268,18 @@ func pick(op types.Operator, key, value types.Type) types.Type {
 		return key
 	}
 	return value
+}
+
+func (c *Codebase) caseValue(enum, name string) (types.Type, bool) {
+	k, ok := c.Class(enum)
+	if !ok {
+		return types.Type{}, false
+	}
+	l, ok := k.Case(name)
+	if !ok || l.Member().Value().IsNil() {
+		return types.Type{}, false
+	}
+	return l.Member().Value(), true
 }
 
 func (c *Codebase) caseValues(dst *types.Arena, enum string) (types.Type, bool) {
