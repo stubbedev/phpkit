@@ -30,6 +30,9 @@ type closureSites struct {
 }
 
 func (a *Analyzer) closureSites(body ast.Block) []closureSite {
+	if a.features&FeatureClosureSignaturesFromUsages == 0 {
+		return nil
+	}
 	c := closureSites{a: a}
 	ast.Walk(body.Node(), c.visit)
 	sites := c.sites[:0]

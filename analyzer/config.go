@@ -22,11 +22,14 @@ const (
 	StrictMaybes
 )
 
-type Feature uint8
+type Feature uint32
 
-const FeatureStaticVariablesFromUsages Feature = 1 << iota
+const (
+	FeatureStaticVariablesFromUsages Feature = 1 << iota
+	FeatureClosureSignaturesFromUsages
+)
 
-const BleedingEdge = FeatureStaticVariablesFromUsages
+const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages
 
 type Plugin func() Extensions
 

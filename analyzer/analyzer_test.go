@@ -189,7 +189,9 @@ func TestBaseline(t *testing.T) {
 
 func TestInspect(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, inspectProject))
-	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Features = analyzer.BleedingEdge
+	a := analyzer.New(cb, cfg)
 	reused := types.NewArena()
 	for _, arena := range [...]func() *types.Arena{types.NewArena, func() *types.Arena { reused.Reset(); return reused }} {
 		golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(inspectLines(t, a, files, arena), token.TextNewline))
