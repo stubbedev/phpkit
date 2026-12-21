@@ -24,6 +24,9 @@
 `` `1 === 1.0` `false`
 `` `implode(',', explode(' ', 'a b'))` `"a,b"`
 `` `parse_url('redis://cache:6380/2', PHP_URL_PORT)` `6380`
+`` `parse_url('http://h:65535/', PHP_URL_PORT)` `65535`
+`` `parse_url('http://h:65536/')` `false`
+`` `parse_url('http://h:99999999999999999999/', PHP_URL_PORT)` `false`
 `` `(int) '12abc'` `12`
 `` `(int) 1e20` `7766279631452241920`
 `` `(int) -1e20` `-7766279631452241920`
