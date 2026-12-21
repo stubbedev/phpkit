@@ -272,9 +272,9 @@ func (c *Checker) overlaps(x, y Type) bool {
 	case yk == KindNamed:
 		return !c.final(y) && overlapKinds.has(xk)
 	case xk == KindCallable:
-		return overlapKinds.has(yk) || arrayKinds.has(yk)
+		return overlapKinds.has(yk) || arrayKinds.has(yk) && x.Form() != Closure
 	case yk == KindCallable:
-		return overlapKinds.has(xk) || arrayKinds.has(xk)
+		return overlapKinds.has(xk) || arrayKinds.has(xk) && y.Form() != Closure
 	}
 	return overlapKinds.has(xk) && overlapKinds.has(yk)
 }
