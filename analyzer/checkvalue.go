@@ -920,7 +920,7 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 		return
 	}
 	valid, invalid := 0, 0
-	for atom := range a.expand(key).Atoms() {
+	for atom := range a.toCheck(a.expand(key), validArrayKey).Atoms() {
 		switch {
 		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional:
 			return

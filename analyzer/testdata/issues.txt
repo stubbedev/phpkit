@@ -37,6 +37,8 @@ arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expec
 arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
+benevolentoffsets.php:4:1 missing-parameter-type App\BenevolentOffsets\difference has parameter $index with no type
+benevolentoffsets.php:11:15 invalid-array-offset array key $f has the invalid type float
 callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int): null given

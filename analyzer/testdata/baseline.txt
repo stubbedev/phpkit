@@ -37,6 +37,8 @@
 1 invalid-array-access "arrays.php" "offset int read on list<string>|false"
 1 possibly-invalid-iterator "arrays.php" "foreach over list<string>|false, which might not be iterable"
 1 dead-catch "arrowthrows.php" "App\\ArrowThrows\\Denied is caught, but the try block never throws it"
+1 missing-parameter-type "benevolentoffsets.php" "App\\BenevolentOffsets\\difference has parameter $index with no type"
+1 invalid-array-offset "benevolentoffsets.php" "array key $f has the invalid type float"
 1 invalid-return-statement "callablepurity.php" "App\\CallablePurity\\wrapImpure returns Closure(): int, declared pure-callable(): int"
 1 invalid-argument "callables.php" "argument #2 of callable(int, string): void expects string, 2 given"
 1 invalid-argument "callables.php" "argument $callback of App\\Callables\\closure expects Closure(int): int, 'abs' given"
