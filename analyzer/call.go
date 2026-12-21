@@ -2715,7 +2715,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	a.noteFetched()
 	look, ok := k.Property(name)
 	if ok {
-		a.propertyAccess(k, look, propertyAccess, at)
+		a.propertyRead(k, look, at)
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
 		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
@@ -2806,9 +2806,11 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		}
 		return a.property(k, receiver, x.name, x.at)
 	}
-	a.propertyAccess(k, look, propertyWrite, x.at)
+	writable := a.propertyWritable(k, look, x.at)
 	a.writeHook(look.Member())
-	a.readonlyWrite(k, look, x.object, x.at)
+	if writable {
+		a.readonlyWrite(k, look, x.object, x.at)
+	}
 	declared := a.propertyType(k, look, receiver)
 	a.assignable(k, declared, x)
 	return declared, true

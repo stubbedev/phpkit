@@ -76,6 +76,8 @@ const (
 	idStaticMethodProtected             = "staticMethod.protected"
 	idPropertyPrivate                   = "property.private"
 	idPropertyProtected                 = "property.protected"
+	idAssignPropertyPrivateSet          = "assign.propertyPrivateSet"
+	idAssignPropertyProtectedSet        = "assign.propertyProtectedSet"
 	idStaticPropertyPrivate             = "staticProperty.private"
 	idStaticPropertyProtected           = "staticProperty.protected"
 	idClassConstantPrivate              = "classConstant.private"
@@ -300,6 +302,8 @@ var phpstanIdentifiers = []identifier{
 	{idStaticMethodProtected, []Code{InaccessibleMethod}},
 	{idPropertyPrivate, []Code{InaccessibleProperty}},
 	{idPropertyProtected, []Code{InaccessibleProperty}},
+	{idAssignPropertyPrivateSet, []Code{InaccessibleProperty}},
+	{idAssignPropertyProtectedSet, []Code{InaccessibleProperty}},
 	{idStaticPropertyPrivate, []Code{InaccessibleProperty}},
 	{idStaticPropertyProtected, []Code{InaccessibleProperty}},
 	{idClassConstantPrivate, []Code{InaccessibleClassConstant}},

@@ -202,6 +202,8 @@ recall    staticMethod.private                    0 / 0       100.0%
 recall    staticMethod.protected                  0 / 0       100.0%
 recall    property.private                        0 / 0       100.0%
 recall    property.protected                      0 / 0       100.0%
+recall    assign.propertyPrivateSet               0 / 0       100.0%
+recall    assign.propertyProtectedSet             0 / 0       100.0%
 recall    staticProperty.private                  0 / 0       100.0%
 recall    staticProperty.protected                0 / 0       100.0%
 recall    classConstant.private                   0 / 0       100.0%

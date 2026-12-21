@@ -89,18 +89,26 @@ func (a *Analyzer) methodAccess(k codex.Class, look codex.Lookup, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) propertyAccess(k codex.Class, look codex.Lookup, kind accessKind, at ast.Span) {
-	v, magic := look.Visibility(), token.TextGet
-	if kind == propertyWrite {
-		magic = token.TextSet
-		if m := look.Member(); m.Flags()&(symbols.Readonly|symbols.ExplicitSet) != symbols.Readonly {
-			v = m.SetVisibility()
-		}
-	}
+func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
-	if a.enabled.has(InaccessibleProperty) && a.hidden(q, v, magic) {
+	if a.enabled.has(InaccessibleProperty) && a.hidden(q, look.Visibility(), token.TextGet) {
 		a.report(member(InaccessibleProperty, at, k.Name(), look.Name()))
 	}
+}
+
+func (a *Analyzer) propertyWritable(k codex.Class, look codex.Lookup, at ast.Span) bool {
+	v := look.Visibility()
+	if a.cb.Version() >= token.PHP84 {
+		v = look.Member().SetVisibility()
+	}
+	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
+	if a.visible(q, v) {
+		return true
+	}
+	if _, magic := k.Method(token.TextSet); !magic && a.enabled.has(InaccessibleProperty) {
+		a.report(member(InaccessibleProperty, at, k.Name(), look.Name()))
+	}
+	return false
 }
 
 func (a *Analyzer) constantAccess(k codex.Class, look codex.Lookup, at ast.Span) {
@@ -134,7 +142,7 @@ func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Ex
 	case vantageUnknown:
 		return
 	case vantageClass:
-		if !a.fn.class.Extends(look.Declaring().Name()) {
+		if !a.readonlyInitializer(look) {
 			break
 		}
 		if a.initializing(object) {
@@ -142,6 +150,17 @@ func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Ex
 		}
 	}
 	a.report(member(ReadonlyPropertyWrite, at, k.Name(), look.Name()))
+}
+
+func (a *Analyzer) readonlyInitializer(look codex.Lookup) bool {
+	declaring, scope := look.Declaring(), a.fn.class
+	if strings.EqualFold(scope.Name(), declaring.Name()) {
+		return true
+	}
+	if declaring.Kind() == symbols.Trait || a.cb.Version() >= token.PHP84 && look.Member().SetVisibility() != symbols.Private {
+		return scope.Extends(declaring.Name())
+	}
+	return false
 }
 
 func (a *Analyzer) initializing(object ast.Expr) bool {

@@ -110,6 +110,11 @@ func (b *Builder) parse(path, src string) File {
 
 func Load(tb testing.TB, dir string) (*codex.Codebase, []File) {
 	tb.Helper()
+	return LoadAt(tb, dir, token.Latest)
+}
+
+func LoadAt(tb testing.TB, dir string, version token.Version) (*codex.Codebase, []File) {
+	tb.Helper()
 	paths, err := filepath.Glob(filepath.Join(dir, sourceGlob))
 	if err != nil || len(paths) == 0 {
 		tb.Fatalf(errNoFiles, dir)
@@ -123,7 +128,7 @@ func Load(tb testing.TB, dir string) (*codex.Codebase, []File) {
 			tb.Error(err)
 		}
 	}()
-	b := NewBuilder(tb, nil, token.Latest)
+	b := NewBuilder(tb, nil, version)
 	files := make([]File, 0, len(paths))
 	for _, path := range paths {
 		src, err := root.ReadFile(filepath.Base(path))

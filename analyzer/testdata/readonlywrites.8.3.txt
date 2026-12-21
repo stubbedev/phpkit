@@ -1,0 +1,5 @@
+readonlywrites.php:26:9 readonly-property-write property ReadonlyWrites\Child::$z is readonly here
+readonlywrites.php:32:33 unread-property private property ReadonlyWrites\Hidden::$secret is never read
+readonlywrites.php:39:5 readonly-property-write property ReadonlyWrites\Point::$x is readonly here
+readonlywrites.php:40:5 readonly-property-write property ReadonlyWrites\Base::$z is readonly here
+readonlywrites.php:41:5 inaccessible-property property ReadonlyWrites\Hidden::$secret is not visible here

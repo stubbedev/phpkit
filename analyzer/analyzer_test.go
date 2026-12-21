@@ -38,6 +38,9 @@ const (
 	noCodes            = "-"
 	codeOff            = "!"
 	configsFile        = "configs.txt"
+	versionsFile       = "versions.txt"
+	versionFields      = 2
+	versionGolden      = "%s.%s.txt"
 	configFields       = 4
 	bleedingEdge       = "bleeding-edge"
 	reportMagic        = "report-magic-methods"
@@ -127,6 +130,20 @@ func TestAnalyzer(t *testing.T) {
 			}
 			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
+		})
+	}
+}
+
+func TestVersions(t *testing.T) {
+	for _, c := range casefile.Fixed(t, versionsFile, versionFields) {
+		version, err := token.ParseVersion(c[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Run(c[0]+c[1], func(t *testing.T) {
+			cb, files := codextest.LoadAt(t, filepath.Join(testdata, c[0]), version)
+			a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+			golden.Check(t, filepath.Join(testdata, fmt.Sprintf(versionGolden, c[0], c[1])), strings.Join(issueLines(a, files), token.TextNewline))
 		})
 	}
 }

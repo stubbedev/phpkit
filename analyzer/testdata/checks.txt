@@ -8,7 +8,7 @@ access.php:81:5 inaccessible-method method Checks\Access\Vault::hidden() is not 
 access.php:82:10 inaccessible-property property Checks\Access\Vault::$code is not visible here
 access.php:83:10 inaccessible-class-constant constant Checks\Access\Vault::SEALED is not visible here
 access.php:85:5 inaccessible-property property Checks\Access\Vault::$count is not visible here
-access.php:86:5 readonly-property-write property Checks\Access\Vault::$owner is readonly here
+access.php:86:5 inaccessible-property property Checks\Access\Vault::$owner is not visible here
 access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open() is not static
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
