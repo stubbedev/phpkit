@@ -44,8 +44,11 @@ const (
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 	switch cond.Kind() {
 	case ast.KindUnary:
-		if u := ast.Narrow[ast.Unary](cond); u.Op() == token.Bang {
+		switch u := ast.Narrow[ast.Unary](cond); u.Op() {
+		case token.Bang:
 			a.narrow(u.Operand(), s, !truthy)
+		case token.At:
+			a.narrow(u.Operand(), s, truthy)
 		}
 	case ast.KindBinary:
 		a.narrowBinary(ast.Narrow[ast.Binary](cond), s, truthy)

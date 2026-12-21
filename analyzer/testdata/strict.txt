@@ -107,6 +107,7 @@ subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterab
 subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 subtractedmixed.php:20:5 possibly-invalid-function-call invoking mixed, which might not be callable
 subtractedmixed.php:25:5 possibly-invalid-function-call invoking mixed, which might not be callable
+suppressedconditions.php:11:9 invalid-return-statement SuppressedConditions\removed returns null, declared string
 templatecallables.php:36:20 invalid-argument argument $wait of Strict\TemplateCallables\Waiter::on expects (callable(): void)|null, array{((T&object)&Strict\TemplateCallables\Thenable)|(T&Strict\TemplateCallables\Thenable), 'wait'} given
 templatecallables.php:39:16 invalid-argument argument $wait of Strict\TemplateCallables\Waiter::on expects (callable(): void)|null, array{N, 'wait'} given
 templatecallables.php:40:16 invalid-argument argument $wait of Strict\TemplateCallables\Waiter::on expects (callable(): void)|null, array{((T&object)&Strict\TemplateCallables\Thenable)|(T&object)|(T&Strict\TemplateCallables\Thenable)|T, 'then'} given
