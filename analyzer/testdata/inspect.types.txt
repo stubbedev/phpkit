@@ -4014,6 +4014,61 @@ language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped ha
 language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
 language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrites has parameter $rows with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:17 enforced mixed $m
+8:27 enforced int $x
+8:35 enforced float $f
+8:57 enforced ?int $n
+10:13 $m => mixed
+10:18 5 => 5
+10:13 $m % 5 => int<-4, 4>
+10:5 $seen = $m % 5 => int<-4, 4>
+10:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null
+11:13 5 => 5
+11:17 $m => mixed
+11:13 5 % $m => int<0, 5>
+11:5 $seen = 5 % $m => int<0, 5>
+11:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-4, 4>
+12:13 $m => mixed
+12:18 $small => int<0, 10>
+12:13 $m % $small => int<-9, 9>
+12:5 $seen = $m % $small => int<-9, 9>
+12:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<0, 5>
+13:13 $x => int
+13:18 true => true
+13:13 $x % true => 0
+13:5 $seen = $x % true => 0
+13:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-9, 9>
+14:13 $x => int
+14:18 1.5 => 1.5
+14:13 $x % 1.5 => 0
+14:5 $seen = $x % 1.5 => 0
+14:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: 0
+15:13 $x => int
+15:18 '3' => '3'
+15:13 $x % '3' => int<-2, 2>
+15:5 $seen = $x % '3' => int<-2, 2>
+15:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: 0
+16:13 $f => float
+16:18 2 => 2
+16:13 $f % 2 => int<-1, 1>
+16:5 $seen = $f % 2 => int<-1, 1>
+16:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+17:13 $small => int<0, 10>
+17:22 3 => 3
+17:13 $small % 3 => int<0, 2>
+17:5 $seen = $small % 3 => int<0, 2>
+17:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-1, 1>
+18:13 $n => int|null
+18:18 3 => 3
+18:13 $n % 3 => int<-2, 2>
+18:5 $seen = $n % 3 => int<-2, 2>
+18:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<0, 2>
+19:13 $m => mixed
+19:18 $m => mixed
+19:13 $m % $m => int
+19:5 $seen = $m % $m => int
+19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:25 enforced object $o
 13:36 enforced ?object $n
 13:48 enforced bool $flag

@@ -1041,13 +1041,25 @@ func isZeroNumber(t types.Type) bool {
 }
 
 func (a *Analyzer) modulo(l, r types.Type) types.Type {
-	l, r = a.asNumber(l), a.asNumber(r)
+	l, r = a.moduloOperand(l), a.moduloOperand(r)
 	switch {
 	case isUnknown(l), isUnknown(r), !a.allOf(l, isInt), !a.allOf(r, isInt), a.anyOf(r, isZeroLit),
 		a.allOf(l, isIntLit) && a.allOf(r, isIntLit) && l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit:
 		return a.arena.Int()
 	}
 	return a.arena.IntRange(moduloRange(bounds(l), bounds(r)))
+}
+
+func (a *Analyzer) moduloOperand(t types.Type) types.Type {
+	if isUnknown(t) {
+		return a.arena.Int()
+	}
+	return a.arena.Map(a.asNumber(t), func(atom types.Type) (types.Type, bool) {
+		if isFloat(atom) {
+			return a.arena.ToInt(atom), true
+		}
+		return types.Type{}, false
+	})
 }
 
 func isZeroLit(t types.Type) bool { return t.Kind() == types.KindIntLit && t.IntValue() == 0 }
