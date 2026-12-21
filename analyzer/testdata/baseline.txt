@@ -74,6 +74,7 @@
 8 possibly-null-method-call "calledmethods.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 2 possibly-null-method-call "calledtraits.php" "method send() called on App\\CalledMethods\\Socket|null, which might be null"
 1 non-existent-class-constant "classconstantnonobject.php" "constant object::C does not exist"
+1 possibly-invalid-argument "classconstantnonobject.php" "argument $string of strlen expects string, class-string<NullableClassConst\\Keyed>|null given"
 1 possibly-null-method-call "classconstantnonobject.php" "method m() called on class-string<NullableClassConst\\Keyed>|null, which might be null"
 1 possibly-null-property-access "classconstantnonobject.php" "property $p read on class-string<NullableClassConst\\Keyed>|null, which might be null"
 1 invalid-class-constant-fetch "classconstantnonobject.php" "constant C fetched on array<int, int>"

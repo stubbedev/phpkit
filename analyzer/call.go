@@ -2854,10 +2854,13 @@ func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool))
 }
 
 func (a *Analyzer) classOfObject(object types.Type) types.Type {
-	if object.IsNil() || !a.allOf(object, a.objectTyped) {
+	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool { return isNull(atom) || a.objectTyped(atom) }) {
 		return types.Type{}
 	}
 	return a.arena.Map(object, func(atom types.Type) (types.Type, bool) {
+		if isNull(atom) {
+			return atom, true
+		}
 		return a.arena.ClassString(types.AnyClass, atom), true
 	})
 }
