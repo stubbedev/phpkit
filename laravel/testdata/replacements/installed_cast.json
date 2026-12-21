@@ -1,0 +1,6 @@
+{"packages": [
+        {"name": "laravel/framework", "install-path": "../laravel/framework"},
+        {"name": "acme/a", "install-path": "../acme/a", "extra": {"laravel": {"providers": ["Acme\\AProvider"], "aliases": {"A": "Acme\\A"}}}},
+        {"name": "shelved/kit", "install-path": "../shelved/kit", "extra": {"laravel": {"providers": "Shelved\\KitProvider", "aliases": "Shelved\\Kit"}}},
+        {"name": "shelved/list", "install-path": "../shelved/list", "extra": {"laravel": {"aliases": ["Shelved\\Listed"]}}}
+    ]}

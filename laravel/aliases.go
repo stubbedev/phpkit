@@ -63,9 +63,36 @@ func (d *discovery) UnmarshalJSON(data []byte) error {
 }
 
 type laravelExtra struct {
-	Providers    []string          `json:"providers"`
-	Aliases      map[string]string `json:"aliases"`
-	DontDiscover []string          `json:"dont-discover"`
+	Providers    castList    `json:"providers"`
+	Aliases      castAliases `json:"aliases"`
+	DontDiscover []string    `json:"dont-discover"`
+}
+
+type castList []string
+
+func (l *castList) UnmarshalJSON(data []byte) error {
+	if !startsWith(data, token.CharDoubleQuote) {
+		return json.Unmarshal(data, (*[]string)(l))
+	}
+	var one string
+	err := json.Unmarshal(data, &one)
+	*l = castList{one}
+	return err
+}
+
+type castAliases map[string]string
+
+func (a *castAliases) UnmarshalJSON(data []byte) error {
+	if !startsWith(data, token.CharLeftBrace) {
+		*a = nil
+		return nil
+	}
+	return json.Unmarshal(data, (*map[string]string)(a))
+}
+
+func startsWith(data []byte, c byte) bool {
+	data = bytes.TrimSpace(data)
+	return len(data) > 0 && data[0] == c
 }
 
 func (l *laravelExtra) UnmarshalJSON(data []byte) error {

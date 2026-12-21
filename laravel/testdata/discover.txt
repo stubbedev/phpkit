@@ -9,3 +9,5 @@
 "no Facade class" vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php "" not-exist
 "no framework" vendor/composer/installed.json no_packages.json not-laravel
 "cached manifest" bootstrap/cache/packages.php packages.php "" App Illuminate\Support\Facades\App Redis Illuminate\Support\Facades\Redis Example App\Facades\Example Cached Acme\Cached
+"aliases given as one string or a list" vendor/composer/installed.json installed_cast.json "" App Illuminate\Support\Facades\App Redis Illuminate\Support\Facades\Redis Example App\Facades\Example A Acme\A
+"cached aliases given as one string or a list" bootstrap/cache/packages.php packages_cast.php "" App Illuminate\Support\Facades\App Redis Illuminate\Support\Facades\Redis Example App\Facades\Example Named Shelved\Named

@@ -6,4 +6,6 @@
 "manifest moved by APP_PACKAGES_CACHE" storage/packages.php packages.php storage/packages.php "" Acme\CachedProvider Acme\PlainProvider
 "APP_PACKAGES_CACHE without a manifest" bootstrap/cache/packages.php packages.php storage/packages.php "" Acme\AProvider Acme\BProvider Acme\BExtraProvider
 "manifest built at run time" bootstrap/cache/packages.php packages_at_run_time.php "" not-static
+"providers given as one string" vendor/composer/installed.json installed_cast.json "" "" Acme\AProvider Shelved\KitProvider
+"cached providers given as one string" bootstrap/cache/packages.php packages_cast.php "" "" Shelved\KitProvider Shelved\ListProvider
 "no installed packages" vendor/composer/installed.json "" "" not-exist

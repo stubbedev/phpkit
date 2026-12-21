@@ -3,6 +3,7 @@ package laravel
 import (
 	"errors"
 	"io/fs"
+	"iter"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
@@ -70,9 +71,9 @@ func manifestPackage(v consteval.Value) (laravelExtra, bool) {
 	if v.Kind() != consteval.Array {
 		return p, false
 	}
-	if list, ok := v.Lookup(providersKey); ok {
-		for _, item := range list.Items().All() {
-			class, ok := item.Value.Text()
+	if providers, ok := v.Lookup(providersKey); ok {
+		for provider := range castItems(providers) {
+			class, ok := provider.Value.Text()
 			if !ok {
 				return p, false
 			}
@@ -80,8 +81,11 @@ func manifestPackage(v consteval.Value) (laravelExtra, bool) {
 		}
 	}
 	if aliases, ok := v.Lookup(aliasesKey); ok {
-		p.Aliases = make(map[string]string, aliases.Items().Len())
-		for _, item := range aliases.Items().All() {
+		p.Aliases = castAliases{}
+		for item := range castItems(aliases) {
+			if item.Key.Kind() == consteval.Int {
+				continue
+			}
 			alias, isText := item.Key.Text()
 			class, isClass := item.Value.Text()
 			if !isText || !isClass {
@@ -91,6 +95,22 @@ func manifestPackage(v consteval.Value) (laravelExtra, bool) {
 		}
 	}
 	return p, true
+}
+
+func castItems(v consteval.Value) iter.Seq[consteval.Item] {
+	switch v.Kind() {
+	case consteval.Array:
+		return func(yield func(consteval.Item) bool) {
+			for _, item := range v.Items().All() {
+				if !yield(item) {
+					return
+				}
+			}
+		}
+	case consteval.Null:
+		return func(func(consteval.Item) bool) {}
+	}
+	return func(yield func(consteval.Item) bool) { yield(consteval.Item{Key: consteval.IntValue(0), Value: v}) }
 }
 
 func DefaultProviders(fsys fs.FS, autoload *composer.Autoload) ([]string, error) {
