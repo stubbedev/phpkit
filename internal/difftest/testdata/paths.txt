@@ -17,3 +17,4 @@ vendor/laravel/framework/src/Illuminate/Macroable
 vendor/symfony/service-contracts
 vendor/symfony/translation-contracts
 vendor/dflydev/dot-access-data/src
+vendor/laravel/framework/src/Illuminate/Http
