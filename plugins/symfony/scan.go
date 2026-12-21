@@ -225,7 +225,7 @@ func literalDefinition(list ast.ArgList) bool {
 
 func readInput(f *phpfile.File, dst *types.Arena, kind inputKind, list ast.ArgList) (input, bool) {
 	shape := inputShapes[kind]
-	nameArg, ok := argument(f, list, 0, paramName)
+	nameArg, ok := list.Find(0, paramName, f.Src)
 	if !ok {
 		return input{}, false
 	}
@@ -234,11 +234,11 @@ func readInput(f *phpfile.File, dst *types.Arena, kind inputKind, list ast.ArgLi
 		return input{}, false
 	}
 	in := input{kind: kind, name: strings.Clone(strings.TrimPrefix(name, optionPrefix))}
-	if x, ok := argument(f, list, shape.modeAt, paramMode); ok {
+	if x, ok := list.Find(shape.modeAt, paramMode, f.Src); ok {
 		in.mode = parseMode(f, x, shape.class)
 	}
 	in.value = dst.Null()
-	if x, ok := argument(f, list, shape.defaultAt, paramDefault); ok {
+	if x, ok := list.Find(shape.defaultAt, paramDefault, f.Src); ok {
 		v, known := f.Eval(x)
 		if !known {
 			in.value = types.Type{}
@@ -247,25 +247,6 @@ func readInput(f *phpfile.File, dst *types.Arena, kind inputKind, list ast.ArgLi
 		in.value = constant(dst, v)
 	}
 	return in, true
-}
-
-func argument(f *phpfile.File, list ast.ArgList, at int, name string) (ast.Expr, bool) {
-	args := list.Args()
-	for i, a := range args.All() {
-		if a.Unpack() {
-			return ast.Expr{}, false
-		}
-		if a.Name().IsNil() {
-			if i == at {
-				return a.Value(), true
-			}
-			continue
-		}
-		if a.Name().Span().Text(f.Src) == name {
-			return a.Value(), true
-		}
-	}
-	return ast.Expr{}, false
 }
 
 func parseMode(f *phpfile.File, x ast.Expr, class string) mode {
@@ -326,11 +307,11 @@ func (app *App) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast
 				continue
 			}
 			h := handler{class: class, method: strings.Clone(method)}
-			if x, ok := argument(f, a.Args(), handlerHandlesAt, paramHandles); ok {
+			if x, ok := a.Args().Find(handlerHandlesAt, paramHandles, f.Src); ok {
 				handles, _ := f.Literal(x)
 				h.message = strings.Clone(handles)
 			}
-			if x, ok := argument(f, a.Args(), handlerMethodAt, paramMethod); ok && method == token.TextNone {
+			if x, ok := a.Args().Find(handlerMethodAt, paramMethod, f.Src); ok && method == token.TextNone {
 				name, _ := f.Literal(x)
 				h.method = strings.Clone(name)
 			}
@@ -369,7 +350,7 @@ func attributedInputs(f *phpfile.File, dst *types.Arena, params ast.Nodes[ast.Pa
 func attributedInput(f *phpfile.File, dst *types.Arena, kind inputKind, p ast.Param, a ast.Attribute) (input, bool) {
 	in := input{kind: kind, mode: mode{given: true}, value: dst.Null()}
 	named := true
-	if x, ok := argument(f, a.Args(), attributeNameAt, paramName); ok {
+	if x, ok := a.Args().Find(attributeNameAt, paramName, f.Src); ok {
 		name, literal := f.Literal(x)
 		in.name, named = strings.Clone(name), literal
 	}

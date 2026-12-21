@@ -51,4 +51,5 @@ function chunks(\Illuminate\Database\Query\Builder $query, Builder $users): void
     \App\Models\Note::chunk(100, function ($rows): void {
         $noteRows = $rows;
     });
+    $memos = \App\Models\Memo::query()->get();
 }

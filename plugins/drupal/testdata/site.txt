@@ -18,6 +18,7 @@ source web/core/modules/node/node.module
 source web/core/modules/node/src/Entity/Node.php Drupal\node\Entity\Node
 source web/core/modules/node/src/Hook/NodeCron.php Drupal\node\Hook\NodeCron
 source web/core/modules/node/src/Hook/NodeHooks.php Drupal\node\Hook\NodeHooks
+source web/core/modules/node/src/Hook/NodeQueue.php Drupal\node\Hook\NodeQueue
 source web/core/modules/node/src/NodeAccessControlHandler.php Drupal\node\NodeAccessControlHandler
 source web/core/modules/node/src/NodeGrantDatabaseStorage.php Drupal\node\NodeGrantDatabaseStorage
 source web/core/modules/node/src/NodeInterface.php Drupal\node\NodeInterface

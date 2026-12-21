@@ -29,6 +29,21 @@ func ArgsOf(n Node) ArgList {
 	return ArgList{}
 }
 
+func (l ArgList) Find(position int, name string, src string) (Expr, bool) {
+	for at, arg := range l.Args().All() {
+		if !arg.Name().IsNil() {
+			if arg.Name().Span().Text(src) == name {
+				return arg.Value(), true
+			}
+			continue
+		}
+		if at == position && !arg.Unpack() && !arg.Placeholder() {
+			return arg.Value(), true
+		}
+	}
+	return Expr{}, false
+}
+
 func ClassName(src string, e Expr) string {
 	name, ok := As[ConstFetch](e)
 	if !ok {

@@ -67,6 +67,8 @@ chunks.php:50:14 \App\Models\Note::query() => App\Models\Note::query
 chunks.php:51:5 \App\Models\Note::chunk(100, function ($rows): void {
         $noteRows = $rows;
     }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:54:14 \App\Models\Memo::query()->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:54:14 \App\Models\Memo::query() => App\Models\Memo::query
 container.php:10:17 $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
 container.php:12:16 $response->assertCreated(1) => Illuminate\Testing\TestResponse::assertCreated
 container.php:13:14 $response->assertCreated('one') => Illuminate\Testing\TestResponse::assertCreated

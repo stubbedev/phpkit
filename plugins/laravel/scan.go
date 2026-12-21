@@ -13,9 +13,10 @@ import (
 )
 
 const (
-	macroMethod = "macro"
-	castsName   = "casts"
-	macroArgs   = 2
+	macroMethod      = "macro"
+	castsName        = "casts"
+	macroArgs        = 2
+	collectedByParam = "collectionClass"
 )
 
 func (app *App) scan(f *phpfile.File) { app.walk(f, f.Tree.Program().Node(), nil) }
@@ -106,17 +107,18 @@ func (app *App) collectedBy(f *phpfile.File, class string, n ast.Node) {
 	for _, group := range c.Attrs().All() {
 		for _, attr := range group.Attrs().All() {
 			if r, ok := f.Names.Lookup(attr.Name().ID()); ok && strings.EqualFold(r.Name, classCollectedBy) {
-				app.collected[strings.ToLower(class)] = collectionClass(f, attr.Args().Args())
+				app.collected[strings.ToLower(class)] = collectionClass(f, attr.Args())
 			}
 		}
 	}
 }
 
-func collectionClass(f *phpfile.File, args ast.Nodes[ast.Arg]) string {
-	if args.Len() == 0 || !args.At(0).Name().IsNil() {
+func collectionClass(f *phpfile.File, args ast.ArgList) string {
+	arg, ok := args.Find(0, collectedByParam, f.Src)
+	if !ok {
 		return token.TextNone
 	}
-	class, _ := f.Literal(args.At(0).Value())
+	class, _ := f.Literal(arg)
 	return strings.TrimPrefix(class, token.TextNamespaceSeparator)
 }
 

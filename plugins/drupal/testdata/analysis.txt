@@ -15,6 +15,7 @@ web/core/modules/node/src/Hook/NodeHooks.php:10:3 missing-parameter-type Drupal\
 web/core/modules/node/src/Hook/NodeHooks.php:10:3 missing-parameter-type Drupal\node\Hook\NodeHooks::access has parameter $account with no type
 web/core/modules/node/src/Hook/NodeHooks.php:15:3 missing-parameter-type Drupal\node\Hook\NodeHooks::helper has parameter $unused with no type
 web/core/modules/node/src/Hook/NodeHooks.php:15:47 unused-parameter parameter $unused is never read
+web/core/modules/node/src/Hook/NodeQueue.php:10:3 missing-parameter-type Drupal\node\Hook\NodeQueue::process has parameter $ignored with no type
 web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form with no type
 web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form_state with no type
 web/core/profiles/minimal/minimal.profile:3:1 missing-parameter-type minimal_form_install_configure_form_alter has parameter $form_id with no type

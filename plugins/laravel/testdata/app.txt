@@ -30,6 +30,7 @@ chunks.php:46 $tags = \App\Models\Tag::query()->get() => App\Collections\TagColl
 chunks.php:48 $tagRows = $rows => App\Collections\TagCollection
 chunks.php:50 $notes = \App\Models\Note::query()->get() => App\Collections\TagCollection
 chunks.php:52 $noteRows = $rows => App\Collections\TagCollection
+chunks.php:54 $memos = \App\Models\Memo::query()->get() => App\Collections\TagCollection
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11 $missing = $disk->assertGone('a') => 
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse

@@ -21,6 +21,7 @@ const (
 	hookAttribute       = "Drupal\\Core\\Hook\\Attribute\\" + hookAttributeName
 	hookDir             = "Hook"
 	hookMethodArg       = "method"
+	hookMethodPosition  = 1
 	memberKeyBuffer     = 128
 	templateImplementer = "template"
 	hookSeparator       = token.CharUnderscore
@@ -205,13 +206,12 @@ func (h *hookSet) addMethods(f *phpfile.File, class string, decl ast.ClassDecl) 
 }
 
 func invokedMethod(f *phpfile.File, attr ast.Attribute) string {
-	for _, arg := range attr.Args().Args().All() {
-		if arg.Name().IsNil() || arg.Name().Span().Text(f.Src) != hookMethodArg {
-			continue
-		}
-		if name, ok := f.Text(arg.Value()); ok {
-			return name
-		}
+	arg, ok := attr.Args().Find(hookMethodPosition, hookMethodArg, f.Src)
+	if !ok {
+		return token.TextInvoke
+	}
+	if name, ok := f.Text(arg); ok {
+		return name
 	}
 	return token.TextInvoke
 }

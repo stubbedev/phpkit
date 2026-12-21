@@ -1,0 +1,12 @@
+# Call arguments, the position and name looked up, then the argument's text and whether one matches.
+`1, 2` 1 b `2` true
+`1, 2` 2 b "" false
+`1, b: 2` 1 b `2` true
+`b: 2, a: 1` 0 a `1` true
+`1, c: 2` 1 b "" false
+`...$x` 0 a "" false
+`...$x, b: 2` 0 b `2` true
+`a: 1` 0 b "" false
+`1, ?` 1 b "" false
+`?, 2` 0 a "" false
+`?, 2` 1 a `2` true
