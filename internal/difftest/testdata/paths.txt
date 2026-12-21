@@ -18,6 +18,7 @@ vendor/symfony/service-contracts
 vendor/symfony/translation-contracts
 vendor/dflydev/dot-access-data/src
 vendor/laravel/framework/src/Illuminate/Http
+vendor/laravel/framework/src/Illuminate/Filesystem
 vendor/laravel/framework/src/Illuminate/Cookie
 vendor/laravel/framework/src/Illuminate/Encryption
 vendor/guzzlehttp/psr7/src
@@ -25,8 +26,10 @@ vendor/guzzlehttp/uri-template/src
 vendor/brick/math/src
 vendor/phpoption/phpoption/src
 vendor/vlucas/phpdotenv/src
+vendor/ramsey/collection/src
 vendor/dragonmantank/cron-expression/src
 vendor/graham-campbell/result-type/src
+vendor/doctrine/lexer/src
 vendor/symfony/clock
 vendor/symfony/css-selector
 vendor/symfony/event-dispatcher-contracts
