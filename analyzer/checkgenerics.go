@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -27,6 +28,38 @@ func generic(c codex.ClassLike) bool {
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) classTemplateOrder(decl codex.ClassLike, contexts []codex.Class) {
+	if !a.enabled.has(RequiredTemplateAfterOptional) {
+		return
+	}
+	a.templateOrder(decl.Templates(), decl.Name(), headOf(decl))
+	if len(contexts) == 0 {
+		return
+	}
+	for m := range decl.Members() {
+		if m.Kind() != symbols.Method {
+			continue
+		}
+		at := memberHead(m)
+		if m.Origin() != codex.Declared {
+			at = headOf(decl)
+		}
+		a.templateOrder(m.Templates(), subject{class: decl.Name(), name: m.Name()}.String(), at)
+	}
+}
+
+func (a *Analyzer) templateOrder(templates iter.Seq[codex.Template], owner string, at ast.Span) {
+	optional := token.TextNone
+	for t := range templates {
+		switch {
+		case !t.Default().IsNil():
+			optional = t.Name()
+		case optional != token.TextNone:
+			a.reportFormatted(RequiredTemplateAfterOptional, at, []any{t.Name(), owner, optional})
+		}
+	}
 }
 
 func (a *Analyzer) inheritedGenerics(k codex.Class, head ast.Span) {

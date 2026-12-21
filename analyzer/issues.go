@@ -142,6 +142,7 @@ const (
 	ImpossibleEmpty
 	InvalidInstanceOf
 	UnknownVarTagVariable
+	RequiredTemplateAfterOptional
 	numCodes
 )
 
@@ -274,6 +275,7 @@ const (
 	codeImpossibleEmpty                        = "impossible-empty"
 	codeInvalidInstanceOf                      = "invalid-instanceof"
 	codeUnknownVarTagVariable                  = "unknown-var-tag-variable"
+	codeRequiredTemplateAfterOptional          = "required-template-after-optional"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -393,6 +395,7 @@ const (
 	psalmImpossibleEmpty                        = psalmImpossibleCondition
 	psalmInvalidInstanceOf                      = "InvalidArgument"
 	psalmUnknownVarTagVariable                  = ""
+	psalmRequiredTemplateAfterOptional          = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -513,6 +516,7 @@ const (
 	msgImpossibleEmpty               = "%s in empty() is never empty"
 	msgInvalidInstanceOf             = "%s is %s, which instanceof cannot test against"
 	msgUnknownVarTagVariable         = "@var names $%s, which this statement neither assigns nor can read"
+	msgRequiredTemplateAfterOptional = "template type %s of %s has no default but follows %s, which has one"
 )
 
 type shape uint8
@@ -668,6 +672,7 @@ var codeTable = [MaxCodes]codeInfo{
 	ImpossibleEmpty:                        {codeImpossibleEmpty, psalmImpossibleEmpty, 4, shapeName, msgImpossibleEmpty},
 	InvalidInstanceOf:                      {codeInvalidInstanceOf, psalmInvalidInstanceOf, 4, shapeNameType, msgInvalidInstanceOf},
 	UnknownVarTagVariable:                  {codeUnknownVarTagVariable, psalmUnknownVarTagVariable, 2, shapeName, msgUnknownVarTagVariable},
+	RequiredTemplateAfterOptional:          {codeRequiredTemplateAfterOptional, psalmRequiredTemplateAfterOptional, 2, shapeFormatted, msgRequiredTemplateAfterOptional},
 }
 
 const (

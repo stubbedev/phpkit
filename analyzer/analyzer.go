@@ -283,6 +283,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.memberTemplateArguments(fn, memberHead(fn))
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.implicitlyNullableParams(fd.Params())
+		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
 		a.docblockSignature(fn, memberHead(fn))
 		s := a.fresh()
 		a.bindParams(a.memberParams(fn), fd.Params(), s)
@@ -313,6 +314,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	if trait {
 		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
 	}
+	a.classTemplateOrder(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
 	a.requirements(k)
 	a.circularAliases(k.Decl())

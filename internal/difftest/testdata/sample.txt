@@ -117,6 +117,7 @@ precision redundant-empty                         0 / 0       100.0%
 precision impossible-empty                        0 / 0       100.0%
 precision invalid-instanceof                      0 / 0       100.0%
 precision unknown-var-tag-variable                0 / 0       100.0%
+precision required-template-after-optional        0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -307,6 +308,7 @@ recall    empty.expr                              0 / 0       100.0%
 recall    instanceof.invalidExprType              0 / 0       100.0%
 recall    varTag.variableNotFound                 0 / 0       100.0%
 recall    varTag.differentVariable                0 / 0       100.0%
+recall    generics.requiredTypeAfterOptional      0 / 0       100.0%
 recall    all                                    20 / 20      100.0%
 
 

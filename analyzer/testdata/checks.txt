@@ -271,6 +271,14 @@ setness.php:212:5 absent-coalesced-offset $ar['x'] on the left side of ?? is nev
 setness.php:213:5 non-nullable-coalesce $ar['x'] on the left side of ?? is always set and never null
 setness.php:218:12 redundant-isset $t in isset() is always set and never null
 setness.php:220:6 array-to-string-conversion echo converts 1|non-empty-list<string> to a string
+templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
+templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
+templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one
+templateorder.php:21:1 required-template-after-optional template type B of Checks\TemplateOrder\I has no default but follows A, which has one
+templateorder.php:26:1 required-template-after-optional template type B of Checks\TemplateOrder\T has no default but follows A, which has one
+templateorder.php:33:5 required-template-after-optional template type Y of Checks\TemplateOrder\T::m has no default but follows X, which has one
+templateorder.php:44:5 required-template-after-optional template type Y of Checks\TemplateOrder\M::m has no default but follows X, which has one
+templateorder.php:37:1 required-template-after-optional template type B of Checks\TemplateOrder\M::foo has no default but follows A, which has one
 throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
