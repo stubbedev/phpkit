@@ -13,6 +13,17 @@ access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open(
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
+boundtemplates.php:62:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
+boundtemplates.php:62:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, string given
+boundtemplates.php:63:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
+boundtemplates.php:63:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, 'x' given
+boundtemplates.php:64:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
+boundtemplates.php:64:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, string|null given
+boundtemplates.php:66:9 unresolvable-template-type Checks\BoundTemplates\nullable cannot infer its template type T from the arguments
+boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplates\nullable expects int|null, string given
+boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
+boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
+boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
 castable.php:28:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
 castable.php:30:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<array<int>|int> given
 castable.php:31:23 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<object> given

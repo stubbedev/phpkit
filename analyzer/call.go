@@ -876,7 +876,8 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 		return
 	}
 	value = a.arena.WithoutInstances(value)
-	if limit := a.expand(template.Bound()); !limit.IsNil() && !isUnknown(limit) && !types.HasTemplate(limit) {
+	if a.concreteBound(template) {
+		limit := a.expand(template.Bound())
 		if isUnknown(value) {
 			value = limit
 		}
@@ -3014,11 +3015,31 @@ func (a *Analyzer) resolved(template types.Type, c callee, matched []pairing, bi
 		}
 	}
 	for _, m := range matched {
-		if types.HasTemplateNamed(m.param.typ, template) && m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
+		if !types.HasTemplateNamed(m.param.typ, template) {
+			continue
+		}
+		if !a.anyOf(m.param.typ, func(atom types.Type) bool { return isTemplate(atom) && sameTemplate(atom, template) }) {
+			if m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
+				return true
+			}
+			continue
+		}
+		if a.absorbed(m.param.typ, m.arg.typ) || isUnknown(m.arg.typ) || !a.concreteBound(template) && m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
 			return true
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) absorbed(param, arg types.Type) bool {
+	return arg.Kind() != types.KindNever && a.allOf(arg, func(x types.Type) bool {
+		return a.anyOf(param, func(y types.Type) bool { return !isTemplate(y) && a.check.Contains(y, x) })
+	})
+}
+
+func (a *Analyzer) concreteBound(template types.Type) bool {
+	limit := a.expand(template.Bound())
+	return !limit.IsNil() && !isUnknown(limit) && !types.HasTemplate(limit)
 }
 
 func spreads(args []argument) bool {
