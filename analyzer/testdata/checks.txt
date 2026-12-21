@@ -112,6 +112,17 @@ instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
+power.php:20:10 invalid-operand ** on array<int>|int and 2
+power.php:21:10 invalid-operand ** on 2 and array<int>|int
+power.php:22:10 invalid-operand ** on '1'|'abc' and 2
+power.php:23:10 invalid-operand ** on int and '1'|'abc'
+power.php:24:10 invalid-operand ** on '' and 2
+power.php:25:10 invalid-operand ** on stdClass and 2
+power.php:26:10 invalid-operand ** on Closure and 2
+power.php:27:10 invalid-operand ** on int and stdClass
+power.php:28:10 invalid-operand ** on int|stdClass and 2
+power.php:29:10 invalid-operand ** on callable and stdClass
+power.php:30:5 invalid-operand ** on array<int>|int and 2
 throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used

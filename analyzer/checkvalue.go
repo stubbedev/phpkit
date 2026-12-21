@@ -507,7 +507,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	default:
 		return
 	}
-	if mixed {
+	if mixed && op != token.Pow {
 		a.report(invalid)
 		return
 	}
@@ -536,7 +536,7 @@ func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) type
 func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
 	switch op {
 	case token.Pow:
-		return !a.anyOf(l, a.arithmeticOperand) || !a.anyOf(r, a.arithmeticOperand)
+		return a.anyOf(l, func(base types.Type) bool { return a.powerBaseFails(base, r) })
 	case token.Plus:
 		if fails, decided := a.arrayAdditionFails(l, r); decided {
 			return fails
@@ -547,6 +547,46 @@ func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
 		}
 	}
 	return !a.allOf(l, a.arithmeticOperand) || !a.allOf(r, a.arithmeticOperand) || divides(op) && a.zeroDivisor(r)
+}
+
+func (a *Analyzer) powerBaseFails(base, exponent types.Type) bool {
+	switch base.Kind() {
+	case types.KindMixed, types.KindArray, types.KindList, types.KindShape, types.KindIterable, types.KindResource:
+		return true
+	case types.KindCallable:
+		return base.Form() != types.Closure || a.allOf(exponent, powerNonObject)
+	case types.KindNamed:
+		_, known := a.classNamed(base.Class())
+		return known && a.allOf(exponent, powerNonObject)
+	case types.KindEnumCase, types.KindIntersection, types.KindObjectShape:
+		return a.allOf(exponent, powerNonObject)
+	case types.KindStringLit:
+		return !numericText(base.Literal()) || !a.allOf(exponent, powerScalarExponent)
+	case types.KindClassStringLit:
+		return true
+	}
+	return powerNonObject(base) && !a.allOf(exponent, powerScalarExponent)
+}
+
+func powerNonObject(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindNull, types.KindBool, types.KindTrue, types.KindFalse, types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit,
+		types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit, types.KindScalar, types.KindNumeric, types.KindArrayKey,
+		types.KindArray, types.KindList, types.KindShape, types.KindResource:
+		return true
+	}
+	return false
+}
+
+func powerScalarExponent(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindMixed, types.KindObject, types.KindNamed, types.KindEnumCase, types.KindIntersection, types.KindObjectShape, types.KindCallable,
+		types.KindIterable, types.KindArray, types.KindList, types.KindShape, types.KindResource, types.KindClassStringLit:
+		return false
+	case types.KindStringLit:
+		return numericText(atom.Literal())
+	}
+	return true
 }
 
 func (a *Analyzer) arrayAdditionFails(l, r types.Type) (fails, decided bool) {
