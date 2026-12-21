@@ -24,6 +24,7 @@ const (
 	lambdaWrites = "lambda writes"
 	lambdaCalls  = "lambda calls"
 	lineUnnamed  = indent + "writes unnamed properties"
+	bodyLends    = "lends"
 	lineStored   = indent + "stores parameter %d in %s"
 	linePassed   = indent + "passes parameter %d as argument %d of %s"
 )
@@ -53,7 +54,7 @@ func describeBodies(f *codex.File) description {
 			for _, list := range [...]struct {
 				label string
 				names iter.Seq[string]
-			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}} {
+			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}, {bodyLends, m.Lends()}} {
 				d.add(lineNames, list.label, slices.Collect(list.names))
 			}
 			if m.Body()&codex.WritesUnnamed != 0 {

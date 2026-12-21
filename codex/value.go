@@ -148,6 +148,13 @@ func SelfNamed(e ast.Expr, src Source) (types.Late, bool) {
 	return r.Late, ok && src.In.Self != token.TextNone && strings.EqualFold(r.Name, src.In.Self) && (src.In.Kind != symbols.Trait || ClassKeyword(e, src.Text))
 }
 
+func parentNamed(e ast.Expr, src Source) bool {
+	if r, ok := ClassOf(e, src); ok {
+		return src.In.Parent != token.TextNone && strings.EqualFold(r.Name, src.In.Parent)
+	}
+	return ClassKeyword(e, src.Text)
+}
+
 func ClassNamed(name ast.Name, src Source) (ClassRef, bool) {
 	if r, ok := src.Names.Lookup(name.ID()); ok {
 		return ClassRef{Name: r.Name}, true

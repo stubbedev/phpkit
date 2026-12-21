@@ -1,0 +1,84 @@
+Bodies\Indirect::keyword
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Indirect::byName
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Indirect::otherClass
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+Bodies\Indirect::closure
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Indirect::argument
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: [items]
+Bodies\Indirect::offset
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: [items]
+Bodies\Indirect::reference
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: [items]
+Bodies\Indirect::item
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: [items]
+Bodies\Indirect::loop
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: [items]
+Bodies\Indirect::read
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+Bodies\Indirect::target
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Indirect::key
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Indirectly::keyword
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties

@@ -20,6 +20,13 @@ type setterWrite struct {
 	param    int
 }
 
+type propertyWrites struct {
+	class    codex.Class
+	property string
+	untold   codex.BodyFlags
+	visited  []codex.Member
+}
+
 func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
 	for _, w := range setterWrites(d.class, d.look, nil) {
 		if t, ok := a.setterStored(d, w, args); ok {
@@ -30,12 +37,12 @@ func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *s
 
 func setterWrites(k codex.Class, look codex.Lookup, through []codex.Member) []setterWrite {
 	m := look.Member()
-	if m.Flags()&symbols.Static != 0 || slices.Contains(through, m) {
+	if m.Flags()&symbols.Static != 0 || slices.Contains(through, m) || writesHooked(k, m) {
 		return nil
 	}
 	var writes []setterWrite
 	for stored := range m.Stores() {
-		if ownProperty(k, look, stored.Property) && !laterWritten(k, m, stored.Property, m) {
+		if ownProperty(k, look, stored.Property) && !laterWritten(k, m, stored.Property, codex.Member{}) {
 			writes = append(writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
@@ -48,7 +55,7 @@ func setterWrites(k codex.Class, look codex.Lookup, through []codex.Member) []se
 			return nil
 		}
 		for _, w := range setterWrites(k, called, append(through, m)) {
-			if w.param == passed.Arg && !slices.Contains(slices.Collect(m.Writes()), w.property) && !laterWritten(k, m, w.property, called.Member()) {
+			if w.param == passed.Arg && !writesNamed(m, w.property) && !laterWritten(k, m, w.property, called.Member()) {
 				writes = append(writes, setterWrite{property: w.property, param: passed.Param})
 			}
 		}
@@ -75,34 +82,52 @@ func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
 }
 
 func laterWritten(k codex.Class, m codex.Member, property string, writer codex.Member) bool {
-	for name := range m.Calls() {
-		called, ok := k.Method(name)
-		if !ok || called.Member() != writer && mayWrite(k, called.Member(), property, &[]codex.Member{}) {
-			return true
+	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
+		for name := range calls {
+			called, ok := k.Method(name)
+			if !ok || called.Member() != writer && (&propertyWrites{class: k, property: property, untold: codex.WritesUnnamed}).in(called) {
+				return true
+			}
 		}
 	}
 	return false
 }
 
-func mayWrite(k codex.Class, m codex.Member, property string, visited *[]codex.Member) bool {
-	if slices.Contains(*visited, m) {
+func (w *propertyWrites) in(look codex.Lookup) bool {
+	m := look.Member()
+	if slices.Contains(w.visited, m) {
 		return false
 	}
-	*visited = append(*visited, m)
-	if m.Body()&codex.WritesUnnamed != 0 {
+	w.visited = append(w.visited, m)
+	if m.Body()&w.untold != 0 || abstract(look) || m.Origin() != codex.Declared || writesHooked(w.class, m) || writesNamed(m, w.property) {
 		return true
 	}
-	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites()} {
+	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
+		for name := range calls {
+			called, ok := w.class.Method(name)
+			if !ok || w.in(called) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func writesNamed(m codex.Member, property string) bool {
+	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites(), m.Lends()} {
 		for name := range written {
 			if name == property {
 				return true
 			}
 		}
 	}
-	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
-		for name := range calls {
-			called, ok := k.Method(name)
-			if !ok || mayWrite(k, called.Member(), property, visited) {
+	return false
+}
+
+func writesHooked(k codex.Class, m codex.Member) bool {
+	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites()} {
+		for name := range written {
+			if look, ok := k.Property(name); ok && look.Member().Body()&codex.HookedProperty != 0 {
 				return true
 			}
 		}

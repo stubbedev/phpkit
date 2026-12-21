@@ -3,12 +3,14 @@ Bodies\Setters::plain
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
   stores parameter 0 in a
 Bodies\Setters::fluent
   writes: [a b]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
   stores parameter 0 in a
   stores parameter 1 in b
 Bodies\Setters::delegating
@@ -16,6 +18,7 @@ Bodies\Setters::delegating
   calls: [fluent]
   lambda writes: []
   lambda calls: []
+  lends: []
   passes parameter 1 as argument 0 of fluent
   passes parameter 0 as argument 1 of fluent
 Bodies\Setters::guarded
@@ -23,54 +26,65 @@ Bodies\Setters::guarded
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  lends: []
   passes parameter 0 as argument 0 of plain
 Bodies\Setters::leaving
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::conditional
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::overwritten
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::twice
   writes: []
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::reassigned
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::refilled
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::byReference
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::inClosure
   writes: []
   calls: []
   lambda writes: [a]
   lambda calls: []
+  lends: []
 Bodies\Setters::appended
   writes: [a b]
   calls: []
   lambda writes: []
   lambda calls: []
+  lends: []
 Bodies\Setters::named
   writes: []
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  lends: []

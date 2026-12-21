@@ -201,6 +201,9 @@ func (s *scanner) spoil(root ast.Node) {
 
 func (s *scanner) onlyOnce(body ast.Block, handed []handedRecord) []handedRecord {
 	return slices.DeleteFunc(handed, func(h handedRecord) bool {
+		if h.arg == handedStored && slices.Contains(s.lent, h.target) {
+			return true
+		}
 		target, times := string(s.text[h.target.at:h.target.at+h.target.length]), 0
 		WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			if h.arg != handedStored {

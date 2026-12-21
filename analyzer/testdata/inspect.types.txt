@@ -6978,6 +6978,231 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 85:5 enforced $subject->handler
 85:5 scope $subject: WrittenBack\HandedOn
 85:5 paths $subject->handler: WrittenBack\Handler
+94:9 $this => $this(WrittenBack\Named)
+94:9 $this->handler => WrittenBack\Handler|null
+94:26 null => null
+94:9 $this->handler = null => null
+94:9 scope $this: $this(WrittenBack\Named)
+105:13 $this => $this(WrittenBack\Indirect)
+105:13 $this->hooked => WrittenBack\Handler|null
+105:29 null => null
+105:13 $this->hooked = null => null
+105:13 scope $this: $this(WrittenBack\Indirect), $value: WrittenBack\Handler|null
+106:13 $this => $this(WrittenBack\Indirect)
+106:13 $this->handler => WrittenBack\Handler|null
+106:30 null => null
+106:13 $this->handler = null => null
+106:13 scope $this: $this(WrittenBack\Indirect), $value: WrittenBack\Handler|null
+106:13 paths $this->hooked: null
+110:35 enforced Handler $handler
+112:9 $this => $this(WrittenBack\Indirect)
+112:9 $this->handler => WrittenBack\Handler|null
+112:26 $handler => WrittenBack\Handler
+112:9 $this->handler = $handler => WrittenBack\Handler
+112:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+113:9 parent::reset() => void
+113:9 enforced parent::reset()
+113:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+113:9 paths $this->handler: WrittenBack\Handler
+115:16 $this => $this(WrittenBack\Indirect)
+115:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+121:9 $this => $this(WrittenBack\Indirect)
+121:9 $this->handlers => list<WrittenBack\Handler>
+121:27 $handlers => list<WrittenBack\Handler>
+121:9 $this->handlers = $handlers => list<WrittenBack\Handler>
+121:9 scope $this: $this(WrittenBack\Indirect), $handlers: list<WrittenBack\Handler>
+122:19 $this => $this(WrittenBack\Indirect)
+122:19 $this->handlers => list<WrittenBack\Handler>
+122:9 array_pop($this->handlers) => WrittenBack\Handler|null
+122:9 scope $this: $this(WrittenBack\Indirect), $handlers: list<WrittenBack\Handler>
+122:9 paths $this->handlers: list<WrittenBack\Handler>
+124:16 $this => $this(WrittenBack\Indirect)
+124:9 scope $this: $this(WrittenBack\Indirect), $handlers: list<WrittenBack\Handler>
+124:9 paths $this->handlers: list<WrittenBack\Handler>
+127:33 enforced Handler $handler
+129:9 $this => $this(WrittenBack\Indirect)
+129:9 $this->handler => WrittenBack\Handler|null
+129:26 $handler => WrittenBack\Handler
+129:9 $this->handler = $handler => WrittenBack\Handler
+129:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+130:19 null => null
+130:18 [null] => array{null}
+130:28 $this => $this(WrittenBack\Indirect)
+130:28 $this->handler => WrittenBack\Handler|null
+130:44 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+130:44 paths $this->handler: null
+130:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+130:9 paths $this->handler: WrittenBack\Handler
+133:16 $this => $this(WrittenBack\Indirect)
+133:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+133:9 paths $this->handler: null
+136:33 enforced Handler $handler
+138:9 $this => $this(WrittenBack\Indirect)
+138:9 $this->handler => WrittenBack\Handler|null
+138:26 $handler => WrittenBack\Handler
+138:9 $this->handler = $handler => WrittenBack\Handler
+138:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+139:9 $this => $this(WrittenBack\Indirect)
+139:9 $this->hooked => WrittenBack\Handler|null
+139:25 null => null
+139:9 $this->hooked = null => null
+139:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+139:9 paths $this->handler: WrittenBack\Handler
+141:16 $this => $this(WrittenBack\Indirect)
+141:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+141:9 paths $this->handler: WrittenBack\Handler, $this->hooked: null
+144:38 enforced Handler $handler
+146:9 $this => $this(WrittenBack\Indirect)
+146:9 $this->handler => WrittenBack\Handler|null
+146:26 $handler => WrittenBack\Handler
+146:9 $this->handler = $handler => WrittenBack\Handler
+146:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+147:9 $this => $this(WrittenBack\Indirect)
+147:9 $this->hook() => void
+147:9 enforced $this->hook()
+147:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+147:9 paths $this->handler: WrittenBack\Handler
+149:16 $this => $this(WrittenBack\Indirect)
+149:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
+149:9 paths $this->hooked: null
+154:9 $this => $this(WrittenBack\Indirect)
+154:9 $this->hooked => WrittenBack\Handler|null
+154:25 null => null
+154:9 $this->hooked = null => null
+154:9 scope $this: $this(WrittenBack\Indirect)
+158:19 enforced Indirect $indirect
+160:5 $indirect => WrittenBack\Indirect
+160:30 new Handler() => WrittenBack\Handler
+160:5 $indirect->throughParent(new Handler()) => WrittenBack\Indirect
+160:5 enforced $indirect->throughParent(new Handler())
+160:5 scope $indirect: WrittenBack\Indirect
+161:5 $indirect => WrittenBack\Indirect
+161:5 $indirect->handler => WrittenBack\Handler|null
+161:5 enforced $indirect->handler
+161:5 scope $indirect: WrittenBack\Indirect
+162:5 $indirect => WrittenBack\Indirect
+162:34 new Handler() => WrittenBack\Handler
+162:33 [new Handler()] => array{WrittenBack\Handler}
+162:5 $indirect->throughReference([new Handler()]) => WrittenBack\Indirect
+162:5 enforced $indirect->throughReference([new Handler()])
+162:5 scope $indirect: WrittenBack\Indirect
+163:5 $indirect => WrittenBack\Indirect
+163:5 $indirect->handlers => list<WrittenBack\Handler>
+163:5 scope $indirect: WrittenBack\Indirect
+164:5 $indirect => WrittenBack\Indirect
+164:28 new Handler() => WrittenBack\Handler
+164:5 $indirect->throughLoop(new Handler()) => WrittenBack\Indirect
+164:5 enforced $indirect->throughLoop(new Handler())
+164:5 scope $indirect: WrittenBack\Indirect
+165:5 $indirect => WrittenBack\Indirect
+165:5 $indirect->handler => WrittenBack\Handler|null
+165:5 enforced $indirect->handler
+165:5 scope $indirect: WrittenBack\Indirect
+166:5 $indirect => WrittenBack\Indirect
+166:28 new Handler() => WrittenBack\Handler
+166:5 $indirect->throughHook(new Handler()) => WrittenBack\Indirect
+166:5 enforced $indirect->throughHook(new Handler())
+166:5 scope $indirect: WrittenBack\Indirect
+167:5 $indirect => WrittenBack\Indirect
+167:5 $indirect->handler => WrittenBack\Handler|null
+167:5 enforced $indirect->handler
+167:5 scope $indirect: WrittenBack\Indirect
+168:5 $indirect => WrittenBack\Indirect
+168:33 new Handler() => WrittenBack\Handler
+168:5 $indirect->throughHookLater(new Handler()) => WrittenBack\Indirect
+168:5 enforced $indirect->throughHookLater(new Handler())
+168:5 scope $indirect: WrittenBack\Indirect
+169:5 $indirect => WrittenBack\Indirect
+169:5 $indirect->handler => WrittenBack\Handler|null
+169:5 enforced $indirect->handler
+169:5 scope $indirect: WrittenBack\Indirect
+176:37 enforced Handler $handler
+178:9 $this => $this(WrittenBack\Unknown)
+178:9 $this->handler => WrittenBack\Handler|null
+178:26 $handler => WrittenBack\Handler
+178:9 $this->handler = $handler => WrittenBack\Handler
+178:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+179:9 $this => $this(WrittenBack\Unknown)
+179:9 $this->changed() => void
+179:9 enforced $this->changed()
+179:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+179:9 paths $this->handler: WrittenBack\Handler
+181:16 $this => $this(WrittenBack\Unknown)
+181:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+184:36 enforced Handler $handler
+186:9 $this => $this(WrittenBack\Unknown)
+186:9 $this->handler => WrittenBack\Handler|null
+186:26 $handler => WrittenBack\Handler
+186:9 $this->handler = $handler => WrittenBack\Handler
+186:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+187:28 $this => $this(WrittenBack\Unknown)
+187:28 $this->reset() => void
+187:28 enforced $this->reset()
+187:19 fn () => $this->reset() => Closure(): void
+187:45 1 => 1
+187:44 [1] => array{1}
+187:9 array_map(fn () => $this->reset(), [1]) => non-empty-list<void>
+187:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+187:9 paths $this->handler: WrittenBack\Handler
+189:16 $this => $this(WrittenBack\Unknown)
+189:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+189:9 paths $this->handler: WrittenBack\Handler
+192:35 enforced ?Handler $handler
+194:9 $this => $this(WrittenBack\Unknown)
+194:9 $this->handler => WrittenBack\Handler|null
+194:26 $handler => WrittenBack\Handler|null
+194:9 $this->handler = $handler => WrittenBack\Handler|null
+194:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler|null
+195:13 $handler => WrittenBack\Handler|null
+195:26 null => null
+195:13 $handler !== null => bool
+196:13 $this => $this(WrittenBack\Unknown)
+196:34 null => null
+196:13 $this->throughItself(null) => static(WrittenBack\Unknown)
+196:13 enforced $this->throughItself(null)
+196:13 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+196:13 paths $this->handler: WrittenBack\Handler|null
+195:32 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
+195:32 paths $this->handler: WrittenBack\Handler|null
+195:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler|null
+195:9 paths $this->handler: WrittenBack\Handler|null
+199:16 $this => $this(WrittenBack\Unknown)
+199:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler|null
+199:9 paths $this->handler: WrittenBack\Handler|null
+204:9 $this => $this(WrittenBack\Unknown)
+204:9 $this->handler => WrittenBack\Handler|null
+204:26 null => null
+204:9 $this->handler = null => null
+204:9 scope $this: $this(WrittenBack\Unknown)
+210:18 enforced Unknown $unknown
+212:5 $unknown => WrittenBack\Unknown
+212:31 new Handler() => WrittenBack\Handler
+212:5 $unknown->throughAbstract(new Handler()) => WrittenBack\Unknown
+212:5 enforced $unknown->throughAbstract(new Handler())
+212:5 scope $unknown: WrittenBack\Unknown
+213:5 $unknown => WrittenBack\Unknown
+213:5 $unknown->handler => WrittenBack\Handler|null
+213:5 enforced $unknown->handler
+213:5 scope $unknown: WrittenBack\Unknown
+214:5 $unknown => WrittenBack\Unknown
+214:30 new Handler() => WrittenBack\Handler
+214:5 $unknown->throughClosure(new Handler()) => WrittenBack\Unknown
+214:5 enforced $unknown->throughClosure(new Handler())
+214:5 scope $unknown: WrittenBack\Unknown
+215:5 $unknown => WrittenBack\Unknown
+215:5 $unknown->handler => WrittenBack\Handler|null
+215:5 enforced $unknown->handler
+215:5 scope $unknown: WrittenBack\Unknown
+216:5 $unknown => WrittenBack\Unknown
+216:29 new Handler() => WrittenBack\Handler
+216:5 $unknown->throughItself(new Handler()) => WrittenBack\Unknown
+216:5 enforced $unknown->throughItself(new Handler())
+216:5 scope $unknown: WrittenBack\Unknown
+217:5 $unknown => WrittenBack\Unknown
+217:5 $unknown->handler => WrittenBack\Handler|null
+217:5 enforced $unknown->handler
+217:5 scope $unknown: WrittenBack\Unknown
+writtenback.php:187:28 void-result-used the result of reset is used, but it returns void
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime
