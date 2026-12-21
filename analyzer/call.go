@@ -2201,6 +2201,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		k, ok := a.classNamed(atom.Class())
 		return ok && x.has(k)
 	})
+	if x.kind.calls() && !loose && a.uncallableUnion(a.typeBuf[mark:end], x) {
+		a.report(typed(c.invalid, at, x.name, x.describing(object)))
+		return types.Type{}
+	}
 	for i := mark; i < end; i++ {
 		atom := a.typeBuf[i]
 		if a.subsumedAt(a.typeBuf[mark:end], atom) {
@@ -2211,6 +2215,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			nulls++
 			continue
 		case types.KindNamed, types.KindEnumCase, types.KindIntersection:
+			if x.kind.calls() && isStdClass(atom) {
+				invalid, scalar = atom, atom
+				continue
+			}
 		case types.KindCallable:
 			if atom.Form() != types.Closure {
 				invalid = atom
@@ -2288,6 +2296,28 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
+}
+
+func isStdClass(atom types.Type) bool {
+	return atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), token.TextStdClass)
+}
+
+func (a *Analyzer) uncallableUnion(atoms []types.Type, x access) bool {
+	uncallable := false
+	for _, atom := range atoms {
+		switch {
+		case atom.Kind() == types.KindNull:
+		case notObject(atom.Kind()) || isStdClass(atom):
+			uncallable = true
+		case atom.Kind() == types.KindNamed || atom.Kind() == types.KindEnumCase:
+			if k, ok := a.classNamed(atom.Class()); !ok || x.has(k) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return uncallable
 }
 
 func (a *Analyzer) subsumedAt(atoms []types.Type, atom types.Type) bool {

@@ -747,6 +747,10 @@ typealiases.php:15:1 circular-type-alias type alias Itself has a circular defini
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Pong has a circular definition
 typealiases.php:15:1 circular-type-alias type alias UsesLoop has a circular definition
+uncallableunions.php:16:5 invalid-method-call method getRelations() called on ArrayAccess<string, mixed>|stdClass
+uncallableunions.php:21:5 invalid-method-call method getRelations() called on stdClass
+uncallableunions.php:26:5 invalid-method-call method missing() called on int|UncallableUnions\Row
+uncallableunions.php:31:12 possibly-invalid-method-call method id() called on stdClass|UncallableUnions\Row, which might not be an object
 unionfetches.php:29:5 invalid-return-statement App\UnionFetches\constant returns 1|2, declared string
 unionfetches.php:35:5 invalid-return-statement App\UnionFetches\property returns int, declared string
 unionfetches.php:40:5 invalid-return-statement App\UnionFetches\objects returns 1|2, declared string
