@@ -75,6 +75,7 @@ type Analyzer struct {
 	learned        []fact
 	guards         []guard
 	declared       []written
+	siblings       []variable
 	declaredFrom   int
 	exits          []exit
 	flow           flow

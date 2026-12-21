@@ -424,14 +424,18 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.quiet--
 				a.offsetWrittenProperty(p, object, d, container, key, value)
 				if path, ok := a.pathOf(d.Array()); ok {
-					s.forget(path)
-					s.narrowPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)))
+					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
+						s.forget(path)
+						s.narrowPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)))
+					})
 				}
 				return
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
-				s.forget(path)
-				s.narrowPath(path, a.stored(d, container, key, value))
+				a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
+					s.forget(path)
+					s.narrowPath(path, a.stored(d, container, key, value))
+				})
 				return
 			}
 			if r, ok := root(target); ok {
@@ -453,8 +457,15 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			key = a.expr(d.Dim(), s)
 		}
 		a.offsetWrite(d, current.typ, key, value, s)
-		if !a.allOf(current.typ, isObject) {
+		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
+			if a.allOf(current.typ, isObject) {
+				s.forgetPaths(name, func(string) bool { return true })
+				return
+			}
 			s.set(name, a.stored(d, current.typ, key, value))
+		})
+		if path, ok := a.pathOf(target); ok && !value.IsNil() {
+			s.narrowPath(path, value)
 		}
 		a.rememberOffset(d, key, value, s)
 	default:

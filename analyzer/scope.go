@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -17,6 +18,8 @@ const (
 	dimOpen        = string(rune(token.CharLeftBracket))
 	appendedOffset = dimOpen + string(rune(token.CharRightBracket))
 	dimClose       = string(rune(token.CharRightBracket))
+	quotes         = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
+	interpolating  = string(rune(token.CharBackslash)) + token.TextVariablePrefix
 )
 
 type variable struct {
@@ -411,4 +414,63 @@ func (a *Analyzer) absorbLive(dst, src *scope) {
 	src.exited = false
 	a.absorb(dst, src)
 	src.exited = exited
+}
+
+type dimWrite struct {
+	container string
+	array     types.Type
+	key       types.Type
+}
+
+func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
+	mark := len(a.siblings)
+	defer func() { a.siblings = a.siblings[:mark] }()
+	if !a.anyOf(w.array, isObject) && (literalKey(w.key) || a.allOf(w.array, isArray)) {
+		for _, v := range s.vars {
+			if v.path && w.leaves(v.name) {
+				a.siblings = append(a.siblings, v)
+			}
+		}
+	}
+	write()
+	for _, v := range a.siblings[mark:] {
+		s.put(v)
+	}
+}
+
+func (w dimWrite) leaves(path string) bool {
+	rest, ok := strings.CutPrefix(path, w.container)
+	if !ok {
+		return false
+	}
+	rest, ok = strings.CutPrefix(rest, dimOpen)
+	if !ok {
+		return false
+	}
+	operand, rest, ok := strings.Cut(rest, dimClose)
+	if !ok || rest != token.TextNone {
+		return false
+	}
+	offset, ok := plainOffset(operand)
+	if !ok {
+		return false
+	}
+	switch w.key.Kind() {
+	case types.KindStringLit:
+		return offset != w.key.Literal()
+	case types.KindIntLit:
+		return offset != strconv.FormatInt(w.key.IntValue(), decimalBase)
+	}
+	return true
+}
+
+func plainOffset(operand string) (string, bool) {
+	if n, err := strconv.ParseInt(operand, decimalBase, 64); err == nil {
+		return operand, strconv.FormatInt(n, decimalBase) == operand
+	}
+	if len(operand) < len(quotes) || operand[0] != operand[len(operand)-1] || !strings.ContainsRune(quotes, rune(operand[0])) {
+		return token.TextNone, false
+	}
+	text := operand[1 : len(operand)-1]
+	return text, !strings.ContainsAny(text, interpolating)
 }

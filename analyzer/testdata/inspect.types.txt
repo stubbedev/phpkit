@@ -7621,6 +7621,198 @@ setters.php:28:5 unread-property private property Setters\Base::$hidden is never
 111:5 scope $ctx: SettersKept\Context
 setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() does not exist
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:23 $this => $this(Inspect\SiblingOffsets\Holder)
+12:23 $this->values => array<mixed>
+12:37 'a' => 'a'
+12:23 $this->values['a'] => mixed
+12:13 is_string($this->values['a']) => bool
+12:13 enforced is_string($this->values['a'])
+13:13 $this => $this(Inspect\SiblingOffsets\Holder)
+13:13 $this->values => array<mixed>
+13:27 'b' => 'b'
+13:13 $this->values['b'] => 1
+13:34 1 => 1
+13:13 $this->values['b'] = 1 => 1
+13:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
+13:13 paths $this->values['a']: string
+14:21 $this => $this(Inspect\SiblingOffsets\Holder)
+14:21 $this->values => non-empty-array<mixed>
+14:35 'a' => 'a'
+14:21 $this->values['a'] => string
+14:13 $kept = $this->values['a'] => string
+14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
+14:13 paths $this->values: non-empty-array<mixed>, $this->values['a']: string
+12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
+12:44 paths $this->values['a']: string
+12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)
+19:17 enforced array $e
+19:27 enforced \ArrayAccess $object
+19:49 enforced mixed $mixed
+19:63 enforced string $key
+21:19 $e => array
+21:22 'a' => 'a'
+21:19 $e['a'] => mixed
+21:9 is_string($e['a']) => bool
+21:9 enforced is_string($e['a'])
+21:38 $e => array
+21:41 'b' => 'b'
+21:38 $e['b'] => mixed
+21:31 is_int($e['b']) => bool
+21:31 enforced is_int($e['b'])
+21:9 is_string($e['a']) && is_int($e['b']) => bool
+21:57 $e => array
+21:60 3 => 3
+21:57 $e[3] => mixed
+21:50 is_int($e[3]) => bool
+21:50 enforced is_int($e[3])
+21:9 is_string($e['a']) && is_int($e['b']) && is_int($e[3]) => bool
+22:9 $e => array
+22:12 'c' => 'c'
+22:19 1 => 1
+22:9 $e['c'] = 1 => 1
+22:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
+22:9 paths $e['a']: string, $e['b']: int, $e[3]: int
+23:24 $e => non-empty-array
+23:27 'a' => 'a'
+23:24 $e['a'] => string
+23:9 $keptLiteral = $e['a'] => string
+23:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
+23:9 paths $e['a']: string, $e['b']: int, $e[3]: int, $e['c']: 1
+24:9 $e => non-empty-array
+24:12 $key => string
+24:20 1 => 1
+24:9 $e[$key] = 1 => 1
+24:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string
+24:9 paths $e['a']: string, $e['b']: int, $e[3]: int, $e['c']: 1
+25:24 $e => non-empty-array
+25:27 'a' => 'a'
+25:24 $e['a'] => string
+25:9 $keptUnknown = $e['a'] => string
+25:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string
+25:9 paths $e['a']: string, $e['b']: int, $e[3]: int, $e['c']: 1, $e[$key]: 1
+26:15 $e => non-empty-array
+26:18 'c' => 'c'
+26:15 $e['c'] => 1
+26:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string
+26:9 paths $e['a']: string, $e['b']: int, $e[3]: int, $e['c']: 1, $e[$key]: 1
+27:22 $e => non-empty-array
+27:25 'a' => 'a'
+27:22 $e['a'] => string
+27:9 $keptUnset = $e['a'] => string
+27:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string
+27:9 paths $e['a']: string, $e['b']: int, $e[3]: int
+28:9 $e => non-empty-array
+28:12 'b' => 'b'
+28:19 'x' => 'x'
+28:9 $e['b'] = 'x' => 'x'
+28:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string
+28:9 paths $e['a']: string, $e['b']: int, $e[3]: int
+29:21 $e => non-empty-array
+29:24 'b' => 'b'
+29:21 $e['b'] => 'x'
+29:9 $replaced = $e['b'] => 'x'
+29:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string
+29:9 paths $e['a']: string, $e[3]: int, $e['b']: 'x'
+30:9 $e => non-empty-array
+30:12 "a" => 'a'
+30:19 2 => 2
+30:9 $e["a"] = 2 => 2
+30:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x'
+30:9 paths $e['a']: string, $e[3]: int, $e['b']: 'x'
+31:21 $e => non-empty-array
+31:24 'a' => 'a'
+31:21 $e['a'] => mixed
+31:9 $requoted = $e['a'] => mixed
+31:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x'
+31:9 paths $e[3]: int, $e['b']: 'x', $e["a"]: 2
+32:9 $e => non-empty-array
+32:12 '3' => '3'
+32:19 'x' => 'x'
+32:9 $e['3'] = 'x' => 'x'
+32:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed
+32:9 paths $e[3]: int, $e['b']: 'x', $e["a"]: 2
+33:23 $e => non-empty-array
+33:26 3 => 3
+33:23 $e[3] => mixed
+33:9 $renumbered = $e[3] => mixed
+33:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed
+33:9 paths $e['b']: 'x', $e["a"]: 2, $e['3']: 'x'
+34:9 $e => non-empty-array
+34:12 'b' => 'b'
+34:9 $e['b'] => 'x'
+34:17 'x' => 'x'
+34:9 $e['b']['x'] => 1
+34:24 1 => 1
+34:9 $e['b']['x'] = 1 => 1
+34:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
+34:9 paths $e['b']: 'x', $e["a"]: 2, $e['3']: 'x'
+35:19 $e => non-empty-array
+35:22 'b' => 'b'
+35:19 $e['b'] => mixed
+35:9 $nested = $e['b'] => mixed
+35:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
+35:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']['x']: 1
+21:65 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
+21:65 paths $e['a']: string, $e['b']: int, $e[3]: int
+21:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
+37:19 $object => ArrayAccess
+37:27 'a' => 'a'
+37:19 $object['a'] => mixed
+37:19 enforced $object['a']
+37:9 is_string($object['a']) => bool
+37:9 enforced is_string($object['a'])
+38:9 $object => ArrayAccess
+38:17 'b' => 'b'
+38:24 1 => 1
+38:9 $object['b'] = 1 => 1
+38:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+38:9 paths $object['a']: string
+39:22 $object => ArrayAccess
+39:30 'a' => 'a'
+39:22 $object['a'] => mixed
+39:22 enforced $object['a']
+39:9 $forgotten = $object['a'] => mixed
+39:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+39:9 paths $object['b']: 1
+37:34 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+37:34 paths $object['a']: string
+37:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+41:19 $mixed => mixed
+41:26 'a' => 'a'
+41:19 $mixed['a'] => mixed
+41:9 is_string($mixed['a']) => bool
+41:9 enforced is_string($mixed['a'])
+42:9 $mixed => mixed
+42:16 'b' => 'b'
+42:23 1 => 1
+42:9 $mixed['b'] = 1 => 1
+42:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+42:9 paths $mixed['a']: string
+43:22 $mixed => mixed
+43:29 'a' => 'a'
+43:22 $mixed['a'] => string
+43:9 $keptMixed = $mixed['a'] => string
+43:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+43:9 paths $mixed['a']: string, $mixed['b']: 1
+44:9 $mixed => mixed
+44:16 $key => string
+44:24 1 => 1
+44:9 $mixed[$key] = 1 => 1
+44:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+44:9 paths $mixed['a']: string, $mixed['b']: 1
+45:24 $mixed => mixed
+45:31 'a' => 'a'
+45:24 $mixed['a'] => mixed
+45:9 $overwritten = $mixed['a'] => mixed
+45:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+45:9 paths $mixed[$key]: 1
+41:33 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+41:33 paths $mixed['a']: string
+41:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+siblingoffsets.php:19:1 missing-type-arguments Inspect\SiblingOffsets\writes has parameter $object with generic ArrayAccess but no type arguments
+siblingoffsets.php:19:1 missing-iterable-value-type Inspect\SiblingOffsets\writes has parameter $e with no value type in iterable type array
+siblingoffsets.php:34:9 invalid-offset-write offset 'x' cannot be written to 'x'
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:57 enforced int $n
 20:26 1 => 1
 20:29 2 => 2
@@ -8080,12 +8272,10 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 13:13 [1] => array{1}
 13:5 $list = [1] => array{1}
 13:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
-13:5 paths $bag['a']: 1
 14:5 $list => array{1}
 14:15 2 => 2
 14:5 $list[] = 2 => 2
 14:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1}
-14:5 paths $bag['a']: 1
 15:6 $a => 1
 15:11 $b => 'x'
 15:10 [$b] => array{'x'}
@@ -8096,7 +8286,6 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 15:18 [1, ['x']] => array{1, array{'x'}}
 15:5 [$a, [$b]] = [1, ['x']] => array{1, array{'x'}}
 15:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}
-15:5 paths $bag['a']: 1
 16:14 $rows => list<array{int, array{string}}>
 16:24 $n => int
 16:29 $s => string
@@ -8105,11 +8294,8 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 17:14 $n => int
 17:18 $s => string
 17:9 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
-17:9 paths $bag['a']: 1
 16:35 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
-16:35 paths $bag['a']: 1
 16:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x'
-16:5 paths $bag['a']: 1
 19:6 'k' => 'k'
 19:13 $k => true
 19:5 ['k' => $k] => array{k: true}
@@ -8118,7 +8304,6 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 19:19 ['k' => true] => array{k: true}
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
-19:5 paths $bag['a']: 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:37 enforced Handler $handler
 15:9 $this => $this(WrittenBack\Context)

@@ -854,7 +854,9 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	if key.IsNil() {
 		return
 	}
-	s.set(name, a.withoutOffset(current.typ, key))
+	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: key}, s, func() {
+		s.set(name, a.withoutOffset(current.typ, key))
+	})
 }
 
 func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
