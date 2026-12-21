@@ -22,7 +22,9 @@
 12:14 $list => array
 13:14 $key => array-key
 13:9 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
+13:9 paths $list[$key]: mixed
 12:39 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
+12:39 paths $list[$key]: mixed
 12:5 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?
 15:10 $c => int
 15:5 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key?, $value: mixed?
@@ -546,6 +548,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 146:33 1 => 1
 146:12 "{$class}@{$callback[1]}" => non-falsy-string
 146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: 
+146:5 paths $callback[0]: mixed
 149:18 enforced string $value
 149:33 enforced string $format
 151:19 $value => string
@@ -825,7 +828,9 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 256:23 $option->shortcut() => non-falsy-string
 256:9 $remembered = $option->shortcut() => non-falsy-string
 256:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
+256:9 paths $option->shortcut(): non-falsy-string
 255:25 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
+255:25 paths $option->shortcut(): non-falsy-string
 255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false
 258:31 $text => string|null
 258:22 (string) $text => string
@@ -1232,11 +1237,13 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 396:5 sort($lists[$key]) => true
 396:5 enforced sort($lists[$key])
 396:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
+396:5 paths $lists[$key]: array{3, 1}
 397:15 $lists => non-empty-array<string, list<int>>
 397:22 $key => string
 397:15 $lists[$key] => non-empty-list<1|3>
 397:5 $nested = $lists[$key] => non-empty-list<1|3>
 397:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: non-empty-array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>, $sorted: non-empty-list<1|2|3>
+397:5 paths $lists[$key]: non-empty-list<1|3>
 405:21 enforced \Exception $exception
 405:44 enforced \Throwable $throwable
 405:67 enforced \LogicException $logic
@@ -1873,6 +1880,7 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 57:17 $holder->native => 5
 57:5 $narrowed = $holder->native => 5
 57:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder, $length: int
+57:5 paths $holder->native: 5
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 $size => int<1, max>
 14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
@@ -2967,12 +2975,16 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 44:30 $name => string
 44:13 $this->names[] = $name => string
 44:13 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+44:13 paths $this->names: list<string>
 43:35 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+43:35 paths $this->names: list<string>
 43:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>
+43:9 paths $this->names: array{}
 46:22 $this => $this(Inspect\Language\Appending)
 46:22 $this->names => list<string>
 46:9 $collected = $this->names => list<string>
 46:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string?
+46:9 paths $this->names: list<string>
 54:16 null => null
 54:9 scope $this: $this(Inspect\Language\Optional)
 59:13 $this => $this(Inspect\Language\Optional)
@@ -2982,7 +2994,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 60:24 $this->pattern() => non-falsy-string
 60:13 $pattern = $this->pattern() => non-falsy-string
 60:13 scope $this: $this(Inspect\Language\Optional)
+60:13 paths $this->pattern(): non-falsy-string
 59:31 scope $this: $this(Inspect\Language\Optional)
+59:31 paths $this->pattern(): non-falsy-string
 59:9 scope $this: $this(Inspect\Language\Optional)
 68:16 [] => array{}
 68:5 $grouped = [] => array{}
@@ -2998,7 +3012,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 70:38 $row => string
 70:9 $grouped[$line + 1]['row'] = $row => string
 70:9 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+70:9 paths $rows[$line]: string
 69:38 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+69:38 paths $rows[$line]: string
 69:5 scope $rows: array<int, string>, $grouped: array{}
 72:16 $grouped => array<int, array{row: string}>
 72:5 $written = $grouped => array<int, array{row: string}>
@@ -3014,12 +3030,17 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 88:24 $named->name() => string
 88:13 $matched = $named->name() => string
 88:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+88:13 paths $all[$key]: Inspect\Language\Named, $named->name(): string
 89:27 $key => string
 89:13 $matchedKey = $key => string
 89:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string, $matchedKey: string?
+89:13 paths $all[$key]: Inspect\Language\Named, $named->name(): string
 87:38 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+87:38 paths $all[$key]: Inspect\Language\Named, $named->name(): string
 87:9 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+87:9 paths $all[$key]: Inspect\Language\Named
 86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+86:38 paths $all[$key]: Inspect\Language\Named
 86:5 scope $all: array<Inspect\Language\Named>
 95:39 enforced int $at
 97:5 $words => list<string>|false
@@ -3030,6 +3051,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 98:16 $words => non-empty-array<int, string>
 98:5 $written = $words => non-empty-array<int, string>
 98:5 scope $words: non-empty-array<int, string>, $at: int
+98:5 paths $words[$at]: 'word'
 102:46 enforced int $count
 104:15 0 => 0
 104:10 $i = 0 => 0
@@ -3080,6 +3102,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 124:16 $tokens => non-empty-array<int, array{int, string, int}|string>
 124:5 $written = $tokens => non-empty-array<int, array{int, string, int}|string>
 124:5 scope $tokens: non-empty-array<int, array{int, string, int}|string>, $at: int, $text: string
+124:5 paths $tokens[$at]: array{int, string, int}|non-empty-string, $tokens[$at][1]: string
 130:6 $position => int
 130:17 $name => string
 130:5 [$position, $name] => array{int, string}|null
@@ -3114,6 +3137,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 148:22 enforced self::$rows
 148:16 count(self::$rows) => int<0, max>
 148:9 scope $path: string
+148:9 paths $self::$rows: array
 154:29 enforced object $job
 156:16 null => null
 156:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: object
@@ -3195,6 +3219,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 208:16 $lists[$key] => array{3, 1}
 208:5 $written = $lists[$key] => array{3, 1}
 208:5 scope $lists: non-empty-array<string, list<int>>, $key: string
+208:5 paths $lists[$key]: array{3, 1}
 209:5 $lists => non-empty-array<string, list<int>>
 209:12 $key => string
 209:5 $lists[$key] => array{3, 1}
@@ -3202,21 +3227,25 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 209:22 2 => 2
 209:5 $lists[$key][] = 2 => 2
 209:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
+209:5 paths $lists[$key]: array{3, 1}
 210:10 $lists => non-empty-array<string, list<int>>
 210:17 $key => string
 210:10 $lists[$key] => array{3, 1, 2}
 210:5 sort($lists[$key]) => true
 210:5 enforced sort($lists[$key])
 210:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
+210:5 paths $lists[$key]: array{3, 1, 2}
 211:15 $lists => non-empty-array<string, list<int>>
 211:22 $key => string
 211:15 $lists[$key] => non-empty-list<1|2|3>
 211:5 $sorted = $lists[$key] => non-empty-list<1|2|3>
 211:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}
+211:5 paths $lists[$key]: non-empty-list<1|2|3>
 212:11 $lists => non-empty-array<string, list<int>>
 212:18 $key => string
 212:11 $lists[$key] => non-empty-list<1|2|3>
 212:5 scope $lists: non-empty-array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
+212:5 paths $lists[$key]: non-empty-list<1|2|3>
 213:16 $lists => array<string, list<int>>
 213:23 $key => string
 213:16 $lists[$key] => list<int>
@@ -3235,11 +3264,13 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 220:5 $counts[$key] => 5
 220:5 $counts[$key]++ => 5
 220:5 scope $counts: non-empty-array<string, int>, $key: string
+220:5 paths $counts[$key]: 5
 221:16 $counts => non-empty-array<string, int>
 221:24 $key => string
 221:16 $counts[$key] => 6
 221:5 $stepped = $counts[$key] => 6
 221:5 scope $counts: non-empty-array<string, int>, $key: string
+221:5 paths $counts[$key]: 6
 224:20 enforced mixed $value
 224:34 enforced int $count
 224:46 enforced float $ratio
@@ -3287,15 +3318,19 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 245:13 null !== self::$mode => bool
 246:20 self::$mode => stdClass
 246:13 scope 
+246:13 paths $self::$mode: stdClass
 245:35 scope 
+245:35 paths $self::$mode: stdClass
 245:9 scope 
 248:19 self::$mode => null
 248:9 $before = self::$mode => null
 248:9 scope 
+248:9 paths $self::$mode: null
 249:19 new \stdClass() => stdClass
 249:9 self::set(new \stdClass()) => void
 249:9 enforced self::set(new \stdClass())
 249:9 scope $before: null
+249:9 paths $self::$mode: null
 250:16 self::$mode => stdClass|null
 250:16 enforced self::$mode
 250:9 scope $before: null
@@ -3372,7 +3407,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 272:24 $token[3] => string
 272:24 offset exists $token[3]
 272:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
+272:17 paths $token[0]: 'variable'
 271:68 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
+271:68 paths $token[0]: 'variable'
 271:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}
 269:55 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: int<0, max>, $token: array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}?
 269:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?
@@ -3403,13 +3440,16 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 288:70 !preg_match($requiredHost, $host, $hostMatches) => bool
 288:17 '{' !== $requiredHost[0] ? $requiredHost !== $host : !preg_match($requiredHost, $host, $hostMatches) => bool
 289:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+289:17 paths $requiredHost[0]: mixed
 288:119 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+288:119 paths $requiredHost[0]: mixed
 288:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
 291:22 $requiredHost => non-empty-mixed
 291:36 0 => 0
 291:22 $requiredHost[0] => mixed
 291:13 $first = $requiredHost[0] => mixed
 291:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+291:13 paths $requiredHost[0]: mixed
 292:17 '{' => '{'
 292:25 $requiredHost => non-empty-mixed
 292:39 0 => 0
@@ -3421,8 +3461,11 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 293:33 $hostMatches => non-empty-array<string>
 293:24 [$route, $hostMatches] => array{mixed, non-empty-array<string>}
 293:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+293:17 paths $requiredHost[0]: '{'
 292:59 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+292:59 paths $requiredHost[0]: '{'
 292:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed
+292:13 paths $requiredHost[0]: mixed
 284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string
 296:16 null => null
@@ -3460,6 +3503,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 319:18 $row['items'] => array{1, 2}
 319:9 $items = $row['items'] => array{1, 2}
 319:9 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
+319:9 paths $row['items']: array{1, 2}
 317:29 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
 317:5 scope $rows: list<mixed>
 329:14 $enum => class-string<T>
@@ -3480,6 +3524,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 336:16 $pair => array{0, 1}
 336:5 $stepped = $pair => array{0, 1}
 336:5 scope $pair: array{0, 1}
+336:5 paths $pair[1]: 1
 356:19 $initial => TInitial
 356:9 $result = $initial => TInitial
 356:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial
@@ -3503,6 +3548,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 368:9 scope $carry: non-empty-array<int<0, max>, int>, $value: int
 369:16 $carry => non-empty-array<int<0, max>, int>
 369:9 scope $carry: non-empty-array<int<0, max>, int>, $value: int
+369:9 paths $carry[1]: int
 367:28 static function ($carry, $value) {
         $carry[1]++;
         return $carry;
@@ -3572,6 +3618,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 404:25 new \SplObjectStorage() => SplObjectStorage<stdClass, string>
 404:9 self::$shared = new \SplObjectStorage() => SplObjectStorage<stdClass, string>
 404:9 scope $this: $this(Inspect\Language\Storage)
+404:9 paths $this->seen: SplObjectStorage<stdClass, int>
 408:24 enforced mixed $data
 410:13 $data => mixed
 410:22 '' => ''
@@ -3609,7 +3656,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 432:17 $maybe => array{a: int}
 432:9 $held = $maybe => array{a: int}
 432:9 scope $maybe: array{a: int}, $url: string
+432:9 paths $maybe['a']: int
 431:29 scope $maybe: array{a: int}, $url: string
+431:29 paths $maybe['a']: int
 431:5 scope $maybe: array{a?: int}|int|false, $url: string
 434:24 $url => string
 434:14 parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
@@ -3625,7 +3674,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 436:17 offset exists $parts['path']
 436:9 $path = $parts['path'] => string
 436:9 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+436:9 paths $parts['path']: string
 435:32 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:32 paths $parts['path']: string
 435:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 440:24 enforced callable $callback
 442:18 $callback => callable
@@ -3674,7 +3725,9 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 464:30 enforced trim(is_string($prefix) ? $prefix : '')
 464:9 $prefixes[$locale] = trim(is_string($prefix) ? $prefix : '') => string
 464:9 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+464:9 paths $prefixes[$locale]: mixed
 463:47 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+463:47 paths $prefixes[$locale]: mixed
 463:5 scope $prefixes: array<mixed>
 466:16 $prefixes => array<string>
 466:5 $trimmed = $prefixes => array<string>
@@ -3962,10 +4015,12 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 596:16 $explicit => mixed
 596:5 $written = $explicit => mixed
 596:5 scope $explicit: mixed, $implicit: mixed
+596:5 paths $explicit[0]: 1
 597:5 $explicit => mixed
 597:19 2 => 2
 597:5 $explicit[] = 2 => 2
 597:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+597:5 paths $explicit[0]: 1
 598:5 $implicit => mixed
 598:15 'a' => 'a'
 598:20 'b' => 'b'
@@ -3976,6 +4031,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 599:15 $implicit => mixed
 599:5 $nested = $implicit => mixed
 599:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
+599:5 paths $implicit['a']: array{b: 3}, $implicit['a']['b']: 3
 602:28 enforced array $rows
 602:41 enforced int $line
 602:52 enforced int $column
@@ -3994,6 +4050,7 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 605:13 $rows[$line][$column] => stdClass
 605:5 $cell = $rows[$line][$column] => stdClass
 605:5 scope $rows: non-empty-array, $line: int, $column: int
+605:5 paths $rows[$line]: mixed, $rows[$line][$column]: stdClass
 608:25 enforced bool $flag
 610:16 null => null
 610:5 $nothing = null => null
@@ -4246,6 +4303,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 29:17 $this->value => 1|'reset'
 29:9 $seen = $this->value => 1|'reset'
 29:9 scope $this: $this(Inspect\Overrides\Before)
+29:9 paths $this->value: 1|'reset'
 39:9 $this => $this(Inspect\Overrides\After)
 39:9 $this->value => int|string
 39:24 1 => 1
@@ -4283,6 +4341,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 71:17 $this->value => 1
 71:9 $seen = $this->value => 1
 71:9 scope $this: $this(Inspect\Overrides\NotOverride)
+71:9 paths $this->value: 1
 82:9 $this => $this(Inspect\Overrides\NonPlain)
 82:9 $this->value => int|list<int>
 82:24 [] => array{}
@@ -4294,6 +4353,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 83:26 2 => 2
 83:9 $this->value[] = 2 => 2
 83:9 scope $this: $this(Inspect\Overrides\NonPlain)
+83:9 paths $this->value: array{}
 88:9 $this => $this(Inspect\Overrides\NonPlain)
 88:9 $this->value => int|list<int>
 88:24 1 => 1
@@ -4317,6 +4377,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 23:9 scope $this: $this(Inspect\Overrides2\Fluent)
 24:16 $this => $this(Inspect\Overrides2\Fluent)
 24:9 scope $this: $this(Inspect\Overrides2\Fluent)
+24:9 paths $this->value: 'reset'
 29:9 $this => $this(Inspect\Overrides2\Fluent)
 29:9 $this->value => int|string
 29:24 1 => 1
@@ -4343,6 +4404,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 51:16 'x' => 'x'
 51:9 strlen('x') => int<0, max>
 51:9 scope $this: $this(Inspect\Overrides2\Helper)
+51:9 paths $this->value: null
 56:9 $this => $this(Inspect\Overrides2\Helper)
 56:9 $this->value => int|string|null
 56:24 1 => 1
@@ -4356,6 +4418,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 62:17 $this->value => 1|null
 62:9 $seen = $this->value => 1|null
 62:9 scope $this: $this(Inspect\Overrides2\Helper)
+62:9 paths $this->value: 1|null
 72:9 $this => $this(Inspect\Overrides2\Closures)
 72:9 $this->value => int|string|null
 72:24 'c' => 'c'
@@ -4364,6 +4427,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 73:16 'x' => 'x'
 73:9 strlen('x') => int<0, max>
 73:9 scope $this: $this(Inspect\Overrides2\Closures)
+73:9 paths $this->value: 'c'
 78:9 $this => $this(Inspect\Overrides2\Closures)
 78:9 $this->value => int|string|null
 78:24 1 => 1
@@ -4381,6 +4445,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
             $this->value = 'closure';
         } => Closure(): void
 79:9 scope $this: $this(Inspect\Overrides2\Closures)
+79:9 paths $this->value: 1
 86:9 $this => $this(Inspect\Overrides2\Closures)
 86:9 $this->fill() => void
 86:9 enforced $this->fill()
@@ -4411,6 +4476,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 109:17 $this->value => 1|'other'
 109:9 $seen = $this->value => 1|'other'
 109:9 scope $this: $this(Inspect\Overrides2\Other)
+109:9 paths $this->value: 1|'other'
 119:9 $this => $this(Inspect\Overrides2\NotFinal)
 119:9 $this->value => int|string|null
 119:24 'c' => 'c'
@@ -4429,8 +4495,46 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 130:17 $this->value => 1|'c'
 130:9 $seen = $this->value => 1|'c'
 130:9 scope $this: $this(Inspect\Overrides2\NotFinal)
+130:9 paths $this->value: 1|'c'
 overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+21:9 $this => $this(Paths\Job)
+21:9 $this->own => Paths\FooHandler|null
+21:22 new FooHandler() => Paths\FooHandler
+21:9 $this->own = new FooHandler() => Paths\FooHandler
+21:9 scope $this: $this(Paths\Job)
+22:9 $this => $this(Paths\Job)
+22:9 $this->run() => void
+22:9 enforced $this->run()
+22:9 scope $this: $this(Paths\Job)
+22:9 paths $this->own: Paths\FooHandler
+23:9 $this => $this(Paths\Job)
+23:9 $this->own => Paths\FooHandler|null
+23:22 null => null
+23:9 $this->own = null => null
+23:9 scope $this: $this(Paths\Job)
+23:9 paths $this->own: Paths\FooHandler
+29:12 new Job() => Paths\Job
+29:5 $job = new Job() => Paths\Job
+29:5 scope 
+30:5 $job => Paths\Job
+30:5 $job->handler => object|null
+30:21 new FooHandler() => Paths\FooHandler
+30:5 $job->handler = new FooHandler() => Paths\FooHandler
+30:5 scope $job: Paths\Job
+31:5 $job => Paths\Job
+31:5 $job->run() => void
+31:5 enforced $job->run()
+31:5 scope $job: Paths\Job
+31:5 paths $job->handler: Paths\FooHandler
+32:12 new Job() => Paths\Job
+32:5 $job = new Job() => Paths\Job
+32:5 scope $job: Paths\Job
+33:5 $job => Paths\Job
+33:5 $job->run() => void
+33:5 enforced $job->run()
+33:5 scope $job: Paths\Job
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 PHP_INT_MAX => 2147483647|9223372036854775807
 7:5 $max = PHP_INT_MAX => 2147483647|9223372036854775807
@@ -4827,7 +4931,9 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 16:21 $value => array<string, int|Tree>|int
 16:13 $each = $value => array<string, int|Tree>|int
 16:13 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
+16:13 paths $tree[$key]: array<string, int|Tree>|int
 15:43 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
+15:43 paths $tree[$key]: array<string, int|Tree>|int
 15:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int
 18:10 'a' => 'a'
 18:17 $named => array<string, int|Tree>|int
@@ -4847,6 +4953,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 21:20 $tree => non-empty-array<string, array<string, int|Tree>|int>
 21:9 $written = $tree => non-empty-array<string, array<string, int|Tree>|int>
 21:9 scope $this: $this(Inspect\Recursive\Trees), $tree: non-empty-array<string, array<string, int|Tree>|int>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?, $named: array<string, int|Tree>|int, $values: list<array<string, int|Tree>|int>
+21:9 paths $tree['c']: 1
 27:17 $pair => array{left: Pair|null, value: int}
 27:23 'left' => 'left'
 27:17 $pair['left'] => array{left: Pair|null, value: int}|null
@@ -5543,6 +5650,7 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 12:14 2 => 2
 12:5 $bag[] = 2 => 2
 12:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
+12:5 paths $bag['a']: 1
 13:14 1 => 1
 13:13 [1] => array{1}
 13:5 $list = [1] => array{1}

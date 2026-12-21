@@ -574,7 +574,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 - An `Analyzer` serves one goroutine: make one per goroutine over the same
   codebase.
 - `a.Inspect(in, arena)` also records every expression's type
-  (`TypeOf`, `TypeAt`), the variables in scope (`VariablesAt`) and the
+  (`TypeOf`, `TypeAt`), the variables in scope (`VariablesAt`), the
+  narrowed paths such as `$job->handler` or `$list[$key]` at a statement
+  (`Paths`, named like variables, without the leading `$`) and the
   members each call runs (`Callees`: per receiver class, the method found on
   it, a `__call` it falls back to, or the declared method a `Methods`
   extension forwards to); `File` records none and is cheaper.

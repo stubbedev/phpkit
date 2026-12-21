@@ -23,8 +23,10 @@ type Variable struct {
 
 type statementScope struct {
 	stmt        ast.NodeID
-	first, last uint32
+	vars, paths entryRange
 }
+
+type entryRange struct{ first, last uint32 }
 
 type inspection struct {
 	tree    *ast.File
@@ -33,6 +35,7 @@ type inspection struct {
 	facts   []nodeFact
 	scopes  []statementScope
 	vars    []Variable
+	paths   []Variable
 	sites   []resolution
 	passes  uint32
 	calls   []callRange
@@ -199,31 +202,45 @@ func (r Result) OffsetExists(n ast.NodeID) bool {
 func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
 
 func (in *inspection) stmt(st ast.Stmt, s *scope) {
-	end := uint32(len(in.vars))
-	first, shared := end, uint32(0)
-	if n := len(in.scopes); n > 0 && in.scopes[n-1].last == end {
-		first = in.scopes[n-1].first
+	var vars, paths entryRange
+	if n := len(in.scopes); n > 0 {
+		vars, paths = in.scopes[n-1].vars, in.scopes[n-1].paths
 	}
-	for _, v := range s.vars {
-		if v.path {
+	in.vars, vars = in.recordEntries(in.vars, vars, s.vars, inspectedLocal)
+	in.paths, paths = in.recordEntries(in.paths, paths, s.vars, inspectedPath)
+	in.scopes = append(in.scopes, statementScope{stmt: st.ID(), vars: vars, paths: paths})
+}
+
+func inspectedLocal(v variable) bool { return !v.path }
+
+func inspectedPath(v variable) bool { return v.path && v.name != extractedKey && v.name != bufferKey }
+
+func (in *inspection) recordEntries(entries []Variable, previous entryRange, vars []variable, keep func(variable) bool) ([]Variable, entryRange) {
+	end := uint32(len(entries))
+	first, shared := end, uint32(0)
+	if previous.last == end {
+		first = previous.first
+	}
+	for _, v := range vars {
+		if !keep(v) {
 			continue
 		}
 		item := Variable{Name: v.name, Type: in.arena.Import(v.typ), Possibly: v.maybe}
 		if first+shared < end {
-			if in.vars[first+shared] == item {
+			if entries[first+shared] == item {
 				shared++
 				continue
 			}
-			in.vars = append(in.vars, in.vars[first:first+shared]...)
+			entries = append(entries, entries[first:first+shared]...)
 			first, end = end, end+shared
 		}
-		in.vars = append(in.vars, item)
+		entries = append(entries, item)
 	}
-	last := uint32(len(in.vars))
+	last := uint32(len(entries))
 	if first+shared < end {
 		last = first + shared
 	}
-	in.scopes = append(in.scopes, statementScope{stmt: st.ID(), first: first, last: last})
+	return entries, entryRange{first: first, last: last}
 }
 
 func (in *inspection) finish() {
@@ -273,12 +290,23 @@ func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
 	if r.inspection == nil {
 		return nil, false
 	}
-	scopes := r.inspection.scopes
-	i, ok := slices.BinarySearchFunc(scopes, stmt, func(s statementScope, id ast.NodeID) int { return cmp.Compare(s.stmt, id) })
+	return r.inspection.scopeEntries(stmt, r.inspection.vars, func(s statementScope) entryRange { return s.vars })
+}
+
+func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {
+	if r.inspection == nil {
+		return nil, false
+	}
+	return r.inspection.scopeEntries(stmt, r.inspection.paths, func(s statementScope) entryRange { return s.paths })
+}
+
+func (in *inspection) scopeEntries(stmt ast.NodeID, entries []Variable, of func(statementScope) entryRange) ([]Variable, bool) {
+	i, ok := slices.BinarySearchFunc(in.scopes, stmt, func(s statementScope, id ast.NodeID) int { return cmp.Compare(s.stmt, id) })
 	if !ok {
 		return nil, false
 	}
-	return r.inspection.vars[scopes[i].first:scopes[i].last:scopes[i].last], true
+	span := of(in.scopes[i])
+	return entries[span.first:span.last:span.last], true
 }
 
 func (r Result) VariablesAt(offset uint32) []Variable {

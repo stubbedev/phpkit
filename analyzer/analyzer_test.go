@@ -27,6 +27,7 @@ const (
 	lineLevel          = "level %d: %s"
 	lineType           = "%d:%d %s => %s"
 	lineScope          = "%d:%d scope %s"
+	linePaths          = "%d:%d paths %s"
 	lineExists         = "%d:%d offset exists %s"
 	lineOrigin         = "%d:%d origin %s => %s"
 	lineEnforced       = "%d:%d enforced %s"
@@ -225,6 +226,9 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 				if at := result.VariablesAt(n.Span().Start); scopeText(at) != scopeText(vars) {
 					t.Errorf(errMismatch, inspectGolden, scopeText(at), scopeText(vars))
 				}
+			}
+			if paths, ok := result.Paths(n.ID()); ok && len(paths) > 0 {
+				lines = append(lines, fmt.Sprintf(linePaths, line+1, col+1, scopeText(paths)))
 			}
 			if typ := result.TypeOf(n.ID()); !typ.IsNil() && n.Kind() == ast.KindVariable {
 				if at, atType := result.TypeAt(n.Span().Start); at.ID() != n.ID() || atType != typ {
