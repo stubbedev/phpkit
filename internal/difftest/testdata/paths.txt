@@ -33,3 +33,8 @@ vendor/doctrine/lexer/src
 vendor/symfony/clock
 vendor/symfony/css-selector
 vendor/symfony/event-dispatcher-contracts
+vendor/laravel/framework/src/Illuminate/Process
+vendor/laravel/framework/src/Illuminate/Pagination
+vendor/laravel/framework/src/Illuminate/Events
+vendor/laravel/framework/src/Illuminate/Log
+vendor/laravel/framework/src/Illuminate/Bus
