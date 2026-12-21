@@ -58,6 +58,18 @@ callables.php:65:13 invalid-argument argument $callback of App\Callables\closure
 callables.php:66:13 invalid-argument argument $callback of App\Callables\unbound expects Closure(int): int, Closure(int): int given
 callables.php:72:14 invalid-argument argument #2 of callable(int, string): void expects string, 2 given
 callables.php:83:12 invalid-argument argument $callback of App\Callables\purely expects pure-callable(int): int, Closure(int): int given
+callablestrings.php:22:8 invalid-argument argument $c of Callables\cs expects callable-string, 'Callables\\Fin::missing' given
+callablestrings.php:24:8 invalid-argument argument $c of Callables\cs expects callable-string, 'Callables\\Fin::inst' given
+callablestrings.php:25:8 invalid-argument argument $c of Callables\cs expects callable-string, 'Callables\\Open::missing' given
+callablestrings.php:26:8 invalid-argument argument $c of Callables\cs expects callable-string, 'Callables\\Nope::missing' given
+callablestrings.php:28:8 invalid-argument argument $c of Callables\cs expects callable-string, 'nope_function' given
+callablestrings.php:29:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Fin::missing' given
+callablestrings.php:31:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Fin::inst' given
+callablestrings.php:32:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Open::missing' given
+callablestrings.php:33:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Nope::missing' given
+callablestrings.php:35:7 invalid-argument argument $c of Callables\c expects callable, 'nope_function' given
+callablestrings.php:41:5 invalid-function-call invoking 'Callables\\Fin::missing', which is not callable
+callablestrings.php:43:5 possibly-invalid-function-call invoking 'Callables\\Open::missing', which might not be callable
 calledmethods.php:19:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:26:9 null-method-call method send() called on null
 calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null

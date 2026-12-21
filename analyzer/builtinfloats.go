@@ -26,6 +26,16 @@ const (
 	trinaryYes
 )
 
+func (t trinary) truth() types.Truth {
+	switch t {
+	case trinaryYes:
+		return types.AlwaysTruthy
+	case trinaryNo:
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
+
 func isTrue(t types.Type) trinary  { return likelihood(t, types.KindTrue) }
 func isFalse(t types.Type) trinary { return likelihood(t, types.KindFalse) }
 

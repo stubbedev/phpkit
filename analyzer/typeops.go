@@ -242,14 +242,25 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}
 	given = a.lenient(given)
 	callables := a.anyOf(declared, func(t types.Type) bool { return t.Kind() == types.KindCallable })
+	callableNames := a.anyOf(declared, acceptsCallableName)
 	for i := range given.NumAtoms() {
 		atom := given.Atom(i)
 		if atom.Kind() == types.KindNever {
 			continue
 		}
+		accepted := a.check.Accepts(declared, atom)
+		literal := callableNames && atom.Kind() == types.KindStringLit && !accepted
+		callable := trinaryYes
+		if literal {
+			callable = a.literalCallable(atom.Literal())
+		}
 		switch {
-		case a.check.Accepts(declared, atom) || callables && a.callableName(atom) && a.nameFits(declared, atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
+		case accepted || literal && callable == trinaryYes && a.callableNameFits(declared, atom) || !literal && callables && a.callableName(atom) || a.covered(declared, atom) || a.implicitlyAccepted(declared, atom) || a.withinLower(declared, atom):
 			fits++
+		case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
+			opaque++
+		case literal && callable != trinaryYes:
+			misses++
 		case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 			opaque++
 		case atom.Oversized() && a.maybeAccepted(declared, atom):
@@ -581,17 +592,29 @@ func (a *Analyzer) widenParamFloats(t types.Type) types.Type {
 func (a *Analyzer) callableName(t types.Type) bool {
 	switch t.Kind() {
 	case types.KindStringLit:
-		if strings.Contains(t.Literal(), token.TextDoubleColon) {
-			return true
-		}
-		_, ok := a.cb.Function(t.Literal())
-		return ok
+		return a.literalCallable(t.Literal()) == trinaryYes
 	case types.KindString:
 		return true
 	case types.KindShape:
 		return a.callableArray(t)
 	}
 	return false
+}
+
+func acceptsCallableName(t types.Type) bool {
+	return t.Kind() == types.KindCallable || t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
+}
+
+func (a *Analyzer) callableNameFits(declared, name types.Type) bool {
+	return a.anyOf(declared, func(d types.Type) bool {
+		switch d.Kind() {
+		case types.KindCallable:
+			return a.nameFits(d, name)
+		case types.KindString:
+			return d.StringFlags()&types.CallableString != 0 && a.check.Accepts(a.arena.String(d.StringFlags()&^types.CallableString), name)
+		}
+		return false
+	})
 }
 
 func (a *Analyzer) nameFits(declared, name types.Type) bool {

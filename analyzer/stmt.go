@@ -96,7 +96,7 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type) {
 }
 
 func (a *Analyzer) callableNamed(annotated, native types.Type) types.Type {
-	if native.Kind() != types.KindStringLit || !a.callableName(native) {
+	if native.Kind() != types.KindStringLit || a.literalCallable(native.Literal()) == trinaryNo {
 		return annotated
 	}
 	return a.arena.Map(annotated, func(atom types.Type) (types.Type, bool) {
