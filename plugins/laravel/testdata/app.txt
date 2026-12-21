@@ -134,3 +134,4 @@ relations.php:39 $comments = $post->comments => Illuminate\Database\Eloquent\Col
 relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|null
 relations.php:41 $tags = $post->tags => App\Collections\TagCollection
 relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:43 $drafts = $post->drafts => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>

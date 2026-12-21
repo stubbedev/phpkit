@@ -40,4 +40,5 @@ function relationProperties(Post $post): void
     $author = $post->author;
     $tags = $post->tags;
     $pinned = $post->pinned;
+    $drafts = $post->drafts;
 }

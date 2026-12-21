@@ -31,6 +31,11 @@ class Post extends Model
         return $this->hasMany(Comment::class);
     }
 
+    public function drafts(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
     /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany
     {

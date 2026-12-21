@@ -8,4 +8,6 @@ function collections(Post $post): void
 {
     $comments = $post->comments;
     $rows = Comment::query()->get();
+    $replies = $post->replies;
+    $fetched = $post->replies()->get();
 }
