@@ -226,6 +226,17 @@ exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never 
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
 exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it
+excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
+excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:23:5 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:28:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
+excessdoctypes.php:45:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
+excessdoctypes.php:35:9 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:55:1 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:65:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:70:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Plain<int> gives 1 type arguments, but App\ExcessTypeArguments\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Bag<int, string, bool> gives 3 type arguments, but App\ExcessTypeArguments\Bag takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Box<int, string> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1

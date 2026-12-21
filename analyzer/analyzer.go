@@ -713,6 +713,7 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	if st.Kind() != ast.KindConst {
 		for _, v := range a.declared[mark:] {
 			a.iterableValues(v.typ, varTagMissingType(v.variable, st.Span()))
+			a.excessTypeArguments(v.typ, st.Span())
 		}
 	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {
