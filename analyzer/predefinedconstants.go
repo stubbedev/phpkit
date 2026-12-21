@@ -51,6 +51,17 @@ const (
 	constantStdin               = "STDIN"
 	constantStdout              = "STDOUT"
 	constantStderr              = "STDERR"
+	constantPHPExtraVersion     = "PHP_EXTRA_VERSION"
+	constantPHPFloatEpsilon     = "PHP_FLOAT_EPSILON"
+	constantPHPFloatMin         = "PHP_FLOAT_MIN"
+	constantPHPFloatMax         = "PHP_FLOAT_MAX"
+	constantDefaultIncludePath  = "DEFAULT_INCLUDE_PATH"
+	constantPearInstallDir      = "PEAR_INSTALL_DIR"
+	constantPearExtensionDir    = "PEAR_EXTENSION_DIR"
+	constantPHPConfigScanDir    = "PHP_CONFIG_FILE_SCAN_DIR"
+	constantZendDebugBuild      = "ZEND_DEBUG_BUILD"
+	constantZendThreadSafe      = "ZEND_THREAD_SAFE"
+	constantErrorAll            = "E_ALL"
 
 	osFamilyWindows = "Windows"
 	osFamilyBSD     = "BSD"
@@ -85,8 +96,15 @@ func predefinedConstant(a *types.Arena, name string) (types.Type, bool) {
 		constantPHPDataDir, constantPHPSysConfDir, constantPHPLocalStateDir, constantPHPConfigFilePath,
 		constantIconvImpl, constantLibXMLDottedVersion, constantPCREVersion:
 		return a.String(types.NonFalsy), true
-	case constantPHPBuildProvider:
+	case constantPHPBuildProvider, constantPHPExtraVersion, constantDefaultIncludePath, constantPearInstallDir,
+		constantPearExtensionDir, constantPHPConfigScanDir:
 		return a.String(0), true
+	case constantPHPFloatEpsilon, constantPHPFloatMin, constantPHPFloatMax:
+		return a.Float(), true
+	case constantZendDebugBuild, constantZendThreadSafe:
+		return a.Bool(), true
+	case constantErrorAll:
+		return a.Int(), true
 	case constantPHPMajorVersion:
 		return atLeast(a, minMajorVersion), true
 	case constantPHPMinorVersion, constantPHPReleaseVersion, constantWindowsVersionMinor:

@@ -11,4 +11,10 @@ function predefined(): void
     $version = PHP_VERSION_ID;
     $os = PHP_OS;
     $written = fwrite(STDERR, 'x');
+    $extra = PHP_EXTRA_VERSION;
+    $epsilon = PHP_FLOAT_EPSILON;
+    $largest = PHP_FLOAT_MAX;
+    $debug = ZEND_DEBUG_BUILD;
+    $all = E_ALL;
+    $include = DEFAULT_INCLUDE_PATH;
 }

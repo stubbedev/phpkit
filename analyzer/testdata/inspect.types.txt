@@ -3727,6 +3727,24 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 13:16 fwrite(STDERR, 'x') => int<0, max>|false
 13:5 $written = fwrite(STDERR, 'x') => int<0, max>|false
 13:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string
+14:14 PHP_EXTRA_VERSION => string
+14:5 $extra = PHP_EXTRA_VERSION => string
+14:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false
+15:16 PHP_FLOAT_EPSILON => float
+15:5 $epsilon = PHP_FLOAT_EPSILON => float
+15:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string
+16:16 PHP_FLOAT_MAX => float
+16:5 $largest = PHP_FLOAT_MAX => float
+16:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string, $epsilon: float
+17:14 ZEND_DEBUG_BUILD => bool
+17:5 $debug = ZEND_DEBUG_BUILD => bool
+17:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string, $epsilon: float, $largest: float
+18:12 E_ALL => int
+18:5 $all = E_ALL => int
+18:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string, $epsilon: float, $largest: float, $debug: bool
+19:16 DEFAULT_INCLUDE_PATH => string
+19:5 $include = DEFAULT_INCLUDE_PATH => string
+19:5 scope $max: 2147483647|9223372036854775807, $size: 4|8, $separator: '/'|'\\', $family: 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown'|'Windows', $version: int<50207, max>, $os: non-falsy-string, $written: int<0, max>|false, $extra: string, $epsilon: float, $largest: float, $debug: bool, $all: int
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:73 enforced int $i
 14:81 enforced float $f
