@@ -636,6 +636,9 @@ unrolledforeach.php:22:80 undefined-array-index offset 1 does not exist on array
 unrolledforeach.php:24:80 unreachable-code code after foreach is unreachable
 unrolledforeach.php:25:132 undefined-array-index offset 3 does not exist on array{2: 'y'}
 unrolledforeach.php:26:147 undefined-array-index offset 2 does not exist on array{1, 2}
+unrolledforeach.php:28:84 impossible-condition $n < 2 is always false
+unrolledforeach.php:30:127 undefined-array-index offset 0|1 does not exist on array{2: 'x'}
+unrolledforeach.php:32:112 undefined-array-index offset 0 does not exist on non-empty-array<string, int>
 unserializethrows.php:9:14 dead-catch TypeError is caught, but the try block never throws it
 unserializethrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it
 unserializethrows.php:20:14 dead-catch TypeError is caught, but the try block never throws it

@@ -16,7 +16,7 @@ func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) 
 	}
 	keys := 0
 	for atom := range iterated.Atoms() {
-		if !sealedShape(atom) {
+		if atom.Kind() != types.KindShape {
 			return 0, false
 		}
 		keys += atom.Len()
@@ -108,6 +108,9 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope
 			a.release(end)
 		}
 	}
+	if ends != nil && a.anyOf(iterated, types.Type.Unsealed) {
+		a.beyondKeys(f, iterated, body, ends)
+	}
 	a.flow.thrown, a.flow.points = a.flow.thrown[:thrown], a.flow.points[:points]
 	breaks := a.exits[len(a.exits)-1].scope
 	a.exits[len(a.exits)-1].scope = nil
@@ -132,6 +135,37 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope
 		a.absorb(ends, s)
 	}
 	a.replace(s, ends)
+}
+
+func (a *Analyzer) beyondKeys(f ast.Foreach, iterated types.Type, body, ends *scope) {
+	e := &a.exits[len(a.exits)-1]
+	e.key, e.value = a.iterate(iterated)
+	head := a.clone(ends)
+	a.quiet++
+	defer func() { a.quiet-- }()
+	for round := 1; ; round++ {
+		entry := a.clone(head)
+		a.absorb(entry, ends)
+		back, out := a.pass(f.Stmt(), entry)
+		a.release(out)
+		a.release(entry)
+		if back.exited {
+			a.release(back)
+			break
+		}
+		a.absorb(body, back)
+		if round >= widenAfter {
+			a.widen(back, head)
+		}
+		if round == maxPasses || a.same(head, back) {
+			a.release(back)
+			break
+		}
+		a.release(head)
+		head = back
+	}
+	a.absorb(ends, head)
+	a.release(head)
 }
 
 func (a *Analyzer) unrolledShape(f ast.Foreach, shape types.Type, s *scope) (entries, end *scope) {

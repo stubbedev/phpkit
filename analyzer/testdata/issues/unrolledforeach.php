@@ -24,3 +24,9 @@ function emptyShape(): void { $r = [1]; foreach ([] as $v) { $r[] = $v; } echo $
 function afterTerminating(array $a): void { foreach ([1, 2] as $v) { return; } echo $a['b']; }
 function countedUp(): void { $i = 0; foreach (['a', 'b', 'c'] as $v) { $i++; } $m = [3 => 'x']; echo $m[$i]; $o = [2 => 'y']; echo $o[$i]; }
 function inTwoLoops(int $m): void { while ($m-- > 0) { foreach ([1, 2] as $w) { $r = []; foreach (['a' => 1, 'b' => 2] as $v) { $r[] = $v; } echo $r[2]; } } }
+/** @param array{a: int, b: int, ...} $s */
+function unsealedCounted(array $s): int { $n = 0; foreach ($s as $v) { $n++; } if ($n < 2) { return 0; } return $n; }
+/** @param array{a: int, ...} $s */
+function unsealedBroken(array $s): void { $n = 0; foreach ($s as $v) { if ($v > 1) { break; } $n = 1; } $m = [2 => 'x']; echo $m[$n]; }
+/** @param array{a: int, ...<string, int>} $s */
+function unsealedKeyed(array $s): void { $r = []; foreach ($s as $k => $v) { $r[$k] = $v; } echo $r['a']; echo $r[0]; }
