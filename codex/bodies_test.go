@@ -28,6 +28,8 @@ const (
 	lineFluent   = indent + "returns $this"
 	lineStored   = indent + "stores parameter %d in %s"
 	linePassed   = indent + "passes parameter %d as argument %d of %s"
+	parentCalls  = "parent calls"
+	lineParent   = indent + "passes parameter %d as argument %d of parent::%s"
 )
 
 func TestBodies(t *testing.T) {
@@ -55,7 +57,7 @@ func describeBodies(f *codex.File) description {
 			for _, list := range [...]struct {
 				label string
 				names iter.Seq[string]
-			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}, {bodyLends, m.Lends()}} {
+			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}, {parentCalls, m.ParentCalls()}, {bodyLends, m.Lends()}} {
 				d.add(lineNames, list.label, slices.Collect(list.names))
 			}
 			if m.Body()&codex.WritesUnnamed != 0 {
@@ -69,6 +71,9 @@ func describeBodies(f *codex.File) description {
 			}
 			for passed := range m.Passes() {
 				d.add(linePassed, passed.Param, passed.Arg, passed.Method)
+			}
+			for passed := range m.ParentPasses() {
+				d.add(lineParent, passed.Param, passed.Arg, passed.Method)
 			}
 		}
 	}

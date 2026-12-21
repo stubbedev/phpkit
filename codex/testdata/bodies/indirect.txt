@@ -3,6 +3,7 @@ Bodies\Indirect::keyword
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: [plain]
   lends: []
   writes unnamed properties
 Bodies\Indirect::byName
@@ -10,6 +11,7 @@ Bodies\Indirect::byName
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: [plain]
   lends: []
   writes unnamed properties
 Bodies\Indirect::otherClass
@@ -17,12 +19,14 @@ Bodies\Indirect::otherClass
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Indirect::closure
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   writes unnamed properties
 Bodies\Indirect::argument
@@ -30,42 +34,49 @@ Bodies\Indirect::argument
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: [items]
 Bodies\Indirect::offset
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: [items]
 Bodies\Indirect::reference
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: [items]
 Bodies\Indirect::item
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: [items]
 Bodies\Indirect::loop
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: [items]
 Bodies\Indirect::read
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Indirect::target
   writes: []
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   writes unnamed properties
 Bodies\Indirect::key
@@ -73,6 +84,7 @@ Bodies\Indirect::key
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   writes unnamed properties
 Bodies\Indirectly::keyword
@@ -80,5 +92,6 @@ Bodies\Indirectly::keyword
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: [plain]
   lends: []
   writes unnamed properties

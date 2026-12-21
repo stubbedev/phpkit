@@ -3,6 +3,7 @@ Bodies\Setters::plain
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   stores parameter 0 in a
 Bodies\Setters::fluent
@@ -10,6 +11,7 @@ Bodies\Setters::fluent
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   returns $this
   stores parameter 0 in a
@@ -19,6 +21,7 @@ Bodies\Setters::delegating
   calls: [fluent]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   passes parameter 1 as argument 0 of fluent
   passes parameter 0 as argument 1 of fluent
@@ -27,6 +30,7 @@ Bodies\Setters::guarded
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
   passes parameter 0 as argument 0 of plain
 Bodies\Setters::leaving
@@ -34,58 +38,68 @@ Bodies\Setters::leaving
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::conditional
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::overwritten
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::twice
   writes: []
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::reassigned
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::refilled
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::byReference
   writes: [a]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::inClosure
   writes: []
   calls: []
   lambda writes: [a]
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::appended
   writes: [a b]
   calls: []
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 Bodies\Setters::named
   writes: []
   calls: [plain]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []

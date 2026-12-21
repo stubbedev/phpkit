@@ -12,10 +12,18 @@ import (
 
 const handedStored = math.MaxUint32
 
+type handedVia uint32
+
+const (
+	handedOwn handedVia = iota
+	handedParent
+)
+
 type handedRecord struct {
 	target text
 	param  uint32
 	arg    uint32
+	via    handedVia
 }
 
 type Stored struct {
@@ -39,10 +47,14 @@ func (m Member) Stores() iter.Seq[Stored] {
 	}
 }
 
-func (m Member) Passes() iter.Seq[Passed] {
+func (m Member) Passes() iter.Seq[Passed] { return m.passes(handedOwn) }
+
+func (m Member) ParentPasses() iter.Seq[Passed] { return m.passes(handedParent) }
+
+func (m Member) passes(via handedVia) iter.Seq[Passed] {
 	return func(yield func(Passed) bool) {
 		for _, h := range m.handed() {
-			if h.arg != handedStored && !yield(Passed{Method: m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
+			if h.arg != handedStored && h.via == via && !yield(Passed{Method: m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
 				return
 			}
 		}
@@ -55,7 +67,7 @@ func (m Member) handed() []handedRecord {
 }
 
 func (s *scanner) handed(m ast.Method, flags BodyFlags) list {
-	if m.Params().Len() == 0 || len(s.written)+len(s.called) == 0 || flags&WritesUnnamed != 0 {
+	if m.Params().Len() == 0 || len(s.written)+len(s.called)+len(s.parentCalled) == 0 {
 		return list{}
 	}
 	stmts := m.Body().Stmts()
@@ -85,10 +97,14 @@ func (s *scanner) handed(m ast.Method, flags BodyFlags) list {
 		}
 		s.spoil(st.Node())
 	}
+	kept := s.onlyOnce(m.Body(), s.f.handed[first:])
+	if flags&WritesUnnamed != 0 {
+		kept = slices.DeleteFunc(kept, func(h handedRecord) bool { return h.via != handedParent })
+	}
+	s.f.handed = s.f.handed[:first+len(kept)]
 	if len(s.f.handed) == first {
 		return list{}
 	}
-	s.f.handed = s.f.handed[:first+len(s.onlyOnce(m.Body(), s.f.handed[first:]))]
 	return s.since(first, len(s.f.handed))
 }
 
@@ -136,9 +152,9 @@ func (s *scanner) handedBy(st ast.Stmt) bool {
 		s.f.handed = append(s.f.handed, handedRecord{target: s.intern(name), param: param, arg: handedStored})
 		return st.Kind() == ast.KindExprStmt
 	}
-	name, called, isCall := s.memberCall(x.Node())
+	name, via, isCall := s.handedCall(x.Node())
 	args := calledWith(x)
-	if !isCall || called != 0 || args.RestPlaceholder() {
+	if !isCall || args.RestPlaceholder() {
 		return false
 	}
 	target := s.intern(name)
@@ -148,9 +164,17 @@ func (s *scanner) handedBy(st ast.Stmt) bool {
 			s.spoil(arg.Node())
 			continue
 		}
-		s.f.handed = append(s.f.handed, handedRecord{target: target, param: param, arg: uint32(i)})
+		s.f.handed = append(s.f.handed, handedRecord{target: target, param: param, arg: uint32(i), via: via})
 	}
 	return st.Kind() == ast.KindExprStmt
+}
+
+func (s *scanner) handedCall(n ast.Node) (string, handedVia, bool) {
+	if name, ok := s.parentCall(n); ok {
+		return name, handedParent, true
+	}
+	name, called, ok := s.memberCall(n)
+	return name, handedOwn, ok && called == 0
 }
 
 func (s *scanner) paramOf(x ast.Expr) (uint32, bool) {
@@ -207,7 +231,7 @@ func (s *scanner) onlyOnce(body ast.Block, handed []handedRecord) []handedRecord
 		target, times := string(s.text[h.target.at:h.target.at+h.target.length]), 0
 		WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			if h.arg != handedStored {
-				if name, called, ok := s.memberCall(n); ok && called == 0 && strings.EqualFold(name, target) {
+				if name, via, ok := s.handedCall(n); ok && via == h.via && strings.EqualFold(name, target) {
 					times++
 				}
 				return true

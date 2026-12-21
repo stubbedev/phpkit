@@ -3,6 +3,7 @@ Bodies\Context::run
   calls: [direct]
   lambda writes: [count]
   lambda calls: [setCount note setNested]
+  parent calls: []
   lends: []
   writes unnamed properties
 Bodies\Context::plain
@@ -10,10 +11,12 @@ Bodies\Context::plain
   calls: [direct]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []
 class@anonymoustestdata/bodies/calls.php:611::inner
   writes: []
   calls: [innerCall]
   lambda writes: []
   lambda calls: []
+  parent calls: []
   lends: []

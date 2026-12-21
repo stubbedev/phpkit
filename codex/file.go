@@ -377,6 +377,7 @@ func (m Member) Writes() iter.Seq[string]          { return m.f.nameList(m.r().b
 func (m Member) Calls() iter.Seq[string]           { return m.f.nameList(m.r().body.calls) }
 func (m Member) LambdaWrites() iter.Seq[string]    { return m.f.nameList(m.r().body.lambdaWrites) }
 func (m Member) LambdaCalls() iter.Seq[string]     { return m.f.nameList(m.r().body.lambdaCalls) }
+func (m Member) ParentCalls() iter.Seq[string]     { return m.f.nameList(m.r().body.parentCalls) }
 func (m Member) Lends() iter.Seq[string]           { return m.f.nameList(m.r().body.lent) }
 func (m Member) Span() ast.Span                    { return m.r().span }
 func (m Member) NameSpan() ast.Span                { return m.r().nameSpan }

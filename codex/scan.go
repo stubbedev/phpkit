@@ -54,6 +54,7 @@ type scanner struct {
 	called       []text
 	lambdaWrites []text
 	lambdaCalled []text
+	parentCalled []text
 	lent         []text
 	heldThis     []ast.NodeID
 	heldParams   []ast.NodeID
@@ -321,13 +322,14 @@ type bodyScan struct {
 	calls        list
 	lambdaWrites list
 	lambdaCalls  list
+	parentCalls  list
 	lent         list
 	handed       list
 }
 
 func (s *scanner) body(body ast.Block) bodyScan {
 	var flags BodyFlags
-	s.written, s.called, s.lambdaWrites, s.lambdaCalled, s.lent = s.written[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.lent[:0]
+	s.written, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
 	add := func(to []text, name string) []text {
 		t := s.intern(name)
 		if slices.Contains(to, t) {
@@ -431,6 +433,9 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				}
 				flags |= called
 			}
+			if name, ok := s.parentCall(n); ok {
+				s.parentCalled = add(s.parentCalled, name)
+			}
 			writeTargets(n, write)
 			return true
 		})
@@ -443,7 +448,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		s.f.names = append(s.f.names, names...)
 		return s.since(first, len(s.f.names))
 	}
-	return bodyScan{flags: flags, writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), lent: kept(s.lent)}
+	return bodyScan{flags: flags, writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}
 }
 
 func writeTargets(n ast.Node, write func(ast.Expr)) {
@@ -473,6 +478,24 @@ func (s *scanner) memberCall(n ast.Node) (name string, flags BodyFlags, ok bool)
 		return token.TextNone, 0, false
 	}
 	return name, flags, true
+}
+
+func (s *scanner) parentCall(n ast.Node) (string, bool) {
+	call, ok := ast.As[ast.StaticCall](n)
+	if !ok || call.Class().Kind() != ast.KindConstFetch {
+		return token.TextNone, false
+	}
+	if _, self := SelfNamed(call.Class(), s.source()); self || !parentNamed(call.Class(), s.source()) {
+		return token.TextNone, false
+	}
+	if ClassKeyword(call.Class(), s.src) && !strings.EqualFold(call.Class().Span().Text(s.src), token.TextParent) {
+		return token.TextNone, false
+	}
+	name, ok := ast.As[ast.IdentifierExpr](call.Name())
+	if !ok {
+		return token.TextNone, false
+	}
+	return name.Span().Text(s.src), true
 }
 
 func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {

@@ -1,0 +1,55 @@
+Bodies\Base::__construct
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\Base::boot
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\Child::__construct
+  writes: [own]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: [__construct]
+  lends: []
+  writes unnamed properties
+  passes parameter 0 as argument 0 of parent::__construct
+  passes parameter 1 as argument 1 of parent::__construct
+Bodies\Child::booted
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: [boot]
+  lends: []
+  writes unnamed properties
+Bodies\Child::changed
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: [boot]
+  lends: []
+  writes unnamed properties
+Bodies\Child::named
+  writes: []
+  calls: [helper]
+  lambda writes: []
+  lambda calls: []
+  parent calls: [__construct]
+  lends: []
+  writes unnamed properties
+Bodies\Child::helper
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
