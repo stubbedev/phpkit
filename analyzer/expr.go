@@ -838,7 +838,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		return a.quotient(l, r)
 	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
 		return a.bitwise(op, l, r)
-	case token.Percent, token.ShiftLeft, token.ShiftRight:
+	case token.Percent:
+		return a.modulo(l, r)
+	case token.ShiftLeft, token.ShiftRight:
 		return ar.Int()
 	case token.Spaceship:
 		return ar.IntRange(types.Range{Min: -1, Max: 1, HasMin: true, HasMax: true})
@@ -960,6 +962,55 @@ func (a *Analyzer) quotient(l, r types.Type) types.Type {
 		return a.floatArithmetic(token.Slash, l, r)
 	}
 	return a.arena.Union(a.arena.Int(), a.arena.Float())
+}
+
+func (a *Analyzer) modulo(l, r types.Type) types.Type {
+	l, r = a.asNumber(l), a.asNumber(r)
+	switch {
+	case isUnknown(l), isUnknown(r), !a.allOf(l, isInt), !a.allOf(r, isInt), a.anyOf(r, isZeroLit),
+		a.allOf(l, isIntLit) && a.allOf(r, isIntLit) && l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit:
+		return a.arena.Int()
+	}
+	return a.arena.IntRange(moduloRange(bounds(l), bounds(r)))
+}
+
+func isZeroLit(t types.Type) bool { return t.Kind() == types.KindIntLit && t.IntValue() == 0 }
+
+func moduloRange(dividend, divisor types.Range) types.Range {
+	magnitude, bounded := moduloMagnitude(divisor)
+	var out types.Range
+	switch {
+	case dividend.HasMax && dividend.Max <= 0:
+		out.Max, out.HasMax = 0, true
+	case !bounded:
+		out.Max, out.HasMax = dividend.Max, dividend.HasMax
+	case !dividend.HasMax:
+		out.Max, out.HasMax = magnitude, true
+	default:
+		out.Max, out.HasMax = min(dividend.Max, magnitude), true
+	}
+	switch {
+	case dividend.HasMin && dividend.Min >= 0:
+		out.Min, out.HasMin = 0, true
+	case !bounded:
+		out.Min, out.HasMin = dividend.Min, dividend.HasMin
+	case !dividend.HasMin:
+		out.Min, out.HasMin = -magnitude, true
+	default:
+		out.Min, out.HasMin = max(dividend.Min, -magnitude), true
+	}
+	return out
+}
+
+func moduloMagnitude(divisor types.Range) (int64, bool) {
+	if !divisor.HasMin || !divisor.HasMax || divisor.Min == math.MinInt64 {
+		return 0, false
+	}
+	magnitude := max(-divisor.Min, divisor.Max)
+	if magnitude == 0 {
+		return 0, false
+	}
+	return magnitude - 1, true
 }
 
 func (a *Analyzer) mixedArithmetic(op token.Kind, other types.Type) types.Type {

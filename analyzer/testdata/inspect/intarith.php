@@ -44,3 +44,30 @@ function sums($pair, $split, $negative): void
     $g = -PHP_INT_MIN;
     $h = $split + 1;
 }
+
+/**
+ * @param int<1, 10> $small
+ * @param int<-5, 10> $mixedSign
+ * @param int<0, max> $natural
+ * @param int<min, -3> $negative
+ * @param 1|7|9 $odd
+ * @param int<-3, -1> $minusThree
+ * @param int<2, 5> $two
+ */
+function modulos(int $number, $small, $mixedSign, $natural, $negative, $odd, $minusThree, $two): void
+{
+    $a = $small % 3;
+    $b = $mixedSign % 3;
+    $c = $natural % 4;
+    $d = $number % 4;
+    $e = $small % $mixedSign;
+    $f = $negative % $small;
+    $g = $number % $odd;
+    $h = $number % $minusThree;
+    $i = $mixedSign % $natural;
+    $k = $small % PHP_INT_MIN;
+    $l = $number % $number;
+    $m = $small % $two;
+    $n = $odd % $minusThree;
+    $o = $negative % $negative;
+}
