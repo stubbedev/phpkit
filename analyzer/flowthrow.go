@@ -183,6 +183,7 @@ func (a *Analyzer) throwsAnything() { a.flow.anything = true }
 func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 	if origin != thrownImplicitly {
 		a.impureAt()
+		a.explicitThrows++
 	}
 	for atom := range t.Atoms() {
 		if atom.Kind() != types.KindVoid && !settled(atom) {
@@ -215,6 +216,12 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	a.flow.noted = append(a.flow.noted, e.ID())
+	explicit := a.explicitThrows
+	defer func() {
+		if a.explicitThrows != explicit {
+			a.throwingCall = e.ID()
+		}
+	}()
 	switch {
 	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
 		a.throwsAnything()

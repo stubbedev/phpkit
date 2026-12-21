@@ -13,7 +13,6 @@ access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open(
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
-access.php:93:5 unused-pure-result calling sprintf on its own has no effect: it is pure and its result is not used
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden
@@ -49,6 +48,10 @@ instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
+throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
+throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
+throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
+throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:22:1 non-existent-class class Unknown\Missing\Receipt does not exist

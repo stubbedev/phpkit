@@ -34,44 +34,46 @@ type Analyzer struct {
 	features   Feature
 	hooks      hooks
 
-	tree          *ast.File
-	doc           phpdoc.Doc
-	src           codex.Source
-	file          *codex.File
-	issues        []Issue
-	pragmas       pragmas
-	rec           *inspection
-	calleeSite    calleeSite
-	fetchSite     fetchSite
-	strictTypes   bool
-	fn            function
-	impurity      bool
-	pureCallee    ast.NodeID
-	quiet         int
-	silent        codeSet
-	closureThis   types.Type
-	closureScope  codex.Class
-	closureParams []types.Type
-	branchTarget  ast.Expr
-	newProperty   types.Type
-	inferring     []closureSite
-	declaring     codex.Class
-	anonymous     []ast.ClassDecl
-	callScope     *scope
-	receiverOut   types.Type
-	chained       bool
-	contravariant bool
-	shorted       bool
-	unknownFrom   int
-	visitUnknown  func(types.Type) bool
-	outs          []written
-	overwritten   []written
-	learned       []fact
-	guards        []guard
-	declared      []written
-	declaredFrom  int
-	exits         []exit
-	flow          flow
+	tree           *ast.File
+	doc            phpdoc.Doc
+	src            codex.Source
+	file           *codex.File
+	issues         []Issue
+	pragmas        pragmas
+	rec            *inspection
+	calleeSite     calleeSite
+	fetchSite      fetchSite
+	strictTypes    bool
+	fn             function
+	impurity       bool
+	pureCallee     ast.NodeID
+	throwingCall   ast.NodeID
+	explicitThrows int
+	quiet          int
+	silent         codeSet
+	closureThis    types.Type
+	closureScope   codex.Class
+	closureParams  []types.Type
+	branchTarget   ast.Expr
+	newProperty    types.Type
+	inferring      []closureSite
+	declaring      codex.Class
+	anonymous      []ast.ClassDecl
+	callScope      *scope
+	receiverOut    types.Type
+	chained        bool
+	contravariant  bool
+	shorted        bool
+	unknownFrom    int
+	visitUnknown   func(types.Type) bool
+	outs           []written
+	overwritten    []written
+	learned        []fact
+	guards         []guard
+	declared       []written
+	declaredFrom   int
+	exits          []exit
+	flow           flow
 
 	spare           []*scope
 	params          []parameter

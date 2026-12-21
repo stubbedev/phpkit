@@ -66,7 +66,7 @@ func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
 }
 
 func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
-	if !d.ok || e.ID() != a.flow.statement || !a.enabled.has(UnusedPureResult) {
+	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) {
 		return
 	}
 	m := d.member
