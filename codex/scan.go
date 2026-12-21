@@ -139,7 +139,7 @@ func (s *scanner) release() {
 	s.path, s.src, s.names, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, s.defines[:0], 0
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
-		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], asserts: s.f.asserts[:0],
+		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
 		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], ids: s.f.ids[:0],
 		signatures: s.f.signatures[:0],
 	}
@@ -227,6 +227,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 		r.mixins = s.typeTags(doc, phpdoc.TagMixin)
 	}
 	r.traits, r.adaptations = s.traitUses(d.Members)
+	r.attributes = s.attributes(d.Attrs)
 	r.inherits = s.since(inherits, len(s.f.inherits))
 	first := len(s.f.members)
 	for _, m := range d.Members.All() {
@@ -748,12 +749,41 @@ var attributeFlagOf = map[string]DocFlags{
 	token.ToLowerASCII(token.TextDeprecatedClass): Deprecated,
 }
 
+func (s *scanner) attributes(groups ast.Nodes[ast.AttributeGroup]) list {
+	first := len(s.f.attributes)
+	for _, g := range groups.All() {
+		for _, attr := range g.Attrs().All() {
+			s.f.attributes = append(s.f.attributes, attributeRecord{name: s.intern(s.attributeName(attr)), args: s.attributeArgs(attr.Args()).ID()})
+		}
+	}
+	return s.since(first, len(s.f.attributes))
+}
+
+func (s *scanner) attributeName(attr ast.Attribute) string {
+	return lexer.TrimLeadingSeparator(names.NameOf(s.names, attr.Name(), s.src))
+}
+
+func (s *scanner) attributeArgs(args ast.ArgList) types.Type {
+	a := s.arena
+	items := make([]types.Type, 0, args.Args().Len())
+	position := int64(0)
+	for _, arg := range args.Args().All() {
+		key := a.IntLit(position)
+		if name := arg.Name(); !name.IsNil() {
+			key = a.StringLit(name.Span().Text(s.src))
+		} else {
+			position++
+		}
+		items = append(items, a.ShapeItem(key, s.orMixed(s.valueType(arg.Value())), false))
+	}
+	return a.Shape(types.ShapeSpec{Items: items, List: position == int64(len(items)) && len(items) > 0})
+}
+
 func (s *scanner) attributeFlags(groups ast.Nodes[ast.AttributeGroup]) DocFlags {
 	var flags DocFlags
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
-			name := lexer.TrimLeadingSeparator(names.NameOf(s.names, attr.Name(), s.src))
-			flags |= attributeFlagOf[token.ToLowerASCII(name)]
+			flags |= attributeFlagOf[token.ToLowerASCII(s.attributeName(attr))]
 		}
 	}
 	return flags

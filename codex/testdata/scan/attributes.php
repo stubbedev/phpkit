@@ -21,3 +21,38 @@ final class Locks
         return true;
     }
 }
+
+#[\Attribute(\Attribute::TARGET_CLASS)]
+final class Collects
+{
+    public function __construct(public string $class, public int $limit = 0)
+    {
+    }
+}
+
+#[Collects(Locks::class, limit: 2), Collects(class: 'Scan\\Attributes\\Locks')]
+#[\AllowDynamicProperties]
+class Shelf
+{
+}
+
+#[Collects(self::class)]
+interface Stocked
+{
+}
+
+#[Collects(Locks::class)]
+trait Stocks
+{
+}
+
+#[Collects(Locks::class)]
+enum Stock
+{
+}
+
+function anonymous(): object
+{
+    return new #[Collects(Locks::class)] class {
+    };
+}

@@ -1,4 +1,24 @@
 class Scan\Attributes\Locks [final] doc= parent="" interfaces=[] traits=[] backing=-
   method acquire public/public [] doc=no-discard origin=0 native=bool doc-type=- value=- self-out=- throws=
+class Scan\Attributes\Collects [final] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Attribute array{Attribute::TARGET_CLASS}
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $class [promoted] native=string doc-type=- out=- default=- doc=
+    param $limit [promoted,optional] native=int doc-type=- out=- default=0 doc=
+  property class public/public [promoted] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property limit public/public [promoted] doc= origin=0 native=int doc-type=- value=0 self-out=- throws=
+class Scan\Attributes\Shelf [] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Scan\Attributes\Collects array{0: Scan\Attributes\Locks::class, limit: 2}
+  attribute Scan\Attributes\Collects array{class: 'Scan\\Attributes\\Locks'}
+  attribute AllowDynamicProperties array{}
+interface Scan\Attributes\Stocked [] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Scan\Attributes\Collects array{Scan\Attributes\Stocked::class}
+trait Scan\Attributes\Stocks [] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
+enum Scan\Attributes\Stock [] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
+class class@anonymoustestdata/scan/attributes.php:753 [] doc= parent="" interfaces=[] traits=[] backing=-
+  attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 function Scan\Attributes\mustUse public/public [] doc=no-discard origin=0 native=int doc-type=- value=- self-out=- throws=
 function Scan\Attributes\old public/public [] doc=deprecated origin=0 native=void doc-type=- value=- self-out=- throws=
+function Scan\Attributes\anonymous public/public [] doc= origin=0 native=object doc-type=- value=- self-out=- throws=

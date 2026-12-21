@@ -18,7 +18,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 2
+	encodingFormat    = 3
 	encodingName      = "codex file"
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
 	errEncoding       = "writing a codex file of %d classes: %w"
@@ -38,7 +38,7 @@ var fileFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: 
 		fmt.Fprint(w, encodingFormat, sep, unsafe.Sizeof(header{}))
 		cache.Layout(w, reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[templateRecord](), reflect.TypeFor[inheritRecord](), reflect.TypeFor[aliasRecord](),
-			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
+			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[attributeRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
 			reflect.TypeFor[issueRecord](), reflect.TypeFor[bodyScan](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())
 		types.PackedSchema(w)
 		fmt.Fprint(w, sep, Impure, sep, AllMethodsImpure, sep, PureUnlessParameterPassed, sep, ReadsArguments, sep, VoidThrowsSetHook, sep, PseudoMethod, sep, AssertsIfFalse, sep, InheritSealed,
@@ -54,6 +54,7 @@ type layout struct {
 	inherits    uint32
 	aliases     uint32
 	adaptations uint32
+	attributes  uint32
 	asserts     uint32
 	functions   uint32
 	constants   uint32
@@ -91,6 +92,7 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		inherits:    uint32(len(r.inherits)),
 		aliases:     uint32(len(r.aliases)),
 		adaptations: uint32(len(r.adaptations)),
+		attributes:  uint32(len(r.attributes)),
 		asserts:     uint32(len(r.asserts)),
 		functions:   uint32(len(r.functions)),
 		constants:   uint32(len(r.constants)),
@@ -114,7 +116,7 @@ func strictTypesWord(strict bool) uint32 {
 func (l layout) size() int {
 	return packed.Size[classRecord](l.classes) + packed.Size[memberRecord](l.members) + packed.Size[paramRecord](l.params) +
 		packed.Size[templateRecord](l.templates) + packed.Size[inheritRecord](l.inherits) + packed.Size[aliasRecord](l.aliases) +
-		packed.Size[adaptationRecord](l.adaptations) + packed.Size[assertRecord](l.asserts) + packed.Size[memberRecord](l.functions) +
+		packed.Size[adaptationRecord](l.adaptations) + packed.Size[attributeRecord](l.attributes) + packed.Size[assertRecord](l.asserts) + packed.Size[memberRecord](l.functions) +
 		packed.Size[constantRecord](l.constants) + packed.Size[issueRecord](l.issues) + packed.Size[text](l.names) +
 		packed.Size[types.ID](l.ids) + packed.Size[signatureRecord](l.signatures) + l.arena.WordSize() + int(l.text) + int(l.arena.Text)
 }
@@ -124,7 +126,7 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 	at := 0
 	for _, s := range [...][]byte{
 		packed.Bytes(r.classes), packed.Bytes(r.members), packed.Bytes(r.params), packed.Bytes(r.templates),
-		packed.Bytes(r.inherits), packed.Bytes(r.aliases), packed.Bytes(r.adaptations), packed.Bytes(r.asserts),
+		packed.Bytes(r.inherits), packed.Bytes(r.aliases), packed.Bytes(r.adaptations), packed.Bytes(r.attributes), packed.Bytes(r.asserts),
 		packed.Bytes(r.functions), packed.Bytes(r.constants), packed.Bytes(r.issues), packed.Bytes(r.names),
 		packed.Bytes(r.ids), packed.Bytes(r.signatures), nodes, lists, text, arenaText,
 	} {
@@ -143,6 +145,7 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 	rest = packed.Cut(&f.inherits, rest, l.inherits)
 	rest = packed.Cut(&f.aliases, rest, l.aliases)
 	rest = packed.Cut(&f.adaptations, rest, l.adaptations)
+	rest = packed.Cut(&f.attributes, rest, l.attributes)
 	rest = packed.Cut(&f.asserts, rest, l.asserts)
 	rest = packed.Cut(&f.functions, rest, l.functions)
 	rest = packed.Cut(&f.constants, rest, l.constants)

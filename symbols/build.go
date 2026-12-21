@@ -40,6 +40,7 @@ type ClassDecl struct {
 	Implements ast.Nodes[ast.Name]
 	Members    ast.Nodes[ast.Member]
 	Backing    ast.Type
+	Attrs      ast.Nodes[ast.AttributeGroup]
 }
 
 func ClassDeclOf(n ast.Node) (ClassDecl, bool) {
@@ -53,19 +54,19 @@ func ClassDeclOf(n ast.Node) (ClassDecl, bool) {
 var classDecls = [ast.NumKinds]func(ast.Node) ClassDecl{
 	ast.KindClassDecl: func(n ast.Node) ClassDecl {
 		c := ast.Narrow[ast.ClassDecl](n)
-		return ClassDecl{Kind: Class, Name: c.Name(), Span: c.Span(), Doc: c.Doc(), Modifiers: c.Modifiers(), Parent: c.Extends(), Implements: c.Implements(), Members: c.Members()}
+		return ClassDecl{Kind: Class, Name: c.Name(), Span: c.Span(), Doc: c.Doc(), Modifiers: c.Modifiers(), Parent: c.Extends(), Implements: c.Implements(), Members: c.Members(), Attrs: c.Attrs()}
 	},
 	ast.KindInterfaceDecl: func(n ast.Node) ClassDecl {
 		i := ast.Narrow[ast.InterfaceDecl](n)
-		return ClassDecl{Kind: Interface, Name: i.Name(), Span: i.Span(), Doc: i.Doc(), Extends: i.Extends(), Members: i.Members()}
+		return ClassDecl{Kind: Interface, Name: i.Name(), Span: i.Span(), Doc: i.Doc(), Extends: i.Extends(), Members: i.Members(), Attrs: i.Attrs()}
 	},
 	ast.KindTraitDecl: func(n ast.Node) ClassDecl {
 		t := ast.Narrow[ast.TraitDecl](n)
-		return ClassDecl{Kind: Trait, Name: t.Name(), Span: t.Span(), Doc: t.Doc(), Members: t.Members()}
+		return ClassDecl{Kind: Trait, Name: t.Name(), Span: t.Span(), Doc: t.Doc(), Members: t.Members(), Attrs: t.Attrs()}
 	},
 	ast.KindEnumDecl: func(n ast.Node) ClassDecl {
 		e := ast.Narrow[ast.EnumDecl](n)
-		return ClassDecl{Kind: Enum, Name: e.Name(), Span: e.Span(), Doc: e.Doc(), Implements: e.Implements(), Members: e.Members(), Backing: e.BackingType()}
+		return ClassDecl{Kind: Enum, Name: e.Name(), Span: e.Span(), Doc: e.Doc(), Implements: e.Implements(), Members: e.Members(), Backing: e.BackingType(), Attrs: e.Attrs()}
 	},
 }
 

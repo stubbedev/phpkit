@@ -33,6 +33,7 @@ const (
 	lineInherit  = "%sinherit %d %s<%s>"
 	lineAlias    = "%salias %s = %s"
 	lineMixin    = "%smixin %s"
+	lineAttr     = "%sattribute %s %s"
 	lineAdapt    = "%sadapt %s::%s as %q insteadof %v visibility=%s changes=%v"
 	lineMember   = "%s%s %s %s/%s [%s] doc=%s origin=%d native=%s doc-type=%s value=%s self-out=%s throws=%s"
 	lineParam    = "%sparam $%s [%s] native=%s doc-type=%s out=%s default=%s doc=%s"
@@ -154,6 +155,9 @@ func (d *description) class(c codex.ClassLike) {
 	}
 	for m := range c.Mixins() {
 		d.add(lineMixin, indent, show(m))
+	}
+	for a := range c.Attributes() {
+		d.add(lineAttr, indent, a.Name(), show(a.Args()))
 	}
 	for a := range c.Adaptations() {
 		v, changes := a.Visibility()

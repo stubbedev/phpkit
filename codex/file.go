@@ -102,6 +102,7 @@ type classRecord struct {
 	mixins      list
 	aliases     list
 	adaptations list
+	attributes  list
 	members     list
 	backing     types.ID
 	span        ast.Span
@@ -170,6 +171,11 @@ type aliasRecord struct {
 	templates list
 }
 
+type attributeRecord struct {
+	name text
+	args types.ID
+}
+
 type adaptationRecord struct {
 	trait      text
 	method     text
@@ -211,6 +217,7 @@ type records struct {
 	inherits    []inheritRecord
 	aliases     []aliasRecord
 	adaptations []adaptationRecord
+	attributes  []attributeRecord
 	asserts     []assertRecord
 	functions   []memberRecord
 	constants   []constantRecord
@@ -318,6 +325,10 @@ func (c ClassLike) Aliases() iter.Seq[Alias] {
 
 func (c ClassLike) Adaptations() iter.Seq[Adaptation] {
 	return span(c.r().adaptations, func(i uint32) Adaptation { return Adaptation{c.f, i} })
+}
+
+func (c ClassLike) Attributes() iter.Seq[Attribute] {
+	return span(c.r().attributes, func(i uint32) Attribute { return Attribute{c.f, i} })
 }
 
 func (c ClassLike) Members() iter.Seq[Member] {
@@ -453,6 +464,16 @@ func (a Alias) Type() types.Type { return a.f.typ(a.r().typ) }
 func (a Alias) Templates() iter.Seq[Template] {
 	return span(a.r().templates, func(i uint32) Template { return Template{a.f, i} })
 }
+
+type Attribute struct {
+	f *File
+	i uint32
+}
+
+func (a Attribute) r() *attributeRecord { return &a.f.attributes[a.i] }
+
+func (a Attribute) Name() string     { return a.f.str(a.r().name) }
+func (a Attribute) Args() types.Type { return a.f.typ(a.r().args) }
 
 type Adaptation struct {
 	f *File
