@@ -371,9 +371,23 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 		return nil
 	}
 	if accumulates(expected) {
-		binds = a.accumulated(lambda{d: d, i: i, args: args, c: c, expected: expected}, binds, s)
+		l := lambda{d: d, i: i, args: args, c: c, expected: expected}
+		if hasSibling(args, i) {
+			binds = a.accumulated(l, binds, s)
+		} else {
+			binds = a.inferLambdaReturn(l, binds, a.probeLambda(l, nil, s))
+		}
 	}
 	return a.boundParams(expected, binds, c)
+}
+
+func hasSibling(args []argument, i int) bool {
+	for k, arg := range args {
+		if k != i && !arg.typ.IsNil() {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) expectingCallee(d declared, args []argument) (callee, bool) {
@@ -416,7 +430,6 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 }
 
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
-	value := l.args[l.i].value
 	binds := slices.Clone(seed)
 	l.expected.Return().Walk(func(t types.Type) bool {
 		if t.Kind() == types.KindTemplate && l.c.owns(t) && !slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, t) }) {
@@ -424,25 +437,8 @@ func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 		}
 		return true
 	})
-	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
-	defer func() {
-		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
-	}()
 	for round := range maxPasses {
-		probe := a.clone(s)
-		a.frameLambda(l.d, l.i, l.args)
-		a.closureParams = a.boundParams(l.expected, binds, l.c)
-		a.quiet++
-		closure := a.expr(value, probe)
-		a.quiet--
-		a.closureParams = nil
-		a.release(probe)
-		next := slices.Clone(binds)
-		for atom := range closure.Atoms() {
-			if atom.Kind() == types.KindCallable && atom.HasSignature() {
-				a.infer(l.expected.Return(), atom.Return(), &next)
-			}
-		}
+		next := a.inferLambdaReturn(l, binds, a.probeLambda(l, binds, s))
 		if round >= widenAfter {
 			for k := range next {
 				if k < len(binds) {
@@ -456,6 +452,30 @@ func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 		binds = next
 	}
 	return seed
+}
+
+func (a *Analyzer) probeLambda(l lambda, binds []bound, s *scope) types.Type {
+	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
+	probe := a.clone(s)
+	a.frameLambda(l.d, l.i, l.args)
+	a.closureParams = a.boundParams(l.expected, binds, l.c)
+	a.quiet++
+	closure := a.expr(l.args[l.i].value, probe)
+	a.quiet--
+	a.closureParams = nil
+	a.release(probe)
+	a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
+	return closure
+}
+
+func (a *Analyzer) inferLambdaReturn(l lambda, binds []bound, closure types.Type) []bound {
+	next := slices.Clone(binds)
+	for atom := range closure.Atoms() {
+		if atom.Kind() == types.KindCallable && atom.HasSignature() {
+			a.infer(l.expected.Return(), atom.Return(), &next)
+		}
+	}
+	return next
 }
 
 func (a *Analyzer) sameBinds(before, after []bound) bool {
