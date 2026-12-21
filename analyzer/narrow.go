@@ -23,6 +23,8 @@ const (
 	functionKeyExists      = "key_exists"
 	functionMethodExists   = "method_exists"
 	functionPropertyExists = "property_exists"
+	functionIsCallable     = "is_callable"
+	callablePairItems      = 2
 	functionIsA            = "is_a"
 	functionIsSubclassOf   = "is_subclass_of"
 	functionArrayPop       = "array_pop"
@@ -931,6 +933,10 @@ func numericOnCast(atom types.Type) bool { return isInt(atom) || numericString(a
 
 func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 	name, args, ok := a.calledFunction(c)
+	if ok && name == functionIsCallable {
+		a.callablePairExists(args, s)
+		return
+	}
 	if !ok || args.Args().Len() < 2 {
 		return
 	}
@@ -1053,6 +1059,23 @@ func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
 	if strings.EqualFold(name, token.TextToString) {
 		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
 	}
+}
+
+func (a *Analyzer) callablePairExists(args ast.ArgList, s *scope) {
+	if args.Args().Len() == 0 {
+		return
+	}
+	array, ok := ast.As[ast.Array](args.Args().At(0).Value())
+	if !ok || array.Items().Len() != callablePairItems {
+		return
+	}
+	object, method := array.Items().At(0), array.Items().At(1)
+	for _, item := range [...]ast.ArrayItem{object, method} {
+		if item.Unpack() || !item.Key().IsNil() {
+			return
+		}
+	}
+	a.methodExists(object.Value(), method.Value(), s)
 }
 
 func (a *Analyzer) methodGuarded(object ast.Expr, name string, s *scope) bool {

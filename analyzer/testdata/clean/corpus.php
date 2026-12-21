@@ -387,3 +387,12 @@ class Moment extends \DateTime
         return static::createFromInterface($date);
     }
 }
+
+class RequestFailure extends \Exception
+{
+}
+
+function callableResponse(\Throwable $e): bool
+{
+    return $e instanceof RequestFailure && is_callable([$e, 'hasResponse']) && $e->hasResponse();
+}
