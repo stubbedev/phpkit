@@ -12,11 +12,12 @@ import (
 
 const (
 	builderCases = "builder.txt"
+	copyCases    = "copy.txt"
 	mergeCases   = "merge.txt"
 	scalarCases  = "scalars.txt"
 	numberBase   = 10
 	numberBits   = 64
-	errBuilder   = "merge %s, then %s => %s\n got %s\nwant %s"
+	errBuilder   = "%s: %s, then %s => %s\n got %s\nwant %s"
 	errMerge     = "merge %s and %s\n got %s\nwant %s"
 	errScalar    = "%s %s: got %s, PHP %s gives %s"
 	errScalarArg = "%s %s: %v"
@@ -29,18 +30,29 @@ func phpValue(t *testing.T, expr string) consteval.Value {
 	return v
 }
 
+func mergedBuilder(base consteval.Value) consteval.ArrayBuilder {
+	b := consteval.NewArrayBuilder(0)
+	b.Merge(base)
+	return b
+}
+
 func TestArrayBuilderSetAndPush(t *testing.T) {
-	for _, c := range casefile.Fixed(t, builderCases, 4) {
-		base, key, value, want := c[0], c[1], c[2], c[3]
-		b := consteval.NewArrayBuilder(0)
-		b.Merge(phpValue(t, base))
-		if key == token.TextNone {
-			b.Push(phpValue(t, value))
-		} else {
-			b.Set(phpValue(t, key), phpValue(t, value))
-		}
-		if got := constevaltest.Show(b.Value()); got != want {
-			t.Errorf(errBuilder, base, key, value, got, want)
+	starts := map[string]func(consteval.Value) consteval.ArrayBuilder{
+		builderCases: mergedBuilder,
+		copyCases:    consteval.NewArrayBuilderFrom,
+	}
+	for cases, start := range starts {
+		for _, c := range casefile.Fixed(t, cases, 4) {
+			base, key, value, want := c[0], c[1], c[2], c[3]
+			b := start(phpValue(t, base))
+			if key == token.TextNone {
+				b.Push(phpValue(t, value))
+			} else {
+				b.Set(phpValue(t, key), phpValue(t, value))
+			}
+			if got := constevaltest.Show(b.Value()); got != want {
+				t.Errorf(errBuilder, cases, base, key, value, got, want)
+			}
 		}
 	}
 }

@@ -1,0 +1,8 @@
+# An array copied into a builder, a key ("" to push) and a value set on it, then the array as the test shows it, as `$copy = $v; $copy[$k] = $x` gives it.
+`[5 => 'x']` `` `'y'` `[5 => "x", 6 => "y"]`
+`['k' => 1, 2 => 'a']` `'k'` `3` `["k" => 3, 2 => "a"]`
+`null` `` `'a'` `[0 => "a"]`
+`[f() => 'x']` `` `'y'` `[unknown => "x", unknown => "y" ...]`
+`[f() => 'x', 4 => 'z']` `'b'` `'y'` `[unknown => "x", 4 => "z", "b" => "y" ...]`
+`[...Foo::x(), 'k' => 1]` `'k'` `2` `["k" => 2 ...]`
+`Foo::x()` `'k'` `1` `["k" => 1 ...]`
