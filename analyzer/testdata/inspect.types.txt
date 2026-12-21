@@ -7699,6 +7699,66 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 103:5 scope $ctx: SettersChained\Context|null
 104:5 $ctx => SettersChained\Context|null
 104:5 scope $ctx: SettersChained\Context|null
+111:32 enforced ?Handler $handler
+113:9 $this => $this(SettersChained\ResetThroughChain)
+113:9 $this->handler => SettersChained\Handler|null
+113:26 $handler => SettersChained\Handler|null
+113:9 $this->handler = $handler => SettersChained\Handler|null
+113:9 scope $this: $this(SettersChained\ResetThroughChain), $handler: SettersChained\Handler|null
+115:16 $this => $this(SettersChained\ResetThroughChain)
+115:9 scope $this: $this(SettersChained\ResetThroughChain), $handler: SettersChained\Handler|null
+115:9 paths $this->handler: SettersChained\Handler|null
+120:16 $this => $this(SettersChained\ResetThroughChain)
+120:9 scope $this: $this(SettersChained\ResetThroughChain)
+125:9 $this => $this(SettersChained\ResetThroughChain)
+125:9 $this->handler => SettersChained\Handler|null
+125:26 null => null
+125:9 $this->handler = null => null
+125:9 scope $this: $this(SettersChained\ResetThroughChain)
+127:16 $this => $this(SettersChained\ResetThroughChain)
+127:9 scope $this: $this(SettersChained\ResetThroughChain)
+127:9 paths $this->handler: null
+132:16 $this => $this(SettersChained\ResetThroughChain)
+132:16 $this->itself() => SettersChained\ResetThroughChain
+132:16 enforced $this->itself()
+132:16 $this->itself()->reset() => SettersChained\ResetThroughChain
+132:16 enforced $this->itself()->reset()
+132:9 scope $this: $this(SettersChained\ResetThroughChain)
+137:9 $this => $this(SettersChained\ResetThroughChain)
+137:9 $this->itself() => SettersChained\ResetThroughChain
+137:9 enforced $this->itself()
+137:9 $this->itself()->reset() => SettersChained\ResetThroughChain
+137:9 enforced $this->itself()->reset()
+137:9 scope $this: $this(SettersChained\ResetThroughChain)
+141:28 enforced ResetThroughChain $ctx
+143:5 $ctx => SettersChained\ResetThroughChain
+143:22 new Handler() => SettersChained\Handler
+143:5 $ctx->setHandler(new Handler()) => SettersChained\ResetThroughChain
+143:5 enforced $ctx->setHandler(new Handler())
+143:5 scope $ctx: SettersChained\ResetThroughChain
+144:5 $ctx => SettersChained\ResetThroughChain
+144:5 $ctx->returnedChain() => SettersChained\ResetThroughChain
+144:5 enforced $ctx->returnedChain()
+144:5 scope $ctx: SettersChained\ResetThroughChain
+144:5 paths $ctx->handler: SettersChained\Handler
+145:5 $ctx => SettersChained\ResetThroughChain
+145:5 $ctx->handler => SettersChained\Handler|null
+145:5 enforced $ctx->handler
+145:5 scope $ctx: SettersChained\ResetThroughChain
+146:5 $ctx => SettersChained\ResetThroughChain
+146:22 new Handler() => SettersChained\Handler
+146:5 $ctx->setHandler(new Handler()) => SettersChained\ResetThroughChain
+146:5 enforced $ctx->setHandler(new Handler())
+146:5 scope $ctx: SettersChained\ResetThroughChain
+147:5 $ctx => SettersChained\ResetThroughChain
+147:5 $ctx->statementChain() => void
+147:5 enforced $ctx->statementChain()
+147:5 scope $ctx: SettersChained\ResetThroughChain
+147:5 paths $ctx->handler: SettersChained\Handler
+148:5 $ctx => SettersChained\ResetThroughChain
+148:5 $ctx->handler => SettersChained\Handler|null
+148:5 enforced $ctx->handler
+148:5 scope $ctx: SettersChained\ResetThroughChain
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)

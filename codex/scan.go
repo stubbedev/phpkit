@@ -59,6 +59,7 @@ type scanner struct {
 	lent         []text
 	heldThis     []ast.NodeID
 	heldParams   []ast.NodeID
+	links        []ast.Expr
 	unspoiled    []string
 	chained      []string
 	chainedBy    []chainedReturn
@@ -411,7 +412,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 					flags |= lentToCall(c, s.src)
 					writeTargets(c, lambdaWrite)
 					if name, called, ok := s.memberCall(c); ok {
-						if called == 0 {
+						if name != token.TextNone {
 							s.lambdaCalled = add(s.lambdaCalled, name)
 						}
 						flags |= called & (WritesUnnamed | CallsNamedClass)
@@ -436,7 +437,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				flags |= RunsOutside
 			}
 			if name, called, ok := s.memberCall(n); ok {
-				if called == 0 {
+				if name != token.TextNone {
 					s.called = add(s.called, name)
 				}
 				flags |= called
@@ -560,14 +561,39 @@ func (s *scanner) parentCall(n ast.Node) (string, bool) {
 }
 
 func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {
-	if call.Nullsafe() || !IsThis(call.Object(), s.src) {
+	name, named := ast.As[ast.IdentifierExpr](call.Name())
+	own := !call.Nullsafe() && IsThis(call.Object(), s.src)
+	switch {
+	case own && !named:
+		return token.TextNone, writesUnnamed
+	case own:
+		return name.Span().Text(s.src), 0
+	case !named:
 		return token.TextNone, RunsOutside
 	}
-	name, ok := ast.As[ast.IdentifierExpr](call.Name())
-	if !ok {
-		return token.TextNone, writesUnnamed
+	var rooted bool
+	if s.links, rooted = s.thisChain(call.Object(), s.links[:0]); rooted {
+		return name.Span().Text(s.src), RunsOutside
 	}
-	return name.Span().Text(s.src), 0
+	return token.TextNone, RunsOutside
+}
+
+func (s *scanner) thisChain(e ast.Expr, links []ast.Expr) ([]ast.Expr, bool) {
+	for {
+		if IsThis(e, s.src) {
+			return links, true
+		}
+		if call, ok := ast.As[ast.StaticCall](e); ok {
+			_, flags := s.ownStaticCall(call)
+			return append(links, e), flags == 0
+		}
+		call, ok := ast.As[ast.MethodCall](e)
+		if !ok {
+			return links, false
+		}
+		links = append(links, e)
+		e = call.Object()
+	}
 }
 
 func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {

@@ -103,3 +103,47 @@ function nullsafe(?Context $ctx): void
     $ctx?->setHandler(new Handler())->setLimit(8);
     $ctx;
 }
+
+final class ResetThroughChain
+{
+    public ?Handler $handler = null;
+
+    public function setHandler(?Handler $handler): static
+    {
+        $this->handler = $handler;
+
+        return $this;
+    }
+
+    public function itself(): static
+    {
+        return $this;
+    }
+
+    public function reset(): static
+    {
+        $this->handler = null;
+
+        return $this;
+    }
+
+    public function returnedChain(): static
+    {
+        return $this->itself()->reset();
+    }
+
+    public function statementChain(): void
+    {
+        $this->itself()->reset();
+    }
+}
+
+function resetThroughChain(ResetThroughChain $ctx): void
+{
+    $ctx->setHandler(new Handler());
+    $ctx->returnedChain();
+    $ctx->handler;
+    $ctx->setHandler(new Handler());
+    $ctx->statementChain();
+    $ctx->handler;
+}

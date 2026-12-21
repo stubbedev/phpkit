@@ -61,7 +61,7 @@ Bodies\Chained::delegated
   returns $this
 Bodies\Chained::chained
   writes: []
-  calls: [own]
+  calls: [delegated own]
   lambda writes: []
   lambda calls: []
   parent calls: []
