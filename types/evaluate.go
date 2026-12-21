@@ -84,11 +84,16 @@ func (a *Arena) operate(op Operator, args []Type) (Type, bool) {
 		return a.offset(args[0], args[1])
 	case op == New && len(args) == 1:
 		return a.instantiated(args[0])
+	case op.Binary() && len(args) == binaryArgs:
+		return a.Binary(op, args[0], args[1])
 	}
 	return Type{}, false
 }
 
-const offsetArgs = 2
+const (
+	offsetArgs = 2
+	binaryArgs = 2
+)
 
 func (a *Arena) project(op Operator, of Type) (Type, bool) {
 	mark := len(a.parts)

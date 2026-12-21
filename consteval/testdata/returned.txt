@@ -38,6 +38,14 @@
 `return 1_000;` `1000`
 `return 017;` `15`
 `return 0x1F + 1;` `32`
+`return 3 ** 3;` `27`
+`return 2 ** -1;` `float 0.5`
+`return 2 ** 63;` `float 9.223372036854776e+18`
+`return 3 << 4;` `48`
+`return 1 << 64;` `0`
+`return -8 >> 64;` `-1`
+`return 1 << -1;` unknown
+`return 6 & 3;` `2`
 `return __DIR__ === '/a' ? 'x' : 'y';` unknown
 `return ABSPATH == '' ? 1 : 2;` unknown
 `return true;` `true`

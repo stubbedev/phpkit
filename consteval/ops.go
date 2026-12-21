@@ -43,10 +43,21 @@ var binaryOps = [token.NumKinds]func(left, right Value) Value{
 		}
 		return IntValue(l % r)
 	}),
-	token.BitwiseOr:                         integerOp(func(l, r int64) Value { return IntValue(l | r) }),
-	token.AmpersandNotFollowedByVarOrVararg: integerOp(func(l, r int64) Value { return IntValue(l & r) }),
-	token.AmpersandFollowedByVarOrVararg:    integerOp(func(l, r int64) Value { return IntValue(l & r) }),
-	token.BitwiseXor:                        integerOp(func(l, r int64) Value { return IntValue(l ^ r) }),
+	token.Pow:        power,
+	token.ShiftLeft:  integerOp(func(l, r int64) Value { return shift(l, r, shiftLeft) }),
+	token.ShiftRight: integerOp(func(l, r int64) Value { return shift(l, r, shiftRight) }),
+	token.BitwiseOr:  integerOp(func(l, r int64) Value { return IntValue(l | r) }),
+	token.Ampersand:  integerOp(func(l, r int64) Value { return IntValue(l & r) }),
+	token.BitwiseXor: integerOp(func(l, r int64) Value { return IntValue(l ^ r) }),
+}
+
+func Binary(op token.Kind, left, right Value) (Value, bool) {
+	apply := binaryOps[op.Canonical()]
+	if apply == nil {
+		return UnknownValue(), false
+	}
+	v := apply(left, right)
+	return v, v.determinate()
 }
 
 var unaryOps = [token.NumKinds]func(Value) Value{
@@ -127,6 +138,40 @@ func integerOp(apply func(l, r int64) Value) func(left, right Value) Value {
 		}
 		return apply(l.IntCast(), r.IntCast())
 	}
+}
+
+func shiftLeft(l int64, by uint) int64 { return l << by }
+
+func shiftRight(l int64, by uint) int64 { return l >> by }
+
+func shift(l, by int64, apply func(int64, uint) int64) Value {
+	if by < 0 {
+		return UnknownValue()
+	}
+	return IntValue(apply(l, uint(by)))
+}
+
+func power(left, right Value) Value { return arithmetic(left, right, powerInt, math.Pow) }
+
+func powerInt(base, exponent int64) (int64, bool) {
+	if exponent < 0 {
+		return 0, false
+	}
+	result := int64(1)
+	for ; exponent > 0; exponent >>= 1 {
+		var exact bool
+		if exponent&1 == 1 {
+			if result, exact = multiplyInt(result, base); !exact {
+				return 0, false
+			}
+		}
+		if exponent > 1 {
+			if base, exact = multiplyInt(base, base); !exact {
+				return 0, false
+			}
+		}
+	}
+	return result, true
 }
 
 func multiply(left, right Value) Value { return arithmetic(left, right, multiplyInt, multiplyFloat) }

@@ -220,47 +220,20 @@ func (s *scanner) unary(u ast.Unary) types.Type {
 }
 
 func (s *scanner) binary(b ast.Binary) types.Type {
-	switch b.Op() {
-	case token.Dot:
-		l, r := s.valueType(b.Left()), s.valueType(b.Right())
-		if deferredValue(l) || deferredValue(r) {
-			return s.arena.Operator(types.Concatenation, l, r)
-		}
-		return s.arena.Concat(l, r)
-	case token.Plus, token.Minus:
-		return s.sum(b.Op(), s.valueType(b.Left()), s.valueType(b.Right()))
+	op, ok := types.BinaryOperator(b.Op())
+	if !ok {
+		return types.Type{}
 	}
-	return types.Type{}
+	l, r := s.valueType(b.Left()), s.valueType(b.Right())
+	if deferredValue(l) || deferredValue(r) {
+		return s.arena.Operator(op, l, r)
+	}
+	t, _ := s.arena.Binary(op, l, r)
+	return t
 }
 
 func deferredValue(t types.Type) bool {
 	return t.Kind() == types.KindClassConst || t.Kind() == types.KindOperator
-}
-
-func (s *scanner) sum(op token.Kind, l, r types.Type) types.Type {
-	if l.Kind() == types.KindIntLit && r.Kind() == types.KindIntLit {
-		if total, ok := intSum(op, l.IntValue(), r.IntValue()); ok {
-			return s.arena.IntLit(total)
-		}
-	}
-	x, okX := l.NumberValue()
-	y, okY := r.NumberValue()
-	switch {
-	case !okX || !okY:
-		return types.Type{}
-	case op == token.Minus:
-		return s.arena.FloatLit(x - y)
-	}
-	return s.arena.FloatLit(x + y)
-}
-
-func intSum(op token.Kind, x, y int64) (int64, bool) {
-	if op == token.Minus {
-		difference := x - y
-		return difference, (x >= 0) == (y >= 0) || (difference >= 0) == (x >= 0)
-	}
-	total := x + y
-	return total, (x >= 0) != (y >= 0) || (total >= 0) == (x >= 0)
 }
 
 func (s *scanner) array(arr ast.Array) types.Type {

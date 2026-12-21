@@ -326,8 +326,8 @@ func (c compiler) binary(b ast.Binary) int32 {
 		o.kind = opCoalesce
 	case b.Op() == token.Dot:
 		o.kind = opConcat
-	case binaryOps[b.Op()] != nil:
-		o = op{kind: opBinary, apply: b.Op()}
+	case binaryOps[b.Op().Canonical()] != nil:
+		o = op{kind: opBinary, apply: b.Op().Canonical()}
 	default:
 		return c.unknown()
 	}

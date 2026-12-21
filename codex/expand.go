@@ -214,9 +214,10 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 }
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {
+	if op.Operator().Binary() {
+		return dst.Binary(op.Operator(), c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper()))
+	}
 	switch op.Operator() {
-	case types.Concatenation:
-		return dst.Concat(c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper())), true
 	case types.CaseName:
 		return caseNames(dst, c.expand(dst, op.At(0), e.deeper()))
 	}

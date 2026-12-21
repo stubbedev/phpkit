@@ -1703,6 +1703,44 @@ classunion.php:32:19 possibly-null-method-call method next() called on Inspect\C
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
 classunion.php:35:16 possibly-null-method-call method next() called on class-string<Inspect\ClassUnion\Counter>|null, which might be null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+26:16 Folded::PRODUCT => 6
+26:5 $product = Folded::PRODUCT => 6
+26:5 scope 
+27:17 Folded::QUOTIENT => 1.5
+27:5 $quotient = Folded::QUOTIENT => 1.5
+27:5 scope $product: 6
+28:14 Folded::WHOLE => 4
+28:5 $whole = Folded::WHOLE => 4
+28:5 scope $product: 6, $quotient: 1.5
+29:18 Folded::REMAINDER => 1
+29:5 $remainder = Folded::REMAINDER => 1
+29:5 scope $product: 6, $quotient: 1.5, $whole: 4
+30:14 Folded::POWER => 27
+30:5 $power = Folded::POWER => 27
+30:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1
+31:22 Folded::NEGATIVE_POWER => 0.5
+31:5 $negativePower = Folded::NEGATIVE_POWER => 0.5
+31:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27
+32:16 Folded::SHIFTED => 48
+32:5 $shifted = Folded::SHIFTED => 48
+32:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5
+33:13 Folded::MASK => 11
+33:5 $mask = Folded::MASK => 11
+33:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48
+34:13 Folded::BOTH => 1
+34:5 $both = Folded::BOTH => 1
+34:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11
+35:15 Folded::EITHER => 2
+35:5 $either = Folded::EITHER => 2
+35:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11, $both: 1
+36:16 Folded::CHAINED => 17
+36:5 $chained = Folded::CHAINED => 17
+36:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11, $both: 1, $either: 2
+37:15 Folded::GLOBAL => 10
+37:5 $global = Folded::GLOBAL => 10
+37:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11, $both: 1, $either: 2, $chained: 17
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
 35:31 $mask => int<0, 7>

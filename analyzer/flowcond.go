@@ -336,8 +336,8 @@ func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	if a.cb.Version() < token.PHP80 || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	if lv, ok := scalarValue(l); ok {
-		if rv, ok := scalarValue(r); ok {
+	if lv, ok := l.ScalarValue(); ok {
+		if rv, ok := r.ScalarValue(); ok {
 			if equal, known := consteval.LooselyEqual(lv, rv); known {
 				return ordered(equal, !equal)
 			}
@@ -356,22 +356,6 @@ func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
 func isNaN(t types.Type) bool { return t.Kind() == types.KindFloatLit && math.IsNaN(t.FloatValue()) }
 
 func numberOrString(t types.Type) bool { return isNumber(t) || isString(t) }
-
-func scalarValue(t types.Type) (consteval.Value, bool) {
-	switch t.Kind() {
-	case types.KindNull:
-		return consteval.Value{}, true
-	case types.KindTrue, types.KindFalse:
-		return consteval.BoolValue(t.Kind() == types.KindTrue), true
-	case types.KindIntLit:
-		return consteval.IntValue(t.IntValue()), true
-	case types.KindFloatLit:
-		return consteval.FloatValue(t.FloatValue()), true
-	case types.KindStringLit:
-		return consteval.StringValue(t.Literal()), true
-	}
-	return consteval.Value{}, false
-}
 
 func shares(t, value types.Type) bool {
 	if !t.IsUnion() || !literal(value) {

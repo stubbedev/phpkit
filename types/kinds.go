@@ -175,6 +175,17 @@ const (
 	AnyArg
 	Concatenation
 	CaseName
+	Sum
+	Difference
+	Product
+	Quotient
+	Remainder
+	Power
+	LeftShift
+	RightShift
+	BitwiseAnd
+	BitwiseOr
+	BitwiseXor
 	numOperators
 )
 

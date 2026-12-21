@@ -234,7 +234,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return assignable(ast.Narrow[ast.Postfix](n).Operand())
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](n)
-		return b.Op() != token.Pipe && safeDivision(binaryOp(b.Op()), b.Right())
+		return b.Op() != token.Pipe && safeDivision(b.Op().Canonical(), b.Right())
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](n)
 		return (f.Key().IsNil() || assignable(f.Key())) && assignable(f.Value())

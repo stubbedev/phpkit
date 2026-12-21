@@ -651,6 +651,14 @@ var introduced = [NumKinds]Version{
 	AmpersandNotFollowedByVarOrVararg: PHP81,
 }
 
+func (k Kind) Canonical() Kind {
+	switch k {
+	case AmpersandFollowedByVarOrVararg, AmpersandNotFollowedByVarOrVararg:
+		return Ampersand
+	}
+	return k
+}
+
 func (k Kind) Text() string {
 	return specs[k].text
 }

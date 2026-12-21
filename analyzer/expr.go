@@ -114,7 +114,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.array(ast.Narrow[ast.Array](e), s)
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
-		return a.binary(binaryOp(b.Op()), b.Left(), b.Right(), s)
+		return a.binary(b.Op().Canonical(), b.Left(), b.Right(), s)
 	case ast.KindUnary:
 		return a.unary(ast.Narrow[ast.Unary](e), s)
 	case ast.KindPostfix:
@@ -867,14 +867,6 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		return ar.Bool()
 	}
 	return types.Type{}
-}
-
-func binaryOp(op token.Kind) token.Kind {
-	switch op {
-	case token.AmpersandFollowedByVarOrVararg, token.AmpersandNotFollowedByVarOrVararg:
-		return token.Ampersand
-	}
-	return op
 }
 
 var foldedOperators = [token.NumKinds]bool{token.Slash: true, token.Percent: true, token.Pow: true, token.ShiftLeft: true, token.ShiftRight: true}
