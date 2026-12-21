@@ -1108,7 +1108,7 @@ func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
 			}
 		}
 		a.contravariant = outer
-		if returned := atom.Return(); !isUnknown(returned) || returned.Explicit() {
+		if returned := atom.Return(); !returned.IsNil() {
 			a.infer(param.Return(), returned, binds)
 		}
 	}
