@@ -46,7 +46,7 @@ func knownIn(s *Arena) wellKnown {
 	}
 	k.properties = s.Array(k.str, k.mixed, MaybeEmpty)
 	k.voidOrNull = s.Union(s.Void(), k.null)
-	k.falsy = s.Union(k.null, k.no, s.IntLit(0), s.FloatLit(0), s.StringLit(token.TextNone), s.StringLit(falsyDigit), s.Shape(ShapeSpec{}))
+	k.falsy = s.falsey()
 	return k
 }
 

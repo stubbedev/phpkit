@@ -59,6 +59,7 @@ A&B A&B
 (A&B)|null (A&B)|null
 mixed mixed
 non-empty-mixed non-empty-mixed
+empty "0|0.0|''|'0'|array{}|false|null"
 never-return never
 number float|int
 "int|callable(int): int" "(callable(int): int)|int"

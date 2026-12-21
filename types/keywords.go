@@ -214,7 +214,7 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	token.TextMixed:                       func(a *Arena) Type { return a.ExplicitMixed() },
 	phpdoc.KeywordImplicitMixed:           func(a *Arena) Type { return a.Mixed(MixedAny) },
 	phpdoc.KeywordNonEmptyMixed:           mixedOf(MixedTruthy),
-	phpdoc.KeywordEmpty:                   mixedOf(MixedFalsy),
+	phpdoc.KeywordEmpty:                   (*Arena).falsey,
 	token.TextObject:                      (*Arena).Object,
 	token.TextArray:                       func(a *Arena) Type { return a.anyArray(MaybeEmpty) },
 	phpdoc.KeywordAssociativeArray:        func(a *Arena) Type { return a.anyArray(MaybeEmpty) },
@@ -242,6 +242,10 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordStringAndStringable: func(a *Arena) Type { return a.Union(a.String(0), a.Named(token.TextStringable, Exact)) },
 	phpdoc.KeywordStringNotStringable: func(a *Arena) Type { return a.String(0) },
 })
+
+func (a *Arena) falsey() Type {
+	return a.Union(a.Null(), a.False(), a.IntLit(0), a.FloatLit(0), a.StringLit(token.TextNone), a.StringLit(falsyDigit), a.Shape(ShapeSpec{}))
+}
 
 func arrayOf(s Size) func(*Arena, []Type) Type {
 	return func(a *Arena, args []Type) Type {

@@ -54,7 +54,7 @@ BeberleiChecks.php:20 $traversable = $e => Traversable
 BeberleiChecks.php:22 $json = $f => string
 BeberleiChecks.php:24 $notBlank = $g => non-empty-mixed
 BeberleiChecks.php:26 $notNull = $h => string
-BeberleiChecks.php:28 $noContent = $i => empty
+BeberleiChecks.php:28 $noContent = $i => 0|0.0|''|'0'|array{}|false|null
 BeberleiChecks.php:34 $instance = $a => App\Widget
 BeberleiChecks.php:36 $notInstance = $b => App\Thing|int
 BeberleiChecks.php:38 $subclass = $c => App\Thing|class-string<App\Thing>
