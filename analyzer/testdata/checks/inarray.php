@@ -28,5 +28,19 @@ function members(array $numbers, array $filled, array $small, array $either, arr
         in_array([], $nested, true),
         in_array(['a'], $nested, true),
         $callable === 'strlen',
+        in_array(needle: $text, haystack: $numbers, strict: true),
+        in_array(strict: true, haystack: $numbers, needle: $text),
+        in_array($text, strict: true, haystack: $numbers),
     ];
+}
+
+/**
+ * @param list<int> $numbers
+ */
+function narrowedByName(array $numbers, int|string $value): int
+{
+    if (in_array(haystack: $numbers, needle: $value, strict: true)) {
+        return $value;
+    }
+    return 0;
 }

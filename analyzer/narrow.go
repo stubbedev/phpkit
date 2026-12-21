@@ -33,6 +33,9 @@ const (
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
 	strictArgument         = 2
+	inArrayNeedle          = "needle"
+	inArrayHaystack        = "haystack"
+	inArrayStrict          = "strict"
 	allowStringArgument    = 2
 )
 
@@ -934,18 +937,7 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 	needle, haystack := args.Args().At(0).Value(), args.Args().At(1).Value()
 	switch name {
 	case functionInArray:
-		if args.Args().Len() <= strictArgument || !a.narrowable(needle) {
-			return
-		}
-		a.quiet++
-		strict, values := a.expr(args.Args().At(strictArgument).Value(), s), a.expr(haystack, s)
-		a.quiet--
-		if strict.Kind() != types.KindTrue || !a.allOf(values, isArray) {
-			return
-		}
-		if _, v := a.keyValue(values); settled(v) {
-			a.refine(needle, s, refinement{to: v, exact: true})
-		}
+		a.narrowInArray(args, s)
 	case functionArrayKeyExists, functionKeyExists:
 		a.quiet++
 		offset := a.expr(needle, s)
@@ -961,6 +953,24 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 		a.methodExists(needle, haystack, s)
 	case functionIsA, functionIsSubclassOf:
 		a.narrowSubclass(name == functionIsSubclassOf, args, s)
+	}
+}
+
+func (a *Analyzer) narrowInArray(args ast.ArgList, s *scope) {
+	needle, hasNeedle := args.Find(0, inArrayNeedle, a.src.Text)
+	haystack, hasHaystack := args.Find(1, inArrayHaystack, a.src.Text)
+	strictArg, hasStrict := args.Find(strictArgument, inArrayStrict, a.src.Text)
+	if !hasNeedle || !hasHaystack || !hasStrict || !a.narrowable(needle) {
+		return
+	}
+	a.quiet++
+	strict, values := a.expr(strictArg, s), a.expr(haystack, s)
+	a.quiet--
+	if strict.Kind() != types.KindTrue || !a.allOf(values, isArray) {
+		return
+	}
+	if _, v := a.keyValue(values); settled(v) {
+		a.refine(needle, s, refinement{to: v, exact: true})
 	}
 }
 

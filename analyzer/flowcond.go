@@ -426,7 +426,7 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 		return types.MaybeTruthy
 	}
 	for _, arg := range list.All() {
-		if arg.Unpack() || !arg.Name().IsNil() {
+		if arg.Unpack() {
 			return types.MaybeTruthy
 		}
 	}
