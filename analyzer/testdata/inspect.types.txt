@@ -2429,6 +2429,37 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 21:20 $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
 21:5 $constructed = $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
 21:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape, $nullable: DocUnions\Model|null, $nested: array<DocUnions\Model>
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:16 enforced Post $post
+6:14 $attributes => array<string, mixed>
+7:10 $__key => string
+7:20 $__key => string
+7:30 $__value => mixed
+7:9 scope $post: , $attributes: , $__key: string, $__value: mixed
+7:9 paths $attributes[$__key]: mixed
+6:49 scope $post: , $attributes: , $__key: string, $__value: mixed
+6:49 paths $attributes[$__key]: mixed
+6:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>
+9:5 scope $post: , $attributes: , $__key: ?, $__value: ?
+11:16 enforced Post $post
+11:28 enforced string $k
+11:39 enforced int $v
+12:6 $k => string
+12:11 $v => int
+12:5 $$k = $v => int
+12:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $v: int
+13:12 $post => Inspect\DynamicAssign\Post|int
+13:12 $post->title => string
+13:12 enforced $post->title
+13:5 scope $post: Inspect\DynamicAssign\Post|int, $k: int|string, $v: int
+15:20 enforced Post $post
+15:32 enforced string $k
+16:6 $k => string
+16:12 $k => string
+16:18 1 => 1
+16:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+17:5 scope $post: , $k: 
+dynamicassign.php:13:12 possibly-invalid-property-access property $title accessed on Inspect\DynamicAssign\Post|int, which might not be an object
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 min() => mixed
 7:12 enforced min()
