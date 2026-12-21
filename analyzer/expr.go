@@ -491,6 +491,9 @@ func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type)
 	if container.Kind() == types.KindMixed {
 		return container
 	}
+	if writable := a.filter(container, offsetWritable); container.IsUnion() && writable.Kind() != types.KindNever {
+		container = writable
+	}
 	if a.anyOf(container, isString) && (d.Dim().IsNil() || !a.allOf(key, isInt)) {
 		container = a.filter(container, func(atom types.Type) bool { return !isString(atom) })
 		if container.Kind() == types.KindNever {
@@ -505,6 +508,8 @@ func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type)
 	}
 	return a.withElement(container, a.arena.CastKey(key), value)
 }
+
+func offsetWritable(atom types.Type) bool { return !isScalar(atom) || isString(atom) }
 
 func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	ar := a.arena

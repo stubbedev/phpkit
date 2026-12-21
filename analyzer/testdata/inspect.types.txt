@@ -5461,6 +5461,69 @@ offsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to array<
 offsetwrites.php:37:5 invalid-offset-write offset 'a' cannot be written to array{a: array<string>}|ArrayAccess<int, string>
 offsetwrites.php:40:5 invalid-offset-write offset [] cannot be written to string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:17 enforced string|false $text
+10:37 enforced string|int $either
+10:57 enforced \ArrayObject|false $object
+12:5 $text => string|false
+12:11 0 => 0
+12:16 'x' => 'x'
+12:5 $text[0] = 'x' => 'x'
+12:5 scope $text: string|false, $either: int|string, $object: ArrayObject|false, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false
+13:18 $text => non-empty-string
+13:5 $textAfter = $text => non-empty-string
+13:5 scope $text: non-empty-string, $either: int|string, $object: ArrayObject|false, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false
+13:5 paths $text[0]: 'x'
+14:5 $either => int|string
+14:13 0 => 0
+14:18 'x' => 'x'
+14:5 $either[0] = 'x' => 'x'
+14:5 scope $text: non-empty-string, $either: int|string, $object: ArrayObject|false, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string
+14:5 paths $text[0]: 'x'
+15:20 $either => non-empty-string
+15:5 $eitherAfter = $either => non-empty-string
+15:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject|false, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string
+15:5 paths $text[0]: 'x', $either[0]: 'x'
+16:5 $object => ArrayObject|false
+16:13 'x' => 'x'
+16:20 1 => 1
+16:5 $object['x'] = 1 => 1
+16:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject|false, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string
+16:5 paths $text[0]: 'x', $either[0]: 'x'
+17:20 $object => ArrayObject
+17:5 $objectAfter = $object => ArrayObject
+17:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string
+17:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1
+18:5 $shape => array{a: int}|false
+18:12 'x' => 'x'
+18:19 1 => 1
+18:5 $shape['x'] = 1 => 1
+18:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int}|false, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject
+18:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1
+19:19 $shape => array{a: int, x: 1}
+19:5 $shapeAfter = $shape => array{a: int, x: 1}
+19:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject
+19:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1
+20:5 $nullable => array{a: int}|null
+20:15 'x' => 'x'
+20:22 1 => 1
+20:5 $nullable['x'] = 1 => 1
+20:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a: int}|null, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject, $shapeAfter: array{a: int, x: 1}
+20:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1
+21:22 $nullable => array{a?: int, x: 1}
+21:5 $nullableAfter = $nullable => array{a?: int, x: 1}
+21:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a?: int, x: 1}, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject, $shapeAfter: array{a: int, x: 1}
+21:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1, $nullable['x']: 1
+22:5 $list => list<int>|false
+22:15 1 => 1
+22:5 $list[] = 1 => 1
+22:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a?: int, x: 1}, $list: list<int>|false, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject, $shapeAfter: array{a: int, x: 1}, $nullableAfter: array{a?: int, x: 1}
+22:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1, $nullable['x']: 1
+23:18 $list => non-empty-list<int>
+23:5 $listAfter = $list => non-empty-list<int>
+23:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a?: int, x: 1}, $list: non-empty-list<int>, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject, $shapeAfter: array{a: int, x: 1}, $nullableAfter: array{a?: int, x: 1}
+23:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1, $nullable['x']: 1
+offsetwritesunion.php:10:1 missing-type-arguments Inspect\OffsetWritesUnion\writes has parameter $object with generic ArrayObject but no type arguments
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string
 18:24 'reset' => 'reset'
