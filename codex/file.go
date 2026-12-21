@@ -370,6 +370,7 @@ func (m Member) Body() BodyFlags                   { return m.r().body.flags }
 func (m Member) Writes() iter.Seq[string]          { return m.f.nameList(m.r().body.writes) }
 func (m Member) Calls() iter.Seq[string]           { return m.f.nameList(m.r().body.calls) }
 func (m Member) LambdaWrites() iter.Seq[string]    { return m.f.nameList(m.r().body.lambdaWrites) }
+func (m Member) LambdaCalls() iter.Seq[string]     { return m.f.nameList(m.r().body.lambdaCalls) }
 func (m Member) Span() ast.Span                    { return m.r().span }
 func (m Member) NameSpan() ast.Span                { return m.r().nameSpan }
 func (m Member) Native() types.Type                { return m.f.typ(m.r().native) }

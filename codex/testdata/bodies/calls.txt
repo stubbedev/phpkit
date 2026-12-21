@@ -1,0 +1,15 @@
+Bodies\Context::run
+  writes: []
+  calls: [direct]
+  lambda writes: [count]
+  lambda calls: [setCount note setNested]
+Bodies\Context::plain
+  writes: []
+  calls: [direct]
+  lambda writes: []
+  lambda calls: []
+class@anonymoustestdata/bodies/calls.php:611::inner
+  writes: []
+  calls: [innerCall]
+  lambda writes: []
+  lambda calls: []

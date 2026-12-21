@@ -53,6 +53,7 @@ type scanner struct {
 	written      []text
 	called       []text
 	lambdaWrites []text
+	lambdaCalled []text
 	heldThis     []ast.NodeID
 	redeclared   []redeclared
 }
@@ -316,11 +317,12 @@ type bodyScan struct {
 	writes       list
 	calls        list
 	lambdaWrites list
+	lambdaCalls  list
 }
 
 func (s *scanner) body(body ast.Block) bodyScan {
 	var flags BodyFlags
-	s.written, s.called, s.lambdaWrites = s.written[:0], s.called[:0], s.lambdaWrites[:0]
+	s.written, s.called, s.lambdaWrites, s.lambdaCalled = s.written[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0]
 	add := func(to []text, name string) []text {
 		t := s.intern(name)
 		if slices.Contains(to, t) {
@@ -368,6 +370,9 @@ func (s *scanner) body(body ast.Block) bodyScan {
 					}
 					scanThis(c)
 					writeTargets(c, lambdaWrite)
+					if name, called, ok := s.memberCall(c); ok && called == 0 {
+						s.lambdaCalled = add(s.lambdaCalled, name)
+					}
 					return true
 				})
 				return false
@@ -380,32 +385,25 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				}
 			case ast.KindNew:
 				flags |= RunsOutside
-			case ast.KindMethodCall:
-				name, called := s.ownCall(ast.Narrow[ast.MethodCall](n))
-				if called == 0 {
-					s.called = add(s.called, name)
-				}
-				flags |= called
-			case ast.KindStaticCall:
-				name, called := s.ownStaticCall(ast.Narrow[ast.StaticCall](n))
-				if called == 0 {
-					s.called = add(s.called, name)
-				}
-				flags |= called
 			case ast.KindInclude, ast.KindEval:
 				flags |= WritesAnyProperty
+			}
+			if name, called, ok := s.memberCall(n); ok {
+				if called == 0 {
+					s.called = add(s.called, name)
+				}
+				flags |= called
 			}
 			writeTargets(n, write)
 			return true
 		})
 	}
-	first := len(s.f.names)
-	s.f.names = append(s.f.names, s.written...)
-	mid := len(s.f.names)
-	s.f.names = append(s.f.names, s.called...)
-	last := len(s.f.names)
-	s.f.names = append(s.f.names, s.lambdaWrites...)
-	return bodyScan{flags: flags, writes: s.since(first, mid), calls: s.since(mid, last), lambdaWrites: s.since(last, len(s.f.names))}
+	kept := func(names []text) list {
+		first := len(s.f.names)
+		s.f.names = append(s.f.names, names...)
+		return s.since(first, len(s.f.names))
+	}
+	return bodyScan{flags: flags, writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled)}
 }
 
 func writeTargets(n ast.Node, write func(ast.Expr)) {
@@ -423,6 +421,18 @@ func writeTargets(n ast.Node, write func(ast.Expr)) {
 			write(v)
 		}
 	}
+}
+
+func (s *scanner) memberCall(n ast.Node) (name string, flags BodyFlags, ok bool) {
+	switch n.Kind() {
+	case ast.KindMethodCall:
+		name, flags = s.ownCall(ast.Narrow[ast.MethodCall](n))
+	case ast.KindStaticCall:
+		name, flags = s.ownStaticCall(ast.Narrow[ast.StaticCall](n))
+	default:
+		return token.TextNone, 0, false
+	}
+	return name, flags, true
 }
 
 func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {
