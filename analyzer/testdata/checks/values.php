@@ -157,3 +157,21 @@ function callableStrings(callable $callable, callable|int $either): void
     echo "a{$callable}";
     echo $either;
 }
+
+/**
+ * @param 0|1 $zeroOrOne
+ * @param int<0, 3> $range
+ */
+function divisors(int $x, bool $flag, ?int $maybe, int $zeroOrOne, int $range): void
+{
+    echo $x / 0;
+    echo $x % $flag;
+    echo $x / null;
+    echo $x / '0';
+    echo $x / 0.0;
+    echo $x % $zeroOrOne;
+    echo $x / $range;
+    echo $x % $maybe;
+    echo $x / true;
+    $x /= false;
+}

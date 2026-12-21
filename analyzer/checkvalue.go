@@ -491,11 +491,25 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		return
 	}
 	l, r = a.toCheck(l, a.arithmeticOperand), a.toCheck(r, a.arithmeticOperand)
-	if a.anyOf(l, a.arithmeticOperand) && a.anyOf(r, a.arithmeticOperand) {
+	if a.anyOf(l, a.arithmeticOperand) && a.anyOf(r, a.arithmeticOperand) && !(divides(op) && a.zeroDivisor(r)) {
 		return
 	}
 	invalid.types = [2]types.Type{l, r}
 	a.report(invalid)
+}
+
+func divides(op token.Kind) bool { return op == token.Slash || op == token.Percent }
+
+func (a *Analyzer) zeroDivisor(divisor types.Type) bool {
+	return a.allOf(divisor, finiteScalar) && a.anyOf(a.asNumber(divisor), isZeroNumber)
+}
+
+func finiteScalar(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindNull, types.KindTrue, types.KindFalse, types.KindBool, types.KindIntLit, types.KindFloatLit, types.KindStringLit:
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) checkedMixed(t types.Type) bool {

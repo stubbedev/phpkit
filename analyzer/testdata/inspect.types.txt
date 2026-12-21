@@ -2734,6 +2734,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 24:18 4 => 4
 24:5 $compound /= 4 => 2.5
 24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: float|int, $compound: 10
+intfold.php:22:15 invalid-operand / on 7 and 0
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:11 $numbers => list<int>
 13:5 asort($numbers) => true

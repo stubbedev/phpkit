@@ -163,6 +163,13 @@ values.php:155:10 array-to-string-conversion echo converts callable to a string
 values.php:156:10 array-to-string-conversion (string) converts callable to a string
 values.php:157:13 array-to-string-conversion interpolation converts callable to a string
 values.php:158:10 array-to-string-conversion echo converts callable|int to a string
+values.php:167:10 invalid-operand / on int and 0
+values.php:168:10 invalid-operand % on int and bool
+values.php:169:10 invalid-operand / on int and null
+values.php:170:10 invalid-operand / on int and '0'
+values.php:171:10 invalid-operand / on int and 0.0
+values.php:172:10 invalid-operand % on int and 0|1
+values.php:176:5 invalid-operand / on int and false
 access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
 access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
