@@ -1,10 +1,6 @@
 package consteval
 
-import (
-	"slices"
-
-	"github.com/stubbedev/phpkit/token"
-)
+import "github.com/stubbedev/phpkit/token"
 
 type PartKind uint8
 
@@ -36,12 +32,7 @@ type Part struct {
 	Text string
 }
 
-func (v Value) Parts() ([]Part, bool) {
-	if v.kind == Composite {
-		return *v.parts, true
-	}
-	return v.AppendParts(nil)
-}
+func (v Value) Parts() ([]Part, bool) { return v.AppendParts(nil) }
 
 func (v Value) AppendParts(dst []Part) ([]Part, bool) {
 	switch v.kind {
@@ -60,16 +51,15 @@ func (v Value) AppendParts(dst []Part) ([]Part, bool) {
 }
 
 func composite(left, right Value) (Value, bool) {
-	l, ok := left.Parts()
+	joined, ok := left.AppendParts(nil)
 	if !ok {
 		return Value{}, false
 	}
-	r, ok := right.Parts()
-	if !ok {
+	if joined, ok = right.AppendParts(joined); !ok {
 		return Value{}, false
 	}
-	parts := make([]Part, 0, len(l)+len(r))
-	for _, p := range slices.Concat(l, r) {
+	parts := joined[:0]
+	for _, p := range joined {
 		if last := len(parts) - 1; p.Kind == PartText && last >= 0 && parts[last].Kind == PartText {
 			parts[last].Text += p.Text
 			continue

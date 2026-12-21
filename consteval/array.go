@@ -36,6 +36,7 @@ type ArrayBuilder struct {
 	hasIntKey     bool
 	largestIntKey int64
 	undecided     bool
+	shared        bool
 }
 
 func NewArrayBuilder(size int, rule IndexRule) ArrayBuilder {
@@ -96,7 +97,14 @@ func (b *ArrayBuilder) find(key Value) (int, bool) {
 	return 0, false
 }
 
+func (b *ArrayBuilder) own() {
+	if b.shared {
+		b.items, b.shared = slices.Clone(b.items), false
+	}
+}
+
 func (b *ArrayBuilder) place(key Value) int {
+	b.own()
 	b.noteKey(key)
 	if i, ok := b.find(key); ok {
 		return i
@@ -123,6 +131,7 @@ func (b *ArrayBuilder) indexItems() {
 func (b *ArrayBuilder) set(key, value Value) { b.items[b.place(key)].Value = value }
 
 func (b *ArrayBuilder) placeUnknown() int {
+	b.own()
 	b.items = append(b.items, Item{Key: Value{kind: Unknown}})
 	b.unknown = true
 	return len(b.items) - 1
@@ -179,7 +188,10 @@ func (b *ArrayBuilder) Merge(from Value) {
 	}
 }
 
-func (b *ArrayBuilder) Value() Value { return Value{kind: Array, partial: b.partial, items: b.items} }
+func (b *ArrayBuilder) Value() Value {
+	b.shared = true
+	return Value{kind: Array, partial: b.partial, items: b.items}
+}
 
 func listValue(values ...Value) Value {
 	b := NewArrayBuilder(len(values), IndexRuleUnknown)

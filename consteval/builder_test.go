@@ -18,6 +18,7 @@ const (
 	numberBase   = 10
 	numberBits   = 64
 	errBuilder   = "%s: %s, then %s => %s\n got %s\nwant %s"
+	errHandedOut = "%s: %s, then %s => %s changed the value handed out before it\n got %s\nwant %s"
 	errMerge     = "merge %s and %s\n got %s\nwant %s"
 	errScalar    = "%s %s: got %s, PHP %s gives %s"
 	errScalarArg = "%s %s: %v"
@@ -51,6 +52,8 @@ func TestArrayBuilderSetAndPush(t *testing.T) {
 		for _, c := range casefile.Fixed(t, cases, 4) {
 			base, key, value, want := c[0], c[1], c[2], c[3]
 			b := start(phpValue(t, base))
+			handedOut := b.Value()
+			shown := constevaltest.Show(handedOut)
 			if key == token.TextNone {
 				b.Push(phpValue(t, value))
 			} else {
@@ -58,6 +61,9 @@ func TestArrayBuilderSetAndPush(t *testing.T) {
 			}
 			if got := constevaltest.Show(b.Value()); got != want {
 				t.Errorf(errBuilder, cases, base, key, value, got, want)
+			}
+			if got := constevaltest.Show(handedOut); got != shown {
+				t.Errorf(errHandedOut, cases, base, key, value, got, shown)
 			}
 		}
 	}

@@ -21,6 +21,7 @@ const (
 	errReturned     = "%s\n got %s\nwant %s"
 	errNotEvaluated = "not evaluated"
 	errLookup       = "Lookup(%q) = %s, want %s"
+	errPartsShared  = "%s: changing the parts Parts returned changed the value\n got %s\nwant %s"
 )
 
 func returnedValue(t *testing.T, src string) (consteval.Value, bool) {
@@ -63,6 +64,24 @@ func TestLookup(t *testing.T) {
 		}
 		if got != want {
 			t.Errorf(errLookup, key, got, want)
+		}
+	}
+}
+
+func TestPartsAreTheCallersOwn(t *testing.T) {
+	for _, c := range casefile.Fixed(t, returnedCases, 2) {
+		src := c[0]
+		v, ok := returnedValue(t, sourcePrefix+src)
+		parts, hasParts := v.Parts()
+		if !ok || !hasParts {
+			continue
+		}
+		want := constevaltest.Show(v)
+		for i := range parts {
+			parts[i].Text += parts[i].Text
+		}
+		if got := constevaltest.Show(v); got != want {
+			t.Errorf(errPartsShared, src, got, want)
 		}
 	}
 }
