@@ -308,7 +308,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.silent = outer
 		a.checkSet(as.Target(), coalesceCheck, s)
 		a.newForProperty(as, s)
-		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(a.expr(as.Value(), s)))
+		assigned := a.expr(as.Value(), s)
+		a.checkCoalescedOffsetValue(as.Target(), assigned, s)
+		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(assigned))
 		values := a.silence(codes(InvalidOffsetValue))
 		a.assignRead(as.Target(), value, s)
 		a.silent = values

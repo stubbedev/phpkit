@@ -108,6 +108,7 @@
 1 impossible-condition "classexistskind.php" "interface_exists(Suit::class) is always false"
 1 impossible-condition "classexistskind.php" "trait_exists(Square::class) is always false"
 1 possibly-invalid-argument "closurecalls.php" "argument $string of strlen expects string, string|null given"
+1 invalid-offset-value "coalescedoffsetvalues.php" "App\\CoalescedOffsetValues\\Counts does not accept 'none'"
 1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, array{1, 1.5, true, null} given"
 1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, list<int|stdClass> given"
 1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, list<stdClass|string> given"

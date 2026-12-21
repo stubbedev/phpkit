@@ -252,6 +252,7 @@ offsetwrites.php:107:16 invalid-offset-write offset 'b' cannot be written to str
 offsetwrites.php:108:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
 offsetwrites.php:109:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
 offsetwrites.php:110:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:111:16 invalid-offset-value Checks\OffsetWrites\Native does not accept 'x'
 offsetwrites.php:113:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:117:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:121:17 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>

@@ -34,9 +34,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 	if !a.reports(offsetWriteCodes) || !a.checkWrittenOffset(d, container, key, s) {
 		return
 	}
-	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
-		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
-	}
+	a.checkWrittenValue(d, container, value)
 	for {
 		inner, ok := ast.As[ast.ArrayDimFetch](d.Array())
 		if !ok || !rewritable(inner) {
@@ -51,6 +49,23 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		}
 		d = inner
 	}
+}
+
+func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types.Type) {
+	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
+		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
+	}
+}
+
+func (a *Analyzer) checkCoalescedOffsetValue(target ast.Expr, value types.Type, s *scope) {
+	d, ok := ast.As[ast.ArrayDimFetch](target)
+	if !ok || !a.reports(codes(InvalidOffsetValue)) || !rewritable(d) {
+		return
+	}
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	a.quiet--
+	a.checkWrittenValue(d, container, value)
 }
 
 func (a *Analyzer) checkWrittenOffset(d ast.ArrayDimFetch, container, key types.Type, s *scope) bool {
