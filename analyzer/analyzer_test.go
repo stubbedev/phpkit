@@ -487,16 +487,23 @@ const (
 	calleesFacade  = `Callees\Facade`
 	calleesTarget  = `Callees\Target`
 	calleesForward = "forward"
+	calleesVirtual = "virtual"
 )
 
 type forwarder struct{}
 
 func (forwarder) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
-	if x.Class.Name() != calleesFacade || x.Name != calleesForward {
+	if x.Class.Name() != calleesFacade {
 		return analyzer.ResolvedMethod{}, false
 	}
 	callable := dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Return: dst.Int()})
-	return analyzer.ResolvedMethod{Callable: callable, Callee: analyzer.Callee{Class: calleesTarget, Name: calleesForward}}, true
+	switch x.Name {
+	case calleesForward:
+		return analyzer.ResolvedMethod{Callable: callable, Callee: analyzer.Callee{Class: calleesTarget, Name: calleesForward}}, true
+	case calleesVirtual:
+		return analyzer.ResolvedMethod{Callable: callable}, true
+	}
+	return analyzer.ResolvedMethod{}, false
 }
 
 func TestCallees(t *testing.T) {

@@ -2153,6 +2153,9 @@ var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextC
 func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	call := Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
 	if m, ok := a.extensionMethod(x); ok {
+		if m.Callee == (Callee{}) {
+			m.Callee = call.Callee
+		}
 		a.noteCallee(m.Callee)
 		call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
 		return a.methodHooks(call, x.Class, args, at), true

@@ -89,6 +89,7 @@ function calls(int $n, Child $child, Base|Other $either, Magic $magic, Facade $f
     Child::make();
     $magic->anything(1);
     $facade->forward(2);
+    $facade->virtual();
     $mixed->forward(3);
     $bag['key'];
     helper(helper(4));
