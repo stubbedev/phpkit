@@ -39,6 +39,35 @@ func (c *Codebase) Invokable(class string) bool {
 	return ok
 }
 
+func (c *Codebase) Invoked(dst *types.Arena, named types.Type) (types.Type, bool) {
+	k, ok := c.Class(named.Class())
+	if !ok {
+		return types.Type{}, false
+	}
+	look, ok := k.Method(token.TextInvoke)
+	if !ok {
+		return types.Type{}, false
+	}
+	bind := k.Binding(dst, named)
+	m := look.Member()
+	params := make([]types.Type, m.NumParams())
+	for i := range params {
+		flags := m.Param(i).Flags()
+		params[i] = dst.Param(types.ParamSpec{
+			Type: orMixed(dst, dst.Map(look.ParamType(dst, i), bind)), Name: m.Param(i).Name(),
+			ByRef: flags&symbols.ByRef != 0, Variadic: flags&symbols.Variadic != 0, Optional: flags&symbols.Optional != 0,
+		})
+	}
+	return dst.Callable(types.CallableSpec{Signature: true, Params: params, Return: orMixed(dst, dst.Map(look.Type(dst), bind))}), true
+}
+
+func orMixed(dst *types.Arena, t types.Type) types.Type {
+	if t.IsNil() {
+		return dst.Mixed(types.MixedAny)
+	}
+	return t
+}
+
 func (c *Codebase) Variance(class string, i int) types.Variance {
 	k, ok := c.Class(class)
 	if !ok {

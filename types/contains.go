@@ -15,6 +15,7 @@ type Hierarchy interface {
 	Filter(class string) ClassFilter
 	Final(class string) bool
 	Invokable(class string) bool
+	Invoked(dst *Arena, named Type) (Type, bool)
 	Lift(dst *Arena, named Type, ancestor string) (Type, bool)
 	Variance(class string, i int) Variance
 	Property(dst *Arena, class, name string) (Type, bool)
@@ -725,10 +726,13 @@ func (c *Checker) inCallable(y, x Type) bool {
 	case KindCallable:
 	case KindNamed:
 		closure := strings.EqualFold(x.Class(), token.TextClosure)
-		if y.Form() == Closure && !closure || y.Pure() || y.Static() || y.HasSignature() {
+		if y.Form() == Closure && !closure || y.Pure() || y.Static() {
 			return false
 		}
-		return closure || c.h.Invokable(x.Class())
+		if !y.HasSignature() {
+			return closure || c.h.Invokable(x.Class())
+		}
+		return !closure && c.invokedIn(y, x)
 	case KindString:
 		return y.Form() == AnyCallable && !y.Pure() && !y.HasSignature() && x.StringFlags()&CallableString != 0
 	default:
@@ -744,6 +748,26 @@ func (c *Checker) inCallable(y, x Type) bool {
 		return false
 	}
 	return c.signatureIn(y, x)
+}
+
+func (c *Checker) invokedIn(y, x Type) bool {
+	invoked, ok := c.h.Invoked(c.scratch, x)
+	if !ok {
+		return false
+	}
+	if c.accepting {
+		invoked = c.scratch.MapSignature(invoked, sameParam, c.scratch.neverIfMixed)
+	}
+	return c.signatureIn(y, invoked)
+}
+
+func sameParam(t Type) Type { return t }
+
+func (a *Arena) neverIfMixed(t Type) Type {
+	if t.Kind() == KindMixed {
+		return a.Never()
+	}
+	return t
 }
 
 func (c *Checker) paramIn(got, want Type) bool {

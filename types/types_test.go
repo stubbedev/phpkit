@@ -229,8 +229,11 @@ func (h hierarchy) Filter(class string) types.ClassFilter {
 	return types.ClassOnly
 }
 
-func (hierarchy) Final(string) bool                   { return false }
-func (hierarchy) Invokable(string) bool               { return false }
+func (hierarchy) Final(string) bool     { return false }
+func (hierarchy) Invokable(string) bool { return false }
+func (hierarchy) Invoked(*types.Arena, types.Type) (types.Type, bool) {
+	return types.Type{}, false
+}
 func (hierarchy) Variance(string, int) types.Variance { return types.Invariant }
 
 func (hierarchy) Property(*types.Arena, string, string) (types.Type, bool) {

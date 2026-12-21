@@ -17,6 +17,7 @@ func (exact) Extends(class, ancestor string) bool { return strings.EqualFold(cla
 func (exact) Filter(string) ClassFilter           { return numClassFilters }
 func (exact) Final(string) bool                   { return false }
 func (exact) Invokable(string) bool               { return false }
+func (exact) Invoked(*Arena, Type) (Type, bool)   { return Type{}, false }
 func (exact) Variance(string, int) Variance       { return Invariant }
 
 func (exact) Lift(_ *Arena, named Type, ancestor string) (Type, bool) {

@@ -408,3 +408,33 @@ class RecordedPairs
         return new Collection($this->recorded);
     }
 }
+
+/**
+ * @template THandler
+ */
+class HandlerStack
+{
+    /** @return Collection<int, string> */
+    public function __invoke(\Exception $request, array $options)
+    {
+        return new Collection([]);
+    }
+}
+
+class HttpClient
+{
+    /**
+     * @param array{handler?: callable(\Exception, array<array-key, mixed>): Collection<int, string>, cookies?: bool} $config
+     */
+    public function __construct(array $config = [])
+    {
+    }
+}
+
+/**
+ * @param HandlerStack<callable> $stack
+ */
+function createClient($stack): HttpClient
+{
+    return new HttpClient(['handler' => $stack, 'cookies' => true]);
+}
