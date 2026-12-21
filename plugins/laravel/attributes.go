@@ -145,17 +145,57 @@ func (m eloquentModels) keys(class string) (discovery.ModelKey, discovery.Presen
 	return discovery.ModelKey{Table: model.table, Key: model.key, ForeignKey: foreign}, discovery.Present
 }
 
-func (m eloquentModel) cast(name string) (string, bool, bool) {
-	if slices.Contains(m.unreadCasts, name) {
-		return token.TextNone, false, false
-	}
-	if cast, ok := m.casts[name]; ok {
-		return cast, true, true
+func (m eloquentModel) cast(name string) (string, discovery.Presence) {
+	if cast, presence := castIn(m.casts, m.unreadCasts, name); presence != discovery.Missing {
+		return cast, presence
 	}
 	if m.incrementing && name == m.key {
-		return m.keyType, true, true
+		return m.keyType, discovery.Present
 	}
-	return token.TextNone, false, true
+	return token.TextNone, discovery.Missing
+}
+
+func castIn(casts map[string]string, unread []string, name string) (string, discovery.Presence) {
+	if slices.Contains(unread, name) {
+		return token.TextNone, discovery.Unknown
+	}
+	if cast, ok := casts[name]; ok {
+		return cast, discovery.Present
+	}
+	return token.TextNone, discovery.Missing
+}
+
+func (r *resolver) cast(k codex.Class, m eloquentModel, name string) (string, discovery.Presence) {
+	if look, ok := k.Method(castsMethod); ok {
+		if cast, presence := r.methodCast(look, name); presence != discovery.Missing {
+			return cast, presence
+		}
+	}
+	return m.cast(name)
+}
+
+func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery.Presence) {
+	if r.options&ParseModelCastsMethod == 0 {
+		return declaredCast(look.Type(r.arena), name)
+	}
+	model := r.app.models[strings.ToLower(look.Declaring().Name())]
+	return castIn(model.MethodCasts, model.UnreadMethodCasts, name)
+}
+
+func declaredCast(casts types.Type, name string) (string, discovery.Presence) {
+	if casts.Kind() != types.KindShape {
+		return token.TextNone, discovery.Missing
+	}
+	for item := range casts.Elems() {
+		if key, ok := item.Key().StringValue(); !ok || key != name {
+			continue
+		}
+		if cast, ok := item.Value().StringValue(); ok {
+			return cast, discovery.Present
+		}
+		return item.Value().String(), discovery.Present
+	}
+	return token.TextNone, discovery.Missing
 }
 
 func (m eloquentModel) date(name string) bool {
@@ -183,13 +223,11 @@ func (r *resolver) databaseProperty(k codex.Class, name string) types.Type {
 		}
 		return r.keyType(m.keyType)
 	}
-	cast, hasCast, known := m.cast(name)
-	if !known {
-		return types.Type{}
-	}
 	var t types.Type
-	switch {
-	case hasCast:
+	switch cast, presence := r.cast(k, m, name); {
+	case presence == discovery.Unknown:
+		return types.Type{}
+	case presence == discovery.Present:
 		t = r.castType(cast, column)
 	case m.date(name):
 		t = r.arena.Named(classCarbon, types.Exact)

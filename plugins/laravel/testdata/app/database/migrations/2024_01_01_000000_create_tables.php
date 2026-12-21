@@ -33,5 +33,16 @@ return new class extends Migration {
             $table->json('payload')->nullable();
             $table->timestamps();
         });
+        Schema::create('invoices', function (Blueprint $table) {
+            $table->id();
+            $table->string('number');
+            $table->string('total');
+            $table->string('price')->nullable();
+            $table->string('named');
+            $table->string('inferred');
+            $table->string('status');
+            $table->string('lines');
+            $table->string('paid_at');
+        });
     }
 };

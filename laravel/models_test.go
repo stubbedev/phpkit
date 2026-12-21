@@ -24,6 +24,7 @@ const (
 	castField     = "cast"
 	methodCast    = "method-cast"
 	unreadCast    = "unread-cast"
+	unreadMethod  = "unread-method-cast"
 	fieldRead     = "field"
 	fieldUnread   = "unread"
 	relationField = "relation"
@@ -50,6 +51,9 @@ func modelRows(class string, m laravel.Model, found bool) [][]string {
 	}
 	for _, attr := range slices.Sorted(maps.Keys(m.MethodCasts)) {
 		rows = append(rows, []string{class, methodCast, attr, m.MethodCasts[attr]})
+	}
+	for _, attr := range m.UnreadMethodCasts {
+		rows = append(rows, []string{class, unreadMethod, attr})
 	}
 	for _, f := range []laravel.ModelField{
 		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,

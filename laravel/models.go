@@ -130,22 +130,23 @@ type Relation struct {
 }
 
 type Model struct {
-	Table        string
-	PrimaryKey   string
-	KeyType      string
-	Incrementing bool
-	Timestamps   bool
-	CreatedAt    string
-	UpdatedAt    string
-	DeletedAt    string
-	Fillable     []string
-	Guarded      []string
-	Casts        map[string]string
-	UnreadCasts  []string
-	MethodCasts  map[string]string
-	Relations    []Relation
-	Read         ModelFields
-	Unread       ModelFields
+	Table             string
+	PrimaryKey        string
+	KeyType           string
+	Incrementing      bool
+	Timestamps        bool
+	CreatedAt         string
+	UpdatedAt         string
+	DeletedAt         string
+	Fillable          []string
+	Guarded           []string
+	Casts             map[string]string
+	UnreadCasts       []string
+	MethodCasts       map[string]string
+	UnreadMethodCasts []string
+	Relations         []Relation
+	Read              ModelFields
+	Unread            ModelFields
 }
 
 func ModelOf(f *phpfile.File, decl symbols.ClassDecl, version token.Version) (Model, bool) {
@@ -254,14 +255,13 @@ func (r *modelReader) method(m *Model, method ast.Method) bool {
 		return false
 	}
 	name := method.Name().Span().Text(r.f.Src)
+	if strings.EqualFold(name, castsName) {
+		return r.casts(m, method)
+	}
 	for _, s := range method.Body().Stmts().All() {
 		ret, ok := ast.As[ast.Return](s)
 		if !ok || ret.Value().IsNil() {
 			continue
-		}
-		if strings.EqualFold(name, castsName) && ret.Value().Kind() == ast.KindArray {
-			m.MethodCasts = textMap(r.in.Eval(ret.Value()))
-			return true
 		}
 		if relation, ok := r.relation(name, ret.Value()); ok {
 			m.Relations = append(m.Relations, relation)
@@ -269,6 +269,22 @@ func (r *modelReader) method(m *Model, method ast.Method) bool {
 		}
 	}
 	return false
+}
+
+func (r modelReader) casts(m *Model, method ast.Method) bool {
+	var returned ast.Return
+	ast.Walk(method.Body().Node(), func(n ast.Node) bool {
+		if ret, ok := ast.As[ast.Return](n); ok && returned.IsNil() {
+			returned = ret
+		}
+		return returned.IsNil()
+	})
+	if returned.IsNil() || returned.Value().IsNil() || returned.Value().Kind() != ast.KindArray {
+		return false
+	}
+	casts, unread, ok := castMap(r.in.Eval(returned.Value()))
+	m.MethodCasts, m.UnreadMethodCasts = casts, unread
+	return ok
 }
 
 func (r modelReader) relation(method string, x ast.Expr) (Relation, bool) {
@@ -329,19 +345,4 @@ func castMap(v consteval.Value) (map[string]string, []string, bool) {
 		unread = append(unread, strings.Clone(key))
 	}
 	return casts, unread, true
-}
-
-func textMap(v consteval.Value) map[string]string {
-	if v.Kind() != consteval.Array {
-		return nil
-	}
-	out := make(map[string]string, v.Items().Len())
-	for _, item := range v.Items().All() {
-		key, isKey := item.Key.StringCast()
-		value, isText := item.Value.Text()
-		if isKey && isText {
-			out[strings.Clone(key)] = strings.Clone(value)
-		}
-	}
-	return out
 }

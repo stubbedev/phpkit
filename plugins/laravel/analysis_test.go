@@ -18,9 +18,12 @@ const (
 	partial     = "testdata/partial"
 	partialFile = "testdata/partial.txt"
 	analysedDir = "app/Http"
+	castingDir  = "app/Casting"
 	goldenFile  = "testdata/app.txt"
 	calleesFile = "testdata/callees.txt"
 	facadesFile = "testdata/facades.txt"
+	castsFile   = "testdata/casts_declared.txt"
+	parsedCasts = "testdata/casts_parsed.txt"
 
 	facadeRootSeparator = string(rune(token.CharSpace)) + token.TextDoubleArrow + string(rune(token.CharSpace))
 
@@ -33,8 +36,13 @@ const (
 
 func discover(tb testing.TB, dir string) (*codex.Codebase, []codextest.File, *laravel.App) {
 	tb.Helper()
+	return discoverIn(tb, dir, analysedDir)
+}
+
+func discoverIn(tb testing.TB, dir, analysed string) (*codex.Codebase, []codextest.File, *laravel.App) {
+	tb.Helper()
 	p := codextest.Composer(tb, dir)
-	cb, files := p.Load(tb, token.Latest, []string{analysedDir})
+	cb, files := p.Load(tb, token.Latest, []string{analysed})
 	app, err := laravel.Discover(p.FS, p.Autoload, p.Sources, token.Latest)
 	if err != nil {
 		tb.Fatal(err)
@@ -42,15 +50,22 @@ func discover(tb testing.TB, dir string) (*codex.Codebase, []codextest.File, *la
 	return cb, files, app
 }
 
-func configured(cb *codex.Codebase, app *laravel.App) analyzer.Config {
+func configured(cb *codex.Codebase, app *laravel.App, options ...laravel.Option) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{laravel.Plugin(cb, app)}
+	cfg.Plugins = []analyzer.Plugin{laravel.Plugin(cb, app, options...)}
 	return cfg
 }
 
 func TestExtensions(t *testing.T) {
 	cb, files, app := discover(t, fixture)
 	golden.Check(t, goldenFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
+func TestModelCasts(t *testing.T) {
+	cb, files, app := discoverIn(t, fixture, castingDir)
+	for file, options := range map[string][]laravel.Option{castsFile: nil, parsedCasts: {laravel.ParseModelCastsMethod}} {
+		golden.Check(t, file, codextest.Report(analyzer.New(cb, configured(cb, app, options...)), files, codextest.Base))
+	}
 }
 
 func TestPartialFramework(t *testing.T) {

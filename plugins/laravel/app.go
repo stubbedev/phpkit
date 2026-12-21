@@ -28,6 +28,7 @@ const (
 	coreAliases    = "registerCoreContainerAliases"
 	facadeAccessor = "getFacadeAccessor"
 	macroNeedle    = macroMethod + token.TextLeftParen
+	castsNeedle    = castsMethod + token.TextLeftParen
 )
 
 type guard struct {
@@ -187,7 +188,7 @@ var modelNeedles = func() [][]byte {
 }()
 
 func interesting(src []byte) bool {
-	if bytes.Contains(src, []byte(macroNeedle)) || mentionsFacades(src) {
+	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || mentionsFacades(src) {
 		return true
 	}
 	for _, needle := range modelNeedles {

@@ -80,6 +80,22 @@ class Unread extends Model
     protected $casts = [...self::CASTS];
 
     public $timestamps = SOME_CONSTANT;
+
+    protected function casts(): array
+    {
+        return ['price' => 'integer', 'options' => AsCollection::using(Option::class)];
+    }
+}
+
+class NestedReturn extends Model
+{
+    protected function casts(): array
+    {
+        $cast = function () {
+            return 'integer';
+        };
+        return ['price' => $cast()];
+    }
 }
 
 class Renamed extends Model

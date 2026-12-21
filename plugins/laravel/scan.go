@@ -14,6 +14,7 @@ import (
 
 const (
 	macroMethod = "macro"
+	castsMethod = "casts"
 	macroArgs   = 2
 )
 

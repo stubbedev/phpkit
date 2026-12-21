@@ -1,0 +1,20 @@
+reads.php:11 $invoiceNumber = $invoice->number => int
+reads.php:12 $invoiceTotal = $invoice->total => float
+reads.php:13 $invoicePrice = $invoice->price => App\Enums\Status|null
+reads.php:14 $invoiceNamed = $invoice->named => mixed
+reads.php:15 $invoiceInferred = $invoice->inferred => mixed
+reads.php:16 $invoiceStatus = $invoice->status => App\Enums\Status
+reads.php:17 $invoiceLines = $invoice->lines => 
+reads.php:18 $invoicePaidAt = $invoice->paid_at => Carbon\Carbon
+reads.php:19 $invoiceUnmigrated = $invoice->unmigrated => 
+reads.php:20 $receiptNumber = $receipt->number => int
+reads.php:21 $receiptTotal = $receipt->total => int
+reads.php:22 $receiptPrice = $receipt->price => string|null
+reads.php:23 $receiptNamed = $receipt->named => string
+reads.php:24 $receiptInferred = $receipt->inferred => string
+reads.php:25 $receiptStatus = $receipt->status => string
+reads.php:26 $receiptLines = $receipt->lines => string
+reads.php:27 $receiptPaidAt = $receipt->paid_at => string
+reads.php:28 $receiptUnmigrated = $receipt->unmigrated => 
+reads.php:29 $copyTotal = $copy->total => int
+reads.php:30 $draftNumber = $draft->number => string

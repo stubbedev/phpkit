@@ -1,4 +1,4 @@
-# Each class in models/Post.php with the model metadata read from it: the class, then "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast in the $casts property, "unread-cast" with an attribute whose cast in $casts could not be evaluated, "method-cast" with an attribute and the cast casts() returns, "field" with a model property or date constant and the value it declares (for casts, the number of casts read), "unread" with one it declares but whose value could not be evaluated, "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
+# Each class in models/Post.php with the model metadata read from it: the class, then "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast in the $casts property, "unread-cast" with an attribute whose cast in $casts could not be evaluated, "method-cast" with an attribute and the cast casts() returns, "unread-method-cast" with an attribute whose cast there could not be evaluated, "field" with a model property or date constant and the value it declares (for casts, the number of casts read), "unread" with one it declares but whose value could not be evaluated, "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
 App\Models\Post fillable title body
 App\Models\Post guarded id
 App\Models\Post cast published_at datetime
@@ -19,7 +19,10 @@ App\Models\Post relation comments hasMany App\Models\Comment
 App\Models\Post relation editor belongsTo App\Models\User
 App\Models\Post relation commentable morphTo ""
 App\Models\Plain none
+App\Models\Unread method-cast price integer
+App\Models\Unread unread-method-cast options
 App\Models\Unread unread table
 App\Models\Unread unread timestamps
 App\Models\Unread unread casts
+App\Models\NestedReturn none
 App\Models\Renamed field table posts

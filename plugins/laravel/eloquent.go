@@ -492,18 +492,9 @@ func (r *resolver) castType(cast string, column discovery.Column) types.Type {
 	if k.Decl().Kind() == symbols.Enum {
 		return r.arena.Named(k.Name(), types.Exact)
 	}
+	self := r.arena.Named(k.Name(), types.Exact)
 	if k.Extends(classCastable) {
-		look, ok := k.Method(castUsingMethod)
-		if !ok {
-			return types.Type{}
-		}
-		using := look.Type(r.arena)
-		if using.Kind() != types.KindNamed || using.Len() > 0 {
-			return types.Type{}
-		}
-		if k, ok = r.cb.Class(using.Class()); !ok {
-			return types.Type{}
-		}
+		k, self = r.castUsing(k, self)
 	}
 	switch {
 	case k.Extends(classCastsAttributes):
@@ -511,15 +502,34 @@ func (r *resolver) castType(cast string, column discovery.Column) types.Type {
 		if !ok {
 			return types.Type{}
 		}
-		t, bound := r.bound(look.Type(r.arena), r.plain(k))
-		if !bound || types.HasTemplate(t) {
+		t, bound := r.bound(look.Type(r.arena), forwarding{bind: k.Binding(r.arena, self), self: self, sig: inherited{}})
+		if !bound {
 			return types.Type{}
+		}
+		if types.HasTemplate(t) {
+			return r.arena.Mixed(types.MixedAny)
 		}
 		return t
 	case k.Extends(classCastsInbound):
 		return r.originalType(column)
 	}
 	return r.arena.Mixed(types.MixedAny)
+}
+
+func (r *resolver) castUsing(castable codex.Class, self types.Type) (codex.Class, types.Type) {
+	look, ok := castable.Method(castUsingMethod)
+	if !ok {
+		return castable, self
+	}
+	for using := range look.Type(r.arena).Atoms() {
+		if using.Kind() != types.KindNamed {
+			continue
+		}
+		if k, ok := r.cb.Class(using.Class()); ok {
+			return k, using
+		}
+	}
+	return castable, self
 }
 
 func castName(cast string) string {
