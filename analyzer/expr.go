@@ -463,10 +463,15 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		if !d.Dim().IsNil() {
 			key = a.expr(d.Dim(), s)
 		}
+		_, tracked := a.pathType(target, s)
 		a.offsetWrite(d, current.typ, key, value, s)
 		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
 			if a.allOf(current.typ, isObject) {
 				s.mutateObject(name, everyPath)
+				return
+			}
+			if existing, ok := a.existingElement(current.typ, key, value); tracked && ok {
+				s.set(name, existing)
 				return
 			}
 			s.set(name, a.stored(d, current.typ, key, value))
@@ -593,6 +598,77 @@ func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
 		items = append(items, a.arena.ShapeItem(key, value, false))
 	}
 	return a.arena.Shape(types.ShapeSpec{Items: items, List: isList(items), UnorderedKeys: !shape.KeyOrderKnown()})
+}
+
+func (a *Analyzer) existingElement(array, key, value types.Type) (types.Type, bool) {
+	if array.Kind() != types.KindArray || key.IsNil() || value.IsNil() || a.atomPresence(array, key) == absent {
+		return types.Type{}, false
+	}
+	held := array.Value()
+	if !a.allOf(held, isShape) || !a.allOf(value, isShape) {
+		return types.Type{}, false
+	}
+	ar := a.arena
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for written := range value.Atoms() {
+		if a.anyOf(written, hasOptionalItem) {
+			for shape := range held.Atoms() {
+				a.typeBuf = append(a.typeBuf, a.mergedShape(shape, written))
+			}
+			continue
+		}
+		merged := held
+		for item := range written.Elems() {
+			v := item.Value()
+			if a.offsetPresence(merged, item.Key()) != absent {
+				v = ar.Union(a.shapeValues(merged, item.Key()), v)
+			}
+			merged = ar.Map(merged, func(shape types.Type) (types.Type, bool) { return a.withItem(shape, item.Key(), v), true })
+		}
+		a.typeBuf = append(a.typeBuf, merged)
+	}
+	return ar.Array(array.Key(), ar.Union(a.typeBuf[mark:]...), types.NonEmptySize), true
+}
+
+func hasOptionalItem(shape types.Type) bool {
+	for item := range shape.Elems() {
+		if item.Optional() {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) shapeValues(shapes, key types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for shape := range shapes.Atoms() {
+		if v, ok := shapeItem(shape, key); ok {
+			a.typeBuf = append(a.typeBuf, v)
+		}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) mergedShape(held, written types.Type) types.Type {
+	ar := a.arena
+	items := make([]types.Type, 0, held.Len()+written.Len())
+	for item := range held.Elems() {
+		presence := a.shapeHolds(written, item.Key())
+		if presence == absent {
+			items = append(items, item)
+			continue
+		}
+		v, _ := shapeItem(written, item.Key())
+		items = append(items, ar.ShapeItem(item.Key(), ar.Union(item.Value(), v), presence == maybePresent))
+	}
+	for item := range written.Elems() {
+		if a.shapeHolds(held, item.Key()) == absent {
+			items = append(items, item)
+		}
+	}
+	return ar.Shape(types.ShapeSpec{Items: items, List: isList(items), UnorderedKeys: !held.KeyOrderKnown()})
 }
 
 func (a *Analyzer) appended(array, value types.Type) types.Type {
