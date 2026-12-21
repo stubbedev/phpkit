@@ -46,6 +46,9 @@ func (a *Arena) Map(t Type, replace Mapping) Type {
 		changed = changed || sub.a != child.a || sub.id != child.id
 		*field.at = uint32(sub.id)
 	}
+	if f.has(originE) && n.e != 0 {
+		n.e = uint32(a.own(t.child(n.e)))
+	}
 	if !f.has(listCD) {
 		if !changed {
 			return t
@@ -102,8 +105,9 @@ func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Typ
 		})
 		a.parts = append(a.parts, param)
 	}
+	origin, _ := callable.Origin()
 	return a.Callable(CallableSpec{
 		Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), Signature: callable.HasSignature(),
-		Templates: a.parts[mark:templates], Params: a.parts[templates:], Return: returns(callable.Return()),
+		Templates: a.parts[mark:templates], Params: a.parts[templates:], Return: returns(callable.Return()), Origin: origin,
 	})
 }

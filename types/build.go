@@ -60,6 +60,7 @@ type CallableSpec struct {
 	Templates []Type
 	Params    []Type
 	Return    Type
+	Origin    CallableOrigin
 }
 
 type ConditionalSpec struct {
@@ -425,7 +426,7 @@ func (a *Arena) Callable(c CallableSpec) Type {
 			bits |= b.bit
 		}
 	}
-	n := node{kind: KindCallable, aux: uint8(bits), a: uint32(a.own(c.Return)), b: uint32(len(c.Templates))}
+	n := node{kind: KindCallable, aux: uint8(bits), a: uint32(a.own(c.Return)), b: uint32(len(c.Templates)), e: uint32(a.callableOrigin(c.Origin).id)}
 	if len(c.Templates) == 0 {
 		return a.withList(n, c.Params)
 	}
@@ -433,6 +434,25 @@ func (a *Arena) Callable(c CallableSpec) Type {
 	defer a.drop(mark)
 	a.parts = append(append(a.parts, c.Templates...), c.Params...)
 	return a.withList(n, a.parts[mark:])
+}
+
+type CallableOrigin struct {
+	Class    string
+	Function string
+}
+
+func (o CallableOrigin) String() string {
+	if o.Class == token.TextNone {
+		return o.Function
+	}
+	return o.Class + token.TextDoubleColon + o.Function
+}
+
+func (a *Arena) callableOrigin(o CallableOrigin) Type {
+	if o.Function == token.TextNone {
+		return Type{}
+	}
+	return a.StringLit(o.String())
 }
 
 func (a *Arena) Conditional(c ConditionalSpec) Type {

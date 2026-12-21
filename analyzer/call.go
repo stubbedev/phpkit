@@ -1248,7 +1248,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Name: fn.Name()})
-		return a.closureFrom(params, a.expand(fn.Type()))
+		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(fn.Type()))
 	}
 	return a.invokeFunction(fn, params, args, c.Span())
 }
@@ -1898,7 +1898,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 			return a.firstClass()
 		}
 		c := callee{receiver: d.receiver, class: d.class}
-		return a.closureFrom(a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
+		return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
 	}
 	if a.methodGuarded(m.Object(), name, s) {
 		outer := a.silence(codes(NonExistentMethod))
@@ -2350,7 +2350,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.staticAccess(k, look, c.Span(), s)
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
-		return a.closureFrom(a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
+		return a.closureFrom(types.CallableOrigin{Class: k.Name(), Function: look.Name()}, a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if onThis {
@@ -2434,15 +2434,16 @@ func (a *Analyzer) closureOf(callable types.Type) types.Type {
 		return a.firstClass()
 	}
 	return a.withElems(callable, func(params []types.Type) types.Type {
-		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return()})
+		origin, _ := callable.Origin()
+		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return(), Origin: origin})
 	})
 }
 
-func (a *Analyzer) closureFrom(params []parameter, returns types.Type) types.Type {
-	return a.callableFrom(types.Closure, params, returns)
+func (a *Analyzer) closureFrom(origin types.CallableOrigin, params []parameter, returns types.Type) types.Type {
+	return a.callableFrom(types.CallableSpec{Form: types.Closure, Origin: origin}, params, returns)
 }
 
-func (a *Analyzer) callableFrom(form types.CallableForm, params []parameter, returns types.Type) types.Type {
+func (a *Analyzer) callableFrom(spec types.CallableSpec, params []parameter, returns types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, p := range params {
@@ -2451,7 +2452,8 @@ func (a *Analyzer) callableFrom(form types.CallableForm, params []parameter, ret
 			Variadic: p.flags&symbols.Variadic != 0, Optional: p.flags&symbols.Optional != 0,
 		}))
 	}
-	return a.arena.Callable(types.CallableSpec{Form: form, Signature: true, Params: a.typeBuf[mark:], Return: a.orMixed(a.unbound(a.branches(returns)))})
+	spec.Signature, spec.Params, spec.Return = true, a.typeBuf[mark:], a.orMixed(a.unbound(a.branches(returns)))
+	return a.arena.Callable(spec)
 }
 
 func (a *Analyzer) unbound(t types.Type) types.Type {

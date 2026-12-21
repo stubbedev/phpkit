@@ -28,6 +28,7 @@ const (
 	lineType           = "%d:%d %s => %s"
 	lineScope          = "%d:%d scope %s"
 	lineExists         = "%d:%d offset exists %s"
+	lineOrigin         = "%d:%d origin %s => %s"
 	lineEnforced       = "%d:%d enforced %s"
 	lineVariable       = "$%s: %s"
 	possiblyMark       = "?"
@@ -209,6 +210,9 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 			line, col := positions.Position(n.Span().Start)
 			if typ := result.TypeOf(n.ID()); !typ.IsNil() {
 				lines = append(lines, fmt.Sprintf(lineType, line+1, col+1, n.Span().Text(f.Src), typ))
+			}
+			if origin, ok := result.TypeOf(n.ID()).Origin(); ok {
+				lines = append(lines, fmt.Sprintf(lineOrigin, line+1, col+1, n.Span().Text(f.Src), origin))
 			}
 			if result.OffsetExists(n.ID()) {
 				lines = append(lines, fmt.Sprintf(lineExists, line+1, col+1, n.Span().Text(f.Src)))

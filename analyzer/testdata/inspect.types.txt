@@ -1225,6 +1225,71 @@ builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
 builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, list<string>|false given
 builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:28 enforced mixed $value
+9:16 1 => 1
+9:9 scope $this: $this(Origins\Router), $value: mixed
+12:33 enforced string $path
+14:16 new self() => Origins\Router
+14:9 scope $path: string
+17:27 enforced callable $action
+23:14 $this => $this(Origins\Router)
+23:14 $this->handle(...) => Closure(mixed $value): int
+23:14 origin $this->handle(...) => Origins\Router::handle
+23:9 $f = $this->handle(...) => Closure(mixed $value): int
+23:9 origin $f = $this->handle(...) => Origins\Router::handle
+23:9 scope $this: $this(Origins\Router)
+24:9 $this => $this(Origins\Router)
+24:22 $f => Closure(mixed $value): int
+24:22 origin $f => Origins\Router::handle
+24:9 $this->route($f) => void
+24:9 enforced $this->route($f)
+24:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int
+25:17 self::make(...) => Closure(string $path): Origins\Router
+25:17 origin self::make(...) => Origins\Router::make
+25:9 $made = self::make(...) => Closure(string $path): Origins\Router
+25:9 origin $made = self::make(...) => Origins\Router::make
+25:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int
+26:19 strlen(...) => Closure(string $string): int<0, max>
+26:19 origin strlen(...) => strlen
+26:9 $length = strlen(...) => Closure(string $string): int<0, max>
+26:9 origin $length = strlen(...) => strlen
+26:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router
+27:18 $f => Closure(mixed $value): int
+27:18 origin $f => Origins\Router::handle
+27:18 $f(...) => Closure(mixed $value): int
+27:18 origin $f(...) => Origins\Router::handle
+27:9 $again = $f(...) => Closure(mixed $value): int
+27:9 origin $again = $f(...) => Origins\Router::handle
+27:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>
+28:19 $f => Closure(mixed $value): int
+28:19 origin $f => Origins\Router::handle
+28:9 $either = $f => Closure(mixed $value): int
+28:9 origin $either = $f => Origins\Router::handle
+28:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int
+29:18 0 => 0
+29:21 1 => 1
+29:13 rand(0, 1) => int
+29:13 enforced rand(0, 1)
+29:28 1 => 1
+29:13 rand(0, 1) === 1 => bool
+30:23 $length => Closure(string $string): int<0, max>
+30:23 origin $length => strlen
+30:13 $either = $length => Closure(string $string): int<0, max>
+30:13 origin $either = $length => strlen
+30:13 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+29:31 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+29:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+32:9 $this => $this(Origins\Router)
+32:22 $either => (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+32:9 $this->route($either) => void
+32:9 enforced $this->route($either)
+32:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+33:22 enforced int $x
+33:38 $x => int
+33:18 fn (int $x): int => $x => pure-Closure(int $x): int
+33:9 $plain = fn (int $x): int => $x => pure-Closure(int $x): int
+33:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
@@ -2094,11 +2159,15 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 26:5 $onName = Status::On->name => 'On'
 26:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1
 27:15 strlen(...) => Closure(string $string): int<0, max>
+27:15 origin strlen(...) => strlen
 27:5 $length = strlen(...) => Closure(string $string): int<0, max>
+27:5 origin $length = strlen(...) => strlen
 27:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On'
 28:14 $status => Inspect\Language\Status
 28:14 $status->label(...) => Closure(): string
+28:14 origin $status->label(...) => Inspect\Language\Status::label
 28:5 $label = $status->label(...) => Closure(): string
+28:5 origin $label = $status->label(...) => Inspect\Language\Status::label
 28:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>
 29:20 'a' => 'a'
 29:27 1 => 1
@@ -2124,6 +2193,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 30:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}
 31:14 $text => string
 31:23 strlen(...) => Closure(string $string): int<0, max>
+31:23 origin strlen(...) => strlen
 31:14 $text |> strlen(...) => int<0, max>
 31:5 $piped = $text |> strlen(...) => int<0, max>
 31:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}, $overwritten: array{a: 'x', b: 2}

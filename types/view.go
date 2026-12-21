@@ -3,6 +3,7 @@ package types
 import (
 	"iter"
 	"math"
+	"strings"
 
 	"github.com/stubbedev/phpkit/token"
 )
@@ -129,6 +130,17 @@ func (t Type) Form() CallableForm {
 func (t Type) Pure() bool         { return t.callable(callablePure) }
 func (t Type) HasSignature() bool { return t.callable(callableSignature) }
 func (t Type) Static() bool       { return t.callable(callableStatic) }
+
+func (t Type) Origin() (CallableOrigin, bool) {
+	if t.Kind() != KindCallable || t.n().e == 0 {
+		return CallableOrigin{}, false
+	}
+	id := t.child(t.n().e).text()
+	if class, function, ok := strings.Cut(id, token.TextDoubleColon); ok {
+		return CallableOrigin{Class: class, Function: function}, true
+	}
+	return CallableOrigin{Function: id}, true
+}
 
 func (t Type) Operator() Operator { return Operator(t.n().aux) }
 

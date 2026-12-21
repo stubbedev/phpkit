@@ -1,0 +1,4 @@
+# A callable signature, then the class and function it is created from; "" for a function's class.
+"Closure(string $value): int" "" strlen
+"Closure(T $value): list<T>" "App\\Router" handle
+"callable(int): void" "App\\Router" make

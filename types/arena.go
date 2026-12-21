@@ -31,6 +31,7 @@ const (
 	textAB
 	textCD
 	listCD
+	originE
 )
 
 var layouts = [numKinds]fields{
@@ -55,7 +56,7 @@ var layouts = [numKinds]fields{
 	KindIterable:       typeA | typeB,
 	KindShape:          typeA | typeB | listCD,
 	KindShapeItem:      typeA | typeB,
-	KindCallable:       typeA | listCD,
+	KindCallable:       typeA | listCD | originE,
 	KindParam:          typeA | typeB | textCD,
 	KindRecursive:      typeA,
 	KindRecursion:      textCD,
@@ -261,7 +262,7 @@ func (a *Arena) Import(t Type) Type {
 	if f.has(typeB) {
 		n.b = uint32(a.own(t.a.Type(ID(src.b))))
 	}
-	if f.has(typeE) {
+	if f.has(typeE) || f.has(originE) && src.e != 0 {
 		n.e = uint32(a.own(t.a.Type(ID(src.e))))
 	}
 	if f.has(textAB) {

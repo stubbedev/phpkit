@@ -629,7 +629,7 @@ func (a *Analyzer) nameFits(declared, name types.Type) bool {
 	if a.cb.Builtin(fn.File()) {
 		returns = a.arena.Never()
 	}
-	return a.check.Contains(declared, a.lenient(a.callableFrom(types.AnyCallable, a.memberParams(fn), returns)))
+	return a.check.Contains(declared, a.lenient(a.callableFrom(types.CallableSpec{}, a.memberParams(fn), returns)))
 }
 
 type namedCallee struct {
@@ -678,9 +678,9 @@ func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
 	case !ok:
 		return types.Type{}, false
 	case c.class == (codex.Class{}):
-		return a.callableFrom(types.AnyCallable, a.memberParams(c.member), a.expand(c.member.Type())), true
+		return a.callableFrom(types.CallableSpec{}, a.memberParams(c.member), a.expand(c.member.Type())), true
 	}
-	return a.callableFrom(types.AnyCallable, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena))), true
+	return a.callableFrom(types.CallableSpec{}, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena))), true
 }
 
 const (
