@@ -81,6 +81,9 @@ calledmethods.php:147:9 possibly-null-method-call method send() called on App\Ca
 calledmethods.php:189:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:33:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+checkedsides.php:10:18 impossible-condition is_string($number) is always false
+checkedsides.php:13:18 impossible-condition in_array('c', $letters, true) is always false
+checkedsides.php:16:9 impossible-condition is_string($number) is always false
 classconstantnonobject.php:19:10 possibly-null-class-constant-fetch constant C fetched on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:20:10 possibly-null-class-constant-fetch constant C fetched on NullableClassConst\Keyed|null, which might be null
 classconstantnonobject.php:21:10 invalid-class-constant-fetch constant C fetched on int
