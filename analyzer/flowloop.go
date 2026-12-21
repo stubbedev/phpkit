@@ -18,6 +18,7 @@ type exit struct {
 	next     *scope
 	loop     bool
 	unrolled bool
+	final    bool
 	key      types.Type
 	value    types.Type
 }
@@ -51,6 +52,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	next := a.rejoin(s, back)
 	a.release(head)
 	head = next
+	deferred := a.deferredUnrolls
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
@@ -63,12 +65,19 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		if round >= widenAfter {
 			a.widen(next, head)
 		}
-		if round == maxPasses || a.same(head, next) {
+		final := &a.exits[len(a.exits)-1].final
+		converged := *final || round == maxPasses || a.same(head, next)
+		if converged && (*final || !a.unrollsInFinalWalk(deferred)) {
 			a.release(next)
 			break
 		}
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 		a.release(out)
+		if converged {
+			*final = true
+			a.release(next)
+			continue
+		}
 		a.release(head)
 		head = next
 	}

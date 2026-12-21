@@ -72,29 +72,30 @@ type Analyzer struct {
 	exits         []exit
 	flow          flow
 
-	spare          []*scope
-	params         []parameter
-	pairs          []pairing
-	argBuf         []argument
-	typeBuf        []types.Type
-	keyBuf         []byte
-	expanded       map[types.Type]types.Type
-	asserting      map[ast.NodeID]asserting
-	called         map[calledKey]calledExit
-	walking        walking
-	calledPaths    []written
-	assigned       []assignment
-	calledAssigned []assignment
-	writes         []string
-	signatures     map[signatureKey][]parameter
-	signed         []parameter
-	patterns       map[string]*pcre.Pattern
-	analysed       func(path string) bool
-	load           func(path string) Input
-	loaded         map[string]Input
-	collected      map[string]*collectedFile
-	pure           map[callableKey]bool
-	targetBuf      []declared
+	spare           []*scope
+	params          []parameter
+	pairs           []pairing
+	argBuf          []argument
+	typeBuf         []types.Type
+	keyBuf          []byte
+	expanded        map[types.Type]types.Type
+	asserting       map[ast.NodeID]asserting
+	called          map[calledKey]calledExit
+	walking         walking
+	calledPaths     []written
+	assigned        []assignment
+	calledAssigned  []assignment
+	writes          []string
+	signatures      map[signatureKey][]parameter
+	signed          []parameter
+	patterns        map[string]*pcre.Pattern
+	analysed        func(path string) bool
+	load            func(path string) Input
+	loaded          map[string]Input
+	collected       map[string]*collectedFile
+	pure            map[callableKey]bool
+	targetBuf       []declared
+	deferredUnrolls int
 }
 
 type function struct {

@@ -24,7 +24,8 @@ func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) 
 	switch factor := max(a.fn.unrollFactor, 1); {
 	case keys == 0 || keys > foreachUnrollLimit:
 		return 0, false
-	case a.inLoopPass() && !a.writesOffsetWith(f):
+	case a.inLoopPass(len(a.exits)) && !a.writesOffsetWith(f):
+		a.deferredUnrolls++
 		return 0, false
 	case factor > 1 && factor*keys > foreachUnrollNestedLimit:
 		return 0, false
@@ -32,13 +33,17 @@ func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) 
 	return keys, true
 }
 
-func (a *Analyzer) inLoopPass() bool {
-	for _, e := range a.exits[a.fn.exits:] {
-		if e.loop && !e.unrolled {
+func (a *Analyzer) inLoopPass(enclosing int) bool {
+	for _, e := range a.exits[a.fn.exits:enclosing] {
+		if e.loop && !e.unrolled && !e.final {
 			return true
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) unrollsInFinalWalk(deferred int) bool {
+	return a.deferredUnrolls > deferred && !a.inLoopPass(len(a.exits)-1)
 }
 
 func (a *Analyzer) writesOffsetWith(f ast.Foreach) bool {

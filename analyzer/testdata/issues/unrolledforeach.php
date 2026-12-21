@@ -23,3 +23,4 @@ function emptyShape(): void { $r = [1]; foreach ([] as $v) { $r[] = $v; } echo $
 /** @param array{a: int} $a */
 function afterTerminating(array $a): void { foreach ([1, 2] as $v) { return; } echo $a['b']; }
 function countedUp(): void { $i = 0; foreach (['a', 'b', 'c'] as $v) { $i++; } $m = [3 => 'x']; echo $m[$i]; $o = [2 => 'y']; echo $o[$i]; }
+function inTwoLoops(int $m): void { while ($m-- > 0) { foreach ([1, 2] as $w) { $r = []; foreach (['a' => 1, 'b' => 2] as $v) { $r[] = $v; } echo $r[2]; } } }
