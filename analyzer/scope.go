@@ -81,6 +81,12 @@ func (s *scope) get(name string) (variable, bool) {
 }
 
 func (s *scope) set(name string, t types.Type) {
+	edges := s.objectAliases()
+	s.setVariable(name, t)
+	s.reconnectReplaced(edges, name)
+}
+
+func (s *scope) setVariable(name string, t types.Type) {
 	s.forget(name)
 	s.forgetIndexed(name)
 	s.unlink(name)
@@ -154,6 +160,10 @@ func indexedWhere(key, name string, matches func(rest string) bool) bool {
 }
 
 func (s *scope) setPath(key string, t types.Type) {
+	s.writeObjectPath(key, t, s.replacePath)
+}
+
+func (s *scope) replacePath(key string, t types.Type) {
 	s.forget(key)
 	s.forgetIndexed(key)
 	s.unlink(key)
@@ -162,7 +172,18 @@ func (s *scope) setPath(key string, t types.Type) {
 
 func (s *scope) narrowPath(key string, t types.Type) { s.put(variable{name: key, typ: t, path: true}) }
 
+func (s *scope) rewritePath(key string, t types.Type) {
+	s.forget(key)
+	s.narrowPath(key, t)
+}
+
 func (s *scope) dropPath(key string) {
+	edges := s.objectAliases()
+	s.forgetPath(key)
+	s.reconnectReplaced(edges, key)
+}
+
+func (s *scope) forgetPath(key string) {
 	s.forget(key)
 	s.forgetIndexed(key)
 	s.unlink(key)
@@ -180,8 +201,10 @@ func (s *scope) put(v variable) {
 }
 
 func (s *scope) forget(name string) {
-	s.forgetPaths(name, func(string) bool { return true })
+	s.forgetPaths(name, everyPath)
 }
+
+func everyPath(string) bool { return true }
 
 func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 	reaches := func(rest string) bool { return within(rest) && forgotten(rest) }
@@ -315,6 +338,12 @@ func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
 }
 
 func (s *scope) unset(name string) {
+	edges := s.objectAliases()
+	s.forgetVariable(name)
+	s.reconnectReplaced(edges, name)
+}
+
+func (s *scope) forgetVariable(name string) {
 	s.forget(name)
 	s.forgetIndexed(name)
 	s.unlink(name)
@@ -379,7 +408,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			if v.native != other.native {
 				v.native = types.Type{}
 			}
-		case v.path:
+		case v.path && !isObjectAliasKey(v.name):
 			continue
 		default:
 			v.maybe = true
@@ -388,7 +417,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	}
 	dst.vars = kept
 	for _, v := range src.vars {
-		if !v.path && dst.find(v.name) < 0 {
+		if (!v.path || isObjectAliasKey(v.name)) && dst.find(v.name) < 0 {
 			v.maybe = true
 			dst.vars = append(dst.vars, v)
 		}

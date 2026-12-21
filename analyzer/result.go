@@ -213,7 +213,9 @@ func (in *inspection) stmt(st ast.Stmt, s *scope) {
 
 func inspectedLocal(v variable) bool { return !v.path }
 
-func inspectedPath(v variable) bool { return v.path && v.name != extractedKey && v.name != bufferKey }
+func inspectedPath(v variable) bool {
+	return v.path && v.name != extractedKey && v.name != bufferKey && !isObjectAliasKey(v.name)
+}
 
 func (in *inspection) recordEntries(entries []Variable, previous entryRange, vars []variable, keep func(variable) bool) ([]Variable, entryRange) {
 	end := uint32(len(entries))

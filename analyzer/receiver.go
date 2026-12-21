@@ -47,7 +47,7 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 		return
 	}
 	if key, ok := a.stateKey(object); ok {
-		s.forget(key)
+		s.mutateObject(key, everyPath)
 	}
 }
 
@@ -59,15 +59,15 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	own := a.ownWrites(d, exactly)
 	switch {
 	case own.unknown && effect == writesReceiver:
-		s.forget(token.TextThis)
+		s.mutateObject(token.TextThis, everyPath)
 	case own.unknown:
 	case effect == writesReceiver:
-		s.forgetPaths(token.TextThis, func(rest string) bool {
+		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
 			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
 		})
 	default:
-		s.forgetPaths(token.TextThis, func(rest string) bool {
+		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
 			return isProperty && slices.Contains(own.direct, property)
 		})

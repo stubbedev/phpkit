@@ -424,6 +424,11 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+objectaliaswrites.php:39:13 redundant-condition $this->done is always true
+objectaliaswrites.php:49:13 redundant-condition $this->child->flag is always true
+objectaliaswrites.php:104:13 impossible-condition $this->done is always false
+objectaliaswrites.php:116:13 redundant-condition $second->done is always true
+objectaliaswrites.php:126:13 impossible-condition $this->items === [] is always false
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $quoted with no value type in iterable type array
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $bare with no value type in iterable type array
 offsetkeys.php:5:36 undefined-array-index offset '' does not exist on array<non-empty-string, int>

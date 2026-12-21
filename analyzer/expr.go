@@ -387,6 +387,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value types.Type, s *scope) {
 	origin := a.held(as.Value(), s)
 	a.assign(as.Target(), value, s)
 	name := ast.VariableName(a.src.Text, v)
+	a.linkObjectAlias(as.Target(), as.Value(), true, s)
 	if isCall(origin) && !a.heldThrough(origin, name, s) {
 		s.hold(name, origin)
 	}
@@ -431,8 +432,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.offsetWrittenProperty(p, object, d, container, key, value)
 				if path, ok := a.pathOf(d.Array()); ok {
 					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
-						s.forget(path)
-						s.narrowPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)))
+						s.writeObjectPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)), s.rewritePath)
 					})
 				}
 				a.rememberOffset(d, key, value, s)
@@ -446,7 +446,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				return
 			}
 			if r, ok := root(target); ok {
-				s.forget(ast.VariableName(a.src.Text, r))
+				s.mutateObject(ast.VariableName(a.src.Text, r), everyPath)
 			}
 			return
 		}
@@ -466,7 +466,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		a.offsetWrite(d, current.typ, key, value, s)
 		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
 			if a.allOf(current.typ, isObject) {
-				s.forgetPaths(name, func(string) bool { return true })
+				s.mutateObject(name, everyPath)
 				return
 			}
 			s.set(name, a.stored(d, current.typ, key, value))
@@ -1515,11 +1515,12 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
-	then := cond
+	then, thenExpr := cond, t.Cond()
 	if !cond.IsNil() {
 		then = a.check.Intersect(a.arena, cond, a.arena.Mixed(types.MixedTruthy))
 	}
 	if !t.Then().IsNil() {
+		thenExpr = t.Then()
 		a.closureParams = branchParams(t.Then(), expected)
 		then = a.expr(t.Then(), whenTrue)
 	}
@@ -1529,6 +1530,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	if !target.IsNil() {
 		a.assign(target, a.annotatedTarget(target, then), whenTrue)
 		a.assign(target, a.annotatedTarget(target, otherwise), whenFalse)
+		a.linkObjectAlias(target, thenExpr, false, whenTrue)
+		a.linkObjectAlias(target, t.Else(), false, whenFalse)
 	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
