@@ -407,6 +407,9 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			a.expr(d.Dim(), s)
 			return
 		}
+		if a.rec != nil {
+			a.rec.expr(d.Array(), current.typ)
+		}
 		var key types.Type
 		if !d.Dim().IsNil() {
 			key = a.expr(d.Dim(), s)
@@ -612,6 +615,9 @@ func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {
 }
 
 func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
+	if a.rec != nil {
+		a.rec.expr(target, value)
+	}
 	for i, item := range destructuredItems(target).All() {
 		if item.IsNil() {
 			continue
@@ -621,7 +627,11 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 			key = a.expr(item.Key(), s)
 		}
 		a.destructuredOffset(value, key, target.Span())
-		a.assign(item.Value(), a.destructured(value, a.arena.CastKey(key)), s)
+		bound := a.destructured(value, a.arena.CastKey(key))
+		a.assign(item.Value(), bound, s)
+		if a.rec != nil && item.Value().Kind() == ast.KindVariable {
+			a.rec.expr(item.Value(), bound)
+		}
 	}
 }
 

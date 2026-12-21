@@ -453,6 +453,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 129:9 $count => int<0, max>
 129:9 $count++ => int<0, max>
 129:9 scope $count: int<0, max>, $items: list<string>, $item: string
+130:9 $items => list<string>
 130:20 $item => string
 130:9 $items[] = $item => string
 130:9 scope $count: int<1, max>, $items: list<string>, $item: string
@@ -1171,6 +1172,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 394:15 $literal => non-empty-list<1|2|3>
 394:5 $sorted = $literal => non-empty-list<1|2|3>
 394:5 scope $map: list<int>, $full: non-empty-list<int>, $shape: non-empty-list<1|2>, $lists: array<string, list<int>>, $key: string, $descending: list<int>, $shuffled: non-empty-list<int>, $ordered: non-empty-list<1|2>, $literal: non-empty-list<1|2|3>
+395:5 $lists => array<string, list<int>>
 395:12 $key => string
 395:21 3 => 3
 395:24 1 => 1
@@ -1451,6 +1453,7 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 28:41 enforced \Iterator $iterator
 30:19 enforced array &$chunk
 30:34 enforced \Iterator $from
+30:54 $chunk => array
 30:65 $from => Iterator
 30:65 $from->current() => mixed
 30:65 enforced $from->current()
@@ -2861,6 +2864,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:5 scope $all: array<Inspect\Language\Named>
 95:39 enforced int $at
+97:5 $words => list<string>|false
 97:12 $at => int
 97:19 'word' => 'word'
 97:5 $words[$at] = 'word' => 'word'
@@ -2884,6 +2888,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
 105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
 105:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+108:9 $words => array<int<0, max>, string>|false
 108:16 $i => int<0, max>
 108:22 'word' => 'word'
 108:9 $words[$i] = 'word' => 'word'
@@ -2917,6 +2922,9 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 124:16 $tokens => non-empty-array<int, array{int, string, int}|string>
 124:5 $written = $tokens => non-empty-array<int, array{int, string, int}|string>
 124:5 scope $tokens: non-empty-array<int, array{int, string, int}|string>, $at: int, $text: string
+130:6 $position => int
+130:17 $name => string
+130:5 [$position, $name] => array{int, string}|null
 130:36 $pairs => list<array{int, string}>
 130:26 array_pop($pairs) => array{int, string}|null
 130:5 [$position, $name] = array_pop($pairs) => array{int, string}|null
@@ -3017,6 +3025,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 201:12 $case::class => class-string<T>
 201:5 scope $case: T
 205:39 enforced string $key
+207:5 $lists => array<string, list<int>>
 207:12 $key => string
 207:21 3 => 3
 207:24 1 => 1
@@ -3058,6 +3067,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 213:5 $removed = $lists[$key] ?? [] => list<int>
 213:5 scope $lists: array<string, list<int>>, $key: string, $written: array{3, 1}, $sorted: non-empty-list<1|2|3>
 217:40 enforced string $key
+219:5 $counts => array<string, int>
 219:13 $key => string
 219:21 5 => 5
 219:5 $counts[$key] = 5 => 5
@@ -3138,6 +3148,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 259:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string
 260:18 $parts => list<string>
 261:17 $text => bool
+262:17 $tokens => list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>
 262:30 'text' => 'text'
 262:38 $part => string
 262:29 ['text', $part] => array{'text', string}
@@ -3147,6 +3158,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 263:23 $part => string
 263:33 '' => ''
 263:23 $part === '' => bool
+264:17 $tokens => list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>
 264:30 'variable' => 'variable'
 264:42 $part => ''
 264:49 $name => string
@@ -3157,6 +3169,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 264:17 $tokens[] = ['variable', $part, $name, $name, false, true] => array{'variable', '', string, string, false, true}
 264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
 263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
+266:17 $tokens => list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>
 266:30 'variable' => 'variable'
 266:42 $part => non-empty-string
 266:49 $name => string
@@ -3209,6 +3222,9 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 275:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string?, $i: -1, $token: array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}?
 282:42 enforced string $host
 284:18 $routes => list<array{mixed, mixed}>
+284:30 $route => mixed
+284:38 $requiredHost => mixed
+284:29 [$route, $requiredHost] => array{mixed, mixed}
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
 286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
@@ -3274,6 +3290,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 309:42 scope $counts: non-empty-array<string, int>, $key: string
 309:5 scope $counts: array<string, int>, $key: string
 317:14 $rows => list<mixed>
+318:9 $row => mixed
 318:14 'items' => 'items'
 318:26 1 => 1
 318:29 2 => 2
@@ -3487,6 +3504,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
     })
 455:5 scope $quiet: bool
 463:14 $prefixes => array<mixed>
+464:9 $prefixes => array<mixed>
 464:19 $locale => array-key
 464:45 $prefix => mixed
 464:35 is_string($prefix) => bool
@@ -3688,6 +3706,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 555:5 $maybe = [1] => array{1}
 555:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}
 556:9 $first => bool
+557:9 $maybe => array{1}
 557:20 'x' => 'x'
 557:9 $maybe[] = 'x' => 'x'
 557:9 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1}
@@ -3700,12 +3719,14 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 560:5 $built = [] => array{}
 560:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}
 561:9 $first => bool
+562:9 $built => array{}
 562:20 1 => 1
 562:9 $built[] = 1 => 1
 562:9 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1, 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
 561:17 scope $first: true, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: array{1, 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
 561:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}
 564:9 $second => bool
+565:9 $built => array{}|array{1}
 565:20 2 => 2
 565:9 $built[] = 2 => 2
 565:9 scope $first: bool, $second: true, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{1}
@@ -3714,12 +3735,15 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 567:18 $built => array{}|array{2}|list{0: 1, 1?: 2}
 567:5 $collected = $built => array{}|array{2}|list{0: 1, 1?: 2}
 567:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}
+568:5 $optional => array{0: 1, 1?: 2, 2?: 3}
 568:19 'x' => 'x'
 568:5 $optional[] = 'x' => 'x'
 568:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2, 2?: 3}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+569:5 $gapped => array{0: 1, 5?: 2}
 569:17 'x' => 'x'
 569:5 $gapped[] = 'x' => 'x'
 569:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+570:5 $named => array{a: int}
 570:16 'x' => 'x'
 570:5 $named[] = 'x' => 'x'
 570:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
@@ -3772,6 +3796,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 588:12 scope $either: int|string, $number: int, $flag: false|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 586:5 scope $either: int|string, $number: int, $flag: bool|null, $digitsOrNumeric: int<0, max>|numeric-string?, $negativeOrString: int<min, -1>|string?, $unchanged: int?, $negative: int<min, -1>?
 593:22 enforced mixed $explicit
+595:5 $explicit => mixed
 595:15 0 => 0
 595:20 1 => 1
 595:5 $explicit[0] = 1 => 1
@@ -3779,6 +3804,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 596:16 $explicit => mixed
 596:5 $written = $explicit => mixed
 596:5 scope $explicit: mixed, $implicit: mixed
+597:5 $explicit => mixed
 597:19 2 => 2
 597:5 $explicit[] = 2 => 2
 597:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
@@ -3814,6 +3840,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 610:16 null => null
 610:5 $nothing = null => null
 610:5 scope $flag: bool
+611:5 $nothing => null
 611:18 1 => 1
 611:5 $nothing[] = 1 => 1
 611:5 scope $flag: bool, $nothing: null
@@ -3827,6 +3854,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 613:14 $flag ? [2] : null => array{2}|null
 613:5 $maybe = $flag ? [2] : null => array{2}|null
 613:5 scope $flag: bool, $nothing: array{1}, $first: array{1}
+614:5 $maybe => array{2}|null
 614:16 3 => 3
 614:5 $maybe[] = 3 => 3
 614:5 scope $flag: bool, $nothing: array{1}, $first: array{1}, $maybe: array{2}|null
@@ -4573,6 +4601,8 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 15:43 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
 15:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int
 18:10 'a' => 'a'
+18:17 $named => array<string, int|Tree>|int
+18:9 ['a' => $named] => array<string, int|Tree>
 18:27 $tree => array<string, int|Tree>
 18:9 ['a' => $named] = $tree => array<string, int|Tree>
 18:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?
@@ -4580,6 +4610,7 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 19:19 array_values($tree) => list<array<string, int|Tree>|int>
 19:9 $values = array_values($tree) => list<array<string, int|Tree>|int>
 19:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string?, $value: array<string, int|Tree>|int?, $each: array<string, int|Tree>|int?, $named: array<string, int|Tree>|int
+20:9 $tree => array<string, int|Tree>
 20:15 'c' => 'c'
 20:22 1 => 1
 20:9 $tree['c'] = 1 => 1
@@ -5183,3 +5214,49 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 48:9 scope $this: $this(Inspect\Uninferred), $declared: string, $untyped: 
 uninferred.php:23:5 missing-property-type property Inspect\Uninferred::$repo has no type
 uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no return type
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:5 $bag => ArrayAccess<string, int>
+11:10 'a' => 'a'
+11:17 1 => 1
+11:5 $bag['a'] = 1 => 1
+11:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
+12:5 $bag => ArrayAccess<string, int>
+12:14 2 => 2
+12:5 $bag[] = 2 => 2
+12:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
+13:14 1 => 1
+13:13 [1] => array{1}
+13:5 $list = [1] => array{1}
+13:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>
+14:5 $list => array{1}
+14:15 2 => 2
+14:5 $list[] = 2 => 2
+14:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1}
+15:6 $a => 1
+15:11 $b => 'x'
+15:10 [$b] => array{'x'}
+15:5 [$a, [$b]] => array{1, array{'x'}}
+15:19 1 => 1
+15:23 'x' => 'x'
+15:22 ['x'] => array{'x'}
+15:18 [1, ['x']] => array{1, array{'x'}}
+15:5 [$a, [$b]] = [1, ['x']] => array{1, array{'x'}}
+15:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}
+16:14 $rows => list<array{int, array{string}}>
+16:24 $n => int
+16:29 $s => string
+16:28 [$s] => array{string}
+16:23 [$n, [$s]] => array{int, array{string}}
+17:14 $n => int
+17:18 $s => string
+17:9 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+16:35 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+16:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x'
+19:6 'k' => 'k'
+19:13 $k => true
+19:5 ['k' => $k] => array{k: true}
+19:20 'k' => 'k'
+19:27 true => true
+19:19 ['k' => true] => array{k: true}
+19:5 ['k' => $k] = ['k' => true] => array{k: true}
+19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
