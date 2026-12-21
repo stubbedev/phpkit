@@ -175,3 +175,32 @@ function divisors(int $x, bool $flag, ?int $maybe, int $zeroOrOne, int $range): 
     echo $x / true;
     $x /= false;
 }
+
+/**
+ * @param array<int>|int $intOrArray
+ * @param array<int>|string $stringOrArray
+ * @param array<int>|null $nullableArray
+ * @param int|numeric-string $number
+ */
+function unionOperands(int $x, int|string $intOrString, $intOrArray, $stringOrArray, $nullableArray, array $list, $number, string $packed, int|\stdClass $intOrObject): void
+{
+    echo $x + $intOrString;
+    echo $x - $intOrString;
+    echo $intOrString % 3;
+    echo $intOrString << 1;
+    echo $intOrArray + $list;
+    echo $list + $intOrArray;
+    echo $intOrArray + $intOrArray;
+    echo $stringOrArray + $intOrArray;
+    echo $nullableArray + $list;
+    echo $intOrArray + 1;
+    echo $nullableArray + $nullableArray;
+    echo $intOrString + $intOrArray;
+    echo $intOrObject + $list;
+    echo $intOrObject * 2;
+    echo $number & $number;
+    echo $number & 1;
+    echo $intOrString | 'a';
+    echo $packed & inet_pton($packed);
+    echo $packed & 'mask';
+}

@@ -474,15 +474,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 			a.report(invalid)
 		}
 		return
-	case token.Plus:
-		if !mixed && a.allOf(l, isArray) && a.allOf(r, isArray) {
-			return
-		}
-	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
-		if !mixed && a.anyOf(l, isString) && a.anyOf(r, isString) {
-			return
-		}
-	case token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
+	case token.Plus, token.Ampersand, token.BitwiseOr, token.BitwiseXor, token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
 	default:
 		return
 	}
@@ -490,12 +482,64 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		a.report(invalid)
 		return
 	}
-	l, r = a.toCheck(l, a.arithmeticOperand), a.toCheck(r, a.arithmeticOperand)
-	if a.anyOf(l, a.arithmeticOperand) && a.anyOf(r, a.arithmeticOperand) && !(divides(op) && a.zeroDivisor(r)) {
+	keep := a.arithmeticOperand
+	if op == token.Plus {
+		keep = func(atom types.Type) bool { return isArray(atom) || a.arithmeticOperand(atom) }
+	}
+	l, r = a.toCheck(l, keep), a.toCheck(r, keep)
+	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {
 		return
 	}
 	invalid.types = [2]types.Type{l, r}
 	a.report(invalid)
+}
+
+func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) types.Type {
+	if a.strict&StrictMaybes != 0 {
+		return t
+	}
+	if kept := a.filter(t, keep); kept.Kind() != types.KindNever {
+		return kept
+	}
+	return t
+}
+
+func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
+	switch op {
+	case token.Pow:
+		return !a.anyOf(l, a.arithmeticOperand) || !a.anyOf(r, a.arithmeticOperand)
+	case token.Plus:
+		if fails, decided := a.arrayAdditionFails(l, r); decided {
+			return fails
+		}
+	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
+		if a.anyOf(l, isString) && a.anyOf(r, isString) {
+			return !a.allOf(l, isString) || !a.allOf(r, isString)
+		}
+	}
+	return !a.allOf(l, a.arithmeticOperand) || !a.allOf(r, a.arithmeticOperand) || divides(op) && a.zeroDivisor(r)
+}
+
+func (a *Analyzer) arrayAdditionFails(l, r types.Type) (fails, decided bool) {
+	leftArrays, rightArrays := a.anyOf(l, isArray), a.anyOf(r, isArray)
+	leftOnly, rightOnly := a.allOf(l, isArray), a.allOf(r, isArray)
+	switch {
+	case !leftArrays && !rightArrays:
+		return false, false
+	case leftOnly && rightArrays, rightOnly && leftArrays:
+		return false, true
+	case leftArrays && rightArrays:
+		return !a.allOf(l, plusable) || !a.allOf(r, plusable), true
+	}
+	return true, true
+}
+
+func plusable(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindNull, types.KindResource, types.KindObject, types.KindNamed, types.KindEnumCase, types.KindIntersection, types.KindCallable:
+		return false
+	}
+	return true
 }
 
 func divides(op token.Kind) bool { return op == token.Slash || op == token.Percent }

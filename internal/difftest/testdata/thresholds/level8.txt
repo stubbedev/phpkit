@@ -188,7 +188,7 @@ recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.454
 recall offsetAccess.nonOffsetAccessible 0.777
-recall binaryOp.invalid 0.333
+recall binaryOp.invalid 0.666
 recall assignOp.invalid 0.000
 recall echo.nonString 0.000
 recall print.nonString 0.000

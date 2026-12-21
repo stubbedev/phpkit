@@ -167,6 +167,5 @@ function attributes(Post $post): array
 
 function utf8(int $num, string $packed, string $mask): string
 {
-    return chr(($num & 0x3F) + 0x80) . chr($num & 255) . chr(255 - ($num & 0x3F)) . inet_ntop($packed & $mask)
-        . inet_ntop($packed & inet_pton($mask));
+    return chr(($num & 0x3F) + 0x80) . chr($num & 255) . chr(255 - ($num & 0x3F)) . inet_ntop($packed & $mask);
 }
