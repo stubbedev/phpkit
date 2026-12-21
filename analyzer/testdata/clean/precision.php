@@ -363,3 +363,27 @@ function alphabet(): array
 {
     return range('a', 'z');
 }
+
+final class Unserialized
+{
+    private string $value;
+
+    public function __construct(string $value)
+    {
+        $this->value = $value;
+    }
+
+    /** @param array{value: string} $data */
+    public function __unserialize(array $data): void
+    {
+        if (isset($this->value)) {
+            throw new \LogicException('already set');
+        }
+        $this->value = $data['value'];
+    }
+
+    public function value(): string
+    {
+        return $this->value;
+    }
+}
