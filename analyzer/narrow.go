@@ -77,7 +77,24 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		a.narrow(ast.Narrow[ast.Assign](cond).Target(), s, truthy)
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		a.narrowTruthiness(cond, s, truthy)
+	case ast.KindArrayDimFetch:
+		if !a.offsetAbsent(ast.Narrow[ast.ArrayDimFetch](cond), s) {
+			a.narrowTruthiness(cond, s, truthy)
+		}
 	}
+}
+
+func (a *Analyzer) offsetAbsent(d ast.ArrayDimFetch, s *scope) bool {
+	a.quiet++
+	array, key := a.expr(d.Array(), s), a.expr(d.Dim(), s)
+	a.quiet--
+	if array.IsNil() || key.IsNil() || isUnknown(array) {
+		return false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(array, a.typeBuf)
+	return a.readOffsetPresence(a.typeBuf[mark:], key) == absent
 }
 
 func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
@@ -380,7 +397,7 @@ func pathable(e ast.Expr) bool {
 
 func stableDim(e ast.Expr) bool {
 	switch e.Kind() {
-	case ast.KindLiteral, ast.KindVariable:
+	case ast.KindLiteral, ast.KindVariable, ast.KindConstFetch, ast.KindClassConstFetch:
 		return true
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)

@@ -229,22 +229,32 @@ type offsetLookup struct {
 }
 
 func (a *Analyzer) missingOffset(l offsetLookup) {
-	key := a.arena.CastKey(l.key)
+	switch a.readOffsetPresence(l.atoms, l.key) {
+	case absent:
+		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
+	case maybePresent:
+		a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
+	}
+}
+
+func (a *Analyzer) readOffsetPresence(atoms []types.Type, offset types.Type) presence {
+	key := a.arena.CastKey(offset)
 	if !a.allOf(key, literalKey) {
-		return
+		return present
 	}
 	found, missing, maybe := false, false, false
-	if generalArrays(l.atoms) {
-		found, missing = a.generalArrayPresence(l.atoms, l.key)
+	if generalArrays(atoms) {
+		found, missing = a.generalArrayPresence(atoms, offset)
 	} else {
-		found, missing, maybe = a.readPresence(l.atoms, key)
+		found, missing, maybe = a.readPresence(atoms, key)
 	}
 	switch {
 	case missing && !found && !maybe:
-		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
+		return absent
 	case missing || maybe:
-		a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
+		return maybePresent
 	}
+	return present
 }
 
 func (a *Analyzer) destructuredOffset(array, key types.Type, at ast.Span) {

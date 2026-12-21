@@ -438,3 +438,18 @@ function createClient($stack): HttpClient
 {
     return new HttpClient(['handler' => $stack, 'cookies' => true]);
 }
+
+class CollectedResources
+{
+    /** @var array<class-string, class-string|false> */
+    protected static $cachedCollects = [];
+
+    /** @return class-string|null */
+    protected function collects()
+    {
+        if (static::$cachedCollects[static::class]) {
+            return static::$cachedCollects[static::class];
+        }
+        return null;
+    }
+}
