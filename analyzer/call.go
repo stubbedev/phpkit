@@ -2306,6 +2306,9 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		a.receiverOut = a.expand(a.bind(out, binds, c))
 	}
 	a.selfOutHooks(call, k, args, at)
+	if !a.receiverOut.IsNil() && isThisType(c.returns) {
+		call.Returns = a.receiverOut
+	}
 	return a.methodHooks(call, k, args, at)
 }
 

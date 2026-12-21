@@ -33,7 +33,7 @@ func receiverEffectOf(m codex.Member) receiverEffect {
 		return writesReceiver
 	case m.Doc()&codex.Pure != 0:
 		return keepsReceiver
-	case m.Doc()&codex.Impure != 0, returns.Kind() == types.KindNamed && returns.Late() == types.This:
+	case m.Doc()&codex.Impure != 0, isThisType(returns):
 		return writesReceiver
 	}
 	return mayWriteReceiver

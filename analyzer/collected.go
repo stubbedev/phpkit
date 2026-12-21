@@ -175,8 +175,10 @@ func mayHaveSideEffects(m codex.Member) bool {
 	if returns.Kind() == types.KindVoid {
 		return slices.ContainsFunc(slices.Collect(m.Params()), callablePure)
 	}
-	return returns.Kind() != types.KindNamed || returns.Late() != types.This
+	return !isThisType(returns)
 }
+
+func isThisType(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() == types.This }
 
 func inheritsPurity(k codex.Class, name string) bool {
 	for ancestor := range k.Ancestors() {

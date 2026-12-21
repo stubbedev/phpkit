@@ -481,3 +481,45 @@ function poppedWithinCount(array $list, int $index): int
     }
     return 0;
 }
+
+/**
+ * @template T
+ */
+class TransformedBox
+{
+    /**
+     * @template U
+     * @param callable(T): U $callback
+     * @return $this
+     * @phpstan-this-out static<U>
+     */
+    public function transform(callable $callback): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return list<T>
+     */
+    public function all(): array
+    {
+        return [];
+    }
+}
+
+final class TransformedName
+{
+    public string $name = '';
+}
+
+/**
+ * @param TransformedBox<int> $box
+ * @return list<string>
+ */
+function transformedNames(TransformedBox $box): array
+{
+    return array_map(
+        fn (TransformedName $named): string => $named->name,
+        $box->transform(fn (int $n): TransformedName => new TransformedName())->all(),
+    );
+}
