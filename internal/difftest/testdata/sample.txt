@@ -227,6 +227,7 @@ recall    generics.variance                       0 / 0       100.0%
 recall    function.void                           0 / 0       100.0%
 recall    method.void                             0 / 0       100.0%
 recall    staticMethod.void                       0 / 0       100.0%
+recall    callable.void                           0 / 0       100.0%
 recall    return.void                             0 / 0       100.0%
 recall    return.empty                            0 / 0       100.0%
 recall    return.never                            0 / 0       100.0%

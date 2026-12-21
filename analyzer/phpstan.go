@@ -119,6 +119,7 @@ const (
 	idFunctionVoid                = "function.void"
 	idMethodVoid                  = "method.void"
 	idStaticMethodVoid            = "staticMethod.void"
+	idCallableVoid                = "callable.void"
 	idReturnVoid                  = "return.void"
 	idReturnEmpty                 = "return.empty"
 	idReturnNever                 = "return.never"
@@ -313,6 +314,7 @@ var phpstanIdentifiers = []identifier{
 	{idFunctionVoid, []Code{VoidResultUsed}},
 	{idMethodVoid, []Code{VoidResultUsed}},
 	{idStaticMethodVoid, []Code{VoidResultUsed}},
+	{idCallableVoid, []Code{VoidResultUsed}},
 	{idReturnVoid, []Code{VoidReturnValue}},
 	{idReturnEmpty, []Code{EmptyReturn}},
 	{idReturnNever, []Code{NeverReturnStatement}},

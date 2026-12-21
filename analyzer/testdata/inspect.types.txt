@@ -2925,6 +2925,99 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 24:5 $compound /= 4 => 2.5
 24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: float|int, $compound: 10
 intfold.php:22:15 invalid-operand / on 7 and 0
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+4:40 enforced int $n
+4:74 $n => int
+4:65 (string) $n => decimal-int-string
+4:58 scope $this: $this(InvokedObjects\Typed), $n: int
+5:40 enforced string $s
+5:71 $s => string
+5:65 (int) $s => int
+5:58 scope $this: $this(InvokedObjects\Other), $s: string
+6:42 enforced int $n
+6:76 $n => int
+6:67 (string) $n => decimal-int-string
+6:60 scope $this: $this(InvokedObjects\Hidden), $n: int
+23:44 $u => U
+23:43 [$u] => array{U}
+23:36 scope $this: $this(InvokedObjects\Wraps), $u: U
+31:18 enforced Typed $typed
+31:52 enforced ?Typed $nullable
+31:70 enforced Typed|\Closure $callable
+31:96 enforced Typed|Other $either
+31:117 enforced Hidden $hidden
+33:17 $typed => InvokedObjects\Typed
+33:24 1 => 1
+33:17 $typed(1) => string
+33:17 enforced $typed(1)
+33:28 $producer => InvokedObjects\Producer<int>
+33:28 $producer() => int
+33:42 new Wraps => InvokedObjects\Wraps
+33:53 'x' => 'x'
+33:41 (new Wraps)('x') => list<'x'>
+33:59 $nullable => InvokedObjects\Typed|null
+33:69 1 => 1
+33:59 $nullable(1) => string
+33:59 enforced $nullable(1)
+33:73 $callable => Closure|InvokedObjects\Typed
+33:83 1 => 1
+33:87 $either => InvokedObjects\Other|InvokedObjects\Typed
+33:95 1 => 1
+33:87 $either(1) => int|string
+33:87 enforced $either(1)
+33:99 $hidden => InvokedObjects\Hidden
+33:107 1 => 1
+33:99 $hidden(1) => string
+33:99 enforced $hidden(1)
+33:111 $bounded => B
+33:120 1 => 1
+33:111 $bounded(1) => string
+33:111 enforced $bounded(1)
+33:16 [$typed(1), $producer(), (new Wraps)('x'), $nullable(1), $callable(1), $either(1), $hidden(1), $bounded(1)] => array{string, int, list<'x'>, string, mixed, int|string, string, string}
+33:5 $results = [$typed(1), $producer(), (new Wraps)('x'), $nullable(1), $callable(1), $either(1), $hidden(1), $bounded(1)] => array{string, int, list<'x'>, string, mixed, int|string, string, string}
+33:5 scope $typed: InvokedObjects\Typed, $producer: InvokedObjects\Producer<int>, $nullable: InvokedObjects\Typed|null, $callable: Closure|InvokedObjects\Typed, $either: InvokedObjects\Other|InvokedObjects\Typed, $hidden: InvokedObjects\Hidden, $bounded: B
+34:16 $typed => InvokedObjects\Typed
+34:16 $typed(...) => Closure(int $n): string
+34:16 origin $typed(...) => InvokedObjects\Typed::__invoke
+34:5 $closure = $typed(...) => Closure(int $n): string
+34:5 origin $closure = $typed(...) => InvokedObjects\Typed::__invoke
+34:5 scope $typed: InvokedObjects\Typed, $producer: InvokedObjects\Producer<int>, $nullable: InvokedObjects\Typed|null, $callable: Closure|InvokedObjects\Typed, $either: InvokedObjects\Other|InvokedObjects\Typed, $hidden: InvokedObjects\Hidden, $bounded: B, $results: array{string, int, list<'x'>, string, mixed, int|string, string, string}
+35:17 $typed => InvokedObjects\Typed
+35:24 'a' => 'a'
+35:17 $typed('a') => string
+35:17 enforced $typed('a')
+35:30 $typed => InvokedObjects\Typed
+35:30 $typed() => string
+35:30 enforced $typed()
+35:40 $typed => InvokedObjects\Typed
+35:47 1 => 1
+35:50 2 => 2
+35:40 $typed(1, 2) => string
+35:40 enforced $typed(1, 2)
+35:54 $typed => InvokedObjects\Typed
+35:64 1 => 1
+35:54 $typed(m: 1) => string
+35:54 enforced $typed(m: 1)
+35:68 $bounded => B
+35:77 'a' => 'a'
+35:68 $bounded('a') => string
+35:68 enforced $bounded('a')
+35:16 [$typed('a'), $typed(), $typed(1, 2), $typed(m: 1), $bounded('a')] => array{string, string, string, string, string}
+35:5 $results = [$typed('a'), $typed(), $typed(1, 2), $typed(m: 1), $bounded('a')] => array{string, string, string, string, string}
+35:5 scope $typed: InvokedObjects\Typed, $producer: InvokedObjects\Producer<int>, $nullable: InvokedObjects\Typed|null, $callable: Closure|InvokedObjects\Typed, $either: InvokedObjects\Other|InvokedObjects\Typed, $hidden: InvokedObjects\Hidden, $bounded: B, $results: array{string, int, list<'x'>, string, mixed, int|string, string, string}, $closure: Closure(int $n): string
+38:25 enforced Nothing $nothing
+40:15 $nothing => InvokedObjects\Nothing
+40:15 $nothing() => void
+40:15 enforced $nothing()
+40:5 $result = $nothing() => void
+40:5 scope $nothing: InvokedObjects\Nothing
+invokedobjects.php:33:59 possibly-invalid-function-call invoking InvokedObjects\Typed|null, which might not be callable
+invokedobjects.php:35:24 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given
+invokedobjects.php:35:30 too-few-arguments InvokedObjects\Typed::__invoke expects at least 1 arguments, 0 given
+invokedobjects.php:35:40 too-many-arguments InvokedObjects\Typed::__invoke expects at most 1 arguments, 2 given
+invokedobjects.php:35:61 invalid-named-argument InvokedObjects\Typed::__invoke has no parameter $m
+invokedobjects.php:35:77 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given
+invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it returns void
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:11 $numbers => list<int>
 13:5 asort($numbers) => true

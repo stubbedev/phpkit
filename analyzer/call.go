@@ -1223,6 +1223,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	if !ok {
 		callable := a.expr(c.Callee(), s)
 		a.invocable(callable, c.Callee().Span())
+		if object := a.without(callable, types.KindNull); a.allOf(object, a.invokableObject) {
+			return a.invokeObject(c, object, s)
+		}
 		if c.Args().RestPlaceholder() {
 			return a.closureOf(callable)
 		}
@@ -1266,6 +1269,42 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(fn.Type()))
 	}
 	return a.invokeFunction(fn, params, args, c.Span())
+}
+
+func (a *Analyzer) invokableObject(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindTemplate:
+		return !t.Bound().IsNil() && a.allOf(t.Bound(), a.invokableObject)
+	case types.KindNamed:
+		return a.cb.Invokable(t.Class()) && !strings.EqualFold(t.Class(), token.TextClosure)
+	}
+	return false
+}
+
+func (a *Analyzer) invokeObject(c ast.Call, object types.Type, s *scope) types.Type {
+	d := a.methodDeclared(MethodCall, object, token.TextInvoke, c.Span())
+	args := a.arguments(c.Args(), s, d)
+	defer a.dropArguments(args)
+	a.calledThrows(c.Expr(), d, args)
+	defer a.leaveCallee(a.enterCallee(c.ID()))
+	if c.Args().RestPlaceholder() {
+		return a.closureOfMethod(d)
+	}
+	outer := a.silence(codes(InaccessibleMethod))
+	defer func() { a.silent = outer }()
+	if object.IsUnion() {
+		a.quiet++
+		defer func() { a.quiet-- }()
+	}
+	return a.onObjects(object, false, c.Span(), access{kind: methodAccess, name: token.TextInvoke, args: args, at: c.Span()}, s)
+}
+
+func (a *Analyzer) closureOfMethod(d declared) types.Type {
+	if !d.ok || d.class == (codex.Class{}) {
+		return a.firstClass()
+	}
+	c := callee{receiver: d.receiver, class: d.class}
+	return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
 }
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
@@ -1942,11 +1981,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		for _, method := range a.targetBuf[mark:] {
 			a.noteCallee(Callee{Class: method.class.Name(), Name: method.look.Name()})
 		}
-		if !d.ok || d.class == (codex.Class{}) {
-			return a.firstClass()
-		}
-		c := callee{receiver: d.receiver, class: d.class}
-		return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
+		return a.closureOfMethod(d)
 	}
 	if a.methodGuarded(m.Object(), name, s) {
 		outer := a.silence(codes(NonExistentMethod))
