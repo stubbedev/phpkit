@@ -15,39 +15,37 @@ import (
 )
 
 const (
-	newEloquentBuilder    = "newEloquentBuilder"
-	scopePrefix           = "scope"
-	wherePrefix           = "where"
-	accessorPrefix        = "get"
-	accessorSuffix        = "Attribute"
-	castSeparator         = ":"
-	castArgumentSeparator = ","
-	relationResultArg     = 2
-	wordSeparator         = "_"
-	relationCount         = "_count"
-	dynamicWhereParam     = "parameters"
-	encryptedCast         = "encrypted"
-	queryMethod           = "query"
-	newQueryMethod        = "newQuery"
-	newModelQuery         = "newModelQuery"
-	newQueryNoScopes      = "newQueryWithoutScopes"
-	newQueryNoRelation    = "newQueryWithoutRelationships"
-	getMethod             = "get"
-	findMethod            = "find"
-	findManyMethod        = "findMany"
-	findOrFailMethod      = "findOrFail"
-	findOrNewMethod       = "findOrNew"
-	findOrMethod          = "findOr"
-	hydrateMethod         = "hydrate"
-	fromQueryMethod       = "fromQuery"
-	chunkMethod           = "chunk"
-	chunkByIDMethod       = "chunkById"
-	chunkByIDDesc         = "chunkByIdDesc"
-	chunkCallbackParam    = 1
-	chunkPageParam        = "page"
-	chunkRowsParam        = "rows"
-	newCollection         = "newCollection"
-	modelTemplate         = "TModel"
+	newEloquentBuilder = "newEloquentBuilder"
+	scopePrefix        = "scope"
+	wherePrefix        = "where"
+	accessorPrefix     = "get"
+	accessorSuffix     = "Attribute"
+	relationResultArg  = 2
+	wordSeparator      = "_"
+	relationCount      = "_count"
+	dynamicWhereParam  = "parameters"
+	encryptedCast      = "encrypted"
+	queryMethod        = "query"
+	newQueryMethod     = "newQuery"
+	newModelQuery      = "newModelQuery"
+	newQueryNoScopes   = "newQueryWithoutScopes"
+	newQueryNoRelation = "newQueryWithoutRelationships"
+	getMethod          = "get"
+	findMethod         = "find"
+	findManyMethod     = "findMany"
+	findOrFailMethod   = "findOrFail"
+	findOrNewMethod    = "findOrNew"
+	findOrMethod       = "findOr"
+	hydrateMethod      = "hydrate"
+	fromQueryMethod    = "fromQuery"
+	chunkMethod        = "chunk"
+	chunkByIDMethod    = "chunkById"
+	chunkByIDDesc      = "chunkByIdDesc"
+	chunkCallbackParam = 1
+	chunkPageParam     = "page"
+	chunkRowsParam     = "rows"
+	newCollection      = "newCollection"
+	modelTemplate      = "TModel"
 )
 
 const (
@@ -132,9 +130,9 @@ var castTypes = map[string]castOf{
 	castDecimal: decimalCast, castString: stringCast, castBool: boolCast, castBoolean: boolCast, castObject: objectCast,
 	castArray: arrayCast, castJSON: arrayCast, castCollection: collectionCast,
 	castDate: carbonCast, castDatetime: carbonCast, castImmutableDate: immutableCast, castImmutableDatetime: immutableCast,
-	classAsArrayObject: arrayObjectCast, classAsEncArrayObject: arrayObjectCast,
-	classAsCollection: asCollectionCast, classAsEncCollection: asCollectionCast,
-	classAsStringable: stringableCast,
+	discovery.ClassAsArrayObject: arrayObjectCast, discovery.ClassAsEncryptedArrayObject: arrayObjectCast,
+	discovery.ClassAsCollection: asCollectionCast, discovery.ClassAsEncryptedCollection: asCollectionCast,
+	discovery.ClassAsStringable: stringableCast,
 }
 
 func (r *resolver) eloquentReturns() []extension.Return {
@@ -621,7 +619,7 @@ func (t typing) bindCastArgument(given map[string]types.Type, param types.Type, 
 }
 
 func castName(cast string) string {
-	for part := range strings.SplitSeq(cast, castSeparator) {
+	for part := range strings.SplitSeq(cast, discovery.CastSeparator) {
 		if part != encryptedCast {
 			return part
 		}
@@ -630,11 +628,11 @@ func castName(cast string) string {
 }
 
 func castArguments(cast string) []string {
-	_, arguments, ok := strings.Cut(cast, castSeparator)
+	_, arguments, ok := strings.Cut(cast, discovery.CastSeparator)
 	if !ok {
 		return nil
 	}
-	return strings.Split(arguments, castArgumentSeparator)
+	return strings.Split(arguments, discovery.CastArgumentSeparator)
 }
 
 func (r *resolver) relation(look codex.Lookup) types.Type {

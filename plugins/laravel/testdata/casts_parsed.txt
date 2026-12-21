@@ -4,7 +4,7 @@ reads.php:13 $invoicePrice = $invoice->price => App\Enums\Status|null
 reads.php:14 $invoiceNamed = $invoice->named => mixed
 reads.php:15 $invoiceInferred = $invoice->inferred => mixed
 reads.php:16 $invoiceStatus = $invoice->status => App\Enums\Status
-reads.php:17 $invoiceLines = $invoice->lines => 
+reads.php:17 $invoiceLines = $invoice->lines => string
 reads.php:18 $invoicePaidAt = $invoice->paid_at => Carbon\Carbon
 reads.php:19 $invoiceUnmigrated = $invoice->unmigrated => 
 reads.php:20 $receiptNumber = $receipt->number => int

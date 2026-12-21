@@ -49,7 +49,7 @@ func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]s
 		rows = append(rows, []string{class, castField, attr, m.Casts[attr]})
 	}
 	for _, cast := range m.UnreadCasts {
-		rows = append(rows, []string{class, unreadCast, cast.Attribute, castExpr(f, cast)})
+		rows = append(rows, unreadRow(f, class, unreadCast, cast))
 	}
 	rows = append(rows, castTableRows(f, class, methodCast, m.MethodCasts)...)
 	rows = append(rows, castTableRows(f, class, firstReturned, m.FirstReturnedCasts)...)
@@ -76,7 +76,7 @@ func castTableRows(f *phpfile.File, class, label string, t laravel.CastTable) []
 		rows = append(rows, []string{class, label, attr, t.Casts[attr]})
 	}
 	for _, cast := range t.Unread {
-		rows = append(rows, []string{class, label + unreadSuffix, cast.Attribute, castExpr(f, cast)})
+		rows = append(rows, unreadRow(f, class, label+unreadSuffix, cast))
 	}
 	if t.Partial {
 		rows = append(rows, []string{class, label + partialSuffix})
@@ -84,8 +84,12 @@ func castTableRows(f *phpfile.File, class, label string, t laravel.CastTable) []
 	return rows
 }
 
-func castExpr(f *phpfile.File, cast laravel.UnreadCast) string {
-	return f.Tree.Node(cast.Expr).Span().Text(f.Src)
+func unreadRow(f *phpfile.File, class, label string, cast laravel.UnreadCast) []string {
+	row := []string{class, label, cast.Attribute, f.Tree.Node(cast.Expr).Span().Text(f.Src)}
+	if cast.Caster == (laravel.CasterCall{}) {
+		return row
+	}
+	return append(row, cast.Caster.Class, cast.Caster.Method, cast.Caster.Cast)
 }
 
 func fieldValue(m laravel.Model, f laravel.ModelField) string {

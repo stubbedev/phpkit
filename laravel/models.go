@@ -133,6 +133,7 @@ type Relation struct {
 type UnreadCast struct {
 	Attribute string
 	Expr      ast.NodeID
+	Caster    CasterCall
 }
 
 type CastTable struct {
@@ -392,21 +393,26 @@ func (r modelReader) castMap(x ast.Expr, v consteval.Value) CastTable {
 			casts[strings.Clone(key)] = strings.Clone(value)
 			continue
 		}
-		unread = append(unread, UnreadCast{Attribute: strings.Clone(key), Expr: r.itemExpr(x, key)})
+		u := UnreadCast{Attribute: strings.Clone(key)}
+		if expr, ok := r.itemExpr(x, key); ok {
+			u.Expr = expr.ID()
+			u.Caster = r.casterCall(expr)
+		}
+		unread = append(unread, u)
 	}
 	return CastTable{Casts: casts, Unread: unread, Partial: !v.Complete()}
 }
 
-func (r modelReader) itemExpr(x ast.Expr, key string) ast.NodeID {
-	var found ast.NodeID
+func (r modelReader) itemExpr(x ast.Expr, key string) (ast.Expr, bool) {
+	var found ast.Expr
 	array, ok := ast.As[ast.Array](x)
 	if !ok {
-		return found
+		return found, false
 	}
 	for _, item := range array.Items().All() {
 		if item.Unpack() {
 			if _, overrides := r.in.Eval(item.Value()).Lookup(key); overrides {
-				found = 0
+				found = ast.Expr{}
 			}
 			continue
 		}
@@ -414,8 +420,8 @@ func (r modelReader) itemExpr(x ast.Expr, key string) ast.NodeID {
 			continue
 		}
 		if name, ok := r.in.Eval(item.Key()).StringCast(); ok && name == key {
-			found = item.Value().ID()
+			found = item.Value()
 		}
 	}
-	return found
+	return found, !found.IsNil()
 }

@@ -1,8 +1,8 @@
-# Each class in models/Post.php with the model metadata read from it: the class, then "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast in the $casts property, "unread-cast" with an attribute whose cast in $casts could not be evaluated and the expression written for it ("" when it is not written as an entry of the array), "method-cast" with an attribute and the cast that one of the casts() method's own returns gives it (a later return wins), "method-cast-unread" with an attribute whose cast there could not be evaluated and its expression, "method-cast-partial" when casts() has more than one own return or entries that could not be evaluated, "first-returned-cast", "first-returned-cast-unread" and "first-returned-cast-partial" the same for the first return statement anywhere in casts(), closures included, when it returns an array literal, "field" with a model property or date constant and the value it declares (for casts, the number of casts read), "unread" with one it declares but whose value could not be evaluated, "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
+# Each class in models/Post.php with the model metadata read from it: the class, then "fillable" or "guarded" and their attributes, "cast" with an attribute and its cast in the $casts property, "unread-cast" with an attribute whose cast in $casts could not be evaluated and the expression written for it ("" when it is not written as an entry of the array), followed, when the expression is a call to one of Laravel's caster builders whose arguments could be read, by the builder class, its method and the cast string the call builds, "method-cast" with an attribute and the cast that one of the casts() method's own returns gives it (a later return wins), "method-cast-unread" with an attribute whose cast there could not be evaluated and its expression, "method-cast-partial" when casts() has more than one own return or entries that could not be evaluated, "first-returned-cast", "first-returned-cast-unread" and "first-returned-cast-partial" the same for the first return statement anywhere in casts(), closures included, when it returns an array literal, "field" with a model property or date constant and the value it declares (for casts, the number of casts read), "unread" with one it declares but whose value could not be evaluated, "relation" with the method, its kind and the related class ("" when it has none), or "none" when the class declares none of these.
 "App\\Models\\Post" fillable title body
 "App\\Models\\Post" guarded id
 "App\\Models\\Post" cast published_at datetime
-"App\\Models\\Post" unread-cast options "AsCollection::using(Option::class)"
+"App\\Models\\Post" unread-cast options "AsCollection::using(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
 "App\\Models\\Post" method-cast is_draft boolean
 "App\\Models\\Post" method-cast tags array
 "App\\Models\\Post" first-returned-cast is_draft boolean
@@ -22,15 +22,15 @@
 "App\\Models\\Post" relation commentable morphTo ""
 "App\\Models\\Plain" none
 "App\\Models\\Unread" method-cast price integer
-"App\\Models\\Unread" method-cast-unread options "AsCollection::using(Option::class)"
+"App\\Models\\Unread" method-cast-unread options "AsCollection::using(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
 "App\\Models\\Unread" first-returned-cast price integer
-"App\\Models\\Unread" first-returned-cast-unread options "AsCollection::using(Option::class)"
+"App\\Models\\Unread" first-returned-cast-unread options "AsCollection::using(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
 "App\\Models\\Unread" unread table
 "App\\Models\\Unread" unread timestamps
 "App\\Models\\Unread" unread casts
 "App\\Models\\PartialCasts" cast number integer
 "App\\Models\\PartialCasts" cast total integer
-"App\\Models\\PartialCasts" unread-cast options "AsCollection::using(Option::class)"
+"App\\Models\\PartialCasts" unread-cast options "AsCollection::using(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
 "App\\Models\\PartialCasts" method-cast price integer
 "App\\Models\\PartialCasts" method-cast-partial
 "App\\Models\\PartialCasts" first-returned-cast price integer
@@ -47,3 +47,19 @@
 "App\\Models\\BranchedCasts" method-cast total float
 "App\\Models\\BranchedCasts" method-cast-partial
 "App\\Models\\BranchedCasts" first-returned-cast price float
+"App\\Models\\BuiltCasts" method-cast-unread tones "AsEnumCollection::of(Tone::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsEnumCollection" of "Illuminate\\Database\\Eloquent\\Casts\\AsEnumCollection:App\\Models\\Tone"
+"App\\Models\\BuiltCasts" method-cast-unread options "ascollection::USING(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
+"App\\Models\\BuiltCasts" method-cast-unread mapped "AsCollection::of([Option::class, 'from'])" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" of "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:,App\\Models\\Option@from"
+"App\\Models\\BuiltCasts" method-cast-unread named "AsCollection::using(map: Option::class, class: Options::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Options,App\\Models\\Option"
+"App\\Models\\BuiltCasts" method-cast-unread nullable "AsCollection::nullable()" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" nullable "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:,,nullable"
+"App\\Models\\BuiltCasts" method-cast-unread id "AsBinary::uuid()" "Illuminate\\Database\\Eloquent\\Casts\\AsBinary" uuid "Illuminate\\Database\\Eloquent\\Casts\\AsBinary:uuid"
+"App\\Models\\BuiltCasts" method-cast-unread missing "AsEnumCollection::of()"
+"App\\Models\\BuiltCasts" method-cast-unread unknown "AsEnumCollection::of($this->tone)"
+"App\\Models\\BuiltCasts" first-returned-cast-unread tones "AsEnumCollection::of(Tone::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsEnumCollection" of "Illuminate\\Database\\Eloquent\\Casts\\AsEnumCollection:App\\Models\\Tone"
+"App\\Models\\BuiltCasts" first-returned-cast-unread options "ascollection::USING(Option::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Option,"
+"App\\Models\\BuiltCasts" first-returned-cast-unread mapped "AsCollection::of([Option::class, 'from'])" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" of "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:,App\\Models\\Option@from"
+"App\\Models\\BuiltCasts" first-returned-cast-unread named "AsCollection::using(map: Option::class, class: Options::class)" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" using "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:App\\Models\\Options,App\\Models\\Option"
+"App\\Models\\BuiltCasts" first-returned-cast-unread nullable "AsCollection::nullable()" "Illuminate\\Database\\Eloquent\\Casts\\AsCollection" nullable "Illuminate\\Database\\Eloquent\\Casts\\AsCollection:,,nullable"
+"App\\Models\\BuiltCasts" first-returned-cast-unread id "AsBinary::uuid()" "Illuminate\\Database\\Eloquent\\Casts\\AsBinary" uuid "Illuminate\\Database\\Eloquent\\Casts\\AsBinary:uuid"
+"App\\Models\\BuiltCasts" first-returned-cast-unread missing "AsEnumCollection::of()"
+"App\\Models\\BuiltCasts" first-returned-cast-unread unknown "AsEnumCollection::of($this->tone)"

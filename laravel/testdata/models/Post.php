@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\AsBinary;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
@@ -134,5 +136,22 @@ class BranchedCasts extends Model
             return ['price' => 'integer', 'total' => 'integer'];
         }
         return ['total' => 'float', 'paid' => 'boolean'];
+    }
+}
+
+class BuiltCasts extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'tones' => AsEnumCollection::of(Tone::class),
+            'options' => ascollection::USING(Option::class),
+            'mapped' => AsCollection::of([Option::class, 'from']),
+            'named' => AsCollection::using(map: Option::class, class: Options::class),
+            'nullable' => AsCollection::nullable(),
+            'id' => AsBinary::uuid(),
+            'missing' => AsEnumCollection::of(),
+            'unknown' => AsEnumCollection::of($this->tone),
+        ];
     }
 }

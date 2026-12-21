@@ -182,7 +182,26 @@ func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery
 	if casts.Partial {
 		return token.TextNone, discovery.Missing
 	}
+	if i := slices.IndexFunc(casts.Unread, func(cast discovery.UnreadCast) bool { return cast.Attribute == name }); i >= 0 && casts.Unread[i].Caster != (discovery.CasterCall{}) {
+		return r.casterCast(casts.Unread[i].Caster)
+	}
 	return castIn(casts.Casts, casts.Unread, name)
+}
+
+func (r *resolver) casterCast(call discovery.CasterCall) (string, discovery.Presence) {
+	k, ok := r.cb.Class(call.Class)
+	if !ok {
+		return token.TextNone, discovery.Unknown
+	}
+	builder, ok := k.Method(call.Method)
+	if !ok {
+		return token.TextNone, discovery.Unknown
+	}
+	returned := builder.Type(r.arena)
+	if returned.IsNil() {
+		return token.TextNone, discovery.Unknown
+	}
+	return castText(returned), discovery.Present
 }
 
 func declaredCast(casts types.Type, name string) (string, discovery.Presence) {
@@ -193,12 +212,16 @@ func declaredCast(casts types.Type, name string) (string, discovery.Presence) {
 		if key, ok := item.Key().StringValue(); !ok || key != name {
 			continue
 		}
-		if cast, ok := item.Value().StringValue(); ok {
-			return cast, discovery.Present
-		}
-		return item.Value().String(), discovery.Present
+		return castText(item.Value()), discovery.Present
 	}
 	return token.TextNone, discovery.Missing
+}
+
+func castText(t types.Type) string {
+	if cast, ok := t.StringValue(); ok {
+		return cast
+	}
+	return t.String()
 }
 
 func (m eloquentModel) date(name string) bool {
