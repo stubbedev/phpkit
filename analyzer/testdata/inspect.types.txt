@@ -5053,6 +5053,67 @@ slicechunk.php:42:34 invalid-argument argument $length of array_chunk expects in
 slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+19:27 enforced self $other
+21:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open
+22:17 static::DOCUMENTED => int<0, 9>
+22:9 $seen = static::DOCUMENTED => int<0, 9>
+22:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 
+23:17 static::TYPED => int
+23:9 $seen = static::TYPED => int
+23:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int<0, 9>
+24:17 static::SEALED => 4
+24:9 $seen = static::SEALED => 4
+24:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int
+25:17 static::BOTH => int<0, 9>
+25:9 $seen = static::BOTH => int<0, 9>
+25:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 4
+26:17 self::PLAIN => 1
+26:9 $seen = self::PLAIN => 1
+26:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int<0, 9>
+27:17 self::DOCUMENTED => 2
+27:9 $seen = self::DOCUMENTED => 2
+27:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 1
+28:17 self::TYPED => 3
+28:9 $seen = self::TYPED => 3
+28:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 2
+29:17 self::BOTH => 5
+29:9 $seen = self::BOTH => 5
+29:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 3
+30:17 $other => Inspect\StaticConstants\Open
+30:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 5
+31:17 $other => Inspect\StaticConstants\Open
+31:17 $other::DOCUMENTED => int<0, 9>
+31:9 $seen = $other::DOCUMENTED => int<0, 9>
+31:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 
+32:17 $other => Inspect\StaticConstants\Open
+32:17 $other::TYPED => int
+32:9 $seen = $other::TYPED => int
+32:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int<0, 9>
+33:17 $other => Inspect\StaticConstants\Open
+33:17 $other::BOTH => int<0, 9>
+33:9 $seen = $other::BOTH => int<0, 9>
+33:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int
+44:27 enforced self $other
+46:17 static::PLAIN => 1
+46:9 $seen = static::PLAIN => 1
+46:9 scope $this: $this(Inspect\StaticConstants\Closed), $other: Inspect\StaticConstants\Closed
+47:17 static::DOCUMENTED => 2
+47:9 $seen = static::DOCUMENTED => 2
+47:9 scope $this: $this(Inspect\StaticConstants\Closed), $other: Inspect\StaticConstants\Closed, $seen: 1
+48:17 $other => Inspect\StaticConstants\Closed
+48:17 $other::DOCUMENTED => 2
+48:9 $seen = $other::DOCUMENTED => 2
+48:9 scope $this: $this(Inspect\StaticConstants\Closed), $other: Inspect\StaticConstants\Closed, $seen: 2
+59:13 $documented => 2
+59:5 $seen = $documented => 2
+59:5 scope $documented: 2, $typed: 3, $any: 1|2|3|4|5
+60:13 $typed => 3
+60:5 $seen = $typed => 3
+60:5 scope $documented: 2, $typed: 3, $any: 1|2|3|4|5, $seen: 2
+61:13 $any => 1|2|3|4|5
+61:5 $seen = $any => 1|2|3|4|5
+61:5 scope $documented: 2, $typed: 3, $any: 1|2|3|4|5, $seen: 3
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:16 enforced int $number
 10:56 enforced float $ratio
 10:70 enforced bool $flag

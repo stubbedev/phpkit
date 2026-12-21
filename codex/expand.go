@@ -202,7 +202,7 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 		case symbols.Case:
 			found = append(found, dst.EnumCase(l.Declaring().Name(), l.Name()))
 		case symbols.Constant:
-			if t := l.Type(dst); !t.IsNil() {
+			if t := l.ValueType(dst); !t.IsNil() {
 				found = append(found, t)
 			}
 		}

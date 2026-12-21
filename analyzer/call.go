@@ -2941,15 +2941,27 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 	if _, isCase := k.Case(name); isCase {
 		return a.arena.EnumCase(k.Name(), name), true
 	}
-	t, ok := a.classConstant(k, name, at)
-	if look, found := k.Constant(name); found && a.onObject(target) && a.overridable(k, look.Member()) {
-		return types.Type{}, ok
+	look, found := k.Constant(name)
+	if !found {
+		a.report(member(NonExistentClassConstant, at, k.Name(), name))
+		return types.Type{}, false
 	}
-	return t, ok
+	a.constantAccess(k, look, at)
+	a.memberUsed(k, look, at)
+	if !a.onObject(target) || a.finalClass(k) {
+		return a.constantResolved(k, look, look.ValueType(a.arena)), true
+	}
+	if a.overridable(k, look.Member()) {
+		return types.Type{}, true
+	}
+	return a.constantResolved(k, look, look.Type(a.arena)), true
 }
 
 func (a *Analyzer) onObject(target classTarget) bool {
-	return target.dynamic && a.anyOf(target.source, func(atom types.Type) bool {
+	if !target.dynamic {
+		return target.late == types.Static
+	}
+	return a.anyOf(target.source, func(atom types.Type) bool {
 		_, literal := a.classObject(atom)
 		return !literal
 	})
@@ -2985,19 +2997,12 @@ func (a *Analyzer) eachClass(target classTarget, fetch func(codex.Class, types.T
 	return a.arena.Union(a.typeBuf[results:]...)
 }
 
-func (a *Analyzer) classConstant(k codex.Class, name string, at ast.Span) (types.Type, bool) {
-	look, found := k.Constant(name)
-	if !found {
-		a.report(member(NonExistentClassConstant, at, k.Name(), name))
-		return types.Type{}, false
-	}
-	a.constantAccess(k, look, at)
-	a.memberUsed(k, look, at)
-	t := a.expand(look.Type(a.arena))
+func (a *Analyzer) constantResolved(k codex.Class, look codex.Lookup, t types.Type) types.Type {
+	t = a.expand(t)
 	if dynamicClassConstant(k.Name(), look.Name()) {
-		return a.arena.GeneralizeLessSpecific(t), true
+		return a.arena.GeneralizeLessSpecific(t)
 	}
-	return t, true
+	return t
 }
 
 func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool)) types.Type {

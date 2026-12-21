@@ -921,10 +921,17 @@ func (l Lookup) Type(dst *types.Arena) types.Type {
 	if doc := l.c.docsOf(&l.r).DocType(); !doc.IsNil() {
 		return l.decided(dst, m.Native(), l.inClass(dst, doc, l.r.docsOwner))
 	}
-	if value := m.Value(); l.r.kind == symbols.Constant && !value.IsNil() {
+	if native := m.Native(); !native.IsNil() || l.r.kind != symbols.Constant {
+		return l.inClass(dst, native, l.r.owner)
+	}
+	return l.inClass(dst, m.Value(), l.r.owner)
+}
+
+func (l Lookup) ValueType(dst *types.Arena) types.Type {
+	if value := l.Member().Value(); !value.IsNil() {
 		return l.inClass(dst, value, l.r.owner)
 	}
-	return l.inClass(dst, m.Native(), l.r.owner)
+	return l.Type(dst)
 }
 
 func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
