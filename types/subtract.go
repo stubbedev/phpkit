@@ -121,7 +121,7 @@ func (c *Checker) minus(dst *Arena, from, r Type) Type {
 }
 
 var (
-	subtractable       = kinds(KindStringLit, KindIntLit, KindEnumCase, KindNamed)
+	subtractable       = kinds(KindStringLit, KindIntLit, KindEnumCase, KindNamed, KindInt, KindString, KindFloat, KindFloatLit, KindBool, KindTrue, KindFalse, KindArray, KindList, KindShape, KindObject, KindResource, KindIterable, KindCallable, KindClassString, KindClassStringLit, KindScalar, KindNumeric, KindArrayKey)
 	objectSubtractable = kinds(KindEnumCase, KindNamed)
 )
 

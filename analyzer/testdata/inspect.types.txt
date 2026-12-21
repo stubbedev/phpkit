@@ -540,7 +540,7 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 145:40 $callback[0] => string
 145:55 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:65 0 => 0
-145:55 $callback[0] => mixed
+145:55 $callback[0] => mixed~string
 145:5 scope $callback: callable
 146:23 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 146:33 1 => 1
@@ -3622,10 +3622,10 @@ intfold.php:22:15 invalid-operand / on 7 and 0
 472:9 $digits = $value => int<48, 57>|int<256, max>|numeric-string
 472:9 scope $value: int<48, 57>|int<256, max>|numeric-string
 471:30 scope $value: int<48, 57>|int<256, max>|numeric-string
-474:18 $value => mixed
-474:9 $other = $value => mixed
-474:9 scope $value: mixed
-473:12 scope $value: mixed
+474:18 $value => mixed~(int<48, 57>|int<256, max>)
+474:9 $other = $value => mixed~(int<48, 57>|int<256, max>)
+474:9 scope $value: mixed~(int<48, 57>|int<256, max>)
+473:12 scope $value: mixed~(int<48, 57>|int<256, max>)
 471:5 scope $value: mixed
 478:16 enforced mixed $value
 480:22 true => true
@@ -5401,6 +5401,20 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 40:10 `ls $text` => string|false|null
 40:5 $j = `ls $text` => string|false|null
 40:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string, $i: lowercase-string&non-falsy-string&uppercase-string
+3:26 enforced mixed $value
+5:16 $value => mixed
+5:9 is_int($value) => bool
+5:9 enforced is_int($value)
+5:36 $value => mixed~int
+5:27 is_array($value) => bool
+5:27 enforced is_array($value)
+5:9 is_int($value) || is_array($value) => bool
+6:9 scope $value: array<mixed>|int
+5:45 scope $value: array<mixed>|int
+5:5 scope $value: mixed
+8:13 $value => mixed~(array<mixed>|int)
+8:5 $rest = $value => mixed~(array<mixed>|int)
+8:5 scope $value: mixed~(array<mixed>|int)
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>

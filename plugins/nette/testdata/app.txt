@@ -9,7 +9,7 @@ services.php:24 $configured = $container->getService('configured') => object
 services.php:25 $missing = $container->getService('missing') => object
 services.php:26 $byType = $container->getByType(Clock::class) => App\Model\Clock
 services.php:32 $scalar = $value => int|string
-services.php:34 $rest = $value => mixed
+services.php:34 $rest = $value => mixed~(int|string)
 services.php:37 $list = $value => list|null
 services.php:40 $ranged = $key => int
 services.php:42 $other = $key => int|string
