@@ -36,5 +36,6 @@ class Router
         $static = \Closure::fromCallable('Origins\Router::make');
         $wrapped = \Closure::fromCallable($f);
         $choice = \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']);
+        $literals = rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1;
     }
 }

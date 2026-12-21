@@ -1357,6 +1357,23 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 38:19 \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
 38:9 $choice = \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
 38:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int
+39:26 0 => 0
+39:29 1 => 1
+39:21 rand(0, 1) => int
+39:21 enforced rand(0, 1)
+39:36 1 => 1
+39:21 rand(0, 1) === 1 => bool
+39:44 enforced int $x
+39:60 $x => int
+39:40 fn (int $x): int => $x => pure-Closure(int $x): int
+39:69 enforced int $x
+39:85 $x => int
+39:90 1 => 1
+39:85 $x + 1 => int
+39:65 fn (int $x): int => $x + 1 => pure-Closure(int $x): int
+39:21 rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
+39:9 $literals = rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
+39:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int, $choice: (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
