@@ -72,7 +72,7 @@ calledtraits.php:33:9 possibly-null-method-call method send() called on App\Call
 classconstantnonobject.php:19:10 possibly-null-class-constant-fetch constant C fetched on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:20:10 possibly-null-class-constant-fetch constant C fetched on NullableClassConst\Keyed|null, which might be null
 classconstantnonobject.php:21:10 invalid-class-constant-fetch constant C fetched on int
-classconstantnonobject.php:24:10 possibly-null-property-access property $p read on NullableClassConst\Keyed|null, which might be null
+classconstantnonobject.php:24:10 possibly-null-property-access property $p read on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:25:10 possibly-null-method-call method m() called on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:26:10 possibly-null-class-constant-fetch constant class fetched on NullableClassConst\Keyed|null, which might be null
 classconstantnonobject.php:51:10 invalid-class-constant-fetch constant C fetched on int|null
@@ -487,9 +487,9 @@ staticgeneric.php:78:9 possibly-invalid-return-statement StaticGeneric\Crate::ma
 staticgenerickept.php:16:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
 staticgenerickept.php:28:9 invalid-return-statement StaticGenericKept\Box::cloned returns $this(StaticGenericKept\Box<T>), declared static(StaticGenericKept\Box<T>)
 staticgenerickept.php:51:16 unsafe-new-static new static() in StaticGenericKept\Box is unsafe: a subclass can change the constructor
-staticnullable.php:13:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
+staticnullable.php:13:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
 staticnullable.php:18:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
-staticnullable.php:24:12 possibly-null-property-access property $count read on App\StaticNullable\Counter|null, which might be null
+staticnullable.php:24:12 possibly-null-property-access property $count read on class-string<App\StaticNullable\Counter>|null, which might be null
 staticnullable.php:24:5 invalid-return-statement App\StaticNullable\resolved returns int, declared string
 staticunionpurity.php:58:5 unused-pure-result calling pure on its own has no effect: it is pure and its result is not used
 templatekeyarguments.php:24:5 missing-iterable-value-type App\TemplateKeyArguments\Bag::run has parameter $plain with no value type in iterable type array
