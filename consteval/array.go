@@ -2,7 +2,10 @@ package consteval
 
 import "slices"
 
-const scannedItems = 32
+const (
+	scannedItems = 32
+	noSlot       = -1
+)
 
 type ArrayBuilder struct {
 	items   []Item
@@ -53,21 +56,21 @@ func (b *ArrayBuilder) find(key Value) (int, bool) {
 	return 0, false
 }
 
-func (b *ArrayBuilder) set(key, value Value) {
+func (b *ArrayBuilder) place(key Value) int {
 	if key.kind == Int && key.num >= b.next {
 		b.next = key.num + 1
 	}
 	if i, ok := b.find(key); ok {
-		b.items[i].Value = value
-		return
+		return i
 	}
-	b.items = append(b.items, Item{Key: key, Value: value})
+	b.items = append(b.items, Item{Key: key})
 	switch {
 	case b.index != nil:
 		b.index[key.key()] = len(b.items) - 1
 	case len(b.items) > scannedItems:
 		b.indexItems()
 	}
+	return len(b.items) - 1
 }
 
 func (b *ArrayBuilder) indexItems() {
@@ -79,30 +82,41 @@ func (b *ArrayBuilder) indexItems() {
 	}
 }
 
-func (b *ArrayBuilder) Push(value Value) {
-	if !b.certain() {
-		b.pushUnknown(value)
-		return
-	}
-	b.set(IntValue(b.next), value)
-}
+func (b *ArrayBuilder) set(key, value Value) { b.items[b.place(key)].Value = value }
 
-func (b *ArrayBuilder) pushUnknown(value Value) {
-	b.items = append(b.items, Item{Key: Value{kind: Unknown}, Value: value})
+func (b *ArrayBuilder) placeUnknown() int {
+	b.items = append(b.items, Item{Key: Value{kind: Unknown}})
 	b.unknown = true
+	return len(b.items) - 1
 }
 
-func (b *ArrayBuilder) Set(key, value Value) {
+func (b *ArrayBuilder) nextSlot() int {
+	if !b.certain() {
+		return b.placeUnknown()
+	}
+	return b.place(IntValue(b.next))
+}
+
+func (b *ArrayBuilder) slot(key Value) int {
 	if key.kind == Unknown {
-		b.pushUnknown(value)
-		return
+		return b.placeUnknown()
 	}
 	key = arrayKey(key)
 	if key.kind != Int && key.kind != String {
 		b.partial = true
-		return
+		return noSlot
 	}
-	b.set(key, value)
+	return b.place(key)
+}
+
+func (b *ArrayBuilder) Push(value Value) { b.items[b.nextSlot()].Value = value }
+
+func (b *ArrayBuilder) pushUnknown(value Value) { b.items[b.placeUnknown()].Value = value }
+
+func (b *ArrayBuilder) Set(key, value Value) {
+	if i := b.slot(key); i != noSlot {
+		b.items[i].Value = value
+	}
 }
 
 func (b *ArrayBuilder) Merge(from Value) {

@@ -72,3 +72,20 @@
 `if (X) { return 1; }` `2` `unknown`
 `$x = 1;` "" `no return`
 `` `implode(',', [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39, 2 => 'x', 'k' => 'y', 39 => 'z', 'k' => 'w', 'v'])` `"0,1,x,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,z,w,v"`
+`` `['a' => gethostname(), 'b' => 1, 'a' => 2]` `["a" => 2, "b" => 1]`
+`` `[gethostname(), 5 => gethostname(), gethostname()]` `[0 => "host", 5 => "host", 6 => "host"]`
+`` `[[1] => gethostname(), 'x']` `[unknown => "x" ...]`
+`` `[true => gethostname(), 1.5 => 'y', null => 'z', '7' => gethostname()]` `[1 => "y", "" => "z", 7 => "host"]`
+`` `[gethostname() => 1, 'k' => gethostname()]` `["host" => 1, "k" => "host"]`
+`` `[...[gethostname()], 'k' => 1, gethostname()]` `[0 => "host", "k" => 1, 1 => "host"]`
+`$a = 1;` `[&$a, gethostname()]` `unknown`
+`` `match (gethostname()) { 'x' => 1, 'host' => 2 }` `2`
+`` `match ('host') { 'x' => 1, gethostname() => 2 }` `2`
+`$h = gethostname();` `"h={$h}!"` `"h=host!"`
+`` `gethostname() ?: 'x'` `"host"`
+`$x = ['a' => gethostname()];` `$x['a']` `"host"`
+`$x = 1;` `++$x` `unknown`
+`` `($y = gethostname()) . $y` `"hosthost"`
+`` `[gethostname()][0] . [1, 2][1]` `"host2"`
+`$k = 'b';` `['a' => 1, 'b' => 2][$k]` `2`
+`` `implode(gethostname(), explode(',', strtoupper('a,b')))` `"AhostB"`

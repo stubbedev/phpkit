@@ -121,13 +121,12 @@ var readOnlyCalls = map[string]bool{
 }
 
 func (e *Evaluator) readsOnly(c ast.Call) bool {
-	var buf [keyBuffer]byte
-	key, ok := e.callee(c, buf[:0])
+	key, ok := callee(e.names, e.src, c)
 	if !ok {
 		return false
 	}
-	_, pure := e.opts.Functions[string(key)]
-	return pure || readOnlyCalls[string(key)]
+	_, pure := e.opts.Functions[key]
+	return pure || readOnlyCalls[key]
 }
 
 func (e *Evaluator) forgetArgs(args ast.ArgList) {
