@@ -885,6 +885,8 @@ var bitwiseOps = [token.NumKinds]func(x, y int64) int64{
 func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 	l, r = a.expand(l), a.expand(r)
 	switch {
+	case a.allOf(l, isTextLiteral) && a.allOf(r, isTextLiteral) && l.NumAtoms()*r.NumAtoms() <= types.ScalarsLimit:
+		return a.bitwiseStrings(op, l, r)
 	case a.allOf(l, isString) && a.allOf(r, isString):
 		return a.arena.String(0)
 	}
@@ -907,6 +909,35 @@ func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) bitwiseStrings(op token.Kind, l, r types.Type) types.Type {
+	apply := bitwiseOps[op]
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	var buf []byte
+	for x := range l.Atoms() {
+		for y := range r.Atoms() {
+			left, right := x.Literal(), y.Literal()
+			n := min(len(left), len(right))
+			if op == token.BitwiseOr {
+				n = max(len(left), len(right))
+			}
+			buf = buf[:0]
+			for i := range n {
+				buf = append(buf, byte(apply(int64(byteAt(left, i)), int64(byteAt(right, i)))))
+			}
+			a.typeBuf = append(a.typeBuf, a.arena.StringLit(string(buf)))
+		}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func byteAt(s string, i int) byte {
+	if i < len(s) {
+		return s[i]
+	}
+	return 0
 }
 
 func (a *Analyzer) bitwiseOperand(t types.Type) types.Type {
