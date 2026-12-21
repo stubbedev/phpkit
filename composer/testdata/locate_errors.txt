@@ -1,4 +1,4 @@
-# Name, error (setting, environment or schema), composer.json, global config in the isolated home ("" for none), then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
+# Name, error (setting, environment, schema or package), composer.json, global config in the isolated home ("" for none), then environment variables and values; passwd names the home of the passwd entry. Locate and Load fail with that error.
 cycle setting `{"config": {"vendor-dir": "{$bin-dir}"}}` ""
 array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}` ""
 "array vendor dir" setting {} `{"config": {"vendor-dir": {"a": 1}}}`
@@ -33,3 +33,9 @@ array setting `{"config": {"list": [], "vendor-dir": "{$list}"}}` ""
 "schema project vendor dir" schema `{"config": {"vendor-dir": {"a": 1}}}` ""
 "schema project process timeout" schema `{"config": {"process-timeout": "12"}}` ""
 "schema project top level list" schema `[]` ""
+"package after vendor dir" setting `{"version": "dev-master", "extra": {"branch-alias": {"x": 1}}, "config": {"vendor-dir": "{$bin-dir}"}}` ""
+"package after process timeout" setting `{"installation-source": 1}` `{"config": {"process-timeout": true}}`
+"package after cafile" environment `{"name": "vendor/aux", "config": {"cafile": "missing.pem"}}` ""
+"package after capath" environment `{"notification-url": true, "config": {"capath": "missing"}}` ""
+"package before cache files ttl" package `{"installation-source": 1}` `{"config": {"cache-files-ttl": true}}`
+"package before bin compat" package `{"require": {"a/b": "nope nope"}}` `{"config": {"bin-compat": true}}`

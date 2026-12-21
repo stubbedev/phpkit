@@ -102,7 +102,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, manifest{}, err
 	}
-	m, err := readManifest(host.FS, name, projectRootVersion(l.env))
+	m, data, err := readManifest(host.FS, name)
 	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
 		err = fmt.Errorf(errManifestDir, manifestEnv, name, ErrManifestDir)
 	}
@@ -125,7 +125,13 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if err != nil {
 		return Layout{}, m, err
 	}
-	if err := l.evaluateComposer(); err != nil {
+	if err := l.createHTTPDownloader(); err != nil {
+		return Layout{}, m, err
+	}
+	if err := checkRootPackage(data, projectRootVersion(l.env)); err != nil {
+		return Layout{}, m, fmt.Errorf(errInFile, name, err)
+	}
+	if err := l.createInstallers(); err != nil {
 		return Layout{}, m, err
 	}
 	if err := l.checkGlobalComposer(created, filepath.Dir(name)); err != nil {

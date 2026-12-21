@@ -261,7 +261,7 @@ func stringOrArray(v any) bool {
 	return false
 }
 
-func (l *locator) evaluateComposer() error {
+func (l *locator) createHTTPDownloader() error {
 	if err := l.loadCredentials(); err != nil {
 		return err
 	}
@@ -273,10 +273,12 @@ func (l *locator) evaluateComposer() error {
 		return err
 	}
 	if disabled != true {
-		if err := l.checkTLS(); err != nil {
-			return err
-		}
+		return l.checkTLS()
 	}
+	return nil
+}
+
+func (l *locator) createInstallers() error {
 	ttl, err := l.get(keyCacheFilesTTL)
 	if err != nil {
 		return err

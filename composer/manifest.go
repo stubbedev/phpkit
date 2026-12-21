@@ -41,22 +41,19 @@ func (p *paths) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func readManifest(fsys fs.FS, name string, version rootVersion) (manifest, error) {
+func readManifest(fsys fs.FS, name string) (manifest, []byte, error) {
 	var m manifest
 	data, err := hostfs.ReadFile(fsys, name)
 	if err != nil {
-		return m, hostfs.ReadError(name, err)
+		return m, nil, hostfs.ReadError(name, err)
 	}
 	if err := checkSchema(data); err != nil {
-		return m, fmt.Errorf(errInFile, name, err)
+		return m, nil, fmt.Errorf(errInFile, name, err)
 	}
 	if err := json.Unmarshal(data, &m); err != nil {
-		return m, fmt.Errorf(errDecoding, name, err)
+		return m, nil, fmt.Errorf(errDecoding, name, err)
 	}
-	if err := checkRootPackage(data, version); err != nil {
-		return m, fmt.Errorf(errInFile, name, err)
-	}
-	return m, nil
+	return m, data, nil
 }
 
 func (a *Autoload) addManifest(root string, m manifest) {
