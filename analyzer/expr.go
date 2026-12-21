@@ -959,14 +959,26 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 }
 
 func (a *Analyzer) quotient(l, r types.Type) types.Type {
+	integers := a.allOf(l, isInt) && a.allOf(r, isInt)
+	benevolent := l.Benevolent() || r.Benevolent()
 	l, r = a.asNumber(l), a.asNumber(r)
-	switch {
-	case isUnknown(l), isUnknown(r), !a.allOf(l, isNumber), !a.allOf(r, isNumber):
-	case !a.anyOf(l, isFloat) && !a.anyOf(r, isFloat):
-	case !a.anyOf(l, isInt), !a.anyOf(r, isInt):
-		return a.floatArithmetic(token.Slash, l, r)
+	if isUnknown(l) || isUnknown(r) || !a.allOf(l, isNumber) || !a.allOf(r, isNumber) || a.anyOf(r, isZeroNumber) {
+		return a.arena.Union(a.arena.Int(), a.arena.Float())
 	}
-	return a.arena.Union(a.arena.Int(), a.arena.Float())
+	q := a.division(l, r)
+	if integers && isZeroLit(a.modulo(l, r)) {
+		if ints := a.filter(q, isInt); ints.Kind() != types.KindNever {
+			q = ints
+		}
+	}
+	if benevolent {
+		return a.arena.Benevolent(q)
+	}
+	return q
+}
+
+func isZeroNumber(t types.Type) bool {
+	return isZeroLit(t) || t.Kind() == types.KindFloatLit && t.FloatValue() == 0
 }
 
 func (a *Analyzer) modulo(l, r types.Type) types.Type {

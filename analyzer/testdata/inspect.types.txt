@@ -2507,6 +2507,59 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 94:10 '9223372036854775808' * 1 => 9.223372036854776E+18
 94:5 $o = '9223372036854775808' * 1 => 9.223372036854776E+18
 94:5 scope $number: int, $either: '3'|'4.5', $a: 6, $b: 7.5, $c: 2.0, $d: 6, $e: 1001.0, $f: 2, $g: 3.5, $h: 3, $i: 8, $j: int, $k: float, $l: 6|9.0, $m: -6, $n: 1.0
+103:20 enforced int $any
+103:80 enforced int|float $number
+105:15 $small => int<1, 10>
+105:24 2 => 2
+105:15 $small / 2 => float<0.5, 5.0>|int<1, 5>
+105:5 $halved = $small / 2 => float<0.5, 5.0>|int<1, 5>
+105:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int
+106:14 $small => int<1, 10>
+106:23 $any => int
+106:14 $small / $any => __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>
+106:5 $byAny = $small / $any => __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>
+106:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>
+107:17 $any => int
+107:24 $any => int
+107:17 $any / $any => __benevolent<float|int>
+107:5 $anyByAny = $any / $any => __benevolent<float|int>
+107:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>
+108:17 $small => int<1, 10>
+108:26 $signed => int<-5, 5>
+108:17 $small / $signed => float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>
+108:5 $bySigned = $small / $signed => float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>
+108:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>
+109:16 $natural => int<0, max>
+109:27 $small => int<1, 10>
+109:16 $natural / $small => float<0.0, max>|int<0, max>
+109:5 $byRange = $natural / $small => float<0.0, max>|int<0, max>
+109:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>
+110:15 $small => int<1, 10>
+110:24 $even => 2|4
+110:15 $small / $even => float<0.25, 5.0>|int<1, 5>
+110:5 $byEven = $small / $even => float<0.25, 5.0>|int<1, 5>
+110:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>
+111:16 $signed => int<-5, 5>
+111:27 1 => 1
+111:26 -1 => -1
+111:16 $signed / -1 => int<-5, 5>
+111:5 $negated = $signed / -1 => int<-5, 5>
+111:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>, $byEven: float<0.25, 5.0>|int<1, 5>
+112:14 $any => int
+112:21 1 => 1
+112:14 $any / 1 => int
+112:5 $byOne = $any / 1 => int
+112:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>, $byEven: float<0.25, 5.0>|int<1, 5>, $negated: int<-5, 5>
+113:17 $small => int<1, 10>
+113:26 $number => float|int
+113:17 $small / $number => float|int<-10, -1>|int<1, 10>
+113:5 $byNumber = $small / $number => float|int<-10, -1>|int<1, 10>
+113:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>, $byEven: float<0.25, 5.0>|int<1, 5>, $negated: int<-5, 5>, $byOne: int
+114:17 PHP_INT_MIN => -9223372036854775808|-2147483648
+114:31 $small => int<1, 10>
+114:17 PHP_INT_MIN / $small => float<-9.223372036854776E+18, -9.223372036854776E+17>|float<-2147483648.0, -214748364.8>|int<-9223372036854775808, -922337203685477581>|int<-2147483648, -214748365>
+114:5 $overflow = PHP_INT_MIN / $small => float<-9.223372036854776E+18, -9.223372036854776E+17>|float<-2147483648.0, -214748364.8>|int<-9223372036854775808, -922337203685477581>|int<-2147483648, -214748365>
+114:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>, $byEven: float<0.25, 5.0>|int<1, 5>, $negated: int<-5, 5>, $byOne: int, $byNumber: float|int<-10, -1>|int<1, 10>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:17 $large => 3|4
 11:26 $small => 1|2

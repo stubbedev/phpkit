@@ -93,3 +93,23 @@ function numericStrings(int $number, $either): void
     $n = '.5' * 2;
     $o = '9223372036854775808' * 1;
 }
+
+/**
+ * @param int<1, 10> $small
+ * @param int<-5, 5> $signed
+ * @param int<0, max> $natural
+ * @param 2|4 $even
+ */
+function quotients(int $any, int $small, int $signed, int $natural, int $even, int|float $number): void
+{
+    $halved = $small / 2;
+    $byAny = $small / $any;
+    $anyByAny = $any / $any;
+    $bySigned = $small / $signed;
+    $byRange = $natural / $small;
+    $byEven = $small / $even;
+    $negated = $signed / -1;
+    $byOne = $any / 1;
+    $byNumber = $small / $number;
+    $overflow = PHP_INT_MIN / $small;
+}
