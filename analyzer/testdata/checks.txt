@@ -82,7 +82,7 @@ values.php:50:10 invalid-array-access offset 'size' read on Checks\Values\Box|nu
 values.php:56:10 undefined-array-index offset 'right' does not exist on array{left: 1}
 values.php:59:1 missing-iterable-value-type Checks\Values\operands has parameter $list with no value type in iterable type array
 values.php:61:10 invalid-operand + on array and 1
-values.php:62:10 array-to-string-conversion echo converts array to a string
+values.php:62:10 array-to-string-conversion echo converts non-empty-array to a string
 values.php:63:10 invalid-operand * on Checks\Values\Box and 2
 values.php:64:10 invalid-operand * on 'abc' and 2
 values.php:66:10 invalid-operand . on 'x' and array

@@ -42,6 +42,56 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 16:5 $names = array_flip($filled) => non-empty-array<int, string>
 16:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>, $byValue: array<TValue, TKey>, $positions: array<int, int<0, max>>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:10 $first => array{a: int, b?: string}
+14:19 $second => array{b: bool, c: float}
+14:10 $first + $second => array{a: int, b: bool|string, c: float}
+14:5 $a = $first + $second => array{a: int, b: bool|string, c: float}
+14:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}
+15:10 $second => array{b: bool, c: float}
+15:20 $first => array{a: int, b?: string}
+15:10 $second + $first => array{b: bool, c: float, a: int}
+15:5 $b = $second + $first => array{b: bool, c: float, a: int}
+15:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}
+16:11 'a' => 'a'
+16:18 1 => 1
+16:10 ['a' => 1] => array{a: 1}
+16:24 'a' => 'a'
+16:31 'x' => 'x'
+16:36 'b' => 'b'
+16:43 2 => 2
+16:23 ['a' => 'x', 'b' => 2] => array{a: 'x', b: 2}
+16:10 ['a' => 1] + ['a' => 'x', 'b' => 2] => array{a: 1, b: 2}
+16:5 $c = ['a' => 1] + ['a' => 'x', 'b' => 2] => array{a: 1, b: 2}
+16:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}
+17:11 1 => 1
+17:14 2 => 2
+17:10 [1, 2] => array{1, 2}
+17:20 3 => 3
+17:23 4 => 4
+17:26 5 => 5
+17:19 [3, 4, 5] => array{3, 4, 5}
+17:10 [1, 2] + [3, 4, 5] => array{1, 2, 5}
+17:5 $d = [1, 2] + [3, 4, 5] => array{1, 2, 5}
+17:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}
+18:10 $pair => array{int, string}
+18:19 9 => 9
+18:22 9 => 9
+18:25 9 => 9
+18:18 [9, 9, 9] => array{9, 9, 9}
+18:10 $pair + [9, 9, 9] => array{int, string, 9}
+18:5 $e = $pair + [9, 9, 9] => array{int, string, 9}
+18:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}
+19:10 $first => array{a: int, b?: string}
+19:19 $map => array<string, int>
+19:10 $first + $map => non-empty-array<string, int|string>
+19:5 $f = $first + $map => non-empty-array<string, int|string>
+19:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}
+20:10 $numbers => list<int>
+20:21 $numbers => list<int>
+20:10 $numbers + $numbers => list<int>
+20:5 $g = $numbers + $numbers => list<int>
+20:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}, $f: non-empty-array<string, int|string>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:80 enforced string $text
 13:27 'x' => 'x'
 13:32 $list => list<string>

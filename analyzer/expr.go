@@ -919,9 +919,7 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 		return types.Type{}
 	}
 	if op == token.Plus && a.allOf(l, isArray) && a.allOf(r, isArray) {
-		kl, vl := a.keyValue(l)
-		kr, vr := a.keyValue(r)
-		return ar.Array(ar.Union(kl, kr), ar.Union(vl, vr), types.MaybeEmpty)
+		return a.arrayPlus(l, r)
 	}
 	l, r = a.asNumber(l), a.asNumber(r)
 	if !a.allOf(l, isNumber) || !a.allOf(r, isNumber) {
