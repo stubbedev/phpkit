@@ -1,0 +1,72 @@
+# parse_url calls, then the result on PHP 7.4 and on PHP 8, as php -r printed them on 7.4, 8.0 and 8.4.
+`parse_url("h:7000")` `["host" => "h", "port" => 7000]` `["host" => "h", "port" => 7000]`
+`parse_url("h:7000/p")` `["host" => "h", "port" => 7000, "path" => "/p"]` `["host" => "h", "port" => 7000, "path" => "/p"]`
+`parse_url("a.com:80")` `["host" => "a.com", "port" => 80]` `["host" => "a.com", "port" => 80]`
+`parse_url("a.com:80/x?y#z")` `["host" => "a.com", "port" => 80, "path" => "/x", "query" => "y", "fragment" => "z"]` `["host" => "a.com", "port" => 80, "path" => "/x", "query" => "y", "fragment" => "z"]`
+`parse_url("localhost:65535")` `["host" => "localhost", "port" => 65535]` `["host" => "localhost", "port" => 65535]`
+`parse_url("localhost:65536")` `false` `false`
+`parse_url("host:123456")` `["scheme" => "host", "path" => "123456"]` `["scheme" => "host", "path" => "123456"]`
+`parse_url("http://h:7000")` `["scheme" => "http", "host" => "h", "port" => 7000]` `["scheme" => "http", "host" => "h", "port" => 7000]`
+`parse_url("http://h:65535/")` `["scheme" => "http", "host" => "h", "port" => 65535, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 65535, "path" => "/"]`
+`parse_url("http://h:65536/")` `false` `false`
+`parse_url("http://h:0/")` `["scheme" => "http", "host" => "h", "port" => 0, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 0, "path" => "/"]`
+`parse_url("http://h:/")` `["scheme" => "http", "host" => "h", "path" => "/"]` `["scheme" => "http", "host" => "h", "path" => "/"]`
+`parse_url("http://h:8a/")` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]`
+`parse_url("http://h: 8/")` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]`
+`parse_url("http://h:+8/")` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 8, "path" => "/"]`
+`parse_url("http://h:-1/")` `false` `false`
+`parse_url("http://[::1]:80/p")` `["scheme" => "http", "host" => "[::1]", "port" => 80, "path" => "/p"]` `["scheme" => "http", "host" => "[::1]", "port" => 80, "path" => "/p"]`
+`parse_url("http://[::1]/p")` `["scheme" => "http", "host" => "[::1]", "path" => "/p"]` `["scheme" => "http", "host" => "[::1]", "path" => "/p"]`
+`parse_url("http://u:p@h/p?q#f")` `["scheme" => "http", "host" => "h", "user" => "u", "pass" => "p", "path" => "/p", "query" => "q", "fragment" => "f"]` `["scheme" => "http", "host" => "h", "user" => "u", "pass" => "p", "path" => "/p", "query" => "q", "fragment" => "f"]`
+`parse_url("http://u@h")` `["scheme" => "http", "host" => "h", "user" => "u"]` `["scheme" => "http", "host" => "h", "user" => "u"]`
+`parse_url("http://u:p:q@h@g/")` `["scheme" => "http", "host" => "g", "user" => "u", "pass" => "p:q@h", "path" => "/"]` `["scheme" => "http", "host" => "g", "user" => "u", "pass" => "p:q@h", "path" => "/"]`
+`parse_url("http://@h/")` `["scheme" => "http", "host" => "h", "user" => "", "path" => "/"]` `["scheme" => "http", "host" => "h", "user" => "", "path" => "/"]`
+`parse_url("http://:p@h/")` `["scheme" => "http", "host" => "h", "user" => "", "pass" => "p", "path" => "/"]` `["scheme" => "http", "host" => "h", "user" => "", "pass" => "p", "path" => "/"]`
+`parse_url("//h/p")` `["host" => "h", "path" => "/p"]` `["host" => "h", "path" => "/p"]`
+`parse_url("//h:80/p")` `["host" => "h", "port" => 80, "path" => "/p"]` `["host" => "h", "port" => 80, "path" => "/p"]`
+`parse_url("//:80")` `false` `false`
+`parse_url(":80")` `false` `false`
+`parse_url(":")` `false` `false`
+`parse_url(":abc")` `["path" => ":abc"]` `["path" => ":abc"]`
+`parse_url("mailto:a@b.c")` `["scheme" => "mailto", "path" => "a@b.c"]` `["scheme" => "mailto", "path" => "a@b.c"]`
+`parse_url("zlib:x")` `["scheme" => "zlib", "path" => "x"]` `["scheme" => "zlib", "path" => "x"]`
+`parse_url("file:///c:/dir/f.txt")` `["scheme" => "file", "path" => "c:/dir/f.txt"]` `["scheme" => "file", "path" => "c:/dir/f.txt"]`
+`parse_url("file:///etc/passwd")` `["scheme" => "file", "path" => "/etc/passwd"]` `["scheme" => "file", "path" => "/etc/passwd"]`
+`parse_url("file://h/x")` `["scheme" => "file", "host" => "h", "path" => "/x"]` `["scheme" => "file", "host" => "h", "path" => "/x"]`
+`parse_url("FILE:///c:/x")` `["scheme" => "FILE", "path" => "c:/x"]` `["scheme" => "FILE", "path" => "c:/x"]`
+`parse_url("x://")` `false` `false`
+`parse_url("x:")` `["scheme" => "x"]` `["scheme" => "x"]`
+`parse_url("http:/p")` `["scheme" => "http", "path" => "/p"]` `["scheme" => "http", "path" => "/p"]`
+`parse_url("http:p")` `["scheme" => "http", "path" => "p"]` `["scheme" => "http", "path" => "p"]`
+`parse_url("http://")` `false` `false`
+`parse_url("http:///p")` `false` `false`
+`parse_url("http://h?q")` `["scheme" => "http", "host" => "h", "query" => "q"]` `["scheme" => "http", "host" => "h", "query" => "q"]`
+`parse_url("http://h#f")` `["scheme" => "http", "host" => "h", "fragment" => "f"]` `["scheme" => "http", "host" => "h", "fragment" => "f"]`
+`parse_url("http://h/?")` `["scheme" => "http", "host" => "h", "path" => "/"]` `["scheme" => "http", "host" => "h", "path" => "/", "query" => ""]`
+`parse_url("http://h/#")` `["scheme" => "http", "host" => "h", "path" => "/"]` `["scheme" => "http", "host" => "h", "path" => "/", "fragment" => ""]`
+`parse_url("http://h/?#")` `["scheme" => "http", "host" => "h", "path" => "/"]` `["scheme" => "http", "host" => "h", "path" => "/", "query" => "", "fragment" => ""]`
+`parse_url("/p?q#f")` `["path" => "/p", "query" => "q", "fragment" => "f"]` `["path" => "/p", "query" => "q", "fragment" => "f"]`
+`parse_url("?q")` `["query" => "q"]` `["query" => "q"]`
+`parse_url("#f")` `["fragment" => "f"]` `["fragment" => "f"]`
+`parse_url("")` `["path" => ""]` `["path" => ""]`
+`parse_url("p")` `["path" => "p"]` `["path" => "p"]`
+`parse_url("a b:1/c")` `["host" => "a b", "port" => 1, "path" => "/c"]` `["host" => "a b", "port" => 1, "path" => "/c"]`
+`parse_url("ab+c.d-e://h")` `["scheme" => "ab+c.d-e", "host" => "h"]` `["scheme" => "ab+c.d-e", "host" => "h"]`
+`parse_url("1ab://h/x")` `["scheme" => "1ab", "host" => "h", "path" => "/x"]` `["scheme" => "1ab", "host" => "h", "path" => "/x"]`
+`parse_url("a_b://h/x")` `["path" => "a_b://h/x"]` `["path" => "a_b://h/x"]`
+`parse_url("a_b:80")` `["host" => "a_b", "port" => 80]` `["host" => "a_b", "port" => 80]`
+`parse_url("a_b:80/x")` `["host" => "a_b", "port" => 80, "path" => "/x"]` `["host" => "a_b", "port" => 80, "path" => "/x"]`
+`parse_url("/a:80")` `false` `false`
+`parse_url("/a:80/x")` `false` `false`
+`parse_url("//a:80/x")` `["host" => "a", "port" => 80, "path" => "/x"]` `["host" => "a", "port" => 80, "path" => "/x"]`
+`parse_url("x?a:b")` `["path" => "x", "query" => "a:b"]` `["path" => "x", "query" => "a:b"]`
+`parse_url("x#a:b")` `["path" => "x", "fragment" => "a:b"]` `["path" => "x", "fragment" => "a:b"]`
+`parse_url("?:80")` `["query" => ":80"]` `["query" => ":80"]`
+`parse_url("http://h:80:90/")` `["scheme" => "http", "host" => "h:80", "port" => 90, "path" => "/"]` `["scheme" => "http", "host" => "h:80", "port" => 90, "path" => "/"]`
+`parse_url("http://h\x01/")` `["scheme" => "http", "host" => "h_", "path" => "/"]` `["scheme" => "http", "host" => "h_", "path" => "/"]`
+`parse_url("http://h/\x7f")` `["scheme" => "http", "host" => "h", "path" => "/_"]` `["scheme" => "http", "host" => "h", "path" => "/_"]`
+`parse_url("http://h:099/")` `["scheme" => "http", "host" => "h", "port" => 99, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 99, "path" => "/"]`
+`parse_url("http://h:00080/")` `["scheme" => "http", "host" => "h", "port" => 80, "path" => "/"]` `["scheme" => "http", "host" => "h", "port" => 80, "path" => "/"]`
+`parse_url("redis://cache:6380/2")` `["scheme" => "redis", "host" => "cache", "port" => 6380, "path" => "/2"]` `["scheme" => "redis", "host" => "cache", "port" => 6380, "path" => "/2"]`
+`parse_url("https://u:p@h:443/p?q#f")` `["scheme" => "https", "host" => "h", "port" => 443, "user" => "u", "pass" => "p", "path" => "/p", "query" => "q", "fragment" => "f"]` `["scheme" => "https", "host" => "h", "port" => 443, "user" => "u", "pass" => "p", "path" => "/p", "query" => "q", "fragment" => "f"]`
+`parse_url("http://h:1234567/")` `false` `false`

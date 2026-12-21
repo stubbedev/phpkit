@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -15,7 +16,8 @@ const (
 func TestParseURLWithoutPortAllocatesNoMore(t *testing.T) {
 	allocs := func(url string) float64 {
 		args := []Value{StringValue(url)}
-		return testing.AllocsPerRun(urlAllocRuns, func() { parseURL(args) })
+		parse := parseURL(token.Latest)
+		return testing.AllocsPerRun(urlAllocRuns, func() { parse(args) })
 	}
 	for _, c := range casefile.Fixed(t, urlAllocCases, 2) {
 		withPort, withoutPort := c[0], c[1]

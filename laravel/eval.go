@@ -56,7 +56,7 @@ type Environment struct {
 }
 
 func (e Environment) Options(file string) consteval.Options {
-	functions := consteval.Builtins(e.Host)
+	functions := consteval.Builtins(e.Host, e.Version)
 	maps.Copy(functions, e.helpers())
 	return consteval.Options{
 		File:      consteval.StringValue(file),

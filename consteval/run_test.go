@@ -24,6 +24,8 @@ const (
 	returnSuffix = ";"
 	errRun       = "%s | %s\n got %s\nwant %s"
 	indexCases   = "next_index.txt"
+	urlCases     = "url.txt"
+	errURL       = "%s on PHP %s\n got %s\nwant %s"
 	errIndex     = "%s under index rule %d\n got %s\nwant %s"
 )
 
@@ -42,9 +44,23 @@ func testHost() consteval.Host {
 func runOptions(rule consteval.IndexRule) consteval.Options {
 	return consteval.Options{
 		File:      consteval.StringValue(runFile),
-		Functions: consteval.Builtins(testHost()),
+		Functions: consteval.Builtins(testHost(), token.Latest),
 		Constant:  func(r names.Resolved) (consteval.Value, bool) { return builtins.Constant(token.Latest, r.Effective()) },
 		IndexRule: rule,
+	}
+}
+
+func TestParseURLFollowsPHP(t *testing.T) {
+	versions := []token.Version{token.PHP74, token.Latest}
+	for _, c := range casefile.Fixed(t, urlCases, len(versions)+1) {
+		src := sourcePrefix + returnPrefix + c[0] + returnSuffix
+		for i, v := range versions {
+			opts := runOptions(consteval.IndexRuleFor(v))
+			opts.Functions = consteval.Builtins(testHost(), v)
+			if got, want := constevaltest.Interpret(t, src, opts), c[i+1]; got != want {
+				t.Errorf(errURL, c[0], v, got, want)
+			}
+		}
 	}
 }
 

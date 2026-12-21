@@ -2,10 +2,8 @@ package consteval
 
 import (
 	"math"
-	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -86,7 +84,7 @@ func realpath(path string) (string, error) {
 	return filepath.EvalSymlinks(abs)
 }
 
-func Builtins(h Host) Functions {
+func Builtins(h Host, v token.Version) Functions {
 	return Functions{
 		explodeName:       Strict(2, 2, explode),
 		implodeName:       Strict(1, 2, implode),
@@ -96,7 +94,7 @@ func Builtins(h Host) Functions {
 		rtrimName:         trimFunction(strings.TrimRight),
 		arrayFilterName:   Strict(1, 1, arrayFilter),
 		arrayMergeName:    Strict(0, math.MaxInt, arrayMerge),
-		parseURLName:      Strict(1, 2, parseURL),
+		parseURLName:      Strict(1, 2, parseURL(v)),
 		token.TextDirname: dirnameBuiltin,
 		strtolowerName:    stringFunction(token.ToLowerASCII),
 		strtoupperName:    stringFunction(token.ToUpperASCII),
@@ -226,66 +224,29 @@ func arrayMerge(args []Value) Value {
 	return b.Value()
 }
 
-type urlComponent struct {
-	name  string
-	value Value
-	set   bool
-}
-
-func parseURL(args []Value) Value {
-	s, ok := scalarText(args[0])
-	if !ok {
-		return UnknownValue()
-	}
-	parsed, err := url.Parse(s)
-	if err != nil {
-		return UnknownValue()
-	}
-	components, ok := urlComponents(parsed)
-	if !ok {
-		return BoolValue(false)
-	}
-	if len(args) == 1 {
-		b := NewArrayBuilder(len(components), IndexRuleUnknown)
-		for _, c := range components {
-			if c.set {
-				b.set(StringValue(c.name), c.value)
-			}
+func parseURL(v token.Version) func(args []Value) Value {
+	return func(args []Value) Value {
+		s, ok := scalarText(args[0])
+		if !ok {
+			return UnknownValue()
 		}
-		return b.Value()
+		parts, set, ok := parsePHPURL(s, v)
+		if !ok {
+			return BoolValue(false)
+		}
+		if len(args) == 1 {
+			b := NewArrayBuilder(len(parts), IndexRuleUnknown)
+			for i, part := range parts {
+				if set[i] {
+					b.set(StringValue(urlPartNames[i]), part)
+				}
+			}
+			return b.Value()
+		}
+		index := args[1]
+		if index.kind != Int || index.num < 0 || index.num >= int64(urlParts) {
+			return UnknownValue()
+		}
+		return parts[index.num]
 	}
-	index := args[1]
-	if index.kind != Int || index.num < 0 || index.num >= int64(len(components)) {
-		return UnknownValue()
-	}
-	if c := components[index.num]; c.set {
-		return c.value
-	}
-	return Value{}
-}
-
-func urlComponents(u *url.URL) ([]urlComponent, bool) {
-	port, hasPort, ok := urlPortNumber(u.Port())
-	if !ok {
-		return nil, false
-	}
-	password, hasPassword := u.User.Password()
-	return []urlComponent{
-		{urlScheme, StringValue(u.Scheme), u.Scheme != token.TextNone},
-		{urlHost, StringValue(u.Hostname()), u.Hostname() != token.TextNone},
-		{urlPort, IntValue(port), hasPort},
-		{urlUser, StringValue(u.User.Username()), u.User != nil},
-		{urlPass, StringValue(password), hasPassword},
-		{urlPath, StringValue(u.Path), u.Path != token.TextNone},
-		{urlQuery, StringValue(u.RawQuery), u.RawQuery != token.TextNone},
-		{urlFragment, StringValue(u.Fragment), u.Fragment != token.TextNone},
-	}, true
-}
-
-func urlPortNumber(port string) (n int64, present, valid bool) {
-	if port == token.TextNone {
-		return 0, false, true
-	}
-	p, err := strconv.ParseUint(port, decimal, urlPortBits)
-	return int64(p), true, err == nil
 }
