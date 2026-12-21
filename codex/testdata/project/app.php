@@ -104,6 +104,12 @@ class Cupboard extends Shelf
     public function rows(): Base { return new Users(); }
 }
 
+class Locker extends Shelf
+{
+    /** @use Holds<Users> */
+    use Holds;
+}
+
 /**
  * @template T
  */

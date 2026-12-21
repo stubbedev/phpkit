@@ -489,8 +489,12 @@ func (c *Codebase) inherit(cl *class, name string) *class {
 	if p == nil {
 		return nil
 	}
+	bind := cl.addAncestor
+	if p.decl.Kind() == symbols.Trait {
+		bind = cl.bindTrait
+	}
 	args := cl.argsFor(p.decl)
-	cl.addAncestor(p, args)
+	bind(p, args)
 	for _, a := range p.ancestors {
 		first := len(cl.args)
 		for _, arg := range cut(p.args, a.args) {
@@ -498,7 +502,7 @@ func (c *Codebase) inherit(cl *class, name string) *class {
 				return p.decl.argOf(cut(cl.args, args), atom)
 			}))
 		}
-		if !cl.addAncestor(a.cls, list{uint32(first), uint32(len(cl.args) - first)}) {
+		if !bind(a.cls, list{uint32(first), uint32(len(cl.args) - first)}) {
 			cl.args = cl.args[:first]
 		}
 	}
@@ -540,6 +544,14 @@ func (cl *class) addAncestor(p *class, args list) bool {
 	}
 	cl.ancestors = append(cl.ancestors, ancestor{p, args})
 	return true
+}
+
+func (cl *class) bindTrait(p *class, args list) bool {
+	if i := cl.ancestorIndex(p.decl.Name()); i != ownClass {
+		cl.ancestors[i].args = args
+		return true
+	}
+	return cl.addAncestor(p, args)
 }
 
 func (cl *class) ancestorIndex(name string) int {

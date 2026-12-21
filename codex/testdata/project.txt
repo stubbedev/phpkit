@@ -71,6 +71,12 @@ class App\Cupboard
   method held public declared-in=App\Holds type=App\User params=()
   method items public declared-in=App\Cupboard type=App\Users params=()
   method rows public declared-in=App\Cupboard type=App\Base<int, App\User> params=()
+class App\Locker
+  ancestor App\Shelf<>
+  ancestor App\Holds<App\Users>
+  method held public declared-in=App\Holds type=App\Users params=()
+  method items public declared-in=App\Shelf type=App\Base<int, App\User> params=()
+  method rows public declared-in=App\Shelf type=App\Base<int, App\User> params=()
 class App\Mappable
   method map public declared-in=App\Mappable type=static(App\Mappable<U>) params=($callback: callable(T): U)
 class App\Mapped
