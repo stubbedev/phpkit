@@ -3128,17 +3128,22 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 			name = r.Global()
 		}
 	}
+	t, found := a.globalConstant(name)
+	if !found && !guarded(s, names.Constant, name) {
+		a.report(named(NonExistentConstant, c.Span(), name))
+	}
+	return t
+}
+
+func (a *Analyzer) globalConstant(name string) (types.Type, bool) {
 	k, found := a.cb.Constant(name)
 	if !found {
-		if !guarded(s, names.Constant, name) {
-			a.report(named(NonExistentConstant, c.Span(), name))
-		}
-		return types.Type{}
+		return types.Type{}, false
 	}
 	if t, ok := predefinedConstant(a.arena, k.Name()); ok {
-		return t
+		return t, true
 	}
-	return a.expand(k.Type())
+	return a.expand(k.Type()), true
 }
 
 func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []pairing, binds []bound, at ast.Span) {

@@ -2127,6 +2127,50 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\Tracer::$plain type with generic SplObjectStorage but no type arguments
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+17:16 enforced string $name
+17:30 enforced bool $first
+19:27 'CURLOPT_SHARE' => 'CURLOPT_SHARE'
+19:18 constant('CURLOPT_SHARE') => 10100
+19:5 $extension = constant('CURLOPT_SHARE') => 10100
+19:5 scope $name: string, $first: bool
+20:28 '\Inspect\ConstantCalls\LIMIT' => '\\Inspect\\ConstantCalls\\LIMIT'
+20:19 constant('\Inspect\ConstantCalls\LIMIT') => 5
+20:5 $namespaced = constant('\Inspect\ConstantCalls\LIMIT') => 5
+20:5 scope $name: string, $first: bool, $extension: 10100
+21:24 'Inspect\ConstantCalls\Options::NAME' => 'Inspect\\ConstantCalls\\Options::NAME'
+21:15 constant('Inspect\ConstantCalls\Options::NAME') => 'name'
+21:5 $member = constant('Inspect\ConstantCalls\Options::NAME') => 'name'
+21:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5
+22:22 'Inspect\ConstantCalls\Suit::Hearts' => 'Inspect\\ConstantCalls\\Suit::Hearts'
+22:13 constant('Inspect\ConstantCalls\Suit::Hearts') => Inspect\ConstantCalls\Suit::Hearts
+22:5 $case = constant('Inspect\ConstantCalls\Suit::Hearts') => Inspect\ConstantCalls\Suit::Hearts
+22:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name'
+23:23 'Inspect\ConstantCalls\Options::class' => 'Inspect\\ConstantCalls\\Options::class'
+23:14 constant('Inspect\ConstantCalls\Options::class') => Inspect\ConstantCalls\Options::class
+23:5 $class = constant('Inspect\ConstantCalls\Options::class') => Inspect\ConstantCalls\Options::class
+23:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts
+24:24 $first => bool
+24:33 'PHP_OS' => 'PHP_OS'
+24:44 'M_PI' => 'M_PI'
+24:24 $first ? 'PHP_OS' : 'M_PI' => 'M_PI'|'PHP_OS'
+24:15 constant($first ? 'PHP_OS' : 'M_PI') => 3.141592653589793|non-falsy-string
+24:5 $either = constant($first ? 'PHP_OS' : 'M_PI') => 3.141592653589793|non-falsy-string
+24:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class
+25:25 'NO_SUCH_CONSTANT' => 'NO_SUCH_CONSTANT'
+25:16 constant('NO_SUCH_CONSTANT') => mixed
+25:5 $missing = constant('NO_SUCH_CONSTANT') => mixed
+25:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string
+26:31 'Inspect\ConstantCalls\Options::OTHER' => 'Inspect\\ConstantCalls\\Options::OTHER'
+26:22 constant('Inspect\ConstantCalls\Options::OTHER') => mixed
+26:5 $missingMember = constant('Inspect\ConstantCalls\Options::OTHER') => mixed
+26:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed
+27:25 $name => string
+27:16 constant($name) => mixed
+27:16 enforced constant($name)
+27:5 $unknown = constant($name) => mixed
+27:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed, $missingMember: mixed
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 26:16 Folded::PRODUCT => 6
 26:5 $product = Folded::PRODUCT => 6
 26:5 scope 

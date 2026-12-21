@@ -1,0 +1,49 @@
+package analyzer
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const functionConstant = "constant"
+
+func constantNamed(c Call) (types.Type, bool) {
+	name, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	constants, ok := literalStrings(name)
+	if !ok {
+		return types.Type{}, false
+	}
+	values := make([]types.Type, len(constants))
+	for i, constant := range constants {
+		if values[i], ok = c.from.constantValue(strings.TrimPrefix(constant, token.TextNamespaceSeparator)); !ok {
+			return c.Arena.Mixed(types.MixedAny), true
+		}
+	}
+	return c.Arena.Union(values...), true
+}
+
+func (a *Analyzer) constantValue(name string) (types.Type, bool) {
+	class, constant, ok := strings.Cut(name, token.TextDoubleColon)
+	if !ok {
+		if t, ok := codex.KeywordConstant(a.arena, name); ok {
+			return t, true
+		}
+		return a.globalConstant(name)
+	}
+	k, ok := a.classNamed(class)
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case strings.EqualFold(constant, token.TextClass):
+		return a.arena.ClassStringLit(k.Name()), true
+	}
+	a.quiet++
+	defer func() { a.quiet-- }()
+	return a.fetchedConstant(classTarget{class: k}, k, constant, k.Decl().Span())
+}

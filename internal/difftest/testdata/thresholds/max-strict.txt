@@ -187,7 +187,7 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.760
+recall function.alreadyNarrowedType 0.799
 recall function.impossibleType 0.750
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000

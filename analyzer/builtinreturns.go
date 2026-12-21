@@ -78,6 +78,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionPregReplaceCallback: replacedAt(2),
 	functionSubstrReplace:       replacedAt(0),
 	functionStrtr:               replacedAt(0),
+	functionConstant:            constantNamed,
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
 	functionStrval:              convertedValue((*types.Arena).ToString),
