@@ -296,6 +296,17 @@ invocation.php:25:5 invalid-function-call invoking App\Invocation\Plain, which i
 invocation.php:26:5 invalid-function-call invoking int, which is not callable
 invocation.php:27:5 possibly-invalid-function-call invoking string, which might not be callable
 invocation.php:28:5 possibly-invalid-function-call invoking (callable(int): int)|int, which might not be callable
+issetoffsets.php:22:20 invalid-array-access offset 1 accessed on object
+issetoffsets.php:22:39 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
+issetoffsets.php:22:58 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
+issetoffsets.php:22:76 invalid-array-access offset 1 accessed on App\IssetOffsets\Shape
+issetoffsets.php:22:94 invalid-array-access offset 1 accessed on App\IssetOffsets\Open
+issetoffsets.php:23:20 invalid-array-access offset 1 accessed on Closure
+issetoffsets.php:23:93 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed|array<int, int>
+issetoffsets.php:24:20 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
+issetoffsets.php:24:33 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
+issetoffsets.php:29:11 invalid-array-access offset 1 accessed on object
+issetoffsets.php:30:11 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
 iteration.php:16:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 iteration.php:18:14 possibly-invalid-iterator foreach over array<string, int>|null, which might not be iterable
 iteration.php:22:14 invalid-iterator foreach over App\Iteration\Plain, which is not iterable

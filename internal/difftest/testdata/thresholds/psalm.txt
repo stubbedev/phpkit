@@ -159,7 +159,7 @@ recall PossiblyUndefinedStringArrayOffset 0.000
 recall InvalidArrayOffset 0.125
 recall PossiblyInvalidArrayOffset 0.111
 recall MixedArrayOffset 0.000
-recall InvalidArrayAccess 0.820
+recall InvalidArrayAccess 0.974
 recall PossiblyInvalidArrayAccess 0.777
 recall NullArrayAccess 0.000
 recall PossiblyNullArrayAccess 0.000

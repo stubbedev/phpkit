@@ -32,8 +32,9 @@ var extraOffsetAccessible = [...]string{
 }
 
 var (
-	propertyCodes = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue)
-	offsetCodes   = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex, InvalidArrayAccess)
+	propertyCodes      = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue)
+	missingOffsetCodes = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
+	offsetCodes        = missingOffsetCodes.union(codes(InvalidArrayAccess))
 )
 
 func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
@@ -215,6 +216,10 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 	return true
 }
 
+func (a *Analyzer) offsetAccessIllegal(atom types.Type) bool {
+	return !a.offsetAccessible(atom) && !isScalar(atom) && atom.Kind() != types.KindResource
+}
+
 func (a *Analyzer) maybeOffsetAccessible(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindObject:
@@ -246,8 +251,13 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	if !a.reports(offsetCodes) {
 		return
 	}
+	if a.undefinedRead == issetRead {
+		array = a.without(array, types.KindNull)
+	}
 	if a.offsetInaccessible(array) {
-		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+		if a.undefinedRead == definedRead || a.anyOf(array, a.offsetAccessIllegal) {
+			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+		}
 		return
 	}
 	if key.IsNil() {
@@ -842,9 +852,9 @@ func (a *Analyzer) echoed(e ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
-	outer := a.silence(offsetCodes)
+	outer := a.enterUndefinedRead(unsetRead)
 	a.expr(e, s)
-	a.silent = outer
+	a.leaveUndefinedRead(outer)
 	if path, ok := a.pathOf(e); ok {
 		s.dropPath(path)
 	}

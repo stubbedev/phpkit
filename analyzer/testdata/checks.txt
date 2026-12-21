@@ -402,6 +402,7 @@ setness.php:132:16 impossible-isset $null in isset() is never set
 setness.php:133:16 impossible-isset $null['a'] in isset() is never set
 setness.php:134:16 redundant-isset $_GET in isset() is always set and never null
 setness.php:139:16 redundant-isset P::$st in isset() is always set and never null
+setness.php:140:16 invalid-array-access offset 'a' accessed on Closure(Checks\Setness\P, Checks\Setness\P|null, array{a: int, b?: int, n: int|null, s: array{x: string}}, array<string, int>, list<int>, non-empty-string, 'abc', int<1, 5>, array<int>, string, int, mixed, int|null, ArrayObject, object, array|null, bool, stdClass): void
 setness.php:142:20 redundant-isset $map['q'] in isset() is always set and never null
 setness.php:149:20 redundant-isset $p->unset in isset() is always set and never null
 setness.php:154:16 impossible-empty $one in empty() is never empty

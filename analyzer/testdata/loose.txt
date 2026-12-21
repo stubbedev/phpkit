@@ -7,6 +7,12 @@ closuresignatures.php:33:12 invalid-argument argument $closure of Loose\ClosureS
 closuresignatures.php:35:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, callable-string given
 closuresignatures.php:39:10 invalid-argument argument $closure of Loose\ClosureSignatures\bare expects Closure, callable-string given
 closuresignatures.php:40:17 invalid-argument argument $callable of Loose\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
+issetoffsets.php:22:39 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:22:58 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:23:20 invalid-array-access offset 1 accessed on Closure
+issetoffsets.php:24:20 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:24:33 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:30:11 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T
 maybes.php:85:22 invalid-argument argument $number of App\Loose\Arguments::whole expects int, string given

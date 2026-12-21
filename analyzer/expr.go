@@ -149,10 +149,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
-		outer := a.silence(silencedByIsset)
+		outer := a.enterUndefinedRead(issetRead)
 		vars := ast.Narrow[ast.Isset](e).Vars()
 		a.exprs(vars, s)
-		a.silent = outer
+		a.leaveUndefinedRead(outer)
 		if a.reports(setCodes) {
 			for _, v := range vars.All() {
 				a.checkSet(v, issetCheck, s)
@@ -160,10 +160,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		}
 		return ar.Bool()
 	case ast.KindEmpty:
-		outer := a.silence(silencedByIsset)
+		outer := a.enterUndefinedRead(issetRead)
 		operand := ast.Narrow[ast.Empty](e).Operand()
 		a.expr(operand, s)
-		a.silent = outer
+		a.leaveUndefinedRead(outer)
 		if a.reports(setCodes) {
 			a.checkSet(operand, emptyCheck, s)
 		}
@@ -1000,9 +1000,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	ar := a.arena
 	switch op {
 	case token.Coalesce:
-		outer := a.silence(silencedByIsset)
+		outer := a.enterUndefinedRead(issetRead)
 		l := a.expr(left, s)
-		a.silent = outer
+		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
 		r := a.orMixed(a.expr(right, s))
 		if held == neverSet {

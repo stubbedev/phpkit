@@ -52,6 +52,7 @@ type Analyzer struct {
 	explicitThrows int
 	quiet          int
 	silent         codeSet
+	undefinedRead  undefinedRead
 	closureThis    types.Type
 	closureScope   codex.Class
 	closureParams  []types.Type
@@ -227,7 +228,8 @@ func (a *Analyzer) run(in Input) {
 }
 
 var (
-	silencedByIsset = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty, UnnecessaryNullsafe).union(offsetCodes)
+	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty, UnnecessaryNullsafe).union(missingOffsetCodes)
+	silencedByIsset = issetReadCodes.union(offsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
@@ -250,6 +252,36 @@ func (a *Analyzer) silence(cs codeSet) codeSet {
 	outer := a.silent
 	a.silent = a.silent.union(cs)
 	return outer
+}
+
+type undefinedRead uint8
+
+const (
+	definedRead undefinedRead = iota
+	unsetRead
+	issetRead
+)
+
+func (r undefinedRead) silenced() codeSet {
+	if r == issetRead {
+		return issetReadCodes
+	}
+	return missingOffsetCodes
+}
+
+type undefinedReadScope struct {
+	silent codeSet
+	read   undefinedRead
+}
+
+func (a *Analyzer) enterUndefinedRead(read undefinedRead) undefinedReadScope {
+	outer := undefinedReadScope{silent: a.silence(read.silenced()), read: a.undefinedRead}
+	a.undefinedRead = read
+	return outer
+}
+
+func (a *Analyzer) leaveUndefinedRead(outer undefinedReadScope) {
+	a.silent, a.undefinedRead = outer.silent, outer.read
 }
 
 func (a *Analyzer) reports(cs codeSet) bool { return a.quiet == 0 && a.enabled.intersects(cs) }
