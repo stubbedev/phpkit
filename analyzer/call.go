@@ -1951,6 +1951,8 @@ func (a *Analyzer) receiver(object ast.Expr, s *scope) types.Type {
 }
 
 func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool, s *scope) types.Type {
+	inner := a.fluent
+	a.fluent = fluentCall{}
 	name, ok := memberName(m.Name(), a.src.Text)
 	if !ok {
 		a.expr(m.Name(), s)
@@ -2001,13 +2003,15 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.calledOnThis(d, true, s)
 	}
 	if a.rec != nil {
-		if key, ok := a.stateKey(m.Object()); ok {
-			called := d
-			called.ok = d.ok && object.NumAtoms() == 1
-			s.setters = settersKept(held, key, called)
-			if called.ok && !m.Nullsafe() {
-				a.setterCalled(key, d, args, s)
+		called := d
+		called.ok = d.ok && object.NumAtoms() == 1
+		if on, ok := a.setterReceiver(m.Object(), inner); ok {
+			s.setters = settersKept(held, on.object, called)
+			on.certain = on.certain && called.ok && !m.Nullsafe()
+			if on.certain {
+				a.setterCalled(on.object, d, args, s)
 			}
+			a.fluent = fluentReturned(m.Expr(), on, called, t)
 		}
 	}
 	if key, ok := a.pathOf(m.Expr()); ok {
@@ -2492,6 +2496,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if a.rec != nil {
 			s.setters = settersKept(held, token.TextThis, d)
 			a.setterCalled(token.TextThis, d, args, s)
+			a.fluent = fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 		}
 	}
 	a.staticStateWritten(k, look.Member(), s)

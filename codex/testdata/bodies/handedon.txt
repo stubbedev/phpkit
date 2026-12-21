@@ -12,6 +12,7 @@ Bodies\HandedOn::toFunction
   lambda calls: []
   lends: []
   writes unnamed properties
+  returns $this
 Bodies\HandedOn::toConstructor
   writes: [a]
   calls: []
@@ -19,6 +20,7 @@ Bodies\HandedOn::toConstructor
   lambda calls: []
   lends: []
   writes unnamed properties
+  returns $this
 Bodies\HandedOn::asCallable
   writes: [a]
   calls: []
@@ -26,6 +28,7 @@ Bodies\HandedOn::asCallable
   lambda calls: []
   lends: []
   writes unnamed properties
+  returns $this
 Bodies\HandedOn::fromClosure
   writes: [a]
   calls: []
@@ -39,6 +42,7 @@ Bodies\HandedOn::toCaller
   lambda writes: []
   lambda calls: []
   lends: []
+  returns $this
   stores parameter 0 in a
 Bodies\HandedOn::compared
   writes: [a]

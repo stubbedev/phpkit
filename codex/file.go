@@ -54,6 +54,7 @@ const (
 	VoidThrowsSetHook
 	WritesUnnamed
 	HookedProperty
+	ReturnsThis
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

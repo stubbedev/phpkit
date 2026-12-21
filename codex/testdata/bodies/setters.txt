@@ -11,6 +11,7 @@ Bodies\Setters::fluent
   lambda writes: []
   lambda calls: []
   lends: []
+  returns $this
   stores parameter 0 in a
   stores parameter 1 in b
 Bodies\Setters::delegating

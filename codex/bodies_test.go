@@ -25,6 +25,7 @@ const (
 	lambdaCalls  = "lambda calls"
 	lineUnnamed  = indent + "writes unnamed properties"
 	bodyLends    = "lends"
+	lineFluent   = indent + "returns $this"
 	lineStored   = indent + "stores parameter %d in %s"
 	linePassed   = indent + "passes parameter %d as argument %d of %s"
 )
@@ -59,6 +60,9 @@ func describeBodies(f *codex.File) description {
 			}
 			if m.Body()&codex.WritesUnnamed != 0 {
 				d.add(lineUnnamed)
+			}
+			if m.Body()&codex.ReturnsThis != 0 {
+				d.add(lineFluent)
 			}
 			for stored := range m.Stores() {
 				d.add(lineStored, stored.Param, stored.Property)

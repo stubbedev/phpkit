@@ -3,7 +3,9 @@ package analyzer
 import (
 	"iter"
 	"slices"
+	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -18,6 +20,12 @@ type setterPath struct {
 type setterWrite struct {
 	property string
 	param    int
+}
+
+type fluentCall struct {
+	call    ast.Expr
+	object  string
+	certain bool
 }
 
 type propertyWrites struct {
@@ -91,6 +99,28 @@ func laterWritten(k codex.Class, m codex.Member, property string, writer codex.M
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) setterReceiver(object ast.Expr, inner fluentCall) (fluentCall, bool) {
+	if inner.object != token.TextNone && inner.call == object {
+		return inner, true
+	}
+	key, ok := a.stateKey(object)
+	return fluentCall{object: key, certain: true}, ok
+}
+
+func fluentReturned(call ast.Expr, on fluentCall, called declared, returned types.Type) fluentCall {
+	if !called.ok {
+		return fluentCall{}
+	}
+	switch {
+	case called.member.Body()&codex.ReturnsThis != 0:
+	case returned.Kind() == types.KindNamed && strings.EqualFold(returned.Class(), called.class.Name()):
+		on.certain = false
+	default:
+		return fluentCall{}
+	}
+	return fluentCall{call: call, object: on.object, certain: on.certain}
 }
 
 func settersKept(held []setterPath, object string, called declared) []setterPath {

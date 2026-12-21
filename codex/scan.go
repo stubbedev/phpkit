@@ -368,6 +368,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		}
 	}
 	var returned ast.Expr
+	returnsThis, returnsOther := false, false
 	scanThis := func(n ast.Node) {
 		ThisOperands(n, src, holdThis)
 		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || slices.Contains(s.heldThis, n.ID()) {
@@ -412,6 +413,10 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				return false
 			case ast.KindReturn:
 				returned = ast.Narrow[ast.Return](n).Value()
+				this := IsThis(returned, s.src)
+				returnsThis, returnsOther = returnsThis || this, returnsOther || !this
+			case ast.KindYield, ast.KindYieldFrom:
+				returnsOther = true
 			case ast.KindCall:
 				flags |= RunsOutside
 				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
@@ -429,6 +434,9 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			writeTargets(n, write)
 			return true
 		})
+	}
+	if returnsThis && !returnsOther {
+		flags |= ReturnsThis
 	}
 	kept := func(names []text) list {
 		first := len(s.f.names)

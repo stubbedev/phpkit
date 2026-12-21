@@ -42,6 +42,7 @@ type Analyzer struct {
 	pragmas        pragmas
 	rec            *inspection
 	calleeSite     calleeSite
+	fluent         fluentCall
 	fetchSite      fetchSite
 	strictTypes    bool
 	fn             function

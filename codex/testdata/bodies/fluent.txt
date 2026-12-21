@@ -1,0 +1,39 @@
+Bodies\Fluent::always
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  returns $this
+Bodies\Fluent::sometimes
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Fluent::bare
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+Bodies\Fluent::never
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+Bodies\Fluent::closure
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []
+  writes unnamed properties
+Bodies\Fluent::generator
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  lends: []

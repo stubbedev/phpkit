@@ -1,0 +1,105 @@
+<?php
+
+namespace SettersChained;
+
+final class Handler
+{
+}
+
+final class Context
+{
+    public ?Handler $handler = null;
+
+    public ?Handler $fallback = null;
+
+    public int $limit = 0;
+
+    public function setHandler(?Handler $handler): static
+    {
+        $this->handler = $handler;
+
+        return $this;
+    }
+
+    public function setFallback(?Handler $fallback): self
+    {
+        $this->fallback = $fallback;
+
+        return $this;
+    }
+
+    /** @return $this */
+    public function setLimit(int $limit)
+    {
+        $this->limit = $limit;
+
+        return $this;
+    }
+
+    public function withLimit(int $limit): static
+    {
+        $copy = clone $this;
+        $copy->limit = $limit;
+
+        return $copy;
+    }
+
+    public function delegated(?Handler $handler): static
+    {
+        return $this->setHandler($handler);
+    }
+
+    public function reset(): void
+    {
+        $this->handler = null;
+    }
+
+    public function own(): void
+    {
+        $this->setHandler(new Handler())->setLimit(1);
+        self::setFallback(null)->setLimit(2);
+        $this->handler;
+    }
+}
+
+function chained(Context $ctx): void
+{
+    $ctx->setHandler(new Handler())->setFallback(null)->setLimit(3);
+    $ctx->handler;
+}
+
+function inArgument(Context $ctx, Context $other): void
+{
+    $ctx->setHandler(new Handler())->setLimit($other->setLimit(4)->limit);
+    $ctx->handler;
+}
+
+function reset(Context $ctx): void
+{
+    $ctx->setHandler(new Handler())->setLimit(5)->reset();
+    $ctx->handler;
+}
+
+function copied(Context $ctx): void
+{
+    $ctx->withLimit(6)->setHandler(new Handler());
+    $ctx->handler;
+}
+
+function delegated(Context $ctx): void
+{
+    $ctx->setLimit(7)->delegated(new Handler())->setFallback(null);
+    $ctx->fallback;
+}
+
+function delegatedThenReset(Context $ctx): void
+{
+    $ctx->delegated(new Handler())->reset();
+    $ctx->handler;
+}
+
+function nullsafe(?Context $ctx): void
+{
+    $ctx?->setHandler(new Handler())->setLimit(8);
+    $ctx;
+}

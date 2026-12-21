@@ -6360,6 +6360,177 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+17:32 enforced ?Handler $handler
+19:9 $this => $this(SettersChained\Context)
+19:9 $this->handler => SettersChained\Handler|null
+19:26 $handler => SettersChained\Handler|null
+19:9 $this->handler = $handler => SettersChained\Handler|null
+19:9 scope $this: $this(SettersChained\Context), $handler: SettersChained\Handler|null
+21:16 $this => $this(SettersChained\Context)
+21:9 scope $this: $this(SettersChained\Context), $handler: SettersChained\Handler|null
+21:9 paths $this->handler: SettersChained\Handler|null
+24:33 enforced ?Handler $fallback
+26:9 $this => $this(SettersChained\Context)
+26:9 $this->fallback => SettersChained\Handler|null
+26:27 $fallback => SettersChained\Handler|null
+26:9 $this->fallback = $fallback => SettersChained\Handler|null
+26:9 scope $this: $this(SettersChained\Context), $fallback: SettersChained\Handler|null
+28:16 $this => $this(SettersChained\Context)
+28:9 scope $this: $this(SettersChained\Context), $fallback: SettersChained\Handler|null
+28:9 paths $this->fallback: SettersChained\Handler|null
+32:30 enforced int $limit
+34:9 $this => $this(SettersChained\Context)
+34:9 $this->limit => int
+34:24 $limit => int
+34:9 $this->limit = $limit => int
+34:9 scope $this: $this(SettersChained\Context), $limit: int
+36:16 $this => $this(SettersChained\Context)
+36:9 scope $this: $this(SettersChained\Context), $limit: int
+36:9 paths $this->limit: int
+39:31 enforced int $limit
+41:23 $this => $this(SettersChained\Context)
+41:17 clone $this => $this(SettersChained\Context)
+41:9 $copy = clone $this => $this(SettersChained\Context)
+41:9 scope $this: $this(SettersChained\Context), $limit: int
+42:9 $copy => $this(SettersChained\Context)
+42:9 $copy->limit => int
+42:24 $limit => int
+42:9 $copy->limit = $limit => int
+42:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: $this(SettersChained\Context)
+44:16 $copy => $this(SettersChained\Context)
+44:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: $this(SettersChained\Context)
+44:9 paths $copy->limit: int
+47:31 enforced ?Handler $handler
+49:16 $this => $this(SettersChained\Context)
+49:34 $handler => SettersChained\Handler|null
+49:16 $this->setHandler($handler) => SettersChained\Context
+49:16 enforced $this->setHandler($handler)
+49:9 scope $this: $this(SettersChained\Context), $handler: SettersChained\Handler|null
+54:9 $this => $this(SettersChained\Context)
+54:9 $this->handler => SettersChained\Handler|null
+54:26 null => null
+54:9 $this->handler = null => null
+54:9 scope $this: $this(SettersChained\Context)
+59:9 $this => $this(SettersChained\Context)
+59:27 new Handler() => SettersChained\Handler
+59:9 $this->setHandler(new Handler()) => SettersChained\Context
+59:9 enforced $this->setHandler(new Handler())
+59:52 1 => 1
+59:9 $this->setHandler(new Handler())->setLimit(1) => SettersChained\Context
+59:9 scope $this: $this(SettersChained\Context)
+60:27 null => null
+60:9 self::setFallback(null) => SettersChained\Context
+60:9 enforced self::setFallback(null)
+60:43 2 => 2
+60:9 self::setFallback(null)->setLimit(2) => SettersChained\Context
+60:9 scope $this: $this(SettersChained\Context)
+60:9 paths $this->handler: SettersChained\Handler, $this->limit: 1
+61:9 $this => $this(SettersChained\Context)
+61:9 $this->handler => SettersChained\Handler|null
+61:9 enforced $this->handler
+61:9 scope $this: $this(SettersChained\Context)
+61:9 paths $this->handler: SettersChained\Handler, $this->fallback: null, $this->limit: 2
+65:18 enforced Context $ctx
+67:5 $ctx => SettersChained\Context
+67:22 new Handler() => SettersChained\Handler
+67:5 $ctx->setHandler(new Handler()) => SettersChained\Context
+67:5 enforced $ctx->setHandler(new Handler())
+67:50 null => null
+67:5 $ctx->setHandler(new Handler())->setFallback(null) => SettersChained\Context
+67:5 enforced $ctx->setHandler(new Handler())->setFallback(null)
+67:66 3 => 3
+67:5 $ctx->setHandler(new Handler())->setFallback(null)->setLimit(3) => SettersChained\Context
+67:5 scope $ctx: SettersChained\Context
+68:5 $ctx => SettersChained\Context
+68:5 $ctx->handler => SettersChained\Handler|null
+68:5 enforced $ctx->handler
+68:5 scope $ctx: SettersChained\Context
+68:5 paths $ctx->handler: SettersChained\Handler, $ctx->fallback: null, $ctx->limit: 3
+71:21 enforced Context $ctx
+71:35 enforced Context $other
+73:5 $ctx => SettersChained\Context
+73:22 new Handler() => SettersChained\Handler
+73:5 $ctx->setHandler(new Handler()) => SettersChained\Context
+73:5 enforced $ctx->setHandler(new Handler())
+73:47 $other => SettersChained\Context
+73:64 4 => 4
+73:47 $other->setLimit(4) => SettersChained\Context
+73:47 $other->setLimit(4)->limit => int
+73:47 enforced $other->setLimit(4)->limit
+73:5 $ctx->setHandler(new Handler())->setLimit($other->setLimit(4)->limit) => SettersChained\Context
+73:5 scope $ctx: SettersChained\Context, $other: SettersChained\Context
+74:5 $ctx => SettersChained\Context
+74:5 $ctx->handler => SettersChained\Handler|null
+74:5 enforced $ctx->handler
+74:5 scope $ctx: SettersChained\Context, $other: SettersChained\Context
+74:5 paths $ctx->handler: SettersChained\Handler, $other->limit: 4, $ctx->limit: int
+77:16 enforced Context $ctx
+79:5 $ctx => SettersChained\Context
+79:22 new Handler() => SettersChained\Handler
+79:5 $ctx->setHandler(new Handler()) => SettersChained\Context
+79:5 enforced $ctx->setHandler(new Handler())
+79:47 5 => 5
+79:5 $ctx->setHandler(new Handler())->setLimit(5) => SettersChained\Context
+79:5 $ctx->setHandler(new Handler())->setLimit(5)->reset() => void
+79:5 enforced $ctx->setHandler(new Handler())->setLimit(5)->reset()
+79:5 scope $ctx: SettersChained\Context
+80:5 $ctx => SettersChained\Context
+80:5 $ctx->handler => SettersChained\Handler|null
+80:5 enforced $ctx->handler
+80:5 scope $ctx: SettersChained\Context
+80:5 paths $ctx->limit: 5
+83:17 enforced Context $ctx
+85:5 $ctx => SettersChained\Context
+85:21 6 => 6
+85:5 $ctx->withLimit(6) => SettersChained\Context
+85:5 enforced $ctx->withLimit(6)
+85:36 new Handler() => SettersChained\Handler
+85:5 $ctx->withLimit(6)->setHandler(new Handler()) => SettersChained\Context
+85:5 enforced $ctx->withLimit(6)->setHandler(new Handler())
+85:5 scope $ctx: SettersChained\Context
+86:5 $ctx => SettersChained\Context
+86:5 $ctx->handler => SettersChained\Handler|null
+86:5 enforced $ctx->handler
+86:5 scope $ctx: SettersChained\Context
+89:20 enforced Context $ctx
+91:5 $ctx => SettersChained\Context
+91:20 7 => 7
+91:5 $ctx->setLimit(7) => SettersChained\Context
+91:34 new Handler() => SettersChained\Handler
+91:5 $ctx->setLimit(7)->delegated(new Handler()) => SettersChained\Context
+91:5 enforced $ctx->setLimit(7)->delegated(new Handler())
+91:62 null => null
+91:5 $ctx->setLimit(7)->delegated(new Handler())->setFallback(null) => SettersChained\Context
+91:5 enforced $ctx->setLimit(7)->delegated(new Handler())->setFallback(null)
+91:5 scope $ctx: SettersChained\Context
+92:5 $ctx => SettersChained\Context
+92:5 $ctx->fallback => SettersChained\Handler|null
+92:5 enforced $ctx->fallback
+92:5 scope $ctx: SettersChained\Context
+92:5 paths $ctx->limit: 7, $ctx->handler: SettersChained\Handler
+95:29 enforced Context $ctx
+97:5 $ctx => SettersChained\Context
+97:21 new Handler() => SettersChained\Handler
+97:5 $ctx->delegated(new Handler()) => SettersChained\Context
+97:5 enforced $ctx->delegated(new Handler())
+97:5 $ctx->delegated(new Handler())->reset() => void
+97:5 enforced $ctx->delegated(new Handler())->reset()
+97:5 scope $ctx: SettersChained\Context
+98:5 $ctx => SettersChained\Context
+98:5 $ctx->handler => SettersChained\Handler|null
+98:5 enforced $ctx->handler
+98:5 scope $ctx: SettersChained\Context
+101:19 enforced ?Context $ctx
+103:5 $ctx => SettersChained\Context|null
+103:23 new Handler() => SettersChained\Handler
+103:5 $ctx?->setHandler(new Handler()) => SettersChained\Context
+103:5 enforced $ctx?->setHandler(new Handler())
+103:48 8 => 8
+103:5 $ctx?->setHandler(new Handler())->setLimit(8) => SettersChained\Context|null
+103:5 scope $ctx: SettersChained\Context|null
+104:5 $ctx => SettersChained\Context|null
+104:5 scope $ctx: SettersChained\Context|null
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)
 11:9 $this->next => SettersKept\Handler|null
