@@ -194,6 +194,15 @@ const (
 	functionRsort   = "rsort"
 	functionUsort   = "usort"
 	functionShuffle = "shuffle"
+
+	functionAsort       = "asort"
+	functionArsort      = "arsort"
+	functionKsort       = "ksort"
+	functionKrsort      = "krsort"
+	functionUasort      = "uasort"
+	functionUksort      = "uksort"
+	functionNatsort     = "natsort"
+	functionNatcasesort = "natcasesort"
 )
 
 var builtinOuts = map[string]builtinOut{
@@ -203,6 +212,15 @@ var builtinOuts = map[string]builtinOut{
 	functionRsort:      reindexed,
 	functionUsort:      reindexed,
 	functionShuffle:    reindexed,
+
+	functionAsort:       keysKept,
+	functionArsort:      keysKept,
+	functionKsort:       keysKept,
+	functionKrsort:      keysKept,
+	functionUasort:      keysKept,
+	functionUksort:      keysKept,
+	functionNatsort:     keysKept,
+	functionNatcasesort: keysKept,
 }
 
 type builtinWriting struct{}
@@ -262,6 +280,26 @@ func reindexed(c Call, arg int) (types.Type, bool) {
 			size = types.NonEmptySize
 		}
 		return c.Arena.List(value, size), true
+	}), true
+}
+
+func keysKept(c Call, arg int) (types.Type, bool) {
+	if arg != 0 {
+		return types.Type{}, false
+	}
+	arrays := c.from.filter(c.Args[0], isArray)
+	if arrays.Kind() == types.KindNever {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindList {
+			return atom, true
+		}
+		size := types.MaybeEmpty
+		if atom.NonEmpty() {
+			size = types.NonEmptySize
+		}
+		return c.Arena.Array(c.Arena.IntRange(types.Range{HasMin: true}), atom.Value(), size), true
 	}), true
 }
 

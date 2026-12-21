@@ -1973,6 +1973,41 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 27:5 $family = $pick ? $base : $derived => Inspect\HierarchyUnion\Base
 27:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool, $either: mixed~Inspect\HierarchyUnion\Wrapped
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:11 $numbers => list<int>
+13:5 asort($numbers) => true
+13:5 enforced asort($numbers)
+13:5 scope $numbers: list<int>, $words: non-empty-list<string>, $shape: array{a: int, b: string}, $map: array<string, int>
+14:10 $numbers => array<int<0, max>, int>
+14:5 $a = $numbers => array<int<0, max>, int>
+14:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-list<string>, $shape: array{a: int, b: string}, $map: array<string, int>
+15:12 $words => non-empty-list<string>
+15:24 enforced string $x
+15:35 enforced string $y
+15:54 $x => string
+15:61 $y => string
+15:54 $x <=> $y => int<-1, 1>
+15:20 fn (string $x, string $y): int => $x <=> $y => pure-Closure(string $x, string $y): int
+15:5 uasort($words, fn (string $x, string $y): int => $x <=> $y) => true
+15:5 enforced uasort($words, fn (string $x, string $y): int => $x <=> $y)
+15:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-list<string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>
+16:10 $words => non-empty-array<int<0, max>, string>
+16:5 $b = $words => non-empty-array<int<0, max>, string>
+16:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>
+17:11 $shape => array{a: int, b: string}
+17:5 ksort($shape) => true
+17:5 enforced ksort($shape)
+17:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>, $b: non-empty-array<int<0, max>, string>
+18:10 $shape => array{a: int, b: string}
+18:5 $c = $shape => array{a: int, b: string}
+18:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>, $b: non-empty-array<int<0, max>, string>
+19:13 $map => array<string, int>
+19:5 natsort($map) => true
+19:5 enforced natsort($map)
+19:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>, $b: non-empty-array<int<0, max>, string>, $c: array{a: int, b: string}
+20:10 $map => array<string, int>
+20:5 $d = $map => array<string, int>
+20:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>, $b: non-empty-array<int<0, max>, string>, $c: array{a: int, b: string}
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
 13:25 'on' => 'on'
