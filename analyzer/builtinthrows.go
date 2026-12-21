@@ -156,10 +156,7 @@ func (c thrownCall) nativeLiteral(i int) (types.Type, bool) {
 
 func (c thrownCall) positiveLiteral(i int) bool {
 	t, ok := c.nativeLiteral(i)
-	return ok && c.from.allOf(t, func(atom types.Type) bool {
-		r := atom.Range()
-		return isInt(atom) && r.HasMin && r.Min >= 1
-	})
+	return ok && positiveInt(t)
 }
 
 func arrayChunkThrows(c thrownCall) types.Type {
