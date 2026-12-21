@@ -5406,6 +5406,162 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 33:5 $job->run() => void
 33:5 enforced $job->run()
 33:5 scope $job: Paths\Job
+45:22 $map => array<string, mixed>
+45:27 $this => $this(Paths\PropertyOffsets)
+45:27 $this->key => string
+45:27 enforced $this->key
+45:22 $map[$this->key] => mixed
+45:13 is_array($map[$this->key]) => bool
+45:13 enforced is_array($map[$this->key])
+46:21 $map => array<string, mixed>
+46:26 $this => $this(Paths\PropertyOffsets)
+46:26 $this->key => string
+46:26 enforced $this->key
+46:21 $map[$this->key] => array<mixed>
+46:13 $kept = $map[$this->key] => array<mixed>
+46:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+46:13 paths $map[$this->key]: array<mixed>
+47:13 $this => $this(Paths\PropertyOffsets)
+47:13 $this->key => string
+47:26 'b' => 'b'
+47:13 $this->key = 'b' => 'b'
+47:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+47:13 paths $map[$this->key]: array<mixed>
+48:21 $map => array<string, mixed>
+48:26 $this => $this(Paths\PropertyOffsets)
+48:26 $this->key => 'b'
+48:21 $map[$this->key] => mixed
+48:13 $lost = $map[$this->key] => mixed
+48:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+48:13 paths $this->key: 'b'
+45:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+45:41 paths $map[$this->key]: array<mixed>
+45:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+50:9 $map => array<string, mixed>
+50:14 $this => $this(Paths\PropertyOffsets)
+50:14 $this->key => string
+50:14 enforced $this->key
+50:28 5 => 5
+50:9 $map[$this->key] = 5 => 5
+50:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>?, $lost: mixed?
+51:20 $map => non-empty-array<string, mixed>
+51:25 $this => $this(Paths\PropertyOffsets)
+51:25 $this->key => string
+51:25 enforced $this->key
+51:20 $map[$this->key] => 5
+51:9 $written = $map[$this->key] => 5
+51:9 scope $this: $this(Paths\PropertyOffsets), $map: non-empty-array<string, mixed>, $kept: array<mixed>?, $lost: mixed?
+51:9 paths $map[$this->key]: 5
+57:22 $map => array<string, mixed>
+57:27 $this => $this(Paths\PropertyOffsets)
+57:27 $this->key => string
+57:27 enforced $this->key
+57:22 $map[$this->key] => mixed
+57:13 is_array($map[$this->key]) => bool
+57:13 enforced is_array($map[$this->key])
+58:13 $this => $this(Paths\PropertyOffsets)
+58:13 $this->reads() => int
+58:13 enforced $this->reads()
+58:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+58:13 paths $map[$this->key]: array<mixed>
+59:21 $map => array<string, mixed>
+59:26 $this => $this(Paths\PropertyOffsets)
+59:26 $this->key => string
+59:26 enforced $this->key
+59:21 $map[$this->key] => array<mixed>
+59:13 $kept = $map[$this->key] => array<mixed>
+59:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+59:13 paths $map[$this->key]: array<mixed>
+60:13 $this => $this(Paths\PropertyOffsets)
+60:13 $this->writes() => void
+60:13 enforced $this->writes()
+60:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+60:13 paths $map[$this->key]: array<mixed>
+61:21 $map => array<string, mixed>
+61:26 $this => $this(Paths\PropertyOffsets)
+61:26 $this->key => string
+61:26 enforced $this->key
+61:21 $map[$this->key] => mixed
+61:13 $lost = $map[$this->key] => mixed
+61:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+57:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+57:41 paths $map[$this->key]: array<mixed>
+57:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
+66:47 enforced PropertyOffsets $other
+68:22 $map => array<string, mixed>
+68:27 $this => $this(Paths\PropertyOffsets)
+68:27 $this->inner => Paths\PropertyOffsets
+68:27 enforced $this->inner
+68:27 $this->inner->key => string
+68:27 enforced $this->inner->key
+68:22 $map[$this->inner->key] => mixed
+68:13 is_array($map[$this->inner->key]) => bool
+68:13 enforced is_array($map[$this->inner->key])
+69:21 $map => array<string, mixed>
+69:26 $this => $this(Paths\PropertyOffsets)
+69:26 $this->inner => Paths\PropertyOffsets
+69:26 enforced $this->inner
+69:26 $this->inner->key => string
+69:26 enforced $this->inner->key
+69:21 $map[$this->inner->key] => array<mixed>
+69:13 $kept = $map[$this->inner->key] => array<mixed>
+69:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
+69:13 paths $map[$this->inner->key]: array<mixed>
+70:13 $this => $this(Paths\PropertyOffsets)
+70:13 $this->inner => Paths\PropertyOffsets
+70:28 $other => Paths\PropertyOffsets
+70:13 $this->inner = $other => Paths\PropertyOffsets
+70:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>
+70:13 paths $map[$this->inner->key]: array<mixed>
+71:21 $map => array<string, mixed>
+71:26 $this => $this(Paths\PropertyOffsets)
+71:26 $this->inner => Paths\PropertyOffsets
+71:26 $this->inner->key => string
+71:26 enforced $this->inner->key
+71:21 $map[$this->inner->key] => mixed
+71:13 $lost = $map[$this->inner->key] => mixed
+71:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>
+71:13 paths $this->inner: Paths\PropertyOffsets
+68:48 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
+68:48 paths $map[$this->inner->key]: array<mixed>
+68:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
+73:22 $map => array<string, mixed>
+73:27 $other => Paths\PropertyOffsets
+73:27 $other->key => string
+73:27 enforced $other->key
+73:22 $map[$other->key] => mixed
+73:13 is_array($map[$other->key]) => bool
+73:13 enforced is_array($map[$other->key])
+74:21 $map => array<string, mixed>
+74:26 $other => Paths\PropertyOffsets
+74:26 $other->key => string
+74:26 enforced $other->key
+74:21 $map[$other->key] => array<mixed>
+74:13 $kept = $map[$other->key] => array<mixed>
+74:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
+74:13 paths $map[$other->key]: array<mixed>
+75:13 $other => Paths\PropertyOffsets
+75:13 $other->writes() => void
+75:13 enforced $other->writes()
+75:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>, $lost: mixed?
+75:13 paths $map[$other->key]: array<mixed>
+76:21 $map => array<string, mixed>
+76:26 $other => Paths\PropertyOffsets
+76:26 $other->key => string
+76:26 enforced $other->key
+76:21 $map[$other->key] => mixed
+76:13 $lost = $map[$other->key] => mixed
+76:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>, $lost: mixed?
+73:42 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
+73:42 paths $map[$other->key]: array<mixed>
+73:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
+80:38 $this => $this(Paths\PropertyOffsets)
+80:38 $this->key => string
+80:51 'c' => 'c'
+80:38 $this->key = 'c' => 'c'
+80:38 scope $this: $this(Paths\PropertyOffsets)
+82:43 1 => 1
+82:36 scope $this: $this(Paths\PropertyOffsets)
 paths.php:13:5 unread-property private property Paths\Job::$own is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 PHP_INT_MAX => 2147483647|9223372036854775807

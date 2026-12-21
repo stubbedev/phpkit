@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -114,13 +115,12 @@ func propertyOf(rest string) (string, bool) {
 	if !ok || strings.Contains(rest, token.TextLeftParen) {
 		return token.TextNone, false
 	}
-	end := len(rest)
-	for _, separator := range [...]string{pathSeparator, dimOpen} {
-		if i := strings.Index(rest, separator); i >= 0 && i < end {
-			end = i
+	for end := range len(rest) {
+		if !lexer.IsLabelChar(rest[end]) {
+			return rest[:end], true
 		}
 	}
-	return rest[:end], true
+	return rest, true
 }
 
 type ownCall struct {

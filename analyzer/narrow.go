@@ -407,7 +407,7 @@ func pathable(e ast.Expr) bool {
 		inner = p.Object()
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
-		if !stableDim(d.Dim()) {
+		if !pure(d.Dim()) {
 			return false
 		}
 		inner = d.Array()
@@ -424,17 +424,6 @@ func pathable(e ast.Expr) bool {
 		return false
 	}
 	return inner.Kind() == ast.KindVariable || pathable(inner)
-}
-
-func stableDim(e ast.Expr) bool {
-	switch e.Kind() {
-	case ast.KindLiteral, ast.KindVariable, ast.KindConstFetch, ast.KindClassConstFetch:
-		return true
-	case ast.KindBinary:
-		b := ast.Narrow[ast.Binary](e)
-		return stableDim(b.Left()) && stableDim(b.Right())
-	}
-	return false
 }
 
 func root(e ast.Expr) (ast.Variable, bool) {

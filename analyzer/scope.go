@@ -134,21 +134,25 @@ func (s *scope) forgetIndexed(name string) {
 }
 
 func indexedBy(key, name string) bool {
-	variable := token.TextVariablePrefix + name
+	return indexedWhere(key, name, func(rest string) bool { return rest == token.TextNone || !lexer.IsLabelChar(rest[0]) })
+}
+
+func indexedWhere(key, name string, matches func(rest string) bool) bool {
 	for rest := key; ; {
-		at := strings.Index(rest, variable)
-		if at < 0 {
+		_, after, found := strings.Cut(rest, token.TextVariablePrefix)
+		if !found {
 			return false
 		}
-		rest = rest[at+len(variable):]
-		if rest == token.TextNone || !lexer.IsLabelChar(rest[0]) {
+		if operand, ok := strings.CutPrefix(after, name); ok && matches(operand) {
 			return true
 		}
+		rest = after
 	}
 }
 
 func (s *scope) setPath(key string, t types.Type) {
 	s.forget(key)
+	s.forgetIndexed(key)
 	s.unlink(key)
 	s.put(variable{name: key, typ: t, path: true})
 }
@@ -157,6 +161,7 @@ func (s *scope) narrowPath(key string, t types.Type) { s.put(variable{name: key,
 
 func (s *scope) dropPath(key string) {
 	s.forget(key)
+	s.forgetIndexed(key)
 	s.unlink(key)
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && v.name == key })
 	s.forgetSetters(func(known string) bool { return known == key })
@@ -176,8 +181,9 @@ func (s *scope) forget(name string) {
 }
 
 func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
+	reaches := func(rest string) bool { return within(rest) && forgotten(rest) }
 	under := func(name string) bool {
-		return pathUnder(name, key) && forgotten(name[len(key):])
+		return pathUnder(name, key) && forgotten(name[len(key):]) || indexedWhere(name, key, reaches)
 	}
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && under(v.name) })
 	s.forgetSetters(under)
