@@ -32,3 +32,12 @@ function collected(Post $post, array $ids, int $id): void
     $staticFound = \App\Models\Tag::find($ids);
     $staticHydrated = \App\Models\Tag::hydrate([]);
 }
+
+function relationProperties(Post $post): void
+{
+    $notes = $post->notes;
+    $comments = $post->comments;
+    $author = $post->author;
+    $tags = $post->tags;
+    $pinned = $post->pinned;
+}

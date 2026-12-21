@@ -173,27 +173,74 @@ func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) 
 var collectedFinds = [...]string{getMethod, findMethod, findManyMethod, findOrFailMethod, findOrNewMethod, findOrMethod}
 
 func (r *resolver) collectedRows(c analyzer.Call) (types.Type, bool) {
-	collected := false
-	returns := c.Arena.Map(c.Returns, func(atom types.Type) (types.Type, bool) {
-		model, ok := eloquentRows(atom)
-		if !ok {
-			return types.Type{}, false
-		}
-		k, ok := r.cb.Class(model.Class())
-		if !ok {
-			return types.Type{}, false
-		}
-		collected = true
-		return r.collectionOf(k, model), true
-	})
-	return returns, collected
+	return r.modelCollections(c.Arena, c.Returns)
 }
 
-func eloquentRows(t types.Type) (types.Type, bool) {
-	if t.Kind() != types.KindNamed || !strings.EqualFold(t.Class(), classEloquentCollect) || t.Len() != 2 || t.At(1).Kind() != types.KindNamed {
+func (r *resolver) modelCollections(dst *types.Arena, t types.Type) (types.Type, bool) {
+	replaced := false
+	out := dst.Map(t, func(atom types.Type) (types.Type, bool) {
+		model, ok := r.collectedModel(atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		var collections []types.Type
+		for related := range model.Atoms() {
+			switch related.Kind() {
+			case types.KindNamed:
+				collections = append(collections, r.modelCollectionOf(related.Class(), related))
+			case types.KindIntersection:
+				classed := r.withoutObjectShapes(related)
+				for part := range related.Elems() {
+					if part.Kind() == types.KindNamed {
+						collections = append(collections, r.modelCollectionOf(part.Class(), classed))
+					}
+				}
+			}
+		}
+		if len(collections) == 0 {
+			return atom, true
+		}
+		replaced = true
+		return dst.Import(r.arena.Union(collections...)), true
+	})
+	return out, replaced
+}
+
+func (r *resolver) collectedModel(atom types.Type) (types.Type, bool) {
+	if atom.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
-	return t.At(1), true
+	lifted := atom
+	if !strings.EqualFold(atom.Class(), classEloquentCollect) {
+		var ok bool
+		if lifted, ok = r.cb.Lift(r.arena, atom, classEloquentCollect); !ok {
+			return types.Type{}, false
+		}
+	}
+	if lifted.Len() != 2 {
+		return types.Type{}, false
+	}
+	return lifted.At(1), true
+}
+
+func (r *resolver) withoutObjectShapes(intersection types.Type) types.Type {
+	parts := make([]types.Type, 0, intersection.Len())
+	for part := range intersection.Elems() {
+		if part.Kind() != types.KindObject && part.Kind() != types.KindObjectShape {
+			parts = append(parts, part)
+		}
+	}
+	if len(parts) == 1 {
+		return parts[0]
+	}
+	return r.arena.Intersection(parts...)
+}
+
+func (r *resolver) modelCollectionOf(class string, model types.Type) types.Type {
+	if k, ok := r.cb.Class(class); ok {
+		return r.collectionOf(k, model)
+	}
+	return eloquentCollectionOf(r.arena, model)
 }
 
 func eloquentCollectionOf(dst *types.Arena, model types.Type) types.Type {
@@ -457,5 +504,6 @@ func (r *resolver) relation(look codex.Lookup) types.Type {
 	if types.HasTemplate(result) {
 		return types.Type{}
 	}
+	result, _ = r.modelCollections(r.arena, result)
 	return result
 }

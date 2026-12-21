@@ -4,6 +4,7 @@ namespace App\Models;
 use App\Builders\PostBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Post extends Model
@@ -28,5 +29,17 @@ class Post extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /** @return BelongsToMany<Comment, $this> */
+    public function pinned(): BelongsToMany
+    {
+        return $this->belongsToMany(Comment::class);
     }
 }

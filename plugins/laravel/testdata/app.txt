@@ -129,3 +129,8 @@ relations.php:30 $relatedFound = $post->notes()->find($ids) => App\Collections\T
 relations.php:31 $plainHydrated = Comment::query()->hydrate([]) => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
 relations.php:32 $staticFound = \App\Models\Tag::find($ids) => App\Collections\TagCollection
 relations.php:33 $staticHydrated = \App\Models\Tag::hydrate([]) => App\Collections\TagCollection
+relations.php:38 $notes = $post->notes => App\Collections\TagCollection
+relations.php:39 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|null
+relations.php:41 $tags = $post->tags => App\Collections\TagCollection
+relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
