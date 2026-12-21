@@ -254,6 +254,7 @@ func calleesOf[V any](table map[string]V) []Callee {
 func withBuiltins(e Extensions) Extensions {
 	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{})
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
+	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})
 	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, regexChecking{})

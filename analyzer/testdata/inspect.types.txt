@@ -1081,12 +1081,12 @@ app.php:15:10 possibly-undefined-variable variable $c might not be defined
 293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
 298:17 enforced string $text
 300:34 '/\b./u' => '/\\b./u'
-300:88 $match => array<string>
+300:88 $match => array{non-falsy-string}
 300:95 0 => 0
-300:88 $match[0] => string
-300:80 ucfirst($match[0]) => string
-300:80 enforced ucfirst($match[0])
-300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-Closure(array $match): string
+300:88 $match[0] => non-falsy-string
+300:88 offset exists $match[0]
+300:80 ucfirst($match[0]) => non-falsy-string
+300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-Closure(array $match): non-falsy-string
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
 300:5 scope $text: string
@@ -4487,22 +4487,23 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
     }, [0, 0]) => non-empty-array<int<0, max>, int>
 367:5 scope $bag: Inspect\Language\Bag<int>
 373:22 enforced string $text
-376:16 $matches => array<string>
+376:16 $matches => array{non-empty-string}
 376:25 0 => 0
-376:16 $matches[0] => string
-376:9 scope $matches: array<string>
+376:16 $matches[0] => non-empty-string
+376:16 offset exists $matches[0]
+376:9 scope $matches: array{non-empty-string}
 375:17 static function ($matches) {
         return $matches[0];
-    } => static-pure-Closure(array<string> $matches): string
+    } => static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 375:5 $callback = static function ($matches) {
         return $matches[0];
-    } => static-pure-Closure(array<string> $matches): string
+    } => static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 375:5 scope $text: string
 378:27 '/a/' => '/a/'
-378:34 $callback => static-pure-Closure(array<string> $matches): string
+378:34 $callback => static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 378:45 $text => string
 378:5 preg_replace_callback('/a/', $callback, $text) => string|null
-378:5 scope $text: string, $callback: static-pure-Closure(array<string> $matches): string
+378:5 scope $text: string, $callback: static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 385:18 $items => list<int>
 386:19 [] => array{}
 386:23 $prefix => lowercase-string&non-falsy-string
@@ -6604,6 +6605,91 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 29:13 offset exists $assigned[1]
 29:5 $word = $assigned[1] => non-empty-string
 29:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}, $branches: array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}?, $assigned: array{non-empty-string, non-empty-string}, $result: 1
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:12 $matches => array{string, string}
+8:21 1 => 1
+8:12 $matches[1] => string
+8:12 offset exists $matches[1]
+8:5 scope $matches: array{string, string}
+11:16 enforced string $pattern
+11:33 enforced string $text
+13:27 '/\{([^\}]+)\}/' => '/\\{([^\\}]+)\\}/'
+14:16 $matches => array{non-falsy-string, non-empty-string}
+14:9 $all = $matches => array{non-falsy-string, non-empty-string}
+14:9 scope $matches: array{non-falsy-string, non-empty-string}
+16:25 $matches => array{non-falsy-string, non-empty-string}
+16:16 expanded($matches) => string
+16:16 enforced expanded($matches)
+16:9 scope $matches: array{non-falsy-string, non-empty-string}, $all: array{non-falsy-string, non-empty-string}
+13:45 static function (array $matches): string {
+        $all = $matches;
+
+        return expanded($matches);
+    } => static-Closure(array $matches): string
+17:8 $text => string
+13:5 preg_replace_callback('/\{([^\}]+)\}/', static function (array $matches): string {
+        $all = $matches;
+
+        return expanded($matches);
+    }, $text) => string|null
+13:5 scope $pattern: string, $text: string
+18:27 '/(\d+)(x)?/' => '/(\\d+)(x)?/'
+18:67 $m => list{0: non-empty-string, 1: numeric-string, 2?: 'x'}
+18:70 1 => 1
+18:67 $m[1] => numeric-string
+18:67 offset exists $m[1]
+18:76 $m => list{0: non-empty-string, 1: numeric-string, 2?: 'x'}
+18:79 2 => 2
+18:76 $m[2] => 'x'
+18:85 '' => ''
+18:76 $m[2] ?? '' => ''|'x'
+18:67 $m[1] . ($m[2] ?? '') => non-empty-string
+18:42 fn (array $m): string => $m[1] . ($m[2] ?? '') => pure-Closure(array $m): non-empty-string
+18:90 $text => string
+18:5 preg_replace_callback('/(\d+)(x)?/', fn (array $m): string => $m[1] . ($m[2] ?? ''), $text) => string|null
+18:5 scope $pattern: string, $text: string
+19:27 '/(\d+)(x)?/' => '/(\\d+)(x)?/'
+20:20 $m => list{0: array{non-empty-string, int<-1, max>}, 1: array{numeric-string, int<-1, max>}, 2?: array{'x', int<-1, max>}}
+20:9 $offsets = $m => list{0: array{non-empty-string, int<-1, max>}, 1: array{numeric-string, int<-1, max>}, 2?: array{'x', int<-1, max>}}
+20:9 scope $m: list{0: array{non-empty-string, int<-1, max>}, 1: array{numeric-string, int<-1, max>}, 2?: array{'x', int<-1, max>}}
+22:16 '' => ''
+22:9 scope $m: list{0: array{non-empty-string, int<-1, max>}, 1: array{numeric-string, int<-1, max>}, 2?: array{'x', int<-1, max>}}, $offsets: list{0: array{non-empty-string, int<-1, max>}, 1: array{numeric-string, int<-1, max>}, 2?: array{'x', int<-1, max>}}
+19:42 function (array $m): string {
+        $offsets = $m;
+
+        return '';
+    } => pure-Closure(array $m): ''
+23:8 $text => string
+23:16 1 => 1
+23:15 -1 => -1
+23:19 $count => mixed
+23:27 PREG_OFFSET_CAPTURE => 256
+19:5 preg_replace_callback('/(\d+)(x)?/', function (array $m): string {
+        $offsets = $m;
+
+        return '';
+    }, $text, -1, $count, PREG_OFFSET_CAPTURE) => string|null
+19:5 scope $pattern: string, $text: string
+25:34 $pattern => string
+26:20 $m => array<string>
+26:9 $unknown = $m => array<string>
+26:9 scope $m: array<string>
+28:16 $m => array<string>
+28:19 0 => 0
+28:16 $m[0] => string
+28:9 scope $m: array<string>, $unknown: array<string>
+25:44 function ($m): string {
+        $unknown = $m;
+
+        return $m[0];
+    } => pure-Closure(array<string> $m): string
+29:8 $text => string
+25:12 preg_replace_callback($pattern, function ($m): string {
+        $unknown = $m;
+
+        return $m[0];
+    }, $text) => string|null
+25:5 scope $pattern: string, $text: string, $count: int<0, max>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:16 enforced int $number
 15:29 enforced float $ratio

@@ -11,6 +11,7 @@ import (
 const (
 	functionPregMatch    = "preg_match"
 	functionPregMatchAll = "preg_match_all"
+	functionPregCallback = "preg_replace_callback"
 	pregPatternOrder     = 1
 	pregSetOrder         = 2
 	pregOffsetCapture    = 256
@@ -19,6 +20,8 @@ const (
 	pregPatternArg       = 0
 	pregMatchesArg       = 2
 	pregFlagsArg         = 3
+	pregCallbackArg      = 1
+	pregCallbackFlagsArg = 5
 	unmatchedOffset      = -1
 )
 
@@ -88,9 +91,34 @@ func (c Call) matches(all bool, outcome matchOutcome) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	m := regexMatch{outcome: outcome, all: all}
-	if len(c.Args) > pregFlagsArg {
-		flags, ok := c.intArg(pregFlagsArg)
+	return c.matchedBy(pattern, regexMatch{outcome: outcome, all: all}, pregFlagsArg)
+}
+
+type matchReplacing struct{}
+
+func (matchReplacing) Callees() []Callee { return []Callee{{Name: functionPregCallback}} }
+
+func (matchReplacing) ParameterType(c Call, param int) (types.Type, bool) {
+	if param != pregCallbackArg || len(c.Args) > pregCallbackArg && !isClosureOrUnknown(c.Args[pregCallbackArg]) {
+		return types.Type{}, false
+	}
+	pattern, ok := c.arg(pregPatternArg)
+	if !ok {
+		return types.Type{}, false
+	}
+	matches, ok := c.matchedBy(pattern, regexMatch{outcome: matched}, pregCallbackFlagsArg)
+	if !ok {
+		return types.Type{}, false
+	}
+	params := []types.Type{c.Arena.Param(types.ParamSpec{Type: matches})}
+	return c.Arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: c.Arena.String(0)}), true
+}
+
+func isClosureOrUnknown(t types.Type) bool { return isUnknown(t) || t.Kind() == types.KindCallable }
+
+func (c Call) matchedBy(pattern types.Type, m regexMatch, flagsArg int) (types.Type, bool) {
+	if len(c.Args) > flagsArg {
+		flags, ok := c.intArg(flagsArg)
 		if !ok || flags&^pregMatchFlags != 0 {
 			return types.Type{}, false
 		}

@@ -1271,7 +1271,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.noteCallee(Callee{Name: fn.Name()})
 		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(fn.Type()))
 	}
-	return a.invokeFunction(fn, params, args, c.Span())
+	return a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span())
 }
 
 func (a *Analyzer) invokableObject(t types.Type) bool {
