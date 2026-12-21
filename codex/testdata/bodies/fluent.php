@@ -55,3 +55,59 @@ class Fluent
         return $this;
     }
 }
+
+final class Chained
+{
+    public function own()
+    {
+        return $this;
+    }
+
+    public function delegated()
+    {
+        return $this->own();
+    }
+
+    public function chained()
+    {
+        return $this->own()->delegated();
+    }
+
+    public function selfCalled()
+    {
+        return self::own();
+    }
+
+    public function recursive()
+    {
+        return $this->recursive();
+    }
+
+    public function elsewhere(Fluent $other)
+    {
+        return $other->always(1);
+    }
+}
+
+class Open
+{
+    public function own()
+    {
+        return $this;
+    }
+
+    public function delegated()
+    {
+        return $this->own();
+    }
+
+    private function hidden()
+    {
+        return $this;
+    }
+
+    public function throughHidden()
+    {
+        return $this->hidden();
+    }
+}

@@ -7641,7 +7641,7 @@ setters.php:28:5 unread-property private property Setters\Base::$hidden is never
 92:5 $ctx->fallback => SettersChained\Handler|null
 92:5 enforced $ctx->fallback
 92:5 scope $ctx: SettersChained\Context
-92:5 paths $ctx->limit: 7, $ctx->handler: SettersChained\Handler
+92:5 paths $ctx->limit: 7, $ctx->handler: SettersChained\Handler, $ctx->fallback: null
 95:29 enforced Context $ctx
 97:5 $ctx => SettersChained\Context
 97:21 new Handler() => SettersChained\Handler
@@ -8317,7 +8317,7 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 293:5 $ctx->fallback => SettersMissed\Handler|null
 293:5 enforced $ctx->fallback
 293:5 scope $ctx: SettersMissed\Delegating
-293:5 paths $ctx->handler: SettersMissed\Handler
+293:5 paths $ctx->handler: SettersMissed\Handler, $ctx->fallback: SettersMissed\Handler
 296:24 enforced Delegating $ctx
 298:5 $ctx => SettersMissed\Delegating
 298:25 new Handler() => SettersMissed\Handler
@@ -8331,6 +8331,7 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 299:5 $ctx->handler => SettersMissed\Handler|null
 299:5 enforced $ctx->handler
 299:5 scope $ctx: SettersMissed\Delegating
+299:5 paths $ctx->handler: null
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>

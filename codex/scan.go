@@ -59,6 +59,8 @@ type scanner struct {
 	heldThis     []ast.NodeID
 	heldParams   []ast.NodeID
 	unspoiled    []string
+	chained      []string
+	chainedBy    []chainedReturn
 	redeclared   []redeclared
 }
 
@@ -236,9 +238,11 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r.attributes = s.attributes(d.Attrs)
 	r.inherits = s.since(inherits, len(s.f.inherits))
 	first := len(s.f.members)
+	s.chainedBy = s.chainedBy[:0]
 	for _, m := range d.Members.All() {
 		s.member(m)
 	}
+	s.returnsThisThrough(s.f.members[first:], first, r.flags&symbols.Final != 0 || d.Kind == symbols.Enum)
 	if hasDoc {
 		s.pseudoMembers(doc)
 	}
@@ -371,6 +375,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 	}
 	var returned ast.Expr
 	returnsThis, returnsOther := false, false
+	s.chained = s.chained[:0]
 	scanThis := func(n ast.Node) {
 		ThisOperands(n, src, holdThis)
 		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || slices.Contains(s.heldThis, n.ID()) {
@@ -415,7 +420,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				return false
 			case ast.KindReturn:
 				returned = ast.Narrow[ast.Return](n).Value()
-				this := IsThis(returned, s.src)
+				this := IsThis(returned, s.src) || s.chainedOnThis(returned)
 				returnsThis, returnsOther = returnsThis || this, returnsOther || !this
 			case ast.KindYield, ast.KindYieldFrom:
 				returnsOther = true
@@ -440,7 +445,10 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			return true
 		})
 	}
-	if returnsThis && !returnsOther {
+	switch {
+	case !returnsThis || returnsOther:
+		s.chained = s.chained[:0]
+	case len(s.chained) == 0:
 		flags |= ReturnsThis
 	}
 	kept := func(names []text) list {
@@ -449,6 +457,56 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		return s.since(first, len(s.f.names))
 	}
 	return bodyScan{flags: flags, writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}
+}
+
+type chainedReturn struct {
+	member int
+	calls  []string
+}
+
+func (s *scanner) chainedOnThis(e ast.Expr) bool {
+	for {
+		if call, ok := ast.As[ast.StaticCall](e); ok {
+			name, flags := s.ownStaticCall(call)
+			s.chained = append(s.chained, name)
+			return flags == 0
+		}
+		call, ok := ast.As[ast.MethodCall](e)
+		if !ok || call.Nullsafe() {
+			return false
+		}
+		name, ok := ast.As[ast.IdentifierExpr](call.Name())
+		if !ok {
+			return false
+		}
+		s.chained = append(s.chained, name.Span().Text(s.src))
+		if IsThis(call.Object(), s.src) {
+			return true
+		}
+		e = call.Object()
+	}
+}
+
+func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bool) {
+	returnsThis := func(name string) bool {
+		for _, m := range members {
+			if m.kind == symbols.Method && strings.EqualFold(string(s.text[m.name.at:m.name.at+m.name.length]), name) {
+				return m.flags&symbols.Static == 0 && m.body.flags&ReturnsThis != 0 && (final || m.flags&symbols.Final != 0 || m.visibility == symbols.Private)
+			}
+		}
+		return false
+	}
+	for changed := true; changed; {
+		changed = false
+		s.chainedBy = slices.DeleteFunc(s.chainedBy, func(c chainedReturn) bool {
+			if !slices.ContainsFunc(c.calls, func(name string) bool { return !returnsThis(name) }) {
+				members[c.member-first].body.flags |= ReturnsThis
+				changed = true
+				return true
+			}
+			return false
+		})
+	}
 }
 
 func writeTargets(n ast.Node, write func(ast.Expr)) {
@@ -650,6 +708,10 @@ func (s *scanner) method(m ast.Method) {
 	r.span = m.Span()
 	r.body = s.body(m.Body())
 	r.body.handed = s.handed(m, r.body.flags)
+	if len(s.chained) > 0 {
+		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.chained})
+		s.chained = nil
+	}
 	if magic, ok := magicReturns[token.ToLowerASCII(name)]; ok {
 		r.native = magic(s.arena).ID()
 	}

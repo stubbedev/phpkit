@@ -43,3 +43,80 @@ Bodies\Fluent::generator
   lambda calls: []
   parent calls: []
   lends: []
+Bodies\Chained::own
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Chained::delegated
+  writes: []
+  calls: [own]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Chained::chained
+  writes: []
+  calls: [own]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Chained::selfCalled
+  writes: []
+  calls: [own]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Chained::recursive
+  writes: []
+  calls: [recursive]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\Chained::elsewhere
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\Open::own
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Open::delegated
+  writes: []
+  calls: [own]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\Open::hidden
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\Open::throughHidden
+  writes: []
+  calls: [hidden]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
