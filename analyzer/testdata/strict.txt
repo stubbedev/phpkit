@@ -95,6 +95,9 @@ parenttemplates.php:42:9 invalid-return-statement ParentTemplates\Map::keys retu
 returnvar.php:24:9 unknown-var-tag-variable @var names $other, which this statement neither assigns nor can read
 returnvar.php:24:9 invalid-return-statement ReturnVar\Digits::otherVariable returns int, declared int<1, max>
 returnvar.php:31:9 invalid-return-statement ReturnVar\Digits::wrongType returns int<0, max>, declared int<1, max>
+scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
+scalarpropertyoffsets.php:18:5 invalid-offset-write offset 'a' cannot be written to string
+scalarpropertyoffsets.php:19:5 invalid-array-access offset 'a' accessed on int|null
 staticnew.php:16:14 unsafe-new-static new static() in StaticNew\Box is unsafe: a subclass can change the constructor
 staticnew.php:18:9 invalid-return-statement StaticNew\Box::unbound returns static(StaticNew\Box<mixed>), declared static(StaticNew\Box<int>)
 staticnew.php:24:16 unsafe-new-static new static() in StaticNew\Box is unsafe: a subclass can change the constructor

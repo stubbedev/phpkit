@@ -31,6 +31,13 @@ mixed.php:167:9 mixed-method-call method call() called on mixed
 mixed.php:168:18 mixed-property-access property $read accessed on mixed
 mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
+scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
+scalarpropertyoffsets.php:16:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
+scalarpropertyoffsets.php:17:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
+scalarpropertyoffsets.php:18:5 invalid-offset-write offset 'a' cannot be written to string
+scalarpropertyoffsets.php:18:5 invalid-property-assignment-value property $label of Implicit\ScalarPropertyOffsets\Counter expects string, mixed given
+scalarpropertyoffsets.php:19:5 invalid-array-access offset 'a' accessed on int|null
+scalarpropertyoffsets.php:19:5 invalid-property-assignment-value property $limit of Implicit\ScalarPropertyOffsets\Counter expects int|null, mixed given
 throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has parameter $error with no type
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:10:1 missing-parameter-type App\Implicit\ThrowMixed\invoked has parameter $callback with no type

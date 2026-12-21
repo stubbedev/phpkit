@@ -2907,7 +2907,18 @@ func (a *Analyzer) offsetWrittenProperty(p ast.PropertyFetch, object types.Type,
 	if declared.IsUnion() {
 		base = a.filter(declared, func(atom types.Type) bool { return a.check.Intersect(a.arena, atom, current).Kind() != types.KindNever })
 	}
-	a.assignable(k, declared, access{kind: propertyWrite, name: name, at: p.Span(), value: a.stored(d, base, key, value)})
+	written := a.arena.Mixed(types.MixedAny)
+	if !a.anyOf(base, func(atom types.Type) bool { return a.offsetWriteFails(atom, d, key) }) {
+		written = a.stored(d, base, key, value)
+	}
+	a.assignable(k, declared, access{kind: propertyWrite, name: name, at: p.Span(), value: written})
+}
+
+func (a *Analyzer) offsetWriteFails(atom types.Type, d ast.ArrayDimFetch, key types.Type) bool {
+	if isString(atom) {
+		return d.Dim().IsNil() || !isUnknown(key) && !a.allOf(key, isInt)
+	}
+	return isScalar(atom)
 }
 
 func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {
