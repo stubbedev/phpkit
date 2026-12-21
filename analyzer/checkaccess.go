@@ -147,7 +147,7 @@ func (a *Analyzer) initializing(object ast.Expr) bool {
 		return true
 	}
 	name := a.fn.subject.name
-	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextCloneMethod) || name == token.TextFunction
+	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextCloneMethod) || strings.EqualFold(name, token.TextUnserializeMethod) || name == token.TextFunction
 }
 
 func (a *Analyzer) namedArguments(c callee, args []argument) {
