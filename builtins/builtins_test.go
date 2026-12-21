@@ -25,6 +25,7 @@ const (
 	releaseSeparator  = "."
 	unknownConstant   = "UNKNOWN"
 	allErrors         = "E_ALL"
+	logUser           = "LOG_USER"
 	errStubError      = "PHP %s: %v"
 	errHas            = "PHP %s has %s %s: %t, want %t"
 	errRelease        = "PHP %s stubs come from PHP %s with %q"

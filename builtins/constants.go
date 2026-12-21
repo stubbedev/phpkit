@@ -1,51 +1,44 @@
 package builtins
 
 import (
-	"sync"
+	"cmp"
+	"slices"
 
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
-	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/token"
 )
 
-type cachedConstants struct {
-	once   sync.Once
-	values map[string]consteval.Value
+type constant struct {
+	name     string
+	text     string
+	integer  int64
+	float    float64
+	kind     consteval.Kind
+	boolean  bool
+	from, to token.Version
 }
-
-var constants [token.Latest + 1]cachedConstants
 
 func Constant(v token.Version, name string) (consteval.Value, bool) {
-	c := &constants[v]
-	c.once.Do(func() {
-		Inspect(v, func(tree *ast.File, src string, resolved *names.Table) {
-			c.values = constantValues(tree, src, resolved)
-		})
-	})
-	value, ok := c.values[name]
-	return value, ok
-}
-
-func constantValues(tree *ast.File, src string, resolved *names.Table) map[string]consteval.Value {
-	in := consteval.New(src, resolved, consteval.Options{File: consteval.UnknownValue()})
-	values := map[string]consteval.Value{}
-	for s := range tree.Program().TopLevel() {
-		decl, ok := ast.As[ast.Const](s)
-		if !ok {
-			continue
+	i, _ := slices.BinarySearchFunc(constantTable[:], name, func(c constant, name string) int { return cmp.Compare(c.name, name) })
+	for _, c := range constantTable[i:] {
+		if c.name != name {
+			break
 		}
-		for _, item := range decl.Items().All() {
-			value := in.Eval(item.Value())
-			if !value.Known() {
-				continue
-			}
-			name := item.Name().Span().Text(src)
-			if ns := resolved.Namespace(item.Span().Start); ns != token.TextNone {
-				name = ns + token.TextNamespaceSeparator + name
-			}
-			values[name] = value
+		if v >= c.from && v <= c.to {
+			return c.value(), true
 		}
 	}
-	return values
+	return consteval.Value{}, false
+}
+
+func (c constant) value() consteval.Value {
+	switch c.kind {
+	case consteval.Int:
+		return consteval.IntValue(c.integer)
+	case consteval.Float:
+		return consteval.FloatValue(c.float)
+	case consteval.Bool:
+		return consteval.BoolValue(c.boolean)
+	}
+	return consteval.StringValue(c.text)
 }

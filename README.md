@@ -414,7 +414,8 @@ fmt.Println(class.Name(), ok, builtins.Release(token.PHP84))
 
 An index declares the builtins of its version on first lookup, so a
 polyfill never shadows a real builtin. Host-dependent constants
-(`PHP_EOL`) have no value.
+(`PHP_EOL`) have no value. `builtins.Constant` reads a table generated from
+the stubs, so a constant lookup parses nothing.
 
 ## Config files
 

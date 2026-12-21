@@ -16,3 +16,14 @@ func BenchmarkTable(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkConstant(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		for v := token.PHP74; v <= token.Latest; v++ {
+			for _, name := range [...]string{allErrors, logUser, unknownConstant} {
+				builtins.Constant(v, name)
+			}
+		}
+	}
+}

@@ -17,6 +17,7 @@ import (
 )
 
 //go:generate go run ./gen
+//go:generate go run ./gen/constants
 
 const (
 	Path           = "php://builtins.php"
