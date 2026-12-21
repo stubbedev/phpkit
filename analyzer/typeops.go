@@ -147,6 +147,8 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 			pair(a.traversed(atom))
 		case types.KindRecursive:
 			pair(a.keyValue(ar.Unfold(atom)))
+		case types.KindNever:
+			pair(atom, atom)
 		default:
 			pair(ar.Mixed(types.MixedAny), ar.Mixed(types.MixedAny))
 		}
