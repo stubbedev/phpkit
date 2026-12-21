@@ -22,6 +22,8 @@ const (
 	conversionIntCast       = "(int)"
 	conversionFloatCast     = "(float)"
 	numericStart            = "0123456789+-."
+	classGMP                = "GMP"
+	classBcNumber           = "BcMath\\Number"
 )
 
 var (
@@ -53,9 +55,13 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 		return atom.Form() != types.Closure
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return !ok || convertsItself(k)
+		return !ok || convertsItself(k) || convertsNumerically(k)
 	}
 	return true
+}
+
+func convertsNumerically(k codex.Class) bool {
+	return k.Extends(classGMP) || k.Extends(classBcNumber)
 }
 
 func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type {
