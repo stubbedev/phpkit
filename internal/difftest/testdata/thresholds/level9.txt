@@ -141,7 +141,7 @@ recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.923
 recall return.type 0.863
-recall method.nonObject 0.889
+recall method.nonObject 0.890
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.799
 recall staticProperty.nonObject 0.000
@@ -153,7 +153,7 @@ recall return.unresolvableType 0.000
 recall property.unresolvableType 0.000
 recall varTag.unresolvableType 0.000
 recall ignore.unmatched 0.000
-recall return.missing 0.956
+recall return.missing 0.958
 recall deadCode.unreachable 0.875
 recall if.alwaysTrue 0.000
 recall if.alwaysFalse 0.857
@@ -187,7 +187,7 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.700
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.827
+recall function.alreadyNarrowedType 0.833
 recall function.impossibleType 0.750
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -221,7 +221,7 @@ recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.478
 recall offsetAccess.nonOffsetAccessible 0.749
-recall binaryOp.invalid 0.864
+recall binaryOp.invalid 0.875
 recall assignOp.invalid 0.666
 recall echo.nonString 0.000
 recall print.nonString 0.000
@@ -260,7 +260,7 @@ recall foreach.nonIterable 0.954
 recall callable.nonCallable 0.800
 recall throw.notThrowable 0.399
 recall unaryOp.invalid 0.200
-recall nullCoalesce.variable 0.000
+recall nullCoalesce.variable 0.500
 recall nullCoalesce.offset 0.857
 recall nullCoalesce.expr 0.800
 recall parameter.defaultValue 0.857
@@ -289,7 +289,7 @@ recall method.inVoidCast 0.000
 recall staticMethod.inVoidCast 0.000
 recall callable.inVoidCast 0.000
 recall attribute.target 0.000
-recall trait.unused 0.888
+recall trait.unused 0.900
 recall return.unusedType 0.000
 recall nullsafe.neverNull 0.500
 recall generics.lessTypes 0.875

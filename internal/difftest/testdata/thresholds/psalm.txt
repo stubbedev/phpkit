@@ -80,7 +80,7 @@ recall UndefinedDocblockClass 0.055
 recall UndefinedTrait 0.000
 recall UndefinedFunction 0.000
 recall UndefinedMethod 0.500
-recall UndefinedInterfaceMethod 0.967
+recall UndefinedInterfaceMethod 0.968
 recall UndefinedMagicMethod 0.000
 recall PossiblyUndefinedMethod 0.928
 recall UndefinedPropertyFetch 0.333
@@ -100,7 +100,7 @@ recall PossiblyInvalidArgument 0.436
 recall PossiblyNullArgument 0.637
 recall PossiblyFalseArgument 0.707
 recall ArgumentTypeCoercion 0.506
-recall MixedArgument 0.292
+recall MixedArgument 0.295
 recall MixedArgumentTypeCoercion 0.220
 recall InvalidReturnStatement 0.681
 recall NullableReturnStatement 0.769
@@ -163,7 +163,7 @@ recall InvalidArrayAccess 0.687
 recall PossiblyInvalidArrayAccess 0.733
 recall NullArrayAccess 0.000
 recall PossiblyNullArrayAccess 0.000
-recall MixedArrayAccess 0.032
+recall MixedArrayAccess 0.034
 recall InvalidArrayAssignment 0.000
 recall PossiblyInvalidArrayAssignment 0.000
 recall MixedArrayAssignment 0.000
@@ -196,4 +196,4 @@ recall MixedFunctionCall 0.612
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.500
-recall all 0.327
+recall all 0.328
