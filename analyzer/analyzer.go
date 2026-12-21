@@ -55,6 +55,8 @@ type Analyzer struct {
 	closureThis    types.Type
 	closureScope   codex.Class
 	closureParams  []types.Type
+	closureReturn  types.Type
+	sends          []lambdaSend
 	branchTarget   ast.Expr
 	newProperty    types.Type
 	inferring      []closureSite
@@ -116,6 +118,7 @@ type function struct {
 	generated    [2]types.Type
 	returns      types.Type
 	declared     types.Type
+	sentReturn   types.Type
 	body         ast.Block
 	closure      bool
 	lambda       bool

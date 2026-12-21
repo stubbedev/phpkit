@@ -585,7 +585,10 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.emptyReturn(r)
 		return
 	}
-	t := a.expr(r.Value(), s)
+	t := a.sendExpr(r.Value(), s, a.returnTarget)
+	if v, ok := ast.As[ast.Variable](r.Value()); ok {
+		a.sent(ast.VariableName(a.src.Text, v), a.returnTarget)
+	}
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true

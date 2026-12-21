@@ -80,6 +80,11 @@ func (c *closureSites) visit(n ast.Node) bool {
 		ast.Walk(m.Name().Node(), c.visit)
 		c.sent(m.Args())
 		return false
+	case ast.KindReturn:
+		if v, ok := ast.As[ast.Variable](ast.Narrow[ast.Return](n).Value()); ok {
+			c.used(ast.VariableName(c.a.src.Text, v)).sends++
+			return false
+		}
 	case ast.KindVariable:
 		c.entry(ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n))).escapes = true
 	case ast.KindClosure:
@@ -255,13 +260,35 @@ func (a *Analyzer) sent(variable string, param func() types.Type) {
 	if !a.observes(variable) {
 		return
 	}
-	signature, ok := signatureOf(param())
+	params, _ := a.sentSignature(param())
 	a.observed(variable, func(j int) types.Type {
-		if ok && j < signature.Len() {
-			return signature.At(j).ParamType()
+		if j < len(params) {
+			return params[j]
 		}
 		return types.Type{}
 	})
+}
+
+func (a *Analyzer) sentSignature(target types.Type) ([]types.Type, types.Type) {
+	var params, returns []types.Type
+	for atom := range target.Atoms() {
+		if atom.Kind() != types.KindCallable {
+			continue
+		}
+		if !atom.HasSignature() {
+			return nil, types.Type{}
+		}
+		returns = append(returns, atom.Return())
+		for j := range atom.Len() {
+			param := atom.At(j).ParamType()
+			if j < len(params) {
+				params[j] = a.arena.Union(params[j], param)
+				continue
+			}
+			params = append(params, param)
+		}
+	}
+	return params, a.arena.Union(returns...)
 }
 
 func (a *Analyzer) observes(name string) bool {
@@ -298,14 +325,110 @@ func (a *Analyzer) observe(site *closureSite, param func(j int) types.Type) {
 	}
 }
 
-func (a *Analyzer) usageParams(lambda ast.Expr) {
+func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
+	if a.features&FeatureClosureSignaturesFromUsages == 0 {
+		return
+	}
 	for _, site := range a.fn.closures {
 		switch {
 		case site.at != lambda.Span().Start:
 		case site.resolved:
-			a.closureParams = site.params
+			a.closureParams = a.withDefaults(site.params, params)
 		case site.recursive:
 			a.closureParams = site.prev
 		}
 	}
+	for _, sent := range a.sends {
+		if sent.lambda == lambda.ID() {
+			a.closureParams, a.closureReturn = a.withDefaults(sent.params, params), sent.returns
+		}
+	}
+}
+
+func (a *Analyzer) withDefaults(sent []types.Type, params ast.Nodes[ast.Param]) []types.Type {
+	var joined []types.Type
+	for i, p := range params.All() {
+		if i >= len(sent) || p.Default().IsNil() || sent[i].IsNil() {
+			continue
+		}
+		if joined == nil {
+			joined = slices.Clone(sent)
+		}
+		empty := a.fresh()
+		a.quiet++
+		joined[i] = a.arena.Union(sent[i], a.orMixed(a.expr(p.Default(), empty)))
+		a.quiet--
+		a.release(empty)
+	}
+	if joined == nil {
+		return sent
+	}
+	return joined
+}
+
+type lambdaSend struct {
+	lambda  ast.NodeID
+	params  []types.Type
+	returns types.Type
+}
+
+func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) types.Type {
+	if a.features&FeatureClosureSignaturesFromUsages == 0 {
+		return a.expr(value, s)
+	}
+	mark := len(a.sends)
+	a.send(value, target)
+	t := a.expr(value, s)
+	a.sends = a.sends[:mark]
+	return t
+}
+
+func (a *Analyzer) send(value ast.Expr, target func() types.Type) {
+	switch value.Kind() {
+	case ast.KindClosure, ast.KindArrowFunction:
+		params, returns := a.sentSignature(target())
+		a.sends = append(a.sends, lambdaSend{value.ID(), params, returns})
+	case ast.KindArray:
+		for _, item := range ast.Narrow[ast.Array](value).Items().All() {
+			if !item.IsNil() && !item.Unpack() {
+				a.send(item.Value(), func() types.Type { return a.sentValue(target()) })
+			}
+		}
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](value)
+		if !t.Then().IsNil() {
+			a.send(t.Then(), target)
+		}
+		a.send(t.Else(), target)
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
+			a.send(arm.Body(), target)
+		}
+	}
+}
+
+func (a *Analyzer) sentValue(container types.Type) types.Type {
+	iterable := a.filter(container, a.iterable)
+	if iterable.IsNil() || iterable.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	_, value := a.keyValue(iterable)
+	return value
+}
+
+func (a *Analyzer) returnTarget() types.Type {
+	switch {
+	case a.fn.closure:
+		return a.fn.sentReturn
+	case a.fn.returns.IsNil() || a.generator():
+		return types.Type{}
+	}
+	return a.declaredReturn()
+}
+
+func (a *Analyzer) yieldTarget() types.Type {
+	if a.fn.closure {
+		return a.sentValue(a.fn.sentReturn)
+	}
+	return a.sentValue(a.expand(a.fn.returns))
 }

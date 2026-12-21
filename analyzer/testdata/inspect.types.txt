@@ -1737,6 +1737,116 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 19:17 fn (): string => 1 => pure-Closure(): string
 19:5 $disjoint = fn (): string => 1 => pure-Closure(): string
 19:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null), $throwing: Closure(): never
+15:71 $returned => DateTime
+15:64 scope $this: $this(ClosureSends), $returned: DateTime
+15:41 function ($returned) { return $returned; } => pure-Closure(DateTime $returned): DateTime
+15:34 scope $this: $this(ClosureSends)
+18:61 $arrow => DateTime
+18:46 fn ($arrow) => $arrow => pure-Closure(DateTime $arrow): DateTime
+18:39 scope $this: $this(ClosureSends)
+21:77 $first => DateTime|int
+21:85 $second => string
+21:76 [$first, $second] => array{DateTime|int, string}
+21:69 scope $this: $this(ClosureSends), $first: DateTime|int, $second: string
+21:40 function ($first, $second) { return [$first, $second]; } => pure-Closure(DateTime|int $first, string $second): array{DateTime|int, string}
+21:33 scope $this: $this(ClosureSends)
+24:41 'x' => 'x'
+24:62 $item => DateTime
+24:48 fn ($item) => $item => pure-Closure(DateTime $item): DateTime
+24:40 ['x' => fn ($item) => $item] => array{x: pure-Closure(DateTime $item): DateTime}
+24:33 scope $this: $this(ClosureSends)
+27:31 enforced bool $b
+27:49 $b => bool
+27:68 $then => DateTime
+27:54 fn ($then) => $then => pure-Closure(DateTime $then): DateTime
+27:90 $else => DateTime
+27:76 fn ($else) => $else => pure-Closure(DateTime $else): DateTime
+27:49 $b ? fn ($then) => $then : fn ($else) => $else => pure-Closure(DateTime $then): DateTime
+27:42 scope $this: $this(ClosureSends), $b: bool
+30:29 enforced int $x
+30:53 $x => int
+30:59 1 => 1
+30:77 $arm => DateTime
+30:64 fn ($arm) => $arm => pure-Closure(DateTime $arm): DateTime
+30:94 null => null
+30:46 match ($x) { 1 => fn ($arm) => $arm, default => null } => (pure-Closure(DateTime $arm): DateTime)|null
+30:39 scope $this: $this(ClosureSends), $x: int
+35:28 $held => DateTime
+35:14 fn ($held) => $held => pure-Closure(DateTime $held): DateTime
+35:9 $f = fn ($held) => $held => pure-Closure(DateTime $held): DateTime
+35:9 scope $this: $this(ClosureSends)
+37:16 $f => pure-Closure(DateTime $held): DateTime
+37:9 scope $this: $this(ClosureSends), $f: pure-Closure(DateTime $held): DateTime
+41:45 enforced int $native
+41:61 $native => int
+41:41 fn (int $native) => $native => pure-Closure(int $native): int
+41:34 scope $this: $this(ClosureSends)
+44:56 5 => 5
+44:75 $joined => 5|DateTime
+44:84 $alone => mixed
+44:74 [$joined, $alone] => array{5|DateTime, mixed}
+44:42 fn ($joined = 5, $alone = 3) => [$joined, $alone] => pure-Closure(5|DateTime $joined=, mixed $alone=): array{5|DateTime, mixed}
+44:35 scope $this: $this(ClosureSends)
+50:36 $outer => DateTime
+50:44 $inner => int
+50:35 [$outer, $inner] => array{DateTime, int}
+50:20 fn ($inner) => [$outer, $inner] => pure-Closure(int $inner): array{DateTime, int}
+50:13 scope $this: $this(ClosureSends), $outer: DateTime
+49:16 function ($outer) {
+            return fn ($inner) => [$outer, $inner];
+        } => pure-Closure(DateTime $outer): pure-Closure(int $inner): array{DateTime, int}
+49:9 scope $this: $this(ClosureSends)
+55:61 $untyped => mixed
+55:44 fn ($untyped) => $untyped => pure-Closure(mixed $untyped): mixed
+55:37 scope $this: $this(ClosureSends)
+58:56 $yielded => DateTime
+58:39 fn ($yielded) => $yielded => pure-Closure(DateTime $yielded): DateTime
+58:33 yield fn ($yielded) => $yielded => mixed
+58:33 scope $this: $this(ClosureSends)
+62:9 $this => $this(ClosureSends)
+62:9 $this->one => Closure(DateTime): int
+62:40 $property => DateTime
+62:22 fn ($property) => $property => pure-Closure(DateTime $property): DateTime
+62:9 $this->one = fn ($property) => $property => pure-Closure(DateTime $property): DateTime
+62:9 scope $this: $this(ClosureSends)
+63:9 $this => $this(ClosureSends)
+63:9 $this->many => array<string, Closure(DateTime): int>
+63:24 'x' => 'x'
+63:47 $listed => DateTime
+63:31 fn ($listed) => $listed => pure-Closure(DateTime $listed): DateTime
+63:23 ['x' => fn ($listed) => $listed] => array{x: pure-Closure(DateTime $listed): DateTime}
+63:9 $this->many = ['x' => fn ($listed) => $listed] => array{x: pure-Closure(DateTime $listed): DateTime}
+63:9 scope $this: $this(ClosureSends)
+63:9 paths $this->one: pure-Closure(DateTime $property): DateTime
+64:9 $this => $this(ClosureSends)
+64:9 $this->many => array{x: pure-Closure(DateTime $listed): DateTime}
+64:21 'x' => 'x'
+64:9 $this->many['x'] => pure-Closure(mixed $offset): mixed
+64:44 $offset => mixed
+64:28 fn ($offset) => $offset => pure-Closure(mixed $offset): mixed
+64:9 $this->many['x'] = fn ($offset) => $offset => pure-Closure(mixed $offset): mixed
+64:9 scope $this: $this(ClosureSends)
+64:9 paths $this->one: pure-Closure(DateTime $property): DateTime, $this->many: array{x: pure-Closure(DateTime $listed): DateTime}
+65:9 self::$shared => callable(DateTime): int
+65:41 $static => DateTime
+65:25 fn ($static) => $static => pure-Closure(DateTime $static): DateTime
+65:9 self::$shared = fn ($static) => $static => pure-Closure(DateTime $static): DateTime
+65:9 scope $this: $this(ClosureSends)
+65:9 paths $this->one: pure-Closure(DateTime $property): DateTime, $this->many: array{x: pure-Closure(mixed $offset): mixed}
+closuresends.php:15:34 invalid-return-statement ClosureSends::returned returns Closure(DateTime): DateTime, declared Closure(DateTime): int
+closuresends.php:18:39 invalid-return-statement ClosureSends::returnedArrow returns Closure(DateTime): DateTime, declared Closure(DateTime): int
+closuresends.php:21:33 invalid-return-statement ClosureSends::unioned returns Closure(DateTime|int, string): array{DateTime|int, string}, declared (Closure(DateTime): int)|(Closure(int, string): int)
+closuresends.php:24:33 invalid-return-statement ClosureSends::inArray returns array{x: Closure(DateTime): DateTime}, declared array<string, Closure(DateTime): int>
+closuresends.php:27:42 invalid-return-statement ClosureSends::inTernary returns Closure(DateTime): DateTime, declared Closure(DateTime): int
+closuresends.php:30:39 possibly-invalid-return-statement ClosureSends::inMatch returns (Closure(DateTime): DateTime)|null, declared (callable(DateTime): int)|null
+closuresends.php:37:9 invalid-return-statement ClosureSends::throughVariable returns Closure(DateTime): DateTime, declared Closure(DateTime): int
+closuresends.php:41:34 invalid-return-statement ClosureSends::declared returns Closure(int): int, declared Closure(DateTime): int
+closuresends.php:44:35 invalid-return-statement ClosureSends::defaulted returns Closure(5|DateTime=, mixed=): array{5|DateTime, mixed}, declared Closure(DateTime): int
+closuresends.php:49:9 invalid-return-statement ClosureSends::nested returns Closure(DateTime): Closure(int): array{DateTime, int}, declared Closure(DateTime): Closure(int): string
+closuresends.php:58:33 invalid-yield ClosureSends::yielded yields Closure(DateTime): DateTime, declared Closure(DateTime): int
+closuresends.php:62:9 invalid-property-assignment-value property $one of ClosureSends expects Closure(DateTime): int, Closure(DateTime): DateTime given
+closuresends.php:63:9 invalid-property-assignment-value property $many of ClosureSends expects array<string, Closure(DateTime): int>, array{x: Closure(DateTime): DateTime} given
+closuresends.php:65:9 invalid-property-assignment-value property $shared of ClosureSends expects callable(DateTime): int, Closure(DateTime): DateTime given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 26:16 Folded::PRODUCT => 6

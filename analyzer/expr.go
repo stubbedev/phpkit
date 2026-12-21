@@ -197,7 +197,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
 		key := a.yieldedPart(y.Key(), a.expr(y.Key(), s), (*types.Arena).Int)
-		value := a.yieldedPart(y.Value(), a.expr(y.Value(), s), (*types.Arena).Null)
+		value := a.yieldedPart(y.Value(), a.sendExpr(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
 		a.yielded(y, key, value)
 		a.generate(key, value)
 		return a.generatorPart(a.expand(a.fn.returns), generatorSend)
@@ -224,13 +224,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindArrayDimFetch:
 		return a.dimFetch(ast.Narrow[ast.ArrayDimFetch](e), s)
 	case ast.KindClosure:
-		a.usageParams(e)
 		c := ast.Narrow[ast.Closure](e)
+		a.usageParams(e, c.Params())
 		a.implicitlyNullableParams(c.Params())
 		return a.closure(c, s)
 	case ast.KindArrowFunction:
-		a.usageParams(e)
 		f := ast.Narrow[ast.ArrowFunction](e)
+		a.usageParams(e, f.Params())
 		a.implicitlyNullableParams(f.Params())
 		return a.arrow(f, s)
 	case ast.KindMatch:
@@ -292,7 +292,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if as.Value().Kind() == ast.KindNew {
 			a.newProperty = a.targetPropertyType(as.Target(), s)
 		}
-		value := a.expr(as.Value(), s)
+		value := a.assignedValue(as, s)
 		a.annotationOfAssigned(as, value, s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
@@ -317,6 +317,14 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	a.assignRead(as.Target(), value, s)
 	a.silent = outer
 	return value
+}
+
+func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
+	switch as.Target().Kind() {
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return a.sendExpr(as.Value(), s, func() types.Type { return a.targetPropertyType(as.Target(), s) })
+	}
+	return a.expr(as.Value(), s)
 }
 
 func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
@@ -1763,7 +1771,8 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
-	expected := a.closureParams
+	expected, sent := a.closureParams, a.closureReturn
+	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
 	for _, use := range c.Uses().All() {
@@ -1777,14 +1786,14 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	if len(refs) > 0 {
 		a.quiet++
 		a.closureParams = expected
-		_, end := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs})
+		_, end := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 		a.quiet--
 		for i := range refs {
 			refs[i].typ = a.widened(refs[i].typ, a.arena.Union(refs[i].typ, end[i]))
 		}
 	}
 	a.closureParams = expected
-	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs})
+	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	for _, ref := range refs {
 		s.set(ref.variable, ref.typ)
 	}
@@ -1795,6 +1804,7 @@ type closing struct {
 	this  types.Type
 	bound bool
 	refs  []written
+	sent  types.Type
 }
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []types.Type) {
@@ -1825,7 +1835,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	returns := a.native(c.ReturnType())
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure = returns, subject{name: token.TextFunction}, true
+	f.returns, f.subject, f.closure, f.sentReturn = returns, subject{name: token.TextFunction}, true, cl.sent
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
 	end := make([]types.Type, len(cl.refs))
@@ -1841,6 +1851,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
 	defer a.uncovered()()
+	sent := a.closureReturn
+	a.closureReturn = types.Type{}
 	inner := a.clone(s)
 	inner.exited = false
 	switch {
@@ -1859,7 +1871,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = len(a.flow.catches)
 	generated := a.fn.generated
 	a.fn.generated = [2]types.Type{}
-	inferred := a.expr(f.Body(), inner)
+	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
 	}
