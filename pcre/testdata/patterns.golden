@@ -58,7 +58,7 @@
   1 "" optional=true: non-empty
   2 "" optional=true: non-empty
 /(?:x)(*MARK:m)/
-  error: pcre: the pattern uses a construct whose captures are not modelled
+  error: the pattern uses a construct whose captures are not modelled
 /(a)\K(b)/
   subject: string
   1 "" optional=false: "a"
@@ -94,6 +94,6 @@
   subject: non-empty,non-falsy
   1 "" optional=false: "ab"
 /a(/
-  error: pcre: the pattern is not valid
+  error: the pattern is not valid
 no delimiters
-  error: pcre: the pattern has no delimiters
+  error: the pattern has no delimiters

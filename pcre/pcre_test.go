@@ -14,7 +14,10 @@ import (
 const (
 	patternsFile   = "testdata/patterns.txt"
 	patternsGolden = "testdata/patterns.golden"
+	checksFile     = "testdata/checks.txt"
+	checksGolden   = "testdata/checks.golden"
 	linePattern    = "%s\n"
+	lineValid      = "  valid\n"
 	lineError      = "  error: %v\n"
 	lineSubject    = "  subject: %s\n"
 	lineGroup      = "  %d %q optional=%t: %s\n"
@@ -29,7 +32,32 @@ const (
 )
 
 func TestParse(t *testing.T) {
-	f, err := os.Open(patternsFile)
+	forEachPattern(t, patternsFile, patternsGolden, func(b *strings.Builder, pattern string) {
+		p, err := pcre.Parse(pattern)
+		if err != nil {
+			fmt.Fprintf(b, lineError, err)
+			return
+		}
+		fmt.Fprintf(b, lineSubject, describe([]pcre.Text{p.Subject}))
+		for i, g := range p.Groups {
+			fmt.Fprintf(b, lineGroup, g.Index, g.Name, p.Optional(i), describe(g.Texts))
+		}
+	})
+}
+
+func TestCheck(t *testing.T) {
+	forEachPattern(t, checksFile, checksGolden, func(b *strings.Builder, pattern string) {
+		if err := pcre.Check(pattern); err != nil {
+			fmt.Fprintf(b, lineError, err)
+			return
+		}
+		b.WriteString(lineValid)
+	})
+}
+
+func forEachPattern(t *testing.T, input, want string, write func(b *strings.Builder, pattern string)) {
+	t.Helper()
+	f, err := os.Open(input)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,22 +65,13 @@ func TestParse(t *testing.T) {
 	var b strings.Builder
 	lines := bufio.NewScanner(f)
 	for lines.Scan() {
-		pattern := lines.Text()
-		fmt.Fprintf(&b, linePattern, pattern)
-		p, err := pcre.Parse(pattern)
-		if err != nil {
-			fmt.Fprintf(&b, lineError, err)
-			continue
-		}
-		fmt.Fprintf(&b, lineSubject, describe([]pcre.Text{p.Subject}))
-		for i, g := range p.Groups {
-			fmt.Fprintf(&b, lineGroup, g.Index, g.Name, p.Optional(i), describe(g.Texts))
-		}
+		fmt.Fprintf(&b, linePattern, lines.Text())
+		write(&b, lines.Text())
 	}
 	if err := lines.Err(); err != nil {
 		t.Fatal(err)
 	}
-	golden.Check(t, patternsGolden, b.String())
+	golden.Check(t, want, b.String())
 }
 
 func describe(texts []pcre.Text) string {

@@ -255,7 +255,7 @@ func withBuiltins(e Extensions) Extensions {
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})
-	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{})
+	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, regexChecking{})
 	return e
 }
 

@@ -200,6 +200,7 @@ const (
 	idOffsetAssignDim                   = "offsetAssign.dimType"
 	idOffsetAssignValue                 = "offsetAssign.valueType"
 	idGenericsNotCompatible             = "generics.notCompatible"
+	idRegexpPattern                     = "regexp.pattern"
 )
 
 type identifier struct {
@@ -418,6 +419,7 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetAssignDim, []Code{InvalidOffsetWrite}},
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},
 	{idGenericsNotCompatible, []Code{InvalidAncestorType}},
+	{idRegexpPattern, []Code{InvalidRegex}},
 }
 
 var identifierCodes = func() map[string]codeSet {

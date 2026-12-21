@@ -1,0 +1,108 @@
+/ok/
+  valid
+  /ok/ix
+  valid
+
+  error: the pattern has no delimiters
+abc
+  error: the pattern has no delimiters
+/abc
+  error: the pattern has no delimiters
+\abc\
+  error: the pattern has no delimiters
+(a(b)
+  error: the pattern has no delimiters
+(a(b))x
+  valid
+{a{2}}
+  valid
+{a{2}}y
+  error: the pattern has an unknown modifier
+/a\/b/
+  valid
+~a~e
+  error: the pattern has an unknown modifier
+/a)/
+  error: the pattern is not valid
+/(a/
+  error: the pattern is not valid
+/[a/
+  error: the pattern is not valid
+/[]a]/
+  valid
+/[^]/
+  error: the pattern is not valid
+/[[:alpha:]-]/
+  valid
+/[[:a](b:])/
+  valid
+/a**/
+  error: the pattern is not valid
+/a+?/
+  valid
+/a*+/
+  valid
+/*a/
+  error: the pattern is not valid
+/(+a)/
+  error: the pattern is not valid
+/a(?#c)*/
+  valid
+/a\Q\E*/
+  valid
+/a{3,1}/
+  error: the pattern is not valid
+/a{70000}/
+  error: the pattern is not valid
+/a{,3}/
+  valid
+/[z-a]/
+  error: the pattern is not valid
+/[a-\d]/
+  valid
+/\1/
+  error: the pattern is not valid
+/(a)\1\2/
+  error: the pattern is not valid
+/\2(a)(b)/
+  valid
+/(?|(a)|(b))\2/
+  valid
+/(?x) a # ) comment/
+  valid
+/(?x: a) #/
+  valid
+/(?x:a #)/
+  error: the pattern is not valid
+/(?x)(?-x:#)/
+  valid
+/(?x)a {2} +/
+  valid
+/(?<=ab|c)d/
+  valid
+/(?<=a+)b/
+  error: the pattern is not valid
+/(?<!a*b)c/
+  error: the pattern is not valid
+/(?<=^*)c/
+  valid
+/(?<!(a{1,2}).{256})/
+  error: the pattern is not valid
+/(?<!(a{1,2}).{200})/
+  valid
+/(?<!a{300})/
+  valid
+/(?<=(?=a+)b)c/
+  valid
+/(?<=\X)c/
+  valid
+/(*pla:(a))b/
+  valid
+/(?(?=(a))b|c)/
+  valid
+/(?R)?(/
+  valid
+/\x{zz/
+  valid
+/[a\Q]\E]/
+  valid

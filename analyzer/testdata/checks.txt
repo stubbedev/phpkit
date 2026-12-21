@@ -326,6 +326,26 @@ propertydocs.php:81:57 mismatching-docblock-property-type @var of property Check
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
+regexpatterns.php:12:5 invalid-regex regex  cannot be compiled: the pattern has no delimiters
+regexpatterns.php:13:5 invalid-regex regex abc cannot be compiled: the pattern has no delimiters
+regexpatterns.php:14:5 invalid-regex regex /abc cannot be compiled: the pattern has no delimiters
+regexpatterns.php:15:5 invalid-regex regex (a(b) cannot be compiled: the pattern has no delimiters
+regexpatterns.php:17:5 invalid-regex regex /a/k cannot be compiled: the pattern has an unknown modifier
+regexpatterns.php:18:5 invalid-regex regex /a)/ cannot be compiled: the pattern is not valid
+regexpatterns.php:19:5 invalid-regex regex /[a/ cannot be compiled: the pattern is not valid
+regexpatterns.php:20:5 invalid-regex regex /a**/ cannot be compiled: the pattern is not valid
+regexpatterns.php:21:5 invalid-regex regex /a{3,1}/ cannot be compiled: the pattern is not valid
+regexpatterns.php:22:5 invalid-regex regex /[z-a]/ cannot be compiled: the pattern is not valid
+regexpatterns.php:23:5 invalid-regex regex /(/ cannot be compiled: the pattern is not valid
+regexpatterns.php:27:5 invalid-regex regex /(/ cannot be compiled: the pattern is not valid
+regexpatterns.php:28:5 invalid-regex regex ~(~ cannot be compiled: the pattern is not valid
+regexpatterns.php:29:5 invalid-regex regex /b/z cannot be compiled: the pattern has an unknown modifier
+regexpatterns.php:30:5 invalid-regex regex /*/ cannot be compiled: the pattern is not valid
+regexpatterns.php:31:5 invalid-regex regex /+/ cannot be compiled: the pattern is not valid
+regexpatterns.php:32:5 invalid-regex regex /(/ cannot be compiled: the pattern is not valid
+regexpatterns.php:34:5 invalid-regex regex /(?<!(a{1,2}).{256})/ cannot be compiled: the pattern is not valid
+regexpatterns.php:36:5 invalid-regex regex /(?<=a|bc)d\1/ cannot be compiled: the pattern is not valid
+regexpatterns.php:39:5 unused-pure-result calling preg_quote on its own has no effect: it is pure and its result is not used
 setness.php:20:5 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
 setness.php:10:5 missing-property-type property Checks\Setness\P::$none has no type
 setness.php:20:5 unread-property private property Checks\Setness\P::$aa is never read

@@ -67,13 +67,10 @@ func Parse(pattern string) (*Pattern, error) {
 	if strings.IndexByte(modifiers, modifierDupNames) >= 0 {
 		return nil, ErrUnsupported
 	}
-	p := parser{src: body, extended: strings.IndexByte(modifiers, modifierExtended) >= 0}
-	root, err := p.alternation()
+	p := newParser(body, modifiers)
+	root, err := p.pattern()
 	if err != nil {
 		return nil, err
-	}
-	if !p.done() {
-		return nil, ErrSyntax
 	}
 	w := walker{nodes: p.nodes, extended: p.extended, caseless: strings.IndexByte(modifiers, modifierCaseless) >= 0}
 	out := &Pattern{}

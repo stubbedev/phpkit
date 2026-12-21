@@ -49,6 +49,8 @@ type node struct {
 	escaped  bool
 	min, max int
 	children []int
+
+	lookbehind bool
 }
 
 const (
@@ -75,23 +77,29 @@ const (
 	groupComment      = '#'
 	verbMark          = "MARK:"
 	verbShortMark     = ":"
-	posixOpen         = "[:"
-	posixClose        = ":]"
 	charTypes         = "dDwWsShHvVRNXC"
 	anchorEscapes     = "bBAzZG"
 	characterEscapes  = "aefnrt"
 	optionLetters     = "imnsxUXJ-^"
 	digitText         = "0"
+	escapeCluster     = 'X'
+	escapeNewline     = 'R'
+	posixKinds        = ":.="
+	quantifiers       = "*+?"
+	leadingSpace      = token.TextBlanks + "\n\v\f\r"
+	knownModifiers    = "imsxADSUuXJnr \n\r"
 )
 
 const (
-	msgDelimiter   = "pcre: the pattern has no delimiters"
-	msgUnsupported = "pcre: the pattern uses a construct whose captures are not modelled"
-	msgSyntax      = "pcre: the pattern is not valid"
+	msgDelimiter   = "the pattern has no delimiters"
+	msgModifier    = "the pattern has an unknown modifier"
+	msgUnsupported = "the pattern uses a construct whose captures are not modelled"
+	msgSyntax      = "the pattern is not valid"
 )
 
 var (
 	ErrDelimiter   = errors.New(msgDelimiter)
+	ErrModifier    = errors.New(msgModifier)
 	ErrUnsupported = errors.New(msgUnsupported)
 	ErrSyntax      = errors.New(msgSyntax)
 )
@@ -101,6 +109,18 @@ type parser struct {
 	at       int
 	extended bool
 	nodes    []node
+}
+
+func newParser(body, modifiers string) *parser {
+	return &parser{src: body, extended: strings.IndexByte(modifiers, modifierExtended) >= 0}
+}
+
+func (p *parser) pattern() (int, error) {
+	root, err := p.alternation()
+	if err == nil && !p.done() {
+		err = ErrSyntax
+	}
+	return root, err
 }
 
 func (p *parser) add(n node) int {
@@ -165,10 +185,16 @@ func (p *parser) concat() (int, error) {
 			return 0, err
 		}
 		if len(atoms) == 0 {
+			if p.quantified() {
+				return 0, ErrUnsupported
+			}
 			continue
 		}
-		last := atoms[len(atoms)-1]
-		atoms[len(atoms)-1] = p.quantifier(last)
+		last, err := p.quantifier(atoms[len(atoms)-1])
+		if err != nil {
+			return 0, err
+		}
+		atoms[len(atoms)-1] = last
 		items = append(items, atoms...)
 	}
 	switch len(items) {
@@ -180,10 +206,14 @@ func (p *parser) concat() (int, error) {
 	return p.add(node{kind: kindConcat, children: items}), nil
 }
 
-func (p *parser) quantifier(atom int) int {
+func (p *parser) quantified() bool {
 	p.skipIgnored()
-	if p.done() {
-		return atom
+	return !p.done() && (strings.IndexByte(quantifiers, p.peek()) >= 0 || p.peek() == token.CharLeftBrace)
+}
+
+func (p *parser) quantifier(atom int) (int, error) {
+	if !p.quantified() {
+		return atom, nil
 	}
 	low, high := 0, unbounded
 	switch p.peek() {
@@ -198,17 +228,19 @@ func (p *parser) quantifier(atom int) int {
 	case token.CharLeftBrace:
 		n, m, size, ok := braces(p.src[p.at:])
 		if !ok {
-			return atom
+			return atom, nil
+		}
+		if n > maxRepeat || m > maxRepeat || m != unbounded && m < n {
+			return 0, ErrSyntax
 		}
 		low, high = n, m
 		p.at += size
-	default:
-		return atom
 	}
+	p.skipIgnored()
 	if !p.done() && (p.peek() == token.CharQuestion || p.peek() == token.CharPlus) {
 		p.at++
 	}
-	return p.add(node{kind: kindQuantified, min: low, max: high, children: []int{atom}})
+	return p.add(node{kind: kindQuantified, min: low, max: high, children: []int{atom}}), nil
 }
 
 func braces(s string) (low, high, size int, ok bool) {
@@ -245,7 +277,7 @@ func number(s string) (int, bool) {
 		if !token.IsDigit(s[i]) {
 			return 0, false
 		}
-		n = n*10 + int(s[i]-token.CharDigitZero)
+		n = min(n*10+int(s[i]-token.CharDigitZero), maxRepeat+1)
 	}
 	return n, true
 }
@@ -266,6 +298,8 @@ func (p *parser) atom() ([]int, error) {
 		return []int{n}, nil
 	case token.CharBackslash:
 		return p.escape(false)
+	case token.CharAsterisk, token.CharPlus, token.CharQuestion:
+		return nil, ErrSyntax
 	case token.CharCaret, token.CharDollar:
 		p.at++
 		return []int{p.add(node{kind: kindToken, token: tokenAnchor})}, nil
@@ -290,7 +324,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 	start := p.at
 	p.at++
 	if p.done() {
-		return nil, ErrSyntax
+		return nil, ErrUnsupported
 	}
 	c := p.peek()
 	p.at++
@@ -298,7 +332,9 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 		return []int{p.add(node{kind: kindToken, token: tokenCharacter, value: p.src[start:p.at]})}
 	}
 	switch {
-	case c == escapeQuote && !inClass:
+	case c == escapeQuote && inClass:
+		return nil, ErrUnsupported
+	case c == escapeQuote:
 		end := strings.Index(p.src[p.at:], string([]byte{token.CharBackslash, escapeQuoteEnd}))
 		quoted := p.src[p.at:]
 		if end >= 0 {
@@ -318,7 +354,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 		if !p.done() && p.peek() == token.CharLeftBrace {
 			end := strings.IndexByte(p.src[p.at:], token.CharRightBrace)
 			if end < 0 {
-				return nil, ErrSyntax
+				return nil, ErrUnsupported
 			}
 			p.at += end + 1
 		} else if !p.done() {
@@ -333,10 +369,10 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 		for !p.done() && token.IsDigit(p.peek()) {
 			p.at++
 		}
-		return []int{p.add(node{kind: kindToken, token: tokenBackreference})}, nil
+		return []int{p.add(node{kind: kindToken, token: tokenBackreference, value: p.src[start+1 : p.at]})}, nil
 	case !inClass && (c == escapeBackref || c == escapeNamedRef):
 		if p.done() {
-			return nil, ErrSyntax
+			return nil, ErrUnsupported
 		}
 		switch open := p.peek(); {
 		case c == escapeBackref && (open == token.CharLessThan || open == token.CharSingleQuote):
@@ -344,7 +380,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 		case open == token.CharLeftBrace || open == token.CharLessThan || open == token.CharSingleQuote:
 			end := strings.IndexByte(p.src[p.at+1:], closing(open))
 			if end < 0 {
-				return nil, ErrSyntax
+				return nil, ErrUnsupported
 			}
 			p.at += end + 2
 		default:
@@ -360,7 +396,7 @@ func (p *parser) escape(inClass bool) ([]int, error) {
 		if !p.done() && p.peek() == token.CharLeftBrace {
 			end := strings.IndexByte(p.src[p.at:], token.CharRightBrace)
 			if end < 0 {
-				return nil, ErrSyntax
+				return nil, ErrUnsupported
 			}
 			p.at += end + 1
 		} else if c == escapeHex {
@@ -429,10 +465,10 @@ func (p *parser) class() (int, error) {
 			break
 		}
 		first = false
-		if strings.HasPrefix(p.src[p.at:], posixOpen) {
-			if end := strings.Index(p.src[p.at:], posixClose); end >= 0 {
-				items = append(items, p.add(node{kind: kindToken, token: tokenPosix, value: p.src[p.at : p.at+end+len(posixClose)]}))
-				p.at += end + len(posixClose)
+		if c == token.CharLeftBracket && p.at+1 < len(p.src) && strings.IndexByte(posixKinds, p.src[p.at+1]) >= 0 {
+			if end := p.posixEnd(); end >= 0 {
+				items = append(items, p.add(node{kind: kindToken, token: tokenPosix, value: p.src[p.at:end]}))
+				p.at = end
 				continue
 			}
 		}
@@ -460,13 +496,22 @@ func (p *parser) class() (int, error) {
 			} else {
 				upper = p.literal()
 			}
+			if p.descending(item, upper) {
+				return 0, ErrSyntax
+			}
 			items[len(items)-1] = p.add(node{kind: kindRange, children: []int{item, upper}})
 		}
 	}
 	return p.add(node{kind: kind, children: items}), nil
 }
 
+func (p *parser) descending(lower, upper int) bool {
+	from, to := p.nodes[lower], p.nodes[upper]
+	return from.token == tokenLiteral && to.token == tokenLiteral && len(from.value) == 1 && len(to.value) == 1 && from.value > to.value
+}
+
 func (p *parser) group() (int, error) {
+	outer := p.extended
 	p.at++
 	if p.done() {
 		return 0, ErrSyntax
@@ -477,6 +522,9 @@ func (p *parser) group() (int, error) {
 			return 0, ErrSyntax
 		}
 		verb := p.src[p.at+1 : p.at+end]
+		if verb != token.TextNone && token.IsLowerASCII(verb[0]) {
+			return 0, ErrUnsupported
+		}
 		p.at += end + 1
 		if strings.HasPrefix(verb, verbMark) || strings.HasPrefix(verb, verbShortMark) {
 			return 0, ErrUnsupported
@@ -484,7 +532,7 @@ func (p *parser) group() (int, error) {
 		return p.add(node{kind: kindOptions}), nil
 	}
 	kind := kindCapturing
-	name := token.TextNone
+	name, lookbehind := token.TextNone, false
 	if p.peek() == token.CharQuestion {
 		p.at++
 		if p.done() {
@@ -518,6 +566,7 @@ func (p *parser) group() (int, error) {
 			if p.src[p.at+1] == groupNegLookahead {
 				kind = kindNegatedAssertion
 			}
+			lookbehind = true
 			p.at += 2
 		case c == token.CharLessThan || c == token.CharSingleQuote || c == groupNamedPython && p.at+1 < len(p.src) && p.src[p.at+1] == token.CharLessThan:
 			if c == groupNamedPython {
@@ -533,17 +582,25 @@ func (p *parser) group() (int, error) {
 			p.at += end + 2
 		case c == token.CharLeftParen:
 			kind = kindCondition
+			if p.at+1 < len(p.src) && p.src[p.at+1] == token.CharQuestion {
+				return 0, ErrUnsupported
+			}
 			end := strings.IndexByte(p.src[p.at:], token.CharRightParen)
 			if end < 0 {
 				return 0, ErrSyntax
 			}
 			p.at += end + 1
 		case strings.IndexByte(optionLetters, c) >= 0:
-			for !p.done() && strings.IndexByte(optionLetters, p.peek()) >= 0 {
-				if p.peek() == modifierExtended {
-					p.extended = true
+			enabled := true
+			for ; !p.done() && strings.IndexByte(optionLetters, p.peek()) >= 0; p.at++ {
+				switch p.peek() {
+				case modifierExtended:
+					p.extended = enabled
+				case token.CharMinus:
+					enabled = false
+				case token.CharCaret:
+					p.extended = false
 				}
-				p.at++
 			}
 			if p.done() {
 				return 0, ErrSyntax
@@ -569,21 +626,43 @@ func (p *parser) group() (int, error) {
 		return 0, ErrSyntax
 	}
 	p.at++
-	return p.add(node{kind: kind, value: name, children: []int{content}}), nil
+	p.extended = outer
+	return p.add(node{kind: kind, value: name, children: []int{content}, lookbehind: lookbehind}), nil
 }
 
 func split(pattern string) (body, modifiers string, err error) {
-	pattern = strings.TrimLeft(pattern, token.TextBlanks)
+	pattern = strings.TrimLeft(pattern, leadingSpace)
 	if pattern == token.TextNone {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
 	open := pattern[0]
-	if token.IsDigit(open) || open == token.CharBackslash || token.IsLetterASCII(open) || open == token.CharSpace {
+	if token.IsDigit(open) || token.IsLetterASCII(open) || open == token.CharBackslash || open == 0 {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
-	end := strings.LastIndexByte(pattern, closing(open))
-	if end <= 0 {
+	end := delimiterEnd(pattern[1:], open, closing(open))
+	if end < 0 {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
-	return pattern[1:end], pattern[end+1:], nil
+	body, modifiers = pattern[1:end+1], pattern[end+2:]
+	if strings.Trim(modifiers, knownModifiers) != token.TextNone {
+		return token.TextNone, token.TextNone, ErrModifier
+	}
+	return body, modifiers, nil
+}
+
+func delimiterEnd(s string, open, closed byte) int {
+	depth := 1
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case token.CharBackslash:
+			i++
+		case closed:
+			if depth--; depth == 0 {
+				return i
+			}
+		case open:
+			depth++
+		}
+	}
+	return -1
 }
