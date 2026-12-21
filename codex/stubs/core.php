@@ -203,6 +203,59 @@ class SplDoublyLinkedList implements Iterator, Countable, ArrayAccess, Serializa
 }
 
 /**
+ * @template TValue
+ * @extends SplDoublyLinkedList<TValue>
+ */
+class SplStack extends SplDoublyLinkedList
+{
+}
+
+/**
+ * @template TValue
+ * @implements Iterator<int, TValue>
+ */
+abstract class SplHeap implements Iterator, Countable
+{
+    /** @return TValue */
+    public function extract(): mixed {}
+
+    /** @param TValue $value */
+    public function insert(mixed $value) {}
+
+    /** @return TValue */
+    public function top(): mixed {}
+
+    /** @return TValue */
+    public function current(): mixed {}
+}
+
+/**
+ * @template TValue
+ * @extends SplHeap<TValue>
+ */
+class SplMinHeap extends SplHeap
+{
+    /**
+     * @param TValue $value1
+     * @param TValue $value2
+     */
+    protected function compare(mixed $value1, mixed $value2): int {}
+}
+
+/**
+ * @template TValue
+ * @extends SplHeap<TValue>
+ */
+class SplMaxHeap extends SplHeap
+{
+    /**
+     * @param TValue $value1
+     * @param TValue $value2
+     */
+    protected function compare(mixed $value1, mixed $value2): int {}
+}
+
+/**
  * @template TKey of object
  * @template TValue
  * @implements ArrayAccess<TKey, TValue>

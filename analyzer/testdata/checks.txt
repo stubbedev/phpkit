@@ -418,6 +418,16 @@ setness.php:212:5 absent-coalesced-offset $ar['x'] on the left side of ?? is nev
 setness.php:213:5 non-nullable-coalesce $ar['x'] on the left side of ?? is always set and never null
 setness.php:218:12 redundant-isset $t in isset() is always set and never null
 setness.php:220:6 array-to-string-conversion echo converts 1|non-empty-list<string> to a string
+spllists.php:11:18 invalid-argument argument $value of SplStack::push expects int, 'a' given
+spllists.php:12:19 invalid-argument argument $value of SplHeap::insert expects int, 'a' given
+spllists.php:14:54 invalid-argument argument $string of strlen expects string, int given
+spllists.php:14:78 invalid-argument argument $string of strlen expects string, int given
+spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $stack with generic SplStack but no type arguments
+spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $heap with generic SplHeap but no type arguments
+spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $min with generic SplMinHeap but no type arguments
+spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $max with generic SplMaxHeap but no type arguments
+spllists.php:27:23 invalid-argument argument $string of strlen expects string, int given
+spllists.php:31:1 missing-template-parameter SplStack is generic but its type arguments are not given
 templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
 templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
 templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one
