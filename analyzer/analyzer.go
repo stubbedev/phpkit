@@ -281,6 +281,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.functionMissingTypes(fn)
 		a.memberTemplateArguments(fn, memberHead(fn))
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
+		a.implicitlyNullableParams(fd.Params())
 		a.docblockSignature(fn, memberHead(fn))
 		s := a.fresh()
 		a.bindParams(a.memberParams(fn), fd.Params(), s)
@@ -322,6 +323,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			continue
 		}
 		a.unknownParamTags(method.Doc(), method.Params(), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
+		a.implicitlyNullableParams(method.Params())
 		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
 		}

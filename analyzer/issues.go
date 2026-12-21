@@ -131,6 +131,7 @@ const (
 	PossiblyInvalidMethodCall
 	PossiblyInvalidPropertyAccess
 	UncastableArrayValues
+	ImplicitlyNullableParameter
 	numCodes
 )
 
@@ -252,6 +253,7 @@ const (
 	codeThrowsVoidViolated                     = "throws-void-violated"
 	codeGetHookNoRead                          = "get-hook-no-read"
 	codeUncastableArrayValues                  = "uncastable-array-values"
+	codeImplicitlyNullableParameter            = "implicitly-nullable-parameter"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -360,6 +362,7 @@ const (
 	psalmThrowsVoidViolated                     = ""
 	psalmGetHookNoRead                          = ""
 	psalmUncastableArrayValues                  = ""
+	psalmImplicitlyNullableParameter            = ""
 
 	msgUndefinedVariable             = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable     = "variable $%s might not be defined"
@@ -369,6 +372,7 @@ const (
 	msgNonExistentProperty           = "property %s::$%s does not exist"
 	msgGetHookNoRead                 = "the get hook of non-virtual property %s::$%s does not read its value"
 	msgUncastableArrayValues         = "argument #%d of %s expects an array of values castable to %s, %s given"
+	msgImplicitlyNullableParameter   = "parameter $%s is implicitly nullable through its default null, which PHP 8.4 deprecates"
 	msgNonExistentClassConstant      = "constant %s::%s does not exist"
 	msgNonExistentConstant           = "constant %s does not exist"
 	msgTooFewArguments               = "%s expects at least %d arguments, %d given"
@@ -614,6 +618,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyInvalidMethodCall:              {codePossiblyInvalidMethodCall, psalmPossiblyInvalidMethodCall, 7, shapeNameType, msgPossiblyInvalidMethodCall},
 	PossiblyInvalidPropertyAccess:          {codePossiblyInvalidPropertyAccess, psalmPossiblyInvalidPropertyFetch, 7, shapeNameType, msgPossiblyInvalidPropertyAccess},
 	UncastableArrayValues:                  {codeUncastableArrayValues, psalmUncastableArrayValues, 5, shapeFormatted, msgUncastableArrayValues},
+	ImplicitlyNullableParameter:            {codeImplicitlyNullableParameter, psalmImplicitlyNullableParameter, 0, shapeName, msgImplicitlyNullableParameter},
 }
 
 const (

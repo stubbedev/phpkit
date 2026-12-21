@@ -380,6 +380,37 @@ func (a *Analyzer) unknownParamTags(doc ast.Span, params ast.Nodes[ast.Param], a
 	}
 }
 
+func (a *Analyzer) implicitlyNullableParams(params ast.Nodes[ast.Param]) {
+	if a.cb.Version() < token.PHP84 {
+		return
+	}
+	for _, p := range params.All() {
+		if strings.EqualFold(ast.ClassName(a.src.Text, p.Default()), token.TextNull) && implicitlyNullable(p.Type(), a.src.Text) {
+			a.report(named(ImplicitlyNullableParameter, p.Span(), ast.VariableName(a.src.Text, p.Var())))
+		}
+	}
+}
+
+func implicitlyNullable(t ast.Type, src string) bool {
+	switch t.Kind() {
+	case ast.KindNamedType:
+		name := namedTypeText(t, src)
+		return !strings.EqualFold(name, token.TextMixed) && !strings.EqualFold(name, token.TextNull)
+	case ast.KindUnionType:
+		for _, member := range ast.Narrow[ast.UnionType](t).Types().All() {
+			if member.Kind() == ast.KindNamedType && strings.EqualFold(namedTypeText(member, src), token.TextNull) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+func namedTypeText(t ast.Type, src string) string {
+	return ast.Narrow[ast.NamedType](t).Name().Span().Text(src)
+}
+
 func hasParam(params ast.Nodes[ast.Param], name, src string) bool {
 	for _, p := range params.All() {
 		if ast.VariableName(src, p.Var()) == name {

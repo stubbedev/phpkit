@@ -106,6 +106,7 @@ precision get-hook-no-read 1.000
 precision possibly-invalid-method-call 1.000
 precision possibly-invalid-property-access 1.000
 precision uncastable-array-values 1.000
+precision implicitly-nullable-parameter 1.000
 precision all 1.000
 recall variable.undefined 0.600
 recall class.notFound 0.972
@@ -264,4 +265,5 @@ recall throws.unusedType 0.000
 recall throws.notThrowable 0.000
 recall throws.void 0.000
 recall propertyGetHook.noRead 0.000
+recall parameter.implicitlyNullable 0.000
 recall all 0.931

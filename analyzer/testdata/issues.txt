@@ -211,6 +211,19 @@ gethooknoread.php:7:31 get-hook-no-read the get hook of non-virtual property App
 gethooknoread.php:8:28 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$arrowSet does not read its value
 gethooknoread.php:10:30 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$writesOnly does not read its value
 gethooknoread.php:15:32 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$promoted does not read its value
+implicitnullable.php:13:1 missing-parameter-type ImplicitNullable\declared has parameter $untyped with no type
+implicitnullable.php:13:19 implicitly-nullable-parameter parameter $plain is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:13:151 implicitly-nullable-parameter parameter $upper is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:13:170 implicitly-nullable-parameter parameter $scalar is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:13:197 implicitly-nullable-parameter parameter $dnf is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:13:227 implicitly-nullable-parameter parameter $qualified is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:23:5 missing-iterable-value-type ImplicitNullable\Holder::method has parameter $list with no value type in iterable type array
+implicitnullable.php:19:33 implicitly-nullable-parameter parameter $promoted is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:23:28 implicitly-nullable-parameter parameter $object is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:23:54 implicitly-nullable-parameter parameter $own is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:23:72 implicitly-nullable-parameter parameter $list is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:25:30 implicitly-nullable-parameter parameter $inClosure is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitnullable.php:27:22 implicitly-nullable-parameter parameter $inArrow is implicitly nullable through its default null, which PHP 8.4 deprecates
 impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code
 impurecalls.php:28:9 impure-function-call pure App\ImpureCalls\Meter::width calls impure code
 indexedpaths.php:37:17 invalid-array-access offset int read on list<string>|false
@@ -753,6 +766,7 @@ vartagnativecaptured.php:35:9 mismatching-docblock-var-type @var of $arg is clas
 vartagnativecaptured.php:46:5 mismatching-docblock-var-type @var of $model is class-string<VarTagNativeCaptured\Model>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
 vartagnativecaptured.php:48:5 mismatching-docblock-var-type @var of $left is class-string<VarTagNativeCaptured\Left>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
 vartagnativecaptured.php:50:5 mismatching-docblock-var-type @var of $exact is class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>, which the assigned class-string<VarTagNativeCaptured\Left&VarTagNativeCaptured\Right>&literal-string does not allow
+vartagnativecaptured.php:56:34 implicitly-nullable-parameter parameter $m is implicitly nullable through its default null, which PHP 8.4 deprecates
 vartagnativecaptured.php:58:16 possibly-null-class-constant-fetch constant class fetched on VarTagNativeCaptured\Model|null, which might be null
 vartagnativecaptured.php:58:9 mismatching-docblock-var-type @var of $arg is class-string<VarTagNativeCaptured\Model>, which the assigned (class-string<VarTagNativeCaptured\Model>&literal-string)|null does not allow
 vartagnativeclassnames.php:13:1 missing-return-type VarTagNativeClassNames\untyped has no return type

@@ -209,10 +209,14 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.dimFetch(ast.Narrow[ast.ArrayDimFetch](e), s)
 	case ast.KindClosure:
 		a.usageParams(e)
-		return a.closure(ast.Narrow[ast.Closure](e), s)
+		c := ast.Narrow[ast.Closure](e)
+		a.implicitlyNullableParams(c.Params())
+		return a.closure(c, s)
 	case ast.KindArrowFunction:
 		a.usageParams(e)
-		return a.arrow(ast.Narrow[ast.ArrowFunction](e), s)
+		f := ast.Narrow[ast.ArrowFunction](e)
+		a.implicitlyNullableParams(f.Params())
+		return a.arrow(f, s)
 	case ast.KindMatch:
 		return a.match(ast.Narrow[ast.Match](e), s)
 	}

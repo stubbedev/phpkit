@@ -160,6 +160,7 @@ const (
 	idPropertyGetHookNoRead       = "propertyGetHook.noRead"
 	idImpureFunctionCall          = "impure.functionCall"
 	idImpureMethodCall            = "impure.methodCall"
+	idParameterImplicitlyNullable = "parameter.implicitlyNullable"
 )
 
 type identifier struct {
@@ -338,6 +339,7 @@ var phpstanIdentifiers = []identifier{
 	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
 	{idThrowsVoid, []Code{ThrowsVoidViolated}},
 	{idPropertyGetHookNoRead, []Code{GetHookNoRead}},
+	{idParameterImplicitlyNullable, []Code{ImplicitlyNullableParameter}},
 }
 
 var identifierCodes = func() map[string]codeSet {
