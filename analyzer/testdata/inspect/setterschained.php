@@ -147,3 +147,42 @@ function resetThroughChain(ResetThroughChain $ctx): void
     $ctx->statementChain();
     $ctx->handler;
 }
+
+final class WrittenInChain
+{
+    public ?Handler $handler = null;
+
+    public ?Handler $fallback = null;
+
+    public function setHandler(?Handler $handler): static
+    {
+        $this->handler = $handler;
+
+        return $this;
+    }
+
+    public function setFallback(?Handler $fallback): static
+    {
+        $this->fallback = $fallback;
+
+        return $this;
+    }
+
+    public function both(?Handler $handler, Handler $fallback): static
+    {
+        return $this->setHandler($handler)->setFallback($fallback);
+    }
+
+    public function overwritten(?Handler $handler): static
+    {
+        return $this->setHandler($handler)->setHandler(null);
+    }
+}
+
+function writtenInChain(WrittenInChain $ctx): void
+{
+    $ctx->both(new Handler(), new Handler());
+    $ctx->handler;
+    $ctx->overwritten(new Handler());
+    $ctx->handler;
+}

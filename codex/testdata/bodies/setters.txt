@@ -103,3 +103,78 @@ Bodies\Setters::named
   lambda calls: []
   parent calls: []
   lends: []
+Bodies\ChainedSetters::first
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+  stores parameter 0 in a
+Bodies\ChainedSetters::second
+  writes: [b]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+  stores parameter 0 in b
+Bodies\ChainedSetters::other
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\ChainedSetters::chained
+  writes: []
+  calls: [second first]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+  passes parameter 0 as argument 0 of first
+  passes parameter 1 as argument 0 of second
+Bodies\ChainedSetters::selfChained
+  writes: []
+  calls: [second first]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+  passes parameter 0 as argument 0 of first
+Bodies\ChainedSetters::throughOther
+  writes: []
+  calls: [second first other]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Bodies\ChainedSetters::twice
+  writes: []
+  calls: [first]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+Bodies\OpenChainedSetters::first
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  returns $this
+  stores parameter 0 in a
+Bodies\OpenChainedSetters::chained
+  writes: []
+  calls: [first]
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []

@@ -95,3 +95,65 @@ class Setters
         $this->plain(value: $value);
     }
 }
+
+final class ChainedSetters
+{
+    private $a;
+    private $b;
+
+    public function first($value): static
+    {
+        $this->a = $value;
+
+        return $this;
+    }
+
+    public function second($value): static
+    {
+        $this->b = $value;
+
+        return $this;
+    }
+
+    public function other(): self
+    {
+        return new self();
+    }
+
+    public function chained($value, $other): static
+    {
+        return $this->first($value)->second($other);
+    }
+
+    public function selfChained($value): static
+    {
+        return self::first($value)->second(null);
+    }
+
+    public function throughOther($value, $other): self
+    {
+        return $this->other()->first($value)->second($other);
+    }
+
+    public function twice($value, $other): static
+    {
+        return $this->first($value)->first($other);
+    }
+}
+
+class OpenChainedSetters
+{
+    private $a;
+
+    public function first($value): static
+    {
+        $this->a = $value;
+
+        return $this;
+    }
+
+    public function chained($value): static
+    {
+        return $this->first($value)->first(null);
+    }
+}

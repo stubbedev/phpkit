@@ -17,6 +17,7 @@ type handedVia uint32
 const (
 	handedOwn handedVia = iota
 	handedParent
+	handedChained
 )
 
 type handedRecord struct {
@@ -133,12 +134,18 @@ func handsVariable(st ast.Stmt) bool {
 	if as, ok := ast.As[ast.Assign](x); ok {
 		return as.Value().Kind() == ast.KindVariable
 	}
-	for _, arg := range calledWith(x).Args().All() {
-		if arg.Value().Kind() == ast.KindVariable {
-			return true
+	for {
+		for _, arg := range calledWith(x).Args().All() {
+			if arg.Value().Kind() == ast.KindVariable {
+				return true
+			}
 		}
+		call, ok := ast.As[ast.MethodCall](x)
+		if !ok {
+			return false
+		}
+		x = call.Object()
 	}
-	return false
 }
 
 func (s *scanner) handedBy(st ast.Stmt) bool {
@@ -152,11 +159,18 @@ func (s *scanner) handedBy(st ast.Stmt) bool {
 		s.f.handed = append(s.f.handed, handedRecord{target: s.intern(name), param: param, arg: handedStored})
 		return st.Kind() == ast.KindExprStmt
 	}
-	name, via, isCall := s.handedCall(x.Node())
-	args := calledWith(x)
-	if !isCall || args.RestPlaceholder() {
+	if st.Kind() == ast.KindReturn && s.handedChain(x) {
 		return false
 	}
+	name, via, isCall := s.handedCall(x.Node())
+	if !isCall || calledWith(x).RestPlaceholder() {
+		return false
+	}
+	s.handedArgs(name, via, calledWith(x))
+	return st.Kind() == ast.KindExprStmt
+}
+
+func (s *scanner) handedArgs(name string, via handedVia, args ast.ArgList) {
 	target := s.intern(name)
 	for i, arg := range args.Args().All() {
 		param, ok := s.paramOf(arg.Value())
@@ -166,7 +180,40 @@ func (s *scanner) handedBy(st ast.Stmt) bool {
 		}
 		s.f.handed = append(s.f.handed, handedRecord{target: target, param: param, arg: uint32(i), via: via})
 	}
-	return st.Kind() == ast.KindExprStmt
+}
+
+func (s *scanner) handedChain(x ast.Expr) bool {
+	var rooted bool
+	if s.links, rooted = s.thisChain(x, s.links[:0]); !rooted || len(s.links) < 2 {
+		return false
+	}
+	for _, link := range s.links {
+		if call, ok := ast.As[ast.MethodCall](link); ok && call.Nullsafe() {
+			return false
+		}
+		if _, named := ast.As[ast.IdentifierExpr](linkName(link)); !named || calledWith(link).RestPlaceholder() {
+			return false
+		}
+	}
+	for _, link := range slices.Backward(s.links) {
+		s.handedArgs(linkName(link).Span().Text(s.src), handedChained, calledWith(link))
+	}
+	return true
+}
+
+func linkName(call ast.Expr) ast.Expr {
+	if m, ok := ast.As[ast.MethodCall](call); ok {
+		return m.Name()
+	}
+	return ast.Narrow[ast.StaticCall](call).Name()
+}
+
+func (s *scanner) ownChained(handed list) {
+	for i := handed.first; i < handed.first+handed.count; i++ {
+		if s.f.handed[i].via == handedChained {
+			s.f.handed[i].via = handedOwn
+		}
+	}
 }
 
 func (s *scanner) handedCall(n ast.Node) (string, handedVia, bool) {
@@ -175,6 +222,14 @@ func (s *scanner) handedCall(n ast.Node) (string, handedVia, bool) {
 	}
 	name, called, ok := s.memberCall(n)
 	return name, handedOwn, ok && called == 0
+}
+
+func (s *scanner) callsThrough(n ast.Node, via handedVia) (string, bool) {
+	if via == handedParent {
+		return s.parentCall(n)
+	}
+	name, _, ok := s.memberCall(n)
+	return name, ok && name != token.TextNone
 }
 
 func (s *scanner) paramOf(x ast.Expr) (uint32, bool) {
@@ -231,7 +286,7 @@ func (s *scanner) onlyOnce(body ast.Block, handed []handedRecord) []handedRecord
 		target, times := string(s.text[h.target.at:h.target.at+h.target.length]), 0
 		WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			if h.arg != handedStored {
-				if name, via, ok := s.handedCall(n); ok && via == h.via && strings.EqualFold(name, target) {
+				if name, ok := s.callsThrough(n, h.via); ok && strings.EqualFold(name, target) {
 					times++
 				}
 				return true

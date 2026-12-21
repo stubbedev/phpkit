@@ -7759,6 +7759,66 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 148:5 $ctx->handler => SettersChained\Handler|null
 148:5 enforced $ctx->handler
 148:5 scope $ctx: SettersChained\ResetThroughChain
+157:32 enforced ?Handler $handler
+159:9 $this => $this(SettersChained\WrittenInChain)
+159:9 $this->handler => SettersChained\Handler|null
+159:26 $handler => SettersChained\Handler|null
+159:9 $this->handler = $handler => SettersChained\Handler|null
+159:9 scope $this: $this(SettersChained\WrittenInChain), $handler: SettersChained\Handler|null
+161:16 $this => $this(SettersChained\WrittenInChain)
+161:9 scope $this: $this(SettersChained\WrittenInChain), $handler: SettersChained\Handler|null
+161:9 paths $this->handler: SettersChained\Handler|null
+164:33 enforced ?Handler $fallback
+166:9 $this => $this(SettersChained\WrittenInChain)
+166:9 $this->fallback => SettersChained\Handler|null
+166:27 $fallback => SettersChained\Handler|null
+166:9 $this->fallback = $fallback => SettersChained\Handler|null
+166:9 scope $this: $this(SettersChained\WrittenInChain), $fallback: SettersChained\Handler|null
+168:16 $this => $this(SettersChained\WrittenInChain)
+168:9 scope $this: $this(SettersChained\WrittenInChain), $fallback: SettersChained\Handler|null
+168:9 paths $this->fallback: SettersChained\Handler|null
+171:26 enforced ?Handler $handler
+171:45 enforced Handler $fallback
+173:16 $this => $this(SettersChained\WrittenInChain)
+173:34 $handler => SettersChained\Handler|null
+173:16 $this->setHandler($handler) => SettersChained\WrittenInChain
+173:16 enforced $this->setHandler($handler)
+173:57 $fallback => SettersChained\Handler
+173:16 $this->setHandler($handler)->setFallback($fallback) => SettersChained\WrittenInChain
+173:16 enforced $this->setHandler($handler)->setFallback($fallback)
+173:9 scope $this: $this(SettersChained\WrittenInChain), $handler: SettersChained\Handler|null, $fallback: SettersChained\Handler
+176:33 enforced ?Handler $handler
+178:16 $this => $this(SettersChained\WrittenInChain)
+178:34 $handler => SettersChained\Handler|null
+178:16 $this->setHandler($handler) => SettersChained\WrittenInChain
+178:16 enforced $this->setHandler($handler)
+178:56 null => null
+178:16 $this->setHandler($handler)->setHandler(null) => SettersChained\WrittenInChain
+178:16 enforced $this->setHandler($handler)->setHandler(null)
+178:9 scope $this: $this(SettersChained\WrittenInChain), $handler: SettersChained\Handler|null
+182:25 enforced WrittenInChain $ctx
+184:5 $ctx => SettersChained\WrittenInChain
+184:16 new Handler() => SettersChained\Handler
+184:31 new Handler() => SettersChained\Handler
+184:5 $ctx->both(new Handler(), new Handler()) => SettersChained\WrittenInChain
+184:5 enforced $ctx->both(new Handler(), new Handler())
+184:5 scope $ctx: SettersChained\WrittenInChain
+185:5 $ctx => SettersChained\WrittenInChain
+185:5 $ctx->handler => SettersChained\Handler|null
+185:5 enforced $ctx->handler
+185:5 scope $ctx: SettersChained\WrittenInChain
+185:5 paths $ctx->handler: SettersChained\Handler, $ctx->fallback: SettersChained\Handler
+186:5 $ctx => SettersChained\WrittenInChain
+186:23 new Handler() => SettersChained\Handler
+186:5 $ctx->overwritten(new Handler()) => SettersChained\WrittenInChain
+186:5 enforced $ctx->overwritten(new Handler())
+186:5 scope $ctx: SettersChained\WrittenInChain
+186:5 paths $ctx->handler: SettersChained\Handler, $ctx->fallback: SettersChained\Handler
+187:5 $ctx => SettersChained\WrittenInChain
+187:5 $ctx->handler => SettersChained\Handler|null
+187:5 enforced $ctx->handler
+187:5 scope $ctx: SettersChained\WrittenInChain
+187:5 paths $ctx->fallback: SettersChained\Handler
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)

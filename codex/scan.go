@@ -505,6 +505,7 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 		s.chainedBy = slices.DeleteFunc(s.chainedBy, func(c chainedReturn) bool {
 			if !slices.ContainsFunc(c.calls, func(name string) bool { return !returnsThis(name) }) {
 				members[c.member-first].body.flags |= ReturnsThis
+				s.ownChained(members[c.member-first].body.handed)
 				changed = true
 				return true
 			}
