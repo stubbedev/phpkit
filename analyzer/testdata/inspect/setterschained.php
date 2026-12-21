@@ -186,3 +186,65 @@ function writtenInChain(WrittenInChain $ctx): void
     $ctx->overwritten(new Handler());
     $ctx->handler;
 }
+
+class ChainBase
+{
+    public ?Handler $handler = null;
+
+    public ?Handler $fallback = null;
+
+    public function setHandler(?Handler $handler): static
+    {
+        $this->handler = $handler;
+
+        return $this;
+    }
+
+    public function setFallback(?Handler $fallback): static
+    {
+        $this->fallback = $fallback;
+
+        return $this;
+    }
+
+    public function cleared(): static
+    {
+        return $this->setHandler(null)->setFallback(null);
+    }
+}
+
+trait ChainLimits
+{
+    public int $limit = 0;
+
+    public function setLimit(int $limit): static
+    {
+        $this->limit = $limit;
+
+        return $this;
+    }
+}
+
+final class ChainChild extends ChainBase
+{
+    use ChainLimits;
+
+    public function inherited(): static
+    {
+        return $this->setFallback(null)->setLimit(1);
+    }
+}
+
+function chainedInherited(ChainChild $ctx): void
+{
+    $ctx->inherited()->setHandler(new Handler());
+    $ctx->handler;
+    $ctx->cleared()->setHandler(new Handler());
+    $ctx->handler;
+}
+
+function chainedOpen(ChainBase $ctx): void
+{
+    $ctx->cleared()->setHandler(new Handler());
+    $ctx->handler;
+}

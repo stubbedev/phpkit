@@ -148,13 +148,44 @@ func fluentReturned(call ast.Expr, on fluentCall, called declared, returned type
 		return fluentCall{}
 	}
 	switch {
-	case called.member.Body()&codex.ReturnsThis != 0:
+	case returnsThisOn(called.class, called.look, nil):
 	case returned.Kind() == types.KindNamed && strings.EqualFold(returned.Class(), called.class.Name()):
 		on.certain = false
 	default:
 		return fluentCall{}
 	}
 	return fluentCall{call: call, object: on.object, certain: on.certain}
+}
+
+func returnsThisOn(k codex.Class, look codex.Lookup, through []codex.Member) bool {
+	m := look.Member()
+	if m.Body()&codex.ReturnsThis != 0 {
+		return true
+	}
+	if m.Flags()&symbols.Static != 0 || slices.Contains(through, m) {
+		return false
+	}
+	chained := false
+	for name := range m.ReturnedChain() {
+		called, ok := k.Method(name)
+		if !ok || called.Member().Flags()&symbols.Static != 0 || !dispatchedFrom(k, look, called) || !returnsThisOn(k, called, append(through, m)) {
+			return false
+		}
+		chained = true
+	}
+	return chained
+}
+
+func dispatchedFrom(k codex.Class, caller, called codex.Lookup) bool {
+	if called.Visibility() == symbols.Private {
+		return strings.EqualFold(called.Declaring().Name(), caller.Declaring().Name())
+	}
+	for m := range caller.Declaring().Members() {
+		if m.Kind() == symbols.Method && m.Visibility() == symbols.Private && strings.EqualFold(m.Name(), called.Name()) {
+			return false
+		}
+	}
+	return final(k.Decl()) || called.Member().Flags()&symbols.Final != 0
 }
 
 func (a *Analyzer) settersKept(held []setterPath, object string, called declared) []setterPath {

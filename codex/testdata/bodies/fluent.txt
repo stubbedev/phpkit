@@ -82,6 +82,7 @@ Bodies\Chained::recursive
   lambda calls: []
   parent calls: []
   lends: []
+  returns $this if [recursive] do
 Bodies\Chained::elsewhere
   writes: []
   calls: []
@@ -104,6 +105,7 @@ Bodies\Open::delegated
   lambda calls: []
   parent calls: []
   lends: []
+  returns $this if [own] do
 Bodies\Open::hidden
   writes: []
   calls: []

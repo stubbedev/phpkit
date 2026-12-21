@@ -26,6 +26,7 @@ const (
 	lineUnnamed  = indent + "writes unnamed properties"
 	bodyLends    = "lends"
 	lineFluent   = indent + "returns $this"
+	lineChained  = indent + "returns $this if %v do"
 	lineStored   = indent + "stores parameter %d in %s"
 	linePassed   = indent + "passes parameter %d as argument %d of %s"
 	parentCalls  = "parent calls"
@@ -65,6 +66,9 @@ func describeBodies(f *codex.File) description {
 			}
 			if m.Body()&codex.ReturnsThis != 0 {
 				d.add(lineFluent)
+			}
+			if chained := slices.Collect(m.ReturnedChain()); len(chained) > 0 {
+				d.add(lineChained, chained)
 			}
 			for stored := range m.Stores() {
 				d.add(lineStored, stored.Param, stored.Property)

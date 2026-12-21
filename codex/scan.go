@@ -330,6 +330,7 @@ type bodyScan struct {
 	lambdaCalls  list
 	parentCalls  list
 	lent         list
+	chained      list
 	handed       list
 }
 
@@ -511,6 +512,13 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 			}
 			return false
 		})
+	}
+	for _, c := range s.chainedBy {
+		start := len(s.f.names)
+		for _, name := range c.calls {
+			s.f.names = append(s.f.names, s.intern(name))
+		}
+		members[c.member-first].body.chained = s.since(start, len(s.f.names))
 	}
 }
 
