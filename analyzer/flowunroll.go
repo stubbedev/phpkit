@@ -216,4 +216,24 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if _, dim, ok := a.iterationDim(f); ok && !it.value.IsNil() {
 		body.narrowPath(dim, it.value)
 	}
+	a.bindKeyed(f, body)
+}
+
+func (a *Analyzer) bindKeyed(f ast.Foreach, body *scope) {
+	key, ok := ast.As[ast.Variable](f.Value())
+	if !ok {
+		return
+	}
+	name, args, ok := a.calledFunction(f.Subject())
+	if !ok || name != functionArrayKeys || args.Args().Len() == 0 {
+		return
+	}
+	array := args.Args().At(0).Value()
+	if !a.narrowable(array) {
+		return
+	}
+	a.quiet++
+	_, value := a.iterate(a.expr(array, body))
+	a.quiet--
+	body.narrowPath(a.variableDim(a.pathKey(array), key), a.orMixed(value))
 }

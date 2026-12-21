@@ -111,7 +111,11 @@ func (a *Analyzer) iterationDim(f ast.Foreach) (string, string, bool) {
 		return token.TextNone, token.TextNone, false
 	}
 	name := ast.VariableName(a.src.Text, subject)
-	return name, name + dimOpen + token.TextVariablePrefix + ast.VariableName(a.src.Text, key) + dimClose, true
+	return name, a.variableDim(name, key), true
+}
+
+func (a *Analyzer) variableDim(array string, key ast.Variable) string {
+	return array + dimOpen + token.TextVariablePrefix + ast.VariableName(a.src.Text, key) + dimClose
 }
 
 func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
