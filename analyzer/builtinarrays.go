@@ -894,13 +894,29 @@ func (c Call) extremeOfPair(pick extreme) (types.Type, bool) {
 	order, ok := numberOrder(x, y)
 	switch {
 	case !ok:
-		return types.Type{}, false
+		return c.extremeOfInts(x, y, pick)
 	case order < 0 && pick == extremeMax, order > 0 && pick == extremeMin:
 		return y, true
 	case order != 0, pick == extremeMax:
 		return x, true
 	}
 	return c.Arena.Union(y, x), true
+}
+
+func (c Call) extremeOfInts(x, y types.Type, pick extreme) (types.Type, bool) {
+	xs, xok := intBounds(x)
+	ys, yok := intBounds(y)
+	if !xok || !yok {
+		return types.Type{}, false
+	}
+	beyond := func(t types.Type, other types.Range) types.Type {
+		limit := types.Range{Max: other.Max, HasMax: other.HasMax}
+		if pick == extremeMax {
+			limit = types.Range{Min: other.Min, HasMin: other.HasMin}
+		}
+		return c.from.check.Intersect(c.Arena, t, c.Arena.IntRange(limit))
+	}
+	return c.Arena.Union(beyond(x, ys), beyond(y, xs)), true
 }
 
 func (c Call) extremeAmong(values []types.Type, pick extreme) (types.Type, bool) {

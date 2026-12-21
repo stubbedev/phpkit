@@ -2019,6 +2019,55 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 57:5 $narrowed = $holder->native => 5
 57:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder, $length: int
 57:5 paths $holder->native: 5
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:19 enforced int $any
+9:44 enforced string $text
+11:18 0 => 0
+11:21 20 => 20
+11:26 $any => int
+11:21 20 - $any => int
+11:14 max(0, 20 - $any) => int<0, max>
+11:5 $floor = max(0, 20 - $any) => int<0, max>
+11:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string
+12:20 350 => 350
+12:29 0 => 0
+12:32 20 => 20
+12:37 $any => int
+12:32 20 - $any => int
+12:25 max(0, 20 - $any) => int<0, max>
+12:16 min(350, max(0, 20 - $any)) => int<0, 350>
+12:5 $clamped = min(350, max(0, 20 - $any)) => int<0, 350>
+12:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>
+13:20 5 => 5
+13:23 20 => 20
+13:35 $text => string
+13:28 strlen($text) => int<0, max>
+13:23 20 - strlen($text) => int<min, 20>
+13:16 max(5, 20 - strlen($text)) => int<5, 20>
+13:5 $between = max(5, 20 - strlen($text)) => int<5, 20>
+13:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>
+14:19 3 => 3
+14:18 -3 => -3
+14:22 $positive => int<1, max>
+14:14 max(-3, $positive) => int<1, max>
+14:5 $above = max(-3, $positive) => int<1, max>
+14:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>
+15:19 $any => int
+15:25 $positive => int<1, max>
+15:15 min($any, $positive) => int
+15:5 $atMost = min($any, $positive) => int
+15:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>, $above: int<1, max>
+16:19 5 => 5
+16:29 $text => string
+16:22 strlen($text) => int<0, max>
+16:15 min(5, strlen($text)) => int<0, 5>
+16:5 $capped = min(5, strlen($text)) => int<0, 5>
+16:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>, $above: int<1, max>, $atMost: int
+17:17 $mixed => int<1, 9>|string
+17:25 5 => 5
+17:13 max($mixed, 5) => int<1, 9>|string
+17:5 $kept = max($mixed, 5) => int<1, 9>|string
+17:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>, $above: int<1, max>, $atMost: int, $capped: int<0, 5>
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 $size => int<1, max>
 14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
