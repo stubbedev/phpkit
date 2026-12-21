@@ -1,0 +1,47 @@
+Bodies\Unnamed::closureProperty
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::closureCall
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::closureStaticCall
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::nested
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::closureInclude
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::closureReference
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\Unnamed::closureNamed
+  writes: []
+  calls: []
+  lambda writes: [a]
+  lambda calls: [closureNamed]
+Bodies\Unnamed::property
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties

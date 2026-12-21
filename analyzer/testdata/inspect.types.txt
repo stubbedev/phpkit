@@ -6858,6 +6858,44 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
 19:5 paths $bag['a']: 1
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:37 enforced Handler $handler
+15:9 $this => $this(WrittenBack\Context)
+15:9 $this->handler => WrittenBack\Handler|null
+15:26 $handler => WrittenBack\Handler
+15:9 $this->handler = $handler => WrittenBack\Handler
+15:9 scope $this: $this(WrittenBack\Context), $handler: WrittenBack\Handler
+16:9 $this => $this(WrittenBack\Context)
+16:21 'handler' => 'handler'
+16:9 $this->wipe('handler') => void
+16:9 enforced $this->wipe('handler')
+16:9 scope $this: $this(WrittenBack\Context), $handler: WrittenBack\Handler
+16:9 paths $this->handler: WrittenBack\Handler
+19:27 enforced string $name
+22:13 $this => $this(WrittenBack\Context)
+22:20 $name => string
+22:28 null => null
+22:13 $this->$name = null => null
+22:13 scope $this: $this(WrittenBack\Context), $name: string
+21:19 function () use ($name): void {
+            $this->$name = null;
+        } => Closure(): void
+23:13 1 => 1
+23:12 [1] => array{1}
+21:9 array_map(function () use ($name): void {
+            $this->$name = null;
+        }, [1]) => non-empty-list<void>
+21:9 scope $this: $this(WrittenBack\Context), $name: string
+27:26 enforced Context $ctx
+29:5 $ctx => WrittenBack\Context
+29:27 new Handler() => WrittenBack\Handler
+29:5 $ctx->byNameInClosure(new Handler()) => void
+29:5 enforced $ctx->byNameInClosure(new Handler())
+29:5 scope $ctx: WrittenBack\Context
+30:5 $ctx => WrittenBack\Context
+30:5 $ctx->handler => WrittenBack\Handler|null
+30:5 enforced $ctx->handler
+30:5 scope $ctx: WrittenBack\Context
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime

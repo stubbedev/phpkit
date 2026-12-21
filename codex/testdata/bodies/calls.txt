@@ -3,6 +3,7 @@ Bodies\Context::run
   calls: [direct]
   lambda writes: [count]
   lambda calls: [setCount note setNested]
+  writes unnamed properties
 Bodies\Context::plain
   writes: []
   calls: [direct]

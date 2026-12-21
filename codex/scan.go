@@ -341,7 +341,9 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		}
 	}
 	lambdaWrite := func(target ast.Expr) {
-		if name, written := s.ownState(target); written == WritesThis {
+		name, written := s.ownState(target)
+		flags |= written & WritesUnnamed
+		if written == WritesThis {
 			s.lambdaWrites = add(s.lambdaWrites, name)
 		}
 	}
@@ -362,19 +364,25 @@ func (s *scanner) body(body ast.Block) bodyScan {
 	if !body.IsNil() {
 		WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			scanThis(n)
+			if runsUnnamed(n) {
+				flags |= writesUnnamed
+			}
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
-				if lambdaByRef(n) {
-					flags |= writesUnnamed
-				}
 				WalkOwnCode(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
 						return false
 					}
 					scanThis(c)
+					if runsUnnamed(c) {
+						flags |= WritesUnnamed
+					}
 					writeTargets(c, lambdaWrite)
-					if name, called, ok := s.memberCall(c); ok && called == 0 {
-						s.lambdaCalled = add(s.lambdaCalled, name)
+					if name, called, ok := s.memberCall(c); ok {
+						if called == 0 {
+							s.lambdaCalled = add(s.lambdaCalled, name)
+						}
+						flags |= called & WritesUnnamed
 					}
 					return true
 				})
@@ -388,8 +396,6 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				}
 			case ast.KindNew:
 				flags |= RunsOutside
-			case ast.KindInclude, ast.KindEval:
-				flags |= writesUnnamed
 			}
 			if name, called, ok := s.memberCall(n); ok {
 				if called == 0 {
@@ -462,11 +468,16 @@ func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 	return token.TextNone, RunsOutside
 }
 
-func lambdaByRef(n ast.Node) bool {
-	if n.Kind() == ast.KindClosure {
+func runsUnnamed(n ast.Node) bool {
+	switch n.Kind() {
+	case ast.KindClosure:
 		return ast.Narrow[ast.Closure](n).ByRef()
+	case ast.KindArrowFunction:
+		return ast.Narrow[ast.ArrowFunction](n).ByRef()
+	case ast.KindInclude, ast.KindEval:
+		return true
 	}
-	return ast.Narrow[ast.ArrowFunction](n).ByRef()
+	return false
 }
 
 func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
