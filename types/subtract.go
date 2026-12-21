@@ -150,6 +150,8 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 	}
 	xk, rk := x.Kind(), r.Kind()
 	switch {
+	case xk == KindTemplate && x.Bound().IsUnion():
+		return dst.Template(x.Name(), x.Owner(), c.minus(dst, x.Bound(), r))
 	case xk == KindInt && intKinds.has(rk):
 		return dst.rangeMinus(x.Range(), r.Range(), dst.rangeOrNever)
 	case xk == KindFloat && floatKinds.has(rk):

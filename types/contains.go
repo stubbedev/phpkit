@@ -132,6 +132,9 @@ func (c *Checker) atomIn(container, x Type) bool {
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
+		if c.narrowsMember(container, x) {
+			return true
+		}
 		return (!c.accepting || !freeBound(x.Bound())) && c.contains(container, x.Bound())
 	case KindConditional:
 		return c.contains(container, x.Then()) && c.contains(container, x.Else())
@@ -400,6 +403,16 @@ func isNumericString(x Type) bool {
 		return x.StringFlags()&Numeric != 0
 	case KindStringLit:
 		return lexer.IsNumeric(x.Literal())
+	}
+	return false
+}
+
+func (c *Checker) narrowsMember(container, x Type) bool {
+	for at := range container.NumAtoms() {
+		y := container.Atom(at)
+		if y.Kind() == KindTemplate && y.Name() == x.Name() && y.Owner() == x.Owner() && y.Bound().IsUnion() && c.contains(y.Bound(), x.Bound()) {
+			return true
+		}
 	}
 	return false
 }
