@@ -410,6 +410,11 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		d := ast.Narrow[ast.ArrayDimFetch](target)
 		v, ok := ast.As[ast.Variable](d.Array())
 		if !ok {
+			inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
+			var before *scope
+			if nested && !rewritable(inner) && dimRooted(inner) {
+				before = a.clone(s)
+			}
 			outer := a.silence(offsetCodes)
 			container := a.expr(d.Array(), s)
 			key := a.expr(d.Dim(), s)
@@ -418,11 +423,16 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			if a.rec != nil {
 				a.rec.expr(target, value)
 			}
-			if inner, ok := ast.As[ast.ArrayDimFetch](d.Array()); ok && rewritable(inner) {
+			if nested && rewritable(inner) {
 				a.quiet++
 				a.assign(d.Array(), a.stored(d, element(container), key, value), s)
 				a.quiet--
 				a.rememberOffset(d, key, value, s)
+				return
+			}
+			if before != nil {
+				a.storeThrough(inner, a.stored(d, element(container), key, value), before, s)
+				a.release(before)
 				return
 			}
 			if p, ok := ast.As[ast.PropertyFetch](d.Array()); ok && !container.IsNil() {
@@ -483,6 +493,41 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	default:
 		a.expr(target, s)
 	}
+}
+
+func dimRooted(d ast.ArrayDimFetch) bool {
+	switch inner := d.Array(); inner.Kind() {
+	case ast.KindVariable:
+		return true
+	case ast.KindArrayDimFetch:
+		return dimRooted(ast.Narrow[ast.ArrayDimFetch](inner))
+	}
+	return false
+}
+
+func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value types.Type, before, s *scope) {
+	keys := a.clone(before)
+	a.quiet++
+	var key types.Type
+	if !d.Dim().IsNil() {
+		key = a.expr(d.Dim(), keys)
+	}
+	inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
+	var container types.Type
+	if nested {
+		container = a.expr(d.Array(), keys)
+	}
+	a.quiet--
+	a.release(keys)
+	if nested {
+		a.storeThrough(inner, a.stored(d, element(container), key, value), before, s)
+		return
+	}
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
+	current, _ := s.get(name)
+	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
+		s.set(name, a.stored(d, current.typ, key, value))
+	})
 }
 
 func rewritable(d ast.ArrayDimFetch) bool {
