@@ -841,6 +841,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	case token.Slash, token.Percent:
 		a.divisionThrows(r, at)
 	}
+	if number, other, ok := a.numberObjectOperation(op, l, r); ok && a.numberObjectAccepts(number, other) {
+		return ar.Class(number.class)
+	}
 	if foldedOperators[op] {
 		if folded, ok := a.foldInts(op, l, r); ok {
 			return folded
@@ -1376,6 +1379,9 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	ar := a.arena
 	switch u.Op() {
 	case token.Minus, token.Plus, token.Tilde:
+		if number, ok := a.numberObjectUnary(u.Op(), operand); ok {
+			return ar.Class(number.class)
+		}
 		a.unaryOperand(u, operand)
 	}
 	switch u.Op() {

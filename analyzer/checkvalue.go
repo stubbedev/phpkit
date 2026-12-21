@@ -534,6 +534,9 @@ func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) type
 }
 
 func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
+	if number, other, ok := a.numberObjectOperation(op, l, r); ok {
+		return !a.numberObjectAccepts(number, other)
+	}
 	switch op {
 	case token.Pow:
 		return a.anyOf(l, func(base types.Type) bool { return a.powerBaseFails(base, r) })
@@ -547,6 +550,70 @@ func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
 		}
 	}
 	return !a.allOf(l, a.arithmeticOperand) || !a.allOf(r, a.arithmeticOperand) || divides(op) && a.zeroDivisor(r)
+}
+
+type numberObject struct {
+	class    string
+	since    token.Version
+	ops      [token.NumKinds]bool
+	unaryOps [token.NumKinds]bool
+}
+
+var numberObjects = [...]numberObject{
+	{
+		class: classGMP,
+		ops: [token.NumKinds]bool{
+			token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Pow: true, token.Percent: true,
+			token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true,
+		},
+		unaryOps: [token.NumKinds]bool{token.Minus: true, token.Plus: true, token.Tilde: true},
+	},
+	{
+		class: classBcNumber,
+		since: token.PHP84,
+		ops: [token.NumKinds]bool{
+			token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Pow: true, token.Percent: true,
+		},
+		unaryOps: [token.NumKinds]bool{token.Minus: true, token.Plus: true},
+	},
+}
+
+func (a *Analyzer) numberObjectUnary(op token.Kind, operand types.Type) (numberObject, bool) {
+	for _, number := range numberObjects {
+		if number.unaryOps[op] && a.cb.Version() >= number.since && a.allNumberObjects(number, operand) {
+			return number, true
+		}
+	}
+	return numberObject{}, false
+}
+
+func (a *Analyzer) numberObjectOperation(op token.Kind, l, r types.Type) (number numberObject, other types.Type, ok bool) {
+	for _, number := range numberObjects {
+		if !number.ops[op] || a.cb.Version() < number.since {
+			continue
+		}
+		switch {
+		case a.allNumberObjects(number, l):
+			return number, r, true
+		case a.allNumberObjects(number, r):
+			return number, l, true
+		}
+	}
+	return numberObject{}, types.Type{}, false
+}
+
+func (a *Analyzer) allNumberObjects(number numberObject, t types.Type) bool {
+	return a.allOf(t, func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		return ok && k.Extends(number.class)
+	})
+}
+
+func (a *Analyzer) numberObjectAccepts(number numberObject, other types.Type) bool {
+	return a.allOf(other, isInt) || a.allOf(other, numericString) || a.allNumberObjects(number, other)
 }
 
 func (a *Analyzer) powerBaseFails(base, exponent types.Type) bool {
@@ -634,8 +701,7 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase:
 		return false
 	case types.KindNamed:
-		_, ok := a.classNamed(atom.Class())
-		return !ok
+		return a.convertsToNumber(atom.Class())
 	case types.KindCallable:
 		return atom.Form() != types.Closure
 	case types.KindStringLit, types.KindString:

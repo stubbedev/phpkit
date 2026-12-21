@@ -345,8 +345,12 @@ func (a *Analyzer) floatable(atom types.Type) bool {
 	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase, types.KindCallable:
 		return false
 	case types.KindNamed:
-		k, ok := a.classNamed(atom.Class())
-		return !ok || k.Extends(classGMP) || k.Extends(token.TextSimpleXMLElement)
+		return a.convertsToNumber(atom.Class())
 	}
 	return true
+}
+
+func (a *Analyzer) convertsToNumber(class string) bool {
+	k, ok := a.classNamed(class)
+	return !ok || k.Extends(classGMP) || k.Extends(token.TextSimpleXMLElement)
 }

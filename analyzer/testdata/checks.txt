@@ -109,6 +109,15 @@ instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
+numberobjects.php:26:10 invalid-operand ** on GMP and string
+numberobjects.php:27:10 invalid-operand * on GMP and float
+numberobjects.php:28:10 invalid-operand * on BcMath\Number and float
+numberobjects.php:29:10 invalid-operand & on BcMath\Number and 1
+numberobjects.php:30:10 invalid-operand ** on SimpleXMLElement and 2
+numberobjects.php:31:10 invalid-operand * on SimpleXMLElement and string
+numberobjects.php:32:10 invalid-operand ** on GMP|int and 2
+numberobjects.php:33:10 invalid-operand * on BcMath\Number|int and 2
+numberobjects.php:34:10 invalid-unary-operand unary ~ on BcMath\Number
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given

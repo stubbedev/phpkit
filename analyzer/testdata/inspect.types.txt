@@ -4114,6 +4114,22 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 19:13 $m % $m => int
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+3:24 enforced GMP $gmp
+3:34 enforced BcMath\Number $number
+5:16 $gmp => GMP
+5:23 2 => 2
+5:16 $gmp * 2 => GMP
+5:5 $product = $gmp * 2 => GMP
+5:5 scope $gmp: GMP, $number: BcMath\Number
+6:12 $number => BcMath\Number
+6:22 $number => BcMath\Number
+6:12 $number + $number => BcMath\Number
+6:5 $sum = $number + $number => BcMath\Number
+6:5 scope $gmp: GMP, $number: BcMath\Number, $product: GMP
+7:17 $gmp => GMP
+7:16 -$gmp => GMP
+7:5 $negated = -$gmp => GMP
+7:5 scope $gmp: GMP, $number: BcMath\Number, $product: GMP, $sum: BcMath\Number
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:25 enforced object $o
 13:36 enforced ?object $n
