@@ -72,12 +72,12 @@ const (
 type builtinReturn func(c Call) (types.Type, bool)
 
 var builtinReturns = map[string]builtinReturn{
-	functionStrReplace:          replacedAt(2),
-	functionStrIReplace:         replacedAt(2),
-	functionPregReplace:         replacedAt(2),
-	functionPregReplaceCallback: replacedAt(2),
-	functionSubstrReplace:       replacedAt(0),
-	functionStrtr:               replacedAt(0),
+	functionStrReplace:          replacedAt(2, 1),
+	functionStrIReplace:         replacedAt(2, 1),
+	functionPregReplace:         replacedAt(2, 1),
+	functionPregReplaceCallback: replacedAt(2, noReplacement),
+	functionSubstrReplace:       replacedAt(0, 1),
+	functionStrtr:               translated,
 	functionConstant:            constantNamed,
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
@@ -332,11 +332,23 @@ func (c Call) intArg(i int) (int64, bool) {
 	return t.IntValue(), true
 }
 
-func replacedAt(subjectArg int) builtinReturn {
-	return func(c Call) (types.Type, bool) { return replaced(c, subjectArg) }
+const noReplacement = -1
+
+const keptByReplacing = types.Lowercase | types.Uppercase
+
+func replacedAt(subjectArg, replaceArg int) builtinReturn {
+	return func(c Call) (types.Type, bool) { return replaced(c, subjectArg, c.replacement(replaceArg)) }
 }
 
-func replaced(c Call, subjectArg int) (types.Type, bool) {
+func translated(c Call) (types.Type, bool) {
+	if len(c.Args) == 2 {
+		_, pairs := c.from.keyValue(c.Args[1])
+		return replaced(c, 0, pairs)
+	}
+	return replaced(c, 0, c.replacement(2))
+}
+
+func replaced(c Call, subjectArg int, replacement types.Type) (types.Type, bool) {
 	if subjectArg >= len(c.Args) {
 		return types.Type{}, false
 	}
@@ -345,17 +357,18 @@ func replaced(c Call, subjectArg int) (types.Type, bool) {
 		return ar.Benevolent(c.Returns), true
 	}
 	var parts []types.Type
-	text := false
+	var texts []types.Type
 	for atom := range subject.Atoms() {
 		switch {
 		case isArray(atom):
-			parts = append(parts, ar.Array(replacedKey(ar, atom), ar.String(0), types.MaybeEmpty))
+			_, value := c.from.keyValue(atom)
+			parts = append(parts, ar.Array(replacedKey(ar, atom), ar.String(replacedFlags(value, replacement)), types.MaybeEmpty))
 		case atom.Kind() != types.KindNull:
-			text = true
+			texts = append(texts, atom)
 		}
 	}
-	if text {
-		parts = append(parts, ar.String(0))
+	if len(texts) > 0 {
+		parts = append(parts, ar.String(replacedFlags(ar.Union(texts...), replacement)))
 	}
 	for i := range c.Returns.NumAtoms() {
 		if atom := c.Returns.Atom(i); atom.Kind() == types.KindNull {
@@ -367,6 +380,33 @@ func replaced(c Call, subjectArg int) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return ar.Union(parts...), true
+}
+
+func (c Call) replacement(replaceArg int) types.Type {
+	if replaceArg == noReplacement || replaceArg >= len(c.Args) {
+		return types.Type{}
+	}
+	t := c.Args[replaceArg]
+	if c.from.allOf(t, isArray) {
+		_, t = c.from.keyValue(t)
+	}
+	return t
+}
+
+func replacedFlags(subject, replacement types.Type) types.StringFlags {
+	from, ok := types.StringFlagsOf(subject)
+	with, okWith := types.StringFlagsOf(replacement)
+	if !ok || !okWith {
+		return 0
+	}
+	both := from & with
+	switch {
+	case both&types.NonFalsy != 0:
+		return both&keptByReplacing | types.NonFalsy
+	case both&types.NonEmpty != 0:
+		return both&keptByReplacing | types.NonEmpty
+	}
+	return both & keptByReplacing
 }
 
 func replacedKey(ar *types.Arena, array types.Type) types.Type {

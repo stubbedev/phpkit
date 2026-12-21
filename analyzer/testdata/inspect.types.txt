@@ -849,8 +849,8 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 198:29 '_' => '_'
 198:34 '-' => '-'
 198:39 $name => 'a_b'|'c_d'|'e_f'|'g_h'
-198:17 str_replace('_', '-', $name) => string
-198:5 $replaced = str_replace('_', '-', $name) => string
+198:17 str_replace('_', '-', $name) => lowercase-string&non-falsy-string
+198:5 $replaced = str_replace('_', '-', $name) => lowercase-string&non-falsy-string
 198:5 scope $name: 'a_b'|'c_d'|'e_f'|'g_h'
 202:20 enforced object $object
 202:50 enforced string $text
