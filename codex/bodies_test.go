@@ -3,33 +3,47 @@ package codex_test
 import (
 	"iter"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	bodiesSource = "testdata/bodies/calls.php"
-	bodiesGolden = "testdata/bodies/calls.txt"
+	bodiesGlob   = "testdata/bodies/*.php"
 	lineBody     = "%s::%s"
 	lineNames    = indent + "%s: %v"
 	bodyWrites   = "writes"
 	bodyCalls    = "calls"
 	lambdaWrites = "lambda writes"
 	lambdaCalls  = "lambda calls"
+	lineStored   = indent + "stores parameter %d in %s"
+	linePassed   = indent + "passes parameter %d as argument %d of %s"
 )
 
-func TestBodiesListWhatTheyWriteAndCall(t *testing.T) {
-	src, err := os.ReadFile(bodiesSource)
-	if err != nil {
-		t.Fatal(err)
+func TestBodies(t *testing.T) {
+	sources, err := filepath.Glob(bodiesGlob)
+	if err != nil || len(sources) == 0 {
+		t.Fatalf(errGlob, bodiesGlob)
 	}
+	for _, path := range sources {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, codextest.SlashPaths(strings.Join(describeBodies(scan(t, path, string(src))), token.TextNewline)+token.TextNewline, path))
+	}
+}
+
+func describeBodies(f *codex.File) description {
 	var d description
-	for c := range scan(t, bodiesSource, string(src)).Classes() {
+	for c := range f.Classes() {
 		for m := range c.Members() {
 			if m.Kind() != symbols.Method {
 				continue
@@ -41,7 +55,13 @@ func TestBodiesListWhatTheyWriteAndCall(t *testing.T) {
 			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}} {
 				d.add(lineNames, list.label, slices.Collect(list.names))
 			}
+			for stored := range m.Stores() {
+				d.add(lineStored, stored.Param, stored.Property)
+			}
+			for passed := range m.Passes() {
+				d.add(linePassed, passed.Param, passed.Arg, passed.Method)
+			}
 		}
 	}
-	golden.Check(t, bodiesGolden, strings.Join(d, token.TextNewline)+token.TextNewline)
+	return d
 }

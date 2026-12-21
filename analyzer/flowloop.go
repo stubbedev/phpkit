@@ -317,7 +317,7 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) {
+	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) {
 		return false
 	}
 	for _, f := range x.facts {
@@ -334,6 +334,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 }
 
 func (a *Analyzer) widen(next, head *scope) {
+	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
 	for i := range next.vars {
 		if j := head.find(next.vars[i].name); j >= 0 && head.vars[j].typ != next.vars[i].typ && !next.vars[i].typ.IsNil() {
 			next.vars[i].typ = a.widened(head.vars[j].typ, next.vars[i].typ)

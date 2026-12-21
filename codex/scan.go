@@ -55,6 +55,8 @@ type scanner struct {
 	lambdaWrites []text
 	lambdaCalled []text
 	heldThis     []ast.NodeID
+	heldParams   []ast.NodeID
+	unspoiled    []string
 	redeclared   []redeclared
 }
 
@@ -142,7 +144,7 @@ func (s *scanner) release() {
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
-		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], ids: s.f.ids[:0],
+		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], handed: s.f.handed[:0], ids: s.f.ids[:0],
 		signatures: s.f.signatures[:0],
 	}
 	s.text = s.text[:0]
@@ -318,6 +320,7 @@ type bodyScan struct {
 	calls        list
 	lambdaWrites list
 	lambdaCalls  list
+	handed       list
 }
 
 func (s *scanner) body(body ast.Block) bodyScan {
@@ -362,7 +365,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
 				if lambdaByRef(n) {
-					flags |= WritesAnyProperty
+					flags |= writesUnnamed
 				}
 				WalkOwnCode(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
@@ -386,7 +389,7 @@ func (s *scanner) body(body ast.Block) bodyScan {
 			case ast.KindNew:
 				flags |= RunsOutside
 			case ast.KindInclude, ast.KindEval:
-				flags |= WritesAnyProperty
+				flags |= writesUnnamed
 			}
 			if name, called, ok := s.memberCall(n); ok {
 				if called == 0 {
@@ -441,7 +444,7 @@ func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {
 	}
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())
 	if !ok {
-		return token.TextNone, WritesAnyProperty
+		return token.TextNone, writesUnnamed
 	}
 	return name.Span().Text(s.src), 0
 }
@@ -450,11 +453,11 @@ func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 	name, ok := ast.As[ast.IdentifierExpr](call.Name())
 	switch _, self := SelfNamed(call.Class(), s.source()); {
 	case !ok:
-		return token.TextNone, WritesAnyProperty
+		return token.TextNone, writesUnnamed
 	case self, IsThis(call.Class(), s.src):
 		return name.Span().Text(s.src), 0
 	case call.Class().Kind() != ast.KindConstFetch:
-		return token.TextNone, WritesAnyProperty
+		return token.TextNone, writesUnnamed
 	}
 	return token.TextNone, RunsOutside
 }
@@ -482,11 +485,11 @@ func (s *scanner) ownState(target ast.Expr) (string, BodyFlags) {
 			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {
 				return name.Span().Text(s.src), WritesThis
 			}
-			return noProperty, WritesThis | WritesAnyProperty
+			return noProperty, WritesThis | writesUnnamed
 		case ast.KindArrayDimFetch:
 			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
 		case ast.KindStaticPropertyFetch, ast.KindArray, ast.KindList:
-			return noProperty, WritesThis | WritesAnyProperty
+			return noProperty, WritesThis | writesUnnamed
 		default:
 			return noProperty, 0
 		}
@@ -545,6 +548,7 @@ func (s *scanner) method(m ast.Method) {
 	})
 	r.span = m.Span()
 	r.body = s.body(m.Body())
+	r.body.handed = s.handed(m, r.body.flags)
 	if magic, ok := magicReturns[token.ToLowerASCII(name)]; ok {
 		r.native = magic(s.arena).ID()
 	}

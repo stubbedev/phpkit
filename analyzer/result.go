@@ -207,7 +207,7 @@ func (in *inspection) stmt(st ast.Stmt, s *scope) {
 		vars, paths = in.scopes[n-1].vars, in.scopes[n-1].paths
 	}
 	in.vars, vars = in.recordEntries(in.vars, vars, s.vars, inspectedLocal)
-	in.paths, paths = in.recordEntries(in.paths, paths, s.vars, inspectedPath)
+	in.paths, paths = in.recordEntries(in.paths, paths, s.heldPaths(), inspectedPath)
 	in.scopes = append(in.scopes, statementScope{stmt: st.ID(), vars: vars, paths: paths})
 }
 

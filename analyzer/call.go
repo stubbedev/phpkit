@@ -1999,6 +1999,11 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if codex.IsThis(m.Object(), a.src.Text) {
 		a.calledOnThis(d, true, s)
 	}
+	if a.rec != nil && d.ok && !m.Nullsafe() && object.NumAtoms() == 1 {
+		if key, ok := a.stateKey(m.Object()); ok {
+			a.setterCalled(key, d, args, s)
+		}
+	}
 	if key, ok := a.pathOf(m.Expr()); ok {
 		if i := s.find(key); i >= 0 {
 			return s.vars[i].typ
@@ -2477,6 +2482,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	if onThis {
 		a.calledOnThis(d, target.late == types.Static, s)
+		if a.rec != nil {
+			a.setterCalled(token.TextThis, d, args, s)
+		}
 	}
 	a.staticStateWritten(k, look.Member(), s)
 	return t

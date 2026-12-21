@@ -18,7 +18,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 5
+	encodingFormat    = 6
 	encodingName      = "codex file"
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
 	errEncoding       = "writing a codex file of %d classes: %w"
@@ -39,9 +39,9 @@ var fileFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: 
 		cache.Layout(w, reflect.TypeFor[header](), reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[templateRecord](), reflect.TypeFor[inheritRecord](), reflect.TypeFor[aliasRecord](),
 			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[attributeRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
-			reflect.TypeFor[issueRecord](), reflect.TypeFor[bodyScan](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())
+			reflect.TypeFor[issueRecord](), reflect.TypeFor[bodyScan](), reflect.TypeFor[handedRecord](), reflect.TypeFor[text](), reflect.TypeFor[list](), reflect.TypeFor[ast.Span]())
 		types.PackedSchema(w)
-		fmt.Fprint(w, sep, Impure, sep, AllMethodsImpure, sep, PureUnlessParameterPassed, sep, ReadsArguments, sep, VoidThrowsSetHook, sep, PseudoMethod, sep, AssertsIfFalse, sep, InheritSealed,
+		fmt.Fprint(w, sep, Impure, sep, AllMethodsImpure, sep, PureUnlessParameterPassed, sep, ReadsArguments, sep, WritesUnnamed, sep, PseudoMethod, sep, AssertsIfFalse, sep, InheritSealed, sep, uint32(handedStored),
 			sep, symbols.Enum, sep, symbols.Case, sep, symbols.Private, sep, symbols.Optional)
 	})
 })}
@@ -60,10 +60,12 @@ type layout struct {
 	constants   uint32
 	issues      uint32
 	names       uint32
+	handed      uint32
 	ids         uint32
 	signatures  uint32
 	text        uint32
 	strictTypes uint32
+	_           uint32
 	arena       types.Packed
 }
 
@@ -98,6 +100,7 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		constants:   uint32(len(r.constants)),
 		issues:      uint32(len(r.issues)),
 		names:       uint32(len(r.names)),
+		handed:      uint32(len(r.handed)),
 		ids:         uint32(len(r.ids)),
 		signatures:  uint32(len(r.signatures)),
 		text:        uint32(text),
@@ -117,7 +120,7 @@ func (l layout) size() int {
 	return packed.Size[classRecord](l.classes) + packed.Size[memberRecord](l.members) + packed.Size[paramRecord](l.params) +
 		packed.Size[templateRecord](l.templates) + packed.Size[inheritRecord](l.inherits) + packed.Size[aliasRecord](l.aliases) +
 		packed.Size[adaptationRecord](l.adaptations) + packed.Size[attributeRecord](l.attributes) + packed.Size[assertRecord](l.asserts) + packed.Size[memberRecord](l.functions) +
-		packed.Size[constantRecord](l.constants) + packed.Size[issueRecord](l.issues) + packed.Size[text](l.names) +
+		packed.Size[constantRecord](l.constants) + packed.Size[issueRecord](l.issues) + packed.Size[text](l.names) + packed.Size[handedRecord](l.handed) +
 		packed.Size[types.ID](l.ids) + packed.Size[signatureRecord](l.signatures) + l.arena.WordSize() + int(l.text) + int(l.arena.Text)
 }
 
@@ -127,7 +130,7 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 	for _, s := range [...][]byte{
 		packed.Bytes(r.classes), packed.Bytes(r.members), packed.Bytes(r.params), packed.Bytes(r.templates),
 		packed.Bytes(r.inherits), packed.Bytes(r.aliases), packed.Bytes(r.adaptations), packed.Bytes(r.attributes), packed.Bytes(r.asserts),
-		packed.Bytes(r.functions), packed.Bytes(r.constants), packed.Bytes(r.issues), packed.Bytes(r.names),
+		packed.Bytes(r.functions), packed.Bytes(r.constants), packed.Bytes(r.issues), packed.Bytes(r.names), packed.Bytes(r.handed),
 		packed.Bytes(r.ids), packed.Bytes(r.signatures), nodes, lists, text, arenaText,
 	} {
 		at += copy(body[at:], s)
@@ -151,6 +154,7 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 	rest = packed.Cut(&f.constants, rest, l.constants)
 	rest = packed.Cut(&f.issues, rest, l.issues)
 	rest = packed.Cut(&f.names, rest, l.names)
+	rest = packed.Cut(&f.handed, rest, l.handed)
 	rest = packed.Cut(&f.ids, rest, l.ids)
 	rest = packed.Cut(&f.signatures, rest, l.signatures)
 	text := rest[l.arena.WordSize():]

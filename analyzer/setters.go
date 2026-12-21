@@ -1,0 +1,217 @@
+package analyzer
+
+import (
+	"iter"
+	"slices"
+
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+type setterPath struct {
+	key string
+	typ types.Type
+}
+
+type setterWrite struct {
+	property string
+	param    int
+}
+
+func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
+	for _, w := range setterWrites(d.class, d.look, nil) {
+		if t, ok := a.setterStored(d, w, args); ok {
+			s.setterWrote(object+pathSeparator+w.property, t)
+		}
+	}
+}
+
+func setterWrites(k codex.Class, look codex.Lookup, through []codex.Member) []setterWrite {
+	m := look.Member()
+	if m.Flags()&symbols.Static != 0 || slices.Contains(through, m) {
+		return nil
+	}
+	var writes []setterWrite
+	for stored := range m.Stores() {
+		if ownProperty(k, look, stored.Property) && !laterWritten(k, m, stored.Property, m) {
+			writes = append(writes, setterWrite{property: stored.Property, param: stored.Param})
+		}
+	}
+	for passed := range m.Passes() {
+		called, ok := k.Method(passed.Method)
+		if !ok || passed.Arg >= called.Member().NumParams() {
+			continue
+		}
+		if called.Member().Param(passed.Arg).Flags()&symbols.ByRef != 0 {
+			return nil
+		}
+		for _, w := range setterWrites(k, called, append(through, m)) {
+			if w.param == passed.Arg && !slices.Contains(slices.Collect(m.Writes()), w.property) && !laterWritten(k, m, w.property, called.Member()) {
+				writes = append(writes, setterWrite{property: w.property, param: passed.Param})
+			}
+		}
+	}
+	return writes
+}
+
+func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
+	look, ok := k.Property(property)
+	switch {
+	case !ok || look.Member().Flags()&symbols.Static != 0:
+		return false
+	case look.Declaring().Name() == method.Declaring().Name():
+		return true
+	case look.Visibility() == symbols.Private:
+		return ownCode(k, look) && ownCode(k, method)
+	}
+	for m := range method.Declaring().Members() {
+		if m.Kind() == symbols.Property && m.Visibility() == symbols.Private && m.Name() == property {
+			return false
+		}
+	}
+	return true
+}
+
+func laterWritten(k codex.Class, m codex.Member, property string, writer codex.Member) bool {
+	for name := range m.Calls() {
+		called, ok := k.Method(name)
+		if !ok || called.Member() != writer && mayWrite(k, called.Member(), property, &[]codex.Member{}) {
+			return true
+		}
+	}
+	return false
+}
+
+func mayWrite(k codex.Class, m codex.Member, property string, visited *[]codex.Member) bool {
+	if slices.Contains(*visited, m) {
+		return false
+	}
+	*visited = append(*visited, m)
+	if m.Body()&codex.WritesUnnamed != 0 {
+		return true
+	}
+	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites()} {
+		for name := range written {
+			if name == property {
+				return true
+			}
+		}
+	}
+	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
+		for name := range calls {
+			called, ok := k.Method(name)
+			if !ok || mayWrite(k, called.Member(), property, visited) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) setterStored(d declared, w setterWrite, args []argument) (types.Type, bool) {
+	param := d.look.Member().Param(w.param)
+	value := param.Default()
+	for i, arg := range args {
+		if arg.unpack {
+			return types.Type{}, false
+		}
+		if arg.name == param.Name() || arg.name == token.TextNone && i == w.param {
+			value = arg.typ
+		}
+	}
+	look, ok := d.class.Property(w.property)
+	if !ok || value.IsNil() {
+		return types.Type{}, false
+	}
+	for _, native := range [...]types.Type{param.Native(), look.Member().Native()} {
+		if value = a.setterCoerced(value, native); value.IsNil() {
+			return types.Type{}, false
+		}
+	}
+	return value, true
+}
+
+func (a *Analyzer) setterCoerced(value, native types.Type) types.Type {
+	if native.IsNil() {
+		return value
+	}
+	native = a.expand(a.arena.Import(native))
+	if a.check.Contains(native, value) {
+		return value
+	}
+	if kept := a.check.Intersect(a.arena, value, native); kept.Kind() != types.KindNever {
+		return kept
+	}
+	return native
+}
+
+func (s *scope) setterWrote(key string, t types.Type) {
+	s.forgetSetters(func(known string) bool { return pathUnder(known, key) || known == key })
+	s.setters = append(s.setters, setterPath{key: key, typ: t})
+}
+
+func (s *scope) forgetSetters(forgotten func(key string) bool) {
+	if len(s.setters) > 0 {
+		s.setters = slices.DeleteFunc(s.setters, func(p setterPath) bool { return forgotten(p.key) })
+	}
+}
+
+func (s *scope) setterPath(key string) (types.Type, bool) {
+	for _, p := range s.setters {
+		if p.key == key {
+			return p.typ, true
+		}
+	}
+	return types.Type{}, false
+}
+
+func (s *scope) held(key string) (types.Type, bool) {
+	if t, ok := s.setterPath(key); ok {
+		return t, true
+	}
+	v, ok := s.get(key)
+	return v.typ, ok && v.path && !v.typ.IsNil()
+}
+
+func (a *Analyzer) joinSetters(dst, src *scope) []setterPath {
+	if len(dst.setters)+len(src.setters) == 0 {
+		return dst.setters
+	}
+	joined := make([]setterPath, 0, len(dst.setters)+len(src.setters))
+	for _, p := range dst.setters {
+		if other, ok := src.held(p.key); ok {
+			joined = append(joined, setterPath{key: p.key, typ: a.join(p.typ, other)})
+		}
+	}
+	for _, p := range src.setters {
+		if _, joinedAlready := dst.setterPath(p.key); joinedAlready {
+			continue
+		}
+		if own, ok := dst.held(p.key); ok {
+			joined = append(joined, setterPath{key: p.key, typ: a.join(own, p.typ)})
+		}
+	}
+	return joined
+}
+
+func sameSetters(x, y []setterPath) bool {
+	return len(x) == len(y) && !slices.ContainsFunc(x, func(p setterPath) bool { return !slices.Contains(y, p) })
+}
+
+func (s *scope) heldPaths() []variable {
+	if len(s.setters) == 0 {
+		return s.vars
+	}
+	paths := make([]variable, 0, len(s.vars)+len(s.setters))
+	for _, v := range s.vars {
+		if _, written := s.setterPath(v.name); !written {
+			paths = append(paths, v)
+		}
+	}
+	for _, p := range s.setters {
+		paths = append(paths, variable{name: p.key, typ: p.typ, path: true})
+	}
+	return paths
+}

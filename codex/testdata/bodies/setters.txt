@@ -1,0 +1,76 @@
+Bodies\Setters::plain
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  stores parameter 0 in a
+Bodies\Setters::fluent
+  writes: [a b]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  stores parameter 0 in a
+  stores parameter 1 in b
+Bodies\Setters::delegating
+  writes: []
+  calls: [fluent]
+  lambda writes: []
+  lambda calls: []
+  passes parameter 1 as argument 0 of fluent
+  passes parameter 0 as argument 1 of fluent
+Bodies\Setters::guarded
+  writes: []
+  calls: [plain]
+  lambda writes: []
+  lambda calls: []
+  passes parameter 0 as argument 0 of plain
+Bodies\Setters::leaving
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::conditional
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::overwritten
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::twice
+  writes: []
+  calls: [plain]
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::reassigned
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::refilled
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::byReference
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::inClosure
+  writes: []
+  calls: []
+  lambda writes: [a]
+  lambda calls: []
+Bodies\Setters::appended
+  writes: [a b]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+Bodies\Setters::named
+  writes: []
+  calls: [plain]
+  lambda writes: []
+  lambda calls: []

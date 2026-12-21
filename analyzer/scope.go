@@ -45,9 +45,10 @@ type guard struct {
 }
 
 type scope struct {
-	vars   []variable
-	facts  []fact
-	exited bool
+	vars    []variable
+	facts   []fact
+	setters []setterPath
+	exited  bool
 }
 
 func (s *scope) find(name string) int {
@@ -126,6 +127,7 @@ func (s *scope) hold(name string, origin ast.Expr) {
 
 func (s *scope) forgetIndexed(name string) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && indexedBy(v.name, name) })
+	s.forgetSetters(func(key string) bool { return indexedBy(key, name) })
 	if len(s.facts) > 0 {
 		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) })
 	}
@@ -157,9 +159,11 @@ func (s *scope) dropPath(key string) {
 	s.forget(key)
 	s.unlink(key)
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && v.name == key })
+	s.forgetSetters(func(known string) bool { return known == key })
 }
 
 func (s *scope) put(v variable) {
+	s.forgetSetters(func(key string) bool { return key == v.name })
 	if i := s.find(v.name); i >= 0 {
 		s.vars[i] = v
 		return
@@ -173,13 +177,16 @@ func (s *scope) forget(name string) {
 
 func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 	under := func(name string) bool {
-		return strings.HasPrefix(name, key) && within(name[len(key):]) && forgotten(name[len(key):])
+		return pathUnder(name, key) && forgotten(name[len(key):])
 	}
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && under(v.name) })
+	s.forgetSetters(under)
 	if len(s.facts) > 0 {
 		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && under(f.variable) || under(f.subject) })
 	}
 }
+
+func pathUnder(name, key string) bool { return strings.HasPrefix(name, key) && within(name[len(key):]) }
 
 func within(rest string) bool {
 	return strings.HasPrefix(rest, pathSeparator) || strings.HasPrefix(rest, dimOpen)
@@ -314,13 +321,13 @@ func (a *Analyzer) fresh() *scope {
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
-	s.vars, s.facts, s.exited = s.vars[:0], s.facts[:0], false
+	s.vars, s.facts, s.setters, s.exited = s.vars[:0], s.facts[:0], s.setters[:0], false
 	return s
 }
 
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
-	c.vars, c.facts, c.exited = append(c.vars, s.vars...), append(c.facts, s.facts...), s.exited
+	c.vars, c.facts, c.setters, c.exited = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...), s.exited
 	return c
 }
 
@@ -329,6 +336,7 @@ func (a *Analyzer) release(s *scope) { a.spare = append(a.spare, s) }
 func (a *Analyzer) replace(s, with *scope) {
 	s.vars, with.vars = with.vars, s.vars
 	s.facts, with.facts = with.facts, s.facts
+	s.setters, with.setters = with.setters, s.setters
 	s.exited = with.exited
 	a.release(with)
 }
@@ -338,9 +346,10 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	case src.exited:
 		return
 	case dst.exited:
-		dst.vars, dst.facts, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), false
+		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		return
 	}
+	dst.setters = a.joinSetters(dst, src)
 	if len(dst.facts) > 0 {
 		dst.facts = slices.DeleteFunc(dst.facts, func(f fact) bool { return !slices.Contains(src.facts, f) })
 	}

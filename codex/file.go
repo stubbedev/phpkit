@@ -52,7 +52,10 @@ const (
 	LetsThisOut
 	VoidThrowsGetHook
 	VoidThrowsSetHook
+	WritesUnnamed
 )
+
+const writesUnnamed = WritesAnyProperty | WritesUnnamed
 
 type Origin uint8
 
@@ -221,6 +224,7 @@ type records struct {
 	aliases     []aliasRecord
 	adaptations []adaptationRecord
 	attributes  []attributeRecord
+	handed      []handedRecord
 	asserts     []assertRecord
 	functions   []memberRecord
 	constants   []constantRecord

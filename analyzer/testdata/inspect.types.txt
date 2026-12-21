@@ -5361,6 +5361,407 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 57:5 scope $small: int<1, 5>, $texts: ''|'0'|'a', $filled: non-empty-string, $text: string, $a: int<1, 5>, $b: 0, $c: int, $d: float<1.0, 5.0>, $e: 0.0, $f: bool
 scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has parameter $list with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:16 true => true
+14:9 scope $this: $this(Setters\Fast)
+22:16 false => false
+22:9 scope $this: $this(Setters\Slow)
+30:31 enforced ?Strategy $hidden
+32:9 $this => $this(Setters\Base)
+32:9 $this->hidden => Setters\Strategy|null
+32:25 $hidden => Setters\Strategy|null
+32:9 $this->hidden = $hidden => Setters\Strategy|null
+32:9 scope $this: $this(Setters\Base), $hidden: Setters\Strategy|null
+46:33 enforced ?Strategy $strategy = null
+48:9 $this => $this(Setters\Context)
+48:9 $this->strategy => Setters\Strategy|null
+48:27 $strategy => Setters\Strategy|null
+48:9 $this->strategy = $strategy => Setters\Strategy|null
+48:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy|null
+51:29 enforced Strategy $strategy
+51:49 enforced Strategy $fallback
+53:9 $this => $this(Setters\Context)
+53:28 $strategy => Setters\Strategy
+53:9 $this->setStrategy($strategy) => void
+53:9 enforced $this->setStrategy($strategy)
+53:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy, $fallback: Setters\Strategy
+54:9 $this => $this(Setters\Context)
+54:28 $fallback => Setters\Strategy
+54:9 $this->setFallback($fallback) => Setters\Context
+54:9 enforced $this->setFallback($fallback)
+54:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy, $fallback: Setters\Strategy
+54:9 paths $this->strategy: Setters\Strategy
+56:16 $this => $this(Setters\Context)
+56:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy, $fallback: Setters\Strategy
+56:9 paths $this->strategy: Setters\Strategy, $this->fallback: Setters\Strategy
+59:33 enforced Strategy $given
+61:9 $this => $this(Setters\Context)
+61:9 $this->fallback => Setters\Strategy|null
+61:27 $given => Setters\Strategy
+61:9 $this->fallback = $given => Setters\Strategy
+61:9 scope $this: $this(Setters\Context), $given: Setters\Strategy
+63:16 $this => $this(Setters\Context)
+63:9 scope $this: $this(Setters\Context), $given: Setters\Strategy
+63:9 paths $this->fallback: Setters\Strategy
+66:37 enforced Strategy $strategy
+68:14 $strategy => Setters\Strategy
+68:14 $strategy->ready() => bool
+68:14 enforced $strategy->ready()
+68:13 !$strategy->ready() => bool
+69:19 new \LogicException() => LogicException
+69:13 throw new \LogicException() => never
+69:13 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+69:13 paths $strategy->ready(): false
+68:34 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+68:34 paths $strategy->ready(): false
+68:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+71:27 $strategy => Setters\Strategy
+71:9 self::setStrategy($strategy) => void
+71:9 enforced self::setStrategy($strategy)
+71:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+71:9 paths $strategy->ready(): true
+73:16 true => true
+73:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+73:9 paths $strategy->ready(): true, $this->strategy: Setters\Strategy
+76:33 enforced Strategy $strategy
+78:9 $this => $this(Setters\Context)
+78:9 $this->strategy => Setters\Strategy|null
+78:27 $strategy => Setters\Strategy
+78:9 $this->strategy = $strategy => Setters\Strategy
+78:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+79:9 $this => $this(Setters\Context)
+79:9 $this->reset() => void
+79:9 enforced $this->reset()
+79:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+79:9 paths $this->strategy: Setters\Strategy
+82:38 enforced Strategy $strategy
+84:9 $this => $this(Setters\Context)
+84:28 $strategy => Setters\Strategy
+84:9 $this->setStrategy($strategy) => void
+84:9 enforced $this->setStrategy($strategy)
+84:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+85:9 $this => $this(Setters\Context)
+85:9 $this->deferred() => void
+85:9 enforced $this->deferred()
+85:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+85:9 paths $this->strategy: Setters\Strategy
+88:30 enforced float $ratio
+90:9 $this => $this(Setters\Context)
+90:9 $this->ratio => float
+90:24 $ratio => float
+90:9 $this->ratio = $ratio => float
+90:9 scope $this: $this(Setters\Context), $ratio: float
+93:32 enforced mixed $strategy
+95:13 $strategy => mixed
+95:13 $strategy instanceof Strategy => bool
+96:13 $this => $this(Setters\Context)
+96:13 $this->strategy => Setters\Strategy|null
+96:31 $strategy => Setters\Strategy
+96:13 $this->strategy = $strategy => Setters\Strategy
+96:13 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+95:44 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
+95:9 scope $this: $this(Setters\Context), $strategy: mixed
+102:9 $this => $this(Setters\Context)
+102:28 new Fast() => Setters\Fast
+102:9 $this->setStrategy(new Fast()) => void
+102:9 enforced $this->setStrategy(new Fast())
+102:9 scope $this: $this(Setters\Context)
+103:9 $this => $this(Setters\Context)
+103:9 $this->strategy => Setters\Strategy|null
+103:9 scope $this: $this(Setters\Context)
+103:9 paths $this->strategy: Setters\Fast
+104:27 new Slow() => Setters\Slow
+104:9 self::setFallback(new Slow()) => Setters\Context
+104:9 enforced self::setFallback(new Slow())
+104:9 scope $this: $this(Setters\Context)
+104:9 paths $this->strategy: Setters\Fast
+105:9 $this => $this(Setters\Context)
+105:9 $this->fallback => Setters\Strategy|null
+105:9 enforced $this->fallback
+105:9 scope $this: $this(Setters\Context)
+105:9 paths $this->strategy: Setters\Fast, $this->fallback: Setters\Slow
+110:16 1 => 1
+110:9 scope $this: $this(Setters\Context)
+115:9 $this => $this(Setters\Context)
+115:9 $this->strategy => Setters\Strategy|null
+115:27 null => null
+115:9 $this->strategy = null => null
+115:9 scope $this: $this(Setters\Context)
+121:13 $this => $this(Setters\Context)
+121:13 $this->reset() => void
+121:13 enforced $this->reset()
+121:13 scope $this: $this(Setters\Context)
+120:19 function (): void {
+            $this->reset();
+        } => Closure(): void
+122:13 1 => 1
+122:12 [1] => array{1}
+120:9 array_map(function (): void {
+            $this->reset();
+        }, [1]) => non-empty-list<void>
+120:9 scope $this: $this(Setters\Context)
+126:17 enforced Context $ctx
+128:5 $ctx => Setters\Context
+128:23 new Fast() => Setters\Fast
+128:5 $ctx->setStrategy(new Fast()) => void
+128:5 enforced $ctx->setStrategy(new Fast())
+128:5 scope $ctx: Setters\Context
+129:5 $ctx => Setters\Context
+129:5 $ctx->strategy => Setters\Strategy|null
+129:5 enforced $ctx->strategy
+129:5 scope $ctx: Setters\Context
+129:5 paths $ctx->strategy: Setters\Fast
+130:5 $ctx => Setters\Context
+130:5 $ctx->count() => int
+130:5 enforced $ctx->count()
+130:5 scope $ctx: Setters\Context
+130:5 paths $ctx->strategy: Setters\Fast
+131:5 $ctx => Setters\Context
+131:5 $ctx->strategy => Setters\Strategy|null
+131:5 enforced $ctx->strategy
+131:5 scope $ctx: Setters\Context
+131:5 paths $ctx->strategy: Setters\Fast
+132:5 $ctx => Setters\Context
+132:20 0.5 => 0.5
+132:5 $ctx->setRatio(0.5) => void
+132:5 enforced $ctx->setRatio(0.5)
+132:5 scope $ctx: Setters\Context
+132:5 paths $ctx->strategy: Setters\Fast
+133:5 $ctx => Setters\Context
+133:5 $ctx->strategy => Setters\Strategy|null
+133:5 enforced $ctx->strategy
+133:5 scope $ctx: Setters\Context
+133:5 paths $ctx->ratio: 0.5
+136:20 enforced Context $ctx
+138:5 $ctx => Setters\Context
+138:29 new Slow() => Setters\Slow
+138:51 new Fast() => Setters\Fast
+138:5 $ctx->setBoth(fallback: new Slow(), strategy: new Fast()) => Setters\Context
+138:5 enforced $ctx->setBoth(fallback: new Slow(), strategy: new Fast())
+138:5 scope $ctx: Setters\Context
+139:5 $ctx => Setters\Context
+139:5 $ctx->strategy => Setters\Strategy|null
+139:5 enforced $ctx->strategy
+139:5 scope $ctx: Setters\Context
+139:5 paths $ctx->strategy: Setters\Fast, $ctx->fallback: Setters\Slow
+140:5 $ctx => Setters\Context
+140:27 new Slow() => Setters\Slow
+140:5 $ctx->replaceStrategy(new Slow()) => bool
+140:5 enforced $ctx->replaceStrategy(new Slow())
+140:5 scope $ctx: Setters\Context
+140:5 paths $ctx->strategy: Setters\Fast, $ctx->fallback: Setters\Slow
+141:5 $ctx => Setters\Context
+141:5 $ctx->strategy => Setters\Strategy|null
+141:5 enforced $ctx->strategy
+141:5 scope $ctx: Setters\Context
+141:5 paths $ctx->fallback: Setters\Slow, $ctx->strategy: Setters\Slow
+144:20 enforced Context $ctx
+146:5 $ctx => Setters\Context
+146:5 $ctx->setStrategy() => void
+146:5 enforced $ctx->setStrategy()
+146:5 scope $ctx: Setters\Context
+147:5 $ctx => Setters\Context
+147:5 $ctx->strategy => Setters\Strategy|null
+147:5 enforced $ctx->strategy
+147:5 scope $ctx: Setters\Context
+147:5 paths $ctx->strategy: null
+148:5 $ctx => Setters\Context
+148:20 1 => 1
+148:5 $ctx->setRatio(1) => void
+148:5 enforced $ctx->setRatio(1)
+148:5 scope $ctx: Setters\Context
+148:5 paths $ctx->strategy: null
+149:5 $ctx => Setters\Context
+149:5 $ctx->ratio => float
+149:5 enforced $ctx->ratio
+149:5 scope $ctx: Setters\Context
+149:5 paths $ctx->ratio: float
+152:20 enforced Context $ctx
+154:5 $ctx => Setters\Context
+154:23 new Fast() => Setters\Fast
+154:5 $ctx->setAndReset(new Fast()) => void
+154:5 enforced $ctx->setAndReset(new Fast())
+154:5 scope $ctx: Setters\Context
+155:5 $ctx => Setters\Context
+155:5 $ctx->strategy => Setters\Strategy|null
+155:5 enforced $ctx->strategy
+155:5 scope $ctx: Setters\Context
+156:5 $ctx => Setters\Context
+156:28 new Fast() => Setters\Fast
+156:5 $ctx->setAndResetLater(new Fast()) => void
+156:5 enforced $ctx->setAndResetLater(new Fast())
+156:5 scope $ctx: Setters\Context
+157:5 $ctx => Setters\Context
+157:5 $ctx->strategy => Setters\Strategy|null
+157:5 enforced $ctx->strategy
+157:5 scope $ctx: Setters\Context
+158:5 $ctx => Setters\Context
+158:22 new Fast() => Setters\Fast
+158:5 $ctx->setLoosely(new Fast()) => void
+158:5 enforced $ctx->setLoosely(new Fast())
+158:5 scope $ctx: Setters\Context
+159:5 $ctx => Setters\Context
+159:5 $ctx->strategy => Setters\Strategy|null
+159:5 enforced $ctx->strategy
+159:5 scope $ctx: Setters\Context
+160:5 $ctx => Setters\Context
+160:21 new Fast() => Setters\Fast
+160:5 $ctx->setHidden(new Fast()) => void
+160:5 enforced $ctx->setHidden(new Fast())
+160:5 scope $ctx: Setters\Context
+161:5 $ctx => Setters\Context
+161:5 $ctx->hidden => Setters\Strategy|null
+161:5 enforced $ctx->hidden
+161:5 scope $ctx: Setters\Context
+164:22 enforced Context $ctx
+164:36 enforced Context $other
+166:5 $ctx => Setters\Context
+166:23 new Fast() => Setters\Fast
+166:5 $ctx->setStrategy(new Fast()) => void
+166:5 enforced $ctx->setStrategy(new Fast())
+166:5 scope $ctx: Setters\Context, $other: Setters\Context
+167:5 $ctx => Setters\Context
+167:5 $ctx->strategy => Setters\Strategy|null
+167:22 new Slow() => Setters\Slow
+167:5 $ctx->strategy = new Slow() => Setters\Slow
+167:5 scope $ctx: Setters\Context, $other: Setters\Context
+167:5 paths $ctx->strategy: Setters\Fast
+168:5 $ctx => Setters\Context
+168:27 new Fast() => Setters\Fast
+168:5 $ctx->replaceStrategy(new Fast()) => bool
+168:5 enforced $ctx->replaceStrategy(new Fast())
+168:5 scope $ctx: Setters\Context, $other: Setters\Context
+168:5 paths $ctx->strategy: Setters\Slow
+169:5 $ctx => Setters\Context
+169:5 $ctx->strategy => Setters\Slow
+169:5 scope $ctx: Setters\Context, $other: Setters\Context
+169:5 paths $ctx->strategy: Setters\Fast
+170:12 $other => Setters\Context
+170:5 $ctx = $other => Setters\Context
+170:5 scope $ctx: Setters\Context, $other: Setters\Context
+170:5 paths $ctx->strategy: Setters\Fast
+171:5 $ctx => Setters\Context
+171:5 $ctx->strategy => Setters\Strategy|null
+171:5 enforced $ctx->strategy
+171:5 scope $ctx: Setters\Context, $other: Setters\Context
+174:17 enforced Context $ctx
+174:31 enforced bool $fast
+176:9 $fast => bool
+177:9 $ctx => Setters\Context
+177:27 new Fast() => Setters\Fast
+177:9 $ctx->setStrategy(new Fast()) => void
+177:9 enforced $ctx->setStrategy(new Fast())
+177:9 scope $ctx: Setters\Context, $fast: true
+176:16 scope $ctx: Setters\Context, $fast: true
+179:9 $ctx => Setters\Context
+179:9 $ctx->strategy => Setters\Strategy|null
+179:26 new Slow() => Setters\Slow
+179:9 $ctx->strategy = new Slow() => Setters\Slow
+179:9 scope $ctx: Setters\Context, $fast: false
+178:12 scope $ctx: Setters\Context, $fast: false
+176:5 scope $ctx: Setters\Context, $fast: bool
+181:5 $ctx => Setters\Context
+181:5 $ctx->strategy => Setters\Strategy|null
+181:5 enforced $ctx->strategy
+181:5 scope $ctx: Setters\Context, $fast: bool
+181:5 paths $ctx->strategy: Setters\Fast|Setters\Slow
+182:9 $fast => bool
+183:9 $ctx => Setters\Context
+183:27 new Fast() => Setters\Fast
+183:9 $ctx->setStrategy(new Fast()) => void
+183:9 enforced $ctx->setStrategy(new Fast())
+183:9 scope $ctx: Setters\Context, $fast: true
+183:9 paths $ctx->strategy: Setters\Fast|Setters\Slow
+182:16 scope $ctx: Setters\Context, $fast: true
+182:16 paths $ctx->strategy: Setters\Fast|Setters\Slow
+182:5 scope $ctx: Setters\Context, $fast: bool
+182:5 paths $ctx->strategy: Setters\Fast|Setters\Slow
+185:5 $ctx => Setters\Context
+185:5 $ctx->strategy => Setters\Strategy|null
+185:5 enforced $ctx->strategy
+185:5 scope $ctx: Setters\Context, $fast: bool
+185:5 paths $ctx->strategy: Setters\Fast|Setters\Slow
+188:17 enforced Context $ctx
+188:31 enforced int $times
+190:5 $ctx => Setters\Context
+190:23 new Fast() => Setters\Fast
+190:5 $ctx->setStrategy(new Fast()) => void
+190:5 enforced $ctx->setStrategy(new Fast())
+190:5 scope $ctx: Setters\Context, $times: int
+191:12 $times => int
+191:12 $times-- => int
+191:23 0 => 0
+191:12 $times-- > 0 => bool
+192:9 $ctx => Setters\Context
+192:9 $ctx->strategy => Setters\Strategy|null
+192:9 enforced $ctx->strategy
+192:9 scope $ctx: Setters\Context, $times: int
+192:9 paths $ctx->strategy: Setters\Fast|Setters\Slow
+193:9 $ctx => Setters\Context
+193:31 new Slow() => Setters\Slow
+193:9 $ctx->replaceStrategy(new Slow()) => bool
+193:9 enforced $ctx->replaceStrategy(new Slow())
+193:9 scope $ctx: Setters\Context, $times: int
+193:9 paths $ctx->strategy: Setters\Fast|Setters\Slow
+191:26 scope $ctx: Setters\Context, $times: int
+191:26 paths $ctx->strategy: Setters\Fast|Setters\Slow
+191:5 scope $ctx: Setters\Context, $times: int
+191:5 paths $ctx->strategy: Setters\Fast
+195:5 $ctx => Setters\Context
+195:5 $ctx->strategy => Setters\Strategy|null
+195:5 enforced $ctx->strategy
+195:5 scope $ctx: Setters\Context, $times: int
+195:5 paths $ctx->strategy: Setters\Fast|Setters\Slow
+200:30 enforced int $limit
+202:9 $this => $this(Setters\Limited)
+202:9 $this->limit => int
+202:24 $limit => int
+202:9 $this->limit = $limit => int
+202:9 scope $this: $this(Setters\Limited), $limit: int
+214:33 enforced ?Strategy $strategy
+216:9 $this => $this(Setters\Limited)
+216:9 $this->strategy => Setters\Strategy|null
+216:27 $strategy => Setters\Strategy|null
+216:9 $this->strategy = $strategy => Setters\Strategy|null
+216:9 scope $this: $this(Setters\Limited), $strategy: Setters\Strategy|null
+224:20 enforced Limited $limited
+224:38 enforced Narrower $narrower
+226:5 $limited => Setters\Limited
+226:24 3 => 3
+226:5 $limited->setLimit(3) => void
+226:5 enforced $limited->setLimit(3)
+226:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
+227:5 $limited => Setters\Limited
+227:27 null => null
+227:5 $limited->setStrategy(null) => void
+227:5 enforced $limited->setStrategy(null)
+227:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
+227:5 paths $limited->limit: 3
+228:5 $narrower => Setters\Narrower
+228:28 new Fast() => Setters\Fast
+228:5 $narrower->setStrategy(new Fast()) => void
+228:5 enforced $narrower->setStrategy(new Fast())
+228:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
+228:5 paths $limited->strategy: null
+229:5 $narrower => Setters\Narrower
+229:25 4 => 4
+229:5 $narrower->setLimit(4) => void
+229:5 enforced $narrower->setLimit(4)
+229:5 scope $limited: Setters\Limited, $narrower: Setters\Narrower
+229:5 paths $limited->strategy: null, $narrower->strategy: Setters\Fast
+232:17 enforced Context|Limited $either
+232:42 enforced ?Context $ctx
+234:5 $either => Setters\Context|Setters\Limited
+234:26 new Fast() => Setters\Fast
+234:5 $either->setStrategy(new Fast()) => void
+234:5 enforced $either->setStrategy(new Fast())
+234:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
+235:5 $ctx => Setters\Context|null
+235:24 new Fast() => Setters\Fast
+235:5 $ctx?->setStrategy(new Fast()) => void|null
+235:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
+236:5 $either => Setters\Context|Setters\Limited
+236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:57 enforced int $n
 20:26 1 => 1
 20:29 2 => 2
