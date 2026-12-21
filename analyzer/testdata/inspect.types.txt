@@ -2141,7 +2141,7 @@ classunion.php:35:16 possibly-null-method-call method next() called on class-str
 65:25 fn ($static) => $static => pure-Closure(DateTime $static): DateTime
 65:9 self::$shared = fn ($static) => $static => pure-Closure(DateTime $static): DateTime
 65:9 scope $this: $this(ClosureSends)
-65:9 paths $this->one: pure-Closure(DateTime $property): DateTime, $this->many: array{x: pure-Closure(mixed $offset): mixed}
+65:9 paths $this->one: pure-Closure(DateTime $property): DateTime, $this->many: array{x: pure-Closure(mixed $offset): mixed}, $this->many['x']: pure-Closure(mixed $offset): mixed
 closuresends.php:15:34 invalid-return-statement ClosureSends::returned returns Closure(DateTime): DateTime, declared Closure(DateTime): int
 closuresends.php:18:39 invalid-return-statement ClosureSends::returnedArrow returns Closure(DateTime): DateTime, declared Closure(DateTime): int
 closuresends.php:21:33 invalid-return-statement ClosureSends::unioned returns Closure(DateTime|int, string): array{DateTime|int, string}, declared (Closure(DateTime): int)|(Closure(int, string): int)
@@ -5261,6 +5261,8 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 667:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
+language.php:97:5 invalid-array-access offset int accessed on list<string>|false
+language.php:108:9 invalid-array-access offset int<0, max> accessed on array<int<0, max>, string>|false
 language.php:130:5 invalid-destructuring destructuring array{int, string}|null, which might be no array
 language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
@@ -5559,10 +5561,10 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 46:21 $this => $this(NarrowedOffsets)
 46:21 $this->headers => non-empty-array<string, string|null>
 46:36 $name => 'x'
-46:21 $this->headers[$name] => string|null
-46:13 $read = $this->headers[$name] => string|null
+46:21 $this->headers[$name] => null
+46:13 $read = $this->headers[$name] => null
 46:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
-46:13 paths $this->headers: non-empty-array<string, string|null>
+46:13 paths $this->headers: non-empty-array<string, string|null>, $this->headers['x']: null
 43:43 scope $this: $this(NarrowedOffsets), $name: 'x'
 43:43 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: non-empty-array<string, string|null>
 43:9 scope $this: $this(NarrowedOffsets), $name: 'x'
@@ -5887,6 +5889,11 @@ offsetwrites.php:40:5 invalid-offset-write offset [] cannot be written to string
 23:5 scope $text: non-empty-string, $either: non-empty-string, $object: ArrayObject, $shape: array{a: int, x: 1}, $nullable: array{a?: int, x: 1}, $list: non-empty-list<int>, $textAfter: non-empty-string, $eitherAfter: non-empty-string, $objectAfter: ArrayObject, $shapeAfter: array{a: int, x: 1}, $nullableAfter: array{a?: int, x: 1}
 23:5 paths $text[0]: 'x', $either[0]: 'x', $object['x']: 1, $shape['x']: 1, $nullable['x']: 1
 offsetwritesunion.php:10:1 missing-type-arguments Inspect\OffsetWritesUnion\writes has parameter $object with generic ArrayObject but no type arguments
+offsetwritesunion.php:12:5 invalid-array-access offset 0 accessed on string|false
+offsetwritesunion.php:14:5 invalid-array-access offset 0 accessed on int|string
+offsetwritesunion.php:16:5 invalid-array-access offset 'x' accessed on ArrayObject|false
+offsetwritesunion.php:18:5 invalid-array-access offset 'x' accessed on array{a: int}|false
+offsetwritesunion.php:22:5 invalid-array-access offset [] accessed on list<int>|false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string
@@ -8409,7 +8416,7 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 14:21 $this->values['a'] => string
 14:13 $kept = $this->values['a'] => string
 14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-14:13 paths $this->values: non-empty-array, $this->values['a']: string
+14:13 paths $this->values: non-empty-array, $this->values['a']: string, $this->values['b']: 1
 12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
 12:44 paths $this->values['a']: string, $this->values: non-empty-array
 12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)

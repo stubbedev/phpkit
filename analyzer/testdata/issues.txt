@@ -567,6 +567,12 @@ returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but it
 returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty
 returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
 returns.php:41:19 void-result-used the result of write is used, but it returns void
+scalaroffsetwrites.php:11:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:16:5 invalid-array-access offset [] accessed on int|null
+scalaroffsetwrites.php:21:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:26:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:31:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:53:9 invalid-array-access offset 'config' accessed on App\ScalarOffsetWrites\Registry
 spread.php:20:28 invalid-argument argument $count of App\Spread\Target::pair expects int, string given
 spread.php:26:28 invalid-argument argument $label of App\Spread\Target::pair expects string, int given
 spread.php:31:28 invalid-argument argument $label of App\Spread\Target::pair expects string, 2 given

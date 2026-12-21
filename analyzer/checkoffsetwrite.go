@@ -13,7 +13,7 @@ const (
 	offsetSetValue = 1
 )
 
-var offsetWriteCodes = codes(InvalidOffsetWrite, InvalidOffsetValue)
+var offsetWriteCodes = codes(InvalidOffsetWrite, InvalidOffsetValue, InvalidArrayAccess)
 
 type offsetFit uint8
 
@@ -31,10 +31,9 @@ func offsetFits(fits bool) offsetFit {
 }
 
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
-	if !a.reports(offsetWriteCodes) {
+	if !a.reports(offsetWriteCodes) || !a.checkWrittenOffset(d, container, key, s) {
 		return
 	}
-	a.checkWrittenKey(d, container, key)
 	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
 		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
 	}
@@ -47,9 +46,30 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		container = a.expr(inner.Array(), s)
 		key = a.expr(inner.Dim(), s)
 		a.quiet--
-		a.checkWrittenKey(inner, container, key)
+		if !a.checkWrittenOffset(inner, container, key, s) {
+			return
+		}
 		d = inner
 	}
+}
+
+func (a *Analyzer) checkWrittenOffset(d ast.ArrayDimFetch, container, key types.Type, s *scope) bool {
+	if a.writtenOffsetInaccessible(d, container, s) {
+		a.report(typed(InvalidArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
+		return false
+	}
+	a.checkWrittenKey(d, container, key)
+	return true
+}
+
+func (a *Analyzer) writtenOffsetInaccessible(d ast.ArrayDimFetch, container types.Type, s *scope) bool {
+	if isUnknown(container) || d.Array().Kind() == ast.KindArrayDimFetch {
+		return false
+	}
+	if _, known := a.pathType(d.Expr(), s); known {
+		return false
+	}
+	return a.offsetInaccessible(container)
 }
 
 func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Type) {

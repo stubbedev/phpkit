@@ -239,12 +239,25 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	if !a.reports(offsetCodes) {
 		return
 	}
+	if a.offsetInaccessible(array) {
+		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+		return
+	}
+	if key.IsNil() {
+		return
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(array, a.typeBuf)
-	atoms := a.typeBuf[mark:]
+	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
+}
+
+func (a *Analyzer) offsetInaccessible(array types.Type) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(array, a.typeBuf)
 	accessible, inaccessible := 0, 0
-	for _, atom := range atoms {
+	for _, atom := range a.typeBuf[mark:] {
 		switch {
 		case a.offsetAccessible(atom), a.strict&StrictMaybes == 0 && a.maybeOffsetAccessible(atom):
 			accessible++
@@ -252,14 +265,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 			inaccessible++
 		}
 	}
-	if inaccessible > 0 && (a.strict&StrictMaybes != 0 || accessible == 0) {
-		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
-		return
-	}
-	if key.IsNil() {
-		return
-	}
-	a.missingOffset(offsetLookup{atoms: atoms, array: array, key: key, at: d.Span()})
+	return inaccessible > 0 && (a.strict&StrictMaybes != 0 || accessible == 0)
 }
 
 type offsetLookup struct {

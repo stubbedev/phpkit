@@ -315,7 +315,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		return value
 	}
 	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
-	outer := a.silence(codes(InvalidOffsetWrite))
+	outer := a.silence(codes(InvalidOffsetWrite, InvalidArrayAccess))
 	a.assignRead(as.Target(), value, s)
 	a.silent = outer
 	return value
@@ -429,6 +429,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 						s.narrowPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)))
 					})
 				}
+				a.rememberOffset(d, key, value, s)
 				return
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {

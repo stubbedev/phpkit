@@ -165,7 +165,7 @@ recall NullArrayAccess 0.000
 recall PossiblyNullArrayAccess 0.000
 recall MixedArrayAccess 0.035
 recall InvalidArrayAssignment 0.000
-recall PossiblyInvalidArrayAssignment 0.000
+recall PossiblyInvalidArrayAssignment 0.500
 recall MixedArrayAssignment 0.000
 recall InvalidOperand 0.000
 recall PossiblyInvalidOperand 0.000

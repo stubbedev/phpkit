@@ -220,7 +220,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.478
-recall offsetAccess.nonOffsetAccessible 0.122
+recall offsetAccess.nonOffsetAccessible 0.123
 recall binaryOp.invalid 0.953
 recall assignOp.invalid 0.421
 recall echo.nonString 0.000

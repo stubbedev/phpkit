@@ -220,6 +220,7 @@ offsetwrites.php:59:18 invalid-offset-write offset 'q' cannot be written to 'abc
 offsetwrites.php:60:15 invalid-offset-write offset [] cannot be written to ''
 offsetwrites.php:61:17 invalid-offset-write offset [] cannot be written to list<string>|string
 offsetwrites.php:63:17 invalid-offset-write offset 'a' cannot be written to list<string>|string
+offsetwrites.php:64:17 invalid-array-access offset 'a' accessed on int|string
 offsetwrites.php:65:16 invalid-offset-write offset 'b' cannot be written to string
 offsetwrites.php:66:16 invalid-offset-write offset [] cannot be written to string
 offsetwrites.php:67:16 invalid-offset-write offset 'c' cannot be written to string
@@ -635,6 +636,7 @@ vartagvariables.php:50:9 unknown-var-tag-variable @var names $no, which this sta
 vartagvariables.php:52:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:54:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:61:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:61:9 invalid-array-access offset [] accessed on int
 vartagvariables.php:63:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:65:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:67:13 unknown-var-tag-variable @var names $i, which this statement neither assigns nor can read
