@@ -29,6 +29,11 @@ app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
 app.php:240:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'hidden'} given
 app.php:241:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
+argumentwrites.php:91:13 impossible-condition $flag->on is always false
+argumentwrites.php:128:13 impossible-condition $flag->on is always false
+argumentwrites.php:155:13 impossible-condition $flag->on is always false
+argumentwrites.php:191:13 impossible-condition $flag->on is always false
+argumentwrites.php:209:13 impossible-condition $flag->on is always false
 arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects list<string>, array<mixed> given
 arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
@@ -909,6 +914,9 @@ walkorder.php:318:23 possibly-invalid-argument argument $string of strlen expect
 walkorder.php:376:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
+argumentwrites.php:90:9 unused-pure-result calling peek on its own has no effect: it is pure and its result is not used
+argumentwrites.php:127:9 unused-pure-result calling App\ArgumentWrites\peek on its own has no effect: it is pure and its result is not used
+argumentwrites.php:181:9 unused-pure-result calling passed on its own has no effect: it is pure and its result is not used
 memberasserts.php:45:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used

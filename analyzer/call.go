@@ -1321,6 +1321,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.calledThrows(c.Expr(), d, args)
 	a.collectCall(c.Expr(), []declared{d}, args)
 	defer a.dropArguments(args)
+	a.argumentsWritten(d, args, s)
 	a.impure(fn, args, c.Span())
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args)
@@ -1752,8 +1753,10 @@ func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) ty
 func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property types.Type, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	object := a.instanceOf(k, late)
-	args := a.arguments(codex.ConstructorArgs(n), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span()))
+	d := a.declaredMethod(MethodCall, k, object, token.TextConstructor, n.Span())
+	args := a.arguments(codex.ConstructorArgs(n), s, d)
 	defer a.dropArguments(args)
+	a.argumentsWritten(d, args, s)
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()
@@ -2026,6 +2029,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	args := a.arguments(m.Args(), s, d)
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
+	a.argumentsWritten(d, args, s)
 	mark := len(a.targetBuf)
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()
 	nullable, resolved := a.receiverMethods(MethodCall, object, name)
@@ -2565,6 +2569,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.calledThrows(c.Expr(), d, args)
 	a.collectCall(c.Expr(), []declared{d}, args)
 	defer a.dropArguments(args)
+	a.argumentsWritten(d, args, s)
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {
 		a.unusedResult(c.Expr(), d, args)

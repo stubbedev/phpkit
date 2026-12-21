@@ -29,6 +29,7 @@
 1 missing-iterable-value-type "app.php" "App\\coalesced has parameter $values with no value type in iterable type array"
 1 unsafe-new-static "app.php" "new static() in App\\Pairs is unsafe: a subclass can change the constructor"
 1 impossible-coalesce "app.php" "$undefinedButIsset on the left side of ?? is always null or undefined"
+5 impossible-condition "argumentwrites.php" "$flag->on is always false"
 1 invalid-argument "arrays.php" "argument $filled of App\\Arrays\\takesFilled expects non-empty-array<string>, array<mixed> given"
 1 invalid-argument "arrays.php" "argument $list of App\\Arrays\\takesList expects list<string>, array<mixed> given"
 1 invalid-argument "arrays.php" "argument $shape of App\\Arrays\\takesShape expects array{name: string}, array<mixed> given"

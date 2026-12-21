@@ -5674,7 +5674,6 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 12:10 $aaa => array<int, string>|ArrayAccess<int, string>
 12:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
 12:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
-12:5 paths $x['x']: 'x'
 13:5 $x => array<int, string>|ArrayAccess<int, string>
 13:8 1 => 1
 13:13 5 => 5
@@ -5687,7 +5686,6 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 15:10 $aaa => array<int, string>|ArrayAccess<int, string>
 15:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
 15:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
-15:5 paths $x[1]: 5
 16:5 $x => array<int, string>|ArrayAccess<int, string>
 16:8 $is => int|string
 16:15 'x' => 'x'
@@ -5700,7 +5698,6 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 18:10 $q => array<string, list<string>|string>
 18:5 $x = $q => array<string, list<string>|string>
 18:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
-18:5 paths $x[$is]: 'x'
 19:5 $x => array<string, list<string>|string>
 19:8 $k => string
 19:5 $x[$k] => list<string>|string
@@ -5786,7 +5783,6 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 36:10 $s => array{a: array<string>}|ArrayAccess<int, string>
 36:5 $x = $s => array{a: array<string>}|ArrayAccess<int, string>
 36:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: ArrayObject
-36:5 paths $x['a']: 'x'
 37:5 $x => array{a: array<string>}|ArrayAccess<int, string>
 37:8 'a' => 'a'
 37:5 $x['a'] => array<string>|string
@@ -5801,7 +5797,6 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 39:10 $k => string
 39:5 $x = $k => string
 39:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
-39:5 paths $x['a']: non-empty-array<string>
 40:5 $x => string
 40:12 'x' => 'x'
 40:5 $x[] = 'x' => 'x'
@@ -7159,7 +7154,7 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 71:9 paths $strategy->ready(): true
 73:16 true => true
 73:9 scope $this: $this(Setters\Context), $strategy: Setters\Strategy
-73:9 paths $strategy->ready(): true, $this->strategy: Setters\Strategy
+73:9 paths $this->strategy: Setters\Strategy
 76:33 enforced Strategy $strategy
 78:9 $this => $this(Setters\Context)
 78:9 $this->strategy => Setters\Strategy|null
@@ -9264,7 +9259,6 @@ uniontemplates.php:26:1 required-template-after-optional template type V of Unio
 52:9 paths $this->handler: WrittenBack\Handler
 54:16 $this => $this(WrittenBack\HandedOn)
 54:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
-54:9 paths $this->handler: WrittenBack\Handler
 57:37 enforced Handler $handler
 59:9 $this => $this(WrittenBack\HandedOn)
 59:9 $this->handler => WrittenBack\Handler|null
