@@ -93,9 +93,16 @@ func instantiable(k codex.Class) bool {
 
 func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	k, name := x.Class, x.Name
-	if _, macro := r.macro(k, name); !macro && k.Extends(classRelation) {
-		if m, ok := r.relationMethod(dst, x); ok {
-			return m, true
+	if _, macro := r.macro(k, name); !macro {
+		switch {
+		case k.Extends(classRelation):
+			if m, ok := r.relationMethod(dst, x); ok {
+				return m, true
+			}
+		case k.Extends(classFactory):
+			if m, ok := r.factoryRelationMethod(dst, x); ok {
+				return m, true
+			}
 		}
 	}
 	m := r.methods.Get(k.Name(), name, func() analyzer.ResolvedMethod { return r.method(k, name) })

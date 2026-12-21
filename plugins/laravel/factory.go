@@ -28,6 +28,9 @@ const (
 	makeMethod         = "make"
 	createQuietly      = "createQuietly"
 	factoryArgs        = 2
+	factoryForPrefix   = "for"
+	factoryHasPrefix   = "has"
+	camelSeparators    = "-_"
 )
 
 func (r *resolver) factoryReturns() []extension.Return {
@@ -173,4 +176,43 @@ func (r *resolver) declaredModel(factory string) types.Type {
 		return r.arena.Named(v.Class(), types.Exact)
 	}
 	return types.Type{}
+}
+
+func (r *resolver) factoryRelationMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
+	relationship, ok := factoryRelationship(x.Name)
+	if !ok || x.Receiver.Kind() != types.KindNamed {
+		return analyzer.ResolvedMethod{}, false
+	}
+	lifted, ok := r.cb.Lift(dst, x.Receiver, classFactory)
+	if !ok || lifted.Len() == 0 || lifted.At(0).Kind() != types.KindNamed {
+		return analyzer.ResolvedMethod{}, false
+	}
+	model, ok := r.cb.Class(lifted.At(0).Class())
+	if !ok {
+		return analyzer.ResolvedMethod{}, false
+	}
+	if _, ok := model.Method(relationship); !ok {
+		return analyzer.ResolvedMethod{}, false
+	}
+	return analyzer.ResolvedMethod{Callable: extension.Variadic(dst, dynamicWhereParam, x.Receiver)}, true
+}
+
+func factoryRelationship(method string) (string, bool) {
+	rest, ok := strings.CutPrefix(method, factoryForPrefix)
+	if !ok {
+		rest, ok = strings.CutPrefix(method, factoryHasPrefix)
+	}
+	if !ok {
+		return token.TextNone, false
+	}
+	words := strings.FieldsFunc(rest, func(r rune) bool { return strings.ContainsRune(camelSeparators, r) })
+	var b strings.Builder
+	for i, word := range words {
+		if i == 0 {
+			b.WriteString(strings.ToLower(word[:1]) + word[1:])
+			continue
+		}
+		b.WriteString(strings.ToUpper(word[:1]) + word[1:])
+	}
+	return b.String(), b.Len() > 0
 }

@@ -16,4 +16,8 @@ abstract class Factory
     public function create($attributes = [])
     {
     }
+
+    public function __call($method, $parameters)
+    {
+    }
 }

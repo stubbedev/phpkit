@@ -20,4 +20,8 @@ function factories(Request $request, ResponseFactory $responses): void
     $table = $responses->table([]);
     $profile = Profile::factory()->create();
     $profiles = Profile::factory(2)->create();
+    $forUser = Profile::factory()->forUser()->create();
+    $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create();
+    $notRelation = Profile::factory()->hasPosts();
+    $untypedFactory = User::factory()->hasPosts();
 }

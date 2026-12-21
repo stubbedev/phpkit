@@ -9,4 +9,10 @@ class Profile extends Model
 {
     /** @use HasFactory<ProfileMaker> */
     use HasFactory;
+
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<User, $this> */
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

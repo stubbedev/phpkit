@@ -113,6 +113,10 @@ factories.php:19 $current = $request->route() => Illuminate\Routing\Route|null
 factories.php:20 $table = $responses->table([]) => string
 factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile
 factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
+factories.php:23 $forUser = Profile::factory()->forUser()->create() => App\Models\Profile
+factories.php:24 $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
+factories.php:25 $notRelation = Profile::factory()->hasPosts() => 
+factories.php:26 $untypedFactory = User::factory()->hasPosts() => 
 keys.php:12 $helper = app('clock') => App\Services\Clock
 keys.php:13 $resolved = resolve('clock') => App\Services\Clock
 keys.php:14 $offset = $app['clock'] => App\Services\Clock

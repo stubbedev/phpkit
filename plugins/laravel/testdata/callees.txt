@@ -129,6 +129,16 @@ factories.php:21:16 Profile::factory()->create() => Database\Factories\Profiles\
 factories.php:21:16 Profile::factory() => App\Models\Profile::factory
 factories.php:22:17 Profile::factory(2)->create() => Database\Factories\Profiles\ProfileMaker::create
 factories.php:22:17 Profile::factory(2) => App\Models\Profile::factory
+factories.php:23:16 Profile::factory()->forUser()->create() => Database\Factories\Profiles\ProfileMaker::create
+factories.php:23:16 Profile::factory()->forUser() => Database\Factories\Profiles\ProfileMaker::forUser
+factories.php:23:16 Profile::factory() => App\Models\Profile::factory
+factories.php:24:17 Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Database\Factories\Profiles\ProfileMaker::create
+factories.php:24:17 Profile::factory(2)->hasUser(3, ['name' => 'a']) => Database\Factories\Profiles\ProfileMaker::hasUser
+factories.php:24:17 Profile::factory(2) => App\Models\Profile::factory
+factories.php:25:20 Profile::factory()->hasPosts() => Database\Factories\Profiles\ProfileMaker::__call
+factories.php:25:20 Profile::factory() => App\Models\Profile::factory
+factories.php:26:23 User::factory()->hasPosts() => Database\Factories\UserFactory::__call
+factories.php:26:23 User::factory() => App\Models\User::factory
 keys.php:12:15 app('clock') => app
 keys.php:13:17 resolve('clock') => resolve
 keys.php:14:15 $app['clock'] => Illuminate\Foundation\Application::offsetGet
