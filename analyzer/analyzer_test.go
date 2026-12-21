@@ -237,6 +237,9 @@ const (
 	extMagic      = `Ext\Magic`
 	extMagicName  = "magic"
 	extMagicParam = "value"
+	extMagicEach  = "each"
+	extEachParam  = "callback"
+	extWidget     = `Ext\Widget`
 	extProperty   = "prop"
 )
 
@@ -267,11 +270,20 @@ func (nonNull) Specify(c analyzer.Call, when codex.AssertKind) []analyzer.Narrow
 type magic struct{}
 
 func (magic) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
-	if x.Class.Name() != extMagic || x.Name != extMagicName {
+	if x.Class.Name() != extMagic {
 		return analyzer.ResolvedMethod{}, false
 	}
-	param := dst.Param(types.ParamSpec{Type: dst.Int(), Name: extMagicParam})
-	return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: dst.String(0)})}, true
+	switch x.Name {
+	case extMagicName:
+		param := dst.Param(types.ParamSpec{Type: dst.Int(), Name: extMagicParam})
+		return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: dst.String(0)})}, true
+	case extMagicEach:
+		widget := dst.Param(types.ParamSpec{Type: dst.Named(extWidget, types.Exact)})
+		callback := dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{widget}, Return: dst.Mixed(types.MixedAny)})
+		param := dst.Param(types.ParamSpec{Type: callback, Name: extEachParam})
+		return analyzer.ResolvedMethod{Callable: dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{param}, Return: dst.Void()})}, true
+	}
+	return analyzer.ResolvedMethod{}, false
 }
 
 func (magic) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

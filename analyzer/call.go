@@ -92,8 +92,21 @@ func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.T
 	d := declared{class: k, receiver: receiver, name: name, at: at, kind: kind}
 	if look, ok := k.Method(name); ok {
 		d.member, d.look, d.ok = look.Member(), look, true
+		return d
+	}
+	if m, ok := a.extensionMethod(MemberAccess{Class: k, Receiver: receiver, Name: name}); ok {
+		d.callable = m.Callable
 	}
 	return d
+}
+
+func (a *Analyzer) extensionMethod(x MemberAccess) (ResolvedMethod, bool) {
+	for _, e := range a.hooks.methods {
+		if m, ok := e.Method(a.arena, x); ok {
+			return m, true
+		}
+	}
+	return ResolvedMethod{}, false
 }
 
 func (d declared) callee() Callee {
@@ -309,16 +322,15 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	if params, ok := a.extendedParams(d, i, args); ok {
 		return params
 	}
-	if !d.ok {
-		return nil
-	}
-	c := callee{params: a.declaredParams(d), receiver: d.receiver}
-	j, ok := c.paramIndex(i, args[i].name)
+	mark := len(a.params)
+	defer func() { a.params = a.params[:mark] }()
+	c, ok := a.expectingCallee(d)
 	if !ok {
 		return nil
 	}
-	if d.kind != FunctionCall && !d.receiver.IsNil() {
-		c.class = d.class
+	j, ok := c.paramIndex(i, args[i].name)
+	if !ok {
+		return nil
 	}
 	var binds []bound
 	passed := make([]string, 0, len(args))
@@ -337,6 +349,20 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 		binds = a.accumulated(lambda{d: d, i: i, args: args, c: c, expected: expected}, binds, s)
 	}
 	return a.boundParams(expected, binds, c)
+}
+
+func (a *Analyzer) expectingCallee(d declared) (callee, bool) {
+	switch {
+	case d.ok:
+		c := callee{params: a.declaredParams(d), receiver: d.receiver}
+		if d.kind != FunctionCall && !d.receiver.IsNil() {
+			c.class = d.class
+		}
+		return c, true
+	case d.class != codex.Class{} && d.callable.Kind() == types.KindCallable && d.callable.HasSignature():
+		return callee{params: a.callableParams(d.callable), callable: d.callable}, true
+	}
+	return callee{}, false
 }
 
 type lambda struct {
@@ -1299,6 +1325,12 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
+	t, _ := a.invoke(callee{subject: who, params: a.callableParams(callable), returns: callable.Return(), callable: callable}, args, at)
+	return t
+}
+
+func (a *Analyzer) callableParams(callable types.Type) []parameter {
+	mark := len(a.params)
 	for i := range callable.Len() {
 		p := callable.At(i)
 		var flags symbols.Flags
@@ -1315,8 +1347,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		}
 		a.params = append(a.params, parameter{name: p.Name(), typ: p.ParamType(), def: p.ParamDefault(), flags: flags, written: written})
 	}
-	t, _ := a.invoke(callee{subject: who, params: a.params[mark:], returns: callable.Return(), callable: callable}, args, at)
-	return t
+	return a.params[mark:len(a.params):len(a.params)]
 }
 
 type classTarget struct {
@@ -2118,12 +2149,10 @@ var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextC
 
 func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	call := Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
-	for _, e := range a.hooks.methods {
-		if m, ok := e.Method(a.arena, x); ok {
-			a.noteCallee(m.Callee)
-			call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
-			return a.methodHooks(call, x.Class, args, at), true
-		}
+	if m, ok := a.extensionMethod(x); ok {
+		a.noteCallee(m.Callee)
+		call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
+		return a.methodHooks(call, x.Class, args, at), true
 	}
 	if t, ok := a.viaMixin(access{kind: methodAccess, name: x.Name, args: args, at: at}, x.Class, x.Receiver); ok {
 		return t, true

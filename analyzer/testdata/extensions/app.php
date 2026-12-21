@@ -44,6 +44,9 @@ function demo(Container $container, ?Widget $maybe, Magic $magic): void
     $maybe->spin();
     $magic->magic(1);
     $magic->magic('one');
+    $magic->each(function ($widget) {
+        $widget->missing();
+    });
     $magic->other();
     echo $magic->prop;
     echo $magic->absent;
