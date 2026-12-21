@@ -2114,6 +2114,13 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		others++
 		k, receiver, ok := a.objectClass(atom, x, s)
 		if !ok {
+			if atom.Kind() == types.KindIntersection && a.missingOnEveryPart(atom, x) {
+				if unchecked {
+					a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
+				} else {
+					a.report(member(c.missing, x.at, atom.String(), x.name))
+				}
+			}
 			return types.Type{}
 		}
 		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
@@ -2202,6 +2209,25 @@ func (a *Analyzer) objectClass(atom types.Type, x access, s *scope) (codex.Class
 		return k, a.arena.Named(atom.Class(), types.Exact), true
 	}
 	return k, atom, true
+}
+
+func (a *Analyzer) missingOnEveryPart(intersection types.Type, x access) bool {
+	for part := range intersection.Elems() {
+		if part.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(part.Class())
+		if !ok || open(k) {
+			return false
+		}
+		a.quiet++
+		_, found := a.member(x, k, part)
+		a.quiet--
+		if found {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, bool) {

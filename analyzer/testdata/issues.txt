@@ -244,6 +244,11 @@ instantiation.php:66:16 unsafe-new-static new static() in App\Instantiation\Unch
 instantiation.php:71:16 unsafe-new-static new static() in App\Instantiation\Unchecked is unsafe: a subclass can change the constructor
 instantiation.php:84:27 invalid-argument argument $size of App\Instantiation\Checked::__construct expects int, 'large' given
 instantiation.php:89:16 too-few-arguments App\Instantiation\Checked::__construct expects at least 1 arguments, 0 given
+intersectionmembers.php:19:9 non-existent-method method IntersectionMembers\Left&IntersectionMembers\Right::missing() does not exist
+intersectionmembers.php:21:14 non-existent-property property IntersectionMembers\Left&IntersectionMembers\Right::$absent does not exist
+intersectionmembers.php:22:9 non-existent-property property IntersectionMembers\Left&IntersectionMembers\Right::$absent does not exist
+intersectionmembers.php:23:9 non-existent-method method IntersectionMembers\Left&IntersectionMembers\Right::missing() does not exist
+intersectionmembers.php:25:9 possibly-null-method-call method missing() called on (IntersectionMembers\Left&IntersectionMembers\Right)|null, which might be null
 invocation.php:23:5 possibly-invalid-function-call invoking Closure|null, which might not be callable
 invocation.php:25:5 invalid-function-call invoking App\Invocation\Plain, which is not callable
 invocation.php:26:5 invalid-function-call invoking int, which is not callable
