@@ -29,7 +29,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, typ
 		if u.Op() != token.Bang {
 			return t, undecided
 		}
-		a.condition(e, a.ownTruth(u.Operand(), mark))
+		a.condition(e, negate(a.ownTruth(u.Operand(), mark)))
 		truth = negate(a.sideTruth(u.Operand(), mark))
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:

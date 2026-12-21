@@ -123,6 +123,9 @@ looseequal.php:39:9 impossible-condition $i == 'abc' is always false
 looseequal.php:42:9 impossible-condition $s == [] is always false
 looseequal.php:45:9 impossible-condition $f == [1] is always false
 looseequal.php:60:9 impossible-condition $i == 'abc' is always false
+negations.php:7:9 impossible-condition ! $object is always false
+negations.php:11:9 redundant-condition ! $flag is always true
+negations.php:15:5 unreachable-code code after if is unreachable
 numberobjects.php:26:10 invalid-operand ** on GMP and string
 numberobjects.php:27:10 invalid-operand * on GMP and float
 numberobjects.php:28:10 invalid-operand * on BcMath\Number and float
