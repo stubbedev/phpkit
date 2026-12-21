@@ -113,3 +113,20 @@ function quotients(int $any, int $small, int $signed, int $natural, int $even, i
     $byNumber = $small / $number;
     $overflow = PHP_INT_MIN / $small;
 }
+
+/**
+ * @param '3'|'5' $digits
+ */
+function bitwiseScalars(int $any, string $digits, bool $flag): void
+{
+    $numericAnd = '3' & 1;
+    $numericOr = 6 | '1';
+    $fraction = '1.5' & 1;
+    $exponent = '1e3' | 0;
+    $literals = $digits & 1;
+    $masked = '3' & $any;
+    $truth = true & 1;
+    $flagged = $flag | 2;
+    $floating = 1.5 & 1;
+    $nothing = null | 4;
+}

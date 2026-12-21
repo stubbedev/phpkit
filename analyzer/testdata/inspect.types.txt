@@ -2560,6 +2560,58 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 114:17 PHP_INT_MIN / $small => float<-9.223372036854776E+18, -9.223372036854776E+17>|float<-2147483648.0, -214748364.8>|int<-9223372036854775808, -922337203685477581>|int<-2147483648, -214748365>
 114:5 $overflow = PHP_INT_MIN / $small => float<-9.223372036854776E+18, -9.223372036854776E+17>|float<-2147483648.0, -214748364.8>|int<-9223372036854775808, -922337203685477581>|int<-2147483648, -214748365>
 114:5 scope $any: int, $small: int<1, 10>, $signed: int<-5, 5>, $natural: int<0, max>, $even: 2|4, $number: float|int, $halved: float<0.5, 5.0>|int<1, 5>, $byAny: __benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>, $anyByAny: __benevolent<float|int>, $bySigned: float<-10.0, -0.2>|float<0.2, 10.0>|int<-10, -1>|int<1, 10>, $byRange: float<0.0, max>|int<0, max>, $byEven: float<0.25, 5.0>|int<1, 5>, $negated: int<-5, 5>, $byOne: int, $byNumber: float|int<-10, -1>|int<1, 10>
+120:25 enforced int $any
+120:51 enforced bool $flag
+122:19 '3' => '3'
+122:25 1 => 1
+122:19 '3' & 1 => 1
+122:5 $numericAnd = '3' & 1 => 1
+122:5 scope $any: int, $digits: '3'|'5', $flag: bool
+123:18 6 => 6
+123:22 '1' => '1'
+123:18 6 | '1' => 7
+123:5 $numericOr = 6 | '1' => 7
+123:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1
+124:17 '1.5' => '1.5'
+124:25 1 => 1
+124:17 '1.5' & 1 => 1
+124:5 $fraction = '1.5' & 1 => 1
+124:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7
+125:17 '1e3' => '1e3'
+125:25 0 => 0
+125:17 '1e3' | 0 => 1000
+125:5 $exponent = '1e3' | 0 => 1000
+125:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1
+126:17 $digits => '3'|'5'
+126:27 1 => 1
+126:17 $digits & 1 => 1
+126:5 $literals = $digits & 1 => 1
+126:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000
+127:15 '3' => '3'
+127:21 $any => int
+127:15 '3' & $any => int<0, 3>
+127:5 $masked = '3' & $any => int<0, 3>
+127:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1
+128:14 true => true
+128:21 1 => 1
+128:14 true & 1 => 1
+128:5 $truth = true & 1 => 1
+128:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1, $masked: int<0, 3>
+129:16 $flag => bool
+129:24 2 => 2
+129:16 $flag | 2 => 2|3
+129:5 $flagged = $flag | 2 => 2|3
+129:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1, $masked: int<0, 3>, $truth: 1
+130:17 1.5 => 1.5
+130:23 1 => 1
+130:17 1.5 & 1 => 1
+130:5 $floating = 1.5 & 1 => 1
+130:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1, $masked: int<0, 3>, $truth: 1, $flagged: 2|3
+131:16 null => null
+131:23 4 => 4
+131:16 null | 4 => 4
+131:5 $nothing = null | 4 => 4
+131:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1, $masked: int<0, 3>, $truth: 1, $flagged: 2|3, $floating: 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:17 $large => 3|4
 11:26 $small => 1|2

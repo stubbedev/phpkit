@@ -877,6 +877,9 @@ func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 	switch {
 	case a.allOf(l, isString) && a.allOf(r, isString):
 		return a.arena.String(0)
+	}
+	l, r = a.bitwiseOperand(l), a.bitwiseOperand(r)
+	switch {
 	case isUnknown(l) || isUnknown(r) || a.anyOf(l, isString) || a.anyOf(r, isString):
 		return types.Type{}
 	case !a.allOf(l, isIntLit) || !a.allOf(r, isIntLit) || l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit:
@@ -894,6 +897,21 @@ func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) bitwiseOperand(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindStringLit:
+			if _, numeric := consteval.NumericString(atom.Literal()); !numeric {
+				return types.Type{}, false
+			}
+		case types.KindTrue, types.KindFalse, types.KindBool, types.KindNull, types.KindFloatLit:
+		default:
+			return types.Type{}, false
+		}
+		return a.arena.ToInt(atom), true
+	})
 }
 
 func isIntLit(t types.Type) bool { return t.Kind() == types.KindIntLit }
