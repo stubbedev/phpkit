@@ -73,8 +73,8 @@ const (
 var (
 	psalmArgument         = []Code{InvalidArgument, PossiblyInvalidArgument}
 	psalmReturnStatement  = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
-	psalmMethodCall       = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall}
-	psalmPropertyAccess   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess}
+	psalmMethodCall       = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall}
+	psalmPropertyAccess   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess}
 	psalmAlwaysOrNever    = []Code{RedundantCondition, ImpossibleCondition}
 	psalmPropertyValue    = []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue}
 	psalmUndefinedIndex   = []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}

@@ -1944,15 +1944,15 @@ var callKindOf = [...]CallKind{methodAccess: MethodCall, staticMethodAccess: Sta
 func (k accessKind) calls() bool { return k == methodAccess || k == staticMethodAccess }
 
 type accessCodes struct {
-	null, possiblyNull, invalid, missing, mixed Code
+	null, possiblyNull, invalid, possiblyInvalid, missing, mixed Code
 }
 
 var accessCodesOf = [...]accessCodes{
-	methodAccess:         {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
-	staticMethodAccess:   {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, NonExistentMethod, MixedMethodCall},
-	propertyAccess:       {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
-	staticPropertyAccess: {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
-	propertyWrite:        {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	methodAccess:         {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	staticMethodAccess:   {NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, NonExistentMethod, MixedMethodCall},
+	propertyAccess:       {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	staticPropertyAccess: {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
+	propertyWrite:        {NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, NonExistentProperty, MixedPropertyAccess},
 }
 
 type access struct {
@@ -2012,7 +2012,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
 	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
-	var invalid types.Type
+	var invalid, scalar types.Type
 	nulls, others := 0, 0
 	loose := a.strict&StrictMaybes == 0 && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool {
 		if atom.Kind() != types.KindNamed {
@@ -2051,7 +2051,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			if !notObject(atom.Kind()) {
 				return types.Type{}
 			}
-			invalid = atom
+			invalid, scalar = atom, atom
 			continue
 		}
 		others++
@@ -2083,6 +2083,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	if !invalid.IsNil() && others == 0 {
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
+	}
+	if !scalar.IsNil() && !object.Benevolent() {
+		a.report(typed(c.possiblyInvalid, at, x.name, x.describing(object)))
 	}
 	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
 		a.report(named(UnnecessaryNullsafe, at, object.String()))
@@ -2292,6 +2295,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if named && !target.source.IsNil() && isUnknown(target.source) && !a.uncheckedMixed(target.source) {
 			a.report(typed(MixedMethodCall, c.Span(), name, target.source))
 		}
+		if named {
+			a.staticAccessOnScalar(staticMethodAccess, name, target, c.Span())
+		}
 		a.args(c.Args(), s)
 		return types.Type{}
 	}
@@ -2363,6 +2369,36 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 		a.staticAccess(d.class, d.look, c.Span(), s)
 	}
 	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source}, s)
+}
+
+func (a *Analyzer) staticAccessOnScalar(kind accessKind, name string, target classTarget, at ast.Span) {
+	source := target.source
+	if !target.receiver.IsNil() || source.IsNil() || isUnknown(source) || source.Benevolent() || a.allOf(source, isString) {
+		return
+	}
+	checked := source
+	if a.strict&StrictNulls == 0 && !a.allOf(source, isNull) {
+		checked = withoutNull(a.arena, source)
+	}
+	classes, scalars := 0, 0
+	for atom := range checked.Atoms() {
+		switch {
+		case isNull(atom):
+		case isObject(atom) || isClassString(atom):
+			classes++
+		case notObject(atom.Kind()):
+			scalars++
+		default:
+			return
+		}
+	}
+	c := accessCodesOf[kind]
+	switch {
+	case classes == 0:
+		a.report(typed(c.invalid, at, name, checked))
+	case scalars > 0:
+		a.report(typed(c.possiblyInvalid, at, name, checked))
+	}
 }
 
 func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
@@ -2681,6 +2717,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	name := ast.VariableName(a.src.Text, v)
 	defer a.leaveFetch(a.enterFetch(p.ID()))
 	if !ok {
+		a.staticAccessOnScalar(staticPropertyAccess, name, target, p.Span())
 		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
 			return a.property(k, receiver, name, p.Span())
 		})

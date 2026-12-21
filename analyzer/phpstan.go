@@ -175,8 +175,8 @@ var (
 	argumentCount     = []Code{TooFewArguments, TooManyArguments}
 	argumentType      = []Code{InvalidArgument, PossiblyInvalidArgument}
 	returnType        = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
-	methodOnNonObject = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, MixedMethodCall}
-	readOnNonObject   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, MixedPropertyAccess}
+	methodOnNonObject = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
+	readOnNonObject   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}
 	invalidDocblock   = []Code{InvalidDocblock}
 )
 

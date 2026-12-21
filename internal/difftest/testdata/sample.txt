@@ -103,6 +103,8 @@ precision mixed-class-constant-fetch              0 / 0       100.0%
 precision mismatching-docblock-var-type           0 / 0       100.0%
 precision throws-void-violated                    0 / 0       100.0%
 precision get-hook-no-read                        0 / 0       100.0%
+precision possibly-invalid-method-call            0 / 0       100.0%
+precision possibly-invalid-property-access        0 / 0       100.0%
 precision all                                    21 / 21      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%

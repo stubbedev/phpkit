@@ -68,6 +68,8 @@ precision unnecessary-nullsafe 1.000
 precision mixed-method-call 1.000
 precision mixed-property-access 1.000
 precision mixed-array-access 1.000
+precision possibly-invalid-method-call 1.000
+precision possibly-invalid-property-access 1.000
 precision all 1.000
 recall UndefinedVariable 0.000
 recall UndefinedGlobalVariable 0.000
@@ -107,7 +109,7 @@ recall LessSpecificReturnStatement 0.666
 recall MixedReturnStatement 0.338
 recall MixedReturnTypeCoercion 0.358
 recall NullReference 0.000
-recall PossiblyNullReference 0.591
+recall PossiblyNullReference 0.621
 recall InvalidMethodCall 0.000
 recall PossiblyInvalidMethodCall 0.000
 recall MixedMethodCall 0.844

@@ -128,6 +128,8 @@ const (
 	MismatchingDocblockVarType
 	ThrowsVoidViolated
 	GetHookNoRead
+	PossiblyInvalidMethodCall
+	PossiblyInvalidPropertyAccess
 	numCodes
 )
 
@@ -242,6 +244,8 @@ const (
 	codeMixedConversion                        = "mixed-conversion"
 	codeInvalidClassConstantFetch              = "invalid-class-constant-fetch"
 	codePossiblyNullClassConstantFetch         = "possibly-null-class-constant-fetch"
+	codePossiblyInvalidMethodCall              = "possibly-invalid-method-call"
+	codePossiblyInvalidPropertyAccess          = "possibly-invalid-property-access"
 	codeMixedClassConstantFetch                = "mixed-class-constant-fetch"
 	codeMismatchingDocblockVarType             = "mismatching-docblock-var-type"
 	codeThrowsVoidViolated                     = "throws-void-violated"
@@ -428,6 +432,8 @@ const (
 	msgMixedConversion               = "%s cannot convert %s"
 	msgInvalidConstantFetch          = "constant %s fetched on %s"
 	msgPossiblyNullConstantFetch     = "constant %s fetched on %s, which might be null"
+	msgPossiblyInvalidMethodCall     = "method %s() called on %s, which might not be an object"
+	msgPossiblyInvalidPropertyAccess = "property $%s read on %s, which might not be an object"
 	msgMismatchingDocblockVarType    = "@var of $%s is %s, which the assigned %s does not allow"
 	msgThrowsVoidViolated            = "%s throws %s, but its @throws tag is void"
 	msgPossiblyInvalidIterator       = "foreach over %s, which might not be iterable"
@@ -601,6 +607,8 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockVarType:             {codeMismatchingDocblockVarType, psalmMismatchingDocblockVarType, 2, shapeNameTypes, msgMismatchingDocblockVarType},
 	ThrowsVoidViolated:                     {codeThrowsVoidViolated, psalmThrowsVoidViolated, 3, shapeNameType, msgThrowsVoidViolated},
 	GetHookNoRead:                          {codeGetHookNoRead, psalmGetHookNoRead, 3, shapeMember, msgGetHookNoRead},
+	PossiblyInvalidMethodCall:              {codePossiblyInvalidMethodCall, psalmPossiblyInvalidMethodCall, 7, shapeNameType, msgPossiblyInvalidMethodCall},
+	PossiblyInvalidPropertyAccess:          {codePossiblyInvalidPropertyAccess, psalmPossiblyInvalidPropertyFetch, 7, shapeNameType, msgPossiblyInvalidPropertyAccess},
 }
 
 const (
