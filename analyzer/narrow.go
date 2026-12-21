@@ -55,10 +55,12 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 	case ast.KindInstanceOf:
 		a.narrowInstanceOf(ast.Narrow[ast.InstanceOf](cond), s, truthy)
 	case ast.KindIsset:
+		vars := ast.Narrow[ast.Isset](cond).Vars()
 		if !truthy {
+			s.exited = s.exited || a.allSet(vars, s)
 			return
 		}
-		for _, v := range ast.Narrow[ast.Isset](cond).Vars().All() {
+		for _, v := range vars.All() {
 			a.isSet(v, s)
 		}
 	case ast.KindEmpty:

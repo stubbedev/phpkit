@@ -57,6 +57,19 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	return found
 }
 
+func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
+	rec := a.rec
+	a.rec = nil
+	a.quiet++
+	defer func() { a.quiet--; a.rec = rec }()
+	for _, v := range vars.All() {
+		if a.setness(v, issetCheck, maybeSet, s) != alwaysSet {
+			return false
+		}
+	}
+	return true
+}
+
 func nullsafeFetch(e ast.Expr) bool {
 	p, ok := ast.As[ast.PropertyFetch](e)
 	return ok && p.Nullsafe()

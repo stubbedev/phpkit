@@ -22,3 +22,12 @@ function invokeClosure($listener): mixed
     }
     return $listener();
 }
+
+/** @param \Closure|array{class-string, string} $listener */
+function invokeUnlessSet($listener): mixed
+{
+    if (is_array($listener) && isset($listener[0])) {
+        return null;
+    }
+    return $listener();
+}
