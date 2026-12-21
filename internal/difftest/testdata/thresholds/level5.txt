@@ -124,6 +124,7 @@ precision unread-property 1.000
 precision invalid-destructuring 1.000
 precision invalid-offset-write 1.000
 precision invalid-offset-value 1.000
+precision invalid-ancestor-type 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.972
@@ -321,4 +322,5 @@ recall property.unused 0.000
 recall offsetAccess.nonArray 0.000
 recall offsetAssign.dimType 0.000
 recall offsetAssign.valueType 0.000
+recall generics.notCompatible 0.000
 recall all 0.943

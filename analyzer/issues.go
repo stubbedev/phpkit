@@ -149,6 +149,7 @@ const (
 	InvalidDestructuring
 	InvalidOffsetWrite
 	InvalidOffsetValue
+	InvalidAncestorType
 	numCodes
 )
 
@@ -288,6 +289,7 @@ const (
 	codeInvalidDestructuring                   = "invalid-destructuring"
 	codeInvalidOffsetWrite                     = "invalid-offset-write"
 	codeInvalidOffsetValue                     = "invalid-offset-value"
+	codeInvalidAncestorType                    = "invalid-ancestor-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -414,6 +416,7 @@ const (
 	psalmInvalidDestructuring                   = "InvalidArrayOffset"
 	psalmInvalidOffsetWrite                     = "InvalidArrayAssignment"
 	psalmInvalidOffsetValue                     = "InvalidArrayAssignment"
+	psalmInvalidAncestorType                    = "InvalidDocblock"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -541,6 +544,7 @@ const (
 	msgInvalidDestructuring            = "destructuring %s, which might be no array"
 	msgInvalidOffsetWrite              = "offset %s cannot be written to %s"
 	msgInvalidOffsetValue              = "%s does not accept %s"
+	msgInvalidAncestorType             = "%s in @%s is no generic class"
 )
 
 type shape uint8
@@ -703,6 +707,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidDestructuring:                   {codeInvalidDestructuring, psalmInvalidDestructuring, 3, shapeName, msgInvalidDestructuring},
 	InvalidOffsetWrite:                     {codeInvalidOffsetWrite, psalmInvalidOffsetWrite, 3, shapeNameType, msgInvalidOffsetWrite},
 	InvalidOffsetValue:                     {codeInvalidOffsetValue, psalmInvalidOffsetValue, 3, shapeNameType, msgInvalidOffsetValue},
+	InvalidAncestorType:                    {codeInvalidAncestorType, psalmInvalidAncestorType, 2, shapeFormatted, msgInvalidAncestorType},
 }
 
 const (

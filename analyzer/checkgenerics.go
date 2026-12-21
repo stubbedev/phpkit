@@ -272,9 +272,15 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 	head := headOf(decl)
 	for h := range decl.Inherits() {
 		if h.NumArgs() > 0 {
-			named := a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...)
+			named, tag := a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...), h.Kind().Tag().String()
+			if a.readsAsIterable(named) {
+				if a.enabled.has(InvalidAncestorType) {
+					a.reportFormatted(InvalidAncestorType, head, []any{named, tag})
+				}
+				continue
+			}
 			a.templateArguments(named, head)
-			a.lessTypeArguments(named, h.Kind().Tag().String(), head)
+			a.lessTypeArguments(named, tag, head)
 		}
 	}
 	for m := range decl.Members() {
@@ -284,6 +290,17 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 		}
 		a.memberTemplateArguments(m, at)
 	}
+}
+
+const iterableArguments = 2
+
+func (a *Analyzer) readsAsIterable(named types.Type) bool {
+	g, ok := a.classNamed(named.Class())
+	if !ok || named.Len() > iterableArguments || !g.Extends(token.TextTraversable) {
+		return false
+	}
+	templates := g.Decl().NumTemplates()
+	return templates == 0 || named.Len() == 1 && templates > 1
 }
 
 func (a *Analyzer) lessTypeArguments(named types.Type, tag string, at ast.Span) {

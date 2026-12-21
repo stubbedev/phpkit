@@ -13,6 +13,13 @@ access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open(
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
+ancestortypes.php:24:1 invalid-ancestor-type Checks\AncestorTypes\Lines<string> in @extends is no generic class
+ancestortypes.php:29:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
+ancestortypes.php:34:1 invalid-ancestor-type Checks\AncestorTypes\Texts<string> in @extends is no generic class
+ancestortypes.php:39:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
+ancestortypes.php:44:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
+ancestortypes.php:49:1 invalid-ancestor-type ArrayObject<string> in @extends is no generic class
+ancestortypes.php:64:1 incomplete-type-arguments ArrayAccess<int> in the @implements tag does not give all template types of ArrayAccess: TKey, TValue
 boundtemplates.php:62:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
 boundtemplates.php:62:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, string given
 boundtemplates.php:63:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
