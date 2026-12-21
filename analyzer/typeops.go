@@ -818,12 +818,22 @@ func callableParts(shape types.Type) (types.Type, types.Type, bool) {
 
 func (a *Analyzer) callableArray(shape types.Type) bool {
 	target, method, ok := callableParts(shape)
-	if !ok {
-		return false
-	}
+	return ok && a.allOf(target, func(atom types.Type) bool { return a.callsMethod(atom, method) })
+}
+
+func (a *Analyzer) callsMethod(target, method types.Type) bool {
 	switch target.Kind() {
 	case types.KindObject, types.KindObjectShape, types.KindString, types.KindClassString:
 		return true
+	case types.KindTemplate:
+		return !isUnknown(target.Bound()) && a.allOf(target.Bound(), func(atom types.Type) bool { return a.callsMethod(atom, method) })
+	case types.KindIntersection:
+		for part := range target.Elems() {
+			if a.callsMethod(part, method) {
+				return true
+			}
+		}
+		return false
 	}
 	kind, class, ok := callTarget(target)
 	if !ok {
