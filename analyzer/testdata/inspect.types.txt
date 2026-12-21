@@ -1215,6 +1215,7 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
     }) => void
 52:5 scope $each: callable(callable(CallableValueRow, int): void): void, $jobs: array{run: Closure(callable(CallableValueRow): void): void}
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
+callables.php:28:1 missing-type-arguments referenced has parameter $iterator with generic Iterator but no type arguments
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 

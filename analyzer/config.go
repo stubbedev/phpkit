@@ -27,9 +27,12 @@ type Feature uint32
 const (
 	FeatureStaticVariablesFromUsages Feature = 1 << iota
 	FeatureClosureSignaturesFromUsages
+	FeatureCheckGenericIterableClasses
+	FeatureCheckSkippedGenericClasses
 )
 
-const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages
+const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
+	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses
 
 type Plugin func() Extensions
 

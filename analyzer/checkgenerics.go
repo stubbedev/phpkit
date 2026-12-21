@@ -12,7 +12,13 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-var iterableClasses = [...]string{token.TextTraversable, token.TextIterator, token.TextIteratorAggregate, token.TextGenerator}
+var (
+	iterableClasses       = [...]string{token.TextTraversable, token.TextIterator, token.TextIteratorAggregate, token.TextGenerator}
+	skippedGenericClasses = [...]string{
+		token.TextDOMNamedNodeMap, token.TextParentIterator, token.TextRecursiveCachingIterator,
+		token.TextRecursiveFilterIterator, token.TextRecursiveRegexIterator, token.TextReflectionObject,
+	}
+)
 
 func generic(c codex.ClassLike) bool {
 	for t := range c.Templates() {
@@ -116,7 +122,7 @@ func seenClass(ts []types.Type, class string) bool {
 func (a *Analyzer) bareGenerics(t types.Type, out []types.Type) []types.Type {
 	switch t.Kind() {
 	case types.KindNamed:
-		if t.Len() == 0 && t.Late() == types.Exact && !iterableClass(t.Class()) {
+		if t.Len() == 0 && t.Late() == types.Exact && a.genericsChecked(t.Class()) {
 			if g, ok := a.classNamed(t.Class()); ok && generic(g.Decl()) {
 				out = append(out, t)
 			}
@@ -172,13 +178,18 @@ func (a *Analyzer) subclassOf(atom, other types.Type) bool {
 		a.cb.Extends(atom.Class(), other.Class())
 }
 
-func iterableClass(name string) bool {
-	for _, c := range iterableClasses {
-		if strings.EqualFold(c, name) {
-			return true
-		}
+func (a *Analyzer) genericsChecked(class string) bool {
+	if strings.EqualFold(class, token.TextTraversable) {
+		return false
 	}
-	return false
+	if a.features&FeatureCheckGenericIterableClasses == 0 && namedIn(iterableClasses[:], class) {
+		return false
+	}
+	return a.features&FeatureCheckSkippedGenericClasses != 0 || !namedIn(skippedGenericClasses[:], class)
+}
+
+func namedIn(classes []string, name string) bool {
+	return slices.ContainsFunc(classes, func(c string) bool { return strings.EqualFold(c, name) })
 }
 
 func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {

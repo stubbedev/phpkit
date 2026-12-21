@@ -194,7 +194,7 @@ recall encapsedStringPart.nonString 0.777
 recall generator.valueType 0.000
 recall parameter.phpDocType 0.000
 recall return.phpDocType 0.000
-recall missingType.generics 0.958
+recall missingType.generics 0.980
 recall missingType.iterableValue 0.979
 recall missingType.parameter 0.962
 recall missingType.return 0.500

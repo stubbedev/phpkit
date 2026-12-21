@@ -329,4 +329,11 @@ const (
 	TextDateTime          = "DateTime"
 	TextDateTimeImmutable = "DateTimeImmutable"
 	TextDateInterval      = "DateInterval"
+
+	TextDOMNamedNodeMap          = "DOMNamedNodeMap"
+	TextParentIterator           = "ParentIterator"
+	TextRecursiveCachingIterator = "RecursiveCachingIterator"
+	TextRecursiveFilterIterator  = "RecursiveFilterIterator"
+	TextRecursiveRegexIterator   = "RecursiveRegexIterator"
+	TextReflectionObject         = "ReflectionObject"
 )

@@ -1,4 +1,9 @@
 closureusage.php:8:16 invalid-method-call method foo() called on 1
+genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $object with generic ReflectionObject but no type arguments
+genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $filter with generic RecursiveFilterIterator but no type arguments
+genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments
+genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $aggregate with generic IteratorAggregate but no type arguments
+genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $generator with generic Generator but no type arguments
 mixed.php:24:5 missing-parameter-type App\Implicit\Names::untyped has parameter $value with no type
 mixed.php:21:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:26:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
