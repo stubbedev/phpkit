@@ -4760,6 +4760,63 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 19:13 $m % $m => int
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:37 enforced int $value
+9:16 new static => static(Inspect\NamedStatic\Number)
+9:9 scope $value: int
+15:16 $this => $this(Inspect\NamedStatic\Number)
+15:9 scope $this: $this(Inspect\NamedStatic\Number)
+23:32 1 => 1
+23:21 Number::of(1) => Inspect\NamedStatic\Number
+23:21 enforced Number::of(1)
+23:9 $ancestor = Number::of(1) => Inspect\NamedStatic\Number
+23:9 scope $this: $this(Inspect\NamedStatic\Decimal)
+24:28 1 => 1
+24:16 Decimal::of(1) => Inspect\NamedStatic\Decimal
+24:16 enforced Decimal::of(1)
+24:9 $own = Decimal::of(1) => Inspect\NamedStatic\Decimal
+24:9 scope $this: $this(Inspect\NamedStatic\Decimal), $ancestor: Inspect\NamedStatic\Number
+25:32 1 => 1
+25:23 self::of(1) => static(Inspect\NamedStatic\Decimal)
+25:23 enforced self::of(1)
+25:47 1 => 1
+25:36 static::of(1) => static(Inspect\NamedStatic\Decimal)
+25:36 enforced static::of(1)
+25:62 1 => 1
+25:51 parent::of(1) => static(Inspect\NamedStatic\Decimal)
+25:51 enforced parent::of(1)
+25:22 [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+25:9 $forwarded = [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+25:9 scope $this: $this(Inspect\NamedStatic\Decimal), $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal
+26:22 Number::same() => static(Inspect\NamedStatic\Decimal)
+26:38 Decimal::same() => static(Inspect\NamedStatic\Decimal)
+26:55 parent::same() => static(Inspect\NamedStatic\Decimal)
+26:21 [Number::same(), Decimal::same(), parent::same()] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+26:9 $instance = [Number::same(), Decimal::same(), parent::same()] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+26:9 scope $this: $this(Inspect\NamedStatic\Decimal), $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal, $forwarded: array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+31:32 1 => 1
+31:21 Number::of(1) => Inspect\NamedStatic\Number
+31:21 enforced Number::of(1)
+31:9 $ancestor = Number::of(1) => Inspect\NamedStatic\Number
+31:9 scope 
+32:28 1 => 1
+32:16 Decimal::of(1) => Inspect\NamedStatic\Decimal
+32:16 enforced Decimal::of(1)
+32:9 $own = Decimal::of(1) => Inspect\NamedStatic\Decimal
+32:9 scope $ancestor: Inspect\NamedStatic\Number
+33:32 1 => 1
+33:23 self::of(1) => static(Inspect\NamedStatic\Decimal)
+33:23 enforced self::of(1)
+33:47 1 => 1
+33:36 static::of(1) => static(Inspect\NamedStatic\Decimal)
+33:36 enforced static::of(1)
+33:62 1 => 1
+33:51 parent::of(1) => static(Inspect\NamedStatic\Decimal)
+33:51 enforced parent::of(1)
+33:22 [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+33:9 $forwarded = [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
+33:9 scope $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal
+namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Number is unsafe: a subclass can change the constructor
 11:19 'iv' => 'iv'
 11:25 'value' => 'value'
 11:18 ['iv', 'value'] => array{'iv', 'value'}

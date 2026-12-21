@@ -2454,7 +2454,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	receiver, k := target.receiver, target.class
 	forwarding := target.late == types.Exact && a.withinHierarchyOf(k)
-	if forwarding && codex.ClassKeyword(c.Class(), a.src.Text) {
+	keyword := codex.ClassKeyword(c.Class(), a.src.Text)
+	if forwarding && keyword {
 		receiver = a.arena.Named(a.src.In.Self, types.Static)
 		if own, ok := a.classNamed(a.src.In.Self); ok {
 			receiver = a.ownType(own, types.Static)
@@ -2462,7 +2463,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	this, onThis := s.get(token.TextThis)
 	onThis = onThis && forwarding
-	if onThis {
+	if onThis && (keyword || !staticMethod(k, name)) {
 		receiver = this.typ
 	}
 	d := a.declaredMethod(StaticCall, k, receiver, name, c.Span())
@@ -2501,6 +2502,11 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	a.staticStateWritten(k, look.Member(), s)
 	return t
+}
+
+func staticMethod(k codex.Class, name string) bool {
+	look, ok := k.Method(name)
+	return ok && look.Member().Flags()&symbols.Static != 0
 }
 
 func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, name string, s *scope) types.Type {
