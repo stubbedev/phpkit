@@ -56,3 +56,28 @@ function anonymous(): object
     return new #[Collects(Locks::class)] class {
     };
 }
+
+final class LocksTest
+{
+    #[Collects(Locks::class)]
+    public const LIMIT = 2, SPARE = 1;
+
+    #[Collects(Locks::class, limit: 1)]
+    public int $count = 0, $other = 1;
+
+    public function __construct(#[\SensitiveParameter] public string $secret, #[\SensitiveParameter] string $plain)
+    {
+    }
+
+    #[\PHPUnit\Framework\Attributes\Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('cases')]
+    public function acquires(): void
+    {
+    }
+}
+
+enum Level
+{
+    #[Collects(Locks::class)]
+    case High;
+}

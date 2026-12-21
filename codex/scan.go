@@ -287,7 +287,10 @@ func (s *scanner) member(m ast.Member) {
 		s.classConst(ast.Narrow[ast.ClassConst](m))
 	case ast.KindEnumCase:
 		c := ast.Narrow[ast.EnumCase](m)
-		r := memberRecord{kind: symbols.Case, name: s.intern(c.Name().Span().Text(s.src)), span: c.Span(), nameSpan: c.Name().Span(), value: s.value(c.Value())}
+		r := memberRecord{
+			kind: symbols.Case, name: s.intern(c.Name().Span().Text(s.src)), span: c.Span(), nameSpan: c.Name().Span(), value: s.value(c.Value()),
+			attributes: s.attributes(c.Attrs()),
+		}
 		if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 			r.docFlags = docFlags(doc)
 		}
@@ -502,6 +505,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 	r.params = s.params(sig.params, doc, hasDoc)
 	r.native = s.native(sig.returns)
 	r.docFlags = s.attributeFlags(sig.attrs)
+	r.attributes = s.attributes(sig.attrs)
 	if !hasDoc {
 		return r
 	}
@@ -553,6 +557,7 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
 		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, body: bodyScan{flags: s.hooks(p.Hooks())},
+		attributes: s.attributes(p.Attrs()),
 	}
 	if doc, ok := s.parse(&s.paramDoc, p.Doc()); ok {
 		r.docFlags = docFlags(doc)
@@ -622,12 +627,12 @@ func (s *scanner) property(p ast.Property) {
 			docType = s.docType(t.Type)
 		}
 	}
-	hooks := bodyScan{flags: s.hooks(p.Hooks())}
+	hooks, attributes := bodyScan{flags: s.hooks(p.Hooks())}, s.attributes(p.Attrs())
 	for _, item := range p.Items().All() {
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Property, name: s.intern(ast.VariableName(s.src, item.Var())),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags, docFlags: docs, body: hooks,
+			visibility: vis, setVisibility: set, flags: flags, docFlags: docs, body: hooks, attributes: attributes,
 		})
 	}
 }
@@ -698,10 +703,12 @@ func (s *scanner) classConst(c ast.ClassConst) {
 			docType = s.docType(t.Type)
 		}
 	}
+	attributes := s.attributes(c.Attrs())
 	for _, item := range c.Items().All() {
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Constant, name: s.intern(item.Name().Span().Text(s.src)), span: c.Span(), nameSpan: item.Name().Span(),
 			native: native, docType: docType, value: s.value(item.Value()), visibility: vis, setVisibility: set, flags: flags, docFlags: docs,
+			attributes: attributes,
 		})
 	}
 }

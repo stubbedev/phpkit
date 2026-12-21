@@ -129,6 +129,9 @@ func paramDocs(f codex.ParamDocFlags) string { return setNames(uint16(f), paramD
 func (d *description) member(prefix, kind string, m codex.Member) {
 	d.add(lineMember, prefix, kind, m.Name(), m.Visibility(), m.SetVisibility(), flags(m.Flags()), docs(m.Doc()), m.Origin(),
 		show(m.Native()), show(m.DocType()), show(m.Value()), show(m.SelfOut()), shows(m.Throws()))
+	for a := range m.Attributes() {
+		d.add(lineAttr, prefix+indent, a.Name(), show(a.Args()))
+	}
 	for t := range m.Templates() {
 		d.add(lineTemplate, prefix+indent, t.Name(), show(t.Bound()), show(t.Lower()), show(t.Default()), t.Variance())
 	}

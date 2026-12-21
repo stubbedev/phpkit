@@ -115,6 +115,7 @@ type classRecord struct {
 type memberRecord struct {
 	name          text
 	params        list
+	attributes    list
 	signature     uint32
 	native        types.ID
 	docType       types.ID
@@ -387,6 +388,10 @@ func (m Member) Type() types.Type {
 		return doc
 	}
 	return m.Native()
+}
+
+func (m Member) Attributes() iter.Seq[Attribute] {
+	return span(m.r().attributes, func(i uint32) Attribute { return Attribute{m.f, i} })
 }
 
 func (m Member) Params() iter.Seq[Param] {

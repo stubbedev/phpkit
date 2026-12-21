@@ -1,5 +1,6 @@
 class Scan\Attributes\Locks [final] doc= parent="" interfaces=[] traits=[] backing=-
   method acquire public/public [] doc=no-discard origin=0 native=bool doc-type=- value=- self-out=- throws=
+    attribute NoDiscard array{'the lock is released when the result is dropped'}
 class Scan\Attributes\Collects [final] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Attribute array{Attribute::TARGET_CLASS}
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
@@ -19,6 +20,28 @@ enum Scan\Attributes\Stock [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 class class@anonymoustestdata/scan/attributes.php:753 [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
+class Scan\Attributes\LocksTest [final] doc= parent="" interfaces=[] traits=[] backing=-
+  constant LIMIT public/public [] doc= origin=0 native=- doc-type=- value=2 self-out=- throws=
+    attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
+  constant SPARE public/public [] doc= origin=0 native=- doc-type=- value=1 self-out=- throws=
+    attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
+  property count public/public [] doc= origin=0 native=int doc-type=- value=0 self-out=- throws=
+    attribute Scan\Attributes\Collects array{0: Scan\Attributes\Locks::class, limit: 1}
+  property other public/public [] doc= origin=0 native=int doc-type=- value=1 self-out=- throws=
+    attribute Scan\Attributes\Collects array{0: Scan\Attributes\Locks::class, limit: 1}
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $secret [promoted] native=string doc-type=- out=- default=- doc=
+    param $plain [] native=string doc-type=- out=- default=- doc=
+  property secret public/public [promoted] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+    attribute SensitiveParameter array{}
+  method acquires public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    attribute PHPUnit\Framework\Attributes\Test array{}
+    attribute PHPUnit\Framework\Attributes\DataProvider array{'cases'}
+enum Scan\Attributes\Level [] doc= parent="" interfaces=[] traits=[] backing=-
+  case High public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
+    attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 function Scan\Attributes\mustUse public/public [] doc=no-discard origin=0 native=int doc-type=- value=- self-out=- throws=
+  attribute NoDiscard array{}
 function Scan\Attributes\old public/public [] doc=deprecated origin=0 native=void doc-type=- value=- self-out=- throws=
+  attribute Deprecated array{}
 function Scan\Attributes\anonymous public/public [] doc= origin=0 native=object doc-type=- value=- self-out=- throws=
