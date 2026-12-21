@@ -228,6 +228,9 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	if a.checkAccepts(declared, given) {
 		return acceptsAll
 	}
+	if !a.anyOf(declared, callableKind) {
+		given = a.withoutOpaqueCallableParts(given)
+	}
 	if a.strict&StrictNulls == 0 && given.IsUnion() {
 		given = a.without(given, types.KindNull)
 	}
@@ -241,7 +244,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		opaque++
 	}
 	given = a.lenient(given)
-	callables := a.anyOf(declared, func(t types.Type) bool { return t.Kind() == types.KindCallable })
+	callables := a.anyOf(declared, callableKind)
 	callableNames := a.anyOf(declared, acceptsCallableName)
 	for i := range given.NumAtoms() {
 		atom := given.Atom(i)
@@ -277,6 +280,32 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}
 	return acceptsSome
 }
+
+func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {
+	return a.arena.Map(given, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindIntersection {
+			return atom, true
+		}
+		mark := len(a.typeBuf)
+		defer func() { a.typeBuf = a.typeBuf[:mark] }()
+		for part := range atom.Elems() {
+			if !opaqueCallable(part) {
+				a.typeBuf = append(a.typeBuf, part)
+			}
+		}
+		switch parts := a.typeBuf[mark:]; len(parts) {
+		case 0:
+			return atom, true
+		case 1:
+			return parts[0], true
+		}
+		return a.arena.Intersection(a.typeBuf[mark:]...), true
+	})
+}
+
+func callableKind(t types.Type) bool { return t.Kind() == types.KindCallable }
+
+func opaqueCallable(t types.Type) bool { return t.Kind() == types.KindCallable && !t.HasSignature() }
 
 func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
 	if a.strict&StrictMixed != 0 {
@@ -426,7 +455,7 @@ func (a *Analyzer) lenient(t types.Type) types.Type { return a.arena.Map(t, a.le
 func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 	switch {
 	case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom) && a.uncheckedMixed(atom.Value()), unresolved(atom),
-		atom.Kind() == types.KindCallable && !atom.HasSignature(), plainClosure(atom):
+		opaqueCallable(atom), plainClosure(atom):
 		return a.arena.Never(), true
 	case isTemplate(atom):
 		return atom, true

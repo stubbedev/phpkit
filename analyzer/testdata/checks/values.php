@@ -204,3 +204,18 @@ function unionOperands(int $x, int|string $intOrString, $intOrArray, $stringOrAr
     echo $packed & inet_pton($packed);
     echo $packed & 'mask';
 }
+
+/**
+ * @param callable-object $callableObject
+ * @param callable-array $callableArray
+ * @param callable&\Countable $countable
+ */
+function callableIntersections(object $callableObject, array $callableArray, object $countable): void
+{
+    echo str_repeat($callableObject, 2);
+    echo intdiv($callableObject, 2);
+    echo count($countable);
+    array_map($callableObject, [1]);
+    array_map($callableArray, [1]);
+    echo str_repeat($countable, 2);
+}
