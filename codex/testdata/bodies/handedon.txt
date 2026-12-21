@@ -1,0 +1,42 @@
+Bodies\HandedOn::toMethod
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\HandedOn::toFunction
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\HandedOn::toConstructor
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\HandedOn::asCallable
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\HandedOn::fromClosure
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  writes unnamed properties
+Bodies\HandedOn::toCaller
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  stores parameter 0 in a
+Bodies\HandedOn::compared
+  writes: [a]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  stores parameter 0 in a

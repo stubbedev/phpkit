@@ -352,13 +352,18 @@ func (s *scanner) body(body ast.Block) bodyScan {
 	holdThis := func(e ast.Expr, use ThisUse) {
 		s.heldThis = append(s.heldThis, e.ID())
 		if use == ThisLetOut {
-			flags |= LetsThisOut
+			flags |= LetsThisOut | WritesUnnamed
 		}
 	}
+	var returned ast.Expr
 	scanThis := func(n ast.Node) {
 		ThisOperands(n, src, holdThis)
-		if IsThis(ast.Narrow[ast.Expr](n), s.src) && !slices.Contains(s.heldThis, n.ID()) {
-			flags |= WritesThis | WritesAnyProperty | LetsThisOut
+		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || slices.Contains(s.heldThis, n.ID()) {
+			return
+		}
+		flags |= WritesThis | WritesAnyProperty | LetsThisOut
+		if returned.IsNil() || n.ID() != returned.ID() {
+			flags |= WritesUnnamed
 		}
 	}
 	if !body.IsNil() {
@@ -389,6 +394,8 @@ func (s *scanner) body(body ast.Block) bodyScan {
 				return false
 			case ast.KindFunctionDecl:
 				return false
+			case ast.KindReturn:
+				returned = ast.Narrow[ast.Return](n).Value()
 			case ast.KindCall:
 				flags |= RunsOutside
 				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {

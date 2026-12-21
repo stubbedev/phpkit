@@ -6896,6 +6896,88 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 30:5 $ctx->handler => WrittenBack\Handler|null
 30:5 enforced $ctx->handler
 30:5 scope $ctx: WrittenBack\Context
+35:30 enforced HandedOn $subject
+37:9 $subject => WrittenBack\HandedOn
+37:9 $subject->handler => WrittenBack\Handler|null
+37:29 null => null
+37:9 $subject->handler = null => null
+37:9 scope $this: $this(WrittenBack\Bus), $subject: WrittenBack\HandedOn
+45:33 enforced private Bus $bus
+49:32 enforced Handler $handler
+51:9 $this => $this(WrittenBack\HandedOn)
+51:9 $this->handler => WrittenBack\Handler|null
+51:26 $handler => WrittenBack\Handler
+51:9 $this->handler = $handler => WrittenBack\Handler
+51:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+52:9 $this => $this(WrittenBack\HandedOn)
+52:9 $this->bus => WrittenBack\Bus
+52:9 enforced $this->bus
+52:30 $this => $this(WrittenBack\HandedOn)
+52:9 $this->bus->announce($this) => void
+52:9 enforced $this->bus->announce($this)
+52:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+52:9 paths $this->handler: WrittenBack\Handler
+54:16 $this => $this(WrittenBack\HandedOn)
+54:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+54:9 paths $this->handler: WrittenBack\Handler
+57:37 enforced Handler $handler
+59:9 $this => $this(WrittenBack\HandedOn)
+59:9 $this->handler => WrittenBack\Handler|null
+59:26 $handler => WrittenBack\Handler
+59:9 $this->handler = $handler => WrittenBack\Handler
+59:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+60:9 $this => $this(WrittenBack\HandedOn)
+60:9 $this->changed() => void
+60:9 enforced $this->changed()
+60:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+60:9 paths $this->handler: WrittenBack\Handler
+62:16 $this => $this(WrittenBack\HandedOn)
+62:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+65:28 enforced Handler $handler
+67:9 $this => $this(WrittenBack\HandedOn)
+67:9 $this->handler => WrittenBack\Handler|null
+67:26 $handler => WrittenBack\Handler
+67:9 $this->handler = $handler => WrittenBack\Handler
+67:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+69:16 $this => $this(WrittenBack\HandedOn)
+69:9 scope $this: $this(WrittenBack\HandedOn), $handler: WrittenBack\Handler
+69:9 paths $this->handler: WrittenBack\Handler
+74:9 $this => $this(WrittenBack\HandedOn)
+74:9 $this->bus => WrittenBack\Bus
+74:9 enforced $this->bus
+74:30 $this => $this(WrittenBack\HandedOn)
+74:9 $this->bus->announce($this) => void
+74:9 enforced $this->bus->announce($this)
+74:9 scope $this: $this(WrittenBack\HandedOn)
+78:19 enforced HandedOn $subject
+80:5 $subject => WrittenBack\HandedOn
+80:26 new Handler() => WrittenBack\Handler
+80:5 $subject->announcing(new Handler()) => WrittenBack\HandedOn
+80:5 enforced $subject->announcing(new Handler())
+80:5 scope $subject: WrittenBack\HandedOn
+81:5 $subject => WrittenBack\HandedOn
+81:5 $subject->handler => WrittenBack\Handler|null
+81:5 enforced $subject->handler
+81:5 scope $subject: WrittenBack\HandedOn
+82:5 $subject => WrittenBack\HandedOn
+82:31 new Handler() => WrittenBack\Handler
+82:5 $subject->announcingLater(new Handler()) => WrittenBack\HandedOn
+82:5 enforced $subject->announcingLater(new Handler())
+82:5 scope $subject: WrittenBack\HandedOn
+83:5 $subject => WrittenBack\HandedOn
+83:5 $subject->handler => WrittenBack\Handler|null
+83:5 enforced $subject->handler
+83:5 scope $subject: WrittenBack\HandedOn
+84:5 $subject => WrittenBack\HandedOn
+84:22 new Handler() => WrittenBack\Handler
+84:5 $subject->fluent(new Handler()) => WrittenBack\HandedOn
+84:5 enforced $subject->fluent(new Handler())
+84:5 scope $subject: WrittenBack\HandedOn
+85:5 $subject => WrittenBack\HandedOn
+85:5 $subject->handler => WrittenBack\Handler|null
+85:5 enforced $subject->handler
+85:5 scope $subject: WrittenBack\HandedOn
+85:5 paths $subject->handler: WrittenBack\Handler
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime
