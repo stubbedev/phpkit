@@ -15,9 +15,9 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		a.rec.stmt(st, s)
 	}
 	mark, outer := len(a.declared), a.declaredFrom
-	a.inlineDoc(st)
-	a.declaredFrom = mark
 	assigned := a.assignedVariable(st)
+	a.inlineDoc(st, assigned)
+	a.declaredFrom = mark
 	for _, v := range a.declared[mark:] {
 		if _, exists := s.get(v.variable); v.variable != assigned && (exists || s.extracted() || a.fn.body.IsNil()) {
 			s.set(v.variable, v.typ)

@@ -674,7 +674,7 @@ func (f *function) templateOwner() string {
 func (d docScope) Self() string   { return d.in.Self }
 func (d docScope) Parent() string { return d.in.Parent }
 
-func (a *Analyzer) inlineDoc(st ast.Stmt) {
+func (a *Analyzer) inlineDoc(st ast.Stmt, assigned string) {
 	at, ok := a.tree.DocBefore(st.Span().Start)
 	if !ok {
 		return
@@ -683,7 +683,7 @@ func (a *Analyzer) inlineDoc(st ast.Stmt) {
 	if ownsDoc(st) {
 		a.docErrors()
 	}
-	a.declared = a.inlineVars(a.declared)
+	a.declared = a.inlineVars(a.declared, assigned)
 	for range a.doc.TagsOf(phpdoc.TagThrows) {
 		a.throwsAnything()
 	}
@@ -727,16 +727,29 @@ func (a *Analyzer) propertyHookDocs(hooks ast.Nodes[ast.PropertyHook]) {
 	}
 }
 
-func (a *Analyzer) inlineVars(out []written) []written {
+func (a *Analyzer) inlineVars(out []written, assigned string) []written {
+	typed := 0
 	for t := range a.doc.TagsOf(phpdoc.TagVar) {
-		if t.Variable.End == t.Variable.Start || t.Type.IsNil() {
+		if !t.Type.IsNil() {
+			typed++
+		}
+	}
+	for t := range a.doc.TagsOf(phpdoc.TagVar) {
+		if t.Type.IsNil() {
 			continue
+		}
+		name := t.VariableName(a.src.Text)
+		if t.Variable.End == t.Variable.Start {
+			if typed != 1 || assigned == token.TextNone {
+				continue
+			}
+			name = assigned
 		}
 		typ, err := a.arena.FromDoc(t.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena})
 		if err != nil {
 			continue
 		}
-		out = append(out, written{t.VariableName(a.src.Text), typ})
+		out = append(out, written{name, typ})
 	}
 	return out
 }
