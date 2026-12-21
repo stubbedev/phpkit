@@ -156,6 +156,24 @@ class SplObjectStorage implements Countable, Iterator, Serializable, ArrayAccess
 
     /** @return TData */
     public function getInfo(): mixed {}
+
+    /** @param TObject $object */
+    public function offsetExists($object): bool {}
+
+    /**
+     * @param TObject $object
+     * @return TData
+     */
+    public function offsetGet($object): mixed {}
+
+    /**
+     * @param TObject|null $object
+     * @param TData $info
+     */
+    public function offsetSet($object, mixed $info = null): void {}
+
+    /** @param TObject $object */
+    public function offsetUnset($object): void {}
 }
 
 /**
@@ -194,6 +212,24 @@ final class WeakMap implements ArrayAccess, Countable, IteratorAggregate
 {
     /** @return Iterator<TKey, TValue> */
     public function getIterator(): Iterator {}
+
+    /** @param TKey $object */
+    public function offsetExists($object): bool {}
+
+    /**
+     * @param TKey $object
+     * @return TValue
+     */
+    public function offsetGet($object): mixed {}
+
+    /**
+     * @param TKey|null $object
+     * @param TValue $value
+     */
+    public function offsetSet($object, mixed $value): void {}
+
+    /** @param TKey $object */
+    public function offsetUnset($object): void {}
 }
 
 /**

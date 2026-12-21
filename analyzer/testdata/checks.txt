@@ -187,6 +187,16 @@ numberobjects.php:31:10 invalid-operand * on SimpleXMLElement and string
 numberobjects.php:32:10 invalid-operand ** on GMP|int and 2
 numberobjects.php:33:10 invalid-operand * on BcMath\Number|int and 2
 numberobjects.php:34:10 invalid-unary-operand unary ~ on BcMath\Number
+objectkeyedstorage.php:16:25 invalid-argument argument $object of SplObjectStorage::offsetSet expects Checks\ObjectKeyedStorage\Obj|null, stdClass given
+objectkeyedstorage.php:17:31 invalid-argument argument $info of SplObjectStorage::offsetSet expects int, 'a' given
+objectkeyedstorage.php:18:27 invalid-argument argument $object of SplObjectStorage::offsetUnset expects Checks\ObjectKeyedStorage\Obj, stdClass given
+objectkeyedstorage.php:19:33 invalid-argument argument $object of SplObjectStorage::offsetExists expects Checks\ObjectKeyedStorage\Obj, stdClass given
+objectkeyedstorage.php:19:63 invalid-argument argument $object of SplObjectStorage::offsetGet expects Checks\ObjectKeyedStorage\Obj, stdClass given
+objectkeyedstorage.php:21:21 invalid-argument argument $object of WeakMap::offsetSet expects Checks\ObjectKeyedStorage\Obj|null, stdClass given
+objectkeyedstorage.php:22:27 invalid-argument argument $value of WeakMap::offsetSet expects int, 'a' given
+objectkeyedstorage.php:23:23 invalid-argument argument $object of WeakMap::offsetUnset expects Checks\ObjectKeyedStorage\Obj, stdClass given
+objectkeyedstorage.php:24:29 invalid-argument argument $object of WeakMap::offsetExists expects Checks\ObjectKeyedStorage\Obj, stdClass given
+objectkeyedstorage.php:24:55 invalid-argument argument $object of WeakMap::offsetGet expects Checks\ObjectKeyedStorage\Obj, stdClass given
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
