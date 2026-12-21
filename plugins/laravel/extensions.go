@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -95,6 +96,18 @@ func (r *resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Ty
 	return extension.Imported(dst, r.props.Get(x.Class.Name(), x.Name, func() types.Type { return r.property(x.Class, x.Name) }))
 }
 
+func (r *resolver) facadeMethod(root, name string) analyzer.ResolvedMethod {
+	target, ok := r.cb.Class(root)
+	if !ok {
+		return analyzer.ResolvedMethod{}
+	}
+	look, ok := target.Method(name)
+	if !ok || look.Member().Origin() == codex.PseudoMethod {
+		return analyzer.ResolvedMethod{}
+	}
+	return extension.Forwarded(target, look, r.callable(target, look, r.plain(target)))
+}
+
 func (r *resolver) macro(k codex.Class, name string) (macro, bool) {
 	contract := k.Decl().Kind() == symbols.Interface
 	for _, m := range r.app.macros {
@@ -111,6 +124,9 @@ func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
 	}
 	if k.Extends(classModel) {
 		return r.modelMethod(k, name)
+	}
+	if root, ok := r.app.facades[k.Name()]; ok && k.Extends(discovery.ClassFacade) {
+		return r.facadeMethod(root, name)
 	}
 	if concrete, ok := r.concrete[k.Name()]; ok {
 		if target, ok := r.cb.Class(concrete); ok {

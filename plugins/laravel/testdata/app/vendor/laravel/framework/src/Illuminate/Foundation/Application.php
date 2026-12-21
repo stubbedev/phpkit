@@ -3,6 +3,14 @@ namespace Illuminate\Foundation;
 
 class Application
 {
+    public function bind(string $abstract, \Closure|string|null $concrete = null, bool $shared = false): void
+    {
+    }
+
+    public function singleton(string $abstract, \Closure|string|null $concrete = null): void
+    {
+    }
+
     public function registerCoreContainerAliases()
     {
         foreach ([

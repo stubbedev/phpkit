@@ -1,6 +1,7 @@
 package laravel_test
 
 import (
+	"strings"
 	"sync"
 	"testing"
 
@@ -17,6 +18,7 @@ const (
 	analysedDir = "app/Http"
 	goldenFile  = "testdata/app.txt"
 	calleesFile = "testdata/callees.txt"
+	facadesFile = "testdata/facades.txt"
 
 	parallelAnalyzers = 4
 	errParallelReport = "analyzer %d reported:\n%s\nwant:\n%s"
@@ -47,6 +49,11 @@ func TestExtensions(t *testing.T) {
 func TestCallees(t *testing.T) {
 	cb, files, app := discover(t)
 	golden.Check(t, calleesFile, codextest.CalleeReport(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
+func TestFacades(t *testing.T) {
+	_, _, app := discover(t)
+	golden.Check(t, facadesFile, strings.Join(app.Facades(), token.TextNewline))
 }
 
 func BenchmarkAnalyze(b *testing.B) {

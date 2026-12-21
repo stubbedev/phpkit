@@ -1,0 +1,3 @@
+App\Facades\Clock
+App\Facades\Mail
+Illuminate\Support\Facades\Auth

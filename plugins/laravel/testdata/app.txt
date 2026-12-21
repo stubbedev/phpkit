@@ -51,6 +51,10 @@ eloquent.php:38 $selected = User::select('a', 'b') => Illuminate\Database\Eloque
 eloquent.php:39 $relationFirst = $user->posts()->first() => App\Models\Post|null
 eloquent.php:40 $relationCreate = $user->posts()->create([]) => App\Models\Post
 eloquent.php:13:30 invalid-argument argument $flag of App\Models\User::active expects bool, 'no' given
+facades.php:10 $now = Clock::now() => int
+facades.php:11 $sent = Mail::send('a') => bool
+facades.php:12 $host = Mail::host() => string
+facades.php:14 $unknown = Unbound::anything() => 
 factories.php:11 $one = User::factory()->create() => App\Models\User
 factories.php:12 $admin = User::factory()->admin()->create() => App\Models\User
 factories.php:13 $many = User::factory()->count(3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>

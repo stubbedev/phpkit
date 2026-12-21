@@ -32,6 +32,7 @@ func (app *App) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 			if v, ok := ast.As[ast.Variable](call.Object()); ok {
 				app.macro(f, params[f.Variable(v)], call.Name(), call.Args())
 			}
+			app.binding(f, call)
 		case ast.KindMethod:
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {
@@ -98,6 +99,7 @@ func (app *App) signature(f *phpfile.File, params ast.Nodes[ast.Param], ret ast.
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
+	app.containerDecl(f, class, decl)
 	model, ok := discovery.ModelOf(f, decl)
 	if !ok {
 		return

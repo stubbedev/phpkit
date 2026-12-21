@@ -693,7 +693,7 @@ Each package is `plugins/<name>`; `app` is what its `Discover` returned.
 
 | Plugin | Calls | Types and reports |
 | --- | --- | --- |
-| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)` | auth users, Eloquent builders, scopes, relations, casts, factories, macros, as Larastan |
+| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)` | auth users, Eloquent builders, scopes, relations, casts, factories, macros, facades bound in providers, as Larastan; `app.Facades()` lists the facades it resolved |
 | Symfony | `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`, `symfony.Plugin(cb, app)` | container services, parameters, console input, forms, messenger; unknown options and private services |
 | Doctrine | `doctrine.Discover(fsys, sources)`, `doctrine.Plugin(cb, mapping)` | repositories, magic finders, query results; unknown fields and DQL classes |
 | WordPress | `wordpress.Discover(fsys, sources)`, `wordpress.Plugin(cb, site)` | core functions by argument, filters, globals; hook callback arity, action and filter returns |

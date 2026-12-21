@@ -53,6 +53,8 @@ type App struct {
 	bindings     map[string][]string
 	macros       []macro
 	facades      map[string]string
+	accessors    map[string]string
+	bound        map[string]string
 	casts        map[extension.Member]string
 	relations    map[extension.Member]string
 	arena        *types.Arena
@@ -65,6 +67,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 	}
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
+		accessors: map[string]string{}, bound: map[string]string{},
 		casts: map[extension.Member]string{}, relations: map[extension.Member]string{}, arena: types.NewArena(),
 	}
 	if err := app.readAuth(fsys, autoload, framework); err != nil {
@@ -174,7 +177,7 @@ func (app *App) coreAliases(f *phpfile.File) error {
 }
 
 func interesting(src []byte) bool {
-	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) {
+	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || mentionsFacades(src) {
 		return true
 	}
 	for i := 0; ; {
@@ -188,51 +191,4 @@ func interesting(src []byte) bool {
 		}
 		i += at + len(relationNeedle)
 	}
-}
-
-func (app *App) resolveFacades(fsys fs.FS, autoload *composer.Autoload) error {
-	for i, m := range app.macros {
-		target, seen := app.facades[m.class]
-		if !seen {
-			var err error
-			if target, err = app.facadeTarget(fsys, autoload, m.class); err != nil {
-				return err
-			}
-			app.facades[m.class] = target
-		}
-		app.macros[i].class = target
-	}
-	return nil
-}
-
-func (app *App) facadeTarget(fsys fs.FS, autoload *composer.Autoload, class string) (target string, err error) {
-	target = class
-	f, err := phpfile.OpenClass(fsys, autoload, class)
-	if errors.Is(err, fs.ErrNotExist) {
-		return target, nil
-	}
-	if err != nil {
-		return target, err
-	}
-	defer func() { err = errors.Join(err, f.Close()) }()
-	m, ok := f.Method(facadeAccessor)
-	if !ok || m.Body().IsNil() {
-		return target, nil
-	}
-	for _, s := range m.Body().Stmts().All() {
-		ret, ok := ast.As[ast.Return](s)
-		if !ok {
-			continue
-		}
-		accessor, ok := f.Text(ret.Value())
-		if !ok {
-			return target, nil
-		}
-		target = strings.Clone(accessor)
-		if bound := app.bindings[accessor]; len(bound) > 0 {
-			target = bound[0]
-		}
-		return target, nil
-	}
-	return target, nil
 }
