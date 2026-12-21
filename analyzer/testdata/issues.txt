@@ -39,6 +39,13 @@ arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns 
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
 benevolentoffsets.php:4:1 missing-parameter-type App\BenevolentOffsets\difference has parameter $index with no type
 benevolentoffsets.php:11:15 invalid-array-offset array key $f has the invalid type float
+callablekeys.php:11:10 undefined-array-index offset 'nope_fn' does not exist on array<callable-string, int>
+callablekeys.php:12:10 undefined-array-index offset '' does not exist on array<callable-string, int>
+callablekeys.php:15:10 undefined-array-index offset 'App\\CallableKeys\\Open::inst' does not exist on array<callable-string, int>
+callablekeys.php:17:10 undefined-array-index offset 'App\\CallableKeys\\Closed::missing' does not exist on array<callable-string, int>
+callablekeys.php:19:10 undefined-array-index offset '1abc::x' does not exist on array<callable-string, int>
+callablekeys.php:20:10 undefined-array-index offset 'a b' does not exist on array<callable-string, int>
+callablekeys.php:25:10 undefined-array-index offset 'STRLEN' does not exist on array<callable-string, int>
 callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int): null given
@@ -345,6 +352,7 @@ offsetkeys.php:31:37 undefined-array-index offset 'c' does not exist on array<'a
 offsetkeys.php:33:37 undefined-array-index offset '0' does not exist on array<non-falsy-string, int>
 offsetkeys.php:35:37 undefined-array-index offset 'abc' does not exist on array<string, int>
 offsetkeys.php:39:37 undefined-array-index offset '' does not exist on array<int|non-empty-string, int>
+offsetkeys.php:41:56 undefined-array-index offset 'nope' does not exist on array<callable-string, int>
 offsetkeys.php:43:37 undefined-array-index offset 'stdClass' does not exist on array<class-string<App\OffsetKeys\Known>, int>
 offsetkeys.php:43:91 undefined-array-index offset 1 does not exist on array<class-string<App\OffsetKeys\Known>, int>
 offsetkeys.php:45:37 undefined-array-index offset 'y' does not exist on array<'x'|int<0, 10>, int>

@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -304,10 +305,46 @@ func (a *Analyzer) stringKeyExcludes(atom, key types.Type) bool {
 	switch {
 	case key.Kind() == types.KindIntLit:
 		return flags&(types.Numeric|types.DecimalInt) == 0
-	case flags&types.CallableString != 0:
+	case flags&types.CallableString == 0:
+		return !a.check.Contains(atom, key)
+	case !a.check.Contains(a.arena.String(flags&^types.CallableString), key):
+		return true
+	}
+	name, ok := key.StringValue()
+	return ok && a.notCallable(name)
+}
+
+func (a *Analyzer) notCallable(name string) bool {
+	if name == token.TextNone {
+		return true
+	}
+	if _, ok := a.cb.Function(name); ok {
 		return false
 	}
-	return !a.check.Contains(atom, key)
+	class, method, ok := strings.Cut(name, token.TextDoubleColon)
+	if !ok || !classPattern(class) || !lexer.IsLabel(method) {
+		return true
+	}
+	k, ok := a.classNamed(class)
+	if !ok {
+		return false
+	}
+	if look, ok := k.Method(method); ok {
+		return look.Member().Flags()&symbols.Static == 0
+	}
+	return k.Decl().Flags()&symbols.Final != 0
+}
+
+func classPattern(name string) bool {
+	if name == token.TextNone || token.IsDigit(name[0]) {
+		return false
+	}
+	for i := range len(name) {
+		if c := name[i]; c != token.CharBackslash && !lexer.IsLabelChar(c) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) classStringKeyExcludes(atom, key types.Type) bool {
