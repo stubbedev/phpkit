@@ -36,9 +36,9 @@ eloquent.php:31:18 Post::published() => App\Builders\PostBuilder::published
 eloquent.php:32:17 $user->where('email', 'x') => Illuminate\Database\Eloquent\Builder::where
 eloquent.php:37:16 \App\Models\Comment::create([]) => App\Builders\CommentBuilder::create
 eloquent.php:38:17 User::select('a', 'b') => Illuminate\Database\Query\Builder::select
-eloquent.php:39:22 $user->posts()->first() => Illuminate\Database\Eloquent\Builder::first
+eloquent.php:39:22 $user->posts()->first() => App\Builders\PostBuilder::first
 eloquent.php:39:22 $user->posts() => App\Models\User::posts
-eloquent.php:40:23 $user->posts()->create([]) => Illuminate\Database\Eloquent\Builder::create
+eloquent.php:40:23 $user->posts()->create([]) => App\Builders\PostBuilder::create
 eloquent.php:40:23 $user->posts() => App\Models\User::posts
 factories.php:11:12 User::factory()->create() => Database\Factories\UserFactory::create
 factories.php:11:12 User::factory() => App\Models\User::factory
@@ -71,3 +71,19 @@ macros.php:11:16 $this->assertBrewing() => Illuminate\Testing\TestResponse::__ca
 macros.php:13:5 Auth::macro('tidy', function (): void {
         $manager = $this;
     }) => Illuminate\Support\Facades\Auth::__callStatic
+relations.php:9:16 $post->comments()->visible() => App\Models\Comment::scopeVisible
+relations.php:9:16 $post->comments() => App\Models\Post::comments
+relations.php:10:14 $post->comments()->visible()->first() => App\Builders\CommentBuilder::first
+relations.php:10:14 $post->comments()->visible() => App\Models\Comment::scopeVisible
+relations.php:10:14 $post->comments() => App\Models\Post::comments
+relations.php:11:5 $post->comments()->visible()->first()?->approve() => App\Models\Comment::approve
+relations.php:11:5 $post->comments()->visible()->first() => App\Builders\CommentBuilder::first
+relations.php:11:5 $post->comments()->visible() => App\Models\Comment::scopeVisible
+relations.php:11:5 $post->comments() => App\Models\Post::comments
+relations.php:12:16 Comment::chunk(10, function ($comments) {
+        foreach ($comments as $comment) {
+            $comment->approve();
+        }
+    }) => App\Builders\CommentBuilder::chunk
+relations.php:14:13 $comment->approve() => App\Models\Comment::approve
+relations.php:17:15 Comment::chunk(10, fn ($comments, $page) => $page) => App\Builders\CommentBuilder::chunk

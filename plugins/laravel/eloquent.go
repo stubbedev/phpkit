@@ -1,6 +1,7 @@
 package laravel
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -139,6 +140,45 @@ func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMeth
 		return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, dynamicWhereParam, b)}
 	}
 	return analyzer.ResolvedMethod{}
+}
+
+func (r *resolver) relationMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
+	if x.Receiver.Kind() != types.KindNamed {
+		return analyzer.ResolvedMethod{}, false
+	}
+	lifted, ok := r.cb.Lift(dst, x.Receiver, classRelation)
+	if !ok || lifted.Len() == 0 || lifted.At(0).Kind() != types.KindNamed {
+		return analyzer.ResolvedMethod{}, false
+	}
+	model, ok := r.cb.Class(lifted.At(0).Class())
+	if !ok || !model.Extends(classModel) {
+		return analyzer.ResolvedMethod{}, false
+	}
+	m := r.methods.Get(model.Name(), x.Name, func() analyzer.ResolvedMethod { return r.method(model, x.Name) })
+	if m.Callable.IsNil() {
+		return analyzer.ResolvedMethod{}, false
+	}
+	callable := dst.Import(m.Callable)
+	if r.returnsBuilder(callable) {
+		callable = dst.Callable(types.CallableSpec{
+			Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), Signature: true,
+			Templates: slices.Collect(callable.Templates()), Params: slices.Collect(callable.Elems()), Return: x.Receiver,
+		})
+	}
+	return analyzer.ResolvedMethod{Callable: callable, Callee: m.Callee}, true
+}
+
+func (r *resolver) returnsBuilder(callable types.Type) bool {
+	ret := callable.Return()
+	if ret.IsNil() {
+		return false
+	}
+	for atom := range ret.Atoms() {
+		if atom.Kind() != types.KindNamed || !r.cb.Extends(atom.Class(), classEloquentBuilder) {
+			return false
+		}
+	}
+	return true
 }
 
 func (r *resolver) onBuilder(target codex.Class, b, model types.Type) forwarding {

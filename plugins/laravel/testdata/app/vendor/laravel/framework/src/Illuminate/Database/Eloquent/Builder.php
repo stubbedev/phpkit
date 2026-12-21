@@ -29,6 +29,14 @@ class Builder
     {
     }
 
+    /**
+     * @param  callable(\Illuminate\Support\Collection<int, TModel>, int): mixed  $callback
+     */
+    public function chunk(int $count, callable $callback): bool
+    {
+        return true;
+    }
+
     public function __call($method, $parameters)
     {
     }

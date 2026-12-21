@@ -72,6 +72,11 @@ func instantiable(k codex.Class) bool {
 
 func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
 	k, name := x.Class, x.Name
+	if _, macro := r.macro(k, name); !macro && k.Extends(classRelation) {
+		if m, ok := r.relationMethod(dst, x); ok {
+			return m, true
+		}
+	}
 	m := r.methods.Get(k.Name(), name, func() analyzer.ResolvedMethod { return r.method(k, name) })
 	if m.Callable.IsNil() || !extension.Generic(k) || x.Receiver.Kind() != types.KindNamed {
 		return extension.ImportedMethod(dst, m)
@@ -90,12 +95,19 @@ func (r *resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Ty
 	return extension.Imported(dst, r.props.Get(x.Class.Name(), x.Name, func() types.Type { return r.property(x.Class, x.Name) }))
 }
 
-func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
+func (r *resolver) macro(k codex.Class, name string) (macro, bool) {
 	contract := k.Decl().Kind() == symbols.Interface
 	for _, m := range r.app.macros {
 		if strings.EqualFold(m.name, name) && (k.Extends(m.class) || contract && r.cb.Extends(m.class, k.Name())) {
-			return analyzer.ResolvedMethod{Callable: r.arena.Import(m.signature)}
+			return m, true
 		}
+	}
+	return macro{}, false
+}
+
+func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
+	if m, ok := r.macro(k, name); ok {
+		return analyzer.ResolvedMethod{Callable: r.arena.Import(m.signature)}
 	}
 	if k.Extends(classModel) {
 		return r.modelMethod(k, name)

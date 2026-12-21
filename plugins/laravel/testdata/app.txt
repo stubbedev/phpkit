@@ -65,3 +65,11 @@ factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile
 factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
 macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
+relations.php:9 $visible = $post->comments()->visible() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Comment, App\Models\Post>
+relations.php:10 $first = $post->comments()->visible()->first() => App\Models\Comment|null
+relations.php:12 $chunked = Comment::chunk(10, function ($comments) {
+        foreach ($comments as $comment) {
+            $comment->approve();
+        }
+    }) => bool
+relations.php:17 $mapped = Comment::chunk(10, fn ($comments, $page) => $page) => bool

@@ -10,4 +10,12 @@ class Comment extends Model
     {
         return new CommentBuilder();
     }
+
+    public function scopeVisible($query): void
+    {
+    }
+
+    public function approve(): void
+    {
+    }
 }
