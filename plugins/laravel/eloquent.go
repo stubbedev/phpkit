@@ -22,6 +22,7 @@ const (
 	castSeparator      = ":"
 	relationResultArg  = 2
 	wordSeparator      = "_"
+	relationCount      = "_count"
 	dynamicWhereParam  = "parameters"
 	encryptedCast      = "encrypted"
 	queryMethod        = "query"
@@ -422,10 +423,32 @@ func (r *resolver) property(k codex.Class, name string) types.Type {
 	if t := r.databaseProperty(k, name); !t.IsNil() {
 		return t
 	}
+	if strings.HasSuffix(name, relationCount) {
+		return r.relationCount(k, name)
+	}
 	if look, ok := k.Method(name); ok {
 		return r.relation(look)
 	}
 	return types.Type{}
+}
+
+func (r *resolver) relationCount(k codex.Class, name string) types.Type {
+	relation, _, _ := strings.Cut(name, relationCount)
+	for _, method := range [...]string{strings.ReplaceAll(relation, wordSeparator, token.TextNone), relation} {
+		if look, ok := k.Method(method); ok && look.Member().Origin() != codex.PseudoMethod && r.returnsRelation(look.Type(r.arena)) {
+			return r.arena.IntRange(types.Range{HasMin: true})
+		}
+	}
+	return types.Type{}
+}
+
+func (r *resolver) returnsRelation(t types.Type) bool {
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindNamed || !r.cb.Extends(atom.Class(), classRelation) {
+			return false
+		}
+	}
+	return true
 }
 
 func (r *resolver) concreteArg(t types.Type, ancestor string) types.Type {

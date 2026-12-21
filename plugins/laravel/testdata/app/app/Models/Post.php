@@ -47,4 +47,15 @@ class Post extends Model
     {
         return $this->belongsToMany(Comment::class);
     }
+
+    /** @return HasMany<Comment, $this> */
+    public function latestComments(): HasMany
+    {
+        return $this->hasMany(Comment::class)->latest();
+    }
+
+    public function summary(): string
+    {
+        return '';
+    }
 }

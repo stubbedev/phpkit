@@ -42,6 +42,11 @@ container.php:14 $deleted = $response->assertDeleted('x') =>
 container.php:15 $stored = Storage::disk('local')->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11:16 non-existent-method method Illuminate\Contracts\Filesystem\Filesystem::assertGone() does not exist
 container.php:13:39 invalid-argument argument $id of Illuminate\Testing\TestResponse::assertCreated expects int, 'one' given
+counts.php:8 $comments = $post->comments_count => int<0, max>
+counts.php:9 $latest = $post->latest_comments_count => int<0, max>
+counts.php:10 $latestCamel = $post->latestComments_count => int<0, max>
+counts.php:11 $plain = $post->summary_count => 
+counts.php:12 $missing = $post->missing_count => 
 eloquent.php:9 $where = User::where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:10 $whereIn = User::whereIn('id', [1]) => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:11 $count = User::count() => int
