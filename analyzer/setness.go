@@ -164,12 +164,28 @@ func (a *Analyzer) offsetSetness(d ast.ArrayDimFetch, check setCheck, found setn
 		return maybeSet
 	}
 	if found == maybeSet {
-		found = check.holds(a, a.expr(d.Expr(), s))
+		found = check.holds(a, a.heldValue(d, container, key, s))
 	}
 	if found == maybeSet {
 		return maybeSet
 	}
 	return a.setness(d.Array(), check, found, s)
+}
+
+func (a *Analyzer) heldValue(d ast.ArrayDimFetch, container, key types.Type, s *scope) types.Type {
+	if a.allOf(key, literalKey) {
+		return a.expr(d.Expr(), s)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range container.Atoms() {
+		v, ok := a.arrayElement(atom, a.arena.CastKey(key))
+		if !ok || !isArray(atom) {
+			return a.expr(d.Expr(), s)
+		}
+		a.typeBuf = append(a.typeBuf, v)
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) trackedOffset(d ast.ArrayDimFetch, key types.Type, s *scope) (types.Type, bool) {
