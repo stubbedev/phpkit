@@ -206,6 +206,8 @@ recall assign.propertyPrivateSet 0.000
 recall assign.propertyProtectedSet 0.000
 recall staticProperty.private 0.000
 recall staticProperty.protected 0.000
+recall assign.staticPropertyPrivateSet 0.000
+recall assign.staticPropertyProtectedSet 0.000
 recall classConstant.private 0.000
 recall classConstant.protected 0.000
 recall staticMethod.nonStatic 0.000

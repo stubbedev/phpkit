@@ -1,7 +1,7 @@
 {
     "totals": {
         "errors": 0,
-        "file_errors": 22
+        "file_errors": 25
     },
     "files": {
         "testdata/sample/box.php": {
@@ -161,6 +161,29 @@
                     "line": 17,
                     "ignorable": true,
                     "identifier": "property.nonObject"
+                }
+            ]
+        },
+        "testdata/sample/statics.php": {
+            "errors": 3,
+            "messages": [
+                {
+                    "message": "Access to private(set) property $total of class Sample\\Tally.",
+                    "line": 23,
+                    "ignorable": true,
+                    "identifier": "assign.staticPropertyPrivateSet"
+                },
+                {
+                    "message": "Access to private(set) property $total of class Sample\\Tally.",
+                    "line": 29,
+                    "ignorable": true,
+                    "identifier": "assign.staticPropertyPrivateSet"
+                },
+                {
+                    "message": "Access to protected(set) property $limit of class Sample\\Tally.",
+                    "line": 30,
+                    "ignorable": true,
+                    "identifier": "assign.staticPropertyProtectedSet"
                 }
             ]
         }

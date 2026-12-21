@@ -1,0 +1,3 @@
+staticsetvisibility.php:23:9 inaccessible-property property StaticSetVisibility\Child::$total is not visible here
+staticsetvisibility.php:29:5 inaccessible-property property StaticSetVisibility\Counter::$total is not visible here
+staticsetvisibility.php:30:5 inaccessible-property property StaticSetVisibility\Counter::$limit is not visible here

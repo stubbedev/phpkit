@@ -26,7 +26,7 @@ precision redundant-condition                     0 / 0       100.0%
 precision impossible-condition                    0 / 0       100.0%
 precision match-not-exhaustive                    0 / 0       100.0%
 precision inaccessible-method                     2 / 2       100.0%
-precision inaccessible-property                   0 / 0       100.0%
+precision inaccessible-property                   3 / 3       100.0%
 precision inaccessible-class-constant             0 / 0       100.0%
 precision static-call-to-instance-method          0 / 0       100.0%
 precision readonly-property-write                 0 / 0       100.0%
@@ -128,7 +128,7 @@ precision invalid-ancestor-type                   0 / 0       100.0%
 precision invalid-regex                           0 / 0       100.0%
 precision unwritten-property                      0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
-precision all                                    21 / 21      100.0%
+precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
 recall    interface.notFound                      0 / 0       100.0%
@@ -206,6 +206,8 @@ recall    assign.propertyPrivateSet               0 / 0       100.0%
 recall    assign.propertyProtectedSet             0 / 0       100.0%
 recall    staticProperty.private                  0 / 0       100.0%
 recall    staticProperty.protected                0 / 0       100.0%
+recall    assign.staticPropertyPrivateSet         2 / 2       100.0%
+recall    assign.staticPropertyProtectedSet       1 / 1       100.0%
 recall    classConstant.private                   0 / 0       100.0%
 recall    classConstant.protected                 0 / 0       100.0%
 recall    staticMethod.nonStatic                  0 / 0       100.0%
@@ -334,7 +336,7 @@ recall    offsetAssign.dimType                    0 / 0       100.0%
 recall    offsetAssign.valueType                  0 / 0       100.0%
 recall    generics.notCompatible                  0 / 0       100.0%
 recall    regexp.pattern                          0 / 0       100.0%
-recall    all                                    20 / 20      100.0%
+recall    all                                    23 / 23      100.0%
 
 
 

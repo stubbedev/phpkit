@@ -1,3 +1,5 @@
 # project PHP version; the golden is <project>.<version>.txt
 readonlywrites 8.3
 readonlywrites 8.4
+staticsetvisibility 8.4
+staticsetvisibility 8.5
