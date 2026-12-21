@@ -2181,6 +2181,29 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 21:9 paths $this->calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>, $this->plain: SplObjectStorage
 coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\Tracer::$plain type with generic SplObjectStorage but no type arguments
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:34 enforced int $limit
+8:9 $counts => non-empty-array<string, int>
+8:17 'a' => 'a'
+8:9 $counts['a'] => int
+8:24 $limit => int
+8:9 $counts['a'] > $limit => bool
+9:17 $counts => non-empty-array<string, int>
+9:9 $over = $counts => non-empty-array<string, int>
+9:9 scope $counts: non-empty-array<string, int>, $limit: int
+8:32 scope $counts: non-empty-array<string, int>, $limit: int
+8:5 scope $counts: array<string, int>, $limit: int
+11:15 $counts => non-empty-array<string, int>
+11:5 $always = $counts => non-empty-array<string, int>
+11:5 scope $counts: non-empty-array<string, int>, $limit: int, $over: non-empty-array<string, int>?
+17:13 $counts => array<string, int>
+17:21 'a' => 'a'
+17:13 $counts['a'] => int
+17:5 $read = $counts['a'] => int
+17:5 scope $counts: array<string, int>
+18:14 $counts => array<string, int>
+18:5 $maybe = $counts => array<string, int>
+18:5 scope $counts: array<string, int>, $read: int
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:16 enforced string $name
 17:30 enforced bool $first
@@ -5326,28 +5349,28 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 9:9 scope $payload: array<string, mixed>, $item: 'iv'|'value'
 8:40 scope $payload: array<string, mixed>, $item: 'iv'|'value'
 8:5 scope $payload: array<string, mixed>
-13:11 $payload => array<string, mixed>
+13:11 $payload => non-empty-array<string, mixed>
 13:20 'iv' => 'iv'
 13:11 $payload['iv'] => string
 13:5 $iv = $payload['iv'] => string
-13:5 scope $payload: array<string, mixed>, $item: 'value'
+13:5 scope $payload: non-empty-array<string, mixed>, $item: 'value'
 13:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
-14:14 $payload => array<string, mixed>
+14:14 $payload => non-empty-array<string, mixed>
 14:23 'value' => 'value'
 14:14 $payload['value'] => string
 14:5 $value = $payload['value'] => string
-14:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string
+14:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string
 14:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
-15:12 $payload => array<string, mixed>
+15:12 $payload => non-empty-array<string, mixed>
 15:21 'mac' => 'mac'
 15:12 $payload['mac'] => mixed
 15:5 $mac = $payload['mac'] => mixed
-15:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string, $value: string
+15:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string
 15:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
 16:12 $iv => string
 16:18 $value => string
 16:12 $iv . $value => string
-16:5 scope $payload: array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
+16:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
 16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:37 enforced int $value
@@ -5457,16 +5480,16 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 24:13 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
 23:44 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'iv'|'value'
 23:9 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>
-29:23 $payload => array<string, mixed>
+29:23 $payload => non-empty-array<string, mixed>
 29:32 'iv' => 'iv'
 29:23 $payload['iv'] => string
 29:16 strlen($payload['iv']) => int<0, max>
-29:50 $payload => array<string, mixed>
+29:50 $payload => non-empty-array<string, mixed>
 29:59 'value' => 'value'
 29:50 $payload['value'] => string
 29:43 strlen($payload['value']) => int<0, max>
 29:16 strlen($payload['iv']) === strlen($payload['value']) => bool
-29:9 scope $this: $this(NarrowedOffsets), $payload: array<string, mixed>, $item: 'value'
+29:9 scope $this: $this(NarrowedOffsets), $payload: non-empty-array<string, mixed>, $item: 'value'
 29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
 35:19 $shape => array{a?: int|null, n: array{x: int}}
 35:26 'n' => 'n'
@@ -5514,25 +5537,25 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 42:9 $name = 'x' => 'x'
 42:9 scope $this: $this(NarrowedOffsets)
 43:19 $this => $this(NarrowedOffsets)
-43:19 $this->headers => array<string, string|null>
+43:19 $this->headers => non-empty-array<string, string|null>
 43:34 $name => 'x'
 43:19 $this->headers[$name] => string|null
 43:13 isset($this->headers[$name]) => bool
 44:21 $this => $this(NarrowedOffsets)
-44:21 $this->headers => array<string, string|null>
+44:21 $this->headers => non-empty-array<string, string|null>
 44:36 'x' => 'x'
 44:21 $this->headers['x'] => string
 44:13 $read = $this->headers['x'] => string
 44:13 scope $this: $this(NarrowedOffsets), $name: 'x'
-44:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+44:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: non-empty-array<string, string|null>
 45:13 $this => $this(NarrowedOffsets)
-45:13 $this->headers => array<string, string|null>
+45:13 $this->headers => non-empty-array<string, string|null>
 45:28 'x' => 'x'
 45:13 $this->headers['x'] => null
 45:35 null => null
 45:13 $this->headers['x'] = null => null
 45:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
-45:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+45:13 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: non-empty-array<string, string|null>
 46:21 $this => $this(NarrowedOffsets)
 46:21 $this->headers => non-empty-array<string, string|null>
 46:36 $name => 'x'
@@ -5541,7 +5564,7 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 46:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
 46:13 paths $this->headers: non-empty-array<string, string|null>
 43:43 scope $this: $this(NarrowedOffsets), $name: 'x'
-43:43 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: array<string, string|null>
+43:43 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: non-empty-array<string, string|null>
 43:9 scope $this: $this(NarrowedOffsets), $name: 'x'
 53:17 'x' => 'x'
 53:9 $name = 'x' => 'x'
@@ -5550,17 +5573,17 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 54:25 'x' => 'x'
 54:19 $rows['x'] => string|null
 54:13 isset($rows['x']) => bool
-55:21 $rows => array<string, string|null>
+55:21 $rows => non-empty-array<string, string|null>
 55:27 $name => 'x'
 55:21 $rows[$name] => string
 55:13 $read = $rows[$name] => string
-55:13 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
+55:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x'
 55:13 paths $rows['x']: string
-56:13 $rows => array<string, string|null>
+56:13 $rows => non-empty-array<string, string|null>
 56:19 $name => 'x'
 56:28 null => null
 56:13 $rows[$name] = null => null
-56:13 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x', $read: string
+56:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x', $read: string
 56:13 paths $rows['x']: string
 57:21 $rows => non-empty-array<string, string|null>
 57:27 'x' => 'x'
@@ -5578,7 +5601,7 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 59:13 $read = $rows[$name] => string|null
 59:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'y', $read: null
 59:13 paths $rows['x']: null
-54:32 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
+54:32 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x'
 54:32 paths $rows['x']: string
 54:9 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
 3:24 enforced GMP $gmp
@@ -7840,22 +7863,22 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 12:13 is_string($this->values['a']) => bool
 12:13 enforced is_string($this->values['a'])
 13:13 $this => $this(Inspect\SiblingOffsets\Holder)
-13:13 $this->values => array<mixed>
+13:13 $this->values => non-empty-array
 13:27 'b' => 'b'
 13:13 $this->values['b'] => 1
 13:34 1 => 1
 13:13 $this->values['b'] = 1 => 1
 13:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-13:13 paths $this->values['a']: string
+13:13 paths $this->values['a']: string, $this->values: non-empty-array
 14:21 $this => $this(Inspect\SiblingOffsets\Holder)
-14:21 $this->values => non-empty-array<mixed>
+14:21 $this->values => non-empty-array
 14:35 'a' => 'a'
 14:21 $this->values['a'] => string
 14:13 $kept = $this->values['a'] => string
 14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-14:13 paths $this->values: non-empty-array<mixed>, $this->values['a']: string
+14:13 paths $this->values: non-empty-array, $this->values['a']: string
 12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
-12:44 paths $this->values['a']: string
+12:44 paths $this->values['a']: string, $this->values: non-empty-array
 12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)
 19:17 enforced array $e
 19:27 enforced \ArrayAccess $object
@@ -7866,23 +7889,23 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 21:19 $e['a'] => mixed
 21:9 is_string($e['a']) => bool
 21:9 enforced is_string($e['a'])
-21:38 $e => array
+21:38 $e => non-empty-array
 21:41 'b' => 'b'
 21:38 $e['b'] => mixed
 21:31 is_int($e['b']) => bool
 21:31 enforced is_int($e['b'])
 21:9 is_string($e['a']) && is_int($e['b']) => bool
-21:57 $e => array
+21:57 $e => non-empty-array
 21:60 3 => 3
 21:57 $e[3] => mixed
 21:50 is_int($e[3]) => bool
 21:50 enforced is_int($e[3])
 21:9 is_string($e['a']) && is_int($e['b']) && is_int($e[3]) => bool
-22:9 $e => array
+22:9 $e => non-empty-array
 22:12 'c' => 'c'
 22:19 1 => 1
 22:9 $e['c'] = 1 => 1
-22:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
+22:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
 22:9 paths $e['a']: string, $e['b']: int, $e[3]: int
 23:24 $e => non-empty-array
 23:27 'a' => 'a'
@@ -7964,7 +7987,7 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 35:9 $nested = $e['b'] => mixed
 35:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
 35:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']['x']: 1
-21:65 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
+21:65 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
 21:65 paths $e['a']: string, $e['b']: int, $e[3]: int
 21:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
 37:19 $object => ArrayAccess
@@ -7977,18 +8000,18 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 38:17 'b' => 'b'
 38:24 1 => 1
 38:9 $object['b'] = 1 => 1
-38:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+38:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 38:9 paths $object['a']: string
 39:22 $object => ArrayAccess
 39:30 'a' => 'a'
 39:22 $object['a'] => mixed
 39:22 enforced $object['a']
 39:9 $forgotten = $object['a'] => mixed
-39:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+39:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 39:9 paths $object['b']: 1
-37:34 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+37:34 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 37:34 paths $object['a']: string
-37:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+37:5 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 41:19 $mixed => mixed
 41:26 'a' => 'a'
 41:19 $mixed['a'] => mixed
@@ -7998,29 +8021,29 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 42:16 'b' => 'b'
 42:23 1 => 1
 42:9 $mixed['b'] = 1 => 1
-42:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+42:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 42:9 paths $mixed['a']: string
 43:22 $mixed => mixed
 43:29 'a' => 'a'
 43:22 $mixed['a'] => string
 43:9 $keptMixed = $mixed['a'] => string
-43:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+43:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 43:9 paths $mixed['a']: string, $mixed['b']: 1
 44:9 $mixed => mixed
 44:16 $key => string
 44:24 1 => 1
 44:9 $mixed[$key] = 1 => 1
-44:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+44:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
 44:9 paths $mixed['a']: string, $mixed['b']: 1
 45:24 $mixed => mixed
 45:31 'a' => 'a'
 45:24 $mixed['a'] => mixed
 45:9 $overwritten = $mixed['a'] => mixed
-45:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+45:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
 45:9 paths $mixed[$key]: 1
-41:33 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+41:33 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 41:33 paths $mixed['a']: string
-41:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+41:5 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 siblingoffsets.php:19:1 missing-type-arguments Inspect\SiblingOffsets\writes has parameter $object with generic ArrayAccess but no type arguments
 siblingoffsets.php:19:1 missing-iterable-value-type Inspect\SiblingOffsets\writes has parameter $e with no value type in iterable type array
 siblingoffsets.php:34:9 invalid-offset-write offset 'x' cannot be written to 'x'

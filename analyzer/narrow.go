@@ -201,6 +201,10 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *sco
 		a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
 		return
 	}
+	if a.allOf(container, generalArray) {
+		a.refineNonEmpty(d.Array(), s)
+		return
+	}
 	if value.IsNil() {
 		return
 	}
@@ -221,6 +225,16 @@ func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {
 		}
 		return a.arena.ShapeItem(key, a.check.Intersect(a.arena, item.Value(), value), false)
 	})
+}
+
+func generalArray(atom types.Type) bool {
+	return atom.Kind() == types.KindArray || atom.Kind() == types.KindList
+}
+
+func (a *Analyzer) comparedOffset(side ast.Expr, s *scope) {
+	if d, ok := ast.As[ast.ArrayDimFetch](side); ok && a.narrowable(side) {
+		a.refineContainer(d, types.Type{}, s)
+	}
 }
 
 func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
@@ -632,6 +646,8 @@ func (a *Analyzer) refineNonEmpty(target ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
+	a.comparedOffset(assigned(b.Left()), s)
+	a.comparedOffset(assigned(b.Right()), s)
 	op, target, bound := b.Op(), assigned(b.Left()), b.Right()
 	if !a.narrowable(target) {
 		op, target, bound = flipped[op], assigned(b.Right()), b.Left()
