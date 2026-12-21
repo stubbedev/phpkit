@@ -13,10 +13,9 @@ import (
 )
 
 const (
-	macroMethod      = "macro"
-	castsName        = "casts"
-	macroArgs        = 2
-	collectedByParam = "collectionClass"
+	macroMethod = "macro"
+	castsName   = "casts"
+	macroArgs   = 2
 )
 
 func (app *App) scan(f *phpfile.File) { app.walk(f, f.Tree.Program().Node(), nil) }
@@ -107,19 +106,21 @@ func (app *App) collectedBy(f *phpfile.File, class string, n ast.Node) {
 	for _, group := range c.Attrs().All() {
 		for _, attr := range group.Attrs().All() {
 			if r, ok := f.Names.Lookup(attr.Name().ID()); ok && strings.EqualFold(r.Name, classCollectedBy) {
-				app.collected[strings.ToLower(class)] = collectionClass(f, attr.Args())
+				if arg, ok := firstPositional(attr.Args()); ok {
+					collection, _ := f.Literal(arg)
+					app.collected[strings.ToLower(class)] = strings.TrimPrefix(collection, token.TextNamespaceSeparator)
+				}
 			}
 		}
 	}
 }
 
-func collectionClass(f *phpfile.File, args ast.ArgList) string {
-	arg, ok := args.Find(0, collectedByParam, f.Src)
-	if !ok {
-		return token.TextNone
+func firstPositional(args ast.ArgList) (ast.Expr, bool) {
+	all := args.Args()
+	if all.Len() == 0 || !all.At(0).Name().IsNil() {
+		return ast.Expr{}, false
 	}
-	class, _ := f.Literal(arg)
-	return strings.TrimPrefix(class, token.TextNamespaceSeparator)
+	return all.At(0).Value(), true
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {

@@ -30,7 +30,10 @@ chunks.php:46 $tags = \App\Models\Tag::query()->get() => App\Collections\TagColl
 chunks.php:48 $tagRows = $rows => App\Collections\TagCollection
 chunks.php:50 $notes = \App\Models\Note::query()->get() => App\Collections\TagCollection
 chunks.php:52 $noteRows = $rows => App\Collections\TagCollection
-chunks.php:54 $memos = \App\Models\Memo::query()->get() => App\Collections\TagCollection
+chunks.php:54 $memos = \App\Models\Memo::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Memo>
+chunks.php:55 $labels = \App\Models\Label::query()->get() => App\Collections\TagCollection
+chunks.php:57 $labelRows = $rows => App\Collections\TagCollection
+chunks.php:59 $legacies = \App\Models\Legacy::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Legacy>
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11 $missing = $disk->assertGone('a') => 
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse

@@ -159,10 +159,13 @@ func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) 
 	if model.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
-	rows, _ := r.collectionOf(model)
+	k, ok := r.cb.Class(model.Class())
+	if !ok {
+		return types.Type{}, false
+	}
 	dst := c.Arena
 	return dst.Callable(types.CallableSpec{Signature: true, Params: []types.Type{
-		dst.Param(types.ParamSpec{Type: dst.Import(rows), Name: chunkRowsParam}),
+		dst.Param(types.ParamSpec{Type: dst.Import(r.collectionOf(k, model)), Name: chunkRowsParam}),
 		dst.Param(types.ParamSpec{Type: dst.Int(), Name: chunkPageParam}),
 	}, Return: dst.Mixed(types.MixedAny)}), true
 }
@@ -170,23 +173,20 @@ func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) 
 var collectedFinds = [...]string{getMethod, findMethod, findManyMethod, findOrFailMethod, findOrNewMethod, findOrMethod}
 
 func (r *resolver) collectedRows(c analyzer.Call) (types.Type, bool) {
-	collected, resolved := false, true
+	collected := false
 	returns := c.Arena.Map(c.Returns, func(atom types.Type) (types.Type, bool) {
 		model, ok := eloquentRows(atom)
 		if !ok {
 			return types.Type{}, false
 		}
-		rows, ok := r.collectionOf(model)
-		collected, resolved = true, resolved && ok
-		return rows, ok
+		k, ok := r.cb.Class(model.Class())
+		if !ok {
+			return types.Type{}, false
+		}
+		collected = true
+		return r.collectionOf(k, model), true
 	})
-	switch {
-	case !collected:
-		return types.Type{}, false
-	case !resolved:
-		return types.Type{}, true
-	}
-	return returns, true
+	return returns, collected
 }
 
 func eloquentRows(t types.Type) (types.Type, bool) {
@@ -196,45 +196,58 @@ func eloquentRows(t types.Type) (types.Type, bool) {
 	return t.At(1), true
 }
 
-func (r *resolver) collectionOf(model types.Type) (types.Type, bool) {
-	k, ok := r.cb.Class(model.Class())
+func (r *resolver) collectionOf(k codex.Class, model types.Type) types.Type {
+	return r.arena.Map(r.declaredCollection(k), func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindIntersection:
+			return types.Type{}, false
+		case types.KindNamed:
+			if collection, ok := r.cb.Class(atom.Class()); ok && collection.Extends(classEnumerable) {
+				return r.modelCollection(collection, model), true
+			}
+		}
+		return r.arena.Map(atom, extension.Late(model)), true
+	})
+}
+
+func (r *resolver) declaredCollection(k codex.Class) types.Type {
+	look, ok := k.Method(newCollection)
 	if !ok {
-		return types.Type{}, false
+		return r.arena.Named(classEloquentCollect, types.Exact)
 	}
-	if look, ok := k.Method(newCollection); ok && !laravelOwn(look.Declaring().Name()) {
-		return r.declaredCollection(look.Member().Type(), model)
+	if strings.EqualFold(look.Declaring().Name(), classHasCollection) {
+		if collection, ok := r.collectedBy(k); ok {
+			return r.arena.Named(collection, types.Exact)
+		}
 	}
+	if declared := look.Type(r.arena); !declared.IsNil() {
+		return declared
+	}
+	return r.arena.Mixed(types.MixedAny)
+}
+
+func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 	for class := k; ; {
 		if collection, ok := r.app.collected[strings.ToLower(class.Name())]; ok {
-			return r.declaredCollection(r.arena.Named(collection, types.Exact), model)
+			return collection, collection != token.TextNone
 		}
 		parent, ok := r.cb.Class(class.Decl().Parent())
 		if !ok {
-			break
+			return token.TextNone, false
 		}
 		class = parent
 	}
-	return r.arena.Named(classEloquentCollect, types.Exact, r.arena.Int(), model), true
 }
 
-func (r *resolver) declaredCollection(declared, model types.Type) (types.Type, bool) {
-	if declared.Kind() != types.KindNamed || declared.Len() > 0 {
-		return types.Type{}, false
-	}
-	k, ok := r.cb.Class(declared.Class())
-	if !ok {
-		return types.Type{}, false
-	}
-	templates := slices.Collect(k.Decl().Templates())
+func (r *resolver) modelCollection(collection codex.Class, model types.Type) types.Type {
+	templates := slices.Collect(collection.Decl().Templates())
 	switch {
-	case len(templates) == 0:
-		return r.arena.Named(k.Name(), types.Exact), true
 	case len(templates) == 2:
-		return r.arena.Named(k.Name(), types.Exact, r.arena.Int(), model), true
+		return r.arena.Named(collection.Name(), types.Exact, r.arena.Int(), model)
 	case len(templates) == 1 && templates[0].Name() == modelTemplate:
-		return r.arena.Named(k.Name(), types.Exact, model), true
+		return r.arena.Named(collection.Name(), types.Exact, model)
 	}
-	return types.Type{}, false
+	return r.arena.Named(collection.Name(), types.Exact)
 }
 
 func (r *resolver) query(c analyzer.Call) (types.Type, bool) {

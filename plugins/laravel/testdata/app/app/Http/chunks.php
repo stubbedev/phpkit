@@ -52,4 +52,9 @@ function chunks(\Illuminate\Database\Query\Builder $query, Builder $users): void
         $noteRows = $rows;
     });
     $memos = \App\Models\Memo::query()->get();
+    $labels = \App\Models\Label::query()->get();
+    \App\Models\Label::chunk(100, function ($rows): void {
+        $labelRows = $rows;
+    });
+    $legacies = \App\Models\Legacy::query()->get();
 }

@@ -69,6 +69,13 @@ chunks.php:51:5 \App\Models\Note::chunk(100, function ($rows): void {
     }) => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:54:14 \App\Models\Memo::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:54:14 \App\Models\Memo::query() => App\Models\Memo::query
+chunks.php:55:15 \App\Models\Label::query()->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:55:15 \App\Models\Label::query() => App\Models\Label::query
+chunks.php:56:5 \App\Models\Label::chunk(100, function ($rows): void {
+        $labelRows = $rows;
+    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:59:17 \App\Models\Legacy::query()->get() => Illuminate\Database\Eloquent\Builder::get
+chunks.php:59:17 \App\Models\Legacy::query() => App\Models\Legacy::query
 container.php:10:17 $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
 container.php:12:16 $response->assertCreated(1) => Illuminate\Testing\TestResponse::assertCreated
 container.php:13:14 $response->assertCreated('one') => Illuminate\Testing\TestResponse::assertCreated

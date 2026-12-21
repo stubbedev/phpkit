@@ -6,6 +6,8 @@ const (
 	classEloquentBuilder  = `Illuminate\Database\Eloquent\Builder`
 	classEloquentCollect  = `Illuminate\Database\Eloquent\Collection`
 	classCollectedBy      = `Illuminate\Database\Eloquent\Attributes\CollectedBy`
+	classHasCollection    = `Illuminate\Database\Eloquent\HasCollection`
+	classEnumerable       = `Illuminate\Support\Enumerable`
 	classArrayObject      = `Illuminate\Database\Eloquent\Casts\ArrayObject`
 	classStringable       = `Illuminate\Support\Stringable`
 	classCarbon           = `Carbon\Carbon`

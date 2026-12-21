@@ -3,6 +3,9 @@ namespace Illuminate\Database\Eloquent;
 
 abstract class Model
 {
+    /** @use HasCollection<\Illuminate\Database\Eloquent\Collection<array-key, static & self>> */
+    use HasCollection;
+
     /** @return \Illuminate\Database\Eloquent\Builder<static> */
     public static function query()
     {
