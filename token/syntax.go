@@ -329,6 +329,7 @@ const (
 	TextBackedEnum        = "BackedEnum"
 	TextDateTime          = "DateTime"
 	TextDateTimeImmutable = "DateTimeImmutable"
+	TextDateTimeInterface = "DateTimeInterface"
 	TextDateInterval      = "DateInterval"
 
 	TextDOMNamedNodeMap          = "DOMNamedNodeMap"

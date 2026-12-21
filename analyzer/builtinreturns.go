@@ -183,6 +183,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionVsprintf:            printed,
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
+	functionDate:                formattedTimestamp,
 }
 
 type builtinReturning struct{}
@@ -251,7 +252,7 @@ func calleesOf[V any](table map[string]V) []Callee {
 }
 
 func withBuiltins(e Extensions) Extensions {
-	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{})
+	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{})
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})

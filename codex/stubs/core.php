@@ -421,12 +421,66 @@ class DateTime implements DateTimeInterface
 {
     /** @return static */
     public static function createFromInterface(DateTimeInterface $object): DateTime {}
+
+    /** @return static|false */
+    public static function createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTime|false {}
+
+    /** @return static|false */
+    public function modify(string $modifier): DateTime|false {}
+
+    /** @return static */
+    public function add(DateInterval $interval): DateTime {}
+
+    /** @return static */
+    public function sub(DateInterval $interval): DateTime {}
+
+    /** @return static */
+    public function setDate(int $year, int $month, int $day): DateTime {}
+
+    /** @return static */
+    public function setISODate(int $year, int $week, int $dayOfWeek = 1): DateTime {}
+
+    /** @return static */
+    public function setTime(int $hour, int $minute, int $second = 0, int $microsecond = 0): DateTime {}
+
+    /** @return static */
+    public function setTimestamp(int $timestamp): DateTime {}
+
+    /** @return static */
+    public function setTimezone(DateTimeZone $timezone): DateTime {}
 }
 
 class DateTimeImmutable implements DateTimeInterface
 {
     /** @return static */
     public static function createFromInterface(DateTimeInterface $object): DateTimeImmutable {}
+
+    /** @return static|false */
+    public static function createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTimeImmutable|false {}
+
+    /** @return static|false */
+    public function modify(string $modifier): DateTimeImmutable|false {}
+
+    /** @return static */
+    public function add(DateInterval $interval): DateTimeImmutable {}
+
+    /** @return static */
+    public function sub(DateInterval $interval): DateTimeImmutable {}
+
+    /** @return static */
+    public function setDate(int $year, int $month, int $day): DateTimeImmutable {}
+
+    /** @return static */
+    public function setISODate(int $year, int $week, int $dayOfWeek = 1): DateTimeImmutable {}
+
+    /** @return static */
+    public function setTime(int $hour, int $minute, int $second = 0, int $microsecond = 0): DateTimeImmutable {}
+
+    /** @return static */
+    public function setTimestamp(int $timestamp): DateTimeImmutable {}
+
+    /** @return static */
+    public function setTimezone(DateTimeZone $timezone): DateTimeImmutable {}
 }
 
 class ReflectionClass implements Reflector, Stringable

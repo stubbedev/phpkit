@@ -1909,6 +1909,80 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 37:5 $global = Folded::GLOBAL => 10
 37:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11, $both: 1, $either: 2, $chained: 17
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:27 enforced \DateInterval $interval
+9:30 $interval => DateInterval
+9:18 parent::add($interval) => static(Inspect\DateFormats\Point)
+9:18 enforced parent::add($interval)
+9:9 $added = parent::add($interval) => static(Inspect\DateFormats\Point)
+9:9 scope $this: $this(Inspect\DateFormats\Point), $interval: DateInterval
+10:36 '+1 day' => '+1 day'
+10:21 parent::modify('+1 day') => static(Inspect\DateFormats\Point)
+10:21 enforced parent::modify('+1 day')
+10:9 $modified = parent::modify('+1 day') => static(Inspect\DateFormats\Point)
+10:9 scope $this: $this(Inspect\DateFormats\Point), $interval: DateInterval, $added: static(Inspect\DateFormats\Point)
+11:18 $this => $this(Inspect\DateFormats\Point)
+11:33 1 => 1
+11:36 2 => 2
+11:18 $this->setTime(1, 2) => static(Inspect\DateFormats\Point)
+11:18 enforced $this->setTime(1, 2)
+11:9 $moved = $this->setTime(1, 2) => static(Inspect\DateFormats\Point)
+11:9 scope $this: $this(Inspect\DateFormats\Point), $interval: DateInterval, $added: static(Inspect\DateFormats\Point), $modified: static(Inspect\DateFormats\Point)
+15:18 enforced \DateTimeInterface $at
+15:42 enforced string $any
+15:55 enforced bool $flag
+17:16 $at => DateTimeInterface
+17:28 'U.u' => 'U.u'
+17:16 $at->format('U.u') => numeric-string
+17:5 $seconds = $at->format('U.u') => numeric-string
+17:5 scope $at: DateTimeInterface, $any: string, $flag: bool
+18:14 $at => DateTimeInterface
+18:26 'u' => 'u'
+18:14 $at->format('u') => non-falsy-string&numeric-string
+18:5 $micro = $at->format('u') => non-falsy-string&numeric-string
+18:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string
+19:24 'u' => 'u'
+19:19 date('u') => '000000'
+19:5 $wholeMicro = date('u') => '000000'
+19:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string
+20:16 $at => DateTimeInterface
+20:28 'N' => 'N'
+20:16 $at->format('N') => '1'|'2'|'3'|'4'|'5'|'6'|'7'
+20:5 $weekday = $at->format('N') => '1'|'2'|'3'|'4'|'5'|'6'|'7'
+20:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000'
+21:19 'm' => 'm'
+21:14 date('m') => '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'
+21:5 $month = date('m') => '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'
+21:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7'
+22:18 'A' => 'A'
+22:13 date('A') => 'AM'|'PM'
+22:5 $half = date('A') => 'AM'|'PM'
+22:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'
+23:20 $flag => bool
+23:28 'Y' => 'Y'
+23:34 'D' => 'D'
+23:20 $flag ? 'Y' : 'D' => 'D'|'Y'
+23:15 date($flag ? 'Y' : 'D') => 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string
+23:5 $either = date($flag ? 'Y' : 'D') => 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string
+23:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM'
+24:20 'Y-m-d' => 'Y-m-d'
+24:15 date('Y-m-d') => non-falsy-string
+24:5 $dashed = date('Y-m-d') => non-falsy-string
+24:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM', $either: 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string
+25:21 'd.m.Y' => 'd.m.Y'
+25:16 date('d.m.Y') => non-falsy-string
+25:5 $twoDots = date('d.m.Y') => non-falsy-string
+25:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM', $either: 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string, $dashed: non-falsy-string
+26:21 '-' => '-'
+26:16 date('-') => '-'
+26:5 $literal = date('-') => '-'
+26:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM', $either: 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string, $dashed: non-falsy-string, $twoDots: non-falsy-string
+27:16 $at => DateTimeInterface
+27:28 $any => string
+27:16 $at->format($any) => string
+27:16 enforced $at->format($any)
+27:5 $unknown = $at->format($any) => string
+27:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM', $either: 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string, $dashed: non-falsy-string, $twoDots: non-falsy-string, $literal: '-'
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
 35:31 $mask => int<0, 7>
@@ -7993,8 +8067,7 @@ writtenback.php:187:28 void-result-used the result of reset is used, but it retu
 7:5 scope 
 8:11 $sent => DateTime
 8:25 'c' => 'c'
-8:11 $sent->format('c') => string
-8:11 enforced $sent->format('c')
+8:11 $sent->format('c') => non-falsy-string
 8:5 yield $sent->format('c') => DateTime
 8:5 scope $sent: DateTime
 9:12 1.0 => 1.0
