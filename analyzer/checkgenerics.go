@@ -312,13 +312,16 @@ func (a *Analyzer) lessTypeArguments(named types.Type, tag string, at ast.Span) 
 		return
 	}
 	decl := g.Decl()
-	required := 0
+	required, given := 0, named.Len()
 	for i := range decl.NumTemplates() {
-		if decl.Template(i).Default().IsNil() {
-			required = i + 1
+		switch {
+		case decl.Template(i).Default().IsNil():
+			required++
+		case i >= named.Len():
+			given++
 		}
 	}
-	if named.Len() >= required {
+	if given >= required {
 		return
 	}
 	names := make([]string, decl.NumTemplates())
