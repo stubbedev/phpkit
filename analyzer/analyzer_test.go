@@ -21,41 +21,50 @@ import (
 )
 
 const (
-	testdata       = "testdata"
-	goldenExt      = ".txt"
-	lineIssue      = "%s:%d:%d %s %s"
-	lineLevel      = "level %d: %s"
-	lineType       = "%d:%d %s => %s"
-	lineScope      = "%d:%d scope %s"
-	lineVariable   = "$%s: %s"
-	possiblyMark   = "?"
-	listSeparator  = ", "
-	codeSeparator  = ","
-	noCodes        = "-"
-	codeOff        = "!"
-	configsFile    = "configs.txt"
-	configFields   = 3
-	levelsProject  = "issues"
-	levelsGolden   = "levels.txt"
-	baselineGolden = "baseline.txt"
-	inspectProject = "inspect"
-	inspectGolden  = "inspect.types.txt"
-	extProject     = "extensions"
-	anonProject    = "anonymous"
-	partialProject = "partial"
-	partialSkipped = "skipped.php"
-	errMismatch    = "output differs from %s:\n got:\n%s\nwant:\n%s"
-	errUnknownCode = "unknown code %q in %s"
-	errFiltered    = "the baseline leaves %d issues, want %d"
+	testdata           = "testdata"
+	goldenExt          = ".txt"
+	lineIssue          = "%s:%d:%d %s %s"
+	lineLevel          = "level %d: %s"
+	lineType           = "%d:%d %s => %s"
+	lineScope          = "%d:%d scope %s"
+	lineVariable       = "$%s: %s"
+	possiblyMark       = "?"
+	listSeparator      = ", "
+	codeSeparator      = ","
+	noCodes            = "-"
+	codeOff            = "!"
+	configsFile        = "configs.txt"
+	configFields       = 4
+	bleedingEdge       = "bleeding-edge"
+	levelsProject      = "issues"
+	levelsGolden       = "levels.txt"
+	baselineGolden     = "baseline.txt"
+	inspectProject     = "inspect"
+	inspectGolden      = "inspect.types.txt"
+	extProject         = "extensions"
+	anonProject        = "anonymous"
+	partialProject     = "partial"
+	partialSkipped     = "skipped.php"
+	errMismatch        = "output differs from %s:\n got:\n%s\nwant:\n%s"
+	errUnknownCode     = "unknown code %q in %s"
+	errUnknownFeatures = "unknown features %q in %s"
+	errFiltered        = "the baseline leaves %d issues, want %d"
 )
 
-func configured(t *testing.T, level, extra string) analyzer.Config {
+func configured(t *testing.T, level, features, extra string) analyzer.Config {
 	t.Helper()
 	n, err := strconv.Atoi(level)
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg := analyzer.Configure(analyzer.Level(n))
+	switch features {
+	case noCodes:
+	case bleedingEdge:
+		cfg.Features = analyzer.BleedingEdge
+	default:
+		t.Fatalf(errUnknownFeatures, features, configsFile)
+	}
 	if extra == noCodes {
 		return cfg
 	}
@@ -97,7 +106,7 @@ func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
 			cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
-			cfg := configured(t, c[1], c[2])
+			cfg := configured(t, c[1], c[2], c[3])
 			cfg.Load = codextest.Loader(t, files)
 			a := analyzer.New(cb, cfg)
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), strings.Join(issueLines(a, files), token.TextNewline))

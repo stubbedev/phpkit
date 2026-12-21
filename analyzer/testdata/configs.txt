@@ -1,10 +1,10 @@
-# project level extra-codes (a code after ! is turned off)
-clean 8 !missing-iterable-value-type,!missing-return-type,!unsafe-new-static,!empty-return-statement,!trait-unused,!too-wide-return-type
-issues 8 -
-pragmas 8 unused-pragma
-flow 8 unused-variable,unused-parameter,missing-throws-docblock
-checks 8 deprecated-usage,internal-usage,impure-function-call
-strict 9 -
-implicit 10 -
-implicitpurity 8 -
-loose 5 -
+# project level features extra-codes (a code after ! is turned off)
+clean 8 - !missing-iterable-value-type,!missing-return-type,!unsafe-new-static,!empty-return-statement,!trait-unused,!too-wide-return-type
+issues 8 - -
+pragmas 8 - unused-pragma
+flow 8 - unused-variable,unused-parameter,missing-throws-docblock
+checks 8 - deprecated-usage,internal-usage,impure-function-call
+strict 9 - -
+implicit 10 bleeding-edge -
+implicitpurity 8 - -
+loose 5 - -

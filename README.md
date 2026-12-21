@@ -540,6 +540,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   (`UnusedVariable`, `UnusedParameter`, `MissingThrowsDocblock`,
   `DeprecatedUsage`, `InternalUsage`, `ImpureFunctionCall`, `UnusedPragma`)
   are off until given a severity.
+- `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
+  `FeatureStaticVariablesFromUsages` types a `static` variable from what the
+  body assigns to it instead of `mixed`.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony

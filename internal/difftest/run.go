@@ -26,9 +26,12 @@ var (
 	toolNames = [numTools]string{PHPStan: toolPHPStan, Psalm: toolPsalm}
 	mappings  = [numTools]mapping{PHPStan: newMapping(analyzer.PHPStanIdentifiers()), Psalm: newMapping(analyzer.PsalmIssueTypes())}
 	parsers   = [numTools]func(io.Reader) ([]Finding, error){PHPStan: parsePHPStan, Psalm: parsePsalm}
+	features  = [numTools]analyzer.Feature{Psalm: analyzer.FeatureStaticVariablesFromUsages}
 )
 
 func (t Tool) String() string { return toolNames[t] }
+
+func (t Tool) Features() analyzer.Feature { return features[t] }
 
 func (t Tool) ParseReport(r io.Reader) ([]Finding, error) { return parsers[t](r) }
 

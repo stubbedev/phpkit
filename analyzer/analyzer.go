@@ -31,6 +31,7 @@ type Analyzer struct {
 	severities [MaxCodes]Severity
 	enabled    codeSet
 	strict     Strictness
+	features   Feature
 	hooks      hooks
 
 	tree          *ast.File
@@ -140,7 +141,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	own.NormalizeAgainst(cb)
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: enumCases{cb: cb},
-		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, hooks: newHooks(withBuiltins(cfg.extensions())),
+		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
 		load: cfg.Load, loaded: map[string]Input{},

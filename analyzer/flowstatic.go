@@ -14,6 +14,9 @@ type staticVar struct {
 }
 
 func (a *Analyzer) staticSites(body ast.Block) []staticVar {
+	if a.features&FeatureStaticVariablesFromUsages == 0 {
+		return nil
+	}
 	var sites []staticVar
 	ast.Walk(body.Node(), func(n ast.Node) bool {
 		switch n.Kind() {

@@ -22,11 +22,18 @@ const (
 	StrictMaybes
 )
 
+type Feature uint8
+
+const FeatureStaticVariablesFromUsages Feature = 1 << iota
+
+const BleedingEdge = FeatureStaticVariablesFromUsages
+
 type Plugin func() Extensions
 
 type Config struct {
 	Severities [MaxCodes]Severity
 	Strict     Strictness
+	Features   Feature
 	Plugins    []Plugin
 	Analysed   func(path string) bool
 	Load       func(path string) Input

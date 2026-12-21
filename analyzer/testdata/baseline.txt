@@ -225,7 +225,7 @@
 1 invalid-array-offset "nonlitloops.php" "array key $f has the invalid type 1.0"
 1 undefined-array-index "nonlitoffsets.php" "offset 'a' does not exist on array{}"
 1 undefined-array-index "nonlitoffsets.php" "offset 'c' does not exist on array{b: int}"
-7 undefined-array-index "nonlitoffsets.php" "offset 'x' does not exist on array{a: int}"
+6 undefined-array-index "nonlitoffsets.php" "offset 'x' does not exist on array{a: int}"
 1 undefined-array-index "nonlitoffsets.php" "offset 'x' does not exist on list<int>"
 1 undefined-array-index "nonlitoffsets.php" "offset 'xy' does not exist on array{a: int}"
 1 undefined-array-index "nonlitoffsets.php" "offset 'z' does not exist on array{b: int}"

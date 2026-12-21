@@ -46,6 +46,8 @@ const (
 	errNoRun               = "%s:%d %s is verified for run %s, which is not in %s"
 	errNotReproduced       = "%s does not reproduce %s at level %d of run %s"
 	corpusPHP              = token.PHP84
+	includePrefix          = "- "
+	bleedingEdgeInclude    = "bleedingEdge.neon"
 )
 
 func TestSample(t *testing.T) {
@@ -137,7 +139,7 @@ func TestReports(t *testing.T) {
 			for i, by := range confirmers[run.Name] {
 				confirming[i] = difftest.Reference{Tool: by.Tool, Findings: findings[by.Name]}
 			}
-			issues := difftest.Analyze(analyzer.New(cb, configure(t, run.Level, files)), files)
+			issues := difftest.Analyze(analyzer.New(cb, configureRun(t, run, files)), files)
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
@@ -176,7 +178,7 @@ func TestVerified(t *testing.T) {
 			continue
 		}
 		repro := filepath.Join(verifiedDir, v.Repro)
-		issues := difftest.Analyze(analyzer.New(cb, configure(t, runs[i].Level, files)), files)
+		issues := difftest.Analyze(analyzer.New(cb, configureRun(t, runs[i], files)), files)
 		if !slices.ContainsFunc(issues, func(issue difftest.Issue) bool { return issue.Path == repro && issue.Code == v.Code }) {
 			t.Errorf(errNotReproduced, repro, v.Code, runs[i].Level, v.Run)
 		}
@@ -220,6 +222,19 @@ func configure(t *testing.T, level analyzer.Level, files []codextest.File) analy
 	cfg := analyzer.Configure(level)
 	cfg.Analysed = analysed(t, files)
 	cfg.Load = codextest.Loader(t, files)
+	return cfg
+}
+
+func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyzer.Config {
+	t.Helper()
+	cfg := configure(t, run.Level, files)
+	cfg.Features = run.Tool.Features()
+	for line := range strings.Lines(readFile(t, filepath.Join(repoRoot, run.Config))) {
+		include, ok := strings.CutPrefix(strings.TrimSpace(line), includePrefix)
+		if ok && filepath.Base(include) == bleedingEdgeInclude {
+			cfg.Features |= analyzer.BleedingEdge
+		}
+	}
 	return cfg
 }
 

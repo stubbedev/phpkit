@@ -316,7 +316,6 @@ nonlitoffsets.php:39:78 undefined-array-index offset 'z' does not exist on array
 nonlitoffsets.php:41:62 undefined-array-index offset 'xy' does not exist on array{a: int}
 nonlitoffsets.php:41:87 undefined-array-index offset 2 does not exist on array{a: int}
 nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array{a: int}
-nonlitoffsets.php:45:60 undefined-array-index offset 'x' does not exist on array{a: int}
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
 nullablereceiver.php:14:5 possibly-null-method-call method send() called on NullableReceiver\Mailer|null, which might be null
