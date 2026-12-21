@@ -611,11 +611,15 @@ func (c *Checker) inIterable(y, x Type) bool {
 			return false
 		}
 		if lifted.Len() < traversableArgs {
-			return isMixed(y.Key()) && isMixed(y.Value())
+			return c.accepting || isMixed(y.Key()) && isMixed(y.Value())
 		}
-		return c.contains(y.Key(), lifted.At(0)) && c.contains(y.Value(), lifted.At(1))
+		return c.argumentIn(y.Key(), lifted.At(0)) && c.argumentIn(y.Value(), lifted.At(1))
 	}
 	return false
+}
+
+func (c *Checker) argumentIn(want, got Type) bool {
+	return c.accepting && isMixed(got) || c.contains(want, got)
 }
 
 const traversableArgs = 2
