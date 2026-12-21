@@ -3,6 +3,7 @@ package laravel_test
 import (
 	"errors"
 	"maps"
+	"path"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -11,25 +12,27 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	providerCases        = "providers.txt"
-	defaultProviderCases = "default_providers.txt"
-	configuredAliasCases = "configured_aliases.txt"
-	cachePathCases       = "cache_paths.txt"
-	configCacheName      = "config"
-	servicesCacheName    = "services"
-	packagesCacheName    = "packages"
-	routesCacheName      = "routes"
-	eventsCacheName      = "events"
-	errProviders         = "%s:\n got %v\nwant %v"
-	errCachePath         = "%s: %s cache path = %s, want %s"
-	errCacheFile         = "%s: unknown bootstrap cache %q"
-	errNoDefaults        = "no default providers in the corpus"
+	providerCases         = "providers.txt"
+	defaultProviderCases  = "default_providers.txt"
+	configuredAliasCases  = "configured_aliases.txt"
+	cachePathCases        = "cache_paths.txt"
+	configCacheName       = "config"
+	servicesCacheName     = "services"
+	packagesCacheName     = "packages"
+	routesCacheName       = "routes"
+	eventsCacheName       = "events"
+	errProviders          = "%s:\n got %v\nwant %v"
+	errCachePath          = "%s: %s cache path = %s, want %s"
+	errCacheFile          = "%s: unknown bootstrap cache %q"
+	cachedManifestFixture = "packages.php"
+	errNoDefaults         = "no default providers in the corpus"
 )
 
 func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, want T, equal func(T, T) bool) {
@@ -72,6 +75,27 @@ func TestProviders(t *testing.T) {
 		}
 		checkResult(t, name, got, err, wantErr, want, slices.Equal)
 	}
+}
+
+func TestProvidersReadTheManifestBeforeInstalledPackages(t *testing.T) {
+	fsys := fixture(t, laravel.PackagesCache, cachedManifestFixture)
+	a, err := load(t, fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	installed, err := composer.Installed(fsys, a.VendorDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := laravel.Providers(fsys, a, noEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(fsys, hostfs.Name(hostfstest.Path(path.Join(projectName, installedFile))))
+	got, err := laravel.Providers(fsys, a, noEnv)
+	checkResult(t, laravel.PackagesCache, got, err, nil, want, slices.Equal)
+	got, err = laravel.ProvidersWith(fsys, a, noEnv, installed)
+	checkResult(t, laravel.PackagesCache, got, err, nil, want, slices.Equal)
 }
 
 func TestBootstrapCachePaths(t *testing.T) {

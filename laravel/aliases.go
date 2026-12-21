@@ -112,6 +112,10 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (st
 	if err != nil {
 		return nil, err
 	}
+	return DiscoverWith(fsys, autoload, env, packages)
+}
+
+func DiscoverWith(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), packages []composer.Package) (Aliases, error) {
 	dir, err := FrameworkDir(packages)
 	if err != nil {
 		return nil, err
@@ -120,7 +124,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (st
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := packageManifest(fsys, autoload, env, packages)
+	manifest, err := packageManifest(fsys, autoload, env, knownPackages(packages))
 	if err != nil {
 		return nil, err
 	}

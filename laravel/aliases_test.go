@@ -122,7 +122,23 @@ func TestDiscover(t *testing.T) {
 		if !maps.Equal(got, want) {
 			t.Errorf(errAliases, name, got, want)
 		}
+		if with, err := discoverWith(t, fixture(t, c[1], c[2])); err != nil || !maps.Equal(with, want) {
+			t.Errorf(errAliases, name, with, want)
+		}
 	}
+}
+
+func discoverWith(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
+	t.Helper()
+	a, err := load(t, fsys)
+	if err != nil {
+		return nil, err
+	}
+	packages, err := composer.Installed(fsys, a.VendorDir())
+	if err != nil {
+		return nil, err
+	}
+	return laravel.DiscoverWith(fsys, a, noEnv, packages)
 }
 
 func TestSourceDeclaresEveryAlias(t *testing.T) {

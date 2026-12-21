@@ -18,12 +18,22 @@ const (
 	providersProperty     = "providers"
 )
 
+type installedPackages func() ([]composer.Package, error)
+
+func knownPackages(packages []composer.Package) installedPackages {
+	return func() ([]composer.Package, error) { return packages, nil }
+}
+
 func Providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool)) ([]string, error) {
-	packages, err := composer.Installed(fsys, autoload.VendorDir())
-	if err != nil {
-		return nil, err
-	}
-	manifest, err := packageManifest(fsys, autoload, env, packages)
+	return providers(fsys, autoload, env, func() ([]composer.Package, error) { return composer.Installed(fsys, autoload.VendorDir()) })
+}
+
+func ProvidersWith(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), packages []composer.Package) ([]string, error) {
+	return providers(fsys, autoload, env, knownPackages(packages))
+}
+
+func providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), installed installedPackages) ([]string, error) {
+	manifest, err := packageManifest(fsys, autoload, env, installed)
 	if err != nil {
 		return nil, err
 	}
@@ -34,9 +44,13 @@ func Providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (s
 	return providers, nil
 }
 
-func packageManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (string, bool), packages []composer.Package) ([]laravelExtra, error) {
+func packageManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (string, bool), installed installedPackages) ([]laravelExtra, error) {
 	f, err := phpfile.Open(fsys, PackagesCachePath(autoload.Dir(), env))
 	if errors.Is(err, fs.ErrNotExist) {
+		packages, err := installed()
+		if err != nil {
+			return nil, err
+		}
 		return discoveredPackages(autoload.Extra(), packages)
 	}
 	if err != nil {
