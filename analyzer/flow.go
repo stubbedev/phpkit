@@ -66,6 +66,10 @@ func (a *Analyzer) unknownType(e ast.Expr) types.Type {
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
+	if taken, ok := s.effectOf(e); ok {
+		a.flow.evaluated = append(a.flow.evaluated, taken)
+		return taken.typ
+	}
 	threw := a.entersThrowing()
 	outer := a.sources
 	t := a.exprType(e, s)
@@ -80,7 +84,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if a.rec != nil && sources.resolved > 0 {
 		a.noteFact(e, factEnforced, factDocumented, sources.declares(t))
 	}
-	if operand, op, ok := stepped(e); ok {
+	operand, op, steps := stepped(e)
+	if steps && !a.peeking() {
 		a.step(operand, op, s)
 	}
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
@@ -103,8 +108,39 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.throwsAt(e, mark, s)
 	a.noteThrown(e.ID(), threw)
 	undeclared := a.undeclaredProperty(e, mark)
-	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), v, truth, undeclared})
+	result := evaluation{e.ID(), v, truth, undeclared}
+	a.flow.evaluated = append(a.flow.evaluated[:mark], result)
+	if (steps || compounds(e)) && !a.peeking() {
+		s.effects = append(s.effects, result)
+	}
 	return t
+}
+
+func compounds(e ast.Expr) bool {
+	as, ok := ast.As[ast.Assign](e)
+	return ok && as.Op() != token.Equals && as.Op() != token.CoalesceEqual
+}
+
+func (s *scope) effectOf(e ast.Expr) (evaluation, bool) {
+	for _, taken := range s.effects {
+		if taken.id == e.ID() {
+			return taken, true
+		}
+	}
+	return evaluation{}, false
+}
+
+func (a *Analyzer) peeking() bool { return a.quiet > a.performing }
+
+func (a *Analyzer) perform(s *scope) func() {
+	s.effects = s.effects[:0]
+	return a.performAgain()
+}
+
+func (a *Analyzer) performAgain() func() {
+	outer := a.performing
+	a.performing = a.quiet
+	return func() { a.performing = outer }
 }
 
 func stepped(e ast.Expr) (ast.Expr, token.Kind, bool) {

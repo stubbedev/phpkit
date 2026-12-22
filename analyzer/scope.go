@@ -82,6 +82,7 @@ type scope struct {
 	vars    []variable
 	facts   []fact
 	setters []setterPath
+	effects []evaluation
 	links   *linkTable
 	arena   *types.Arena
 	linked  bool
@@ -609,7 +610,7 @@ func (a *Analyzer) fresh() *scope {
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
-	s.vars, s.facts, s.setters = s.vars[:0], s.facts[:0], s.setters[:0]
+	s.vars, s.facts, s.setters, s.effects = s.vars[:0], s.facts[:0], s.setters[:0], s.effects[:0]
 	s.exited, s.dead, s.linked = false, 0, false
 	return s
 }
@@ -617,6 +618,7 @@ func (a *Analyzer) fresh() *scope {
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
+	c.effects = append(c.effects, s.effects...)
 	c.exited, c.dead, c.linked = s.exited, s.dead, s.linked
 	return c
 }
@@ -627,11 +629,17 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.vars, with.vars = with.vars, s.vars
 	s.facts, with.facts = with.facts, s.facts
 	s.setters, with.setters = with.setters, s.setters
+	s.effects, with.effects = with.effects, s.effects
 	s.exited, s.dead, s.linked = with.exited, with.dead, with.linked
 	a.release(with)
 }
 
 func (a *Analyzer) absorb(dst, src *scope) {
+	for _, taken := range src.effects {
+		if !slices.ContainsFunc(dst.effects, func(held evaluation) bool { return held.id == taken.id }) {
+			dst.effects = append(dst.effects, taken)
+		}
+	}
 	switch {
 	case src.exited, src.dead > dst.dead:
 		return

@@ -316,6 +316,7 @@ func (a *Analyzer) rejoin(entry, back *scope) *scope {
 
 func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	a.flow.mixed.loopStart = repeatedFrom(st)
+	defer a.perform(head)()
 	switch st.Kind() {
 	case ast.KindWhile:
 		w := ast.Narrow[ast.While](st)
@@ -379,6 +380,7 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 	out := a.clone(back)
 	a.quiet++
 	defer func() { a.quiet-- }()
+	defer a.perform(out)()
 	switch st.Kind() {
 	case ast.KindWhile:
 		body, _ := a.enter(ast.Narrow[ast.While](st).Cond(), out)

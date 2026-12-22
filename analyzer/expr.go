@@ -498,6 +498,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if perName {
 			before = a.clone(s)
 		}
+		a.stepKeys(as.Target(), s)
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		value := a.after(as.Value(), a.assignedValue(as, s))
@@ -568,12 +569,37 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
 	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
 	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark))
-	outer := a.silence(silenced)
-	a.assignRead(as.Target(), value, s)
-	a.mixedAssigned(as.Target(), value.typ, s)
-	a.silent = outer
+	if !a.peeking() {
+		outer := a.silence(silenced)
+		a.assignRead(as.Target(), value, s)
+		a.mixedAssigned(as.Target(), value.typ, s)
+		a.silent = outer
+	}
 	a.sourced = heldSource(value)
 	return value.typ
+}
+
+func (a *Analyzer) stepKeys(target ast.Expr, s *scope) {
+	d, ok := ast.As[ast.ArrayDimFetch](target)
+	if !ok {
+		return
+	}
+	a.stepKeys(d.Array(), s)
+	a.stepWithin(d.Dim(), s)
+}
+
+func (a *Analyzer) stepWithin(key ast.Expr, s *scope) {
+	if key.IsNil() {
+		return
+	}
+	if _, _, steps := stepped(key); steps {
+		a.expr(key, s)
+		return
+	}
+	if b, ok := ast.As[ast.Binary](key); ok && arithmeticOperators[b.Op()] {
+		a.stepWithin(b.Left(), s)
+		a.stepWithin(b.Right(), s)
+	}
 }
 
 func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {
@@ -934,6 +960,7 @@ func dimRooted(d ast.ArrayDimFetch) bool {
 func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *scope) {
 	keys := a.clone(before)
 	a.quiet++
+	performed := a.performAgain()
 	var key valued
 	if !d.Dim().IsNil() {
 		key = a.evaluate(d.Dim(), keys)
@@ -944,6 +971,7 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 		container = a.containerForWrite(inner, a.createdBy(d.Array(), keys), keys)
 	}
 	at := a.offsetTarget(d, key.typ, keys)
+	performed()
 	a.quiet--
 	a.release(keys)
 	if nested {

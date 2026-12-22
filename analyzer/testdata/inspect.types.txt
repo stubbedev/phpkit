@@ -13557,6 +13557,166 @@ steps.php:41:91 invalid-step-operand ++ on bool
 steps.php:41:100 invalid-step-operand ++ on int|string
 steps.php:49:9 invalid-step-operand ++ on literal-string
 steps.php:48:23 unused-foreach-value foreach value $row is never read
+4:33 enforced int $j
+6:10 1 => 1
+6:5 $n = 1 => 1
+6:5 scope $rows: list<array{int, string}>, $j: int
+7:5 $rows => list<array{int, string}>
+7:11 $n => 1
+7:11 $n++ => 1
+7:18 $j => int
+7:11 $n++ + $j => int
+7:5 $rows[$n++ + $j] => array{int, string}
+7:22 '0' => '0'
+7:5 $rows[$n++ + $j]['0'] => 1
+7:29 1 => 1
+7:5 $rows[$n++ + $j]['0'] = 1 => 1
+7:5 scope $rows: list<array{int, string}>, $j: int, $n: 1
+8:15 $n => 2
+8:5 $nested = $n => 2
+8:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2
+9:10 1 => 1
+9:5 $n = 1 => 1
+9:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2
+10:14 [] => array{}
+10:5 $built = [] => array{}
+10:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2
+11:5 $built => array{}
+11:12 'a' => 'a'
+11:17 $n => 1
+11:17 $n++ => 1
+11:23 'r' => 'r'
+11:5 $built['a'][$n++]['r'] => 1
+11:30 1 => 1
+11:5 $built['a'][$n++]['r'] = 1 => 1
+11:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{}
+12:13 $n => 2
+12:5 $deep = $n => 2
+12:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}
+13:10 1 => 1
+13:5 $n = 1 => 1
+13:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
+14:5 $built => array{a: array{1: array{r: 1}}}
+14:12 $n => 1
+14:12 $n++ => 1
+14:18 'q' => 'q'
+14:5 $built[$n++]['q'] => 1
+14:27 1 => 1
+14:5 $built[$n++]['q'] ??= 1 => 1
+14:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
+15:18 $n => 2
+15:5 $coalesced = $n => 2
+15:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2
+16:10 1 => 1
+16:5 $n = 1 => 1
+16:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
+17:17 1 => 1
+17:20 2 => 2
+17:23 3 => 3
+17:16 [1, 2, 3] => array{1, 2, 3}
+17:5 $numbers = [1, 2, 3] => array{1, 2, 3}
+17:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
+18:5 $numbers => array{1, 2, 3}
+18:14 $n => 1
+18:14 $n++ => 1
+18:5 $numbers[$n++] => 2
+18:5 offset exists $numbers[$n++]
+18:23 'a' => 'a'
+18:5 $numbers[$n++] .= 'a' => '2a'
+18:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, 2, 3}
+19:5 $numbers => array{1, '2a', 3}
+19:14 $n => 2
+19:14 $n++ => 2
+19:5 $numbers[$n++] => 3
+19:5 offset exists $numbers[$n++]
+19:5 $numbers[$n++]-- => 3
+19:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 3}
+20:17 $n => 3
+20:5 $compound = $n => 3
+20:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}
+21:11 $numbers => array{1, '2a', 2}
+21:20 $n => 3
+21:20 $n++ => 3
+21:11 $numbers[$n++] => mixed
+21:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+22:10 1 => 1
+22:5 $n = 1 => 1
+22:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 4, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+23:20 $numbers => array{1, '2a', 2}
+23:29 $n => 1
+23:29 $n++ => 1
+23:20 $numbers[$n++] => '2a'
+23:20 offset exists $numbers[$n++]
+23:14 isset($numbers[$n++]) => true
+23:38 $n => 2
+23:43 0 => 0
+23:14 isset($numbers[$n++]) ? $n : 0 => 2
+23:5 $found = isset($numbers[$n++]) ? $n : 0 => 2
+23:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+24:10 1 => 1
+24:5 $n = 1 => 1
+24:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
+25:20 $numbers => array{1, '2a', 2}
+25:29 $n => 1
+25:35 2 => 2
+25:29 $n += 2 => 3
+25:20 $numbers[$n += 2] => mixed
+25:14 isset($numbers[$n += 2]) => false
+25:41 0 => 0
+25:45 $n => 3
+25:14 isset($numbers[$n += 2]) ? 0 : $n => 3
+25:5 $grown = isset($numbers[$n += 2]) ? 0 : $n => 3
+25:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
+26:10 1 => 1
+26:5 $n = 1 => 1
+26:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
+27:18 1 => 1
+27:17 [1] => array{1}
+27:23 2 => 2
+27:22 [2] => array{2}
+27:27 3 => 3
+27:16 [[1], [2], 3] => array{array{1}, array{2}, 3}
+27:5 $ordered = [[1], [2], 3] => array{array{1}, array{2}, 3}
+27:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
+28:5 $ordered => array{array{1}, array{2}, 3}
+28:14 $n => 1
+28:14 $n++ => 1
+28:5 $ordered[$n++] => array{2}
+28:5 offset exists $ordered[$n++]
+28:5 $ordered[$n++][] => 2
+28:24 $n => 2
+28:5 $ordered[$n++][] = $n => 2
+28:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2}, 3}
+29:10 0 => 0
+29:5 $i = 0 => 0
+29:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}
+30:12 $i => int<0, max>
+30:12 $i++ => int<0, max>
+30:19 3 => 3
+30:12 $i++ < 3 => bool
+30:22 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<1, max>
+30:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: 0
+33:13 $nested => 2
+33:22 $deep => 2
+33:29 $coalesced => 2
+33:41 $compound => 3
+33:52 $found => 2
+33:60 $grown => 3
+33:68 $ordered => array{array{1}, array{2, 2}, 3}
+33:78 $i => int<2, max>
+33:12 [$nested, $deep, $coalesced, $compound, $found, $grown, $ordered, $i] => array{2, 2, 2, 3, 2, 3, array{array{1}, array{2, 2}, 3}, int<2, max>}
+33:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<2, max>
+stepsonce.php:4:1 missing-iterable-value-type stepsOnce return type with no value type in iterable type array
+stepsonce.php:14:5 absent-coalesced-offset $built[$n++]['q'] on the left side of ?? is never set
+stepsonce.php:21:11 invalid-offset-unset offset 3 cannot be unset on array{1, '2a', 2}
+stepsonce.php:23:20 redundant-isset $numbers[$n++] in isset() is always set and never null
+stepsonce.php:25:20 impossible-isset $numbers[$n += 2] in isset() is never set
+stepsonce.php:7:5 unused-assignment value assigned to $rows[$n++ + $j]['0'] is never read
+stepsonce.php:11:5 unused-assignment value assigned to $built['a'][$n++]['r'] is never read
+stepsonce.php:14:5 unused-assignment value assigned to $built[$n++]['q'] is never read
+stepsonce.php:17:17 unused-array-item offset 0 of the assigned array is never read
+stepsonce.php:19:5 unused-step value of $numbers[$n++] after the step is never read
+stepsonce.php:21:20 overwritten-step value of $n after the step is overwritten before it is read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:16 enforced int $number
 10:56 enforced float $ratio

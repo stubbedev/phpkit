@@ -2787,8 +2787,8 @@ stepoperands.php:42:17 overwritten-step value of $t after the step is overwritte
 stepoperands.php:43:14 overwritten-step value of $t after the step is overwritten before it is read
 stepoperands.php:44:21 unused-step value of $t after the step is never read
 stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
-steppedkeys.php:13:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 3 given
-steppedkeys.php:15:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 4 given
+steppedkeys.php:13:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 2 given
+steppedkeys.php:15:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 3 given
 steppedkeys.php:19:1 missing-iterable-value-type SteppedKeys\chained has parameter $row with no value type in iterable type array
 steppedkeys.php:22:8 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 3 given
 steppedproperties.php:4:11 missing-parameter-type Steppedproperties\M::__get has parameter $n with no type

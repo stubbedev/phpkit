@@ -41,7 +41,9 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		}
 	}
 	evaluated := len(a.flow.evaluated)
+	performed := a.perform(s)
 	a.dispatch(st, s)
+	performed()
 	a.flow.evaluated = a.flow.evaluated[:evaluated]
 	a.declared, a.declaredFrom = a.declared[:mark], outer
 }

@@ -53,6 +53,7 @@ type Analyzer struct {
 	throwingCall   ast.NodeID
 	explicitThrows int
 	quiet          int
+	performing     int
 	disjuncts      int
 	connected      []ast.Binary
 	awaited        ast.Span
