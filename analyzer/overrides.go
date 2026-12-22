@@ -280,7 +280,7 @@ func (a *Analyzer) classScan() *classScan {
 	if a.walking.scan != nil {
 		return a.walking.scan
 	}
-	c := &classScan{}
+	c := &classScan{methods: make([]scannedMethod, 0, scannable(a.walking.members))}
 	a.walking.scan = c
 	for i, m := range a.walking.members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
@@ -299,6 +299,16 @@ func (a *Analyzer) classScan() *classScan {
 		c.overrides = a.overrideWrites(c)
 	}
 	return c
+}
+
+func scannable(members ast.Nodes[ast.Member]) int {
+	n := 0
+	for _, m := range members.All() {
+		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
+			n++
+		}
+	}
+	return n
 }
 
 func (a *Analyzer) scanTrait(c *classScan, name string, at int) {

@@ -133,8 +133,15 @@ func (a *Analyzer) declare(key callableKey, e *effects) {
 	if e != nil && !e.impure && len(e.accepted) == e.calls {
 		d.dependencies, d.possiblyPure = e.dependencies, true
 	}
-	f := a.collectedFile()
-	f.declarations = append(f.declarations, d)
+	a.declarationBuf = append(a.declarationBuf, d)
+}
+
+func (a *Analyzer) keepDeclarations() {
+	if len(a.declarationBuf) == 0 {
+		return
+	}
+	a.collectedFile().declarations = slices.Clone(a.declarationBuf)
+	clear(a.declarationBuf)
 }
 
 func (a *Analyzer) functionEffects(fn codex.Member, body ast.Block) *effects {

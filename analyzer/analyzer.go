@@ -135,6 +135,7 @@ type Analyzer struct {
 	pure            map[callableKey]bool
 	lowerNames      map[string]string
 	targetBuf       []declared
+	declarationBuf  []declaration
 	deferredUnrolls int
 }
 
@@ -240,6 +241,7 @@ func (a *Analyzer) run(in Input) {
 	clear(a.signatures)
 	a.signed = a.signed[:0]
 	delete(a.collected, in.Scan.Path())
+	a.declarationBuf = a.declarationBuf[:0]
 	a.pure = nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
@@ -260,6 +262,7 @@ func (a *Analyzer) run(in Input) {
 		decl, _ := symbols.ClassDeclOf(c)
 		a.classDecl(c, decl)
 	}
+	a.keepDeclarations()
 	if a.enabled.has(UnusedPragma) {
 		for _, p := range a.pragmas.unused() {
 			a.issues = append(a.issues, Issue{Code: UnusedPragma, Severity: a.severities[UnusedPragma], Span: p.span, name: p.span.Text(in.Src)})
