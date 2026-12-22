@@ -73,6 +73,28 @@ func (a *Analyzer) arrayCast(operand types.Type) types.Type {
 	})
 }
 
+func (a *Analyzer) castTo(cast token.Kind, operand types.Type) types.Type {
+	ar := a.arena
+	switch cast {
+	case token.StringCast:
+		return ar.ToString(operand)
+	case token.IntCast:
+		return ar.ToInt(operand)
+	case token.FloatCast:
+		return ar.ToFloat(operand)
+	case token.BoolCast:
+		return ar.ToBool(operand)
+	case token.ArrayCast:
+		return a.arrayCast(operand)
+	case token.ObjectCast:
+		return a.objectCast(operand)
+	}
+	if build := casts[cast]; build != nil {
+		return build(ar)
+	}
+	return types.Type{}
+}
+
 func (a *Analyzer) explicitMixedArray() types.Type {
 	return a.arena.Array(a.arena.ArrayKey(), a.arena.ExplicitMixed(), types.MaybeEmpty)
 }
@@ -90,7 +112,7 @@ func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	used := !slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID())
 	t := a.settle(e, s)
 	if a.rec != nil {
-		a.rec.expr(e, t)
+		a.rec.expr(e, a.after(e, t))
 	}
 	if used && a.enabled.has(VoidResultUsed) && a.anyOf(t, isVoid) && a.allOf(t, voidOrNull) {
 		a.voidUsed(e, t, s)
@@ -193,23 +215,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
-			return ar.ToString(operand)
 		case token.IntCast:
 			a.convertsMixed(operand, conversionIntCast, c.Span())
-			return ar.ToInt(operand)
 		case token.FloatCast:
 			a.convertsMixed(operand, conversionFloatCast, c.Span())
-			return ar.ToFloat(operand)
-		case token.BoolCast:
-			return ar.ToBool(operand)
-		case token.ArrayCast:
-			return a.arrayCast(operand)
-		case token.ObjectCast:
-			return a.objectCast(operand)
 		}
-		if build := casts[c.Token()]; build != nil {
-			return build(ar)
-		}
+		return a.castTo(c.Token(), operand)
 	case ast.KindInstanceOf:
 		i := ast.Narrow[ast.InstanceOf](e)
 		a.expr(i.Operand(), s)
@@ -303,10 +314,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 
 func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	for _, w := range a.outs {
-		s.set(w.variable, w.typ)
+		s.set(w.variable, w.valued)
 	}
 	for _, w := range a.overwritten {
-		s.setPath(w.variable, w.typ)
+		s.setPath(w.variable, w.valued)
 	}
 	a.outs, a.overwritten = a.outs[:0], a.overwritten[:0]
 	return result
@@ -361,44 +372,48 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		}
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
-		value := a.assignedValue(as, s)
+		value := a.after(as.Value(), a.assignedValue(as, s))
 		a.assigning = outer
 		a.annotationOfAssigned(as, value, s)
 		if perName {
-			a.assignPerName(dynamic, dynamicValue{expr: as.Value(), typ: value, before: before}, s)
+			a.assignPerName(dynamic, dynamicValue{expr: as.Value(), valued: value, before: before}, s)
 			a.release(before)
-			return value
+			return value.typ
 		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
 		}
 		a.rememberCondition(as, s)
-		return value
+		return value.typ
 	}
 	if op == token.CoalesceEqual {
 		outer := a.silence(silencedByIsset)
-		current := a.expr(as.Target(), s)
+		current := a.evaluate(as.Target(), s)
 		a.silent = outer
 		a.checkSet(as.Target(), coalesceCheck, s)
 		a.newForProperty(as, s)
-		assigned := a.expr(as.Value(), s)
-		a.checkCoalescedOffsetValue(as.Target(), assigned, s)
-		value := a.arena.Union(a.without(current, types.KindNull), a.orMixed(assigned))
+		assigned := a.evaluate(as.Value(), s)
+		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
+		value := a.withoutNull(current).with(a.mixedOr(assigned), a.unionOf)
 		values := a.silence(codes(InvalidOffsetValue))
 		a.assignRead(as.Target(), value, s)
 		a.silent = values
-		return value
+		a.sourced = heldSource(value)
+		return value.typ
 	}
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
 	if a.compoundOffsetMaybeHeld(as.Target(), s) {
 		silenced = codes(InvalidArrayAccess)
 	}
-	value := a.binary(compoundOps[op], as.Target(), as.Value(), s)
+	mark := len(a.flow.evaluated)
+	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
+	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark))
 	outer := a.silence(silenced)
 	a.assignRead(as.Target(), value, s)
 	a.silent = outer
-	return value
+	a.sourced = heldSource(value)
+	return value.typ
 }
 
 func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {
@@ -415,7 +430,7 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 	return a.expr(as.Value(), s)
 }
 
-func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
+func (a *Analyzer) assignRead(target ast.Expr, value valued, s *scope) {
 	if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
 		a.checkFailedContainers(d, s)
 	}
@@ -424,7 +439,7 @@ func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
 	a.silent = outer
 }
 
-func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valueOf func(name string) types.Type) {
+func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valueOf func(name string) valued) {
 	a.quiet++
 	name := a.expr(v.Name(), s)
 	a.quiet--
@@ -436,7 +451,7 @@ func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valu
 		switch {
 		case n == token.TextThis:
 		case named && len(names) == 1:
-			s.set(n, a.annotated(n, valueOf(n)))
+			s.set(n, a.annotatedValue(n, valueOf(n)))
 		default:
 			a.assignPossibly(n, valueOf(n), s)
 		}
@@ -476,22 +491,22 @@ func (a *Analyzer) readsOwnName(as ast.Assign) (ast.VariableVariable, bool) {
 }
 
 type dynamicValue struct {
-	expr   ast.Expr
-	typ    types.Type
+	expr ast.Expr
+	valued
 	before *scope
 }
 
 func (a *Analyzer) assignPerName(target ast.VariableVariable, value dynamicValue, s *scope) {
 	key, _ := a.dynamicKey(target)
-	a.assignVariableVariable(target, s, func(name string) types.Type {
+	a.assignVariableVariable(target, s, func(name string) valued {
 		held, ok := a.heldBefore(name, value.before, s)
 		if !ok {
-			return value.typ
+			return value.valued
 		}
-		own := a.evaluatedWith(variable{name: key, typ: held.typ, alias: held.alias, path: true}, value)
+		own := a.evaluatedWith(variable{name: key, valued: held.valued, alias: held.alias, path: true}, value)
 		current, defined := s.get(name)
-		if defined && (isUnknown(own) || isUnknown(current.typ) || !a.check.Contains(current.typ, own)) {
-			return value.typ
+		if defined && (isUnknown(own.typ) || isUnknown(current.typ) || !a.check.Contains(current.typ, own.typ)) {
+			return value.valued
 		}
 		return own
 	})
@@ -500,7 +515,7 @@ func (a *Analyzer) assignPerName(target ast.VariableVariable, value dynamicValue
 func (a *Analyzer) heldBefore(name string, before, after *scope) (variable, bool) {
 	i := before.find(name)
 	if i < 0 {
-		return variable{typ: a.arena.Null()}, a.presenceOf(name, before) == absent && a.presenceOf(name, after) == absent
+		return variable{valued: certain(a.arena.Null())}, a.presenceOf(name, before) == absent && a.presenceOf(name, after) == absent
 	}
 	held := &before.vars[i]
 	if held.alias == 0 {
@@ -508,18 +523,18 @@ func (a *Analyzer) heldBefore(name string, before, after *scope) (variable, bool
 		held.alias = a.flow.aliases
 	}
 	if held.maybe {
-		return variable{typ: a.either(held.typ, a.arena.Null()), alias: held.alias}, true
+		return variable{valued: held.with(certain(a.arena.Null()), a.either), alias: held.alias}, true
 	}
 	return *held, true
 }
 
-func (a *Analyzer) evaluatedWith(own variable, value dynamicValue) types.Type {
+func (a *Analyzer) evaluatedWith(own variable, value dynamicValue) valued {
 	defer a.observing()()
 	fn, base, throws := a.fn, a.flow.base, a.openThrows()
 	a.flow.base = len(a.flow.catches)
 	s := a.clone(value.before)
 	s.vars = append(s.vars, own)
-	t := a.expr(value.expr, s)
+	t := a.evaluate(value.expr, s)
 	a.release(s)
 	a.closeThrows(throws)
 	a.fn, a.flow.base = fn, base
@@ -540,7 +555,7 @@ func literalStrings(t types.Type) ([]string, bool) {
 	return names, true
 }
 
-func (a *Analyzer) assignHeld(as ast.Assign, value types.Type, s *scope) {
+func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
 		a.assign(as.Target(), value, s)
@@ -565,13 +580,13 @@ func cloned(e ast.Expr) ast.Expr {
 	return e
 }
 
-func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
+func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
-		s.set(name, a.annotated(name, value))
+		s.set(name, a.annotatedValue(name, value))
 	case ast.KindVariableVariable:
-		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) types.Type { return value })
+		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) valued { return value })
 	case ast.KindArray, ast.KindList:
 		a.destructure(target, value, s)
 	case ast.KindPropertyFetch:
@@ -589,24 +604,23 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 			}
 			outer := a.silence(missingOffsetCodes)
 			container := a.createdBy(d.Array(), s)
-			key := a.expr(d.Dim(), s)
+			key := a.evaluate(d.Dim(), s)
 			a.silent = outer
-			a.offsetWrite(d, container, key, value, s)
+			a.offsetWrite(d, container.typ, key.typ, value.typ, s)
 			if a.rec != nil {
 				a.rec.expr(target, value)
 			}
 			if nested && rewritable(inner) {
-				held := a.heldForWrite(inner, container, s)
-				a.writeBackOffset(offsetWritten{d, container, key, value}, held, s)
-				a.rememberOffset(d, key, value, s)
+				a.writeBackOffset(offsetWritten{d, container, key, value}, a.containerForWrite(inner, container, s), s)
+				a.rememberOffset(d, key.typ, value, s)
 				return
 			}
 			if before != nil {
-				a.storeThrough(inner, a.stored(d, a.heldForWrite(inner, container, before), key, value), before, s)
+				a.storeThrough(inner, a.storedIn(d, a.containerForWrite(inner, container, before), key, value), before, s)
 				a.release(before)
 				return
 			}
-			if p, ok := ast.As[ast.PropertyFetch](d.Array()); ok && !container.IsNil() {
+			if p, ok := ast.As[ast.PropertyFetch](d.Array()); ok && !container.typ.IsNil() {
 				a.quiet++
 				object := a.expr(p.Object(), s)
 				a.quiet--
@@ -617,29 +631,31 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 					}
 				}
 				if path, ok := a.pathOf(d.Array()); ok {
-					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
-						stored := a.stored(d, container, key, value)
-						if !isUnknown(stored) {
-							stored = a.storedProperty(object, p, stored)
-						}
-						s.writeObjectPath(path, stored, s.rewritePath)
+					a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+						stored := a.storedIn(d, container, key, value)
+						s.writeObjectPath(path, stored.each(func(t types.Type) types.Type {
+							if isUnknown(t) {
+								return t
+							}
+							return a.storedProperty(object, p, t)
+						}), s.rewritePath)
 					})
-					a.rememberOffset(d, key, value, s)
+					a.rememberOffset(d, key.typ, value, s)
 				}
-				a.rememberOffset(d, key, value, s)
+				a.rememberOffset(d, key.typ, value, s)
 				return
 			}
-			if p, ok := ast.As[ast.StaticPropertyFetch](d.Array()); ok && !container.IsNil() {
+			if p, ok := ast.As[ast.StaticPropertyFetch](d.Array()); ok && !container.typ.IsNil() {
 				target, known := a.class(p.Class(), s)
 				if v, named := ast.As[ast.Variable](p.Name()); known && named {
 					name := ast.VariableName(a.src.Text, v)
 					a.offsetWrittenProperty(writtenProperty{p.Expr(), target.class, a.arena.Named(target.class.Name(), types.Exact), name}, offsetWritten{d, container, key, value}, s)
 				}
 			}
-			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
-				a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
+			if path, ok := a.pathOf(d.Array()); ok && !container.typ.IsNil() {
+				a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ)}, s, func() {
 					s.forget(path)
-					s.narrowPath(path, a.stored(d, container, key, value))
+					s.narrowPath(path, a.storedIn(d, container, key, value))
 				})
 				return
 			}
@@ -655,42 +671,42 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 			return
 		}
 		if a.rec != nil {
-			a.rec.expr(d.Array(), current.typ)
+			a.rec.expr(d.Array(), current.valued)
 		}
-		var key types.Type
+		var key valued
 		if !d.Dim().IsNil() {
-			key = a.expr(d.Dim(), s)
+			key = a.evaluate(d.Dim(), s)
 		}
 		_, tracked := a.pathType(target, s)
-		a.offsetWrite(d, current.typ, key, value, s)
-		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
+		a.offsetWrite(d, current.typ, key.typ, value.typ, s)
+		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ)}, s, func() {
 			if a.allOf(current.typ, isObject) && a.allOf(current.typ, a.offsetAccessible) {
 				s.mutateObject(name, everyPath)
 				return
 			}
-			if existing, ok := a.existingElement(current.typ, key, value); tracked && ok {
-				s.set(name, existing)
+			if existing, ok := a.existingElement(current.typ, key.typ, value.typ); tracked && ok {
+				s.set(name, normalized(existing, a.storedIn(d, current.valued, key, value).native))
 				return
 			}
-			s.set(name, a.stored(d, current.typ, key, value))
+			s.set(name, a.storedIn(d, current.valued, key, value))
 		})
-		if path, ok := a.pathOf(target); ok && !value.IsNil() {
+		if path, ok := a.pathOf(target); ok && !value.typ.IsNil() {
 			s.narrowPath(path, value)
 		}
-		a.rememberOffset(d, key, value, s)
+		a.rememberOffset(d, key.typ, value, s)
 	default:
 		a.expr(target, s)
 	}
 }
 
-func (a *Analyzer) createdBy(written ast.Expr, s *scope) types.Type {
+func (a *Analyzer) createdBy(written ast.Expr, s *scope) valued {
 	outer := a.createdRoot
 	defer func() { a.createdRoot = outer }()
 	if d, ok := ast.As[ast.ArrayDimFetch](written); ok && dimRooted(d) {
 		v, _ := root(written)
 		a.createdRoot = v.ID()
 	}
-	return a.expr(written, s)
+	return a.evaluate(written, s)
 }
 
 func dimRooted(d ast.ArrayDimFetch) bool {
@@ -703,28 +719,28 @@ func dimRooted(d ast.ArrayDimFetch) bool {
 	return false
 }
 
-func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value types.Type, before, s *scope) {
+func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *scope) {
 	keys := a.clone(before)
 	a.quiet++
-	var key types.Type
+	var key valued
 	if !d.Dim().IsNil() {
-		key = a.expr(d.Dim(), keys)
+		key = a.evaluate(d.Dim(), keys)
 	}
 	inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
-	var container types.Type
+	var container valued
 	if nested {
-		container = a.heldForWrite(inner, a.expr(d.Array(), keys), keys)
+		container = a.containerForWrite(inner, a.evaluate(d.Array(), keys), keys)
 	}
 	a.quiet--
 	a.release(keys)
 	if nested {
-		a.storeThrough(inner, a.stored(d, container, key, value), before, s)
+		a.storeThrough(inner, a.storedIn(d, container, key, value), before, s)
 		return
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
 	current, _ := s.get(name)
-	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
-		s.set(name, a.stored(d, current.typ, key, value))
+	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+		s.set(name, a.storedIn(d, current.valued, key, value))
 	})
 }
 
@@ -835,7 +851,7 @@ func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) 
 	case held.IsNil():
 		return held
 	}
-	if _, known := a.literalPathType(d, key, s); known || a.offsetExists(outer, key) || a.anyOf(outer, isObject) {
+	if _, known := a.literalPathHeld(d, key, s); known || a.offsetExists(outer, key) || a.anyOf(outer, isObject) {
 		return held
 	}
 	return a.arena.Union(held, a.arena.Shape(types.ShapeSpec{}))
@@ -1059,11 +1075,11 @@ func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {
 	return ast.Narrow[ast.List](target).Items()
 }
 
-func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
+func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 	if a.rec != nil {
 		a.rec.expr(target, value)
 	}
-	if a.reports(codes(InvalidDestructuring)) && !a.destructurable(value, target.Span()) {
+	if a.reports(codes(InvalidDestructuring)) && !a.destructurable(value.typ, target.Span()) {
 		outer := a.silence(codes(InvalidDestructuring))
 		defer func() { a.silent = outer }()
 	}
@@ -1078,8 +1094,8 @@ func (a *Analyzer) destructure(target ast.Expr, value types.Type, s *scope) {
 			key = a.expr(item.Key(), s)
 			a.literalKey(key, item.Key())
 		}
-		a.destructuredOffset(value, key, target.Span())
-		bound := a.destructured(value, a.arena.CastKey(key))
+		a.destructuredOffset(value.typ, key, target.Span())
+		bound := value.each(func(t types.Type) types.Type { return a.destructured(t, a.arena.CastKey(key)) })
 		a.assign(item.Value(), bound, s)
 		if a.rec != nil && item.Value().Kind() == ast.KindVariable {
 			a.rec.expr(item.Value(), bound)
@@ -1123,6 +1139,10 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 const arrayCountLimit = 256
 
 func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
+	return a.arrayOf(arr, s, func(e ast.Expr) types.Type { return a.expr(e, s) })
+}
+
+func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types.Type) types.Type {
 	ar := a.arena
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -1132,7 +1152,7 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		if item.IsNil() {
 			continue
 		}
-		written := a.expr(item.Value(), s)
+		written := valueOf(item.Value())
 		value := a.orMixed(written)
 		if item.Unpack() {
 			if a.reports(codes(InvalidArrayUnpacking)) && a.notIterable(written) {
@@ -1159,7 +1179,7 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		}
 		key := ar.IntLit(next)
 		if !item.Key().IsNil() {
-			given := a.expr(item.Key(), s)
+			given := valueOf(item.Key())
 			a.literalKey(given, item.Key())
 			key, implicit = ar.CastKey(given), false
 		}
@@ -1867,18 +1887,29 @@ func addChecked(x, y int64) (int64, bool) {
 
 func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	operand := a.expr(u.Operand(), s)
-	ar := a.arena
 	switch u.Op() {
 	case token.Minus, token.Plus, token.Tilde:
-		if number, ok := a.numberObjectUnary(u.Op(), operand); ok {
+		if _, ok := a.numberObjectUnary(u.Op(), operand); !ok {
+			a.unaryOperand(u, operand)
+		}
+	case token.Increment, token.Decrement:
+		a.stepOperand(u.Op(), operand, u.Span())
+	}
+	return a.unaryResult(u.Op(), operand)
+}
+
+func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
+	ar := a.arena
+	switch op {
+	case token.Minus, token.Plus, token.Tilde:
+		if number, ok := a.numberObjectUnary(op, operand); ok {
 			return ar.Class(number.class)
 		}
-		a.unaryOperand(u, operand)
-		if u.Op() != token.Tilde && a.hasNoResult(token.Minus, operand, ar.IntLit(0)) {
+		if op != token.Tilde && a.hasNoResult(token.Minus, operand, ar.IntLit(0)) {
 			return types.Type{}
 		}
 	}
-	switch u.Op() {
+	switch op {
 	case token.Bang:
 		switch types.Truthiness(operand) {
 		case types.AlwaysTruthy:
@@ -1910,8 +1941,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		}
 		return ar.Map(operand, a.bitwiseNot)
 	case token.Increment, token.Decrement:
-		a.stepOperand(u.Op(), operand, u.Span())
-		return a.stepped(u.Op(), operand)
+		return a.stepped(op, operand)
 	}
 	return operand
 }
@@ -1931,20 +1961,18 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	target, expected := a.branchTarget, a.closureParams
 	a.branchTarget, a.closureParams = ast.Expr{}, nil
 	cond := a.expr(t.Cond(), s)
+	condition := a.after(t.Cond(), cond)
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
-	then, thenExpr := cond, t.Cond()
-	if !cond.IsNil() {
-		then = a.check.Intersect(a.arena, cond, a.arena.Mixed(types.MixedTruthy))
-	}
+	then, thenExpr := condition.each(a.truthy), t.Cond()
 	if !t.Then().IsNil() {
 		thenExpr = t.Then()
 		a.closureParams = branchParams(t.Then(), expected)
-		then = a.expr(t.Then(), whenTrue)
+		then = a.evaluate(t.Then(), whenTrue)
 	}
 	a.closureParams = branchParams(t.Else(), expected)
-	otherwise := a.expr(t.Else(), whenFalse)
+	otherwise := a.evaluate(t.Else(), whenFalse)
 	a.closureParams = nil
 	if !target.IsNil() {
 		a.assign(target, a.annotatedTarget(target, then), whenTrue)
@@ -1955,7 +1983,9 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
 	a.replace(s, whenTrue)
-	return a.either(then, otherwise)
+	result := then.with(otherwise, a.either)
+	a.sourced = heldSource(result)
+	return result.typ
 }
 
 func branchParams(branch ast.Expr, expected []types.Type) []types.Type {
@@ -1977,11 +2007,13 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if a.rec != nil {
 		a.rec.note(d.ID(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
-	if t, ok := a.pathType(d.Expr(), s); ok {
-		return t
+	if held, ok := a.pathHeld(d.Expr(), s); ok {
+		a.sourced = heldSource(held)
+		return held.typ
 	}
-	if t, ok := a.literalPathType(d, key, s); ok {
-		return t
+	if held, ok := a.literalPathHeld(d, key, s); ok {
+		a.sourced = heldSource(held)
+		return held.typ
 	}
 	a.offsetRead(d, array, key)
 	return a.offsetValue(d, array, key)
@@ -2114,42 +2146,41 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 }
 
 func (a *Analyzer) pathType(e ast.Expr, s *scope) (types.Type, bool) {
-	path, ok := a.pathOf(e)
-	if !ok {
-		return types.Type{}, false
-	}
-	i := s.find(path)
-	if i < 0 {
-		return types.Type{}, false
-	}
-	return s.vars[i].typ, true
+	held, ok := a.pathHeld(e, s)
+	return held.typ, ok
 }
 
-func (a *Analyzer) rememberOffset(d ast.ArrayDimFetch, key, value types.Type, s *scope) {
+func (a *Analyzer) pathHeld(e ast.Expr, s *scope) (valued, bool) {
+	path, ok := a.pathOf(e)
+	if !ok {
+		return valued{}, false
+	}
+	held, ok := s.get(path)
+	return held.valued, ok
+}
+
+func (a *Analyzer) rememberOffset(d ast.ArrayDimFetch, key types.Type, value valued, s *scope) {
 	path, ok := a.pathOf(d.Expr())
-	if !ok || value.IsNil() {
+	if !ok || value.typ.IsNil() {
 		return
 	}
 	s.narrowPath(path, value)
 	a.rememberLiteral(d, key, value, s)
 }
 
-func (a *Analyzer) rememberLiteral(d ast.ArrayDimFetch, key, value types.Type, s *scope) {
+func (a *Analyzer) rememberLiteral(d ast.ArrayDimFetch, key types.Type, value valued, s *scope) {
 	if path, ok := a.literalPath(d, key); ok {
 		s.narrowPath(path, value)
 	}
 }
 
-func (a *Analyzer) literalPathType(d ast.ArrayDimFetch, key types.Type, s *scope) (types.Type, bool) {
+func (a *Analyzer) literalPathHeld(d ast.ArrayDimFetch, key types.Type, s *scope) (valued, bool) {
 	path, ok := a.literalPath(d, key)
 	if !ok {
-		return types.Type{}, false
+		return valued{}, false
 	}
-	i := s.find(path)
-	if i < 0 {
-		return types.Type{}, false
-	}
-	return s.vars[i].typ, true
+	held, ok := s.get(path)
+	return held.valued, ok
 }
 
 func shapeItem(shape, key types.Type) (types.Type, bool) {
@@ -2195,27 +2226,27 @@ func (a *Analyzer) assignmentOf(as ast.Assign) pendingAssignment {
 	return pendingAssignment{variable: ast.VariableName(a.src.Text, v), value: as.Value()}
 }
 
-func (a *Analyzer) capturedReference(name string, s *scope) types.Type {
+func (a *Analyzer) capturedReference(name string, s *scope) valued {
 	v, ok := s.get(name)
-	t := v.typ
+	t := v.valued
 	if !ok {
-		t = a.arena.Null()
+		t = certain(a.arena.Null())
 	}
 	if name != a.assigning.variable {
 		return t
 	}
 	if a.assigning.value.Kind() == ast.KindClosure {
-		return types.Type{}
+		return valued{}
 	}
 	d := a.assigning.callee
 	if d.name == token.TextConstructor {
-		return a.either(t, d.receiver)
+		return t.with(certain(d.receiver), a.either)
 	}
 	if !d.ok {
 		return t
 	}
 	c, _ := a.expectingCallee(d, nil)
-	return a.either(t, a.templateBounds(a.branches(a.bind(a.expand(d.returnType(a.arena)), nil, c))))
+	return t.with(documented(a.templateBounds(a.branches(a.bind(a.expand(d.returnType(a.arena)), nil, c)))), a.either)
 }
 
 func (d declared) returnType(arena *types.Arena) types.Type {
@@ -2266,13 +2297,15 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 		_, end := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 		a.quiet--
 		for i := range refs {
-			refs[i].typ = a.widened(refs[i].typ, a.arena.Union(refs[i].typ, end[i]))
+			refs[i].valued = refs[i].with(end[i], func(before, after types.Type) types.Type {
+				return a.widened(before, a.arena.Union(before, after))
+			})
 		}
 	}
 	a.closureParams = expected
 	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	for _, ref := range refs {
-		s.set(ref.variable, ref.typ)
+		s.set(ref.variable, ref.valued)
 	}
 	return t
 }
@@ -2284,13 +2317,13 @@ type closing struct {
 	sent  types.Type
 }
 
-func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []types.Type) {
+func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []valued) {
 	inner := a.fresh()
 	if cl.bound && !c.Static() {
-		inner.set(token.TextThis, cl.this)
+		inner.set(token.TextThis, certain(cl.this))
 	}
 	for _, ref := range cl.refs {
-		inner.set(ref.variable, ref.typ)
+		inner.set(ref.variable, ref.valued)
 	}
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
@@ -2298,11 +2331,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		}
 		name := ast.VariableName(a.src.Text, use.Var())
 		if v, ok := s.get(name); ok {
-			inner.set(name, v.typ)
+			inner.set(name, v.valued)
 			inner.copyMethodGuards(s, name, name)
-			if !v.native.IsNil() {
-				inner.declareNative(name, v.native)
-			}
 		} else {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
@@ -2316,10 +2346,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef()}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
-	end := make([]types.Type, len(cl.refs))
+	end := make([]valued, len(cl.refs))
 	for i, ref := range cl.refs {
 		v, _ := inner.get(ref.variable)
-		end[i] = v.typ
+		end[i] = v.valued
 	}
 	a.release(inner)
 	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.lambdaReturn(returns, a.flow.result))}), end
@@ -2338,7 +2368,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		inner.unset(token.TextThis)
 		inner.forgetPath(lateClassPath)
 	case bound:
-		inner.set(token.TextThis, this)
+		inner.set(token.TextThis, certain(this))
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -2382,10 +2412,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 			}
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
-		s.set(name, a.paramType(local, variadic(p)))
-		if !native.IsNil() && !p.Variadic() {
-			s.declareNative(name, native)
-		}
+		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
 		}

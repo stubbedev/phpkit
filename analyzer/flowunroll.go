@@ -89,15 +89,15 @@ func (a *Analyzer) mentions(e ast.Expr, names []string) bool {
 	return found
 }
 
-func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope) {
+func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
 	a.exits = append(a.exits, exit{loop: true, unrolled: true})
 	outer := a.fn.unrollFactor
 	a.fn.unrollFactor = max(outer, 1) * keys
 	defer func() { a.fn.unrollFactor = outer }()
 	thrown, points := len(a.flow.thrown), len(a.flow.points)
 	var body, ends *scope
-	for shape := range iterated.Atoms() {
-		entries, end := a.unrolledShape(f, shape, s)
+	for shape := range iterated.typ.Atoms() {
+		entries, end := a.unrolledShape(f, shape, iterated.native, s)
 		if entries == nil {
 			continue
 		}
@@ -108,7 +108,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope
 			a.release(end)
 		}
 	}
-	if ends != nil && a.anyOf(iterated, types.Type.Unsealed) {
+	if ends != nil && a.anyOf(iterated.typ, types.Type.Unsealed) {
 		a.beyondKeys(f, iterated, body, ends)
 	}
 	a.flow.thrown, a.flow.points = a.flow.thrown[:thrown], a.flow.points[:points]
@@ -131,15 +131,15 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated types.Type, keys int, s *scope
 		ends = a.clone(s)
 		ends.exited = true
 	}
-	if !a.allOf(iterated, nonEmptyArray) {
+	if !a.allOf(iterated.typ, nonEmptyArray) {
 		a.absorb(ends, s)
 	}
 	a.replace(s, ends)
 }
 
-func (a *Analyzer) beyondKeys(f ast.Foreach, iterated types.Type, body, ends *scope) {
+func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope) {
 	e := &a.exits[len(a.exits)-1]
-	e.key, e.value = a.iterate(iterated)
+	e.key, e.value = a.iterateValue(iterated)
 	head := a.clone(ends)
 	a.quiet++
 	defer func() { a.quiet-- }()
@@ -168,12 +168,12 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated types.Type, body, ends *sc
 	a.release(head)
 }
 
-func (a *Analyzer) unrolledShape(f ast.Foreach, shape types.Type, s *scope) (entries, end *scope) {
+func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *scope) (entries, end *scope) {
 	chain := a.clone(s)
 	walked := 0
 	for item := range shape.Elems() {
 		iter := a.clone(chain)
-		a.bindIteration(f, iteration{key: item.Key(), value: item.Value()}, iter)
+		a.bindIteration(f, a.itemIteration(shape, item, native), iter)
 		a.collect(&entries, iter)
 		walked++
 		a.quiet++
@@ -213,7 +213,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	}
 	a.assign(f.Value(), it.value, body)
 	a.silent = outer
-	if _, dim, ok := a.iterationDim(f); ok && !it.value.IsNil() {
+	if _, dim, ok := a.iterationDim(f); ok && !it.value.typ.IsNil() {
 		body.narrowPath(dim, it.value)
 	}
 	a.bindKeyed(f, body)
@@ -232,8 +232,6 @@ func (a *Analyzer) bindKeyed(f ast.Foreach, body *scope) {
 	if !a.narrowable(array) {
 		return
 	}
-	a.quiet++
-	_, value := a.iterate(a.expr(array, body))
-	a.quiet--
-	body.narrowPath(a.variableDim(a.pathKey(array), key), a.orMixed(value))
+	_, value := a.iterateValue(a.quietly(array, body))
+	body.narrowPath(a.variableDim(a.pathKey(array), key), a.mixedOr(value))
 }

@@ -106,7 +106,7 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 	return ast.As[ast.Variable](e)
 }
 
-func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
+func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 	if !a.tracksWrites() {
 		a.assignTarget(target, value, s)
 		return
@@ -126,7 +126,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		return
 	}
 	before, found := s.get(name)
-	replaced := !found || a.anyOf(before.typ, takesOffsets) && !(a.allOf(value, literal) && a.mayHold(before.typ, d, value))
+	replaced := !found || a.anyOf(before.typ, takesOffsets) && !(a.allOf(value.typ, literal) && a.mayHold(before.typ, d, value.typ))
 	a.assignTarget(target, value, s)
 	after, _ := s.get(name)
 	a.flow.notes.arrays.remember(target.ID(), replaced && (a.allOf(after.typ, isArray) || a.allOf(after.typ, isString)))

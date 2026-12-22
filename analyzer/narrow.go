@@ -127,7 +127,11 @@ type refinement struct {
 	exact   bool
 }
 
-func (a *Analyzer) refined(t types.Type, r refinement) types.Type {
+func (a *Analyzer) refined(v valued, r refinement) valued {
+	return v.each(func(t types.Type) types.Type { return a.refinedType(t, r) })
+}
+
+func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 	switch {
 	case !r.removed.IsNil():
 		if t.IsNil() {
@@ -155,16 +159,13 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		return
 	}
 	if key, ok := a.pathOf(target); ok {
-		a.quiet++
-		current := a.orMixed(a.expr(target, s))
-		a.quiet--
-		changed := a.refined(current, r)
-		if a.lateClassName(target) && changed.Kind() == types.KindNever {
+		changed := a.refined(a.mixedOr(a.quietly(target, s)), r)
+		if a.lateClassName(target) && changed.typ.Kind() == types.KindNever {
 			return
 		}
-		if !changed.IsNil() {
+		if !changed.typ.IsNil() {
 			s.narrowPath(key, changed)
-			a.guarded(s, key, changed)
+			a.guarded(s, key, changed.typ)
 		}
 		if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
 			a.refineContainer(d, changed, s)
@@ -180,13 +181,13 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if i < 0 || name == token.TextThis && s.vars[i].typ.IsNil() {
 		return
 	}
-	changed := a.refined(s.vars[i].typ, r)
-	if changed.IsNil() {
+	changed := a.refined(s.vars[i].valued, r)
+	if changed.typ.IsNil() {
 		return
 	}
-	s.vars[i].typ = changed
-	a.guarded(s, name, changed)
-	switch types.Truthiness(changed) {
+	s.vars[i].valued = changed
+	a.guarded(s, name, changed.typ)
+	switch types.Truthiness(changed.typ) {
 	case types.AlwaysTruthy:
 		s.when(name, true)
 	case types.AlwaysFalsy:
@@ -194,23 +195,23 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	}
 }
 
-func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *scope) {
+func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value valued, s *scope) {
 	a.quiet++
 	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
 	a.quiet--
 	if !literalKey(key) || isUnknown(container) || !a.anyOf(container, mayBeArray) {
 		return
 	}
-	if !value.IsNil() {
+	if !value.typ.IsNil() {
 		a.rememberLiteral(d, key, value, s)
 	}
 	if !a.allOf(container, isArray) {
 		to := a.offsetContainers(isInt(key))
-		if !value.IsNil() && !a.anyOf(value, isUnknown) {
-			to = a.filter(to, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
+		if !value.typ.IsNil() && !a.anyOf(value.typ, isUnknown) {
+			to = a.filter(to, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value.typ) })
 		}
 		a.refine(d.Array(), s, refinement{to: to, exact: true})
-		if value.IsNil() {
+		if value.typ.IsNil() {
 			return
 		}
 		a.quiet++
@@ -224,11 +225,11 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *sco
 		a.refineNonEmpty(d.Array(), s)
 		return
 	}
-	if value.IsNil() {
+	if value.typ.IsNil() {
 		return
 	}
-	held := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
-	held = a.arena.Map(held, func(atom types.Type) (types.Type, bool) { return a.holdingAt(atom, key, value) })
+	held := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value.typ) })
+	held = a.arena.Map(held, func(atom types.Type) (types.Type, bool) { return a.holdingAt(atom, key, value.typ) })
 	if held.Kind() != types.KindNever && !types.Equal(held, container) {
 		a.refine(d.Array(), s, refinement{to: held, exact: true})
 	}
@@ -252,7 +253,7 @@ func generalArray(atom types.Type) bool {
 
 func (a *Analyzer) comparedOffset(side ast.Expr, s *scope) {
 	if d, ok := ast.As[ast.ArrayDimFetch](side); ok && a.narrowable(side) {
-		a.refineContainer(d, types.Type{}, s)
+		a.refineContainer(d, valued{}, s)
 	}
 }
 
@@ -307,9 +308,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 	for ; pathable(e); e = inner(e) {
 		key, _ := a.pathOf(e)
 		outer := a.silence(silencedByIsset)
-		a.quiet++
-		current := a.expr(e, s)
-		a.quiet--
+		current := a.quietly(e, s)
 		a.silent = outer
 		present := a.refined(current, refinement{removed: null})
 		s.narrowPath(key, present)
@@ -358,7 +357,7 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 	if superglobals[name] {
 		return
 	}
-	s.set(name, a.arena.Mixed(types.MixedAny))
+	s.set(name, certain(a.arena.Mixed(types.MixedAny)))
 }
 
 func (a *Analyzer) mirrors(as ast.Assign) bool {
@@ -935,7 +934,7 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.quiet++
 	a.expr(b.Right(), both)
 	a.quiet--
-	both.exited = both.exited || a.truthAfter(b.Right()) == ordered(!truthy, truthy)
+	both.exited = both.exited || a.truthAfter(b.Right()).truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
 		before, ok := failed.get(v.name)
@@ -1030,11 +1029,9 @@ func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope, r refinement) {
 	}
 	outer := a.rec
 	a.rec = nil
-	a.quiet++
-	value := a.refined(a.refined(a.expr(e, s), present), r)
-	a.quiet--
+	value := a.refined(a.refined(a.quietly(e, s), present), r)
 	a.rec = outer
-	if !value.IsNil() {
+	if !value.typ.IsNil() {
 		s.narrowPath(a.pathKey(e), value)
 	}
 }
@@ -1043,11 +1040,7 @@ func (a *Analyzer) reachedType(e ast.Expr, object types.Type, s *scope) (types.T
 	if !nullsafe(e) || !addressable(e) || object.IsNil() || a.anyOf(object, isNull) {
 		return types.Type{}, false
 	}
-	i := s.find(a.pathKey(e))
-	if i < 0 {
-		return types.Type{}, false
-	}
-	return s.vars[i].typ, true
+	return a.heldAt(a.pathKey(e), s)
 }
 
 func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
@@ -1228,10 +1221,7 @@ func (a *Analyzer) propertyExists(object, member ast.Expr, s *scope) {
 	if s.find(key) >= 0 {
 		return
 	}
-	a.quiet++
-	t := a.onObjects(a.expr(object, s), false, object.Span(), access{kind: propertyAccess, name: name, at: object.Span()}, s)
-	a.quiet--
-	s.narrowPath(key, a.orMixed(t))
+	s.narrowPath(key, a.accessed(object, access{kind: propertyAccess, name: name, at: object.Span()}, s))
 }
 
 func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
@@ -1239,7 +1229,7 @@ func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	s.narrowPath(base+pathSeparator+strings.ToLower(name)+existsSuffix, types.Type{})
+	s.narrowPath(base+pathSeparator+strings.ToLower(name)+existsSuffix, valued{})
 	switch {
 	case strings.EqualFold(name, token.TextToString):
 		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
@@ -1262,7 +1252,7 @@ func guardsMethodOf(rest string) bool {
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
 	for _, v := range from.vars {
 		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
-			s.narrowPath(to+rest, types.Type{})
+			s.narrowPath(to+rest, valued{})
 		}
 	}
 }
@@ -1307,7 +1297,14 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 	if i < 0 || s.vars[i].typ.IsNil() {
 		return
 	}
-	holding := a.filter(s.vars[i].typ, func(atom types.Type) bool {
+	s.vars[i].valued = s.vars[i].each(func(array types.Type) types.Type { return a.holdingKey(array, offset, key) })
+}
+
+func (a *Analyzer) holdingKey(array, offset, key types.Type) types.Type {
+	if array.IsNil() {
+		return array
+	}
+	holding := a.filter(array, func(atom types.Type) bool {
 		return (a.offsetAccessible(atom) || a.maybeOffsetAccessible(atom)) && (!isString(atom) || key.Kind() != types.KindStringLit) &&
 			(atom.Kind() != types.KindShape || shapePresence(atom, key) != absent)
 	})
@@ -1315,7 +1312,7 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 		lists := onlyLists(atoms)
 		holding = a.filter(holding, func(atom types.Type) bool { return !a.generalArrayLacks(atom, offset, key, lists) })
 	}
-	s.vars[i].typ = a.arena.Map(holding, func(atom types.Type) (types.Type, bool) {
+	return a.arena.Map(holding, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindShape {
 			return types.Type{}, false
 		}

@@ -350,7 +350,7 @@ func (s *scope) heldPaths() []variable {
 		}
 	}
 	for _, p := range s.setters {
-		paths = append(paths, variable{name: p.key, typ: p.typ, path: true})
+		paths = append(paths, variable{name: p.key, valued: documented(p.typ), path: true})
 	}
 	return paths
 }

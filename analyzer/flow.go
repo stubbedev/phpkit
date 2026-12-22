@@ -13,9 +13,9 @@ import (
 )
 
 type evaluation struct {
-	id         ast.NodeID
-	typ        types.Type
-	truth      types.Truth
+	id ast.NodeID
+	valued
+	decision
 	undeclared bool
 }
 
@@ -33,6 +33,7 @@ type flow struct {
 	thrown    []throwSite
 	points    []throwPoint
 	anything  bool
+	natively  bool
 	noted     []ast.NodeID
 	throwing  ast.NodeID
 	asserted  []assertedArg
@@ -45,7 +46,16 @@ type flow struct {
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
-	t, truth := a.conclude(e, a.exprType(e, s), mark)
+	outer := a.sources
+	t := a.exprType(e, s)
+	a.sources = outer
+	sources := a.takeSourced()
+	v := normalized(t, a.nativeOf(e, t, sources, mark, s))
+	t, truth := a.conclude(e, t, mark)
+	v = a.concluded(v, t, truth)
+	if a.rec != nil && sources.resolved > 0 {
+		a.rec.note(e.ID(), factEnforced, factDocumented, sources.declares(t))
+	}
 	if operand, op, ok := stepped(e); ok {
 		a.step(operand, op, s)
 	}
@@ -67,7 +77,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	}
 	a.throwsAt(e, mark, s)
 	undeclared := a.undeclaredProperty(e, mark)
-	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), t, truth, undeclared})
+	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), v, truth, undeclared})
 	return t
 }
 
@@ -90,7 +100,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	if v, ok := ast.As[ast.Variable](operand); ok {
 		name := ast.VariableName(a.src.Text, v)
 		if current, ok := s.get(name); ok {
-			s.set(name, a.stepped(op, current.typ))
+			s.set(name, current.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
 		}
 		return
 	}
@@ -98,7 +108,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		a.checkFailedContainers(d, s)
 		a.quiet++
 		defer func() { a.quiet-- }()
-		if next := a.stepped(op, a.expr(operand, s)); !next.IsNil() {
+		if next := a.evaluate(operand, s).each(func(t types.Type) types.Type { return a.stepped(op, t) }); !next.typ.IsNil() {
 			a.assign(operand, next, s)
 			return
 		}
@@ -107,8 +117,8 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	if !ok {
 		return
 	}
-	if i := s.find(path); i >= 0 {
-		s.setPath(path, a.stepped(op, s.vars[i].typ))
+	if held, ok := s.get(path); ok {
+		s.setPath(path, held.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
 	}
 }
 
@@ -185,17 +195,17 @@ func (a *Analyzer) extract(c ast.Call, mark int, s *scope) {
 	}
 	for _, v := range extracted {
 		if !v.optional && v.shapes == arrays.NumAtoms() {
-			s.set(v.name, v.typ)
+			s.set(v.name, documented(v.typ))
 			continue
 		}
-		a.assignPossibly(v.name, v.typ, s)
+		a.assignPossibly(v.name, documented(v.typ), s)
 	}
 }
 
-func (a *Analyzer) assignPossibly(name string, t types.Type, s *scope) {
+func (a *Analyzer) assignPossibly(name string, t valued, s *scope) {
 	prior, defined := s.get(name)
 	if defined {
-		t = a.either(prior.typ, t)
+		t = prior.with(t, a.either)
 	}
 	s.set(name, t)
 	if !defined || prior.maybe {
@@ -240,6 +250,9 @@ func canThrow(e ast.Expr) bool {
 
 func (a *Analyzer) evaluatedType(e ast.Expr, mark int) (types.Type, bool) {
 	ev, ok := a.evaluation(e, mark)
+	if a.flow.natively {
+		return ev.native, ok
+	}
 	return ev.typ, ok
 }
 
@@ -256,10 +269,10 @@ func (a *Analyzer) evaluation(e ast.Expr, mark int) (evaluation, bool) {
 	return evaluation{}, false
 }
 
-func (a *Analyzer) truthAfter(e ast.Expr) types.Truth {
+func (a *Analyzer) truthAfter(e ast.Expr) decision {
 	n := len(a.flow.evaluated)
 	if n == 0 || a.flow.evaluated[n-1].id != e.ID() {
-		return types.MaybeTruthy
+		return undecidable
 	}
 	return a.evaluatedTruth(a.flow.evaluated[n-1])
 }

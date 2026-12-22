@@ -60,7 +60,7 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 		}
 		property, _ := propertyOf(strings.TrimPrefix(w.variable, token.TextThis))
 		if overridden, ok := a.overrideAssigned(property); ok {
-			s.setPath(w.variable, a.arena.Union(w.typ, overridden))
+			s.setPath(w.variable, w.with(certain(overridden), a.unionOf))
 		}
 	}
 }
@@ -116,7 +116,7 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 		w := written{variable: key}
 		property, _ := propertyOf(strings.TrimPrefix(key, token.TextThis))
 		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !lambdaWritten(a.walking.class, property) {
-			w.typ = v.typ
+			w.valued = v.valued
 		}
 		a.calledPaths = append(a.calledPaths, w)
 	}

@@ -577,6 +577,12 @@ templateorder.php:26:1 required-template-after-optional template type B of Check
 templateorder.php:33:5 required-template-after-optional template type Y of Checks\TemplateOrder\T::m has no default but follows X, which has one
 templateorder.php:44:5 required-template-after-optional template type Y of Checks\TemplateOrder\M::m has no default but follows X, which has one
 templateorder.php:37:1 required-template-after-optional template type B of Checks\TemplateOrder\M::foo has no default but follows A, which has one
+thisnarrowing.php:8:7 impossible-condition $this instanceof U is always false
+thisnarrowing.php:9:7 redundant-condition $this instanceof A is always true
+thisnarrowing.php:17:7 impossible-condition get_class($this) === U::class is always false
+thisnarrowing.php:35:85 redundant-condition $this instanceof A is always true
+thisnarrowing.php:35:130 impossible-condition $this instanceof F is always false
+thisnarrowing.php:36:59 redundant-condition $this instanceof F is always true
 throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
@@ -737,6 +743,83 @@ values.php:238:13 array-to-string-conversion interpolation converts callable&Cou
 values.php:239:10 invalid-operand . on 'a' and object&callable
 values.php:240:10 invalid-operand . on 'a' and callable&Countable
 values.php:242:10 invalid-operand . on 'a' and object
+vartagnativeiterables.php:14:26 missing-iterable-value-type PHPDoc tag @var for variable $a with no value type in iterable type iterable
+vartagnativeiterables.php:16:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+vartagnativeiterables.php:17:27 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+vartagnativeiterables.php:20:21 mismatching-docblock-var-type @var of $a is VarTagNativeIterables\Oth, which the assigned VarTagNativeIterables\Coll does not allow
+vartagnativeiterables.php:22:30 missing-iterable-value-type PHPDoc tag @var for variable $a with no value type in iterable type Traversable
+vartagnativeiterables.php:23:30 missing-iterable-value-type PHPDoc tag @var for variable $a with no value type in iterable type Traversable
+vartagnativeiterables.php:25:21 mismatching-docblock-var-type @var of $a is VarTagNativeIterables\Oth, which the assigned VarTagNativeIterables\Sub does not allow
+vartagnativeiterables.php:26:23 missing-iterable-value-type PHPDoc tag @var for variable $a with no value type in iterable type array
+vartagnativeiterables.php:26:23 mismatching-docblock-var-type @var of $a is array, which the assigned VarTagNativeIterables\Sub does not allow
+vartagnativeiterables.php:27:24 mismatching-docblock-var-type @var of $a is object, which the assigned VarTagNativeIterables\Sub does not allow
+vartagnativevalues.php:3:40 missing-iterable-value-type VarTagNativeValues\P::$a type with no value type in iterable type array
+vartagnativevalues.php:3:236 missing-iterable-value-type VarTagNativeValues\P::it return type with no value type in iterable type iterable
+vartagnativevalues.php:6:36 missing-iterable-value-type VarTagNativeValues\arr return type with no value type in iterable type array
+vartagnativevalues.php:6:96 missing-type-arguments VarTagNativeValues\bx return type with generic VarTagNativeValues\Box but no type arguments
+vartagnativevalues.php:7:1 missing-iterable-value-type VarTagNativeValues\f has parameter $arr with no value type in iterable type array
+vartagnativevalues.php:7:1 missing-parameter-type VarTagNativeValues\f has parameter $x with no type
+vartagnativevalues.php:7:1 missing-iterable-value-type VarTagNativeValues\f has parameter $it with no value type in iterable type iterable
+vartagnativevalues.php:8:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:10:26 mismatching-docblock-var-type @var of $a is int|null, which the assigned int does not allow
+vartagnativevalues.php:12:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\R, which the assigned VarTagNativeValues\P|null does not allow
+vartagnativevalues.php:16:30 mismatching-docblock-var-type @var of $a is ArrayObject, which the assigned array does not allow
+vartagnativevalues.php:18:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:19:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
+vartagnativevalues.php:25:21 mismatching-docblock-var-type @var of $a is int, which the assigned string|null does not allow
+vartagnativevalues.php:26:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:28:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:29:24 mismatching-docblock-var-type @var of $a is string, which the assigned int|null does not allow
+vartagnativevalues.php:31:23 mismatching-docblock-var-type @var of $a is float, which the assigned int does not allow
+vartagnativevalues.php:32:21 mismatching-docblock-var-type @var of $a is int, which the assigned float does not allow
+vartagnativevalues.php:33:23 mismatching-docblock-var-type @var of $a is float, which the assigned int does not allow
+vartagnativevalues.php:34:21 mismatching-docblock-var-type @var of $a is int, which the assigned non-falsy-string does not allow
+vartagnativevalues.php:35:34 mismatching-docblock-var-type @var of $a is non-empty-string, which the assigned non-falsy-string does not allow
+vartagnativevalues.php:36:24 mismatching-docblock-var-type @var of $a is string, which the assigned 1|2 does not allow
+vartagnativevalues.php:37:24 mismatching-docblock-var-type @var of $a is string, which the assigned VarTagNativeValues\P|null does not allow
+vartagnativevalues.php:38:24 mismatching-docblock-var-type @var of $a is string, which the assigned int<0, max> does not allow
+vartagnativevalues.php:39:21 mismatching-docblock-var-type @var of $a is int, which the assigned int<0, max> does not allow
+vartagnativevalues.php:41:21 mismatching-docblock-var-type @var of $a is int, which the assigned bool does not allow
+vartagnativevalues.php:49:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\I, which the assigned VarTagNativeValues\P does not allow
+vartagnativevalues.php:50:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\I does not allow
+vartagnativevalues.php:52:24 mismatching-docblock-var-type @var of $a is object, which the assigned VarTagNativeValues\P does not allow
+vartagnativevalues.php:53:23 mismatching-docblock-var-type @var of $a is mixed, which the assigned VarTagNativeValues\P does not allow
+vartagnativevalues.php:58:21 mismatching-docblock-var-type @var of $a is int, which the assigned iterable does not allow
+vartagnativevalues.php:61:34 mismatching-docblock-var-type @var of $a is array{a: string}, which the assigned array{a: int} does not allow
+vartagnativevalues.php:62:30 mismatching-docblock-var-type @var of $a is list<string>, which the assigned array{int, int} does not allow
+vartagnativevalues.php:63:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:64:24 mismatching-docblock-var-type @var of $a is string, which the assigned bool does not allow
+vartagnativevalues.php:65:24 mismatching-docblock-var-type @var of $a is string, which the assigned bool does not allow
+vartagnativevalues.php:66:24 mismatching-docblock-var-type @var of $a is string, which the assigned Closure(): void does not allow
+vartagnativevalues.php:68:21 mismatching-docblock-var-type @var of $a is int, which the assigned VarTagNativeValues\P does not allow
+vartagnativevalues.php:72:27 mismatching-docblock-var-type @var of $a is list<int>, which the assigned list<string> does not allow
+vartagnativevalues.php:82:26 void-result-used the result of vd is used, but it returns void
+vartagnativevalues.php:84:42 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\Q does not allow
+vartagnativevalues.php:85:42 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
+vartagnativevalues.php:86:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
+vartagnativevalues.php:87:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
+vartagnativevalues.php:88:28 mismatching-docblock-var-type @var of $a is Exception, which the assigned RuntimeException does not allow
+vartagnativevalues.php:90:1 missing-iterable-value-type VarTagNativeValues\g has parameter $it with no value type in iterable type iterable
+vartagnativevalues.php:90:1 missing-iterable-value-type VarTagNativeValues\g has parameter $arr with no value type in iterable type array
+vartagnativevalues.php:94:44 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P|null, which the assigned VarTagNativeValues\P does not allow
+vartagnativevalues.php:96:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\I, which the assigned Countable&VarTagNativeValues\I does not allow
+vartagnativevalues.php:97:28 mismatching-docblock-var-type @var of $a is Countable, which the assigned Countable&VarTagNativeValues\I does not allow
+vartagnativevalues.php:99:24 mismatching-docblock-var-type @var of $a is string, which the assigned int<1, max> does not allow
+vartagnativevalues.php:101:21 mismatching-docblock-var-type @var of $a is int, which the assigned int<-1, 1> does not allow
+vartagnativevalues.php:102:24 mismatching-docblock-var-type @var of $a is string, which the assigned 2147483647|9223372036854775807 does not allow
+vartagnativevalues.php:104:26 undefined-variable variable $undefined is not defined
+vartagnativevalues.php:105:60 mismatching-docblock-var-type @var of $a is string, which the assigned 5 does not allow
+vartagnativevalues.php:106:40 mismatching-docblock-var-type @var of $a is list<int>, which the assigned array{1, 2} does not allow
+vartagnativevalues.php:106:77 mismatching-docblock-var-type @var of $a is list<string>, which the assigned array{1, 2} does not allow
+vartagnativevalues.php:106:112 mismatching-docblock-var-type @var of $a is array<int>, which the assigned array{1, 2} does not allow
+vartagnativevalues.php:106:152 mismatching-docblock-var-type @var of $a is array{int, int}, which the assigned array{1, 2} does not allow
+vartagnativevalues.php:108:30 mismatching-docblock-var-type @var of $a is list<string>, which the assigned array{1, 2} does not allow
+vartagnativevalues.php:112:27 mismatching-docblock-var-type @var of $a is int|false, which the assigned int<0, max>|false does not allow
+vartagnativevalues.php:113:22 mismatching-docblock-var-type @var of $a is bool, which the assigned int<0, max>|false does not allow
+vartagnativevalues.php:115:27 mismatching-docblock-var-type @var of $a is DateTime, which the assigned DateTimeImmutable|false does not allow
+vartagnativevalues.php:117:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
+vartagnativevalues.php:119:28 mismatching-docblock-var-type @var of $a is array<int>, which the assigned VarTagNativeValues\P|null does not allow
+vartagnativevalues.php:120:80 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\Q does not allow
 vartagvariables.php:7:5 missing-iterable-value-type Checks\VarTags\C::m has parameter $arr with no value type in iterable type array
 vartagvariables.php:6:5 unread-property private property Checks\VarTags\C::$p is never read
 vartagvariables.php:9:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read

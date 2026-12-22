@@ -287,7 +287,14 @@ func (c *Checker) overlaps(x, y Type) bool {
 	return overlapKinds.has(xk) && overlapKinds.has(yk)
 }
 
+func (c *Checker) descends(x, ancestor Type) bool {
+	return !ancestor.Instance() && !strings.EqualFold(x.Class(), ancestor.Class()) && c.h.Extends(x.Class(), ancestor.Class())
+}
+
 func (c *Checker) mayShare(x, y Type) bool {
+	if c.descends(x, y) || c.descends(y, x) {
+		return true
+	}
 	fx, fy := c.h.Filter(x.Class()), c.h.Filter(y.Class())
 	switch {
 	case fx == InterfaceOnly && fy == InterfaceOnly:

@@ -24,8 +24,8 @@ func notObject(k types.Kind) bool {
 }
 
 type argument struct {
-	name     string
-	typ      types.Type
+	name string
+	valued
 	unpack   bool
 	lambda   bool
 	span     ast.Span
@@ -35,7 +35,7 @@ type argument struct {
 
 type written struct {
 	variable string
-	typ      types.Type
+	valued
 }
 
 type parameter struct {
@@ -285,18 +285,19 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	switch {
 	case isVariable && a.readsReference(d, i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)
-		at.typ = a.expr(arg.Value(), s)
-		s.dropNative(at.variable)
+		at.valued = a.evaluate(arg.Value(), s)
 	case isVariable && d.byRef(i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)
-		at.typ = a.reference(v, at.variable, s)
-		s.dropNative(at.variable)
+		at.valued = a.reference(v, at.variable, s)
+		if !d.ok || !a.cb.Builtin(d.member.File()) {
+			s.dropNative(at.variable)
+		}
 	case d.byRef(i, at.name):
 		outer := a.silence(offsetCodes)
-		at.typ = a.createdBy(arg.Value(), s)
+		at.valued = a.createdBy(arg.Value(), s)
 		a.silent = outer
 	default:
-		at.typ = a.expr(arg.Value(), s)
+		at.valued = a.evaluate(arg.Value(), s)
 	}
 }
 
@@ -596,23 +597,23 @@ func extendedClosure[E Targeted, R any](a *Analyzer, t *targets[E], buf *[]E, d 
 	return none, false
 }
 
-func (a *Analyzer) reference(v ast.Variable, name string, s *scope) types.Type {
+func (a *Analyzer) reference(v ast.Variable, name string, s *scope) valued {
 	i := s.find(name)
 	if i >= 0 && !s.vars[i].maybe {
-		return a.expr(v.Expr(), s)
+		return a.evaluate(v.Expr(), s)
 	}
 	undefined := i < 0
 	if undefined {
-		s.set(name, a.arena.Mixed(types.MixedAny))
+		s.set(name, certain(a.arena.Mixed(types.MixedAny)))
 		i = s.find(name)
 	}
 	s.vars[i].maybe = false
-	t := s.vars[i].typ
+	t := s.vars[i].valued
 	if a.rec != nil {
 		a.rec.expr(v.Expr(), t)
 	}
 	if undefined {
-		return types.Type{}
+		return valued{}
 	}
 	return t
 }
@@ -705,26 +706,18 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		if m.param.flags&symbols.ByRef == 0 || m.arg.unpack {
 			continue
 		}
-		out := m.param.written
-		if out.IsNil() {
-			out = a.arena.Unbounded(m.arg.typ)
-		}
-		if out.IsNil() || m.param.written.IsNil() && types.Equal(out, m.arg.typ) {
-			continue
-		}
 		path, pathed := a.pathOf(m.arg.value)
 		if m.arg.variable == token.TextNone && !pathed {
 			continue
 		}
-		if a.anyOf(out, isConditional) {
-			out = a.conditionals(out, c, matched, binds)
-		}
-		out = a.bind(out, binds, c)
-		if m.arg.variable == token.TextNone {
+		out, ok := a.writtenBack(m, c, matched, binds)
+		switch {
+		case !ok:
+		case m.arg.variable == token.TextNone:
 			a.overwritten = append(a.overwritten, written{path, out})
-			continue
+		default:
+			a.outs = append(a.outs, written{m.arg.variable, out})
 		}
-		a.outs = append(a.outs, written{m.arg.variable, out})
 	}
 	a.observeCall(c, matched, at)
 	binds = slices.DeleteFunc(binds, bound.absorbed)
@@ -733,6 +726,20 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	}
 	binds = a.markReturn(c, returns, binds, at)
 	return a.unwrapped(a.expand(a.bind(returns, binds, c))), slices.Clone(binds)
+}
+
+func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []bound) (valued, bool) {
+	out := m.param.written
+	if out.IsNil() {
+		out = a.arena.Unbounded(m.arg.typ)
+	}
+	if out.IsNil() || m.param.written.IsNil() && types.Equal(out, m.arg.typ) {
+		return valued{}, false
+	}
+	if a.anyOf(out, isConditional) {
+		out = a.conditionals(out, c, matched, binds)
+	}
+	return a.outWritten(m.param, a.bind(out, binds, c), c), true
 }
 
 func (a *Analyzer) reserveBinds() []bound {
@@ -1807,11 +1814,11 @@ func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []ar
 	a.noteCallee(Callee{Name: fn.Name()})
 	c := callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
 	t, binds := a.invoke(c, args, at)
-	a.noteNativeReturn(a.boundNative(fn.Native(), binds, c))
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
 	call.Returns = a.undeclaredReturn(c.returns, call.Returns)
+	a.returnedNatively(c, t, binds)
 	return call
 }
 
@@ -1841,11 +1848,11 @@ func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) 
 		fn, _ := a.cb.Function(name.Literal())
 		a.typeBuf = append(a.typeBuf, a.invokeFunction(fn, a.memberParams(fn), args, at))
 	}
-	a.outs = append(a.outs[:outs], mergedWrites(a.arena, a.outs[outs:])...)
+	a.outs = append(a.outs[:outs], a.mergedWrites(a.outs[outs:])...)
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
-func mergedWrites(ar *types.Arena, writes []written) []written {
+func (a *Analyzer) mergedWrites(writes []written) []written {
 	var merged []written
 	for _, w := range writes {
 		i := slices.IndexFunc(merged, func(m written) bool { return m.variable == w.variable })
@@ -1853,7 +1860,7 @@ func mergedWrites(ar *types.Arena, writes []written) []written {
 			merged = append(merged, w)
 			continue
 		}
-		merged[i].typ = ar.Union(merged[i].typ, w.typ)
+		merged[i].valued = merged[i].with(w.valued, a.unionOf)
 	}
 	return merged
 }
@@ -1911,6 +1918,7 @@ func (a *Analyzer) function(name ast.Name) (codex.Member, string, bool) {
 func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	value, callable := a.expr(b.Left(), s), a.expr(b.Right(), s)
 	a.invocable(callable, b.Right().Span())
+	defer a.leaveCallee(a.enterCallee(b.ID()))
 	mark := len(a.argBuf)
 	a.argBuf = append(a.argBuf, argument{typ: value, span: b.Left().Span(), value: b.Left()})
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
@@ -2554,9 +2562,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		return closure
 	}
 	a.receiverOut = types.Type{}
-	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), linked: linked}, s)
+	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), object: m.Object(), linked: linked}, s)
 	if out := a.receiverOut; !out.IsNil() && object.NumAtoms() == 1 {
-		a.reassign(m.Object(), out, s)
+		a.reassign(m.Object(), documented(out), s)
 	}
 	a.receiverOut = types.Type{}
 	held := slices.Clone(s.setters)
@@ -2579,8 +2587,8 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 	}
 	if key, ok := a.pathOf(m.Expr()); ok {
-		if i := s.find(key); i >= 0 {
-			return s.vars[i].typ
+		if t, ok := a.heldAt(key, s); ok {
+			return t
 		}
 	}
 	return t
@@ -2596,7 +2604,7 @@ func (a *Analyzer) stateKey(object ast.Expr) (string, bool) {
 	return token.TextNone, false
 }
 
-func (a *Analyzer) reassign(target ast.Expr, t types.Type, s *scope) {
+func (a *Analyzer) reassign(target ast.Expr, t valued, s *scope) {
 	if target.Kind() == ast.KindMethodCall {
 		return
 	}
@@ -2659,14 +2667,16 @@ func (x access) describing(object types.Type) types.Type {
 	return x.described
 }
 
-func (x access) has(k codex.Class) bool {
-	var ok bool
+func (x access) lookup(k codex.Class) (codex.Lookup, bool) {
 	switch x.kind {
 	case methodAccess, staticMethodAccess, methodReference:
-		_, ok = k.Method(x.name)
-	case propertyAccess, staticPropertyAccess, propertyWrite, propertyReplace:
-		_, ok = k.Property(x.name)
+		return k.Method(x.name)
 	}
+	return k.Property(x.name)
+}
+
+func (x access) has(k codex.Class) bool {
+	_, ok := x.lookup(k)
 	return ok
 }
 
@@ -2832,7 +2842,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyInvalid, at, x.name, x.describing(object)))
 	}
 	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
-		a.report(named(UnnecessaryNullsafe, at, object.String()))
+		issue := named(UnnecessaryNullsafe, at, object.String())
+		on, evaluated := a.evaluation(x.object, 0)
+		issue.documented = evaluated && !a.neverNull(on.native)
+		a.report(issue)
 	}
 	switch {
 	case nulls > 0 && nullsafe && x.linked:
@@ -3056,7 +3069,6 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	t, binds := a.invoke(c, args, at)
-	a.noteNativeReturn(a.boundNative(look.Member().Native(), binds, c))
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
 	if out := look.SelfOut(a.arena); !out.IsNil() {
 		a.receiverOut = a.expand(a.bind(out, binds, c))
@@ -3065,7 +3077,9 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	if !a.receiverOut.IsNil() && isThisType(c.returns) {
 		call.Returns = a.receiverOut
 	}
-	return a.undeclaredReturn(c.returns, a.methodHooks(call, k, args, at))
+	returned := a.undeclaredReturn(c.returns, a.methodHooks(call, k, args, at))
+	a.returnedNatively(c, returned, binds)
+	return returned
 }
 
 func (a *Analyzer) methodHooks(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
@@ -3373,8 +3387,8 @@ func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 
 func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linked bool, s *scope) types.Type {
 	if key, ok := a.pathOf(p.Expr()); ok {
-		if i := s.find(key); i >= 0 {
-			return s.vars[i].typ
+		if t, ok := a.heldAt(key, s); ok {
+			return t
 		}
 	}
 	name, ok := codex.MemberName(p.Name(), a.src.Text)
@@ -3382,8 +3396,8 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 		a.dynamicName(p.Name(), s)
 		return types.Type{}
 	}
-	defer a.leaveFetch(a.enterFetch(p.ID()))
-	t := a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), linked: linked}, s)
+	defer a.leaveSources(a.enterSources())
+	t := a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), object: p.Object(), linked: linked}, s)
 	if reached, ok := a.reachedType(p.Expr(), object, s); ok {
 		return reached
 	}
@@ -3391,13 +3405,13 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 }
 
 func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at ast.Span) (types.Type, bool) {
-	a.noteFetched()
+	a.sources.resolved++
 	look, ok := k.Property(name)
 	if ok {
 		a.propertyRead(k, look, at)
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
-		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
+		a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
 		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.propertyType(k, look, receiver))))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
@@ -3474,6 +3488,14 @@ func (a *Analyzer) settableType(k codex.Class, look codex.Lookup, receiver, decl
 		return declared
 	}
 	return a.setHookType(k, look, receiver, declared)
+}
+
+func (a *Analyzer) setHookValue(k codex.Class, look codex.Lookup, receiver, declared types.Type) valued {
+	c, native := callee{receiver: receiver, class: k}, look.Member().Native()
+	if look.Member().NumParams() > 0 && !look.Member().Param(0).Native().IsNil() {
+		native = look.Member().Param(0).Native()
+	}
+	return normalized(a.setHookType(k, look, receiver, declared), a.boundNative(native, nil, c))
 }
 
 func (a *Analyzer) setHookType(k codex.Class, look codex.Lookup, receiver, declared types.Type) types.Type {
@@ -3554,6 +3576,8 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 	if writable && x.kind != propertyReplace {
 		a.readonlyWrite(k, look, x.object, x.at)
 	}
+	a.sources.resolved++
+	a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
 	declared := a.propertyType(k, look, receiver)
 	settable := a.settableType(k, look, receiver, declared)
 	a.sentTo(settable, x.value)
@@ -3561,20 +3585,22 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 	return declared, true
 }
 
-func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scope) {
+func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	object := a.expr(p.Object(), s)
 	var t types.Type
+	sources := a.enterSources()
 	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
-		t = a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Object()}, s)
+		t = a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Object()}, s)
 	} else {
 		a.dynamicName(p.Name(), s)
 	}
-	if a.rec != nil {
-		a.rec.expr(p.Expr(), t)
+	a.leaveSources(sources)
+	if declared := a.takeSourced(); a.rec != nil {
+		a.rec.expr(p.Expr(), normalized(t, declared.common()))
 	}
-	a.assignedProperty(p, value)
+	a.assignedProperty(p, value.typ)
 	if key, ok := a.pathOf(p.Expr()); ok {
-		s.setPath(key, a.storedProperty(object, p, value))
+		s.setPath(key, value.each(func(t types.Type) types.Type { return a.storedProperty(object, p, t) }))
 		a.wroteProperty(p, key)
 	}
 }
@@ -3618,7 +3644,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 	return a.check.Intersect(a.arena, value, a.expand(a.arena.Import(native))), true
 }
 
-func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.Type, s *scope) {
+func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
 	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
@@ -3629,19 +3655,23 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.T
 	}
 	k := target.class
 	name := ast.VariableName(a.src.Text, v)
-	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Class()}
+	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Class()}
+	sources := a.enterSources()
 	t := a.memberOf(target, func() (types.Type, bool) { return a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x) })
-	if a.rec != nil {
-		a.rec.expr(p.Expr(), t)
+	a.leaveSources(sources)
+	if declared := a.takeSourced(); a.rec != nil {
+		a.rec.expr(p.Expr(), normalized(t, declared.common()))
 	}
 	key, ok := a.pathOf(p.Expr())
 	if !ok {
 		return
 	}
-	if stored, ok := a.nativelyStored(k, name, value); ok {
-		value = stored
-	}
-	s.setPath(key, value)
+	s.setPath(key, value.each(func(t types.Type) types.Type {
+		if stored, ok := a.nativelyStored(k, name, t); ok {
+			return stored
+		}
+		return t
+	}))
 }
 
 func (a *Analyzer) enumProperty(k codex.Class, receiver types.Type, name string) (types.Type, bool) {
@@ -3688,7 +3718,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 		return types.Type{}
 	}
 	name := ast.VariableName(a.src.Text, v)
-	defer a.leaveFetch(a.enterFetch(p.ID()))
+	defer a.leaveSources(a.enterSources())
 	if !ok {
 		a.staticAccessOnScalar(staticPropertyAccess, name, target, p.Span())
 		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
@@ -3701,8 +3731,8 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	}
 	t := a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, name, p.Span()) })
 	if key, ok := a.pathOf(p.Expr()); ok {
-		if i := s.find(key); i >= 0 {
-			return s.vars[i].typ
+		if t, ok := a.heldAt(key, s); ok {
+			return t
 		}
 	}
 	return t

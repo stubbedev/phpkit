@@ -1005,10 +1005,7 @@ func (arrayValuesChecking) CheckCall(c Call) {
 	if len(c.Args) == 0 || c.args[0].unpack || !c.from.allOf(c.Args[0], isArray) {
 		return
 	}
-	switch {
-	case c.from.allOf(c.Args[0], types.IsEmptyShape):
-		c.Report(ArrayValuesOfEmpty, 0, c.Args[0].Describe())
-	case c.from.allOf(c.Args[0], types.Type.IsList):
-		c.Report(ArrayValuesOfList, 0, c.Args[0].Describe())
+	if !c.reportWhere(ArrayValuesOfEmpty, 0, types.IsEmptyShape) {
+		c.reportWhere(ArrayValuesOfList, 0, types.Type.IsList)
 	}
 }

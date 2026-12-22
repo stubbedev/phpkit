@@ -32,6 +32,7 @@ type inspection struct {
 	tree    *ast.File
 	arena   *types.Arena
 	types   []types.ID
+	natives []types.ID
 	facts   []nodeFact
 	scopes  []statementScope
 	vars    []Variable
@@ -40,17 +41,16 @@ type inspection struct {
 	passes  uint32
 	calls   []callRange
 	callees []Callee
-	natives map[ast.NodeID]nativeSources
-}
-
-type nativeSources struct {
-	union              types.Type
-	resolved, declared uint32
 }
 
 type calleeSite struct {
 	node ast.NodeID
 	pass uint32
+}
+
+type calleeFrame struct {
+	site    calleeSite
+	sources nativeSources
 }
 
 type resolution struct {
@@ -63,8 +63,8 @@ type callRange struct {
 	first, last uint32
 }
 
-func (a *Analyzer) enterCallee(n ast.NodeID) calleeSite {
-	outer := a.calleeSite
+func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame {
+	outer := calleeFrame{site: a.calleeSite, sources: a.enterSources()}
 	if a.rec != nil {
 		a.rec.passes++
 		a.calleeSite = calleeSite{node: n, pass: a.rec.passes}
@@ -73,67 +73,16 @@ func (a *Analyzer) enterCallee(n ast.NodeID) calleeSite {
 	return outer
 }
 
-func (a *Analyzer) leaveCallee(outer calleeSite) { a.calleeSite = outer }
+func (a *Analyzer) leaveCallee(outer calleeFrame) {
+	a.calleeSite = outer.site
+	a.leaveSources(outer.sources)
+}
 
 func (a *Analyzer) noteCallee(c Callee) {
+	a.sources.resolved++
 	if a.rec != nil {
 		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite, callee: c})
-		a.rec.resolvedAt(a.calleeSite.node)
 	}
-}
-
-func (a *Analyzer) noteNativeReturn(native types.Type) {
-	if a.rec != nil {
-		a.rec.declaredAt(a.calleeSite.node, native)
-	}
-}
-
-func (a *Analyzer) enterFetch(n ast.NodeID) fetchSite {
-	outer := a.fetchSite
-	a.fetchSite = fetchSite{node: n, active: a.rec != nil}
-	return outer
-}
-
-func (a *Analyzer) leaveFetch(outer fetchSite) { a.fetchSite = outer }
-
-func (a *Analyzer) noteFetched() {
-	if a.fetchSite.active {
-		a.rec.resolvedAt(a.fetchSite.node)
-	}
-}
-
-func (a *Analyzer) noteNativeFetched(native types.Type) {
-	if a.fetchSite.active {
-		a.rec.declaredAt(a.fetchSite.node, native)
-	}
-}
-
-type fetchSite struct {
-	node   ast.NodeID
-	active bool
-}
-
-func (in *inspection) resolvedAt(n ast.NodeID) {
-	if in.natives == nil {
-		in.natives = map[ast.NodeID]nativeSources{}
-	}
-	src := in.natives[n]
-	src.resolved++
-	in.natives[n] = src
-}
-
-func (in *inspection) declaredAt(n ast.NodeID, native types.Type) {
-	if native.IsNil() {
-		return
-	}
-	src := in.natives[n]
-	src.declared++
-	if src.union.IsNil() {
-		src.union = in.arena.Import(native)
-	} else {
-		src.union = in.arena.Union(src.union, in.arena.Import(native))
-	}
-	in.natives[n] = src
 }
 
 func (in *inspection) finishCalls() {
@@ -171,11 +120,15 @@ const (
 	factDocumented
 )
 
-func (in *inspection) expr(e ast.Expr, t types.Type) {
-	typ := in.arena.Import(t)
-	in.types[e.ID()] = typ.ID()
-	if src, ok := in.natives[e.ID()]; ok {
-		in.note(e.ID(), factEnforced, factDocumented, src.resolved > 0 && src.declared == src.resolved && types.Equal(typ, src.union))
+func (in *inspection) expr(e ast.Expr, t valued) {
+	in.types[e.ID()] = in.arena.Import(t.typ).ID()
+	switch {
+	case t.certain():
+		in.natives[e.ID()] = in.types[e.ID()]
+	case t.native.IsNil():
+		in.natives[e.ID()] = in.arena.Mixed(types.MixedAny).ID()
+	default:
+		in.natives[e.ID()] = in.arena.Import(t.native).ID()
 	}
 }
 
@@ -271,10 +224,24 @@ func (r Result) Callees(n ast.NodeID) []Callee {
 }
 
 func (r Result) TypeOf(n ast.NodeID) types.Type {
-	if r.inspection == nil || int(n) >= len(r.inspection.types) || r.inspection.types[n] == 0 {
+	if r.inspection == nil {
 		return types.Type{}
 	}
-	return r.inspection.arena.Type(r.inspection.types[n])
+	return r.inspection.recorded(r.inspection.types, n)
+}
+
+func (r Result) NativeTypeOf(n ast.NodeID) types.Type {
+	if r.inspection == nil {
+		return types.Type{}
+	}
+	return r.inspection.recorded(r.inspection.natives, n)
+}
+
+func (in *inspection) recorded(ids []types.ID, n ast.NodeID) types.Type {
+	if int(n) >= len(ids) || ids[n] == 0 {
+		return types.Type{}
+	}
+	return in.arena.Type(ids[n])
 }
 
 func (r Result) TypeAt(offset uint32) (ast.Node, types.Type) {

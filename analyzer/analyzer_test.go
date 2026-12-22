@@ -33,6 +33,8 @@ const (
 	linePaths          = "%d:%d paths %s"
 	lineExists         = "%d:%d offset exists %s"
 	lineOrigin         = "%d:%d origin %s => %s"
+	lineNative         = "%s:%d:%d %s => %s, natively %s"
+	lineDocumented     = "%s:%d:%d on PHPDoc: %s %s"
 	lineEnforced       = "%d:%d enforced %s"
 	lineVariable       = "$%s: %s"
 	possiblyMark       = "?"
@@ -60,6 +62,7 @@ const (
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
 	baselineGolden     = "baseline.txt"
+	nativesProject     = "natives"
 	inspectProject     = "inspect"
 	inspectGolden      = "inspect.types.txt"
 	prefixesProject    = "prefixes"
@@ -147,6 +150,15 @@ func TestAnalyzer(t *testing.T) {
 			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
 		})
+	}
+}
+
+func TestReusedAnalyzer(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, featuresProject))
+	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	first := issueLines(a, files)
+	if second := issueLines(a, files); !slices.Equal(first, second) {
+		t.Errorf(errMismatch, featuresProject, strings.Join(second, token.TextNewline), strings.Join(first, token.TextNewline))
 	}
 }
 
@@ -317,6 +329,31 @@ func TestInspect(t *testing.T) {
 	for _, arena := range [...]func() *types.Arena{types.NewArena, func() *types.Arena { reused.Reset(); return reused }} {
 		golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(inspectLines(t, a, files, arena), token.TextNewline))
 	}
+}
+
+func TestNatives(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, nativesProject))
+	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	var lines []string
+	for _, f := range files {
+		result := a.Inspect(f.Input(), types.NewArena())
+		positions := ast.NewLines(f.Src)
+		name := filepath.Base(f.Path)
+		for id := range f.Tree.NumNodes() {
+			n := f.Tree.Node(ast.NodeID(id))
+			if typ, native := result.TypeOf(n.ID()), result.NativeTypeOf(n.ID()); !types.Equal(typ, native) {
+				line, col := positions.Position(n.Span().Start)
+				lines = append(lines, fmt.Sprintf(lineNative, name, line+1, col+1, n.Span().Text(f.Src), typ, native))
+			}
+		}
+		for _, issue := range result.Issues() {
+			if issue.RestsOnPHPDoc() {
+				line, col := positions.Position(issue.Span.Start)
+				lines = append(lines, fmt.Sprintf(lineDocumented, name, line+1, col+1, issue.Code, issue.Message()))
+			}
+		}
+	}
+	golden.Check(t, filepath.Join(testdata, nativesProject+goldenExt), strings.Join(lines, token.TextNewline))
 }
 
 func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, arena func() *types.Arena) []string {

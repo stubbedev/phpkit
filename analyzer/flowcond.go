@@ -16,42 +16,43 @@ var conditionCodes = codes(RedundantCondition, ImpossibleCondition)
 
 const undecided = types.AlwaysFalsy + 1
 
-func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, types.Truth) {
-	var truth types.Truth
+var undecidable = decision{types.MaybeTruthy, types.MaybeTruthy}
+
+func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, decision) {
+	open := decision{undecided, undecided}
+	var truth decision
 	switch e.Kind() {
 	case ast.KindInstanceOf:
-		truth = a.instanceTruth(ast.Narrow[ast.InstanceOf](e), mark)
+		truth = a.decide(mark, func() types.Truth { return a.instanceTruth(ast.Narrow[ast.InstanceOf](e), mark) })
 		a.condition(e, truth)
 	case ast.KindBinary:
 		truth = a.binaryTruth(ast.Narrow[ast.Binary](e), mark)
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](e)
 		if u.Op() != token.Bang {
-			return t, undecided
+			return t, open
 		}
-		a.condition(e, negate(a.ownTruth(u.Operand(), mark)))
-		truth = negate(a.sideTruth(u.Operand(), mark))
+		a.condition(e, a.ownTruth(u.Operand(), mark).negated())
+		truth = a.sideTruth(u.Operand(), mark).negated()
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		truth = a.callTruth(e, mark)
+		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark) })
 		a.condition(e, truth)
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
-		return t, undecided
+		return t, open
 	case ast.KindMatch:
 		a.exhaustive(ast.Narrow[ast.Match](e), mark)
-		return t, undecided
+		return t, open
 	case ast.KindThrow:
 		if thrown, ok := a.evaluatedType(ast.Narrow[ast.Throw](e).Operand(), mark); ok {
 			a.throw(e.Span(), thrown)
 		}
-		return t, types.MaybeTruthy
-	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		return t, a.truthOf(t)
+		return t, undecidable
 	default:
-		return t, undecided
+		return t, open
 	}
-	return a.truthType(t, truth), truth
+	return a.truthType(t, truth.truth), truth
 }
 
 func (a *Analyzer) truthOf(t types.Type) types.Truth {
@@ -73,18 +74,20 @@ func (a *Analyzer) truthType(t types.Type, truth types.Truth) types.Type {
 	return t
 }
 
-func (a *Analyzer) condition(e ast.Expr, truth types.Truth) {
+func (a *Analyzer) condition(e ast.Expr, d decision) {
 	code := ImpossibleCondition
 	switch {
-	case truth == types.MaybeTruthy || !a.reports(conditionCodes) || a.inTrait():
+	case d.truth == types.MaybeTruthy || !a.reports(conditionCodes) || a.inTrait():
 		return
-	case truth == types.AlwaysTruthy:
+	case d.truth == types.AlwaysTruthy:
 		if e.ID() == a.flow.last {
 			return
 		}
 		code = RedundantCondition
 	}
-	a.report(named(code, e.Span(), e.Span().Text(a.src.Text)))
+	issue := named(code, e.Span(), e.Span().Text(a.src.Text))
+	issue.documented = d.truth != d.natively
+	a.report(issue)
 }
 
 func (a *Analyzer) inTrait() bool {
@@ -95,9 +98,9 @@ func (a *Analyzer) traitScope() bool {
 	return a.fn.trait != (codex.Class{}) || a.inTrait()
 }
 
-func (a *Analyzer) ownTruth(e ast.Expr, mark int) types.Truth {
+func (a *Analyzer) ownTruth(e ast.Expr, mark int) decision {
 	if a.checked(e) {
-		return types.MaybeTruthy
+		return undecidable
 	}
 	return a.sideTruth(e, mark)
 }
@@ -207,23 +210,23 @@ func (a *Analyzer) relation(t, against types.Type) types.Truth {
 	return types.MaybeTruthy
 }
 
-func (a *Analyzer) binaryTruth(b ast.Binary, mark int) types.Truth {
-	var truth types.Truth
+func (a *Analyzer) binaryTruth(b ast.Binary, mark int) decision {
+	truth := undecidable
 	switch b.Op() {
 	case token.IsIdentical:
-		truth = a.identity(b, mark)
+		truth = a.decide(mark, func() types.Truth { return a.identity(b, mark) })
 		a.condition(b.Expr(), truth)
 	case token.IsNotIdentical:
-		truth = negate(a.identity(b, mark))
+		truth = a.decide(mark, func() types.Truth { return negate(a.identity(b, mark)) })
 		a.condition(b.Expr(), truth)
 	case token.IsEqual:
-		truth = a.looseEquality(b, mark)
+		truth = a.decide(mark, func() types.Truth { return a.looseEquality(b, mark) })
 		a.condition(b.Expr(), truth)
 	case token.IsNotEqual:
-		truth = negate(a.looseEquality(b, mark))
+		truth = a.decide(mark, func() types.Truth { return negate(a.looseEquality(b, mark)) })
 		a.condition(b.Expr(), truth)
 	case token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual:
-		truth = a.comparison(b, mark)
+		truth = a.decide(mark, func() types.Truth { return a.comparison(b, mark) })
 		a.condition(b.Expr(), truth)
 	case token.BooleanAnd, token.And:
 		truth = a.logical(b, mark, types.AlwaysFalsy)
@@ -319,6 +322,9 @@ func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 }
 
 func (a *Analyzer) identical(l, r types.Type) types.Truth {
+	if isNull(l) && nonNullMixed(r) || isNull(r) && nonNullMixed(l) {
+		return types.AlwaysFalsy
+	}
 	if l == r && !constantValue(l) || shares(l, r) || shares(r, l) || !a.known(l) || !a.known(r) {
 		return types.MaybeTruthy
 	}
@@ -329,6 +335,10 @@ func (a *Analyzer) identical(l, r types.Type) types.Truth {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func nonNullMixed(t types.Type) bool {
+	return t.Kind() == types.KindMixed && (t.Mixed() == types.MixedNonNull || t.Mixed() == types.MixedTruthy)
 }
 
 func (a *Analyzer) mayNameSameClass(l, r types.Type) bool {
@@ -488,46 +498,52 @@ func (a *Analyzer) dynamic(e ast.Expr) bool {
 	return !ok || ref.Late != types.Exact && !a.lateClassName(e)
 }
 
-func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) types.Truth {
+func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) decision {
 	left, right := a.sideTruth(b.Left(), mark), a.sideTruth(b.Right(), mark)
 	a.sideCondition(b, b.Left(), left)
 	if b.ID() != a.flow.statement {
 		a.sideCondition(b, b.Right(), right)
 	}
-	var truth types.Truth
-	switch {
-	case left == decisive || right == decisive:
-		truth = decisive
-	case left != types.MaybeTruthy && right != types.MaybeTruthy:
-		truth = negate(decisive)
-	default:
-		return types.MaybeTruthy
-	}
-	if b.ID() != a.flow.statement && !a.reportedSide(b.Left(), left) && !a.reportedSide(b.Right(), right) {
+	truth := decision{joined(left.truth, right.truth, decisive), joined(left.natively, right.natively, decisive)}
+	if b.ID() != a.flow.statement && !a.reportedSide(b.Left(), left.truth) && !a.reportedSide(b.Right(), right.truth) {
 		a.condition(b.Expr(), truth)
 	}
 	return truth
 }
 
-func (a *Analyzer) sideCondition(b ast.Binary, side ast.Expr, truth types.Truth) {
-	if a.checked(side) || truth == types.AlwaysTruthy && b.ID() == a.flow.last {
+func joined(left, right, decisive types.Truth) types.Truth {
+	switch {
+	case left == decisive || right == decisive:
+		return decisive
+	case left != types.MaybeTruthy && right != types.MaybeTruthy:
+		return negate(decisive)
+	}
+	return types.MaybeTruthy
+}
+
+func (a *Analyzer) sideCondition(b ast.Binary, side ast.Expr, truth decision) {
+	if a.checked(side) || truth.truth == types.AlwaysTruthy && b.ID() == a.flow.last {
 		return
 	}
 	a.condition(side, truth)
 }
 
-func (a *Analyzer) sideTruth(e ast.Expr, mark int) types.Truth {
+func (a *Analyzer) sideTruth(e ast.Expr, mark int) decision {
 	if ev, ok := a.evaluation(e, mark); ok {
 		return a.evaluatedTruth(ev)
 	}
-	return types.MaybeTruthy
+	return undecidable
 }
 
-func (a *Analyzer) evaluatedTruth(ev evaluation) types.Truth {
-	if ev.truth == undecided {
-		return a.truthOf(ev.typ)
+func (a *Analyzer) evaluatedTruth(ev evaluation) decision {
+	if ev.truth != undecided {
+		return ev.decision
 	}
-	return ev.truth
+	truth := a.truthOf(ev.typ)
+	if ev.certain() {
+		return decision{truth, truth}
+	}
+	return decision{truth, a.truthOf(ev.native)}
 }
 
 func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {

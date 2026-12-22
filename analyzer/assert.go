@@ -301,16 +301,14 @@ func (a *Analyzer) refineMember(object ast.Expr, name string, call bool, s *scop
 	if call {
 		x.kind, key = methodAccess, key+calledSuffix
 	}
-	var current types.Type
+	var current valued
 	if i := s.find(key); i >= 0 {
-		current = s.vars[i].typ
+		current = s.vars[i].valued
 	}
-	if current.IsNil() {
-		a.quiet++
-		current = a.orMixed(a.onObjects(a.expr(object, s), false, object.Span(), x, s))
-		a.quiet--
+	if current.typ.IsNil() {
+		current = a.accessed(object, x, s)
 	}
-	if changed := a.refined(current, r); !changed.IsNil() {
+	if changed := a.refined(current, r); !changed.typ.IsNil() {
 		s.narrowPath(key, changed)
 	}
 }
@@ -407,7 +405,7 @@ func (a *Analyzer) specify(call asserting, site callSite, argTypes []types.Type,
 	var buf [foldBuffer]byte
 	for _, e := range h.guarding[guards[0]:guards[1]] {
 		for _, g := range e.Guards(c, want) {
-			s.narrowPath(string(appendGuardKey(buf[:0], g)), types.Type{})
+			s.narrowPath(string(appendGuardKey(buf[:0], g)), valued{})
 		}
 	}
 }

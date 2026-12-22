@@ -60,11 +60,23 @@ const (
 const errUnformatted = "analyzer: %s is not a registered code and cannot be reported by an extension"
 
 func (c Call) Report(code Code, arg int, values ...any) {
+	c.report(code, arg, false, values...)
+}
+
+func (c Call) reportWhere(code Code, arg int, holds func(types.Type) bool) bool {
+	if !c.from.allOf(c.Args[arg], holds) {
+		return false
+	}
+	c.report(code, arg, !c.from.allOf(c.args[arg].native, holds), c.Args[arg].Describe())
+	return true
+}
+
+func (c Call) report(code Code, arg int, documented bool, values ...any) {
 	at := c.at
 	if arg != WholeCall {
 		at = c.args[arg].span
 	}
-	c.from.reportFormatted(code, at, values)
+	c.from.reportWith(Issue{Code: code, Span: at, documented: documented}, values)
 }
 
 func (c Call) Span() ast.Span { return c.at }
@@ -77,13 +89,18 @@ func (c Call) Guarded(g Guard) bool {
 }
 
 func (a *Analyzer) reportFormatted(code Code, at ast.Span, values []any) {
-	if codeTable[code].shape != shapeFormatted {
-		panic(fmt.Sprintf(errUnformatted, code))
+	a.reportWith(Issue{Code: code, Span: at}, values)
+}
+
+func (a *Analyzer) reportWith(issue Issue, values []any) {
+	if codeTable[issue.Code].shape != shapeFormatted {
+		panic(fmt.Sprintf(errUnformatted, issue.Code))
 	}
-	if a.quiet > 0 || !a.enabled.has(code) {
+	if a.quiet > 0 || !a.enabled.has(issue.Code) {
 		return
 	}
-	a.report(Issue{Code: code, Span: at, name: fmt.Sprintf(codeTable[code].format, values...)})
+	issue.name = fmt.Sprintf(codeTable[issue.Code].format, values...)
+	a.report(issue)
 }
 
 func (a *Analyzer) input() Input {
@@ -435,13 +452,17 @@ func (a *Analyzer) parameterOutHooks(c Call, k codex.Class, args []argument, at 
 		}
 		for _, e := range h.writing[mark:] {
 			t, ok := e.ParameterOut(c, i)
-			switch {
-			case !ok:
+			if !ok {
 				continue
-			case arg.variable == token.TextNone:
-				a.overwritten = append(a.overwritten, written{path, t})
-			default:
-				a.outs = append(a.outs, written{arg.variable, t})
+			}
+			out := documented(t)
+			if own, rewrites := e.(builtinWriting); rewrites {
+				out = own.rewritten(c, i, arg.valued, t)
+			}
+			if arg.variable == token.TextNone {
+				a.overwritten = append(a.overwritten, written{path, out})
+			} else {
+				a.outs = append(a.outs, written{arg.variable, out})
 			}
 			break
 		}

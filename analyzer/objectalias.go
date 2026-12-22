@@ -214,7 +214,7 @@ func (s *scope) reconnectReplaced(edges []objectAlias, key string) {
 	}
 }
 
-func (s *scope) writeObjectPath(key string, t types.Type, write func(key string, t types.Type)) {
+func (s *scope) writeObjectPath(key string, t valued, write func(key string, t valued)) {
 	edges := s.objectAliases()
 	if len(edges) == 0 {
 		write(key, t)

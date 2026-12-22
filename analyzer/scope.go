@@ -23,9 +23,8 @@ const (
 )
 
 type variable struct {
-	name   string
-	typ    types.Type
-	native types.Type
+	name string
+	valued
 	origin ast.Expr
 	alias  uint32
 	maybe  bool
@@ -80,29 +79,29 @@ func (s *scope) get(name string) (variable, bool) {
 	return s.vars[i], true
 }
 
-func (s *scope) set(name string, t types.Type) {
+func (s *scope) set(name string, t valued) {
 	edges := s.objectAliases()
 	s.setVariable(name, t)
 	s.reconnectReplaced(edges, name)
 }
 
-func (s *scope) setVariable(name string, t types.Type) {
+func (s *scope) setVariable(name string, t valued) {
 	s.forget(name)
 	s.forgetIndexed(name)
 	s.unlink(name)
 	i := s.find(name)
 	if i < 0 {
-		s.vars = append(s.vars, variable{name: name, typ: t})
+		s.vars = append(s.vars, variable{name: name, valued: t})
 		return
 	}
 	alias := s.vars[i].alias
-	s.vars[i] = variable{name: name, typ: t, alias: alias}
+	s.vars[i] = variable{name: name, valued: t, alias: alias}
 	if alias == 0 {
 		return
 	}
 	for j := range s.vars {
 		if j != i && s.vars[j].alias == alias {
-			s.vars[j].typ, s.vars[j].native, s.vars[j].maybe = t, types.Type{}, false
+			s.vars[j].valued, s.vars[j].maybe = t, false
 			s.forgetIndexed(s.vars[j].name)
 		}
 	}
@@ -119,8 +118,6 @@ func (s *scope) names() []string {
 }
 
 func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
-
-func (s *scope) declareNative(name string, native types.Type) { s.vars[s.find(name)].native = native }
 
 func (s *scope) dropNative(name string) {
 	if i := s.find(name); i >= 0 {
@@ -159,20 +156,20 @@ func indexedWhere(key, name string, matches func(rest string) bool) bool {
 	}
 }
 
-func (s *scope) setPath(key string, t types.Type) {
+func (s *scope) setPath(key string, t valued) {
 	s.writeObjectPath(key, t, s.replacePath)
 }
 
-func (s *scope) replacePath(key string, t types.Type) {
+func (s *scope) replacePath(key string, t valued) {
 	s.forget(key)
 	s.forgetIndexed(key)
 	s.unlink(key)
-	s.put(variable{name: key, typ: t, path: true})
+	s.put(variable{name: key, valued: t, path: true})
 }
 
-func (s *scope) narrowPath(key string, t types.Type) { s.put(variable{name: key, typ: t, path: true}) }
+func (s *scope) narrowPath(key string, t valued) { s.put(variable{name: key, valued: t, path: true}) }
 
-func (s *scope) rewritePath(key string, t types.Type) {
+func (s *scope) rewritePath(key string, t valued) {
 	s.forget(key)
 	s.narrowPath(key, t)
 }
@@ -233,7 +230,9 @@ func (s *scope) buffering() (types.Type, bool) {
 	return v.typ, ok
 }
 
-func (s *scope) buffer(level types.Type) { s.put(variable{name: bufferKey, typ: level, path: true}) }
+func (s *scope) buffer(level types.Type) {
+	s.put(variable{name: bufferKey, valued: certain(level), path: true})
+}
 
 func (s *scope) unlink(name string) {
 	if len(s.facts) == 0 {
@@ -334,7 +333,7 @@ func (s *scope) when(subject string, truthy bool) {
 			continue
 		}
 		if i := s.find(f.variable); i >= 0 && (s.vars[i].maybe || f.narrows) {
-			s.vars[i].typ, s.vars[i].maybe = f.typ, false
+			s.vars[i].valued, s.vars[i].maybe = s.vars[i].learned(f.typ), false
 		}
 	}
 }
@@ -347,12 +346,12 @@ func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
 		i := s.find(f.variable)
 		switch {
 		case i < 0 && f.path:
-			s.narrowPath(f.variable, f.typ)
+			s.narrowPath(f.variable, documented(f.typ))
 		case i < 0:
 		case s.vars[i].maybe:
-			s.vars[i].typ, s.vars[i].maybe = f.typ, false
+			s.vars[i].valued, s.vars[i].maybe = s.vars[i].learned(f.typ), false
 		case f.narrows && !s.vars[i].typ.IsNil():
-			s.vars[i].typ = a.check.Intersect(a.arena, s.vars[i].typ, f.typ)
+			s.vars[i].valued = s.vars[i].learned(a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
 		}
 	}
 }
@@ -417,16 +416,13 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		other, ok := src.get(v.name)
 		switch {
 		case ok:
-			v.typ = a.join(v.typ, other.typ)
+			v.valued = v.with(other.valued, a.join)
 			v.maybe = v.maybe || other.maybe
 			if v.alias != other.alias {
 				v.alias = 0
 			}
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
-			}
-			if v.native != other.native {
-				v.native = types.Type{}
 			}
 		case v.path && !isObjectAliasKey(v.name):
 			continue
@@ -444,18 +440,28 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	}
 }
 
-func (a *Analyzer) join(x, y types.Type) types.Type { return combine(x, y, a.arena.Widen) }
+func (a *Analyzer) join(x, y types.Type) types.Type {
+	if t, ok := indistinct(x, y); ok {
+		return t
+	}
+	return a.arena.Widen(x, y)
+}
 
-func (a *Analyzer) either(x, y types.Type) types.Type { return combine(x, y, a.arena.Union) }
+func (a *Analyzer) either(x, y types.Type) types.Type {
+	if t, ok := indistinct(x, y); ok {
+		return t
+	}
+	return a.arena.Union(x, y)
+}
 
-func combine(x, y types.Type, union func(...types.Type) types.Type) types.Type {
+func indistinct(x, y types.Type) (types.Type, bool) {
 	switch {
 	case x == y:
-		return x
+		return x, true
 	case x.IsNil() || y.IsNil():
-		return types.Type{}
+		return types.Type{}, true
 	}
-	return union(x, y)
+	return types.Type{}, false
 }
 
 func (a *Analyzer) absorbLive(dst, src *scope) {

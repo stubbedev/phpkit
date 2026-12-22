@@ -30,7 +30,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 			continue
 		}
 		if _, exists := s.get(v.variable); exists || s.extracted() || a.fn.body.IsNil() {
-			s.set(v.variable, v.typ)
+			s.set(v.variable, a.annotationHeld(v, s))
 		}
 	}
 	evaluated := len(a.flow.evaluated)
@@ -55,25 +55,32 @@ func (a *Analyzer) assignedVariable(st ast.Stmt) string {
 	return ast.VariableName(a.src.Text, v)
 }
 
-func (a *Analyzer) annotated(name string, t types.Type) types.Type {
+func (a *Analyzer) annotation(name string) (types.Type, bool) {
 	for _, v := range a.declared[a.declaredFrom:] {
 		if v.variable == name {
-			return v.typ
+			return v.typ, true
 		}
+	}
+	return types.Type{}, false
+}
+
+func (a *Analyzer) annotated(name string, t types.Type) types.Type {
+	if tag, ok := a.annotation(name); ok {
+		return tag
 	}
 	return t
 }
 
-func (a *Analyzer) annotatedTarget(target ast.Expr, t types.Type) types.Type {
+func (a *Analyzer) annotatedTarget(target ast.Expr, t valued) valued {
 	if target.Kind() != ast.KindVariable {
 		return t
 	}
-	return a.annotated(token.TextNone, t)
+	return a.annotatedValue(token.TextNone, t)
 }
 
-func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type, s *scope) {
+func (a *Analyzer) annotationOfAssigned(as ast.Assign, value valued, s *scope) {
 	if v, ok := ast.As[ast.Variable](as.Target()); ok && a.observingTemplates() {
-		a.sentTo(a.expand(a.annotated(ast.VariableName(a.src.Text, v), a.annotated(token.TextNone, types.Type{}))), value)
+		a.sentTo(a.expand(a.annotated(ast.VariableName(a.src.Text, v), a.annotated(token.TextNone, types.Type{}))), value.typ)
 	}
 	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
 		return
@@ -90,8 +97,11 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type, s *scop
 	if !a.allOf(annotated, concreteAnnotation) {
 		return
 	}
-	native, ok := a.nativeOfConstant(as.Value(), value, s)
-	if !ok {
+	native, ok := a.nativeOfConstant(as.Value(), value.typ, s)
+	if !ok && !fetchedOnVariable(as.Value()) {
+		native = value.native
+	}
+	if !settled(native) {
 		return
 	}
 	if !a.varTagFits(as.Value(), native, annotated) {
@@ -101,14 +111,37 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type, s *scop
 
 func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
 	switch {
+	case a.anyOf(native, isObject) && a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
+		return a.varTagMaybeFits(a.withoutArguments(native), annotated)
 	case e.Kind() == ast.KindNew || native.Kind() == types.KindEnumCase:
 		return a.check.Contains(native, annotated)
 	case fetchedOnVariable(e):
 		return a.allOf(annotated, mayNameClass)
-	case e.Kind() == ast.KindClassConstFetch && a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
+	case overlapsAnnotation(e):
+		return a.varTagMaybeFits(native, annotated)
+	case a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
 		return a.varTagIterableFits(native, annotated)
+	case a.allOf(native, constantValue):
+		return a.varTagMaybeFits(native, annotated)
 	}
-	return a.varTagMaybeFits(native, annotated)
+	return a.check.Contains(a.withoutArguments(native), annotated)
+}
+
+func (a *Analyzer) withoutArguments(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindNamed && atom.Len() > 0 {
+			return a.arena.Named(atom.Class(), atom.Late()), true
+		}
+		return atom, true
+	})
+}
+
+func overlapsAnnotation(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindArray, ast.KindConstFetch, ast.KindLiteral, ast.KindInterpolatedString, ast.KindMagicConst:
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) varTagMaybeFits(native, annotated types.Type) bool {
@@ -260,6 +293,8 @@ func (a *Analyzer) extensibleObjectOrNull(t types.Type) bool {
 	switch t.Kind() {
 	case types.KindNull, types.KindObject:
 		return true
+	case types.KindTemplate:
+		return isUnknown(t.Bound()) || a.allOf(t.Bound(), a.extensibleObjectOrNull)
 	case types.KindNamed:
 		k, ok := a.classNamed(t.Class())
 		return ok && !a.finalClass(k) && k.Decl().Kind() != symbols.Enum
@@ -353,7 +388,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		for _, v := range ast.Narrow[ast.Global](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
-				s.set(name, a.annotated(name, a.global(name)))
+				s.set(name, documented(a.annotated(name, a.global(name))))
 			}
 		}
 	case ast.KindConst:
@@ -367,7 +402,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				declared = a.expr(v.Default(), s)
 			}
 			name := ast.VariableName(a.src.Text, v.Var())
-			s.set(name, a.annotated(name, a.staticType(name, declared)))
+			s.set(name, a.annotatedValue(name, certain(a.staticType(name, declared))))
 		}
 	case ast.KindUnset:
 		vars := ast.Narrow[ast.Unset](st).Vars()
@@ -462,7 +497,7 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	then := a.clone(s)
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
-	switch truth {
+	switch truth.truth {
 	case types.AlwaysTruthy:
 		s.exited = true
 	case types.AlwaysFalsy:
@@ -532,7 +567,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, states)
 		if !c.Var().IsNil() {
-			branch.set(ast.VariableName(a.src.Text, c.Var()), a.caught(c))
+			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
 		}
 		if dead.has(i) {
 			throws := a.openThrows()

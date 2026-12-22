@@ -10,29 +10,30 @@ import (
 
 type matching struct {
 	subject    ast.Expr
-	remaining  types.Type
+	remaining  valued
 	conditions bool
 	settled    bool
 	exhausted  bool
 }
 
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
-	subject := a.expr(m.Subject(), s)
-	matched := matching{subject: m.Subject(), remaining: subject, conditions: subject.Kind() == types.KindTrue}
+	subject := a.evaluate(m.Subject(), s)
+	matched := matching{subject: m.Subject(), remaining: subject, conditions: subject.typ.Kind() == types.KindTrue}
 	rest, after := a.clone(s), a.clone(s)
 	after.exited = true
 	last, silent := a.flow.last, a.silent
-	mark := len(a.typeBuf)
+	mark, nativeMark := len(a.typeBuf), len(a.nativeBuf)
 	for i, arm := range m.Arms().All() {
 		branch, taken := a.armTaken(&matched, arm.Conds(), rest, i == m.Arms().Len()-1)
 		if matched.settled {
 			a.silence(conditionCodes)
 		}
-		t := a.expr(arm.Body(), branch)
+		body := a.evaluate(arm.Body(), branch)
 		if taken {
-			a.typeBuf = append(a.typeBuf, t)
+			a.typeBuf = append(a.typeBuf, body.typ)
+			a.nativeBuf = append(a.nativeBuf, body.native)
 		}
-		branch.exited = branch.exited || t.Kind() == types.KindNever && ends(arm.Body())
+		branch.exited = branch.exited || body.typ.Kind() == types.KindNever && ends(arm.Body())
 		a.absorb(after, branch)
 		a.release(branch)
 	}
@@ -41,18 +42,22 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	}
 	a.flow.last, a.silent = last, silent
 	a.release(rest)
-	arms := a.typeBuf[mark:]
-	t := a.arena.Union(arms...)
-	if slices.ContainsFunc(arms, types.Type.IsNil) {
-		t = types.Type{}
-	}
-	a.typeBuf = a.typeBuf[:mark]
+	t, native := a.armsType(a.typeBuf[mark:]), a.armsType(a.nativeBuf[nativeMark:])
+	a.typeBuf, a.nativeBuf = a.typeBuf[:mark], a.nativeBuf[:nativeMark]
 	if after.exited {
 		a.release(after)
 	} else {
 		a.replace(s, after)
 	}
+	a.sourced = heldSource(normalized(t, native))
 	return t
+}
+
+func (a *Analyzer) armsType(arms []types.Type) types.Type {
+	if slices.ContainsFunc(arms, types.Type.IsNil) {
+		return types.Type{}
+	}
+	return a.arena.Union(arms...)
 }
 
 func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope, last bool) (*scope, bool) {
@@ -66,8 +71,8 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		if last {
 			a.flow.last = cond.ID()
 		}
-		t := a.expr(cond, rest)
-		truth := a.armTruth(m, cond, t)
+		v := a.evaluate(cond, rest)
+		d := a.armTruth(m, cond, v)
 		next := a.clone(rest)
 		if m.conditions {
 			a.narrow(cond, next, true)
@@ -76,12 +81,17 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.narrowIdentity(m.subject, cond, next, true)
 			a.narrowIdentity(m.subject, cond, rest, false)
 		}
-		if literal(t) && settled(m.remaining) {
-			m.remaining = a.check.Subtract(a.arena, m.remaining, t, &a.cases)
+		if literal(v.typ) && settled(m.remaining.typ) {
+			m.remaining = m.remaining.each(func(t types.Type) types.Type {
+				if t.IsNil() {
+					return t
+				}
+				return a.check.Subtract(a.arena, t, v.typ, &a.cases)
+			})
 		}
-		taken = taken || truth != types.AlwaysFalsy && !m.settled
-		m.settled = m.settled || truth == types.AlwaysTruthy
-		m.exhausted = m.exhausted || m.settled || m.remaining.Kind() == types.KindNever
+		taken = taken || d.truth != types.AlwaysFalsy && !m.settled
+		m.settled = m.settled || d.truth == types.AlwaysTruthy
+		m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
 		if branch == nil {
 			branch = next
 			continue
@@ -92,18 +102,21 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 	return branch, taken
 }
 
-func (a *Analyzer) armTruth(m *matching, cond ast.Expr, t types.Type) types.Truth {
+func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued) decision {
 	switch {
 	case m.settled:
-		return types.MaybeTruthy
+		return certainly(types.MaybeTruthy)
 	case m.conditions:
 		return a.truthAfter(cond)
 	case a.dynamic(m.subject) || a.dynamic(cond):
-		return types.MaybeTruthy
+		return certainly(types.MaybeTruthy)
 	}
-	truth := a.identical(m.remaining, t)
-	a.condition(cond, truth)
-	return truth
+	d := certainly(a.identical(m.remaining.typ, v.typ))
+	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !v.certain()) {
+		d.natively = a.identical(a.orMixed(m.remaining.native), a.orMixed(v.native))
+	}
+	a.condition(cond, d)
+	return d
 }
 
 func (a *Analyzer) exhaustive(m ast.Match, mark int) {

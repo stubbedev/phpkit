@@ -74,7 +74,7 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 	arg := args.Args().At(0).Value()
 	if c, ok := ast.As[ast.ClassConstFetch](arg); ok {
 		if ref, ok := codex.ClassOf(c.Class(), a.src); ok && strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass) {
-			s.narrowPath(guardKey(g, ref.Name), types.Type{})
+			s.narrowPath(guardKey(g, ref.Name), valued{})
 			return
 		}
 	}
@@ -83,9 +83,9 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 	a.quiet--
 	switch t.Kind() {
 	case types.KindStringLit:
-		s.narrowPath(guardKey(g, t.Literal()), types.Type{})
+		s.narrowPath(guardKey(g, t.Literal()), valued{})
 	case types.KindClassStringLit:
-		s.narrowPath(guardKey(g, t.Class()), types.Type{})
+		s.narrowPath(guardKey(g, t.Class()), valued{})
 	}
 }
 

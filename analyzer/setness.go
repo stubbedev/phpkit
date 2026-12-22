@@ -195,7 +195,8 @@ func (a *Analyzer) trackedOffset(d ast.ArrayDimFetch, key types.Type, s *scope) 
 	if t, ok := a.pathType(d.Expr(), s); ok {
 		return t, true
 	}
-	return a.literalPathType(d, key, s)
+	held, ok := a.literalPathHeld(d, key, s)
+	return held.typ, ok
 }
 
 func (a *Analyzer) undefinedWithin(e ast.Expr, s *scope) setness {

@@ -233,6 +233,7 @@ var builtinOuts = map[string]builtinOut{
 	functionUksort:      keysKept,
 	functionNatsort:     keysKept,
 	functionNatcasesort: keysKept,
+	functionSettype:     settyped,
 }
 
 type builtinWriting struct{}
@@ -241,6 +242,19 @@ func (builtinWriting) Callees() []Callee { return calleesOf(builtinOuts) }
 
 func (builtinWriting) ParameterOut(c Call, arg int) (types.Type, bool) {
 	return builtinOuts[c.Callee.Name](c, arg)
+}
+
+func (w builtinWriting) rewritten(c Call, arg int, from valued, out types.Type) valued {
+	switch {
+	case from.certain():
+		return certain(out)
+	case from.native.IsNil():
+		return documented(out)
+	}
+	defer func() { c.Args[arg] = from.typ }()
+	c.Args[arg] = from.native
+	native, _ := w.ParameterOut(c, arg)
+	return normalized(out, native)
 }
 
 func calleesOf[V any](table map[string]V) []Callee {

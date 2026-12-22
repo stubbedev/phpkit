@@ -14,7 +14,7 @@ type offsetWriteBack struct {
 
 type offsetWritten struct {
 	at                    ast.ArrayDimFetch
-	container, key, value types.Type
+	container, key, value valued
 }
 
 type writtenProperty struct {
@@ -24,20 +24,20 @@ type writtenProperty struct {
 	name     string
 }
 
-func (a *Analyzer) writeBackOffset(w offsetWritten, held types.Type, s *scope) {
+func (a *Analyzer) writeBackOffset(w offsetWritten, held valued, s *scope) {
 	outer := a.writing
-	stored := a.stored(w.at, held, w.key, w.value)
+	stored := a.storedIn(w.at, held, w.key, w.value)
 	if a.quiet == 0 {
-		a.writing = offsetWriteBack{leaf: w.at, value: w.value, checked: w.value}
+		a.writing = offsetWriteBack{leaf: w.at, value: w.value.typ, checked: w.value.typ}
 	}
 	if a.quiet == a.writing.depth {
 		switch {
-		case a.writeFails(w):
+		case a.writeFails(w.at, w.container.typ, w.key.typ):
 			a.writing.checked = a.arena.Mixed(types.MixedAny)
-		case types.Equal(a.writing.checked, w.value):
-			a.writing.checked = stored
+		case types.Equal(a.writing.checked, w.value.typ):
+			a.writing.checked = stored.typ
 		default:
-			a.writing.checked = a.stored(w.at, held, w.key, a.writing.checked)
+			a.writing.checked = a.stored(w.at, held.typ, w.key.typ, a.writing.checked)
 		}
 		a.writing.depth++
 	}
@@ -47,10 +47,10 @@ func (a *Analyzer) writeBackOffset(w offsetWritten, held types.Type, s *scope) {
 	a.writing = outer
 }
 
-func (a *Analyzer) writeFails(w offsetWritten) bool {
-	return a.anyOf(w.container, func(atom types.Type) bool {
+func (a *Analyzer) writeFails(at ast.ArrayDimFetch, container, key types.Type) bool {
+	return a.anyOf(container, func(atom types.Type) bool {
 		if isString(atom) {
-			return w.at.Dim().IsNil() || !isUnknown(w.key) && !a.allOf(w.key, isInt)
+			return at.Dim().IsNil() || !isUnknown(key) && !a.allOf(key, isInt)
 		}
 		return isScalar(atom)
 	})
@@ -68,23 +68,22 @@ func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *
 	base := declared
 	if declared.IsUnion() {
 		base = a.filter(declared, func(atom types.Type) bool {
-			return a.check.Intersect(a.arena, atom, w.container).Kind() != types.KindNever
+			return a.check.Intersect(a.arena, atom, w.container.typ).Kind() != types.KindNever
 		})
 	}
-	if !w.at.Dim().IsNil() && isUnknown(w.key) && a.allOf(base, isString) {
+	if !w.at.Dim().IsNil() && isUnknown(w.key.typ) && a.allOf(base, isString) {
 		return
 	}
-	leaf, value := w.at, w.value
+	leaf, value, checked := w.at, w.value.typ, w.value.typ
 	if a.quiet > 0 {
-		leaf, value, w.value = a.writing.leaf, a.writing.value, a.writing.checked
+		leaf, value, checked = a.writing.leaf, a.writing.value, a.writing.checked
 	}
 	written := a.arena.Mixed(types.MixedAny)
-	nullable := a.anyOf(w.container, isNull)
-	if w.container = base; !a.writeFails(w) {
-		written = a.stored(w.at, base, w.key, w.value)
+	if !a.writeFails(w.at, base, w.key.typ) {
+		written = a.stored(w.at, base, w.key.typ, checked)
 	}
 	fit := a.accepts(declared, written)
-	if fit == acceptsSome && !nullable && a.missedLiteralOffset(leaf, p.fetch, declared, value, s) {
+	if fit == acceptsSome && !a.anyOf(w.container.typ, isNull) && a.missedLiteralOffset(leaf, p.fetch, declared, value, s) {
 		fit = acceptsNone
 	}
 	outer := a.quiet

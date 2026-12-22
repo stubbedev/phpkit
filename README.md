@@ -609,6 +609,12 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   method or static call, the fetched or returned type is exactly the native
   declaration of every property or callee it resolves to, with nothing from a
   docblock, an extension or flow narrowing.
+  `NativeTypeOf(node)` gives the type PHPStan's `Scope::getNativeType` gives:
+  what the node's type would be with every PHPDoc ignored, `mixed` when native
+  declarations say nothing.
+- `Issue.RestsOnPHPDoc()` says whether a condition that never changes, a needless
+  `?->` or a needless `array_values` is only known from PHPDoc. Dropping those
+  issues gives PHPStan's `treatPhpDocTypesAsCertain: false` for them.
 
 Comments suppress issues as PHPStan, Psalm and mago spell them:
 `@phpstan-ignore-line`, `@phpstan-ignore-next-line`, `@phpstan-ignore

@@ -19,8 +19,8 @@ type exit struct {
 	loop     bool
 	unrolled bool
 	final    bool
-	key      types.Type
-	value    types.Type
+	key      valued
+	value    valued
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -32,17 +32,18 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
+		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span())
 		a.iterationThrows(f, t)
 		if a.allOf(t, emptyShape) {
-			a.unentered(f, t, s)
+			a.unentered(f, subject, s)
 			return
 		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
-			a.unroll(f, t, keys, s)
+			a.unroll(f, subject, keys, s)
 			return
 		}
-		e.key, e.value = a.iterate(t)
+		e.key, e.value = a.iterateValue(subject)
 		iterates = a.allOf(t, nonEmptyArray)
 	}
 	a.exits = append(a.exits, e)
@@ -97,8 +98,8 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 }
 
 type iteration struct {
-	key   types.Type
-	value types.Type
+	key   valued
+	value valued
 }
 
 func (a *Analyzer) iterationDim(f ast.Foreach) (string, string, bool) {
@@ -136,12 +137,12 @@ func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
 	if !ok || key.maybe || key.typ.IsNil() {
 		return iteration{}
 	}
-	return iteration{key: key.typ, value: written.typ}
+	return iteration{key: key.valued, value: written.valued}
 }
 
 func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
 	name, _, ok := a.iterationDim(f)
-	if !ok || written.value.IsNil() {
+	if !ok || written.value.typ.IsNil() {
 		return
 	}
 	array, ok := s.get(name)
@@ -149,22 +150,30 @@ func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
 		return
 	}
 	key, value := a.keyValue(array.typ)
-	if types.Equal(key, written.key) && types.Equal(value, written.value) {
+	if types.Equal(key, written.key.typ) && types.Equal(value, written.value.typ) {
 		return
 	}
-	s.set(name, a.arena.Map(array.typ, func(atom types.Type) (types.Type, bool) {
-		size := types.MaybeEmpty
-		if atom.NonEmpty() {
-			size = types.NonEmptySize
-		}
-		if atom.Kind() == types.KindList {
-			return a.arena.List(written.value, size), true
-		}
-		return a.arena.Array(written.key, written.value, size), true
-	}))
+	rewritten := func(array, key, value types.Type) types.Type {
+		return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
+			size := types.MaybeEmpty
+			if atom.NonEmpty() {
+				size = types.NonEmptySize
+			}
+			if atom.Kind() == types.KindList {
+				return a.arena.List(value, size), true
+			}
+			return a.arena.Array(key, value, size), true
+		})
+	}
+	t := rewritten(array.typ, written.key.typ, written.value.typ)
+	if array.certain() && written.key.certain() && written.value.certain() {
+		s.set(name, certain(t))
+		return
+	}
+	s.set(name, normalized(t, rewritten(array.native, a.orArrayKey(written.key.native), a.orMixed(written.value.native))))
 }
 
-func (a *Analyzer) writeBack(f ast.Foreach, element types.Type, s *scope) {
+func (a *Analyzer) writeBack(f ast.Foreach, element valued, s *scope) {
 	subject, ok := ast.As[ast.Variable](f.Subject())
 	if !ok {
 		return
@@ -178,17 +187,19 @@ func (a *Analyzer) writeBack(f ast.Foreach, element types.Type, s *scope) {
 		return
 	}
 	written, _ := s.get(ast.VariableName(a.src.Text, value))
+	s.set(ast.VariableName(a.src.Text, subject), array.with(element.with(written.valued, a.join), a.withElements))
+}
+
+func (a *Analyzer) withElements(array, elements types.Type) types.Type {
 	size := types.MaybeEmpty
-	if a.allOf(array.typ, types.Type.NonEmpty) {
+	if a.allOf(array, types.Type.NonEmpty) {
 		size = types.NonEmptySize
 	}
-	key, _ := a.keyValue(array.typ)
-	elements := a.join(element, written.typ)
-	if a.allOf(array.typ, types.Type.IsList) {
-		s.set(ast.VariableName(a.src.Text, subject), a.arena.List(a.orMixed(elements), size))
-		return
+	if a.allOf(array, types.Type.IsList) {
+		return a.arena.List(a.orMixed(elements), size)
 	}
-	s.set(ast.VariableName(a.src.Text, subject), a.arena.Array(key, a.orMixed(elements), size))
+	key, _ := a.keyValue(array)
+	return a.arena.Array(key, a.orMixed(elements), size)
 }
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {
@@ -266,8 +277,8 @@ func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
 
 func emptyShape(t types.Type) bool { return sealedShape(t) && t.Len() == 0 }
 
-func (a *Analyzer) unentered(f ast.Foreach, iterated types.Type, s *scope) {
-	key, value := a.iterate(iterated)
+func (a *Analyzer) unentered(f ast.Foreach, iterated valued, s *scope) {
+	key, value := a.iterateValue(iterated)
 	a.exits = append(a.exits, exit{loop: true, final: true, key: key, value: value})
 	outer := a.silent
 	if f.Subject().Kind() == ast.KindArray {
@@ -306,7 +317,7 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) *scope {
 	a.quiet++
 	a.narrow(cond, s, false)
 	a.quiet--
-	switch truth {
+	switch truth.truth {
 	case types.AlwaysTruthy:
 		s.exited = true
 	case types.AlwaysFalsy:
@@ -345,14 +356,20 @@ func (a *Analyzer) same(x, y *scope) bool {
 func (a *Analyzer) widen(next, head *scope) {
 	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
 	for i := range next.vars {
-		if j := head.find(next.vars[i].name); j >= 0 && head.vars[j].typ != next.vars[i].typ && !next.vars[i].typ.IsNil() {
-			if types.Equal(head.vars[j].typ, next.vars[i].typ) {
-				next.vars[i].typ = a.arena.WithoutPrefix(next.vars[i].typ)
-				continue
-			}
-			next.vars[i].typ = a.widened(head.vars[j].typ, next.vars[i].typ)
+		if j := head.find(next.vars[i].name); j >= 0 {
+			next.vars[i].valued = head.vars[j].with(next.vars[i].valued, a.widenedPass)
 		}
 	}
+}
+
+func (a *Analyzer) widenedPass(before, after types.Type) types.Type {
+	switch {
+	case before == after || after.IsNil():
+		return after
+	case types.Equal(before, after):
+		return a.arena.WithoutPrefix(after)
+	}
+	return a.widened(before, after)
 }
 
 func (a *Analyzer) widened(before, after types.Type) types.Type {

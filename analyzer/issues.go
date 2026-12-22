@@ -1015,15 +1015,18 @@ func (s subject) String() string {
 }
 
 type Issue struct {
-	Code     Code
-	Severity Severity
-	Span     ast.Span
-	subject  subject
-	name     string
-	position int
-	types    [2]types.Type
-	counts   [2]int
+	Code       Code
+	Severity   Severity
+	documented bool
+	Span       ast.Span
+	subject    subject
+	name       string
+	position   int
+	types      [2]types.Type
+	counts     [2]int
 }
+
+func (i Issue) RestsOnPHPDoc() bool { return i.documented }
 
 func (i Issue) Message() string {
 	info := &codeTable[i.Code]

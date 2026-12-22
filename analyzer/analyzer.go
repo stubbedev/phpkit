@@ -42,8 +42,9 @@ type Analyzer struct {
 	pragmas        pragmas
 	rec            *inspection
 	calleeSite     calleeSite
+	sources        nativeSources
+	sourced        nativeSources
 	fluent         fluentCall
-	fetchSite      fetchSite
 	strictTypes    bool
 	fn             function
 	impurity       bool
@@ -93,6 +94,7 @@ type Analyzer struct {
 	union           unionCall
 	argBuf          []argument
 	typeBuf         []types.Type
+	nativeBuf       []types.Type
 	bindBuf         []bound
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
@@ -193,7 +195,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	dst.NormalizeAgainst(a.cb)
 	a.arena = dst
 	defer func() { a.arena = a.own }()
-	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes()), facts: make([]nodeFact, in.Tree.NumNodes())}
+	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes()), natives: make([]types.ID, in.Tree.NumNodes()), facts: make([]nodeFact, in.Tree.NumNodes())}
 	a.rec = rec
 	defer func() { a.rec = nil }()
 	a.run(in)
@@ -224,8 +226,8 @@ func (a *Analyzer) run(in Input) {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
 	}
 	top := a.fresh()
-	top.set(argv, a.arena.List(a.arena.String(0), types.NonEmptySize))
-	top.set(argc, a.arena.IntRange(types.Range{Min: 1, HasMin: true}))
+	top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
+	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
@@ -619,9 +621,9 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	switch {
 	case f.static:
 	case k.Decl().Kind() == symbols.Trait:
-		s.set(token.TextThis, a.requiredThis(k.Decl()))
+		s.set(token.TextThis, certain(a.requiredThis(k.Decl())))
 	default:
-		s.set(token.TextThis, a.ownType(k, types.This))
+		s.set(token.TextThis, certain(a.ownType(k, types.This)))
 	}
 	a.bindParams(a.lookupParams(declaring, look), m.Params(), s)
 	return f, s, true
@@ -629,10 +631,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 
 func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s *scope) {
 	for i, p := range params {
-		s.set(p.name, a.paramType(p.typ, p.flags))
-		if p.flags&symbols.Variadic == 0 && !p.native.IsNil() {
-			s.declareNative(p.name, p.native)
-		}
+		s.set(p.name, normalized(p.typ, p.native).each(func(t types.Type) types.Type { return a.paramType(t, p.flags) }))
 		if a.rec != nil && i < nodes.Len() {
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}
@@ -904,7 +903,7 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		if err != nil {
 			continue
 		}
-		out = append(out, written{name, a.expand(typ)})
+		out = append(out, written{name, documented(a.expand(typ))})
 	}
 	return out
 }

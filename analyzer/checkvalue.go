@@ -177,16 +177,24 @@ func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
 	if n.Token() == token.Backtick {
 		a.deprecatedSyntax(n.Span(), syntaxBacktick, token.PHP85)
 	}
+	return a.interpolation(n, func(part ast.Expr) types.Type {
+		t := a.expr(part, s)
+		if part.Kind() != ast.KindStringPart {
+			a.convertsToString(t, conversionInterpolation, part.Span())
+		}
+		return t
+	})
+}
+
+func (a *Analyzer) interpolation(n ast.InterpolatedString, valueOf func(part ast.Expr) types.Type) types.Type {
 	folds := n.Token() == token.DoubleQuote
 	folded := a.arena.StringLit(token.TextNone)
 	for _, part := range n.Parts().All() {
-		t := a.expr(part, s)
+		t := valueOf(part)
 		if part.Kind() == ast.KindStringPart {
 			text, ok := lexer.UnescapeStringPart(part.Span().Text(a.src.Text))
 			folds = folds && ok
 			t = a.arena.StringLit(text)
-		} else {
-			a.convertsToString(t, conversionInterpolation, part.Span())
 		}
 		if folds {
 			folded = a.arena.Concat(folded, a.arena.ToString(t))
@@ -1017,7 +1025,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		return
 	}
 	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: key}, s, func() {
-		s.set(name, a.withoutOffset(current.typ, key))
+		s.set(name, current.each(func(t types.Type) types.Type { return a.withoutOffset(t, key) }))
 	})
 }
 

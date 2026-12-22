@@ -57,10 +57,10 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		}
 		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
 		s := a.fresh()
-		s.set(token.TextThis, this)
+		s.set(token.TextThis, certain(this))
 		if set {
 			f.returns = a.arena.Void()
-			s.set(a.hookValue(h), a.setHookType(k, look, this, typ))
+			s.set(a.hookValue(h), a.setHookValue(k, look, this, typ))
 		}
 		block, isBlock := ast.As[ast.Block](body)
 		e := ast.Narrow[ast.Expr](body)
