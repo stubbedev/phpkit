@@ -33,8 +33,8 @@ type inspection struct {
 	tree    *ast.File
 	arena   *types.Arena
 	types   []types.ID
-	natives []types.ID
-	facts   []nodeFact
+	natives []nativeType
+	facts   []factedNode
 	scopes  []statementScope
 	names   []string
 	vars    []scopeEntry
@@ -43,14 +43,46 @@ type inspection struct {
 	callees []Callee
 }
 
+type nativeType struct {
+	node ast.NodeID
+	typ  types.ID
+}
+
+type factedNode struct {
+	node ast.NodeID
+	fact nodeFact
+}
+
+const (
+	possiblyBit    = 1
+	entryNameShift = 1
+)
+
 type scopeEntry struct {
-	name     uint32
-	typ      types.ID
-	possibly bool
+	named uint32
+	typ   types.ID
+}
+
+func entryOf(name uint32, typ types.ID, possibly bool) scopeEntry {
+	e := scopeEntry{named: name << entryNameShift, typ: typ}
+	if possibly {
+		e.named |= possiblyBit
+	}
+	return e
+}
+
+func (e scopeEntry) name() uint32 { return e.named >> entryNameShift }
+
+func (e scopeEntry) possibly() bool { return e.named&possiblyBit != 0 }
+
+type recordedNode struct {
+	typ, native types.ID
+	fact        nodeFact
 }
 
 type recorder struct {
 	inspection
+	nodes   []recordedNode
 	imports types.Importer
 	nameIDs map[string]uint32
 	sites   []resolution
@@ -59,14 +91,17 @@ type recorder struct {
 
 func (in *recorder) begin(tree *ast.File, from, to *types.Arena) {
 	in.tree, in.arena = tree, to
-	in.types, in.natives, in.facts = make([]types.ID, tree.NumNodes()), make([]types.ID, tree.NumNodes()), make([]nodeFact, tree.NumNodes())
+	in.nodes = slices.Grow(in.nodes[:0], tree.NumNodes())[:tree.NumNodes()]
+	clear(in.nodes)
 	in.imports.Reset(from, to)
 }
 
 func (in *recorder) finish(issues []Issue) Result {
 	in.finishScopes()
 	in.finishCalls()
+	in.finishNodes()
 	kept := in.inspection
+	kept.natives, kept.facts = slices.Clone(in.natives), slices.Clone(in.facts)
 	kept.scopes, kept.names, kept.vars, kept.paths = slices.Clone(in.scopes), slices.Clone(in.names), slices.Clone(in.vars), slices.Clone(in.paths)
 	kept.calls, kept.callees = slices.Clone(in.calls), slices.Clone(in.callees)
 	issues = slices.Clone(issues)
@@ -76,13 +111,26 @@ func (in *recorder) finish(issues []Issue) Result {
 	return Result{issues: issues, inspection: &kept}
 }
 
+func (in *recorder) finishNodes() {
+	in.types = make([]types.ID, len(in.nodes))
+	for i, n := range in.nodes {
+		in.types[i] = n.typ
+		if n.native != n.typ {
+			in.natives = append(in.natives, nativeType{node: ast.NodeID(i), typ: n.native})
+		}
+		if fact := n.fact &^ factEvaluated; fact != 0 {
+			in.facts = append(in.facts, factedNode{node: ast.NodeID(i), fact: fact})
+		}
+	}
+}
+
 func (in *recorder) release() {
 	clear(in.names)
 	clear(in.callees)
 	clear(in.sites)
 	clear(in.nameIDs)
 	in.imports.Reset(nil, nil)
-	in.inspection = inspection{scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
+	in.inspection = inspection{natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
 	in.sites, in.passes = in.sites[:0], 0
 }
 
@@ -173,47 +221,53 @@ const (
 )
 
 func (in *recorder) evaluated(e ast.Expr, t valued) {
-	in.facts[e.ID()] |= factEvaluated
+	in.nodes[e.ID()].fact |= factEvaluated
 	in.expr(e, t)
 }
 
 func (in *recorder) reevaluated(e ast.Expr, t valued) {
-	if in.facts[e.ID()]&factEvaluated == 0 {
+	if in.nodes[e.ID()].fact&factEvaluated == 0 {
 		in.expr(e, t)
 	}
 }
 
 func (in *recorder) expr(e ast.Expr, t valued) {
-	in.types[e.ID()] = in.imports.Import(t.typ).ID()
+	n := &in.nodes[e.ID()]
+	n.typ = in.imports.Import(t.typ).ID()
 	switch {
 	case t.certain():
-		in.natives[e.ID()] = in.types[e.ID()]
+		n.native = n.typ
 	case t.native.IsNil():
-		in.natives[e.ID()] = in.arena.Mixed(types.MixedAny).ID()
+		n.native = in.arena.Mixed(types.MixedAny).ID()
 	default:
-		in.natives[e.ID()] = in.imports.Import(t.native).ID()
+		n.native = in.imports.Import(t.native).ID()
 	}
 }
 
 func (a *Analyzer) noteFact(e ast.Expr, yes, no nodeFact, holds bool) {
-	if a.quiet == 0 || a.rec.facts[e.ID()]&factEvaluated == 0 {
+	if a.quiet == 0 || a.rec.nodes[e.ID()].fact&factEvaluated == 0 {
 		a.rec.note(e.ID(), yes, no, holds)
 	}
 }
 
-func (in *inspection) note(n ast.NodeID, yes, no nodeFact, holds bool) {
+func (in *recorder) note(n ast.NodeID, yes, no nodeFact, holds bool) {
 	if holds {
-		in.facts[n] |= yes
+		in.nodes[n].fact |= yes
 		return
 	}
-	in.facts[n] |= no
+	in.nodes[n].fact |= no
 }
 
 func (r Result) holds(n ast.NodeID, yes, no nodeFact) bool {
-	if r.inspection == nil || int(n) >= len(r.inspection.facts) {
+	if r.inspection == nil {
 		return false
 	}
-	f := r.inspection.facts[n]
+	facts := r.inspection.facts
+	i, ok := slices.BinarySearchFunc(facts, n, func(f factedNode, id ast.NodeID) int { return cmp.Compare(f.node, id) })
+	if !ok {
+		return false
+	}
+	f := facts[i].fact
 	return f&yes != 0 && f&no == 0
 }
 
@@ -249,7 +303,7 @@ func (in *recorder) recordEntries(entries []scopeEntry, previous entryRange, var
 		if !keep(v) {
 			continue
 		}
-		item := scopeEntry{name: in.name(v.name), typ: in.imports.Import(v.typ).ID(), possibly: v.maybe}
+		item := entryOf(in.name(v.name), in.imports.Import(v.typ).ID(), v.maybe)
 		if first+shared < end {
 			if entries[first+shared] == item {
 				shared++
@@ -307,21 +361,26 @@ func (r Result) TypeOf(n ast.NodeID) types.Type {
 	if r.inspection == nil {
 		return types.Type{}
 	}
-	return r.inspection.recorded(r.inspection.types, n)
+	return r.inspection.typeOf(n)
 }
 
 func (r Result) NativeTypeOf(n ast.NodeID) types.Type {
 	if r.inspection == nil {
 		return types.Type{}
 	}
-	return r.inspection.recorded(r.inspection.natives, n)
+	natives := r.inspection.natives
+	i, ok := slices.BinarySearchFunc(natives, n, func(t nativeType, id ast.NodeID) int { return cmp.Compare(t.node, id) })
+	if !ok {
+		return r.inspection.typeOf(n)
+	}
+	return r.inspection.typ(natives[i].typ)
 }
 
-func (in *inspection) recorded(ids []types.ID, n ast.NodeID) types.Type {
-	if int(n) >= len(ids) {
+func (in *inspection) typeOf(n ast.NodeID) types.Type {
+	if int(n) >= len(in.types) {
 		return types.Type{}
 	}
-	return in.typ(ids[n])
+	return in.typ(in.types[n])
 }
 
 func (in *inspection) typ(id types.ID) types.Type {
@@ -373,7 +432,7 @@ func (r Result) scope(stmt ast.NodeID) (statementScope, bool) {
 func (in *inspection) variables(entries []scopeEntry, span entryRange) []Variable {
 	vars := make([]Variable, 0, span.last-span.first)
 	for _, e := range entries[span.first:span.last] {
-		vars = append(vars, Variable{Name: in.names[e.name], Type: in.typ(e.typ), Possibly: e.possibly})
+		vars = append(vars, Variable{Name: in.names[e.name()], Type: in.typ(e.typ), Possibly: e.possibly()})
 	}
 	return vars
 }
