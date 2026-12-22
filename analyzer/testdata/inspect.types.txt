@@ -6395,7 +6395,7 @@ inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 35:48 Suit::class => Inspect\Initialisers\Suit::class
 35:64 LIMIT => 7
 35:63 -LIMIT => -7
-35:17 [__CLASS__ => -self::POSITIVE, Suit::class => -LIMIT] => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
+35:17 [__CLASS__ => -self::POSITIVE, Suit::class => -LIMIT] => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
 39:20 self::NEGATIVE => -3
 39:36 self::NEGATIVE_FRACTION => -1.5
 39:61 self::PLUS => 3
@@ -7219,6 +7219,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 86:14 $all => array<Inspect\Language\Named>
 87:13 $named => Inspect\Language\Named
 87:13 $named->name() => string|null
+87:13 enforced $named->name()
 87:32 $key => array-key
 87:13 $named->name() === $key => bool
 88:24 $named => Inspect\Language\Named
@@ -7936,6 +7937,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 464:19 $locale => array-key
 464:45 $prefix => mixed
 464:35 is_string($prefix) => bool
+464:35 enforced is_string($prefix)
 464:56 $prefix => string
 464:66 '' => ''
 464:35 is_string($prefix) ? $prefix : '' => string
@@ -8635,6 +8637,7 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 33:13 $filled => array{k: int, j: int<0, max>}
 33:21 'j' => 'j'
 33:13 $filled['j'] => int<0, max>
+33:13 offset exists $filled['j']
 33:13 $filled['j']++ => int<0, max>
 33:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
 33:13 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
@@ -8802,6 +8805,7 @@ modulo.php:19:5 unread-variable variable $seen is never read
 9:60 $item => 'iv'|'value'
 9:51 $payload[$item] => nonnull
 9:41 is_string($payload[$item]) => bool
+9:41 enforced is_string($payload[$item])
 9:40 !is_string($payload[$item]) => bool
 9:13 !isset($payload[$item]) || !is_string($payload[$item]) => bool
 10:20 '' => ''
@@ -8942,6 +8946,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 12:66 $item => 'iv'|'value'
 12:57 $payload[$item] => nonnull
 12:47 is_string($payload[$item]) => bool
+12:47 enforced is_string($payload[$item])
 12:45 ! is_string($payload[$item]) => bool
 12:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
 13:24 false => false
@@ -8971,6 +8976,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 24:66 $item => 'iv'|'value'
 24:57 $payload[$item] => nonnull
 24:47 is_string($payload[$item]) => bool
+24:47 enforced is_string($payload[$item])
 24:45 ! is_string($payload[$item]) => bool
 24:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
 25:24 false => false

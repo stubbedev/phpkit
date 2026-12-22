@@ -221,8 +221,14 @@ const (
 	factEvaluated
 )
 
+func (in *recorder) entered(n ast.NodeID) {
+	if fact := &in.nodes[n].fact; *fact&factEvaluated == 0 {
+		*fact = factEvaluated
+	}
+}
+
 func (in *recorder) evaluated(e ast.Expr, t valued) {
-	in.nodes[e.ID()].fact |= factEvaluated
+	in.entered(e.ID())
 	in.expr(e, t)
 }
 
@@ -246,9 +252,12 @@ func (in *recorder) expr(e ast.Expr, t valued) {
 }
 
 func (a *Analyzer) noteFact(e ast.Expr, yes, no nodeFact, holds bool) {
-	if a.quiet == 0 || a.rec.nodes[e.ID()].fact&factEvaluated == 0 {
-		a.rec.note(e.ID(), yes, no, holds)
+	if a.quiet == 0 {
+		a.rec.entered(e.ID())
+	} else if a.rec.nodes[e.ID()].fact&factEvaluated != 0 {
+		return
 	}
+	a.rec.note(e.ID(), yes, no, holds)
 }
 
 func (in *recorder) note(n ast.NodeID, yes, no nodeFact, holds bool) {
