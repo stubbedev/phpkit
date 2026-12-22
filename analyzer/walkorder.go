@@ -91,43 +91,76 @@ func (c *classScan) walkPositions(members ast.Nodes[ast.Member], src string) []i
 	return positions
 }
 
+type walkRanking struct {
+	class  *classScan
+	stmts  []walkedStmt
+	places map[string]int
+	next   int
+}
+
 func (c *classScan) rankWalked(stmts []walkedStmt) {
-	next := 0
+	r := walkRanking{class: c, stmts: stmts}
+	if len(stmts) > scannedNames {
+		r.places = placesByName(len(stmts), func(i int) (string, bool) { return stmts[i].name, stmts[i].kind == walkedMethod })
+	}
 	for _, constructors := range [...]bool{true, false} {
 		for i := range stmts {
 			if stmts[i].kind != walkedMethod || stmts[i].constructor != constructors {
 				continue
 			}
-			c.rankWalkedMethod(stmts, firstWalked(stmts, stmts[i].name), &next)
+			r.method(r.first(stmts[i].name))
 			if stmts[i].rank == unranked {
-				stmts[i].rank = next
-				next++
+				r.rank(i)
 			}
 		}
 	}
 }
 
-func (c *classScan) rankWalkedMethod(stmts []walkedStmt, i int, next *int) {
-	if stmts[i].rank != unranked {
+func (r *walkRanking) rank(i int) {
+	r.stmts[i].rank = r.next
+	r.next++
+}
+
+func (r *walkRanking) method(i int) {
+	if r.stmts[i].rank != unranked {
 		return
 	}
-	stmts[i].rank = ranking
-	if m, ok := c.declaredAt(i); ok {
+	r.stmts[i].rank = ranking
+	if m, ok := r.class.declaredAt(i); ok {
 		for _, call := range m.calls {
-			if j := firstWalked(stmts, call.name); j >= 0 {
-				c.rankWalkedMethod(stmts, j, next)
+			if j := r.first(call.name); j >= 0 {
+				r.method(j)
 			}
 		}
 	}
-	stmts[i].rank = *next
-	*next++
+	r.rank(i)
 }
 
-func firstWalked(stmts []walkedStmt, name string) int {
-	for i, s := range stmts {
+func (r *walkRanking) first(name string) int {
+	if r.places != nil {
+		return placeOf(r.places, name)
+	}
+	for i, s := range r.stmts {
 		if s.kind == walkedMethod && strings.EqualFold(s.name, name) {
 			return i
 		}
+	}
+	return -1
+}
+
+func placesByName(n int, name func(i int) (string, bool)) map[string]int {
+	places := make(map[string]int, n)
+	for i := n - 1; i >= 0; i-- {
+		if s, ok := name(i); ok {
+			places[strings.ToLower(s)] = i
+		}
+	}
+	return places
+}
+
+func placeOf(places map[string]int, name string) int {
+	if i, ok := places[strings.ToLower(name)]; ok {
+		return i
 	}
 	return -1
 }

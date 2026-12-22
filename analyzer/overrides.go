@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -11,6 +12,8 @@ import (
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
+
+const scannedNames = 256
 
 type scannedMethod struct {
 	method  ast.Method
@@ -31,6 +34,8 @@ type scannedCall struct {
 
 type classScan struct {
 	methods          []scannedMethod
+	own              int
+	places           map[string]int
 	positions        []int
 	closures         scannedMethod
 	nonPlain         []string
@@ -67,11 +72,18 @@ func (c *classScan) add(m scannedMethod, src codex.Source) {
 }
 
 func (c *classScan) declaredMethod(member codex.Member) (*scannedMethod, bool) {
-	i := slices.IndexFunc(c.methods, func(m scannedMethod) bool { return m.file == member.File() && m.method.Span() == member.Span() })
-	if i < 0 {
-		return nil, false
+	at := member.Span()
+	declares := func(m *scannedMethod) bool { return m.file == member.File() && m.method.Span() == at }
+	i, found := slices.BinarySearchFunc(c.methods[:c.own], at.Start, func(m scannedMethod, start uint32) int { return cmp.Compare(m.method.Span().Start, start) })
+	if found && declares(&c.methods[i]) {
+		return &c.methods[i], true
 	}
-	return &c.methods[i], true
+	for i := c.own; i < len(c.methods); i++ {
+		if declares(&c.methods[i]) {
+			return &c.methods[i], true
+		}
+	}
+	return nil, false
 }
 
 func (c *classScan) walkedBefore(m *scannedMethod, current string) bool {
@@ -80,8 +92,8 @@ func (c *classScan) walkedBefore(m *scannedMethod, current string) bool {
 }
 
 func (c *classScan) declaredAt(at int) (*scannedMethod, bool) {
-	i := slices.IndexFunc(c.methods, func(m scannedMethod) bool { return m.at == at && m.trait == (codex.Class{}) })
-	if i < 0 {
+	i, found := slices.BinarySearchFunc(c.methods[:c.own], at, func(m scannedMethod, at int) int { return cmp.Compare(m.at, at) })
+	if !found {
 		return nil, false
 	}
 	return &c.methods[i], true
@@ -90,6 +102,9 @@ func (c *classScan) declaredAt(at int) (*scannedMethod, bool) {
 func (b *bodyScan) scanned() *scannedMethod { return &b.class.methods[b.at] }
 
 func (c *classScan) index(name string) int {
+	if c.places != nil {
+		return placeOf(c.places, name)
+	}
 	return slices.IndexFunc(c.methods, func(m scannedMethod) bool { return strings.EqualFold(m.name, name) })
 }
 
@@ -289,12 +304,16 @@ func (a *Analyzer) classScan() *classScan {
 			c.add(scannedMethod{method: method, name: method.Name().Span().Text(a.src.Text), file: a.file, at: i}, a.src)
 		}
 	}
+	c.own = len(c.methods)
 	for i, m := range a.walking.members.All() {
 		if use, ok := ast.As[ast.TraitUse](m); ok {
 			for _, name := range use.Traits().All() {
 				a.scanTrait(c, names.NameOf(a.src.Names, name, a.src.Text), i)
 			}
 		}
+	}
+	if len(c.methods) > scannedNames {
+		c.places = placesByName(len(c.methods), func(i int) (string, bool) { return c.methods[i].name, true })
 	}
 	c.positions = c.walkPositions(a.walking.members, a.src.Text)
 	if a.walking.class.Decl().Parent() != token.TextNone {
