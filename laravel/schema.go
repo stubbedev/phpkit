@@ -216,6 +216,12 @@ type Schema struct {
 	unknown bool
 }
 
+// Creates reports whether the migrations leave a table of that name.
+func (s Schema) Creates(table string) bool {
+	_, ok := s.tables[table]
+	return ok
+}
+
 func (s Schema) Column(table, column string) (Column, Presence) {
 	t, ok := s.tables[table]
 	switch {

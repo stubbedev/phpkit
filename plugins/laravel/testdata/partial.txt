@@ -1,3 +1,10 @@
+casts.php:9 $kind = $metric->kind => __benevolent<App\Enums\Kind|null>
+casts.php:10 $value = $metric->kind->value => 'counter'|'gauge'
+casts.php:11 $seen = $metric->seen_at => __benevolent<Carbon\Carbon|null>
+casts.php:12 $created = $metric->created_at => __benevolent<Carbon\Carbon|null>
+casts.php:13 $labels = $metric->labels => __benevolent<array<__benevolent<int|string>, mixed>|null>
+casts.php:14 $key = $metric->id => int
+casts.php:15 $unknown = $metric->unit => mixed
 collections.php:9 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 collections.php:10 $rows = Comment::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 collections.php:11 $replies = $post->replies => mixed

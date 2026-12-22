@@ -240,30 +240,38 @@ func (r *resolver) databaseProperty(k codex.Class, name string) types.Type {
 		return types.Type{}
 	}
 	column, presence := r.schema.Column(m.table, name)
-	switch presence {
-	case discovery.Unknown:
+	switch {
+	case presence != discovery.Present && name == m.key:
+		return r.keyType(m.keyType)
+	case presence == discovery.Missing && r.schema.Creates(m.table):
 		return types.Type{}
-	case discovery.Missing:
-		if name != m.key {
+	}
+	t, converted := r.converted(k, m, name, column)
+	if presence != discovery.Present {
+		if !converted || t.IsNil() {
 			return types.Type{}
 		}
-		return r.keyType(m.keyType)
+		return r.arena.Benevolent(t, r.arena.Null())
 	}
-	var t types.Type
-	switch cast, presence := r.cast(k, m, name); {
-	case presence == discovery.Unknown:
-		return types.Type{}
-	case presence == discovery.Present:
-		t = r.castType(cast, column)
-	case m.date(name):
-		t = r.arena.Named(classCarbon, types.Exact)
-	default:
+	if !converted {
 		t = r.columnType(column)
 	}
 	if t.IsNil() || !column.Nullable {
 		return t
 	}
 	return r.arena.Union(t, r.arena.Null())
+}
+
+func (r *resolver) converted(k codex.Class, m eloquentModel, name string, column discovery.Column) (types.Type, bool) {
+	switch cast, presence := r.cast(k, m, name); {
+	case presence == discovery.Unknown:
+		return types.Type{}, true
+	case presence == discovery.Present:
+		return r.castType(cast, column), true
+	case m.date(name):
+		return r.arena.Named(classCarbon, types.Exact), true
+	}
+	return types.Type{}, false
 }
 
 func (r *resolver) keyType(keyType string) types.Type {
