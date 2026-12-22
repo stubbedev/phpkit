@@ -19,4 +19,22 @@ const (
 
 const PharScheme = pharScheme
 
+func ScansRules(src string) bool {
+	s, ok := scanEntries(src)
+	if !ok {
+		return false
+	}
+	_, ok = s.rules(&baseDirs{})
+	return ok
+}
+
+func ScansFiles(src string) bool {
+	s, ok := scanEntries(src)
+	if !ok {
+		return false
+	}
+	_, ok = s.files(&baseDirs{})
+	return ok
+}
+
 func (a *Autoload) ScannedClasses() int { return len(a.classTable.entries) }

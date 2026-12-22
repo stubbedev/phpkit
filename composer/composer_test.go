@@ -33,6 +33,7 @@ const (
 	authoritativeFixture     = "php/real_authoritative.php"
 	returnArrayFixture       = "php/return_array.php"
 	returnIntFixture         = "php/return_int.php"
+	pharPSR4Fixture          = "php/phar_psr4.php"
 	dynamicFixture           = "php/dynamic.php"
 	includePathsFixture      = "php/include_paths.php"
 	generatedPSR4Fixture     = "php/generated_psr4.php"
@@ -52,6 +53,7 @@ const (
 	generatedCandidateCases     = "generated_candidates.txt"
 	authoritativeCandidateCases = "authoritative_candidates.txt"
 	generatedListCases          = "generated_lists.txt"
+	generatedShapeCases         = "generated_shapes.txt"
 	generatedClassCases         = "generated_classes.txt"
 	installedCases              = "installed.txt"
 	addedRuleCases              = "added_rules.txt"
@@ -92,6 +94,7 @@ const (
 	manifestSubdir = "sub"
 	paddedSubdir   = " sub\t"
 	notAMap        = "not a map"
+	pharEntry      = "phar entry"
 	dynamicEntry   = "dynamic entry"
 	partGenerated  = "partly generated"
 	invalidJSONFor = "invalid json"
@@ -114,6 +117,7 @@ const (
 	errExtra         = "extra %s"
 	errAddRule       = "adding %q: %v"
 	errRuleAccepted  = "adding %q: %v, want %v"
+	errScans         = "%s: want scanned %t"
 	errScanned       = "%s: scanned %d classes, want scanned %t"
 	errReplaced      = "%s replaced by %s: %s %q"
 	errLocate        = "%s: located %+v, %v, Load found %+v"
@@ -385,18 +389,36 @@ func generatedFS(t *testing.T, vendor, psr4, manifest string) fstest.MapFS {
 	}
 }
 
-func TestGenerated(t *testing.T) {
-	fsys := generatedFS(t, composer.VendorDir, fixture(t, generatedPSR4Fixture), token.TextNone)
+func generatedMaps(t *testing.T, psr4, files string) fstest.MapFS {
+	t.Helper()
+	fsys := generatedFS(t, composer.VendorDir, fixture(t, psr4), token.TextNone)
 	fsys[generatedFile(composer.VendorDir, composer.PSR0File)] = file(fixture(t, generatedPSR0Fixture))
 	fsys[generatedFile(composer.VendorDir, composer.ClassMapFile)] = file(fixture(t, generatedClassMapFixture))
-	fsys[generatedFile(composer.VendorDir, composer.FilesFile)] = file(fixture(t, generatedFilesFixture))
-	a := load(t, fsys, nil)
-	checkCandidates(t, a, generatedCandidateCases)
-	checkLists(t, a, generatedListCases)
-	checkClasses(t, a, generatedClassCases)
+	fsys[generatedFile(composer.VendorDir, composer.FilesFile)] = file(fixture(t, files))
+	return fsys
+}
 
+func TestGenerated(t *testing.T) {
+	for _, c := range casefile.Fixed(t, generatedShapeCases, 4) {
+		psr4, files := c[0], c[2]
+		a := load(t, generatedMaps(t, psr4, files), nil)
+		checkCandidates(t, a, generatedCandidateCases)
+		checkLists(t, a, generatedListCases)
+		checkClasses(t, a, generatedClassCases)
+		for _, scan := range []struct {
+			name string
+			does func(string) bool
+			want string
+		}{{psr4, composer.ScansRules, c[1]}, {files, composer.ScansFiles, c[3]}} {
+			if want := casefile.Bool(t, scan.want); scan.does(fixture(t, scan.name)) != want {
+				t.Errorf(errScans, scan.name, want)
+			}
+		}
+	}
+
+	fsys := generatedMaps(t, generatedPSR4Fixture, generatedFilesFixture)
 	fsys[generatedFile(composer.VendorDir, composer.RealFile)] = file(fixture(t, authoritativeFixture))
-	a = load(t, fsys, nil)
+	a := load(t, fsys, nil)
 	if !a.Authoritative() {
 		t.Error(errNotAuthor)
 	}
@@ -434,6 +456,7 @@ func TestLoadFails(t *testing.T) {
 		{paddedEnvDir, inSubdir, map[string]string{composer.ManifestEnv: paddedSubdir}, composer.ErrManifestDir, false},
 		{notAMap, broken, nil, composer.ErrFormat, true},
 		{dynamicEntry, dynamic, nil, composer.ErrFormat, true},
+		{pharEntry, generatedFS(t, composer.VendorDir, fixture(t, pharPSR4Fixture), token.TextNone), nil, composer.ErrFormat, true},
 		{partGenerated, partial, nil, fs.ErrNotExist, true},
 	} {
 		h := host(c.fsys, c.env)

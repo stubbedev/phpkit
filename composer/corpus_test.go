@@ -80,3 +80,14 @@ func TestCandidatesMatchComposer(t *testing.T) {
 	}
 	t.Logf(logSummary, len(classes), found, mismatches)
 }
+
+func BenchmarkLoad(b *testing.B) {
+	phpref.SkipWithoutCorpus(b)
+	host := composertest.Host(b, hostfs.OS())
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := composer.Load(host, phpref.CorpusDir()); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

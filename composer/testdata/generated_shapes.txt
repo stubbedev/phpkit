@@ -1,0 +1,5 @@
+# The psr-4 and files fixtures that describe one project, then whether Load scans each as Composer writes it rather than evaluating it as PHP.
+php/generated_psr4.php true php/generated_files.php true
+php/other_base_psr4.php true php/generated_files.php true
+php/repeated_psr4.php false php/repeated_files.php false
+php/handwritten_psr4.php false php/handwritten_files.php false
