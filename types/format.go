@@ -82,6 +82,9 @@ const caseFlags = Lowercase | Uppercase
 
 func (t Type) String() string { return string(t.AppendTo(nil)) }
 
+// Describe writes the type for a person to read, as PHPStan does in its messages:
+// a benevolent union is in parentheses, and refinements such as lowercase are
+// left out. String keeps them all, and can be parsed again.
 func (t Type) Describe() string { return string(t.appendAt(nil, valueLevel)) }
 
 func (t Type) AppendTo(b []byte) []byte { return t.appendAt(b, precise) }
@@ -159,11 +162,14 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 	case KindIntersection:
 		return t.appendJoined(b, phpdoc.TextIntersection, v)
 	case KindUnion:
-		if t.Benevolent() {
-			b = append(append(b, phpdoc.KeywordBenevolent...), token.CharLessThan)
-			return append(t.appendUnion(b, v), token.CharGreaterThan)
+		switch {
+		case !t.Benevolent():
+			return t.appendUnion(b, v)
+		case v == valueLevel:
+			return append(t.appendUnion(append(b, token.CharLeftParen), v), token.CharRightParen)
 		}
-		return t.appendUnion(b, v)
+		b = append(append(b, phpdoc.KeywordBenevolent...), token.CharLessThan)
+		return append(t.appendUnion(b, v), token.CharGreaterThan)
 	case KindArray:
 		return t.appendArray(b, v)
 	case KindList:

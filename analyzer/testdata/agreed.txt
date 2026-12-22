@@ -872,7 +872,7 @@ mergedarrays.php:16:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:17:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
 mergedarrays.php:18:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
 mergedarrays.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
-mergedarrays.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<__benevolent<int<0, max>|string>, int> given
+mergedarrays.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<(int<0, max>|string), int> given
 mergedarrays.php:24:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 mergedarrays.php:25:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 mergedarrays.php:26:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given

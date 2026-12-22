@@ -5,8 +5,8 @@ accumulators.php:40:83 invalid-argument argument $values of PHPStan\dumpType exp
 accumulators.php:41:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 accumulators.php:42:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
 accumulators.php:43:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
-accumulators.php:44:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-accumulators.php:45:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+accumulators.php:44:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+accumulators.php:45:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 accumulators.php:46:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 accumulators.php:47:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 accumulators.php:48:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
@@ -529,7 +529,7 @@ callablereturns.php:60:6 invalid-function-call invoking int, which is not callab
 callablereturns.php:61:6 invalid-function-call invoking Callablereturns\A, which is not callable
 callablereturns.php:62:6 possibly-invalid-function-call invoking mixed, which might not be callable
 callablereturns.php:63:12 invalid-operand + on mixed and 1
-callablereturns.php:63:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+callablereturns.php:63:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 callablereturns.php:64:12 invalid-operand + on Callablereturns\A and 1
 callablereturns.php:64:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturns.php:65:12 mixed-class-constant-fetch constant class fetched on mixed
@@ -562,7 +562,7 @@ callablereturns.php:95:91 invalid-operand + on mixed and 1.5
 callablereturns.php:95:59 unused-closure-use function never uses the $callback it captures
 callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 callablereturns.php:97:58 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|2|'a' given
-callablereturns.php:99:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+callablereturns.php:99:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 callablereturns.php:97:3 unread-variable variable $r3 is never read
 callablestacks.php:6:24 unread-property private property Callablestacks\Stack::$h is never read
 callablestacks.php:17:18 disallowed-construct the short ternary operator is not allowed
@@ -767,7 +767,7 @@ classstringoffsets.php:16:7 undefined-array-index offset 'x' does not exist on a
 classstringoffsets.php:16:7 mixed-conversion echo cannot convert mixed
 classstringoffsets.php:16:21 undefined-array-index offset '' does not exist on array<non-empty-string, int>
 classstringoffsets.php:16:21 mixed-conversion echo cannot convert mixed
-classstringreads.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array<string, class-string>|false> given
+classstringreads.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array<string, class-string>|false) given
 classstringreads.php:7:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
 classstringreads.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
 classstringreads.php:9:12 disallowed-construct the short ternary operator is not allowed
@@ -1008,7 +1008,7 @@ comparedoffsets.php:32:38 unused-local-parameter Comparedoffsets\f15 never uses 
 comparedoffsets.php:32:49 unused-local-parameter Comparedoffsets\f15 never uses its parameter $s
 comparedoffsets.php:34:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:34:65 invalid-operand + on mixed and 1
-comparedoffsets.php:34:65 non-boolean-condition if expects a boolean, __benevolent<float|int> given
+comparedoffsets.php:34:65 non-boolean-condition if expects a boolean, (float|int) given
 comparedoffsets.php:34:89 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:34:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:34:104 mixed-array-access offset 'a' accessed on mixed
@@ -1188,13 +1188,13 @@ constantkeys.php:34:37 invalid-argument argument $values of PHPStan\dumpType exp
 constantkeys.php:34:57 invalid-operand & on mixed and 5
 constantkeys.php:34:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 5> given
 constantkeys.php:34:75 invalid-operand & on mixed and mixed
-constantkeys.php:34:75 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<int|string> given
+constantkeys.php:34:75 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|string) given
 constantkeys.php:34:94 invalid-operand | on mixed and 5
 constantkeys.php:34:94 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 constantkeys.php:34:112 invalid-operand ^ on mixed and 5
 constantkeys.php:34:112 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 constantkeys.php:34:130 invalid-operand << on mixed and 5
-constantkeys.php:34:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+constantkeys.php:34:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 constantkeys.php:34:149 invalid-operand & on 5 and mixed
 constantkeys.php:34:149 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 5> given
 constantkeys.php:38:1 missing-parameter-type Constantkeys\K2::f has parameter $m with no type
@@ -1216,7 +1216,7 @@ constantkeys.php:46:51 invalid-argument argument $values of PHPStan\dumpType exp
 constantkeys.php:47:24 possibly-invalid-argument argument $key of array_key_exists expects int|string, bool|int|string|null given
 constantkeys.php:47:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1|''|'0'|'1' given
 constantkeys.php:48:24 possibly-invalid-argument argument $key of array_key_exists expects int|string, bool|int|string|null given
-constantkeys.php:48:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<int|string> given
+constantkeys.php:48:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|string) given
 constructedstatics.php:44:3 missing-type-arguments Constructedstatics\Box::t return type with generic Constructedstatics\Box but no type arguments
 constructedstatics.php:33:3 missing-return-type Constructedstatics\Box::m has no return type
 constructedstatics.php:34:3 missing-return-type Constructedstatics\Box::n has no return type
@@ -2636,7 +2636,7 @@ loosecomparisons.php:60:14 invalid-argument argument $values of PHPStan\dumpType
 loosecomparisons.php:61:14 invalid-operand + on int|string and array<int>|int
 loosecomparisons.php:61:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 loosecomparisons.php:62:14 invalid-operand + on mixed and mixed
-loosecomparisons.php:62:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+loosecomparisons.php:62:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 loosecomparisons.php:63:14 invalid-operand + on array<int>|int and mixed
 loosecomparisons.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int>|int given
 magicreceivers.php:4:65 missing-iterable-value-type Magicreceivers\R::__call has parameter $a with no value type in iterable type array
@@ -2800,20 +2800,20 @@ mirroredsource.php:377:18 invalid-argument argument $shown of App\MirroredSource
 mirroredsource.php:379:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
 mirroredsource.php:389:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
 mirroredsource.php:392:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
-mixedaccumulators.php:14:38 invalid-operand + on __benevolent<array|float|int> and mixed
-mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
-mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
-mixedaccumulators.php:15:79 invalid-operand + on __benevolent<array|float|int> and mixed
-mixedaccumulators.php:15:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
-mixedaccumulators.php:16:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
-mixedaccumulators.php:16:79 invalid-operand + on __benevolent<array|float|int> and mixed
-mixedaccumulators.php:16:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:14:38 invalid-operand + on (array|float|int) and mixed
+mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+mixedaccumulators.php:15:79 invalid-operand + on (array|float|int) and mixed
+mixedaccumulators.php:15:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+mixedaccumulators.php:16:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+mixedaccumulators.php:16:79 invalid-operand + on (array|float|int) and mixed
+mixedaccumulators.php:16:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 mixedaccumulators.php:17:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|string given
 mixedaccumulators.php:17:79 invalid-operand . on 0|string and mixed
 mixedaccumulators.php:17:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
-mixedaccumulators.php:18:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedaccumulators.php:18:79 invalid-operand * on __benevolent<float|int> and mixed
-mixedaccumulators.php:18:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedaccumulators.php:18:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedaccumulators.php:18:79 invalid-operand * on (float|int) and mixed
+mixedaccumulators.php:18:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedaccumulators.php:19:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 mixedaccumulators.php:19:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 mixedaccumulators.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
@@ -2848,7 +2848,7 @@ mixedarguments.php:18:7 invalid-operand + on mixed and mixed
 mixedarguments.php:19:7 mixed-array-access offset 0 accessed on mixed
 mixedarguments.php:19:7 invalid-operand + on mixed and mixed
 mixedarguments.php:20:7 invalid-operand . on mixed and mixed
-mixedarguments.php:21:12 invalid-operand % on __benevolent<array|float|int> and mixed
+mixedarguments.php:21:12 invalid-operand % on (array|float|int) and mixed
 mixedarguments.php:22:12 invalid-operand / on mixed and string
 mixedcalls.php:9:12 invalid-operand / on mixed and 2
 mixedcalls.php:10:12 invalid-operand + on mixed and 2
@@ -3138,27 +3138,27 @@ mixedoperands.php:14:35 mixed-method-call method foo() called on mixed
 mixedoperands.php:15:7 mixed-array-access offset 0 accessed on mixed
 mixedoperands.php:15:7 mixed-method-call method foo() called on mixed
 mixedsums.php:7:7 invalid-operand + on mixed and mixed
-mixedsums.php:8:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedsums.php:8:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:8:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedsums.php:8:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:8:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 mixedsums.php:8:68 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
-mixedsums.php:9:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedsums.php:9:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedsums.php:9:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
-mixedsums.php:9:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedsums.php:9:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedsums.php:9:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedsums.php:9:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+mixedsums.php:9:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 mixedsums.php:10:11 invalid-operand + on array|float|int and string
 mixedsums.php:10:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-mixedsums.php:11:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:11:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:11:30 non-numeric-operand + expects a number, null given
-mixedsums.php:11:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedsums.php:12:20 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-mixedsums.php:12:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:11:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedsums.php:12:20 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+mixedsums.php:12:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:12:50 invalid-operand + on mixed and mixed
 mixedsums.php:12:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 mixedsums.php:13:7 invalid-operand + on mixed and mixed
-mixedsums.php:13:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:13:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:13:41 invalid-operand + on mixed and mixed
-mixedsums.php:13:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:13:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 narrowedcommands.php:7:16 missing-iterable-value-type Narrowedcommands\App::$commands type with no value type in iterable type array
 narrowedcommands.php:9:2 missing-iterable-value-type Narrowedcommands\App::f has parameter $names with no value type in iterable type array
@@ -3587,7 +3587,7 @@ optionarrays.php:31:72 invalid-argument argument $values of PHPStan\dumpType exp
 optionarrays.php:33:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int|null, u?: array{x?: int}|bool, s: true, ...} given
 optionarrays.php:33:120 invalid-argument argument $options of Optionarrays\C::send3 expects array{a?: int|null, u?: array{x?: int}|bool}, array{a?: int|null, u?: array{x?: int}|bool, s: true, ...} given
 optionarrays.php:35:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int|null, u?: array{x?: int}|bool, s: true} given
-optionarrays.php:38:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false> given
+optionarrays.php:38:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false) given
 optionarrays.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int, appconnect_time: float} given
 optionarrays.php:41:9 non-boolean-condition if expects a boolean, Exception|null given
 optionarrays.php:42:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{total_time: float, appconnect_time: float}|array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int, appconnect_time: float} given
@@ -3598,8 +3598,8 @@ optionarrays.php:44:130 invalid-argument argument $values of PHPStan\dumpType ex
 optionarrays.php:44:187 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
 optionarrays.php:44:247 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<array<string, string>> given
 optionarrays.php:44:303 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
-optionarrays.php:44:361 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false> given
-optionarrays.php:44:408 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false> given
+optionarrays.php:44:361 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false) given
+optionarrays.php:44:408 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false) given
 optionarrays.php:44:450 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, false given
 optionarrays.php:47:71 useless-cast  converts a value that is already 30115
 optionarrays.php:48:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 30115 given
@@ -3901,8 +3901,8 @@ recursiveclosures.php:12:84 invalid-argument argument $values of PHPStan\dumpTyp
 recursiveclosures.php:12:111 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0} given
 recursiveclosures.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0|1} given
 recursiveclosures.php:16:9 impossible-condition is_string($x) is always false
-reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
-reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 reducers.php:32:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 reducers.php:32:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 reducers.php:33:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|TR given

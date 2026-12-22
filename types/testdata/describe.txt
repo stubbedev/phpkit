@@ -24,3 +24,4 @@ positive-float "float<5.0E-324, max>" "float<5.0E-324, max>"
 Foo::class Foo::class 'Foo'
 `Foo::class|'bar'` `'bar'|Foo::class` `'bar'|'Foo'`
 "array{Foo::class}" "array{Foo::class}" "array{'Foo'}"
+"array<__benevolent<int|string>, __benevolent<App\\Kind|null>>" "array<__benevolent<int|string>, __benevolent<App\\Kind|null>>" "array<(int|string), (App\\Kind|null)>"

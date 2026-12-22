@@ -1354,19 +1354,19 @@ mixedarithmetic.php:7:1 missing-iterable-value-type Mixedarithmetic\f has parame
 mixedarithmetic.php:7:1 missing-parameter-type Mixedarithmetic\f has parameter $sn with no type
 mixedarithmetic.php:7:1 missing-parameter-type Mixedarithmetic\f has parameter $sa with no type
 mixedarithmetic.php:8:6 invalid-operand + on mixed and bool
-mixedarithmetic.php:8:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:8:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:9:6 invalid-operand + on mixed and int|null
-mixedarithmetic.php:9:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:9:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:10:6 invalid-operand + on mixed and null
-mixedarithmetic.php:10:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:10:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:11:6 invalid-operand + on mixed and string
 mixedarithmetic.php:11:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:12:6 invalid-operand + on mixed and 'a'
 mixedarithmetic.php:12:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:13:6 invalid-operand + on mixed and '1'
-mixedarithmetic.php:13:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:13:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:14:6 invalid-operand + on bool and mixed
-mixedarithmetic.php:14:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:14:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:15:6 invalid-operand + on mixed and array
 mixedarithmetic.php:15:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, array given
 mixedarithmetic.php:16:6 invalid-operand + on array and mixed
@@ -1382,49 +1382,49 @@ mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show
 mixedarithmetic.php:21:6 invalid-operand - on mixed and string
 mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:22:6 invalid-operand - on mixed and bool
-mixedarithmetic.php:22:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:22:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:23:6 invalid-operand - on mixed and array
 mixedarithmetic.php:23:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:24:6 invalid-operand * on mixed and int
-mixedarithmetic.php:24:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:24:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:25:6 invalid-operand / on mixed and int
-mixedarithmetic.php:25:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:25:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:26:6 invalid-operand / on mixed and mixed
-mixedarithmetic.php:26:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:26:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:27:6 invalid-operand / on mixed and 2
-mixedarithmetic.php:27:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:27:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:28:6 invalid-operand ** on mixed and int
-mixedarithmetic.php:28:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:28:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:29:6 invalid-operand | on mixed and mixed
-mixedarithmetic.php:29:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:29:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:30:6 invalid-operand | on mixed and int
 mixedarithmetic.php:30:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:31:6 invalid-operand | on int and mixed
 mixedarithmetic.php:31:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:32:6 invalid-operand | on mixed and string
-mixedarithmetic.php:32:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:32:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:33:6 invalid-operand & on mixed and string
-mixedarithmetic.php:33:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:33:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:34:6 invalid-operand & on mixed and int
 mixedarithmetic.php:34:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:35:6 invalid-operand & on mixed and 7
 mixedarithmetic.php:35:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int<0, 7> given
 mixedarithmetic.php:36:6 invalid-operand ^ on mixed and mixed
-mixedarithmetic.php:36:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:36:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:37:6 invalid-operand | on mixed and 1
 mixedarithmetic.php:37:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:38:6 invalid-operand ^ on mixed and 'a'
-mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:39:6 invalid-operand | on mixed and float
 mixedarithmetic.php:39:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:40:6 invalid-operand | on mixed and bool
 mixedarithmetic.php:40:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:41:6 invalid-operand << on mixed and 1
-mixedarithmetic.php:41:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:41:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:42:6 invalid-unary-operand unary - on mixed
-mixedarithmetic.php:42:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:42:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:43:6 invalid-unary-operand unary + on mixed
-mixedarithmetic.php:43:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
+mixedarithmetic.php:43:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 mixedarithmetic.php:44:6 invalid-unary-operand unary ~ on mixed
 mixedarithmetic.php:44:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:45:6 invalid-operand + on mixed and object
@@ -1432,17 +1432,17 @@ mixedarithmetic.php:45:6 invalid-argument argument $type of Mixedarithmetic\show
 mixedarithmetic.php:46:6 invalid-operand | on mixed and array
 mixedarithmetic.php:46:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 mixedarithmetic.php:47:6 invalid-operand + on mixed and mixed
-mixedarithmetic.php:47:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<array|float|int> given
+mixedarithmetic.php:47:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (array|float|int) given
 mixedarithmetic.php:48:6 invalid-operand % on mixed and 0
 mixedarithmetic.php:48:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:49:6 invalid-operand + on mixed and mixed
-mixedarithmetic.php:49:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<array|float|int> given
+mixedarithmetic.php:49:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (array|float|int) given
 mixedarithmetic.php:50:6 invalid-operand + on mixed and mixed
-mixedarithmetic.php:50:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<array|float|int> given
+mixedarithmetic.php:50:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (array|float|int) given
 mixedarithmetic.php:51:6 invalid-operand + on mixed and mixed
-mixedarithmetic.php:51:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<array|float|int> given
+mixedarithmetic.php:51:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (array|float|int) given
 mixedarithmetic.php:52:6 invalid-operand | on mixed and mixed
-mixedarithmetic.php:52:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<int|string> given
+mixedarithmetic.php:52:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
 mixedarithmetic.php:53:6 invalid-operand . on mixed and array
 mixedarithmetic.php:53:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, string given
 mixedcoalesce.php:53:29 non-existent-class class Mixedcoalesce\Nope does not exist
@@ -1493,12 +1493,12 @@ mixedcoalesce.php:39:14 mixed-method-call method foo() called on mixed
 mixedcoalesce.php:39:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:40:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:41:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
-mixedcoalesce.php:42:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<Closure|null> given
+mixedcoalesce.php:42:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (Closure|null) given
 mixedcoalesce.php:43:14 possibly-null-method-call method bindTo() called on Closure|null, which might be null
-mixedcoalesce.php:43:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<Closure|null> given
-mixedcoalesce.php:44:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<Closure|null> given
-mixedcoalesce.php:45:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<Closure|null> given
-mixedcoalesce.php:46:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<Closure|null> given
+mixedcoalesce.php:43:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (Closure|null) given
+mixedcoalesce.php:44:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (Closure|null) given
+mixedcoalesce.php:45:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (Closure|null) given
+mixedcoalesce.php:46:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (Closure|null) given
 mixedcoalesce.php:47:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:48:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:49:14 invalid-method-call method call() called on callable
@@ -1562,7 +1562,7 @@ mixedcoalesce.php:77:9 invalid-destructuring destructuring mixed, which might be
 mixedcoalesce.php:77:36 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:78:14 non-existent-class class Mixedcoalesce\Nope does not exist
 mixedcoalesce.php:78:14 invalid-operand + on mixed and 1
-mixedcoalesce.php:78:34 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<float|int> given
+mixedcoalesce.php:78:34 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (float|int) given
 mixedcoalesce.php:79:14 mixed-array-access offset 'a' accessed on mixed
 mixedcoalesce.php:79:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:80:23 non-existent-class class Mixedcoalesce\Nope does not exist
@@ -1570,7 +1570,7 @@ mixedcoalesce.php:80:14 mixed-conversion (string) cannot convert mixed
 mixedcoalesce.php:80:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, string given
 mixedcoalesce.php:81:15 non-existent-class class Mixedcoalesce\Nope does not exist
 mixedcoalesce.php:81:14 invalid-unary-operand unary - on mixed
-mixedcoalesce.php:81:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, __benevolent<float|int> given
+mixedcoalesce.php:81:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, (float|int) given
 mixedcoalesce.php:77:14 unread-variable variable $q is never read
 mixedcoalesce.php:83:60 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:83:100 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
@@ -3076,7 +3076,7 @@ variadicproperties.php:24:39 invalid-argument argument $type of Variadicproperti
 variadicproperties.php:24:77 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, array<int<0, max>|string, int> given
 variadicproperties.php:24:113 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, array<int<0, max>|string, int> given
 variadicproperties.php:24:156 possibly-invalid-argument argument $k of Variadicproperties\U::m expects int, int<0, max>|string given
-variadicproperties.php:24:195 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, non-empty-array<__benevolent<int<0, max>|string>, string> given
+variadicproperties.php:24:195 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, non-empty-array<(int<0, max>|string), string> given
 variadicproperties.php:24:205 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, int<1, max> given
 variadicproperties.php:24:44 unread-variable variable $c is never read
 variadicproperties.php:24:85 unread-variable variable $d is never read
@@ -3138,7 +3138,7 @@ vivifiedshapes.php:35:14 invalid-operand . on mixed and 'x'
 vivifiedshapes.php:35:35 undefined-array-index offset 'q' does not exist on array{b: array{c: non-falsy-string}}
 vivifiedshapes.php:35:35 mixed-array-access offset 'c' accessed on mixed
 vivifiedshapes.php:35:35 invalid-step-operand ++ on mixed
-vivifiedshapes.php:35:56 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{b: array{c: non-falsy-string}, q: array{c: __benevolent<float|int>}} given
+vivifiedshapes.php:35:56 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{b: array{c: non-falsy-string}, q: array{c: (float|int)}} given
 vivifiedshapes.php:36:60 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{a: non-empty-list} given
 vivifiedshapes.php:37:42 possibly-invalid-array-offset array key $v might have the invalid type mixed
 vivifiedshapes.php:37:61 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, non-empty-array<non-empty-list> given
