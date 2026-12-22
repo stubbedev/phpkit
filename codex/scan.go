@@ -46,6 +46,7 @@ type scanner struct {
 	classDoc     phpdoc.Doc
 	paramDoc     phpdoc.Doc
 	owner        []byte
+	lower        []byte
 	scope        scope
 	visit        func(ast.Node) bool
 	base         base
@@ -193,6 +194,11 @@ func (s *scanner) intern(v string) text {
 	var at uint32
 	s.text, at = s.interned.Dedupe(append(s.text, v...), start)
 	return text{at: at, length: uint32(len(v))}
+}
+
+func (s *scanner) lowered(name string) []byte {
+	s.lower = token.AppendLowerASCII(s.lower[:0], name)
+	return s.lower
 }
 
 func (s *scanner) since(first, end int) list {
@@ -777,7 +783,7 @@ func (s *scanner) method(m ast.Method) {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.chained})
 		s.chained = nil
 	}
-	if magic, ok := magicReturns[token.ToLowerASCII(name)]; ok {
+	if magic, ok := magicReturns[string(s.lowered(name))]; ok {
 		r.native = magic(s.arena).ID()
 	}
 	var flags symbols.Flags
@@ -1062,7 +1068,7 @@ func (s *scanner) attributes(groups ast.Nodes[ast.AttributeGroup]) list {
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
 			name := s.attributeName(attr)
-			if s.path == builtins.Path && attributeFlagOf[token.ToLowerASCII(name)] != 0 {
+			if s.path == builtins.Path && attributeFlagOf[string(s.lowered(name))] != 0 {
 				continue
 			}
 			s.f.attributes = append(s.f.attributes, attributeRecord{name: s.intern(name), args: s.attributeArgs(attr.Args()).ID()})
@@ -1096,7 +1102,7 @@ func (s *scanner) attributeFlags(groups ast.Nodes[ast.AttributeGroup]) DocFlags 
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
 			name := s.attributeName(attr)
-			flags |= attributeFlagOf[token.ToLowerASCII(name)]
+			flags |= attributeFlagOf[string(s.lowered(name))]
 			if s.path == builtins.Path && strings.EqualFold(name, token.TextJetBrainsPure) && s.mayReadGlobalScope(attr.Args()) {
 				flags |= ReadsStateOnly
 			}

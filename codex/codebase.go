@@ -1103,12 +1103,11 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var out []TraitUser
-	pending := []string{trait}
-	seen := map[string]bool{traitKey(trait): true}
-	for len(pending) > 0 {
-		name := pending[len(pending)-1]
-		pending = pending[:len(pending)-1]
-		for _, key := range c.traitUses[traitKey(name)] {
+	traits := []string{trait}
+	for next := 0; next < len(traits); next++ {
+		name := traits[next]
+		var buf [keyBuffer]byte
+		for _, key := range c.traitUses[string(appendTraitKey(buf[:0], name))] {
 			src := c.files[key]
 			if !within(src.path) {
 				continue
@@ -1121,9 +1120,8 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 					out = append(out, TraitUser{Path: src.path, Class: k})
 					continue
 				}
-				if lower := traitKey(k.Name()); !seen[lower] {
-					seen[lower] = true
-					pending = append(pending, k.Name())
+				if !slices.ContainsFunc(traits, func(seen string) bool { return sameTrait(seen, k.Name()) }) {
+					traits = append(traits, k.Name())
 				}
 			}
 		}
@@ -1135,6 +1133,14 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 }
 
 func traitKey(name string) string { return token.ToLowerASCII(lexer.TrimLeadingSeparator(name)) }
+
+func appendTraitKey(dst []byte, name string) []byte {
+	return token.AppendLowerASCII(dst, lexer.TrimLeadingSeparator(name))
+}
+
+func sameTrait(x, y string) bool {
+	return token.EqualFoldASCII(lexer.TrimLeadingSeparator(x), lexer.TrimLeadingSeparator(y))
+}
 
 func (c *Codebase) indexTraitUses(key string, old, now *File) {
 	for _, f := range [...]*File{old, now} {
@@ -1160,7 +1166,7 @@ func (c *Codebase) indexTraitUses(key string, old, now *File) {
 
 func usesTrait(k ClassLike, trait string) bool {
 	for used := range k.Traits() {
-		if traitKey(used) == traitKey(trait) {
+		if sameTrait(used, trait) {
 			return true
 		}
 	}
