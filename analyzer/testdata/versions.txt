@@ -5,3 +5,4 @@ staticsetvisibility 8.4
 staticsetvisibility 8.5
 builtinmethods 7.4
 builtinmethods 8.4
+rules 8.5

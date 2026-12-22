@@ -68,6 +68,7 @@ app.php:191:16 unsafe-new-static new static() in App\Pairs is unsafe: a subclass
 app.php:202:13 invalid-argument argument $pairs of App\numbers expects App\Pairs<int, int>, App\Pairs<int, string> given
 app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
+app.php:229:5 unused-method private method App\Listener::hidden() is never called
 app.php:241:15 possibly-invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
 argumentwrites.php:91:13 impossible-condition $flag->on is always false
 argumentwrites.php:128:13 impossible-condition $flag->on is always false
@@ -117,6 +118,7 @@ callablekeys.php:19:10 undefined-array-index offset '1abc::x' does not exist on 
 callablekeys.php:20:10 undefined-array-index offset 'a b' does not exist on array<callable-string, int>
 callablekeys.php:25:10 undefined-array-index offset 'STRLEN' does not exist on array<callable-string, int>
 callablenames.php:6:256 missing-return-type App\CallableNames\Holder7::un has no return type
+callablenames.php:6:177 unused-method private method App\CallableNames\Holder7::pv() is never called
 callablenames.php:8:19 missing-iterable-value-type App\CallableNames\Mg7::__call has parameter $a with no value type in iterable type array
 callablenames.php:22:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'time' given
 callablenames.php:24:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'time' given
@@ -442,6 +444,7 @@ calledmethods.php:26:9 null-method-call method send() called on null
 calledmethods.php:32:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:38:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:84:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:121:5 unused-method private method App\CalledMethods\Relay::arm() is never called
 calledmethods.php:101:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:108:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:147:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
@@ -635,10 +638,12 @@ excessdoctypes.php:23:5 excess-type-arguments App\ExcessDocTypes\Plain<int> give
 excessdoctypes.php:28:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:45:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:20:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:45:5 undetermined-template @template W of App\ExcessDocTypes\Host::bounded is not used by any parameter
 excessdoctypes.php:35:9 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:65:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:65:1 undetermined-template @template T of App\ExcessDocTypes\bounded is not used by any parameter
 excessdoctypes.php:70:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Plain<int> gives 1 type arguments, but App\ExcessTypeArguments\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Bag<int, string, bool> gives 3 type arguments, but App\ExcessTypeArguments\Bag takes 0
@@ -679,6 +684,7 @@ indexedpaths.php:38:16 invalid-array-access offset int accessed on list<string>|
 indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
+inheritedthrows.php:6:97 unused-method private method App\InheritedThrows\P0::d() is never called
 inheritedthrows.php:6:97 too-wide-throws-type App\InheritedThrows\P0::d never throws App\InheritedThrows\FooException, so it can be removed from the @throws tag
 inheritedthrows.php:31:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
 inheritedthrows.php:32:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
@@ -1097,10 +1103,13 @@ paramtags.php:26:5 unknown-param-tag @param references $width, which is not a pa
 paramtags.php:14:7 trait-unused trait App\ParamTags\Formats is used by no analysed class, so its methods are not analysed
 printfthrows.php:9:14 dead-catch ArgumentCountError is caught, but the try block never throws it
 printfthrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:19:16 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
 printfthrows.php:22:14 dead-catch ValueError is caught, but the try block never throws it
 printfthrows.php:31:14 dead-catch ArgumentCountError is caught, but the try block never throws it
+printfthrows.php:39:16 mismatched-placeholders the format of sprintf contains an invalid placeholder
 printfthrows.php:58:14 dead-catch ValueError is caught, but the try block never throws it
 printfthrows.php:95:14 dead-catch ValueError is caught, but the try block never throws it
+printfthrows.php:103:16 mismatched-placeholders the format of vsprintf contains 2 placeholders, 1 values given
 printfthrows.php:123:14 dead-catch ValueError is caught, but the try block never throws it
 printfthrows.php:133:14 dead-catch ValueError is caught, but the try block never throws it
 printfthrows.php:141:14 dead-catch ValueError is caught, but the try block never throws it
@@ -1354,6 +1363,7 @@ templatestatics.php:133:3 missing-type-arguments TemplateStatics\Fin2::e return 
 templatestatics.php:142:18 invalid-return-statement TemplateStatics\Abs::a returns static(TemplateStatics\Abs<int>), declared static(TemplateStatics\Abs<T>)
 thisanonymous.php:29:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:36:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+thisescapes.php:72:5 unused-method private method App\ThisEscapes\CalledBack::notify() is never called
 thisescapes.php:69:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:82:17 unread-property private property App\ThisEscapes\FluentThis::$count is never read
 thisescapes.php:97:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -1636,6 +1646,7 @@ unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array
 unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array
 unusedexpressions.php:20:5 unused-expression the result of this expression is not used
 unusedexpressions.php:21:5 unused-expression the result of this expression is not used
+unusedexpressions.php:22:12 redundant-condition $x3 = 1 is always true
 unusedexpressions.php:22:5 unused-expression the result of this expression is not used
 unusedexpressions.php:24:5 unused-expression the result of this expression is not used
 unusedexpressions.php:25:5 unused-expression the result of this expression is not used
@@ -1693,6 +1704,7 @@ unusedexpressions.php:117:5 unused-expression the result of this expression is n
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:18 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
+variance.php:55:5 unused-method private method App\Variance\Box::remember() is never called
 vartagarrayconstants.php:19:9 mismatching-docblock-var-type @var of $widened is list<int>, which the assigned array{1, 2} does not allow
 vartagarrayconstants.php:21:9 mismatching-docblock-var-type @var of $iterable is iterable<string>, which the assigned array{1, 2} does not allow
 vartagarrayconstants.php:23:9 mismatching-docblock-var-type @var of $keys is array<int, string>, which the assigned array{a: 'x', b: 'y'} does not allow
@@ -1715,6 +1727,8 @@ vartagiterable.php:28:5 missing-iterable-value-type PHPDoc tag @var type with no
 vartagiterable.php:32:5 missing-iterable-value-type PHPDoc tag @var for variable $row with no value type in iterable type array
 vartagiterable.php:37:9 missing-iterable-value-type PHPDoc tag @var for variable $inner with no value type in iterable type array
 vartagnameless.php:8:5 mismatching-docblock-var-type @var of $label is string, which the assigned 1 does not allow
+vartagnameless.php:15:5 invalid-docblock-tag more than one @var tag describes the assigned variable
+vartagnameless.php:17:5 invalid-docblock-tag the @var tag does not name the variable it describes
 vartagnameless.php:30:5 invalid-method-call method value() called on int
 vartagnameless.php:31:5 invalid-method-call method value() called on int
 vartagnative.php:16:5 mismatching-docblock-var-type @var of $a is string, which the assigned 1 does not allow
@@ -1813,7 +1827,7 @@ voidresults.php:28:92 possibly-null-method-call method vs() called on App\VoidRe
 voidresults.php:28:128 void-result-used the result of vd is used, but it returns void
 voidresults.php:31:60 void-result-used the result of $c is used, but it returns void
 voidresults.php:31:71 possibly-invalid-function-call invoking (Closure(): void)|null, which might not be callable
-voidresults.php:31:108 void-result-used the result of $c is used, but it returns void
+voidresults.php:31:83 void-expression-used the result of match(true) { default => $c() } is used, but it returns void
 voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
 voidresults.php:40:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:40:10 invalid-method-call method foo() called on void
@@ -1825,6 +1839,7 @@ walkorder.php:214:23 possibly-invalid-argument argument $string of strlen expect
 walkorder.php:318:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:376:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
+widereturn.php:22:5 unused-method private method App\WideReturn\Parser::search() is never called
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
 argumentwrites.php:90:9 unused-pure-result calling peek on its own has no effect: it is pure and its result is not used
 argumentwrites.php:127:9 unused-pure-result calling App\ArgumentWrites\peek on its own has no effect: it is pure and its result is not used

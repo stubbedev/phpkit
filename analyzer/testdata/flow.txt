@@ -33,6 +33,7 @@ app.php:246:9 redundant-condition $flag || $node !== null is always true
 app.php:249:19 impossible-condition $flag is always false
 app.php:252:14 redundant-condition $node ? 'object' : 'none' is always true
 app.php:258:9 impossible-condition false is always false
+app.php:266:14 impossible-condition false is always false
 app.php:280:20 match-not-exhaustive match on $suit does not handle Flow\Suit::Clubs
 app.php:288:23 match-not-exhaustive match on $number does not handle int<min, 0>|int<3, max>
 app.php:299:1 missing-iterable-value-type Flow\loops has parameter $items with no value type in iterable type array

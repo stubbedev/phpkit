@@ -34,60 +34,62 @@ type Analyzer struct {
 	features   Feature
 	hooks      hooks
 
-	tree           *ast.File
-	doc            phpdoc.Doc
-	src            codex.Source
-	file           *codex.File
-	issues         []Issue
-	pragmas        pragmas
-	rec            *inspection
-	calleeSite     calleeSite
-	sources        nativeSources
-	sourced        nativeSources
-	fluent         fluentCall
-	strictTypes    bool
-	fn             function
-	impurity       bool
-	pureCallee     ast.NodeID
-	throwingCall   ast.NodeID
-	explicitThrows int
-	quiet          int
-	silent         codeSet
-	undefinedRead  undefinedRead
-	closureThis    types.Type
-	closureScope   codex.Class
-	closureParams  []types.Type
-	closureReturn  types.Type
-	sends          []lambdaSend
-	branchTarget   ast.Expr
-	assigning      pendingAssignment
-	newProperty    types.Type
-	inferring      []closureSite
-	closureSite    *closureSite
-	templates      *templateFrame
-	memberNames    map[ast.NodeID]types.Type
-	writeFlow      writeFlow
-	declaring      codex.Class
-	anonymous      []ast.ClassDecl
-	callScope      *scope
-	receiverOut    types.Type
-	chained        bool
-	contravariant  bool
-	shorted        bool
-	unknownFrom    int
-	visitUnknown   func(types.Type) bool
-	outs           []written
-	overwritten    []written
-	learned        []fact
-	guards         []guard
-	declared       []written
-	siblings       []variable
-	shapePairs     []shapePair
-	createdRoot    ast.NodeID
-	writing        offsetWriteBack
-	declaredFrom   int
-	exits          []exit
-	flow           flow
+	tree             *ast.File
+	doc              phpdoc.Doc
+	src              codex.Source
+	file             *codex.File
+	issues           []Issue
+	pragmas          pragmas
+	rec              *inspection
+	calleeSite       calleeSite
+	sources          nativeSources
+	sourced          nativeSources
+	fluent           fluentCall
+	strictTypes      bool
+	fn               function
+	impurity         bool
+	pureCallee       ast.NodeID
+	throwingCall     ast.NodeID
+	explicitThrows   int
+	quiet            int
+	silent           codeSet
+	undefinedRead    undefinedRead
+	closureThis      types.Type
+	closureScope     codex.Class
+	closureParams    []types.Type
+	closureReturn    types.Type
+	sends            []lambdaSend
+	branchTarget     ast.Expr
+	assigning        pendingAssignment
+	newProperty      types.Type
+	inferring        []closureSite
+	closureSite      *closureSite
+	templates        *templateFrame
+	memberNames      map[ast.NodeID]types.Type
+	writeFlow        writeFlow
+	declaring        codex.Class
+	anonymous        []ast.ClassDecl
+	callScope        *scope
+	receiverOut      types.Type
+	undeclaredAccess ast.Span
+	printfFormats    map[string]printfFormat
+	chained          bool
+	contravariant    bool
+	shorted          bool
+	unknownFrom      int
+	visitUnknown     func(types.Type) bool
+	outs             []written
+	overwritten      []written
+	learned          []fact
+	guards           []guard
+	declared         []written
+	siblings         []variable
+	shapePairs       []shapePair
+	createdRoot      ast.NodeID
+	writing          offsetWriteBack
+	declaredFrom     int
+	exits            []exit
+	flow             flow
 
 	spare           []*scope
 	params          []parameter
@@ -96,6 +98,8 @@ type Analyzer struct {
 	argBuf          []argument
 	typeBuf         []types.Type
 	nativeBuf       []types.Type
+	keySpans        []ast.Span
+	keysSeen        map[types.Type]ast.Span
 	bindBuf         []bound
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
@@ -174,7 +178,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
-		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
+		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
 		load: cfg.Load, loaded: map[string]Input{},
@@ -209,6 +213,7 @@ func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
 	clear(a.expanded)
+	clear(a.printfFormats)
 	clear(a.asserting)
 	clear(a.called)
 	clear(a.setterCallees)
@@ -231,6 +236,9 @@ func (a *Analyzer) run(in Input) {
 	top := a.fresh()
 	top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
+	if a.enabled.has(DuplicateDeclaration) {
+		a.namesInUse(in.Tree.Program().Stmts())
+	}
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
@@ -346,6 +354,9 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	if fd.Name().IsNil() || fd.Body().IsNil() {
 		return
 	}
+	if a.fn.subject.name != token.TextNone {
+		a.breach(NestedFunction, fd.Span(), msgNestedFunction, fd.Name().Span().Text(a.src.Text))
+	}
 	for fn := range a.file.Functions() {
 		if fn.Span() != fd.Span() {
 			continue
@@ -360,6 +371,9 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.signatureDeclared(fd.Params(), fd.ReturnType())
 		a.paramInitializers(fd.Params(), fn.Name())
 		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
+		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
+		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
+		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 		f, s := a.functionEntry(fn, fd)
 		f.effects = a.functionEffects(fn, fd.Body())
@@ -398,7 +412,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classTemplateOrder(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
 	a.aliasTemplateArguments(k.Decl(), contexts)
-	uses := a.propertyUses(k, decl)
+	uses := a.memberUses(k, decl)
 	outerNames := a.memberNames
 	switch {
 	case !uses.awaitsNames():
@@ -413,6 +427,10 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			a.memberAttributes(m)
 		}
 	}
+	a.classTags(k.Decl())
+	if !trait {
+		a.misplacedVarTag(decl.Doc, decl.Kind.String(), headOf(k.Decl()))
+	}
 	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)
 	a.memberHookDocs(decl.Members)
@@ -422,10 +440,14 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			continue
 		}
 		a.unknownParamTags(method.Doc(), method.Params(), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
+		a.misplacedVarTag(method.Doc(), ownerMethod, ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
 		if len(contexts) > 0 {
 			a.signatureDeclared(method.Params(), method.ReturnType())
 		}
 		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
+			if strings.EqualFold(look.Name(), token.TextConstructor) {
+				a.parentConstructed(k, method)
+			}
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
 		}
 	}
@@ -703,9 +725,10 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	if sites := a.closureSites(body); len(sites) > 0 {
 		a.fn.closures = a.inferClosures(body, s, sites)
 	}
-	statement, voided := a.flow.statement, a.flow.voided
+	statement, voided, finallies := a.flow.statement, a.flow.voided, a.flow.finallies
+	a.flow.finallies = 0
 	a.walkBody(body, s)
-	a.fn, a.flow.statement, a.flow.voided = outer, statement, voided
+	a.fn, a.flow.statement, a.flow.voided, a.flow.finallies = outer, statement, voided, finallies
 }
 
 func (a *Analyzer) generator() bool { return a.generatorKind() == generatorYes }

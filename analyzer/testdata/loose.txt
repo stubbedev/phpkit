@@ -1,4 +1,6 @@
+callablearrays.php:11:5 unused-method private method Loose\CallableArrays\Actions::hidden() is never called
 callablearrays.php:33:10 invalid-argument argument $c of Loose\CallableArrays\take expects callable, array{'Loose\\CallableArrays\\Actions', 'run'} given
+callablenames.php:6:177 unused-method private method App\CallableNames\Holder7::pv() is never called
 callablenames.php:22:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'time' given
 callablenames.php:24:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'time' given
 callablenames.php:27:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'time' given
@@ -365,7 +367,7 @@ voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null
 voidresults.php:28:92 void-result-used the result of vs is used, but it returns void
 voidresults.php:28:128 void-result-used the result of vd is used, but it returns void
 voidresults.php:31:60 void-result-used the result of $c is used, but it returns void
-voidresults.php:31:108 void-result-used the result of $c is used, but it returns void
+voidresults.php:31:83 void-expression-used the result of match(true) { default => $c() } is used, but it returns void
 voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
 voidresults.php:40:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:40:10 invalid-method-call method foo() called on void

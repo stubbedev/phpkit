@@ -14,17 +14,31 @@ import (
 
 const functionGetObjectVars = "get_object_vars"
 
-var propertyUseCodes = codes(UnreadProperty, UnwrittenProperty)
+const (
+	msgUnusedMethod          = "private method %s::%s() is never called"
+	msgUnusedConstant        = "private constant %s::%s is never used"
+	msgUninitializedReadonly = "readonly property %s::$%s is never initialized"
+)
+
+var memberUseCodes = codes(UnreadProperty, UnwrittenProperty, UnusedMethod, UnusedClassConstant, UninitializedReadonlyProperty)
 
 type usedProperty struct {
 	name     string
 	at       ast.Span
 	array    bool
 	promoted bool
+	private  bool
+	fixed    bool
 	readable bool
 	writable bool
 	read     bool
 	written  bool
+}
+
+type usedMember struct {
+	name string
+	at   ast.Span
+	used bool
 }
 
 type ownHook struct {
@@ -45,10 +59,13 @@ type dynamicUse struct {
 	kind useKind
 }
 
-type propertyUses struct {
+type memberUses struct {
 	a          *Analyzer
 	class      codex.Class
 	properties []usedProperty
+	methods    []usedMember
+	constants  []usedMember
+	method     string
 	written    []ast.NodeID
 	offsets    []ast.NodeID
 	dynamic    []dynamicUse
@@ -56,33 +73,34 @@ type propertyUses struct {
 	untracked  bool
 }
 
-func (a *Analyzer) propertyUses(k codex.Class, decl symbols.ClassDecl) propertyUses {
-	uses := propertyUses{a: a, class: k, untracked: true}
-	if !a.reports(propertyUseCodes) || k.Decl().Kind() != symbols.Class {
+func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses {
+	uses := memberUses{a: a, class: k, untracked: true}
+	if !a.reports(memberUseCodes) || k.Decl().Kind() != symbols.Class && k.Decl().Kind() != symbols.Enum {
 		return uses
 	}
 	uses.untracked = false
 	shapes := propertyShapes(decl.Members, a.src.Text)
 	for m := range k.Decl().Members() {
-		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Visibility() != symbols.Private {
+		if m.Origin() != codex.Declared {
 			continue
 		}
-		look, ok := k.Property(m.Name())
-		if !ok || look.Member() != m {
-			continue
+		switch m.Kind() {
+		case symbols.Property:
+			uses.declared(m, shapes[m.Name()])
+		case symbols.Method:
+			if m.Visibility() == symbols.Private && !strings.EqualFold(m.Name(), token.TextConstructor) && !strings.EqualFold(m.Name(), token.TextCloneMethod) && !uses.fromTrait(codex.Class.Method, m.Name()) {
+				uses.methods = append(uses.methods, usedMember{name: m.Name(), at: ast.Span{Start: m.Span().Start, End: memberHead(m).End}})
+			}
+		case symbols.Constant:
+			if m.Visibility() == symbols.Private && !uses.fromTrait(codex.Class.Constant, m.Name()) {
+				uses.constants = append(uses.constants, usedMember{name: m.Name(), at: memberHead(m)})
+			}
 		}
-		shape := shapes[m.Name()]
-		readable, writable := shape.access(a.src.Text, m.Name(), m.Flags()&symbols.Static != 0)
-		array := a.allOf(a.expand(look.Type(a.arena)), func(atom types.Type) bool { return isArray(atom) || isNull(atom) })
-		promoted := m.Flags()&symbols.Promoted != 0
-		uses.properties = append(uses.properties, usedProperty{
-			name: m.Name(), at: memberHead(m), array: array, promoted: promoted, readable: readable, writable: writable,
-			read: !readable, written: !writable || shape.defaulted || promoted,
-		})
 	}
 	if !uses.open() {
 		return uses
 	}
+	uses.attributes(decl.Attrs)
 	for _, m := range decl.Members.All() {
 		if m.Kind() == ast.KindTraitUse {
 			if !a.traitsFollowed(k) {
@@ -99,20 +117,66 @@ func (a *Analyzer) propertyUses(k codex.Class, decl symbols.ClassDecl) propertyU
 	return uses
 }
 
-func (u *propertyUses) report() {
+func (u *memberUses) declared(m codex.Member, shape propertyShape) {
+	look, ok := u.class.Property(m.Name())
+	if !ok || look.Member() != m {
+		return
+	}
+	a, static := u.a, m.Flags()&symbols.Static != 0
+	promoted, private := m.Flags()&symbols.Promoted != 0, m.Visibility() == symbols.Private
+	fixed := readonlyMember(look) && !static && !promoted && !shape.defaulted && m.Flags()&symbols.Abstract == 0 && !m.Native().IsNil()
+	if !private && !fixed {
+		return
+	}
+	readable, writable := shape.access(a.src.Text, m.Name(), static)
+	u.properties = append(u.properties, usedProperty{
+		name: m.Name(), at: memberHead(m), promoted: promoted, private: private, fixed: fixed && writable, readable: readable, writable: writable,
+		array: a.allOf(a.expand(look.Type(a.arena)), func(atom types.Type) bool { return isArray(atom) || isNull(atom) }),
+		read:  !readable || !private, written: !writable || shape.defaulted || promoted,
+	})
+}
+
+func (u *memberUses) fromTrait(find func(codex.Class, string) (codex.Lookup, bool), name string) bool {
+	for used := range u.class.Decl().Traits() {
+		trait, ok := u.a.cb.Class(used)
+		if !ok {
+			continue
+		}
+		if look, ok := find(trait, name); ok && look.Member().Visibility() == symbols.Private {
+			return true
+		}
+	}
+	return false
+}
+
+func (u *memberUses) report() {
 	if u.untracked {
 		return
 	}
+	for _, m := range u.methods {
+		if !m.used {
+			u.a.breach(UnusedMethod, m.at, msgUnusedMethod, u.class.Name(), m.name)
+		}
+	}
+	for _, m := range u.constants {
+		if !m.used {
+			u.a.breach(UnusedClassConstant, m.at, msgUnusedConstant, u.class.Name(), m.name)
+		}
+	}
+	_, constructed := u.class.Method(token.TextConstructor)
 	for _, p := range u.properties {
+		if p.fixed && (!p.written || !constructed) {
+			u.a.breach(UninitializedReadonlyProperty, p.at, msgUninitializedReadonly, u.class.Name(), p.name)
+		}
 		if code, ok := p.unused(); ok {
 			u.a.report(member(code, p.at, u.class.Name(), p.name))
 		}
 	}
 }
 
-func (u *propertyUses) awaitsNames() bool { return !u.untracked && len(u.dynamic) > 0 }
+func (u *memberUses) awaitsNames() bool { return !u.untracked && len(u.dynamic) > 0 }
 
-func (u *propertyUses) resolve(uses []dynamicUse, names map[ast.NodeID]types.Type) {
+func (u *memberUses) resolve(uses []dynamicUse, names map[ast.NodeID]types.Type) {
 	for _, use := range uses {
 		name, evaluated := names[use.name]
 		if !evaluated {
@@ -129,7 +193,7 @@ func (u *propertyUses) resolve(uses []dynamicUse, names map[ast.NodeID]types.Typ
 	}
 }
 
-func (u *propertyUses) unnamed(name ast.Expr, kind useKind) {
+func (u *memberUses) unnamed(name ast.Expr, kind useKind) {
 	u.dynamic = append(u.dynamic, dynamicUse{name.ID(), kind})
 }
 
@@ -147,8 +211,19 @@ func dynamicProperty(e ast.Expr, src string) (ast.Expr, bool) {
 	return ast.Expr{}, false
 }
 
+func (m usedMember) unused() bool { return !m.used }
+
+func use(members []usedMember, which func(name string) bool) {
+	for i := range members {
+		members[i].used = members[i].used || which(members[i].name)
+	}
+}
+
+func everyMember(string) bool { return true }
+
 func (p usedProperty) unused() (Code, bool) {
 	switch {
+	case !p.private:
 	case !p.read:
 		return UnreadProperty, true
 	case !p.written:
@@ -223,11 +298,12 @@ func (s propertyShape) backed(src, name string) bool {
 	return false
 }
 
-func (u *propertyUses) open() bool {
-	return !u.untracked && slices.ContainsFunc(u.properties, func(p usedProperty) bool { return !p.read || !p.written })
+func (u *memberUses) open() bool {
+	return !u.untracked && (slices.ContainsFunc(u.properties, func(p usedProperty) bool { return !p.read || !p.written }) ||
+		slices.ContainsFunc(u.methods, usedMember.unused) || slices.ContainsFunc(u.constants, usedMember.unused))
 }
 
-func (u *propertyUses) trait(name string, members ast.Nodes[ast.Member]) {
+func (u *memberUses) trait(name string, members ast.Nodes[ast.Member]) {
 	trait, ok := u.a.cb.Class(name)
 	if !ok || !u.open() {
 		return
@@ -240,7 +316,7 @@ func (u *propertyUses) trait(name string, members ast.Nodes[ast.Member]) {
 	u.dynamic = u.dynamic[:mark]
 }
 
-func (u *propertyUses) traitMembers(trait codex.Class) []*scannedMethod {
+func (u *memberUses) traitMembers(trait codex.Class) []*scannedMethod {
 	file := trait.Decl().File()
 	defer u.a.enterFile(file)()
 	var naming []*scannedMethod
@@ -260,7 +336,7 @@ func (u *propertyUses) traitMembers(trait codex.Class) []*scannedMethod {
 	return naming
 }
 
-func (u *propertyUses) nameTraitUses(naming []*scannedMethod, uses []dynamicUse, members ast.Nodes[ast.Member]) {
+func (u *memberUses) nameTraitUses(naming []*scannedMethod, uses []dynamicUse, members ast.Nodes[ast.Member]) {
 	a := u.a
 	outer, outerNames := a.walking, a.memberNames
 	defer func() { a.walking, a.memberNames = outer, outerNames }()
@@ -274,13 +350,19 @@ func (u *propertyUses) nameTraitUses(naming []*scannedMethod, uses []dynamicUse,
 	u.resolve(uses, a.memberNames)
 }
 
-func (u *propertyUses) src() string { return u.a.src.Text }
+func (u *memberUses) src() string { return u.a.src.Text }
 
-func (u *propertyUses) member(m ast.Member) {
+func (u *memberUses) member(m ast.Member) {
 	if !u.open() {
 		return
 	}
-	if method, ok := ast.As[ast.Method](m); ok && strings.EqualFold(method.Name().Span().Text(u.src()), token.TextConstructor) {
+	method, isMethod := ast.As[ast.Method](m)
+	u.method = token.TextNone
+	if isMethod {
+		u.method = method.Name().Span().Text(u.src())
+	}
+	if isMethod && strings.EqualFold(u.method, token.TextConstructor) {
+		u.attributes(method.Attrs())
 		ast.Walk(method.Body(), func(n ast.Node) bool {
 			if n.Kind() == ast.KindVariable && !u.isWritten(n) {
 				name := ast.VariableName(u.src(), ast.Narrow[ast.Variable](n))
@@ -289,14 +371,14 @@ func (u *propertyUses) member(m ast.Member) {
 			return u.enter(n)
 		})
 		for _, p := range method.Params().All() {
-			u.hooks(ast.VariableName(u.src(), p.Var()), p.Hooks())
+			u.param(p)
 		}
 		return
 	}
 	ast.Walk(m, u.enter)
 }
 
-func (u *propertyUses) mark(which func(*usedProperty) bool, use func(*usedProperty)) {
+func (u *memberUses) mark(which func(*usedProperty) bool, use func(*usedProperty)) {
 	for i := range u.properties {
 		if which(&u.properties[i]) {
 			use(&u.properties[i])
@@ -304,9 +386,9 @@ func (u *propertyUses) mark(which func(*usedProperty) bool, use func(*usedProper
 	}
 }
 
-func (u *propertyUses) isWritten(n ast.Node) bool { return slices.Contains(u.written, n.ID()) }
+func (u *memberUses) isWritten(n ast.Node) bool { return slices.Contains(u.written, n.ID()) }
 
-func (u *propertyUses) enter(n ast.Node) bool {
+func (u *memberUses) enter(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
@@ -341,28 +423,89 @@ func (u *propertyUses) enter(n ast.Node) bool {
 	case ast.KindCall:
 		u.call(ast.Narrow[ast.Call](n))
 	case ast.KindMethodCall:
-		u.passed(ast.Narrow[ast.MethodCall](n).Args(), nil)
+		c := ast.Narrow[ast.MethodCall](n)
+		u.called(c.Name(), codex.IsThis(c.Object(), u.src()))
+		u.passed(c.Args(), nil)
 	case ast.KindStaticCall:
-		u.passed(ast.Narrow[ast.StaticCall](n).Args(), nil)
+		c := ast.Narrow[ast.StaticCall](n)
+		if related, own := u.related(c.Class()); related {
+			u.called(c.Name(), own)
+		}
+		u.passed(c.Args(), nil)
+	case ast.KindClassConstFetch:
+		u.constant(ast.Narrow[ast.ClassConstFetch](n))
+	case ast.KindArray:
+		u.pair(ast.Narrow[ast.Array](n).Items())
 	case ast.KindNew:
 		u.passed(ast.Narrow[ast.New](n).Args(), nil)
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		u.fetched(ast.Narrow[ast.Expr](n))
 	case ast.KindProperty:
 		p := ast.Narrow[ast.Property](n)
+		u.attributes(p.Attrs())
 		for _, item := range p.Items().All() {
+			ast.Walk(item.Default(), u.enter)
 			u.hooks(ast.VariableName(u.src(), item.Var()), p.Hooks())
 		}
 		return false
 	case ast.KindParam:
-		p := ast.Narrow[ast.Param](n)
-		u.hooks(ast.VariableName(u.src(), p.Var()), p.Hooks())
+		u.param(ast.Narrow[ast.Param](n))
 		return false
 	}
 	return u.open()
 }
 
-func (u *propertyUses) hooks(property string, hooks ast.Nodes[ast.PropertyHook]) {
+func (u *memberUses) param(p ast.Param) {
+	u.attributes(p.Attrs())
+	ast.Walk(p.Default(), u.enter)
+	u.hooks(ast.VariableName(u.src(), p.Var()), p.Hooks())
+}
+
+func (u *memberUses) attributes(groups ast.Nodes[ast.AttributeGroup]) {
+	for _, group := range groups.All() {
+		ast.Walk(group, u.enter)
+	}
+}
+
+func (u *memberUses) related(ref ast.Expr) (related, own bool) {
+	r, ok := codex.ClassOf(ref, u.a.src)
+	if !ok {
+		return true, false
+	}
+	k, known := u.a.classNamed(r.Name)
+	return !known || k.Extends(u.class.Name()) || u.class.Extends(k.Name()), known && k.Name() == u.class.Name()
+}
+
+func (u *memberUses) called(name ast.Expr, own bool) {
+	text, named := codex.MemberName(name, u.src())
+	use(u.methods, func(method string) bool {
+		return !named || strings.EqualFold(method, text) && (!own || !strings.EqualFold(u.method, text))
+	})
+}
+
+func (u *memberUses) constant(c ast.ClassConstFetch) {
+	if related, _ := u.related(c.Class()); !related {
+		return
+	}
+	text, named := codex.MemberName(c.Name(), u.src())
+	use(u.constants, func(constant string) bool { return !named || constant == text })
+}
+
+func (u *memberUses) pair(items ast.Nodes[ast.ArrayItem]) {
+	if items.Len() != callableArrayLen || items.At(0).IsNil() || items.At(1).IsNil() || len(u.methods) == 0 {
+		return
+	}
+	if name, literal := ast.StringValue(items.At(1).Value(), u.src()); literal {
+		use(u.methods, func(method string) bool { return strings.EqualFold(method, name) })
+		return
+	}
+	target := items.At(0).Value()
+	if _, class := ast.As[ast.ClassConstFetch](target); class || codex.IsThis(target, u.src()) {
+		use(u.methods, everyMember)
+	}
+}
+
+func (u *memberUses) hooks(property string, hooks ast.Nodes[ast.PropertyHook]) {
 	outer := u.hook
 	defer func() { u.hook = outer }()
 	for _, h := range hooks.All() {
@@ -371,7 +514,7 @@ func (u *propertyUses) hooks(property string, hooks ast.Nodes[ast.PropertyHook])
 	}
 }
 
-func (u *propertyUses) call(c ast.Call) {
+func (u *memberUses) call(c ast.Call) {
 	callee := lexer.TrimLeadingSeparator(c.Callee().Span().Text(u.src()))
 	if strings.EqualFold(callee, functionGetObjectVars) || strings.EqualFold(callee, functionArrayWalk) {
 		u.untracked = true
@@ -390,7 +533,7 @@ func (u *propertyUses) call(c ast.Call) {
 	u.passed(c.Args(), &fn)
 }
 
-func (u *propertyUses) passed(args ast.ArgList, fn *codex.Member) {
+func (u *memberUses) passed(args ast.ArgList, fn *codex.Member) {
 	for i, arg := range args.Args().All() {
 		if fn == nil || arg.Unpack() || !arg.Name().IsNil() || byRefParam(*fn, i) {
 			u.stores(arg.Value())
@@ -410,7 +553,7 @@ func byRefParam(fn codex.Member, i int) bool {
 	return fn.Param(i).Flags()&symbols.ByRef != 0
 }
 
-func (u *propertyUses) fetched(e ast.Expr) {
+func (u *memberUses) fetched(e ast.Expr) {
 	if u.isWritten(e.Node()) {
 		return
 	}
@@ -429,7 +572,7 @@ func (u *propertyUses) fetched(e ast.Expr) {
 	u.mark(func(p *usedProperty) bool { return p.name == name }, func(p *usedProperty) { p.read = true })
 }
 
-func (u *propertyUses) property(e ast.Expr) (name string, onThis bool) {
+func (u *memberUses) property(e ast.Expr) (name string, onThis bool) {
 	if f, ok := ast.As[ast.PropertyFetch](e); ok {
 		name, _ = codex.MemberName(f.Name(), u.src())
 		return name, codex.IsThis(f.Object(), u.src())
@@ -437,7 +580,7 @@ func (u *propertyUses) property(e ast.Expr) (name string, onThis bool) {
 	return ast.VariableName(u.src(), ast.Narrow[ast.Variable](ast.Narrow[ast.StaticPropertyFetch](e).Name())), false
 }
 
-func (u *propertyUses) stores(target ast.Expr) {
+func (u *memberUses) stores(target ast.Expr) {
 	switch target.Kind() {
 	case ast.KindArray:
 		u.storesItems(ast.Narrow[ast.Array](target).Items())
@@ -463,7 +606,7 @@ func (u *propertyUses) stores(target ast.Expr) {
 	u.mark(func(p *usedProperty) bool { return p.name == name }, func(p *usedProperty) { p.written = true })
 }
 
-func (u *propertyUses) storesItems(items ast.Nodes[ast.ArrayItem]) {
+func (u *memberUses) storesItems(items ast.Nodes[ast.ArrayItem]) {
 	for _, item := range items.All() {
 		if !item.IsNil() {
 			u.stores(item.Value())
@@ -471,7 +614,7 @@ func (u *propertyUses) storesItems(items ast.Nodes[ast.ArrayItem]) {
 	}
 }
 
-func (u *propertyUses) plainWrite(target ast.Expr) {
+func (u *memberUses) plainWrite(target ast.Expr) {
 	switch target.Kind() {
 	case ast.KindArray:
 		u.plainWriteItems(ast.Narrow[ast.Array](target).Items())
@@ -492,7 +635,7 @@ func (u *propertyUses) plainWrite(target ast.Expr) {
 	}
 }
 
-func (u *propertyUses) plainWriteItems(items ast.Nodes[ast.ArrayItem]) {
+func (u *memberUses) plainWriteItems(items ast.Nodes[ast.ArrayItem]) {
 	for _, item := range items.All() {
 		if !item.IsNil() && !item.ByRef() {
 			u.plainWrite(item.Value())
@@ -500,7 +643,7 @@ func (u *propertyUses) plainWriteItems(items ast.Nodes[ast.ArrayItem]) {
 	}
 }
 
-func (u *propertyUses) holdsArray(container ast.Expr) bool {
+func (u *memberUses) holdsArray(container ast.Expr) bool {
 	if !isPropertyFetch(container) {
 		return false
 	}

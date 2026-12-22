@@ -17,7 +17,8 @@ var (
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
 		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility,
 		InvalidEnumMember, DuplicateEnumValue, InvalidAncestorKind, ReadonlyMismatch, DuplicateMember, IncompatiblePropertyOverride, IncompatibleConstantOverride,
-		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride)
+		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride,
+		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -39,6 +40,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	for _, in := range contexts {
 		a.memberDeclarations(k.Decl(), in)
 		a.overrideAttributes(k, in, decl)
+		a.memberRules(in, decl)
 	}
 	if k.Decl().Kind() == symbols.Trait {
 		return
@@ -71,21 +73,25 @@ func (a *Analyzer) overrideAttributes(k, in codex.Class, decl symbols.ClassDecl)
 	for _, member := range decl.Members.All() {
 		switch member.Kind() {
 		case ast.KindMethod:
-			if method := ast.Narrow[ast.Method](member); a.marked(method.Attrs(), token.TextOverride) {
-				a.memberOverride(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), method.Name().Span())
+			if method := ast.Narrow[ast.Method](member); a.markedOverride(method.Attrs()) {
+				a.memberOverride(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
 			}
 		case ast.KindProperty:
 			property := ast.Narrow[ast.Property](member)
-			if a.marked(property.Attrs(), token.TextOverride) {
+			if a.markedOverride(property.Attrs()) {
 				for _, item := range property.Items().All() {
 					a.memberOverride(k, in, symbols.Property, ast.VariableName(a.src.Text, item.Var()), item.Var().Span())
 				}
 			}
 		case ast.KindClassConst:
-			if constant := ast.Narrow[ast.ClassConst](member); a.marked(constant.Attrs(), token.TextOverride) {
+			if constant := ast.Narrow[ast.ClassConst](member); a.markedOverride(constant.Attrs()) {
 				for _, item := range constant.Items().All() {
 					a.memberOverride(k, in, symbols.Constant, item.Name().Span().Text(a.src.Text), ast.Span{Start: constant.Span().Start, End: item.Name().Span().End})
 				}
+			}
+		case ast.KindEnumCase:
+			if c := ast.Narrow[ast.EnumCase](member); a.markedOverride(c.Attrs()) {
+				a.memberOverride(k, in, symbols.Case, c.Name().Span().Text(a.src.Text), ast.Span{Start: c.Span().Start, End: c.Name().Span().End})
 			}
 		}
 	}
@@ -98,12 +104,6 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 		}
 		switch {
 		case m.Origin() != codex.Declared:
-		case m.Kind() == symbols.Constant:
-			a.memberGenerics(in, m, memberHead(m))
-			if decl.Kind() != symbols.Trait {
-				a.constantOverrides(in, m)
-				a.classConstantValue(in, m)
-			}
 		case m.Kind() == symbols.Method:
 			look, ok := in.Method(m.Name())
 			if !ok || look.Member() != m {
@@ -130,6 +130,15 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				a.memberGenerics(in, m, memberHead(m))
 			}
 			a.knownClasses(m, memberHead(m))
+		case m.Kind() == symbols.Constant:
+			a.memberGenerics(in, m, memberHead(m))
+			if decl.Kind() != symbols.Trait {
+				a.constantOverrides(in, m)
+				a.classConstantValue(in, m)
+				a.constantDocType(in, m)
+			}
+		case m.Kind() == symbols.Case:
+			a.constantOverrides(in, m)
 		}
 	}
 }
@@ -192,26 +201,33 @@ func (a *Analyzer) unknownAncestors(decl codex.ClassLike, head ast.Span) {
 }
 
 func (a *Analyzer) knownAncestor(name string, head ast.Span) {
-	if _, ok := a.classNamed(name); !ok {
+	k, ok := a.classNamed(name)
+	if !ok {
 		a.report(named(NonExistentClass, head, name))
+		return
 	}
+	a.classNameCase(k, name, head)
 }
 
 func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 	if !a.enabled.has(NonExistentClass) {
 		return
 	}
+	traitUse := InvalidTraitUse
+	if m.Origin() != codex.Declared {
+		traitUse = InvalidDocblockTag
+	}
 	for p := range m.Params() {
 		where := at
 		if m.Origin() == codex.Declared || p.Flags()&symbols.Promoted != 0 {
 			where = p.Span()
 		}
-		a.typeClasses(subject{class: m.Name(), name: p.Name()}, where, p.Native(), p.DocType())
+		a.typeClasses(subject{class: m.Name(), name: p.Name()}, where, p.Native(), p.DocType(), traitUse)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	if unknown := a.unknownClasses(m.Native(), m.DocType()); len(unknown) > 0 {
-		a.reportUnknownClasses(subject{class: m.Name()}, a.returnTypeSpan(m, at), unknown)
+		a.reportUnknownClasses(subject{class: m.Name()}, a.returnTypeSpan(m, at), unknown, traitUse)
 	}
 }
 
@@ -246,18 +262,18 @@ func (a *Analyzer) lambdaClasses(ps ast.Nodes[ast.Param], returns ast.Type) {
 	}
 	for _, p := range ps.All() {
 		if !p.Type().IsNil() {
-			a.typeClasses(subject{name: ast.VariableName(a.src.Text, p.Var())}, p.Type().Span(), a.native(p.Type()), types.Type{})
+			a.typeClasses(subject{name: ast.VariableName(a.src.Text, p.Var())}, p.Type().Span(), a.native(p.Type()), types.Type{}, InvalidTraitUse)
 		}
 	}
 	if !returns.IsNil() {
-		a.typeClasses(subject{name: token.TextFunction}, returns.Span(), a.native(returns), types.Type{})
+		a.typeClasses(subject{name: token.TextFunction}, returns.Span(), a.native(returns), types.Type{}, InvalidTraitUse)
 	}
 }
 
-func (a *Analyzer) typeClasses(where subject, at ast.Span, native, doc types.Type) {
+func (a *Analyzer) typeClasses(where subject, at ast.Span, native, doc types.Type, traitUse Code) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	a.reportUnknownClasses(where, at, a.unknownClasses(native, doc))
+	a.reportUnknownClasses(where, at, a.unknownClasses(native, doc), traitUse)
 }
 
 func (a *Analyzer) unknownClasses(native, doc types.Type) []types.Type {
@@ -267,8 +283,13 @@ func (a *Analyzer) unknownClasses(native, doc types.Type) []types.Type {
 	return a.typeBuf[a.unknownFrom:]
 }
 
-func (a *Analyzer) reportUnknownClasses(where subject, at ast.Span, unknown []types.Type) {
+func (a *Analyzer) reportUnknownClasses(where subject, at ast.Span, unknown []types.Type, traitUse Code) {
 	for _, t := range unknown {
+		if k, ok := a.classNamed(t.Class()); ok {
+			a.classNameCase(k, t.Class(), at)
+			a.traitAsClass(k, at, traitUse)
+			continue
+		}
 		a.report(Issue{Code: NonExistentClass, Span: at, subject: where, name: t.Class()})
 	}
 }
@@ -279,7 +300,7 @@ func (a *Analyzer) aliasClasses(decl codex.ClassLike, head ast.Span) {
 	}
 	for alias := range decl.Aliases() {
 		if !alias.Imported() {
-			a.typeClasses(subject{class: decl.Name(), name: alias.Name()}, head, types.Type{}, alias.Type())
+			a.typeClasses(subject{class: decl.Name(), name: alias.Name()}, head, types.Type{}, alias.Type(), InvalidDocblockTag)
 		}
 	}
 }
@@ -294,7 +315,7 @@ func (a *Analyzer) collectUnknown(t types.Type) bool {
 	if t.Kind() != types.KindNamed || seenClass(a.typeBuf[a.unknownFrom:], t.Class()) {
 		return true
 	}
-	if _, ok := a.classNamed(t.Class()); !ok && a.expand(t).Kind() == types.KindNamed {
+	if k, ok := a.classNamed(t.Class()); ok && (miscased(k.Name(), t.Class()) || k.Decl().Kind() == symbols.Trait) || !ok && a.expand(t).Kind() == types.KindNamed {
 		a.typeBuf = append(a.typeBuf, t)
 	}
 	return true
@@ -305,7 +326,7 @@ func (a *Analyzer) finalParent(k codex.Class, head ast.Span) {
 	if parent == token.TextNone {
 		return
 	}
-	if p, ok := a.classNamed(parent); ok && p.Decl().Flags()&symbols.Final != 0 {
+	if p, ok := a.classNamed(parent); ok && p.Decl().Kind() == symbols.Class && (p.Decl().Flags()&symbols.Final != 0 || p.Decl().Doc()&codex.Final != 0) {
 		a.report(named(ExtendFinalClass, head, p.Name()))
 	}
 }
@@ -333,7 +354,7 @@ func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span, br
 		if !ok {
 			continue
 		}
-		if parent.Member().Flags()&symbols.Final != 0 {
+		if parent.Member().Flags()&symbols.Final != 0 || parent.Member().Doc()&codex.Final != 0 {
 			a.report(member(OverrideFinalMethod, head, ak.Name(), look.Name()))
 		}
 		if broken || anc.Kind() == symbols.Class && (!strings.EqualFold(anc.Name(), nearest) || ctor && parent.Member().Flags()&symbols.Abstract == 0) {
@@ -414,10 +435,10 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	}
 }
 
-func (a *Analyzer) marked(groups ast.Nodes[ast.AttributeGroup], class string) bool {
+func (a *Analyzer) markedOverride(groups ast.Nodes[ast.AttributeGroup]) bool {
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
-			if r, ok := codex.ClassNamed(attr.Name(), a.src); ok && strings.EqualFold(lexer.TrimLeadingSeparator(r.Name), class) {
+			if r, ok := codex.ClassNamed(attr.Name(), a.src); ok && strings.EqualFold(lexer.TrimLeadingSeparator(r.Name), token.TextOverride) {
 				return true
 			}
 		}
@@ -456,13 +477,25 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 			continue
 		}
 		owner := look.Declaring().Name()
-		if strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum) {
+		if (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) && descendsFromEnum(k) {
 			continue
 		}
 		if !a.implemented(k, look.Name()) {
 			a.report(member(UnimplementedAbstractMethod, head, k.Name(), look.Name()))
 		}
 	}
+}
+
+func descendsFromEnum(k codex.Class) bool {
+	if k.Decl().Kind() == symbols.Enum {
+		return true
+	}
+	for anc := range k.Ancestors() {
+		if anc.Kind() == symbols.Enum {
+			return true
+		}
+	}
+	return false
 }
 
 func abstract(look codex.Lookup) bool {

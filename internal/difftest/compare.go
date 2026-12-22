@@ -144,9 +144,13 @@ func (r *Result) unexpected(issues []Issue, matchOf []int) {
 	}
 }
 
+func (i Issue) repeats(other Issue) bool {
+	return i.Code == other.Code && i.Lines.First == other.Lines.First && i.Message == other.Message
+}
+
 func repeatsMatched(issue Issue, issues []Issue, matched []bool) bool {
 	for j, other := range issues {
-		if matched[j] && other == issue {
+		if matched[j] && other.repeats(issue) {
 			return true
 		}
 	}

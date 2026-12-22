@@ -23,9 +23,9 @@
 37:42 [8.5, 8.6] deprecated-syntax (double) is deprecated since PHP 8.5
 37:55 [8.5, 8.6] deprecated-syntax (binary) is deprecated since PHP 8.5
 43:10 [8.5, 8.6] deprecated-syntax the backtick operator is deprecated since PHP 8.5
-49:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-return this return is overwritten by the finally block
+49:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-exit-point this return is overwritten by a different one in the finally block
 51:9 [8.6] deprecated-syntax returning from a finally block is deprecated since PHP 8.6
-51:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-return this return in the finally block overwrites the one before it
+51:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-exit-point this return overwrites the ones in the try and catch blocks
 55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __serialize(), which PHP 8.1 deprecates
 55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __unserialize(), which PHP 8.1 deprecates
 67:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-template-parameter ArrayAccess is generic but its type arguments are not given

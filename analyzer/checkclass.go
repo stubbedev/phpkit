@@ -40,11 +40,22 @@ func (a *Analyzer) ancestorKinds(k codex.Class, head ast.Span) {
 	for name := range decl.Interfaces() {
 		a.ancestorKind(k, name, relation, symbols.Interface, head)
 	}
-	for name := range decl.Traits() {
-		a.ancestorKind(k, name, relationUses, symbols.Trait, head)
-		if trait, ok := a.classNamed(name); ok {
-			a.used(usage{doc: trait.Decl().Doc(), owner: trait.Name(), what: subject{name: trait.Name()}}, head)
+}
+
+func (a *Analyzer) usedTraits(k codex.Class, use ast.TraitUse) {
+	for _, name := range use.Traits().All() {
+		r, ok := codex.ClassNamed(name, a.src)
+		if !ok {
+			continue
 		}
+		trait, ok := a.classNamed(r.Name)
+		if !ok {
+			continue
+		}
+		if k.Decl().Kind() == symbols.Interface || trait.Decl().Kind() != symbols.Trait {
+			a.reportFormatted(InvalidAncestorKind, use.Span(), []any{k.Name(), relationUses, trait.Decl().Kind(), trait.Name()})
+		}
+		a.used(usage{doc: trait.Decl().Doc(), owner: trait.Name(), what: subject{name: trait.Name()}}, use.Span())
 	}
 }
 
@@ -76,6 +87,9 @@ func (a *Analyzer) magicSerialization(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) enumShape(k codex.Class, head ast.Span) {
+	if k.Decl().NumTemplates() > 0 {
+		a.report(named(GenericEnum, head, k.Name()))
+	}
 	if k.Extends(token.TextSerializable) {
 		a.reportFormatted(InvalidEnumMember, head, []any{k.Name(), fmt.Sprintf(enumInterface, token.TextSerializable)})
 	}
@@ -97,10 +111,10 @@ func (a *Analyzer) enumValue(k codex.Class, m codex.Member, mark int, head ast.S
 	if value.Kind() != types.KindIntLit && value.Kind() != types.KindStringLit {
 		return
 	}
-	at, found := slices.BinarySearchFunc(a.typeBuf[mark:], value, compareLiterals)
-	if found {
+	seen := a.typeBuf[mark:]
+	at, repeated := slices.BinarySearchFunc(seen, value, compareLiterals)
+	if repeated && (at+1 == len(seen) || compareLiterals(seen[at+1], value) != 0) {
 		a.report(typed(DuplicateEnumValue, head, memberSubject(k.Name(), m), value))
-		return
 	}
 	a.typeBuf = slices.Insert(a.typeBuf, mark+at, value)
 }

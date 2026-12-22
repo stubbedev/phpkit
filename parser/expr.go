@@ -288,6 +288,29 @@ func nullsafe(e ast.Expr) bool {
 	}
 }
 
+func (p *parser) nullsafeResult(value ast.Expr) {
+	switch value.Kind() {
+	case ast.KindPropertyFetch, ast.KindArrayDimFetch, ast.KindStaticPropertyFetch:
+		if nullsafe(value) {
+			p.errorAt(value.Span(), msgNullsafeReference)
+		}
+	}
+}
+
+func (p *parser) nullsafeResults(body ast.Block) {
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl, ast.KindMethod, ast.KindPropertyHook:
+			return false
+		case ast.KindReturn:
+			p.nullsafeResult(ast.Narrow[ast.Return](n).Value())
+		case ast.KindYield:
+			p.nullsafeResult(ast.Narrow[ast.Yield](n).Value())
+		}
+		return true
+	})
+}
+
 func (p *parser) nullsafeWrite(e ast.Expr) {
 	if list, ok := ast.As[ast.List](e); ok {
 		for _, item := range list.Items().All() {
@@ -821,6 +844,8 @@ func (p *parser) args() ast.ArgList {
 			unpacked = true
 		case named:
 			p.errorAt(arg.Span(), msgPositionalAfterNamed)
+		case unpacked:
+			p.errorAt(arg.Span(), msgPositionalAfterUnpack)
 		}
 		args.Add(arg)
 		if !p.accept(token.Comma) {
@@ -1083,6 +1108,9 @@ func (p *parser) closure(start uint32, attrs ast.Nodes[ast.AttributeGroup], stat
 		}
 		p.expect(token.DoubleArrow)
 		body := p.expr()
+		if byRef {
+			p.nullsafeResult(body)
+		}
 		return p.b.AddArrowFunction(ast.ArrowFunctionData{Attrs: attrs, Static: static, ByRef: byRef, Params: params, ReturnType: returnType, Body: body, Span: p.span(start)}).Expr()
 	}
 	var uses ast.Nodes[ast.ClosureUse]
@@ -1091,6 +1119,9 @@ func (p *parser) closure(start uint32, attrs ast.Nodes[ast.AttributeGroup], stat
 	}
 	returnType := p.returnType()
 	body := p.block()
+	if byRef {
+		p.nullsafeResults(body)
+	}
 	return p.b.AddClosure(ast.ClosureData{Attrs: attrs, Static: static, ByRef: byRef, Params: params, Uses: uses, ReturnType: returnType, Body: body, Span: p.span(start)}).Expr()
 }
 

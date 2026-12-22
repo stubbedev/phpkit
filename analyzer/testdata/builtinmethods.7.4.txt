@@ -33,6 +33,7 @@ builtinmethods.php:235:9 non-existent-method method DOMElement::missing() does n
 builtinmethods.php:257:5 non-existent-method method SplObjectStorage::seek() does not exist
 builtinmethods.php:263:5 non-existent-method method PDOStatement::disconnect() does not exist
 overrides.php:43:5 missing-iterable-value-type App\Overrides\Base::borrowed return type with no value type in iterable type array
+overrides.php:65:5 unused-method private method App\Overrides\Base::hidden() is never called
 overrides.php:76:5 incompatible-override App\Overrides\Child::missing() misses parameter #2 $b, unlike the overridden method of App\Overrides\Base
 overrides.php:80:5 incompatible-override App\Overrides\Child::reference() takes parameter #1 $a by value, not by reference, unlike the overridden method of App\Overrides\Base
 overrides.php:80:5 incompatible-override App\Overrides\Child::reference() takes parameter #2 $b by reference, unlike the overridden method of App\Overrides\Base
@@ -48,6 +49,8 @@ overrides.php:118:5 less-visible-override App\Overrides\Child::concealed() is pr
 overrides.php:122:5 incompatible-override App\Overrides\Child::concrete() is abstract, unlike the overridden method of App\Overrides\Base
 overrides.php:128:5 incompatible-override App\Overrides\Child::extended() requires parameter #2 $b, unlike the overridden method of App\Overrides\Base
 overrides.php:105:5 missing-iterable-value-type App\Overrides\Child::borrowed return type with no value type in iterable type array
+overrides.php:118:5 unused-method private method App\Overrides\Child::concealed() is never called
+overrides.php:124:5 unused-method private method App\Overrides\Child::hidden() is never called
 overrides.php:135:5 incompatible-override App\Overrides\Square::area() takes float as parameter #1 $scale, which does not cover int, unlike the overridden method of App\Overrides\Shape
 overrides.php:140:5 incompatible-override App\Overrides\Square::unit() is not static, unlike the overridden method of App\Overrides\Shape
 overrides.php:202:5 incompatible-override App\Overrides\Connection::quote() takes string as parameter #1 $string, which does not cover mixed, unlike the overridden method of PDO

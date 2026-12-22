@@ -25,7 +25,12 @@ subtract "non-empty-string|null" `App\` "null" "" "non-empty-string" `App\`
 subtract "string" `App\` "string" `Lib\` "never" ""
 concat `'App\\'` "" "string" "" "non-falsy-string" `App\`
 concat `'App\\'` "" "string" `Model` "non-falsy-string" `App\Model`
-concat `'App\\'` "" "mixed" "" "non-empty-string" `App\`
+concat `'App\\'` "" "mixed" "" "non-falsy-string" `App\`
+concat "non-falsy-string" "" "mixed" "" "non-falsy-string" ""
+concat "mixed" "" "non-empty-string" "" "non-empty-string" ""
+concat "Stringable" "" "string" "" "string" ""
+concat "Stringable" "" "'0'" "" "non-empty-string" ""
+concat "''" "" "mixed" "" "string" ""
 concat "non-falsy-string" `App\` "string" "" "non-falsy-string" `App\`
 concat "non-falsy-string" `App\` `'Model'` "" "non-falsy-string" `App\`
 concat "string" "" `'Model'` "" "non-falsy-string" ""

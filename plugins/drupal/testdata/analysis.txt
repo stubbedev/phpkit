@@ -58,6 +58,7 @@ web/modules/custom/mymod/src/Usage/entities.php:27 $genericEntity = $generic->lo
 web/modules/custom/mymod/src/Usage/entities.php:28 $static = Node::load(1) => Drupal\node\Entity\Node|null
 web/modules/custom/mymod/src/Usage/entities.php:29 $title = $node->getTitle() => string
 web/modules/custom/mymod/src/Usage/entities.php:30 $chained = \Drupal::entityTypeManager()->getStorage('node')->create(['type' => 'page']) => Drupal\node\Entity\Node
+web/modules/custom/mymod/src/Usage/entities.php:28:13 abstract-method-call Drupal\Core\Entity\EntityInterface::load() is abstract and cannot be called
 web/modules/custom/mymod/src/Usage/entities.php:29:12 possibly-null-method-call method getTitle() called on Drupal\node\Entity\Node|null, which might be null
 web/modules/custom/mymod/src/Usage/fields.php:12 $list = $node->field_tags => Drupal\Core\Field\FieldItemListInterface
 web/modules/custom/mymod/src/Usage/fields.php:13 $value = $node->field_tags->value => mixed

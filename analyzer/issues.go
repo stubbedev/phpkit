@@ -11,7 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-type Code uint8
+type Code uint16
 
 const (
 	InvalidDocblock Code = iota
@@ -189,7 +189,6 @@ const (
 	DisallowedNamedArgument
 	RequiredAfterOptional
 	DeprecatedSyntax
-	OverwrittenReturn
 	MissingMagicSerialization
 	IncompatibleTentativeReturn
 	FinalPrivateMethod
@@ -218,6 +217,55 @@ const (
 	ForOverwrite
 	IncompatibleOverride
 	LessVisibleOverride
+	DuplicateDeclaration
+	InvalidPropertyDeclaration
+	InvalidConstructorDeclaration
+	IncorrectNameCase
+	IncorrectClassCase
+	IncompatibleConstantType
+	MismatchingDocblockConstantType
+	InvalidVariableName
+	InvalidAssignmentTarget
+	InvalidJump
+	UnusedLabel
+	OutsideClassScope
+	NestedFunction
+	InvalidDeclare
+	InvalidUnset
+	UnsafeStaticAccess
+	StaticAccessMismatch
+	InvalidTraitUse
+	InvalidCatch
+	LooseComparison
+	NonBooleanCondition
+	DynamicNameAccess
+	DisallowedConstruct
+	UselessCast
+	NonNumericOperand
+	DynamicStaticMethodCall
+	ExplicitConstructorCall
+	MissingParentConstructorCall
+	LooseFunctionCall
+	ImplicitArrayCreation
+	SwitchTypeMismatch
+	DuplicateArrayKey
+	OverwrittenExitPoint
+	UnusedMethod
+	UnusedClassConstant
+	RedundantFunctionCall
+	UselessReturnValue
+	InvalidPassByReference
+	MisplacedYield
+	UninitializedReadonlyProperty
+	InvalidInstantiation
+	GenericEnum
+	ReadonlyDocWrite
+	InvalidDocblockTag
+	InvalidTemplateDeclaration
+	UndeterminedTemplate
+	VoidExpressionUsed
+	MismatchedPlaceholders
+	AbstractMethodCall
 	numCodes
 )
 
@@ -389,7 +437,6 @@ const (
 	codeDisallowedNamedArgument                = "disallowed-named-argument"
 	codeRequiredAfterOptional                  = "required-after-optional"
 	codeDeprecatedSyntax                       = "deprecated-syntax"
-	codeOverwrittenReturn                      = "overwritten-return"
 	codeMissingMagicSerialization              = "missing-magic-serialization"
 	codeIncompatibleTentativeReturn            = "incompatible-tentative-return"
 	codeFinalPrivateMethod                     = "final-private-method"
@@ -426,6 +473,55 @@ const (
 	codeForOverwrite                           = "for-overwrite"
 	codeIncompatibleOverride                   = "incompatible-override"
 	codeLessVisibleOverride                    = "less-visible-override"
+	codeDuplicateDeclaration                   = "duplicate-declaration"
+	codeInvalidPropertyDeclaration             = "invalid-property-declaration"
+	codeInvalidConstructorDeclaration          = "invalid-constructor-declaration"
+	codeIncorrectNameCase                      = "incorrect-name-case"
+	codeIncorrectClassCase                     = "incorrect-class-case"
+	codeIncompatibleConstantType               = "incompatible-constant-type"
+	codeMismatchingDocblockConstantType        = "mismatching-docblock-constant-type"
+	codeInvalidVariableName                    = "invalid-variable-name"
+	codeInvalidAssignmentTarget                = "invalid-assignment-target"
+	codeInvalidJump                            = "invalid-jump"
+	codeUnusedLabel                            = "unused-label"
+	codeOutsideClassScope                      = "outside-class-scope"
+	codeNestedFunction                         = "nested-function"
+	codeInvalidDeclare                         = "invalid-declare"
+	codeInvalidUnset                           = "invalid-unset"
+	codeUnsafeStaticAccess                     = "unsafe-static-access"
+	codeStaticAccessMismatch                   = "static-access-mismatch"
+	codeInvalidTraitUse                        = "invalid-trait-use"
+	codeInvalidCatch                           = "invalid-catch"
+	codeLooseComparison                        = "loose-comparison"
+	codeNonBooleanCondition                    = "non-boolean-condition"
+	codeDynamicNameAccess                      = "dynamic-name-access"
+	codeDisallowedConstruct                    = "disallowed-construct"
+	codeUselessCast                            = "useless-cast"
+	codeNonNumericOperand                      = "non-numeric-operand"
+	codeDynamicStaticMethodCall                = "dynamic-static-method-call"
+	codeExplicitConstructorCall                = "explicit-constructor-call"
+	codeMissingParentConstructorCall           = "missing-parent-constructor-call"
+	codeLooseFunctionCall                      = "loose-function-call"
+	codeImplicitArrayCreation                  = "implicit-array-creation"
+	codeSwitchTypeMismatch                     = "switch-type-mismatch"
+	codeDuplicateArrayKey                      = "duplicate-array-key"
+	codeOverwrittenExitPoint                   = "overwritten-exit-point"
+	codeUnusedMethod                           = "unused-method"
+	codeUnusedClassConstant                    = "unused-class-constant"
+	codeRedundantFunctionCall                  = "redundant-function-call"
+	codeUselessReturnValue                     = "useless-return-value"
+	codeInvalidPassByReference                 = "invalid-pass-by-reference"
+	codeMisplacedYield                         = "misplaced-yield"
+	codeUninitializedReadonlyProperty          = "uninitialized-readonly-property"
+	codeInvalidInstantiation                   = "invalid-instantiation"
+	codeGenericEnum                            = "generic-enum"
+	codeReadonlyDocWrite                       = "readonly-doc-write"
+	codeInvalidDocblockTag                     = "invalid-docblock-tag"
+	codeInvalidTemplateDeclaration             = "invalid-template-declaration"
+	codeUndeterminedTemplate                   = "undetermined-template"
+	codeVoidExpressionUsed                     = "void-expression-used"
+	codeMismatchedPlaceholders                 = "mismatched-placeholders"
+	codeAbstractMethodCall                     = "abstract-method-call"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -585,7 +681,6 @@ const (
 	psalmUnusedAssignment                       = ""
 	psalmOverwrittenAssignment                  = ""
 	psalmInvalidStepOperand                     = ""
-	psalmEmptyMagicConstant                     = ""
 	psalmUnusedExpression                       = ""
 	psalmUnusedAssignmentFlow                   = ""
 	psalmUnreadVariable                         = ""
@@ -608,6 +703,55 @@ const (
 	psalmForOverwrite                           = ""
 	psalmIncompatibleOverride                   = psalmIncompatibleParameterType
 	psalmLessVisibleOverride                    = "OverriddenMethodAccess"
+	psalmDuplicateDeclaration                   = "DuplicateClass"
+	psalmInvalidPropertyDeclaration             = ""
+	psalmInvalidConstructorDeclaration          = ""
+	psalmIncorrectNameCase                      = "WrongCaseFunction"
+	psalmIncorrectClassCase                     = "InvalidClass"
+	psalmIncompatibleConstantType               = psalmInvalidClassConstantType
+	psalmMismatchingDocblockConstantType        = "InvalidConstantAssignmentValue"
+	psalmInvalidVariableName                    = "InvalidScope"
+	psalmInvalidAssignmentTarget                = ""
+	psalmInvalidJump                            = "ContinueOutsideLoop"
+	psalmUnusedLabel                            = ""
+	psalmOutsideClassScope                      = psalmNonStaticSelfCall
+	psalmEmptyMagicConstant                     = psalmUndefinedConstant
+	psalmNestedFunction                         = ""
+	psalmInvalidDeclare                         = "UnrecognizedStatement"
+	psalmInvalidUnset                           = psalmInaccessibleProperty
+	psalmUnsafeStaticAccess                     = ""
+	psalmStaticAccessMismatch                   = psalmUndefinedPropertyFetch
+	psalmInvalidTraitUse                        = psalmUndefinedClass
+	psalmInvalidCatch                           = "InvalidCatch"
+	psalmLooseComparison                        = "LooseEqualityComparison"
+	psalmNonBooleanCondition                    = ""
+	psalmDynamicNameAccess                      = ""
+	psalmDisallowedConstruct                    = "ForbiddenCode"
+	psalmUselessCast                            = "RedundantCast"
+	psalmNonNumericOperand                      = psalmInvalidOperand
+	psalmDynamicStaticMethodCall                = ""
+	psalmExplicitConstructorCall                = "DirectConstructorCall"
+	psalmMissingParentConstructorCall           = ""
+	psalmLooseFunctionCall                      = "MissingStrictParameter"
+	psalmImplicitArrayCreation                  = ""
+	psalmSwitchTypeMismatch                     = psalmImpossibleCondition
+	psalmDuplicateArrayKey                      = "DuplicateArrayKey"
+	psalmOverwrittenExitPoint                   = ""
+	psalmUnusedMethod                           = "UnusedMethod"
+	psalmUnusedClassConstant                    = ""
+	psalmRedundantFunctionCall                  = "RedundantFunctionCall"
+	psalmUselessReturnValue                     = ""
+	psalmMisplacedYield                         = psalmMissingReturnStatement
+	psalmUninitializedReadonlyProperty          = "MissingConstructor"
+	psalmInvalidInstantiation                   = ""
+	psalmGenericEnum                            = ""
+	psalmReadonlyDocWrite                       = psalmInaccessibleProperty
+	psalmInvalidDocblockTag                     = "PossiblyInvalidDocblockTag"
+	psalmInvalidTemplateDeclaration             = psalmInvalidDocblock
+	psalmUndeterminedTemplate                   = ""
+	psalmVoidExpressionUsed                     = psalmVoidResultUsed
+	psalmMismatchedPlaceholders                 = psalmTooFewArguments
+	psalmAbstractMethodCall                     = "AbstractMethodCall"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -633,7 +777,6 @@ const (
 	msgInvalidMethodCall               = "method %s() called on %s"
 	msgInvalidPropertyAccess           = "property $%s accessed on %s"
 	msgUnusedPragma                    = "%s suppresses no issue"
-	msgDocblock                        = "%s"
 	msgMissingReturn                   = "%s can end without returning %s"
 	msgUnreachableCode                 = "code after %s is unreachable"
 	msgRedundantCondition              = "%s is always true"
@@ -775,7 +918,6 @@ const (
 	msgDisallowedNamedArgument         = "%s is given %s by name, which @no-named-arguments forbids"
 	msgRequiredAfterOptional           = "required parameter $%s follows the optional $%s, which PHP %s deprecates"
 	msgDeprecatedSyntax                = "%s is deprecated since PHP %s"
-	msgOverwrittenReturn               = "this return %s"
 	msgMissingMagicSerialization       = "%s implements Serializable without %s(), which PHP 8.1 deprecates"
 	msgIncompatibleTentativeReturn     = "%s returns %s, which the tentative return type %s does not cover"
 	msgFinalPrivateMethod              = "private method %s::%s() cannot be final: no class can override it"
@@ -804,6 +946,9 @@ const (
 	msgForOverwrite                    = "for loop replaces %s, which is read after the loop"
 	msgIncompatibleOverride            = "%s::%s() %s, unlike the overridden method of %s"
 	msgLessVisibleOverride             = "%s::%s() is %s, but the overridden method of %s is %s"
+	msgAbstractCall                    = "%s::%s() is abstract and cannot be called"
+	msgGenericEnum                     = "enum %s has a @template tag, but enums cannot be generic"
+	msgSpecific                        = "%s"
 )
 
 type shape uint8
@@ -831,7 +976,7 @@ type codeInfo struct {
 }
 
 var codeTable = [MaxCodes]codeInfo{
-	InvalidDocblock:                        {codeInvalidDocblock, psalmInvalidDocblock, 2, shapeName, msgDocblock},
+	InvalidDocblock:                        {codeInvalidDocblock, psalmInvalidDocblock, 2, shapeName, msgSpecific},
 	UndefinedVariable:                      {codeUndefinedVariable, psalmUndefinedVariable, 0, shapeName, msgUndefinedVariable},
 	PossiblyUndefinedVariable:              {codePossiblyUndefinedVariable, psalmPossiblyUndefinedVariable, 1, shapeName, msgPossiblyUndefinedVariable},
 	NonExistentClass:                       {codeNonExistentClass, psalmUndefinedClass, 0, shapeName, msgNonExistentClass},
@@ -857,14 +1002,14 @@ var codeTable = [MaxCodes]codeInfo{
 	UnreachableCode:                        {codeUnreachableCode, psalmUnreachableCode, 4, shapeName, msgUnreachableCode},
 	RedundantCondition:                     {codeRedundantCondition, psalmRedundantCondition, 4, shapeName, msgRedundantCondition},
 	ImpossibleCondition:                    {codeImpossibleCondition, psalmImpossibleCondition, 4, shapeName, msgImpossibleCondition},
-	MatchNotExhaustive:                     {codeMatchNotExhaustive, psalmMatchNotExhaustive, 0, shapeNameType, msgMatchNotExhaustive},
+	MatchNotExhaustive:                     {codeMatchNotExhaustive, psalmMatchNotExhaustive, 4, shapeNameType, msgMatchNotExhaustive},
 	UnusedVariable:                         {codeUnusedVariable, psalmUnusedVariable, optional, shapeName, msgUnusedVariable},
 	UnusedParameter:                        {codeUnusedParameter, psalmUnusedParameter, optional, shapeName, msgUnusedParameter},
 	InaccessibleMethod:                     {codeInaccessibleMethod, psalmInaccessibleMethod, 0, shapeMember, msgInaccessibleMethod},
 	InaccessibleProperty:                   {codeInaccessibleProperty, psalmInaccessibleProperty, 0, shapeMember, msgInaccessibleProperty},
 	InaccessibleClassConstant:              {codeInaccessibleClassConstant, psalmInaccessibleClassConstant, 0, shapeMember, msgInaccessibleClassConstant},
 	StaticCallToInstanceMethod:             {codeStaticCallToInstanceMethod, psalmStaticCallToInstanceMethod, 0, shapeMember, msgStaticCallToInstanceMethod},
-	ReadonlyPropertyWrite:                  {codeReadonlyPropertyWrite, psalmReadonlyPropertyWrite, 0, shapeMember, msgReadonlyPropertyWrite},
+	ReadonlyPropertyWrite:                  {codeReadonlyPropertyWrite, psalmReadonlyPropertyWrite, 3, shapeMember, msgReadonlyPropertyWrite},
 	InvalidPropertyAssignmentValue:         {codeInvalidPropertyAssignmentValue, psalmInvalidPropertyAssignmentValue, 3, shapeArgument, msgInvalidPropertyAssignment},
 	PossiblyInvalidPropertyAssignmentValue: {codePossiblyInvalidPropertyAssignmentValue, psalmPossiblyInvalidPropertyAssignmentValue, 7, shapeArgument, msgInvalidPropertyAssignment},
 	AbstractInstantiation:                  {codeAbstractInstantiation, psalmAbstractInstantiation, 0, shapeName, msgAbstractInstantiation},
@@ -907,7 +1052,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeName, msgPossiblyInvalidIterator},
 	InvalidFunctionCall:                    {codeInvalidFunctionCall, psalmInvalidFunctionCall, 2, shapeName, msgInvalidFunctionCall},
 	PossiblyInvalidFunctionCall:            {codePossiblyInvalidFunctionCall, psalmPossiblyInvalidFunctionCall, 7, shapeName, msgPossiblyInvalidFunctionCall},
-	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 0, shapeName, msgInvalidThrow},
+	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 3, shapeName, msgInvalidThrow},
 	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeName, msgPossiblyInvalidThrow},
 	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
 	InvalidComparison:                      {codeInvalidComparison, psalmInvalidComparison, 2, shapeReturn, msgInvalidComparison},
@@ -1006,7 +1151,6 @@ var codeTable = [MaxCodes]codeInfo{
 	DisallowedNamedArgument:                {codeDisallowedNamedArgument, psalmNamedArgumentNotAllowed, 0, shapeSubjectName, msgDisallowedNamedArgument},
 	RequiredAfterOptional:                  {codeRequiredAfterOptional, psalmDeprecatedSyntax, 0, shapeFormatted, msgRequiredAfterOptional},
 	DeprecatedSyntax:                       {codeDeprecatedSyntax, psalmDeprecatedSyntax, 0, shapeFormatted, msgDeprecatedSyntax},
-	OverwrittenReturn:                      {codeOverwrittenReturn, psalmUnreachableCode, 4, shapeName, msgOverwrittenReturn},
 	MissingMagicSerialization:              {codeMissingMagicSerialization, psalmDeprecatedInterface, 0, shapeMember, msgMissingMagicSerialization},
 	IncompatibleTentativeReturn:            {codeIncompatibleTentativeReturn, psalmMethodSignatureMustProvideReturnType, 0, shapeFormatted, msgIncompatibleTentativeReturn},
 	FinalPrivateMethod:                     {codeFinalPrivateMethod, psalmPrivateFinalMethod, 0, shapeMember, msgFinalPrivateMethod},
@@ -1035,10 +1179,59 @@ var codeTable = [MaxCodes]codeInfo{
 	ForOverwrite:                           {codeForOverwrite, psalmForOverwrite, 0, shapeName, msgForOverwrite},
 	IncompatibleOverride:                   {codeIncompatibleOverride, psalmIncompatibleOverride, 0, shapeFormatted, msgIncompatibleOverride},
 	LessVisibleOverride:                    {codeLessVisibleOverride, psalmLessVisibleOverride, 0, shapeFormatted, msgLessVisibleOverride},
+	DuplicateDeclaration:                   {codeDuplicateDeclaration, psalmDuplicateDeclaration, 0, shapeFormatted, msgSpecific},
+	InvalidPropertyDeclaration:             {codeInvalidPropertyDeclaration, psalmInvalidPropertyDeclaration, 0, shapeFormatted, msgSpecific},
+	InvalidConstructorDeclaration:          {codeInvalidConstructorDeclaration, psalmInvalidConstructorDeclaration, 0, shapeFormatted, msgSpecific},
+	IncorrectNameCase:                      {codeIncorrectNameCase, psalmIncorrectNameCase, strictRules, shapeFormatted, msgSpecific},
+	IncorrectClassCase:                     {codeIncorrectClassCase, psalmIncorrectClassCase, 2, shapeFormatted, msgSpecific},
+	IncompatibleConstantType:               {codeIncompatibleConstantType, psalmIncompatibleConstantType, 3, shapeFormatted, msgSpecific},
+	MismatchingDocblockConstantType:        {codeMismatchingDocblockConstantType, psalmMismatchingDocblockConstantType, 2, shapeFormatted, msgSpecific},
+	InvalidVariableName:                    {codeInvalidVariableName, psalmInvalidVariableName, 0, shapeFormatted, msgSpecific},
+	InvalidAssignmentTarget:                {codeInvalidAssignmentTarget, psalmInvalidAssignmentTarget, 0, shapeFormatted, msgSpecific},
+	InvalidJump:                            {codeInvalidJump, psalmInvalidJump, 0, shapeFormatted, msgSpecific},
+	UnusedLabel:                            {codeUnusedLabel, psalmUnusedLabel, optional, shapeFormatted, msgSpecific},
+	OutsideClassScope:                      {codeOutsideClassScope, psalmOutsideClassScope, 0, shapeFormatted, msgSpecific},
+	NestedFunction:                         {codeNestedFunction, psalmNestedFunction, 0, shapeFormatted, msgSpecific},
+	InvalidDeclare:                         {codeInvalidDeclare, psalmInvalidDeclare, 0, shapeFormatted, msgSpecific},
+	InvalidUnset:                           {codeInvalidUnset, psalmInvalidUnset, 0, shapeFormatted, msgSpecific},
+	UnsafeStaticAccess:                     {codeUnsafeStaticAccess, psalmUnsafeStaticAccess, 2, shapeFormatted, msgSpecific},
+	StaticAccessMismatch:                   {codeStaticAccessMismatch, psalmStaticAccessMismatch, 2, shapeFormatted, msgSpecific},
+	InvalidTraitUse:                        {codeInvalidTraitUse, psalmInvalidTraitUse, 0, shapeFormatted, msgSpecific},
+	InvalidCatch:                           {codeInvalidCatch, psalmInvalidCatch, 0, shapeFormatted, msgSpecific},
+	LooseComparison:                        {codeLooseComparison, psalmLooseComparison, strictRules, shapeFormatted, msgSpecific},
+	NonBooleanCondition:                    {codeNonBooleanCondition, psalmNonBooleanCondition, strictRules, shapeFormatted, msgSpecific},
+	DynamicNameAccess:                      {codeDynamicNameAccess, psalmDynamicNameAccess, strictRules, shapeFormatted, msgSpecific},
+	DisallowedConstruct:                    {codeDisallowedConstruct, psalmDisallowedConstruct, strictRules, shapeFormatted, msgSpecific},
+	UselessCast:                            {codeUselessCast, psalmUselessCast, strictRules, shapeFormatted, msgSpecific},
+	NonNumericOperand:                      {codeNonNumericOperand, psalmNonNumericOperand, strictRules, shapeFormatted, msgSpecific},
+	DynamicStaticMethodCall:                {codeDynamicStaticMethodCall, psalmDynamicStaticMethodCall, strictRules, shapeFormatted, msgSpecific},
+	ExplicitConstructorCall:                {codeExplicitConstructorCall, psalmExplicitConstructorCall, strictRules, shapeFormatted, msgSpecific},
+	MissingParentConstructorCall:           {codeMissingParentConstructorCall, psalmMissingParentConstructorCall, strictRules, shapeFormatted, msgSpecific},
+	LooseFunctionCall:                      {codeLooseFunctionCall, psalmLooseFunctionCall, strictRules, shapeFormatted, msgSpecific},
+	ImplicitArrayCreation:                  {codeImplicitArrayCreation, psalmImplicitArrayCreation, strictRules, shapeFormatted, msgSpecific},
+	SwitchTypeMismatch:                     {codeSwitchTypeMismatch, psalmSwitchTypeMismatch, strictRules, shapeFormatted, msgSpecific},
+	DuplicateArrayKey:                      {codeDuplicateArrayKey, psalmDuplicateArrayKey, 0, shapeFormatted, msgSpecific},
+	OverwrittenExitPoint:                   {codeOverwrittenExitPoint, psalmOverwrittenExitPoint, 4, shapeFormatted, msgSpecific},
+	UnusedMethod:                           {codeUnusedMethod, psalmUnusedMethod, 4, shapeFormatted, msgSpecific},
+	UnusedClassConstant:                    {codeUnusedClassConstant, psalmUnusedClassConstant, 4, shapeFormatted, msgSpecific},
+	RedundantFunctionCall:                  {codeRedundantFunctionCall, psalmRedundantFunctionCall, 5, shapeFormatted, msgSpecific},
+	UselessReturnValue:                     {codeUselessReturnValue, psalmUselessReturnValue, 4, shapeFormatted, msgSpecific},
+	InvalidPassByReference:                 {codeInvalidPassByReference, psalmInvalidPassByReference, 5, shapeFormatted, msgSpecific},
+	MisplacedYield:                         {codeMisplacedYield, psalmMisplacedYield, 3, shapeFormatted, msgSpecific},
+	UninitializedReadonlyProperty:          {codeUninitializedReadonlyProperty, psalmUninitializedReadonlyProperty, 0, shapeFormatted, msgSpecific},
+	InvalidInstantiation:                   {codeInvalidInstantiation, psalmInvalidInstantiation, 0, shapeFormatted, msgSpecific},
+	GenericEnum:                            {codeGenericEnum, psalmGenericEnum, 2, shapeName, msgGenericEnum},
+	ReadonlyDocWrite:                       {codeReadonlyDocWrite, psalmReadonlyDocWrite, 3, shapeMember, msgReadonlyPropertyWrite},
+	InvalidDocblockTag:                     {codeInvalidDocblockTag, psalmInvalidDocblockTag, 2, shapeFormatted, msgSpecific},
+	InvalidTemplateDeclaration:             {codeInvalidTemplateDeclaration, psalmInvalidTemplateDeclaration, 2, shapeFormatted, msgSpecific},
+	UndeterminedTemplate:                   {codeUndeterminedTemplate, psalmUndeterminedTemplate, 0, shapeFormatted, msgSpecific},
+	VoidExpressionUsed:                     {codeVoidExpressionUsed, psalmVoidExpressionUsed, 3, shapeName, msgVoidResultUsed},
+	MismatchedPlaceholders:                 {codeMismatchedPlaceholders, psalmMismatchedPlaceholders, 0, shapeFormatted, msgSpecific},
+	AbstractMethodCall:                     {codeAbstractMethodCall, psalmAbstractMethodCall, 0, shapeFormatted, msgSpecific},
 }
 
 const (
-	MaxCodes          = 1 << 8
+	MaxCodes          = 1 << 9
 	errCodeRegistered = "analyzer: code %q is already registered"
 	errCodesExhausted = "analyzer: registering %q: all %d codes are taken"
 )

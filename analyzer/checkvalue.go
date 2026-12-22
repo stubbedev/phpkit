@@ -202,6 +202,7 @@ func (a *Analyzer) interpolation(n ast.InterpolatedString, valueOf func(part ast
 	}
 	switch {
 	case n.Token() == token.Backtick:
+		a.breach(DisallowedConstruct, n.Span(), msgDisallowed, constructBacktick)
 		return a.arena.Union(a.arena.String(0), a.arena.False(), a.arena.Null())
 	case !folds:
 		return a.arena.String(0)
@@ -932,18 +933,18 @@ func numericString(atom types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) yielded(y ast.Yield, key, value types.Type) {
+func (a *Analyzer) yielded(at ast.Span, key, value types.Type) {
 	if a.fn.returns.IsNil() || !a.enabled.has(InvalidYield) && !a.observingTemplates() {
 		return
 	}
 	if a.fn.yields[0].IsNil() {
 		a.fn.yields[0], a.fn.yields[1] = a.keyValue(a.declaredReturn())
 	}
-	a.yieldPart(y, a.fn.yields[1], value)
-	a.yieldPart(y, a.fn.yields[0], key)
+	a.yieldPart(at, a.fn.yields[1], value)
+	a.yieldPart(at, a.fn.yields[0], key)
 }
 
-func (a *Analyzer) yieldPart(y ast.Yield, declared, given types.Type) {
+func (a *Analyzer) yieldPart(at ast.Span, declared, given types.Type) {
 	if isUnknown(declared) || declared.Kind() == types.KindNever {
 		return
 	}
@@ -956,7 +957,7 @@ func (a *Analyzer) yieldPart(y ast.Yield, declared, given types.Type) {
 			return
 		}
 	}
-	a.report(Issue{Code: InvalidYield, Span: y.Span(), subject: a.fn.subject, types: [2]types.Type{given, declared}})
+	a.report(Issue{Code: InvalidYield, Span: at, subject: a.fn.subject, types: [2]types.Type{given, declared}})
 }
 
 func (a *Analyzer) echoed(e ast.Expr, s *scope) {
@@ -1095,7 +1096,11 @@ func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 		}
 		return
 	}
-	if !a.reports(iteratorCodes) {
+	a.checkIterable(t, at)
+}
+
+func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
+	if isUnknown(t) || !a.reports(iteratorCodes) {
 		return
 	}
 	switch checked, fits, misses := a.iterability(t); {
@@ -1112,14 +1117,19 @@ func (a *Analyzer) iterability(t types.Type) (checked types.Type, fits, misses i
 	if checked.IsUnion() && a.strict&StrictNulls == 0 {
 		checked = a.without(checked, types.KindNull)
 	}
-	for atom := range checked.Atoms() {
-		if a.iterates(atom) {
-			fits++
+	fits, misses = tally(checked, a.iterates)
+	return checked, fits, misses
+}
+
+func tally(t types.Type, fits func(types.Type) bool) (fitting, missing int) {
+	for atom := range t.Atoms() {
+		if fits(atom) {
+			fitting++
 		} else {
-			misses++
+			missing++
 		}
 	}
-	return checked, fits, misses
+	return fitting, missing
 }
 
 func (a *Analyzer) iterates(atom types.Type) bool {
@@ -1474,7 +1484,8 @@ func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
 	nullable := a.strict&StrictNulls == 0 && !a.allOf(key, isNull)
 	for atom := range a.toCheck(a.expand(key), a.validArrayKey).Atoms() {
 		switch {
-		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional:
+		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional,
+			atom.Kind() == types.KindObject && a.strict&StrictMaybes == 0:
 			return acceptsAll, false
 		case a.validArrayKey(atom):
 			valid++

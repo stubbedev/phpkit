@@ -6,6 +6,7 @@ const (
 	MaxLevel           Level = 10
 	DefaultLevel       Level = 8
 	optional                 = MaxLevel + 1
+	strictRules              = MaxLevel + 2
 	maybesLevel        Level = 7
 	nullsLevel         Level = 8
 	mixedLevel         Level = 9
@@ -34,11 +35,16 @@ const (
 	FeatureUnresolvedTemplateArguments
 	FeatureReportDeadWrites
 	FeatureReportLoopOverwrites
+	FeatureCheckInstantiatedTypes
+	FeatureCheckAssertTags
+	FeatureCheckUnpackedKeys
+	FeatureCheckLoopConditions
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
 	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses | FeatureCheckMoreCastableFunctions |
-	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites
+	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites | FeatureCheckInstantiatedTypes |
+	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions
 
 type Plugin func() Extensions
 
@@ -71,6 +77,14 @@ func Configure(level Level) Config {
 		c.Strict |= StrictImplicitMixed
 	}
 	return c
+}
+
+func (c *Config) EnableStrictRules() {
+	for code := range registeredCodes() {
+		if codeTable[code].level == strictRules {
+			c.Severities[code] = Error
+		}
+	}
 }
 
 const setWords = MaxCodes / wordBits

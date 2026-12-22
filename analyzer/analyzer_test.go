@@ -59,6 +59,7 @@ const (
 	lineCode           = "%s %s"
 	bleedingEdge       = "bleeding-edge"
 	loopOverwrites     = "loop-overwrites"
+	strictRules        = "strict-rules"
 	reportMagic        = "report-magic-methods"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
@@ -86,16 +87,20 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 		t.Fatal(err)
 	}
 	cfg := analyzer.Configure(analyzer.Level(n))
-	switch features {
-	case noCodes:
-	case bleedingEdge:
-		cfg.Features = analyzer.BleedingEdge
-	case loopOverwrites:
-		cfg.Features = analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
-	case reportMagic:
-		cfg.Features = analyzer.FeatureReportMagicMethods
-	default:
-		t.Fatalf(errUnknownFeatures, features, configsFile)
+	for feature := range strings.SplitSeq(features, codeSeparator) {
+		switch feature {
+		case noCodes:
+		case bleedingEdge:
+			cfg.Features = analyzer.BleedingEdge
+		case loopOverwrites:
+			cfg.Features = analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
+		case strictRules:
+			cfg.EnableStrictRules()
+		case reportMagic:
+			cfg.Features = analyzer.FeatureReportMagicMethods
+		default:
+			t.Fatalf(errUnknownFeatures, features, configsFile)
+		}
 	}
 	if extra == noCodes {
 		return cfg

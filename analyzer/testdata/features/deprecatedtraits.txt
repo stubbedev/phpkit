@@ -1,5 +1,5 @@
 5:3 [8.4, 8.5] invalid-attribute-target #[Deprecated] cannot be used on a class
 10:3 [8.4] invalid-attribute-target #[Deprecated] cannot be used on a trait
 15:3 [8.4, 8.5] invalid-attribute-target #[Deprecated] cannot be used on an interface
-23:1 [8.4, 8.5] deprecated-usage Features\DeprecatedTraits\OldTrait is deprecated
+25:5 [8.4, 8.5] deprecated-usage Features\DeprecatedTraits\OldTrait is deprecated
 28:6 [8.4, 8.5] deprecated-usage Features\DeprecatedTraits\OLD is deprecated

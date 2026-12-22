@@ -1,0 +1,196 @@
+package analyzer
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	placeTraitOrInterface = "a trait or an interface"
+	placeClassOrInterface = "a class or an interface"
+
+	msgTagPlace          = "@phpstan-%s is only valid on %s, not on %s %s"
+	msgTagRepeated       = "@phpstan-%s can only be used once"
+	msgTagKind           = "@phpstan-%s cannot name the %s %s"
+	msgTagAncestor       = "@phpstan-%s names %s, which %s %s does not directly extend or implement"
+	msgStaticSelfOut     = "@phpstan-%s has no effect on the static method %s"
+	msgAssertReturn      = "@phpstan-%s needs %s to return bool, not %s"
+	msgTagFinal          = "@phpstan-%s cannot name the final class %s"
+	msgMixinType         = "@mixin needs an object type, not %s"
+	msgShadowedTemplate  = "@template %s of %s shadows the one of class %s"
+	msgAliasTemplate     = "@template %s of %s has the name of a type alias"
+	msgUndeterminedParam = "@template %s of %s is not used by any parameter"
+)
+
+var conditionalAssertTags = [...]phpdoc.TagKind{codex.Asserts: phpdoc.TagAssert, codex.AssertsIfTrue: phpdoc.TagAssertIfTrue, codex.AssertsIfFalse: phpdoc.TagAssertIfFalse}
+
+func (a *Analyzer) classTags(decl codex.ClassLike) {
+	if a.enabled.has(InvalidTemplateDeclaration) && decl.NumTemplates() > 0 {
+		for t := range decl.Templates() {
+			for alias := range decl.Aliases() {
+				if alias.Name() == t.Name() {
+					a.breach(InvalidTemplateDeclaration, headOf(decl), msgAliasTemplate, t.Name(), decl.Name())
+				}
+			}
+		}
+	}
+	for m := range decl.Members() {
+		if m.Kind() != symbols.Method {
+			continue
+		}
+		at := memberHead(m)
+		if m.Origin() != codex.Declared {
+			at = headOf(decl)
+		}
+		a.memberTemplates(m, decl, at)
+		a.memberTags(m, decl, at)
+	}
+	if !a.enabled.has(InvalidDocblockTag) {
+		return
+	}
+	for t := range decl.Mixins() {
+		if a.allOf(a.expand(t), isScalar) {
+			a.breach(InvalidDocblockTag, headOf(decl), msgMixinType, t.Describe())
+		}
+	}
+	var seen [codex.InheritSealed + 1]int
+	for h := range decl.Inherits() {
+		seen[h.Kind()]++
+		a.inheritTag(decl, h, seen[h.Kind()] == 1)
+	}
+	if seen[codex.InheritRequireExtends] > 1 && (decl.Kind() == symbols.Trait || decl.Kind() == symbols.Interface) {
+		a.breach(InvalidDocblockTag, headOf(decl), msgTagRepeated, phpdoc.TagRequireExtends)
+	}
+}
+
+func (a *Analyzer) ancestorTag(decl codex.ClassLike, h codex.Inherit) {
+	kind := decl.Kind()
+	if kind == symbols.Trait || h.NumArgs() == 0 {
+		return
+	}
+	if _, _, anonymous := codex.ParseAnonymousClassName(decl.Name()); anonymous {
+		return
+	}
+	if named, ok := a.classNamed(h.Name()); !ok || named.Decl().NumTemplates() == 0 {
+		return
+	}
+	extends := h.Kind() == codex.InheritExtends
+	tag := phpdoc.TagImplements
+	if extends {
+		tag = phpdoc.TagExtends
+	}
+	switch {
+	case extends && kind == symbols.Enum:
+		return
+	case extends && kind == symbols.Class:
+		if strings.EqualFold(decl.Parent(), h.Name()) {
+			return
+		}
+	case extends || kind != symbols.Interface:
+		for name := range decl.Interfaces() {
+			if strings.EqualFold(name, h.Name()) {
+				return
+			}
+		}
+	}
+	a.breach(InvalidDocblockTag, headOf(decl), msgTagAncestor, tag, h.Name(), kind, decl.Name())
+}
+
+func (a *Analyzer) inheritTag(decl codex.ClassLike, h codex.Inherit, first bool) {
+	kind := decl.Kind()
+	tag, place, valid := phpdoc.TagSealed, placeClassOrInterface, kind == symbols.Class || kind == symbols.Interface
+	switch h.Kind() {
+	case codex.InheritExtends, codex.InheritImplements:
+		a.ancestorTag(decl, h)
+		return
+	case codex.InheritSealed:
+	case codex.InheritRequireExtends:
+		tag, place, valid = phpdoc.TagRequireExtends, placeTraitOrInterface, kind == symbols.Trait || kind == symbols.Interface
+	case codex.InheritRequireImplements:
+		tag, place, valid = phpdoc.TagRequireImplements, placeTrait, kind == symbols.Trait
+	default:
+		return
+	}
+	if !valid {
+		if first {
+			a.breach(InvalidDocblockTag, headOf(decl), msgTagPlace, tag, place, kind, decl.Name())
+		}
+		return
+	}
+	named, ok := a.classNamed(h.Name())
+	if !ok || h.Kind() == codex.InheritSealed {
+		return
+	}
+	wanted := symbols.Class
+	if h.Kind() == codex.InheritRequireImplements {
+		wanted = symbols.Interface
+	}
+	switch {
+	case named.Decl().Kind() != wanted:
+		a.breach(InvalidDocblockTag, headOf(decl), msgTagKind, tag, named.Decl().Kind(), named.Name())
+	case wanted == symbols.Class && final(named.Decl()):
+		a.breach(InvalidDocblockTag, headOf(decl), msgTagFinal, tag, named.Name())
+	}
+}
+
+func (a *Analyzer) memberTags(m codex.Member, class codex.ClassLike, at ast.Span) {
+	if !a.enabled.has(InvalidDocblockTag) {
+		return
+	}
+	if m.Flags()&symbols.Static != 0 && !m.SelfOut().IsNil() {
+		a.breach(InvalidDocblockTag, at, msgStaticSelfOut, phpdoc.TagSelfOut, subject{class: class.Name(), name: m.Name()})
+	}
+	if returns := m.Type(); a.features&FeatureCheckAssertTags == 0 || m.NumAssertions() == 0 || returns.IsNil() || a.allOf(a.expand(a.branches(returns)), isBoolean) {
+		return
+	}
+	for i := range m.NumAssertions() {
+		if tag := conditionalAssertTags[m.Assertion(i).Kind()]; tag != phpdoc.TagAssert {
+			owner := subject{name: m.Name()}
+			if class != (codex.ClassLike{}) {
+				owner.class = class.Name()
+			}
+			a.breach(InvalidDocblockTag, at, msgAssertReturn, tag, owner, m.Type().Describe())
+			return
+		}
+	}
+}
+
+func (a *Analyzer) memberTemplates(m codex.Member, class codex.ClassLike, at ast.Span) {
+	owner, inClass := subject{name: m.Name()}, class != (codex.ClassLike{})
+	if inClass {
+		owner.class = class.Name()
+	}
+	for i := range m.NumTemplates() {
+		t := m.Template(i)
+		if inClass && a.enabled.has(InvalidTemplateDeclaration) {
+			for j := range class.NumTemplates() {
+				if class.Template(j).Name() == t.Name() {
+					a.breach(InvalidTemplateDeclaration, at, msgShadowedTemplate, t.Name(), owner, class.Name())
+				}
+			}
+		}
+		if m.Origin() == codex.Declared && a.enabled.has(UndeterminedTemplate) && !a.determined(m, t.Name()) {
+			a.breach(UndeterminedTemplate, at, msgUndeterminedParam, t.Name(), owner)
+		}
+	}
+}
+
+func (a *Analyzer) determined(m codex.Member, template string) bool {
+	found := false
+	visit := func(t types.Type) bool {
+		found = found || t.Kind() == types.KindTemplate && t.Name() == template
+		return !found
+	}
+	for p := range m.Params() {
+		a.expand(p.Type()).Walk(visit)
+	}
+	if returns := m.Type(); a.anyOf(returns, isConditional) {
+		returns.Walk(visit)
+	}
+	return found
+}

@@ -99,6 +99,7 @@ const (
 	msgNullableNull                = "null cannot be marked as nullable"
 	msgRedundantType               = "type %s is redundant with type %s"
 	msgIntersectedType             = "type %s cannot be part of an intersection type"
+	msgPositionalAfterUnpack       = "cannot use a positional argument after argument unpacking"
 	msgPositionalAfterNamed        = "cannot use a positional argument after a named argument"
 	msgNullsafeWrite               = "cannot write through the nullsafe operator"
 	msgNullsafeReference           = "cannot take a reference through the nullsafe operator"

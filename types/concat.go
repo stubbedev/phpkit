@@ -30,14 +30,7 @@ type stringSet struct {
 }
 
 func (a *Arena) Concat(l, r Type) Type {
-	left, okLeft := stringSetOf(l)
-	right, okRight := stringSetOf(r)
-	if !okLeft || !okRight {
-		if Truthiness(l) == AlwaysTruthy || Truthiness(r) == AlwaysTruthy {
-			return a.prefixedString(NonEmpty, left.prefix(), token.TextNone)
-		}
-		return a.prefixedString(0, left.prefix(), token.TextNone)
-	}
+	left, right := operandStrings(l), operandStrings(r)
 	switch {
 	case left.emptyString():
 		return a.stringsOf(right)
@@ -57,6 +50,18 @@ func (a *Arena) Concat(l, r Type) Type {
 		return a.prefixedString(concatFlags(left, right), whole, right.prefix())
 	}
 	return a.prefixedString(concatFlags(left, right), left.prefix(), token.TextNone)
+}
+
+func operandStrings(t Type) stringSet {
+	s, ok := stringSetOf(t)
+	if ok {
+		return s
+	}
+	unknown := stringSet{typed: true}
+	if t.Kind() == KindMixed && Truthiness(t) == AlwaysTruthy {
+		unknown.flags = NonFalsy
+	}
+	return unknown
 }
 
 func (a *Arena) ToString(t Type) Type {

@@ -154,43 +154,98 @@ func (a *Analyzer) staticAccess(k codex.Class, look codex.Lookup, at ast.Span, s
 	a.report(member(StaticCallToInstanceMethod, at, k.Name(), look.Name()))
 }
 
+func instantiatedBySubclass(k codex.Class) bool {
+	decl := k.Decl()
+	return decl.Kind() == symbols.Interface || decl.Flags()&symbols.Abstract != 0
+}
+
+func (a *Analyzer) abstractCalled(ref ast.Expr, k codex.Class, look codex.Lookup, at ast.Span, s *scope) bool {
+	if !a.enabled.has(AbstractMethodCall) || a.inTrait() {
+		return false
+	}
+	if class, named := codex.ClassOf(ref, a.src); !named || class.Late == types.Static {
+		return false
+	}
+	m := look.Member()
+	if m.Origin() != codex.Declared || !instantiatedBySubclass(k) || m.Flags()&symbols.Abstract == 0 && look.Declaring().Kind() != symbols.Interface {
+		return false
+	}
+	if _, this := s.get(token.TextThis); m.Flags()&symbols.Static == 0 && !this {
+		return false
+	}
+	a.breach(AbstractMethodCall, at, msgAbstractCall, look.Declaring().Name(), look.Name())
+	return true
+}
+
 func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) {
 	m := look.Member()
-	if m.Flags()&symbols.Readonly == 0 || !a.reportable(ReadonlyPropertyWrite, at) {
+	code := readonlyCode(look)
+	native := code == ReadonlyPropertyWrite
+	if !native && !documentedReadonly(look) || !a.reportable(code, at) {
 		return
 	}
 	switch a.vantage() {
 	case vantageUnknown:
 		return
 	case vantageClass:
-		if !a.readonlyInitializer(look) {
+		if !a.readonlyInitializer(look, native) {
 			break
 		}
-		if isThisType(receiver) && (a.initializing() || a.runsOnlyInConstructor()) {
+		switch a.initializing(receiver, native) {
+		case initializesOwn:
 			return
+		case initializesNothing:
+			if !native && m.Doc()&codex.AllowPrivateMutation != 0 || isThisType(receiver) && a.runsOnlyInConstructor() {
+				return
+			}
 		}
 	}
-	a.report(member(ReadonlyPropertyWrite, at, k.Name(), look.Name()))
+	a.report(member(code, at, k.Name(), look.Name()))
 }
 
-func (a *Analyzer) readonlyInitializer(look codex.Lookup) bool {
+func readonlyCode(look codex.Lookup) Code {
+	if look.Member().Flags()&symbols.Readonly != 0 {
+		return ReadonlyPropertyWrite
+	}
+	return ReadonlyDocWrite
+}
+
+func documentedReadonly(look codex.Lookup) bool {
+	return look.Member().Origin() == codex.Declared && (look.Member().Doc()&codex.Readonly != 0 || look.Declaring().Doc()&codex.Immutable != 0)
+}
+
+func (a *Analyzer) readonlyInitializer(look codex.Lookup, native bool) bool {
 	declaring, scope := look.Declaring(), a.fn.class
 	if strings.EqualFold(scope.Name(), declaring.Name()) {
 		return true
 	}
-	if declaring.Kind() == symbols.Trait || a.cb.Version() >= token.PHP84 && look.Member().SetVisibility() != symbols.Private {
+	if declaring.Kind() == symbols.Trait || native && a.cb.Version() >= token.PHP84 && look.Member().SetVisibility() != symbols.Private {
 		return scope.Extends(declaring.Name())
 	}
 	return false
 }
 
-func (a *Analyzer) initializing() bool {
+type initialization uint8
+
+const (
+	initializesNothing initialization = iota
+	initializesOther
+	initializesOwn
+)
+
+func (a *Analyzer) initializing(receiver types.Type, native bool) initialization {
 	name := a.fn.subject.name
 	if name == token.TextFunction {
 		name = a.walking.current
 	}
-	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextUnserializeMethod) ||
-		a.cb.Version() >= token.PHP83 && strings.EqualFold(name, token.TextCloneMethod)
+	clones := native && a.cb.Version() >= token.PHP83 && strings.EqualFold(name, token.TextCloneMethod)
+	switch {
+	case !clones && !strings.EqualFold(name, token.TextConstructor) && !strings.EqualFold(name, token.TextUnserializeMethod):
+		return initializesNothing
+	case isThisType(receiver):
+		return initializesOwn
+	}
+	return initializesOther
 }
 
 var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, DuplicateArgument, DisallowedNamedArgument)

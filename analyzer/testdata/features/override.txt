@@ -1,3 +1,4 @@
+20:5 [8.3, 8.5, 8.6] unused-method private method Features\Overrides\Base::hidden() is never called
 31:7 [8.3, 8.5] invalid-attribute-target #[Override] cannot be used on a class constant
 33:5 [8.3, 8.5, 8.6] invalid-override-attribute constant Features\Overrides\Child::OTHER is marked #[Override] but overrides nothing
 33:7 [8.3, 8.5] invalid-attribute-target #[Override] cannot be used on a class constant
@@ -5,9 +6,9 @@
 37:7 [8.3] invalid-attribute-target #[Override] cannot be used on a property
 39:7 [8.3] invalid-attribute-target #[Override] cannot be used on a property
 40:16 [8.3, 8.5, 8.6] invalid-override-attribute property Features\Overrides\Child::$q is marked #[Override] but overrides nothing
-48:21 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::g() is marked #[Override] but overrides nothing
-53:22 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::hidden() is marked #[Override] but overrides nothing
-69:21 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::__construct() is marked #[Override] but overrides nothing
+47:5 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::g() is marked #[Override] but overrides nothing
+52:5 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::hidden() is marked #[Override] but overrides nothing
+68:5 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\Child::__construct() is marked #[Override] but overrides nothing
 75:3 [8.3, 8.5, 8.6] invalid-attribute-target #[Override] cannot be used on a class
 80:3 [8.3, 8.5, 8.6] invalid-attribute-target #[Override] cannot be used on a function
-88:21 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\UsesT::t() is marked #[Override] but overrides nothing
+87:5 [8.3, 8.5, 8.6] invalid-override-attribute method Features\Overrides\UsesT::t() is marked #[Override] but overrides nothing

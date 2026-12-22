@@ -1,0 +1,430 @@
+abstractcalls.php:27:16 abstract-method-call AbstractCalls\Base::build() is abstract and cannot be called
+abstractcalls.php:27:32 abstract-method-call AbstractCalls\Base::fill() is abstract and cannot be called
+abstractcalls.php:27:47 abstract-method-call AbstractCalls\Contract::run() is abstract and cannot be called
+abstractcalls.php:35:16 abstract-method-call AbstractCalls\Base::build() is abstract and cannot be called
+abstractcalls.php:40:16 abstract-method-call AbstractCalls\Base::fill() is abstract and cannot be called
+abstractcalls.php:45:16 abstract-method-call AbstractCalls\Contract::run() is abstract and cannot be called
+abstractcalls.php:50:16 abstract-method-call AbstractCalls\Base::hidden() is abstract and cannot be called
+abstractcalls.php:60:16 abstract-method-call AbstractCalls\Requires::needed() is abstract and cannot be called
+abstractcalls.php:82:18 abstract-method-call AbstractCalls\Base::build() is abstract and cannot be called
+abstractcalls.php:84:12 abstract-method-call AbstractCalls\Base::build() is abstract and cannot be called
+abstractcalls.php:84:28 abstract-method-call AbstractCalls\Contract::make() is abstract and cannot be called
+abstractcalls.php:85:11 abstract-method-call BackedEnum::from() is abstract and cannot be called
+abstractcalls.php:84:12 invalid-operand + on int and int|string
+abstractcalls.php:85:41 abstract-method-call AbstractCalls\Base::hidden() is abstract and cannot be called
+abstractcalls.php:94:16 non-nullable-coalesce self::from(1) on the left side of ?? is always set and never null
+abstractcalls.php:98:1 too-wide-return-type AbstractCalls\suits never returns null, so it can be removed from the return type
+ancestortags.php:25:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Box, which class AncestorTags\Orphan does not directly extend or implement
+ancestortags.php:30:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Box, which class AncestorTags\Mismatched does not directly extend or implement
+ancestortags.php:40:1 incorrect-class-case AncestorTags\Box is written as AncestorTags\box
+ancestortags.php:45:1 invalid-docblock-tag @phpstan-implements names AncestorTags\Source, which class AncestorTags\Bare does not directly extend or implement
+ancestortags.php:53:1 invalid-docblock-tag @phpstan-implements names AncestorTags\Sink, which class AncestorTags\Half does not directly extend or implement
+ancestortags.php:58:1 invalid-docblock-tag @phpstan-implements names AncestorTags\Source, which interface AncestorTags\Wrong does not directly extend or implement
+ancestortags.php:63:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Source, which interface AncestorTags\Alone does not directly extend or implement
+ancestortags.php:73:1 missing-template-parameter AncestorTags\Source is generic but its type arguments are not given
+ancestortags.php:73:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Sink, which interface AncestorTags\Unrelated does not directly extend or implement
+ancestortags.php:78:1 invalid-docblock-tag @phpstan-implements names AncestorTags\Source, which enum AncestorTags\Suit does not directly extend or implement
+ancestortags.php:90:7 trait-unused trait AncestorTags\Mixed is used by no analysed class, so its methods are not analysed
+ancestortags.php:95:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Box, which class AncestorTags\Prefixed does not directly extend or implement
+ancestortags.php:100:1 invalid-docblock-tag @phpstan-extends names AncestorTags\Box, which class AncestorTags\Inherited does not directly extend or implement
+ancestortags.php:168:5 missing-return-type AncestorTags\Cell::untyped has no return type
+ancestortags.php:116:5 invalid-docblock-tag @phpstan-self-out has no effect on the static method AncestorTags\Cell::reset
+arrays.php:19:1 missing-iterable-value-type Arrays\duplicates has parameter $list with no value type in iterable type array
+arrays.php:21:11 duplicate-array-key the array has more than one item with key 'a'
+arrays.php:22:14 duplicate-array-key the array has more than one item with key 1
+arrays.php:23:19 duplicate-array-key the array has more than one item with key 2
+arrays.php:24:11 duplicate-array-key the array has more than one item with key 1
+arrays.php:25:11 duplicate-array-key the array has more than one item with key 1
+arrays.php:26:11 invalid-array-offset array key 1.5 has the invalid type 1.5
+arrays.php:27:11 invalid-array-offset array key null has the invalid type null
+arrays.php:27:11 duplicate-array-key the array has more than one item with key ''
+arrays.php:28:11 duplicate-array-key the array has more than one item with key 'a'
+arrays.php:29:11 duplicate-array-key the array has more than one item with key 1
+arrays.php:32:11 duplicate-array-key the array has more than one item with key 'a'
+arrays.php:32:21 duplicate-array-key the array has more than one item with key 'b'
+arrays.php:37:38 duplicate-array-key the array has more than one item with key 'a'
+arrays.php:39:9 duplicate-array-key the array has more than one item with key 'x'
+arrays.php:39:9 duplicate-array-key the array has more than one item with key 'x'
+arrays.php:53:1 missing-iterable-value-type Arrays\keys has parameter $l with no value type in iterable type array
+arrays.php:53:1 missing-parameter-type Arrays\keys has parameter $untyped with no type
+arrays.php:55:11 invalid-array-offset array key $o has the invalid type object
+arrays.php:56:11 invalid-array-offset array key $l has the invalid type array
+arrays.php:58:11 possibly-invalid-array-offset array key $mixedKey might have the invalid type int|object
+arrays.php:59:11 possibly-invalid-array-offset array key $nullable might have the invalid type int|null
+arrays.php:60:11 invalid-array-offset array key $f has the invalid type float
+arrays.php:62:11 invalid-array-offset array key $st has the invalid type Stringable
+arrays.php:64:11 invalid-array-offset array key E::X has the invalid type Arrays\E::X
+arrays.php:65:11 invalid-array-offset array key fn() => 1 has the invalid type Closure(): 1
+attributes.php:47:5 invalid-override-attribute method AttributeRules\Used::run() is marked #[Override] but overrides nothing
+attributes.php:33:3 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a class
+attributes.php:34:3 not-an-attribute AttributeRules\Not is used as an attribute but is not an attribute class
+attributes.php:35:3 incorrect-class-case AttributeRules\Anywhere is written as AttributeRules\ANYWHERE
+attributes.php:38:7 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a property
+attributes.php:41:19 repeated-attribute #[AttributeRules\OnProperty] is repeated but is not repeatable
+attributes.php:44:7 invalid-attribute-target #[AttributeRules\OnProperty] cannot be used on a class constant
+attributes.php:44:19 invalid-attribute-target #[ReturnTypeWillChange] cannot be used on a class constant
+attributes.php:47:7 too-many-arguments AttributeRules\OnMethod::__construct expects at most 0 arguments, 1 given
+attributes.php:48:17 repeated-attribute #[AttributeRules\Anywhere] is repeated but is not repeatable
+attributes.php:51:47 invalid-attribute-target #[AttributeRules\OnProperty] cannot be used on a parameter
+attributes.php:56:92 invalid-attribute-target #[AttributeRules\Many] cannot be used on a parameter
+attributes.php:62:3 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a function
+attributes.php:62:36 invalid-attribute-target #[AllowDynamicProperties] cannot be used on a function
+attributes.php:65:12 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a function
+attributes.php:65:28 invalid-attribute-target #[AttributeRules\OnProperty] cannot be used on a parameter
+attributes.php:66:12 invalid-attribute-target #[AttributeRules\OnProperty] cannot be used on a function
+attributes.php:74:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on an enum
+attributes.php:77:7 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a class constant
+attributes.php:81:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on a readonly class
+attributes.php:91:3 invalid-attribute-target #[Deprecated] cannot be used on an enum
+attributes.php:67:16 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a class
+attributes.php:68:11 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a property
+callarguments.php:13:1 missing-iterable-value-type Calls\filters has parameter $any with no value type in iterable type array
+callarguments.php:15:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:16:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:16:5 redundant-function-call array_filter() keeps every value of array<int, object>, which holds no falsy values
+callarguments.php:17:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:17:5 redundant-function-call array_filter() removes every value of array<int, null>, which holds falsy values only
+callarguments.php:18:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:19:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:19:5 redundant-function-call array_filter() keeps every value of list<int<1, max>>, which holds no falsy values
+callarguments.php:20:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:20:5 redundant-function-call array_filter() has no effect on the empty array array{}
+callarguments.php:21:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:22:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:22:5 redundant-function-call array_filter() has no effect on the empty array array{}
+callarguments.php:23:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:24:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:24:5 redundant-function-call array_filter() keeps every value of array<int, object>, which holds no falsy values
+callarguments.php:25:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+callarguments.php:31:10 useless-return-value print_r() prints its result, so its return value says nothing; pass true as the second argument to return it
+callarguments.php:33:10 useless-return-value print_r() prints its result, so its return value says nothing; pass true as the second argument to return it
+callarguments.php:35:10 useless-return-value var_export() prints its result, so its return value says nothing; pass true as the second argument to return it
+callarguments.php:36:10 useless-return-value var_export() prints its result, so its return value says nothing; pass true as the second argument to return it
+callarguments.php:38:10 useless-return-value highlight_string() prints its result, so its return value says nothing; pass true as the second argument to return it
+callarguments.php:39:26 ignored-argument define ignores its parameter $case_insensitive
+callarguments.php:92:9 invalid-pass-by-reference numbers() is passed by reference to $array, which only takes a variable
+callarguments.php:95:9 invalid-pass-by-reference $h->items() is passed by reference to $array, which only takes a variable
+callarguments.php:97:9 invalid-pass-by-reference Holder::made() is passed by reference to $array, which only takes a variable
+callarguments.php:99:9 possibly-null-property-access property $list accessed on Calls\Holder|null, which might be null
+callarguments.php:100:9 invalid-pass-by-reference $maybe?->list is passed by reference to $array, which only takes a variable
+callarguments.php:100:9 possibly-invalid-argument argument $array of end expects array|object, list<int>|null given
+callarguments.php:101:15 invalid-pass-by-reference [1, 2] is passed by reference to $array, which only takes a variable
+callarguments.php:102:15 invalid-pass-by-reference $x ?: [] is passed by reference to $array, which only takes a variable
+callarguments.php:102:15 redundant-condition $x ?: [] is always true
+callarguments.php:103:14 invalid-pass-by-reference $h->items() is passed by reference to $a, which only takes a variable
+callarguments.php:108:10 invalid-pass-by-reference $y = [1] is passed by reference to $array, which only takes a variable
+callarguments.php:110:13 invalid-pass-by-reference numbers() is passed by reference to $array, which only takes a variable
+classrules.php:33:5 incompatible-constant-override constant ClassRules\Box::LIMIT overrides constant ClassRules\Sized::LIMIT, which is final
+classrules.php:33:5 incompatible-constant-override constant ClassRules\Box::LIMIT overrides constant ClassRules\Sized::LIMIT, which has the value 10
+classrules.php:35:5 incompatible-constant-override constant ClassRules\Box::STEP overrides constant ClassRules\Sized::STEP, which is protected
+classrules.php:73:19 incompatible-property-override property ClassRules\Square::$label overrides property ClassRules\Base::$label, which is readonly
+classrules.php:74:23 incompatible-property-override property ClassRules\Square::$count overrides property ClassRules\Base::$count, which has the type int
+classrules.php:76:16 incompatible-property-override property ClassRules\Square::$made overrides property ClassRules\Base::$made, which is static
+classrules.php:78:22 incompatible-property-override property ClassRules\Square::$next overrides property ClassRules\Base::$next, which has the type ClassRules\Base|null
+classrules.php:83:5 override-final-method method ClassRules\Base::id() is final and cannot be overridden
+classrules.php:100:5 final-private-method private method ClassRules\Partial::sealed() cannot be final: no class can override it
+classrules.php:98:5 unused-method private method ClassRules\Partial::hidden() is never called
+classrules.php:100:5 unused-method private method ClassRules\Partial::sealed() is never called
+classrules.php:104:33 unread-property private property ClassRules\Partial::$a is never read
+classrules.php:104:49 unread-property private property ClassRules\Partial::$rest is never read
+classrules.php:115:5 invalid-constructor-declaration constructor of ClassRules\Concrete declares a return type
+classrules.php:109:1 unimplemented-abstract-method class ClassRules\Concrete does not implement method left()
+classrules.php:133:18 duplicate-member constant ClassRules\Suit::Hearts is declared more than once
+classrules.php:124:1 invalid-enum-member enum ClassRules\Suit cannot have the interface Serializable
+classrules.php:124:1 duplicate-enum-value case ClassRules\Suit::Clubs repeats the value 'h'
+classrules.php:135:5 invalid-enum-member enum ClassRules\Suit cannot have the method __toString()
+classrules.php:140:5 invalid-enum-member enum ClassRules\Suit cannot have the method from()
+classrules.php:145:5 invalid-enum-member enum ClassRules\Suit cannot have the method tryFrom()
+classrules.php:174:5 invalid-enum-member enum ClassRules\Plain cannot have the method __clone()
+classrules.php:182:5 invalid-constructor-declaration constructor of ClassRules\Consistent is private, so child classes cannot keep it consistent
+classrules.php:202:5 mismatching-docblock-constant-type constant ClassRules\Money::UNIT is documented as int, which its type string does not allow
+classrules.php:206:5 mismatching-docblock-constant-type constant ClassRules\Money::EMPTY has the value '', which its documented type non-empty-string does not cover
+classrules.php:200:16 invalid-property-declaration property ClassRules\Money::$frozen is readonly, so it cannot have a default value
+classrules.php:211:16 incompatible-property-override property ClassRules\Coin::$amount overrides property ClassRules\Money::$amount, which is final
+classrules.php:212:29 incompatible-property-override property ClassRules\Coin::$cents overrides property ClassRules\Money::$cents, which is protected for writes
+classrules.php:213:19 incompatible-property-override property ClassRules\Coin::$sealed overrides property ClassRules\Money::$sealed, which is final
+classrules.php:222:44 duplicate-member property ClassRules\Point::$a is declared more than once
+classrules.php:218:12 missing-property-type property ClassRules\Point::$x has no type
+classrules.php:232:16 invalid-property-declaration property ClassRules\Frozen::$value is readonly, so it cannot have a default value
+classrules.php:237:16 invalid-property-declaration property ClassRules\Hooked::$virtual is virtual, so it cannot have a default value
+classrules.php:241:17 unread-property private property ClassRules\Hooked::$final is never read
+classrules.php:248:23 incompatible-property-override property ClassRules\Rehooked::$virtual overrides property ClassRules\Hooked::$virtual, which has the type int
+doctags.php:12:19 unread-property private property DocTags\Misplaced::$held is never read
+doctags.php:6:1 invalid-docblock-tag the @var tag above a class has no effect
+doctags.php:15:5 invalid-docblock-tag the @var tag above a method has no effect
+doctags.php:22:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:24:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:26:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:44:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:49:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:53:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:55:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:57:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:59:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:62:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:65:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:81:9 invalid-docblock-tag the @var tag does not name the variable it describes
+doctags.php:86:1 invalid-docblock-tag the @var tag above a interface has no effect
+doctags.php:91:7 trait-unused trait DocTags\MisplacedTrait is used by no analysed class, so its methods are not analysed
+doctags.php:96:1 invalid-docblock-tag the @var tag above a enum has no effect
+doctags.php:101:1 invalid-docblock-tag the @var tag above a function has no effect
+doctags.php:104:5 nested-function function nested is declared inside another function
+doctags.php:104:5 invalid-docblock-tag the @var tag above a function has no effect
+doctags.php:122:1 invalid-template-declaration @template Alias of DocTags\Shadowed has the name of a type alias
+doctags.php:131:5 invalid-template-declaration @template T of DocTags\Shadowed::shadow shadows the one of class DocTags\Shadowed
+doctags.php:131:5 undetermined-template @template T of DocTags\Shadowed::shadow is not used by any parameter
+doctags.php:122:1 invalid-docblock-tag @mixin needs an object type, not int
+doctags.php:122:1 invalid-docblock-tag @phpstan-require-extends is only valid on a trait or an interface, not on class DocTags\Shadowed
+doctags.php:143:9 possibly-invalid-return-statement DocTags\Shadowed::named returns null, declared T|W
+doctags.php:152:9 invalid-return-statement DocTags\Shadowed::conditional returns null, declared int|string
+doctags.php:168:1 undetermined-template @template R of DocTags\undetermined is not used by any parameter
+doctags.php:169:1 missing-return-statement DocTags\undetermined can end without returning R
+doctags.php:173:1 invalid-docblock-tag @phpstan-require-extends cannot name the final class DocTags\Last
+doctags.php:173:7 trait-unused trait DocTags\RequiresFinal is used by no analysed class, so its methods are not analysed
+doctags.php:181:1 invalid-docblock-tag @phpstan-require-extends cannot name the interface Countable
+doctags.php:181:1 invalid-docblock-tag @phpstan-require-extends can only be used once
+doctags.php:181:7 trait-unused trait DocTags\RequiresTwo is used by no analysed class, so its methods are not analysed
+doctags.php:186:1 invalid-docblock-tag @phpstan-require-extends cannot name the enum DocTags\MisplacedEnum
+doctags.php:191:1 invalid-docblock-tag @phpstan-require-implements cannot name the class DocTags\Shadowed
+doctags.php:191:7 trait-unused trait DocTags\RequiresClass is used by no analysed class, so its methods are not analysed
+doctags.php:196:1 invalid-docblock-tag @phpstan-require-implements is only valid on a trait, not on interface DocTags\RequiresOnInterface
+doctags.php:201:1 invalid-docblock-tag @phpstan-sealed is only valid on a class or an interface, not on trait DocTags\SealedTrait
+doctags.php:201:7 trait-unused trait DocTags\SealedTrait is used by no analysed class, so its methods are not analysed
+doctags.php:206:1 invalid-docblock-tag @phpstan-sealed is only valid on a class or an interface, not on enum DocTags\SealedEnum
+exits.php:8:9 overwritten-exit-point this return is overwritten by a different one in the finally block
+exits.php:10:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:21:14 dead-catch RuntimeException is caught, but the try block never throws it
+exits.php:18:13 overwritten-exit-point this throw is overwritten by a different one in the finally block
+exits.php:20:9 overwritten-exit-point this return is overwritten by a different one in the finally block
+exits.php:24:9 overwritten-exit-point this exit point is overwritten by a different one in the finally block
+exits.php:27:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:29:9 overwritten-exit-point this throw overwrites the ones in the try and catch blocks
+exits.php:54:13 overwritten-exit-point this break is overwritten by a different one in the finally block
+exits.php:56:13 overwritten-exit-point this continue overwrites the ones in the try and catch blocks
+exits.php:65:13 overwritten-exit-point this return is overwritten by a different one in the finally block
+exits.php:70:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:102:13 overwritten-exit-point this return is overwritten by a different one in the finally block
+exits.php:104:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:99:9 overwritten-exit-point this return is overwritten by a different one in the finally block
+exits.php:102:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:104:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+formats.php:13:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
+formats.php:14:10 mismatched-placeholders the format of sprintf contains 1 placeholders, 2 values given
+formats.php:16:10 mismatched-placeholders the format of sprintf contains 0 placeholders, 1 values given
+formats.php:17:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
+formats.php:20:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
+formats.php:23:10 mismatched-placeholders the format of sprintf contains an invalid placeholder
+formats.php:24:10 mismatched-placeholders the format of sprintf contains an invalid placeholder
+formats.php:27:10 mismatched-placeholders the format of sprintf contains an invalid placeholder
+formats.php:28:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
+formats.php:30:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 3 values given
+formats.php:35:5 mismatched-placeholders the format of printf contains 2 placeholders, 1 values given
+formats.php:40:10 mismatched-placeholders the format of vsprintf contains 2 placeholders, 1 values given
+formats.php:43:10 mismatched-placeholders the format of vsprintf contains 1 placeholders, 1-2 values given
+formats.php:44:10 mismatched-placeholders the format of vsprintf contains 2 placeholders, 1-2 values given
+formats.php:46:10 mismatched-placeholders the format of vsprintf contains 1-2 placeholders, 2 values given
+formats.php:49:10 mismatched-placeholders the format of vsprintf contains 0 placeholders, 2 values given
+formats.php:51:10 mismatched-placeholders the format of vsprintf contains an invalid placeholder
+formats.php:52:5 mismatched-placeholders the format of vprintf contains 1 placeholders, 0 values given
+formats.php:54:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:56:5 unused-pure-result calling sscanf on its own has no effect: it is pure and its result is not used
+formats.php:58:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:59:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:60:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:61:5 mismatched-placeholders the format of sscanf contains an invalid placeholder
+formats.php:62:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:63:5 mismatched-placeholders the format of sscanf contains 3 placeholders, 1 values given
+formats.php:65:5 mismatched-placeholders the format of sscanf contains 2 placeholders, 1 values given
+formats.php:66:5 mismatched-placeholders the format of sscanf contains 10 placeholders, 1 values given
+formats.php:67:5 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
+generators.php:7:5 misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:10:1 missing-iterable-value-type Generators\arrayReturn return type with no value type in iterable type array
+generators.php:12:5 misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:17:5 misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:27:5 misplaced-yield yield is used in a function that returns object, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:30:1 missing-iterable-value-type Generators\iterableReturn return type with no value type in iterable type iterable
+generators.php:42:5 misplaced-yield yield is used in a function that returns Generator|null, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:47:5 misplaced-yield yield is used in a function that returns Generator|int, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:50:1 missing-type-arguments Generators\arrayIterator return type with generic ArrayIterator but no type arguments
+generators.php:56:1 missing-iterable-value-type Generators\from has parameter $maybe with no value type in iterable type array
+generators.php:56:1 missing-iterable-value-type Generators\from has parameter $t with no value type in iterable type Traversable
+generators.php:58:16 invalid-iterator foreach over int, which is not iterable
+generators.php:59:16 possibly-invalid-iterator foreach over array|null, which might not be iterable
+generators.php:62:5 invalid-yield Generators\from yields 1|2, declared string
+generators.php:63:5 invalid-yield Generators\from yields 'a', declared int
+generators.php:65:10 void-expression-used the result of yield from inner() is used, but it returns void
+generators.php:72:10 void-expression-used the result of yield 'x' is used, but it returns void
+generators.php:79:10 void-expression-used the result of yield from from(1, null, 1, new \ArrayIterator([])) is used, but it returns void
+generators.php:85:5 misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+generators.php:87:25 misplaced-yield yield is used outside of a function
+generators.php:88:1 misplaced-yield yield is used outside of a function
+generators.php:89:1 misplaced-yield yield is used outside of a function
+loops.php:12:12 redundant-condition true is always true
+loops.php:19:12 redundant-condition true is always true
+loops.php:93:12 redundant-condition true is always true
+loops.php:115:12 redundant-condition true is always true
+loops.php:128:12 impossible-condition false is always false
+loops.php:132:12 impossible-condition $stop is always false
+loops.php:139:12 redundant-condition $o is always true
+loops.php:148:14 impossible-condition false is always false
+loops.php:160:14 impossible-condition false is always false
+loops.php:167:14 redundant-condition $o is always true
+loops.php:182:16 redundant-condition true is always true
+loops.php:196:5 unreachable-code code after for is unreachable
+matcharms.php:18:23 impossible-condition 'a' is always false
+matcharms.php:19:23 impossible-condition 1 is always false
+matcharms.php:21:39 redundant-condition 3 is always true
+matcharms.php:22:31 impossible-condition 1 is always false
+matcharms.php:23:34 redundant-condition 3 is always true
+matcharms.php:25:34 redundant-condition S::B is always true
+matcharms.php:26:34 impossible-condition S::A is always false
+matcharms.php:28:39 impossible-condition null is always false
+matcharms.php:29:23 impossible-condition 5 is always false
+matcharms.php:30:33 impossible-condition 5 is always false
+matcharms.php:32:25 redundant-condition is_int($i) is always true
+matcharms.php:33:25 impossible-condition is_string($i) is always false
+matcharms.php:35:31 impossible-condition 'x' is always false
+matcharms.php:35:49 impossible-condition 3 is always false
+matcharms.php:36:10 void-expression-used the result of match ($i) { 1 => nothing(), default => nothing() } is used, but it returns void
+matcharms.php:43:1 generic-enum enum Matches\Generic has a @template tag, but enums cannot be generic
+matcharms.php:52:5 missing-iterable-value-type Matches\Dyn::f has parameter $l with no value type in iterable type array
+matcharms.php:54:16 invalid-constant-name $i names a class constant but is int
+matcharms.php:54:9 unused-expression the result of this expression is not used
+matcharms.php:55:9 unused-expression the result of this expression is not used
+matcharms.php:56:16 invalid-constant-name $n names a class constant but is string|null
+matcharms.php:56:9 unused-expression the result of this expression is not used
+matcharms.php:57:9 unused-expression the result of this expression is not used
+matcharms.php:58:16 invalid-constant-name $u names a class constant but is int|string
+matcharms.php:58:9 unused-expression the result of this expression is not used
+members.php:58:5 unused-method private method Members\Uses::unused() is never called
+members.php:62:5 unused-method private method Members\Uses::recursive() is never called
+members.php:68:5 unused-method private method Members\Uses::unusedStatic() is never called
+members.php:38:5 unused-class-constant private constant Members\Uses::UNUSED is never used
+members.php:39:5 unused-class-constant private constant Members\Uses::DOC_ONLY is never used
+members.php:105:19 invalid-argument argument $callback of array_map expects (callable(never, never ...): void)|null, array{'Members\\Uses', 'viaStaticArray'} given
+members.php:112:16 unsafe-static-access method Members\Uses::viaStatic is private, so static:: may not reach it
+members.php:123:5 unused-class-constant private constant Members\Other::X is never used
+members.php:142:5 unused-class-constant private constant Members\Dynamic::A is never used
+members.php:185:5 unused-method private method Members\Suit::helper() is never called
+members.php:178:5 unused-class-constant private constant Members\Suit::TAME is never used
+readonly.php:13:12 missing-property-type property ReadonlyRules\NoConstructor::$untyped has no type
+readonly.php:7:25 uninitialized-readonly-property readonly property ReadonlyRules\NoConstructor::$a is never initialized
+readonly.php:8:28 uninitialized-readonly-property readonly property ReadonlyRules\NoConstructor::$b is never initialized
+readonly.php:9:26 uninitialized-readonly-property readonly property ReadonlyRules\NoConstructor::$c is never initialized
+readonly.php:9:26 unwritten-property private property ReadonlyRules\NoConstructor::$c is never written
+readonly.php:11:16 uninitialized-readonly-property readonly property ReadonlyRules\NoConstructor::$d is never initialized
+readonly.php:23:9 readonly-property-write property ReadonlyRules\NoConstructor::$b is readonly here
+readonly.php:74:5 missing-iterable-value-type ReadonlyRules\Assigned::__unserialize has parameter $data with no value type in iterable type array
+readonly.php:31:25 uninitialized-readonly-property readonly property ReadonlyRules\Assigned::$never is never initialized
+readonly.php:46:9 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:47:9 readonly-property-write property ReadonlyRules\Assigned::$a is readonly here
+readonly.php:58:9 readonly-property-write property ReadonlyRules\Assigned::$a is readonly here
+readonly.php:59:9 readonly-property-write property ReadonlyRules\Assigned::$a is readonly here
+readonly.php:60:9 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:61:9 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:63:9 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:64:17 readonly-property-write property ReadonlyRules\Assigned::$a is readonly here
+readonly.php:65:20 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:66:14 invalid-pass-by-reference readonly property ReadonlyRules\Assigned::$list is passed by reference to $array
+readonly.php:67:25 readonly-property-write property ReadonlyRules\Assigned::$a is readonly here
+readonly.php:81:9 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:89:9 readonly-doc-write property ReadonlyRules\Child::$doc is readonly here
+readonly.php:95:5 readonly-doc-write property ReadonlyRules\Assigned::$doc is readonly here
+readonly.php:96:5 inaccessible-property property ReadonlyRules\Assigned::$a is not visible here
+readonly.php:102:16 invalid-property-declaration property ReadonlyRules\Frozen::$x is readonly, so it cannot have a default value
+readonly.php:103:16 uninitialized-readonly-property readonly property ReadonlyRules\Frozen::$y is never initialized
+readonly.php:107:9 readonly-doc-write property ReadonlyRules\Frozen::$x is readonly here
+readonly.php:113:25 uninitialized-readonly-property readonly property ReadonlyRules\Base::$z is never initialized
+strictplace.php:5:1 invalid-declare strict_types must be declared by the first statement
+strictvalue.php:2:1 invalid-declare strict_types can be 0 or 1 only, not 2
+syntax.php:51:1 duplicate-declaration A cannot be declared, because the name is already in use
+syntax.php:288:1 duplicate-declaration A cannot be declared, because the name is already in use
+syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice
+syntax.php:5:37 missing-argument Syntax\argument_duplicate\g is called without its required parameter $b
+syntax.php:21:7 trait-unused trait Syntax\assert_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:26:22 invalid-assignment-target f() cannot be assigned to
+syntax.php:26:22 void-result-used the result of f is used, but it returns void
+syntax.php:31:29 invalid-variable-name $this cannot be the target of an assignment
+syntax.php:35:1 invalid-jump break is used outside of a loop or a switch
+syntax.php:36:22 invalid-jump continue is used outside of a loop or a switch
+syntax.php:46:18 dead-catch Syntax\catch_notThrowable\A is caught, but the try block never throws it
+syntax.php:46:18 invalid-catch class Syntax\catch_notThrowable\A is caught, but is not throwable
+syntax.php:56:29 outside-class-scope parent is used in Syntax\class_noParent\A, which does not extend a class
+syntax.php:57:6 outside-class-scope parent is used in Syntax\class_noParent\A, which does not extend a class
+syntax.php:58:5 outside-class-scope parent is used in Syntax\class_noParent\A, which does not extend a class
+syntax.php:59:6 outside-class-scope parent is used in Syntax\class_noParent\A, which does not extend a class
+syntax.php:63:7 trait-unused trait Syntax\classConstant_onTrait\T is used by no analysed class, so its methods are not analysed
+syntax.php:65:6 trait-constant-access constant Syntax\classConstant_onTrait\T::X belongs to a trait and can only be read through a class using it
+syntax.php:69:28 invalid-clone cloning $a, which is int and not an object
+syntax.php:69:28 unused-expression the result of this expression is not used
+syntax.php:73:44 invalid-variable-name $_GET cannot be a closure's use
+syntax.php:78:59 invalid-variable-name $this cannot be a closure's use
+syntax.php:84:1 nested-function function g is declared inside another function
+syntax.php:88:7 trait-unused trait Syntax\generics_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:91:7 trait-unused trait Syntax\generics_trait\T2 is used by no analysed class, so its methods are not analysed
+syntax.php:95:22 invalid-variable-name $this cannot be a global statement
+syntax.php:99:22 invalid-jump label a does not exist
+syntax.php:103:7 trait-unused trait Syntax\instanceof_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:104:52 invalid-trait-use Syntax\instanceof_trait\T is a trait, not a class
+syntax.php:112:6 empty-magic-constant __CLASS__ is always empty here
+syntax.php:114:6 empty-magic-constant __CLASS__ is always empty here
+syntax.php:118:6 empty-magic-constant __FUNCTION__ is always empty here
+syntax.php:119:6 empty-magic-constant __METHOD__ is always empty here
+syntax.php:123:6 empty-magic-constant __TRAIT__ is always empty here
+syntax.php:126:6 empty-magic-constant __TRAIT__ is always empty here
+syntax.php:130:7 trait-unused trait Syntax\methodTag_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:131:22 invalid-docblock-tag Syntax\methodTag_trait\T is a trait, not a class
+syntax.php:135:7 trait-unused trait Syntax\mixin_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:140:7 trait-unused trait Syntax\new_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:141:1 invalid-trait-use Syntax\new_trait\T is a trait, not a class
+syntax.php:141:1 unused-pure-result calling Syntax\new_trait\T on its own has no effect: it is pure and its result is not used
+syntax.php:153:1 missing-return-type Syntax\nullsafe_byRef\f has no return type
+syntax.php:158:22 outside-class-scope parent is used outside of a class
+syntax.php:159:6 outside-class-scope parent is used outside of a class
+syntax.php:160:5 outside-class-scope parent is used outside of a class
+syntax.php:161:6 outside-class-scope parent is used outside of a class
+syntax.php:165:22 outside-class-scope self is used outside of a class
+syntax.php:166:6 outside-class-scope self is used outside of a class
+syntax.php:167:5 outside-class-scope self is used outside of a class
+syntax.php:168:6 outside-class-scope self is used outside of a class
+syntax.php:172:22 outside-class-scope static is used outside of a class
+syntax.php:173:6 outside-class-scope static is used outside of a class
+syntax.php:174:5 outside-class-scope static is used outside of a class
+syntax.php:175:6 outside-class-scope static is used outside of a class
+syntax.php:179:24 required-after-optional required parameter $b follows the optional $a, which PHP 8.0 deprecates
+syntax.php:183:12 invalid-variable-name $_GET cannot be a parameter
+syntax.php:187:12 invalid-variable-name $this cannot be a parameter
+syntax.php:189:19 invalid-variable-name $this cannot be a parameter
+syntax.php:193:7 trait-unused trait Syntax\parameter_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:194:12 invalid-trait-use Syntax\parameter_trait\T is a trait, not a class
+syntax.php:200:28 static-access-mismatch property Syntax\property_staticAccess\A::$a is not static, but is accessed statically
+syntax.php:204:7 trait-unused trait Syntax\property_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:206:10 invalid-trait-use Syntax\property_trait\T is a trait, not a class
+syntax.php:210:7 trait-unused trait Syntax\propertyTag_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:211:23 invalid-docblock-tag Syntax\propertyTag_trait\T is a trait, not a class
+syntax.php:215:7 trait-unused trait Syntax\return_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:216:15 invalid-trait-use Syntax\return_trait\T is a trait, not a class
+syntax.php:220:7 trait-unused trait Syntax\selfOut_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:226:22 invalid-variable-name $this cannot be a static variable
+syntax.php:232:35 unsafe-static-access constant Syntax\staticClassAccess_privateConstant\A::X is private, so static:: may not reach it
+syntax.php:238:35 unsafe-static-access method Syntax\staticClassAccess_privateMethod\A::x is private, so static:: may not reach it
+syntax.php:244:35 unsafe-static-access property Syntax\staticClassAccess_privateProperty\A::x is private, so static:: may not reach it
+syntax.php:250:32 static-access-mismatch property Syntax\staticProperty_nonStaticAccess\A::$a is static, but is accessed on an object
+syntax.php:254:7 trait-unused trait Syntax\typeAlias_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:255:26 invalid-docblock-tag Syntax\typeAlias_trait\T is a trait, not a class
+syntax.php:261:32 invalid-unset property Syntax\unset_hookedProperty\A::$a has hooks and cannot be unset
+syntax.php:267:32 invalid-unset property Syntax\unset_possiblyHookedProperty\A::$a cannot be unset, because a child class may give it hooks
+syntax.php:273:32 invalid-unset readonly property Syntax\unset_readOnlyProperty\A::$a cannot be unset
+syntax.php:278:29 invalid-property-declaration property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a is readonly, so it cannot have a default value
+syntax.php:279:32 invalid-unset readonly property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a cannot be unset
+syntax.php:283:28 undefined-variable variable $a is not defined
+syntax.php:292:7 trait-unused trait Syntax\varTag_trait\T is used by no analysed class, so its methods are not analysed
+words.php:7:5 redundant-condition $a = $o is always true
+words.php:7:5 unused-expression the result of this expression is not used
+words.php:8:11 redundant-condition $o is always true
+words.php:9:22 redundant-condition $o is always true
+words.php:10:11 redundant-condition $o is always true
+words.php:11:21 redundant-condition $o is always true
+words.php:12:11 impossible-condition null is always false
+words.php:13:22 impossible-condition $i < 0 is always false
+words.php:13:11 impossible-condition $i > 1 and $i < 0 is always false

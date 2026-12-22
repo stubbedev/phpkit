@@ -19,6 +19,8 @@ type exit struct {
 	loop     bool
 	unrolled bool
 	final    bool
+	broken   bool
+	escaped  bool
 	key      valued
 	value    valued
 }
@@ -214,9 +216,14 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	case ast.KindWhile:
 		w := ast.Narrow[ast.While](st)
 		at := a.clone(head)
-		body := a.enter(w.Cond(), at)
+		body, held := a.enter(w.Cond(), at)
+		a.loopOperand(w.Cond(), held, w.Span())
+		truth := a.truthAfter(w.Cond())
 		a.stmt(w.Body(), body)
 		a.continued(body)
+		if truth.truth == types.AlwaysFalsy || !a.exits[len(a.exits)-1].escaped {
+			a.loopCondition(w.Cond(), truth)
+		}
 		return body, at
 	case ast.KindFor:
 		f := ast.Narrow[ast.For](st)
@@ -231,7 +238,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		for k := range n - 1 {
 			a.expr(f.Cond().At(k), at)
 		}
-		body := a.enter(f.Cond().At(n-1), at)
+		body, _ := a.enter(f.Cond().At(n-1), at)
 		a.forBody(f, body)
 		return body, at
 	case ast.KindForeach:
@@ -247,7 +254,13 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	body := a.clone(head)
 	a.stmt(d.Body(), body)
 	a.continued(body)
-	back := a.enter(d.Cond(), body)
+	reachable := !body.exited
+	back, held := a.enter(d.Cond(), body)
+	a.loopOperand(d.Cond(), held, d.Span())
+	truth, e := a.truthAfter(d.Cond()), a.exits[len(a.exits)-1]
+	if reachable && !e.broken && (truth.truth == types.AlwaysFalsy || !e.escaped) {
+		a.loopCondition(d.Cond(), truth)
+	}
 	return back, body
 }
 
@@ -257,7 +270,8 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 	defer func() { a.quiet-- }()
 	switch st.Kind() {
 	case ast.KindWhile:
-		a.release(a.enter(ast.Narrow[ast.While](st).Cond(), out))
+		body, _ := a.enter(ast.Narrow[ast.While](st).Cond(), out)
+		a.release(body)
 	case ast.KindFor:
 		conds := ast.Narrow[ast.For](st).Cond()
 		n := conds.Len()
@@ -268,7 +282,8 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 		for k := range n - 1 {
 			a.expr(conds.At(k), out)
 		}
-		a.release(a.enter(conds.At(n-1), out))
+		body, _ := a.enter(conds.At(n-1), out)
+		a.release(body)
 	}
 	return out
 }
@@ -303,15 +318,12 @@ func (a *Analyzer) forBody(f ast.For, body *scope) {
 	a.exprs(f.Loop(), body)
 }
 
-func (a *Analyzer) enter(cond ast.Expr, s *scope) *scope {
+func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, types.Type) {
 	if s.exited {
-		return a.clone(s)
+		return a.clone(s), types.Type{}
 	}
-	a.expr(cond, s)
+	held := a.expr(cond, s)
 	truth := a.truthAfter(cond)
-	if !a.checked(cond) && cond.Kind() != ast.KindConstFetch && cond.Kind() != ast.KindLiteral {
-		a.condition(cond, truth)
-	}
 	body := a.clone(s)
 	a.narrow(cond, body, true)
 	a.quiet++
@@ -323,7 +335,26 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) *scope {
 	case types.AlwaysFalsy:
 		body.exited = true
 	}
-	return body
+	return body, held
+}
+
+func (a *Analyzer) loopOperand(cond ast.Expr, held types.Type, at ast.Span) {
+	if a.features&FeatureCheckLoopConditions != 0 {
+		a.booleanOperand(cond, held, token.While.Text(), at)
+	}
+}
+
+func (a *Analyzer) loopCondition(cond ast.Expr, truth decision) {
+	if !a.checked(cond) && (truth.truth != types.AlwaysTruthy || a.fn.returns.IsNil() || a.declaredReturn().Kind() != types.KindNever) {
+		a.condition(cond, truth)
+	}
+}
+
+func (a *Analyzer) escapes(from int, broken bool) {
+	for i := max(from, a.fn.exits); i < len(a.exits); i++ {
+		a.exits[i].escaped = true
+		a.exits[i].broken = a.exits[i].broken || broken
+	}
 }
 
 func (a *Analyzer) continued(back *scope) {
@@ -413,9 +444,10 @@ func (a *Analyzer) leave(s *scope) {
 		a.release(e.next)
 	}
 	a.exits = a.exits[:len(a.exits)-1]
+	a.leaveJumps()
 }
 
-func (a *Analyzer) jump(kind ast.Kind, levels ast.Expr, s *scope) {
+func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 	depth := 1
 	if !levels.IsNil() {
 		if l := a.expr(levels, s); l.Kind() == types.KindIntLit {
@@ -424,13 +456,30 @@ func (a *Analyzer) jump(kind ast.Kind, levels ast.Expr, s *scope) {
 	}
 	if i := len(a.exits) - depth; i >= a.fn.exits && depth > 0 {
 		e := &a.exits[i]
-		if kind == ast.KindContinue && e.loop {
+		if st.Kind() == ast.KindContinue && e.loop {
 			a.collect(&e.next, s)
 		} else {
 			a.collect(&e.scope, s)
 		}
+	} else if i < a.fn.exits {
+		a.breach(InvalidJump, st.Span(), msgJumpOutside, jumpWord(st))
+		return
+	}
+	target := len(a.exits) - depth
+	a.exitPoint(st, target)
+	if st.Kind() == ast.KindContinue {
+		a.escapes(target+1, false)
+	} else {
+		a.escapes(target, true)
 	}
 	s.exited = true
+}
+
+func jumpWord(st ast.Stmt) string {
+	if st.Kind() == ast.KindContinue {
+		return token.TextContinue
+	}
+	return token.TextBreak
 }
 
 func (a *Analyzer) collect(dst **scope, s *scope) {

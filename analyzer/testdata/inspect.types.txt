@@ -4703,6 +4703,7 @@ docs.php:35:9 unread-variable variable $all is never read
 docs.php:51:5 unread-variable variable $flags is never read
 docs.php:52:5 unread-variable variable $named is never read
 docs.php:78:5 unread-variable variable $level is never read
+docs.php:87:5 unused-method private method Inspect\Docs\Hidden::names() is never called
 docs.php:95:19 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
 docs.php:104:9 unread-variable variable $names is never read
@@ -6017,6 +6018,7 @@ floats.php:139:5 unread-variable variable $mixed is never read
 17:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>, $keyed: Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>, $received: Closure(): Generator<int, null, mixed, void>, $fromArray: Closure(): Generator<0|1, 1|2, mixed, void>, $declared: Closure(): Generator<int, 1, mixed, void>
 generators.php:12:65 unused-foreach-value foreach value $item is never read
 generators.php:14:31 unread-variable variable $sent is never read
+generators.php:17:23 misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:12:5 unread-variable variable $delegating is never read
 generators.php:13:5 unread-variable variable $keyed is never read
 generators.php:14:5 unread-variable variable $received is never read
@@ -6832,6 +6834,7 @@ intfold.php:24:5 unused-assignment value assigned to $compound is never read
 40:15 enforced $nothing()
 40:5 $result = $nothing() => void
 40:5 scope $nothing: InvokedObjects\Nothing
+invokedobjects.php:6:16 unused-method private method InvokedObjects\Hidden::__invoke() is never called
 invokedobjects.php:33:59 possibly-invalid-function-call invoking InvokedObjects\Typed|null, which might not be callable
 invokedobjects.php:35:24 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given
 invokedobjects.php:35:30 too-few-arguments InvokedObjects\Typed::__invoke expects at least 1 arguments, 0 given
@@ -8171,6 +8174,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 667:16 [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
 667:5 $widened = [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
 667:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+language.php:30:21 duplicate-array-key the array has more than one item with key 'a'
 language.php:21:5 unread-variable variable $from is never read
 language.php:22:5 unread-variable variable $tried is never read
 language.php:23:5 unread-variable variable $cases is never read
@@ -13759,6 +13763,7 @@ uninferred.php:48:9 unread-variable variable $repo is never read
 52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 uniontemplates.php:15:1 required-template-after-optional template type V of UnionTemplates\items has no default but follows K, which has one
 uniontemplates.php:26:1 required-template-after-optional template type V of UnionTemplates\kind has no default but follows K, which has one
+uniontemplates.php:37:1 undetermined-template @template V of UnionTemplates\rejected is not used by any parameter
 uniontemplates.php:50:5 unread-variable variable $items is never read
 uniontemplates.php:51:5 unread-variable variable $kinds is never read
 uniontemplates.php:52:5 unread-variable variable $defaulted is never read

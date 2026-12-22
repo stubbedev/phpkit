@@ -28,7 +28,9 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		if matched.settled {
 			a.silence(conditionCodes)
 		}
+		a.flow.unused = append(a.flow.unused, arm.Body().ID())
 		body := a.evaluate(arm.Body(), branch)
+		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
 		if taken {
 			a.typeBuf = append(a.typeBuf, body.typ)
 			a.nativeBuf = append(a.nativeBuf, body.native)
@@ -81,7 +83,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.narrowIdentity(m.subject, cond, next, true)
 			a.narrowIdentity(m.subject, cond, rest, false)
 		}
-		if literal(v.typ) && settled(m.remaining.typ) {
+		if literal(v.typ) && (settled(m.remaining.typ) || m.remaining.typ.Kind() == types.KindMixed) {
 			m.remaining = m.remaining.each(func(t types.Type) types.Type {
 				if t.IsNil() {
 					return t

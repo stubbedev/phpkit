@@ -13,6 +13,8 @@ const (
 	functionVsprintf    = "vsprintf"
 	printfValuesArg     = 1
 	printfDefaultDigits = 6
+	printfNextArg       = -1
+	printfLong          = 'l'
 	printfString        = 's'
 	printfChar          = 'c'
 	printfDecimal       = 'd'
@@ -21,11 +23,13 @@ const (
 	printfOctal         = 'o'
 	printfHex           = 'x'
 	printfHexUpper      = 'X'
+	printfShort         = 'h'
+	printfShortUpper    = 'H'
 	printfFloat         = 'f'
 	printfFloatUpper    = 'F'
 	printfExp           = 'e'
 	printfExpUpper      = 'E'
-	printfSpecifiers    = "bcdeEfFgGhHosuxX"
+	printfSpecifiers    = "bcdeEfFgGhHosuxX%"
 	printfSigns         = "+-"
 	printfTrue          = "1"
 	printfZero          = string(rune(token.CharDigitZero))
@@ -51,9 +55,21 @@ type placeholder struct {
 type printfFormat struct {
 	pieces       []string
 	placeholders []placeholder
+	required     int
+	unprintable  bool
+	valid        bool
 }
 
-func parsePrintf(format string) (printfFormat, bool) {
+func (a *Analyzer) printfFormat(format string) printfFormat {
+	f, parsed := a.printfFormats[format]
+	if !parsed {
+		f = parsePrintf(format)
+		a.printfFormats[format] = f
+	}
+	return f
+}
+
+func parsePrintf(format string) printfFormat {
 	var f printfFormat
 	var piece strings.Builder
 	next := 0
@@ -67,31 +83,64 @@ func parsePrintf(format string) (printfFormat, bool) {
 			piece.WriteByte(token.CharPercent)
 			continue
 		}
-		p := placeholder{arg: next, pad: token.CharSpace}
-		if n, end := digits(format, i); end < len(format) && end > i && format[end] == token.CharDollar {
-			if n == 0 {
-				return printfFormat{}, false
-			}
-			p.arg, i = n-1, end+1
-		} else {
-			next++
+		p := placeholder{pad: token.CharSpace}
+		at, end, ok := printfPosition(format, i)
+		if !ok {
+			return printfFormat{}
 		}
-		i = p.flags(format, i)
-		p.width, i = digits(format, i)
+		i = p.flags(format, end)
+		if p.width, i, ok = f.measure(format, i, &next); !ok {
+			return printfFormat{}
+		}
 		if i < len(format) && format[i] == token.CharDot {
-			p.precision, i = digits(format, i+1)
+			if p.precision, i, ok = f.measure(format, i+1, &next); !ok {
+				return printfFormat{}
+			}
 			p.precise = true
 		}
+		if i < len(format) && format[i] == printfLong {
+			i++
+		}
+		if p.arg = at; at == printfNextArg {
+			p.arg = next
+			next++
+		}
+		f.required = max(f.required, p.arg+1)
 		if i >= len(format) || !strings.ContainsRune(printfSpecifiers, rune(format[i])) {
-			return printfFormat{}, false
+			return printfFormat{}
 		}
 		p.specifier = format[i]
+		f.unprintable = f.unprintable || p.specifier == token.CharPercent
 		f.pieces = append(f.pieces, piece.String())
 		piece.Reset()
 		f.placeholders = append(f.placeholders, p)
 	}
 	f.pieces = append(f.pieces, piece.String())
-	return f, true
+	f.valid = true
+	return f
+}
+
+func printfPosition(format string, i int) (int, int, bool) {
+	n, end := digits(format, i)
+	if end == i || end >= len(format) || format[end] != token.CharDollar {
+		return printfNextArg, i, true
+	}
+	return n - 1, end + 1, n > 0
+}
+
+func (f *printfFormat) measure(format string, i int, next *int) (int, int, bool) {
+	if i >= len(format) || format[i] != token.CharAsterisk {
+		n, end := digits(format, i)
+		return n, end, true
+	}
+	f.unprintable = true
+	arg, end, ok := printfPosition(format, i+1)
+	if arg == printfNextArg {
+		arg = *next
+		*next++
+	}
+	f.required = max(f.required, arg+1)
+	return 0, end, ok
 }
 
 func (p *placeholder) flags(format string, i int) int {
@@ -325,8 +374,8 @@ func printed(c Call) (types.Type, bool) {
 		if atom.Kind() != types.KindStringLit {
 			continue
 		}
-		parsed, ok := parsePrintf(atom.Literal())
-		if !ok {
+		parsed := c.from.printfFormat(atom.Literal())
+		if !parsed.valid || parsed.unprintable {
 			return types.Type{}, false
 		}
 		formats = append(formats, parsed)

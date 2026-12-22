@@ -51,11 +51,6 @@ const (
 	strictRulesInclude     = "phpstan-strict-rules/rules.neon"
 )
 
-var includedFeatures = map[string]analyzer.Feature{
-	bleedingEdgeInclude: analyzer.BleedingEdge,
-	strictRulesInclude:  analyzer.FeatureReportLoopOverwrites,
-}
-
 func TestSample(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
 	findings := readReport(t, difftest.PHPStan, sampleReport)
@@ -235,15 +230,20 @@ func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyz
 	t.Helper()
 	cfg := configure(t, run.Level, files)
 	cfg.Features = run.Tool.Features()
+	if run.Tool == difftest.Psalm {
+		cfg.EnableStrictRules()
+	}
 	for line := range strings.Lines(readFile(t, filepath.Join(repoRoot, run.Config))) {
 		include, ok := strings.CutPrefix(strings.TrimSpace(line), includePrefix)
 		if !ok {
 			continue
 		}
-		for suffix, features := range includedFeatures {
-			if strings.HasSuffix(include, suffix) {
-				cfg.Features |= features
-			}
+		switch {
+		case strings.HasSuffix(include, bleedingEdgeInclude):
+			cfg.Features |= analyzer.BleedingEdge
+		case strings.HasSuffix(include, strictRulesInclude):
+			cfg.EnableStrictRules()
+			cfg.Features |= analyzer.FeatureReportLoopOverwrites
 		}
 	}
 	return cfg

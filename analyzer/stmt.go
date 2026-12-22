@@ -352,6 +352,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.impurity = a.impurity || outer
 		restore()
 		if t.Kind() == types.KindNever && ends(e) {
+			a.exitPoint(st, outsideJumps)
+			a.escapes(a.fn.exits, false)
 			s.exited = true
 		}
 		a.applyAssertions(e, s, codex.Asserts)
@@ -367,7 +369,11 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindNamespace:
 		a.block(ast.Narrow[ast.Namespace](st).Stmts(), s)
 	case ast.KindDeclare:
-		a.stmt(ast.Narrow[ast.Declare](st).Body(), s)
+		d := ast.Narrow[ast.Declare](st)
+		a.strictTypesDeclaration(d)
+		a.stmt(d.Body(), s)
+	case ast.KindLabel:
+		a.jumpedTo(ast.Narrow[ast.Label](st))
 	case ast.KindIf:
 		a.ifStmt(ast.Narrow[ast.If](st), s)
 	case ast.KindWhile, ast.KindDoWhile, ast.KindFor, ast.KindForeach:
@@ -379,15 +385,18 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindReturn:
 		a.returnStmt(ast.Narrow[ast.Return](st), s)
 	case ast.KindGoto:
-		a.goTo(ast.Narrow[ast.Goto](st), s)
+		g := ast.Narrow[ast.Goto](st)
+		a.jumpTarget(g)
+		a.goTo(g, s)
 	case ast.KindBreak:
-		a.jump(st.Kind(), ast.Narrow[ast.Break](st).Levels(), s)
+		a.jump(st, ast.Narrow[ast.Break](st).Levels(), s)
 	case ast.KindContinue:
-		a.jump(st.Kind(), ast.Narrow[ast.Continue](st).Levels(), s)
+		a.jump(st, ast.Narrow[ast.Continue](st).Levels(), s)
 	case ast.KindGlobal:
 		for _, v := range ast.Narrow[ast.Global](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
+				a.thisNamed(name, useGlobal, st.Span())
 				s.set(name, documented(a.annotated(name, a.global(name))))
 			}
 		}
@@ -402,13 +411,16 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				declared = a.expr(v.Default(), s)
 			}
 			name := ast.VariableName(a.src.Text, v.Var())
+			a.thisNamed(name, useStatic, st.Span())
 			s.set(name, a.annotatedValue(name, certain(a.staticType(name, declared))))
 		}
 	case ast.KindUnset:
 		vars := ast.Narrow[ast.Unset](st).Vars()
 		a.checkUnsetOffsets(vars, s)
 		for _, v := range vars.All() {
+			a.unsetProperty(v, s)
 			if variable, ok := ast.As[ast.Variable](v); ok {
+				a.unsetVariable(variable, s)
 				name := ast.VariableName(a.src.Text, variable)
 				held, _ := s.get(name)
 				a.noteReleased(v, held.typ)
@@ -492,7 +504,7 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	if s.exited {
 		return a.clone(s)
 	}
-	a.expr(cond, s)
+	a.booleanOperand(cond, a.expr(cond, s), token.If.Text(), cond.Span())
 	truth := a.truthAfter(cond)
 	if !a.checked(cond) {
 		a.condition(cond, truth)
@@ -518,7 +530,8 @@ func throwsOnly(st ast.Stmt) bool {
 }
 
 func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
-	conditions := a.expr(sw.Subject(), s).Kind() == types.KindTrue
+	subject := a.expr(sw.Subject(), s)
+	conditions := subject.Kind() == types.KindTrue
 	a.exits = append(a.exits, exit{})
 	rest := a.clone(s)
 	rest.exited = false
@@ -527,7 +540,7 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	hasDefault := false
 	for _, c := range sw.Cases().All() {
 		if !c.Cond().IsNil() {
-			a.expr(c.Cond(), rest)
+			a.caseMatches(subject, a.expr(c.Cond(), rest), c.Span())
 		}
 		branch := a.clone(rest)
 		switch {
@@ -553,6 +566,11 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	a.flow.notes.tries++
 	defer func() { a.flow.notes.tries-- }()
 	catching := a.enterTry(t)
+	finally := !t.Finally().IsNil()
+	leaving := len(a.flow.leaving)
+	if finally {
+		a.flow.finallies++
+	}
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body
@@ -561,7 +579,6 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		states, dead = a.leaveTry(t)
 	}
 	after := a.clone(body)
-	finally := !t.Finally().IsNil()
 	var final *scope
 	if finally {
 		final = a.clone(s)
@@ -575,8 +592,9 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
 		}
 		if dead.has(i) {
-			throws := a.openThrows()
+			throws, left := a.openThrows(), len(a.flow.leaving)
 			a.block(c.Body().Stmts(), branch)
+			a.flow.leaving = a.flow.leaving[:left]
 			a.closeThrows(throws)
 		} else {
 			a.block(c.Body().Stmts(), branch)
@@ -592,14 +610,22 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	}
 	a.release(body)
 	if finally {
+		left := len(a.flow.leaving)
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
+		a.flow.finallies--
+		a.overwrittenExits(leaving, left, exited)
+		if a.flow.finallies == 0 {
+			a.flow.leaving = a.flow.leaving[:leaving]
+		}
 		a.release(final)
-		a.finallyReturns(t, exited && a.overwrittenReturns(t))
+		a.finallyReturns(t)
 		if !after.exited {
+			left := len(a.flow.leaving)
 			a.quiet++
 			a.block(t.Finally().Stmts(), after)
 			a.quiet--
+			a.flow.leaving = a.flow.leaving[:left]
 			after.exited = after.exited || exited
 		}
 	}
@@ -629,7 +655,10 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 			continue
 		}
 		caught := a.arena.Named(r.Name, types.Exact)
-		if _, known := a.classNamed(r.Name); !known {
+		if k, known := a.classNamed(r.Name); known {
+			a.catchable(k, name.Span())
+			a.classNameCase(k, r.Name, name.Span())
+		} else {
 			caught = a.arena.Intersection(caught, a.arena.Named(token.TextThrowable, types.Exact))
 		}
 		a.typeBuf = append(a.typeBuf, caught)
@@ -638,6 +667,8 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 }
 
 func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
+	a.exitPoint(r.Stmt(), outsideJumps)
+	a.escapes(a.fn.exits, false)
 	if r.Value().IsNil() {
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 		a.exitThrough(s)

@@ -232,6 +232,9 @@ func (a *Analyzer) binaryTruth(b ast.Binary, mark int) decision {
 		truth = a.logical(b, mark, types.AlwaysFalsy)
 	case token.BooleanOr, token.Or:
 		truth = a.logical(b, mark, types.AlwaysTruthy)
+	case token.Xor:
+		a.sideCondition(b, b.Left(), a.sideTruth(b.Left(), mark))
+		a.sideCondition(b, b.Right(), a.sideTruth(b.Right(), mark))
 	}
 	return truth
 }

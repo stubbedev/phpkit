@@ -43,6 +43,8 @@ type flow struct {
 	returned  []types.Type
 	result    types.Type
 	notes     writeNotes
+	finallies int
+	leaving   []exitPoint
 }
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
@@ -62,6 +64,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.step(operand, op, s)
 	}
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
+		a.readonlyReference(as.Value(), s)
 		a.link(as, s)
 	}
 	if a.extracts(e) {
@@ -119,6 +122,9 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 			a.assign(operand, next, s)
 			return
 		}
+	}
+	if p, ok := a.fetchedInstanceProperty(operand, s); ok {
+		a.readonlyWrite(p.class, p.look, p.receiver, operand.Span())
 	}
 	path, ok := a.pathOf(operand)
 	if !ok {

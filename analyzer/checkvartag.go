@@ -2,14 +2,65 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
 )
 
+const (
+	ownerMethod = "method"
+
+	msgMisplacedVar = "the @var tag above a %s has no effect"
+	msgUnnamedVar   = "the @var tag does not name the variable it describes"
+	msgRepeatedVar  = "more than one @var tag describes the assigned variable"
+)
+
+func (a *Analyzer) misplacedVarTag(doc ast.Span, above string, at ast.Span) {
+	if doc == (ast.Span{}) || !a.enabled.has(InvalidDocblockTag) || !strings.Contains(doc.Text(a.src.Text), token.TextVar) {
+		return
+	}
+	a.doc.Parse(a.src.Text, doc)
+	for range a.doc.TagsOf(phpdoc.TagVar) {
+		a.breach(InvalidDocblockTag, at, msgMisplacedVar, above)
+		return
+	}
+}
+
+func (a *Analyzer) unnamedVarTags(st ast.Stmt) (unnamed int) {
+	for t := range a.doc.TagsOf(phpdoc.TagVar) {
+		if !t.Type.IsNil() && t.VariableName(a.src.Text) == token.TextNone {
+			unnamed++
+		}
+	}
+	if unnamed == 0 || !a.reports(codes(InvalidDocblockTag)) {
+		return unnamed
+	}
+	switch bound, _ := a.boundByStatement(st); st.Kind() {
+	case ast.KindConst, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl, ast.KindFunctionDecl:
+	case ast.KindExprStmt:
+		e := ast.Narrow[ast.ExprStmt](st).Expr()
+		switch {
+		case e.Kind() == ast.KindAssign && unnamed > 1:
+			a.breach(InvalidDocblockTag, st.Span(), msgRepeatedVar)
+		case e.Kind() == ast.KindAssign && len(bound) != 1, e.Kind() != ast.KindAssign && (e.Kind() != ast.KindThrow || unnamed != 1):
+			a.breach(InvalidDocblockTag, st.Span(), msgUnnamedVar)
+		}
+	case ast.KindReturn:
+		if unnamed != 1 || ast.Narrow[ast.Return](st).Value().IsNil() {
+			a.breach(InvalidDocblockTag, st.Span(), msgUnnamedVar)
+		}
+	default:
+		if len(bound) != 1 {
+			a.breach(InvalidDocblockTag, st.Span(), msgUnnamedVar)
+		}
+	}
+	return unnamed
+}
+
 func (a *Analyzer) varTagNames(st ast.Stmt, s *scope) {
-	if !a.reports(codes(UnknownVarTagVariable)) || st.Kind() == ast.KindConst {
+	if a.unnamedVarTags(st) > 0 || !a.reports(codes(UnknownVarTagVariable)) || st.Kind() == ast.KindConst {
 		return
 	}
 	bound, only := a.boundByStatement(st)

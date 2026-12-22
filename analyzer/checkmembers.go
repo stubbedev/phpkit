@@ -14,6 +14,7 @@ import (
 
 const (
 	conflictFinal         = "which is final"
+	conflictConcrete      = "whose get hook is not abstract"
 	conflictNotFinal      = "which is not final"
 	conflictStatic        = "which is static"
 	conflictNotStatic     = "which is not static"
@@ -55,6 +56,9 @@ var memberLookups = [...]memberLookup{
 func (a *Analyzer) prototypes(k codex.Class, m codex.Member) iter.Seq[codex.Lookup] {
 	return func(yield func(codex.Lookup) bool) {
 		find := memberLookups[m.Kind()]
+		if m.Kind() == symbols.Case {
+			find = codex.Class.Constant
+		}
 		parent, inherits := a.classNamed(k.Decl().Parent())
 		if inherits {
 			if look, ok := find(parent, m.Name()); ok && look.Visibility() != symbols.Private && look.Member().Origin() == codex.Declared && !yield(look) {
@@ -81,13 +85,25 @@ func (a *Analyzer) duplicateMember(k codex.Class, m codex.Member) {
 		return
 	}
 	first, ok := memberLookups[m.Kind()](k, m.Name())
-	repeated := ok && first.Member() != m && first.Declaring().Name() == k.Name()
+	repeated := ok && first.Member() != m && first.Declaring().Name() == k.Name() && first.Member().Flags()&symbols.Promoted == 0
+	if m.Flags()&symbols.Promoted != 0 {
+		repeated = redeclaresProperty(k, m)
+	}
 	if !repeated && k.Decl().Kind() == symbols.Enum {
 		repeated = declaredBefore(k, m, symbols.Constant, symbols.Case) || declaredBefore(k, m, symbols.Case, symbols.Constant)
 	}
 	if repeated {
 		a.reportFormatted(DuplicateMember, m.NameSpan(), []any{memberSubject(k.Name(), m)})
 	}
+}
+
+func redeclaresProperty(k codex.Class, promoted codex.Member) bool {
+	for m := range k.Decl().Members() {
+		if m.Kind() == symbols.Property && m != promoted && m.Name() == promoted.Name() && (m.Flags()&symbols.Promoted == 0 || m.Span().Start < promoted.Span().Start) {
+			return true
+		}
+	}
+	return false
 }
 
 func declaredBefore(k codex.Class, m codex.Member, kind, other symbols.MemberKind) bool {
@@ -181,8 +197,10 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 			a.accessConflicts(o)
 		}
 		a.visibilityConflict(o)
-		if implicitlyFinal(parent.Member()) {
+		if implicitlyFinal(parent.Member()) || parent.Member().Doc()&codex.Final != 0 {
 			a.conflicts(o, conflictFinal)
+		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Body()&parent.Member().Body()&codex.GetHook != 0 {
+			a.conflicts(o, conflictConcrete)
 		}
 		if parent.Member().Native().IsNil() && !m.Native().IsNil() {
 			a.conflicts(o, conflictUntyped)
@@ -239,6 +257,9 @@ func (a *Analyzer) constantOverrides(k codex.Class, m codex.Member) {
 		a.visibilityConflict(o)
 		a.typeConflict(o, a.narrows)
 	}
+	if m.Kind() == symbols.Case {
+		return
+	}
 	for anc := range k.Ancestors() {
 		if anc.Kind() != symbols.Trait {
 			continue
@@ -287,7 +308,9 @@ func (a *Analyzer) classConstantValue(k codex.Class, m codex.Member) {
 	}
 	declared := a.arena.Import(m.Native())
 	if look, ok := k.Constant(m.Name()); ok && look.Member() == m {
-		declared = look.Type(a.arena)
+		if documented := look.Type(a.arena); a.check.Contains(a.expand(declared), a.expand(documented)) {
+			declared = documented
+		}
 	}
 	value := a.expand(a.arena.Import(m.Value()))
 	if isUnknown(value) || unresolved(value) || a.accepts(declared, value) == acceptsAll {

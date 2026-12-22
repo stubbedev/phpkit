@@ -378,6 +378,9 @@ func (p *parser) functionDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.At
 	d.Params = p.params()
 	d.ReturnType = p.returnType()
 	d.Body = p.block()
+	if d.ByRef {
+		p.nullsafeResults(d.Body)
+	}
 	p.noPromotion(d.Params)
 	p.unscopedType(d.ReturnType)
 	for _, param := range d.Params.All() {
@@ -627,6 +630,9 @@ func (p *parser) method(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attribut
 	d.ReturnType = p.returnType()
 	if !p.accept(token.Semicolon) {
 		d.Body = p.block()
+		if d.ByRef {
+			p.nullsafeResults(d.Body)
+		}
 	}
 	d.Span = p.span(start)
 	return p.b.AddMethod(d).Member()
@@ -720,10 +726,18 @@ func (p *parser) hook() ast.PropertyHook {
 	}
 	switch {
 	case p.accept(token.DoubleArrow):
-		d.Body = p.expr().Node()
+		value := p.expr()
+		if d.ByRef {
+			p.nullsafeResult(value)
+		}
+		d.Body = value.Node()
 		p.expect(token.Semicolon)
 	case p.peek() == token.LeftBrace:
-		d.Body = p.block().Node()
+		body := p.block()
+		if d.ByRef {
+			p.nullsafeResults(body)
+		}
+		d.Body = body.Node()
 	default:
 		p.expect(token.Semicolon)
 	}

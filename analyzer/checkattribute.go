@@ -27,20 +27,22 @@ const (
 )
 
 const (
-	placeClass         = "a class"
-	placeReadonlyClass = "a readonly class"
-	placeTrait         = "a trait"
-	placeInterface     = "an interface"
-	placeEnum          = "an enum"
-	placeFunction      = "a function"
-	placeMethod        = "a method"
-	placeConstructor   = "a constructor"
-	placeHook          = "a property hook"
-	placeProperty      = "a property"
-	placeClassConstant = "a class constant"
-	placeParameter     = "a parameter"
-	placePromoted      = "a promoted property"
-	placeConstant      = "a constant"
+	placeClass                 = "a class"
+	placeReadonlyClass         = "a readonly class"
+	placeAbstractClass         = "an abstract class"
+	placeAbstractReadonlyClass = "an abstract readonly class"
+	placeTrait                 = "a trait"
+	placeInterface             = "an interface"
+	placeEnum                  = "an enum"
+	placeFunction              = "a function"
+	placeMethod                = "a method"
+	placeConstructor           = "a constructor"
+	placeHook                  = "a property hook"
+	placeProperty              = "a property"
+	placeClassConstant         = "a class constant"
+	placeParameter             = "a parameter"
+	placePromoted              = "a promoted property"
+	placeConstant              = "a constant"
 )
 
 var laterAttributes = [...]string{
@@ -92,6 +94,8 @@ func (a *Analyzer) attributesOn(groups ast.Nodes[ast.AttributeGroup], at attribu
 			if flags&attributeRepeatable == 0 && a.attributeBefore(groups, g, i, class) {
 				a.report(named(RepeatedAttribute, attr.Span(), k.Name()))
 			}
+			a.classNameCase(k, class, attr.Name().Span())
+			a.instantiable(k, types.Exact, attr.Span())
 			a.attributeCall(attr, k)
 		}
 	}
@@ -167,6 +171,7 @@ func (a *Analyzer) classAttributes(k codex.Class, groups ast.Nodes[ast.Attribute
 	}
 	at := attributePlace{target: targetClass, name: placeClass}
 	fixed := true
+	uninstantiable := k.Decl().Kind() != symbols.Class || k.Decl().Flags()&symbols.Abstract != 0
 	switch decl := k.Decl(); {
 	case decl.Kind() == symbols.Interface:
 		at.name = placeInterface
@@ -176,12 +181,18 @@ func (a *Analyzer) classAttributes(k codex.Class, groups ast.Nodes[ast.Attribute
 		at.name = placeTrait
 	case decl.Flags()&symbols.Readonly != 0:
 		at.name = placeReadonlyClass
+		if uninstantiable {
+			at.name = placeAbstractReadonlyClass
+		}
+	case uninstantiable:
+		at.name, fixed = placeAbstractClass, false
 	default:
 		fixed = false
 	}
 	deprecable := k.Decl().Kind() == symbols.Trait && a.cb.Version() >= token.PHP85
 	at.bars = func(class string) bool {
-		return !deprecable && strings.EqualFold(class, token.TextDeprecatedClass) || fixed && strings.EqualFold(class, token.TextDynamicProperties)
+		return !deprecable && strings.EqualFold(class, token.TextDeprecatedClass) || fixed && strings.EqualFold(class, token.TextDynamicProperties) ||
+			uninstantiable && strings.EqualFold(class, token.TextAttributeClass)
 	}
 	a.attributesOn(groups, at)
 }

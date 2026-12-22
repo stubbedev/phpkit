@@ -118,6 +118,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
 	a.release(body)
 	last := a.exits[len(a.exits)-1]
 	a.exits = a.exits[:len(a.exits)-1]
+	a.leaveJumps()
 	for _, dropped := range [...]*scope{last.scope, last.next} {
 		if dropped != nil {
 			a.release(dropped)

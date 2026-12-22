@@ -138,6 +138,9 @@ func (a *Analyzer) voidUsed(e ast.Expr, t types.Type, s *scope) {
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](e)
 		callee, receiver = c.Name().Node(), c.Class()
+	case ast.KindYield, ast.KindYieldFrom, ast.KindMatch:
+		a.report(named(VoidExpressionUsed, e.Span(), e.Span().Text(a.src.Text)))
+		return
 	default:
 		return
 	}
@@ -173,6 +176,7 @@ func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
 
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	ar := a.arena
+	a.dynamicNames(e)
 	switch e.Kind() {
 	case ast.KindLiteral:
 		return codex.LiteralType(ar, ast.Narrow[ast.Literal](e), a.src.Text)
@@ -190,7 +194,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			return held.typ
 		}
 	case ast.KindAssign:
-		return a.assignExpr(ast.Narrow[ast.Assign](e), s)
+		as := ast.Narrow[ast.Assign](e)
+		a.assignmentTarget(as)
+		return a.assignExpr(as, s)
 	case ast.KindArray:
 		return a.array(ast.Narrow[ast.Array](e), s)
 	case ast.KindBinary:
@@ -205,6 +211,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		p := ast.Narrow[ast.Postfix](e)
 		operand := a.expr(p.Operand(), s)
 		a.stepOperand(p.Op(), operand, p.Span())
+		a.steppedOperand(p.Op(), operand, p.Span())
 		return operand
 	case ast.KindTernary:
 		return a.ternary(ast.Narrow[ast.Ternary](e), s)
@@ -212,6 +219,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		c := ast.Narrow[ast.Cast](e)
 		a.deprecatedCast(c)
 		operand := a.expr(c.Operand(), s)
+		a.uselessCast(c, operand)
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
@@ -224,7 +232,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindInstanceOf:
 		i := ast.Narrow[ast.InstanceOf](e)
 		a.expr(i.Operand(), s)
-		target, _ := a.class(i.Class(), s)
+		target, known := a.class(i.Class(), s)
+		if known && !target.dynamic {
+			a.traitAsClass(target.class, i.Class().Span(), InvalidTraitUse)
+		}
 		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
@@ -239,6 +250,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		}
 		return ar.Bool()
 	case ast.KindEmpty:
+		a.breach(DisallowedConstruct, e.Span(), msgDisallowed, constructEmpty)
 		outer := a.enterUndefinedRead(issetRead)
 		operand := ast.Narrow[ast.Empty](e).Operand()
 		a.expr(operand, s)
@@ -264,19 +276,31 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		operand := ast.Narrow[ast.Throw](e).Operand()
 		outer := a.flow.throwing
 		a.flow.throwing = operand.ID()
-		a.thrown(a.expr(operand, s), operand.Span(), s)
+		thrown := a.expr(operand, s)
+		if e.ID() == a.flow.statement {
+			thrown = a.annotated(token.TextNone, thrown)
+		}
+		a.thrown(thrown, operand.Span(), s)
 		a.flow.throwing = outer
 		return ar.Never()
 	case ast.KindYield:
 		y := ast.Narrow[ast.Yield](e)
+		a.yieldPlace(y.Span())
 		key := a.yieldedPart(y.Key(), a.expr(y.Key(), s), (*types.Arena).Int)
 		value := a.yieldedPart(y.Value(), a.sendExpr(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
-		a.yielded(y, key, value)
+		a.yielded(y.Span(), key, value)
 		a.generate(key, value)
 		return a.generatorPart(a.expand(a.fn.returns), generatorSend)
 	case ast.KindYieldFrom:
-		from := a.expr(ast.Narrow[ast.YieldFrom](e).Operand(), s)
-		a.generate(a.keyValue(from))
+		operand := ast.Narrow[ast.YieldFrom](e).Operand()
+		a.yieldPlace(e.Span())
+		from := a.expr(operand, s)
+		a.checkIterable(from, operand.Span())
+		key, value := a.keyValue(from)
+		if isUnknown(from) || a.allOf(from, a.iterableAtom) {
+			a.yielded(e.Span(), key, value)
+		}
+		a.generate(key, value)
 		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
 		return a.callEffect(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s))
@@ -300,6 +324,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		c := ast.Narrow[ast.Closure](e)
 		a.usageParams(e, c.Params())
 		a.lambdaDeclared(c.Attrs(), c.Params(), c.ReturnType(), s)
+		a.closureUses(c)
 		return a.closure(c, s)
 	case ast.KindArrowFunction:
 		f := ast.Narrow[ast.ArrowFunction](e)
@@ -360,6 +385,7 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	op := as.Op()
 	if op == token.Equals {
+		a.implicitArray(as, s)
 		branched := as.Target().Kind() == ast.KindVariable && as.Value().Kind() == ast.KindTernary
 		if branched {
 			a.branchTarget = as.Target()
@@ -585,9 +611,11 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 	if a.observesClosures() {
 		a.storeClosures(target, value.typ, s)
 	}
+	a.dynamicNames(target)
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
+		a.thisNamed(name, useAssigned, target.Span())
 		s.set(name, a.annotatedValue(name, value))
 	case ast.KindVariableVariable:
 		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) valued { return value })
@@ -1144,6 +1172,13 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 
 const arrayCountLimit = 256
 
+func (a *Analyzer) unpackedKeySpan(key types.Type, item ast.ArrayItem, indexed bool) ast.Span {
+	if a.features&FeatureCheckUnpackedKeys != 0 && (key.Kind() == types.KindIntLit && indexed || key.Kind() == types.KindStringLit && item.Value().Kind() == ast.KindArray) {
+		return item.Span()
+	}
+	return ast.Span{}
+}
+
 func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	return a.arrayOf(arr, s, func(e ast.Expr) types.Type { return a.expr(e, s) })
 }
@@ -1153,6 +1188,8 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	next, shaped, implicit, items := int64(0), true, true, 0
+	indexed, fresh, keyed := true, true, len(a.keySpans)
+	defer func() { a.keySpans = a.keySpans[:keyed] }()
 	var target ast.Expr
 	for _, item := range arr.Items().All() {
 		if item.IsNil() {
@@ -1172,6 +1209,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 					if !entry.Optional() {
 						items++
 					}
+					a.keySpans = append(a.keySpans, a.unpackedKeySpan(entry.Key(), item, indexed))
 				}
 				continue
 			}
@@ -1181,17 +1219,26 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 				k = ar.IntRange(types.Range{HasMin: true})
 			}
 			a.typeBuf = append(a.typeBuf, types.Type{}, k, v)
+			a.keySpans, indexed = append(a.keySpans, ast.Span{}), false
 			continue
 		}
 		key := ar.IntLit(next)
+		keySpan := item.Span()
 		if !item.Key().IsNil() {
 			given := valueOf(item.Key())
 			a.literalKey(given, item.Key())
 			key, implicit = ar.CastKey(given), false
 			a.noteKey(item.Key(), key)
+			indexed = indexed && a.allOf(key, literalKey)
+		} else if !indexed {
+			keySpan = ast.Span{}
 		}
+		a.keySpans = append(a.keySpans, keySpan)
 		if key.Kind() == types.KindIntLit {
-			next = max(next, key.IntValue()+1)
+			if following := key.IntValue() + 1; following > next || fresh && a.cb.Version() >= token.PHP83 {
+				next = following
+			}
+			fresh = false
 			if key.IntValue() == callableTarget {
 				target = item.Value()
 			}
@@ -1202,6 +1249,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		items++
 	}
 	entries := len(a.typeBuf) - mark
+	a.duplicateKeys(a.typeBuf[mark:], a.keySpans[keyed:])
 	oversized := items > arrayCountLimit
 	if shaped {
 		shape := a.lastByKey(a.entryColumn(mark, entries, entryItem))
@@ -1341,15 +1389,19 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		}
 		return ar.Union(a.without(l, types.KindNull), r)
 	case token.BooleanAnd, token.And:
-		a.shortCircuit(left, right, true, s)
+		a.shortCircuit(op, left, right, s)
 		return ar.Bool()
 	case token.BooleanOr, token.Or:
-		a.shortCircuit(left, right, false, s)
+		a.shortCircuit(op, left, right, s)
 		return ar.Bool()
 	}
 	l, r := a.expr(left, s), a.expr(right, s)
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	a.operands(op, l, r, at)
+	a.numericOperands(op, l, r, at)
+	if op == token.IsEqual || op == token.IsNotEqual {
+		a.breach(LooseComparison, at, msgLooseComparison, op.Text())
+	}
 	a.comparedOperands(op, l, r, at)
 	switch op {
 	case token.Dot:
@@ -1491,11 +1543,13 @@ func maskOf(l, r types.Type) (int64, bool) {
 	return 0, false
 }
 
-func (a *Analyzer) shortCircuit(left, right ast.Expr, continueWhen bool, s *scope) {
-	a.expr(left, s)
+func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
+	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
+	a.booleanOperand(left, a.expr(left, s), op.Text(), at)
+	continueWhen := op == token.BooleanAnd || op == token.And
 	rest := a.clone(s)
 	a.narrow(left, rest, continueWhen)
-	a.expr(right, rest)
+	a.booleanOperand(right, a.expr(right, rest), op.Text(), at)
 	a.absorb(s, rest)
 	a.release(rest)
 }
@@ -1898,9 +1952,15 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	case token.Minus, token.Plus, token.Tilde:
 		if _, ok := a.numberObjectUnary(u.Op(), operand); !ok {
 			a.unaryOperand(u, operand)
+			if u.Op() != token.Tilde {
+				a.numericOperand(u.Op(), operand, u.Span())
+			}
 		}
 	case token.Increment, token.Decrement:
 		a.stepOperand(u.Op(), operand, u.Span())
+		a.steppedOperand(u.Op(), operand, u.Span())
+	case token.Bang:
+		a.booleanOperand(u.Operand(), operand, u.Op().Text(), u.Span())
 	}
 	return a.unaryResult(u.Op(), operand)
 }
@@ -1969,6 +2029,11 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.branchTarget, a.closureParams = ast.Expr{}, nil
 	cond := a.expr(t.Cond(), s)
 	condition := a.after(t.Cond(), cond)
+	if t.Then().IsNil() {
+		a.breach(DisallowedConstruct, t.Span(), msgDisallowed, constructShortTernary)
+	} else {
+		a.booleanOperand(t.Cond(), cond, token.Question.Text(), t.Span())
+	}
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
@@ -2341,7 +2406,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		if v, ok := s.get(name); ok {
 			inner.set(name, v.valued)
 			inner.copyMethodGuards(s, name, name)
-		} else {
+		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
 	}

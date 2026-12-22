@@ -247,6 +247,7 @@ valueflow.php:188:9 unread-variable variable $y is never read
 valueflow.php:189:9 unread-variable variable $z is never read
 valueflow.php:192:9 unread-variable variable $f is never read
 valueflow.php:193:9 unread-variable variable $f2 is never read
+valueflow.php:208:15 duplicate-array-key the array has more than one item with key 'x'
 valueflow.php:202:9 unused-assignment value assigned to $x is never read
 valueflow.php:204:9 unused-assignment value assigned to $y is never read
 valueflow.php:205:9 overwritten-assignment value assigned to $a is overwritten before it is read

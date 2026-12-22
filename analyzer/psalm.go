@@ -68,6 +68,38 @@ const (
 	psalmPossiblyNullFunctionCall             = "PossiblyNullFunctionCall"
 	psalmMixedFunctionCall                    = "MixedFunctionCall"
 	psalmRedundantNullsafeOperator            = "RedundantNullsafeOperator"
+	psalmUndefinedInterface                   = "UndefinedInterface"
+	psalmInvalidInterfaceImplementation       = "InvalidInterfaceImplementation"
+	psalmDuplicateConstant                    = "DuplicateConstant"
+	psalmDuplicateProperty                    = "DuplicateProperty"
+	psalmDuplicateParam                       = "DuplicateParam"
+	psalmDuplicateEnumCase                    = "DuplicateEnumCase"
+	psalmMethodSignatureMustOmitReturnType    = "MethodSignatureMustOmitReturnType"
+	psalmOverriddenPropertyAccess             = "OverriddenPropertyAccess"
+	psalmOverriddenFinalProperty              = "OverriddenFinalProperty"
+	psalmNonInvariantDocblockPropertyType     = "NonInvariantDocblockPropertyType"
+	psalmOverriddenFinalConstant              = "OverriddenFinalConstant"
+	psalmUndefinedAttributeClass              = "UndefinedAttributeClass"
+	psalmParentNotFound                       = "ParentNotFound"
+	psalmStringIncrement                      = "StringIncrement"
+	psalmExtensionRequirementViolation        = "ExtensionRequirementViolation"
+	psalmImplementationRequirementViolation   = "ImplementationRequirementViolation"
+	psalmInheritorViolation                   = "InheritorViolation"
+	psalmTooManyTemplateParams                = "TooManyTemplateParams"
+	psalmEmptyArrayAccess                     = "EmptyArrayAccess"
+	psalmNullArrayOffset                      = "NullArrayOffset"
+	psalmDeprecatedClass                      = "DeprecatedClass"
+	psalmDeprecatedFunction                   = "DeprecatedFunction"
+	psalmDeprecatedProperty                   = "DeprecatedProperty"
+	psalmDeprecatedConstant                   = "DeprecatedConstant"
+	psalmRawObjectIteration                   = "RawObjectIteration"
+	psalmPossibleRawObjectIteration           = "PossibleRawObjectIteration"
+	psalmMixedClone                           = "MixedClone"
+	psalmPossiblyInvalidClone                 = "PossiblyInvalidClone"
+	psalmNullFunctionCall                     = "NullFunctionCall"
+	psalmInternalClass                        = "InternalClass"
+	psalmInternalFunction                     = "InternalFunction"
+	psalmInternalProperty                     = "InternalProperty"
 )
 
 var (
@@ -93,9 +125,10 @@ var psalmIssueTypes = []identifier{
 	{psalmUndefinedGlobalVariable, undefinedVariable},
 	{psalmPossiblyUndefinedVariable, undefinedVariable},
 	{psalmPossiblyUndefinedGlobalVariable, undefinedVariable},
-	{psalmUndefinedClass, append([]Code{EnumInstantiation}, psalmNonExistentClass...)},
+	{psalmUndefinedClass, append([]Code{EnumInstantiation, InvalidAncestorKind, InvalidTraitUse}, psalmNonExistentClass...)},
 	{psalmUndefinedDocblockClass, psalmNonExistentClass},
-	{psalmUndefinedTrait, psalmNonExistentClass},
+	{psalmUndefinedAttributeClass, psalmNonExistentClass},
+	{psalmUndefinedTrait, append([]Code{InvalidAncestorKind}, psalmNonExistentClass...)},
 	{psalmUndefinedFunction, []Code{NonExistentFunction}},
 	{psalmUndefinedMethod, psalmNonExistentMeth},
 	{psalmUndefinedInterfaceMethod, psalmNonExistentMeth},
@@ -109,8 +142,8 @@ var psalmIssueTypes = []identifier{
 	{psalmUndefinedMagicPropertyAssignment, psalmNonExistentProp},
 	{psalmNoInterfaceProperties, psalmNonExistentProp},
 	{psalmUndefinedConstant, []Code{NonExistentConstant, NonExistentClassConstant}},
-	{psalmTooFewArguments, []Code{TooFewArguments, MissingArgument}},
-	{psalmTooManyArguments, []Code{TooManyArguments, IgnoredArgument}},
+	{psalmTooFewArguments, []Code{TooFewArguments, MissingArgument, MismatchedPlaceholders}},
+	{psalmTooManyArguments, []Code{TooManyArguments, IgnoredArgument, MismatchedPlaceholders}},
 	{psalmInvalidArgument, psalmArgument},
 	{psalmInvalidScalarArgument, psalmArgument},
 	{psalmNullArgument, psalmArgument},
@@ -140,7 +173,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidDocblock, invalidDocblock},
 	{psalmMissingDocblockType, invalidDocblock},
 	{psalmUnusedPsalmSuppress, []Code{UnusedPragma}},
-	{psalmUnreachableCode, []Code{UnreachableCode, OverwrittenReturn}},
+	{psalmUnreachableCode, []Code{UnreachableCode}},
 	{psalmRedundantCondition, []Code{RedundantCondition}},
 	{psalmRedundantConditionGivenDocblockType, []Code{RedundantCondition}},
 	{psalmImpossibleCondition, []Code{ImpossibleCondition}},
@@ -149,9 +182,9 @@ var psalmIssueTypes = []identifier{
 	{psalmParadoxicalCondition, psalmAlwaysOrNever},
 	{psalmMatchNotExhaustive, []Code{MatchNotExhaustive}},
 	{psalmInaccessibleMethod, []Code{InaccessibleMethod}},
-	{psalmInaccessibleProperty, []Code{InaccessibleProperty, ReadonlyPropertyWrite}},
+	{psalmInaccessibleProperty, []Code{InaccessibleProperty, ReadonlyPropertyWrite, ReadonlyDocWrite, InvalidUnset}},
 	{psalmInaccessibleClassConstant, []Code{InaccessibleClassConstant}},
-	{psalmNonStaticSelfCall, []Code{StaticCallToInstanceMethod}},
+	{psalmNonStaticSelfCall, []Code{StaticCallToInstanceMethod, OutsideClassScope}},
 	{psalmStaticCallToInstanceMethod, []Code{StaticCallToInstanceMethod}},
 	{psalmInvalidPropertyAssignmentValue, append([]Code{InvalidSetHookParameter}, psalmPropertyValue...)},
 	{psalmPossiblyInvalidPropertyAssignmentValue, psalmPropertyValue},
@@ -201,7 +234,7 @@ var psalmIssueTypes = []identifier{
 	{psalmMissingPropertyType, []Code{MissingPropertyType}},
 	{psalmUnsafeNewStatic, []Code{UnsafeNewStatic}},
 	{psalmTemplateVarianceViolation, []Code{TemplateArgumentOutOfBound}},
-	{psalmVoidResultUsed, []Code{VoidResultUsed}},
+	{psalmVoidResultUsed, []Code{VoidResultUsed, VoidExpressionUsed}},
 	{psalmInvalidIterator, psalmIterator},
 	{psalmNullIterator, psalmIterator},
 	{psalmPossiblyInvalidIterator, psalmIterator},
@@ -220,20 +253,68 @@ var psalmIssueTypes = []identifier{
 	{psalmDuplicateEnumCaseValue, []Code{DuplicateEnumValue}},
 	{psalmDuplicateMethod, []Code{DuplicateMember}},
 	{psalmNonInvariantPropertyType, []Code{IncompatiblePropertyOverride}},
-	{psalmLessSpecificClassConstantType, []Code{IncompatibleConstantOverride}},
-	{psalmInvalidConstantAssignmentValue, []Code{InvalidConstantValue}},
+	{psalmLessSpecificClassConstantType, []Code{IncompatibleConstantOverride, IncompatibleConstantType}},
+	{psalmInvalidConstantAssignmentValue, []Code{InvalidConstantValue, MismatchingDocblockConstantType}},
 	{psalmInvalidPropertyAssignment, []Code{UnwritableProperty}},
 	{psalmConstantDeclarationInTrait, []Code{TraitConstantAccess}},
-	{psalmInvalidClassConstantType, []Code{InvalidConstantName}},
-	{psalmInvalidNoDiscard, []Code{InvalidAttributeTarget, RepeatedAttribute, NotAnAttribute}},
+	{psalmInvalidClassConstantType, []Code{InvalidConstantName, IncompatibleConstantType}},
+	{psalmInvalidNoDiscard, []Code{InvalidAttributeTarget, RepeatedAttribute, NotAnAttribute, InvalidNoDiscard}},
 	{psalmNamedArgumentNotAllowed, []Code{DisallowedNamedArgument}},
 	{psalmDeprecatedSyntax, []Code{RequiredAfterOptional, DeprecatedSyntax}},
 	{psalmDeprecatedInterface, []Code{MissingMagicSerialization}},
 	{psalmMethodSignatureMustProvideReturnType, []Code{IncompatibleTentativeReturn}},
 	{psalmPrivateFinalMethod, []Code{FinalPrivateMethod}},
 	{psalmInvalidClone, []Code{InvalidClone}},
-	{psalmInvalidPassByReference, []Code{PipedReference}},
+	{psalmInvalidPassByReference, []Code{PipedReference, InvalidPassByReference}},
 	{psalmReservedWord, []Code{UnresolvableNativeType}},
+	{psalmUndefinedInterface, []Code{InvalidAncestorKind}},
+	{psalmInvalidInterfaceImplementation, []Code{InvalidAncestorKind}},
+	{psalmDuplicateConstant, []Code{DuplicateMember, DuplicateDeclaration}},
+	{psalmDuplicateProperty, []Code{DuplicateMember, DuplicateDeclaration}},
+	{psalmDuplicateParam, []Code{DuplicateMember, DuplicateDeclaration}},
+	{psalmDuplicateEnumCase, []Code{DuplicateMember, DuplicateDeclaration}},
+	{psalmMethodSignatureMustOmitReturnType, []Code{InvalidConstructorDeclaration}},
+	{psalmOverriddenPropertyAccess, []Code{IncompatiblePropertyOverride}},
+	{psalmOverriddenFinalProperty, []Code{IncompatiblePropertyOverride}},
+	{psalmNonInvariantDocblockPropertyType, []Code{IncompatiblePropertyOverride}},
+	{psalmOverriddenFinalConstant, []Code{IncompatibleConstantOverride}},
+	{psalmParentNotFound, []Code{OutsideClassScope}},
+	{psalmStringIncrement, []Code{InvalidOperand, NonNumericOperand}},
+	{psalmIncorrectNameCase, []Code{IncorrectNameCase}},
+	{psalmIncorrectClassCase, []Code{IncorrectClassCase}},
+	{psalmInvalidDeclare, []Code{InvalidDeclare}},
+	{psalmLooseComparison, []Code{LooseComparison}},
+	{psalmLooseFunctionCall, []Code{LooseFunctionCall}},
+	{psalmDuplicateDeclaration, []Code{DuplicateMember, DuplicateDeclaration}},
+	{psalmInvalidJump, []Code{InvalidJump}},
+	{psalmInvalidCatch, []Code{InvalidCatch}},
+	{psalmExplicitConstructorCall, []Code{ExplicitConstructorCall}},
+	{psalmUselessCast, []Code{UselessCast}},
+	{psalmDisallowedConstruct, []Code{DisallowedConstruct}},
+	{psalmDuplicateArrayKey, []Code{DuplicateArrayKey}},
+	{psalmUnusedMethod, []Code{UnusedMethod}},
+	{psalmRedundantFunctionCall, []Code{RedundantFunctionCall}},
+	{psalmInvalidDocblockTag, []Code{InvalidDocblockTag}},
+	{psalmLessVisibleOverride, []Code{LessVisibleOverride}},
+	{psalmInvalidVariableName, []Code{InvalidVariableName}},
+	{psalmExtensionRequirementViolation, []Code{MissingRequiredAncestor}},
+	{psalmImplementationRequirementViolation, []Code{MissingRequiredAncestor}},
+	{psalmInheritorViolation, []Code{DisallowedSubtype}},
+	{psalmTooManyTemplateParams, []Code{ExcessTypeArguments}},
+	{psalmEmptyArrayAccess, []Code{UndefinedArrayIndex}},
+	{psalmNullArrayOffset, []Code{UndefinedArrayIndex}},
+	{psalmDeprecatedClass, []Code{DeprecatedUsage}},
+	{psalmDeprecatedFunction, []Code{DeprecatedUsage}},
+	{psalmDeprecatedProperty, []Code{DeprecatedUsage}},
+	{psalmDeprecatedConstant, []Code{DeprecatedUsage}},
+	{psalmRawObjectIteration, []Code{InvalidIterator}},
+	{psalmPossibleRawObjectIteration, []Code{PossiblyInvalidIterator}},
+	{psalmMixedClone, []Code{InvalidClone}},
+	{psalmPossiblyInvalidClone, []Code{InvalidClone}},
+	{psalmNullFunctionCall, []Code{InvalidFunctionCall}},
+	{psalmInternalClass, []Code{InternalUsage}},
+	{psalmInternalFunction, []Code{InternalUsage}},
+	{psalmInternalProperty, []Code{InternalUsage}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

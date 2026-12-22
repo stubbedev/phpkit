@@ -200,10 +200,10 @@ func (p *parser) declaredProperty(prop ast.Property, o owner) {
 		p.errorAt(at, fmt.Sprintf(msgFinalPrivate, targetProperty))
 	case mods.has(token.Static) && prop.Hooks().Len() > 0:
 		p.errorAt(at, msgStaticHooks)
-	case mods.has(token.Static) && mods.asymmetric():
-		p.requiresAt(token.PHP85, at, featureStaticAsymmetric)
 	case mods.has(token.Abstract):
 		p.abstractProperty(at, mods, prop.Hooks(), o)
+	case mods.has(token.Static) && mods.asymmetric():
+		p.requiresAt(token.PHP85, at, featureStaticAsymmetric)
 	}
 	if (mods | o.modifiers).has(token.Readonly) {
 		for _, item := range prop.Items().All() {

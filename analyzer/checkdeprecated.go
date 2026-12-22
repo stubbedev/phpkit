@@ -12,8 +12,6 @@ import (
 const (
 	syntaxBacktick        = "the backtick operator"
 	syntaxFinallyReturn   = "returning from a finally block"
-	returnOverwritten     = "is overwritten by the finally block"
-	returnOverwriting     = "in the finally block overwrites the one before it"
 	paramCaseInsensitive  = "case_insensitive"
 	defineCaseInsensitive = 2
 	placeReturn           = "the return value"
@@ -26,8 +24,9 @@ func (a *Analyzer) signatureDeclared(params ast.Nodes[ast.Param], returns ast.Ty
 	}
 	a.implicitlyNullableParams(params)
 	a.requiredAfterOptional(params)
-	for _, p := range params.All() {
+	for i, p := range params.All() {
 		a.paramAttributes(p)
+		a.paramName(params, i)
 		a.resolvable(p.Type(), p.Var().Span().Text(a.src.Text))
 	}
 }
@@ -113,30 +112,11 @@ func (a *Analyzer) deprecatedCast(c ast.Cast) {
 	}
 }
 
-func (a *Analyzer) finallyReturns(t ast.Try, overwrites bool) {
-	deprecated := a.cb.Version() >= token.PHP86
-	if !deprecated && !overwrites {
+func (a *Analyzer) finallyReturns(t ast.Try) {
+	if a.cb.Version() < token.PHP86 {
 		return
 	}
-	returnsIn(t.Finally(), func(r ast.Return) {
-		a.deprecatedSyntax(r.Span(), syntaxFinallyReturn, token.PHP86)
-		if overwrites {
-			a.report(named(OverwrittenReturn, r.Span(), returnOverwriting))
-		}
-	})
-}
-
-func (a *Analyzer) overwrittenReturns(t ast.Try) bool {
-	found := false
-	report := func(r ast.Return) {
-		found = true
-		a.report(named(OverwrittenReturn, r.Span(), returnOverwritten))
-	}
-	returnsIn(t.Body(), report)
-	for _, c := range t.Catches().All() {
-		returnsIn(c.Body(), report)
-	}
-	return found
+	returnsIn(t.Finally(), func(r ast.Return) { a.deprecatedSyntax(r.Span(), syntaxFinallyReturn, token.PHP86) })
 }
 
 func returnsIn(block ast.Block, use func(ast.Return)) {

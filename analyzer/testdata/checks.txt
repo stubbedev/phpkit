@@ -3,6 +3,7 @@ access.php:42:9 readonly-property-write property Checks\Access\Vault::$owner is 
 access.php:56:16 inaccessible-method method Checks\Access\Safe::hidden() is not visible here
 access.php:61:9 inaccessible-property property Checks\Access\Safe::$count is not visible here
 access.php:72:5 missing-iterable-value-type Checks\Access\Magic::__call has parameter $args with no value type in iterable type array
+access.php:67:5 unused-method private method Checks\Access\Magic::secret() is never called
 access.php:80:5 inaccessible-method method Checks\Access\Vault::guarded() is not visible here
 access.php:81:5 inaccessible-method method Checks\Access\Vault::hidden() is not visible here
 access.php:82:10 inaccessible-property property Checks\Access\Vault::$code is not visible here
@@ -214,11 +215,12 @@ constructorhelpers.php:179:9 readonly-property-write property ConstructorHelpers
 constructorhelpers.php:200:9 readonly-property-write property ConstructorHelpers\UsesTrait::$a is readonly here
 constructorhelpers.php:215:9 readonly-property-write property ConstructorHelpers\UsesInitializes::$a is readonly here
 constructorhelpers.php:239:9 readonly-property-write property ConstructorHelpers\Hooked::$a is readonly here
+constructorhelpers.php:250:9 unsafe-static-access method ConstructorHelpers\SelfCalls::init is private, so static:: may not reach it
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-override Checks\Declarations\Square::name() returns int, which string does not cover, unlike the overridden method of Checks\Declarations\Shape
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden
 declarations.php:62:5 incompatible-override Checks\Declarations\Square::draw() takes int as parameter #1 $canvas, which does not cover string, unlike the overridden method of Checks\Declarations\Drawable
-declarations.php:73:21 invalid-override-attribute method Checks\Declarations\Square::nothing() is marked #[Override] but overrides nothing
+declarations.php:72:5 invalid-override-attribute method Checks\Declarations\Square::nothing() is marked #[Override] but overrides nothing
 declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Circle does not implement method area()
 declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Circle does not implement method draw()
 declarations.php:82:1 extend-final-class class Checks\Declarations\Point is final and cannot be extended
@@ -290,7 +292,12 @@ filenames.php:59:19 invalid-argument argument $name of Checks\FileNames\named ex
 filenames.php:66:13 invalid-method-call method onString() called on string
 filenames.php:68:13 invalid-method-call method onInt() called on int
 filenames.php:72:13 invalid-method-call method onInt() called on int
+generictags.php:25:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::A has the value 1, which its documented type Checks\GenericTags\Plain<int> does not cover
+generictags.php:27:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::B has the value 1, which its documented type Checks\GenericTags\One<int, string> does not cover
+generictags.php:29:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::C has the value 1, which its documented type Checks\GenericTags\Two<int> does not cover
+generictags.php:31:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::D has the value 1, which its documented type Checks\GenericTags\Two<string, int> does not cover
 generictags.php:33:3 missing-type-arguments Checks\GenericTags\Tags::E type with generic Checks\GenericTags\One but no type arguments
+generictags.php:33:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::E has the value 1, which its documented type Checks\GenericTags\One does not cover
 generictags.php:23:1 missing-type-arguments Checks\GenericTags\Tags has PHPDoc tag @property for property $pe with generic Checks\GenericTags\One but no type arguments
 generictags.php:23:1 missing-type-arguments Checks\GenericTags\Tags has PHPDoc tag @method for method f() return type with generic Checks\GenericTags\One but no type arguments
 generictags.php:25:3 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
@@ -613,6 +620,7 @@ returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingLeft doe
 returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingRight does not exist
 setness.php:20:26 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
 setness.php:10:12 missing-property-type property Checks\Setness\P::$none has no type
+setness.php:17:25 uninitialized-readonly-property readonly property Checks\Setness\P::$ro is never initialized
 setness.php:20:26 unread-property private property Checks\Setness\P::$aa is never read
 setness.php:28:20 redundant-isset $this->ctor in isset() is always set and never null
 setness.php:30:20 redundant-isset $this->int in isset() is always set and never null
@@ -804,6 +812,7 @@ unreadproperties.php:44:33 unread-property private property Checks\UnreadPropert
 unreadproperties.php:44:111 unread-property private property Checks\UnreadProperties\A::$promotedAssigned is never read
 unreadproperties.php:44:142 unread-property private property Checks\UnreadProperties\A::$promotedDim is never read
 unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set and never null
+unreadproperties.php:72:9 unsafe-static-access property Checks\UnreadProperties\A::staticDim is private, so static:: may not reach it
 unreadproperties.php:91:46 unread-property private property Checks\UnreadProperties\Dyn2::$b is never read
 unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
 unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
