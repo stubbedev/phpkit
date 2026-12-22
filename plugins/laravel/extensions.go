@@ -32,6 +32,7 @@ type resolver struct {
 	models    extension.Memo[types.Type]
 	builders  extension.Memo[types.Type]
 	factories extension.Memo[string]
+	scopes    extension.Memo[modelScopes]
 }
 
 const extraArguments = "arguments"
@@ -52,7 +53,7 @@ func Plugin(cb *codex.Codebase, app *App, options ...Option) analyzer.Plugin {
 		r := &resolver{
 			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: set, concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
-			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{},
+			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{},
 		}
 		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()
@@ -97,6 +98,14 @@ func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.R
 		switch {
 		case k.Extends(classRelation):
 			if m, ok := r.relationMethod(dst, x); ok {
+				return m, true
+			}
+		case k.Extends(classModel):
+			if look, ok := k.Method(name); ok && strings.EqualFold(look.Declaring().Name(), classModel) {
+				return analyzer.ResolvedMethod{}, false
+			}
+		case k.Extends(classEloquentBuilder):
+			if m, ok := r.builderScope(dst, x); ok {
 				return m, true
 			}
 		case k.Extends(classFactory):

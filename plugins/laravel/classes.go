@@ -41,5 +41,6 @@ const (
 	classUseFactory      = `Illuminate\Database\Eloquent\Attributes\UseFactory`
 	classUseBuilder      = `Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder`
 	classHasBuilder      = `Illuminate\Database\Eloquent\HasBuilder`
+	classScope           = `Illuminate\Database\Eloquent\Attributes\Scope`
 	classMacroable       = `Illuminate\Support\Traits\Macroable`
 )

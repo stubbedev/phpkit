@@ -115,7 +115,7 @@ type declared struct {
 
 func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.Type, name string, at ast.Span) declared {
 	d := declared{class: k, receiver: receiver, name: name, at: at, kind: kind}
-	if look, ok := k.Method(name); ok {
+	if look, ok := a.callableMethod(k, receiver, name); ok {
 		d.member, d.look, d.ok = look.Member(), look, true
 		return d
 	}
@@ -125,6 +125,20 @@ func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.T
 	return d
 }
 
+func (a *Analyzer) callableMethod(k codex.Class, receiver types.Type, name string) (codex.Lookup, bool) {
+	look, ok := k.Method(name)
+	if !ok || look.Visibility() == symbols.Public || len(a.hooks.methods) == 0 {
+		return look, ok
+	}
+	if a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility()) {
+		return look, true
+	}
+	if _, extended := a.extensionMethod(MemberAccess{Class: k, Receiver: receiver, Name: name}); extended {
+		return codex.Lookup{}, false
+	}
+	return look, true
+}
+
 func (a *Analyzer) extensionMethod(x MemberAccess) (ResolvedMethod, bool) {
 	for _, e := range a.hooks.methods {
 		if m, ok := e.Method(a.arena, x); ok {
@@ -132,6 +146,18 @@ func (a *Analyzer) extensionMethod(x MemberAccess) (ResolvedMethod, bool) {
 		}
 	}
 	return ResolvedMethod{}, false
+}
+
+func (a *Analyzer) extensionCalled(x MemberAccess) (ResolvedMethod, bool) {
+	m, ok := a.extensionMethod(x)
+	if !ok {
+		return ResolvedMethod{}, false
+	}
+	if m.Callee == (Callee{}) {
+		m.Callee = Callee{Class: x.Class.Name(), Name: x.Name}
+	}
+	a.noteCallee(m.Callee)
+	return m, true
 }
 
 func (d declared) callee() Callee {
@@ -3047,7 +3073,7 @@ func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, boo
 }
 
 func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type, name string, args []argument, at ast.Span) (types.Type, bool) {
-	look, ok := k.Method(name)
+	look, ok := a.callableMethod(k, receiver, name)
 	if !ok {
 		return a.missingMethod(kind, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, at)
 	}
@@ -3059,11 +3085,7 @@ var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextC
 
 func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	call := Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
-	if m, ok := a.extensionMethod(x); ok {
-		if m.Callee == (Callee{}) {
-			m.Callee = call.Callee
-		}
-		a.noteCallee(m.Callee)
+	if m, ok := a.extensionCalled(x); ok {
 		call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
 		return a.methodHooks(call, x.Class, args, at), true
 	}
@@ -3098,13 +3120,13 @@ func (a *Analyzer) magicMethod(kind CallKind, x MemberAccess, at ast.Span) (code
 }
 
 func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
-	if look, ok := k.Method(x.name); ok {
+	if look, ok := a.callableMethod(k, receiver, x.name); ok {
 		a.methodAccess(k, look, x.at)
 		a.memberUsed(k, look, x.at)
 		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true}), true
 	}
 	of := MemberAccess{Class: k, Receiver: receiver, Name: x.name}
-	if m, ok := a.extensionMethod(of); ok {
+	if m, ok := a.extensionCalled(of); ok {
 		return a.closureOf(m.Callable), true
 	}
 	if t, ok := a.viaMixin(x, k, receiver); ok {
@@ -3264,7 +3286,13 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if !found {
-		t, _ := a.missingMethod(StaticCall, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, c.Span())
+		x := MemberAccess{Class: k, Receiver: receiver, Name: name}
+		if c.Args().RestPlaceholder() {
+			if m, ok := a.extensionCalled(x); ok {
+				return a.closureOf(m.Callable)
+			}
+		}
+		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
 		return t
 	}
 	a.staticAccess(k, look, c.Span(), s)

@@ -2,3 +2,7 @@ collections.php:9 $comments = $post->comments => Illuminate\Database\Eloquent\Co
 collections.php:10 $rows = Comment::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 collections.php:11 $replies = $post->replies => mixed
 collections.php:12 $fetched = $post->replies()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+scopes.php:8 $recent = Review::query()->recent('x') => App\Builders\ReviewBuilder
+scopes.php:9 $popular = Review::query()->popular('x') => mixed
+scopes.php:8:39 invalid-argument argument $days of App\Builders\ReviewBuilder::recent expects int, 'x' given
+scopes.php:9:16 non-existent-method method App\Builders\ReviewBuilder::popular() does not exist

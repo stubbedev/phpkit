@@ -74,6 +74,15 @@ abstract class Model
     {
     }
 
+    /** @return int */
+    protected function increment($column, $amount = 1, array $extra = [])
+    {
+    }
+
+    protected static function isScopeMethodWithAttribute(string $method)
+    {
+    }
+
     public function __get($key)
     {
     }

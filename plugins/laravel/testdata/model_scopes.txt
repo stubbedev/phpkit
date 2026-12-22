@@ -1,0 +1,13 @@
+# Models, a name called on their query builder, and the scope method ScopeOf says the model runs for it, or "none".
+App\Models\Scoped\Article active scopeActive
+App\Models\Scoped\Article ACTIVE scopeActive
+App\Models\Scoped\Article popular popular
+App\Models\Scoped\Article shared shared
+App\Models\Scoped\Article tagged scopeTagged
+App\Models\Scoped\Review popular popular
+App\Models\Scoped\Article scopeActive none
+App\Models\Scoped\Article secret none
+App\Models\Scoped\Article replies none
+App\Models\Scoped\Both listed listed
+App\Builders\PageBuilder visible none
+App\Services\Clock now none

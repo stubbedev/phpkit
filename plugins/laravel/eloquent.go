@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	scopePrefix        = "scope"
 	wherePrefix        = "where"
 	accessorPrefix     = "get"
 	accessorSuffix     = "Attribute"
@@ -304,7 +303,7 @@ func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 }
 
 func collectionAttribute(decl codex.ClassLike) (string, bool) {
-	attr, ok := attributeNamed(decl, classCollectedBy)
+	attr, ok := attributeNamed(decl.Attributes(), classCollectedBy)
 	if !ok {
 		return token.TextNone, false
 	}
@@ -357,8 +356,8 @@ func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMeth
 	model := r.arena.Named(k.Name(), types.Exact)
 	b := r.builder(k)
 	target, typed := r.cb.Class(b.Class())
-	if look, ok := k.Method(scopePrefix + name); ok && (!typed || !declaresPublic(target, name)) {
-		return extension.Forwarded(k, look, r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: r.params(look, r.plain(k), 1), Return: b}))
+	if m, ok := r.scope(k, name); ok && (!typed || !declaresPublic(target, name)) {
+		return returning(r.arena, m, b)
 	}
 	if typed {
 		if m, ok := r.forward(target, name, r.onBuilder(target, b, model)); ok {
@@ -392,14 +391,10 @@ func (r *resolver) relationMethod(dst *types.Arena, x analyzer.MemberAccess) (an
 	if m.Callable.IsNil() {
 		return analyzer.ResolvedMethod{}, false
 	}
-	callable := dst.Import(m.Callable)
-	if r.returnsBuilder(callable) {
-		callable = dst.Callable(types.CallableSpec{
-			Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), Signature: true,
-			Templates: slices.Collect(callable.Templates()), Params: slices.Collect(callable.Elems()), Return: x.Receiver,
-		})
+	if r.returnsBuilder(m.Callable) {
+		return returning(dst, m, x.Receiver), true
 	}
-	return analyzer.ResolvedMethod{Callable: callable, Callee: m.Callee}, true
+	return extension.ImportedMethod(dst, m)
 }
 
 func (r *resolver) returnsBuilder(callable types.Type) bool {

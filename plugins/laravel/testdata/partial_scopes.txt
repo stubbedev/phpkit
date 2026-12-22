@@ -1,0 +1,3 @@
+# The same on a framework whose Model has no isScopeMethodWithAttribute(), as before the Scope attribute.
+App\Models\Review recent scopeRecent
+App\Models\Review popular none

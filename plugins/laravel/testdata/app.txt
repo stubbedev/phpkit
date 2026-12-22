@@ -207,6 +207,73 @@ relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|n
 relations.php:41 $tags = $post->tags => App\Collections\TagCollection
 relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 relations.php:43 $drafts = $post->drafts => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+scopes.php:14 $active = Article::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:15 $badActive = Article::query()->active('no') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:16 $chained = Article::query()->active()->titled('a')->popular(1)->first() => App\Models\Scoped\Article|null
+scopes.php:17 $total = Article::query()->total() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:18 $staticTotal = Article::total() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:19 $titled = Article::query()->titled('a') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:20 $missingTitle = Article::query()->titled() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:21 $ofClass = Article::query()->ofClass(Article::class, $article) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:22 $anyOf = Article::query()->anyOf(1, 2, 3) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:23 $count = Article::query()->count() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:24 $tagged = Article::query()->tagged(1) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:25 $popular = Article::query()->popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:26 $badPopular = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:27 $staticPopular = Article::popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:28 $badStaticPopular = Article::popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:29 $instancePopular = $article->popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:30 $shared = Article::query()->shared() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:31 $secret = Article::query()->secret() => 
+scopes.php:32 $nothing = Article::query()->nothing() => 
+scopes.php:33 $ownIncrement = $article->increment('votes') => int
+scopes.php:34 $builderIncrement = $article->replies()->increment('votes') => int<0, max>
+scopes.php:35 $tooMany = Article::query()->count(1) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:36 $anyCase = Article::query()->ACTIVE() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:37 $newQuery = $article->newQuery()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:38 $where = Article::where('a', 1)->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:39 $whereIn = Article::whereIn('a', [1])->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:40 $related = $article->replies()->active() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:41 $relatedPopular = $article->replies()->popular(1) => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:42 $badRelatedPopular = $article->replies()->active()->popular('x') => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:43 $relatedWhere = $article->replies()->where('a', 1)->active() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:44 $relatedLong = $article->stories()->long() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Story, App\Models\Scoped\Article>
+scopes.php:45 $relatedTrending = $article->stories()->trending() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Story, App\Models\Scoped\Article>
+scopes.php:46 $trending = Story::query()->trending() => App\Builders\ModelBuilder<App\Models\Scoped\Story>
+scopes.php:47 $long = Story::query()->long() => App\Builders\ModelBuilder<App\Models\Scoped\Story>
+scopes.php:48 $longTrending = Story::query()->long()->trending()->first() => App\Models\Scoped\Story|null
+scopes.php:49 $page = Page::query()->long() => App\Builders\PageBuilder
+scopes.php:50 $pageVisible = Page::query()->long()->visible() => App\Builders\PageBuilder
+scopes.php:51 $pageHidden = Page::query()->hidden() => App\Builders\PageBuilder
+scopes.php:52 $review = Review::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Review>
+scopes.php:53 $reviewFirst = Review::query()->popular(1)->first() => App\Models\Scoped\Review|null
+scopes.php:54 $reference = Article::query()->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:55 $instanceReference = $article->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:56 $staticReference = Article::popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:67 $onRaw = $raw->active() => 
+scopes.php:68 $onModel = $model->active() => 
+scopes.php:69 $onEither = $either->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:70 $onMixed = $mixed->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:71 $onMixedLong = $mixed->long() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:72 $onAny = $any->active() => 
+scopes.php:73 $onContract = $contract->active() => mixed
+scopes.php:82 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
+scopes.php:83 $scopedFirst = $builder->active()->first() => T|null
+scopes.php:90 $native = $this->popular(Article::query(), 3) => void
+scopes.php:91 $queried = static::query()->popular(3) => Illuminate\Database\Eloquent\Builder<static(App\Http\Draft)>
+scopes.php:92 $badQueried = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:100 $long = $this->long() => $this(App\Http\DraftBuilder)
+scopes.php:101 $native = $this->hidden() => int
+scopes.php:15:43 invalid-argument argument $flag of Illuminate\Database\Eloquent\Builder::active expects bool, 'no' given
+scopes.php:20:21 too-few-arguments Illuminate\Database\Eloquent\Builder::titled expects at least 1 arguments, 0 given
+scopes.php:26:45 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
+scopes.php:28:42 invalid-argument argument $votes of App\Models\Scoped\Article::popular expects int, 'x' given
+scopes.php:35:16 too-many-arguments Illuminate\Database\Eloquent\Builder::count expects at most 0 arguments, 1 given
+scopes.php:42:65 invalid-argument argument $votes of Illuminate\Database\Eloquent\Relations\HasMany::popular expects int, 'x' given
+scopes.php:65:1 missing-type-arguments App\Http\builders has parameter $raw with generic Illuminate\Database\Eloquent\Builder but no type arguments
+scopes.php:73:19 non-existent-method method Illuminate\Contracts\Database\Eloquent\Builder::active() does not exist
+scopes.php:90:19 void-result-used the result of popular is used, but it returns void
+scopes.php:92:49 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
 trashed.php:11 $trashed = Parcel::factory()->trashed() => Database\Factories\ParcelFactory<App\Models\Parcel>
 trashed.php:12 $created = Parcel::factory()->trashed()->create() => App\Models\Parcel
 trashed.php:13 $dated = Parcel::factory()->trashed('2024-01-01')->create() => App\Models\Parcel

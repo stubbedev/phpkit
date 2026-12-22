@@ -47,6 +47,11 @@ class Builder
     {
     }
 
+    /** @return int<0, max> */
+    public function increment($column, $amount = 1, array $extra = [])
+    {
+    }
+
     public function __call($method, $parameters)
     {
     }

@@ -1,6 +1,7 @@
 package laravel
 
 import (
+	"iter"
 	"strings"
 
 	"github.com/stubbedev/phpkit/codex"
@@ -33,8 +34,8 @@ func staticValue(k codex.Class, property string) (types.Type, bool) {
 	return look.Member().Value(), true
 }
 
-func attributeNamed(decl codex.ClassLike, class string) (codex.Attribute, bool) {
-	for attr := range decl.Attributes() {
+func attributeNamed(attributes iter.Seq[codex.Attribute], class string) (codex.Attribute, bool) {
+	for attr := range attributes {
 		if strings.EqualFold(attr.Name(), class) {
 			return attr, true
 		}
@@ -43,7 +44,7 @@ func attributeNamed(decl codex.ClassLike, class string) (codex.Attribute, bool) 
 }
 
 func attributeArg(decl codex.ClassLike, class, param string) (types.Type, bool) {
-	attr, ok := attributeNamed(decl, class)
+	attr, ok := attributeNamed(decl.Attributes(), class)
 	if !ok {
 		return types.Type{}, false
 	}
