@@ -277,8 +277,7 @@ func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
 func scanSupplied(path, src string, version token.Version) (*File, error) {
 	var f *File
 	err := parser.Inspect(src, version, func(t *ast.File) {
-		resolved := names.Resolve(t, src)
-		f = Scan(path, t, src, resolved, symbols.Build(t, src, resolved))
+		names.Inspect(t, src, func(resolved *names.Table) { f = Scan(path, t, src, resolved, symbols.Build(t, src, resolved)) })
 	})
 	return f, err
 }

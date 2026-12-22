@@ -93,8 +93,10 @@ func (s *scanner) scanStubs(v token.Version, dir string) {
 
 func (s *scanner) scanSource(v token.Version, name, src string) {
 	err := parser.Inspect(src, builtins.Syntax, func(t *ast.File) {
-		s.src, s.names = src, names.Resolve(t, src)
-		ast.Walk(t.Program(), s.visit)
+		names.Inspect(t, src, func(resolved *names.Table) {
+			s.src, s.names = src, resolved
+			ast.Walk(t.Program(), s.visit)
+		})
 	})
 	if err != nil {
 		panic(fmt.Sprintf(errBuiltins, v, name, err))

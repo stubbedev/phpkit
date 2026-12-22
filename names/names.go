@@ -68,9 +68,24 @@ func Resolve(tree *ast.File, src string) *Table {
 	return Update(nil, tree, src, nil)
 }
 
+// Inspect resolves the names of tree like Resolve and lends use the table,
+// whose memory is reused once use returns: neither the table nor a name read
+// from it may outlive the call.
+func Inspect(tree *ast.File, src string, use func(*Table)) {
+	r := resolvers.Get().(*resolver)
+	defer r.release()
+	r.resolve(nil, tree, src, nil)
+	use(&Table{entries: r.entries, text: packed.Text(r.text), scopes: r.scopes, imports: r.imports, shapeLength: uint32(len(r.scoped.text))})
+}
+
 func Update(prev *Table, tree *ast.File, src string, reused []ast.Relocation) *Table {
 	r := resolvers.Get().(*resolver)
 	defer r.release()
+	r.resolve(prev, tree, src, reused)
+	return r.pack()
+}
+
+func (r *resolver) resolve(prev *Table, tree *ast.File, src string, reused []ast.Relocation) {
 	r.tree, r.src, r.version = tree, src, tree.Version
 	r.readScopes(tree.Program())
 	if prev == nil || prev.shape() != r.scoped.text {
@@ -78,7 +93,6 @@ func Update(prev *Table, tree *ast.File, src string, reused []ast.Relocation) *T
 	}
 	r.scan(prev, reused)
 	slices.SortFunc(r.entries, func(a, b entry) int { return cmp.Compare(a.id, b.id) })
-	return r.pack()
 }
 
 func (r *resolver) pack() *Table {

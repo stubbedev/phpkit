@@ -78,7 +78,9 @@ func Reflection(v token.Version) string { return read(v, reflectionStubs(v)) }
 
 func inspect(v token.Version, use func(tree *ast.File, src string, resolved *names.Table)) {
 	src := Source(v)
-	err := parser.Inspect(src, Syntax, func(tree *ast.File) { use(tree, src, names.Resolve(tree, src)) })
+	err := parser.Inspect(src, Syntax, func(tree *ast.File) {
+		names.Inspect(tree, src, func(resolved *names.Table) { use(tree, src, resolved) })
+	})
 	if err != nil {
 		panic(fmt.Sprintf(errParse, v, Path, err))
 	}

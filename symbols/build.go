@@ -104,7 +104,7 @@ var builders = sync.Pool{New: func() any {
 func Parse(src string, version token.Version) (*Table, error) {
 	var table *Table
 	err := parser.Inspect(src, version, func(tree *ast.File) {
-		table = Build(tree, src, names.Resolve(tree, src))
+		names.Inspect(tree, src, func(resolved *names.Table) { table = Build(tree, src, resolved) })
 	})
 	return table, err
 }

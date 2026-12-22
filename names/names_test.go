@@ -57,11 +57,13 @@ var symbolNames = [...]string{names.Class: symbolClass, names.Function: symbolFu
 
 var roleNames = [...]string{names.Reference: roleReference, names.Declaration: roleDeclaration, names.Import: roleImport}
 
-func describe(t *testing.T, src string, version token.Version) []string {
+func parsed(t *testing.T, src string, version token.Version) *ast.File {
 	t.Helper()
 	tree, err := parser.Parse(src, version)
-	tree = treetest.Keep(t, tree, err)
-	table := names.Resolve(tree, src)
+	return treetest.Keep(t, tree, err)
+}
+
+func describe(tree *ast.File, src string, table *names.Table) []string {
 	type line struct {
 		at   uint32
 		text string
@@ -109,10 +111,14 @@ func resolveCasesFrom(tb testing.TB) []resolveCase {
 
 func TestResolve(t *testing.T) {
 	for _, c := range resolveCasesFrom(t) {
-		got := describe(t, c.src, c.version)
-		if !slices.Equal(got, c.want) {
-			t.Errorf(errResolve, c.name, strings.Join(got, wantSeparator), strings.Join(c.want, wantSeparator))
+		tree := parsed(t, c.src, c.version)
+		check := func(table *names.Table) {
+			if got := describe(tree, c.src, table); !slices.Equal(got, c.want) {
+				t.Errorf(errResolve, c.name, strings.Join(got, wantSeparator), strings.Join(c.want, wantSeparator))
+			}
 		}
+		check(names.Resolve(tree, c.src))
+		names.Inspect(tree, c.src, check)
 	}
 }
 
