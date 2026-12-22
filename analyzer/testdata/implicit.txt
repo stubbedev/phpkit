@@ -109,7 +109,7 @@ appendedkeys.php:46:66 possibly-invalid-return-statement Appendedkeys\D::rd retu
 appendedkeys.php:39:23 too-wide-bool Appendedkeys\D::$ia is never true, so its type can be changed to false
 appendedproperties.php:11:42 invalid-property-assignment-value property $strs of Appendedproperties\U expects array<int, string>, non-empty-array<int, 1|string> given
 appendedproperties.php:11:64 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, 1|string> given
-appendedproperties.php:12:69 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, string> given
+appendedproperties.php:12:69 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-list<string> given
 appendedproperties.php:13:44 invalid-property-assignment-value property $strs of Appendedproperties\U expects array<int, string>, non-empty-list<1|string> given
 appendedproperties.php:13:74 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-list<1|string> given
 appendedproperties.php:14:42 invalid-property-assignment-value property $l of Appendedproperties\U expects list<string>, non-empty-list<1|string> given
@@ -120,7 +120,7 @@ appendedproperties.php:16:44 invalid-property-assignment-value property $l of Ap
 appendedproperties.php:16:71 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-list<1|string> given
 appendedproperties.php:17:49 invalid-step-operand ++ on string
 appendedproperties.php:18:73 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, 1|string> given
-appendedproperties.php:18:124 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, 1|string> given
+appendedproperties.php:18:124 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-list<1|string> given
 appendedproperties.php:18:182 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-list<1|string> given
 appendedproperties.php:18:232 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, list<string> given
 appendedproperties.php:30:3 missing-iterable-value-type Appendedproperties\W::a has parameter $u with no value type in iterable type array
@@ -137,7 +137,7 @@ appendedproperties.php:39:43 invalid-argument argument $type of Appendedproperti
 appendedproperties.php:40:48 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<0|string, 'x'|int> given
 appendedproperties.php:41:50 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int<0, max>|string, 'x'|bool> given
 appendedproperties.php:42:40 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array given
-appendedproperties.php:43:43 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array given
+appendedproperties.php:43:43 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int<0, max>|string, mixed> given
 appendedproperties.php:44:45 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array<int<0, max>|string, mixed> given
 appendedproperties.php:45:50 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array given
 appendedproperties.php:46:42 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array<int<0, max>|string, mixed> given

@@ -76,7 +76,7 @@ func substring(cut func(text string, offset int64, length types.Type) (string, b
 		kept := flags & (types.Lowercase | types.Uppercase)
 		if flags&(types.NonEmpty|types.NonFalsy|types.Numeric) != 0 && c.keepsText(offset, length) {
 			kept |= types.NonEmpty
-			if flags&types.NonFalsy != 0 && (!limited || !c.from.check.Contains(length, c.Arena.IntLit(1))) {
+			if within, known := intBounds(offset); flags&types.NonFalsy != 0 && known && (within.HasMin && within.Min == 0 || within.HasMax && within.Max < -1) && (!limited || !c.from.check.Contains(length, c.Arena.IntLit(1))) {
 				kept |= types.NonFalsy
 			}
 		}
@@ -89,9 +89,9 @@ func substring(cut func(text string, offset int64, length types.Type) (string, b
 
 func (c Call) keepsText(offset, length types.Type) bool {
 	within, ok := intBounds(offset)
-	if ok && within.HasMax && within.Max < 0 {
-		return true
-	}
 	limit, bounded := intBounds(length)
+	if ok && within.HasMax && within.Max < 0 {
+		return length.IsNil() || length.Kind() == types.KindNull || bounded && limit.HasMin && limit.Min > 0
+	}
 	return offset.Kind() == types.KindIntLit && offset.IntValue() == 0 && bounded && limit.HasMin && limit.Min > 0
 }

@@ -858,8 +858,8 @@ maybearguments.php:34:119 redundant-condition $c != '' is always true
 maybearguments.php:34:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
 maybearguments.php:34:191 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 maybearguments.php:36:110 redundant-condition $b is always true
-maybearguments.php:38:162 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string|null, int|string|null, string|null} given
-maybearguments.php:38:200 possibly-invalid-argument argument $string of explode expects string, int|string|null given
+maybearguments.php:38:162 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string|null, int<0, max>|string|null, string|null} given
+maybearguments.php:38:200 possibly-invalid-argument argument $string of explode expects string, int<0, max>|string|null given
 maybearguments.php:39:172 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|false given
 maybearguments.php:39:305 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 maybearguments.php:42:1 missing-type-arguments Agreed\Maybearguments\li has parameter $c with generic ReflectionClass but no type arguments
@@ -1125,7 +1125,7 @@ staticcalls.php:11:415 invalid-argument argument $type of Agreed\shown expects A
 staticcalls.php:13:34 non-existent-class class Agreed\Staticcalls\V does not exist
 staticgenerics.php:4:34 unused-constructor-parameter Agreed\Staticgenerics\Coll::__construct never uses its parameter $m
 staticgenerics.php:32:19 possibly-invalid-return-statement Agreed\Staticgenerics\Rel::a returns Agreed\Staticgenerics\Model, declared T
-substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, string, non-empty-string, string, string, string} given
+substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
 templatearguments.php:18:3 missing-iterable-value-type Agreed\Templatearguments\Arr::wrap3 return type with no value type in iterable type array
 templatearguments.php:23:66 invalid-return-statement Agreed\Templatearguments\Arr::wrap4 returns array, declared TArray

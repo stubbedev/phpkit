@@ -84,7 +84,16 @@ var builtinReturns = map[string]builtinReturn{
 	functionAbs:                 absolute,
 	functionStrlen:              stringLength,
 	functionStrval:              convertedValue((*types.Arena).ToString),
-	functionIntval:              convertedValue((*types.Arena).ToInt),
+	functionIntval:              intConverted,
+	functionStrcmp:              byteDifference,
+	functionStrcasecmp:          byteDifference,
+	functionStrncmp:             byteDifference,
+	functionStrncasecmp:         byteDifference,
+	functionStrcoll:             byteDifference,
+	functionSubstrCompare:       byteDifference,
+	functionMD5:                 digest,
+	functionSHA1:                digest,
+	functionArrayUnshift:        unshiftedCount,
 	functionFloatval:            convertedValue((*types.Arena).ToFloat),
 	functionDoubleval:           convertedValue((*types.Arena).ToFloat),
 	functionBoolval:             convertedValue((*types.Arena).ToBool),
@@ -93,7 +102,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionCountChars:          countChars,
 	functionPregSplit:           pregSplit,
 	functionMbOrd:               mbEncoded,
-	functionMbChr:               mbEncoded,
+	functionMbChr:               characterOf,
 	functionIteratorToArray:     iteratorToArray,
 	functionArrayKeyFirst:       edgeRead{at: firstEdge, key: true, missing: (*types.Arena).Null}.returns,
 	functionArrayKeyLast:        edgeRead{at: lastEdge, key: true, missing: (*types.Arena).Null}.returns,
@@ -256,8 +265,10 @@ const (
 )
 
 var builtinOuts = map[string]builtinOut{
-	functionArrayPop:   entryRemoved,
-	functionArrayShift: entryRemoved,
+	functionArrayPop:       entryRemoved,
+	functionArrayShift:     firstRemoved,
+	functionArrayMultisort: multisorted,
+	functionIsCallable:     callableName,
 
 	functionArrayPush:    itemsPushed,
 	functionArrayUnshift: itemsUnshifted,
@@ -359,6 +370,19 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 	}), true
 }
 
+func firstRemoved(c Call, arg int) (types.Type, bool) {
+	left, ok := entryRemoved(c, arg)
+	if !ok {
+		return left, false
+	}
+	return c.Arena.Map(left, func(atom types.Type) (types.Type, bool) {
+		if atom.IsList() {
+			return atom, true
+		}
+		return c.from.renumberedKeys(atom, types.MaybeEmpty), true
+	}), true
+}
+
 type addedItem struct {
 	value              types.Type
 	optional, repeated bool
@@ -422,15 +446,15 @@ func itemsPushed(c Call, arg int) (types.Type, bool) {
 }
 
 func itemsUnshifted(c Call, arg int) (types.Type, bool) {
-	items, some := c.added()
-	if arg != 0 || !some || !c.from.allOf(c.Args[0], isArray) {
+	items, _ := c.added()
+	if arg != 0 || !c.from.allOf(c.Args[0], isArray) {
 		return types.Type{}, false
 	}
 	return c.Arena.Map(c.Args[0], func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindShape {
-			return c.from.appendedItems(atom, items), true
-		}
-		if slices.ContainsFunc(items, func(i addedItem) bool { return i.repeated }) {
+		if atom.Kind() != types.KindShape || slices.ContainsFunc(items, func(i addedItem) bool { return i.repeated }) {
+			if !atom.IsList() {
+				atom = c.from.renumberedKeys(atom, sizeOf(atom.NonEmpty()))
+			}
 			return c.from.appendedItems(atom, items), true
 		}
 		front := c.from.appendedItems(c.Arena.Shape(types.ShapeSpec{}), items)
@@ -547,7 +571,11 @@ func keysKept(c Call, arg int) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindList {
+		switch atom.Kind() {
+		case types.KindShape:
+			return c.from.reorderedShape(atom), true
+		case types.KindList:
+		default:
 			return atom, true
 		}
 		size := types.MaybeEmpty
@@ -1131,6 +1159,10 @@ func getClass(c Call) (types.Type, bool) {
 			return ar.Union(ar.ClassString(types.AnyClass, types.Type{}), ar.False()), true
 		case isTemplate(atom):
 			return ar.Union(ar.ClassString(types.AnyClass, atom), ar.False()), true
+		case atom.Kind() == types.KindCallable && atom.Form() == types.Closure:
+			return ar.ClassStringLit(token.TextClosure), true
+		case atom.Kind() == types.KindCallable, atom.Kind() == types.KindIterable:
+			return ar.Union(ar.ClassString(types.AnyClass, types.Type{}), ar.False()), true
 		}
 		return ar.False(), true
 	}), true
@@ -1303,7 +1335,7 @@ func parseURL(c Call) (types.Type, bool) {
 	if component == urlComponentPort {
 		return ar.Union(port, ar.Null(), ar.False()), true
 	}
-	if component != urlComponentAll {
+	if component >= 0 {
 		return ar.Union(ar.String(0), ar.Null(), ar.False()), true
 	}
 	item := func(key string, value types.Type) types.Type { return ar.ShapeItem(ar.StringLit(key), value, true) }

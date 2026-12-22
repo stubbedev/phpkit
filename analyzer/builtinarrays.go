@@ -68,7 +68,7 @@ const (
 )
 
 const (
-	caseUpper = 1
+	caseLower = 0
 )
 
 type arrayArg struct {
@@ -172,7 +172,7 @@ func (s sliceSpan) window(n int) (from, to int) {
 	case s.length.IntValue() < 0:
 		end = max(size+s.length.IntValue(), start)
 	default:
-		end = min(start+s.length.IntValue(), size)
+		end = start + min(s.length.IntValue(), size-start)
 	}
 	return int(start), int(end)
 }
@@ -274,8 +274,17 @@ func arrayMap(c Call) (types.Type, bool) {
 	if a.nonEmpty {
 		mapped = c.from.check.Intersect(c.Arena, mapped, c.Arena.MixedArray(types.NonEmptySize))
 	}
+	if c.Args[mapperArg].Kind() == types.KindNull {
+		return c.Args[1], true
+	}
 	if !a.list {
-		return mapped, true
+		return c.Arena.Map(mapped, func(atom types.Type) (types.Type, bool) {
+			if !atom.IsList() {
+				return atom, true
+			}
+			_, value := c.from.keyValue(atom)
+			return c.Arena.Array(a.key, value, sizeOf(atom.NonEmpty())), true
+		}), true
 	}
 	return c.Arena.Map(mapped, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindList {
@@ -316,7 +325,7 @@ func arraySplice(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	return c.Arena.List(a.value, types.MaybeEmpty), true
+	return c.renumbered(a, false), true
 }
 
 func arrayKeptFirst(c Call) (types.Type, bool) {
@@ -341,7 +350,7 @@ func arrayCombine(c Call) (types.Type, bool) {
 	if !okKeys || !okValues {
 		return types.Type{}, false
 	}
-	combined := c.Arena.Array(c.keyOf(keys.value), values.value, sizeOf(keys.nonEmpty && values.nonEmpty))
+	combined := c.Arena.Array(c.printedKey(keys.value), values.value, sizeOf(keys.nonEmpty && values.nonEmpty))
 	return c.withFalse(combined), true
 }
 
@@ -372,7 +381,7 @@ func arrayFillKeys(c Call) (types.Type, bool) {
 	if !ok || !okValue {
 		return types.Type{}, false
 	}
-	return c.Arena.Array(c.keyOf(keys.value), value, sizeOf(keys.nonEmpty)), true
+	return c.Arena.Array(c.printedKey(keys.value), value, sizeOf(keys.nonEmpty)), true
 }
 
 func arrayChunk(c Call) (types.Type, bool) {
@@ -721,7 +730,7 @@ func arrayChangeKeyCase(c Call) (types.Type, bool) {
 		if !ok {
 			return types.Type{}, false
 		}
-		if mode == caseUpper {
+		if mode != caseLower {
 			flag = types.Uppercase
 		}
 	}
@@ -883,6 +892,9 @@ func arrayPad(c Call) (types.Type, bool) {
 	length, known := c.intArg(1)
 	nonEmpty := a.nonEmpty || known && length != 0
 	padded := arrayArg{key: a.key, value: c.Arena.Union(a.value, value), list: a.list}
+	if !a.list {
+		return c.Arena.Array(c.Arena.Union(a.key, c.Arena.Int()), padded.value, sizeOf(nonEmpty)), true
+	}
 	return c.renumbered(padded, nonEmpty), true
 }
 
@@ -1295,6 +1307,18 @@ func literalFloat(t types.Type) (float64, bool) {
 		return t.FloatValue(), true
 	}
 	return 0, false
+}
+
+func (c Call) printedKey(t types.Type) types.Type {
+	return c.Arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindFloat {
+			return c.Arena.Union(c.Arena.Int(), c.Arena.String(types.NonFalsy)), true
+		}
+		if isScalarValue(atom) && !isInt(atom) {
+			return c.Arena.CastKey(c.Arena.ToString(atom)), true
+		}
+		return c.keyOf(atom), true
+	})
 }
 
 func (c Call) keyOf(t types.Type) types.Type {

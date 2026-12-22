@@ -1,0 +1,125 @@
+package analyzer
+
+import (
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	functionStrcmp        = "strcmp"
+	functionStrcasecmp    = "strcasecmp"
+	functionStrncmp       = "strncmp"
+	functionStrncasecmp   = "strncasecmp"
+	functionStrcoll       = "strcoll"
+	functionSubstrCompare = "substr_compare"
+
+	digestBinaryArg = 1
+	callableNameArg = 2
+	intvalBaseArg   = 1
+	surrogatesFirst = 0xD800
+	surrogatesLast  = 0xDFFF
+	codepointLast   = 0x10FFFF
+)
+
+func byteDifference(c Call) (types.Type, bool) { return c.Arena.Int(), true }
+
+func digest(c Call) (types.Type, bool) {
+	if binary, known := c.flagAt(digestBinaryArg); known && !binary {
+		return types.Type{}, false
+	}
+	return c.Arena.String(types.NonFalsy), true
+}
+
+func intConverted(c Call) (types.Type, bool) {
+	v, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	if base, known := c.intArg(intvalBaseArg); len(c.Args) <= intvalBaseArg || known && base == decimalBase {
+		return c.Arena.ToInt(v), true
+	}
+	return c.Arena.Map(v, func(atom types.Type) (types.Type, bool) {
+		if isString(atom) || !isScalarValue(atom) {
+			return c.Arena.Int(), true
+		}
+		return c.Arena.ToInt(atom), true
+	}), true
+}
+
+func isScalarValue(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit, types.KindBool, types.KindTrue, types.KindFalse, types.KindNull:
+		return true
+	}
+	return false
+}
+
+func characterOf(c Call) (types.Type, bool) {
+	code, ok := c.arg(0)
+	if !ok || len(c.Args) > mbEncodingArg {
+		return types.Type{}, false
+	}
+	within, ok := intBounds(code)
+	encodes := ok && within.HasMin && within.HasMax && within.Min >= 0 && (within.Max < surrogatesFirst || within.Min > surrogatesLast && within.Max <= codepointLast)
+	if !encodes {
+		return types.Type{}, false
+	}
+	return c.from.without(c.Returns, types.KindFalse), true
+}
+
+func unshiftedCount(c Call) (types.Type, bool) {
+	if len(c.args) > 1 && !c.args[1].unpack {
+		return types.Type{}, false
+	}
+	return c.Arena.IntRange(types.Range{HasMin: true}), true
+}
+
+func callableName(c Call, arg int) (types.Type, bool) {
+	if arg != callableNameArg {
+		return types.Type{}, false
+	}
+	return c.Arena.String(0), true
+}
+
+func multisorted(c Call, arg int) (types.Type, bool) {
+	arrays := c.Args[arg]
+	if arrays.IsNil() || !c.from.allOf(arrays, isArray) {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		return c.from.renumberedKeys(atom, sizeOf(atom.NonEmpty())), true
+	}), true
+}
+
+func (a *Analyzer) renumberedKeys(array types.Type, size types.Size) types.Type {
+	key, value := a.keyValue(array)
+	if array.IsList() || a.allOf(key, isInt) {
+		return a.arena.List(value, size)
+	}
+	key = a.arena.Map(key, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case isTemplate(atom):
+			return atom, true
+		case isInt(atom):
+			return a.arena.IntRange(types.Range{HasMin: true}), true
+		case atom.Kind() == types.KindArrayKey || isUnknown(atom):
+			return a.argumentKey(), true
+		}
+		return types.Type{}, false
+	})
+	return a.arena.Array(key, value, size)
+}
+
+func (a *Analyzer) reorderedShape(shape types.Type) types.Type {
+	if shape.Len() < 2 {
+		return shape
+	}
+	items := make([]types.Type, 0, shape.Len())
+	for item := range shape.Elems() {
+		items = append(items, item)
+	}
+	spec := types.ShapeSpec{Items: items, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty(), UnorderedKeys: true}
+	if shape.Unsealed() {
+		spec.RestKey, spec.RestValue = shape.Key(), shape.Value()
+	}
+	return a.arena.Shape(spec)
+}

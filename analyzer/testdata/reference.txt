@@ -141,7 +141,7 @@ arraypushes.php:17:46 invalid-argument argument $values of PHPStan\dumpType expe
 arraypushes.php:18:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int|string, int|string> given
 arraypushes.php:19:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int|string, int|string> given
 arraypushes.php:20:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int|string> given
-arraypushes.php:21:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int|string> given
+arraypushes.php:21:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int|string> given
 arraypushes.php:22:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: int, 0: string} given
 arraypushes.php:23:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0: string, a: int} given
 arraypushes.php:24:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{x: int, y?: string, 0: string} given
