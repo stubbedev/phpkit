@@ -362,6 +362,16 @@ func TestIncludePaths(t *testing.T) {
 	checkPaths(t, includeFromMaps, load(t, fsys, nil).IncludePaths(), want[includeFromMaps])
 }
 
+func TestNoAutoloadedFiles(t *testing.T) {
+	fsys := generatedMaps(t, generatedPSR4Fixture, generatedFilesFixture)
+	delete(fsys, generatedFile(composer.VendorDir, composer.FilesFile))
+	a := load(t, fsys, nil)
+	if a.Source() != composer.Generated {
+		t.Errorf(errInputsSource, t.Name(), a.Source())
+	}
+	check(t, composer.FilesFile, a.Files(), nil)
+}
+
 func firstOf(a *composer.Autoload, class string) (string, bool) {
 	for c := range a.Candidates(class) {
 		return c, true
@@ -439,7 +449,7 @@ func checkLocate(t *testing.T, name string, h composer.Host, locates bool) {
 func TestLoadFails(t *testing.T) {
 	broken := generatedFS(t, composer.VendorDir, fixture(t, returnIntFixture), token.TextNone)
 	partial := generatedFS(t, composer.VendorDir, fixture(t, returnArrayFixture), token.TextNone)
-	delete(partial, generatedFile(composer.VendorDir, composer.FilesFile))
+	delete(partial, generatedFile(composer.VendorDir, composer.ClassMapFile))
 	dynamic := generatedFS(t, composer.VendorDir, fixture(t, dynamicFixture), token.TextNone)
 	globalConfig := path.Join(globalDir, composer.GlobalConfigFile)
 	inSubdir := fstest.MapFS{path.Join(manifestSubdir, composer.ManifestFile): file(emptyJSON)}

@@ -254,6 +254,9 @@ func (g *generated) evaluateDirs(file generatedFile, header string) bool {
 
 func (g *generated) files() ([]string, error) {
 	src, err := g.read(filesGenerated)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
