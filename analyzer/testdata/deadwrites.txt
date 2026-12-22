@@ -18,6 +18,7 @@ flow.php:157:9 overwritten-assignment value assigned to $a['x'] is overwritten b
 flow.php:162:9 unused-assignment value assigned to $b['x'] is never read
 flow.php:166:9 unused-assignment value assigned to $c[] is never read
 flow.php:185:13 unused-assignment value assigned to $y is never read
+flow.php:194:9 unused-expression the result of this expression is not used
 flow.php:190:34 unused-assignment value assigned to $z is never read
 flow.php:193:9 unused-assignment value assigned to $z is never read
 flow.php:232:9 overwritten-assignment value assigned to $x is overwritten before it is read
@@ -63,6 +64,7 @@ kinds.php:122:9 foreach-key-overwrite foreach key $k replaces a variable that is
 kinds.php:127:9 for-overwrite for loop replaces $i, which is read after the loop
 kinds.php:130:9 foreach-value-overwrite foreach value $p replaces a variable that is read after the loop
 kinds.php:161:13 unread-variable variable $g is never read
+kinds.php:163:9 unused-expression the result of this expression is not used
 kinds.php:150:13 unread-variable variable $m is never read
 kinds.php:152:14 unread-variable variable $b is never read
 kinds.php:154:14 overwritten-assignment value assigned to $d is overwritten before it is read
@@ -117,10 +119,21 @@ redundant.php:33:9 redundant-assignment $a['b']['c'] is assigned the value it al
 redundant.php:45:13 redundant-assignment $items is assigned the value it already has
 redundant.php:63:13 redundant-assignment $last is assigned the value it already has
 skipped.php:15:13 impossible-condition $n < 0 is always false
+skipped.php:21:22 dead-catch Exception is caught, but the try block never throws it
+skipped.php:11:9 unread-variable variable $x is never read
 skipped.php:12:9 unread-variable variable $y is never read
+skipped.php:14:9 unread-variable variable $w is never read
+skipped.php:17:17 unread-variable variable $x is never read
+skipped.php:26:13 overwritten-step value of $z after the step is overwritten before it is read
+skipped.php:27:14 unread-variable variable $k is never read
+skipped.php:27:18 unread-variable variable $j is never read
+skipped.php:29:9 unread-variable variable $x is never read
+skipped.php:30:9 unused-assignment value assigned to $z is never read
 skipped.php:31:9 unread-variable variable $u is never read
 skipped.php:38:13 impossible-condition $n < 0 is always false
 skipped.php:43:13 impossible-condition $n < 0 is always false
+skipped.php:37:9 overwritten-assignment value assigned to $x is overwritten before it is read
+skipped.php:39:13 overwritten-assignment value assigned to $x is overwritten before it is read
 skipped.php:42:9 unread-variable variable $y is never read
 skipped.php:52:13 impossible-condition $n < 0 is always false
 skipped.php:51:9 unread-variable variable $x is never read
@@ -172,6 +185,7 @@ unreachable.php:27:9 unused-assignment value assigned to $y is never read
 unreachable.php:34:13 impossible-condition $n < 0 is always false
 unreachable.php:44:13 impossible-condition $n < 0 is always false
 unreachable.php:43:9 unread-variable variable $y is never read
+unreachable.php:45:13 unread-variable variable $z is never read
 unreachable.php:47:13 unread-variable variable $y is never read
 unreachable.php:55:13 redundant-condition $n >= 0 is always true
 unreachable.php:58:9 unreachable-code code after if is unreachable

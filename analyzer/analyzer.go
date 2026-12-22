@@ -34,62 +34,63 @@ type Analyzer struct {
 	features   Feature
 	hooks      hooks
 
-	tree             *ast.File
-	doc              phpdoc.Doc
-	src              codex.Source
-	file             *codex.File
-	issues           []Issue
-	pragmas          pragmas
-	rec              *inspection
-	calleeSite       calleeSite
-	sources          nativeSources
-	sourced          nativeSources
-	fluent           fluentCall
-	strictTypes      bool
-	fn               function
-	impurity         bool
-	pureCallee       ast.NodeID
-	throwingCall     ast.NodeID
-	explicitThrows   int
-	quiet            int
-	silent           codeSet
-	undefinedRead    undefinedRead
-	closureThis      types.Type
-	closureScope     codex.Class
-	closureParams    []types.Type
-	closureReturn    types.Type
-	sends            []lambdaSend
-	branchTarget     ast.Expr
-	assigning        pendingAssignment
-	newProperty      types.Type
-	inferring        []closureSite
-	closureSite      *closureSite
-	templates        *templateFrame
-	memberNames      map[ast.NodeID]types.Type
-	writeFlow        writeFlow
-	declaring        codex.Class
-	anonymous        []ast.ClassDecl
-	callScope        *scope
-	receiverOut      types.Type
-	undeclaredAccess ast.Span
-	printfFormats    map[string]printfFormat
-	chained          bool
-	contravariant    bool
-	shorted          bool
-	unknownFrom      int
-	visitUnknown     func(types.Type) bool
-	outs             []written
-	overwritten      []written
-	learned          []fact
-	guards           []guard
-	declared         []written
-	siblings         []variable
-	shapePairs       []shapePair
-	createdRoot      ast.NodeID
-	writing          offsetWriteBack
-	declaredFrom     int
-	exits            []exit
-	flow             flow
+	tree           *ast.File
+	doc            phpdoc.Doc
+	src            codex.Source
+	file           *codex.File
+	issues         []Issue
+	pragmas        pragmas
+	rec            *inspection
+	calleeSite     calleeSite
+	sources        nativeSources
+	sourced        nativeSources
+	fluent         fluentCall
+	strictTypes    bool
+	fn             function
+	impurity       impurity
+	pureCallee     pureCall
+	throwingCall   ast.NodeID
+	explicitThrows int
+	quiet          int
+	silent         codeSet
+	undefinedRead  undefinedRead
+	outsideRead    codeSet
+	closureThis    types.Type
+	closureScope   codex.Class
+	closureParams  []types.Type
+	closureReturn  types.Type
+	sends          []lambdaSend
+	branchTarget   ast.Expr
+	assigning      pendingAssignment
+	newProperty    types.Type
+	inferring      []closureSite
+	closureSite    *closureSite
+	templates      *templateFrame
+	memberNames    map[ast.NodeID]types.Type
+	writeFlow      writeFlow
+	declaring      codex.Class
+	anonymous      []ast.ClassDecl
+	callScope      *scope
+	receiverOut    types.Type
+	printfFormats  map[string]printfFormat
+	chained        bool
+	contravariant  bool
+	shorted        bool
+	unknownFrom    int
+	visitUnknown   func(types.Type) bool
+	outs           []written
+	overwritten    []overwritten
+	learned        []fact
+	guards         []guard
+	declared       []written
+	siblings       []variable
+	shapePairs     []shapePair
+	creating       ast.Expr
+	writing        offsetWriteBack
+	declaredFrom   int
+	exits          []exit
+	liveExits      int
+	flow           flow
 
 	spare           []*scope
 	params          []parameter
@@ -255,8 +256,9 @@ func (a *Analyzer) run(in Input) {
 }
 
 var (
-	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty, UnnecessaryNullsafe).union(missingOffsetCodes)
-	silencedByIsset = issetReadCodes.union(offsetCodes)
+	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
+	unsetReadCodes  = missingOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
+	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, UnnecessaryNullsafe).union(missingOffsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
@@ -302,22 +304,43 @@ func (r undefinedRead) silenced() codeSet {
 	if r == issetRead {
 		return issetReadCodes
 	}
-	return missingOffsetCodes
+	return unsetReadCodes
 }
 
 type undefinedReadScope struct {
-	silent codeSet
-	read   undefinedRead
+	silent  codeSet
+	outside codeSet
+	read    undefinedRead
 }
 
 func (a *Analyzer) enterUndefinedRead(read undefinedRead) undefinedReadScope {
-	outer := undefinedReadScope{silent: a.silence(read.silenced()), read: a.undefinedRead}
+	outer := a.undefinedReadScope()
+	if a.undefinedRead == definedRead {
+		a.outsideRead = a.silent
+	}
+	a.silence(read.silenced())
 	a.undefinedRead = read
 	return outer
 }
 
+func (a *Analyzer) undefinedReadScope() undefinedReadScope {
+	return undefinedReadScope{silent: a.silent, outside: a.outsideRead, read: a.undefinedRead}
+}
+
+func (a *Analyzer) leaveReadChain() undefinedReadScope {
+	outer := a.undefinedReadScope()
+	if a.undefinedRead != definedRead {
+		a.silent, a.undefinedRead = a.outsideRead, definedRead
+	}
+	return outer
+}
+
+func (a *Analyzer) mayBeAbsent(k codex.ClassLike) bool {
+	return a.undefinedRead == issetRead && !a.cb.Final(k.Name())
+}
+
 func (a *Analyzer) leaveUndefinedRead(outer undefinedReadScope) {
-	a.silent, a.undefinedRead = outer.silent, outer.read
+	a.silent, a.outsideRead, a.undefinedRead = outer.silent, outer.outside, outer.read
 }
 
 func (a *Analyzer) reports(cs codeSet) bool { return a.quiet == 0 && a.enabled.intersects(cs) }
@@ -333,7 +356,11 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 	case flags&symbols.Positional != 0 || a.cb.Version() < token.PHP80:
 		return a.arena.List(t, types.MaybeEmpty)
 	}
-	return a.arena.Array(a.arena.Union(a.arena.IntRange(types.Range{HasMin: true}), a.arena.String(0)), t, types.MaybeEmpty)
+	return a.arena.Array(a.argumentKey(), t, types.MaybeEmpty)
+}
+
+func (a *Analyzer) argumentKey() types.Type {
+	return a.arena.Union(a.arena.IntRange(types.Range{HasMin: true}), a.arena.String(0))
 }
 
 func (a *Analyzer) declaration(n ast.Node) bool {

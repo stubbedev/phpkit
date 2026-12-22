@@ -32,8 +32,7 @@ func (a *Analyzer) runsOnlyInConstructor() bool {
 		return false
 	}
 	if w.callers == nil {
-		_, _, anonymous := codex.ParseAnonymousClassName(w.class.Name())
-		sole := (anonymous || final(w.class.Decl())) && w.class.Decl().Parent() == token.TextNone
+		sole := (anonymousClass(w.class) || final(w.class.Decl())) && w.class.Decl().Parent() == token.TextNone
 		w.callers = scanCallers(w.members, callerScan{src: a.src, sole: sole})
 	}
 	c := w.callers

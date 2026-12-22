@@ -332,7 +332,7 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 func (a *Analyzer) readOffsetPresence(atoms []types.Type, offset types.Type) presence {
 	key := a.arena.CastKey(offset)
 	if !a.allOf(key, literalKey) {
-		return elementlessPresence(atoms)
+		return a.unknownKeyPresence(atoms, offset)
 	}
 	found, missing, maybe := false, false, false
 	if generalArrays(atoms) {
@@ -398,14 +398,28 @@ func (a *Analyzer) readPresence(atoms []types.Type, key types.Type) (found, miss
 
 func elementless(atom types.Type) bool { return scalarOrNull(atom) && !stringLike(atom) }
 
-func elementlessPresence(atoms []types.Type) presence {
+func (a *Analyzer) unknownKeyPresence(atoms []types.Type, offset types.Type) presence {
+	found, missing := false, false
+	for _, atom := range atoms {
+		for key := range offset.Atoms() {
+			if elementless(atom) || a.shapeLacks(atom, a.arena.CastKey(key)) {
+				missing = true
+			} else {
+				found = true
+			}
+		}
+	}
 	switch {
-	case len(atoms) == 0 || !slices.ContainsFunc(atoms, elementless):
+	case !missing:
 		return present
-	case slices.ContainsFunc(atoms, func(atom types.Type) bool { return !elementless(atom) }):
+	case found:
 		return maybePresent
 	}
 	return absent
+}
+
+func (a *Analyzer) shapeLacks(atom, key types.Type) bool {
+	return atom.Kind() == types.KindShape && !atom.Unsealed() && !key.IsNil() && a.shapeHolds(atom, key) == absent
 }
 
 func generalArrays(atoms []types.Type) bool {
@@ -976,10 +990,12 @@ func (a *Analyzer) checkUnsetOffsets(vars ast.Nodes[ast.Expr], s *scope) {
 }
 
 func (a *Analyzer) checkUnsetOffset(d ast.ArrayDimFetch, s *scope) bool {
+	read := a.clone(s)
 	a.quiet++
-	container := a.expr(d.Array(), s)
-	key := a.expr(d.Dim(), s)
+	container := a.expr(d.Array(), read)
+	key := a.expr(d.Dim(), read)
 	a.quiet--
+	a.release(read)
 	if isUnknown(container) || isUnknown(key) || !a.lacksOffset(container, key) {
 		return false
 	}
@@ -1000,33 +1016,87 @@ func (a *Analyzer) lacksOffset(container, key types.Type) bool {
 }
 
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
-	outer := a.enterUndefinedRead(unsetRead)
-	a.noteReleased(e, a.expr(e, s))
-	a.leaveUndefinedRead(outer)
+	if e.Kind() == ast.KindVariable {
+		a.noteReleased(e, a.expr(e, s))
+	} else {
+		outer := a.enterUndefinedRead(unsetRead)
+		a.noteReleased(e, a.expr(e, s))
+		a.leaveUndefinedRead(outer)
+	}
 	if path, ok := a.pathOf(e); ok {
 		s.dropPath(path)
 	}
 	d, ok := ast.As[ast.ArrayDimFetch](e)
-	if !ok || d.Dim().IsNil() || !pure(d.Dim()) {
+	if !ok || d.Dim().IsNil() || !repeatable(e) {
 		return
 	}
-	v, ok := ast.As[ast.Variable](d.Array())
+	key, container, ok := a.unsetIn(d, s)
 	if !ok {
 		return
 	}
-	name := ast.VariableName(a.src.Text, v)
-	current, found := s.get(name)
-	if !found || current.maybe || current.typ.IsNil() {
+	left := container.with(key, a.withoutOffset)
+	for {
+		outer, nested := ast.As[ast.ArrayDimFetch](d.Array())
+		if !nested {
+			break
+		}
+		if outer.Dim().IsNil() {
+			return
+		}
+		d = outer
+		if key, container, ok = a.unsetIn(d, s); !ok {
+			return
+		}
+		held := key.typ
+		left = container.with(left, func(array, rest types.Type) types.Type { return a.withHeld(array, held, rest) })
+	}
+	name, ok := a.stateKey(d.Array())
+	if !ok {
 		return
+	}
+	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, func() {
+		if d.Array().Kind() == ast.KindVariable {
+			s.set(name, left)
+			return
+		}
+		a.overwrite(d.Array(), left, s)
+	})
+}
+
+func (a *Analyzer) unsetIn(d ast.ArrayDimFetch, s *scope) (key, container valued, ok bool) {
+	if v, named := ast.As[ast.Variable](d.Array()); named {
+		if held, found := s.get(ast.VariableName(a.src.Text, v)); !found || held.maybe {
+			return valued{}, valued{}, false
+		}
 	}
 	a.quiet++
-	key := a.arena.CastKey(a.expr(d.Dim(), s))
+	container = a.evaluate(d.Array(), s)
+	key = a.evaluate(d.Dim(), s).each(a.arena.CastKey)
 	a.quiet--
-	if key.IsNil() {
-		return
-	}
-	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: key}, s, func() {
-		s.set(name, current.each(func(t types.Type) types.Type { return a.withoutOffset(t, key) }))
+	return key, container, !isUnknown(container.typ) && !key.typ.IsNil()
+}
+
+func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
+	ar := a.arena
+	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindShape:
+			spec := atom.Spec()
+			for i, item := range spec.Items {
+				switch {
+				case types.Equal(item.Key(), key):
+					spec.Items[i] = ar.ShapeItem(item.Key(), value, item.Optional())
+				case a.unsetsKey(key, item.Key()):
+					spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
+				}
+			}
+			return ar.Shape(spec), true
+		case types.KindList:
+			return ar.BoundedList(atom.KeyBound(), ar.Union(atom.Value(), value), sizeOf(atom.NonEmpty())), true
+		case types.KindArray:
+			return ar.Array(atom.Key(), ar.Union(atom.Value(), value), sizeOf(atom.NonEmpty())), true
+		}
+		return atom, true
 	})
 }
 
@@ -1183,7 +1253,7 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span) {
 	if a.uncheckedMixed(t) || !a.reports(invocationCodes) {
 		return
 	}
-	t = a.toCheck(a.expand(t), func(atom types.Type) bool { return a.callability(atom) == types.AlwaysTruthy })
+	t = a.toCheck(a.expand(t), a.invokes)
 	var yes, no, maybe int
 	for atom := range t.Atoms() {
 		if a.uncheckedMixed(atom) || unboundTemplate(atom) {
@@ -1250,7 +1320,11 @@ func (a *Analyzer) callability(atom types.Type) types.Truth {
 }
 
 func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
-	if isUnknown(t) || t.Kind() == types.KindNever || !a.enabled.has(InvalidUnaryOperand) {
+	if a.uncheckedMixed(t) || t.Kind() == types.KindNever || !a.enabled.has(InvalidUnaryOperand) {
+		return
+	}
+	if isUnknown(t) {
+		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
 		return
 	}
 	check := a.arithmeticOperand
@@ -1319,7 +1393,7 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 		return
 	}
 	t = a.expand(t)
-	if a.unknownThrownClasses(t, at, s) {
+	if a.strict&StrictMaybes == 0 && a.allOf(t, plainObject) || a.unknownThrownClasses(t, at, s) {
 		return
 	}
 	t = a.toCheck(t, a.throwable)
@@ -1435,7 +1509,7 @@ func (a *Analyzer) listPresence(list, key types.Type) presence {
 var arrayKeyCodes = codes(InvalidArrayOffset, PossiblyInvalidArrayOffset)
 
 func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
-	if dim.IsNil() || isUnknown(array) || isUnknown(key) || !a.reports(arrayKeyCodes) {
+	if dim.IsNil() || isUnknown(array) || a.uncheckedMixed(key) || !a.reports(arrayKeyCodes) {
 		return
 	}
 	arrays, others := 0, 0
@@ -1443,6 +1517,9 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 		switch {
 		case isArray(atom):
 			arrays++
+		case atom.Kind() == types.KindIterable:
+			arrays++
+			others++
 		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0:
 		default:
 			others++
@@ -1484,9 +1561,13 @@ func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
 	nullable := a.strict&StrictNulls == 0 && !a.allOf(key, isNull)
 	for atom := range a.toCheck(a.expand(key), a.validArrayKey).Atoms() {
 		switch {
-		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional,
-			atom.Kind() == types.KindObject && a.strict&StrictMaybes == 0:
+		case unresolved(atom), atom.Kind() == types.KindConditional, atom.Kind() == types.KindObject && a.strict&StrictMaybes == 0,
+			unboundTemplate(atom) && a.strict&StrictMixed == 0, a.uncheckedMixed(atom):
 			return acceptsAll, false
+		case unboundTemplate(atom), isUnknown(atom), isTemplate(atom) && !a.validArrayKey(atom), atom.Kind() == types.KindScalar,
+			atom.Kind() == types.KindCallable && atom.Form() != types.Closure:
+			valid++
+			invalid++
 		case a.validArrayKey(atom):
 			valid++
 		case nullable && isNull(atom):

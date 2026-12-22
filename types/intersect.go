@@ -16,7 +16,15 @@ var (
 func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
 	c.depth++
 	defer c.leave()
-	return dst.keepExplicit(dst.keepExplicit(c.intersect(dst, x, y), x), y)
+	t := dst.keepOrigin(dst.keepOrigin(c.intersect(dst, x, y), x), y)
+	if x.IsUnion() || y.IsUnion() && x.Kind() == KindIterable {
+		return t
+	}
+	t = dst.keepElementOrigin(t, x)
+	for atom := range y.Atoms() {
+		t = dst.keepElementOrigin(t, atom)
+	}
+	return t
 }
 
 func (c *Checker) intersect(dst *Arena, x, y Type) Type {
@@ -273,6 +281,8 @@ func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {
 func (c *Checker) overlaps(x, y Type) bool {
 	xk, yk := x.Kind(), y.Kind()
 	switch {
+	case isClosure(x) && yk == KindNamed || isClosure(y) && xk == KindNamed:
+		return false
 	case xk == KindNamed && yk == KindNamed:
 		return c.mayShare(x, y)
 	case xk == KindNamed:
@@ -290,6 +300,8 @@ func (c *Checker) overlaps(x, y Type) bool {
 func (c *Checker) descends(x, ancestor Type) bool {
 	return !ancestor.Instance() && !strings.EqualFold(x.Class(), ancestor.Class()) && c.h.Extends(x.Class(), ancestor.Class())
 }
+
+func isClosure(t Type) bool { return t.Kind() == KindCallable && t.Form() == Closure }
 
 func (c *Checker) mayShare(x, y Type) bool {
 	if c.descends(x, y) || c.descends(y, x) {

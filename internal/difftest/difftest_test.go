@@ -243,7 +243,6 @@ func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyz
 			cfg.Features |= analyzer.BleedingEdge
 		case strings.HasSuffix(include, strictRulesInclude):
 			cfg.EnableStrictRules()
-			cfg.Features |= analyzer.FeatureReportLoopOverwrites
 		}
 	}
 	return cfg

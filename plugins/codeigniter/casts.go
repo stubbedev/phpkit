@@ -64,7 +64,7 @@ func enumCast(a *types.Arena, params []string) types.Type {
 }
 
 func mixedArray(a *types.Arena) types.Type {
-	return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
+	return a.MixedArray(types.MaybeEmpty)
 }
 
 var casts = map[string]castOf{

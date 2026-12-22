@@ -216,6 +216,22 @@ castable.php:13:10 uncastable-array-values argument #2 of implode expects an arr
 classconstantunions.php:16:10 invalid-class-constant-fetch constant C fetched on int
 classconstantunions.php:19:10 invalid-class-constant-fetch constant C fetched on int|object
 classconstantunions.php:20:10 invalid-class-constant-fetch constant C fetched on App\Loose\ClassConstants\Plain|int
+closurearguments.php:13:37 invalid-array-access offset int accessed on int
+closurearguments.php:14:37 invalid-array-access offset int accessed on int
+closurearguments.php:15:37 invalid-array-access offset [] accessed on int
+closurearguments.php:23:38 invalid-array-access offset int accessed on int
+closurearguments.php:24:52 invalid-array-access offset int accessed on 5
+closurearguments.php:27:37 invalid-array-access offset int accessed on int
+closurearguments.php:34:116 invalid-argument argument $c of Closurearguments\U::cl expects Closure, array given
+closurearguments.php:34:133 invalid-argument argument $c of Closurearguments\U::cl expects Closure, array{} given
+closurearguments.php:34:148 invalid-argument argument $c of Closurearguments\U::cl expects Closure, list<int> given
+closurearguments.php:34:163 invalid-argument argument $c of Closurearguments\U::cl expects Closure, non-empty-array<int> given
+closurearguments.php:35:15 invalid-argument argument $c of Closurearguments\U::cl expects Closure, string given
+closurearguments.php:37:15 invalid-argument argument $c of Closurearguments\U::cl expects Closure, iterable given
+closurearguments.php:39:15 invalid-argument argument $c of Closurearguments\U::cb expects callable, list<int> given
+closurearguments.php:40:15 invalid-argument argument $c of Closurearguments\U::cb expects callable, non-empty-array<int> given
+closurearguments.php:61:15 invalid-argument argument $c of Closurearguments\W::cs expects callable(int): int, array<object> given
+closurearguments.php:64:15 invalid-argument argument $c of Closurearguments\W::cs expects callable(int): int, array{object, int} given
 closuresignatures.php:33:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, Closure(int, int): string given
 closuresignatures.php:35:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, callable-string given
 closuresignatures.php:39:10 invalid-argument argument $closure of Loose\ClosureSignatures\bare expects Closure, callable-string given
@@ -249,6 +265,11 @@ maybes.php:149:9 invalid-return-statement App\Loose\Conversions::flag returns in
 maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared App\Loose\Circle
 maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns array{App\Loose\Box<int|string>, App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
 maybes.php:244:9 invalid-return-statement App\Loose\Bag::map returns $this(App\Loose\Bag<TValue>), declared static(App\Loose\Bag<TMapped>)
+nestedplainarrays.php:21:14 invalid-argument argument $p of Nestedplainarrays\K::s expects array<string>, array{array} given
+nestedplainarrays.php:27:15 invalid-argument argument $p of Nestedplainarrays\K::cs expects array<Closure|string>, array{array} given
+nestedplainarrays.php:29:14 invalid-argument argument $p of Nestedplainarrays\K::s expects array<string>, array{iterable} given
+nestedplainarrays.php:46:14 invalid-argument argument $p of Nestedplainarrays\K::s expects array<string>, array{a: array, b: 'c'} given
+nestedplainarrays.php:46:29 invalid-argument argument $p of Nestedplainarrays\K::cs expects array<Closure|string>, array{a: array, b: 'c'} given
 nullableoffsets.php:10:10 undefined-array-index offset 1 does not exist on int
 nullableoffsets.php:11:10 undefined-array-index offset 1 does not exist on float
 nullableoffsets.php:12:10 undefined-array-index offset 1 does not exist on bool
@@ -261,6 +282,13 @@ nullableoffsets.php:25:10 undefined-array-index offset 1 does not exist on int
 nullableoffsets.php:33:10 undefined-array-index offset int does not exist on bool|int
 nullableoffsets.php:34:11 invalid-offset-unset offset int cannot be unset on bool|int|null
 nullablepurity.php:16:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+nullablewrites.php:21:15 invalid-property-assignment-value property $p of Nullablewrites\U expects int<0, 5>, 18 given
+nullablewrites.php:21:24 invalid-property-assignment-value property $p of Nullablewrites\U expects int<0, 5>, 9 given
+nullablewrites.php:45:57 non-existent-property property Nullablewrites\Dyn::$zz does not exist
+nullablewrites.php:45:65 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullablewrites.php:45:85 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullablewrites.php:45:111 non-existent-property property Nullablewrites\Dyn::$zz does not exist
+nullablewrites.php:45:104 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 propertyoffsetwrites.php:15:19 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
 propertyoffsetwrites.php:19:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: 'q', b: array{c: string}} given
 propertyoffsetwrites.php:20:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 5}} given
@@ -335,6 +363,7 @@ unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: 
 unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
 unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack int, which is not iterable
 unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
+unpacking.php:116:5 unused-expression the result of this expression is not used
 unresolvedtemplates.php:112:9 invalid-property-assignment-value property $box of UnresolvedTemplateArguments\Owner expects UnresolvedTemplateArguments\Box<int|null>, UnresolvedTemplateArguments\Box<string> given
 unresolvedtemplates.php:120:9 invalid-return-statement UnresolvedTemplateArguments\Owner::box returns UnresolvedTemplateArguments\Box<int>, declared UnresolvedTemplateArguments\Box<float|int>
 unresolvedtemplates.php:127:19 invalid-argument argument $value of UnresolvedTemplateArguments\Box::set expects int, 'a' given
@@ -352,6 +381,32 @@ unresolvedtemplates.php:157:5 invalid-offset-value ArrayObject<never, never> doe
 unresolvedtemplates.php:174:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
 unresolvedtemplates.php:175:14 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
 unresolvedtemplates.php:176:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
+unusedexpressions.php:20:5 non-existent-property property Unusedexpressions\U::$ints does not exist
+unusedexpressions.php:27:61 invalid-argument argument $c of Unusedexpressions\U::cl expects Closure, array given
+unusedexpressions.php:33:5 unused-expression the result of this expression is not used
+unusedexpressions.php:34:5 unused-expression the result of this expression is not used
+unusedexpressions.php:35:5 unused-expression the result of this expression is not used
+unusedexpressions.php:36:5 unused-pure-result calling new class on its own has no effect: it is pure and its result is not used
+unusedexpressions.php:38:5 unused-expression the result of this expression is not used
+unusedexpressions.php:39:5 unused-expression the result of this expression is not used
+unusedexpressions.php:41:5 unused-expression the result of this expression is not used
+unusedexpressions.php:42:5 unused-expression the result of this expression is not used
+unusedexpressions.php:43:5 unused-expression the result of this expression is not used
+unusedexpressions.php:45:5 non-nullable-coalesce $b on the left side of ?? is always set and never null
+unusedexpressions.php:45:5 unused-expression the result of this expression is not used
+unusedexpressions.php:47:5 unused-expression the result of this expression is not used
+unusedexpressions.php:48:5 unused-expression the result of this expression is not used
+unusedexpressions.php:49:5 unused-expression the result of this expression is not used
+unusedexpressions.php:54:27 non-existent-function function dump does not exist
+unusedexpressions.php:61:5 unused-expression the result of this expression is not used
+unusedexpressions.php:62:5 unused-expression the result of this expression is not used
+unusedexpressions.php:64:5 unused-expression the result of this expression is not used
+unusedexpressions.php:68:5 unused-expression the result of this expression is not used
+unusedexpressions.php:69:5 unused-expression the result of this expression is not used
+unusedexpressions.php:70:5 unused-expression the result of this expression is not used
+unusedexpressions.php:72:5 unused-expression the result of this expression is not used
+unusedexpressions.php:74:22 unused-expression the result of this expression is not used
+unusedexpressions.php:77:5 unreachable-code code after fn () => throw new \Exception is unreachable
 voidresults.php:10:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:11:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:12:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
@@ -367,6 +422,7 @@ voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null
 voidresults.php:28:92 void-result-used the result of vs is used, but it returns void
 voidresults.php:28:128 void-result-used the result of vd is used, but it returns void
 voidresults.php:31:60 void-result-used the result of $c is used, but it returns void
+voidresults.php:31:71 void-result-used the result of $cn is used, but it returns void
 voidresults.php:31:83 void-expression-used the result of match(true) { default => $c() } is used, but it returns void
 voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
 voidresults.php:40:10 void-result-used the result of vd is used, but it returns void

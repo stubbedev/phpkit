@@ -28,6 +28,8 @@ type exit struct {
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	e := exit{loop: true}
 	var iterates bool
+	entry := a.isolated(s)
+	defer a.release(entry)
 	switch st.Kind() {
 	case ast.KindFor:
 		a.exprs(ast.Narrow[ast.For](st).Init(), s)
@@ -43,6 +45,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
 			a.unroll(f, subject, keys, s)
+			if a.allOf(t, nonEmptyArray) {
+				a.isolateForeach(entry, s)
+			}
 			return
 		}
 		e.key, e.value = a.iterateValue(subject)
@@ -96,6 +101,33 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.leave(s)
 	if f, ok := ast.As[ast.Foreach](st); ok && f.ByRef() {
 		a.writeBack(f, e.value, s)
+	}
+	switch {
+	case s.exited:
+	case st.Kind() == ast.KindFor, st.Kind() == ast.KindWhile && !iterates:
+		a.absorb(s, entry)
+	case st.Kind() == ast.KindForeach && iterates:
+		a.isolateForeach(entry, s)
+	}
+}
+
+func (a *Analyzer) isolated(s *scope) *scope {
+	if a.features&FeatureIsolateLoopScopes != 0 {
+		return a.clone(s)
+	}
+	entry := a.fresh()
+	entry.exited = true
+	return entry
+}
+
+func (a *Analyzer) isolateForeach(entry, s *scope) {
+	if entry.exited {
+		return
+	}
+	for i := range s.vars {
+		if !s.vars[i].path && entry.find(s.vars[i].name) < 0 {
+			s.vars[i].maybe = true
+		}
 	}
 }
 
@@ -217,7 +249,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		w := ast.Narrow[ast.While](st)
 		at := a.clone(head)
 		body, held := a.enter(w.Cond(), at)
-		a.loopOperand(w.Cond(), held, w.Span())
+		a.loopOperand(held, w.Span())
 		truth := a.truthAfter(w.Cond())
 		a.stmt(w.Body(), body)
 		a.continued(body)
@@ -256,7 +288,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	a.continued(body)
 	reachable := !body.exited
 	back, held := a.enter(d.Cond(), body)
-	a.loopOperand(d.Cond(), held, d.Span())
+	a.loopOperand(held, d.Span())
 	truth, e := a.truthAfter(d.Cond()), a.exits[len(a.exits)-1]
 	if reachable && !e.broken && (truth.truth == types.AlwaysFalsy || !e.escaped) {
 		a.loopCondition(d.Cond(), truth)
@@ -338,9 +370,9 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, types.Type) {
 	return body, held
 }
 
-func (a *Analyzer) loopOperand(cond ast.Expr, held types.Type, at ast.Span) {
+func (a *Analyzer) loopOperand(held types.Type, at ast.Span) {
 	if a.features&FeatureCheckLoopConditions != 0 {
-		a.booleanOperand(cond, held, token.While.Text(), at)
+		a.booleanOperand(held, token.While.Text(), at)
 	}
 }
 
@@ -454,7 +486,7 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 			depth = int(l.IntValue())
 		}
 	}
-	if i := len(a.exits) - depth; i >= a.fn.exits && depth > 0 {
+	if i := len(a.exits) - depth; i >= max(a.fn.exits, a.liveExits) && depth > 0 {
 		e := &a.exits[i]
 		if st.Kind() == ast.KindContinue && e.loop {
 			a.collect(&e.next, s)

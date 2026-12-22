@@ -35,7 +35,7 @@ Home.php:49 $meta = $item->meta => array
 Home.php:50 $link = $item->link => CodeIgniter\HTTP\URI
 Home.php:51 $created = $item->created_at => CodeIgniter\I18n\Time|null
 Home.php:52 $slug = $item->slug => string
-Home.php:53 $other = $item->other => 
+Home.php:53 $other = $item->other => mixed
 Home.php:55 $incoming = new \CodeIgniter\HTTP\IncomingRequest() => CodeIgniter\HTTP\IncomingRequest
 Home.php:56 $get = $incoming->getGet() => array<string, mixed>
 Home.php:57 $post = $incoming->getPost('name') => array|string|null

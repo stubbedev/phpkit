@@ -91,27 +91,46 @@ func (a *Arena) Mixed(k MixedKind) Type { return a.add(node{kind: KindMixed, aux
 
 func (a *Arena) ExplicitMixed() Type { return a.explicitMixed(MixedAny) }
 
+func (a *Arena) UnresolvedMixed() Type { return a.add(node{kind: KindMixed, flags: flagUnresolved}) }
+
 func (a *Arena) explicitMixed(k MixedKind) Type {
 	return a.add(node{kind: KindMixed, aux: uint8(k), flags: flagExplicit})
 }
 
 func (a *Arena) mixedWithout(m, subtracted Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & flagExplicit, a: uint32(a.own(subtracted))})
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & mixedOrigin, a: uint32(a.own(subtracted))})
 }
 
 func (a *Arena) objectWithout(subtracted Type) Type {
 	return a.add(node{kind: KindObject, a: uint32(a.own(subtracted))})
 }
 
-func (a *Arena) implicitMixed(m Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), a: m.n().a})
+func (a *Arena) mixedBesides(m, other Type) Type {
+	origin := m.n().flags & other.n().flags & flagExplicit
+	if m.Unresolved() || other.Unresolved() {
+		origin = flagUnresolved
+	}
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: origin, a: m.n().a})
 }
 
-func (a *Arena) keepExplicit(t, source Type) Type {
-	if !source.Explicit() || t.Kind() != KindMixed || t.Explicit() {
+func (a *Arena) keepOrigin(t, source Type) Type {
+	if source.Kind() != KindMixed || t.Kind() != KindMixed || t.n().flags&mixedOrigin != 0 {
 		return t
 	}
-	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: flagExplicit, a: t.n().a})
+	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags & mixedOrigin, a: t.n().a})
+}
+
+func (a *Arena) keepElementOrigin(t, source Type) Type {
+	if !elementKinds.has(t.Kind()) || !elementKinds.has(source.Kind()) || !source.Value().Explicit() {
+		return t
+	}
+	value := a.keepOrigin(t.Value(), source.Value())
+	if value == t.Value() {
+		return t
+	}
+	n := *t.n()
+	n.b = uint32(a.own(value))
+	return a.add(n)
 }
 
 func (a *Arena) Scalar() Type { return a.simple(KindScalar) }
@@ -320,6 +339,8 @@ func sizeFlag(s Size) flag {
 func (a *Arena) Array(key, value Type, s Size) Type {
 	return a.add(node{kind: KindArray, flags: sizeFlag(s), a: uint32(a.own(key)), b: uint32(a.own(value))})
 }
+
+func (a *Arena) MixedArray(s Size) Type { return a.Array(a.ArrayKey(), a.Mixed(MixedAny), s) }
 
 func (a *Arena) List(value Type, s Size) Type {
 	return a.add(node{kind: KindList, flags: sizeFlag(s), b: uint32(a.own(value))})

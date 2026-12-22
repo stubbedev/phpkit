@@ -278,8 +278,12 @@ func (a *Analyzer) nativeOf(e ast.Expr, t types.Type, sources nativeSources, mar
 		return sources.native
 	}
 	switch e.Kind() {
-	case ast.KindLiteral, ast.KindMagicConst, ast.KindNew, ast.KindClosure, ast.KindArrowFunction, ast.KindInstanceOf, ast.KindIsset,
-		ast.KindEmpty, ast.KindPrint, ast.KindExit, ast.KindThrow, ast.KindConstFetch, ast.KindStringPart:
+	case ast.KindLiteral, ast.KindMagicConst, ast.KindNew, ast.KindClosure, ast.KindArrowFunction, ast.KindInstanceOf, ast.KindPrint, ast.KindExit, ast.KindThrow, ast.KindConstFetch, ast.KindStringPart:
+		return t
+	case ast.KindIsset, ast.KindEmpty:
+		if a.documentedSince(mark) {
+			return a.arena.Bool()
+		}
 		return t
 	case ast.KindVariable:
 		if held, ok := s.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))); ok {

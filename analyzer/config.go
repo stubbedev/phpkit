@@ -39,12 +39,20 @@ const (
 	FeatureCheckAssertTags
 	FeatureCheckUnpackedKeys
 	FeatureCheckLoopConditions
+	FeatureReportMagicProperties
+	FeatureReportMixedMissingReturn
+	FeatureReportMaybesInSignatures
+	FeatureIsolateLoopScopes
+	FeatureReportDynamicProperties
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
 	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses | FeatureCheckMoreCastableFunctions |
 	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites | FeatureCheckInstantiatedTypes |
 	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions
+
+const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
+	FeatureIsolateLoopScopes | FeatureReportDynamicProperties
 
 type Plugin func() Extensions
 
@@ -80,6 +88,7 @@ func Configure(level Level) Config {
 }
 
 func (c *Config) EnableStrictRules() {
+	c.Features |= strictFeatures
 	for code := range registeredCodes() {
 		if codeTable[code].level == strictRules {
 			c.Severities[code] = Error
@@ -100,6 +109,13 @@ func (s *codeSet) add(c Code) { s[c/wordBits] |= 1 << (c % wordBits) }
 func (s codeSet) union(o codeSet) codeSet {
 	for i := range s {
 		s[i] |= o[i]
+	}
+	return s
+}
+
+func (s codeSet) without(o codeSet) codeSet {
+	for i := range s {
+		s[i] &^= o[i]
 	}
 	return s
 }

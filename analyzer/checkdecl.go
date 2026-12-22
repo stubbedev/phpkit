@@ -388,7 +388,11 @@ func (a *Analyzer) inContext(k, ak codex.Class, t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch {
 		case atom.Kind() == types.KindNamed && atom.Late() != types.Exact && strings.EqualFold(atom.Class(), ak.Name()):
-			return a.arena.Named(k.Name(), atom.Late()), true
+			args := make([]types.Type, atom.Len())
+			for i := range args {
+				args[i] = a.inContext(k, ak, atom.At(i))
+			}
+			return a.arena.Named(k.Name(), atom.Late(), args...), true
 		case bind != nil:
 			return bind(atom)
 		}
@@ -415,21 +419,50 @@ func (a *Analyzer) unrelated(x, y types.Type) bool {
 	return a.check.Intersect(a.arena, a.expand(x), a.expand(y)).Kind() == types.KindNever
 }
 
+func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
+	if a.features&FeatureReportMaybesInSignatures == 0 {
+		return false
+	}
+	wide, narrow = a.expand(a.boundsOnly(wide)), a.expand(a.boundsOnly(narrow))
+	conditional := func(atom types.Type) bool { return atom.Kind() == types.KindConditional }
+	if a.anyOf(wide, conditional) || a.anyOf(narrow, conditional) {
+		return false
+	}
+	return !a.anyOf(wide, a.unknownClass) && !a.anyOf(narrow, a.unknownClass) && !a.check.Contains(wide, narrow)
+}
+
+func (a *Analyzer) boundsOnly(t types.Type) types.Type {
+	return a.arena.Map(a.orMixed(t), func(atom types.Type) (types.Type, bool) {
+		if !isTemplate(atom) {
+			return types.Type{}, false
+		}
+		return a.boundsOnly(atom.Bound()), true
+	})
+}
+
 func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, parent codex.Lookup, head ast.Span) {
 	subject := subject{class: k.Name(), name: look.Name()}
+	m, p := look.Member(), parent.Member()
+	nativeOnly := m.Flags()&symbols.Static != 0 && a.features&FeatureReportMaybesInSignatures == 0
 	if a.enabled.has(IncompatibleReturnType) {
 		child, inherited := a.memberType(look), a.inContext(k, ak, a.memberType(parent))
-		if inherited.Kind() != types.KindVoid && a.unrelated(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever {
+		if nativeOnly {
+			child, inherited = a.arena.Import(m.Native()), a.arena.Import(p.Native())
+		}
+		if inherited.Kind() != types.KindVoid && a.unrelated(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
+			!m.DocType().IsNil() && !returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
 	}
 	if !a.enabled.has(IncompatibleParameterType) {
 		return
 	}
-	m, p := look.Member(), parent.Member()
 	for i := range min(m.NumParams(), p.NumParams()) {
 		child, inherited := look.ParamType(a.arena, i), a.inContext(k, ak, parent.ParamType(a.arena, i))
-		if a.unrelated(child, inherited) {
+		if nativeOnly {
+			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
+		}
+		if a.unrelated(child, inherited) || !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}

@@ -344,14 +344,14 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		}
 		unused := a.discard(e)
 		outer, explicit := a.impurity, a.explicitThrows
-		a.impurity = false
+		a.impurity = effectless
 		t := a.expr(e, s)
-		if !a.impurity && a.explicitThrows == explicit {
+		if a.impurity != effectful && a.explicitThrows == explicit {
 			a.unusedExpression(e)
 		}
-		a.impurity = a.impurity || outer
+		a.impurity = max(a.impurity, outer)
 		a.endDiscard(unused)
-		if t.Kind() == types.KindNever && ends(e) {
+		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
 			a.exitPoint(st, outsideJumps)
 			a.escapes(a.fn.exits, false)
 			s.exited = true
@@ -436,7 +436,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	last := a.flow.last
 	rest := a.clone(s)
 	then := a.branch(i.Cond(), rest)
-	a.stmt(i.Then(), then)
+	a.branchBody(i.Then(), s.dead, then)
 	n := i.ElseIfs().Len()
 	elseLast := i.Else().IsNil() || throwsOnly(i.Else())
 	for k, elseIf := range i.ElseIfs().All() {
@@ -445,11 +445,11 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 			a.flow.last = elseIf.Cond().ID()
 		}
 		branch := a.branch(elseIf.Cond(), rest)
-		a.stmt(elseIf.Body(), branch)
+		a.branchBody(elseIf.Body(), s.dead, branch)
 		a.absorb(then, branch)
 		a.release(branch)
 	}
-	a.stmt(i.Else(), rest)
+	a.branchBody(i.Else(), s.dead, rest)
 	mark := len(a.learned)
 	if subject, truthy, ok := a.subjectOf(i.Cond()); ok && n == 0 && !a.assigns(i.Then(), subject) && !a.assigns(i.Else(), subject) {
 		a.learned = learn(a.learned, subject, truthy, then, rest)
@@ -457,6 +457,9 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	}
 	a.absorb(then, rest)
 	a.release(rest)
+	if then.dead > s.dead {
+		then.exited, then.dead = true, s.dead
+	}
 	a.replace(s, then)
 	s.facts = append(s.facts, a.learned[mark:]...)
 	a.learned = a.learned[:mark]
@@ -500,11 +503,23 @@ func (a *Analyzer) assigns(st ast.Stmt, name string) bool {
 	return found
 }
 
+func (a *Analyzer) branchBody(body ast.Stmt, live uint8, s *scope) {
+	if s.dead == live {
+		a.stmt(body, s)
+		return
+	}
+	throws, liveExits := a.openThrows(), a.liveExits
+	a.liveExits = len(a.exits)
+	a.stmt(body, s)
+	a.liveExits = liveExits
+	a.closeThrows(throws)
+}
+
 func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	if s.exited {
 		return a.clone(s)
 	}
-	a.booleanOperand(cond, a.expr(cond, s), token.If.Text(), cond.Span())
+	a.booleanOperand(a.expr(cond, s), token.If.Text(), cond.Span())
 	truth := a.truthAfter(cond)
 	if !a.checked(cond) {
 		a.condition(cond, truth)
@@ -512,13 +527,17 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	then := a.clone(s)
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
-	switch truth.truth {
-	case types.AlwaysTruthy:
-		s.exited = true
-	case types.AlwaysFalsy:
-		then.exited = true
-	}
+	excludeArm(truth.truth, then, s)
 	return then
+}
+
+func excludeArm(truth types.Truth, then, otherwise *scope) {
+	switch truth {
+	case types.AlwaysTruthy:
+		otherwise.dead++
+	case types.AlwaysFalsy:
+		then.dead++
+	}
 }
 
 func throwsOnly(st ast.Stmt) bool {
@@ -690,16 +709,19 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() {
 		return
 	}
-	declared := a.declaredReturn()
+	a.misreturned(a.fn.subject, a.declaredReturn(), t, at)
+}
+
+func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) {
 	switch declared.Kind() {
 	case types.KindVoid:
-		a.report(Issue{Code: VoidReturnValue, Span: at, subject: a.fn.subject, types: [2]types.Type{t, declared}})
+		a.report(Issue{Code: VoidReturnValue, Span: at, subject: by, types: [2]types.Type{t, declared}})
 		return
 	case types.KindNever:
-		a.report(named(NeverReturnStatement, at, a.fn.subject.String()))
+		a.report(named(NeverReturnStatement, at, by.String()))
 		return
 	}
-	issue := Issue{Span: at, subject: a.fn.subject, types: [2]types.Type{t, declared}}
+	issue := Issue{Span: at, subject: by, types: [2]types.Type{t, declared}}
 	switch a.accepts(declared, t) {
 	case acceptsNone:
 		issue.Code = InvalidReturnStatement
@@ -789,6 +811,22 @@ func logical(op token.Kind) bool {
 	switch op {
 	case token.BooleanAnd, token.BooleanOr, token.And, token.Or:
 		return true
+	}
+	return false
+}
+
+func (a *Analyzer) onNever(call ast.Expr, s *scope) bool {
+	m, ok := ast.As[ast.MethodCall](call)
+	return ok && a.quietly(m.Object(), s).typ.Kind() == types.KindNever
+}
+
+func (a *Analyzer) passesExcluded(e ast.Expr, s *scope) bool {
+	for _, arg := range callArgs(e).Args().All() {
+		if v, ok := ast.As[ast.Variable](arg.Value()); ok {
+			if held, _ := s.get(ast.VariableName(a.src.Text, v)); held.typ.Kind() == types.KindNever {
+				return true
+			}
+		}
 	}
 	return false
 }

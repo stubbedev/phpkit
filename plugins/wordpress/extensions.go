@@ -78,7 +78,7 @@ func filterable(a *types.Arena) types.Mapping {
 		case types.KindNull, types.KindMixed:
 			return a.Mixed(types.MixedAny), true
 		case types.KindArray, types.KindList, types.KindShape:
-			return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty), true
+			return a.MixedArray(types.MaybeEmpty), true
 		}
 		return a.Generalize(atom), true
 	}

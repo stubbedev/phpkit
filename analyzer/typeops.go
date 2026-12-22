@@ -131,7 +131,9 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 	for i := range t.NumAtoms() {
 		atom := t.Atom(i)
 		switch atom.Kind() {
-		case types.KindArray, types.KindIterable:
+		case types.KindArray:
+			pair(ar.KnownKey(atom.Key()), atom.Value())
+		case types.KindIterable:
 			pair(atom.Key(), atom.Value())
 		case types.KindList:
 			pair(ar.ListKey(atom), atom.Value())
@@ -141,12 +143,14 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 				pair(item.Key(), item.Value())
 			}
 			if atom.Unsealed() {
-				pair(a.orArrayKey(atom.Key()), a.orMixed(atom.Value()))
+				pair(a.arena.KnownKey(atom.Key()), a.orMixed(atom.Value()))
 			}
 		case types.KindNamed:
 			pair(a.traversed(atom))
 		case types.KindRecursive:
 			pair(a.keyValue(ar.Unfold(atom)))
+		case types.KindIntersection:
+			pair(a.intersectedPair(atom))
 		case types.KindNever:
 			pair(atom, atom)
 		default:
@@ -161,12 +165,41 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 	return key, ar.Widen(a.entryColumn(mark, entries, entryValue)...)
 }
 
+func (a *Analyzer) intersectedPair(intersection types.Type) (types.Type, types.Type) {
+	ar := a.arena
+	for part := range intersection.Elems() {
+		if !a.iterable(part) {
+			continue
+		}
+		if isArray(part) && callableIntersection(intersection) {
+			return ar.Union(ar.IntLit(0), ar.IntLit(1)), ar.Union(ar.Object(), ar.String(types.NonFalsy))
+		}
+		return a.keyValue(part)
+	}
+	return ar.Mixed(types.MixedAny), ar.Mixed(types.MixedAny)
+}
+
+func callableIntersection(t types.Type) bool {
+	for part := range t.Elems() {
+		if callableKind(part) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *Analyzer) iterable(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindArray, types.KindIterable, types.KindList, types.KindShape:
 		return true
 	case types.KindRecursive:
 		return a.allOf(a.arena.Unfold(atom), a.iterable)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.iterable(part) {
+				return true
+			}
+		}
 	case types.KindNamed:
 		_, ok := a.cb.Lift(a.arena, atom, token.TextTraversable)
 		return ok
@@ -264,7 +297,9 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		opaque++
 	}
 	for i := range given.NumAtoms() {
-		for atom := range a.lenient(given.Atom(i)).Atoms() {
+		lenient := a.lenient(given.Atom(i))
+		for j := range lenient.NumAtoms() {
+			atom := lenient.Atom(j)
 			if atom.Kind() == types.KindNever {
 				continue
 			}
@@ -274,6 +309,10 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			case acceptsSome:
 				opaque++
 			case acceptsNone:
+				if a.strict&StrictMaybes == 0 && atom != given.Atom(i) && a.maybeAccepted(declared, given.Atom(i)) {
+					opaque++
+					continue
+				}
 				if !given.IsUnion() || !a.absorbedMember(given, i) {
 					misses++
 				}
@@ -376,6 +415,9 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 		switch {
 		case d.Kind() == types.KindIterable && a.iterable(given), isArray(d) && isArray(given):
 			return a.maybeIterated(d, given)
+		case callableKind(d) && (given.Kind() == types.KindArray || given.Kind() == types.KindList):
+			_, value := a.keyValue(given)
+			return d.Form() != types.Closure && (isUnknown(value) || a.anyOf(value, stringLike))
 		case given.Kind() == types.KindNamed && callableKind(d) && d.Form() != types.Closure:
 			return a.maybeInvokable(given)
 		case given.Kind() == types.KindNamed || given.Kind() == types.KindIntersection:
@@ -388,18 +430,44 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
+	if declared.NonEmpty() && emptyShape(given) {
+		return false
+	}
 	if declared.Kind() == types.KindShape && given.Kind() != types.KindShape {
 		return a.maybeShaped(declared, given)
 	}
 	kd, vd := a.keyValue(declared)
+	if declared.Kind() == types.KindList && given.Kind() == types.KindArray && !a.anyOf(given.Key(), a.maybeFirst) {
+		return false
+	}
 	pair := func(key, value types.Type) bool {
 		return a.accepts(kd, key) != acceptsNone && a.accepts(vd, value) != acceptsNone
 	}
-	if given.Kind() != types.KindShape || declared.Kind() == types.KindShape {
+	if given.Kind() != types.KindShape {
 		return pair(a.keyValue(given))
+	}
+	if declared.Kind() == types.KindShape {
+		return a.maybeItems(declared, given)
 	}
 	for i := range given.Len() {
 		if item := given.At(i); !pair(item.Key(), item.Value()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) maybeFirst(key types.Type) bool {
+	return a.check.Intersect(a.arena, a.expand(key), a.arena.IntLit(0)).Kind() != types.KindNever
+}
+
+func (a *Analyzer) maybeItems(declared, given types.Type) bool {
+	for want := range declared.Elems() {
+		got, held := shapeItem(given, want.Key())
+		switch {
+		case held && a.accepts(want.Value(), got) == acceptsNone:
+			return false
+		case !held && !given.Unsealed() && !want.Optional():
 			return false
 		}
 	}
@@ -523,12 +591,21 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 	return a.check.AcceptsJointly(a.arena, declared, atom, &a.cases)
 }
 
-func (a *Analyzer) lenient(t types.Type) types.Type { return a.arena.Map(t, a.lenientAtom) }
+func (a *Analyzer) lenient(atom types.Type) types.Type {
+	if a.uncheckedArray(atom) {
+		return a.arena.Never()
+	}
+	return a.arena.Map(atom, a.lenientAtom)
+}
+
+func (a *Analyzer) uncheckedArray(t types.Type) bool {
+	return plainArray(t) && a.uncheckedMixed(t.Value())
+}
 
 func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 	switch {
-	case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, plainArray(atom) && a.uncheckedMixed(atom.Value()), unresolved(atom),
-		opaqueCallable(atom), plainClosure(atom):
+	case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, unresolved(atom),
+		a.strict&StrictMaybes == 0 && (opaqueCallable(atom) || plainClosure(atom)):
 		return a.arena.Never(), true
 	case isTemplate(atom):
 		return atom, true
@@ -536,37 +613,32 @@ func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 		return a.lenientArgs(atom)
 	case atom.Kind() == types.KindCallable:
 		return a.arena.MapSignature(atom, sameType, a.lenientReturn), true
+	case a.uncheckedArray(atom):
+		return a.hollowed(atom), true
 	}
 	return types.Type{}, false
 }
 
 func (a *Analyzer) lenientArg(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() == types.KindArrayKey {
+		if atom.Kind() == types.KindArrayKey || a.uncheckedArray(atom) {
 			return a.arena.Never(), true
 		}
 		return a.lenientAtom(atom)
 	})
 }
 
-func (a *Analyzer) lenientReturn(t types.Type) types.Type {
-	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if !plainArray(atom) {
-			return a.lenient(atom), true
-		}
-		size := types.MaybeEmpty
-		if atom.NonEmpty() {
-			size = types.NonEmptySize
-		}
-		never := a.arena.Never()
-		switch atom.Kind() {
-		case types.KindList:
-			return a.arena.List(never, size), true
-		case types.KindIterable:
-			return a.arena.Iterable(never, never), true
-		}
-		return a.arena.Array(never, never, size), true
-	})
+func (a *Analyzer) lenientReturn(t types.Type) types.Type { return a.arena.Map(t, a.lenientAtom) }
+
+func (a *Analyzer) hollowed(array types.Type) types.Type {
+	never, size := a.arena.Never(), sizeOf(array.NonEmpty())
+	switch array.Kind() {
+	case types.KindList:
+		return a.arena.List(never, size)
+	case types.KindIterable:
+		return a.arena.Iterable(never, never)
+	}
+	return a.arena.Array(never, never, size)
 }
 
 func (a *Analyzer) lenientArgs(named types.Type) (types.Type, bool) {
@@ -647,24 +719,27 @@ func unresolved(t types.Type) bool {
 }
 
 func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
+	traversable := array.Kind() == types.KindIterable && a.strict&StrictMaybes != 0
 	return a.anyOf(declared, func(d types.Type) bool {
 		switch d.Kind() {
 		case types.KindIterable:
 			return a.plainKeyFits(d.Key(), array)
 		case types.KindCallable:
-			return true
+			return d.Form() != types.Closure && a.strict&StrictMaybes == 0
 		case types.KindArray:
-			return !d.NonEmpty() || array.NonEmpty()
+			return !traversable && (!d.NonEmpty() || array.NonEmpty())
 		case types.KindList:
 			return array.Kind() == types.KindList && (!d.NonEmpty() || array.NonEmpty())
 		case types.KindShape:
-			return !d.NonEmpty()
+			return !traversable && !d.NonEmpty()
 		}
 		return isUnknown(d)
 	})
 }
 
-func neverArray(t types.Type) bool { return scalarOrNull(t) || t.Kind() == types.KindNamed }
+func neverArray(t types.Type) bool {
+	return scalarOrNull(t) || t.Kind() == types.KindNamed || onlyClosure(t)
+}
 
 func (a *Analyzer) plainKeyFits(declared, array types.Type) bool {
 	key, _ := a.keyValue(array)

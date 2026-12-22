@@ -390,7 +390,7 @@ function is_string(mixed $value): bool {}
 /** @phpstan-assert-if-true bool $value */
 function is_bool(mixed $value): bool {}
 
-/** @phpstan-assert-if-true array<array-key, mixed> $value */
+/** @phpstan-assert-if-true array<mixed, mixed> $value */
 function is_array(mixed $value): bool {}
 
 /** @phpstan-assert-if-true object $value */

@@ -207,15 +207,19 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *sco
 	return entries, chain
 }
 
+var iterationTargetCodes = offsetWriteCodes.union(arrayKeyCodes)
+
 func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
-	outer := a.silence(offsetWriteCodes)
+	outer := a.silence(iterationTargetCodes)
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
 	}
 	a.assign(f.Value(), it.value, body)
 	a.silent = outer
-	if _, dim, ok := a.iterationDim(f); ok && !it.value.typ.IsNil() {
-		body.narrowPath(dim, it.value)
+	if name, dim, ok := a.iterationDim(f); ok && !it.value.typ.IsNil() {
+		if array, _ := body.get(name); a.allOf(array.typ, isArray) {
+			body.narrowPath(dim, it.value)
+		}
 	}
 	a.bindKeyed(f, body)
 }

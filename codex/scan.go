@@ -244,6 +244,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	doc, hasDoc := s.statementDoc(&s.classDoc, d.Doc)
 	if hasDoc {
 		r.docFlags |= docFlags(doc)
+		s.scope.flags |= positional(doc)
 		r.templates = s.templates(doc, templateOwner{class: name}, &s.scope.templates)
 		r.aliases = s.aliases(doc)
 		for _, k := range inheritKinds {
@@ -741,7 +742,9 @@ type signature struct {
 }
 
 func (s *scanner) callable(sig signature) memberRecord {
-	r := memberRecord{kind: symbols.Method, name: s.intern(sig.name.Span().Text(s.src)), nameSpan: sig.name.Span()}
+	r := memberRecord{
+		kind: symbols.Method, name: s.intern(sig.name.Span().Text(s.src)), nameSpan: sig.name.Span(), flags: s.scope.flags & symbols.Positional,
+	}
 	if sig.byRef {
 		r.flags |= symbols.ByRef
 	}
@@ -763,9 +766,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 	var flags DocFlags
 	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
 	r.docFlags |= flags | Commented
-	for range doc.TagsOf(phpdoc.TagNoNamedArguments) {
-		r.flags |= symbols.Positional
-	}
+	r.flags |= positional(doc)
 	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
 		r.docType = s.docType(t.Type)
 	}

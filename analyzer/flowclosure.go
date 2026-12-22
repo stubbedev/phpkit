@@ -399,11 +399,14 @@ func (a *Analyzer) sentSignature(target types.Type) ([]types.Type, types.Type) {
 		returns = append(returns, atom.Return())
 		for j := range atom.Len() {
 			param := atom.At(j).ParamType()
-			if j < len(params) {
+			switch {
+			case j == len(params):
+				params = append(params, param)
+			case holdsClosureMarker(params[j]):
+				params[j] = param
+			case !holdsClosureMarker(param):
 				params[j] = a.arena.Union(params[j], param)
-				continue
 			}
-			params = append(params, param)
 		}
 	}
 	return params, a.arena.Union(returns...)
@@ -417,9 +420,6 @@ func (a *Analyzer) observe(site *closureSite, params []types.Type) {
 		t := a.arena.Mixed(types.MixedAny)
 		if j < len(params) && !holdsClosureMarker(params[j]) {
 			t = a.orMixed(params[j])
-		}
-		if t.Kind() == types.KindNever && site.params[j].IsNil() {
-			continue
 		}
 		site.params[j] = a.joined(site.params[j], t)
 	}

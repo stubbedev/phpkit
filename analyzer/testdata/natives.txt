@@ -3,10 +3,10 @@ byreference.php:13:19 $d => int<1, max>, natively mixed
 byreference.php:17:7 $l => list<string>, natively array
 byreference.php:17:21 $l => list<string>, natively list
 byreference.php:18:13 $l => list<string>, natively list
-byreference.php:18:32 $l => list<string>, natively list
-byreference.php:21:2 array_shift($x) => 1|2, natively mixed
-byreference.php:22:14 $l => list<string>, natively list
-byreference.php:22:2 array_shift($l) => string|null, natively mixed
+byreference.php:18:32 $l => non-empty-list<string>, natively non-empty-list
+byreference.php:21:2 array_shift($x) => 1|2|3, natively mixed
+byreference.php:22:14 $l => non-empty-list<string>, natively non-empty-list
+byreference.php:22:2 array_shift($l) => string, natively mixed
 byreference.php:22:28 $l => list<string>, natively list
 byreference.php:25:2 str_replace('a', 'b', $s, $cnt) => string, natively array<string>|string
 byreference.php:26:24 $m => array{}|array{non-empty-string}, natively mixed
@@ -40,6 +40,7 @@ decisions.php:24:35 ! $r instanceof A => false, natively bool
 decisions.php:24:56 $r => never, natively mixed
 decisions.php:24:35 ! $r instanceof A && $r instanceof B => false, natively bool
 decisions.php:25:9 $z => NativeDecisions\A, natively mixed
+decisions.php:25:9 $z ? 'a' : 'b' => 'a', natively 'a'|'b'
 decisions.php:29:28 $c => array<int, callable>, natively array
 decisions.php:29:28 $c[$n] => callable, natively mixed
 decisions.php:29:23 $k = $c[$n] => callable, natively mixed
@@ -105,6 +106,7 @@ flow.php:39:6 $i => int<1, max>, natively int
 flow.php:39:48 $i => int<1, 3>, natively int<min, 3>
 flow.php:42:6 $u => int|string, natively mixed
 flow.php:42:6 $u instanceof A => false, natively bool
+flow.php:42:34 $u => never, natively NativeFlow\A
 flow.php:43:12 $sh => array{a: int, b: string}, natively array
 flow.php:43:12 $sh['b'] => string, natively mixed
 flow.php:43:34 $sh => array{a: int, b: string}, natively array
@@ -118,9 +120,10 @@ flow.php:48:42 $l => non-empty-list<string>, natively non-empty-array
 flow.php:48:42 $l[0] => string, natively mixed
 flow.php:49:15 $ds => string, natively mixed
 flow.php:49:6 is_array($ds) => false, natively bool
+flow.php:49:32 $ds => never, natively array<mixed, mixed>
 flow.php:50:12 $l => list<string>, natively array
 flow.php:50:32 $l => non-empty-list<string>, natively non-empty-array
-flow.php:51:15 $ds => string, natively mixed~array<mixed>
+flow.php:51:15 $ds => string, natively mixed~array<mixed, mixed>
 flow.php:52:11 $l => list<string>, natively array
 flow.php:52:38 $k => int<0, max>, natively array-key
 flow.php:52:52 $v => string, natively mixed
@@ -139,15 +142,6 @@ flow.php:55:53 $v => int|string, natively mixed
 flow.php:56:15 $i => int<1, max>, natively int
 flow.php:56:11 [1, $i] => array{1, int<1, max>}, natively array{1, int}
 flow.php:56:37 $v => int<1, max>, natively int
-flow.php:57:22 $i => int<1, max>, natively int
-flow.php:58:7 $i => int<1, max>, natively int
-flow.php:58:2 $t = $i => int<1, max>, natively int
-flow.php:58:46 $t => int<1, max>, natively int
-flow.php:58:51 $i => int<1, max>, natively int
-flow.php:58:46 $t + $i => int<2, max>, natively int
-flow.php:58:41 $t = $t + $i => int<2, max>, natively int
-flow.php:58:64 $t => int<2, max>, natively int
-flow.php:58:94 $t => int<2, max>, natively int
 flow.php:59:22 $l => list<string>, natively array
 flow.php:59:39 $x => string|null, natively mixed
 flow.php:59:53 $v => string, natively mixed
@@ -156,16 +150,11 @@ flow.php:59:63 $v => string, natively mixed
 flow.php:59:39 $x === null ? $v : $x . $v => string, natively mixed
 flow.php:59:34 $x = $x === null ? $v : $x . $v => string, natively mixed
 flow.php:59:78 $x => string|null, natively mixed
-flow.php:60:24 $i => int<1, max>, natively int
-flow.php:60:19 $z = $i => int<1, max>, natively int
-flow.php:60:58 $z => 'a'|int<1, max>, natively 'a'|int
-flow.php:61:24 $ds => string, natively mixed~array<mixed>
-flow.php:61:19 $z = $ds => string, natively mixed~array<mixed>
-flow.php:61:40 $z => int<1, max>|string, natively mixed~array<mixed>
-flow.php:62:87 $i => int<1, max>, natively int
-flow.php:62:101 $ds => string, natively mixed~array<mixed>
-flow.php:63:27 $i => int<1, max>, natively int
-flow.php:63:55 $ds => string, natively mixed~array<mixed>
+flow.php:61:24 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:61:19 $z = $ds => string, natively mixed~array<mixed, mixed>
+flow.php:61:40 $z => int<1, max>|string, natively mixed~array<mixed, mixed>
+flow.php:62:101 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:63:55 $ds => string, natively mixed~array<mixed, mixed>
 flow.php:64:37 $e => string, natively mixed
 flow.php:64:55 $l => list<string>, natively array
 flow.php:64:2 array_map(function ($e) { var_dump($e); return 1; }, $l) => list<1>, natively array
@@ -182,56 +171,40 @@ flow.php:67:2 ['a' => $p3] => array{a: int, b?: string}, natively array
 flow.php:67:17 $sh => array{a: int, b?: string}, natively array
 flow.php:67:2 ['a' => $p3] = $sh => array{a: int, b?: string}, natively array
 flow.php:67:31 $p3 => int, natively mixed
-flow.php:68:3 $p4 => int<1, max>, natively int
-flow.php:68:2 [$p4, $p5] => array{int<1, max>, 'x'}, natively array{int, 'x'}
-flow.php:68:16 $i => int<1, max>, natively int
-flow.php:68:15 [$i, 'x'] => array{int<1, max>, 'x'}, natively array{int, 'x'}
-flow.php:68:2 [$p4, $p5] = [$i, 'x'] => array{int<1, max>, 'x'}, natively array{int, 'x'}
-flow.php:68:35 $p4 => int<1, max>, natively int
-flow.php:69:41 $ds => string, natively mixed~array<mixed>
-flow.php:69:35 $an = $ds => string, natively mixed~array<mixed>
+flow.php:69:41 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:69:35 $an = $ds => string, natively mixed~array<mixed, mixed>
 flow.php:69:55 $an => non-empty-string, natively mixed
 flow.php:70:49 $an => int<1, max>, natively mixed
 flow.php:71:54 $an => int<1, max>, natively mixed
-flow.php:72:39 $i => int<1, max>, natively int
 flow.php:73:2 $l => list<string>, natively array
 flow.php:73:23 $l => non-empty-list<string>, natively non-empty-array
 flow.php:74:2 $l => non-empty-list<string>, natively non-empty-array
-flow.php:74:12 $ds => string, natively mixed~array<mixed>
-flow.php:74:2 $l['k'] = $ds => string, natively mixed~array<mixed>
+flow.php:74:12 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:74:2 $l['k'] = $ds => string, natively mixed~array<mixed, mixed>
 flow.php:74:26 $l => non-empty-array<'k'|int<0, max>, string>, natively non-empty-array
 flow.php:74:40 $l => non-empty-array<'k'|int<0, max>, string>, natively non-empty-array
-flow.php:74:40 $l['k'] => string, natively mixed~array<mixed>
+flow.php:74:40 $l['k'] => string, natively mixed~array<mixed, mixed>
 flow.php:75:2 $sh => array{a: int, b?: string}, natively array
 flow.php:75:25 $sh => array{a: int, b?: string, c: 1}, natively non-empty-array
-flow.php:76:11 $e['a']['b'] => int<1, max>, natively int
-flow.php:76:26 $i => int<1, max>, natively int
-flow.php:76:11 $e['a']['b'] = $i => int<1, max>, natively int
-flow.php:76:39 $e => array{a: array{b: int<1, max>}}, natively array{a: array{b: int}}
-flow.php:76:44 $e => array{a: array{b: int<1, max>}}, natively array{a: array{b: int}}
-flow.php:76:51 $ds => string, natively mixed~array<mixed>
-flow.php:76:44 $e[] = $ds => string, natively mixed~array<mixed>
-flow.php:76:65 $e => array{a: array{b: int<1, max>}, 0: string}, natively array{a: array{b: int}, 0: mixed~array<mixed>}
-flow.php:77:2 $i => int<1, max>, natively int
-flow.php:77:2 $i++ => int<1, max>, natively int
-flow.php:77:17 $i => int<2, max>, natively int
-flow.php:77:22 $i => int<2, max>, natively int
-flow.php:78:22 $ds => string, natively mixed~array<mixed>
-flow.php:78:14 $nn ??= $ds => string, natively mixed~array<mixed>
-flow.php:78:36 $nn => string, natively mixed~array<mixed>
+flow.php:76:51 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:76:44 $e[] = $ds => string, natively mixed~array<mixed, mixed>
+flow.php:76:65 $e => array{a: array{b: int<1, max>}, 0: string}, natively array{a: array{b: int<1, max>}, 0: mixed~array<mixed, mixed>}
+flow.php:78:22 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:78:14 $nn ??= $ds => string, natively mixed~array<mixed, mixed>
+flow.php:78:36 $nn => string, natively mixed~array<mixed, mixed>
 flow.php:81:13 $f => callable(int<1, max>): void, natively mixed
 flow.php:81:13 $f(1) => void, natively mixed
 flow.php:81:8 $r = $f(1) => void, natively mixed
 flow.php:82:8 $sh => array{a: int, b?: string, c: 1}, natively non-empty-array
 flow.php:82:8 $sh['a'] => int, natively mixed
 flow.php:82:28 $sh => array{b?: string, c: 1}, natively non-empty-array
-flow.php:83:14 $ds => string, natively mixed~array<mixed>
-flow.php:83:7 $ref = $ds => string, natively mixed~array<mixed>
-flow.php:83:2 $y = $ref = $ds => string, natively mixed~array<mixed>
-flow.php:83:28 $ref => string, natively mixed~array<mixed>
-flow.php:83:42 $y => string, natively mixed~array<mixed>
-flow.php:83:35 $al = &$y => string, natively mixed~array<mixed>
-flow.php:84:20 $ds => string, natively mixed~array<mixed>
+flow.php:83:14 $ds => string, natively mixed~array<mixed, mixed>
+flow.php:83:7 $ref = $ds => string, natively mixed~array<mixed, mixed>
+flow.php:83:2 $y = $ref = $ds => string, natively mixed~array<mixed, mixed>
+flow.php:83:28 $ref => string, natively mixed~array<mixed, mixed>
+flow.php:83:42 $y => string, natively mixed~array<mixed, mixed>
+flow.php:83:35 $al = &$y => string, natively mixed~array<mixed, mixed>
+flow.php:84:20 $ds => string, natively mixed~array<mixed, mixed>
 flow.php:84:25 $m => array{}|array{non-empty-string}, natively mixed
 flow.php:84:39 $m => array{}|array{non-empty-string}, natively mixed
 flow.php:84:49 $l => non-empty-array<'k'|int<0, max>, string>, natively non-empty-array

@@ -203,6 +203,7 @@ exits.php:54:13 overwritten-exit-point this break is overwritten by a different 
 exits.php:56:13 overwritten-exit-point this continue overwrites the ones in the try and catch blocks
 exits.php:65:13 overwritten-exit-point this return is overwritten by a different one in the finally block
 exits.php:70:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+exits.php:78:9 unused-expression the result of this expression is not used
 exits.php:102:13 overwritten-exit-point this return is overwritten by a different one in the finally block
 exits.php:104:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:99:9 overwritten-exit-point this return is overwritten by a different one in the finally block

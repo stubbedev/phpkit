@@ -72,6 +72,7 @@ var (
 	valuedKinds      = kinds(KindArray, KindList, KindIterable, KindShape, KindShapeItem)
 	objectKinds      = kinds(KindObject, KindObjectShape, KindNamed, KindEnumCase)
 	subtractingKinds = kinds(KindMixed, KindObject)
+	elementKinds     = kinds(KindArray, KindList, KindIterable)
 	arrayKinds       = kinds(KindArray, KindList, KindShape)
 	intKinds         = kinds(KindInt, KindIntLit)
 	floatKinds       = kinds(KindFloat, KindFloatLit)
@@ -212,6 +213,8 @@ const (
 	flagUnorderedKeys
 	flagOwnTemplates
 	flagPrefixed
+	flagUnresolved
 
 	derivedFlags = flagTemplate | flagPrefixed
+	mixedOrigin  = flagExplicit | flagUnresolved
 )

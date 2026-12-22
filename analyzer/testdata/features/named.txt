@@ -22,5 +22,7 @@
 61:5 [8.0, 8.1, 8.6] unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 61:12 [8.0, 8.1, 8.6] invalid-named-argument strlen has no parameter $str
 63:20 [8.0, 8.1, 8.6] duplicate-argument Features\Named\f is given its parameter $b twice
+65:5 [8.0, 8.1, 8.6] unused-expression the result of this expression is not used
 66:5 [8.0, 8.1, 8.6] missing-argument Closure(int): int is called without its required parameter $q
+66:5 [8.0, 8.1, 8.6] unused-expression the result of this expression is not used
 66:8 [8.0, 8.1, 8.6] invalid-named-argument Closure(int): int has no parameter $z

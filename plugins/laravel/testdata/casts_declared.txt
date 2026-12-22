@@ -6,7 +6,7 @@ reads.php:15 $invoiceInferred = $invoice->inferred => string
 reads.php:16 $invoiceStatus = $invoice->status => string
 reads.php:17 $invoiceLines = $invoice->lines => string
 reads.php:18 $invoicePaidAt = $invoice->paid_at => string
-reads.php:19 $invoiceUnmigrated = $invoice->unmigrated => 
+reads.php:19 $invoiceUnmigrated = $invoice->unmigrated => mixed
 reads.php:20 $receiptNumber = $receipt->number => int
 reads.php:21 $receiptTotal = $receipt->total => float
 reads.php:22 $receiptPrice = $receipt->price => float|null
@@ -15,8 +15,8 @@ reads.php:24 $receiptInferred = $receipt->inferred => string
 reads.php:25 $receiptStatus = $receipt->status => App\Enums\Status
 reads.php:26 $receiptLines = $receipt->lines => array<__benevolent<int|string>, mixed>
 reads.php:27 $receiptPaidAt = $receipt->paid_at => string
-reads.php:28 $receiptUnmigrated = $receipt->unmigrated => 
+reads.php:28 $receiptUnmigrated = $receipt->unmigrated => mixed
 reads.php:29 $copyTotal = $copy->total => float
 reads.php:30 $draftNumber = $draft->number => string
-reads.php:31 $partialTotal = $partial->total => 
-reads.php:32 $partialNumber = $partial->number => 
+reads.php:31 $partialTotal = $partial->total => mixed
+reads.php:32 $partialNumber = $partial->number => mixed

@@ -49,9 +49,13 @@ func (builtinClosureTyping) ClosureParams(c Call, arg int) ([]types.Type, bool) 
 }
 
 func (c Call) iterated() (key, value types.Type, ok bool) {
-	t, ok := c.arg(iteratedArg)
-	if !ok {
+	if len(c.Args) <= iteratedArg {
 		return types.Type{}, types.Type{}, false
+	}
+	t := c.Args[iteratedArg]
+	if isUnknown(t) {
+		held := c.from.orMixed(t)
+		return held, held, true
 	}
 	key, value = c.from.keyValue(t)
 	return key, value, true

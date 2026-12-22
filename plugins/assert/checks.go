@@ -84,7 +84,7 @@ func atLeastOne(word string) extension.Narrow {
 
 func orArray(class string) extension.Narrow {
 	return func(a *types.Arena, _ []types.Type) (types.Type, bool) {
-		return a.Union(a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty), a.Named(class, types.Exact)), true
+		return a.Union(a.MixedArray(types.MaybeEmpty), a.Named(class, types.Exact)), true
 	}
 }
 

@@ -1,0 +1,183 @@
+optionalfetches.php:7:66 missing-iterable-value-type Optionalfetches\V::$arr type with no value type in iterable type array
+optionalfetches.php:7:44 unread-property private property Optionalfetches\V::$pr is never read
+optionalfetches.php:34:3 missing-parameter-type Optionalfetches\U::b has parameter $im with no type
+optionalfetches.php:10:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:10:10 unnecessary-nullsafe ?-> on $o?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:10:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:11:16 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:11:16 unnecessary-nullsafe ?-> on $o?->x in isset() is unnecessary: use -> instead
+optionalfetches.php:12:10 disallowed-construct empty() is not allowed
+optionalfetches.php:12:16 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:12:16 unnecessary-nullsafe ?-> on $o?->x in empty() is unnecessary: use -> instead
+optionalfetches.php:13:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:13:10 mixed-array-access offset 'a' accessed on mixed
+optionalfetches.php:13:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:14:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:14:10 unnecessary-nullsafe ?-> on $o?->v?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:14:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:15:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:15:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:16:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:16:10 unnecessary-nullsafe ?-> on $n?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:16:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:17:10 non-existent-property property object::$x does not exist
+optionalfetches.php:17:10 unnecessary-nullsafe ?-> on $b?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:17:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:18:10 unnecessary-nullsafe ?-> on $m?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:18:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:19:10 inaccessible-property property Optionalfetches\V::$pr is not visible here
+optionalfetches.php:19:10 unnecessary-nullsafe ?-> on $o?->pr on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:20:16 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:20:16 unnecessary-nullsafe ?-> on $o?->v?->x in isset() is unnecessary: use -> instead
+optionalfetches.php:21:16 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:21:16 mixed-array-access offset 'a' accessed on mixed
+optionalfetches.php:22:10 invalid-property-access property $x accessed on string|null
+optionalfetches.php:22:10 unnecessary-nullsafe ?-> on $s?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:22:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:23:10 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:23:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:24:16 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:25:10 non-nullable-coalesce $n->pr on the left side of ?? is always set and never null
+optionalfetches.php:26:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:27:10 non-existent-method method Optionalfetches\V::foo() does not exist
+optionalfetches.php:27:10 mixed-conversion echo cannot convert mixed
+optionalfetches.php:28:9 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:29:5 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:29:5 unnecessary-nullsafe ?-> on $o?->x on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:29:5 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:30:11 non-existent-property property Optionalfetches\V::$x does not exist
+optionalfetches.php:31:42 unnecessary-nullsafe ?-> on $n?->q on the left side of ?? is unnecessary: use -> instead
+optionalfetches.php:31:42 mixed-conversion echo cannot convert mixed
+optionalfetches.php:31:60 mixed-conversion echo cannot convert mixed
+optionalfetches.php:32:15 non-existent-property property Optionalfetches\V::$zz does not exist
+optionalfetches.php:32:15 unnecessary-nullsafe ?-> on $o?->zz in isset() is unnecessary: use -> instead
+optionalfetches.php:32:32 mixed-conversion echo cannot convert mixed
+optionalfetches.php:35:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+optionalfetches.php:35:46 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, class-string|object given
+optionalfetches.php:35:52 invalid-method-call method handle() called on class-string|object
+optionalfetches.php:35:72 invalid-array-access offset 0 accessed on class-string|object
+optionalfetches.php:35:72 mixed-conversion echo cannot convert mixed
+optionalfetches.php:35:80 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+optionalfetches.php:35:87 possibly-invalid-argument argument $string of strlen expects string, class-string|object given
+optionalfetches.php:35:102 invalid-iterator foreach over class-string|object, which is not iterable
+optionalfetches.php:36:45 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, object given
+optionalfetches.php:37:45 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, string given
+optionalfetches.php:37:50 invalid-method-call method handle() called on string
+optionalfetches.php:38:46 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, class-string|Optionalfetches\U given
+optionalfetches.php:38:52 invalid-method-call method handle() called on class-string|Optionalfetches\U
+optionalfetches.php:39:9 non-boolean-condition && expects a boolean, mixed given
+optionalfetches.php:39:29 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+optionalfetches.php:39:51 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, class-string|object given
+optionalfetches.php:39:56 invalid-method-call method handle() called on class-string|object
+optionalfetches.php:40:62 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, object given
+optionalfetches.php:41:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+optionalfetches.php:41:40 invalid-method-call method handle() called on class-string|object
+optionalfetches.php:42:24 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+optionalfetches.php:42:46 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, mixed given
+optionalfetches.php:43:25 invalid-argument argument $object_or_class of property_exists expects object|string, mixed given
+optionalfetches.php:43:48 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, mixed given
+optionalfetches.php:43:59 mixed-property-access property $handle accessed on mixed
+optionalfetches.php:43:59 mixed-conversion echo cannot convert mixed
+optionalfetches.php:44:40 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+optionalfetches.php:44:63 dynamic-name-access a method is accessed by a dynamic name
+optionalfetches.php:44:63 invalid-method-call method k() called on class-string|object
+optionalfetches.php:44:63 mixed-method-call method z() called on mixed
+optionalfetches.php:35:109 unused-foreach-value foreach value $x is never read
+optionalfetches.php:44:5 unread-variable variable $me is never read
+strictsignatures.php:23:3 incompatible-parameter-type parameter $a of StrictRules\Child::one accepts array<string, int<0, 5>>, which does not cover the overridden array<string, int>
+strictsignatures.php:25:3 incompatible-parameter-type parameter $a of StrictRules\Child::two accepts int, which does not cover the overridden int|string
+strictsignatures.php:27:3 incompatible-parameter-type parameter $c of StrictRules\Child::three accepts callable(int|string): string, which does not cover the overridden callable(int): string
+strictsignatures.php:29:3 incompatible-parameter-type parameter $a of StrictRules\Child::four accepts array<string, string>, which does not cover the overridden array<string, int>
+strictsignatures.php:31:3 incompatible-return-type StrictRules\Child::five returns array<string, int|string>, which the overridden array<string, int> does not cover
+strictsignatures.php:35:3 incompatible-parameter-type parameter $a of StrictRules\Child::seven accepts string, which does not cover the overridden int
+strictsignatures.php:41:3 missing-return-type StrictRules\Missing::c has no return type
+strictsignatures.php:39:35 non-boolean-condition if expects a boolean, int given
+strictsignatures.php:39:31 missing-return-statement StrictRules\Missing::a can end without returning mixed
+strictsignatures.php:40:42 non-boolean-condition if expects a boolean, int given
+strictsignatures.php:40:38 missing-return-statement StrictRules\Missing::b can end without returning mixed
+strictsignatures.php:41:35 non-boolean-condition if expects a boolean, int given
+strictsignatures.php:43:23 missing-return-statement StrictRules\Missing::d can end without returning mixed
+strictsignatures.php:45:35 non-boolean-condition if expects a boolean, int given
+strictsignatures.php:45:31 missing-return-statement StrictRules\Missing::e can end without returning mixed
+strictsignatures.php:51:10 possibly-undefined-variable variable $i might not be defined
+strictsignatures.php:52:10 possibly-undefined-variable variable $x might not be defined
+strictsignatures.php:54:10 possibly-undefined-variable variable $k might not be defined
+strictsignatures.php:54:19 possibly-undefined-variable variable $v might not be defined
+strictsignatures.php:54:28 possibly-undefined-variable variable $y might not be defined
+strictsignatures.php:56:10 possibly-undefined-variable variable $w might not be defined
+strictsignatures.php:57:9 non-boolean-condition if expects a boolean, int given
+strictsignatures.php:58:10 possibly-undefined-variable variable $z might not be defined
+strictsignatures.php:59:5 non-boolean-condition while expects a boolean, int given
+strictsignatures.php:62:10 possibly-undefined-variable variable $m might not be defined
+undefinedproperties.php:3:29 unread-property private property Undefinedproperties\F::$pr is never read
+undefinedproperties.php:4:44 unread-property private property Undefinedproperties\V::$pr is never read
+undefinedproperties.php:7:23 unread-property private property Undefinedproperties\M::$pr is never read
+undefinedproperties.php:12:10 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:12:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:13:10 inaccessible-property property Undefinedproperties\F::$pr is not visible here
+undefinedproperties.php:13:10 non-nullable-coalesce $f->pr on the left side of ?? is always set and never null
+undefinedproperties.php:14:10 non-nullable-coalesce $v->pr on the left side of ?? is always set and never null
+undefinedproperties.php:15:10 non-nullable-coalesce $v->pt on the left side of ?? is always set and never null
+undefinedproperties.php:16:10 non-existent-property property Undefinedproperties\V::$w does not exist
+undefinedproperties.php:16:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:17:10 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:17:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:18:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:19:10 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:19:10 unnecessary-nullsafe ?-> on $nf?->x on the left side of ?? is unnecessary: use -> instead
+undefinedproperties.php:19:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:20:10 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:20:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:21:10 non-nullable-coalesce $m->pr on the left side of ?? is always set and never null
+undefinedproperties.php:22:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:24:10 inaccessible-property property Undefinedproperties\W::$pt is not visible here
+undefinedproperties.php:24:10 unnecessary-nullsafe ?-> on $nw?->pt on the left side of ?? is unnecessary: use -> instead
+undefinedproperties.php:25:16 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:26:16 redundant-isset $v->pr in isset() is always set and never null
+undefinedproperties.php:27:16 inaccessible-property property Undefinedproperties\F::$pr is not visible here
+undefinedproperties.php:27:16 redundant-isset $f->pr in isset() is always set and never null
+undefinedproperties.php:28:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:29:10 non-existent-property property Undefinedproperties\V::$x does not exist
+undefinedproperties.php:29:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:30:10 inaccessible-property property Undefinedproperties\V::$pr is not visible here
+undefinedproperties.php:30:10 unnecessary-nullsafe ?-> on $v->v?->pr on the left side of ?? is unnecessary: use -> instead
+undefinedproperties.php:31:10 non-existent-property property Undefinedproperties\Dy::$x does not exist
+undefinedproperties.php:31:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:32:10 non-existent-property property Undefinedproperties\Dy::$x does not exist
+undefinedproperties.php:32:10 unnecessary-nullsafe ?-> on $nd?->x on the left side of ?? is unnecessary: use -> instead
+undefinedproperties.php:32:10 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:33:20 dynamic-name-access a property is accessed by a dynamic name
+undefinedproperties.php:33:20 non-existent-property property Undefinedproperties\V::$x does not exist
+undefinedproperties.php:33:20 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:33:38 dynamic-name-access a property is accessed by a dynamic name
+undefinedproperties.php:33:38 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:33:38 mixed-conversion echo cannot convert mixed
+undefinedproperties.php:34:11 non-existent-property property Undefinedproperties\V::$x does not exist
+undefinedproperties.php:34:25 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:35:5 non-existent-property property Undefinedproperties\V::$x does not exist
+undefinedproperties.php:35:5 non-existent-property property Undefinedproperties\V::$x does not exist
+undefinedproperties.php:36:5 non-existent-property property Undefinedproperties\F::$x does not exist
+undefinedproperties.php:36:5 non-existent-property property Undefinedproperties\F::$x does not exist
+unknownconditions.php:8:13 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:17:5 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:25:32 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:19:5 missing-return-type Strictest\UnknownConditions::loose has no return type
+unknownconditions.php:25:5 missing-parameter-type Strictest\UnknownConditions::conditions has parameter $implicit with no type
+unknownconditions.php:8:13 unread-property private property Strictest\UnknownConditions::$client is never read
+unknownconditions.php:11:13 unwritten-property private property Strictest\UnknownConditions::$counts is never written
+unknownconditions.php:27:19 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:31:13 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:36:35 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:38:13 non-existent-class class Strictest\UndeclaredClient does not exist
+unknownconditions.php:44:13 mixed-method-call method loaded() called on mixed
+unknownconditions.php:44:13 non-boolean-condition if expects a boolean, mixed given
+unknownconditions.php:47:13 non-boolean-condition if expects a boolean, mixed given
+unknownconditions.php:50:13 non-boolean-condition if expects a boolean, mixed given
+unknownconditions.php:53:13 non-boolean-condition if expects a boolean, mixed given
+unknownconditions.php:56:13 non-boolean-condition if expects a boolean, mixed given
+unknownconditions.php:59:13 non-boolean-condition if expects a boolean, int|null given
+unknownconditions.php:62:13 non-existent-method method Strictest\UnknownConditions::missing() does not exist
+unknownconditions.php:65:13 non-existent-property property Strictest\UnknownConditions::$undeclared does not exist
+unknownconditions.php:68:16 non-boolean-condition ? expects a boolean, int given
+unknownconditions.php:77:13 non-boolean-condition if expects a boolean, int|string given
+unknownconditions.php:80:16 non-boolean-condition ? expects a boolean, mixed given

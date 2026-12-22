@@ -37,8 +37,6 @@ var (
 	coalesceCheck = setCheck{always: NonNullableCoalesce, never: ImpossibleCoalesce, place: placeCoalesce, holds: (*Analyzer).nullness}
 )
 
-var setCodes = codes(RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty)
-
 func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	a.quiet++
 	found := a.setness(e, check, maybeSet, s)
@@ -55,6 +53,16 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 		a.report(named(UnnecessaryNullsafe, e.Span(), text()+check.place))
 	}
 	return found
+}
+
+func (a *Analyzer) setTruth(found setness, set, unset types.Type) types.Type {
+	switch found {
+	case alwaysSet:
+		return set
+	case neverSet:
+		return unset
+	}
+	return a.arena.Bool()
 }
 
 func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
@@ -235,7 +243,7 @@ func (a *Analyzer) propertySetness(e ast.Expr, check setCheck, found setness, s 
 		}
 		return a.undefinedWithin(p.object, s)
 	}
-	if a.mayBeUninitialized(e, p, s) {
+	if a.mayBeUninitialized(e, p, s) || !a.fetchable(e, p) {
 		return maybeSet
 	}
 	if found == maybeSet {
@@ -290,6 +298,14 @@ func (a *Analyzer) mayBeUninitialized(e ast.Expr, p fetchedProperty, s *scope) b
 		return false
 	}
 	return !isThis(p.object, a.src.Text) || !a.constructorSets(p.look)
+}
+
+func (a *Analyzer) fetchable(e ast.Expr, p fetchedProperty) bool {
+	m := p.look.Member()
+	q := visibilityQuery{receiver: p.class, owner: p.look.Declaring(), kind: symbols.Property, name: p.look.Name()}
+	static := m.Flags()&symbols.Static != 0
+	return m.Origin() != codex.PseudoProperty && static == (e.Kind() == ast.KindStaticPropertyFetch) &&
+		(q.owner.Name() == p.class.Name() || a.visible(q, p.look.Visibility()))
 }
 
 func isThis(e ast.Expr, src string) bool {
@@ -437,7 +453,7 @@ func (a *Analyzer) shapeHolds(shape, key types.Type) presence {
 	if a.allOf(key, literalKey) && !(shape.Unsealed() && a.anyOf(key, func(atom types.Type) bool { return !hasEntry(shape, atom) })) {
 		return shapePresence(shape, key)
 	}
-	if shape.Unsealed() || a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
+	if shape.Unsealed() || shape.Len() > 0 && a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
 		return maybePresent
 	}
 	for item := range shape.Elems() {

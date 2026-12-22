@@ -306,8 +306,8 @@ func (a *Arena) insert(j joining, x Type) {
 }
 
 func (a *Arena) absorbed(container, x Type) Type {
-	if container.Explicit() && x.Kind() == KindMixed && !x.Explicit() {
-		return a.implicitMixed(container)
+	if container.Kind() == KindMixed && x.Kind() == KindMixed {
+		return a.mixedBesides(container, x)
 	}
 	if container.has(flagPrefixed) && x.Kind() != KindNever {
 		return a.sharedPrefix(container, container, x)
@@ -339,6 +339,10 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 		return a.mergeFloats(y, x)
 	case refinableStrings.has(ky) && refinableStrings.has(kx):
 		return a.mergeStrings(y, x)
+	case truthyMixed(y) && besideTruthy(x):
+		return a.truthyBeside(y, x), true
+	case truthyMixed(x) && besideTruthy(y):
+		return a.truthyBeside(x, y), true
 	case ky == KindMixed && !y.Subtracted().IsNil():
 		return a.mixedBeside(y, x)
 	case kx == KindMixed && !x.Subtracted().IsNil():
@@ -348,9 +352,9 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 	case kx == KindObject && !x.Subtracted().IsNil():
 		return a.objectBeside(x, y)
 	case ky == KindMixed && kx == KindNull:
-		return a.keepExplicit(a.Mixed(MixedAny), y), true
+		return a.keepOrigin(a.Mixed(MixedAny), y), true
 	case ky == KindNull && kx == KindMixed:
-		return a.keepExplicit(a.Mixed(MixedAny), x), true
+		return a.keepOrigin(a.Mixed(MixedAny), x), true
 	case ky == KindShape && kx == KindShape:
 		return a.unionShapes(j, y, x)
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
@@ -369,14 +373,32 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 }
 
 func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
-	if m.Explicit() && other.Kind() == KindMixed && !other.Explicit() {
-		m = a.implicitMixed(m)
+	if other.Kind() == KindMixed {
+		m = a.mixedBesides(m, other)
 	}
 	left, ok := a.subtractedBeside(m, other)
 	if !ok {
 		return Type{}, false
 	}
 	return a.mixedWithout(m, left), true
+}
+
+func truthyMixed(t Type) bool {
+	return t.Kind() == KindMixed && t.Mixed() == MixedTruthy && t.Subtracted().IsNil()
+}
+
+func besideTruthy(t Type) bool {
+	return !deferred.has(t.Kind()) && t.Kind() != KindMixed && t.Kind() != KindVoid && atomTruth(t) != AlwaysTruthy
+}
+
+func (a *Arena) truthyBeside(truthy, other Type) Type {
+	c := a.normalizer()
+	mixed := a.keepOrigin(a.Mixed(MixedAny), truthy)
+	left := c.subtract(c.scratch, c.known.falsy, other, nil)
+	if left.Kind() == KindNever {
+		return mixed
+	}
+	return a.mixedWithout(mixed, a.Import(left))
 }
 
 func (a *Arena) objectBeside(o, other Type) (Type, bool) {
@@ -468,10 +490,17 @@ func size(nonEmpty bool) Size {
 	return MaybeEmpty
 }
 
+func (a *Arena) KnownKey(key Type) Type {
+	if key.IsNil() || key.Kind() == KindMixed {
+		return a.ArrayKey()
+	}
+	return key
+}
+
 func (a *Arena) arrayParams(t Type) (Type, Type) {
 	switch t.Kind() {
 	case KindArray:
-		return t.Key(), t.Value()
+		return a.KnownKey(t.Key()), t.Value()
 	case KindList:
 		return a.ListKey(t), t.Value()
 	}

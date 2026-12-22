@@ -328,7 +328,7 @@ func (a *Analyzer) thisProperty(e ast.Expr) bool {
 func (a *Analyzer) readHook(p codex.Member) {
 	hooks := p.Body()
 	if hooks&codex.ImpureGetHook != 0 {
-		a.impurity = true
+		a.impurity = effectful
 	}
 	if hooks&(codex.ImpureGetHook|codex.ThrowingGetHook) != 0 {
 		a.impureAt()

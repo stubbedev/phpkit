@@ -94,7 +94,7 @@ func (a *Analyzer) methodAccess(k codex.Class, look codex.Lookup, at ast.Span) {
 
 func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
-	if a.enabled.has(InaccessibleProperty) && a.hidden(q, look.Visibility(), token.TextGet) {
+	if a.enabled.has(InaccessibleProperty) && !a.mayBeAbsent(look.Declaring()) && a.hidden(q, look.Visibility(), token.TextGet) {
 		a.report(member(InaccessibleProperty, at, a.accessedClass(k, look), look.Name()))
 	} else if look.Member().Flags()&symbols.Unreadable != 0 {
 		a.report(member(UnreadableProperty, at, k.Name(), look.Name()))

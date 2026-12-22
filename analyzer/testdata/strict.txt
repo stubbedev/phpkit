@@ -3,6 +3,7 @@ callableitems.php:26:15 invalid-argument argument $methods of Strict\CallableIte
 callableitems.php:28:15 invalid-argument argument $methods of Strict\CallableItems\Table::shaped expects array{run: callable, all: list<callable>}, array{run: 'strlen', all: array{'noSuchFunction'}} given
 callables.php:82:18 mixed-iterator foreach over mixed, which is not iterable
 callables.php:83:72 invalid-argument argument $array of array_map expects array<mixed>, mixed given
+callables.php:163:22 possibly-invalid-array-offset array key $extra might have the invalid type mixed
 castable.php:12:1 missing-iterable-value-type Strict\Castable\castable has parameter $implicit with no value type in iterable type array
 castable.php:14:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<mixed> given
 castable.php:16:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<T> given
@@ -51,7 +52,7 @@ mixed.php:83:30 invalid-argument argument $named of App\Strict\Mixing::shaped ex
 mixed.php:90:32 possibly-invalid-argument argument $name of App\Strict\Mixing::name expects string, 0|0.0|''|'0'|array{}|false|null given
 mixed.php:98:49 invalid-argument argument $array of array_flip expects array<int, array-key>, list<mixed> given
 mixed.php:120:29 invalid-argument argument $names of App\Strict\Mixing::names expects list<string>, array<mixed> given
-mixed.php:126:33 invalid-argument argument $names of App\Strict\Mixing::names expects list<string>, array<mixed> given
+mixed.php:126:33 invalid-argument argument $names of App\Strict\Mixing::names expects list<string>, array<mixed, mixed> given
 mixed.php:139:9 invalid-return-statement App\Strict\Mixing::calledMixed returns mixed, declared string
 mixed.php:144:31 invalid-argument argument $callback of call_user_func expects callable, mixed given
 mixed.php:144:9 invalid-return-statement App\Strict\Mixing::calledUnknown returns mixed, declared string

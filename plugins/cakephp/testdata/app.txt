@@ -34,11 +34,11 @@ ArticlesController.php:44 $labels = $one->labels => list<App\Model\Entity\Tag>
 ArticlesController.php:45 $cover = $one->cover => App\Model\Entity\Category|null
 ArticlesController.php:46 $slug = $category->slug => string
 ArticlesController.php:47 $publishedOn = $category->published_on => Cake\I18n\Date|null
-ArticlesController.php:48 $nothing = $one->nothing => 
+ArticlesController.php:48 $nothing = $one->nothing => mixed
 ArticlesController.php:50:9 non-existent-method method Cake\ORM\Query\SelectQuery::notAQueryMethod() does not exist
 UsersController.php:12 $posts = $this->Posts => Blog\Model\Table\PostsTable
 UsersController.php:13 $fetched = $this->fetchTable() => Blog\Model\Table\PostsTable
-UsersController.php:14 $users = $this->Users => 
+UsersController.php:14 $users = $this->Users => mixed
 ArticlesTable.php:30 $authors = $this->Authors => Cake\ORM\Association\BelongsTo<App\Model\Table\UsersTable>
 ArticlesTable.php:31 $authorQuery = $this->Authors->find() => Cake\ORM\Query\SelectQuery<App\Model\Entity\User>
 ArticlesTable.php:32 $author = $this->Authors->get(1) => App\Model\Entity\User
@@ -48,7 +48,7 @@ ArticlesTable.php:35 $nested = $this->Authors->Articles => Cake\ORM\Association\
 ArticlesTable.php:36 $touched = $this->touch($this->newEmptyEntity()) => bool
 ArticlesTable.php:37 $slug = $this->slug('Hello') => string
 ArticlesTable.php:38 $byTitle = $this->findByTitle('x') => Cake\ORM\Query\SelectQuery<App\Model\Entity\Article>
-ArticlesTable.php:39 $missing = $this->Nope => 
+ArticlesTable.php:39 $missing = $this->Nope => mixed
 ArticlesTable.php:40 $wrongSlug = $this->slug(5) => string
 ArticlesTable.php:23:5 missing-type-arguments App\Model\Table\ArticlesTable::findPublished has parameter $query with generic Cake\ORM\Query\SelectQuery but no type arguments
 ArticlesTable.php:23:5 missing-type-arguments App\Model\Table\ArticlesTable::findPublished return type with generic Cake\ORM\Query\SelectQuery but no type arguments
@@ -60,4 +60,4 @@ UsersTable.php:10:5 missing-iterable-value-type App\Model\Table\UsersTable::init
 AppView.php:12 $html = $this->Html => Cake\View\Helper\HtmlHelper
 AppView.php:13 $link = $this->Html->link('a', '/') => string
 AppView.php:14 $loaded = $this->loadHelper('Html') => Cake\View\Helper\HtmlHelper
-AppView.php:15 $missing = $this->Nope => 
+AppView.php:15 $missing = $this->Nope => mixed

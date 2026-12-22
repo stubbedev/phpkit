@@ -60,7 +60,7 @@ var columnKinds = [...]func(a *types.Arena) types.Type{
 	columnDate:     func(a *types.Arena) types.Type { return a.Named(classDate, types.Exact) },
 	columnTime:     func(a *types.Arena) types.Type { return a.Named(classTime, types.Exact) },
 	columnJSON: func(a *types.Arena) types.Type {
-		return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
+		return a.MixedArray(types.MaybeEmpty)
 	},
 }
 

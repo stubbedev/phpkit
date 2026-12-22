@@ -268,6 +268,7 @@ exits.php:56:13 overwritten-exit-point this continue overwrites the ones in the 
 exits.php:65:13 overwritten-exit-point this return is overwritten by a different one in the finally block
 exits.php:70:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:70:9 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+exits.php:78:9 unused-expression the result of this expression is not used
 exits.php:80:9 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 exits.php:92:9 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 exits.php:89:25 unused-foreach-value foreach value $x is never read

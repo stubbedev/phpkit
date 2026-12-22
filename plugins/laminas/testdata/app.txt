@@ -26,7 +26,7 @@ services.php:39 $text = $elements->get('text') => Laminas\Form\Element\Text
 services.php:44 $settings = $container->get('settings') => Application\Service\Settings
 services.php:45 $site = $settings->siteName => string
 services.php:46 $snake = $settings->site_name => string
-services.php:47 $debug = $settings->debug => 
+services.php:47 $debug = $settings->debug => mixed
 services.php:52 $escaped = $view->escapeHtml('<b>') => string
 services.php:53 $greeting = $view->greeting() => Application\View\Greeting
 services.php:54 $hello = $view->greeting()->hello() => string

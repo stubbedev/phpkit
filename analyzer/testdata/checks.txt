@@ -711,6 +711,7 @@ setness.php:200:10 array-to-string-conversion echo converts array<mixed> to a st
 setness.php:202:10 non-nullable-coalesce $p->promotedRo on the left side of ?? is always set and never null
 setness.php:203:10 non-nullable-coalesce c(...) on the left side of ?? is always set and never null
 setness.php:203:10 array-to-string-conversion echo converts Closure(Checks\Setness\P, Checks\Setness\P|null, string, int, int|null): void to a string
+setness.php:204:10 non-existent-property property Closure::$x does not exist
 setness.php:206:10 impossible-coalesce $n on the left side of ?? is always null or undefined
 setness.php:208:5 non-nullable-coalesce $p->int on the left side of ?? is always set and never null
 setness.php:209:5 impossible-coalesce $u2 on the left side of ?? is always null or undefined
@@ -813,6 +814,7 @@ unreadproperties.php:44:111 unread-property private property Checks\UnreadProper
 unreadproperties.php:44:142 unread-property private property Checks\UnreadProperties\A::$promotedDim is never read
 unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set and never null
 unreadproperties.php:72:9 unsafe-static-access property Checks\UnreadProperties\A::staticDim is private, so static:: may not reach it
+unreadproperties.php:78:33 invalid-property-assignment-value property $byRefArg of Checks\UnreadProperties\A expects int, array{}|array{non-empty-string} given
 unreadproperties.php:91:46 unread-property private property Checks\UnreadProperties\Dyn2::$b is never read
 unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
 unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
@@ -1025,6 +1027,7 @@ vartagvariables.php:63:9 unknown-var-tag-variable @var names $no, which this sta
 vartagvariables.php:65:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:67:13 unknown-var-tag-variable @var names $i, which this statement neither assigns nor can read
 vartagvariables.php:69:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:69:9 unused-expression the result of this expression is not used
 vartagvariables.php:71:9 unknown-var-tag-variable @var names $new, which this statement neither assigns nor can read
 vartagvariables.php:73:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:73:32 dead-catch Exception is caught, but the try block never throws it

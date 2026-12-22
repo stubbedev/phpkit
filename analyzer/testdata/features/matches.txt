@@ -4,7 +4,7 @@
 19:14 [8.1, 8.6] match (true) { is_int($u) => $u, is_string($u) => strlen($u) } => int
 20:14 [8.1, 8.6] match ($n) { null => 'none', default => $n } => string
 21:14 [8.1, 8.6] match ($i) { 1 => $i, default => throw new \Exception() } => 1
-22:14 [8.1, 8.6] match (true) { is_array($m) => $m, $m instanceof Suit => $m, default => false } => array<mixed>|Features\Matches\Suit|false
+22:14 [8.1, 8.6] match (true) { is_array($m) => $m, $m instanceof Suit => $m, default => false } => array<mixed, mixed>|Features\Matches\Suit|false
 23:14 [8.1, 8.6] match ($b) { true => 1, false => 0 } => 0|1
 24:23 [8.1, 8.6] redundant-condition 1 is always true
 25:14 [8.1, 8.6] $x => 'one'|'other'|'two'

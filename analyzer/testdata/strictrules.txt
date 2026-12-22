@@ -31,8 +31,7 @@ strict.php:18:32 non-boolean-condition if expects a boolean, int given
 strict.php:18:47 non-boolean-condition if expects a boolean, 0 given
 strict.php:18:47 impossible-condition $a is always false
 strict.php:18:54 non-boolean-condition while expects a boolean, int given
-strict.php:18:68 non-boolean-condition while expects a boolean, 0 given
-strict.php:18:81 impossible-condition $a is always false
+strict.php:18:68 non-boolean-condition while expects a boolean, int given
 strict.php:19:6 non-boolean-condition ! expects a boolean, 0 given
 strict.php:19:6 redundant-condition !$a is always true
 strict.php:20:6 non-boolean-condition ? expects a boolean, 0 given

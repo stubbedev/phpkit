@@ -63,7 +63,7 @@ func input(c analyzer.Call) (types.Type, bool) {
 	case types.KindArray, types.KindList, types.KindShape:
 		return keyed(a), true
 	case types.KindString, types.KindStringLit:
-		return a.Union(a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty), a.String(0), a.Null()), true
+		return a.Union(a.MixedArray(types.MaybeEmpty), a.String(0), a.Null()), true
 	}
 	return types.Type{}, false
 }

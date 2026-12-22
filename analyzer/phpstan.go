@@ -600,7 +600,7 @@ var (
 	undefinedVariable = []Code{UndefinedVariable, PossiblyUndefinedVariable}
 	nonExistentClass  = []Code{NonExistentClass}
 	nonExistentMethod = []Code{NonExistentMethod, NonExistentMagicMethod}
-	nonExistentProp   = []Code{NonExistentProperty}
+	nonExistentProp   = []Code{NonExistentProperty, NonExistentMagicProperty}
 	argumentCount     = []Code{TooFewArguments, TooManyArguments}
 	argumentType      = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues}
 	returnType        = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}

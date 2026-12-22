@@ -47,11 +47,22 @@ type flow struct {
 	leaving   []exitPoint
 }
 
+func (a *Analyzer) unknownType(e ast.Expr) types.Type {
+	switch e.Kind() {
+	case ast.KindMethodCall, ast.KindStaticCall, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return a.arena.UnresolvedMixed()
+	}
+	return a.arena.Mixed(types.MixedAny)
+}
+
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
 	threw := a.entersThrowing()
 	outer := a.sources
 	t := a.exprType(e, s)
+	if t.IsNil() && !a.creates(e) && !fetchesConstant(e) {
+		t = a.unknownType(e)
+	}
 	a.sources = outer
 	sources := a.takeSourced()
 	v := normalized(t, a.nativeOf(e, t, sources, mark, s))
@@ -110,29 +121,15 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		}
 		return
 	}
-	if d, ok := ast.As[ast.ArrayDimFetch](operand); ok {
-		a.checkFailedContainers(d, s)
-		current := a.quietly(operand, s)
-		if a.quiet == 0 {
-			current = a.mixedOr(current)
-		}
-		if next := current.each(func(t types.Type) types.Type { return a.stepped(op, t) }); !next.typ.IsNil() {
-			a.quiet++
-			defer func() { a.quiet-- }()
-			a.assign(operand, next, s)
-			return
-		}
-	}
+	rec := a.rec
+	a.rec = nil
+	held := a.quietly(operand, s)
+	a.rec = rec
+	next := held.each(func(t types.Type) types.Type { return a.stepped(op, t) })
 	if p, ok := a.fetchedInstanceProperty(operand, s); ok {
 		a.readonlyWrite(p.class, p.look, p.receiver, operand.Span())
 	}
-	path, ok := a.pathOf(operand)
-	if !ok {
-		return
-	}
-	if held, ok := s.get(path); ok {
-		s.setPath(path, held.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
-	}
+	a.overwrite(operand, next, s)
 }
 
 func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
@@ -476,11 +473,11 @@ func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
 }
 
 func (a *Analyzer) missingReturn(body ast.Block) {
-	if a.fn.returns.IsNil() || a.anyOf(a.fn.returns, returnsNothing) || !a.reports(codes(MissingReturnStatement)) || a.generator() {
+	if a.fn.returns.IsNil() || !a.reports(codes(MissingReturnStatement)) || a.generator() {
 		return
 	}
 	declared := a.declaredReturn()
-	if a.anyOf(declared, returnsNothing) {
+	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared) {
 		return
 	}
 	span := body.Span()
@@ -488,6 +485,14 @@ func (a *Analyzer) missingReturn(body ast.Block) {
 		span = body.Stmts().At(n - 1).Span()
 	}
 	a.report(typed(MissingReturnStatement, span, a.fn.subject.String(), declared))
+}
+
+func (a *Analyzer) mixedNeedsReturn(declared types.Type) bool {
+	if declared.Kind() != types.KindMixed || a.fn.member == (codex.Member{}) {
+		return false
+	}
+	native := a.fn.member.Native()
+	return native.Kind() == types.KindMixed || native.IsNil() && declared.Explicit() && a.features&FeatureReportMixedMissingReturn != 0
 }
 
 func returnsNothing(t types.Type) bool {

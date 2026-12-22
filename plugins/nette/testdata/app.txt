@@ -25,7 +25,7 @@ services.php:69 $flagged = Helpers::falseToNull($flag) => true|null
 services.php:70 $kept = Helpers::falseToNull($plain) => string
 services.php:75 $name = $account->name => string
 services.php:76 $isActive = $account->active => bool
-services.php:77 $none = $account->missing => 
+services.php:77 $none = $account->missing => mixed
 services.php:78 $login = $account->onLogin($account) => void
 services.php:79 $element = $html->setHref('/') => Nette\Utils\Html
 services.php:80 $added = Html::el('div')->addClass('x') => Nette\Utils\Html

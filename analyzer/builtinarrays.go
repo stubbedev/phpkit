@@ -246,7 +246,7 @@ func arrayMap(c Call) (types.Type, bool) {
 	}
 	mapped := c.Returns
 	if a.nonEmpty {
-		mapped = c.from.check.Intersect(c.Arena, mapped, c.Arena.Array(c.Arena.ArrayKey(), c.Arena.Mixed(types.MixedAny), types.NonEmptySize))
+		mapped = c.from.check.Intersect(c.Arena, mapped, c.Arena.MixedArray(types.NonEmptySize))
 	}
 	if !a.list {
 		return mapped, true
@@ -666,6 +666,9 @@ func arrayKeys(c Call) (types.Type, bool) {
 	if len(c.Args) > 1 {
 		return types.Type{}, false
 	}
+	if t, ok := c.arg(0); !ok || !c.from.allOf(t, isArray) {
+		return c.Arena.List(c.Arena.Union(c.Arena.Int(), c.Arena.String(0)), types.MaybeEmpty), true
+	}
 	return c.positioned(func(atom types.Type) types.Type {
 		switch atom.Kind() {
 		case types.KindShape:
@@ -734,8 +737,13 @@ func (c Call) shapePositions(shape types.Type, part func(types.Type) types.Type,
 func arraySize(c Call) (types.Type, bool) {
 	ar := c.Arena
 	t, ok := c.arg(0)
-	if !ok || !c.from.allOf(t, isArray) {
+	if !ok {
 		return types.Type{}, false
+	}
+	if !c.from.allOf(t, isArray) {
+		countable := ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Named(token.TextCountable, types.Exact))
+		uncountable := func(atom types.Type) bool { return c.from.relation(atom, countable) == types.AlwaysFalsy }
+		return ar.Mixed(types.MixedAny), len(c.Args) == 1 && c.from.anyOf(t, uncountable)
 	}
 	if !c.countsTopLevel(t) {
 		if c.from.allOf(t, types.Type.NonEmpty) {

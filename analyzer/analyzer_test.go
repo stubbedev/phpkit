@@ -60,7 +60,7 @@ const (
 	bleedingEdge       = "bleeding-edge"
 	loopOverwrites     = "loop-overwrites"
 	strictRules        = "strict-rules"
-	reportMagic        = "report-magic-methods"
+	reportMagic        = "report-magic-members"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
 	baselineGolden     = "baseline.txt"
@@ -91,13 +91,13 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 		switch feature {
 		case noCodes:
 		case bleedingEdge:
-			cfg.Features = analyzer.BleedingEdge
+			cfg.Features |= analyzer.BleedingEdge
 		case loopOverwrites:
-			cfg.Features = analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
+			cfg.Features |= analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
 		case strictRules:
 			cfg.EnableStrictRules()
 		case reportMagic:
-			cfg.Features = analyzer.FeatureReportMagicMethods
+			cfg.Features |= analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties
 		default:
 			t.Fatalf(errUnknownFeatures, features, configsFile)
 		}

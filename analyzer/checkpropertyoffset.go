@@ -34,10 +34,10 @@ func (a *Analyzer) writeBackOffset(w offsetWritten, held valued, s *scope) {
 		switch {
 		case a.writeFails(w.at, w.container.typ, w.key.typ, w.value.typ):
 			a.writing.checked = a.arena.Mixed(types.MixedAny)
-		case types.Equal(a.writing.checked, w.value.typ):
-			a.writing.checked = stored.typ
-		default:
+		case w.container.typ.IsNil() || w.container.typ.Kind() == types.KindNever:
 			a.writing.checked = a.stored(w.at, held.typ, w.key.typ, a.writing.checked)
+		default:
+			a.writing.checked = a.stored(w.at, w.container.typ, w.key.typ, a.writing.checked)
 		}
 		a.writing.depth++
 	}

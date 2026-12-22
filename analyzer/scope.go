@@ -51,6 +51,7 @@ type scope struct {
 	facts   []fact
 	setters []setterPath
 	exited  bool
+	dead    uint8
 }
 
 func (s *scope) find(name string) int {
@@ -62,13 +63,10 @@ func (s *scope) find(name string) int {
 	return -1
 }
 
-func (s *scope) has(key []byte) bool {
-	for i := range s.vars {
-		if s.vars[i].name == string(key) {
-			return true
-		}
-	}
-	return false
+func (s *scope) has(key []byte) bool { return s.findKey(key) >= 0 }
+
+func (s *scope) findKey(key []byte) int {
+	return slices.IndexFunc(s.vars, func(v variable) bool { return v.name == string(key) })
 }
 
 func (s *scope) get(name string) (variable, bool) {
@@ -332,7 +330,11 @@ func (s *scope) when(subject string, truthy bool) {
 		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
 			continue
 		}
-		if i := s.find(f.variable); i >= 0 && (s.vars[i].maybe || f.narrows) {
+		i := s.find(f.variable)
+		switch {
+		case i < 0 && f.path:
+			s.narrowPath(f.variable, documented(f.typ))
+		case i >= 0 && (s.vars[i].maybe || f.narrows):
 			s.vars[i].valued, s.vars[i].maybe = s.vars[i].learned(f.typ), false
 		}
 	}
@@ -378,13 +380,15 @@ func (a *Analyzer) fresh() *scope {
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
-	s.vars, s.facts, s.setters, s.exited = s.vars[:0], s.facts[:0], s.setters[:0], false
+	s.vars, s.facts, s.setters = s.vars[:0], s.facts[:0], s.setters[:0]
+	s.exited, s.dead = false, 0
 	return s
 }
 
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
-	c.vars, c.facts, c.setters, c.exited = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...), s.exited
+	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
+	c.exited, c.dead = s.exited, s.dead
 	return c
 }
 
@@ -394,15 +398,16 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.vars, with.vars = with.vars, s.vars
 	s.facts, with.facts = with.facts, s.facts
 	s.setters, with.setters = with.setters, s.setters
-	s.exited = with.exited
+	s.exited, s.dead = with.exited, with.dead
 	a.release(with)
 }
 
 func (a *Analyzer) absorb(dst, src *scope) {
 	switch {
-	case src.exited:
+	case src.exited, src.dead > dst.dead:
 		return
-	case dst.exited:
+	case dst.exited, dst.dead > src.dead:
+		dst.dead = src.dead
 		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		return
 	}

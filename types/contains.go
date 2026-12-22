@@ -28,7 +28,6 @@ type Checker struct {
 	depth       int
 	assumed     []assumption
 	accepting   bool
-	parameter   bool
 	strictMixed StrictMixed
 }
 
@@ -106,13 +105,13 @@ func (c *Checker) contains(container, input Type) bool {
 	if input.IsNil() {
 		return c.contains(container, c.known.mixed)
 	}
+	lenient := c.accepting && input.Benevolent()
 	for at := range input.NumAtoms() {
-		x := input.Atom(at)
-		if !c.atomIn(container, x) {
-			return false
+		if fits := c.atomIn(container, input.Atom(at)); fits == lenient {
+			return fits
 		}
 	}
-	return true
+	return !lenient
 }
 
 func (c *Checker) atomIn(container, x Type) bool {
@@ -125,7 +124,7 @@ func (c *Checker) atomIn(container, x Type) bool {
 			return true
 		}
 	}
-	if c.accepting && !c.parameter && x.Kind() == KindArrayKey {
+	if c.accepting && x.Kind() == KindArrayKey {
 		return c.atomIn(container, c.known.integer) || c.atomIn(container, c.known.str)
 	}
 	if parts, n := c.split(x); n > 0 {
@@ -614,14 +613,20 @@ func (c *Checker) inArray(y, x Type) bool {
 }
 
 func (c *Checker) arrayKeyIn(container, key Type) bool {
-	if c.accepting && (key.Kind() == KindArrayKey || key.Kind() == KindMixed) {
+	if c.accepting && (key.Kind() == KindArrayKey || key.Kind() == KindMixed) && !c.strictKey(key) {
 		return true
 	}
 	return c.keyIn(container, key)
 }
 
+func (c *Checker) strictKey(key Type) bool {
+	return c.accepting && c.strictMixed == EveryStrictMixed && key.Kind() == KindMixed && key.Explicit()
+}
+
 func (c *Checker) keyIn(container, key Type) bool {
 	switch {
+	case c.strictKey(key):
+		return isMixed(container) || c.contains(container, c.known.integer) && c.contains(container, c.known.str)
 	case key.Kind() == KindMixed:
 		key = c.known.arrayKey
 	case key.Kind() == KindTemplate && freeBound(key.Bound()):
@@ -820,12 +825,6 @@ func (a *Arena) neverIfMixed(t Type) Type {
 	return t
 }
 
-func (c *Checker) paramIn(got, want Type) bool {
-	c.parameter = !c.parameter
-	defer func() { c.parameter = !c.parameter }()
-	return c.contains(got, want)
-}
-
 func (c *Checker) signatureIn(y, x Type) bool {
 	n := x.Len()
 	if lastVariadic(x) {
@@ -840,7 +839,7 @@ func (c *Checker) signatureIn(y, x Type) bool {
 			continue
 		}
 		want := y.At(i)
-		if optionalParam(want) && !optionalParam(got) || !c.paramIn(got.ParamType(), want.ParamType()) {
+		if optionalParam(want) && !optionalParam(got) || !c.contains(got.ParamType(), want.ParamType()) {
 			return false
 		}
 	}

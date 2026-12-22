@@ -266,6 +266,7 @@ const (
 	VoidExpressionUsed
 	MismatchedPlaceholders
 	AbstractMethodCall
+	NonExistentMagicProperty
 	numCodes
 )
 
@@ -522,6 +523,7 @@ const (
 	codeVoidExpressionUsed                     = "void-expression-used"
 	codeMismatchedPlaceholders                 = "mismatched-placeholders"
 	codeAbstractMethodCall                     = "abstract-method-call"
+	codeNonExistentMagicProperty               = "non-existent-magic-property"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -752,6 +754,7 @@ const (
 	psalmVoidExpressionUsed                     = psalmVoidResultUsed
 	psalmMismatchedPlaceholders                 = psalmTooFewArguments
 	psalmAbstractMethodCall                     = "AbstractMethodCall"
+	psalmNonExistentMagicProperty               = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1228,6 +1231,7 @@ var codeTable = [MaxCodes]codeInfo{
 	VoidExpressionUsed:                     {codeVoidExpressionUsed, psalmVoidExpressionUsed, 3, shapeName, msgVoidResultUsed},
 	MismatchedPlaceholders:                 {codeMismatchedPlaceholders, psalmMismatchedPlaceholders, 0, shapeFormatted, msgSpecific},
 	AbstractMethodCall:                     {codeAbstractMethodCall, psalmAbstractMethodCall, 0, shapeFormatted, msgSpecific},
+	NonExistentMagicProperty:               {codeNonExistentMagicProperty, psalmNonExistentMagicProperty, 1, shapeMember, msgNonExistentProperty},
 }
 
 const (

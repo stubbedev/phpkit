@@ -58,12 +58,26 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 		return s.firstClassCallable(ast.Narrow[ast.Call](e).Args())
 	case ast.KindStaticCall:
 		return s.firstClassCallable(ast.Narrow[ast.StaticCall](e).Args())
+	case ast.KindTernary:
+		return s.ternary(ast.Narrow[ast.Ternary](e))
 	case ast.KindNew:
 		if ref, ok := ClassOf(ast.Narrow[ast.New](e).Class(), s.source()); ok {
 			return a.Named(ref.Name, types.Exact)
 		}
 	}
 	return types.Type{}
+}
+
+func (s *scanner) ternary(t ast.Ternary) types.Type {
+	then := t.Then()
+	if then.IsNil() {
+		then = t.Cond()
+	}
+	chosen, other := s.valueType(then), s.valueType(t.Else())
+	if chosen.IsNil() || other.IsNil() {
+		return types.Type{}
+	}
+	return s.arena.Union(chosen, other)
 }
 
 func MagicConstType(a *types.Arena, c ast.MagicConst, src Source) types.Type {

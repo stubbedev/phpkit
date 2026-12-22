@@ -10,6 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -155,6 +156,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionGetenv:              getenv,
 	functionGetClass:            getClass,
 	functionCallUserFunc:        callUserFunc,
+	functionCallUserFuncArray:   callUserFuncArray,
 	functionFilterVar:           filterVar,
 	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
 	functionFscanf:              scanned{}.returns,
@@ -215,15 +217,29 @@ const (
 	functionUksort      = "uksort"
 	functionNatsort     = "natsort"
 	functionNatcasesort = "natcasesort"
+
+	functionOpensslEncrypt = "openssl_encrypt"
+)
+
+const (
+	encryptCipher = 1
+	encryptTag    = 5
+	cipherModeGCM = "gcm"
+	cipherModeCCM = "ccm"
 )
 
 var builtinOuts = map[string]builtinOut{
 	functionArrayPop:   entryRemoved,
 	functionArrayShift: entryRemoved,
-	functionSort:       reindexed,
-	functionRsort:      reindexed,
-	functionUsort:      reindexed,
-	functionShuffle:    reindexed,
+
+	functionArrayPush:    itemsPushed,
+	functionArrayUnshift: itemsUnshifted,
+	functionArraySplice:  itemsSpliced,
+
+	functionSort:    reindexed,
+	functionRsort:   reindexed,
+	functionUsort:   reindexed,
+	functionShuffle: reindexed,
 
 	functionAsort:       keysKept,
 	functionArsort:      keysKept,
@@ -234,6 +250,28 @@ var builtinOuts = map[string]builtinOut{
 	functionNatsort:     keysKept,
 	functionNatcasesort: keysKept,
 	functionSettype:     settyped,
+
+	functionOpensslEncrypt: authenticationTag,
+}
+
+func authenticationTag(c Call, arg int) (types.Type, bool) {
+	if arg != encryptTag {
+		return types.Type{}, false
+	}
+	written := c.Arena.String(types.NonEmpty)
+	ciphers, known := literalStrings(c.Args[encryptCipher])
+	if !known {
+		return c.Arena.Union(written, c.Arena.Null()), true
+	}
+	tags := c.Arena.Never()
+	for _, cipher := range ciphers {
+		tag := c.Arena.Null()
+		if mode := strings.ToLower(cipher); strings.HasSuffix(mode, cipherModeGCM) || strings.HasSuffix(mode, cipherModeCCM) {
+			tag = written
+		}
+		tags = c.Arena.Union(tags, tag)
+	}
+	return tags, true
 }
 
 type builtinWriting struct{}
@@ -267,9 +305,9 @@ func calleesOf[V any](table map[string]V) []Callee {
 }
 
 func withBuiltins(e Extensions) Extensions {
-	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{})
+	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{}, closureReturning{})
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
-	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{})
+	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})
 	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, defineChecking{}, regexChecking{})
@@ -291,6 +329,167 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 		}
 		return c.Arena.Array(key, value, types.MaybeEmpty), true
 	}), true
+}
+
+type addedItem struct {
+	value              types.Type
+	optional, repeated bool
+}
+
+func (c Call) added() ([]addedItem, bool) {
+	var items []addedItem
+	for i, arg := range c.args[1:] {
+		t := c.Args[i+1]
+		switch {
+		case !arg.unpack:
+			items = append(items, addedItem{value: t})
+		case t.Kind() == types.KindShape && !t.Unsealed():
+			for item := range t.Elems() {
+				items = append(items, addedItem{value: item.Value(), optional: item.Optional()})
+			}
+		default:
+			_, value := c.from.keyValue(t)
+			items = append(items, addedItem{value, !c.from.allOf(t, types.Type.NonEmpty), true})
+		}
+	}
+	return items, len(items) > 0
+}
+
+func (a *Analyzer) appendedItems(array types.Type, items []addedItem) types.Type {
+	if slices.ContainsFunc(items, func(i addedItem) bool { return i.repeated }) {
+		array = a.unshaped(array)
+	}
+	for _, item := range items {
+		array = a.unlessOptional(array, a.appended(array, item.value), item.optional)
+	}
+	return array
+}
+
+func (a *Analyzer) unlessOptional(without, with types.Type, optional bool) types.Type {
+	if optional {
+		return a.arena.Union(without, with)
+	}
+	return with
+}
+
+func (a *Analyzer) unshaped(arrays types.Type) types.Type {
+	return a.arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindShape || types.IsEmptyShape(atom) {
+			return atom, true
+		}
+		key, value := a.keyValue(atom)
+		if atom.IsList() {
+			return a.arena.List(value, sizeOf(atom.NonEmpty())), true
+		}
+		return a.arena.Array(key, value, sizeOf(atom.NonEmpty())), true
+	})
+}
+
+func itemsPushed(c Call, arg int) (types.Type, bool) {
+	items, some := c.added()
+	if arg != 0 || !some || !c.from.allOf(c.Args[0], isArray) {
+		return types.Type{}, false
+	}
+	return c.from.appendedItems(c.Args[0], items), true
+}
+
+func itemsUnshifted(c Call, arg int) (types.Type, bool) {
+	items, some := c.added()
+	if arg != 0 || !some || !c.from.allOf(c.Args[0], isArray) {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(c.Args[0], func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindShape {
+			return c.from.appendedItems(atom, items), true
+		}
+		if slices.ContainsFunc(items, func(i addedItem) bool { return i.repeated }) {
+			return c.from.appendedItems(atom, items), true
+		}
+		front := c.from.appendedItems(c.Arena.Shape(types.ShapeSpec{}), items)
+		return c.from.concatenated(front, atom), true
+	}), true
+}
+
+func (a *Analyzer) concatenated(front, shape types.Type) types.Type {
+	if shape.Unsealed() {
+		key, value := a.keyValue(shape)
+		_, first := a.keyValue(front)
+		return a.arena.Array(a.arena.Union(a.arena.Int(), key), a.arena.Union(first, value), types.NonEmptySize)
+	}
+	for item := range shape.Elems() {
+		front = a.unlessOptional(front, a.followedBy(front, item), item.Optional())
+	}
+	return front
+}
+
+func (a *Analyzer) followedBy(front, item types.Type) types.Type {
+	if isInt(item.Key()) {
+		return a.appended(front, item.Value())
+	}
+	return a.withElement(front, item.Key(), item.Value())
+}
+
+const (
+	spliceOffset = iota + 1
+	spliceLength
+	spliceReplacement
+)
+
+func itemsSpliced(c Call, arg int) (types.Type, bool) {
+	arrays := c.Args[0]
+	if arg != 0 || len(c.Args) <= spliceOffset || !c.from.allOf(arrays, isArray) {
+		return types.Type{}, false
+	}
+	span := sliceSpan{offset: c.Args[spliceOffset]}
+	if len(c.Args) > spliceLength {
+		span.length = c.Args[spliceLength]
+	}
+	replacement := c.Arena.Shape(types.ShapeSpec{})
+	if len(c.Args) > spliceReplacement {
+		replacement = c.from.arrayCast(c.Args[spliceReplacement])
+	}
+	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case span.literal() && slicesInOrder(atom) && slicesInOrder(replacement):
+			return c.spliced(atom, replacement, span), true
+		case types.IsEmptyShape(replacement) && span.fromStart() && span.toEnd():
+			return replacement, true
+		}
+		replacedKey, replaced := c.from.keyValue(replacement)
+		key, value := c.from.keyValue(atom)
+		size := sizeOf(c.from.allOf(replacement, types.Type.NonEmpty))
+		if value = c.Arena.Union(value, replaced); c.from.allOf(key, isInt) {
+			return c.Arena.List(value, size), true
+		}
+		if isUnknown(key) {
+			key = c.Arena.ArrayKey()
+		}
+		key = c.Arena.Map(key, func(k types.Type) (types.Type, bool) {
+			switch {
+			case k.Kind() == types.KindArrayKey:
+				return c.from.argumentKey(), true
+			case isInt(k):
+				return c.Arena.IntRange(types.Range{HasMin: true}), true
+			}
+			return k, true
+		})
+		return c.Arena.Array(c.Arena.Union(key, replacedKey), value, size), true
+	}), true
+}
+
+func (c Call) spliced(shape, replacement types.Type, span sliceSpan) types.Type {
+	from, to := span.window(shape.Len())
+	joined := c.Arena.Shape(types.ShapeSpec{})
+	for i := range from {
+		joined = c.from.followedBy(joined, shape.At(i))
+	}
+	for item := range replacement.Elems() {
+		joined = c.from.appended(joined, item.Value())
+	}
+	for i := to; i < shape.Len(); i++ {
+		joined = c.from.followedBy(joined, shape.At(i))
+	}
+	return joined
 }
 
 func reindexed(c Call, arg int) (types.Type, bool) {
@@ -772,51 +971,52 @@ func implode(c Call) (types.Type, bool) {
 }
 
 const (
-	functionObStart        = "ob_start"
-	functionObGetClean     = "ob_get_clean"
-	functionObGetFlush     = "ob_get_flush"
-	functionObEndClean     = "ob_end_clean"
-	functionObEndFlush     = "ob_end_flush"
-	functionObGetContents  = "ob_get_contents"
-	functionObGetLength    = "ob_get_length"
-	functionJSONEncode     = "json_encode"
-	functionJSONDecode     = "json_decode"
-	constantJSONThrow      = "JSON_THROW_ON_ERROR"
-	jsonEncodeFlagsArg     = 1
-	jsonDecodeFlagsArg     = 3
-	functionGetenv         = "getenv"
-	functionCallUserFunc   = "call_user_func"
-	functionSscanf         = "sscanf"
-	functionFscanf         = "fscanf"
-	scanfPattern           = `%(\d*)(\[[^\]]+\]|[cdeEfosux]{1})`
-	scanfIntegers          = "doux"
-	scanfFloats            = "eEf"
-	scanfFormatArg         = 1
-	scanfReturningArgs     = 2
-	functionPathinfo       = "pathinfo"
-	functionStrSplit       = "str_split"
-	functionMbStrSplit     = "mb_str_split"
-	functionParseURL       = "parse_url"
-	functionVersionCompare = "version_compare"
-	functionStrWordCount   = "str_word_count"
-	functionRandomInt      = "random_int"
-	pathinfoAll            = 15
-	urlComponentAll        = -1
-	urlComponentPort       = 2
-	urlPortMax             = 65535
-	versionCompareResult   = 1
-	pathinfoDirname        = "dirname"
-	pathinfoBasename       = "basename"
-	pathinfoExtension      = "extension"
-	pathinfoFilename       = "filename"
-	urlScheme              = "scheme"
-	urlHost                = "host"
-	urlPort                = "port"
-	urlUser                = "user"
-	urlPass                = "pass"
-	urlPath                = "path"
-	urlQuery               = "query"
-	urlFragment            = "fragment"
+	functionObStart           = "ob_start"
+	functionObGetClean        = "ob_get_clean"
+	functionObGetFlush        = "ob_get_flush"
+	functionObEndClean        = "ob_end_clean"
+	functionObEndFlush        = "ob_end_flush"
+	functionObGetContents     = "ob_get_contents"
+	functionObGetLength       = "ob_get_length"
+	functionJSONEncode        = "json_encode"
+	functionJSONDecode        = "json_decode"
+	constantJSONThrow         = "JSON_THROW_ON_ERROR"
+	jsonEncodeFlagsArg        = 1
+	jsonDecodeFlagsArg        = 3
+	functionGetenv            = "getenv"
+	functionCallUserFunc      = "call_user_func"
+	functionCallUserFuncArray = "call_user_func_array"
+	functionSscanf            = "sscanf"
+	functionFscanf            = "fscanf"
+	scanfPattern              = `%(\d*)(\[[^\]]+\]|[cdeEfosux]{1})`
+	scanfIntegers             = "doux"
+	scanfFloats               = "eEf"
+	scanfFormatArg            = 1
+	scanfReturningArgs        = 2
+	functionPathinfo          = "pathinfo"
+	functionStrSplit          = "str_split"
+	functionMbStrSplit        = "mb_str_split"
+	functionParseURL          = "parse_url"
+	functionVersionCompare    = "version_compare"
+	functionStrWordCount      = "str_word_count"
+	functionRandomInt         = "random_int"
+	pathinfoAll               = 15
+	urlComponentAll           = -1
+	urlComponentPort          = 2
+	urlPortMax                = 65535
+	versionCompareResult      = 1
+	pathinfoDirname           = "dirname"
+	pathinfoBasename          = "basename"
+	pathinfoExtension         = "extension"
+	pathinfoFilename          = "filename"
+	urlScheme                 = "scheme"
+	urlHost                   = "host"
+	urlPort                   = "port"
+	urlUser                   = "user"
+	urlPass                   = "pass"
+	urlPath                   = "path"
+	urlQuery                  = "query"
+	urlFragment               = "fragment"
 )
 
 func getenv(c Call) (types.Type, bool) {
@@ -890,7 +1090,7 @@ func (s scanned) returns(c Call) (types.Type, bool) {
 	if s.variant == nil {
 		return types.Type{}, false
 	}
-	return ar.Union(ar.Array(ar.ArrayKey(), ar.Mixed(types.MixedAny), types.MaybeEmpty), ar.Null()), true
+	return ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Null()), true
 }
 
 func scanfValue(ar *types.Arena, length, specifier string) types.Type {
@@ -912,13 +1112,58 @@ func callUserFunc(c Call) (types.Type, bool) {
 	if len(c.args) == 0 || c.args[0].unpack {
 		return types.Type{}, false
 	}
-	callable := c.Args[0]
-	if isUnknown(callable) {
+	if !c.from.allOf(c.Args[0], c.from.invokes) {
 		return c.Arena.ExplicitMixed(), true
+	}
+	return c.passed(c.args[1:]), true
+}
+
+func (c Call) passed(args []argument) types.Type {
+	callable := c.Args[0]
+	if closure, ok := c.from.closureOfCallable(callable); ok {
+		callable = closure
+	}
+	return c.from.callValue(callable, args, c.at, subject{value: callable})
+}
+
+func callUserFuncArray(c Call) (types.Type, bool) {
+	if len(c.args) == 0 || c.args[0].unpack || !c.from.allOf(c.Args[0], c.from.invokes) {
+		return types.Type{}, false
+	}
+	if args, listed := c.listedArguments(); listed {
+		c.passed(args)
+	}
+	return c.Arena.Mixed(types.MixedAny), true
+}
+
+func (c Call) listedArguments() ([]argument, bool) {
+	if len(c.args) < 2 {
+		return nil, false
+	}
+	literal, ok := ast.As[ast.Array](c.args[1].value)
+	if !ok {
+		return nil, false
 	}
 	c.from.quiet++
 	defer func() { c.from.quiet-- }()
-	return c.from.callValue(callable, c.args[1:], c.at, subject{value: callable}), true
+	args := make([]argument, 0, literal.Items().Len())
+	for _, item := range literal.Items().All() {
+		if item.IsNil() {
+			return nil, false
+		}
+		at := argument{unpack: item.Unpack(), span: item.Span(), value: item.Value(), typ: c.from.expr(item.Value(), c.scope)}
+		if !item.Key().IsNil() {
+			key := c.from.arena.CastKey(c.from.expr(item.Key(), c.scope))
+			switch name, named := key.StringValue(); {
+			case item.Key().Kind() != ast.KindLiteral || name == token.TextNone && named:
+				return nil, false
+			case named:
+				at.name = name
+			}
+		}
+		args = append(args, at)
+	}
+	return args, true
 }
 
 func pathinfo(c Call) (types.Type, bool) {

@@ -89,8 +89,6 @@ func (a *Arena) castKeyAtom(t Type) Type {
 	return Type{}
 }
 
-func (a *Arena) anyArray(s Size) Type { return a.Array(a.ArrayKey(), a.Mixed(MixedAny), s) }
-
 func (a *Arena) anyCallable() Type { return a.Callable(CallableSpec{}) }
 
 func stringOf(f StringFlags) func(*Arena) Type { return func(a *Arena) Type { return a.String(f) } }
@@ -216,9 +214,9 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordNonEmptyMixed:           mixedOf(MixedTruthy),
 	phpdoc.KeywordEmpty:                   (*Arena).falsey,
 	token.TextObject:                      (*Arena).Object,
-	token.TextArray:                       func(a *Arena) Type { return a.anyArray(MaybeEmpty) },
-	phpdoc.KeywordAssociativeArray:        func(a *Arena) Type { return a.anyArray(MaybeEmpty) },
-	phpdoc.KeywordNonEmptyArray:           func(a *Arena) Type { return a.anyArray(NonEmptySize) },
+	token.TextArray:                       func(a *Arena) Type { return a.MixedArray(MaybeEmpty) },
+	phpdoc.KeywordAssociativeArray:        func(a *Arena) Type { return a.MixedArray(MaybeEmpty) },
+	phpdoc.KeywordNonEmptyArray:           func(a *Arena) Type { return a.MixedArray(NonEmptySize) },
 	phpdoc.KeywordList:                    func(a *Arena) Type { return a.List(a.Mixed(MixedAny), MaybeEmpty) },
 	phpdoc.KeywordNonEmptyList:            func(a *Arena) Type { return a.List(a.Mixed(MixedAny), NonEmptySize) },
 	token.TextIterable:                    func(a *Arena) Type { return a.Iterable(a.Mixed(MixedAny), a.Mixed(MixedAny)) },
@@ -235,7 +233,7 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordTraitString:             classString(TraitOnly),
 	phpdoc.KeywordEnumString:              classString(EnumOnly),
 	phpdoc.KeywordCallableObject:          func(a *Arena) Type { return a.Intersection(a.Object(), a.anyCallable()) },
-	phpdoc.KeywordCallableArray:           func(a *Arena) Type { return a.Intersection(a.anyArray(NonEmptySize), a.anyCallable()) },
+	phpdoc.KeywordCallableArray:           func(a *Arena) Type { return a.Intersection(a.MixedArray(NonEmptySize), a.anyCallable()) },
 	phpdoc.KeywordEmptyScalar: func(a *Arena) Type {
 		return a.Union(a.False(), a.IntLit(0), a.FloatLit(0), a.StringLit(token.TextNone), a.StringLit(falsyDigit))
 	},

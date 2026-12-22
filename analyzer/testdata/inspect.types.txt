@@ -1,42 +1,57 @@
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:10 $i => array<int, string>
 12:13 'a' => 'a'
+12:10 $i['a'] => mixed
+12:5 $t = $i['a'] => mixed
 12:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>
 13:10 $i => array<int, string>
 13:13 '1' => '1'
 13:10 $i['1'] => string
 13:5 $t = $i['1'] => string
-13:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+13:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 14:10 $s => array<string, int>
 14:13 1 => 1
+14:10 $s[1] => mixed
+14:5 $t = $s[1] => mixed
 14:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: string
 15:10 $s => array<string, int>
 15:13 '1' => '1'
-15:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+15:10 $s['1'] => mixed
+15:5 $t = $s['1'] => mixed
+15:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 16:10 $u => array<int|string, int|string>
 16:13 'a' => 'a'
 16:10 $u['a'] => int|string
 16:5 $t = $u['a'] => int|string
-16:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+16:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 17:10 $l => array<'a'|'b', int>
 17:13 'c' => 'c'
+17:10 $l['c'] => mixed
+17:5 $t = $l['c'] => mixed
 17:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: int|string
 18:10 $p => array<int<1, max>, int>
 18:13 0 => 0
-18:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+18:10 $p[0] => mixed
+18:5 $t = $p[0] => mixed
+18:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 19:10 $li => list<int>
 19:15 1 => 1
 19:14 -1 => -1
-19:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+19:10 $li[-1] => mixed
+19:5 $t = $li[-1] => mixed
+19:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 20:10 $li => list<int>
 20:14 'a' => 'a'
-20:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+20:10 $li['a'] => mixed
+20:5 $t = $li['a'] => mixed
+20:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 21:10 $i => array<int, string>
 21:13 'a' => 'a'
+21:10 $i['a'] => mixed
 21:21 5 => 5
 21:10 $i['a'] ?? 5 => 5
 21:5 $t = $i['a'] ?? 5 => 5
-21:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+21:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 22:5 $i => array<int, string>
 22:8 'a' => 'a'
 22:13 'b' => 'b'
@@ -121,24 +136,35 @@ app.php:8:5 unread-variable variable $b is never read
 10:105 enforced int|string $either
 12:16 $text => string
 12:24 1 => 1
+12:16 $text - 1 => mixed
 12:27 1 => 1
 12:31 $text => string
+12:27 1 + $text => mixed
 12:38 $text => string
 12:46 2 => 2
+12:38 $text * 2 => mixed
 12:49 $text => string
 12:57 2 => 2
+12:49 $text / 2 => mixed
 12:60 $text => string
 12:68 2 => 2
+12:60 $text % 2 => mixed
 12:71 $text => string
 12:80 2 => 2
+12:71 $text << 2 => mixed
 12:84 $text => string
+12:83 -$text => mixed
 12:92 $text => string
+12:91 +$text => mixed
 12:99 $nullable => string|null
 12:111 1 => 1
+12:99 $nullable + 1 => mixed
 12:114 $object => object
 12:124 1 => 1
+12:114 $object + 1 => mixed
 12:127 'x' => 'x'
 12:133 1 => 1
+12:127 'x' + 1 => mixed
 12:15 [$text - 1, 1 + $text, $text * 2, $text / 2, $text % 2, $text << 2, -$text, +$text, $nullable + 1, $object + 1, 'x' + 1] => array{mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed}
 12:5 $errors = [$text - 1, 1 + $text, $text * 2, $text / 2, $text % 2, $text << 2, -$text, +$text, $nullable + 1, $object + 1, 'x' + 1] => array{mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed, mixed}
 12:5 scope $text: string, $nullable: string|null, $object: object, $numeric: numeric-string, $mostly: 5|'x', $either: int|string
@@ -150,8 +176,10 @@ app.php:8:5 unread-variable variable $b is never read
 13:29 $numeric - 1 => float|int
 13:43 $mostly => 5|'x'
 13:53 1 => 1
+13:43 $mostly + 1 => mixed
 13:56 $either => int|string
 13:66 1 => 1
+13:56 $either + 1 => mixed
 13:70 $numeric => numeric-string
 13:69 -$numeric => float|int
 13:16 [$text ** 2, $numeric - 1, $mostly + 1, $either + 1, -$numeric] => array{float|int, float|int, mixed, mixed, float|int}
@@ -955,6 +983,7 @@ builtinproperties.php:41:5 unread-variable variable $idle is never read
 143:25 enforced callable $callback
 145:24 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:34 0 => 0
+145:24 $callback[0] => mixed
 145:14 is_string($callback[0]) => bool
 145:14 enforced is_string($callback[0])
 145:40 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
@@ -963,11 +992,17 @@ builtinproperties.php:41:5 unread-variable variable $idle is never read
 145:55 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:65 0 => 0
 145:55 $callback[0] => mixed~string
+145:55 $callback[0]::class => mixed
+145:14 is_string($callback[0]) ? $callback[0] : $callback[0]::class => mixed
+145:5 $class = is_string($callback[0]) ? $callback[0] : $callback[0]::class => mixed
 145:5 scope $callback: callable
+146:14 $class => mixed
+146:21 @ => mixed
 146:23 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 146:33 1 => 1
+146:23 $callback[1] => mixed
 146:12 "{$class}@{$callback[1]}" => non-falsy-string
-146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: 
+146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: mixed
 146:5 paths $callback[0]: mixed
 149:18 enforced string $value
 149:33 enforced string $format
@@ -1044,6 +1079,8 @@ builtinproperties.php:41:5 unread-variable variable $idle is never read
 175:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false, $raw: string
 176:27 $value => string
 176:35 $filter => int
+176:16 filter_var($value, $filter) => mixed
+176:5 $dynamic = filter_var($value, $filter) => mixed
 176:5 scope $value: string, $number: int, $values: array, $filter: int, $boolean: bool, $nullable: bool|null, $integer: int|false, $kept: int, $literal: 12, $address: non-falsy-string|false, $raw: string, $array: false
 179:21 enforced string $class
 179:36 enforced object $object
@@ -1805,6 +1842,7 @@ builtins.php:41:5 unread-variable variable $joined is never read
 builtins.php:42:5 unread-variable variable $glued is never read
 builtins.php:59:5 unread-variable variable $five is never read
 builtins.php:93:28 array-values-of-list array_values of list<string>, which is already a list, has no effect
+builtins.php:106:20 invalid-argument argument $value of max expects non-empty-array, list<string> given
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
 builtins.php:70:5 unread-variable variable $sliced is never read
 builtins.php:71:5 unread-variable variable $kept is never read
@@ -2188,6 +2226,7 @@ callables.php:53:9 unread-variable variable $ran is never read
 28:37 $handler => callable
 28:46 $level => int
 28:54 $message => string
+28:37 $handler($level, $message) => mixed
 28:68 false => false
 28:37 $handler($level, $message) !== false => bool
 28:16 $handler !== null && $handler($level, $message) !== false => bool
@@ -2285,9 +2324,11 @@ callables.php:53:9 unread-variable variable $ran is never read
     }] => array{Closure(): void}
 41:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>
 46:28 enforced int $n
-47:9 scope $recursive: , $n: int
+47:18 $recursive => Closure
+47:9 $again = $recursive => Closure
+47:9 scope $recursive: Closure, $n: int
 49:16 $n => int
-49:9 scope $recursive: , $n: int, $again: 
+49:9 scope $recursive: Closure, $n: int, $again: Closure
 46:18 function (int $n) use (&$recursive): int {
         $again = $recursive;
 
@@ -2407,6 +2448,9 @@ capturedreferences.php:47:9 unread-variable variable $again is never read
 62:9 $gadget => Inspect\ClassExpr\Gadget
 62:28 $widget => Inspect\ClassExpr\Widget
 62:9 $gadget instanceof $widget => false
+63:14 'never' => 'never'
+63:9 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: never
+62:37 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: never
 62:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 classexpr.php:23:5 unread-variable variable $fromObject is never read
 classexpr.php:24:5 unread-variable variable $fromClassString is never read
@@ -2467,6 +2511,8 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 37:5 $fromClassStrings = new $either() => Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 37:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: int, $onClassStrings: int|string, $onMaybe: int, $fromObjects: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 38:22 $maybe => class-string<Inspect\ClassUnion\Counter>|null
+38:18 new $maybe() => mixed
+38:5 $fromMaybe = new $maybe() => mixed
 38:5 scope $object: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $nullable: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, $partly: Inspect\ClassUnion\Blank|Inspect\ClassUnion\Counter, $either: class-string<Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label>, $maybe: class-string<Inspect\ClassUnion\Counter>|null, $onObjects: int|string, $onNullable: int|string, $onPartly: int, $onClassStrings: int|string, $onMaybe: int, $fromObjects: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label, $fromClassStrings: Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label
 classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
@@ -2564,6 +2610,7 @@ classunion.php:38:5 unread-variable variable $fromMaybe is never read
 59:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
 59:9 scope $this: $this(ClosureArrays)
 60:15 $held => array{a: pure-Closure(DateTime $a): DateTime}
+60:9 yield $held => mixed
 60:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
 66:28 $a => DateTime
 66:17 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
@@ -2583,7 +2630,7 @@ classunion.php:38:5 unread-variable variable $fromMaybe is never read
 75:25 'a' => 'a'
 75:19 $held['a'] => pure-Closure(DateTime $a): DateTime
 75:19 offset exists $held['a']
-75:13 isset($held['a']) => bool
+75:13 isset($held['a']) => true
 76:18 1 => 1
 76:13 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
 76:13 paths $held['a']: pure-Closure(DateTime $a): DateTime
@@ -2685,6 +2732,7 @@ closurearrays.php:75:19 redundant-isset $held['a'] in isset() is always set and 
 closurearrays.php:79:9 invalid-return-statement ClosureArrays::probed returns array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
 closurearrays.php:87:9 invalid-return-statement ClosureArrays::branched returns array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
 closurearrays.php:95:9 invalid-return-statement ClosureArrays::absorbed returns callable, declared Closure(DateTime): int
+closurearrays.php:127:9 unused-expression the result of this expression is not used
 11:12 $make => callable(): array<TKey, TValue>
 11:12 $make() => array<TKey, TValue>
 11:5 scope $make: callable(): array<TKey, TValue>
@@ -2711,6 +2759,7 @@ closurearrays.php:95:9 invalid-return-statement ClosureArrays::absorbed returns 
 19:17 fn (): string => 1 => pure-Closure(): string
 19:5 $disjoint = fn (): string => 1 => pure-Closure(): string
 19:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null), $throwing: Closure(): never
+closurereturns.php:19:34 invalid-return-statement fn returns 1, declared string
 closurereturns.php:16:5 unread-variable variable $keyed is never read
 closurereturns.php:17:5 unread-variable variable $nullable is never read
 closurereturns.php:18:5 unread-variable variable $throwing is never read
@@ -3097,6 +3146,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 91:5 scope $f: Closure|null
 94:5 $f => Closure
 94:8 1 => 1
+94:5 $f(1) => mixed
 94:5 scope $f: Closure
 99:5 $o => array<string, callable(int): void>
 99:8 'a' => 'a'
@@ -3511,12 +3561,14 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 214:14 $x => 1|false
 214:9 seen($x) => void
 214:9 enforced seen($x)
-214:9 scope $d3: , $x: 1|false
+214:9 scope $d3: Closure, $x: 1|false
 215:13 $x => 1|false
+216:13 $d3 => Closure
 216:17 false => false
-216:13 scope $d3: , $x: 1
-215:17 scope $d3: , $x: 1
-215:9 scope $d3: , $x: 1|false
+216:13 $d3(false) => mixed
+216:13 scope $d3: Closure, $x: 1
+215:17 scope $d3: Closure, $x: 1
+215:9 scope $d3: Closure, $x: 1|false
 213:11 function ($x) use (&$d3) {
         seen($x);
         if ($x) {
@@ -3540,16 +3592,18 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 225:14 $x => __benevolent<float|int>
 225:9 seen($x) => void
 225:9 enforced seen($x)
-225:9 scope $d3: , $x: __benevolent<float|int>
+225:9 scope $d3: Closure, $x: __benevolent<float|int>
 226:13 $x => __benevolent<float|int>
 226:18 0 => 0
 226:13 $x > 0 => bool
+227:13 $d3 => Closure
 227:17 $x => __benevolent<float<5.0E-324, max>|int<1, max>>
 227:22 1 => 1
 227:17 $x - 1 => __benevolent<float<-1.0, max>|int<0, max>>
-227:13 scope $d3: , $x: __benevolent<float<5.0E-324, max>|int<1, max>>
-226:21 scope $d3: , $x: __benevolent<float<5.0E-324, max>|int<1, max>>
-226:9 scope $d3: , $x: __benevolent<float|int>
+227:13 $d3($x - 1) => mixed
+227:13 scope $d3: Closure, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:21 scope $d3: Closure, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:9 scope $d3: Closure, $x: __benevolent<float|int>
 224:11 function ($x) use (&$d3) {
         seen($x);
         if ($x > 0) {
@@ -3570,12 +3624,14 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 235:14 $x => mixed
 235:9 seen($x) => void
 235:9 enforced seen($x)
-235:9 scope $d3: , $x: mixed
+235:9 scope $d3: Closure, $x: mixed
 236:18 $x => mixed
+237:13 $d3 => Closure
 237:17 $y => mixed
-237:13 scope $d3: , $x: mixed, $y: mixed
-236:28 scope $d3: , $x: mixed, $y: mixed
-236:9 scope $d3: , $x: mixed
+237:13 $d3($y) => mixed
+237:13 scope $d3: Closure, $x: mixed, $y: mixed
+236:28 scope $d3: Closure, $x: mixed, $y: mixed
+236:9 scope $d3: Closure, $x: mixed
 234:11 function ($x) use (&$d3) {
         seen($x);
         foreach ($x as $y) {
@@ -3749,6 +3805,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 290:5 scope 
 293:5 $f => Closure(mixed $x): void
 293:16 null => null
+293:5 $f->bindTo(null) => __benevolent<(Closure(mixed $x): void)|null>
 293:5 scope $f: Closure(mixed $x): void
 294:5 $f => Closure(mixed $x): void
 294:8 1 => 1
@@ -3816,6 +3873,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
     } => Closure(mixed $x): void
 315:5 scope 
 318:11 $f => Closure(mixed $x): void
+318:5 yield $f => mixed
 318:5 scope $f: Closure(mixed $x): void
 319:5 $f => Closure(mixed $x): void
 319:8 1 => 1
@@ -3862,6 +3920,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 331:5 scope $h: Inspect\ClosureUsages\H, $b: bool
 334:5 $f => mixed
 334:8 1 => 1
+334:5 $f(1) => mixed
 334:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: mixed
 336:13 enforced H $h
 336:19 enforced bool $b
@@ -3886,6 +3945,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 341:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void
 342:5 $g => mixed
 342:8 'a' => 'a'
+342:5 $g('a') => mixed
 342:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void, $g: mixed
 343:5 $f => Closure(mixed $x): void
 343:8 1 => 1
@@ -4165,6 +4225,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 447:14 $a => array{Closure(mixed $x): void, Closure}
 448:9 $f => Closure
 448:12 1 => 1
+448:9 $f(1) => mixed
 448:9 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}, $f: Closure
 447:24 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}, $f: Closure
 447:5 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}
@@ -4204,10 +4265,11 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 463:5 scope $f: Closure(mixed $x): void
 466:5 $f => (Closure(mixed $x): void)|null
 466:8 1 => 1
+466:5 $f(1) => void
 466:5 scope $f: (Closure(mixed $x): void)|null
 467:5 $f => (Closure(mixed $x): void)|null
 467:15 1 => 1
-467:5 $f?->call(1) => null
+467:5 $f?->call(1) => void|null
 467:5 scope $f: (Closure(mixed $x): void)|null
 469:13 enforced ?callable $c
 471:10 $c => callable|null
@@ -4227,6 +4289,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 471:5 scope $c: callable|null
 474:5 $f => callable
 474:8 1 => 1
+474:5 $f(1) => mixed
 474:5 scope $c: callable|null, $f: callable
 476:13 enforced ?callable $c
 478:10 $c => callable|null
@@ -4246,6 +4309,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 478:5 scope $c: callable|null
 481:5 $c => callable
 481:8 1 => 1
+481:5 $c(1) => mixed
 481:5 scope $c: callable
 486:14 $x => 1|'s'
 486:9 seen($x) => void
@@ -4363,6 +4427,7 @@ closureusages.php:424:11 overwritten-array-item offset 'f' of the assigned array
 closureusages.php:427:5 unused-assignment value assigned to $a['f'] is never read
 closureusages.php:456:5 too-few-arguments Closure(mixed): void expects at least 1 arguments, 0 given
 closureusages.php:466:5 possibly-invalid-function-call invoking (Closure(mixed): void)|null, which might not be callable
+closureusages.php:467:15 invalid-argument argument $newThis of Closure::call expects object, 1 given
 closureusages.php:495:13 missing-property-type property Inspect\ClosureUsages\K::$u has no type
 closureusages.php:494:19 unread-property private property Inspect\ClosureUsages\K::$h is never read
 closureusages.php:495:13 unread-property private property Inspect\ClosureUsages\K::$u is never read
@@ -4402,11 +4467,14 @@ coalescedproperties.php:21:9 unread-variable variable $plain is never read
 9:17 $counts => non-empty-array<string, int>
 9:9 $over = $counts => non-empty-array<string, int>
 9:9 scope $counts: non-empty-array<string, int>, $limit: int
+9:9 paths $counts['a']: int
 8:32 scope $counts: non-empty-array<string, int>, $limit: int
+8:32 paths $counts['a']: int
 8:5 scope $counts: array<string, int>, $limit: int
 11:15 $counts => non-empty-array<string, int>
 11:5 $always = $counts => non-empty-array<string, int>
 11:5 scope $counts: non-empty-array<string, int>, $limit: int, $over: non-empty-array<string, int>?
+11:5 paths $counts['a']: int
 17:13 $counts => array<string, int>
 17:21 'a' => 'a'
 17:13 $counts['a'] => int
@@ -4738,7 +4806,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 6:14 $attributes => array<string, mixed>
 7:10 $__key => string
 7:20 $__key => string
+7:19 $$__key => mixed
 7:30 $__value => mixed
+7:19 $$__key ?? $__value => mixed
+7:9 $$__key = $$__key ?? $__value => mixed
 7:9 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
 7:9 paths $attributes[$__key]: mixed
 6:49 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
@@ -4747,7 +4818,7 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 9:12 $post => Inspect\DynamicAssign\Post
 9:12 $post->title => string
 9:12 enforced $post->title
-9:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string?, $__value: ?
+9:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string?, $__value: mixed?
 11:16 enforced Post $post
 11:28 enforced string $k
 11:39 enforced int $v
@@ -4763,7 +4834,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 15:32 enforced string $k
 16:6 $k => string
 16:12 $k => string
+16:11 $$k => mixed
 16:18 1 => 1
+16:11 $$k ?? 1 => mixed
+16:5 $$k = $$k ?? 1 => mixed
 16:5 scope $post: Inspect\DynamicAssign\Post, $k: string
 17:12 $post => Inspect\DynamicAssign\Post
 17:12 $post->title => string
@@ -4777,13 +4851,18 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 19:52 enforced int $v
 20:6 $k => string
 20:12 $k => string
+20:11 $$k => mixed
 20:18 $v => int
+20:11 $$k ?? $v => mixed
+20:5 $$k = $$k ?? $v => mixed
 20:5 scope $post: Inspect\DynamicAssign\Post, $maybe: Inspect\DynamicAssign\Post|null, $k: string, $v: int
 21:10 $post => Inspect\DynamicAssign\Post
 21:10 $post->title => string
 21:10 enforced $post->title
+21:24 $maybe => mixed
+21:24 $maybe?->title => mixed
 21:40 $k => string
-21:5 scope $post: Inspect\DynamicAssign\Post, $maybe: , $k: string, $v: int
+21:5 scope $post: Inspect\DynamicAssign\Post, $maybe: mixed, $k: string, $v: int
 23:19 enforced bool $b
 23:28 enforced string $k
 24:9 $b => bool
@@ -4794,11 +4873,15 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 24:5 scope $b: bool, $k: string
 27:6 $k => string
 27:12 $k => string
+27:11 $$k => mixed
 27:18 1 => 1
+27:11 $$k ?? 1 => mixed
+27:5 $$k = $$k ?? 1 => mixed
 27:5 scope $b: bool, $k: string, $late: Inspect\DynamicAssign\Post?
+28:14 $late => mixed
 28:5 var_dump($late) => void
 28:5 enforced var_dump($late)
-28:5 scope $b: bool, $k: string, $late: ?
+28:5 scope $b: bool, $k: string, $late: mixed?
 30:21 enforced Post $post
 30:33 enforced bool $b
 31:10 $b => bool
@@ -4809,7 +4892,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 31:5 scope $post: Inspect\DynamicAssign\Post, $b: bool
 32:6 $k => 'other'|'post'
 32:12 $k => 'other'|'post'
+32:11 $$k => mixed
 32:18 1 => 1
+32:11 $$k ?? 1 => mixed
+32:5 $$k = $$k ?? 1 => mixed
 32:5 scope $post: Inspect\DynamicAssign\Post, $b: bool, $k: 'other'|'post'
 33:14 $post => Inspect\DynamicAssign\Post
 33:21 $other => 1
@@ -4822,14 +4908,20 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 36:5 scope $post: Inspect\DynamicAssign\Post
 37:6 $k => 'post'
 37:12 $k => 'post'
+37:11 $$k => mixed
 37:18 1 => 1
+37:11 $$k ?? 1 => mixed
+37:5 $$k = $$k ?? 1 => mixed
 37:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
 38:10 'missing' => 'missing'
 38:5 $j = 'missing' => 'missing'
 38:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
 39:6 $j => 'missing'
 39:12 $j => 'missing'
+39:11 $$j => mixed
 39:18 2 => 2
+39:11 $$j ?? 2 => mixed
+39:5 $$j = $$j ?? 2 => mixed
 39:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post', $j: 'missing'
 40:14 $post => Inspect\DynamicAssign\Post
 40:21 $missing => 2
@@ -4846,7 +4938,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 45:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int
 46:10 $k => 'n'|'this'
 46:16 $k => 'n'|'this'
+46:15 $$k => mixed
 46:22 1 => 1
+46:15 $$k ?? 1 => mixed
+46:9 $$k = $$k ?? 1 => mixed
 46:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int, $k: 'n'|'this'
 47:14 $this => $this(Inspect\DynamicAssign\Holder)
 47:14 $this->size => int
@@ -4860,29 +4955,35 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 51:17 $j => string
 51:12 $k = $j => string
 51:24 $k => string
-51:11 ($k = $j) . $$k => non-falsy-string
-51:5 $$k = ($k = $j) . $$k => non-falsy-string
+51:23 $$k => mixed
+51:11 ($k = $j) . $$k => string
+51:5 $$k = ($k = $j) . $$k => string
 51:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $j: string
-52:14 $post => Inspect\DynamicAssign\Post|non-falsy-string
+52:14 $post => Inspect\DynamicAssign\Post|string
 52:5 var_dump($post) => void
 52:5 enforced var_dump($post)
-52:5 scope $post: Inspect\DynamicAssign\Post|non-falsy-string, $k: string, $j: string
+52:5 scope $post: Inspect\DynamicAssign\Post|string, $k: string, $j: string
 54:20 enforced Post $post
 54:32 enforced string $k
 54:43 enforced string $j
 55:6 $k => string
 55:12 $j => string
+55:11 $$j => mixed
 55:18 1 => 1
+55:11 $$j ?? 1 => mixed
+55:5 $$k = $$j ?? 1 => mixed
 55:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $j: string
+56:14 $post => mixed
 56:5 var_dump($post) => void
 56:5 enforced var_dump($post)
-56:5 scope $post: , $k: , $j: 
+56:5 scope $post: mixed, $k: mixed, $j: mixed
 58:22 enforced Post $post
 58:34 enforced string $k
 59:6 $k => string
 59:20 1 => 1
 59:12 $post = 1 => 1
 59:24 $k => string
+59:23 $$k => mixed
 59:11 [$post = 1, $$k] => array{1, mixed}
 59:5 $$k = [$post = 1, $$k] => array{1, mixed}
 59:5 scope $post: Inspect\DynamicAssign\Post, $k: string
@@ -4897,6 +4998,7 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 63:12 replace($post) => int
 63:12 enforced replace($post)
 63:29 $k => string
+63:28 $$k => mixed
 63:11 [replace($post), $$k] => array{int, mixed}
 63:5 $$k = [replace($post), $$k] => array{int, mixed}
 63:5 scope $post: Inspect\DynamicAssign\Post, $k: string
@@ -4915,17 +5017,25 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 69:11 replace($fresh) => int
 69:11 enforced replace($fresh)
 69:31 $k => string
+69:30 $$k => mixed
 69:37 1 => 1
+69:30 $$k ?? 1 => mixed
+69:11 replace($fresh) + ($$k ?? 1) => __benevolent<float|int>
+69:5 $$k = replace($fresh) + ($$k ?? 1) => __benevolent<float|int>
 69:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+70:14 $fresh => __benevolent<float|int>
 70:5 var_dump($fresh) => void
 70:5 enforced var_dump($fresh)
-70:5 scope $post: , $k: , $fresh: 
+70:5 scope $post: float|Inspect\DynamicAssign\Post|int, $k: float|int|string, $fresh: __benevolent<float|int>
 72:17 enforced ?Post $post
 72:30 enforced string $k
 74:10 $k => string
 74:16 $k => string
+74:15 $$k => mixed
 74:28 new \LogicException() => LogicException
 74:22 throw new \LogicException() => never
+74:15 $$k ?? throw new \LogicException() => mixed
+74:9 $$k = $$k ?? throw new \LogicException() => mixed
 74:9 scope $post: Inspect\DynamicAssign\Post|null, $k: string
 76:18 $post => Inspect\DynamicAssign\Post|null
 76:9 var_dump($post) => void
@@ -4941,8 +5051,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 81:29 enforced string $k
 82:6 $k => string
 82:22 $k => string
+82:21 $$k => mixed
 82:12 fn () => $$k => pure-Closure(): mixed
 82:57 $k => string
+82:56 $$k => mixed
 82:49 scope $k: string
 82:26 function () use ($k) { return $$k; } => pure-Closure(): mixed
 82:11 [fn () => $$k, function () use ($k) { return $$k; }] => array{pure-Closure(): mixed, pure-Closure(): mixed}
@@ -4956,7 +5068,11 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 86:16 enforced string $k
 86:32 $k => string
 86:38 $k => string
+86:37 $$k => mixed
 86:44 1 => 1
+86:37 $$k ?? 1 => mixed
+86:31 $$k = $$k ?? 1 => mixed
+86:47 $post => mixed
 86:30 [$$k = $$k ?? 1, $post] => array{mixed, mixed}
 86:12 fn (string $k) => [$$k = $$k ?? 1, $post] => pure-Closure(string $k): array{mixed, mixed}
 86:5 scope $post: Inspect\DynamicAssign\Post
@@ -4970,21 +5086,28 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 90:5 scope $post: Inspect\DynamicAssign\Post, $data: array
 91:6 $k => 'name'
 91:12 $k => 'name'
+91:11 $$k => mixed
 91:18 1 => 1
+91:11 $$k ?? 1 => mixed
+91:5 $$k = $$k ?? 1 => mixed
 91:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name'
+92:14 $name => mixed
 92:21 $post => Inspect\DynamicAssign\Post
 92:5 var_dump($name, $post) => void
 92:5 enforced var_dump($name, $post)
-92:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name', $name: 
+92:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name', $name: mixed
 95:16 enforced Post $post
 96:15 'post' => 'post'
 96:23 'width' => 'width'
 96:14 ['post', 'width'] => array{'post', 'width'}
 97:10 $k => 'post'|'width'
 97:16 $k => 'post'|'width'
+97:15 $$k => mixed
 97:22 $sizes => array<string, int>
 97:29 $k => 'post'|'width'
 97:22 $sizes[$k] => int
+97:15 $$k ?? $sizes[$k] => mixed
+97:9 $$k = $$k ?? $sizes[$k] => mixed
 97:9 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
 96:39 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
 96:5 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>
@@ -4997,6 +5120,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 101:31 enforced string $k
 102:6 $k => string
 102:12 $k => string
+102:11 $$k => mixed
+102:18 $undefined => mixed
+102:11 $$k ?? $undefined => mixed
+102:5 $$k = $$k ?? $undefined => mixed
 102:5 scope $post: Inspect\DynamicAssign\Post, $k: string
 103:14 $post => Inspect\DynamicAssign\Post
 103:5 var_dump($post) => void
@@ -5008,7 +5135,10 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 106:5 scope $post: Inspect\DynamicAssign\Post|null
 107:6 $k => 'post'
 107:12 $k => 'post'
+107:11 $$k => mixed
 107:18 new Post() => Inspect\DynamicAssign\Post
+107:11 $$k ?? new Post() => mixed
+107:5 $$k = $$k ?? new Post() => mixed
 107:5 scope $post: Inspect\DynamicAssign\Post|null, $k: 'post'
 108:14 $post => Inspect\DynamicAssign\Post
 108:5 var_dump($post) => void
@@ -5023,6 +5153,7 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 112:20 1 => 1
 112:12 $same = 1 => 1
 112:24 $k => string
+112:23 $$k => mixed
 112:11 [$same = 1, $$k] => array{1, mixed}
 112:28 1 => 1
 112:11 [$same = 1, $$k][1] => mixed
@@ -5226,6 +5357,7 @@ extremes.php:17:5 unread-variable variable $kept is never read
 37:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string, $local: array{x: 1}
 38:5 $local => array{x: 1}
 38:12 'y' => 'y'
+38:5 $local['y'] => mixed
 38:20 null => null
 38:5 $local['y'] ?? null => null
 38:5 scope $shape: array{a: int, b?: int}, $union: array{a: int}|array{a: string, c: int}, $map: array<string, int>, $key: string, $local: array{x: 1}
@@ -5270,26 +5402,31 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 8:89 enforced float $f
 9:10 $s => string
 9:15 1.5 => 1.5
+9:10 $s + 1.5 => mixed
 9:5 show($s + 1.5) => void
 9:5 enforced show($s + 1.5)
 9:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 10:10 $s => string
 10:15 1 => 1
+10:10 $s + 1 => mixed
 10:5 show($s + 1) => void
 10:5 enforced show($s + 1)
 10:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 11:10 $s => string
 11:15 2 => 2
+11:10 $s * 2 => mixed
 11:5 show($s * 2) => void
 11:5 enforced show($s * 2)
 11:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 12:10 $s => string
 12:15 2 => 2
+12:10 $s / 2 => mixed
 12:5 show($s / 2) => void
 12:5 enforced show($s / 2)
 12:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 13:10 $s => string
 13:15 2 => 2
+13:10 $s % 2 => mixed
 13:5 show($s % 2) => void
 13:5 enforced show($s % 2)
 13:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
@@ -5301,11 +5438,13 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 14:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 15:10 $s => string
 15:16 2 => 2
+15:10 $s << 2 => mixed
 15:5 show($s << 2) => void
 15:5 enforced show($s << 2)
 15:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 16:10 $s => string
 16:15 2 => 2
+16:10 $s & 2 => mixed
 16:5 show($s & 2) => void
 16:5 enforced show($s & 2)
 16:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
@@ -5329,21 +5468,25 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 19:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 20:10 $is => int|string
 20:16 1 => 1
+20:10 $is + 1 => mixed
 20:5 show($is + 1) => void
 20:5 enforced show($is + 1)
 20:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 21:10 $a => array<string, int>
 21:15 1 => 1
+21:10 $a + 1 => mixed
 21:5 show($a + 1) => void
 21:5 enforced show($a + 1)
 21:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 22:10 $o => Inspect\FailingOperations\Obj
 22:15 1 => 1
+22:10 $o - 1 => mixed
 22:5 show($o - 1) => void
 22:5 enforced show($o - 1)
 22:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 23:10 $o => Inspect\FailingOperations\Obj
 23:16 1 => 1
+23:10 $o ** 1 => mixed
 23:5 show($o ** 1) => void
 23:5 enforced show($o ** 1)
 23:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
@@ -5355,26 +5498,31 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 24:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 25:10 'a' => 'a'
 25:16 1 => 1
+25:10 'a' + 1 => mixed
 25:5 show('a' + 1) => void
 25:5 enforced show('a' + 1)
 25:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 26:10 $i => int
 26:15 0 => 0
+26:10 $i / 0 => mixed
 26:5 show($i / 0) => void
 26:5 enforced show($i / 0)
 26:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 27:10 $i => int
 27:15 0 => 0
+27:10 $i % 0 => mixed
 27:5 show($i % 0) => void
 27:5 enforced show($i % 0)
 27:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 28:10 $m => mixed
 28:15 $s => string
+28:10 $m + $s => mixed
 28:5 show($m + $s) => void
 28:5 enforced show($m + $s)
 28:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 29:10 $m => mixed
 29:15 $o => Inspect\FailingOperations\Obj
+29:10 $m - $o => mixed
 29:5 show($m - $o) => void
 29:5 enforced show($m - $o)
 29:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
@@ -5386,6 +5534,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 30:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 31:10 $m => mixed
 31:15 $a => array<string, int>
+31:10 $m + $a => array
 31:5 show($m + $a) => void
 31:5 enforced show($m + $a)
 31:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
@@ -5402,7 +5551,9 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 33:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>
 33:14 $x => string
 33:20 1 => 1
+33:14 $x += 1 => mixed
 33:14 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: string
+33:28 $x => mixed
 33:23 show($x) => void
 33:23 enforced show($x)
 33:23 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: 
@@ -5417,10 +5568,12 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 34:20 enforced show($x)
 34:20 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 35:11 $s => string
+35:10 -$s => mixed
 35:5 show(-$s) => void
 35:5 enforced show(-$s)
 35:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 36:11 $s => string
+36:10 +$s => mixed
 36:5 show(+$s) => void
 36:5 enforced show(+$s)
 36:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
@@ -5430,18 +5583,23 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 37:5 enforced show(~$i)
 37:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 38:11 $a => array<string, int>
+38:10 -$a => mixed
 38:5 show(-$a) => void
 38:5 enforced show(-$a)
 38:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 39:10 $s => string
 39:15 1 => 1
+39:10 $s + 1 => mixed
 39:19 2 => 2
+39:10 $s + 1 + 2 => __benevolent<float|int>
 39:5 show($s + 1 + 2) => void
 39:5 enforced show($s + 1 + 2)
 39:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 40:11 $s => string
 40:16 1 => 1
+40:11 $s + 1 => mixed
 40:21 'a' => 'a'
+40:10 ($s + 1) . 'a' => non-falsy-string
 40:5 show(($s + 1) . 'a') => void
 40:5 enforced show(($s + 1) . 'a')
 40:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
@@ -5450,6 +5608,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 41:14 explode(',', $s) => non-empty-list<string>
 41:51 $v => string
 41:56 2 => 2
+41:51 $v * 2 => mixed
 41:46 show($v * 2) => void
 41:46 enforced show($v * 2)
 41:46 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>, $k: int<0, max>, $v: string
@@ -5465,6 +5624,8 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 42:26 'b' => 'b'
 42:33 $s => string
 42:38 1 => 1
+42:33 $s + 1 => mixed
+42:22 $ao['b'] = $s + 1 => mixed
 42:22 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>, $k: int<0, max>, $v: string
 42:22 paths $ao['a']: float
 48:33 $t => T
@@ -5986,15 +6147,19 @@ floats.php:139:5 unread-variable variable $mixed is never read
 12:5 $delegating = function () use ($items) { foreach ($items as $item) { yield from generatedPairs(); } } => Closure(): Generator<string, int, mixed, void>
 12:5 scope $items: array<string, int>
 13:34 1 => 1
+13:28 yield 1 => mixed
 13:28 scope 
 13:43 'k' => 'k'
 13:50 2.0 => 2.0
+13:37 yield 'k' => 2.0 => mixed
 13:37 scope 
 13:62 'x' => 'x'
 13:55 scope 
 13:14 function () { yield 1; yield 'k' => 2.0; return 'x'; } => Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>
 13:5 $keyed = function () { yield 1; yield 'k' => 2.0; return 'x'; } => Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>
 13:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>
+14:39 yield => mixed
+14:31 $sent = yield => mixed
 14:31 scope 
 14:17 function () { $sent = yield; } => Closure(): Generator<int, null, mixed, void>
 14:5 $received = function () { $sent = yield; } => Closure(): Generator<int, null, mixed, void>
@@ -6002,23 +6167,25 @@ floats.php:139:5 unread-variable variable $mixed is never read
 15:44 1 => 1
 15:47 2 => 2
 15:43 [1, 2] => array{1, 2}
+15:32 yield from [1, 2] => mixed
 15:32 scope 
 15:18 function () { yield from [1, 2]; } => Closure(): Generator<0|1, 1|2, mixed, void>
 15:5 $fromArray = function () { yield from [1, 2]; } => Closure(): Generator<0|1, 1|2, mixed, void>
 15:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>, $keyed: Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>, $received: Closure(): Generator<int, null, mixed, void>
 16:48 1 => 1
+16:42 yield 1 => mixed
 16:42 scope 
 16:17 function (): Generator { yield 1; } => Closure(): Generator<int, 1, mixed, void>
 16:5 $declared = function (): Generator { yield 1; } => Closure(): Generator<int, 1, mixed, void>
 16:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>, $keyed: Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>, $received: Closure(): Generator<int, null, mixed, void>, $fromArray: Closure(): Generator<0|1, 1|2, mixed, void>
 17:29 'a' => 'a'
 17:36 1 => 1
+17:23 yield 'a' => 1 => mixed
 17:14 fn () => yield 'a' => 1 => Closure(): Generator<'a', 1, mixed, void>
 17:5 $arrow = fn () => yield 'a' => 1 => Closure(): Generator<'a', 1, mixed, void>
 17:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>, $keyed: Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>, $received: Closure(): Generator<int, null, mixed, void>, $fromArray: Closure(): Generator<0|1, 1|2, mixed, void>, $declared: Closure(): Generator<int, 1, mixed, void>
 generators.php:12:65 unused-foreach-value foreach value $item is never read
 generators.php:14:31 unread-variable variable $sent is never read
-generators.php:17:23 misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:12:5 unread-variable variable $delegating is never read
 generators.php:13:5 unread-variable variable $keyed is never read
 generators.php:14:5 unread-variable variable $received is never read
@@ -6726,14 +6893,16 @@ intarith.php:131:5 unread-variable variable $nothing is never read
 21:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1
 22:15 7 => 7
 22:19 0 => 0
+22:15 7 / 0 => mixed
+22:5 $byZero = 7 / 0 => mixed
 22:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648
 23:17 10 => 10
 23:5 $compound = 10 => 10
-23:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: 
+23:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: mixed
 24:5 $compound => 10
 24:18 4 => 4
 24:5 $compound /= 4 => 2.5
-24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: , $compound: 10
+24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: mixed, $compound: 10
 intfold.php:22:15 invalid-operand / on 7 and 0
 intfold.php:11:5 unread-variable variable $quotient is never read
 intfold.php:12:5 unread-variable variable $fraction is never read
@@ -6784,6 +6953,7 @@ intfold.php:24:5 unused-assignment value assigned to $compound is never read
 33:59 enforced $nullable(1)
 33:73 $callable => Closure|InvokedObjects\Typed
 33:83 1 => 1
+33:73 $callable(1) => mixed
 33:87 $either => InvokedObjects\Other|InvokedObjects\Typed
 33:95 1 => 1
 33:87 $either(1) => int|string
@@ -7063,15 +7233,15 @@ keysort.php:20:5 unread-variable variable $d is never read
 105:13 $i !== 0 => bool
 106:25 $words => non-empty-array<int<0, max>, string>
 106:13 $previous = $words => non-empty-array<int<0, max>, string>
-106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
-105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
-105:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
 108:9 $words => array<int<0, max>, string>|false
 108:16 $i => int<0, max>
 108:22 'word' => 'word'
 108:9 $words[$i] = 'word' => 'word'
-108:9 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
-104:37 scope $words: array<int<0, max>, string>|false, $count: int, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+108:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+104:37 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
 104:5 scope $words: list<string>|false, $count: int
 113:45 enforced ?int $count
 113:58 enforced mixed $anything
@@ -7084,8 +7254,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 116:5 $countList = (array) $count => array{}|array{int}
 116:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed, $needleList: list<string>
 117:29 $anything => mixed
-117:21 (array) $anything => array<mixed>
-117:5 $anythingList = (array) $anything => array<mixed>
+117:21 (array) $anything => array<mixed, mixed>
+117:5 $anythingList = (array) $anything => array<mixed, mixed>
 117:5 scope $needles: list<string>|string, $count: int|null, $anything: mixed, $needleList: list<string>, $countList: array{}|array{int}
 121:44 enforced int $at
 121:53 enforced string $text
@@ -7129,6 +7299,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 147:9 self::$rows => array
 147:9 enforced self::$rows
 147:33 $path => string
+147:25 require $path => mixed
 147:9 self::$rows ??= require $path => mixed
 147:9 scope $path: string
 148:22 self::$rows => array
@@ -7186,6 +7357,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 184:12 $options['flags'] => int
 184:33 $options => array{flags?: int}
 184:42 'type' => 'type'
+184:33 $options['type'] => mixed
 184:53 0 => 0
 184:33 $options['type'] ?? 0 => 0
 184:12 $options['flags'] ?? $options['type'] ?? 0 => int
@@ -7480,7 +7652,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 303:5 scope $value: mixed, $either: int|stdClass, $copy: object
 307:35 enforced string $key
 309:26 $key => string
-309:32 $counts => array<string, int>
+309:32 $counts => non-empty-array<string, int>
 309:9 array_key_exists($key, $counts) => bool
 309:9 enforced array_key_exists($key, $counts)
 310:18 $counts => non-empty-array<string, int>
@@ -7583,13 +7755,15 @@ keysort.php:20:5 unread-variable variable $d is never read
 378:5 preg_replace_callback('/a/', $callback, $text) => string|null
 378:5 scope $text: string, $callback: static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 385:18 $items => list<int>
+386:13 $walk => Closure
 386:19 [] => array{}
 386:23 $prefix => string
 386:33 $item => int
 386:23 $prefix . $item => non-empty-string
-386:13 scope $walk: , $items: list<int>, $prefix: string, $item: int
-385:35 scope $walk: , $items: list<int>, $prefix: string, $item: int
-385:9 scope $walk: , $items: list<int>, $prefix: string
+386:13 $walk([], $prefix . $item) => mixed
+386:13 scope $walk: Closure, $items: list<int>, $prefix: string, $item: int
+385:35 scope $walk: Closure, $items: list<int>, $prefix: string, $item: int
+385:9 scope $walk: Closure, $items: list<int>, $prefix: string
 384:13 static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);
@@ -7622,20 +7796,20 @@ keysort.php:20:5 unread-variable variable $d is never read
 408:24 enforced mixed $data
 410:13 $data => mixed
 410:22 '' => ''
-410:13 $data ?: '' => ''|non-empty-mixed
-410:5 $data = $data ?: '' => ''|non-empty-mixed
+410:13 $data ?: '' => mixed~(0|0.0|'0'|array{}|false|null)
+410:5 $data = $data ?: '' => mixed~(0|0.0|'0'|array{}|false|null)
 410:5 scope $data: mixed
 411:14 '' => ''
-411:21 $data => ''|non-empty-mixed
+411:21 $data => mixed~(0|0.0|'0'|array{}|false|null)
 411:14 '' !== $data => bool
 411:29 1 => 1
 411:33 2 => 2
 411:14 '' !== $data ? 1 : 2 => 1|2
 411:5 $known = '' !== $data ? 1 : 2 => 1|2
-411:5 scope $data: ''|non-empty-mixed
-412:15 $data => ''|non-empty-mixed
-412:5 $joined = $data => ''|non-empty-mixed
-412:5 scope $data: ''|non-empty-mixed, $known: 1|2
+411:5 scope $data: mixed~(0|0.0|'0'|array{}|false|null)
+412:15 $data => mixed~(0|0.0|'0'|array{}|false|null)
+412:5 $joined = $data => mixed~(0|0.0|'0'|array{}|false|null)
+412:5 scope $data: mixed~(0|0.0|'0'|array{}|false|null), $known: 1|2
 421:18 $keys => array<TKey>|TKey
 421:9 is_array($keys) => bool
 421:9 enforced is_array($keys)
@@ -7682,17 +7856,17 @@ keysort.php:20:5 unread-variable variable $d is never read
 442:18 $callback => callable
 442:9 is_array($callback) => bool
 442:9 enforced is_array($callback)
-443:19 $callback => callable&array<mixed>
+443:19 $callback => callable&array<mixed, mixed>
 443:29 0 => 0
 443:19 $callback[0] => class-string|object
 443:9 $target = $callback[0] => class-string|object
-443:9 scope $callback: callable&array<mixed>
-444:19 $callback => callable&array<mixed>
+443:9 scope $callback: callable&array<mixed, mixed>
+444:19 $callback => callable&array<mixed, mixed>
 444:29 1 => 1
 444:19 $callback[1] => non-falsy-string
 444:9 $method = $callback[1] => non-falsy-string
-444:9 scope $callback: callable&array<mixed>, $target: class-string|object
-442:30 scope $callback: callable&array<mixed>
+444:9 scope $callback: callable&array<mixed, mixed>, $target: class-string|object
+442:30 scope $callback: callable&array<mixed, mixed>
 442:5 scope $callback: callable
 453:26 enforced bool $quiet
 455:13 $quiet => bool
@@ -7800,6 +7974,10 @@ keysort.php:20:5 unread-variable variable $d is never read
 505:41 $i => int
 505:22 ['b' => $i, 'a' => $i] => array{b: int, a: int}
 505:9 $literal === ['b' => $i, 'a' => $i] => false
+506:22 $literal => never
+506:9 $reordered = $literal => never
+506:9 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: never
+505:46 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: never
 505:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}
 508:30 $declared => array{a: int, b: int}
 508:14 array_key_first($declared) => 'a'|'b'
@@ -8248,6 +8426,7 @@ language.php:492:5 unread-variable variable $joined is never read
 language.php:494:9 unread-variable variable $filled is never read
 language.php:497:9 unread-variable variable $counted is never read
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
+language.php:506:9 unread-variable variable $reordered is never read
 language.php:508:5 unread-variable variable $first is never read
 language.php:510:5 unread-variable variable $anyFirst is never read
 language.php:511:5 unread-variable variable $known is never read
@@ -8932,6 +9111,12 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 20:9 offset exists $maybe[0]
 20:23 null => null
 20:9 $maybe[0] === null => false
+21:24 $maybe => array{int}
+21:14 \is_array($maybe) => true
+21:9 scope $token: array{int, string, int}|string, $maybe: array{int}
+21:9 paths $token[0]: int|string, $maybe[0]: never
+20:29 scope $token: array{int, string, int}|string, $maybe: array{int}
+20:29 paths $token[0]: int|string, $maybe[0]: never
 20:5 scope $token: array{int, string, int}|string, $maybe: array{int}
 20:5 paths $token[0]: int|string, $maybe[0]: int
 25:17 enforced string $code
@@ -8993,6 +9178,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 offsetcontainers.php:17:9 possibly-undefined-array-index offset 0 might not exist on array{int}|null
 offsetcontainers.php:17:9 redundant-condition $maybe[0] !== null is always true
 offsetcontainers.php:20:9 impossible-condition $maybe[0] === null is always false
+offsetcontainers.php:21:14 redundant-condition \is_array($maybe) is always true
 offsetcontainers.php:30:9 unused-step value of $tokens[$i + 1][2] after the step is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:27 enforced string $k
@@ -9512,25 +9698,25 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 46:26 $this => $this(Paths\PropertyOffsets)
 46:26 $this->key => string
 46:26 enforced $this->key
-46:21 $map[$this->key] => array<mixed>
-46:13 $kept = $map[$this->key] => array<mixed>
+46:21 $map[$this->key] => array<mixed, mixed>
+46:13 $kept = $map[$this->key] => array<mixed, mixed>
 46:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-46:13 paths $map[$this->key]: array<mixed>
+46:13 paths $map[$this->key]: array<mixed, mixed>
 47:13 $this => $this(Paths\PropertyOffsets)
 47:13 $this->key => string
 47:26 'b' => 'b'
 47:13 $this->key = 'b' => 'b'
-47:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
-47:13 paths $map[$this->key]: array<mixed>
+47:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
+47:13 paths $map[$this->key]: array<mixed, mixed>
 48:21 $map => array<string, mixed>
 48:26 $this => $this(Paths\PropertyOffsets)
 48:26 $this->key => 'b'
 48:21 $map[$this->key] => mixed
 48:13 $lost = $map[$this->key] => mixed
-48:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+48:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
 48:13 paths $this->key: 'b'
 45:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-45:41 paths $map[$this->key]: array<mixed>
+45:41 paths $map[$this->key]: array<mixed, mixed>
 45:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
 50:9 $map => array<string, mixed>
 50:14 $this => $this(Paths\PropertyOffsets)
@@ -9538,14 +9724,14 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 50:14 enforced $this->key
 50:28 5 => 5
 50:9 $map[$this->key] = 5 => 5
-50:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>?, $lost: mixed?
+50:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>?, $lost: mixed?
 51:20 $map => non-empty-array<string, mixed>
 51:25 $this => $this(Paths\PropertyOffsets)
 51:25 $this->key => string
 51:25 enforced $this->key
 51:20 $map[$this->key] => 5
 51:9 $written = $map[$this->key] => 5
-51:9 scope $this: $this(Paths\PropertyOffsets), $map: non-empty-array<string, mixed>, $kept: array<mixed>?, $lost: mixed?
+51:9 scope $this: $this(Paths\PropertyOffsets), $map: non-empty-array<string, mixed>, $kept: array<mixed, mixed>?, $lost: mixed?
 51:9 paths $map[$this->key]: 5
 57:22 $map => array<string, mixed>
 57:27 $this => $this(Paths\PropertyOffsets)
@@ -9558,29 +9744,29 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 58:13 $this->reads() => int
 58:13 enforced $this->reads()
 58:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-58:13 paths $map[$this->key]: array<mixed>
+58:13 paths $map[$this->key]: array<mixed, mixed>
 59:21 $map => array<string, mixed>
 59:26 $this => $this(Paths\PropertyOffsets)
 59:26 $this->key => string
 59:26 enforced $this->key
-59:21 $map[$this->key] => array<mixed>
-59:13 $kept = $map[$this->key] => array<mixed>
+59:21 $map[$this->key] => array<mixed, mixed>
+59:13 $kept = $map[$this->key] => array<mixed, mixed>
 59:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-59:13 paths $map[$this->key]: array<mixed>
+59:13 paths $map[$this->key]: array<mixed, mixed>
 60:13 $this => $this(Paths\PropertyOffsets)
 60:13 $this->writes() => void
 60:13 enforced $this->writes()
-60:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
-60:13 paths $map[$this->key]: array<mixed>
+60:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
+60:13 paths $map[$this->key]: array<mixed, mixed>
 61:21 $map => array<string, mixed>
 61:26 $this => $this(Paths\PropertyOffsets)
 61:26 $this->key => string
 61:26 enforced $this->key
 61:21 $map[$this->key] => mixed
 61:13 $lost = $map[$this->key] => mixed
-61:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed>
+61:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
 57:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-57:41 paths $map[$this->key]: array<mixed>
+57:41 paths $map[$this->key]: array<mixed, mixed>
 57:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
 66:47 enforced PropertyOffsets $other
 68:22 $map => array<string, mixed>
@@ -9598,16 +9784,16 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 69:26 enforced $this->inner
 69:26 $this->inner->key => string
 69:26 enforced $this->inner->key
-69:21 $map[$this->inner->key] => array<mixed>
-69:13 $kept = $map[$this->inner->key] => array<mixed>
+69:21 $map[$this->inner->key] => array<mixed, mixed>
+69:13 $kept = $map[$this->inner->key] => array<mixed, mixed>
 69:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
-69:13 paths $map[$this->inner->key]: array<mixed>
+69:13 paths $map[$this->inner->key]: array<mixed, mixed>
 70:13 $this => $this(Paths\PropertyOffsets)
 70:13 $this->inner => Paths\PropertyOffsets
 70:28 $other => Paths\PropertyOffsets
 70:13 $this->inner = $other => Paths\PropertyOffsets
-70:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>
-70:13 paths $map[$this->inner->key]: array<mixed>
+70:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>
+70:13 paths $map[$this->inner->key]: array<mixed, mixed>
 71:21 $map => array<string, mixed>
 71:26 $this => $this(Paths\PropertyOffsets)
 71:26 $this->inner => Paths\PropertyOffsets
@@ -9615,10 +9801,10 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 71:26 enforced $this->inner->key
 71:21 $map[$this->inner->key] => mixed
 71:13 $lost = $map[$this->inner->key] => mixed
-71:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>
+71:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>
 71:13 paths $this->inner: Paths\PropertyOffsets
 68:48 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
-68:48 paths $map[$this->inner->key]: array<mixed>
+68:48 paths $map[$this->inner->key]: array<mixed, mixed>
 68:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
 73:22 $map => array<string, mixed>
 73:27 $other => Paths\PropertyOffsets
@@ -9631,25 +9817,25 @@ overrides2.php:130:9 unread-variable variable $seen is never read
 74:26 $other => Paths\PropertyOffsets
 74:26 $other->key => string
 74:26 enforced $other->key
-74:21 $map[$other->key] => array<mixed>
-74:13 $kept = $map[$other->key] => array<mixed>
-74:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
-74:13 paths $map[$other->key]: array<mixed>
+74:21 $map[$other->key] => array<mixed, mixed>
+74:13 $kept = $map[$other->key] => array<mixed, mixed>
+74:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
+74:13 paths $map[$other->key]: array<mixed, mixed>
 75:13 $other => Paths\PropertyOffsets
 75:13 $other->writes() => void
 75:13 enforced $other->writes()
-75:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>, $lost: mixed?
-75:13 paths $map[$other->key]: array<mixed>
+75:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>, $lost: mixed?
+75:13 paths $map[$other->key]: array<mixed, mixed>
 76:21 $map => array<string, mixed>
 76:26 $other => Paths\PropertyOffsets
 76:26 $other->key => string
 76:26 enforced $other->key
 76:21 $map[$other->key] => mixed
 76:13 $lost = $map[$other->key] => mixed
-76:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>, $lost: mixed?
-73:42 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
-73:42 paths $map[$other->key]: array<mixed>
-73:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed>?, $lost: mixed?
+76:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>, $lost: mixed?
+73:42 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
+73:42 paths $map[$other->key]: array<mixed, mixed>
+73:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
 80:38 $this => $this(Paths\PropertyOffsets)
 80:38 $this->key => string
 80:51 'c' => 'c'
@@ -10166,9 +10352,7 @@ ranges.php:73:5 unread-variable variable $single is never read
 16:21 $value => array<string, int|Tree>|int
 16:13 $each = $value => array<string, int|Tree>|int
 16:13 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
-16:13 paths $tree[$key]: array<string, int|Tree>|int
 15:43 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int, $key: string, $value: array<string, int|Tree>|int, $each: array<string, int|Tree>|int?
-15:43 paths $tree[$key]: array<string, int|Tree>|int
 15:9 scope $this: $this(Inspect\Recursive\Trees), $tree: array<string, int|Tree>, $leaf: array<string, int|Tree>|int
 18:10 'a' => 'a'
 18:17 $named => array<string, int|Tree>|int
@@ -11539,6 +11723,7 @@ setterschained.php:272:5 unused-expression the result of this expression is not 
 63:9 scope $this: $this(SettersKept\Context), $name: string
 65:16 true => true
 65:9 scope $this: $this(SettersKept\Context), $name: string
+65:9 paths $this->$name: null
 70:9 $this => $this(SettersKept\Context)
 70:27 new Handler() => SettersKept\Handler
 70:9 $this->setHandler(new Handler()) => void
@@ -11552,25 +11737,25 @@ setterschained.php:272:5 unused-expression the result of this expression is not 
 72:9 $this => $this(SettersKept\Context)
 72:9 $this->handler => SettersKept\Handler|null
 72:9 scope $this: $this(SettersKept\Context)
-72:9 paths $this->handler: SettersKept\Handler
+72:9 paths $this->runs: int, $this->handler: SettersKept\Handler
 73:27 new Handler() => SettersKept\Handler
 73:9 self::setFallback(new Handler()) => SettersKept\Context
 73:9 enforced self::setFallback(new Handler())
 73:9 scope $this: $this(SettersKept\Context)
-73:9 paths $this->handler: SettersKept\Handler
+73:9 paths $this->runs: int, $this->handler: SettersKept\Handler
 74:9 self::run() => void
 74:9 enforced self::run()
 74:9 scope $this: $this(SettersKept\Context)
-74:9 paths $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
+74:9 paths $this->runs: int, $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
 75:9 $this => $this(SettersKept\Context)
 75:9 $this->release() => bool
 75:9 enforced $this->release()
 75:9 scope $this: $this(SettersKept\Context)
-75:9 paths $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
+75:9 paths $this->runs: int, $this->handler: SettersKept\Handler, $this->fallback: SettersKept\Handler
 76:9 $this => $this(SettersKept\Context)
 76:9 $this->handler => null
 76:9 scope $this: $this(SettersKept\Context)
-76:9 paths $this->handler: null, $this->fallback: SettersKept\Handler
+76:9 paths $this->runs: int, $this->handler: null, $this->fallback: SettersKept\Handler
 80:15 enforced Context $ctx
 82:5 $ctx => SettersKept\Context
 82:22 new Handler() => SettersKept\Handler
@@ -12458,22 +12643,22 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 12:13 is_string($this->values['a']) => bool
 12:13 enforced is_string($this->values['a'])
 13:13 $this => $this(Inspect\SiblingOffsets\Holder)
-13:13 $this->values => non-empty-array
+13:13 $this->values => non-empty-array<mixed>
 13:27 'b' => 'b'
 13:13 $this->values['b'] => 1
 13:34 1 => 1
 13:13 $this->values['b'] = 1 => 1
 13:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-13:13 paths $this->values['a']: string, $this->values: non-empty-array
+13:13 paths $this->values['a']: string, $this->values: non-empty-array<mixed>
 14:21 $this => $this(Inspect\SiblingOffsets\Holder)
-14:21 $this->values => non-empty-array
+14:21 $this->values => non-empty-array<mixed>
 14:35 'a' => 'a'
 14:21 $this->values['a'] => string
 14:13 $kept = $this->values['a'] => string
 14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-14:13 paths $this->values: non-empty-array, $this->values['a']: string, $this->values['b']: 1
+14:13 paths $this->values: non-empty-array<mixed>, $this->values['a']: string, $this->values['b']: 1
 12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
-12:44 paths $this->values['a']: string, $this->values: non-empty-array
+12:44 paths $this->values['a']: string, $this->values: non-empty-array<mixed>
 12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)
 19:17 enforced array $e
 19:27 enforced \ArrayAccess $object
@@ -13048,12 +13233,16 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 36:5 $refused = '-' => '-'
 36:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null
 37:18 $refused => '-'
+37:16 ++$refused => mixed
+37:5 $unknown = ++$refused => mixed
 37:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: '-'
 38:13 Named::class => App\Steps\Named::class
 38:5 $name = Named::class => App\Steps\Named::class
-38:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: 
+38:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: mixed
 39:17 $name => App\Steps\Named::class
-39:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: , $name: App\Steps\Named::class
+39:15 ++$name => mixed
+39:5 $noName = ++$name => mixed
+39:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: mixed, $name: App\Steps\Named::class
 40:10 $was => 'a'
 40:16 $is => 'c'
 40:21 $letter => 'c'
@@ -13065,7 +13254,9 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 40:64 $more => 2.5
 40:71 $first => 1
 40:79 $null => null
-40:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: , $name: , $noName: 
+40:86 $unknown => mixed
+40:96 $noName => mixed
+40:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: mixed, $name: , $noName: mixed
 41:12 $class => class-string
 41:10 ++$class => __benevolent<float|int|string>
 41:22 $numeric => numeric-string
@@ -13085,7 +13276,8 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 41:93 $flag => bool
 41:91 ++$flag => bool
 41:102 $key => int|string
-41:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: , $name: , $noName: 
+41:100 ++$key => mixed
+41:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: mixed, $name: , $noName: mixed
 47:15 'A' => 'A'
 47:5 $column = 'A' => 'A'
 47:5 scope $rows: list<int>
@@ -13183,11 +13375,15 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 29:50 enforced string $text
 29:64 enforced bool $flag
 29:76 enforced \Stringable $object
+31:11 a => mixed
 31:13 $number => int
+31:21 b => mixed
 31:10 "a{$number}b" => lowercase-string&non-falsy-string
 31:5 $a = "a{$number}b" => lowercase-string&non-falsy-string
 31:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable
+32:11 a => mixed
 32:13 $small => int<1, 3>
+32:20 b => mixed
 32:10 "a{$small}b" => 'a1b'|'a2b'|'a3b'
 32:5 $b = "a{$small}b" => 'a1b'|'a2b'|'a3b'
 32:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string
@@ -13195,6 +13391,7 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 33:10 "$text" => string
 33:5 $c = "$text" => string
 33:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b'
+34:11 x => mixed
 34:12 $text => string
 34:10 "x$text" => non-falsy-string
 34:5 $d = "x$text" => non-falsy-string
@@ -13203,14 +13400,19 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 35:10 "{$flag}" => ''|'1'
 35:5 $e = "{$flag}" => ''|'1'
 35:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string
+36:11 < => mixed
 36:12 $object => Stringable
+36:19 > => mixed
 36:10 "<$object>" => non-falsy-string
 36:5 $f = "<$object>" => non-falsy-string
 36:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1'
+37:11 \t => mixed
 37:13 $number => int
+37:20 \n => mixed
 37:10 "\t$number\n" => lowercase-string&non-falsy-string&uppercase-string
 37:5 $g = "\t$number\n" => lowercase-string&non-falsy-string&uppercase-string
 37:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string
+38:11 cost $5  => mixed
 38:19 $number => int
 38:10 "cost $5 $number" => lowercase-string&non-falsy-string
 38:5 $h = "cost $5 $number" => lowercase-string&non-falsy-string
@@ -13220,6 +13422,7 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 39:10 "$number$number" => lowercase-string&non-falsy-string&uppercase-string
 39:5 $i = "$number$number" => lowercase-string&non-falsy-string&uppercase-string
 39:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string
+40:11 ls  => mixed
 40:14 $text => string
 40:10 `ls $text` => string|false|null
 40:5 $j = `ls $text` => string|false|null
@@ -13257,12 +13460,12 @@ stringcast.php:40:5 unread-variable variable $j is never read
 5:27 is_array($value) => bool
 5:27 enforced is_array($value)
 5:9 is_int($value) || is_array($value) => bool
-6:9 scope $value: array<mixed>|int
-5:45 scope $value: array<mixed>|int
+6:9 scope $value: array<mixed, mixed>|int
+5:45 scope $value: array<mixed, mixed>|int
 5:5 scope $value: mixed
-8:13 $value => mixed~(array<mixed>|int)
-8:5 $rest = $value => mixed~(array<mixed>|int)
-8:5 scope $value: mixed~(array<mixed>|int)
+8:13 $value => mixed~(array<mixed, mixed>|int)
+8:5 $rest = $value => mixed~(array<mixed, mixed>|int)
+8:5 scope $value: mixed~(array<mixed, mixed>|int)
 subtractedmixed.php:8:5 unread-variable variable $rest is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
@@ -13894,12 +14097,9 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 68:12 $a => ArrayObject<'x', 1|2|3>
 68:30 $k => 'x'
 68:30 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
-68:30 paths $a[$k]: 1|2|3
 68:34 $v => 1|2|3
 68:34 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
-68:34 paths $a[$k]: 1|2|3
 68:28 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
-68:28 paths $a[$k]: 1|2|3
 68:3 scope $a: ArrayObject<'x', 1|2|3>
 69:3 $a => ArrayObject<'x', 1|2|3>
 69:6 'x' => 'x'
@@ -14372,17 +14572,23 @@ writtenback.php:217:5 unused-expression the result of this expression is not use
 15:12 [yield 'a'] => array{int|string}
 15:5 scope 
 21:19 1 => 1
+21:13 yield 1 => mixed
+21:5 $sent = yield 1 => mixed
 21:5 scope 
-22:5 scope $sent: 
+22:12 $sent => mixed
+22:5 scope $sent: mixed
 32:28 $generator => Generator<int, int, int, bool>
 32:17 yield from $generator => bool
 32:5 $returned = yield from $generator => bool
 32:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>
 33:27 $rows => array<int, int>
+33:16 yield from $rows => mixed
+33:5 $nothing = yield from $rows => mixed
 33:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>, $returned: bool
 34:13 $returned => bool
+34:24 $nothing => mixed
 34:12 [$returned, $nothing] => array{bool, mixed}
-34:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>, $returned: bool, $nothing: 
+34:5 scope $generator: Generator<int, int, int, bool>, $rows: array<int, int>, $returned: bool, $nothing: mixed
 40:11 'k' => 'k'
 40:18 'a' => 'a'
 40:5 yield 'k' => 'a' => mixed

@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"cmp"
+	"iter"
 	"math"
 	"slices"
 
@@ -389,8 +390,8 @@ func (a *Analyzer) calculateFloats(op token.Kind, left, right floatInterval, dst
 					low, high, found = min(low, corner), max(high, corner), true
 					continue
 				}
-				for _, xv := range innerNeighbours(x, left.min, left.max) {
-					for _, yv := range innerNeighbours(y, d.min, d.max) {
+				for xv := range innerNeighbours(x, left.min, left.max) {
+					for yv := range innerNeighbours(y, d.min, d.max) {
 						if corner := calculateFloat(op, xv, yv); !math.IsNaN(corner) {
 							low, high, found = min(low, corner), max(high, corner), true
 						}
@@ -420,19 +421,22 @@ func calculateFloat(op token.Kind, x, y float64) float64 {
 	return x / y
 }
 
-func innerNeighbours(bound, low, high float64) []float64 {
-	switch {
-	case low == high:
-	case math.IsInf(bound, 1):
-		return []float64{bound, math.MaxFloat64}
-	case math.IsInf(bound, -1):
-		return []float64{bound, -math.MaxFloat64}
-	case bound == 0 && bound == low:
-		return []float64{bound, math.SmallestNonzeroFloat64}
-	case bound == 0:
-		return []float64{bound, -math.SmallestNonzeroFloat64}
+func innerNeighbours(bound, low, high float64) iter.Seq[float64] {
+	return func(yield func(float64) bool) {
+		if !yield(bound) || low == high {
+			return
+		}
+		switch {
+		case math.IsInf(bound, 1):
+			yield(math.MaxFloat64)
+		case math.IsInf(bound, -1):
+			yield(-math.MaxFloat64)
+		case bound == 0 && bound == low:
+			yield(math.SmallestNonzeroFloat64)
+		case bound == 0:
+			yield(-math.SmallestNonzeroFloat64)
+		}
 	}
-	return []float64{bound}
 }
 
 func (a *Analyzer) negatedFloats(t types.Type) types.Type {

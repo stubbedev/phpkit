@@ -244,6 +244,7 @@ precision undetermined-template                   0 / 0       100.0%
 precision void-expression-used                    0 / 0       100.0%
 precision mismatched-placeholders                 0 / 0       100.0%
 precision abstract-method-call                    0 / 0       100.0%
+precision non-existent-magic-property             0 / 0       100.0%
 precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%

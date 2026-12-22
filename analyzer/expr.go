@@ -22,7 +22,7 @@ var compoundOps = [token.NumKinds]token.Kind{
 
 var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.ArrayCast: func(a *types.Arena) types.Type {
-		return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
+		return a.MixedArray(types.MaybeEmpty)
 	},
 	token.UnsetCast: (*types.Arena).Null,
 	token.VoidCast:  (*types.Arena).Void,
@@ -55,7 +55,7 @@ func namesProperties(shape types.Type) bool {
 
 func (a *Analyzer) arrayCast(operand types.Type) types.Type {
 	if operand.Explicit() {
-		return a.explicitMixedArray()
+		return a.arena.Array(a.arena.ExplicitMixed(), a.arena.ExplicitMixed(), types.MaybeEmpty)
 	}
 	if isUnknown(operand) {
 		return casts[token.ArrayCast](a.arena)
@@ -204,7 +204,15 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		if b.Op() == token.Pipe {
 			return a.piped(b, s)
 		}
-		return a.binary(b.Op().Canonical(), b.Left(), b.Right(), s)
+		t := a.binary(b.Op().Canonical(), b.Left(), b.Right(), s)
+		if b.Op() == token.Coalesce {
+			a.keyBuf = a.appendOperand(a.keyBuf[:0], e)
+			if i := s.findKey(a.keyBuf); i >= 0 {
+				a.sourced = heldSource(s.vars[i].valued)
+				return s.vars[i].typ
+			}
+		}
+		return t
 	case ast.KindUnary:
 		return a.unary(ast.Narrow[ast.Unary](e), s)
 	case ast.KindPostfix:
@@ -243,22 +251,23 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		vars := ast.Narrow[ast.Isset](e).Vars()
 		a.exprs(vars, s)
 		a.leaveUndefinedRead(outer)
-		if a.reports(setCodes) {
-			for _, v := range vars.All() {
-				a.checkSet(v, issetCheck, s)
+		all := alwaysSet
+		for _, v := range vars.All() {
+			switch found := a.checkSet(v, issetCheck, s); {
+			case found == neverSet:
+				all = neverSet
+			case all == alwaysSet:
+				all = found
 			}
 		}
-		return ar.Bool()
+		return a.setTruth(all, ar.True(), ar.False())
 	case ast.KindEmpty:
 		a.breach(DisallowedConstruct, e.Span(), msgDisallowed, constructEmpty)
 		outer := a.enterUndefinedRead(issetRead)
 		operand := ast.Narrow[ast.Empty](e).Operand()
 		a.expr(operand, s)
 		a.leaveUndefinedRead(outer)
-		if a.reports(setCodes) {
-			a.checkSet(operand, emptyCheck, s)
-		}
-		return ar.Bool()
+		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
 	case ast.KindEval:
@@ -341,11 +350,36 @@ func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	for _, w := range a.outs {
 		s.set(w.variable, w.valued)
 	}
-	for _, w := range a.overwritten {
-		s.setPath(w.variable, w.valued)
+	a.outs = a.outs[:0]
+	replaced := a.overwritten
+	a.overwritten = nil
+	for _, w := range replaced {
+		a.overwrite(w.target, w.valued, s)
 	}
-	a.outs, a.overwritten = a.outs[:0], a.overwritten[:0]
+	if a.overwritten == nil {
+		a.overwritten = replaced[:0]
+	}
 	return result
+}
+
+func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
+	next := overwritten{target, value}
+	i := slices.IndexFunc(a.overwritten, func(w overwritten) bool { return w.target.ID() == target.ID() })
+	if i < 0 {
+		a.overwritten = append(a.overwritten, next)
+		return
+	}
+	a.overwritten[i] = next
+}
+
+func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
+	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	silent, rec, sources, sourced := a.silence(a.enabled.without(propertyCodes)), a.rec, a.sources, a.sourced
+	a.rec = nil
+	a.assign(target, value, s)
+	a.silent, a.rec, a.sources, a.sourced = silent, rec, sources, sourced
 }
 
 func (a *Analyzer) global(name string) types.Type {
@@ -371,12 +405,12 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 		return a.explicitMixedArray()
 	case !ok && s.extracted():
 		return types.Type{}
-	case !ok && v.ID() == a.createdRoot:
+	case !ok && a.creates(v.Expr()):
 		return types.Type{}
 	case !ok:
 		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
-	case got.maybe && v.ID() != a.createdRoot:
+	case got.maybe && !a.creates(v.Expr()):
 		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
 	}
 	return got.typ
@@ -415,15 +449,23 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		return value.typ
 	}
 	if op == token.CoalesceEqual {
-		outer := a.silence(silencedByIsset)
+		outer := a.enterUndefinedRead(issetRead)
+		a.silence(offsetCodes)
 		current := a.evaluate(as.Target(), s)
-		a.silent = outer
-		a.checkSet(as.Target(), coalesceCheck, s)
+		a.leaveUndefinedRead(outer)
+		if a.checkSet(as.Target(), coalesceCheck, s) == neverSet {
+			current = certain(a.arena.Never())
+		}
 		a.newForProperty(as, s)
 		assigned := a.evaluate(as.Value(), s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
-		value := a.withoutNull(current).with(a.mixedOr(assigned), a.unionOf)
-		values := a.silence(codes(InvalidOffsetValue))
+		value := a.withoutNull(current).with(assigned, a.unionOf)
+		silenced := codes(InvalidOffsetValue)
+		if isPropertyFetch(as.Target()) {
+			a.overwrite(as.Target(), assigned, s)
+			silenced = silenced.union(propertyCodes)
+		}
+		values := a.silence(silenced)
 		a.assignRead(as.Target(), value, s)
 		a.silent = values
 		a.sourced = heldSource(value)
@@ -458,9 +500,6 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 }
 
 func (a *Analyzer) assignRead(target ast.Expr, value valued, s *scope) {
-	if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
-		a.checkFailedContainers(d, s)
-	}
 	outer := a.silence(readTargetCodes)
 	a.assign(target, value, s)
 	a.silent = outer
@@ -734,13 +773,36 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 }
 
 func (a *Analyzer) createdBy(written ast.Expr, s *scope) valued {
-	outer := a.createdRoot
-	defer func() { a.createdRoot = outer }()
-	if d, ok := ast.As[ast.ArrayDimFetch](written); ok && dimRooted(d) {
-		v, _ := root(written)
-		a.createdRoot = v.ID()
+	outer := a.creating
+	defer func() { a.creating = outer }()
+	a.creating = ast.Expr{}
+	if k := written.Kind(); k == ast.KindArrayDimFetch || k == ast.KindVariable {
+		a.creating = written
 	}
 	return a.evaluate(written, s)
+}
+
+func fetchesConstant(e ast.Expr) bool {
+	return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindClassConstFetch
+}
+
+func (a *Analyzer) creates(e ast.Expr) bool {
+	for held := a.creating; !held.IsNil(); {
+		if held.ID() == e.ID() {
+			return true
+		}
+		d, ok := ast.As[ast.ArrayDimFetch](held)
+		if !ok {
+			return false
+		}
+		held = d.Array()
+	}
+	return false
+}
+
+func (a *Analyzer) undefinedRoot(e ast.Expr, s *scope) bool {
+	v, ok := dimRoot(e)
+	return ok && a.presenceOf(ast.VariableName(a.src.Text, v), s) == absent
 }
 
 func dimRooted(d ast.ArrayDimFetch) bool {
@@ -763,7 +825,7 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 	inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
 	var container valued
 	if nested {
-		container = a.containerForWrite(inner, a.evaluate(d.Array(), keys), keys)
+		container = a.containerForWrite(inner, a.createdBy(d.Array(), keys), keys)
 	}
 	a.quiet--
 	a.release(keys)
@@ -779,7 +841,7 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 }
 
 func rewritable(d ast.ArrayDimFetch) bool {
-	if !d.Dim().IsNil() && !pure(d.Dim()) {
+	if !d.Dim().IsNil() && !pure(d.Dim()) && (dimRooted(d) || !repeatable(d.Dim())) {
 		return false
 	}
 	switch inner := d.Array(); inner.Kind() {
@@ -791,6 +853,22 @@ func rewritable(d ast.ArrayDimFetch) bool {
 	return pathable(d.Array())
 }
 
+func repeatable(e ast.Expr) bool {
+	repeats := true
+	ast.Walk(e, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign, ast.KindPostfix, ast.KindClosure, ast.KindArrowFunction, ast.KindYield, ast.KindYieldFrom:
+			repeats = false
+		case ast.KindUnary:
+			if op := ast.Narrow[ast.Unary](n).Op(); op == token.Increment || op == token.Decrement {
+				repeats = false
+			}
+		}
+		return repeats
+	})
+	return repeats
+}
+
 func pure(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindVariable, ast.KindLiteral, ast.KindConstFetch, ast.KindClassConstFetch:
@@ -798,7 +876,7 @@ func pure(e ast.Expr) bool {
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
 		return pure(b.Left()) && pure(b.Right())
-	case ast.KindPropertyFetch:
+	case ast.KindPropertyFetch, ast.KindMethodCall:
 		return pathable(e)
 	}
 	return false
@@ -856,6 +934,13 @@ func (a *Analyzer) offsetReceiver(container types.Type) types.Type {
 	})
 }
 
+func (a *Analyzer) orArrayKey(t types.Type) types.Type {
+	if t.IsNil() {
+		return a.arena.ArrayKey()
+	}
+	return t
+}
+
 func (a *Analyzer) integerKey(key types.Type) bool {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -876,7 +961,7 @@ func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) 
 		return held
 	}
 	a.quiet++
-	outer := a.expr(d.Array(), s)
+	outer := a.createdBy(d.Array(), s).typ
 	key := a.expr(d.Dim(), s)
 	a.quiet--
 	switch {
@@ -1030,7 +1115,7 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 		})
 	}
 	if plainArray(array) && !array.IsList() {
-		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.NonEmptySize)
+		return a.arena.MixedArray(types.NonEmptySize)
 	}
 	if array.IsNil() || a.allOf(array, func(t types.Type) bool { return t.IsList() || vivifies(t) }) {
 		var values []types.Type
@@ -1042,7 +1127,32 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 		}
 		return a.arena.BoundedList(a.appendedBound(array), a.arena.Union(append(values, a.orMixed(value))...), types.NonEmptySize)
 	}
-	return a.withElement(array, a.arena.IntRange(types.Range{HasMin: true}), value)
+	return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
+		if atom.IsList() || vivifies(atom) {
+			return a.appended(atom, value), true
+		}
+		k, _ := a.keyValue(atom)
+		return a.withElement(atom, a.appendedKey(k), value), true
+	})
+}
+
+func (a *Analyzer) appendedKey(held types.Type) types.Type {
+	if held.Kind() == types.KindArrayKey || isUnknown(held) {
+		return a.arena.ArrayKey()
+	}
+	integers := a.filter(held, isInt)
+	if integers.Kind() == types.KindNever {
+		return a.arena.Int()
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = append(a.typeBuf, integers)
+	for atom := range integers.Atoms() {
+		if bound, ok := intBounds(atom); ok && bound.HasMax && bound.Max != math.MaxInt64 {
+			a.typeBuf = append(a.typeBuf, a.arena.IntLit(bound.Max+1))
+		}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func appendsItem(atom types.Type) bool {
@@ -1162,7 +1272,7 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 		if found, ok := shapeItem(array, key); ok {
 			return found, true
 		}
-		if literalKey(key) && !array.Unsealed() {
+		if a.shapeLacks(array, key) {
 			return types.Type{}, false
 		}
 	}
@@ -1363,13 +1473,6 @@ func (a *Analyzer) orMixed(t types.Type) types.Type {
 	return t
 }
 
-func (a *Analyzer) orArrayKey(t types.Type) types.Type {
-	if t.IsNil() {
-		return a.arena.ArrayKey()
-	}
-	return t
-}
-
 func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.Type {
 	ar := a.arena
 	switch op {
@@ -1378,13 +1481,11 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		l := a.expr(left, s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
-		r := a.orMixed(a.expr(right, s))
-		switch {
-		case held == neverSet:
+		r := a.expr(right, s)
+		switch held {
+		case neverSet:
 			return r
-		case isUnknown(l) && !l.Explicit():
-			return types.Type{}
-		case held == alwaysSet:
+		case alwaysSet:
 			return a.without(l, types.KindNull)
 		}
 		return ar.Union(a.without(l, types.KindNull), r)
@@ -1465,7 +1566,11 @@ func (a *Analyzer) bitwise(op token.Kind, l, r types.Type) types.Type {
 	}
 	l, r = a.bitwiseOperand(l), a.bitwiseOperand(r)
 	switch {
-	case isUnknown(l) || isUnknown(r) || a.anyOf(l, isString) || a.anyOf(r, isString):
+	case a.anyOf(l, isArray) || a.anyOf(r, isArray):
+		return types.Type{}
+	case isUnknown(l) && (isUnknown(r) || a.anyOf(r, isString)) || isUnknown(r) && a.anyOf(l, isString):
+		return a.arena.Benevolent(a.arena.Int(), a.arena.String(0))
+	case a.anyOf(l, isString) || a.anyOf(r, isString):
 		return types.Type{}
 	case !a.allOf(l, isIntLit) || !a.allOf(r, isIntLit) || l.NumAtoms()*r.NumAtoms() > types.ScalarsLimit:
 		if mask, ok := maskOf(l, r); ok && op == token.Ampersand {
@@ -1545,11 +1650,11 @@ func maskOf(l, r types.Type) (int64, bool) {
 
 func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
-	a.booleanOperand(left, a.expr(left, s), op.Text(), at)
+	a.booleanOperand(a.expr(left, s), op.Text(), at)
 	continueWhen := op == token.BooleanAnd || op == token.And
 	rest := a.clone(s)
 	a.narrow(left, rest, continueWhen)
-	a.booleanOperand(right, a.expr(right, rest), op.Text(), at)
+	a.booleanOperand(a.expr(right, rest), op.Text(), at)
 	a.absorb(s, rest)
 	a.release(rest)
 }
@@ -1596,7 +1701,10 @@ func (a *Analyzer) quotient(l, r types.Type) types.Type {
 	integers := a.allOf(l, isInt) && a.allOf(r, isInt)
 	benevolent := l.Benevolent() || r.Benevolent()
 	l, r = a.asNumber(l), a.asNumber(r)
-	if isUnknown(l) || isUnknown(r) || !a.allOf(l, isNumber) || !a.allOf(r, isNumber) || a.anyOf(r, isZeroNumber) {
+	switch {
+	case isUnknown(l) || isUnknown(r):
+		return a.arena.Benevolent(a.arena.Int(), a.arena.Float())
+	case !a.allOf(l, isNumber) || !a.allOf(r, isNumber) || a.anyOf(r, isZeroNumber):
 		return a.arena.Union(a.arena.Int(), a.arena.Float())
 	}
 	q := a.division(l, r)
@@ -1686,6 +1794,8 @@ func (a *Analyzer) mixedArithmetic(op token.Kind, other types.Type) types.Type {
 	}
 	other = a.asNumber(other)
 	switch {
+	case op == token.Plus && a.allOf(other, isArray):
+		return ar.MixedArray(sizeOf(a.allOf(other, nonEmptyArray)))
 	case !a.allOf(other, isNumber):
 		return types.Type{}
 	case a.allOf(other, isFloat):
@@ -1960,7 +2070,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		a.stepOperand(u.Op(), operand, u.Span())
 		a.steppedOperand(u.Op(), operand, u.Span())
 	case token.Bang:
-		a.booleanOperand(u.Operand(), operand, u.Op().Text(), u.Span())
+		a.booleanOperand(operand, u.Op().Text(), u.Span())
 	}
 	return a.unaryResult(u.Op(), operand)
 }
@@ -2004,7 +2114,7 @@ func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
 		return a.arithmetic(token.Plus, operand, ar.IntLit(0))
 	case token.Tilde:
 		if isUnknown(operand) {
-			return ar.Int()
+			return types.Type{}
 		}
 		return ar.Map(operand, a.bitwiseNot)
 	case token.Increment, token.Decrement:
@@ -2032,11 +2142,13 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	if t.Then().IsNil() {
 		a.breach(DisallowedConstruct, t.Span(), msgDisallowed, constructShortTernary)
 	} else {
-		a.booleanOperand(t.Cond(), cond, token.Question.Text(), t.Span())
+		a.booleanOperand(cond, token.Question.Text(), t.Span())
 	}
+	truth := a.truthAfter(t.Cond())
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
+	excludeArm(truth.truth, whenTrue, whenFalse)
 	then, thenExpr := condition.each(a.truthy), t.Cond()
 	if !t.Then().IsNil() {
 		thenExpr = t.Then()
@@ -2054,10 +2166,25 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
+	whenTrue.dead = s.dead
 	a.replace(s, whenTrue)
-	result := then.with(otherwise, a.either)
+	joined := then.with(otherwise, a.either)
+	result := valued{
+		typ:    reached(truth.truth, then.typ, otherwise.typ, joined.typ),
+		native: reached(truth.natively, then.native, otherwise.native, joined.native),
+	}
 	a.sourced = heldSource(result)
 	return result.typ
+}
+
+func reached(truth types.Truth, then, otherwise, either types.Type) types.Type {
+	switch truth {
+	case types.AlwaysTruthy:
+		return then
+	case types.AlwaysFalsy:
+		return otherwise
+	}
+	return either
 }
 
 func branchParams(branch ast.Expr, expected []types.Type) []types.Type {
@@ -2074,7 +2201,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 }
 
 func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) types.Type {
+	outer := a.leaveReadChain()
 	key := a.expr(d.Dim(), s)
+	a.leaveUndefinedRead(outer)
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	if a.rec != nil {
@@ -2088,13 +2217,15 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		a.sourced = heldSource(held)
 		return held.typ
 	}
-	a.offsetRead(d, array, key)
+	if !isUnknown(array) || !a.undefinedRoot(d.Array(), s) {
+		a.offsetRead(d, array, key)
+	}
 	return a.offsetValue(d, array, key)
 }
 
 func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types.Type {
-	if array.IsNil() {
-		return types.Type{}
+	if array.IsNil() || array.Kind() == types.KindNever {
+		return array
 	}
 	array = a.unfolded(array)
 	mark := len(a.typeBuf)
@@ -2168,7 +2299,7 @@ func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Typ
 	return a.check.Intersect(ar, value, element), true
 }
 
-var readTargetCodes = codes(MixedArrayAccess)
+var readTargetCodes = arrayKeyCodes.union(codes(MixedArrayAccess))
 
 var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, DuplicateArgument)
 
@@ -2202,6 +2333,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 }
 
 func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	a.arrayKey(container, key, d.Dim())
 	if container.Kind() == types.KindMixed {
 		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) {
 			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
@@ -2302,14 +2434,14 @@ func (a *Analyzer) assignmentOf(as ast.Assign) pendingAssignment {
 func (a *Analyzer) capturedReference(name string, s *scope) valued {
 	v, ok := s.get(name)
 	t := v.valued
-	if !ok {
+	if !ok || v.maybe {
 		t = certain(a.arena.Null())
 	}
 	if name != a.assigning.variable {
 		return t
 	}
 	if a.assigning.value.Kind() == ast.KindClosure {
-		return valued{}
+		return documented(a.firstClass())
 	}
 	d := a.assigning.callee
 	if d.name == token.TextConstructor {
@@ -2330,21 +2462,22 @@ func (a *Analyzer) returnType(d declared) types.Type {
 }
 
 type lambdaFrame struct {
-	assigning              pendingAssignment
-	pure, impurity, lambda bool
-	exit                   *scope
-	effects                *effects
+	assigning    pendingAssignment
+	pure, lambda bool
+	impurity     impurity
+	exit         *scope
+	effects      *effects
 }
 
 func (a *Analyzer) enterLambda() lambdaFrame {
-	outer := lambdaFrame{a.assigning, a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects}
+	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.impurity, a.fn.exit, a.fn.effects}
 	a.assigning = pendingAssignment{}
-	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, false, true, nil, nil
+	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, true, nil, nil
 	return outer
 }
 
 func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
-	pure := !a.impurity && !a.impureSyntax(params, body)
+	pure := a.impurity == effectless && !a.impureSyntax(params, body)
 	a.assigning = outer.assigning
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
 	return pure
@@ -2404,6 +2537,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		}
 		name := ast.VariableName(a.src.Text, use.Var())
 		if v, ok := s.get(name); ok {
+			if v.maybe {
+				a.report(named(PossiblyUndefinedVariable, use.Var().Span(), name))
+			}
 			inner.set(name, v.valued)
 			inner.copyMethodGuards(s, name, name)
 		} else if !superglobals[name] {
@@ -2453,16 +2589,18 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	throws := a.openThrows()
 	base := a.flow.base
 	a.flow.base = len(a.flow.catches)
-	generated := a.fn.generated
-	a.fn.generated = [2]types.Type{}
+	enclosing := a.fn
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
 	unused := a.discard(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
 	a.endDiscard(unused)
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
+	} else if !returns.IsNil() && inferred.Kind() != types.KindNever && a.reports(returnCodes) {
+		a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
 	}
 	returns = a.lambdaReturn(returns, inferred)
-	a.fn.generated = generated
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())

@@ -579,7 +579,10 @@ func (p printfCall) printedEach(f printfFormat, arg int, value types.Type) (type
 
 func (a *Analyzer) stringified(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if isInt(atom) {
+		switch {
+		case atom.Kind() == types.KindIntLit:
+			return a.arena.StringLit(strconv.FormatInt(atom.IntValue(), decimalBase)), true
+		case isInt(atom):
 			return a.arena.String(types.Numeric), true
 		}
 		return types.Type{}, false

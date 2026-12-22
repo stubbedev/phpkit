@@ -49,7 +49,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 			return
 		}
 		a.quiet++
-		container = a.expr(inner.Array(), s)
+		container = a.createdBy(inner.Array(), s).typ
 		key = a.expr(inner.Dim(), s)
 		a.quiet--
 		if !a.writtenOffsetInaccessible(inner, container, s) {
@@ -83,7 +83,7 @@ func (a *Analyzer) offsetFails(d ast.ArrayDimFetch, s *scope) bool {
 		return false
 	}
 	a.quiet++
-	container, offset, held := a.expr(d.Array(), s), a.expr(d.Dim(), s), a.expr(d.Expr(), s)
+	container, offset, held := a.createdBy(d.Array(), s).typ, a.expr(d.Dim(), s), a.createdBy(d.Expr(), s).typ
 	a.quiet--
 	switch {
 	case !held.IsNil() && held.Kind() != types.KindNever:

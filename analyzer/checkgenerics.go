@@ -63,7 +63,7 @@ func (a *Analyzer) templateOrder(templates iter.Seq[codex.Template], owner strin
 }
 
 func (a *Analyzer) inheritedGenerics(k codex.Class, head ast.Span) {
-	if !a.enabled.has(MissingTemplateParameter) {
+	if !a.enabled.has(MissingTemplateParameter) || anonymousClass(k) {
 		return
 	}
 	decl := k.Decl()
@@ -73,6 +73,11 @@ func (a *Analyzer) inheritedGenerics(k codex.Class, head ast.Span) {
 	for name := range decl.Interfaces() {
 		a.inheritsGeneric(decl, name, head)
 	}
+}
+
+func anonymousClass(k codex.Class) bool {
+	_, _, anonymous := codex.ParseAnonymousClassName(k.Name())
+	return anonymous
 }
 
 func (a *Analyzer) inheritsGeneric(decl codex.ClassLike, name string, head ast.Span) {

@@ -102,6 +102,13 @@ func docFlags(doc *phpdoc.Doc) DocFlags {
 	return flags
 }
 
+func positional(doc *phpdoc.Doc) symbols.Flags {
+	for range doc.TagsOf(phpdoc.TagNoNamedArguments) {
+		return symbols.Positional
+	}
+	return 0
+}
+
 func (s *scanner) paramDocFlags(doc *phpdoc.Doc, name string) ParamDocFlags {
 	var flags ParamDocFlags
 	for _, f := range paramDocFlagOf {

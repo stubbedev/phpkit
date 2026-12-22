@@ -54,10 +54,11 @@ func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 }
 
 func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
-	if a.pureCall(callee, args) {
+	impurity := a.callImpurity(callee, args)
+	if impurity == effectless {
 		return
 	}
-	a.impurity = true
+	a.impurity = max(a.impurity, impurity)
 	if !a.fn.pure || !a.enabled.has(ImpureFunctionCall) {
 		return
 	}
@@ -72,7 +73,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	m := d.member
-	if m.Doc()&codex.ReadsStateOnly == 0 && !a.pureCall(m, args) || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
+	if a.callImpurity(m, args) == effectful || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
 		return
 	}
 	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
@@ -81,14 +82,31 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
+type impurity uint8
+
+const (
+	effectless impurity = iota
+	readsState
+	effectful
+)
+
+type pureCall struct {
+	id       ast.NodeID
+	impurity impurity
+}
+
 func (a *Analyzer) unusedExpression(e ast.Expr) {
 	if !a.reports(codes(UnusedExpression)) {
 		return
 	}
 	writable := func(ast.Expr) bool { return false }
 	switch e.Kind() {
-	case ast.KindAssign, ast.KindPostfix, ast.KindNew, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindClosure:
+	case ast.KindAssign, ast.KindPostfix, ast.KindNew, ast.KindMethodCall, ast.KindStaticCall, ast.KindClosure:
 		return
+	case ast.KindCall:
+		if _, _, named := a.calledFunction(e); named {
+			return
+		}
 	case ast.KindBinary:
 		switch ast.Narrow[ast.Binary](e).Op() {
 		case token.And, token.Or, token.Xor:
@@ -209,16 +227,31 @@ func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
 }
 
 func (a *Analyzer) pureCalled(e ast.Expr, d declared, args []argument) {
-	if d.ok && a.pureCall(d.member, args) {
-		a.pureCallee = e.ID()
+	if !d.ok {
+		return
+	}
+	if impurity := a.callImpurity(d.member, args); impurity != effectful {
+		a.pureCallee = pureCall{id: e.ID(), impurity: impurity}
 	}
 }
 
-func (a *Analyzer) callEffect(e ast.Expr, t types.Type) types.Type {
-	if a.pureCallee != e.ID() {
-		a.impurity = true
+func (a *Analyzer) callImpurity(m codex.Member, args []argument) impurity {
+	switch {
+	case a.pureCall(m, args):
+		return effectless
+	case m.Doc()&(codex.ReadsStateOnly|codex.Impure) == codex.ReadsStateOnly:
+		return readsState
 	}
-	a.pureCallee = 0
+	return effectful
+}
+
+func (a *Analyzer) callEffect(e ast.Expr, t types.Type) types.Type {
+	if a.pureCallee.id != e.ID() {
+		a.impurity = effectful
+	} else {
+		a.impurity = max(a.impurity, a.pureCallee.impurity)
+	}
+	a.pureCallee = pureCall{}
 	return t
 }
 

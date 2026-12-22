@@ -118,7 +118,7 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 			return true
 		}
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		if name, _, ok := a.calledFunction(e); ok && name == functionInArray {
+		if _, _, ok := a.membershipCall(e); ok {
 			return true
 		}
 		call, ok := a.asserting[e.ID()]

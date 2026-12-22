@@ -73,15 +73,15 @@ container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\F
 container.php:11 $missing = $disk->assertGone('a') => mixed
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse
 container.php:13 $wrong = $response->assertCreated('one') => Illuminate\Testing\TestResponse
-container.php:14 $deleted = $response->assertDeleted('x') => 
+container.php:14 $deleted = $response->assertDeleted('x') => mixed
 container.php:15 $stored = Storage::disk('local')->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
 container.php:11:16 non-existent-method method Illuminate\Contracts\Filesystem\Filesystem::assertGone() does not exist
 container.php:13:39 invalid-argument argument $id of Illuminate\Testing\TestResponse::assertCreated expects int, 'one' given
 counts.php:8 $comments = $post->comments_count => int<0, max>
 counts.php:9 $latest = $post->latest_comments_count => int<0, max>
 counts.php:10 $latestCamel = $post->latestComments_count => int<0, max>
-counts.php:11 $plain = $post->summary_count => 
-counts.php:12 $missing = $post->missing_count => 
+counts.php:11 $plain = $post->summary_count => mixed
+counts.php:12 $missing = $post->missing_count => mixed
 eloquent.php:9 $where = User::where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:10 $whereIn = User::whereIn('id', [1]) => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:11 $count = User::count() => int
@@ -102,22 +102,22 @@ eloquent.php:25 $balance = $user->balance => float
 eloquent.php:26 $display = $user->display_name => string
 eloquent.php:27 $age = $user->age => int
 eloquent.php:28 $email = $user->email => string
-eloquent.php:29 $other = $user->unknown_column => 
+eloquent.php:29 $other = $user->unknown_column => mixed
 eloquent.php:30 $id = $user->id => int<0, max>
 eloquent.php:31 $nickname = $user->nickname => string|null
 eloquent.php:32 $role = $user->role => 'admin'|'member'
 eloquent.php:33 $created = $user->created_at => Carbon\Carbon|null
-eloquent.php:34 $ghost = $user->ghost => 
+eloquent.php:34 $ghost = $user->ghost => mixed
 eloquent.php:35 $methodCast = $user->method_cast => string
 eloquent.php:36 $userID = (new Post())->user_id => int<0, max>
 eloquent.php:37 $postPublished = (new Post())->published_at => string|null
 eloquent.php:38 $adminID = (new \App\Models\Admin())->id => int
-eloquent.php:39 $adminColumn = (new \App\Models\Admin())->email => 
+eloquent.php:39 $adminColumn = (new \App\Models\Admin())->email => mixed
 eloquent.php:40 $legacyKey = (new \App\Models\Legacy())->legacy_id => int<0, max>
 eloquent.php:41 $legacyCreated = (new \App\Models\Legacy())->created_at => string|null
-eloquent.php:42 $legacyID = (new \App\Models\Legacy())->id => 
+eloquent.php:42 $legacyID = (new \App\Models\Legacy())->id => mixed
 eloquent.php:43 $legacyPayload = (new \App\Models\Legacy())->payload => array<__benevolent<int|string>, mixed>|null
-eloquent.php:44 $customColumn = (new \App\Models\Custom())->email => 
+eloquent.php:44 $customColumn = (new \App\Models\Custom())->email => mixed
 eloquent.php:45 $builder = Post::query() => App\Builders\PostBuilder
 eloquent.php:46 $published = Post::published() => App\Builders\PostBuilder
 eloquent.php:47 $instance = $user->where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
@@ -134,7 +134,7 @@ eloquent.php:64:21 possibly-null-property-access property $value accessed on App
 facades.php:10 $now = Clock::now() => int
 facades.php:11 $sent = Mail::send('a') => bool
 facades.php:12 $host = Mail::host() => string
-facades.php:14 $unknown = Unbound::anything() => 
+facades.php:14 $unknown = Unbound::anything() => mixed
 facades.php:15 $frozen = \App\Facades\FrozenClock::now() => int
 factories.php:11 $one = User::factory()->create() => App\Models\User
 factories.php:12 $admin = User::factory()->admin()->create() => App\Models\User
@@ -150,8 +150,8 @@ factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile
 factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
 factories.php:23 $forUser = Profile::factory()->forUser()->create() => App\Models\Profile
 factories.php:24 $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
-factories.php:25 $notRelation = Profile::factory()->hasPosts() => 
-factories.php:26 $untypedFactory = User::factory()->hasPosts() => 
+factories.php:25 $notRelation = Profile::factory()->hasPosts() => mixed
+factories.php:26 $untypedFactory = User::factory()->hasPosts() => mixed
 keys.php:12 $helper = app('clock') => App\Services\Clock
 keys.php:13 $resolved = resolve('clock') => App\Services\Clock
 keys.php:14 $offset = $app['clock'] => App\Services\Clock
@@ -224,8 +224,8 @@ scopes.php:27 $staticPopular = Article::popular(5) => Illuminate\Database\Eloque
 scopes.php:28 $badStaticPopular = Article::popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:29 $instancePopular = $article->popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:30 $shared = Article::query()->shared() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
-scopes.php:31 $secret = Article::query()->secret() => 
-scopes.php:32 $nothing = Article::query()->nothing() => 
+scopes.php:31 $secret = Article::query()->secret() => mixed
+scopes.php:32 $nothing = Article::query()->nothing() => mixed
 scopes.php:33 $ownIncrement = $article->increment('votes') => int
 scopes.php:34 $builderIncrement = $article->replies()->increment('votes') => int<0, max>
 scopes.php:35 $tooMany = Article::query()->count(1) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
@@ -250,12 +250,12 @@ scopes.php:53 $reviewFirst = Review::query()->popular(1)->first() => App\Models\
 scopes.php:54 $reference = Article::query()->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:55 $instanceReference = $article->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:56 $staticReference = Article::popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
-scopes.php:67 $onRaw = $raw->active() => 
-scopes.php:68 $onModel = $model->active() => 
+scopes.php:67 $onRaw = $raw->active() => mixed
+scopes.php:68 $onModel = $model->active() => mixed
 scopes.php:69 $onEither = $either->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
 scopes.php:70 $onMixed = $mixed->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
 scopes.php:71 $onMixedLong = $mixed->long() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
-scopes.php:72 $onAny = $any->active() => 
+scopes.php:72 $onAny = $any->active() => mixed
 scopes.php:73 $onContract = $contract->active() => mixed
 scopes.php:82 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
 scopes.php:83 $scopedFirst = $builder->active()->first() => T|null
@@ -281,4 +281,4 @@ trashed.php:14 $many = Parcel::factory(2)->trashed()->create() => Illuminate\Dat
 trashed.php:15 $counted = Parcel::factory()->trashed()->count(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Parcel>
 trashed.php:16 $inherited = ExpressParcel::factory()->trashed()->create() => App\Models\ExpressParcel
 trashed.php:17 $declared = $factory->trashed() => Database\Factories\ParcelFactory
-trashed.php:18 $notSoftDeleting = Profile::factory()->trashed() => 
+trashed.php:18 $notSoftDeleting = Profile::factory()->trashed() => mixed

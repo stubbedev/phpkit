@@ -651,15 +651,17 @@ func (u *memberUses) holdsArray(container ast.Expr) bool {
 	return slices.ContainsFunc(u.properties, func(p usedProperty) bool { return p.name == name && p.array })
 }
 
-func (a *Analyzer) dynamicName(name ast.Expr, s *scope) {
-	t := a.orMixed(a.expr(name, s))
+func (a *Analyzer) dynamicName(name ast.Expr, s *scope) types.Type {
+	t := a.expr(name, s)
 	if a.memberNames == nil {
-		return
+		return t
 	}
-	if seen, ok := a.memberNames[name.ID()]; ok {
-		t = a.arena.Union(seen, t)
+	seen := t
+	if before, ok := a.memberNames[name.ID()]; ok {
+		seen = a.arena.Union(before, t)
 	}
-	a.memberNames[name.ID()] = t
+	a.memberNames[name.ID()] = seen
+	return t
 }
 
 func (a *Analyzer) dynamicStaticName(p ast.StaticPropertyFetch, s *scope) {

@@ -3,7 +3,7 @@ application.php:10 $profiler = Yii::$app->profiler => app\components\Profiler
 application.php:11 $queue = Yii::$app->queue => app\components\Queue
 application.php:12 $mailer = Yii::$app->mailer => app\components\Mailer
 application.php:13 $db = Yii::$app->db => yii\db\Connection
-application.php:14 $unknown = Yii::$app->nothing => 
+application.php:14 $unknown = Yii::$app->nothing => mixed
 application.php:15 $located = Yii::$app->get('payments') => app\components\ConsolePayments|app\components\Payments
 application.php:16 $request = Yii::$app->get('request') => yii\console\Request|yii\web\Request
 application.php:17 $cache = Yii::$app->get('cache') => yii\caching\FileCache
@@ -11,7 +11,7 @@ application.php:18 $dynamic = Yii::$app->get($_GET['id']) => object|null
 application.php:19 $identity = Yii::$app->user->getIdentity() => app\models\User|null
 application.php:20 $charged = Yii::$app->payments->charge('ten') => bool
 application.php:21 $balance = Yii::$app->payments->balance => int
-application.php:22 $limit = Yii::$app->payments->limit => 
+application.php:22 $limit = Yii::$app->payments->limit => mixed
 application.php:23 $app = Yii::$app => yii\console\Application|yii\web\Application
 application.php:24 $signedIn = Yii::$app->user->identity => app\models\User|null
 application.php:25 $requestOf = Yii::$app->request => yii\console\Request|yii\web\Request
@@ -36,13 +36,13 @@ records.php:19 $relation = $user->hasMany(Order::class, ['user_id' => 'id']) => 
 records.php:20 $orders = $user->orders => array<app\models\Order>
 records.php:21 $profile = $user->profile => app\models\Profile|null
 records.php:22 $buyer = $order->user => app\models\User|null
-records.php:23 $customer = $order->customer => 
+records.php:23 $customer = $order->customer => mixed
 records.php:24 $ordersQuery = $user->getOrders() => yii\db\ActiveQuery<app\models\Order>
 records.php:25 $viaQuery = $user->getOrders()->one() => app\models\Order|null
 records.php:26 $total = $order->total => float
 records.php:27 $fullName = $user->fullName => string
-records.php:28 $label = $user->label => 
-records.php:29 $column = $user->some_column => 
+records.php:28 $label = $user->label => mixed
+records.php:29 $column = $user->some_column => mixed
 records.php:34 $deleted = $user->softDelete() => bool
 records.php:35 $wrong = $user->softDelete('yes') => bool
 records.php:36 $isDeleted = $user->isDeleted => bool
@@ -50,6 +50,6 @@ records.php:37 $attribute = $user->deletedAttribute => string
 records.php:38 $created = $user->createdAtAttribute => string
 records.php:39 $touched = $user->touch('updated_at') => void
 records.php:40 $inherited = $archive->softDelete() => bool
-records.php:41 $order = (new Order())->softDelete() => 
+records.php:41 $order = (new Order())->softDelete() => mixed
 records.php:35:32 invalid-argument argument $force of app\models\User::softDelete expects bool, 'yes' given
 records.php:39:16 void-result-used the result of touch is used, but it returns void

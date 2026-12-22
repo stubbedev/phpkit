@@ -1,4 +1,5 @@
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
+byrefcallables.php:18:5 unused-expression the result of this expression is not used
 calibration.php:281:1 undetermined-template @template T of Calibration\unresolvedBag is not used by any parameter
 closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read
 closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read

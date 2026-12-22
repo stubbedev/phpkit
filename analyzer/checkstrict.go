@@ -41,12 +41,12 @@ var strictArguments = map[string]int{
 	functionArrayKeys:    2,
 }
 
-func (a *Analyzer) booleanOperand(e ast.Expr, t types.Type, context string, at ast.Span) {
+func (a *Analyzer) booleanOperand(t types.Type, context string, at ast.Span) {
 	if t.IsNil() || !a.enabled.has(NonBooleanCondition) {
 		return
 	}
 	if isUnknown(t) {
-		if a.uncheckedMixed(t) && !t.Explicit() || a.undeclaredAccess == e.Span() {
+		if a.uncheckedMixed(t) && !t.Explicit() || t.Unresolved() {
 			return
 		}
 	} else if !a.misfits(a.checkedPart(t, isBoolean), isBoolean) {
