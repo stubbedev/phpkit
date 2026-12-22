@@ -236,8 +236,8 @@ type joining struct {
 }
 
 func holdsEmptyShape(t Type) bool {
-	for atom := range t.Atoms() {
-		if atom.Kind() == KindShape && atom.Len() == 0 && !atom.Unsealed() {
+	for i := range t.NumAtoms() {
+		if atom := t.Atom(i); atom.Kind() == KindShape && atom.Len() == 0 && !atom.Unsealed() {
 			return true
 		}
 	}
