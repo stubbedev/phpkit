@@ -159,6 +159,7 @@ func (a *Analyzer) attributeCall(attr ast.Attribute, k codex.Class) {
 		args := a.arguments(attr.Args(), s, a.declaredMethod(MethodCall, k, object, token.TextConstructor, attr.Span()))
 		defer a.dropArguments(args)
 		if ctor, ok := k.Method(token.TextConstructor); ok {
+			defer a.dropBinds(len(a.keptBinds))
 			a.constructorCalled(k, ctor, object, args, attr.Span())
 			return
 		}

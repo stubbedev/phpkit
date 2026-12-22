@@ -33,6 +33,7 @@ func (a *Analyzer) constructCalled(construct token.Kind, c ast.Call, s *scope) t
 	}
 	args := a.arguments(c.Args(), s, declared{})
 	defer a.dropArguments(args)
+	defer a.dropBinds(len(a.keptBinds))
 	a.invoke(target, args, c.Span())
 	return target.returns
 }

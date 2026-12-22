@@ -150,6 +150,7 @@ type Analyzer struct {
 	declarationBuf  []declaration
 	dependencyBuf   []callableKey
 	spareEffects    []*effects
+	keptBinds       []bound
 	deferredUnrolls int
 }
 

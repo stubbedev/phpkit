@@ -27,6 +27,7 @@ func (a *Analyzer) clonedCall(passed ast.ArgList, at ast.Span, s *scope) types.T
 	}
 	args := a.arguments(passed, s, declared{})
 	defer a.dropArguments(args)
+	defer a.dropBinds(len(a.keptBinds))
 	a.invoke(target, args, at)
 	var object types.Type
 	for i, arg := range args {

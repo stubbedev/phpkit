@@ -815,11 +815,19 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	a.observeCall(c, matched, at)
 	binds = slices.DeleteFunc(binds, bound.absorbed)
 	if returns.IsNil() {
-		return types.Type{}, slices.Clone(binds)
+		return types.Type{}, a.keepBinds(binds)
 	}
 	binds = a.markReturn(c, returns, binds, at)
-	return a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c)))), slices.Clone(binds)
+	return a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c)))), a.keepBinds(binds)
 }
+
+func (a *Analyzer) keepBinds(binds []bound) []bound {
+	from := len(a.keptBinds)
+	a.keptBinds = append(a.keptBinds, binds...)
+	return a.keptBinds[from:len(a.keptBinds):len(a.keptBinds)]
+}
+
+func (a *Analyzer) dropBinds(mark int) { a.keptBinds = a.keptBinds[:mark] }
 
 func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []bound) (valued, bool) {
 	out := m.param.written
@@ -1973,6 +1981,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
 	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.functionReturnType(fn), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
+	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
@@ -2141,6 +2150,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
+	defer a.dropBinds(len(a.keptBinds))
 	t, _ := a.invoke(callee{subject: who, params: a.callableParams(callable), returns: callable.Return(), callable: callable}, args, at)
 	return t
 }
@@ -2355,7 +2365,9 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 			a.constructorless(k, types.Exact, args, n.Span())
 			continue
 		}
+		mark := len(a.keptBinds)
 		a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
+		a.dropBinds(mark)
 	}
 	if len(classes) == 1 {
 		a.unusedDynamicConstruction(n, classes[0], args)
@@ -2480,6 +2492,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		if n.Anonymous().IsNil() {
 			a.impure(ctor.Member(), k, args, n.Span())
 		}
+		defer a.dropBinds(len(a.keptBinds))
 		binds = a.constructorCalled(k, ctor, object, args, n.Span())
 		a.leaveCallee(outer)
 	}
@@ -3371,6 +3384,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.memberType(look), member: look.Member(),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
+	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	a.receiverRequired(c, look, binds, at)
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
