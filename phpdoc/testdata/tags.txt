@@ -31,6 +31,7 @@
 "@psalm-immutable" `immutable prefix=1`
 "@readonly" `readonly`
 "@phpstan-pure" `pure prefix=2`
+"@no-named-arguments" `no-named-arguments`
 "@phpstan-consistent-constructor" `consistent-constructor prefix=2`
 "@param &...$rest" `param var="$rest" flags=6`
 "@param callable(int): void $cb" `param type=callable(int): void var="$cb"`

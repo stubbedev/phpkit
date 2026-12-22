@@ -3,242 +3,343 @@ package analyzer
 import "iter"
 
 const (
-	idVariableUndefined                 = "variable.undefined"
-	idClassNotFound                     = "class.notFound"
-	idInterfaceNotFound                 = "interface.notFound"
-	idTraitNotFound                     = "trait.notFound"
-	idFunctionNotFound                  = "function.notFound"
-	idMethodNotFound                    = "method.notFound"
-	idStaticMethodNotFound              = "staticMethod.notFound"
-	idPropertyNotFound                  = "property.notFound"
-	idStaticPropertyNotFound            = "staticProperty.notFound"
-	idClassConstantNotFound             = "classConstant.notFound"
-	idConstantNotFound                  = "constant.notFound"
-	idArgumentsCount                    = "arguments.count"
-	idArgumentType                      = "argument.type"
-	idReturnType                        = "return.type"
-	idMethodNonObject                   = "method.nonObject"
-	idStaticMethodNonObject             = "staticMethod.nonObject"
-	idPropertyNonObject                 = "property.nonObject"
-	idStaticPropertyNonObject           = "staticProperty.nonObject"
-	idClassConstantNonObject            = "classConstant.nonObject"
-	idVarTagNativeType                  = "varTag.nativeType"
-	idPhpDocParseError                  = "phpDoc.parseError"
-	idParameterUnresolvableType         = "parameter.unresolvableType"
-	idReturnUnresolvableType            = "return.unresolvableType"
-	idPropertyUnresolvableType          = "property.unresolvableType"
-	idVarTagUnresolvableType            = "varTag.unresolvableType"
-	idIgnoreUnmatched                   = "ignore.unmatched"
-	idReturnMissing                     = "return.missing"
-	idDeadCodeUnreachable               = "deadCode.unreachable"
-	idIfAlwaysTrue                      = "if.alwaysTrue"
-	idIfAlwaysFalse                     = "if.alwaysFalse"
-	idElseIfAlwaysTrue                  = "elseif.alwaysTrue"
-	idElseIfAlwaysFalse                 = "elseif.alwaysFalse"
-	idTernaryAlwaysTrue                 = "ternary.alwaysTrue"
-	idTernaryAlwaysFalse                = "ternary.alwaysFalse"
-	idBooleanAndAlwaysTrue              = "booleanAnd.alwaysTrue"
-	idBooleanAndAlwaysFalse             = "booleanAnd.alwaysFalse"
-	idBooleanOrAlwaysTrue               = "booleanOr.alwaysTrue"
-	idBooleanOrAlwaysFalse              = "booleanOr.alwaysFalse"
-	idBooleanAndLeftAlwaysTrue          = "booleanAnd.leftAlwaysTrue"
-	idArrayValuesEmpty                  = "arrayValues.empty"
-	idArrayValuesList                   = "arrayValues.list"
-	idBooleanAndLeftAlwaysFalse         = "booleanAnd.leftAlwaysFalse"
-	idBooleanAndRightAlwaysTrue         = "booleanAnd.rightAlwaysTrue"
-	idBooleanAndRightAlwaysFalse        = "booleanAnd.rightAlwaysFalse"
-	idBooleanOrLeftAlwaysTrue           = "booleanOr.leftAlwaysTrue"
-	idBooleanOrLeftAlwaysFalse          = "booleanOr.leftAlwaysFalse"
-	idBooleanOrRightAlwaysTrue          = "booleanOr.rightAlwaysTrue"
-	idBooleanOrRightAlwaysFalse         = "booleanOr.rightAlwaysFalse"
-	idBooleanNotAlwaysTrue              = "booleanNot.alwaysTrue"
-	idBooleanNotAlwaysFalse             = "booleanNot.alwaysFalse"
-	idIdenticalAlwaysTrue               = "identical.alwaysTrue"
-	idIdenticalAlwaysFalse              = "identical.alwaysFalse"
-	idNotIdenticalAlwaysTrue            = "notIdentical.alwaysTrue"
-	idNotIdenticalAlwaysFalse           = "notIdentical.alwaysFalse"
-	idEqualAlwaysTrue                   = "equal.alwaysTrue"
-	idEqualAlwaysFalse                  = "equal.alwaysFalse"
-	idNotEqualAlwaysTrue                = "notEqual.alwaysTrue"
-	idNotEqualAlwaysFalse               = "notEqual.alwaysFalse"
-	idInstanceofAlwaysTrue              = "instanceof.alwaysTrue"
-	idInstanceofAlwaysFalse             = "instanceof.alwaysFalse"
-	idFunctionAlreadyNarrowed           = "function.alreadyNarrowedType"
-	idFunctionImpossible                = "function.impossibleType"
-	idMethodAlreadyNarrowed             = "method.alreadyNarrowedType"
-	idMethodImpossible                  = "method.impossibleType"
-	idStaticMethodAlreadyNarrowed       = "staticMethod.alreadyNarrowedType"
-	idStaticMethodImpossible            = "staticMethod.impossibleType"
-	idMatchUnhandled                    = "match.unhandled"
-	idMethodPrivate                     = "method.private"
-	idMethodProtected                   = "method.protected"
-	idStaticMethodPrivate               = "staticMethod.private"
-	idStaticMethodProtected             = "staticMethod.protected"
-	idPropertyPrivate                   = "property.private"
-	idPropertyProtected                 = "property.protected"
-	idAssignPropertyPrivateSet          = "assign.propertyPrivateSet"
-	idAssignPropertyProtectedSet        = "assign.propertyProtectedSet"
-	idStaticPropertyPrivate             = "staticProperty.private"
-	idStaticPropertyProtected           = "staticProperty.protected"
-	idAssignStaticPropertyPrivateSet    = "assign.staticPropertyPrivateSet"
-	idAssignStaticPropertyProtectedSet  = "assign.staticPropertyProtectedSet"
-	idClassConstantPrivate              = "classConstant.private"
-	idClassConstantProtected            = "classConstant.protected"
-	idStaticMethodNonStatic             = "staticMethod.nonStatic"
-	idReadOnlyOutOfClass                = "property.readOnlyAssignOutOfClass"
-	idReadOnlyNotInConstructor          = "property.readOnlyAssignNotInConstructor"
-	idAssignPropertyType                = "assign.propertyType"
-	idNewAbstract                       = "new.abstract"
-	idNewInterface                      = "new.interface"
-	idNewEnum                           = "new.enum"
-	idNewNoConstructor                  = "new.noConstructor"
-	idNewPrivateConstructor             = "new.privateConstructor"
-	idNewProtectedConstructor           = "new.protectedConstructor"
-	idChildParameterType                = "method.childParameterType"
-	idChildReturnType                   = "method.childReturnType"
-	idParentMethodFinal                 = "method.parentMethodFinal"
-	idExtendsFinalClass                 = "class.extendsFinalClass"
-	idArgumentUnknown                   = "argument.unknown"
-	idOffsetNotFound                    = "offsetAccess.notFound"
-	idOffsetNonAccessible               = "offsetAccess.nonOffsetAccessible"
-	idBinaryOpInvalid                   = "binaryOp.invalid"
-	idAssignOpInvalid                   = "assignOp.invalid"
-	idEchoNonString                     = "echo.nonString"
-	idPrintNonString                    = "print.nonString"
-	idCastInt                           = "cast.int"
-	idCastDouble                        = "cast.double"
-	idCastString                        = "cast.string"
-	idEncapsedStringPart                = "encapsedStringPart.nonString"
-	idGeneratorValueType                = "generator.valueType"
-	idGeneratorKeyType                  = "generator.keyType"
-	idParameterPhpDocType               = "parameter.phpDocType"
-	idReturnPhpDocType                  = "return.phpDocType"
-	idMissingGenerics                   = "missingType.generics"
-	idMissingIterableValue              = "missingType.iterableValue"
-	idMissingParameter                  = "missingType.parameter"
-	idMissingReturn                     = "missingType.return"
-	idMissingProperty                   = "missingType.property"
-	idNewStatic                         = "new.static"
-	idGenericsVariance                  = "generics.variance"
-	idFunctionVoid                      = "function.void"
-	idMethodVoid                        = "method.void"
-	idStaticMethodVoid                  = "staticMethod.void"
-	idCallableVoid                      = "callable.void"
-	idReturnVoid                        = "return.void"
-	idReturnEmpty                       = "return.empty"
-	idReturnNever                       = "return.never"
-	idParameterNotFound                 = "parameter.notFound"
-	idSmallerAlwaysTrue                 = "smaller.alwaysTrue"
-	idSmallerAlwaysFalse                = "smaller.alwaysFalse"
-	idSmallerOrEqualAlwaysTrue          = "smallerOrEqual.alwaysTrue"
-	idSmallerOrEqualAlwaysFalse         = "smallerOrEqual.alwaysFalse"
-	idGreaterAlwaysTrue                 = "greater.alwaysTrue"
-	idGreaterAlwaysFalse                = "greater.alwaysFalse"
-	idGreaterOrEqualAlwaysTrue          = "greaterOrEqual.alwaysTrue"
-	idGreaterOrEqualAlwaysFalse         = "greaterOrEqual.alwaysFalse"
-	idForeachNonIterable                = "foreach.nonIterable"
-	idCallableNonCallable               = "callable.nonCallable"
-	idThrowNotThrowable                 = "throw.notThrowable"
-	idUnaryOpInvalid                    = "unaryOp.invalid"
-	idEqualInvalid                      = "equal.invalid"
-	idNotEqualInvalid                   = "notEqual.invalid"
-	idSmallerInvalid                    = "smaller.invalid"
-	idSmallerOrEqualInvalid             = "smallerOrEqual.invalid"
-	idGreaterInvalid                    = "greater.invalid"
-	idGreaterOrEqualInvalid             = "greaterOrEqual.invalid"
-	idSpaceshipInvalid                  = "spaceship.invalid"
-	idNullCoalesceVariable              = "nullCoalesce.variable"
-	idNullCoalesceOffset                = "nullCoalesce.offset"
-	idNullCoalesceExpr                  = "nullCoalesce.expr"
-	idParameterDefaultValue             = "parameter.defaultValue"
-	idPropertyDefaultValue              = "property.defaultValue"
-	idArgumentTemplateType              = "argument.templateType"
-	idGenericsNotSubtype                = "generics.notSubtype"
-	idOffsetInvalidOffset               = "offsetAccess.invalidOffset"
-	idClassMissingExtends               = "class.missingExtends"
-	idClassMissingImplements            = "class.missingImplements"
-	idClassDisallowedSubtype            = "class.disallowedSubtype"
-	idInterfaceDisallowedSubtype        = "interface.disallowedSubtype"
-	idEnumDisallowedSubtype             = "enum.disallowedSubtype"
-	idFunctionResultUnused              = "function.resultUnused"
-	idFunctionResultDiscarded           = "function.resultDiscarded"
-	idMethodResultDiscarded             = "method.resultDiscarded"
-	idStaticResultDiscarded             = "staticMethod.resultDiscarded"
-	idCallableResultDiscarded           = "callable.resultDiscarded"
-	idFunctionInVoidCast                = "function.inVoidCast"
-	idMethodInVoidCast                  = "method.inVoidCast"
-	idStaticMethodInVoidCast            = "staticMethod.inVoidCast"
-	idCallableInVoidCast                = "callable.inVoidCast"
-	idAttributeTarget                   = "attribute.target"
-	idTraitUnused                       = "trait.unused"
-	idReturnUnusedType                  = "return.unusedType"
-	idNullsafeNeverNull                 = "nullsafe.neverNull"
-	idGenericsLessTypes                 = "generics.lessTypes"
-	idMethodResultUnused                = "method.resultUnused"
-	idStaticMethodResultUnused          = "staticMethod.resultUnused"
-	idNewResultUnused                   = "new.resultUnused"
-	idExprResultUnused                  = "expr.resultUnused"
-	idCatchNeverThrown                  = "catch.neverThrown"
-	idCatchAlreadyCaught                = "catch.alreadyCaught"
-	idTypeAliasCircular                 = "typeAlias.circular"
-	idThrowsUnusedType                  = "throws.unusedType"
-	idThrowsNotThrowable                = "throws.notThrowable"
-	idThrowsVoid                        = "throws.void"
-	idPropertyGetHookNoRead             = "propertyGetHook.noRead"
-	idImpureFunctionCall                = "impure.functionCall"
-	idImpureMethodCall                  = "impure.methodCall"
-	idParameterImplicitlyNullable       = "parameter.implicitlyNullable"
-	idNullCoalesceProperty              = "nullCoalesce.property"
-	idNullCoalesceInitializedProperty   = "nullCoalesce.initializedProperty"
-	idIssetVariable                     = "isset.variable"
-	idIssetOffset                       = "isset.offset"
-	idIssetProperty                     = "isset.property"
-	idIssetInitializedProperty          = "isset.initializedProperty"
-	idIssetExpr                         = "isset.expr"
-	idEmptyVariable                     = "empty.variable"
-	idEmptyOffset                       = "empty.offset"
-	idEmptyProperty                     = "empty.property"
-	idEmptyInitializedProperty          = "empty.initializedProperty"
-	idEmptyExpr                         = "empty.expr"
-	idInstanceofInvalidExprType         = "instanceof.invalidExprType"
-	idVarTagVariableNotFound            = "varTag.variableNotFound"
-	idVarTagDifferentVariable           = "varTag.differentVariable"
-	idGenericsRequiredTypeAfterOptional = "generics.requiredTypeAfterOptional"
-	idPropertyPhpDocType                = "property.phpDocType"
-	idPropertyOnlyWritten               = "property.onlyWritten"
-	idPropertyUnused                    = "property.unused"
-	idPropertyNeverRead                 = "property.neverRead"
-	idPropertyOnlyRead                  = "property.onlyRead"
-	idPropertyNeverWritten              = "property.neverWritten"
-	idGenericsNotGeneric                = "generics.notGeneric"
-	idGenericsMoreTypes                 = "generics.moreTypes"
-	idOffsetNonArray                    = "offsetAccess.nonArray"
-	idOffsetAssignDim                   = "offsetAssign.dimType"
-	idOffsetAssignValue                 = "offsetAssign.valueType"
-	idGenericsNotCompatible             = "generics.notCompatible"
-	idRegexpPattern                     = "regexp.pattern"
-	idStaticAsymmetricVisibility        = "property.staticAsymmetricVisibility"
-	idUnsetOffset                       = "unset.offset"
-	idForeachEmptyArray                 = "foreach.emptyArray"
-	idArrayUnpackNonIterable            = "arrayUnpacking.nonIterable"
-	idArgumentUnpackNonIterable         = "argument.unpackNonIterable"
-	idArgumentUnresolvableType          = "argument.unresolvableType"
-	idAssignUnused                      = "assign.unused"
-	idAssignOverwritten                 = "assign.overwritten"
-	idPreIncType                        = "preInc.type"
-	idPostIncType                       = "postInc.type"
-	idPreDecType                        = "preDec.type"
-	idPostDecType                       = "postDec.type"
-	idMagicOutOfClass                   = "magicConstant.outOfClass"
-	idMagicOutOfTrait                   = "magicConstant.outOfTrait"
-	idMagicOutOfFunction                = "magicConstant.outOfFunction"
-	idMagicOutOfNamespace               = "magicConstant.outOfNamespace"
-	idBooleanAndResultUnused            = "booleanAnd.resultUnused"
-	idBooleanOrResultUnused             = "booleanOr.resultUnused"
-	idLogicalAndResultUnused            = "logicalAnd.resultUnused"
-	idLogicalOrResultUnused             = "logicalOr.resultUnused"
-	idLogicalXorResultUnused            = "logicalXor.resultUnused"
-	idTernaryResultUnused               = "ternary.resultUnused"
+	idVariableUndefined                   = "variable.undefined"
+	idClassNotFound                       = "class.notFound"
+	idInterfaceNotFound                   = "interface.notFound"
+	idTraitNotFound                       = "trait.notFound"
+	idFunctionNotFound                    = "function.notFound"
+	idMethodNotFound                      = "method.notFound"
+	idStaticMethodNotFound                = "staticMethod.notFound"
+	idPropertyNotFound                    = "property.notFound"
+	idStaticPropertyNotFound              = "staticProperty.notFound"
+	idClassConstantNotFound               = "classConstant.notFound"
+	idConstantNotFound                    = "constant.notFound"
+	idArgumentsCount                      = "arguments.count"
+	idArgumentType                        = "argument.type"
+	idReturnType                          = "return.type"
+	idMethodNonObject                     = "method.nonObject"
+	idStaticMethodNonObject               = "staticMethod.nonObject"
+	idPropertyNonObject                   = "property.nonObject"
+	idStaticPropertyNonObject             = "staticProperty.nonObject"
+	idClassConstantNonObject              = "classConstant.nonObject"
+	idVarTagNativeType                    = "varTag.nativeType"
+	idPhpDocParseError                    = "phpDoc.parseError"
+	idParameterUnresolvableType           = "parameter.unresolvableType"
+	idReturnUnresolvableType              = "return.unresolvableType"
+	idPropertyUnresolvableType            = "property.unresolvableType"
+	idVarTagUnresolvableType              = "varTag.unresolvableType"
+	idIgnoreUnmatched                     = "ignore.unmatched"
+	idReturnMissing                       = "return.missing"
+	idDeadCodeUnreachable                 = "deadCode.unreachable"
+	idIfAlwaysTrue                        = "if.alwaysTrue"
+	idIfAlwaysFalse                       = "if.alwaysFalse"
+	idElseIfAlwaysTrue                    = "elseif.alwaysTrue"
+	idElseIfAlwaysFalse                   = "elseif.alwaysFalse"
+	idTernaryAlwaysTrue                   = "ternary.alwaysTrue"
+	idTernaryAlwaysFalse                  = "ternary.alwaysFalse"
+	idBooleanAndAlwaysTrue                = "booleanAnd.alwaysTrue"
+	idBooleanAndAlwaysFalse               = "booleanAnd.alwaysFalse"
+	idBooleanOrAlwaysTrue                 = "booleanOr.alwaysTrue"
+	idBooleanOrAlwaysFalse                = "booleanOr.alwaysFalse"
+	idBooleanAndLeftAlwaysTrue            = "booleanAnd.leftAlwaysTrue"
+	idArrayValuesEmpty                    = "arrayValues.empty"
+	idArrayValuesList                     = "arrayValues.list"
+	idBooleanAndLeftAlwaysFalse           = "booleanAnd.leftAlwaysFalse"
+	idBooleanAndRightAlwaysTrue           = "booleanAnd.rightAlwaysTrue"
+	idBooleanAndRightAlwaysFalse          = "booleanAnd.rightAlwaysFalse"
+	idBooleanOrLeftAlwaysTrue             = "booleanOr.leftAlwaysTrue"
+	idBooleanOrLeftAlwaysFalse            = "booleanOr.leftAlwaysFalse"
+	idBooleanOrRightAlwaysTrue            = "booleanOr.rightAlwaysTrue"
+	idBooleanOrRightAlwaysFalse           = "booleanOr.rightAlwaysFalse"
+	idBooleanNotAlwaysTrue                = "booleanNot.alwaysTrue"
+	idBooleanNotAlwaysFalse               = "booleanNot.alwaysFalse"
+	idIdenticalAlwaysTrue                 = "identical.alwaysTrue"
+	idIdenticalAlwaysFalse                = "identical.alwaysFalse"
+	idNotIdenticalAlwaysTrue              = "notIdentical.alwaysTrue"
+	idNotIdenticalAlwaysFalse             = "notIdentical.alwaysFalse"
+	idEqualAlwaysTrue                     = "equal.alwaysTrue"
+	idEqualAlwaysFalse                    = "equal.alwaysFalse"
+	idNotEqualAlwaysTrue                  = "notEqual.alwaysTrue"
+	idNotEqualAlwaysFalse                 = "notEqual.alwaysFalse"
+	idInstanceofAlwaysTrue                = "instanceof.alwaysTrue"
+	idInstanceofAlwaysFalse               = "instanceof.alwaysFalse"
+	idFunctionAlreadyNarrowed             = "function.alreadyNarrowedType"
+	idFunctionImpossible                  = "function.impossibleType"
+	idMethodAlreadyNarrowed               = "method.alreadyNarrowedType"
+	idMethodImpossible                    = "method.impossibleType"
+	idStaticMethodAlreadyNarrowed         = "staticMethod.alreadyNarrowedType"
+	idStaticMethodImpossible              = "staticMethod.impossibleType"
+	idMatchUnhandled                      = "match.unhandled"
+	idMethodPrivate                       = "method.private"
+	idMethodProtected                     = "method.protected"
+	idStaticMethodPrivate                 = "staticMethod.private"
+	idStaticMethodProtected               = "staticMethod.protected"
+	idPropertyPrivate                     = "property.private"
+	idPropertyProtected                   = "property.protected"
+	idAssignPropertyPrivateSet            = "assign.propertyPrivateSet"
+	idAssignPropertyProtectedSet          = "assign.propertyProtectedSet"
+	idStaticPropertyPrivate               = "staticProperty.private"
+	idStaticPropertyProtected             = "staticProperty.protected"
+	idAssignStaticPropertyPrivateSet      = "assign.staticPropertyPrivateSet"
+	idAssignStaticPropertyProtectedSet    = "assign.staticPropertyProtectedSet"
+	idClassConstantPrivate                = "classConstant.private"
+	idClassConstantProtected              = "classConstant.protected"
+	idStaticMethodNonStatic               = "staticMethod.nonStatic"
+	idReadOnlyOutOfClass                  = "property.readOnlyAssignOutOfClass"
+	idReadOnlyNotInConstructor            = "property.readOnlyAssignNotInConstructor"
+	idAssignPropertyType                  = "assign.propertyType"
+	idNewAbstract                         = "new.abstract"
+	idNewInterface                        = "new.interface"
+	idNewEnum                             = "new.enum"
+	idNewNoConstructor                    = "new.noConstructor"
+	idNewPrivateConstructor               = "new.privateConstructor"
+	idNewProtectedConstructor             = "new.protectedConstructor"
+	idChildParameterType                  = "method.childParameterType"
+	idChildReturnType                     = "method.childReturnType"
+	idParentMethodFinal                   = "method.parentMethodFinal"
+	idExtendsFinalClass                   = "class.extendsFinalClass"
+	idArgumentUnknown                     = "argument.unknown"
+	idOffsetNotFound                      = "offsetAccess.notFound"
+	idOffsetNonAccessible                 = "offsetAccess.nonOffsetAccessible"
+	idBinaryOpInvalid                     = "binaryOp.invalid"
+	idAssignOpInvalid                     = "assignOp.invalid"
+	idEchoNonString                       = "echo.nonString"
+	idPrintNonString                      = "print.nonString"
+	idCastInt                             = "cast.int"
+	idCastDouble                          = "cast.double"
+	idCastString                          = "cast.string"
+	idEncapsedStringPart                  = "encapsedStringPart.nonString"
+	idGeneratorValueType                  = "generator.valueType"
+	idGeneratorKeyType                    = "generator.keyType"
+	idParameterPhpDocType                 = "parameter.phpDocType"
+	idReturnPhpDocType                    = "return.phpDocType"
+	idMissingGenerics                     = "missingType.generics"
+	idMissingIterableValue                = "missingType.iterableValue"
+	idMissingParameter                    = "missingType.parameter"
+	idMissingReturn                       = "missingType.return"
+	idMissingProperty                     = "missingType.property"
+	idNewStatic                           = "new.static"
+	idGenericsVariance                    = "generics.variance"
+	idFunctionVoid                        = "function.void"
+	idMethodVoid                          = "method.void"
+	idStaticMethodVoid                    = "staticMethod.void"
+	idCallableVoid                        = "callable.void"
+	idReturnVoid                          = "return.void"
+	idReturnEmpty                         = "return.empty"
+	idReturnNever                         = "return.never"
+	idParameterNotFound                   = "parameter.notFound"
+	idSmallerAlwaysTrue                   = "smaller.alwaysTrue"
+	idSmallerAlwaysFalse                  = "smaller.alwaysFalse"
+	idSmallerOrEqualAlwaysTrue            = "smallerOrEqual.alwaysTrue"
+	idSmallerOrEqualAlwaysFalse           = "smallerOrEqual.alwaysFalse"
+	idGreaterAlwaysTrue                   = "greater.alwaysTrue"
+	idGreaterAlwaysFalse                  = "greater.alwaysFalse"
+	idGreaterOrEqualAlwaysTrue            = "greaterOrEqual.alwaysTrue"
+	idGreaterOrEqualAlwaysFalse           = "greaterOrEqual.alwaysFalse"
+	idForeachNonIterable                  = "foreach.nonIterable"
+	idCallableNonCallable                 = "callable.nonCallable"
+	idThrowNotThrowable                   = "throw.notThrowable"
+	idUnaryOpInvalid                      = "unaryOp.invalid"
+	idEqualInvalid                        = "equal.invalid"
+	idNotEqualInvalid                     = "notEqual.invalid"
+	idSmallerInvalid                      = "smaller.invalid"
+	idSmallerOrEqualInvalid               = "smallerOrEqual.invalid"
+	idGreaterInvalid                      = "greater.invalid"
+	idGreaterOrEqualInvalid               = "greaterOrEqual.invalid"
+	idSpaceshipInvalid                    = "spaceship.invalid"
+	idNullCoalesceVariable                = "nullCoalesce.variable"
+	idNullCoalesceOffset                  = "nullCoalesce.offset"
+	idNullCoalesceExpr                    = "nullCoalesce.expr"
+	idParameterDefaultValue               = "parameter.defaultValue"
+	idPropertyDefaultValue                = "property.defaultValue"
+	idArgumentTemplateType                = "argument.templateType"
+	idGenericsNotSubtype                  = "generics.notSubtype"
+	idOffsetInvalidOffset                 = "offsetAccess.invalidOffset"
+	idClassMissingExtends                 = "class.missingExtends"
+	idClassMissingImplements              = "class.missingImplements"
+	idClassDisallowedSubtype              = "class.disallowedSubtype"
+	idInterfaceDisallowedSubtype          = "interface.disallowedSubtype"
+	idEnumDisallowedSubtype               = "enum.disallowedSubtype"
+	idFunctionResultUnused                = "function.resultUnused"
+	idFunctionResultDiscarded             = "function.resultDiscarded"
+	idMethodResultDiscarded               = "method.resultDiscarded"
+	idStaticResultDiscarded               = "staticMethod.resultDiscarded"
+	idCallableResultDiscarded             = "callable.resultDiscarded"
+	idFunctionInVoidCast                  = "function.inVoidCast"
+	idMethodInVoidCast                    = "method.inVoidCast"
+	idStaticMethodInVoidCast              = "staticMethod.inVoidCast"
+	idCallableInVoidCast                  = "callable.inVoidCast"
+	idAttributeTarget                     = "attribute.target"
+	idTraitUnused                         = "trait.unused"
+	idReturnUnusedType                    = "return.unusedType"
+	idNullsafeNeverNull                   = "nullsafe.neverNull"
+	idGenericsLessTypes                   = "generics.lessTypes"
+	idMethodResultUnused                  = "method.resultUnused"
+	idStaticMethodResultUnused            = "staticMethod.resultUnused"
+	idNewResultUnused                     = "new.resultUnused"
+	idExprResultUnused                    = "expr.resultUnused"
+	idCatchNeverThrown                    = "catch.neverThrown"
+	idCatchAlreadyCaught                  = "catch.alreadyCaught"
+	idTypeAliasCircular                   = "typeAlias.circular"
+	idThrowsUnusedType                    = "throws.unusedType"
+	idThrowsNotThrowable                  = "throws.notThrowable"
+	idThrowsVoid                          = "throws.void"
+	idPropertyGetHookNoRead               = "propertyGetHook.noRead"
+	idImpureFunctionCall                  = "impure.functionCall"
+	idImpureMethodCall                    = "impure.methodCall"
+	idParameterImplicitlyNullable         = "parameter.implicitlyNullable"
+	idNullCoalesceProperty                = "nullCoalesce.property"
+	idNullCoalesceInitializedProperty     = "nullCoalesce.initializedProperty"
+	idIssetVariable                       = "isset.variable"
+	idIssetOffset                         = "isset.offset"
+	idIssetProperty                       = "isset.property"
+	idIssetInitializedProperty            = "isset.initializedProperty"
+	idIssetExpr                           = "isset.expr"
+	idEmptyVariable                       = "empty.variable"
+	idEmptyOffset                         = "empty.offset"
+	idEmptyProperty                       = "empty.property"
+	idEmptyInitializedProperty            = "empty.initializedProperty"
+	idEmptyExpr                           = "empty.expr"
+	idInstanceofInvalidExprType           = "instanceof.invalidExprType"
+	idVarTagVariableNotFound              = "varTag.variableNotFound"
+	idVarTagDifferentVariable             = "varTag.differentVariable"
+	idGenericsRequiredTypeAfterOptional   = "generics.requiredTypeAfterOptional"
+	idPropertyPhpDocType                  = "property.phpDocType"
+	idPropertyOnlyWritten                 = "property.onlyWritten"
+	idPropertyUnused                      = "property.unused"
+	idPropertyNeverRead                   = "property.neverRead"
+	idPropertyOnlyRead                    = "property.onlyRead"
+	idPropertyNeverWritten                = "property.neverWritten"
+	idGenericsNotGeneric                  = "generics.notGeneric"
+	idGenericsMoreTypes                   = "generics.moreTypes"
+	idOffsetNonArray                      = "offsetAccess.nonArray"
+	idOffsetAssignDim                     = "offsetAssign.dimType"
+	idOffsetAssignValue                   = "offsetAssign.valueType"
+	idGenericsNotCompatible               = "generics.notCompatible"
+	idRegexpPattern                       = "regexp.pattern"
+	idStaticAsymmetricVisibility          = "property.staticAsymmetricVisibility"
+	idUnsetOffset                         = "unset.offset"
+	idForeachEmptyArray                   = "foreach.emptyArray"
+	idArrayUnpackNonIterable              = "arrayUnpacking.nonIterable"
+	idArgumentUnpackNonIterable           = "argument.unpackNonIterable"
+	idArgumentUnresolvableType            = "argument.unresolvableType"
+	idAssignUnused                        = "assign.unused"
+	idAssignOverwritten                   = "assign.overwritten"
+	idPreIncType                          = "preInc.type"
+	idPostIncType                         = "postInc.type"
+	idPreDecType                          = "preDec.type"
+	idPostDecType                         = "postDec.type"
+	idMagicOutOfClass                     = "magicConstant.outOfClass"
+	idMagicOutOfTrait                     = "magicConstant.outOfTrait"
+	idMagicOutOfFunction                  = "magicConstant.outOfFunction"
+	idMagicOutOfNamespace                 = "magicConstant.outOfNamespace"
+	idBooleanAndResultUnused              = "booleanAnd.resultUnused"
+	idBooleanOrResultUnused               = "booleanOr.resultUnused"
+	idLogicalAndResultUnused              = "logicalAnd.resultUnused"
+	idLogicalOrResultUnused               = "logicalOr.resultUnused"
+	idLogicalXorResultUnused              = "logicalXor.resultUnused"
+	idTernaryResultUnused                 = "ternary.resultUnused"
+	idMatchAlwaysTrue                     = "match.alwaysTrue"
+	idMatchAlwaysFalse                    = "match.alwaysFalse"
+	idArrayInvalidKey                     = "array.invalidKey"
+	idArrayUnpackStringOffset             = "arrayUnpacking.stringOffset"
+	idEnumConstructor                     = "enum.constructor"
+	idEnumDestructor                      = "enum.destructor"
+	idEnumMagicMethod                     = "enum.magicMethod"
+	idEnumDebugInfoNotSupported           = "enum.debugInfoNotSupported"
+	idEnumMethodRedeclaration             = "enum.methodRedeclaration"
+	idEnumSerializable                    = "enum.serializable"
+	idEnumDuplicateValue                  = "enum.duplicateValue"
+	idClassExtendsEnum                    = "class.extendsEnum"
+	idClassExtendsInterface               = "class.extendsInterface"
+	idClassExtendsTrait                   = "class.extendsTrait"
+	idClassImplementsClass                = "classImplements.class"
+	idClassImplementsTrait                = "classImplements.trait"
+	idClassImplementsEnum                 = "classImplements.enum"
+	idEnumImplementsClass                 = "enumImplements.class"
+	idEnumImplementsTrait                 = "enumImplements.trait"
+	idEnumImplementsEnum                  = "enumImplements.enum"
+	idInterfaceExtendsClass               = "interfaceExtends.class"
+	idInterfaceExtendsTrait               = "interfaceExtends.trait"
+	idInterfaceExtendsEnum                = "interfaceExtends.enum"
+	idTraitUseClass                       = "traitUse.class"
+	idTraitUseInterface                   = "traitUse.interface"
+	idTraitUseEnum                        = "traitUse.enum"
+	idClassReadOnly                       = "class.readOnly"
+	idClassNonReadOnly                    = "class.nonReadOnly"
+	idClassDuplicateMethod                = "class.duplicateMethod"
+	idClassDuplicateProperty              = "class.duplicateProperty"
+	idClassDuplicateConstant              = "class.duplicateConstant"
+	idEnumDuplicateMethod                 = "enum.duplicateMethod"
+	idEnumDuplicateConstant               = "enum.duplicateConstant"
+	idEnumDuplicateEnumCase               = "enum.duplicateEnumCase"
+	idInterfaceDuplicateMethod            = "interface.duplicateMethod"
+	idInterfaceDuplicateConstant          = "interface.duplicateConstant"
+	idInterfaceDuplicateProperty          = "interface.duplicateProperty"
+	idTraitDuplicateMethod                = "trait.duplicateMethod"
+	idTraitDuplicateProperty              = "trait.duplicateProperty"
+	idTraitDuplicateConstant              = "trait.duplicateConstant"
+	idPropertyStatic                      = "property.static"
+	idPropertyNonStatic                   = "property.nonStatic"
+	idPropertyReadOnly                    = "property.readOnly"
+	idPropertyReadWrite                   = "property.readWrite"
+	idPropertyNotReadable                 = "property.notReadable"
+	idPropertyNotWritable                 = "property.notWritable"
+	idPropertyVisibility                  = "property.visibility"
+	idPropertySetVisibility               = "property.setVisibility"
+	idPropertyNativeType                  = "property.nativeType"
+	idPropertyMissingNativeType           = "property.missingNativeType"
+	idPropertyExtraNativeType             = "property.extraNativeType"
+	idPropertyParentPropertyFinal         = "property.parentPropertyFinal"
+	idClassConstantFinal                  = "classConstant.final"
+	idClassConstantNonFinal               = "classConstant.nonFinal"
+	idClassConstantVisibility             = "classConstant.visibility"
+	idClassConstantNativeType             = "classConstant.nativeType"
+	idClassConstantMissingNativeType      = "classConstant.missingNativeType"
+	idClassConstantValue                  = "classConstant.value"
+	idAssignPropertyReadOnly              = "assign.propertyReadOnly"
+	idPropertyWriteOnly                   = "property.writeOnly"
+	idPropertySetHookNativeParameterType  = "propertySetHook.nativeParameterType"
+	idClassConstantOnTrait                = "classConstant.onTrait"
+	idClassConstantNameType               = "classConstant.nameType"
+	idClassDeprecatedAttribute            = "class.deprecatedAttribute"
+	idEnumDeprecatedAttribute             = "enum.deprecatedAttribute"
+	idInterfaceDeprecatedAttribute        = "interface.deprecatedAttribute"
+	idTraitDeprecatedAttribute            = "trait.deprecatedAttribute"
+	idClassAllowDynamicPropertiesReadonly = "class.allowDynamicPropertiesReadonly"
+	idEnumAllowDynamicProperties          = "enum.allowDynamicProperties"
+	idInterfaceAllowDynamicProperties     = "interface.allowDynamicProperties"
+	idTraitAllowDynamicProperties         = "trait.allowDynamicProperties"
+	idClassConstantOverrideAttribute      = "classConstant.overrideAttribute"
+	idEnumCaseOverrideAttribute           = "enum.caseOverrideAttribute"
+	idPropertyOverrideAttribute           = "property.overrideAttribute"
+	idAttributeNonRepeatable              = "attribute.nonRepeatable"
+	idAttributeNotAttribute               = "attribute.notAttribute"
+	idArgumentNamedNotSupported           = "argument.namedNotSupported"
+	idArgumentMissing                     = "argument.missing"
+	idArgumentDuplicate                   = "argument.duplicate"
+	idArgumentNamed                       = "argument.named"
+	idParameterRequiredAfterOptional      = "parameter.requiredAfterOptional"
+	idCastDeprecated                      = "cast.deprecated"
+	idBacktickDeprecated                  = "backtick.deprecated"
+	idFinallyDeprecatedReturn             = "finally.deprecatedReturn"
+	idFinallyExitPoint                    = "finally.exitPoint"
+	idClassSerializable                   = "class.serializable"
+	idMethodTentativeReturnType           = "method.tentativeReturnType"
+	idMethodFinalPrivate                  = "method.finalPrivate"
+	idArgumentUnused                      = "argument.unused"
+	idCloneNonObject                      = "clone.nonObject"
+	idPipeByRef                           = "pipe.byRef"
+	idParameterUnresolvableNativeType     = "parameter.unresolvableNativeType"
+	idAttributeNotFound                   = "attribute.notFound"
+	idAttributeNoConstructor              = "attribute.noConstructor"
+	idAttributeConstructorNotPublic       = "attribute.constructorNotPublic"
+	idPropertyOverride                    = "property.override"
+	idClassConstantOverride               = "classConstant.override"
+	idEnumCaseOverride                    = "enum.caseOverride"
+	idPropertyAssignByRef                 = "property.assignByRef"
+	idReturnUnresolvableNativeType        = "return.unresolvableNativeType"
+	idPropertyUnresolvableNativeType      = "property.unresolvableNativeType"
 )
 
 type identifier struct {
@@ -311,7 +412,9 @@ var phpstanIdentifiers = []identifier{
 	{idBooleanNotAlwaysTrue, []Code{RedundantCondition}},
 	{idBooleanNotAlwaysFalse, []Code{ImpossibleCondition}},
 	{idIdenticalAlwaysTrue, []Code{RedundantCondition}},
+	{idMatchAlwaysTrue, []Code{RedundantCondition}},
 	{idIdenticalAlwaysFalse, []Code{ImpossibleCondition}},
+	{idMatchAlwaysFalse, []Code{ImpossibleCondition}},
 	{idNotIdenticalAlwaysTrue, []Code{RedundantCondition}},
 	{idNotIdenticalAlwaysFalse, []Code{ImpossibleCondition}},
 	{idEqualAlwaysTrue, []Code{RedundantCondition}},
@@ -383,7 +486,7 @@ var phpstanIdentifiers = []identifier{
 	{idCallableVoid, []Code{VoidResultUsed}},
 	{idReturnVoid, []Code{VoidReturnValue}},
 	{idReturnEmpty, []Code{EmptyReturn}},
-	{idReturnNever, []Code{NeverReturnStatement}},
+	{idReturnNever, []Code{NeverReturnStatement, MissingReturnStatement}},
 	{idParameterNotFound, []Code{UnknownParamTag}},
 	{idSmallerAlwaysTrue, []Code{RedundantCondition}},
 	{idSmallerAlwaysFalse, []Code{ImpossibleCondition}},
@@ -412,6 +515,7 @@ var phpstanIdentifiers = []identifier{
 	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
 	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound, AliasTypeArgumentOutOfBound}},
 	{idOffsetInvalidOffset, []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}},
+	{idArrayInvalidKey, []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}},
 	{idClassMissingExtends, []Code{MissingRequiredAncestor}},
 	{idClassMissingImplements, []Code{MissingRequiredAncestor}},
 	{idClassDisallowedSubtype, []Code{DisallowedSubtype}},
@@ -432,7 +536,7 @@ var phpstanIdentifiers = []identifier{
 	{idMethodInVoidCast, []Code{UselessVoidCast}},
 	{idStaticMethodInVoidCast, []Code{UselessVoidCast}},
 	{idCallableInVoidCast, []Code{UselessVoidCast}},
-	{idAttributeTarget, []Code{InvalidNoDiscard}},
+	{idAttributeTarget, []Code{InvalidNoDiscard, InvalidAttributeTarget}},
 	{idTraitUnused, []Code{TraitUnused}},
 	{idReturnUnusedType, []Code{TooWideReturnType}},
 	{idNullsafeNeverNull, []Code{UnnecessaryNullsafe}},
@@ -478,6 +582,7 @@ var phpstanIdentifiers = []identifier{
 	{idUnsetOffset, []Code{InvalidOffsetUnset}},
 	{idForeachEmptyArray, []Code{EmptyIterator}},
 	{idArrayUnpackNonIterable, []Code{InvalidArrayUnpacking}},
+	{idArrayUnpackStringOffset, []Code{StringKeyUnpacking}},
 	{idArgumentUnpackNonIterable, []Code{InvalidArgumentUnpacking}},
 	{idArgumentUnresolvableType, []Code{UnresolvableArgument}},
 	{idAssignUnused, []Code{UnusedAssignment}},
@@ -496,6 +601,103 @@ var phpstanIdentifiers = []identifier{
 	{idLogicalOrResultUnused, []Code{UnusedExpression}},
 	{idLogicalXorResultUnused, []Code{UnusedExpression}},
 	{idTernaryResultUnused, []Code{UnusedExpression}},
+	{idEnumConstructor, []Code{InvalidEnumMember}},
+	{idEnumDestructor, []Code{InvalidEnumMember}},
+	{idEnumMagicMethod, []Code{InvalidEnumMember}},
+	{idEnumDebugInfoNotSupported, []Code{InvalidEnumMember}},
+	{idEnumMethodRedeclaration, []Code{InvalidEnumMember}},
+	{idEnumSerializable, []Code{InvalidEnumMember}},
+	{idEnumDuplicateValue, []Code{DuplicateEnumValue}},
+	{idClassExtendsEnum, []Code{InvalidAncestorKind}},
+	{idClassExtendsInterface, []Code{InvalidAncestorKind}},
+	{idClassExtendsTrait, []Code{InvalidAncestorKind}},
+	{idClassImplementsClass, []Code{InvalidAncestorKind}},
+	{idClassImplementsTrait, []Code{InvalidAncestorKind}},
+	{idClassImplementsEnum, []Code{InvalidAncestorKind}},
+	{idEnumImplementsClass, []Code{InvalidAncestorKind}},
+	{idEnumImplementsTrait, []Code{InvalidAncestorKind}},
+	{idEnumImplementsEnum, []Code{InvalidAncestorKind}},
+	{idInterfaceExtendsClass, []Code{InvalidAncestorKind}},
+	{idInterfaceExtendsTrait, []Code{InvalidAncestorKind}},
+	{idInterfaceExtendsEnum, []Code{InvalidAncestorKind}},
+	{idTraitUseClass, []Code{InvalidAncestorKind}},
+	{idTraitUseInterface, []Code{InvalidAncestorKind}},
+	{idTraitUseEnum, []Code{InvalidAncestorKind}},
+	{idClassReadOnly, []Code{ReadonlyMismatch}},
+	{idClassNonReadOnly, []Code{ReadonlyMismatch}},
+	{idClassDuplicateMethod, []Code{DuplicateMember}},
+	{idClassDuplicateProperty, []Code{DuplicateMember}},
+	{idClassDuplicateConstant, []Code{DuplicateMember}},
+	{idEnumDuplicateMethod, []Code{DuplicateMember}},
+	{idEnumDuplicateConstant, []Code{DuplicateMember}},
+	{idEnumDuplicateEnumCase, []Code{DuplicateMember}},
+	{idInterfaceDuplicateMethod, []Code{DuplicateMember}},
+	{idInterfaceDuplicateConstant, []Code{DuplicateMember}},
+	{idInterfaceDuplicateProperty, []Code{DuplicateMember}},
+	{idTraitDuplicateMethod, []Code{DuplicateMember}},
+	{idTraitDuplicateProperty, []Code{DuplicateMember}},
+	{idTraitDuplicateConstant, []Code{DuplicateMember}},
+	{idPropertyStatic, []Code{IncompatiblePropertyOverride}},
+	{idPropertyNonStatic, []Code{IncompatiblePropertyOverride}},
+	{idPropertyReadOnly, []Code{IncompatiblePropertyOverride}},
+	{idPropertyReadWrite, []Code{IncompatiblePropertyOverride}},
+	{idPropertyNotReadable, []Code{IncompatiblePropertyOverride}},
+	{idPropertyNotWritable, []Code{IncompatiblePropertyOverride}},
+	{idPropertyVisibility, []Code{IncompatiblePropertyOverride}},
+	{idPropertySetVisibility, []Code{IncompatiblePropertyOverride}},
+	{idPropertyNativeType, []Code{IncompatiblePropertyOverride}},
+	{idPropertyMissingNativeType, []Code{IncompatiblePropertyOverride}},
+	{idPropertyExtraNativeType, []Code{IncompatiblePropertyOverride}},
+	{idPropertyParentPropertyFinal, []Code{IncompatiblePropertyOverride}},
+	{idClassConstantFinal, []Code{IncompatibleConstantOverride}},
+	{idClassConstantNonFinal, []Code{IncompatibleConstantOverride}},
+	{idClassConstantVisibility, []Code{IncompatibleConstantOverride}},
+	{idClassConstantNativeType, []Code{IncompatibleConstantOverride}},
+	{idClassConstantMissingNativeType, []Code{IncompatibleConstantOverride}},
+	{idClassConstantValue, []Code{IncompatibleConstantOverride, InvalidConstantValue}},
+	{idAssignPropertyReadOnly, []Code{UnwritableProperty}},
+	{idPropertyWriteOnly, []Code{UnreadableProperty}},
+	{idPropertySetHookNativeParameterType, []Code{InvalidSetHookParameter}},
+	{idClassConstantOnTrait, []Code{TraitConstantAccess}},
+	{idClassConstantNameType, []Code{InvalidConstantName}},
+	{idClassDeprecatedAttribute, []Code{InvalidAttributeTarget}},
+	{idEnumDeprecatedAttribute, []Code{InvalidAttributeTarget}},
+	{idInterfaceDeprecatedAttribute, []Code{InvalidAttributeTarget}},
+	{idTraitDeprecatedAttribute, []Code{InvalidAttributeTarget}},
+	{idClassAllowDynamicPropertiesReadonly, []Code{InvalidAttributeTarget}},
+	{idEnumAllowDynamicProperties, []Code{InvalidAttributeTarget}},
+	{idInterfaceAllowDynamicProperties, []Code{InvalidAttributeTarget}},
+	{idTraitAllowDynamicProperties, []Code{InvalidAttributeTarget}},
+	{idClassConstantOverrideAttribute, []Code{InvalidAttributeTarget}},
+	{idEnumCaseOverrideAttribute, []Code{InvalidAttributeTarget}},
+	{idPropertyOverrideAttribute, []Code{InvalidAttributeTarget}},
+	{idAttributeNonRepeatable, []Code{RepeatedAttribute}},
+	{idAttributeNotAttribute, []Code{NotAnAttribute}},
+	{idArgumentMissing, []Code{MissingArgument}},
+	{idArgumentNamedNotSupported, []Code{StringKeyUnpacking}},
+	{idArgumentDuplicate, []Code{DuplicateArgument}},
+	{idArgumentNamed, []Code{DisallowedNamedArgument}},
+	{idParameterRequiredAfterOptional, []Code{RequiredAfterOptional}},
+	{idCastDeprecated, []Code{DeprecatedSyntax}},
+	{idBacktickDeprecated, []Code{DeprecatedSyntax}},
+	{idFinallyDeprecatedReturn, []Code{DeprecatedSyntax}},
+	{idFinallyExitPoint, []Code{OverwrittenReturn}},
+	{idClassSerializable, []Code{MissingMagicSerialization}},
+	{idMethodTentativeReturnType, []Code{IncompatibleTentativeReturn}},
+	{idMethodFinalPrivate, []Code{FinalPrivateMethod}},
+	{idArgumentUnused, []Code{IgnoredArgument}},
+	{idCloneNonObject, []Code{InvalidClone}},
+	{idPipeByRef, []Code{PipedReference}},
+	{idParameterUnresolvableNativeType, []Code{UnresolvableNativeType}},
+	{idAttributeNotFound, []Code{NonExistentClass}},
+	{idAttributeNoConstructor, []Code{TooManyArguments}},
+	{idAttributeConstructorNotPublic, []Code{InaccessibleMethod}},
+	{idPropertyOverride, []Code{InvalidOverrideAttribute}},
+	{idClassConstantOverride, []Code{InvalidOverrideAttribute}},
+	{idEnumCaseOverride, []Code{InvalidOverrideAttribute}},
+	{idPropertyAssignByRef, []Code{InaccessibleProperty}},
+	{idReturnUnresolvableNativeType, []Code{UnresolvableNativeType}},
+	{idPropertyUnresolvableNativeType, []Code{UnresolvableNativeType}},
 }
 
 var identifierCodes = func() map[string]codeSet {

@@ -72,7 +72,7 @@ var builtinThrows = map[string]builtinThrow{
 	functionJSONDecode:       jsonThrows(jsonDecodeFlagsAt),
 	functionMin:              minMaxThrows,
 	functionMax:              minMaxThrows,
-	functionSprintf:          printfThrows(printfFormatAt),
+	token.TextSprintf:        printfThrows(printfFormatAt),
 	functionPrintf:           printfThrows(printfFormatAt),
 	functionFprintf:          printfThrows(printfStreamFormatAt),
 	functionVsprintf:         vprintfThrows(printfFormatAt),

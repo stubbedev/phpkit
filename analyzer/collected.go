@@ -220,8 +220,10 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		ast.KindLiteral, ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindArray, ast.KindArrayItem, ast.KindList,
 		ast.KindTernary, ast.KindCast, ast.KindInstanceOf, ast.KindIsset, ast.KindEmpty, ast.KindPropertyFetch, ast.KindArrayDimFetch,
 		ast.KindArg, ast.KindArgList, ast.KindName, ast.KindIdentifier, ast.KindIdentifierExpr, ast.KindStringPart, ast.KindMatchArm,
-		ast.KindClosure, ast.KindArrowFunction, ast.KindClone:
+		ast.KindClosure, ast.KindArrowFunction:
 		return true
+	case ast.KindClone:
+		return ast.Narrow[ast.Clone](n).Args().IsNil()
 	case ast.KindInterpolatedString:
 		return ast.Narrow[ast.InterpolatedString](n).Token() != token.Backtick
 	case ast.KindVariable:

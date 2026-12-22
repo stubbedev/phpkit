@@ -72,9 +72,6 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		a.define(operand, s)
 		a.narrow(operand, s, true)
 	case ast.KindCall, ast.KindStaticCall:
-		if truthy {
-			a.nullsafeReached(cond, s)
-		}
 		a.narrowCall(cond, s, truthy)
 	case ast.KindMethodCall:
 		a.narrowCall(cond, s, truthy)
@@ -108,14 +105,15 @@ func (a *Analyzer) offsetAbsent(d ast.ArrayDimFetch, s *scope) bool {
 }
 
 func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
-	if truthy {
-		a.nullsafeReached(cond, s)
-	}
 	kind := types.MixedFalsy
 	if truthy {
 		kind = types.MixedTruthy
 	}
-	a.refine(cond, s, refinement{to: a.arena.Mixed(kind), exact: true})
+	r := refinement{to: a.arena.Mixed(kind), exact: true}
+	if truthy {
+		a.nullsafeReached(cond, s, r)
+	}
+	a.refine(cond, s, r)
 	if key, ok := a.pathOf(cond); ok {
 		s.when(key, truthy)
 	} else if v, ok := ast.As[ast.Variable](cond); ok {
@@ -302,6 +300,10 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		a.requireKey(d.Array(), offset, s)
 	}
 	null := a.arena.Null()
+	if shortCircuits(e) {
+		a.nullsafeReached(e, s, refinement{removed: null})
+		return
+	}
 	for ; pathable(e); e = inner(e) {
 		key, _ := a.pathOf(e)
 		outer := a.silence(silencedByIsset)
@@ -451,12 +453,28 @@ func (a *Analyzer) appendOperand(b []byte, e ast.Expr) []byte {
 	return append(b, e.Span().Text(a.src.Text)...)
 }
 
-func pathable(e ast.Expr) bool {
+func pathable(e ast.Expr) bool { return addressable(e) && !shortCircuits(e) }
+
+func shortCircuits(e ast.Expr) bool {
+	for {
+		switch e.Kind() {
+		case ast.KindPropertyFetch, ast.KindMethodCall, ast.KindArrayDimFetch:
+			if nullsafe(e) {
+				return true
+			}
+			e = inner(e)
+		default:
+			return false
+		}
+	}
+}
+
+func addressable(e ast.Expr) bool {
 	var inner ast.Expr
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		if p.Nullsafe() || p.Name().Kind() != ast.KindIdentifierExpr {
+		if p.Name().Kind() != ast.KindIdentifierExpr {
 			return false
 		}
 		inner = p.Object()
@@ -468,7 +486,7 @@ func pathable(e ast.Expr) bool {
 		inner = d.Array()
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
-		if m.Nullsafe() || m.Name().Kind() != ast.KindIdentifierExpr || !constantArguments(m.Args()) {
+		if m.Name().Kind() != ast.KindIdentifierExpr || !constantArguments(m.Args()) {
 			return false
 		}
 		inner = m.Object()
@@ -478,7 +496,7 @@ func pathable(e ast.Expr) bool {
 	default:
 		return false
 	}
-	return inner.Kind() == ast.KindVariable || pathable(inner)
+	return inner.Kind() == ast.KindVariable || addressable(inner)
 }
 
 func root(e ast.Expr) (ast.Variable, bool) {
@@ -540,19 +558,22 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 	if a.narrowCount(b, s, truthy) {
 		return
 	}
-	positive := (b.Op() == token.IsIdentical) == truthy
-	if a.comparedCall(b.Left(), b.Right(), s, positive) || a.comparedCall(b.Right(), b.Left(), s, positive) {
+	a.narrowIdentity(b.Left(), b.Right(), s, (b.Op() == token.IsIdentical) == truthy)
+}
+
+func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool) {
+	if a.comparedCall(left, right, s, positive) || a.comparedCall(right, left, s, positive) {
 		return
 	}
-	if a.narrowKind(b.Left(), b.Right(), s, positive) || a.narrowKind(b.Right(), b.Left(), s, positive) {
+	if a.narrowKind(left, right, s, positive) || a.narrowKind(right, left, s, positive) {
 		return
 	}
-	if !positive && (a.coalesced(b.Left(), b.Right(), s) || a.coalesced(b.Right(), b.Left(), s)) {
+	if !positive && (a.coalesced(left, right, s) || a.coalesced(right, left, s)) {
 		return
 	}
-	a.comparedNullsafe(b.Left(), b.Right(), s, positive)
-	a.comparedNullsafe(b.Right(), b.Left(), s, positive)
-	for _, pair := range [...][2]ast.Expr{{b.Left(), b.Right()}, {b.Right(), b.Left()}} {
+	a.comparedNullsafe(left, right, s, positive)
+	a.comparedNullsafe(right, left, s, positive)
+	for _, pair := range [...][2]ast.Expr{{left, right}, {right, left}} {
 		target := assigned(pair[0])
 		if positive {
 			a.offsetFound(target, pair[1], s)
@@ -970,14 +991,17 @@ func (a *Analyzer) comparedNullsafe(side, other ast.Expr, s *scope, positive boo
 	if as, ok := ast.As[ast.Assign](side); ok && a.mirrors(as) {
 		side = as.Value()
 	}
-	if !nullsafe(side) {
+	if !shortCircuits(side) {
 		return
 	}
 	a.quiet++
 	value := a.expr(other, s)
 	a.quiet--
-	if value.Kind() == types.KindNull && !positive || positive && a.neverNull(value) {
-		a.nullsafeReached(side, s)
+	switch {
+	case value.Kind() == types.KindNull && !positive:
+		a.nullsafeReached(side, s, refinement{removed: value})
+	case positive && a.neverNull(value):
+		a.nullsafeReached(side, s, refinement{to: value})
 	}
 }
 
@@ -991,26 +1015,39 @@ func nullsafe(e ast.Expr) bool {
 	return false
 }
 
-func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope) {
-	var object ast.Expr
-	switch e.Kind() {
-	case ast.KindMethodCall:
-		m := ast.Narrow[ast.MethodCall](e)
-		if !m.Nullsafe() {
-			return
-		}
-		object = m.Object()
-	case ast.KindPropertyFetch:
-		p := ast.Narrow[ast.PropertyFetch](e)
-		if !p.Nullsafe() {
-			return
-		}
-		object = p.Object()
-	default:
+func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope, r refinement) {
+	if !shortCircuits(e) {
 		return
 	}
-	a.refine(object, s, refinement{removed: a.arena.Null()})
-	a.nullsafeReached(object, s)
+	present := refinement{removed: a.arena.Null()}
+	object := inner(e)
+	a.nullsafeReached(object, s, present)
+	if nullsafe(e) {
+		a.refine(object, s, present)
+	}
+	if !addressable(e) {
+		return
+	}
+	outer := a.rec
+	a.rec = nil
+	a.quiet++
+	value := a.refined(a.refined(a.expr(e, s), present), r)
+	a.quiet--
+	a.rec = outer
+	if !value.IsNil() {
+		s.narrowPath(a.pathKey(e), value)
+	}
+}
+
+func (a *Analyzer) reachedType(e ast.Expr, object types.Type, s *scope) (types.Type, bool) {
+	if !nullsafe(e) || !addressable(e) || object.IsNil() || a.anyOf(object, isNull) {
+		return types.Type{}, false
+	}
+	i := s.find(a.pathKey(e))
+	if i < 0 {
+		return types.Type{}, false
+	}
+	return s.vars[i].typ, true
 }
 
 func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {

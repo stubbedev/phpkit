@@ -1,0 +1,10 @@
+15:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::A overrides constant Features\Constants\Typed::A, which has the type int
+16:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::D overrides constant Features\Constants\Typed::D, which has the type int|string
+23:14 [8.3, 8.6] Typed::{'A'} => mixed
+24:14 [8.3, 8.6] Typed::{$name} => mixed
+25:14 [8.3, 8.6] $t::{$name} => mixed
+26:14 [8.3, 8.6] $t::A => int
+28:14 [8.3, 8.6] Typed::{$n} => mixed
+29:14 [8.3, 8.6] Unit::{'One'} => mixed
+30:14 [8.3, 8.6] Unit::{$name} => mixed
+31:14 [8.3, 8.6] Typed::{'class'} => mixed

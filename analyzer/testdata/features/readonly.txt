@@ -1,0 +1,17 @@
+16:18 [8.2, 8.3, 8.6] $this->id => int
+17:18 [8.2, 8.3, 8.6] $this->name => null
+22:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Props::$id is readonly here
+28:5 [8.6] inaccessible-property property Features\Readonlys\Props::$id is not visible here
+28:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Props::$id is readonly here
+29:14 [8.2, 8.3, 8.6] $props->id => 5
+30:14 [8.2, 8.3, 8.6] $props->name => string|null
+35:5 [8.2, 8.3, 8.6] missing-iterable-value-type Features\Readonlys\Whole::__construct has parameter $list with no value type in iterable type array
+37:18 [8.2, 8.3, 8.6] $this->id => int
+42:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Whole::$id is readonly here
+46:1 [8.2, 8.3, 8.6] readonly-mismatch Features\Readonlys\ExtendsReadonly extends Features\Readonlys\Whole, but only one of them is readonly
+50:1 [8.2, 8.3, 8.6] readonly-mismatch Features\Readonlys\ExtendsMutable extends Features\Readonlys\Mutable, but only one of them is readonly
+65:5 [8.2, 8.3, 8.6] incompatible-property-override property Features\Readonlys\OverridesReadonly::$id overrides property Features\Readonlys\Props::$id, which is readonly
+70:5 [8.6] inaccessible-property property Features\Readonlys\Whole::$id is not visible here
+70:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Whole::$id is readonly here
+71:14 [8.2, 8.3, 8.6] $whole->id => 5
+72:5 [8.2, 8.3, 8.6] non-existent-property property Features\Readonlys\Whole::$extra does not exist

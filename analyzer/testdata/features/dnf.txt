@@ -1,0 +1,18 @@
+44:18 [8.2, 8.6] $x => (Features\Dnf\A&Features\Dnf\B)|int
+46:22 [8.2, 8.6] $x => int
+48:13 [8.2, 8.6] invalid-return-statement Features\Dnf\Holder::f returns 5, declared (Features\Dnf\A&Features\Dnf\B)|string
+50:18 [8.2, 8.6] $x => Features\Dnf\A&Features\Dnf\B
+51:18 [8.2, 8.6] $x->a() => int
+52:18 [8.2, 8.6] $x->b() => string
+61:11 [8.2, 8.6] invalid-argument argument $x of Features\Dnf\Holder::f expects (Features\Dnf\A&Features\Dnf\B)|int, Features\Dnf\OnlyA given
+63:11 [8.2, 8.6] invalid-argument argument $x of Features\Dnf\Holder::f expects (Features\Dnf\A&Features\Dnf\B)|int, 'x' given
+64:14 [8.2, 8.6] $h->f(1) => (Features\Dnf\A&Features\Dnf\B)|string
+65:14 [8.2, 8.6] $h->p => (Features\Dnf\A&Features\Dnf\B)|null
+66:5 [8.2, 8.6] invalid-property-assignment-value property $p of Features\Dnf\Holder expects (Features\Dnf\A&Features\Dnf\B)|null, Features\Dnf\OnlyA given
+67:5 [8.2, 8.6] unnecessary-nullsafe ?-> on Features\Dnf\OnlyA&(Features\Dnf\A&Features\Dnf\B) is unnecessary: use -> instead
+73:14 [8.2, 8.6] $x => Features\Dnf\A&Features\Dnf\B
+74:5 [8.2, 8.6] non-existent-method method Features\Dnf\A&Features\Dnf\B::c() does not exist
+79:14 [8.2, 8.6] $t => true
+80:14 [8.2, 8.6] $f => false
+81:14 [8.2, 8.6] $n => null
+83:5 [8.2, 8.6] invalid-return-statement Features\Dnf\trues returns false, declared true

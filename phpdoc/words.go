@@ -37,6 +37,7 @@ const (
 	nameDeprecated            = "deprecated"
 	nameInternal              = "internal"
 	nameImmutable             = "immutable"
+	nameNoNamedArguments      = "no-named-arguments"
 	namePure                  = "pure"
 	nameConsistentConstructor = "consistent-constructor"
 	nameImpure                = "impure"

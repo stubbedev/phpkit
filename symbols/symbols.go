@@ -106,6 +106,9 @@ const (
 	Optional
 	Guarded
 	ExplicitSet
+	Unreadable
+	Unwritable
+	Positional
 )
 
 type text struct {

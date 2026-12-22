@@ -40,7 +40,7 @@ var tagRoles = map[phpdoc.TagKind]role{
 	phpdoc.TagParam: roleParam, phpdoc.TagParamOut: roleOut, phpdoc.TagReturn: roleReturn,
 	phpdoc.TagThrows: roleTail, phpdoc.TagAssert: roleTail, phpdoc.TagAssertIfTrue: roleTail, phpdoc.TagAssertIfFalse: roleTail,
 	phpdoc.TagSelfOut: roleTail, phpdoc.TagDeprecated: roleTail, phpdoc.TagInternal: roleTail, phpdoc.TagFinal: roleTail,
-	phpdoc.TagImmutable: roleTail, phpdoc.TagReadonly: roleTail, phpdoc.TagPure: roleTail,
+	phpdoc.TagImmutable: roleTail, phpdoc.TagNoNamedArguments: roleTail, phpdoc.TagReadonly: roleTail, phpdoc.TagPure: roleTail,
 }
 
 var (
@@ -67,7 +67,7 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 	r := &reader{version: version, unversioned: strings.HasPrefix(path, stormUnversioned), src: src}
 	var syntax error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
-		if i := slices.IndexFunc(tree.Errors, func(e ast.Error) bool { return !reservedName(src, e) }); i >= 0 {
+		if i := slices.IndexFunc(tree.Errors, func(e ast.Error) bool { return parser.BreaksSyntax(e) && !reservedName(src, e) }); i >= 0 {
 			e := tree.Errors[i]
 			syntax = fmt.Errorf(errSyntax, path, e.Start, e.Message)
 			return
@@ -89,8 +89,6 @@ func reservedName(src string, e ast.Error) bool {
 	var prev token.Kind
 	for _, t := range lexer.Lex(src[:e.End], target) {
 		switch {
-		case t.Start == e.Start && classKeywords[prev]:
-			return token.IsReservedClassName(t.Text(src), target)
 		case t.Start == e.Start:
 			return prev == token.Function && t.Kind != token.Identifier && t.Kind.IsSemiReserved()
 		case !t.Kind.IsTrivia():
@@ -170,15 +168,13 @@ func (r *reader) define(s ast.ExprStmt) {
 	r.add(lexer.TrimLeadingSeparator(name), &decl{other: &member{kind: symbols.Constant, text: r.text(s)}})
 }
 
-var classKeywords = map[token.Kind]bool{token.Class: true, token.Interface: true, token.Trait: true, token.Enum: true}
-
 func (r *reader) class(d symbols.ClassDecl) {
 	if token.IsReservedClassName(r.text(d.Name), target) {
 		return
 	}
 	name := r.declared(d.Name)
 	r.templates = r.templates[:0]
-	c := &class{header: r.header(d), parents: r.parents(d)}
+	c := &class{header: r.header(d), concrete: d.Kind == symbols.Class && !hasModifier(d.Modifiers, token.Abstract), parents: r.parents(d)}
 	c.tags = r.tags(d.Doc, nil)
 	classTemplates := len(r.templates)
 	seen := map[string]bool{}
@@ -241,6 +237,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		c.methods = append(c.methods, r.callable(signature{
 			name: method.Name(), doc: method.Doc(), attrs: method.Attrs(), mods: method.Modifiers(),
 			byRef: method.ByRef(), params: method.Params(), returns: method.ReturnType(), body: method.Body(),
+			uncallable: c.concrete && hasModifier(method.Modifiers(), token.Abstract),
 		}))
 	case ast.KindProperty:
 		p := ast.Narrow[ast.Property](m)
@@ -260,7 +257,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}
 		b.WriteString(statementEnd)
 		first := p.Items().At(0)
-		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), private: private(p.Modifiers()), tags: r.tags(p.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), private: hasModifier(p.Modifiers(), token.Private), tags: r.tags(p.Doc(), nil)})
 	case ast.KindClassConst:
 		k := ast.Narrow[ast.ClassConst](m)
 		if !r.available(k.Attrs(), k.Doc()) || !r.introduced(k.Doc()) {
@@ -279,7 +276,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 			b.WriteString(r.text(item))
 		}
 		b.WriteString(statementEnd)
-		c.members = append(c.members, member{kind: symbols.Constant, name: r.text(k.Items().At(0).Name()), text: b.String(), private: private(k.Modifiers()), tags: r.tags(k.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Constant, name: r.text(k.Items().At(0).Name()), text: b.String(), private: hasModifier(k.Modifiers(), token.Private), tags: r.tags(k.Doc(), nil)})
 	case ast.KindEnumCase:
 		e := ast.Narrow[ast.EnumCase](m)
 		text := token.TextCase + space + r.text(e.Name())
@@ -292,9 +289,9 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 	}
 }
 
-func private(ms ast.Nodes[ast.Modifier]) bool {
+func hasModifier(ms ast.Nodes[ast.Modifier], kind token.Kind) bool {
 	for _, m := range ms.All() {
-		if m.Token() == token.Private {
+		if m.Token() == kind {
 			return true
 		}
 	}
@@ -308,19 +305,24 @@ func (r *reader) modifiers(b *strings.Builder, ms ast.Nodes[ast.Modifier]) {
 }
 
 type signature struct {
-	name    ast.Identifier
-	doc     ast.Span
-	attrs   ast.Nodes[ast.AttributeGroup]
-	mods    ast.Nodes[ast.Modifier]
-	byRef   bool
-	params  ast.Nodes[ast.Param]
-	returns ast.Type
-	body    ast.Block
+	name       ast.Identifier
+	doc        ast.Span
+	attrs      ast.Nodes[ast.AttributeGroup]
+	mods       ast.Nodes[ast.Modifier]
+	byRef      bool
+	params     ast.Nodes[ast.Param]
+	returns    ast.Type
+	body       ast.Block
+	uncallable bool
 }
 
 func (r *reader) callable(sig signature) callable {
 	var head strings.Builder
-	r.modifiers(&head, sig.mods)
+	if sig.uncallable {
+		head.WriteString(token.TextPrivate + space)
+	} else {
+		r.modifiers(&head, sig.mods)
+	}
 	head.WriteString(token.TextFunction + space)
 	if sig.byRef {
 		head.WriteString(ampersand)
@@ -328,7 +330,7 @@ func (r *reader) callable(sig signature) callable {
 	head.WriteString(r.text(sig.name))
 	c := callable{
 		name: r.text(sig.name), head: head.String(), documented: sig.doc.End != sig.doc.Start,
-		private: private(sig.mods), introduced: r.introduced(sig.doc), deprecated: r.deprecated(sig.attrs),
+		private: sig.uncallable || hasModifier(sig.mods, token.Private), introduced: r.introduced(sig.doc), deprecated: r.deprecated(sig.attrs),
 	}
 	for range r.attributes(sig.attrs, attributeTentative) {
 		c.tentative = true
@@ -342,7 +344,7 @@ func (r *reader) callable(sig signature) callable {
 		c.tail = typeSep + typ
 		c.native = typ
 	}
-	if sig.body.IsNil() {
+	if sig.body.IsNil() && !sig.uncallable {
 		c.tail += statementEnd
 	} else {
 		c.tail += emptyBody

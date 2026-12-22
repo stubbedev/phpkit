@@ -158,6 +158,7 @@ const (
 	InvalidOffsetUnset
 	EmptyIterator
 	InvalidArrayUnpacking
+	StringKeyUnpacking
 	InvalidArgumentUnpacking
 	ExcessAliasTypeArguments
 	AliasTypeArgumentOutOfBound
@@ -167,6 +168,35 @@ const (
 	InvalidStepOperand
 	EmptyMagicConstant
 	UnusedExpression
+	InvalidEnumMember
+	DuplicateEnumValue
+	InvalidAncestorKind
+	ReadonlyMismatch
+	DuplicateMember
+	IncompatiblePropertyOverride
+	IncompatibleConstantOverride
+	InvalidConstantValue
+	UnwritableProperty
+	UnreadableProperty
+	InvalidSetHookParameter
+	TraitConstantAccess
+	InvalidConstantName
+	InvalidAttributeTarget
+	RepeatedAttribute
+	NotAnAttribute
+	MissingArgument
+	DuplicateArgument
+	DisallowedNamedArgument
+	RequiredAfterOptional
+	DeprecatedSyntax
+	OverwrittenReturn
+	MissingMagicSerialization
+	IncompatibleTentativeReturn
+	FinalPrivateMethod
+	IgnoredArgument
+	InvalidClone
+	PipedReference
+	UnresolvableNativeType
 	numCodes
 )
 
@@ -315,7 +345,37 @@ const (
 	codeInvalidOffsetUnset                     = "invalid-offset-unset"
 	codeEmptyIterator                          = "empty-iterator"
 	codeInvalidArrayUnpacking                  = "invalid-array-unpacking"
+	codeStringKeyUnpacking                     = "string-key-unpacking"
 	codeInvalidArgumentUnpacking               = "invalid-argument-unpacking"
+	codeInvalidEnumMember                      = "invalid-enum-member"
+	codeDuplicateEnumValue                     = "duplicate-enum-value"
+	codeInvalidAncestorKind                    = "invalid-ancestor-kind"
+	codeReadonlyMismatch                       = "readonly-mismatch"
+	codeDuplicateMember                        = "duplicate-member"
+	codeIncompatiblePropertyOverride           = "incompatible-property-override"
+	codeIncompatibleConstantOverride           = "incompatible-constant-override"
+	codeInvalidConstantValue                   = "invalid-constant-value"
+	codeUnwritableProperty                     = "unwritable-property"
+	codeUnreadableProperty                     = "unreadable-property"
+	codeInvalidSetHookParameter                = "invalid-set-hook-parameter"
+	codeTraitConstantAccess                    = "trait-constant-access"
+	codeInvalidConstantName                    = "invalid-constant-name"
+	codeInvalidAttributeTarget                 = "invalid-attribute-target"
+	codeRepeatedAttribute                      = "repeated-attribute"
+	codeNotAnAttribute                         = "not-an-attribute"
+	codeMissingArgument                        = "missing-argument"
+	codeDuplicateArgument                      = "duplicate-argument"
+	codeDisallowedNamedArgument                = "disallowed-named-argument"
+	codeRequiredAfterOptional                  = "required-after-optional"
+	codeDeprecatedSyntax                       = "deprecated-syntax"
+	codeOverwrittenReturn                      = "overwritten-return"
+	codeMissingMagicSerialization              = "missing-magic-serialization"
+	codeIncompatibleTentativeReturn            = "incompatible-tentative-return"
+	codeFinalPrivateMethod                     = "final-private-method"
+	codeIgnoredArgument                        = "ignored-argument"
+	codeInvalidClone                           = "invalid-clone"
+	codePipedReference                         = "piped-reference"
+	codeUnresolvableNativeType                 = "unresolvable-native-type"
 	codeExcessAliasTypeArguments               = "excess-alias-type-arguments"
 	codeAliasTypeArgumentOutOfBound            = "alias-type-argument-out-of-bound"
 	codeUnresolvableArgument                   = "unresolvable-argument-type"
@@ -456,6 +516,23 @@ const (
 	psalmUnwrittenProperty                      = ""
 	psalmExcessTypeArguments                    = ""
 	psalmStaticAsymmetricVisibility             = "ParseError"
+	psalmInvalidEnumMethod                      = "InvalidEnumMethod"
+	psalmDuplicateEnumCaseValue                 = "DuplicateEnumCaseValue"
+	psalmDuplicateMethod                        = "DuplicateMethod"
+	psalmNonInvariantPropertyType               = "NonInvariantPropertyType"
+	psalmLessSpecificClassConstantType          = "LessSpecificClassConstantType"
+	psalmInvalidConstantAssignmentValue         = "InvalidConstantAssignmentValue"
+	psalmInvalidPropertyAssignment              = "InvalidPropertyAssignment"
+	psalmConstantDeclarationInTrait             = "ConstantDeclarationInTrait"
+	psalmInvalidClassConstantType               = "InvalidClassConstantType"
+	psalmNamedArgumentNotAllowed                = "NamedArgumentNotAllowed"
+	psalmDeprecatedSyntax                       = "DeprecatedSyntax"
+	psalmDeprecatedInterface                    = "DeprecatedInterface"
+	psalmMethodSignatureMustProvideReturnType   = "MethodSignatureMustProvideReturnType"
+	psalmPrivateFinalMethod                     = "PrivateFinalMethod"
+	psalmInvalidClone                           = "InvalidClone"
+	psalmInvalidPassByReference                 = "InvalidPassByReference"
+	psalmReservedWord                           = "ReservedWord"
 	psalmInvalidOffsetUnset                     = ""
 	psalmEmptyIterator                          = ""
 	psalmInvalidArrayUnpacking                  = ""
@@ -517,7 +594,7 @@ const (
 	msgIncompatibleReturnType          = "%s returns %s, which the overridden %s does not cover"
 	msgOverrideFinalMethod             = "method %s::%s() is final and cannot be overridden"
 	msgExtendFinalClass                = "class %s is final and cannot be extended"
-	msgInvalidOverrideAttribute        = "method %s::%s() is marked #[Override] but overrides nothing"
+	msgInvalidOverrideAttribute        = "%s is marked #[Override] but overrides nothing"
 	msgInvalidNamedArgument            = "%s has no parameter $%s"
 	msgUndefinedArrayIndex             = "offset %s does not exist on %s"
 	msgPossiblyUndefinedArrayIndex     = "offset %s might not exist on %s"
@@ -605,6 +682,7 @@ const (
 	msgInvalidOffsetUnset              = "offset %s cannot be unset on %s"
 	msgEmptyIterator                   = "foreach over %s, which is always empty"
 	msgInvalidArrayUnpacking           = "unpacking %s into an array, which is not iterable"
+	msgStringKeyUnpacking              = "unpacking %s into %s, which PHP %s is the first to allow with string keys"
 	msgInvalidArgumentUnpacking        = "the arguments of %s unpack %s, which is not iterable"
 	msgExcessAliasTypeArguments        = "in a type alias, " + msgExcessTypeArguments
 	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
@@ -613,6 +691,35 @@ const (
 	msgInvalidStepOperand              = "%s on %s"
 	msgEmptyMagicConstant              = "%s is always empty here"
 	msgUnusedExpression                = "the result of this expression is not used"
+	msgInvalidEnumMember               = "enum %s cannot have %s"
+	msgDuplicateEnumValue              = "%s repeats the value %s"
+	msgInvalidAncestorKind             = "%s %s the %s %s"
+	msgReadonlyMismatch                = "%s extends %s, but only one of them is readonly"
+	msgDuplicateMember                 = "%s is declared more than once"
+	msgIncompatiblePropertyOverride    = "%s overrides %s, %s"
+	msgIncompatibleConstantOverride    = "%s overrides %s, %s"
+	msgInvalidConstantValue            = "%s has the type %s, which does not accept its value %s"
+	msgUnwritableProperty              = "property %s::$%s cannot be written"
+	msgUnreadableProperty              = "property %s::$%s cannot be read"
+	msgInvalidSetHookParameter         = "the set hook of %s takes %s, which does not cover the type %s of the property"
+	msgTraitConstantAccess             = "constant %s::%s belongs to a trait and can only be read through a class using it"
+	msgInvalidConstantName             = "%s names a class constant but is %s"
+	msgInvalidAttributeTarget          = "#[%s] cannot be used on %s"
+	msgRepeatedAttribute               = "#[%s] is repeated but is not repeatable"
+	msgNotAnAttribute                  = "%s is used as an attribute but is not an attribute class"
+	msgMissingArgument                 = "%s is called without its required parameter $%s"
+	msgDuplicateArgument               = "%s is given its parameter $%s twice"
+	msgDisallowedNamedArgument         = "%s is given %s by name, which @no-named-arguments forbids"
+	msgRequiredAfterOptional           = "required parameter $%s follows the optional $%s, which PHP %s deprecates"
+	msgDeprecatedSyntax                = "%s is deprecated since PHP %s"
+	msgOverwrittenReturn               = "this return %s"
+	msgMissingMagicSerialization       = "%s implements Serializable without %s(), which PHP 8.1 deprecates"
+	msgIncompatibleTentativeReturn     = "%s returns %s, which the tentative return type %s does not cover"
+	msgFinalPrivateMethod              = "private method %s::%s() cannot be final: no class can override it"
+	msgIgnoredArgument                 = "%s ignores its parameter $%s"
+	msgInvalidClone                    = "cloning %s, which is %s and not an object"
+	msgPipedReference                  = "|> cannot pass a value to $%s by reference"
+	msgUnresolvableNativeType          = "%s has the type %s, which no value has"
 )
 
 type shape uint8
@@ -684,7 +791,7 @@ var codeTable = [MaxCodes]codeInfo{
 	IncompatibleReturnType:                 {codeIncompatibleReturnType, psalmIncompatibleReturnType, 3, shapeReturn, msgIncompatibleReturnType},
 	OverrideFinalMethod:                    {codeOverrideFinalMethod, psalmOverrideFinalMethod, 0, shapeMember, msgOverrideFinalMethod},
 	ExtendFinalClass:                       {codeExtendFinalClass, psalmExtendFinalClass, 0, shapeName, msgExtendFinalClass},
-	InvalidOverrideAttribute:               {codeInvalidOverrideAttribute, psalmInvalidOverrideAttribute, 0, shapeMember, msgInvalidOverrideAttribute},
+	InvalidOverrideAttribute:               {codeInvalidOverrideAttribute, psalmInvalidOverrideAttribute, 0, shapeFormatted, msgInvalidOverrideAttribute},
 	InvalidNamedArgument:                   {codeInvalidNamedArgument, psalmInvalidNamedArgument, 0, shapeMember, msgInvalidNamedArgument},
 	UndefinedArrayIndex:                    {codeUndefinedArrayIndex, psalmUndefinedArrayIndex, 3, shapeNameType, msgUndefinedArrayIndex},
 	PossiblyUndefinedArrayIndex:            {codePossiblyUndefinedArrayIndex, psalmPossiblyUndefinedArrayIndex, 7, shapeNameType, msgPossiblyUndefinedArrayIndex},
@@ -784,6 +891,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidOffsetUnset:                     {codeInvalidOffsetUnset, psalmInvalidOffsetUnset, 0, shapeNameType, msgInvalidOffsetUnset},
 	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeName, msgEmptyIterator},
 	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeName, msgInvalidArrayUnpacking},
+	StringKeyUnpacking:                     {codeStringKeyUnpacking, psalmInvalidArrayUnpacking, 3, shapeFormatted, msgStringKeyUnpacking},
 	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
 	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
@@ -793,6 +901,35 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidStepOperand:                     {codeInvalidStepOperand, psalmInvalidStepOperand, 0, shapeNameType, msgInvalidStepOperand},
 	EmptyMagicConstant:                     {codeEmptyMagicConstant, psalmEmptyMagicConstant, 0, shapeName, msgEmptyMagicConstant},
 	UnusedExpression:                       {codeUnusedExpression, psalmUnusedExpression, 4, shapeFormatted, msgUnusedExpression},
+	InvalidEnumMember:                      {codeInvalidEnumMember, psalmInvalidEnumMethod, 0, shapeFormatted, msgInvalidEnumMember},
+	DuplicateEnumValue:                     {codeDuplicateEnumValue, psalmDuplicateEnumCaseValue, 0, shapeNameType, msgDuplicateEnumValue},
+	InvalidAncestorKind:                    {codeInvalidAncestorKind, psalmDisallowedSubtype, 0, shapeFormatted, msgInvalidAncestorKind},
+	ReadonlyMismatch:                       {codeReadonlyMismatch, psalmDisallowedSubtype, 0, shapeFormatted, msgReadonlyMismatch},
+	DuplicateMember:                        {codeDuplicateMember, psalmDuplicateMethod, 0, shapeFormatted, msgDuplicateMember},
+	IncompatiblePropertyOverride:           {codeIncompatiblePropertyOverride, psalmNonInvariantPropertyType, 0, shapeFormatted, msgIncompatiblePropertyOverride},
+	IncompatibleConstantOverride:           {codeIncompatibleConstantOverride, psalmLessSpecificClassConstantType, 0, shapeFormatted, msgIncompatibleConstantOverride},
+	InvalidConstantValue:                   {codeInvalidConstantValue, psalmInvalidConstantAssignmentValue, 2, shapeNameTypes, msgInvalidConstantValue},
+	UnwritableProperty:                     {codeUnwritableProperty, psalmInvalidPropertyAssignment, 0, shapeMember, msgUnwritableProperty},
+	UnreadableProperty:                     {codeUnreadableProperty, psalmInvalidPropertyFetch, 0, shapeMember, msgUnreadableProperty},
+	InvalidSetHookParameter:                {codeInvalidSetHookParameter, psalmInvalidPropertyDefault, 0, shapeNameTypes, msgInvalidSetHookParameter},
+	TraitConstantAccess:                    {codeTraitConstantAccess, psalmConstantDeclarationInTrait, 0, shapeMember, msgTraitConstantAccess},
+	InvalidConstantName:                    {codeInvalidConstantName, psalmInvalidClassConstantType, 0, shapeNameType, msgInvalidConstantName},
+	InvalidAttributeTarget:                 {codeInvalidAttributeTarget, psalmInvalidNoDiscard, 0, shapeFormatted, msgInvalidAttributeTarget},
+	RepeatedAttribute:                      {codeRepeatedAttribute, psalmInvalidNoDiscard, 0, shapeName, msgRepeatedAttribute},
+	NotAnAttribute:                         {codeNotAnAttribute, psalmInvalidNoDiscard, 0, shapeName, msgNotAnAttribute},
+	MissingArgument:                        {codeMissingArgument, psalmTooFewArguments, 0, shapeSubjectName, msgMissingArgument},
+	DuplicateArgument:                      {codeDuplicateArgument, psalmInvalidNamedArgument, 0, shapeSubjectName, msgDuplicateArgument},
+	DisallowedNamedArgument:                {codeDisallowedNamedArgument, psalmNamedArgumentNotAllowed, 0, shapeSubjectName, msgDisallowedNamedArgument},
+	RequiredAfterOptional:                  {codeRequiredAfterOptional, psalmDeprecatedSyntax, 0, shapeFormatted, msgRequiredAfterOptional},
+	DeprecatedSyntax:                       {codeDeprecatedSyntax, psalmDeprecatedSyntax, 0, shapeFormatted, msgDeprecatedSyntax},
+	OverwrittenReturn:                      {codeOverwrittenReturn, psalmUnreachableCode, 4, shapeName, msgOverwrittenReturn},
+	MissingMagicSerialization:              {codeMissingMagicSerialization, psalmDeprecatedInterface, 0, shapeMember, msgMissingMagicSerialization},
+	IncompatibleTentativeReturn:            {codeIncompatibleTentativeReturn, psalmMethodSignatureMustProvideReturnType, 0, shapeFormatted, msgIncompatibleTentativeReturn},
+	FinalPrivateMethod:                     {codeFinalPrivateMethod, psalmPrivateFinalMethod, 0, shapeMember, msgFinalPrivateMethod},
+	IgnoredArgument:                        {codeIgnoredArgument, psalmTooManyArguments, 0, shapeFormatted, msgIgnoredArgument},
+	InvalidClone:                           {codeInvalidClone, psalmInvalidClone, 3, shapeNameType, msgInvalidClone},
+	PipedReference:                         {codePipedReference, psalmInvalidPassByReference, 0, shapeName, msgPipedReference},
+	UnresolvableNativeType:                 {codeUnresolvableNativeType, psalmReservedWord, 0, shapeFormatted, msgUnresolvableNativeType},
 }
 
 const (

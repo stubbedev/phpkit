@@ -1,0 +1,18 @@
+9:93 [8.5, 8.6] unread-property private property Features\Pipes\Money::$secret is never read
+32:14 [8.5, 8.6] $s |> strlen(...) => int<0, max>
+33:14 [8.5, 8.6] $s |> trim(...) |> strlen(...) => int<0, max>
+34:14 [8.5, 8.6] $s |> Money::parse(...) => Features\Pipes\Money
+35:14 [8.5, 8.6] 5 |> $m->add(...) => int
+36:14 [8.5, 8.6] $s |> 'strlen' => int<0, max>
+37:14 [8.5, 8.6] $s |> [Money::class, 'parse'] => Features\Pipes\Money
+38:14 [8.5, 8.6] [1, 2] |> array_values(...) => array{1, 2}
+38:14 [8.5, 8.6] array-values-of-list array_values of array{1, 2}, which is already a list, has no effect
+39:14 [8.5, 8.6] 'abc' |> strtoupper(...) => 'ABC'
+44:10 [8.5, 8.6] invalid-argument argument $string of strlen expects string, int given
+45:16 [8.5, 8.6] non-existent-function function missing does not exist
+46:10 [8.5, 8.6] too-few-arguments str_replace expects at least 3 arguments, 1 given
+47:10 [8.5, 8.6] invalid-argument argument $x of Closure(int): int expects int, string given
+48:10 [8.5, 8.6] possibly-invalid-argument argument $string of strlen expects string, string|null given
+49:10 [8.5, 8.6] invalid-argument argument $stream of fclose expects resource, string given
+50:17 [8.5, 8.6] piped-reference |> cannot pass a value to $x by reference
+51:10 [8.5, 8.6] too-many-arguments Closure(): 1 expects at most 0 arguments, 1 given

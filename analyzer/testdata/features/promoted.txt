@@ -1,0 +1,21 @@
+9:5 [8.1, 8.6] missing-iterable-value-type Features\Promotion\Promoted::__construct has parameter $tags with no value type in iterable type array
+16:18 [8.1, 8.6] $this->id => int
+17:18 [8.1, 8.6] $this->label => string|null
+18:18 [8.1, 8.6] $plain => int
+19:18 [8.1, 8.6] $this->plain => mixed
+19:18 [8.1, 8.6] non-existent-property property Features\Promotion\Promoted::$plain does not exist
+25:18 [8.1, 8.6] $this->tags => array
+34:5 [8.1, 8.6] missing-iterable-value-type Features\Promotion\PromotedDocs::__construct has parameter $flags with no value type in iterable type array
+38:9 [8.1, 8.6] invalid-param-default the default of $bad of Features\Promotion\PromotedDocs::__construct is 5, which string does not accept
+45:14 [8.1, 8.6] $p->id => int
+46:14 [8.1, 8.6] $p->at => DateTimeInterface
+47:5 [8.1, 8.6] inaccessible-property property Features\Promotion\Promoted::$label is not visible here
+47:5 [8.1, 8.6] unused-expression the result of this expression is not used
+48:5 [8.1, 8.6] invalid-property-assignment-value property $id of Features\Promotion\Promoted expects int, 'x' given
+49:18 [8.1, 8.6] invalid-argument argument $id of Features\Promotion\Promoted::__construct expects int, 'x' given
+50:5 [8.1, 8.6] too-few-arguments Features\Promotion\Promoted::__construct expects at least 1 arguments, 0 given
+51:5 [8.6] inaccessible-property property Features\Promotion\Promoted::$at is not visible here
+51:5 [8.1] readonly-property-write property Features\Promotion\Promoted::$at is readonly here
+53:14 [8.1, 8.6] $d->ids => list<int>
+54:14 [8.1, 8.6] $d->flags => array<string, bool>
+55:5 [8.1, 8.6] invalid-property-assignment-value property $ids of Features\Promotion\PromotedDocs expects list<int>, array{'a'} given

@@ -1,6 +1,8 @@
 package codex
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -16,6 +18,26 @@ const (
 func IsThis(e ast.Expr, src string) bool {
 	v, ok := ast.As[ast.Variable](e)
 	return ok && ast.VariableName(src, v) == token.TextThis
+}
+
+func MemberName(e ast.Expr, src string) (string, bool) {
+	if e.Kind() != ast.KindIdentifierExpr {
+		return token.TextNone, false
+	}
+	return e.Span().Text(src), true
+}
+
+func IsHook(h ast.PropertyHook, name, src string) bool {
+	return strings.EqualFold(h.Name().Span().Text(src), name)
+}
+
+func BackingFetch(n ast.Node, property, src string) (ast.PropertyFetch, bool) {
+	f, ok := ast.As[ast.PropertyFetch](n)
+	if !ok || f.Nullsafe() || !IsThis(f.Object(), src) {
+		return ast.PropertyFetch{}, false
+	}
+	name, named := MemberName(f.Name(), src)
+	return f, named && name == property
 }
 
 func ClassKeyword(e ast.Expr, src string) bool {

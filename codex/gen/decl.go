@@ -89,11 +89,12 @@ type member struct {
 }
 
 type class struct {
-	header  string
-	parents []string
-	tags    []tag
-	members []member
-	methods []callable
+	header   string
+	concrete bool
+	parents  []string
+	tags     []tag
+	members  []member
+	methods  []callable
 }
 
 type decl struct {

@@ -1,0 +1,21 @@
+15:42 [8.4, 8.6] $value => int|list<int>
+23:16 [8.4, 8.6] invalid-property-assignment-value property $d of Features\SetHooks\Hooked expects list<int>, 'x' given
+31:38 [8.4, 8.6] $value => list<int>
+35:29 [8.4, 8.6] invalid-property-assignment-value property $g of Features\SetHooks\Hooked expects list<int>, array{a: 'x'} given
+38:1 [8.4, 8.6] missing-iterable-value-type Features\SetHooks\outside has parameter $any with no value type in iterable type array
+40:5 [8.4, 8.6] invalid-property-assignment-value property $a of Features\SetHooks\Hooked expects int|list<int>, array given
+41:5 [8.4, 8.6] invalid-property-assignment-value property $c of Features\SetHooks\Hooked expects list<int>, array given
+42:5 [8.4, 8.6] invalid-property-assignment-value property $e of Features\SetHooks\Hooked expects list<int>, array given
+43:5 [8.4, 8.6] invalid-property-assignment-value property $e of Features\SetHooks\Hooked expects list<int>, array{a: 'b'} given
+45:5 [8.4, 8.6] invalid-property-assignment-value property $e of Features\SetHooks\Hooked expects list<int>, mixed given
+54:41 [8.4, 8.6] $v => Features\SetHooks\Impl|string
+58:35 [8.4, 8.6] $v => T
+62:44 [8.4, 8.6] $v => int|non-empty-string|null
+67:34 [8.4, 8.6] $v => array<int<0, max>|string, int|string>
+70:39 [8.4, 8.6] $v => int|string
+76:5 [8.4, 8.6] invalid-property-assignment-value property $i of Features\SetHooks\Bag expects Features\SetHooks\Impl|string, Features\SetHooks\Named given
+78:5 [8.4, 8.6] invalid-property-assignment-value property $i of Features\SetHooks\Bag expects Features\SetHooks\Impl|string, 5 given
+79:5 [8.4, 8.6] invalid-property-assignment-value property $t of Features\SetHooks\Bag expects Features\SetHooks\Impl, Features\SetHooks\Named given
+80:5 [8.4, 8.6] invalid-property-assignment-value property $s of Features\SetHooks\Bag expects int|non-empty-string|null, string given
+82:5 [8.4, 8.6] invalid-property-assignment-value property $s of Features\SetHooks\Bag expects int|non-empty-string|null, 1.5 given
+86:5 [8.4, 8.6] invalid-property-assignment-value property $p of Features\SetHooks\Bag expects int|string, 1.5 given

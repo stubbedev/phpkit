@@ -52,11 +52,21 @@ func compareWithPHP(t *testing.T, php phpref.PHP, sources map[string]string) {
 	t.Helper()
 	want := php.Run(t, parseScript, sources)
 	var mismatches []string
+	mismatch := func(name string, got []ast.Error) {
+		mismatches = append(mismatches, fmt.Sprintf(errMismatch, name, want[name], describe(sources[name], got)))
+	}
+	rejected := map[string]string{}
 	for name, src := range sources {
-		got := mustParse(t, src, php.Version).Errors
-		phpOK := want[name] == phpParsesClean
-		if phpOK != (len(got) == 0) {
-			mismatches = append(mismatches, fmt.Sprintf(errMismatch, name, want[name], describe(src, got)))
+		switch got := mustParse(t, src, php.Version).Errors; {
+		case want[name] != phpParsesClean && len(got) == 0:
+			mismatch(name, got)
+		case want[name] == phpParsesClean && len(got) > 0:
+			rejected[name] = src
+		}
+	}
+	for name, result := range php.Run(t, lintScript, rejected) {
+		if result == phpParsesClean {
+			mismatch(name, mustParse(t, sources[name], php.Version).Errors)
 		}
 	}
 	sort.Strings(mismatches)
@@ -82,7 +92,7 @@ func TestParserAgreesWithPHPOnTheCorpus(t *testing.T) {
 
 func TestCompileErrorsAgreeWithPHP(t *testing.T) {
 	sources := map[string]string{}
-	for file, fields := range map[string]int{compileErrorCases: 3, lexicalErrorCases: 4} {
+	for file, fields := range map[string]int{compileErrorCases: 3, lexicalErrorCases: 4, versionedSyntaxCases: 2, removedSyntaxCases: 3} {
 		for i, c := range casefile.Fixed(t, file, fields) {
 			sources[file+strconv.Itoa(i)] = c[0]
 		}

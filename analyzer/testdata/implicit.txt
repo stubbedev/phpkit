@@ -288,6 +288,7 @@ throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has p
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:10:1 missing-parameter-type App\Implicit\ThrowMixed\invoked has parameter $callback with no type
 throwmixed.php:12:5 possibly-invalid-function-call invoking mixed, which might not be callable
+undefinedmethods.php:17:81 possibly-invalid-array-offset array key $offset might have the invalid type TKey|null
 undefinedmethods.php:17:68 invalid-property-assignment-value property $items of App\Implicit\UndefinedMethods\Bag expects array<TKey, TValue>, non-empty-array<''|TKey, TValue> given
 undefinedmethods.php:27:9 non-existent-method method App\Implicit\UndefinedMethods\Two::name() does not exist
 undefinedmethods.php:28:9 non-existent-method method App\Implicit\UndefinedMethods\One::nope() does not exist

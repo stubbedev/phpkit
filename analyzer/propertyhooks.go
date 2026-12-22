@@ -50,17 +50,17 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		if body.IsNil() {
 			continue
 		}
-		set := strings.EqualFold(h.Name().Span().Text(a.src.Text), token.TextHookSet)
+		set := codex.IsHook(h, token.TextHookSet, a.src.Text)
 		voidHook := codex.VoidThrowsGetHook
 		if set {
 			voidHook = codex.VoidThrowsSetHook
 		}
-		f := function{subject: subject{class: k.Name(), name: p.name}, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
+		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
 		s := a.fresh()
 		s.set(token.TextThis, this)
 		if set {
 			f.returns = a.arena.Void()
-			s.set(a.hookParam(h, typ))
+			s.set(a.hookValue(h), a.setHookType(k, look, this, typ))
 		}
 		block, isBlock := ast.As[ast.Block](body)
 		e := ast.Narrow[ast.Expr](body)
@@ -78,15 +78,43 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 	}
 }
 
-func (a *Analyzer) hookParam(h ast.PropertyHook, property types.Type) (string, types.Type) {
+func (a *Analyzer) parentHook(c ast.StaticCall, s *scope) (types.Type, bool) {
+	fetch, ok := ast.As[ast.StaticPropertyFetch](c.Class())
+	if !ok || a.fn.hooked == token.TextNone {
+		return types.Type{}, false
+	}
+	ref, ok := codex.ClassOf(fetch.Class(), a.src)
+	if !ok || !strings.EqualFold(ref.Name, a.fn.class.Decl().Parent()) {
+		return types.Type{}, false
+	}
+	a.args(c.Args(), s)
+	k, ok := a.classNamed(ref.Name)
+	if !ok {
+		return types.Type{}, true
+	}
+	name, _ := codex.MemberName(fetch.Name(), a.src.Text)
+	look, ok := k.Property(name)
+	if !ok {
+		return types.Type{}, true
+	}
+	return look.Type(a.arena), true
+}
+
+func (a *Analyzer) hookValue(h ast.PropertyHook) string {
 	if h.Params().Len() == 0 {
-		return token.TextHookValue, property
+		return token.TextHookValue
 	}
-	p := h.Params().At(0)
-	if declared := a.native(p.Type()); !declared.IsNil() {
-		property = declared
-	}
-	return ast.VariableName(a.src.Text, p.Var()), property
+	return ast.VariableName(a.src.Text, h.Params().At(0).Var())
+}
+
+func (a *Analyzer) hookAccepts(native, property types.Type) types.Type {
+	return a.arena.Map(native, func(atom types.Type) (types.Type, bool) {
+		held := a.filter(property, func(p types.Type) bool { return a.check.Contains(atom, p) })
+		if held.Kind() == types.KindNever {
+			return atom, true
+		}
+		return held, true
+	})
 }
 
 func (a *Analyzer) inFunction(f function, run func()) {
@@ -106,10 +134,10 @@ func (a *Analyzer) getHookReads(k codex.Class, p hookedProperty) {
 	}
 	var get, set ast.PropertyHook
 	for _, h := range p.hooks.All() {
-		switch strings.ToLower(h.Name().Span().Text(a.src.Text)) {
-		case token.TextHookGet:
+		switch {
+		case codex.IsHook(h, token.TextHookGet, a.src.Text):
 			get = h
-		case token.TextHookSet:
+		case codex.IsHook(h, token.TextHookSet, a.src.Text):
 			set = h
 		}
 	}
@@ -135,11 +163,8 @@ func (a *Analyzer) backingUses(body ast.Node, name string) backingUses {
 		if as, ok := ast.As[ast.Assign](n); ok && as.Op() == token.Equals {
 			written = append(written, as.Target().ID())
 		}
-		f, ok := ast.As[ast.PropertyFetch](n)
-		if !ok || f.Nullsafe() || !codex.IsThis(f.Object(), a.src.Text) {
-			return true
-		}
-		if fetched, named := memberName(f.Name(), a.src.Text); !named || fetched != name {
+		f, ok := codex.BackingFetch(n, name, a.src.Text)
+		if !ok {
 			return true
 		}
 		uses.fetches++

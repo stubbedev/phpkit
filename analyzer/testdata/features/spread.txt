@@ -1,0 +1,26 @@
+16:14 [7.4, 8.0] [...['a' => 1], 'b' => 2] => array{0: 1, b: 2}
+16:14 [8.1, 8.6] [...['a' => 1], 'b' => 2] => array{a: 1, b: 2}
+16:15 [7.4, 8.0] string-key-unpacking unpacking array{a: 1} into an array, which PHP 8.1 is the first to allow with string keys
+17:14 [7.4, 8.0] [...['a' => 1], ...['a' => 'x']] => array{1, 'x'}
+17:14 [8.1, 8.6] [...['a' => 1], ...['a' => 'x']] => array{a: 'x'}
+17:15 [7.4, 8.0] string-key-unpacking unpacking array{a: 1} into an array, which PHP 8.1 is the first to allow with string keys
+17:30 [7.4, 8.0] string-key-unpacking unpacking array{a: 'x'} into an array, which PHP 8.1 is the first to allow with string keys
+18:14 [8.1, 8.6] [...$map] => array<string, int>
+18:14 [7.4, 8.0] [...$map] => list<int>
+18:15 [7.4, 8.0] string-key-unpacking unpacking array<string, int> into an array, which PHP 8.1 is the first to allow with string keys
+19:14 [7.4, 8.0, 8.1, 8.6] [...$list, 5] => non-empty-list<5|string>
+20:14 [8.1, 8.6] [...$iter] => array<string, bool>
+20:14 [7.4, 8.0] [...$iter] => list<bool>
+20:15 [7.4, 8.0] string-key-unpacking unpacking iterable<string, bool> into an array, which PHP 8.1 is the first to allow with string keys
+21:14 [8.1, 8.6] [...$mixed] => array<int|string, float>
+21:14 [7.4, 8.0] [...$mixed] => list<float>
+21:15 [7.4, 8.0] string-key-unpacking unpacking array<int|string, float> into an array, which PHP 8.1 is the first to allow with string keys
+22:14 [7.4, 8.0, 8.1, 8.6] [...[5 => 'a', 6 => 'b']] => array{'a', 'b'}
+25:1 [7.4, 8.0, 8.1, 8.6] missing-iterable-value-type Features\Spread\errors has parameter $n with no value type in iterable type array
+27:5 [7.4, 8.0, 8.1, 8.6] unused-expression the result of this expression is not used
+27:6 [7.4, 8.0, 8.1, 8.6] invalid-array-unpacking unpacking int into an array, which is not iterable
+28:5 [7.4, 8.0, 8.1, 8.6] unused-expression the result of this expression is not used
+28:6 [7.4, 8.0, 8.1, 8.6] invalid-array-unpacking unpacking array|null into an array, which is not iterable
+29:5 [7.4, 8.0, 8.1, 8.6] unused-expression the result of this expression is not used
+29:6 [7.4, 8.0, 8.1, 8.6] invalid-array-unpacking unpacking stdClass into an array, which is not iterable
+30:12 [7.4] string-key-unpacking unpacking array{a: 1} into arguments, which PHP 8.0 is the first to allow with string keys

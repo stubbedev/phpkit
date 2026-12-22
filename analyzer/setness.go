@@ -253,7 +253,7 @@ func (a *Analyzer) fetchedProperty(e ast.Expr, s *scope) (fetchedProperty, bool)
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](e)
 		p.object = fetch.Object()
-		written, named := memberName(fetch.Name(), a.src.Text)
+		written, named := codex.MemberName(fetch.Name(), a.src.Text)
 		p.receiver = a.expr(p.object, s)
 		if !named || p.receiver.NumAtoms() != 1 || p.receiver.Kind() != types.KindNamed {
 			return p, false
@@ -337,7 +337,7 @@ func (a *Analyzer) assignsOwn(statement ast.Stmt, property string) bool {
 	if !ok || !isThis(fetch.Object(), a.src.Text) {
 		return false
 	}
-	name, ok := memberName(fetch.Name(), a.src.Text)
+	name, ok := codex.MemberName(fetch.Name(), a.src.Text)
 	return ok && name == property
 }
 

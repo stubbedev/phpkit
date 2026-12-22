@@ -457,7 +457,7 @@ classconstantnonobject.php:21:10 invalid-class-constant-fetch constant C fetched
 classconstantnonobject.php:24:10 possibly-null-property-access property $p accessed on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:25:10 possibly-null-method-call method m() called on class-string<NullableClassConst\Keyed>|null, which might be null
 classconstantnonobject.php:26:10 possibly-null-class-constant-fetch constant class fetched on NullableClassConst\Keyed|null, which might be null
-classconstantnonobject.php:27:54 possibly-invalid-argument argument $string of strlen expects string, class-string<NullableClassConst\Keyed>|null given
+classconstantnonobject.php:27:54 possibly-invalid-argument argument $string of strlen expects string, 'NullableClassConst\\Keyed'|null given
 classconstantnonobject.php:47:10 non-existent-class-constant constant object::C does not exist
 classconstantnonobject.php:51:10 invalid-class-constant-fetch constant C fetched on int|null
 classconstantnonobject.php:52:10 invalid-class-constant-fetch constant C fetched on array<int, int>
@@ -810,7 +810,7 @@ missedreports.php:34:5 possibly-invalid-method-call method m() called on int|Mis
 missedreports.php:35:10 invalid-property-access property $s accessed on int|null
 missedreports.php:36:5 invalid-method-call method sm() called on int|null
 missedreports.php:37:17 possibly-null-class-constant-fetch constant class fetched on MissedReports\Fin|null, which might be null
-missedreports.php:37:17 possibly-invalid-argument argument $string of strlen expects string, class-string<MissedReports\Fin>|null given
+missedreports.php:37:17 possibly-invalid-argument argument $string of strlen expects string, 'MissedReports\\Fin'|null given
 missedreports.php:42:10 invalid-property-access property $s accessed on int|null
 missedreports.php:43:5 invalid-method-call method sm() called on int|null
 missedreports.php:44:10 invalid-property-access property $s accessed on int
@@ -906,6 +906,7 @@ nonlitloops.php:27:88 undefined-array-index offset 'b' does not exist on array{a
 nonlitloops.php:29:57 undefined-array-index offset '1' does not exist on array{a: int}
 nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
 nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
+nonlitloops.php:29:131 invalid-array-offset array key $n has the invalid type null
 nonlitloops.php:29:128 undefined-array-index offset null does not exist on array{a: int}
 nonlitloops.php:31:68 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitloops.php:31:106 undefined-array-index offset 'x' does not exist on array{a: int}
@@ -1633,6 +1634,7 @@ unusedexpressions.php:28:5 unused-expression the result of this expression is no
 unusedexpressions.php:30:5 unused-expression the result of this expression is not used
 unusedexpressions.php:35:5 unused-expression the result of this expression is not used
 unusedexpressions.php:37:5 unused-expression the result of this expression is not used
+unusedexpressions.php:44:5 deprecated-syntax the backtick operator is deprecated since PHP 8.5
 unusedexpressions.php:53:5 unused-expression the result of this expression is not used
 unusedexpressions.php:54:5 unused-expression the result of this expression is not used
 unusedexpressions.php:55:5 invalid-operand / on int and 0

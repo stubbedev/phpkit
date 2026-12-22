@@ -807,7 +807,7 @@ func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.
 	if c.class == (codex.Class{}) {
 		return a.callableFrom(spec, a.memberParams(c.member), a.expand(c.member.Type()))
 	}
-	return a.callableFrom(spec, a.lookupParams(c.class, c.look), a.expand(c.look.Type(a.arena)))
+	return a.callableFrom(spec, a.lookupParams(c.class, c.look), a.expand(a.bind(c.look.Type(a.arena), nil, callee{receiver: a.arena.Named(c.class.Name(), types.Exact), class: c.class})))
 }
 
 func (c namedCallee) origin() types.CallableOrigin {

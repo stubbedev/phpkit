@@ -121,6 +121,7 @@ type Analyzer struct {
 
 type function struct {
 	subject      subject
+	hooked       string
 	member       codex.Member
 	throws       codex.Member
 	voidThrows   bool
@@ -257,6 +258,15 @@ func (a *Analyzer) report(i Issue) {
 	a.issues = append(a.issues, i)
 }
 
+func (a *Analyzer) reportedWithin(within ast.Span, cs codeSet, at ast.Span) bool {
+	for i := len(a.issues) - 1; i >= 0 && a.issues[i].Span.Start >= within.Start; i-- {
+		if a.issues[i].Span == at && cs.has(a.issues[i].Code) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *Analyzer) reportable(c Code, at ast.Span) bool {
 	return a.quiet == 0 && a.enabled.has(c) && !a.silent.has(c) && !a.pragmas.suppress(c, at)
 }
@@ -304,10 +314,13 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 		t = a.arena.Mixed(types.MixedAny)
 	}
 	t = a.expand(t)
-	if flags&symbols.Variadic != 0 {
+	switch {
+	case flags&symbols.Variadic == 0:
+		return t
+	case flags&symbols.Positional != 0 || a.cb.Version() < token.PHP80:
 		return a.arena.List(t, types.MaybeEmpty)
 	}
-	return t
+	return a.arena.Array(a.arena.Union(a.arena.IntRange(types.Range{HasMin: true}), a.arena.String(0)), t, types.MaybeEmpty)
 }
 
 func (a *Analyzer) declaration(n ast.Node) bool {
@@ -338,8 +351,9 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.functionMissingTypes(fn)
 		a.memberTemplateArguments(fn, memberHead(fn))
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
-		a.implicitlyNullableParams(fd.Params())
-		a.defaultMagic(fd.Params(), magicScope{function: true})
+		a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
+		a.signatureDeclared(fd.Params(), fd.ReturnType())
+		a.paramInitializers(fd.Params(), fn.Name())
 		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 		f, s := a.functionEntry(fn, fd)
@@ -388,17 +402,24 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		a.memberNames = map[ast.NodeID]types.Type{}
 	}
 	a.requirements(k)
+	if len(contexts) > 0 {
+		a.classAttributes(k, decl.Attrs)
+		for _, m := range decl.Members.All() {
+			a.memberAttributes(m)
+		}
+	}
 	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)
 	a.memberHookDocs(decl.Members)
-	a.memberMagic(k, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok {
 			continue
 		}
 		a.unknownParamTags(method.Doc(), method.Params(), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
-		a.implicitlyNullableParams(method.Params())
+		if len(contexts) > 0 {
+			a.signatureDeclared(method.Params(), method.ReturnType())
+		}
 		if look, ok := k.Method(method.Name().Span().Text(a.src.Text)); ok {
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
 		}
@@ -438,6 +459,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	a.walking = walking{class: k, trait: trait, members: decl.Members}
 	defer func() { a.walking = outer }()
 	for _, m := range decl.Members.All() {
+		a.memberInitializers(m)
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
 			a.walking.current = method.Name().Span().Text(a.src.Text)
 			a.method(k, trait, method)

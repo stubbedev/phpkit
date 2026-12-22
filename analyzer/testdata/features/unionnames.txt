@@ -1,0 +1,21 @@
+11:5 [8.0, 8.5] missing-parameter-type Features\UnionNames\One::undeclared has parameter $v with no type
+11:5 [8.0, 8.5] missing-return-type Features\UnionNames\One::undeclared has no return type
+19:5 [8.0, 8.5] missing-parameter-type Features\UnionNames\Two::undeclared has parameter $v with no type
+19:5 [8.0, 8.5] missing-return-type Features\UnionNames\Two::undeclared has no return type
+32:5 [8.0, 8.5] missing-argument Features\UnionNames\One::named is called without its required parameter $x
+32:15 [8.0, 8.5] invalid-named-argument Features\UnionNames\One::named has no parameter $z
+34:20 [8.0, 8.5] invalid-argument argument $b of Features\UnionNames\One::same expects string, 2 given
+35:5 [8.0, 8.5] missing-argument Features\UnionNames\One::same is called without its required parameter $a
+36:20 [8.0, 8.5] invalid-named-argument Features\UnionNames\One::same has no parameter $c
+37:14 [8.0, 8.5] invalid-argument argument $a of Features\UnionNames\One::same expects int, 'x' given
+38:17 [8.0, 8.5] duplicate-argument Features\UnionNames\One::same is given its parameter $a twice
+39:5 [8.0, 8.5] missing-argument Features\UnionNames\One::named is called without its required parameter $x|z
+39:15 [8.0, 8.5] invalid-named-argument Features\UnionNames\One::named has no parameter $x
+40:5 [8.0, 8.5] missing-argument Features\UnionNames\One::named is called without its required parameter $x|z
+40:15 [8.0, 8.5] invalid-named-argument Features\UnionNames\One::named has no parameter $z
+41:5 [8.0, 8.5] too-many-arguments Features\UnionNames\One::named expects at most 1 arguments, 2 given
+42:14 [8.0, 8.5] $u->same(a: 1) => int
+43:14 [8.0, 8.5] $u->undeclared(1) => mixed
+44:14 [8.0, 8.5] $o->undeclared(v: 1) => mixed
+47:1 [8.0, 8.5] missing-parameter-type Features\UnionNames\undeclared has parameter $v with no type
+47:1 [8.0, 8.5] missing-return-type Features\UnionNames\undeclared has no return type

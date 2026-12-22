@@ -1,0 +1,14 @@
+11:1 [7.4, 8.0, 8.6] missing-iterable-value-type Features\LooseVersions\loose has parameter $arr with no value type in iterable type array
+13:9 [8.0, 8.6] impossible-condition $l == 0 is always false
+13:9 [7.4] redundant-condition $l == 0 is always true
+14:9 [8.0, 8.6] impossible-condition $l == $z is always false
+15:9 [8.0, 8.6] impossible-condition A::class == 0 is always false
+15:9 [7.4] redundant-condition A::class == 0 is always true
+16:9 [7.4, 8.0, 8.6] impossible-condition A::class == 'x' is always false
+17:9 [8.0, 8.6] impossible-condition 'abc' == 0.0 is always false
+17:9 [7.4] redundant-condition 'abc' == 0.0 is always true
+18:9 [8.0, 8.6] impossible-condition '1a' == 1 is always false
+18:9 [7.4] redundant-condition '1a' == 1 is always true
+19:9 [7.4, 8.0, 8.6] impossible-condition $arr == 0 is always false
+19:9 [7.4, 8.0, 8.6] invalid-comparison == compares array with 0
+21:9 [7.4, 8.0, 8.6] impossible-condition $l == 'c' is always false

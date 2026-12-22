@@ -225,7 +225,7 @@ func mayNameClass(t types.Type) bool {
 }
 
 func (a *Analyzer) nativeOfObjectClass(c ast.ClassConstFetch, v ast.Variable, s *scope) (types.Type, bool) {
-	name, identified := memberName(c.Name(), a.src.Text)
+	name, identified := codex.MemberName(c.Name(), a.src.Text)
 	if !identified || !strings.EqualFold(name, token.TextClass) || s.extracted() {
 		return types.Type{}, false
 	}
@@ -276,7 +276,7 @@ func (a *Analyzer) extensibleObjectOrNull(t types.Type) bool {
 
 func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, bool) {
 	r, named := codex.ClassOf(c.Class(), a.src)
-	name, identified := memberName(c.Name(), a.src.Text)
+	name, identified := codex.MemberName(c.Name(), a.src.Text)
 	if !named || !identified || r.Late != types.Exact {
 		return types.Type{}, false
 	}
@@ -357,7 +357,9 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			}
 		}
 	case ast.KindConst:
-		a.constantMagic(ast.Narrow[ast.Const](st).Items(), a.magicScope())
+		for _, item := range ast.Narrow[ast.Const](st).Items().All() {
+			a.expr(item.Value(), s)
+		}
 	case ast.KindStatic:
 		for _, v := range ast.Narrow[ast.Static](st).Vars().All() {
 			declared := a.arena.Null()
@@ -553,6 +555,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
 		a.release(final)
+		a.finallyReturns(t, exited && a.overwrittenReturns(t))
 		if !after.exited {
 			a.quiet++
 			a.block(t.Finally().Stmts(), after)

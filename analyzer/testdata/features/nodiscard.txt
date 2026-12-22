@@ -1,0 +1,12 @@
+12:19 [8.5, 8.6] invalid-no-discard #[\NoDiscard] cannot be used on Features\NoDiscard\void_, which returns nothing
+17:20 [8.5, 8.6] invalid-no-discard #[\NoDiscard] cannot be used on Features\NoDiscard\never_, which returns nothing
+36:7 [8.5, 8.6] invalid-attribute-target #[NoDiscard] cannot be used on a constructor
+41:7 [8.5, 8.6] invalid-attribute-target #[NoDiscard] cannot be used on a property
+47:5 [8.5, 8.6] discarded-result the result of Features\NoDiscard\result is discarded, but it is marked #[\NoDiscard]
+47:5 [8.5, 8.6] unused-pure-result calling Features\NoDiscard\result on its own has no effect: it is pure and its result is not used
+49:5 [8.5, 8.6] discarded-result the result of f is discarded, but it is marked #[\NoDiscard]
+51:5 [8.5, 8.6] discarded-result the result of s is discarded, but it is marked #[\NoDiscard]
+53:5 [8.5, 8.6] discarded-result the result of Features\NoDiscard\result is discarded, but it is marked #[\NoDiscard]
+53:5 [8.5, 8.6] too-many-arguments Features\NoDiscard\result expects at most 0 arguments, 1 given
+55:5 [8.5, 8.6] unused-expression the result of this expression is not used
+55:12 [8.5, 8.6] useless-void-cast strlen allows discarding its result, so the (void) cast is not needed

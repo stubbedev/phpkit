@@ -1,0 +1,10 @@
+5:1 [8.0, 8.1, 8.3, 8.4, 8.6] missing-parameter-type Features\RequiredParameters\implicitNull has parameter $z with no type
+5:23 [8.4, 8.6] implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+5:65 [8.4, 8.6] implicitly-nullable-parameter parameter $w is implicitly nullable through its default null, which PHP 8.4 deprecates
+9:36 [8.0, 8.1, 8.3, 8.4, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.0 deprecates
+9:60 [8.0] required-after-optional required parameter $d follows the optional $a, which PHP 8.0 deprecates
+9:60 [8.1, 8.3, 8.4, 8.6] required-after-optional required parameter $d follows the optional $c, which PHP 8.1 deprecates
+13:28 [8.4, 8.6] implicitly-nullable-parameter parameter $a is implicitly nullable through its default null, which PHP 8.4 deprecates
+17:48 [8.1, 8.3, 8.4, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.1 deprecates
+21:49 [8.3, 8.4, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.3 deprecates
+25:46 [8.3, 8.4, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.3 deprecates

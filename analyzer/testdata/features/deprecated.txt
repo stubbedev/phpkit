@@ -1,0 +1,7 @@
+34:5 [8.4, 8.5, 8.6] deprecated-usage Features\Deprecated\old is deprecated
+35:5 [8.4, 8.5, 8.6] deprecated-usage Features\Deprecated\Old::f is deprecated
+36:10 [8.4, 8.5, 8.6] deprecated-usage Features\Deprecated\Old::OLD is deprecated
+37:14 [8.4, 8.5, 8.6] OldCase::A => Features\Deprecated\OldCase::A
+37:14 [8.4, 8.5, 8.6] deprecated-usage Features\Deprecated\OldCase::A is deprecated
+38:14 [8.4, 8.5, 8.6] $o->f() => int
+38:14 [8.4, 8.5, 8.6] deprecated-usage Features\Deprecated\Old::f is deprecated

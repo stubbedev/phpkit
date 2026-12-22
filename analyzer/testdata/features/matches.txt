@@ -1,0 +1,24 @@
+16:14 [8.1, 8.6] match ($i) { 1, 2 => 'a', 3 => 5, default => null } => 5|'a'|null
+17:14 [8.1, 8.6] match (true) { $i > 5 => 'big', default => 'small' } => 'big'|'small'
+18:14 [8.1, 8.6] match ($suit) { Suit::Hearts => 1, Suit::Spades, Suit::Clubs => 2 } => 1|2
+19:14 [8.1, 8.6] match (true) { is_int($u) => $u, is_string($u) => strlen($u) } => int
+20:14 [8.1, 8.6] match ($n) { null => 'none', default => $n } => string
+21:14 [8.1, 8.6] match ($i) { 1 => $i, default => throw new \Exception() } => 1
+22:14 [8.1, 8.6] match (true) { is_array($m) => $m, $m instanceof Suit => $m, default => false } => array<mixed>|Features\Matches\Suit|false
+23:14 [8.1, 8.6] match ($b) { true => 1, false => 0 } => 0|1
+24:23 [8.1, 8.6] redundant-condition 1 is always true
+25:14 [8.1, 8.6] $x => 'one'|'other'|'two'
+26:14 [8.1, 8.6] $r => 'one'|'other'
+31:17 [8.1, 8.6] match-not-exhaustive match on $suit does not handle Features\Matches\Suit::Clubs
+32:17 [8.1, 8.6] match-not-exhaustive match on $i does not handle int<min, 0>|int<3, max>
+33:17 [8.1, 8.6] match-not-exhaustive match on $b does not handle false
+34:17 [8.1, 8.6] match-not-exhaustive match on $n does not handle int
+35:23 [8.1, 8.6] impossible-condition 'a' is always false
+36:64 [8.1, 8.6] redundant-condition Suit::Clubs is always true
+37:33 [8.1, 8.6] impossible-condition 1 is always false
+39:25 [8.1, 8.6] redundant-condition is_int($i) is always true
+40:25 [8.1, 8.6] impossible-condition is_string($i) is always false
+41:17 [8.1, 8.6] match-not-exhaustive match on true does not handle true
+42:5 [8.1, 8.6] unused-expression the result of this expression is not used
+43:17 [8.1, 8.6] match-not-exhaustive match on $s does not handle string
+51:9 [8.1, 8.6] redundant-condition 'b' is always true

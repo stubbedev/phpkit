@@ -142,7 +142,7 @@ func dynamicProperty(e ast.Expr, src string) (ast.Expr, bool) {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		name := ast.Narrow[ast.PropertyFetch](e).Name()
-		_, named := memberName(name, src)
+		_, named := codex.MemberName(name, src)
 		return name, !named
 	case ast.KindStaticPropertyFetch:
 		if v, ok := ast.As[ast.VariableVariable](ast.Narrow[ast.StaticPropertyFetch](e).Name()); ok {
@@ -210,13 +210,13 @@ func (s propertyShape) backed(src, name string) bool {
 		if body.IsNil() {
 			continue
 		}
-		if body.Kind() != ast.KindBlock && strings.EqualFold(h.Name().Span().Text(src), token.TextHookSet) {
+		if body.Kind() != ast.KindBlock && codex.IsHook(h, token.TextHookSet, src) {
 			return true
 		}
 		fetched := false
 		ast.Walk(body, func(n ast.Node) bool {
 			if f, ok := ast.As[ast.PropertyFetch](n); ok && codex.IsThis(f.Object(), src) {
-				fetchedName, named := memberName(f.Name(), src)
+				fetchedName, named := codex.MemberName(f.Name(), src)
 				fetched = fetched || named && fetchedName == name
 			}
 			return !fetched
@@ -338,7 +338,7 @@ func (u *propertyUses) hooks(property string, hooks ast.Nodes[ast.PropertyHook])
 	outer := u.hook
 	defer func() { u.hook = outer }()
 	for _, h := range hooks.All() {
-		u.hook = ownHook{property: property, set: strings.EqualFold(h.Name().Span().Text(u.src()), token.TextHookSet)}
+		u.hook = ownHook{property: property, set: codex.IsHook(h, token.TextHookSet, u.src())}
 		ast.Walk(h.Body(), u.enter)
 	}
 }
@@ -403,7 +403,7 @@ func (u *propertyUses) fetched(e ast.Expr) {
 
 func (u *propertyUses) property(e ast.Expr) (name string, onThis bool) {
 	if f, ok := ast.As[ast.PropertyFetch](e); ok {
-		name, _ = memberName(f.Name(), u.src())
+		name, _ = codex.MemberName(f.Name(), u.src())
 		return name, codex.IsThis(f.Object(), u.src())
 	}
 	return ast.VariableName(u.src(), ast.Narrow[ast.Variable](ast.Narrow[ast.StaticPropertyFetch](e).Name())), false

@@ -1,0 +1,59 @@
+5:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-parameter-type Features\Deprecations\implicitNull has parameter $z with no type
+5:23 [8.4, 8.5, 8.6] implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+9:36 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.0 deprecates
+9:60 [8.0] required-after-optional required parameter $d follows the optional $a, which PHP 8.0 deprecates
+9:60 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] required-after-optional required parameter $d follows the optional $c, which PHP 8.1 deprecates
+13:28 [8.4, 8.5, 8.6] implicitly-nullable-parameter parameter $a is implicitly nullable through its default null, which PHP 8.4 deprecates
+17:48 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] required-after-optional required parameter $b follows the optional $a, which PHP 8.1 deprecates
+20:22 [8.4, 8.5, 8.6] implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+22:14 [8.4, 8.5, 8.6] implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+27:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+27:11 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-array-offset array key 1.5 has the invalid type 1.5
+28:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+28:11 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-array-offset array key $f has the invalid type float
+29:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+29:11 [8.5, 8.6] invalid-array-offset array key null has the invalid type null
+30:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+30:11 [8.5, 8.6] possibly-invalid-array-offset array key $n might have the invalid type string|null
+31:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+32:10 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] mixed-conversion echo cannot convert mixed
+32:16 [8.5, 8.6] invalid-array-offset array key null has the invalid type null
+37:14 [8.5, 8.6] deprecated-syntax (integer) is deprecated since PHP 8.5
+37:28 [8.5, 8.6] deprecated-syntax (boolean) is deprecated since PHP 8.5
+37:42 [8.5, 8.6] deprecated-syntax (double) is deprecated since PHP 8.5
+37:55 [8.5, 8.6] deprecated-syntax (binary) is deprecated since PHP 8.5
+43:10 [8.5, 8.6] deprecated-syntax the backtick operator is deprecated since PHP 8.5
+49:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-return this return is overwritten by the finally block
+51:9 [8.6] deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+51:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-return this return in the finally block overwrites the one before it
+55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __serialize(), which PHP 8.1 deprecates
+55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __unserialize(), which PHP 8.1 deprecates
+62:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-parameter-type Features\Deprecations\OldSerializable::unserialize has parameter $data with no type
+67:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-template-parameter ArrayAccess is generic but its type arguments are not given
+67:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+69:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetExists returns an undeclared type, which the tentative return type bool does not cover
+69:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetExists has no return type
+74:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetGet returns an undeclared type, which the tentative return type mixed does not cover
+79:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetSet has no return type
+80:5 [7.4] missing-return-type Features\Deprecations\Tentative::offsetSet has no return type
+84:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetUnset returns an undeclared type, which the tentative return type void does not cover
+84:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetUnset has no return type
+88:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::getIterator returns an undeclared type, which the tentative return type Traversable does not cover
+93:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::count returns an undeclared type, which the tentative return type int does not cover
+101:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] final-private-method private method Features\Deprecations\FinalPrivate::f() cannot be final: no class can override it
+117:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] non-existent-property property Features\Deprecations\DynamicProperties::$x does not exist
+120:17 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] ignored-argument define ignores its parameter $case_insensitive
+122:18 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] ignored-argument define ignores its parameter $case_insensitive
+139:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Features\Deprecations\funcs has parameter $pairs with no value type in iterable type array
+141:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling utf8_encode on its own has no effect: it is pure and its result is not used
+143:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mhash on its own has no effect: it is pure and its result is not used
+144:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-expression the result of this expression is not used
+146:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] non-existent-function function each does not exist
+147:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] non-existent-function function create_function does not exist
+149:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Features\Deprecations\voidParam has parameter $x with no value type in iterable type array
+151:9 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] impossible-condition "abc" == 0 is always false
+151:9 [7.4] redundant-condition "abc" == 0 is always true
+154:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] redundant-condition "1" == 1 is always true
+157:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] redundant-condition null == false is always true
+164:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Legacy::Legacy has no return type
+177:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] static-call-to-instance-method method Features\Deprecations\CallsStatic::i() is not static

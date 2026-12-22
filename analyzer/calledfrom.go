@@ -145,7 +145,7 @@ func (c *callerScan) walk(root ast.Node, caller string, lambda bool) {
 }
 
 func (c *callerScan) call(method ast.Expr, own bool, caller string, lambda bool) {
-	name, named := memberName(method, c.src.Text)
+	name, named := codex.MemberName(method, c.src.Text)
 	switch {
 	case !named:
 		c.open = true

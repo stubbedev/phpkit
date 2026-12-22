@@ -35,6 +35,9 @@ const (
 	flagOptional    = "optional"
 	flagGuarded     = "guarded"
 	flagExplicitSet = "explicit-set"
+	flagUnreadable  = "unreadable"
+	flagUnwritable  = "unwritable"
+	flagPositional  = "positional"
 	flagSeparator   = ","
 	partSeparator   = " "
 	paramSeparator  = "; "
@@ -104,7 +107,7 @@ func build(tb testing.TB, src string) *symbols.Table {
 
 func flags(f symbols.Flags) string {
 	var out []string
-	for i, name := range []string{token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, flagGuarded, flagExplicitSet} {
+	for i, name := range []string{token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, flagGuarded, flagExplicitSet, flagUnreadable, flagUnwritable, flagPositional} {
 		if f&(1<<i) != 0 {
 			out = append(out, name)
 		}

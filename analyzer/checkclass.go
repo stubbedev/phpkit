@@ -1,0 +1,131 @@
+package analyzer
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	relationExtends    = "extends"
+	relationImplements = "implements"
+	relationUses       = "uses"
+	enumMethod         = "the method %s()"
+	enumInterface      = "the interface %s"
+)
+
+func (a *Analyzer) classShape(k codex.Class, head ast.Span) {
+	a.ancestorKinds(k, head)
+	a.readonlyMismatch(k, head)
+	a.magicSerialization(k, head)
+	if k.Decl().Kind() == symbols.Enum {
+		a.enumShape(k, head)
+	}
+}
+
+func (a *Analyzer) ancestorKinds(k codex.Class, head ast.Span) {
+	decl := k.Decl()
+	a.ancestorKind(k, decl.Parent(), relationExtends, symbols.Class, head)
+	relation := relationImplements
+	if decl.Kind() == symbols.Interface {
+		relation = relationExtends
+	}
+	for name := range decl.Interfaces() {
+		a.ancestorKind(k, name, relation, symbols.Interface, head)
+	}
+	for name := range decl.Traits() {
+		a.ancestorKind(k, name, relationUses, symbols.Trait, head)
+		if trait, ok := a.classNamed(name); ok {
+			a.used(usage{doc: trait.Decl().Doc(), owner: trait.Name(), what: subject{name: trait.Name()}}, head)
+		}
+	}
+}
+
+func (a *Analyzer) ancestorKind(k codex.Class, name, relation string, want symbols.ClassKind, head ast.Span) {
+	if anc, ok := a.classNamed(name); ok && anc.Decl().Kind() != want {
+		a.reportFormatted(InvalidAncestorKind, head, []any{k.Name(), relation, anc.Decl().Kind(), anc.Name()})
+	}
+}
+
+func (a *Analyzer) readonlyMismatch(k codex.Class, head ast.Span) {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if ok && parent.Decl().Kind() == symbols.Class && (parent.Decl().Flags()^k.Decl().Flags())&symbols.Readonly != 0 {
+		a.reportFormatted(ReadonlyMismatch, head, []any{k.Name(), parent.Name()})
+	}
+}
+
+var serializationMethods = [...]string{token.TextSerializeMethod, token.TextUnserializeMethod}
+
+func (a *Analyzer) magicSerialization(k codex.Class, head ast.Span) {
+	decl := k.Decl()
+	if a.cb.Version() < token.PHP81 || decl.Kind() != symbols.Class || decl.Flags()&symbols.Abstract != 0 || !k.Extends(token.TextSerializable) {
+		return
+	}
+	for _, name := range serializationMethods {
+		if _, ok := k.Method(name); !ok {
+			a.report(member(MissingMagicSerialization, head, k.Name(), name))
+		}
+	}
+}
+
+func (a *Analyzer) enumShape(k codex.Class, head ast.Span) {
+	if k.Extends(token.TextSerializable) {
+		a.reportFormatted(InvalidEnumMember, head, []any{k.Name(), fmt.Sprintf(enumInterface, token.TextSerializable)})
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for m := range k.Decl().Members() {
+		switch {
+		case m.Origin() != codex.Declared:
+		case m.Kind() == symbols.Case && !m.Value().IsNil() && a.enabled.has(DuplicateEnumValue):
+			a.enumValue(k, m, mark, head)
+		case m.Kind() == symbols.Method && a.forbiddenInEnum(k.Decl(), m.Name()):
+			a.reportFormatted(InvalidEnumMember, memberHead(m), []any{k.Name(), fmt.Sprintf(enumMethod, m.Name())})
+		}
+	}
+}
+
+func (a *Analyzer) enumValue(k codex.Class, m codex.Member, mark int, head ast.Span) {
+	value := m.Value()
+	if value.Kind() != types.KindIntLit && value.Kind() != types.KindStringLit {
+		return
+	}
+	at, found := slices.BinarySearchFunc(a.typeBuf[mark:], value, compareLiterals)
+	if found {
+		a.report(typed(DuplicateEnumValue, head, memberSubject(k.Name(), m), value))
+		return
+	}
+	a.typeBuf = slices.Insert(a.typeBuf, mark+at, value)
+}
+
+func compareLiterals(x, y types.Type) int {
+	switch {
+	case x.Kind() != y.Kind():
+		return cmp.Compare(x.Kind(), y.Kind())
+	case x.Kind() == types.KindIntLit:
+		return cmp.Compare(x.IntValue(), y.IntValue())
+	}
+	return strings.Compare(x.Literal(), y.Literal())
+}
+
+var forbiddenEnumMethods = [...]string{
+	token.TextConstructor, token.TextDestructor, token.TextGet, token.TextSet, token.TextIssetMethod, token.TextUnsetMethod, token.TextSleep, token.TextWakeup,
+	token.TextToString, token.TextSetState, token.TextCloneMethod, token.TextSerializeMethod, token.TextUnserializeMethod, token.TextCases,
+}
+
+func (a *Analyzer) forbiddenInEnum(decl codex.ClassLike, method string) bool {
+	switch {
+	case strings.EqualFold(method, token.TextFrom), strings.EqualFold(method, token.TextTryFrom):
+		return !decl.Backing().IsNil()
+	case strings.EqualFold(method, token.TextDebugInfo):
+		return a.cb.Version() < token.PHP86
+	}
+	return slices.ContainsFunc(forbiddenEnumMethods[:], func(name string) bool { return strings.EqualFold(name, method) })
+}

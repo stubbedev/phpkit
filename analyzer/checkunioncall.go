@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -18,14 +19,25 @@ type arity struct {
 
 type unionCall struct {
 	opened    bool
-	arities   []arity
+	from      int
+	calls     []joinedCall
+	params    []parameter
 	arguments []Issue
 }
 
-type unionMark struct{ arities, arguments int }
+type joinedCall struct {
+	callee callee
+	args   []argument
+	span   ast.Span
+	params int
+}
+
+type unionMark struct{ from, arguments int }
 
 func (a *Analyzer) openUnionCall() unionMark {
-	return unionMark{len(a.union.arities), len(a.union.arguments)}
+	mark := unionMark{a.union.from, len(a.union.arguments)}
+	a.union.from = len(a.union.calls)
+	return mark
 }
 
 func (a *Analyzer) takeUnionCall() bool {
@@ -35,14 +47,11 @@ func (a *Analyzer) takeUnionCall() bool {
 }
 
 func (a *Analyzer) closeUnionCall(mark unionMark) {
-	arities, arguments := a.union.arities[mark.arities:], a.union.arguments[mark.arguments:]
-	if len(arities) > 0 {
-		joined := arities[0]
-		for _, other := range arities[1:] {
-			joined.required, joined.allowed = min(joined.required, other.required), max(joined.allowed, other.allowed)
-		}
-		a.checkArity(joined)
+	if a.union.from < len(a.union.calls) {
+		a.checkJoined(a.union.calls[a.union.from])
 	}
+	a.union.calls, a.union.from = a.union.calls[:a.union.from], mark.from
+	arguments := a.union.arguments[mark.arguments:]
 	for i, issue := range arguments {
 		if sharesSpan(arguments[:i], issue) {
 			continue
@@ -57,7 +66,45 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 		a.typeBuf = a.typeBuf[:buffered]
 		a.checkArgument(issue)
 	}
-	a.union.arities, a.union.arguments = a.union.arities[:mark.arities], a.union.arguments[:mark.arguments]
+	a.union.arguments = a.union.arguments[:mark.arguments]
+}
+
+func (a *Analyzer) joinCallee(c callee, args []argument, at ast.Span) {
+	u := &a.union
+	if u.from == len(u.calls) {
+		u.calls = append(u.calls, joinedCall{callee: c, args: args, span: at, params: len(u.params)})
+		u.params = append(u.params, c.params...)
+		return
+	}
+	joined := &u.calls[len(u.calls)-1]
+	joined.callee.extra = joined.callee.extra || c.extra
+	held := len(u.params) - joined.params
+	for i, p := range c.params {
+		if i < held {
+			u.params[joined.params+i] = joinParameters(u.params[joined.params+i], p)
+			continue
+		}
+		p.flags |= symbols.Optional
+		u.params = append(u.params, p)
+	}
+	for i := len(c.params); i < held; i++ {
+		u.params[joined.params+i].flags |= symbols.Optional
+	}
+}
+
+func joinParameters(p, other parameter) parameter {
+	if p.name != other.name {
+		p.name += phpdoc.TextUnion + other.name
+	}
+	p.flags |= other.flags & (symbols.Optional | symbols.Variadic)
+	return p
+}
+
+func (a *Analyzer) checkJoined(call joinedCall) {
+	mark := len(a.pairs)
+	call.callee.params = a.union.params[call.params:]
+	a.checkPassed(call.callee, call.args, a.pair(call.callee, call.args), call.span)
+	a.pairs, a.union.params = a.pairs[:mark], a.union.params[:call.params]
 }
 
 func sharesSpan(issues []Issue, issue Issue) bool {

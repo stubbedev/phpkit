@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
@@ -9,7 +10,7 @@ import (
 )
 
 func lexicalError(e lexer.Error) ast.Error {
-	return ast.Error{Span: ast.Span{Start: e.Start, End: e.End}, Message: e.Kind.Message()}
+	return ast.Error{Start: e.Start, End: e.End, Message: e.Kind.Message()}
 }
 
 func (p *parser) commentError(tokens []lexer.Token) {
@@ -75,6 +76,10 @@ func (p *parser) unexpected(detail string) {
 	p.errors = append(p.errors, ast.Error{Span: span, Message: msgSyntaxError + quote + found + quote + separator + detail})
 }
 
+func BreaksSyntax(e ast.Error) bool {
+	return strings.HasPrefix(e.Message, msgSyntaxError) || strings.HasPrefix(e.Message, internalErrorPrefix) || lexer.IsErrorMessage(e.Message)
+}
+
 func (p *parser) errorAt(span ast.Span, message string) {
 	if p.reports(span) {
 		p.errors = append(p.errors, ast.Error{Span: span, Message: message})
@@ -89,7 +94,13 @@ func (p *parser) reports(span ast.Span) bool {
 
 func (p *parser) requires(v token.Version, start uint32, feature string) {
 	if p.version < v {
-		p.errorAt(p.span(start), fmt.Sprintf(msgRequiresVersion, feature, v))
+		p.requiresAt(v, p.span(start), feature)
+	}
+}
+
+func (p *parser) requiresAt(v token.Version, span ast.Span, feature string) {
+	if p.version < v {
+		p.errorAt(span, fmt.Sprintf(msgRequiresVersion, feature, v))
 	}
 }
 

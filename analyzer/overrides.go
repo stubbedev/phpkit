@@ -192,7 +192,7 @@ func (b *bodyScan) methodCall(m ast.MethodCall, closure bool) {
 	if !codex.IsThis(m.Object(), b.src.Text) {
 		return
 	}
-	name, ok := memberName(m.Name(), b.src.Text)
+	name, ok := codex.MemberName(m.Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return
@@ -214,7 +214,7 @@ func (b *bodyScan) staticCall(c ast.StaticCall, closure bool) {
 		b.unknown(closure)
 		return
 	}
-	name, ok := memberName(c.Name(), b.src.Text)
+	name, ok := codex.MemberName(c.Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return
@@ -251,7 +251,7 @@ func (b *bodyScan) write(target ast.Expr, plain, closure bool) {
 	if target.Kind() != ast.KindPropertyFetch {
 		return
 	}
-	name, ok := memberName(ast.Narrow[ast.PropertyFetch](target).Name(), b.src.Text)
+	name, ok := codex.MemberName(ast.Narrow[ast.PropertyFetch](target).Name(), b.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return

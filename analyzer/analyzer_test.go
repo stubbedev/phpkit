@@ -2,7 +2,10 @@ package analyzer_test
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
+	"iter"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -42,6 +45,16 @@ const (
 	versionFields      = 2
 	versionGolden      = "%s.%s.txt"
 	configFields       = 4
+	featuresFile       = "features.txt"
+	featuresProject    = "features"
+	featuresLevel      = "9"
+	featuresCodes      = "deprecated-usage"
+	sourceExt          = ".php"
+	dumpSource         = "dumptype.php"
+	dumpFunction       = "dumpType"
+	lineOnVersions     = "%d:%d [%s] %s"
+	lineDump           = "%s => %s"
+	lineCode           = "%s %s"
 	bleedingEdge       = "bleeding-edge"
 	reportMagic        = "report-magic-methods"
 	levelsProject      = "issues"
@@ -55,6 +68,7 @@ const (
 	anonProject        = "anonymous"
 	partialProject     = "partial"
 	partialSkipped     = "skipped.php"
+	errListedTwice     = "%s is listed twice"
 	errMismatch        = "output differs from %s:\n got:\n%s\nwant:\n%s"
 	errUnknownCode     = "unknown code %q in %s"
 	errUnknownFeatures = "unknown features %q in %s"
@@ -147,6 +161,79 @@ func TestVersions(t *testing.T) {
 			a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
 			golden.Check(t, filepath.Join(testdata, fmt.Sprintf(versionGolden, c[0], c[1])), strings.Join(issueLines(a, files), token.TextNewline))
 		})
+	}
+}
+
+type featureLine struct {
+	line, col int
+	text      string
+}
+
+func TestFeatures(t *testing.T) {
+	for _, c := range casefile.Read(t, featuresFile) {
+		t.Run(c[0], func(t *testing.T) {
+			on := map[featureLine][]string{}
+			for _, text := range c[1:] {
+				version, err := token.ParseVersion(text)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, l := range featureLines(t, c[0]+sourceExt, version) {
+					on[l] = append(on[l], text)
+				}
+			}
+			sorted := slices.SortedFunc(maps.Keys(on), func(a, b featureLine) int {
+				return cmp.Or(a.line-b.line, a.col-b.col, strings.Compare(a.text, b.text))
+			})
+			lines := make([]string, len(sorted))
+			for i, l := range sorted {
+				lines[i] = fmt.Sprintf(lineOnVersions, l.line, l.col, strings.Join(slices.Compact(on[l]), listSeparator), l.text)
+			}
+			golden.Check(t, filepath.Join(testdata, featuresProject, c[0]+goldenExt), strings.Join(lines, token.TextNewline))
+		})
+	}
+}
+
+func featureLines(t *testing.T, name string, version token.Version) []featureLine {
+	t.Helper()
+	b := codextest.NewBuilder(t, nil, version)
+	source := filepath.Join(testdata, featuresProject, name)
+	files := b.Read([]string{filepath.Join(testdata, dumpSource), source}, func(path string) bool { return path == source })
+	cfg := configured(t, featuresLevel, noCodes, featuresCodes)
+	cfg.Load = codextest.Loader(t, files)
+	a := analyzer.New(b.Codebase, cfg)
+	var lines []featureLine
+	for _, f := range files {
+		positions := ast.NewLines(f.Src)
+		at := func(span ast.Span, text string) {
+			line, col := positions.Position(span.Start)
+			lines = append(lines, featureLine{line + 1, col + 1, codextest.SlashPaths(text, f.Path)})
+		}
+		result := a.Inspect(f.Input(), types.NewArena())
+		for id := range f.Tree.NumNodes() {
+			call, ok := ast.As[ast.Call](f.Tree.Node(ast.NodeID(id)))
+			if !ok || call.Callee().Span().Text(f.Src) != dumpFunction {
+				continue
+			}
+			dumped := call.Args().Args().At(0).Value()
+			at(dumped.Span(), fmt.Sprintf(lineDump, dumped.Span().Text(f.Src), result.TypeOf(dumped.ID())))
+		}
+		for _, issue := range append(result.Issues(), a.Collected(f.Scan)...) {
+			at(issue.Span, fmt.Sprintf(lineCode, issue.Code, issue.Message()))
+		}
+	}
+	return lines
+}
+
+func TestIdentifiersAreListedOnce(t *testing.T) {
+	for _, identifiers := range [...]iter.Seq2[string, []analyzer.Code]{analyzer.PHPStanIdentifiers(), analyzer.PsalmIssueTypes()} {
+		seen := map[string]bool{}
+		for id := range identifiers {
+			if seen[id] {
+				t.Errorf(errListedTwice, id)
+			}
+			seen[id] = true
+		}
 	}
 }
 

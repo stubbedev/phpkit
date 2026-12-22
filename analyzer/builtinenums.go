@@ -10,19 +10,13 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const (
-	methodCases   = "cases"
-	methodFrom    = "from"
-	methodTryFrom = "tryFrom"
-)
-
 type enumReturning struct{}
 
 func (enumReturning) Callees() []Callee {
 	return []Callee{
-		{Class: token.TextUnitEnum, Name: methodCases},
-		{Class: token.TextBackedEnum, Name: methodFrom},
-		{Class: token.TextBackedEnum, Name: methodTryFrom},
+		{Class: token.TextUnitEnum, Name: token.TextCases},
+		{Class: token.TextBackedEnum, Name: token.TextFrom},
+		{Class: token.TextBackedEnum, Name: token.TextTryFrom},
 	}
 }
 
@@ -46,7 +40,7 @@ func (enumReturning) ReturnType(c Call) (types.Type, bool) {
 	for i, m := range declared {
 		cases[i] = ar.EnumCase(k.Name(), m.Name())
 	}
-	if token.ToLowerASCII(c.Callee.Name) == methodCases {
+	if token.ToLowerASCII(c.Callee.Name) == token.TextCases {
 		items := make([]types.Type, len(cases))
 		for i, kase := range cases {
 			items[i] = ar.ShapeItem(ar.IntLit(int64(i)), kase, false)
@@ -71,7 +65,7 @@ func (enumReturning) ReturnType(c Call) (types.Type, bool) {
 		}
 		missed = missed || !hit
 	}
-	if token.ToLowerASCII(c.Callee.Name) == token.ToLowerASCII(methodTryFrom) && missed {
+	if token.ToLowerASCII(c.Callee.Name) == token.ToLowerASCII(token.TextTryFrom) && missed {
 		found = append(found, ar.Null())
 	}
 	if len(found) == 0 {

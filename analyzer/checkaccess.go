@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"iter"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -93,6 +95,8 @@ func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
 	if a.enabled.has(InaccessibleProperty) && a.hidden(q, look.Visibility(), token.TextGet) {
 		a.report(member(InaccessibleProperty, at, a.accessedClass(k, look), look.Name()))
+	} else if look.Member().Flags()&symbols.Unreadable != 0 {
+		a.report(member(UnreadableProperty, at, k.Name(), look.Name()))
 	}
 }
 
@@ -103,6 +107,9 @@ func (a *Analyzer) propertyWritable(k codex.Class, look codex.Lookup, at ast.Spa
 	}
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
 	if a.visible(q, v) {
+		if look.Member().Flags()&symbols.Unwritable != 0 {
+			a.report(member(UnwritableProperty, at, k.Name(), look.Name()))
+		}
 		return true
 	}
 	if _, magic := k.Method(token.TextSet); !magic && a.enabled.has(InaccessibleProperty) {
@@ -185,23 +192,73 @@ func (a *Analyzer) initializing(object ast.Expr) bool {
 	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextCloneMethod) || strings.EqualFold(name, token.TextUnserializeMethod) || name == token.TextFunction
 }
 
-func (a *Analyzer) namedArguments(c callee, args []argument) {
-	if !a.enabled.has(InvalidNamedArgument) {
-		return
+var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, DuplicateArgument, DisallowedNamedArgument)
+
+func callsByName(c callee, pairs []pairing, args []argument) bool {
+	return !slices.ContainsFunc(c.params, func(p parameter) bool { return p.name == token.TextNone }) &&
+		(slices.ContainsFunc(args, func(arg argument) bool { return arg.name != token.TextNone || unpacksNames(arg) }) ||
+			slices.ContainsFunc(pairs, func(m pairing) bool { return m.arg.name != token.TextNone }))
+}
+
+func unpacksNames(arg argument) bool {
+	for range unpackedNames(arg) {
+		return true
 	}
-	for _, p := range c.params {
-		if p.flags&symbols.Variadic != 0 || p.name == token.TextNone {
+	return false
+}
+
+func unpackedNames(arg argument) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		if !arg.unpack || arg.typ.IsNil() || arg.typ.IsUnion() || arg.typ.Kind() != types.KindShape {
 			return
 		}
+		for i := range arg.typ.Len() {
+			item := arg.typ.At(i)
+			if name, named := item.Key().StringValue(); named && !item.Optional() && !yield(name) {
+				return
+			}
+		}
 	}
+}
+
+func (a *Analyzer) namedArguments(c callee, args []argument, pairs []pairing, at ast.Span) {
+	if !a.reports(namedArgumentCodes) {
+		return
+	}
+	complete := true
 	for _, arg := range args {
-		if arg.name == token.TextNone || arg.unpack {
-			continue
-		}
-		if _, ok := c.paramFor(0, arg.name); !ok {
-			a.report(member(InvalidNamedArgument, arg.span, c.subject.String(), arg.name))
+		switch {
+		case arg.unpack:
+			complete = complete && a.allOf(arg.typ, sealedShape)
+			for name := range unpackedNames(arg) {
+				if !slices.ContainsFunc(pairs, func(m pairing) bool { return m.arg.span == arg.span && m.arg.name == name }) {
+					a.report(member(InvalidNamedArgument, arg.span, c.subject.String(), name))
+				}
+			}
+		case arg.name == token.TextNone:
+		default:
+			if !slices.ContainsFunc(pairs, func(m pairing) bool { return m.arg.span == arg.span }) {
+				a.report(member(InvalidNamedArgument, arg.span, c.subject.String(), arg.name))
+			}
+			if takesPositions(c) {
+				a.report(Issue{Code: DisallowedNamedArgument, Span: arg.span, subject: c.subject, name: token.TextVariablePrefix + arg.name})
+			}
 		}
 	}
+	for i, m := range pairs {
+		if m.param.flags&symbols.Variadic == 0 && hasPair(pairs[:i], m.param.name) {
+			a.report(Issue{Code: DuplicateArgument, Span: m.arg.span, subject: c.subject, name: m.param.name})
+		}
+	}
+	for _, p := range c.params {
+		if complete && p.flags&(symbols.Optional|symbols.Variadic) == 0 && !hasPair(pairs, p.name) {
+			a.report(Issue{Code: MissingArgument, Span: at, subject: c.subject, name: p.name})
+		}
+	}
+}
+
+func hasPair(pairs []pairing, name string) bool {
+	return slices.ContainsFunc(pairs, func(m pairing) bool { return m.param.name == name })
 }
 
 func (a *Analyzer) instantiable(k codex.Class, late types.Late, at ast.Span) {

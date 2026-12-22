@@ -130,7 +130,7 @@ eloquent.php:60 $label = match ($user->status) {
         \App\Enums\Status::Active => 'active',
     } => 'active'|'none'
 eloquent.php:13:30 invalid-argument argument $flag of App\Models\User::active expects bool, 'no' given
-eloquent.php:64:21 possibly-null-property-access property $value accessed on App\Enums\Status|null, which might be null
+eloquent.php:64:21 possibly-null-property-access property $value accessed on App\Enums\Status::Active|null, which might be null
 facades.php:10 $now = Clock::now() => int
 facades.php:11 $sent = Mail::send('a') => bool
 facades.php:12 $host = Mail::host() => string

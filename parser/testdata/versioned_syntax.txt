@@ -7,9 +7,9 @@
 "<?php for (; $b, (void) $a;);" never
 "<?php switch ($a): ?>\n<?php case 1: endswitch;" 7.4
 "<?php switch ($a) { case 1 ?>\n<?php }" 7.4
-"<?php class C { use T { foo as final bar; foo as static; } }" 7.4
+"<?php class C { use T { foo as final bar; foo as public; } }" 8.3
 "<?php function f(int|string $a) {}" 8.0
-"<?php function f(): static {}" 8.0
+"<?php function (): static {};" 8.0
 "<?php f(a: 1);" 8.0
 "<?php class A { function __construct(public $a) {} }" 8.0
 "<?php $a ?? throw new E;" 8.0
@@ -64,3 +64,132 @@
 "<?php f(...$a, b: 1);" 8.1
 "<?php abstract class C { abstract public $a { get; } } interface I { public $a { get; set; } }" 8.4
 "<?php class C { public $a { set($v) {} get => 1; } }" 8.4
+"<?php trait A { function __construct(public $x) {} }" 8.0
+"<?php class A { function __construct(readonly int $x) {} }" 8.1
+"<?php class A { function __construct(final $x) {} }" 8.5
+"<?php class A { public readonly int $x = 1; }" 8.6
+"<?php class A { readonly int $x; }" 8.1
+"<?php readonly class A { public int $x = 1; }" 8.6
+"<?php readonly class A { public readonly int $x; }" 8.2
+"<?php abstract class A { abstract public int $x { get; } }" 8.4
+"<?php class A { final public int $x = 1; }" 8.4
+"<?php class A { public int $x { final get => 1; } }" 8.4
+"<?php class A { final public int $x { final get => 1; } }" 8.4
+"<?php class A { public int $x { set(int|string $value) {} } }" 8.4
+"<?php class A { public int $x { &set {} } }" 8.4
+"<?php interface A { public $x { get; } }" 8.4
+"<?php class A { private(set) static int $x; }" 8.5
+"<?php class A { private(set) int $x { get => 1; set {} } }" 8.4
+"<?php enum A { function __construct() {} }" 8.1
+"<?php enum A { function __destruct() {} }" 8.1
+"<?php enum A { function __clone() {} }" 8.1
+"<?php enum A { function __get($n) {} }" 8.1
+"<?php enum A { function __set($n, $v) {} }" 8.1
+"<?php enum A { function __isset($n) {} }" 8.1
+"<?php enum A { function __unset($n) {} }" 8.1
+"<?php enum A { function __toString(): string {} }" 8.1
+"<?php enum A { function __debugInfo() {} }" 8.1
+"<?php enum A { function __serialize() {} }" 8.1
+"<?php enum A { function __unserialize($a) {} }" 8.1
+"<?php enum A { function __sleep() {} }" 8.1
+"<?php enum A { function __wakeup() {} }" 8.1
+"<?php enum A { static function __set_state($a) {} }" 8.1
+"<?php enum A { function __call($a, $b) {} }" 8.1
+"<?php enum A { static function __callStatic($a, $b) {} }" 8.1
+"<?php enum A { function __invoke() {} }" 8.1
+"<?php enum A { static function cases(): array {} }" 8.1
+"<?php enum A { static function from($a) {} }" 8.1
+"<?php enum A: int { static function from($a) {} }" 8.1
+"<?php enum A: int { static function tryFrom($a) {} }" 8.1
+"<?php enum A implements UnitEnum {}" 8.1
+"<?php enum A implements Serializable { }" 8.1
+"<?php enum A { protected function f() {} }" 8.1
+"<?php interface A { final const X = 1; }" 8.1
+"<?php class A { final const X = 1; }" 8.1
+"<?php trait A { const X = 1; }" 8.2
+"<?php class A { const float X = 1; }" 8.3
+"<?php class A { const ?int X = null; }" 8.3
+"<?php class A { const iterable X = []; }" 8.3
+"<?php class A { const mixed X = []; }" 8.3
+"<?php trait A { abstract private function f(); }" 8.0
+"<?php function f(false $x) { }" 8.2
+"<?php function f(null $x) { }" 8.2
+"<?php function f(true $x) { }" 8.2
+"<?php function f(?false $x) { }" 8.2
+"<?php function f(false|null $x) { }" 8.2
+"<?php class A { function f(): static {} }" 8.0
+"<?php function f(int|string $a = null) { }" 8.0
+"<?php isset($a?->b);" 8.0
+"<?php f(a: 1, a: 2);" 8.0
+"<?php match (1) { };" 8.0
+"<?php clone($a, ...);" 8.6
+"<?php clone(...);" 8.5
+"<?php A::{$x};" 8.3
+"<?php const X = new B;" 8.1
+"<?php static $x = new B;" 8.1
+"<?php function f($x = new B) {}" 8.1
+"<?php const X = strlen(...);" 8.5
+"<?php const X = static function () {};" 8.5
+"<?php const X = (int) '5';" 8.5
+"<?php $x |> 5;" 8.5
+"<?php (void) f();" 8.5
+"<?php static $x = f();" 8.3
+"<?php static $x = $y;" 8.3
+"<?php class A { function __construct(int $x { get => 1; }) {} }" 8.4
+"<?php class A { function f(): self&B {} }" 8.5
+"<?php class A { function f(): static|A {} }" 8.0
+"<?php function f((A&B)|C|(A&D) $x) { }" 8.2
+"<?php function f(null|int $x) { }" 8.0
+"<?php function f(false|int $x) { }" 8.0
+"<?php function f(): false|null { }" 8.2
+"<?php function f(): true { }" 8.2
+"<?php function f(): ?true { }" 8.2
+"<?php function f(): null|true { }" 8.2
+"<?php function f(object|iterable $x) { }" 8.0
+"<?php function f(object|callable $x) { }" 8.0
+"<?php $x[$a?->b] = 1;" 8.0
+"<?php f(a: 1, ...);" 8.6
+"<?php abstract class A { abstract public $x { get; set => 1; } }" 8.4
+"<?php trait A { abstract public $x { get; } }" 8.4
+"<?php enum A { const X = 1; }" 8.1
+"<?php enum A { private function f() {} }" 8.1
+"<?php enum A { final function f() {} }" 8.1
+"<?php enum A { use T; }" 8.1
+"<?php enum A: Int { case B = 1; }" 8.1
+"<?php class A { public readonly int $x, $y = 2; }" 8.6
+"<?php class A { protected(set) readonly int $x; }" 8.4
+"<?php class A { final private(set) int $x; }" 8.4
+"<?php class A { public final readonly int $x; }" 8.4
+"<?php class A { public self|false $x; }" 8.0
+"<?php class A { const ?static X = null; }" 8.3
+"<?php fn(): static => 1;" 8.0
+"<?php class A { public $x = self::{'Y'}; }" 8.3
+"<?php const X = A->b;" 8.2
+"<?php const X = A::B->c;" 8.2
+"<?php const X = A::B?->c;" 8.2
+"<?php const X = A::B->{'c'};" 8.2
+"<?php const X = A::f(...);" 8.5
+"<?php const X = 'f'(...);" 8.5
+"<?php const X = f(1, ...);" 8.6
+"<?php const X = (object) [];" 8.5
+"<?php const X = (array) 1;" 8.5
+"<?php const X = (string) 1;" 8.5
+"<?php const X = new A(b: 1);" 8.1
+"<?php const X = new A;" 8.1
+"<?php const X = new A(new B);" 8.1
+"<?php const X = [new A];" 8.1
+"<?php enum E: int { case A = 1 + 1; }" 8.1
+"<?php enum E: string { case A = 'a' . 'b'; }" 8.1
+"<?php class A { public $x = static function() {}; }" 8.5
+"<?php class A { public $x = strlen(...); }" 8.5
+"<?php class A { const X = A::{'x'}; }" 8.3
+"<?php static $x = new class {};" 8.3
+"<?php static $x = static::class;" 8.3
+"<?php class A { function __construct(public $x = new B) {} }" 8.1
+"<?php class A { function __construct(public $x = strlen(...)) {} }" 8.5
+"<?php class A { public $x { get => 1; } }" 8.4
+"<?php class C { use T { foo as final bar; } }" 8.3
+"<?php class C { use T { foo as final; } }" 8.3
+"<?php function f() { return function (): static {}; }" 8.0
+"<?php const X = new self;" 8.1
+"<?php enum E {} $f = fn (): Never => exit();" 8.2

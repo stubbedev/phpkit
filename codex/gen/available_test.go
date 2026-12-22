@@ -1,7 +1,9 @@
 package main
 
 import (
+	"maps"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -10,8 +12,10 @@ import (
 )
 
 const (
-	availableInput  = "testdata/available.php"
-	availableGolden = "testdata/available.txt"
+	availableInput   = "testdata/available.php"
+	availableGolden  = "testdata/available.txt"
+	uncallableInput  = "testdata/uncallable.php"
+	uncallableGolden = "testdata/uncallable.txt"
 )
 
 func TestReadStubsHonoursRemoved(t *testing.T) {
@@ -34,4 +38,26 @@ func TestReadStubsHonoursRemoved(t *testing.T) {
 		}
 	}
 	golden.Check(t, availableGolden, b.String())
+}
+
+func TestAbstractMethodsOfConcreteClassesAreUncallable(t *testing.T) {
+	src, err := os.ReadFile(uncallableInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decls, err := readStubs(uncallableInput, string(src), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	for _, d := range decls {
+		rendered := render([]*decl{d})
+		for _, group := range slices.Sorted(maps.Keys(rendered)) {
+			b.WriteString(rendered[group])
+			if _, err := scanRendered(d.key, uncallableInput, rendered[group]); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	golden.Check(t, uncallableGolden, b.String())
 }

@@ -170,7 +170,7 @@ func (a *Analyzer) assignedProperty(p ast.PropertyFetch, value types.Type) {
 	if a.fn.exit == nil {
 		return
 	}
-	if name, ok := memberName(p.Name(), a.src.Text); ok {
+	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
 		a.assigned = append(a.assigned, assignment{property: name, typ: value})
 	}
 }

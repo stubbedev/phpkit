@@ -13,6 +13,7 @@ access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open(
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
+access.php:92:5 missing-argument strlen is called without its required parameter $string
 ancestortypes.php:24:1 invalid-ancestor-type Checks\AncestorTypes\Lines<string> in @extends is no generic class
 ancestortypes.php:29:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
 ancestortypes.php:34:1 invalid-ancestor-type Checks\AncestorTypes\Texts<string> in @extends is no generic class
@@ -429,6 +430,7 @@ propertydocs.php:73:21 invalid-property-default the default of property $l of Ch
 propertydocs.php:75:27 invalid-property-default the default of property $n of Checks\PropertyDocs\D is 1, which Checks\PropertyDocs\Undefined does not accept
 propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
 propertydocs.php:81:57 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
+readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exist
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
@@ -682,6 +684,7 @@ values.php:91:1 missing-iterable-value-type Checks\Values\replaced has parameter
 values.php:94:17 invalid-argument argument $string of strlen expects string, array<string> given
 values.php:95:17 possibly-invalid-argument argument $string of strlen expects string, string|null given
 values.php:120:10 undefined-array-index offset 'x' does not exist on array<int, string>
+values.php:120:69 invalid-array-offset array key null has the invalid type null
 values.php:120:59 undefined-array-index offset null does not exist on array<int, string>
 values.php:121:10 undefined-array-index offset 1 does not exist on array<string, string>
 values.php:121:22 undefined-array-index offset '1' does not exist on array<string, string>

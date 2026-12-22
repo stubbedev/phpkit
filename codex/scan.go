@@ -226,9 +226,12 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r.interfaces = s.nameList(interfaces)
 	r.backing = s.native(d.Backing)
 	inherits := len(s.f.inherits)
+	if d.Kind == symbols.Trait {
+		r.docFlags = s.attributeFlags(d.Attrs)
+	}
 	doc, hasDoc := s.statementDoc(&s.classDoc, d.Doc)
 	if hasDoc {
-		r.docFlags = docFlags(doc)
+		r.docFlags |= docFlags(doc)
 		r.templates = s.templates(doc, templateOwner{class: name}, &s.scope.templates)
 		r.aliases = s.aliases(doc)
 		for _, k := range inheritKinds {
@@ -302,10 +305,10 @@ func (s *scanner) member(m ast.Member) {
 		c := ast.Narrow[ast.EnumCase](m)
 		r := memberRecord{
 			kind: symbols.Case, name: s.intern(c.Name().Span().Text(s.src)), span: c.Span(), nameSpan: c.Name().Span(), value: s.value(c.Value()),
-			attributes: s.attributes(c.Attrs()),
+			attributes: s.attributes(c.Attrs()), docFlags: s.attributeFlags(c.Attrs()),
 		}
 		if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
-			r.docFlags = docFlags(doc)
+			r.docFlags |= docFlags(doc)
 		}
 		s.f.members = append(s.f.members, r)
 	}
@@ -744,6 +747,9 @@ func (s *scanner) callable(sig signature) memberRecord {
 	var flags DocFlags
 	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
 	r.docFlags |= flags | Commented
+	for range doc.TagsOf(phpdoc.TagNoNamedArguments) {
+		r.flags |= symbols.Positional
+	}
 	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
 		r.docType = s.docType(t.Type)
 	}
@@ -795,6 +801,9 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 		native: param.native, docType: param.docType, value: param.def,
 		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, body: bodyScan{flags: s.hooks(p.Hooks())},
 		attributes: s.attributes(p.Attrs()),
+	}
+	if p.Hooks().Len() > 0 {
+		r.params, r.flags = s.setHookParam(p.Hooks()), r.flags|s.hookedAccess(p.Hooks(), ast.VariableName(s.src, p.Var()))
 	}
 	if doc, ok := s.parse(&s.paramDoc, p.Doc()); ok {
 		r.docFlags = docFlags(doc)
@@ -865,13 +874,57 @@ func (s *scanner) property(p ast.Property) {
 		}
 	}
 	hooks, attributes := bodyScan{flags: s.hooks(p.Hooks())}, s.attributes(p.Attrs())
+	setParam := s.setHookParam(p.Hooks())
 	for _, item := range p.Items().All() {
+		name := ast.VariableName(s.src, item.Var())
 		s.f.members = append(s.f.members, memberRecord{
-			kind: symbols.Property, name: s.intern(ast.VariableName(s.src, item.Var())),
+			kind: symbols.Property, name: s.intern(name),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags, docFlags: docs, body: hooks, attributes: attributes,
+			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, body: hooks, attributes: attributes, params: setParam,
 		})
 	}
+}
+
+func (s *scanner) setHookParam(hooks ast.Nodes[ast.PropertyHook]) list {
+	for _, h := range hooks.All() {
+		if IsHook(h, token.TextHookSet, s.src) {
+			doc, ok := s.parse(&s.paramDoc, h.Doc())
+			return s.params(h.Params(), doc, ok)
+		}
+	}
+	return list{}
+}
+
+func (s *scanner) hookedAccess(hooks ast.Nodes[ast.PropertyHook], property string) symbols.Flags {
+	if hooks.Len() == 0 {
+		return 0
+	}
+	access := symbols.Unreadable | symbols.Unwritable
+	for _, h := range hooks.All() {
+		set := IsHook(h, token.TextHookSet, s.src)
+		if set {
+			access &^= symbols.Unwritable
+		} else {
+			access &^= symbols.Unreadable
+		}
+		body := h.Body()
+		if body.IsNil() {
+			continue
+		}
+		if set && body.Kind() != ast.KindBlock {
+			return 0
+		}
+		backed := false
+		ast.Walk(body, func(n ast.Node) bool {
+			_, found := BackingFetch(n, property, s.src)
+			backed = backed || found
+			return !backed
+		})
+		if backed {
+			return 0
+		}
+	}
+	return access
 }
 
 func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
@@ -880,8 +933,7 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 		flags |= HookedProperty
 	}
 	for _, h := range hooks.All() {
-		name := h.Name().Span().Text(s.src)
-		get := strings.EqualFold(name, token.TextHookGet)
+		get := IsHook(h, token.TextHookGet, s.src)
 		if get {
 			flags |= GetHook
 		}
@@ -901,7 +953,7 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 			if void {
 				flags |= VoidThrowsGetHook
 			}
-		case strings.EqualFold(name, token.TextHookSet):
+		case IsHook(h, token.TextHookSet, s.src):
 			if throws {
 				flags |= ThrowingSetHook
 			}
@@ -941,9 +993,9 @@ func (s *scanner) classConst(c ast.ClassConst) {
 	vis, set, flags := symbols.Modifiers(c.Modifiers())
 	native := s.native(c.Type())
 	var docType types.ID
-	var docs DocFlags
+	docs := s.attributeFlags(c.Attrs())
 	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
-		docs = docFlags(doc)
+		docs |= docFlags(doc)
 		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
 			docType = s.docType(t.Type)
 		}
@@ -960,7 +1012,9 @@ func (s *scanner) classConst(c ast.ClassConst) {
 
 func (s *scanner) constants(c ast.Const) {
 	var docType types.ID
+	docs := s.attributeFlags(c.Attrs())
 	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
+		docs |= docFlags(doc)
 		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
 			docType = s.docType(t.Type)
 		}
@@ -970,7 +1024,7 @@ func (s *scanner) constants(c ast.Const) {
 			continue
 		}
 		s.f.constants = append(s.f.constants, constantRecord{
-			name: s.intern(names.NameOf(s.names, item.Name(), s.src)), value: s.value(item.Value()), docType: docType, span: c.Span(), nameSpan: item.Name().Span(),
+			name: s.intern(names.NameOf(s.names, item.Name(), s.src)), value: s.value(item.Value()), docType: docType, span: c.Span(), nameSpan: item.Name().Span(), docFlags: docs,
 		})
 	}
 }
@@ -997,15 +1051,20 @@ func (s *scanner) define(c ast.Call) {
 func (s *scanner) defined(i int) symbols.ConstantSymbol { return s.table.ConstantAt(s.defines[i]) }
 
 var attributeFlagOf = map[string]DocFlags{
-	token.ToLowerASCII(token.TextNoDiscard):       NoDiscard,
-	token.ToLowerASCII(token.TextDeprecatedClass): Deprecated,
+	token.ToLowerASCII(token.TextNoDiscard):        NoDiscard,
+	token.ToLowerASCII(token.TextDeprecatedClass):  Deprecated,
+	token.ToLowerASCII(token.TextReturnTypeChange): ReturnTypeWillChange,
 }
 
 func (s *scanner) attributes(groups ast.Nodes[ast.AttributeGroup]) list {
 	first := len(s.f.attributes)
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
-			s.f.attributes = append(s.f.attributes, attributeRecord{name: s.intern(s.attributeName(attr)), args: s.attributeArgs(attr.Args()).ID()})
+			name := s.attributeName(attr)
+			if s.path == builtins.Path && attributeFlagOf[token.ToLowerASCII(name)] != 0 {
+				continue
+			}
+			s.f.attributes = append(s.f.attributes, attributeRecord{name: s.intern(name), args: s.attributeArgs(attr.Args()).ID()})
 		}
 	}
 	return s.since(first, len(s.f.attributes))

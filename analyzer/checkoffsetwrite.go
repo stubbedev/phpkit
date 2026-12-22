@@ -31,6 +31,9 @@ func offsetFits(fits bool) offsetFit {
 }
 
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	if !d.Dim().IsNil() && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
+		a.arrayKey(container, key, d.Dim())
+	}
 	if !a.reports(offsetWriteCodes) {
 		return
 	}

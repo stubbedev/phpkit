@@ -2,9 +2,9 @@
 /** @var string */
 const ABSPATH = '/';
 /** @var string */
-const WP_CONTENT_DIR = sprintf('%swp-content', ABSPATH);
+const WP_CONTENT_DIR = ABSPATH . 'wp-content';
 /** @var string */
-const WP_PLUGIN_DIR = sprintf('%s/plugins', WP_CONTENT_DIR);
+const WP_PLUGIN_DIR = WP_CONTENT_DIR . '/plugins';
 /** @var bool */
 const WP_DEBUG = true;
 const MINUTE_IN_SECONDS = 60;

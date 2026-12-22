@@ -1,0 +1,29 @@
+class Scan\Hooks\Hooked [] doc= parent="" interfaces=[] traits=[] backing=-
+  property backed public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property virtual public/public [unwritable] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  property written public/public [unreadable] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  property wider public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+    param $value [] native=int|string doc-type=- out=- default=- doc=
+  property other private/private [] doc= origin=0 native=int doc-type=- value=1 self-out=- throws=
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $promoted [promoted] native=int doc-type=- out=- default=- doc=
+  property promoted public/public [promoted,unwritable] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+interface Scan\Hooks\Named [] doc= parent="" interfaces=[] traits=[] backing=-
+  property name public/public [unwritable] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property both public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+class Scan\Hooks\Values [] doc= parent="" interfaces=[] traits=[] backing=-
+  constant CAST public/public [] doc= origin=0 native=- doc-type=- value=5 self-out=- throws=
+  constant CLOSURE public/public [] doc= origin=0 native=- doc-type=- value=static-Closure(int $x): int self-out=- throws=
+  constant CALLABLE public/public [] doc= origin=0 native=- doc-type=- value=Closure self-out=- throws=
+  constant OLD public/public [] doc=deprecated origin=0 native=- doc-type=- value=1 self-out=- throws=
+    attribute Deprecated array{}
+  method count public/public [] doc=return-type-will-change origin=0 native=- doc-type=- value=- self-out=- throws=
+    attribute ReturnTypeWillChange array{}
+enum Scan\Hooks\Suit [] doc= parent="" interfaces=[] traits=[] backing=-
+  case Hearts public/public [] doc=deprecated origin=0 native=- doc-type=- value=- self-out=- throws=
+    attribute Deprecated array{}
+trait Scan\Hooks\Old [] doc=deprecated parent="" interfaces=[] traits=[] backing=-
+  attribute Deprecated array{}
+function Scan\Hooks\positional public/public [positional] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $a [] native=int doc-type=- out=- default=- doc=
+const Scan\Hooks\OLD value=1 doc-type=- doc=deprecated

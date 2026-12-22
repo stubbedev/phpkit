@@ -1,0 +1,15 @@
+13:5 [7.4, 8.6] invalid-property-default the default of property $wrong of Features\Properties\Typed is 'text', which int does not accept
+14:5 [7.4, 8.6] invalid-property-default the default of property $nullable of Features\Properties\Typed is 'x', which int|null does not accept
+21:18 [7.4, 8.6] $this->ratio => float
+22:18 [7.4, 8.6] $this->next => Features\Properties\Typed
+30:9 [7.4, 8.6] invalid-property-assignment-value property $next of Features\Properties\Typed expects Features\Properties\Typed, null given
+36:14 [7.4, 8.6] $typed->count => int
+37:14 [7.4, 8.6] $typed->name => string|null
+38:14 [7.4, 8.6] $typed->size => int<0, max>
+39:14 [7.4, 8.6] Typed::$instance => Features\Properties\Typed|null
+44:5 [7.4, 8.6] invalid-property-assignment-value property $count of Features\Properties\Typed expects int, 'text' given
+45:5 [7.4, 8.6] invalid-property-assignment-value property $count of Features\Properties\Typed expects int, 1.5 given
+46:5 [7.4, 8.6] invalid-property-assignment-value property $name of Features\Properties\Typed expects string|null, 5 given
+47:5 [7.4, 8.6] invalid-property-assignment-value property $size of Features\Properties\Typed expects int<0, max>, -1 given
+48:5 [7.4, 8.6] invalid-property-assignment-value property $instance of Features\Properties\Typed expects Features\Properties\Typed|null, 'a' given
+49:5 [7.4, 8.6] invalid-property-assignment-value property $count of Features\Properties\Typed expects int, null given

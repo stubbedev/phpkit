@@ -213,7 +213,7 @@ func (p *prefixSources) called(c ast.Call) bool {
 	case !p.a.cb.Builtin(fn.File()):
 		p.calls = append(p.calls, c.Expr().ID())
 		return true
-	case fn.Name() != functionSprintf:
+	case fn.Name() != token.TextSprintf:
 		return false
 	}
 	args := c.Args().Args()

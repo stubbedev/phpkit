@@ -1,0 +1,8 @@
+4:7 [8.0, 8.4] trait-unused trait Features\UnusedTraits\T is used by no analysed class, so its methods are not analysed
+9:3 [8.0, 8.4] non-existent-class class Missing does not exist
+11:7 [8.0, 8.4] non-existent-class class Missing does not exist
+12:7 [8.0, 8.4] non-existent-class class Missing does not exist
+12:35 [8.4] implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+12:52 [8.0, 8.4] non-existent-class class Missing does not exist
+13:35 [8.0, 8.4] required-after-optional required parameter $b follows the optional $a, which PHP 8.0 deprecates
+13:43 [8.0, 8.4] invalid-param-default the default of $c of Features\UnusedTraits\X::g is stdClass, which int does not accept

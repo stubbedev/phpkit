@@ -1,0 +1,25 @@
+23:22 [8.4, 8.6] $value => int|string
+30:22 [8.4, 8.6] $value => int
+31:22 [8.4, 8.6] __PROPERTY__ => 'writeOnly'
+37:16 [8.4, 8.6] invalid-return-statement Features\Hooks\Hooked::badGet returns 'text', declared int
+41:16 [8.4, 8.6] invalid-property-assignment-value property $badSet of Features\Hooks\Hooked expects int, 'text' given
+45:13 [8.4, 8.6] missing-return-statement Features\Hooks\Hooked::noReturn can end without returning int
+52:22 [8.4, 8.6] $this->list => list<string>
+57:22 [8.4, 8.6] $value => list<string>
+68:18 [8.4, 8.6] $this->promoted => int
+74:14 [8.4, 8.6] $h->virtual => int
+75:14 [8.4, 8.6] $h->backed => string
+76:14 [8.4, 8.6] $h->wider => string
+77:14 [8.4, 8.6] $h->writeOnly => int
+77:14 [8.4, 8.6] unreadable-property property Features\Hooks\Hooked::$writeOnly cannot be read
+78:14 [8.4, 8.6] $h->list => list<string>
+79:14 [8.4, 8.6] $h->promoted => int
+84:5 [8.4, 8.6] unwritable-property property Features\Hooks\Hooked::$virtual cannot be written
+85:5 [8.4, 8.6] invalid-property-assignment-value property $backed of Features\Hooks\Hooked expects string, 5 given
+87:5 [8.4, 8.6] invalid-property-assignment-value property $wider of Features\Hooks\Hooked expects int|string, array{} given
+89:5 [8.4, 8.6] invalid-property-assignment-value property $writeOnly of Features\Hooks\Hooked expects int, 'x' given
+102:5 [8.4, 8.6] incompatible-property-override property Features\Hooks\Implements_::$both overrides property Features\Hooks\HasName::$both, which can be written
+113:5 [8.4, 8.6] incompatible-property-override property Features\Hooks\WrongType::$name overrides property Features\Hooks\HasName::$name, which has the type string
+137:14 [8.4, 8.6] $n->name => string
+138:5 [8.4, 8.6] unwritable-property property Features\Hooks\HasName::$name cannot be written
+140:5 [8.4, 8.6] invalid-property-assignment-value property $both of Features\Hooks\HasName expects int, 'x' given

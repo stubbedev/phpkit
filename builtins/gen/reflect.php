@@ -173,11 +173,20 @@ function classHead(ReflectionClass $c, $enum): string
         . (has($c, 'isReadOnly') && $c->isReadOnly() ? 'readonly ' : '') . 'class ';
 }
 
+function attributeTargets(ReflectionClass $c): string
+{
+    $targets = '';
+    foreach (has($c, 'getAttributes') ? $c->getAttributes(Attribute::class) : [] as $attribute) {
+        $targets .= '#[\\Attribute(' . exportValue($attribute->getArguments()[0] ?? Attribute::TARGET_ALL) . ")]\n";
+    }
+    return $targets;
+}
+
 function classStub(ReflectionClass $c): string
 {
     $isInterface = $c->isInterface();
     $enum = has($c, 'isEnum') && $c->isEnum() ? new ReflectionEnum($c->getName()) : null;
-    $head = classHead($c, $enum) . $c->getShortName();
+    $head = attributeTargets($c) . classHead($c, $enum) . $c->getShortName();
     if ($enum !== null && $enum->isBacked()) {
         $head .= ': ' . $enum->getBackingType();
     }
@@ -225,7 +234,8 @@ function classStub(ReflectionClass $c): string
             continue;
         }
         $bodyless = $isInterface || $m->isAbstract();
-        $body[] = '    ' . ($m->isAbstract() && !$isInterface ? 'abstract ' : '') . ($m->isFinal() ? 'final ' : '')
+        $tentative = has($m, 'hasTentativeReturnType') && $m->hasTentativeReturnType();
+        $body[] = '    ' . ($tentative ? '#[\ReturnTypeWillChange] ' : '') . ($m->isAbstract() && !$isInterface ? 'abstract ' : '') . ($m->isFinal() ? 'final ' : '')
             . visibility($m) . ($m->isStatic() ? ' static' : '') . ' function ' . ($m->returnsReference() ? '&' : '')
             . $m->getName() . '(' . params($m) . ')' . returnType($m) . ($bodyless ? ';' : ' {}');
     }

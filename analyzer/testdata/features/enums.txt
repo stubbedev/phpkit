@@ -1,0 +1,55 @@
+22:18 [8.1, 8.3, 8.6] $this->name => 'Hearts'|'Spades'
+23:18 [8.1, 8.3, 8.6] $this->value => 'H'|'S'
+24:18 [8.1, 8.3, 8.6] self::Wild => Features\Enums\Suit::Spades
+49:14 [8.1, 8.3, 8.6] Suit::Hearts => Features\Enums\Suit::Hearts
+50:14 [8.1, 8.3, 8.6] Suit::Hearts->value => 'H'
+51:14 [8.1, 8.3, 8.6] Suit::Hearts->name => 'Hearts'
+52:14 [8.1, 8.3, 8.6] Suit::from($s) => Features\Enums\Suit
+53:14 [8.1, 8.3, 8.6] Suit::from('H') => Features\Enums\Suit::Hearts
+54:14 [8.1, 8.3, 8.6] Suit::tryFrom($s) => Features\Enums\Suit|null
+55:14 [8.1, 8.3, 8.6] Suit::tryFrom('S') => Features\Enums\Suit::Spades
+56:14 [8.1, 8.3, 8.6] Suit::tryFrom('X') => null
+57:14 [8.1, 8.3, 8.6] Suit::cases() => array{Features\Enums\Suit::Hearts, Features\Enums\Suit::Spades}
+58:14 [8.1, 8.3, 8.6] Unit::cases() => array{Features\Enums\Unit::A, Features\Enums\Unit::B}
+59:14 [8.1, 8.3, 8.6] Suit::Wild => Features\Enums\Suit::Spades
+60:14 [8.1, 8.3, 8.6] Suit::DEFAULT => 'H'
+61:14 [8.1, 8.3, 8.6] Suit::pick() => Features\Enums\Suit
+62:14 [8.1, 8.3, 8.6] $suit->value => 'H'|'S'
+63:14 [8.1, 8.3, 8.6] $suit->name => 'Hearts'|'Spades'
+64:14 [8.1, 8.3, 8.6] $number->value => 1|2
+65:14 [8.1, 8.3, 8.6] $suit->label() => string
+66:14 [8.1, 8.3, 8.6] $unit->name => 'A'|'B'
+67:14 [8.1, 8.3, 8.6] $suit instanceof HasLabel => true
+67:14 [8.1, 8.3, 8.6] redundant-condition $suit instanceof HasLabel is always true
+68:14 [8.1, 8.3, 8.6] $suit instanceof \BackedEnum => true
+68:14 [8.1, 8.3, 8.6] redundant-condition $suit instanceof \BackedEnum is always true
+69:14 [8.1, 8.3, 8.6] $unit instanceof \UnitEnum => true
+69:14 [8.1, 8.3, 8.6] redundant-condition $unit instanceof \UnitEnum is always true
+70:14 [8.1, 8.3, 8.6] $unit instanceof \BackedEnum => false
+70:14 [8.1, 8.3, 8.6] impossible-condition $unit instanceof \BackedEnum is always false
+71:14 [8.1, 8.3, 8.6] $suit::class => Features\Enums\Suit::class
+72:14 [8.1, 8.3, 8.6] $suit::cases() => array{Features\Enums\Suit::Hearts, Features\Enums\Suit::Spades}
+73:14 [8.1, 8.3, 8.6] Number::from($i) => Features\Enums\Number
+75:18 [8.1, 8.3, 8.6] $suit => Features\Enums\Suit::Hearts
+77:18 [8.1, 8.3, 8.6] $suit => Features\Enums\Suit::Spades
+78:18 [8.1, 8.3, 8.6] $suit->value => 'S'
+84:5 [8.1, 8.3, 8.6] non-existent-class-constant constant Features\Enums\Suit::Clubs does not exist
+84:5 [8.1, 8.3, 8.6] unused-expression the result of this expression is not used
+86:5 [8.1, 8.3, 8.6] unused-pure-result calling tryFrom on its own has no effect: it is pure and its result is not used
+86:19 [8.1, 8.3, 8.6] invalid-argument argument $value of Features\Enums\Suit::tryFrom expects int|string, array{} given
+87:5 [8.1, 8.3, 8.6] non-existent-method method Features\Enums\Unit::from() does not exist
+88:5 [8.1, 8.3, 8.6] non-existent-property property Features\Enums\Unit::$value does not exist
+88:5 [8.1, 8.3, 8.6] unused-expression the result of this expression is not used
+89:5 [8.1, 8.3, 8.6] non-existent-property property Features\Enums\Suit::$missing does not exist
+89:5 [8.1, 8.3, 8.6] unused-expression the result of this expression is not used
+90:5 [8.1, 8.3, 8.6] enum-instantiation enum Features\Enums\Suit cannot be instantiated
+90:5 [8.1, 8.3, 8.6] unused-pure-result calling Features\Enums\Suit on its own has no effect: it is pure and its result is not used
+91:5 [8.1, 8.3, 8.6] unwritable-property property Features\Enums\Suit::$value cannot be written
+92:5 [8.1, 8.3, 8.6] unwritable-property property Features\Enums\Suit::$name cannot be written
+93:5 [8.1, 8.3, 8.6] unused-expression the result of this expression is not used
+94:5 [8.1, 8.3, 8.6] non-existent-method method Features\Enums\Suit::missing() does not exist
+95:5 [8.1, 8.3, 8.6] non-existent-method method Features\Enums\Unit::label() does not exist
+96:9 [8.1, 8.3, 8.6] redundant-condition $suit === Suit::Hearts || $suit === Suit::Spades is always true
+96:35 [8.1, 8.3, 8.6] redundant-condition $suit === Suit::Spades is always true
+99:5 [8.1, 8.3, 8.6] unreachable-code code after if is unreachable
+104:1 [8.1, 8.3, 8.6] unimplemented-abstract-method class Features\Enums\Unimplemented does not implement method label()

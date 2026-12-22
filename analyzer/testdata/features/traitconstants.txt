@@ -1,0 +1,4 @@
+26:5 [8.2, 8.6] incompatible-constant-override constant Features\Constants\Conflicts::LIMIT overrides constant Features\Constants\HasLimit::LIMIT, which has the value 10
+31:14 [8.2, 8.6] UsesTrait::LIMIT => 10
+32:10 [8.2, 8.6] trait-constant-access constant Features\Constants\HasLimit::LIMIT belongs to a trait and can only be read through a class using it
+33:10 [8.2, 8.6] inaccessible-class-constant constant Features\Constants\UsesTrait::KEPT is not visible here

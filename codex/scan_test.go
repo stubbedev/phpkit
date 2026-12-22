@@ -39,17 +39,17 @@ const (
 	lineParam    = "%sparam $%s [%s] native=%s doc-type=%s out=%s default=%s doc=%s"
 	lineAssert   = "%sassert %d %s->%s %s negated=%v call=%v"
 	lineFunction = "function"
-	lineConstant = "const %s value=%s doc-type=%s"
+	lineConstant = "const %s value=%s doc-type=%s doc=%s"
 	lineIssue    = "issue %q: %s"
 	lineStrict   = "strict_types"
 	textNone     = "-"
 )
 
 var (
-	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional}
+	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, token.TextNone, token.TextNone, flagUnreadable, flagUnwritable, flagPositional}
 	docFlagNames = [...]string{
 		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
-		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree, token.TextNone, docReadsStateOnly,
+		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree, token.TextNone, docReadsStateOnly, docReturnTypeWillChange,
 	}
 	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed}
 )
@@ -63,6 +63,9 @@ const (
 	flagVariadic             = "variadic"
 	flagPromoted             = "promoted"
 	flagOptional             = "optional"
+	flagUnreadable           = "unreadable"
+	flagUnwritable           = "unwritable"
+	flagPositional           = "positional"
 	docDeprecated            = "deprecated"
 	docInternal              = "internal"
 	docFinal                 = "final"
@@ -77,6 +80,7 @@ const (
 	docAllMethodsImpure      = "all-methods-impure"
 	docMutationFree          = "mutation-free"
 	docReadsStateOnly        = "reads-state-only"
+	docReturnTypeWillChange  = "return-type-will-change"
 
 	paramImmediatelyInvoked         = "immediately-invoked"
 	paramLaterInvoked               = "later-invoked"
@@ -192,7 +196,7 @@ func describeDecls(f *codex.File) description {
 		d.member(token.TextNone, lineFunction, fn)
 	}
 	for c := range f.Constants() {
-		d.add(lineConstant, c.Name(), show(c.Value()), show(c.DocType()))
+		d.add(lineConstant, c.Name(), show(c.Value()), show(c.DocType()), docs(c.Doc()))
 	}
 	return d
 }

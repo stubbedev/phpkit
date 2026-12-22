@@ -26,6 +26,7 @@ func (p *parser) attributeGroup() ast.AttributeGroup {
 		d := ast.AttributeData{Name: p.name()}
 		if p.peek() == token.LeftParen {
 			d.Args = p.args()
+			p.attributeArgs(d.Args)
 		}
 		d.Span = p.span(attrStart)
 		attrs.Add(p.b.AddAttribute(d))
@@ -69,6 +70,7 @@ const (
 	onClassConst
 	onParam
 	onHook
+	onTraitAlias
 )
 
 var modifierTargetNames = [...]string{
@@ -78,6 +80,7 @@ var modifierTargetNames = [...]string{
 	onClassConst: targetClassConst,
 	onParam:      targetParam,
 	onHook:       targetHook,
+	onTraitAlias: targetTraitAlias,
 }
 
 func isAccess(k token.Kind) bool {
@@ -94,12 +97,14 @@ func (p *parser) modifierAllowed(k token.Kind, target modifierTarget) bool {
 		return k == token.Final
 	case onParam:
 		return isAccess(k) || isSetAccess(k) || k == token.Readonly || k == token.Final && p.version >= token.PHP85
+	case onTraitAlias:
+		return isAccess(k) || k == token.Final && p.version >= token.PHP83
 	case onClassConst:
-		return p.version < token.PHP83 || isAccess(k) || k == token.Final
+		return isAccess(k) || k == token.Final && p.version >= token.PHP81
 	case onMethod:
-		return !isSetAccess(k) && (k != token.Readonly || p.version < token.PHP83)
+		return !isSetAccess(k) && k != token.Readonly
 	case onProperty:
-		return p.version != token.PHP83 || k != token.Abstract && k != token.Final
+		return p.version >= token.PHP84 || k != token.Abstract && k != token.Final
 	}
 	return true
 }
@@ -185,6 +190,7 @@ func (p *parser) param() ast.Param {
 		p.next()
 		d.ByRef = true
 	}
+	p.staticType(d.Type)
 	d.Variadic = p.accept(token.Ellipsis)
 	varStart := p.start()
 	d.Doc = p.docSince(from)
@@ -196,9 +202,10 @@ func (p *parser) param() ast.Param {
 		if d.Variadic {
 			p.errorAt(d.Default.Span(), msgVariadicDefault)
 		}
+		p.constExpr(d.Default, inInitializer)
 	}
-	if isVoid(p.src, d.Type) {
-		p.errorAt(d.Type.Span(), msgVoidParam)
+	if word, ok := p.isTypeOf(d.Type, valuelessTypes[:]); ok {
+		p.errorAt(d.Type.Span(), fmt.Sprintf(msgInvalidParamType, word))
 	}
 	if p.peek() == token.LeftBrace {
 		d.Hooks = p.hooks()
@@ -208,11 +215,6 @@ func (p *parser) param() ast.Param {
 		d.Doc = p.doc()
 	}
 	return p.b.AddParam(d)
-}
-
-func isVoid(src string, t ast.Type) bool {
-	named, ok := ast.As[ast.NamedType](t)
-	return ok && named.Name().Token() == token.Identifier && token.EqualFoldASCII(named.Span().Text(src), token.TextVoid)
 }
 
 func (p *parser) startsType() bool {
@@ -234,7 +236,7 @@ func (p *parser) typeDecl() ast.Type {
 	start := p.start()
 	if p.accept(token.Question) {
 		inner := p.namedType()
-		p.standaloneType(inner)
+		p.nullableType(inner)
 		return p.b.AddNullableType(ast.NullableTypeData{Inner: inner, Span: p.span(start)}).Type()
 	}
 	first := p.typeAtom()
@@ -246,9 +248,7 @@ func (p *parser) typeDecl() ast.Type {
 			types.Add(p.typeAtom())
 		}
 		members := types.Finish()
-		for _, t := range members.All() {
-			p.standaloneType(t)
-		}
+		p.unionMembers(members)
 		union := p.b.AddUnionType(ast.UnionTypeData{Types: members, Span: p.span(start)}).Type()
 		p.requires(token.PHP80, start, featureUnionTypes)
 		return union
@@ -257,6 +257,7 @@ func (p *parser) typeDecl() ast.Type {
 	case p.peek() == token.AmpersandNotFollowedByVarOrVararg:
 		return p.intersection(first, start)
 	}
+	p.singleType(first)
 	return first
 }
 
@@ -284,7 +285,9 @@ func (p *parser) intersectionTypes(first ast.Type) ast.Nodes[ast.Type] {
 	for p.accept(token.AmpersandNotFollowedByVarOrVararg) {
 		types.Add(p.namedType())
 	}
-	return types.Finish()
+	members := types.Finish()
+	p.intersectionMembers(members)
+	return members
 }
 
 func (p *parser) namedType() ast.Type {
@@ -304,23 +307,11 @@ func (p *parser) namedType() ast.Type {
 	return p.b.AddNamedType(ast.NamedTypeData{Name: name, Span: p.span(start)}).Type()
 }
 
-var standaloneTypes = [...]string{token.TextVoid, token.TextNever}
-
-func (p *parser) standaloneType(t ast.Type) {
-	named, ok := ast.As[ast.NamedType](t)
-	if !ok || named.Name().Token() != token.Identifier {
-		return
-	}
-	text := named.Span().Text(p.src)
-	for _, word := range standaloneTypes {
-		if token.EqualFoldASCII(text, word) && token.IsBuiltinType(word, p.version) {
-			p.errorAt(named.Span(), fmt.Sprintf(msgStandaloneType, word))
-		}
-	}
-}
-
 func (p *parser) qualifiedTypeName(n ast.Name) {
-	if n.Token() == token.Identifier {
+	if text := n.Span().Text(p.src); n.Token() == token.Identifier {
+		if token.IsReservedClassName(text, p.version) && !token.IsBuiltinType(text, p.version) && !token.IsClassFetchWord(text) {
+			p.errorAt(n.Span(), fmt.Sprintf(msgReservedTypeName, quoted(text)))
+		}
 		return
 	}
 	word, single := p.qualifiedWord(n)
@@ -387,6 +378,11 @@ func (p *parser) functionDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.At
 	d.Params = p.params()
 	d.ReturnType = p.returnType()
 	d.Body = p.block()
+	p.noPromotion(d.Params)
+	p.unscopedType(d.ReturnType)
+	for _, param := range d.Params.All() {
+		p.unscopedType(param.Type())
+	}
 	d.Span = p.span(start)
 	return p.b.AddFunctionDecl(d).Stmt()
 }
@@ -421,7 +417,7 @@ func (p *parser) classTail(d *ast.ClassDeclData) {
 	}
 	d.Members = p.members()
 	p.staticMagicMethods(d.Members)
-	p.classMembers(d.Members, hooksNeedBodies)
+	p.classMembers(d.Members, owner{kind: ast.KindClassDecl, modifiers: modifiersOf(d.Modifiers)})
 }
 
 func (p *parser) declaredNames(role string) ast.Nodes[ast.Name] {
@@ -491,7 +487,7 @@ func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.A
 	if p.version >= token.PHP80 {
 		p.staticMagicMethods(d.Members)
 	}
-	p.classMembers(d.Members, hooksMayBeAbstract)
+	p.classMembers(d.Members, owner{kind: ast.KindInterfaceDecl})
 	d.Span = p.span(start)
 	return p.b.AddInterfaceDecl(d).Stmt()
 }
@@ -502,7 +498,7 @@ func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 	p.declaredClassName(d.Name, roleTrait)
 	d.Members = p.members()
 	p.staticMagicMethods(d.Members)
-	p.classMembers(d.Members, hooksNeedBodies)
+	p.classMembers(d.Members, owner{kind: ast.KindTraitDecl})
 	d.Span = p.span(start)
 	return p.b.AddTraitDecl(d).Stmt()
 }
@@ -513,12 +509,16 @@ func (p *parser) enumDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attrib
 	p.declaredClassName(d.Name, roleEnum)
 	if p.accept(token.Colon) {
 		d.BackingType = p.typeDecl()
+		if !p.isType(d.BackingType, token.TextInt) && !p.isType(d.BackingType, token.TextString) {
+			p.errorAt(d.BackingType.Span(), msgEnumBackingType)
+		}
 	}
 	if p.accept(token.Implements) {
 		d.Implements = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
 	p.staticMagicMethods(d.Members)
+	p.classMembers(d.Members, owner{kind: ast.KindEnumDecl, backed: !d.BackingType.IsNil()})
 	d.Span = p.span(start)
 	return p.b.AddEnumDecl(d).Stmt()
 }
@@ -560,6 +560,7 @@ func (p *parser) untracedMember() ast.Member {
 		d := ast.EnumCaseData{Attrs: attrs, Doc: doc, Name: p.memberName()}
 		if p.accept(token.Equals) {
 			d.Value = p.expr()
+			p.constExpr(d.Value, inMember)
 		}
 		p.expect(token.Semicolon)
 		d.Span = p.span(start)
@@ -591,19 +592,20 @@ func (p *parser) classConst(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attr
 		d.Type = p.typeDecl()
 		p.requires(token.PHP83, typeStart, featureTypedClassConstants)
 	}
-	d.Items = p.constItems(p.memberName)
+	d.Items = p.constItems(p.memberName, inMember)
 	p.expect(token.Semicolon)
 	d.Span = p.span(start)
 	return p.b.AddClassConst(d).Member()
 }
 
-func (p *parser) constItems(name func() ast.Identifier) ast.Nodes[ast.ConstItem] {
+func (p *parser) constItems(name func() ast.Identifier, scope constScope) ast.Nodes[ast.ConstItem] {
 	items := ast.StartNodes[ast.ConstItem](p.b)
 	for {
 		itemStart := p.start()
 		d := ast.ConstItemData{Name: name()}
 		p.expect(token.Equals)
 		d.Value = p.expr()
+		p.constExpr(d.Value, scope)
 		d.Span = p.span(itemStart)
 		items.Add(p.b.AddConstItem(d))
 		if !p.accept(token.Comma) {
@@ -638,6 +640,7 @@ func (p *parser) property(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attrib
 	d := ast.PropertyData{Attrs: attrs, Doc: doc, Modifiers: mods}
 	if p.peek() != token.Variable {
 		d.Type = p.typeDecl()
+		p.staticType(d.Type)
 	}
 	items := ast.StartNodes[ast.PropertyItem](p.b)
 	for {
@@ -648,6 +651,7 @@ func (p *parser) property(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attrib
 		}
 		if p.accept(token.Equals) {
 			item.Default = p.expr()
+			p.constExpr(item.Default, inMember)
 		}
 		item.Span = p.span(itemStart)
 		items.Add(p.b.AddPropertyItem(item))
@@ -681,6 +685,7 @@ func (p *parser) hooks() ast.Nodes[ast.PropertyHook] {
 		}
 	}
 	list := hooks.Finish()
+	p.repeatedHooks(list)
 	p.expect(token.RightBrace)
 	if list.Len() == 0 {
 		p.errorAt(p.span(start), msgEmptyHookList)
@@ -706,6 +711,8 @@ func (p *parser) hook() ast.PropertyHook {
 			p.errorAt(p.span(paramsStart), msgGetHookParams)
 		case p.isHook(d.Name, token.TextHookSet) && d.Params.Len() != 1:
 			p.errorAt(p.span(paramsStart), msgSetHookParams)
+		case p.isHook(d.Name, token.TextHookSet):
+			p.setHookParam(d.Params.At(0))
 		}
 	}
 	if !d.Name.IsNil() && !p.isHook(d.Name, token.TextHookGet) && !p.isHook(d.Name, token.TextHookSet) {
@@ -762,7 +769,7 @@ func (p *parser) adaptation() ast.TraitAdaptation {
 	case p.expect(token.As):
 		if k := p.peek(); isModifier(k) && k != token.Var {
 			d.Modifier = p.modifier()
-			p.allowModifier(d.Modifier, onMethod)
+			p.allowModifier(d.Modifier, onTraitAlias)
 		}
 		if d.Modifier.IsNil() || p.peek().IsSemiReserved() {
 			d.Alias = p.memberName()
@@ -779,46 +786,4 @@ func (p *parser) classNames() ast.Nodes[ast.Name] {
 		p.classReferenceName(n)
 	}
 	return names
-}
-
-type memberScope uint8
-
-const (
-	hooksNeedBodies memberScope = iota
-	hooksMayBeAbstract
-)
-
-func (p *parser) classMembers(members ast.Nodes[ast.Member], bodies memberScope) {
-	for _, m := range members.All() {
-		switch m.Kind() {
-		case ast.KindEnumCase:
-			p.errorAt(m.Span(), msgCaseOutsideEnum)
-		case ast.KindProperty:
-			prop := ast.Narrow[ast.Property](m)
-			if bodies == hooksNeedBodies && !hasAbstract(prop.Modifiers()) {
-				p.hookBodies(prop.Hooks())
-			}
-		case ast.KindMethod:
-			for _, param := range ast.Narrow[ast.Method](m).Params().All() {
-				p.hookBodies(param.Hooks())
-			}
-		}
-	}
-}
-
-func (p *parser) hookBodies(hooks ast.Nodes[ast.PropertyHook]) {
-	for _, h := range hooks.All() {
-		if h.Body().IsNil() && !h.Name().IsNil() {
-			p.errorAt(h.Name().Span(), msgHookWithoutBody)
-		}
-	}
-}
-
-func hasAbstract(mods ast.Nodes[ast.Modifier]) bool {
-	for _, m := range mods.All() {
-		if m.Token() == token.Abstract {
-			return true
-		}
-	}
-	return false
 }

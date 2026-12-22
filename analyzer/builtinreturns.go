@@ -180,7 +180,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionClassUses:           classRelations,
 	functionClassParents:        classRelations,
 	functionMbConvertEncoding:   mbConvertEncoding,
-	functionSprintf:             printed,
+	token.TextSprintf:           printed,
 	functionVsprintf:            printed,
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
@@ -258,7 +258,7 @@ func withBuiltins(e Extensions) Extensions {
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})
-	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, regexChecking{})
+	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, defineChecking{}, regexChecking{})
 	return e
 }
 

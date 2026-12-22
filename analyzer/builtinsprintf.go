@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	functionSprintf     = "sprintf"
 	functionVsprintf    = "vsprintf"
 	printfValuesArg     = 1
 	printfDefaultDigits = 6
@@ -270,7 +269,7 @@ type printfCall struct {
 }
 
 func (c Call) printfValues() printfCall {
-	if c.Callee.Name == functionSprintf {
+	if c.Callee.Name == token.TextSprintf {
 		values := c.Args[min(len(c.Args), printfValuesArg):]
 		known := !slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack })
 		return printfCall{c: c, values: values, count: len(values), known: known}
@@ -300,7 +299,7 @@ func (p printfCall) all(fits func(types.Type) bool) bool {
 }
 
 func (p printfCall) value(arg int) (types.Type, bool) {
-	if p.c.Callee.Name == functionSprintf {
+	if p.c.Callee.Name == token.TextSprintf {
 		if arg >= len(p.values) {
 			return types.Type{}, false
 		}

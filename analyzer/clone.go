@@ -1,0 +1,87 @@
+package analyzer
+
+import (
+	"strconv"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const paramWithProperties = "withProperties"
+
+func (a *Analyzer) cloned(c ast.Clone, s *scope) types.Type {
+	if c.Args().IsNil() {
+		object := a.expr(c.Operand(), s)
+		a.clonedObject(object, c)
+		return a.clonedAs(object)
+	}
+	target := a.cloneCallee()
+	if c.Args().RestPlaceholder() {
+		return a.closureFrom(types.CallableOrigin{}, target.params, target.returns)
+	}
+	args := a.arguments(c.Args(), s, declared{})
+	defer a.dropArguments(args)
+	a.invoke(target, args, c.Span())
+	var object types.Type
+	for i, arg := range args {
+		p, ok := target.paramFor(i, arg.name)
+		switch {
+		case !ok || arg.unpack:
+			return target.returns
+		case p.name == token.TextObject:
+			object = arg.typ
+		}
+	}
+	for i, arg := range args {
+		if p, _ := target.paramFor(i, arg.name); p.name == paramWithProperties {
+			a.clonedWith(object, arg, s)
+		}
+	}
+	return a.clonedAs(object)
+}
+
+func (a *Analyzer) cloneCallee() callee {
+	object := a.arena.Object()
+	return callee{
+		subject: subject{name: token.TextClone},
+		params: []parameter{
+			{name: token.TextObject, typ: object},
+			{name: paramWithProperties, typ: a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.MaybeEmpty), flags: symbols.Optional},
+		},
+		returns: object,
+	}
+}
+
+func (a *Analyzer) clonedAs(object types.Type) types.Type {
+	if object.IsNil() {
+		return object
+	}
+	return a.arena.Map(a.check.Intersect(a.arena, object, a.arena.Object()), func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindNamed || atom.Late() != types.This || atom.Len() > 0 {
+			return types.Type{}, false
+		}
+		return a.withElems(atom, func(args []types.Type) types.Type { return a.arena.Named(atom.Class(), types.Static, args...) }), true
+	})
+}
+
+func (a *Analyzer) clonedObject(t types.Type, c ast.Clone) {
+	if a.uncheckedMixed(t) || !a.enabled.has(InvalidClone) || !isUnknown(t) && !a.misfits(t, isObject) {
+		return
+	}
+	a.report(typed(InvalidClone, c.Span(), c.Operand().Span().Text(a.src.Text), t))
+}
+
+func (a *Analyzer) clonedWith(object types.Type, properties argument, s *scope) {
+	if properties.typ.Kind() != types.KindShape || isUnknown(object) || !a.allOf(object, isObject) {
+		return
+	}
+	for item := range properties.typ.Elems() {
+		name, ok := item.Key().StringValue()
+		if !ok {
+			name = strconv.FormatInt(item.Key().IntValue(), 10)
+		}
+		a.onObjects(object, false, properties.span, access{kind: propertyReplace, name: name, at: properties.span, value: item.Value()}, s)
+	}
+}

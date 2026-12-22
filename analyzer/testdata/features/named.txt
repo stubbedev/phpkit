@@ -1,0 +1,26 @@
+11:18 [8.0, 8.1, 8.6] $labels => array<int<0, max>|string, string>
+31:14 [8.0, 8.1, 8.6] $n => array<int<0, max>|string, int>
+35:1 [8.0, 8.1, 8.6] missing-iterable-value-type Features\Named\calls has parameter $list with no value type in iterable type array
+35:1 [8.0, 8.1, 8.6] missing-iterable-value-type Features\Named\calls has parameter $map with no value type in iterable type array
+40:5 [8.0, 8.1, 8.6] missing-argument Features\Named\f is called without its required parameter $a
+41:10 [8.0, 8.1, 8.6] duplicate-argument Features\Named\f is given its parameter $a twice
+42:13 [8.0, 8.1, 8.6] invalid-named-argument Features\Named\f has no parameter $d
+43:7 [8.0, 8.1, 8.6] invalid-argument argument $a of Features\Named\f expects int, 'x' given
+45:7 [8.0, 8.1, 8.6] invalid-argument argument $c of Features\Named\f expects int|null, 'x' given
+46:7 [8.0, 8.1, 8.6] invalid-named-argument Features\Named\f has no parameter $z
+50:15 [8.0, 8.1, 8.6] invalid-argument argument $y of Features\Named\Point::__construct expects int, 'x' given
+52:21 [8.0, 8.1, 8.6] invalid-argument argument $labels of Features\Named\Point::__construct expects string, 5 given
+53:5 [8.0, 8.1, 8.6] missing-argument Features\Named\Point::move is called without its required parameter $dx
+55:20 [8.0, 8.1, 8.6] disallowed-named-argument Features\Named\Point::positional is given $a by name, which @no-named-arguments forbids
+55:26 [8.0, 8.1, 8.6] disallowed-named-argument Features\Named\Point::positional is given $b by name, which @no-named-arguments forbids
+57:14 [8.0, 8.1, 8.6] invalid-argument argument $n of Features\Named\variadic expects int, 'x' given
+58:14 [8.0, 8.1, 8.6] json_encode(value: 1, flags: JSON_THROW_ON_ERROR) => non-empty-string
+59:14 [8.0, 8.1, 8.6] in_array(needle: 1, haystack: [1, 2], strict: true) => true
+59:14 [8.0, 8.1, 8.6] redundant-condition in_array(needle: 1, haystack: [1, 2], strict: true) is always true
+60:14 [8.0, 8.1, 8.6] array_slice(array: [1, 2, 3], offset: 1) => array{2, 3}
+61:5 [8.0, 8.1, 8.6] missing-argument strlen is called without its required parameter $string
+61:5 [8.0, 8.1, 8.6] unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+61:12 [8.0, 8.1, 8.6] invalid-named-argument strlen has no parameter $str
+63:20 [8.0, 8.1, 8.6] duplicate-argument Features\Named\f is given its parameter $b twice
+66:5 [8.0, 8.1, 8.6] missing-argument Closure(int): int is called without its required parameter $q
+66:8 [8.0, 8.1, 8.6] invalid-named-argument Closure(int): int has no parameter $z

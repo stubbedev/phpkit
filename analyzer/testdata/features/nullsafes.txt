@@ -1,0 +1,45 @@
+31:14 [8.0, 8.6] $n?->value => int|null
+32:14 [8.0, 8.6] $n?->next?->value => int|null
+33:14 [8.0, 8.6] $n?->next()?->next()?->value => int|null
+34:14 [8.0, 8.6] $n?->sure()->value => int|null
+35:14 [8.0, 8.6] $n?->map['a'] => int|null
+36:14 [8.0, 8.6] $n?->map => array<string, int>|null
+37:14 [8.0, 8.6] $sure?->value => int
+37:14 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Node is unnecessary: use -> instead
+38:14 [8.0, 8.6] $n?->value ?? 'x' => 'x'|int
+38:14 [8.0, 8.6] unnecessary-nullsafe ?-> on $n?->value on the left side of ?? is unnecessary: use -> instead
+40:18 [8.0, 8.6] $n => Features\Nullsafes\Node
+43:18 [8.0, 8.6] $n => Features\Nullsafes\Node
+44:18 [8.0, 8.6] $n->next => Features\Nullsafes\Node|null
+47:18 [8.0, 8.6] $n => Features\Nullsafes\Node
+49:18 [8.0, 8.6] $n => Features\Nullsafes\Node|null
+51:14 [8.0, 8.6] isset($n?->next->value) => bool
+56:5 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Node is unnecessary: use -> instead
+57:10 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Node is unnecessary: use -> instead
+58:5 [8.0, 8.6] non-existent-method method Features\Nullsafes\Node::missing() does not exist
+59:5 [8.0, 8.6] non-existent-property property Features\Nullsafes\Node::$missing does not exist
+59:5 [8.0, 8.6] unused-expression the result of this expression is not used
+60:5 [8.0, 8.6] possibly-null-method-call method done() called on Features\Nullsafes\Node|null, which might be null
+62:5 [8.0, 8.6] invalid-property-access property $foo accessed on int|null
+62:5 [8.0, 8.6] unused-expression the result of this expression is not used
+63:5 [8.0, 8.6] invalid-method-call method foo() called on int|null
+66:10 [8.0, 8.6] non-nullable-coalesce $sure?->value on the left side of ?? is always set and never null
+69:5 [8.0, 8.6] possibly-null-property-access property $value accessed on Features\Nullsafes\Node|null, which might be null
+69:5 [8.0, 8.6] unused-expression the result of this expression is not used
+75:18 [8.0, 8.6] $n->next->next => Features\Nullsafes\Node
+76:18 [8.0, 8.6] $n?->next?->next => Features\Nullsafes\Node
+76:18 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Node is unnecessary: use -> instead
+79:18 [8.0, 8.6] $n->next() => Features\Nullsafes\Node
+80:18 [8.0, 8.6] $n->next()->next => Features\Nullsafes\Node|null
+83:18 [8.0, 8.6] $m => Features\Nullsafes\Node|null
+86:14 [8.0, 8.6] $m->next => Features\Nullsafes\Node
+88:14 [8.0, 8.6] $n?->map['a'] ?? 'x' => 'x'|int
+89:14 [8.0, 8.6] $n?->next->map['a'] => int|null
+89:14 [8.0, 8.6] possibly-null-property-access property $map accessed on Features\Nullsafes\Node|null, which might be null
+90:14 [8.0, 8.6] ($n?->map)['a'] => int|null
+92:18 [8.0, 8.6] $n => Features\Nullsafes\Node
+94:14 [8.0, 8.6] $n?->map['a'] => int|null
+96:18 [8.0, 8.6] $n->value => 5
+98:15 [8.0, 8.6] unnecessary-nullsafe ?-> on $n?->next in isset() is unnecessary: use -> instead
+99:18 [8.0, 8.6] $n => Features\Nullsafes\Node
+100:18 [8.0, 8.6] $n->next => Features\Nullsafes\Node|null

@@ -1,0 +1,9 @@
+7:32 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\C::p() is marked #[Override] but overrides nothing
+11:83 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\D::nope() is marked #[Override] but overrides nothing
+11:83 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\E2::nope() is marked #[Override] but overrides nothing
+11:123 [8.5, 8.6] invalid-override-attribute property Features\Inheritance\E2::$x is marked #[Override] but overrides nothing
+11:160 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\D::count() is marked #[Override] but overrides nothing
+14:116 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\J::j() is marked #[Override] but overrides nothing
+15:77 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\U2::g() is marked #[Override] but overrides nothing
+16:82 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\N::magic() is marked #[Override] but overrides nothing
+17:120 [8.5, 8.6] invalid-override-attribute method Features\Inheritance\Ab::__get() is marked #[Override] but overrides nothing

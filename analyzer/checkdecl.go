@@ -12,12 +12,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const classOverride = "Override"
-
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility)
+		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility,
+		InvalidEnumMember, DuplicateEnumValue, InvalidAncestorKind, ReadonlyMismatch, DuplicateMember, IncompatiblePropertyOverride, IncompatibleConstantOverride,
+		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -35,6 +35,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	}
 	for _, in := range contexts {
 		a.memberDeclarations(k.Decl(), in)
+		a.overrideAttributes(k, in, decl)
 	}
 	if k.Decl().Kind() == symbols.Trait {
 		return
@@ -43,6 +44,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	a.unknownAncestors(k.Decl(), head)
 	a.aliasClasses(k.Decl(), head)
 	a.finalParent(k, head)
+	a.classShape(k, head)
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
 	a.enumCases(k)
@@ -53,14 +55,44 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 		}
 	}
 	for _, member := range decl.Members.All() {
-		if method, ok := ast.As[ast.Method](member); ok && a.marked(method.Attrs(), classOverride) {
-			a.overrideAttribute(k, method)
+		if property, ok := ast.As[ast.Property](member); ok {
+			a.resolvable(property.Type(), property.Items().At(0).Var().Span().Text(a.src.Text))
+		}
+	}
+}
+
+func (a *Analyzer) overrideAttributes(k, in codex.Class, decl symbols.ClassDecl) {
+	if !a.enabled.has(InvalidOverrideAttribute) {
+		return
+	}
+	for _, member := range decl.Members.All() {
+		switch member.Kind() {
+		case ast.KindMethod:
+			if method := ast.Narrow[ast.Method](member); a.marked(method.Attrs(), token.TextOverride) {
+				a.memberOverride(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), method.Name().Span())
+			}
+		case ast.KindProperty:
+			property := ast.Narrow[ast.Property](member)
+			if a.marked(property.Attrs(), token.TextOverride) {
+				for _, item := range property.Items().All() {
+					a.memberOverride(k, in, symbols.Property, ast.VariableName(a.src.Text, item.Var()), item.Var().Span())
+				}
+			}
+		case ast.KindClassConst:
+			if constant := ast.Narrow[ast.ClassConst](member); a.marked(constant.Attrs(), token.TextOverride) {
+				for _, item := range constant.Items().All() {
+					a.memberOverride(k, in, symbols.Constant, item.Name().Span().Text(a.src.Text), ast.Span{Start: constant.Span().Start, End: item.Name().Span().End})
+				}
+			}
 		}
 	}
 }
 
 func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 	for m := range decl.Members() {
+		if in.Decl() == decl && m.Origin() == codex.Declared {
+			a.duplicateMember(in, m)
+		}
 		switch {
 		case m.Origin() != codex.Declared:
 		case m.Kind() == symbols.Method:
@@ -68,7 +100,9 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			if !ok || look.Member() != m {
 				continue
 			}
+			a.finalPrivate(in, m)
 			a.overrides(in, look, memberHead(m))
+			a.tentativeReturn(in, look, memberHead(m))
 			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
@@ -81,11 +115,16 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.docblockProperty(in, m)
 			if decl.Kind() != symbols.Trait {
 				a.overriddenProperty(in, look)
+				a.propertyOverrides(in, m)
 			}
+			a.setHookParam(in, m)
 			if m.Flags()&symbols.Promoted == 0 {
 				a.memberGenerics(in, m, memberHead(m))
 			}
 			a.knownClasses(m, memberHead(m))
+		case m.Kind() == symbols.Constant && decl.Kind() != symbols.Trait:
+			a.constantOverrides(in, m)
+			a.classConstantValue(in, m)
 		}
 	}
 }
@@ -341,7 +380,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	subject := subject{class: k.Name(), name: look.Name()}
 	if a.enabled.has(IncompatibleReturnType) {
 		child, inherited := look.Type(a.arena), a.inContext(k, ak, parent.Type(a.arena))
-		if a.disjoint(child, inherited) {
+		if a.disjoint(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
 	}
@@ -368,17 +407,24 @@ func (a *Analyzer) marked(groups ast.Nodes[ast.AttributeGroup], class string) bo
 	return false
 }
 
-func (a *Analyzer) overrideAttribute(k codex.Class, m ast.Method) {
-	if !a.enabled.has(InvalidOverrideAttribute) {
+func (a *Analyzer) memberOverride(k, in codex.Class, kind symbols.MemberKind, name string, at ast.Span) {
+	find := memberLookups[kind]
+	own, declared := find(k, name)
+	look, ok := find(in, name)
+	if !ok || !declared || look.Member() != own.Member() {
 		return
 	}
-	name := m.Name().Span().Text(a.src.Text)
-	for anc := range k.Ancestors() {
-		if _, _, ok := a.ancestorMethod(anc, name); ok {
-			return
+	for range a.prototypes(in, look.Member()) {
+		return
+	}
+	for name := range in.Decl().Traits() {
+		if trait, ok := a.classNamed(name); ok {
+			if required, ok := find(trait, look.Name()); ok && required.Member().Flags()&symbols.Abstract != 0 {
+				return
+			}
 		}
 	}
-	a.report(member(InvalidOverrideAttribute, m.Name().Span(), k.Name(), name))
+	a.reportFormatted(InvalidOverrideAttribute, at, []any{memberSubject(in.Name(), look.Member())})
 }
 
 func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
@@ -392,7 +438,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 			continue
 		}
 		owner := look.Declaring().Name()
-		if decl.Kind() == symbols.Enum && (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) {
+		if strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum) {
 			continue
 		}
 		if !a.implemented(k, look.Name()) {

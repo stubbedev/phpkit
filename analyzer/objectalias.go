@@ -301,7 +301,7 @@ func (a *Analyzer) objectAliasSide(e ast.Expr, s *scope) (string, string, bool) 
 		return name, name, true
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		name, ok := memberName(p.Name(), a.src.Text)
+		name, ok := codex.MemberName(p.Name(), a.src.Text)
 		if !ok || p.Nullsafe() {
 			break
 		}

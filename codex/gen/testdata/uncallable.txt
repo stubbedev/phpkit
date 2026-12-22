@@ -1,0 +1,28 @@
+<?php
+
+namespace {
+
+final class Concrete
+{
+    private function __construct() {}
+    public function called(): int {}
+}
+}
+<?php
+
+namespace {
+
+abstract class Base
+{
+    abstract public function __construct();
+}
+}
+<?php
+
+namespace {
+
+trait Shared
+{
+    abstract public function shared();
+}
+}

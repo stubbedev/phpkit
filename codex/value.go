@@ -50,6 +50,14 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 		return s.unary(ast.Narrow[ast.Unary](e))
 	case ast.KindBinary:
 		return s.binary(ast.Narrow[ast.Binary](e))
+	case ast.KindCast:
+		return s.cast(ast.Narrow[ast.Cast](e))
+	case ast.KindClosure:
+		return s.closure(ast.Narrow[ast.Closure](e))
+	case ast.KindCall:
+		return s.firstClassCallable(ast.Narrow[ast.Call](e).Args())
+	case ast.KindStaticCall:
+		return s.firstClassCallable(ast.Narrow[ast.StaticCall](e).Args())
 	case ast.KindNew:
 		if ref, ok := ClassOf(ast.Narrow[ast.New](e).Class(), s.source()); ok {
 			return a.Named(ref.Name, types.Exact)
@@ -221,6 +229,45 @@ func (s *scanner) propertyFetch(fetch ast.PropertyFetch) types.Type {
 		return types.Type{}
 	}
 	return s.arena.Operator(op, object)
+}
+
+func (s *scanner) firstClassCallable(args ast.ArgList) types.Type {
+	if !args.RestPlaceholder() {
+		return types.Type{}
+	}
+	return s.arena.Callable(types.CallableSpec{Form: types.Closure})
+}
+
+func (s *scanner) cast(c ast.Cast) types.Type {
+	operand := s.valueType(c.Operand())
+	if operand.IsNil() || deferredValue(operand) {
+		return types.Type{}
+	}
+	switch c.Token() {
+	case token.IntCast:
+		return s.arena.ToInt(operand)
+	case token.FloatCast:
+		return s.arena.ToFloat(operand)
+	case token.StringCast:
+		return s.arena.ToString(operand)
+	case token.BoolCast:
+		return s.arena.ToBool(operand)
+	}
+	return types.Type{}
+}
+
+func (s *scanner) closure(c ast.Closure) types.Type {
+	a := s.arena
+	params := make([]types.Type, 0, c.Params().Len())
+	for _, p := range c.Params().All() {
+		t, _ := NativeType(a, p.Type(), s.source())
+		params = append(params, a.Param(types.ParamSpec{
+			Type: s.orMixed(ParamNative(a, t, p.Default(), s.src)), Name: ast.VariableName(s.src, p.Var()),
+			ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil(),
+		}))
+	}
+	returns, _ := NativeType(a, c.ReturnType(), s.source())
+	return a.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Signature: true, Params: params, Return: s.orMixed(returns)})
 }
 
 func (s *scanner) unary(u ast.Unary) types.Type {

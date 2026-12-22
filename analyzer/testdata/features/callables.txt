@@ -1,0 +1,23 @@
+26:18 [8.1, 8.6] $this->hidden(...) => Closure(): int
+44:14 [8.1, 8.6] strlen(...) => Closure(string $string): int<0, max>
+45:14 [8.1, 8.6] add(...) => Closure(int $a, int ...$rest): int
+46:14 [8.1, 8.6] $s->run(...) => Closure(int $x): string
+47:14 [8.1, 8.6] (add(...))(1, 2) => int
+48:14 [8.1, 8.6] ($s->run(...))(5) => string
+49:14 [8.1, 8.6] (Service::make(...))() => Features\Callables\Service
+50:14 [8.1, 8.6] $name(...) => Closure
+50:14 [8.1, 8.6] possibly-invalid-function-call invoking string, which might not be callable
+51:14 [8.1, 8.6] (new class { public function __invoke(int $a): bool { return true; } })(...) => Closure(int $a): bool
+56:5 [8.1, 8.6] non-existent-function function missing does not exist
+57:5 [8.1, 8.6] non-existent-method method Features\Callables\Service::missing() does not exist
+58:5 [8.1, 8.6] non-existent-method method Features\Callables\Service::missing() does not exist
+59:5 [8.1, 8.6] inaccessible-method method Features\Callables\Service::hidden() is not visible here
+60:5 [8.1, 8.6] static-call-to-instance-method method Features\Callables\Service::run() is not static
+61:5 [8.1, 8.6] non-existent-class class Features\Callables\Missing does not exist
+62:19 [8.1, 8.6] invalid-argument argument $string of strlen expects string, 5 given
+63:5 [8.1, 8.6] too-few-arguments strlen expects at least 1 arguments, 0 given
+64:16 [8.1, 8.6] invalid-argument argument $a of Features\Callables\add expects int, 'x' given
+66:11 [8.1, 8.6] invalid-argument argument $c of Features\Callables\takes expects callable(int): string, Closure(string=): Features\Callables\Service given
+67:11 [8.1, 8.6] invalid-argument argument $c of Features\Callables\takes expects callable(int): string, Closure(string): int<0, max> given
+69:5 [8.1, 8.6] invalid-function-call invoking 5, which is not callable
+70:5 [8.1, 8.6] unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used

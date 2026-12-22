@@ -49,6 +49,8 @@ var errorMessages = [numErrorKinds]string{
 
 func (k ErrorKind) Message() string { return errorMessages[k] }
 
+func IsErrorMessage(message string) bool { return slices.Contains(errorMessages[:], message) }
+
 // OnlyWarns reports whether version compiles a source with an error of this
 // kind and warns about it, as PHP 7.4 does for an unterminated comment and for
 // an invalid character, which it skips.

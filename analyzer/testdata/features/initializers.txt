@@ -1,0 +1,8 @@
+19:18 [8.1, 8.6] $this->logger => Features\Initializers\Logger
+22:46 [8.1, 8.6] invalid-argument argument $name of Features\Initializers\Logger::__construct expects string, 5 given
+22:50 [8.1, 8.6] invalid-param-default the default of $m of Features\Initializers\Uses::f is Features\Initializers\Missing, which Features\Initializers\Logger does not accept
+22:66 [8.1, 8.6] non-existent-class class Features\Initializers\Missing does not exist
+25:18 [8.1, 8.6] $s => mixed
+26:18 [8.1, 8.6] $l => Features\Initializers\Logger
+45:8 [8.1, 8.6] invalid-argument argument $l of Features\Initializers\Attr::__construct expects Features\Initializers\Logger, 5 given
+56:14 [8.1, 8.6] GLOBAL_LOGGER => Features\Initializers\Logger

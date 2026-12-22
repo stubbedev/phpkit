@@ -176,6 +176,9 @@ func (p *parser) statementBody() ast.Stmt {
 		vars := p.exprList(token.RightParen)
 		p.expect(token.RightParen)
 		p.endStatement()
+		for _, v := range vars.All() {
+			p.nullsafeWrite(v)
+		}
 		return p.b.AddUnset(ast.UnsetData{Vars: vars, Span: p.span(start)}).Stmt()
 	case token.Try:
 		return p.tryStmt()
@@ -273,7 +276,7 @@ func (p *parser) attributedDecl(start uint32) ast.Stmt {
 
 func (p *parser) constStmt(start uint32, doc ast.Span, attrs ast.Nodes[ast.AttributeGroup]) ast.Stmt {
 	p.next()
-	items := p.constItems(p.identifier)
+	items := p.constItems(p.identifier, inInitializer)
 	if n := attrs.Len(); n > 0 && items.Len() > 1 {
 		p.errorAt(ast.Span{Start: attrs.At(0).Span().Start, End: attrs.At(n - 1).Span().End}, msgAttributesOnConstList)
 	}
@@ -291,6 +294,9 @@ func (p *parser) staticVars() ast.Stmt {
 		v := ast.StaticVarData{Var: p.b.AddVariable(ast.VariableData{Span: p.span(varStart)})}
 		if p.accept(token.Equals) {
 			v.Default = p.expr()
+			if p.version < token.PHP83 {
+				p.constExpr(v.Default, inInitializer)
+			}
 		}
 		v.Span = p.span(varStart)
 		vars.Add(p.b.AddStaticVar(v))
@@ -458,12 +464,15 @@ func (p *parser) foreachStmt() ast.Stmt {
 func (p *parser) foreachTarget() (ast.Expr, bool) {
 	if isAmpersand(p.peek()) {
 		p.next()
-		return p.exprBP(bpAssign + 1), true
+		target := p.exprBP(bpAssign + 1)
+		p.nullsafeWrite(target)
+		return target, true
 	}
 	holes := len(p.holes)
 	p.listItemAt = p.pos
 	target := p.destructure(p.exprBP(bpAssign + 1))
 	p.holes = p.holes[:holes]
+	p.nullsafeWrite(target)
 	return target, false
 }
 

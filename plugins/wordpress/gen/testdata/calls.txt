@@ -1,0 +1,3 @@
+defining DIRECTORY: dirname('/a/b') is not a sprintf of a literal format with one argument for each of its string placeholders
+defining PADDED: sprintf('%05d', 1) is not a sprintf of a literal format with one argument for each of its string placeholders
+defining SHORT: sprintf('%s-%s', 'a') is not a sprintf of a literal format with one argument for each of its string placeholders

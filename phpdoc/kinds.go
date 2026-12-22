@@ -174,6 +174,7 @@ const (
 	TagInternal
 	TagFinal
 	TagImmutable
+	TagNoNamedArguments
 	TagReadonly
 	TagPure
 	TagConsistentConstructor
@@ -234,6 +235,7 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagInternal:                        {nameInternal, []string{nameInternal}, (*parser).noGrammar, notPrefixed},
 	TagFinal:                           {token.TextFinal, []string{token.TextFinal}, (*parser).noGrammar, notPrefixed},
 	TagImmutable:                       {nameImmutable, []string{nameImmutable}, (*parser).noGrammar, notPrefixed},
+	TagNoNamedArguments:                {nameNoNamedArguments, []string{nameNoNamedArguments}, (*parser).noGrammar, notPrefixed},
 	TagReadonly:                        {token.TextReadonly, []string{token.TextReadonly}, (*parser).noGrammar, notPrefixed},
 	TagPure:                            {namePure, []string{namePure}, (*parser).noGrammar, notPrefixed},
 	TagConsistentConstructor:           {nameConsistentConstructor, []string{nameConsistentConstructor}, (*parser).noGrammar, notPrefixed},

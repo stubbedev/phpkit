@@ -258,7 +258,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 18:20 $element => Inspect\AssignedNarrowing\Element
 18:9 $reached = $element => Inspect\AssignedNarrowing\Element
 18:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool
+18:9 paths $element->name(): string
 17:37 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool
+17:37 paths $element->name(): string
 20:20 $element => Inspect\AssignedNarrowing\Element|null
 20:9 $perhaps = $element => Inspect\AssignedNarrowing\Element|null
 20:9 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool
@@ -272,7 +274,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 23:18 $element => Inspect\AssignedNarrowing\Element
 23:9 $equal = $element => Inspect\AssignedNarrowing\Element
 23:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
+23:9 paths $element->name(): 'x'
 22:36 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
+22:36 paths $element->name(): 'x'
 22:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?
 25:9 null => null
 25:18 $element => Inspect\AssignedNarrowing\Element|null
@@ -286,7 +290,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 28:20 $element => Inspect\AssignedNarrowing\Element
 28:9 $present = $element => Inspect\AssignedNarrowing\Element
 28:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+28:9 paths $element->next: Inspect\AssignedNarrowing\Element
 27:12 scope $element: Inspect\AssignedNarrowing\Element, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
+27:12 paths $element->next: Inspect\AssignedNarrowing\Element
 25:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?
 30:18 null => null
 30:27 $element => Inspect\AssignedNarrowing\Element|null
@@ -299,7 +305,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 31:17 $element => Inspect\AssignedNarrowing\Element
 31:9 $held = $element => Inspect\AssignedNarrowing\Element
 31:9 scope $element: Inspect\AssignedNarrowing\Element, $flag: true, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?, $found: true
+31:9 paths $element->name(): string
 30:55 scope $element: Inspect\AssignedNarrowing\Element, $flag: true, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?, $found: true
+30:55 paths $element->name(): string
 30:5 scope $element: Inspect\AssignedNarrowing\Element|null, $flag: bool, $reached: Inspect\AssignedNarrowing\Element?, $perhaps: Inspect\AssignedNarrowing\Element|null?, $equal: Inspect\AssignedNarrowing\Element?, $absent: Inspect\AssignedNarrowing\Element|null?, $present: Inspect\AssignedNarrowing\Element?
 35:25 enforced ?Element $element
 35:44 enforced ?\DateTimeInterface $time
@@ -2471,6 +2479,7 @@ closurearrays.php:95:9 invalid-return-statement ClosureArrays::absorbed returns 
 41:41 fn (int $native) => $native => pure-Closure(int $native): int
 41:34 scope $this: $this(ClosureSends)
 44:56 5 => 5
+44:68 3 => 3
 44:75 $joined => 5|DateTime
 44:84 $alone => mixed
 44:74 [$joined, $alone] => array{5|DateTime, mixed}
@@ -2584,6 +2593,7 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 18:5 $maybe = $counts => array<string, int>
 18:5 scope $counts: array<string, int>, $read: int
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:15 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:16 enforced string $name
 17:30 enforced bool $first
@@ -2628,7 +2638,47 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 27:5 $unknown = constant($name) => mixed
 27:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed, $missingMember: mixed
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:14 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:21 self::A => 3
+10:31 2 => 2
+10:21 self::A * 2 => 6
+11:22 self::A => 3
+11:32 2 => 2
+11:22 self::A / 2 => 1.5
+12:19 12 => 12
+12:24 self::A => 3
+12:19 12 / self::A => 4
+13:23 self::A => 3
+13:33 2 => 2
+13:23 self::A % 2 => 1
+14:19 self::A => 3
+14:30 3 => 3
+14:19 self::A ** 3 => 27
+15:28 2 => 2
+15:34 1 => 1
+15:33 -1 => -1
+15:28 2 ** -1 => 0.5
+16:21 self::A => 3
+16:32 4 => 4
+16:21 self::A << 4 => 48
+17:18 self::A => 3
+17:28 8 => 8
+17:18 self::A | 8 => 11
+18:18 self::A => 3
+18:28 1 => 1
+18:18 self::A & 1 => 1
+19:20 self::A => 3
+19:30 1 => 1
+19:20 self::A ^ 1 => 2
+20:21 self::PRODUCT => 6
+20:37 self::A => 3
+20:21 self::PRODUCT * self::A => 18
+20:47 1 => 1
+20:21 self::PRODUCT * self::A - 1 => 17
+21:20 BASE => 5
+21:27 2 => 2
+21:20 BASE * 2 => 10
 26:16 Folded::PRODUCT => 6
 26:5 $product = Folded::PRODUCT => 6
 26:5 scope 
@@ -3314,10 +3364,10 @@ facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it
 facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 3:15 enforced mixed ...$values
-3:50 $values => list<mixed>
+3:50 $values => array<int<0, max>|string, mixed>
 3:41 var_dump($values) => void
 3:41 enforced var_dump($values)
-3:41 scope $values: list<mixed>
+3:41 scope $values: array<int<0, max>|string, mixed>
 8:12 enforced string $s
 8:28 enforced int $i
 8:36 enforced ?int $ni
@@ -3929,8 +3979,18 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 128:22 10 - $bounded => float<8.0, 9.0>
 128:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
 128:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN, $intByFloat: float<0.5, 5.0>
+131:21 9223372036854775807 => 9223372036854775807
+131:20 -9223372036854775807 => -9223372036854775807
+131:43 1 => 1
+131:20 -9223372036854775807 - 1 => -9223372036854775808
 131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+132:21 9223372036854775807 => 9223372036854775807
+132:43 1 => 1
+132:21 9223372036854775807 + 1 => 9.223372036854776E+18
 132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+133:22 1 => 1
+133:26 2.5 => 2.5
+133:22 1 + 2.5 => 3.5
 133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 137:12 FOLDED_MIN => -9223372036854775808
 137:5 $min = FOLDED_MIN => -9223372036854775808
@@ -4112,9 +4172,41 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:15 7 => 7
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:16 LIMIT => 7
+6:15 -LIMIT => -7
 6:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:17 __CLASS__ => ''
 7:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:18 __CLASS__ => Inspect\Initialisers\Suit::class
+17:27 __CLASS__ => string
+26:23 self::POSITIVE => 3
+26:22 -self::POSITIVE => -3
+27:32 self::FRACTION => 1.5
+27:31 -self::FRACTION => -1.5
+28:19 self::POSITIVE => 3
+28:18 +self::POSITIVE => 3
+29:22 self::POSITIVE => 3
+29:21 -self::POSITIVE => -3
+29:19 - -self::POSITIVE => 3
+30:18 self::POSITIVE => 3
+30:17 -self::POSITIVE => -3
+30:35 1 => 1
+30:17 -self::POSITIVE + 1 => -2
+32:21 PHP_INT_MAX => 2147483647|9223372036854775807
+32:20 -PHP_INT_MAX => -9223372036854775807|-2147483647
+33:18 __CLASS__ => Inspect\Initialisers\Holder::class
+34:20 __CLASS__ => Inspect\Initialisers\Holder::class
+34:32 '::run' => '::run'
+34:20 __CLASS__ . '::run' => 'Inspect\\Initialisers\\Holder::run'
+35:18 __CLASS__ => Inspect\Initialisers\Holder::class
+35:32 self::POSITIVE => 3
+35:31 -self::POSITIVE => -3
+35:48 Suit::class => Inspect\Initialisers\Suit::class
+35:64 LIMIT => 7
+35:63 -LIMIT => -7
+35:17 [__CLASS__ => -self::POSITIVE, Suit::class => -LIMIT] => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
 39:20 self::NEGATIVE => -3
 39:36 self::NEGATIVE_FRACTION => -1.5
 39:61 self::PLUS => 3
@@ -4663,6 +4755,7 @@ invokedobjects.php:35:24 invalid-argument argument $n of InvokedObjects\Typed::_
 invokedobjects.php:35:30 too-few-arguments InvokedObjects\Typed::__invoke expects at least 1 arguments, 0 given
 invokedobjects.php:35:40 too-many-arguments InvokedObjects\Typed::__invoke expects at most 1 arguments, 2 given
 invokedobjects.php:35:61 invalid-named-argument InvokedObjects\Typed::__invoke has no parameter $m
+invokedobjects.php:35:54 missing-argument InvokedObjects\Typed::__invoke is called without its required parameter $n
 invokedobjects.php:35:77 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given
 invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it returns void
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -5997,6 +6090,7 @@ language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$ro
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? is never set
 language.php:190:5 impossible-coalesce $class on the left side of ?? is always null or undefined
+language.php:303:15 invalid-clone cloning $either, which is int|stdClass and not an object
 language.php:396:5 unread-property private property Inspect\Language\Storage::$seen is never read
 language.php:399:5 unread-property private property Inspect\Language\Storage::$shared is never read
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
@@ -6305,6 +6399,19 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 33:9 $forwarded = [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
 33:9 scope $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal
 namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Number is unsafe: a subclass can change the constructor
+6:30 __NAMESPACE__ => literal-string
+11:22 __NAMESPACE__ => 'App\\Constants'
+16:22 __NAMESPACE__ => 'App\\Constants'
+23:29 __NAMESPACE__ => 'App\\Constants'
+24:30 __NAMESPACE__ => 'App\\Constants'
+24:46 '\\Child' => '\\Child'
+24:30 __NAMESPACE__ . '\\Child' => 'App\\Constants\\Child'
+25:32 __NAMESPACE__ => 'App\\Constants'
+25:49 1 => 1
+25:52 'in' => 'in'
+25:60 __NAMESPACE__ => 'App\\Constants'
+25:31 [__NAMESPACE__ => 1, 'in' => __NAMESPACE__] => array{App\Constants: 1, in: 'App\\Constants'}
+28:18 __NAMESPACE__ => 'App\\Constants'
 28:5 scope $argv: non-empty-list<string>, $argc: int<1, max>
 32:14 Space::NAME => 'App\\Constants'
 32:27 Space::CHILD => 'App\\Constants\\Child'
@@ -6321,6 +6428,7 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 33:14 \Unplaced::NAME => ''
 33:9 scope 
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+40:29 __NAMESPACE__ => ''
 37:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty here
 11:19 'iv' => 'iv'
@@ -6808,10 +6916,10 @@ offsetcontainers.php:20:9 impossible-condition $maybe[0] === null is always fals
 41:5 enforced show($x)
 41:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 43:15 enforced mixed ...$values
-43:50 $values => list<mixed>
+43:50 $values => array<int<0, max>|string, mixed>
 43:41 var_dump($values) => void
 43:41 enforced var_dump($values)
-43:41 scope $values: list<mixed>
+43:41 scope $values: array<int<0, max>|string, mixed>
 offsetwrites.php:8:1 missing-type-arguments Inspect\OffsetWrites\f has parameter $sa with generic ArrayObject but no type arguments
 offsetwrites.php:10:5 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
 offsetwrites.php:13:5 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5
@@ -7301,6 +7409,21 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 82:36 scope $this: $this(Paths\PropertyOffsets)
 paths.php:13:5 unread-property private property Paths\Job::$own is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:28 PHP_INT_MAX => 2147483647|9223372036854775807
+7:42 2 => 2
+7:28 PHP_INT_MAX * 2 => 4294967294|1.8446744073709552E+19
+8:25 \PHP_INT_MAX => 2147483647|9223372036854775807
+8:40 1 => 1
+8:25 \PHP_INT_MAX + 1 => 2147483648|9.223372036854776E+18
+9:25 PHP_INT_SIZE => 4|8
+9:40 8 => 8
+9:25 PHP_INT_SIZE * 8 => 32|64
+10:28 PHP_INT_MAX => 2147483647|9223372036854775807
+11:25 'end' => 'end'
+11:33 PHP_EOL => "\n"|"\r\n"
+11:25 'end' . PHP_EOL => "end\n"|"end\r\n"
+12:28 PHP_VERSION_ID => int<50207, max>
+15:15 PHP_INT_SIZE => 4|8
 15:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:10 Limits::DOUBLED => 4294967294|1.8446744073709552E+19
 19:27 Limits::NEXT => 2147483648|9.223372036854776E+18
@@ -8560,16 +8683,16 @@ setters.php:236:5 unused-expression the result of this expression is not used
 36:9 paths $this->limit: int
 39:31 enforced int $limit
 41:23 $this => $this(SettersChained\Context)
-41:17 clone $this => $this(SettersChained\Context)
-41:9 $copy = clone $this => $this(SettersChained\Context)
+41:17 clone $this => static(SettersChained\Context)
+41:9 $copy = clone $this => static(SettersChained\Context)
 41:9 scope $this: $this(SettersChained\Context), $limit: int
-42:9 $copy => $this(SettersChained\Context)
+42:9 $copy => static(SettersChained\Context)
 42:9 $copy->limit => int
 42:24 $limit => int
 42:9 $copy->limit = $limit => int
-42:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: $this(SettersChained\Context)
-44:16 $copy => $this(SettersChained\Context)
-44:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: $this(SettersChained\Context)
+42:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: static(SettersChained\Context)
+44:16 $copy => static(SettersChained\Context)
+44:9 scope $this: $this(SettersChained\Context), $limit: int, $copy: static(SettersChained\Context)
 44:9 paths $copy->limit: int
 47:31 enforced ?Handler $handler
 49:16 $this => $this(SettersChained\Context)
@@ -10644,6 +10767,7 @@ steps.php:49:9 invalid-step-operand ++ on literal-string
 40:10 `ls $text` => string|false|null
 40:5 $j = `ls $text` => string|false|null
 40:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string, $i: lowercase-string&non-falsy-string&uppercase-string
+stringcast.php:40:10 deprecated-syntax the backtick operator is deprecated since PHP 8.5
 3:26 enforced mixed $value
 5:16 $value => mixed
 5:9 is_int($value) => bool

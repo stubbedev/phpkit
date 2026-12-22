@@ -45,9 +45,6 @@ type flow struct {
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
-	if e.Kind() == ast.KindMatch {
-		a.flow.last = lastArm(ast.Narrow[ast.Match](e))
-	}
 	t, truth := a.conclude(e, a.exprType(e, s), mark)
 	if operand, op, ok := stepped(e); ok {
 		a.step(operand, op, s)
@@ -467,7 +464,7 @@ func (a *Analyzer) missingReturn(body ast.Block) {
 
 func returnsNothing(t types.Type) bool {
 	switch t.Kind() {
-	case types.KindVoid, types.KindNever, types.KindMixed:
+	case types.KindVoid, types.KindMixed:
 		return true
 	}
 	return false

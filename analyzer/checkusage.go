@@ -329,7 +329,15 @@ func (a *Analyzer) inertConstruction(n ast.New) bool {
 	return !hasCtor || ctor.Member().Doc()&codex.Pure != 0 && a.pureConstructor(k, nil)
 }
 
+func referencesCallee(e ast.Expr) bool {
+	args, ok := ast.As[ast.ArgList](argumentsOf(e))
+	return ok && args.RestPlaceholder()
+}
+
 func (a *Analyzer) resultUse(e ast.Expr, d declared) {
+	if referencesCallee(e) {
+		return
+	}
 	noDiscard := d.member.Doc()&codex.NoDiscard != 0
 	switch {
 	case noDiscard && e.ID() == a.flow.statement:

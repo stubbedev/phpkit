@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -29,6 +31,9 @@ const (
 	bootstrapPath = token.TextPathSeparator + bootstrapFile
 	defineArgs    = 2
 	decimal       = 10
+	placeholder   = "%s"
+	concatenate   = space + string(rune(token.CharDot)) + space
+	errCall       = "defining %s: %s is not a " + token.TextSprintf + " of a literal format with one argument for each of its string placeholders"
 )
 
 func dynamicNames(neon string) []string {
@@ -54,6 +59,7 @@ func constantsSource(bootstrap, neon string) (string, error) {
 	var b strings.Builder
 	b.WriteString(fileStart)
 	ints := folded{}
+	var invalid error
 	err := parser.Inspect(bootstrap, target, func(tree *ast.File) {
 		resolved := names.Resolve(tree, bootstrap)
 		index := project.New(nil, target)
@@ -87,11 +93,39 @@ func constantsSource(bootstrap, neon string) (string, error) {
 				ints[name.Literal()] = v
 				value = strconv.FormatInt(v, decimal)
 			}
+			if call, ok := ast.As[ast.Call](args.At(1).Value()); ok {
+				if value, ok = concatenation(call, bootstrap, arena); !ok {
+					invalid = errors.Join(invalid, fmt.Errorf(errCall, name.Literal(), call.Span().Text(bootstrap)))
+				}
+			}
 			b.WriteString(constAt + name.Literal() + assign + value + statementEnd)
 			return false
 		})
 	})
-	return b.String(), err
+	return b.String(), errors.Join(err, invalid)
+}
+
+func concatenation(call ast.Call, src string, arena *types.Arena) (string, bool) {
+	fetch, ok := ast.As[ast.ConstFetch](call.Callee())
+	args := call.Args().Args()
+	if !ok || !strings.EqualFold(fetch.Name().Span().Text(src), token.TextSprintf) || args.Len() == 0 {
+		return token.TextNone, false
+	}
+	format, ok := ast.StringValue(args.At(0).Value(), src)
+	texts := strings.Split(format, placeholder)
+	if !ok || len(texts) != args.Len() || strings.Contains(strings.Join(texts, token.TextNone), string(rune(token.CharPercent))) {
+		return token.TextNone, false
+	}
+	var operands []string
+	for i, text := range texts {
+		if i > 0 {
+			operands = append(operands, args.At(i).Value().Span().Text(src))
+		}
+		if text != token.TextNone {
+			operands = append(operands, arena.StringLit(text).String())
+		}
+	}
+	return strings.Join(operands, concatenate), true
 }
 
 type folded map[string]int64

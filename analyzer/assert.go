@@ -160,7 +160,7 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 	switch e.Kind() {
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
-		name, ok := memberName(m.Name(), a.src.Text)
+		name, ok := codex.MemberName(m.Name(), a.src.Text)
 		if !ok {
 			return Link{}, false
 		}
@@ -172,7 +172,7 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](e)
 		target, ok := a.class(c.Class(), s)
-		name, named := memberName(c.Name(), a.src.Text)
+		name, named := codex.MemberName(c.Name(), a.src.Text)
 		if !ok || !named {
 			return Link{}, false
 		}

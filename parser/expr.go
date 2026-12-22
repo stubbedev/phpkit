@@ -247,16 +247,59 @@ func (p *parser) assignment(target ast.Expr, start uint32) ast.Expr {
 	if op == token.Equals {
 		target = p.destructure(target)
 	}
+	p.nullsafeWrite(target)
 	if op == token.Equals && isAmpersand(p.peek()) {
 		if target.Kind() == ast.KindList {
 			p.unexpected(msgReferenceDestructuring)
 		}
 		p.next()
 		value := p.variable()
+		if nullsafe(value) {
+			p.errorAt(value.Span(), msgNullsafeReference)
+		}
 		return p.b.AddAssign(ast.AssignData{Op: op, ByRef: true, Target: target, Value: value, Span: p.span(start)}).Expr()
 	}
 	value := p.exprBP(bpAssign)
 	return p.b.AddAssign(ast.AssignData{Span: p.span(start), Op: op, Target: target, Value: value}).Expr()
+}
+
+func nullsafe(e ast.Expr) bool {
+	for {
+		switch e.Kind() {
+		case ast.KindPropertyFetch:
+			fetch := ast.Narrow[ast.PropertyFetch](e)
+			if fetch.Nullsafe() {
+				return true
+			}
+			e = fetch.Object()
+		case ast.KindMethodCall:
+			call := ast.Narrow[ast.MethodCall](e)
+			if call.Nullsafe() {
+				return true
+			}
+			e = call.Object()
+		case ast.KindArrayDimFetch:
+			e = ast.Narrow[ast.ArrayDimFetch](e).Array()
+		case ast.KindStaticPropertyFetch:
+			e = ast.Narrow[ast.StaticPropertyFetch](e).Class()
+		default:
+			return false
+		}
+	}
+}
+
+func (p *parser) nullsafeWrite(e ast.Expr) {
+	if list, ok := ast.As[ast.List](e); ok {
+		for _, item := range list.Items().All() {
+			if !item.IsNil() {
+				p.nullsafeWrite(item.Value())
+			}
+		}
+		return
+	}
+	if nullsafe(e) {
+		p.errorAt(e.Span(), msgNullsafeWrite)
+	}
 }
 
 func (p *parser) variable() ast.Expr {
@@ -284,11 +327,16 @@ func (p *parser) unary() ast.Expr {
 		return p.unaryOf(k, p.exprBP(bpUnary), start)
 	case token.Increment, token.Decrement:
 		p.next()
-		return p.unaryOf(k, p.variable(), start)
+		operand := p.variable()
+		p.nullsafeWrite(operand)
+		return p.unaryOf(k, operand, start)
 	case token.IntCast, token.FloatCast, token.StringCast, token.ArrayCast, token.ObjectCast, token.BoolCast, token.UnsetCast:
 		cast := p.next()
 		if p.version >= token.PHP80 && k == token.FloatCast && strings.Contains(strings.ToLower(cast.Text(p.src)), token.TextRealCast) {
 			p.errorAt(ast.Span{Start: cast.Start, End: cast.End}, msgRealCastRemoved)
+		}
+		if p.version >= token.PHP80 && k == token.UnsetCast {
+			p.errorAt(ast.Span{Start: cast.Start, End: cast.End}, msgUnsetCastRemoved)
 		}
 		operand := p.exprBP(bpUnary)
 		return p.b.AddCast(ast.CastData{Token: k, Operand: operand, Span: p.span(start)}).Expr()
@@ -555,6 +603,7 @@ func (p *parser) postfix(e ast.Expr, start uint32) ast.Expr {
 			e = p.call(e, start)
 		case token.Increment, token.Decrement:
 			op := p.next().Kind
+			p.nullsafeWrite(e)
 			e = p.b.AddPostfix(ast.PostfixData{Op: op, Operand: e, Span: p.span(start)}).Expr()
 		default:
 			return e
@@ -571,9 +620,12 @@ func (p *parser) braceOffsets() bool {
 }
 
 func (p *parser) braceOffset(e ast.Expr, start uint32) ast.Expr {
-	p.next()
+	brace := p.next()
 	dim := p.expr()
 	p.expect(token.RightBrace)
+	if p.version >= token.PHP80 {
+		p.errorAt(ast.Span{Start: brace.Start, End: p.prevEnd}, msgBraceOffsetRemoved)
+	}
 	return p.b.AddArrayDimFetch(ast.ArrayDimFetchData{Array: e, Dim: dim, Braced: true, Span: p.span(start)}).Expr()
 }
 
@@ -727,6 +779,9 @@ func (p *parser) call(callee ast.Expr, start uint32) ast.Expr {
 
 func (p *parser) methodCall(object, name ast.Expr, nullsafe bool, start uint32) ast.Expr {
 	args := p.args()
+	if nullsafe && args.RestPlaceholder() {
+		p.errorAt(args.Span(), msgNullsafeCallable)
+	}
 	return p.b.AddMethodCall(ast.MethodCallData{Object: object, Name: name, Nullsafe: nullsafe, Args: args, Span: p.span(start)}).Expr()
 }
 
@@ -764,6 +819,8 @@ func (p *parser) args() ast.ArgList {
 				p.errorAt(arg.Span(), msgUnpackAfterNamed)
 			}
 			unpacked = true
+		case named:
+			p.errorAt(arg.Span(), msgPositionalAfterNamed)
 		}
 		args.Add(arg)
 		if !p.accept(token.Comma) {
@@ -944,6 +1001,9 @@ func (p *parser) newExpr() ast.Expr {
 	var args ast.ArgList
 	if p.peek() == token.LeftParen {
 		args = p.args()
+		if args.RestPlaceholder() {
+			p.errorAt(args.Span(), msgNewCallable)
+		}
 	}
 	return p.b.AddNew(ast.NewData{Class: class, Args: args, Span: p.span(start)}).Expr()
 }
@@ -1015,8 +1075,12 @@ func (p *parser) closure(start uint32, attrs ast.Nodes[ast.AttributeGroup], stat
 		byRef = true
 	}
 	params := p.params()
+	p.noPromotion(params)
 	if arrow {
 		returnType := p.returnType()
+		if p.isType(returnType, token.TextNever) {
+			p.requiresAt(token.PHP82, returnType.Span(), featureNeverArrow)
+		}
 		p.expect(token.DoubleArrow)
 		body := p.expr()
 		return p.b.AddArrowFunction(ast.ArrowFunctionData{Attrs: attrs, Static: static, ByRef: byRef, Params: params, ReturnType: returnType, Body: body, Span: p.span(start)}).Expr()
@@ -1061,10 +1125,16 @@ func (p *parser) match() ast.Expr {
 	subject := p.parenthesized()
 	p.expect(token.LeftBrace)
 	arms := ast.StartNodes[ast.MatchArm](p.b)
+	hasDefault := false
 	for p.peek() != token.RightBrace && p.peek() != eof {
 		armStart := p.start()
 		var conds ast.Nodes[ast.Expr]
-		if p.accept(token.Default) {
+		if p.peek() == token.Default {
+			keyword := p.next()
+			if hasDefault {
+				p.errorAt(ast.Span{Start: keyword.Start, End: keyword.End}, msgRepeatedDefaultArm)
+			}
+			hasDefault = true
 			p.accept(token.Comma)
 		} else {
 			conds = p.exprList(token.DoubleArrow)

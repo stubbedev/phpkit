@@ -309,10 +309,17 @@ func negate(t types.Truth) types.Truth {
 func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || l == r && !constantValue(l) || shares(l, r) || shares(r, l) || a.dynamic(b.Left()) || a.dynamic(b.Right()) || !a.known(l) || !a.known(r) {
+	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
 	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
+		return types.MaybeTruthy
+	}
+	return a.identical(l, r)
+}
+
+func (a *Analyzer) identical(l, r types.Type) types.Truth {
+	if l == r && !constantValue(l) || shares(l, r) || shares(r, l) || !a.known(l) || !a.known(r) {
 		return types.MaybeTruthy
 	}
 	if constantValue(l) && types.Equal(l, r) {
@@ -349,7 +356,7 @@ func (a *Analyzer) undeclaredProperty(e ast.Expr, mark int) bool {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		name, ok := memberName(p.Name(), a.src.Text)
+		name, ok := codex.MemberName(p.Name(), a.src.Text)
 		object, evaluated := a.evaluatedType(p.Object(), mark)
 		return ok && evaluated && a.anyOf(object, func(atom types.Type) bool {
 			return atom.Kind() == types.KindNamed && a.withoutNativeType(atom.Class(), name)
@@ -381,7 +388,7 @@ func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	if a.allOf(l, isNaN) || a.allOf(r, isNaN) {
 		return types.AlwaysFalsy
 	}
-	if a.cb.Version() < token.PHP80 || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
+	if a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
 	return a.looselyEqual(l, r)
@@ -405,6 +412,10 @@ func (a *Analyzer) looselyEqual(l, r types.Type) types.Truth {
 func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 	if xv, ok := comparedValue(x); ok {
 		if yv, ok := comparedValue(y); ok {
+			if a.castsToNumber(x, y) || a.castsToNumber(y, x) {
+				equal := xv.FloatCast() == yv.FloatCast()
+				return ordered(equal, !equal)
+			}
 			if equal, known := consteval.LooselyEqual(xv, yv); known {
 				return ordered(equal, !equal)
 			}
@@ -444,8 +455,12 @@ func comparedAsText(x, y types.Type) bool {
 	return isString(x) && isString(y) && (nonNumericText(x) || nonNumericText(y))
 }
 
+func (a *Analyzer) castsToNumber(text, number types.Type) bool {
+	return a.cb.Version() < token.PHP80 && isNumber(number) && nonNumericText(text)
+}
+
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
-	return isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other)
+	return a.cb.Version() >= token.PHP80 && isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other)
 }
 
 func isNaN(t types.Type) bool { return t.Kind() == types.KindFloatLit && math.IsNaN(t.FloatValue()) }

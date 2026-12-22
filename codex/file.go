@@ -28,6 +28,7 @@ const (
 	MutationFree
 	Commented
 	ReadsStateOnly
+	ReturnTypeWillChange
 )
 
 type ParamDocFlags uint16
@@ -222,6 +223,8 @@ type constantRecord struct {
 	docType  types.ID
 	span     ast.Span
 	nameSpan ast.Span
+	docFlags DocFlags
+	_        [2]uint8
 }
 
 type issueRecord struct {
@@ -565,6 +568,7 @@ func (c Constant) Value() types.Type   { return c.f.typ(c.r().value) }
 func (c Constant) DocType() types.Type { return c.f.typ(c.r().docType) }
 func (c Constant) Span() ast.Span      { return c.r().span }
 func (c Constant) NameSpan() ast.Span  { return c.r().nameSpan }
+func (c Constant) Doc() DocFlags       { return c.r().docFlags }
 
 func (c Constant) Type() types.Type {
 	if doc := c.DocType(); !doc.IsNil() {

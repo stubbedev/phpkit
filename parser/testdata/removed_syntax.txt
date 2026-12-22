@@ -1,6 +1,6 @@
 # Source, then the oldest and newest PHP versions that parse it without errors.
-"<?php $a{0}; 'abc'{0}; foo(){0}; ($a){0}; $a->b{0}; Foo::$a{0}; new $a{0};" 7.4 8.3
-"<?php FOO{0}; Foo::BAR{0}; __LINE__{0}; \"a$b\"{0};" 8.0 8.3
+"<?php $a{0}; 'abc'{0}; foo(){0}; ($a){0}; $a->b{0}; Foo::$a{0}; new $a{0};" 7.4 7.4
+"<?php (unset) $a;" 7.4 7.4
 "<?php $a = (real) $b;" 7.4 7.4
 "<?php #[\nfunction g() {}" 7.4 7.4
 "<?php use C \\ D;" 7.4 7.4
@@ -17,3 +17,20 @@
 "<?php class C { function f(): namespace\\static {} }" 8.0 8.4
 "<?php function f(): \\A\\mixed {}" 7.4 7.4
 "<?php function f(): namespace\\A\\never {}" 7.4 8.0
+"<?php class A { function __construct(public readonly $x) {} }" 8.0 8.0
+"<?php class A { public readonly $x; }" 7.4 8.0
+"<?php class A { public never $x; }" 7.4 8.0
+"<?php function f(): ?never { }" 7.4 8.0
+"<?php function f(): int|never { }" 8.0 8.0
+"<?php function f(never $x) { }" 7.4 8.0
+"<?php function f(?mixed $x) { }" 7.4 7.4
+"<?php #[A(...)] class C {}" 7.4 7.4
+"<?php (unset) $x;" 7.4 7.4
+"<?php (real) $x;" 7.4 7.4
+"<?php $a{0};" 7.4 7.4
+"<?php trait A { public readonly $x; }" 7.4 8.0
+"<?php new class { public readonly $x; };" 7.4 8.0
+"<?php #[A(...[1])] class C {}" 7.4 7.4
+"<?php #[A(f())] class C {}" 7.4 7.4
+"<?php #[A($x)] class C {}" 7.4 7.4
+"<?php #[A(new class {})] class C {}" 7.4 7.4

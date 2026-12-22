@@ -174,6 +174,9 @@ func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool
 }
 
 func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
+	if n.Token() == token.Backtick {
+		a.deprecatedSyntax(n.Span(), syntaxBacktick, token.PHP85)
+	}
 	folds := n.Token() == token.DoubleQuote
 	folded := a.arena.StringLit(token.TextNone)
 	for _, part := range n.Parts().All() {
@@ -1433,36 +1436,71 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 	if arrays == 0 {
 		return
 	}
+	fits, ok := a.keyFits(key)
+	if ok && fits == acceptsNone && others > 0 {
+		fits = acceptsSome
+	}
+	a.invalidKey(key, fits, ok, dim)
+}
+
+func (a *Analyzer) literalKey(key types.Type, e ast.Expr) {
+	if isUnknown(key) || !a.reports(arrayKeyCodes) {
+		return
+	}
+	fits, ok := a.keyFits(key)
+	a.invalidKey(key, fits, ok, e)
+}
+
+func (a *Analyzer) invalidKey(key types.Type, fits acceptance, known bool, e ast.Expr) {
+	switch {
+	case !known:
+	case fits == acceptsNone:
+		a.report(typed(InvalidArrayOffset, e.Span(), e.Span().Text(a.src.Text), key))
+	case fits == acceptsSome:
+		a.report(typed(PossiblyInvalidArrayOffset, e.Span(), e.Span().Text(a.src.Text), key))
+	}
+}
+
+func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
+	if kind := key.Kind(); kind == types.KindIntLit || kind == types.KindStringLit {
+		return acceptsAll, true
+	}
 	valid, invalid := 0, 0
-	for atom := range a.toCheck(a.expand(key), validArrayKey).Atoms() {
+	nullable := a.strict&StrictNulls == 0 && !a.allOf(key, isNull)
+	for atom := range a.toCheck(a.expand(key), a.validArrayKey).Atoms() {
 		switch {
 		case isUnknown(atom), unboundTemplate(atom), unresolved(atom), atom.Kind() == types.KindConditional:
-			return
-		case validArrayKey(atom):
+			return acceptsAll, false
+		case a.validArrayKey(atom):
 			valid++
+		case nullable && isNull(atom):
 		default:
 			invalid++
 		}
 	}
 	switch {
 	case invalid == 0:
-	case valid == 0 && others == 0:
-		a.report(typed(InvalidArrayOffset, dim.Span(), dim.Span().Text(a.src.Text), key))
-	default:
-		a.report(typed(PossiblyInvalidArrayOffset, dim.Span(), dim.Span().Text(a.src.Text), key))
+		return acceptsAll, true
+	case valid == 0:
+		return acceptsNone, true
 	}
+	return acceptsSome, true
 }
 
-func validArrayKey(atom types.Type) bool {
+func (a *Analyzer) validArrayKey(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindInt, types.KindIntLit, types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit,
-		types.KindArrayKey, types.KindBool, types.KindTrue, types.KindFalse, types.KindNull, types.KindNever:
+		types.KindArrayKey, types.KindBool, types.KindTrue, types.KindFalse, types.KindNever:
 		return true
+	case types.KindFloat, types.KindFloatLit:
+		return a.cb.Version() < token.PHP81
+	case types.KindNull:
+		return a.cb.Version() < token.PHP85
 	case types.KindTemplate:
-		return atom.Bound().IsNil() || atom.Bound().NumAtoms() > 0 && allAtoms(atom.Bound(), validArrayKey)
+		return atom.Bound().IsNil() || atom.Bound().NumAtoms() > 0 && allAtoms(atom.Bound(), a.validArrayKey)
 	case types.KindIntersection:
 		for part := range atom.Elems() {
-			if validArrayKey(part) {
+			if a.validArrayKey(part) {
 				return true
 			}
 		}

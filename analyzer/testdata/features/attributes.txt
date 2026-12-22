@@ -1,0 +1,7 @@
+7:3 [8.0, 8.1, 8.6] non-existent-class class NonExistent does not exist
+18:3 [8.0, 8.1, 8.6] invalid-attribute-target #[Features\Attributes\OnMethod] cannot be used on a class
+22:7 [8.0, 8.1, 8.6] repeated-attribute #[Features\Attributes\Attr] is repeated but is not repeatable
+27:7 [8.0, 8.1, 8.6] not-an-attribute Features\Attributes\WrongTarget is used as an attribute but is not an attribute class
+40:14 [8.0, 8.1, 8.6] $x => string
+43:3 [8.6] invalid-attribute-target #[SensitiveParameter] cannot be used on a function
+49:3 [8.0, 8.1, 8.6] invalid-attribute-target #[Features\Attributes\OnMethod] cannot be used on a class

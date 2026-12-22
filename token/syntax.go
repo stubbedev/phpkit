@@ -77,6 +77,7 @@ const (
 	TextVariablePrefix         = string(rune(CharDollar))
 	TextNamespaceSeparator     = string(rune(CharBackslash))
 	TextLeftParen              = string(rune(CharLeftParen))
+	TextRightParen             = string(rune(CharRightParen))
 	TextObjectOperator         = "->"
 	TextNullsafeObjectOperator = "?->"
 	TextEllipsis               = "..."
@@ -261,10 +262,15 @@ const (
 	TextWakeup                = "__wakeup"
 	TextSerializeMethod       = "__serialize"
 	TextUnserializeMethod     = "__unserialize"
+	TextDebugInfo             = "__debugInfo"
+	TextSetState              = "__set_state"
+	TextCases                 = "cases"
+	TextTryFrom               = "tryFrom"
 	TextFuncGetArgs           = "func_get_args"
 	TextFuncGetArg            = "func_get_arg"
 	TextFuncNumArgs           = "func_num_args"
 	TextDefine                = "define"
+	TextSprintf               = "sprintf"
 	TextDefined               = "defined"
 	TextClassAlias            = "class_alias"
 	TextFunctionExists        = "function_exists"
@@ -333,6 +339,13 @@ const (
 	TextDsMap             = "Ds\\Map"
 	TextOutOfBounds       = "OutOfBoundsException"
 	TextUnitEnum          = "UnitEnum"
+	TextSerializable      = "Serializable"
+	TextAttributeClass    = "Attribute"
+	TextOverride          = "Override"
+	TextDynamicProperties = "AllowDynamicProperties"
+	TextReturnTypeChange  = "ReturnTypeWillChange"
+	TextSensitiveParam    = "SensitiveParameter"
+	TextDelayedTargets    = "DelayedTargetValidation"
 	TextBackedEnum        = "BackedEnum"
 	TextDateTime          = "DateTime"
 	TextDateTimeImmutable = "DateTimeImmutable"
