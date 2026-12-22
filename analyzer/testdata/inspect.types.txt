@@ -14151,6 +14151,12 @@ templateinference.php:185:5 unused-pure-result calling SplObjectStorage on its o
 templateinference.php:186:5 unused-pure-result calling WeakMap on its own has no effect: it is pure and its result is not used
 templateinference.php:187:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:25 'élan vital über alles' => 'élan vital über alles'
+7:17 ucwords('élan vital über alles') => 'élan Vital über Alles'
+7:5 $accented = ucwords('élan vital über alles') => 'élan Vital über Alles'
+7:5 scope 
+ucwords.php:7:5 unread-variable variable $accented is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:16 1 => 1
 17:9 scope $this: $this(Inspect\Repo)
 27:9 $this => $this(Inspect\Uninferred)

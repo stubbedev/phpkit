@@ -951,7 +951,7 @@ func ucwords(s string) string {
 	start := true
 	for i, c := range b {
 		if start {
-			b[i] = token.ToUpperASCII(string(c))[0]
+			b[i] = token.UpperASCII(c)
 		}
 		start = strings.IndexByte(wordDelimiters, c) >= 0
 	}
