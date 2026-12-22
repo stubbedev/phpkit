@@ -95,8 +95,15 @@ func infix(k token.Kind, v token.Version) (int, assoc, bool) {
 
 func isVariable(e ast.Expr) bool {
 	switch e.Kind() {
-	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch,
-		ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return true
+	}
+	return isCall(e)
+}
+
+func isCall(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		return true
 	}
 	return false
@@ -247,7 +254,7 @@ func (p *parser) assignment(target ast.Expr, start uint32) ast.Expr {
 	if op == token.Equals {
 		target = p.destructure(target)
 	}
-	p.nullsafeWrite(target)
+	p.writeTo(target)
 	if op == token.Equals && isAmpersand(p.peek()) {
 		if target.Kind() == ast.KindList {
 			p.unexpected(msgReferenceDestructuring)
@@ -313,16 +320,19 @@ func (p *parser) nullsafeResults(body ast.Block) {
 	})
 }
 
-func (p *parser) nullsafeWrite(e ast.Expr) {
+func (p *parser) writeTo(e ast.Expr) {
 	if list, ok := ast.As[ast.List](e); ok {
 		for _, item := range list.Items().All() {
 			if !item.IsNil() {
-				p.nullsafeWrite(item.Value())
+				p.writeTo(item.Value())
 			}
 		}
 		return
 	}
-	if nullsafe(e) {
+	switch {
+	case isCall(e):
+		p.errorAt(e.Span(), msgCallWrite)
+	case nullsafe(e):
 		p.errorAt(e.Span(), msgNullsafeWrite)
 	}
 }
@@ -353,7 +363,7 @@ func (p *parser) unary() ast.Expr {
 	case token.Increment, token.Decrement:
 		p.next()
 		operand := p.variable()
-		p.nullsafeWrite(operand)
+		p.writeTo(operand)
 		return p.unaryOf(k, operand, start)
 	case token.IntCast, token.FloatCast, token.StringCast, token.ArrayCast, token.ObjectCast, token.BoolCast, token.UnsetCast:
 		cast := p.next()
@@ -628,7 +638,7 @@ func (p *parser) postfix(e ast.Expr, start uint32) ast.Expr {
 			e = p.call(e, start)
 		case token.Increment, token.Decrement:
 			op := p.next().Kind
-			p.nullsafeWrite(e)
+			p.writeTo(e)
 			e = p.b.AddPostfix(ast.PostfixData{Op: op, Operand: e, Span: p.span(start)}).Expr()
 		default:
 			return e
@@ -908,7 +918,7 @@ func (p *parser) exprList(end token.Kind) ast.Nodes[ast.Expr] {
 }
 
 func (p *parser) array(short bool) ast.Expr {
-	start, holes, target := p.start(), len(p.holes), noTarget
+	start, faults, target := p.start(), len(p.faults), noTarget
 	if short {
 		target = p.destructuringTarget()
 	}
@@ -920,8 +930,13 @@ func (p *parser) array(short bool) ast.Expr {
 	p.next()
 	items := p.arrayItems(end)
 	unclosed := !p.close(end)
-	p.settleHoles(holes, target)
+	p.settleFaults(faults, target)
 	return p.b.AddArray(ast.ArrayData{Short: short, Unclosed: unclosed, Items: items, Span: p.span(start)}).Expr()
+}
+
+type arrayFault struct {
+	at  ast.Span
+	msg string
 }
 
 type destructuring uint8
@@ -939,8 +954,8 @@ func (p *parser) destructuringTarget() destructuring {
 	return assignmentTarget
 }
 
-func (p *parser) settleHoles(from int, target destructuring) {
-	if len(p.holes) == from {
+func (p *parser) settleFaults(from int, target destructuring) {
+	if len(p.faults) == from {
 		return
 	}
 	switch next := p.peek(); {
@@ -948,17 +963,17 @@ func (p *parser) settleHoles(from int, target destructuring) {
 	case target == listItemTarget && (next == token.Comma || next == token.RightBracket || next == token.RightParen):
 		return
 	default:
-		p.errorAt(p.holes[from], msgEmptyArrayElement)
+		p.errorAt(p.faults[from].at, p.faults[from].msg)
 	}
-	p.holes = p.holes[:from]
+	p.faults = p.faults[:from]
 }
 
 func (p *parser) list() ast.Expr {
-	start, holes := p.start(), len(p.holes)
+	start, faults := p.start(), len(p.faults)
 	p.next()
 	p.expect(token.LeftParen)
 	items := p.arrayItems(token.RightParen)
-	p.holes = p.holes[:holes]
+	p.faults = p.faults[:faults]
 	p.forgetFrom(start)
 	items = p.b.DestructureItems(items)
 	p.expect(token.RightParen)
@@ -970,7 +985,7 @@ func (p *parser) arrayItems(end token.Kind) ast.Nodes[ast.ArrayItem] {
 	for p.peek() != end && p.peek() != eof {
 		if p.peek() == token.Comma {
 			comma := p.next()
-			p.holes = append(p.holes, ast.Span{Start: comma.Start, End: comma.End})
+			p.patternOnly(ast.Span{Start: comma.Start, End: comma.End}, msgEmptyArrayElement)
 			items.Add(ast.ArrayItem{})
 			continue
 		}
@@ -997,17 +1012,15 @@ func (p *parser) untracedArrayItem() ast.ArrayItem {
 		d.Unpack = true
 		d.Value = p.expr()
 	case isAmpersand(p.peek()):
-		p.next()
-		d.ByRef = true
-		d.Value = p.expr()
+		d.ByRef, d.Value = true, p.referencedItem()
 	default:
 		p.listItemAt = p.pos
 		d.Value = p.expr()
 		if p.accept(token.DoubleArrow) {
 			d.Key = d.Value
 			if isAmpersand(p.peek()) {
-				p.next()
-				d.ByRef = true
+				d.ByRef, d.Value = true, p.referencedItem()
+				break
 			}
 			p.listItemAt = p.pos
 			d.Value = p.expr()
@@ -1015,6 +1028,22 @@ func (p *parser) untracedArrayItem() ast.ArrayItem {
 	}
 	d.Span = p.span(start)
 	return p.b.AddArrayItem(d)
+}
+
+func (p *parser) referencedItem() ast.Expr {
+	p.next()
+	value := p.variable()
+	switch {
+	case isCall(value):
+		p.patternOnly(value.Span(), msgCallReference)
+	case nullsafe(value):
+		p.patternOnly(value.Span(), msgNullsafeReference)
+	}
+	return value
+}
+
+func (p *parser) patternOnly(at ast.Span, msg string) {
+	p.faults = append(p.faults, arrayFault{at: at, msg: msg})
 }
 
 func (p *parser) newExpr() ast.Expr {

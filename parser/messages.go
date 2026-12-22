@@ -116,6 +116,8 @@ const (
 	msgPositionalAfterNamed        = "cannot use a positional argument after a named argument"
 	msgNullsafeWrite               = "cannot write through the nullsafe operator"
 	msgNullsafeReference           = "cannot take a reference through the nullsafe operator"
+	msgCallWrite                   = "cannot write to the result of a call"
+	msgCallReference               = "cannot take a reference to the result of a call in an array"
 	msgNullsafeCallable            = "cannot create a closure through the nullsafe operator"
 	msgNewCallable                 = "cannot create a closure from a new expression"
 	msgRepeatedDefaultArm          = "a match can only have one default arm"

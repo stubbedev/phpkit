@@ -178,7 +178,7 @@ func (p *parser) statementBody() ast.Stmt {
 		p.expect(token.RightParen)
 		p.endStatement()
 		for _, v := range vars.All() {
-			p.nullsafeWrite(v)
+			p.writeTo(v)
 			if v.Kind() == ast.KindVariable && ast.VariableName(p.src, ast.Narrow[ast.Variable](v)) == token.TextThis {
 				p.errorAt(v.Span(), msgUnsetThis)
 			}
@@ -472,14 +472,14 @@ func (p *parser) foreachTarget() (ast.Expr, bool) {
 	if isAmpersand(p.peek()) {
 		p.next()
 		target := p.exprBP(bpAssign + 1)
-		p.nullsafeWrite(target)
+		p.writeTo(target)
 		return target, true
 	}
-	holes := len(p.holes)
+	faults := len(p.faults)
 	p.listItemAt = p.pos
 	target := p.destructure(p.exprBP(bpAssign + 1))
-	p.holes = p.holes[:holes]
-	p.nullsafeWrite(target)
+	p.faults = p.faults[:faults]
+	p.writeTo(target)
 	return target, false
 }
 
