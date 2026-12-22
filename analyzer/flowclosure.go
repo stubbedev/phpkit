@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math/bits"
 	"slices"
 	"strconv"
 
@@ -11,9 +12,7 @@ import (
 
 type closureSite struct {
 	name      string
-	at        uint32
 	marked    uint32
-	arity     int
 	recursive bool
 	resolved  bool
 	span      ast.Span
@@ -25,6 +24,8 @@ const (
 	closureOwner   = token.TextFunction
 	maxClosureArgs = 32
 )
+
+func (s *closureSite) arity() int { return bits.Len32(s.marked) }
 
 type closureSites struct {
 	a       *Analyzer
@@ -49,7 +50,7 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 			site.captures = nil
 		}
 	}
-	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity == 0 && len(site.captures) == 0 })
+	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity() == 0 && len(site.captures) == 0 })
 }
 
 func (c *closureSites) calledOnly(name string) bool {
@@ -116,10 +117,10 @@ func (c *closureSites) hold(value ast.Expr, self string) {
 
 func (c *closureSites) site(value ast.Expr, self string) {
 	params := lambdaParams(value)
-	site := closureSite{name: self, at: value.Span().Start, span: value.Span()}
+	site := closureSite{name: self, span: value.Span()}
 	for i, p := range params.All() {
 		if i < maxClosureArgs && p.Type().IsNil() && !p.ByRef() && !p.Variadic() {
-			site.arity, site.marked = i+1, site.marked|1<<i
+			site.marked |= 1 << i
 		}
 	}
 	if closure, ok := ast.As[ast.Closure](value); ok && self != token.TextNone {
@@ -134,7 +135,7 @@ func (c *closureSites) site(value ast.Expr, self string) {
 			}
 		}
 	}
-	if site.arity == 0 && len(site.captures) == 0 {
+	if site.arity() == 0 && len(site.captures) == 0 {
 		return
 	}
 	c.sites = append(c.sites, site)
@@ -224,7 +225,7 @@ func lambdaParams(e ast.Expr) ast.Nodes[ast.Param] {
 func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) []closureSite {
 	defer a.observing()()
 	for i := range sites {
-		sites[i].params = make([]types.Type, sites[i].arity)
+		sites[i].params = make([]types.Type, sites[i].arity())
 	}
 	f, inferring := a.fn, a.inferring
 	a.fn.closures, a.inferring = sites, sites
@@ -241,10 +242,10 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 func (a *Analyzer) observesClosures() bool { return len(a.inferring) > 0 && !a.inferring[0].resolved }
 
 func (a *Analyzer) closureMarker(site *closureSite, i int) types.Type {
-	if site == nil || i >= site.arity || site.marked&(1<<i) == 0 {
+	if site == nil || i >= site.arity() || site.marked&(1<<i) == 0 {
 		return types.Type{}
 	}
-	return a.arena.Template(strconv.Itoa(int(site.at)), closureOwner, types.Type{})
+	return a.arena.Template(strconv.Itoa(int(site.span.Start)), closureOwner, types.Type{})
 }
 
 func isClosureMarker(t types.Type) bool {
@@ -277,7 +278,7 @@ func (a *Analyzer) markedClosure(t types.Type) *closureSite {
 			panic(err)
 		}
 		for j := range a.inferring {
-			if a.inferring[j].at == uint32(at) {
+			if a.inferring[j].span.Start == uint32(at) {
 				return &a.inferring[j]
 			}
 		}
@@ -398,7 +399,7 @@ func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	for i := range a.inferring {
 		site := &a.inferring[i]
-		if site.name != name || site.arity > 0 {
+		if site.name != name || site.arity() > 0 {
 			continue
 		}
 		for j := range site.captures {
@@ -412,7 +413,7 @@ func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
 func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written) bool {
 	seeded := false
 	for _, site := range a.fn.closures {
-		if site.at != closure.Span().Start || !site.resolved {
+		if site.span.Start != closure.Span().Start || !site.resolved {
 			continue
 		}
 		for _, capture := range site.captures {
@@ -475,7 +476,7 @@ func (a *Analyzer) observe(site *closureSite, params []types.Type) {
 	if a.pricing {
 		return
 	}
-	for j := range site.arity {
+	for j := range site.arity() {
 		if site.marked&(1<<j) == 0 {
 			continue
 		}
@@ -491,7 +492,7 @@ func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
 	for i := range a.fn.closures {
 		site := &a.fn.closures[i]
 		switch {
-		case site.at != lambda.Span().Start || site.arity == 0:
+		case site.span.Start != lambda.Span().Start || site.arity() == 0:
 		case site.resolved:
 			a.closureParams = a.withDefaults(site.params, params)
 		default:

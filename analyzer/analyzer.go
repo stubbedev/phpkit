@@ -125,6 +125,7 @@ type Analyzer struct {
 	setterWalk      setterWalk
 	ownWalk         ownWalk
 	letOut          []string
+	printfUses      []printfUse
 	spareScans      []*classScan
 	followedReturns map[followedKey]types.Type
 	followedCalls   []ast.NodeID
@@ -150,6 +151,8 @@ type Analyzer struct {
 	declarationBuf  []declaration
 	dependencyBuf   []callableKey
 	spareEffects    []*effects
+	distinct        []Issue
+	distinctTexts   []string
 	keptBinds       []bound
 	deferredUnrolls int
 }
@@ -486,7 +489,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classVariance(k, contexts)
 	a.classTemplateArguments(k.Decl(), contexts)
 	if trait {
-		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
+		a.issues = append(a.issues[:mark], a.distinctIssues(a.issues[mark:])...)
 	}
 	a.classTemplateTags(k.Decl(), contexts)
 	a.aliasTemplateArguments(k.Decl(), contexts)
@@ -632,12 +635,12 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
 		return
 	}
-	a.issues = append(a.issues[:mark], traitIssues(a.issues[mark:], passes, mark)...)
+	a.issues = append(a.issues[:mark], a.traitIssues(a.issues[mark:], passes, mark)...)
 }
 
-func traitIssues(issues []Issue, passes []int, mark int) []Issue {
+func (a *Analyzer) traitIssues(issues []Issue, passes []int, mark int) []Issue {
 	var out []Issue
-	for _, issue := range distinctIssues(issues) {
+	for _, issue := range a.distinctIssues(issues) {
 		if consensusCodes.has(issue.Code) && !everyPass(issues, passes, mark, issue) {
 			continue
 		}
@@ -646,9 +649,8 @@ func traitIssues(issues []Issue, passes []int, mark int) []Issue {
 	return out
 }
 
-func distinctIssues(issues []Issue) []Issue {
-	var out []Issue
-	var messages []string
+func (a *Analyzer) distinctIssues(issues []Issue) []Issue {
+	out, messages := a.distinct[:0], a.distinctTexts[:0]
 	for _, issue := range issues {
 		if slices.Contains(out, issue) {
 			continue
@@ -673,6 +675,7 @@ func distinctIssues(issues []Issue) []Issue {
 			out, messages = append(out, issue), append(messages, message)
 		}
 	}
+	a.distinct, a.distinctTexts = out, messages
 	return out
 }
 

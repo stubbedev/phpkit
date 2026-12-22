@@ -95,16 +95,17 @@ func (a *Analyzer) filter(t types.Type, keep func(types.Type) bool) types.Type {
 	if isUnknown(t) {
 		return t
 	}
-	parts := make([]types.Type, 0, t.NumAtoms())
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range t.NumAtoms() {
 		if atom := t.Atom(i); keep(atom) {
-			parts = append(parts, atom)
+			a.typeBuf = append(a.typeBuf, atom)
 		}
 	}
-	if len(parts) == 0 {
+	if len(a.typeBuf) == mark {
 		return a.arena.Never()
 	}
-	return a.arena.Union(parts...)
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) unfolded(t types.Type) types.Type {

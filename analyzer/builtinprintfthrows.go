@@ -18,7 +18,6 @@ const (
 	printfNegativePrecisions = "gGhH"
 	printfFormatAt           = 0
 	printfStreamFormatAt     = 1
-	printfUsesInline         = 16
 )
 
 type printfUseKind uint8
@@ -175,8 +174,7 @@ func printfThrows(formatAt int) builtinThrow {
 		if !c.since(token.PHP80) {
 			return types.Type{}
 		}
-		var inline [printfUsesInline]printfUse
-		uses, required, ok := c.printfFormat(formatAt, inline[:0])
+		uses, required, ok := c.printfFormat(formatAt, c.from.printfUses[:0])
 		if !ok {
 			return c.declared
 		}
@@ -189,8 +187,7 @@ func vprintfThrows(formatAt int) builtinThrow {
 		if !c.since(token.PHP80) {
 			return types.Type{}
 		}
-		var inline [printfUsesInline]printfUse
-		uses, required, ok := c.printfFormat(formatAt, inline[:0])
+		uses, required, ok := c.printfFormat(formatAt, c.from.printfUses[:0])
 		if !ok {
 			return c.declared
 		}
@@ -222,6 +219,7 @@ func (c thrownCall) printfFormat(formatAt int, uses []printfUse) ([]printfUse, i
 		}
 		uses = s.uses
 	}
+	c.from.printfUses = uses
 	return uses, required, true
 }
 
