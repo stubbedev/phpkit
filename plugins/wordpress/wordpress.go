@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/internal/embedphp"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -133,7 +133,7 @@ func (s *Site) Stubs(want Packages) ([]Stub, error) {
 }
 
 func embedded(name string) (string, error) {
-	src, err := genfile.PHP(stubs, path.Join(stubfile.Dir, name))
+	src, err := embedphp.Read(stubs, path.Join(stubfile.Dir, name))
 	if err != nil {
 		return token.TextNone, fmt.Errorf(errEmbedded, name, err)
 	}

@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/internal/embedphp"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/symbols"
@@ -61,7 +61,7 @@ var extensionStubs = sync.OnceValue(func() []string {
 func reflectionStubs(v token.Version) string { return path.Join(stubsDir, v.String()+stubExtension) }
 
 func read(v token.Version, files ...string) string {
-	src, err := genfile.PHP(stubs, files...)
+	src, err := embedphp.Read(stubs, files...)
 	if err != nil {
 		panic(fmt.Sprintf(errRead, v, err))
 	}

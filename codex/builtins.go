@@ -11,7 +11,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
-	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/internal/embedphp"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -84,7 +84,7 @@ func (s *scanner) scanStubs(v token.Version, dir string) {
 		}
 		files = append(files, matched...)
 	}
-	src, err := genfile.PHP(stubs, files...)
+	src, err := embedphp.Read(stubs, files...)
 	if err != nil {
 		panic(fmt.Sprintf(errBuiltins, v, path.Join(functionsDir, dir), err))
 	}
