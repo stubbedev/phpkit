@@ -1,6 +1,13 @@
+10:18 [8.3, 8.6] invalid-constant-value constant Features\Constants\Typed::B has the type string, which does not accept its value 5
+14:16 [8.3, 8.6] invalid-constant-value constant Features\Constants\Typed::F has the type Features\Constants\Typed, which does not accept its value 1
 20:18 [8.3, 8.6] self::A => 1
 21:18 [8.3, 8.6] static::A => int
 22:18 [8.3, 8.6] static::D => int|string
 23:18 [8.3, 8.6] self::E => array{1}
 24:18 [8.3, 8.6] self::G => 1
 25:18 [8.3, 8.6] static::G => float
+31:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::A overrides constant Features\Constants\Typed::A, which has the type int
+32:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::D overrides constant Features\Constants\Typed::D, which has the type int|string
+33:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::C overrides constant Features\Constants\Typed::C, which has the type int|null
+34:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\TypedChild::E overrides constant Features\Constants\Typed::E, which is final
+55:5 [8.3, 8.6] incompatible-constant-override constant Features\Constants\ChildConst::P overrides constant Features\Constants\ParentConst::P, which is public

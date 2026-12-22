@@ -218,6 +218,7 @@ func (a *Analyzer) run(in Input) {
 	a.calledAssigned = a.calledAssigned[:0]
 	a.hooks.noted = a.hooks.noted[:0]
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
+	a.flow.evaluated = a.flow.evaluated[:0]
 	clear(a.signatures)
 	a.signed = a.signed[:0]
 	delete(a.collected, in.Scan.Path())

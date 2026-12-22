@@ -100,6 +100,10 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 		case m.Origin() != codex.Declared:
 		case m.Kind() == symbols.Constant:
 			a.memberGenerics(in, m, memberHead(m))
+			if decl.Kind() != symbols.Trait {
+				a.constantOverrides(in, m)
+				a.classConstantValue(in, m)
+			}
 		case m.Kind() == symbols.Method:
 			look, ok := in.Method(m.Name())
 			if !ok || look.Member() != m {
@@ -127,9 +131,6 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				a.memberGenerics(in, m, memberHead(m))
 			}
 			a.knownClasses(m, memberHead(m))
-		case m.Kind() == symbols.Constant && decl.Kind() != symbols.Trait:
-			a.constantOverrides(in, m)
-			a.classConstantValue(in, m)
 		}
 	}
 }

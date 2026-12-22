@@ -157,11 +157,15 @@ func TestAnalyzer(t *testing.T) {
 }
 
 func TestReusedAnalyzer(t *testing.T) {
-	cb, files := codextest.Load(t, filepath.Join(testdata, featuresProject))
-	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
-	first := issueLines(a, files)
-	if second := issueLines(a, files); !slices.Equal(first, second) {
-		t.Errorf(errMismatch, featuresProject, strings.Join(second, token.TextNewline), strings.Join(first, token.TextNewline))
+	for _, project := range [...]string{featuresProject, inspectProject} {
+		t.Run(project, func(t *testing.T) {
+			cb, files := codextest.Load(t, filepath.Join(testdata, project))
+			a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+			first := issueLines(a, files)
+			if second := issueLines(a, files); !slices.Equal(first, second) {
+				t.Errorf(errMismatch, project, strings.Join(second, token.TextNewline), strings.Join(first, token.TextNewline))
+			}
+		})
 	}
 }
 
