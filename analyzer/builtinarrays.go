@@ -78,7 +78,10 @@ type arrayArg struct {
 
 func (c Call) arrayAt(i int) (arrayArg, bool) {
 	t, ok := c.arg(i)
-	if !ok || !c.from.allOf(t, isArray) {
+	if ok && c.from.infersFromValidParts() {
+		t = c.from.filter(t, isArray)
+	}
+	if !ok || t.Kind() == types.KindNever || !c.from.allOf(t, isArray) {
 		return arrayArg{}, false
 	}
 	key, value := c.from.keyValue(t)
@@ -974,7 +977,7 @@ func arraySize(c Call) (types.Type, bool) {
 	if !c.from.allOf(t, isArray) {
 		countable := ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Named(token.TextCountable, types.Exact))
 		uncountable := func(atom types.Type) bool { return c.from.relation(atom, countable) == types.AlwaysFalsy }
-		return ar.Mixed(types.MixedAny), len(c.Args) == 1 && c.from.anyOf(t, uncountable)
+		return ar.Mixed(types.MixedAny), !c.from.infersFromValidParts() && len(c.Args) == 1 && c.from.anyOf(t, uncountable)
 	}
 	if !c.countsTopLevel(t) {
 		if c.from.allOf(t, types.Type.NonEmpty) {

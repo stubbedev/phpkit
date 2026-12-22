@@ -53,6 +53,9 @@ func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit
 	case acceptsSome:
 		issue.Code = PossiblyInvalidPropertyAssignmentValue
 	default:
+		if a.coercesUnknown(declared, x.value) {
+			a.breach(MixedPropertyCoercion, x.at, msgMixedPropertyCoercion, x.name, declared, x.value)
+		}
 		return
 	}
 	a.report(issue)

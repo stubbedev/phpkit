@@ -67,6 +67,7 @@ const (
 	FinalSetHook
 	RefGetHook
 	WeaklyPure
+	MalformedDoc
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

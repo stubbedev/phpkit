@@ -5,6 +5,7 @@ failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\take
 failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
 reach.php:45:9 invalid-property-assignment-value property $exit of Reach\Exits expects int|null, mixed given
 reach.php:47:9 possibly-invalid-return-statement Reach\Exits::fromMixed returns int|null, declared int
+reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int
 reach.php:50:34 invalid-return-declaration Reach\Exits::fromOther declares the return type int but returns int|null
 reach.php:60:9 invalid-return-statement Reach\Exits::difference returns int, declared int<0, max>
@@ -29,6 +30,11 @@ reach.php:111:19 uninitialized-property property Reach\Started::$shown has no de
 reach.php:163:16 useless-cast  converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1
+spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
+spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
+spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
+spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
+spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
 failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used

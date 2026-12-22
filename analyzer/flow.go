@@ -44,6 +44,7 @@ type flow struct {
 	uses         []variableUse
 	aliases      uint32
 	returned     []types.Type
+	mixed        mixedAssignments
 	mixedReturns int
 	mixedResult  bool
 	undeclared   types.Type
@@ -303,7 +304,10 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
 	a.resetReferences()
+	mixed := a.flow.mixed.nest()
+	a.flow.mixed.lost = mixed.lost && a.inClosure() || a.takesUnknownClass(s)
 	a.block(body.Stmts(), s)
+	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {
 		a.missingReturn(body)
@@ -316,7 +320,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		if !s.exited && slices.ContainsFunc(ends, returnsValue) {
 			ends = ends[:len(ends)-1]
 		}
-		a.flow.result, a.flow.mixedResult = a.inferredReturn(ends), len(ends) > 0 && a.flow.mixedReturns-mixedReturns == len(ends)
+		a.flow.result, a.flow.mixedResult = a.inferredReturn(ends), len(ends) > 0 && a.flow.mixedReturns-mixedReturns == len(a.flow.returned)-returned
 		if a.generator() {
 			a.flow.result = a.generatorOf(a.fn.generated, a.flow.result)
 		}
@@ -344,6 +348,11 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			a.noteSkipped(st, true)
 		}
 	}
+	if stmts.Len() == 0 {
+		return
+	}
+	outer := a.flow.mixed.enterBlock(stmts.At(0).Span().Start)
+	defer func() { a.flow.mixed.blockStart = outer }()
 	var last ast.Stmt
 	for i, st := range stmts.All() {
 		if l, ok := ast.As[ast.Label](st); ok {
@@ -355,9 +364,11 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			if i+1 < stmts.Len() {
 				a.flow.last = lastCondition(st, stmts.At(i+1))
 			}
+			lost := a.enterStatement(st, s)
 			a.stmt(st, s)
 			a.noteEnd(st, s.exited)
 			a.stmtEnded(st, s)
+			a.flow.mixed.leaveStatement(st, lost, s)
 			last = st
 			continue
 		}

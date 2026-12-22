@@ -772,7 +772,7 @@ func countChars(c Call) (types.Type, bool) {
 func pregSplit(c Call) (types.Type, bool) {
 	ar := c.Arena
 	for _, at := range [...]int{pregSplitLimitArg, pregSplitFlagsArg} {
-		if at < len(c.Args) && !c.from.allOf(c.Args[at], func(t types.Type) bool { return isInt(t) || isString(t) }) {
+		if at < len(c.Args) && !c.from.infersFromValidParts() && !c.from.allOf(c.Args[at], func(t types.Type) bool { return isInt(t) || isString(t) }) {
 			return ar.Mixed(types.MixedAny), true
 		}
 	}

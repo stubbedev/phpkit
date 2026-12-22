@@ -337,6 +337,9 @@ const (
 	UnsupportedTemplateBound
 	MismatchedVarTag
 	MixedAssignment
+	MixedArgumentCoercion
+	MixedReturnCoercion
+	MixedPropertyCoercion
 	PossiblyNullConcatenation
 	PossiblyFalseConcatenation
 	ImplicitNumberConversion
@@ -702,6 +705,9 @@ const (
 	codeUnsupportedTemplateBound               = "unsupported-template-bound"
 	codeMismatchedVarTag                       = "mismatched-var-tag"
 	codeMixedAssignment                        = "mixed-assignment"
+	codeMixedArgumentCoercion                  = "mixed-argument-coercion"
+	codeMixedReturnCoercion                    = "mixed-return-coercion"
+	codeMixedPropertyCoercion                  = "mixed-property-coercion"
 	codePossiblyNullConcatenation              = "possibly-null-concatenation"
 	codeImplicitNumberConversion               = "implicit-number-conversion"
 	codeForbiddenFunction                      = "forbidden-function"
@@ -1638,6 +1644,9 @@ var codeTable = [MaxCodes]codeInfo{
 	UnsupportedTemplateBound:               {codeUnsupportedTemplateBound, psalmUnsupportedTemplateBound, 2, shapeFormatted, msgUnsupportedTemplateBound},
 	MismatchedVarTag:                       {codeMismatchedVarTag, psalmMismatchedVarTag, strictRules, shapeNameTypes, msgMismatchingDocblockVarType},
 	MixedAssignment:                        {codeMixedAssignment, psalmMixedAssignment, psalmRules, shapeFormatted, msgSpecific},
+	MixedArgumentCoercion:                  {codeMixedArgumentCoercion, psalmMixedArgumentTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
+	MixedReturnCoercion:                    {codeMixedReturnCoercion, psalmMixedReturnTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
+	MixedPropertyCoercion:                  {codeMixedPropertyCoercion, psalmMixedPropertyTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyNullConcatenation:              {codePossiblyNullConcatenation, psalmPossiblyNullOperand, psalmRules, shapeFormatted, msgSpecific},
 	ImplicitNumberConversion:               {codeImplicitNumberConversion, psalmImplicitNumberConversion, psalmRules, shapeFormatted, msgSpecific},
 	ForbiddenFunction:                      {codeForbiddenFunction, psalmForbiddenFunction, psalmRules, shapeFormatted, msgForbiddenFunction},

@@ -1,0 +1,1 @@
+psalm vendor/laravel/framework/src/Illuminate/Collections/Collection.php 169 mixed-return-coercion coercedmode.php

@@ -30,6 +30,7 @@ type argument struct {
 	unpack   bool
 	lambda   bool
 	sent     bool
+	passed   bool
 	span     ast.Span
 	value    ast.Expr
 	variable string
@@ -379,7 +380,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		at.valued = a.createdBy(arg.Value(), s)
 		a.silent = outer
 	default:
-		at.valued = a.evaluate(arg.Value(), s)
+		at.valued, at.passed = a.evaluate(arg.Value(), s), a.passedBefore(arg.Value(), s)
 	}
 }
 
@@ -811,6 +812,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				code, rejected = a.argumentCode(want, a.untypedAs(want, m.arg))
 			}
 			if !rejected {
+				if !a.leavesOpen(c, m.param.typ, m.arg.typ) {
+					a.coercedArgument(issue, m.arg, want)
+				}
 				continue
 			}
 			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
@@ -834,10 +838,12 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	a.observeCall(c, matched, at)
+	a.losesDocumentedItems(c)
 	binds = slices.DeleteFunc(binds, bound.absorbed)
 	if returns.IsNil() {
 		return types.Type{}, a.keepBinds(binds)
 	}
+	returns = a.boundMembers(returns, binds, c)
 	binds = a.markReturn(c, returns, binds, at)
 	return a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c)))), a.keepBinds(binds)
 }
@@ -1024,7 +1030,7 @@ func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
 	spread.variable = token.TextNone
 	shapes := a.allOf(arg.typ, func(atom types.Type) bool { return atom.Kind() == types.KindShape })
 	if !shapes {
-		a.pairSpread(c, spread, at, a.spreadValue(arg.typ))
+		a.pairEach(c, spread, at, a.spreadValue(arg.typ))
 		return
 	}
 	n := -1
@@ -1074,6 +1080,15 @@ func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
 func (a *Analyzer) spreadValue(t types.Type) types.Type {
 	_, value := a.keyValue(a.filter(t, a.iterable))
 	return value
+}
+
+func (a *Analyzer) pairEach(c callee, spread argument, at int, value types.Type) {
+	a.pairSpread(c, spread, at, value)
+	if isUnknown(value) && a.infersFromValidParts() {
+		for i := at + 1; i < len(c.params); i++ {
+			a.pairSpread(c, spread, i, value)
+		}
+	}
 }
 
 func (a *Analyzer) pairSpread(c callee, spread argument, at int, value types.Type) {
@@ -1495,14 +1510,22 @@ func (a *Analyzer) inferClassString(param, atom types.Type, binds *[]bound) {
 	case types.KindClassString:
 		of := atom.Of()
 		if of.IsNil() {
-			of = param.Of()
-			if isTemplate(of) {
-				of = a.expand(of.Bound())
-			}
-			of = a.check.Intersect(a.arena, a.arena.Object(), of)
+			of = a.namedByString(param)
 		}
 		a.infer(param.Of(), of, binds)
+	case types.KindString:
+		if a.infersFromValidParts() {
+			a.infer(param.Of(), a.namedByString(param), binds)
+		}
 	}
+}
+
+func (a *Analyzer) namedByString(param types.Type) types.Type {
+	of := param.Of()
+	if isTemplate(of) {
+		of = a.expand(of.Bound())
+	}
+	return a.check.Intersect(a.arena, a.arena.Object(), of)
 }
 
 func (a *Analyzer) inferDefaults(c callee, passed func(name string) bool, binds *[]bound) {
@@ -1667,6 +1690,25 @@ func (a *Analyzer) inferCallable(param, atom types.Type, binds *[]bound) {
 
 func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
 	return a.substitute(t, binds, c, produced)
+}
+
+func (a *Analyzer) boundMembers(union types.Type, binds []bound, c callee) types.Type {
+	if !a.infersFromValidParts() || !union.IsUnion() || !types.HasTemplate(union) {
+		return union
+	}
+	members := a.filter(union, func(atom types.Type) bool {
+		if atom.Kind() != types.KindTemplate || !c.owns(atom) || !isUnknown(atom.Bound()) || !c.defaultOf(atom).IsNil() {
+			return true
+		}
+		if _, ok := a.classArg(c, atom); ok {
+			return true
+		}
+		return slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, atom) && !b.absorbed() })
+	})
+	if members.Kind() == types.KindNever || members.NumAtoms() == union.NumAtoms() {
+		return union
+	}
+	return members
 }
 
 func (a *Analyzer) bindArgument(t types.Type, binds []bound, c callee) types.Type {
@@ -2380,6 +2422,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.throwsAnything()
 		a.args(n.Args(), s)
 		if a.allOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
+			return a.arena.Object()
+		}
+		if target.receiver.IsNil() && a.infersFromValidParts() {
 			return a.arena.Object()
 		}
 		return target.receiver
@@ -4432,6 +4477,9 @@ func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool))
 }
 
 func (a *Analyzer) classOfObject(object types.Type) types.Type {
+	if isUnknown(object) && a.infersFromValidParts() {
+		return a.arena.ClassString(types.AnyClass, types.Type{})
+	}
 	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool { return isNull(atom) || a.objectTyped(atom) }) {
 		return types.Type{}
 	}

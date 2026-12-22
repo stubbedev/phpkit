@@ -1,3 +1,32 @@
+assignments.php:20:9 impossible-coalesce $joined on the left side of ?? is always null or undefined
+assignments.php:21:9 undefined-array-index offset 0 does not exist on array<string, mixed>
+assignments.php:19:9 mixed-assignment $plain takes a value whose type is unknown
+assignments.php:20:9 mixed-assignment $joined takes a value whose type is unknown
+assignments.php:21:10 mixed-assignment $first takes a value whose type is unknown
+assignments.php:21:25 mixed-assignment $second takes a value whose type is unknown
+assignments.php:22:36 mixed-assignment $item takes a value whose type is unknown
+assignments.php:22:28 mixed-assignment $key takes a value whose type is unknown
+assignments.php:25:9 mixed-assignment $row['a'] takes a value whose type is unknown
+assignments.php:26:9 mixed-assignment self::$shared takes a value whose type is unknown
+assignments.php:28:9 mixed-assignment $this->typed takes a value whose type is unknown
+assignments.php:37:9 mixed-assignment $kept takes a value whose type is unknown
+assignments.php:51:9 mixed-assignment $seen takes a value whose type is unknown
+assignments.php:78:31 non-existent-class class Vendor\Absent does not exist
+assignments.php:86:9 non-existent-class class Vendor\Absent does not exist
+assignments.php:85:9 mixed-assignment $before takes a value whose type is unknown
+assignments.php:92:23 non-existent-class class Vendor\Absent does not exist
+assignments.php:92:9 mixed-assignment $object takes a value whose type is unknown
+assignments.php:96:1 non-existent-class class Vendor\Absent does not exist
+assignments.php:104:1 non-existent-class class Vendor\AbsentContract does not exist
+closurereturns.php:12:19 missing-closure-return-type closure has no return type, and returns mixed
+closurereturns.php:13:19 missing-closure-return-type closure has no return type, and returns mixed
+closurereturns.php:13:9 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurereturns.php:14:9 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurereturns.php:15:9 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurereturns.php:16:19 missing-closure-return-type closure has no return type, and returns mixed
+closurereturns.php:17:19 missing-closure-return-type closure has no return type, and returns mixed
+closurereturns.php:18:9 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurereturns.php:27:36 missing-closure-parameter-type closure has parameter $line with no type
 closures.php:23:22 missing-closure-parameter-type closure has parameter $i with no type
 closures.php:23:12 missing-closure-return-type closure has no return type, and returns mixed
 closures.php:37:35 missing-closure-parameter-type closure has parameter $self with no type
@@ -7,6 +36,7 @@ closures.php:38:18 missing-closure-return-type closure has no return type, and r
 closures.php:45:14 mixed-array-offset the key used on $this->stack has an unknown type
 closures.php:46:14 mixed-array-offset the key used on $this->stack has an unknown type
 closures.php:47:14 mixed-array-offset the key used on $this->stack has an unknown type
+closures.php:54:19 mixed-array-offset the key used on $this->stack has an unknown type
 closures.php:61:21 missing-closure-parameter-type closure has parameter $extra with no type
 closures.php:63:16 missing-closure-parameter-type closure has parameter $i with no type
 closures.php:64:15 missing-closure-parameter-type closure has parameter $i with no type
@@ -22,6 +52,12 @@ closures.php:69:21 missing-closure-return-type closure has no return type, and r
 closures.php:69:10 missing-closure-return-type closure has no return type, and returns Closure(mixed): 1
 closures.php:70:12 missing-closure-return-type closure has no return type, and returns void
 closures.php:71:7 undefined-variable variable $list is not defined
+coercions.php:23:22 mixed-argument-coercion argument $row of Coercions\Parts::typed expects array<string, int>, and nothing shows that array<string, mixed> is one
+coercions.php:24:9 mixed-property-coercion property $counts expects array<string, int>, and nothing shows that array<string, mixed> is one
+coercions.php:51:9 mixed-return-coercion Coercions\Parts::returned returns array<int>, and nothing shows that it is the declared array<string, int>
+coercions.php:47:8 mixed-return-coercion Coercions\Parts::returned returns array<int>, and nothing shows that it is the declared array<string, int>
+coercions.php:62:29 mixed-argument-coercion argument $wanted of Coercions\Parts::wants expects Closure(int): int, and nothing shows that Closure is one
+coercions.php:69:26 mixed-argument-coercion argument $name of Coercions\Parts::named expects string, and nothing shows that array-key is one
 conditions.php:8:45 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 conditions.php:21:25 parameter-name-mismatch App\Conditions\Child::run names a parameter $number that the overridden method names $count
 conditions.php:21:5 missing-override-attribute method App\Conditions\Child::run() overrides an inherited member but is not marked #[Override]
@@ -32,6 +68,15 @@ conditions.php:37:9 impossible-condition $n is always false
 conditions.php:37:15 impossible-condition $f is always false
 conditions.php:43:21 unread-property private property App\Conditions\Titled::$title is never read
 conditions.php:43:21 too-wide-property-type property App\Conditions\Titled::$title is never assigned string, so it can be removed from the property type
+keys.php:10:19 unread-property private property Keys\Offsets::$held is never read
+keys.php:16:18 mixed-array-offset the key used on $row has an unknown type
+keys.php:18:17 mixed-array-offset the key used on array has an unknown type
+keys.php:19:9 mixed-array-offset the key used on $row has an unknown type
+keys.php:20:9 mixed-array-offset the key used on $this->held has an unknown type
+keys.php:15:27 mixed-assignment $key takes a value whose type is unknown
+keys.php:27:19 mixed-array-offset the key used on $row has an unknown type
+keys.php:35:26 mixed-array-offset the key used on $row has an unknown type
+keys.php:42:14 mixed-array-offset the key used on $row has an unknown type
 names.php:24:25 parameter-name-mismatch App\Names\Middle::run names a parameter $number that the overridden method names $count
 names.php:24:5 missing-override-attribute method App\Names\Middle::run() overrides an inherited member but is not marked #[Override]
 names.php:29:38 parameter-name-mismatch App\Names\Child::run names a parameter $text that the overridden method names $label
@@ -45,4 +90,9 @@ names.php:39:5 missing-override-attribute method App\Names\Child::offsetExists()
 names.php:41:5 missing-override-attribute method App\Names\Child::offsetGet() overrides an inherited member but is not marked #[Override]
 names.php:43:5 missing-override-attribute method App\Names\Child::offsetSet() overrides an inherited member but is not marked #[Override]
 names.php:45:5 missing-override-attribute method App\Names\Child::offsetUnset() overrides an inherited member but is not marked #[Override]
+runtime.php:12:26 invalid-docblock phpdoc: expected ">", found "*"
+runtime.php:32:5 missing-override-attribute method Runtime\Sources::malformed() overrides an inherited member but is not marked #[Override]
+runtime.php:26:55 mixed-assignment $value takes a value whose type is unknown
+runtime.php:39:9 mixed-assignment $before takes a value whose type is unknown
 closures.php:62:1 unused-pure-result calling App\UntypedClosures\typedItems on its own has no effect: it is pure and its result is not used
+runtime.php:40:9 unused-pure-result calling malformed on its own has no effect: it is pure and its result is not used

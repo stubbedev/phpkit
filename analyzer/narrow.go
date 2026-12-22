@@ -1622,7 +1622,11 @@ func (a *Analyzer) narrowInstanceOf(i ast.InstanceOf, s *scope, truthy bool) {
 
 func (a *Analyzer) instanceOfClass(e ast.Expr, s *scope) (types.Type, bool) {
 	if ref, ok := codex.ClassOf(e, a.src); ok {
-		return a.arena.Named(ref.Name, ref.Late), true
+		named := a.arena.Named(ref.Name, ref.Late)
+		if a.infersFromValidParts() {
+			named = a.ownStatics(named)
+		}
+		return named, true
 	}
 	a.quiet++
 	t := a.expr(e, s)

@@ -52,10 +52,21 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 }
 
 func (a *Analyzer) returnedPlace(value ast.Expr) lambdaPlace {
-	if value.Kind() != ast.KindClosure && value.Kind() != ast.KindArrowFunction || a.fn.returns.IsNil() || !a.reports(untypedLambdaCodes) {
+	if !isLambda(value) || a.fn.returns.IsNil() || !a.reports(untypedLambdaCodes) {
 		return lambdaPlace{}
 	}
 	return a.typedPlace(a.declaredReturn(), true)
+}
+
+func (a *Analyzer) returnedParams(value ast.Expr) []types.Type {
+	if !isLambda(value) || a.fn.returns.IsNil() || !a.infersFromValidParts() {
+		return nil
+	}
+	signature, ok := signatureOf(a.declaredReturn())
+	if !ok {
+		return nil
+	}
+	return a.boundParams(signature, nil, callee{})
 }
 
 func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
@@ -98,7 +109,7 @@ func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {
 }
 
 func (a *Analyzer) untypedLambdaReturn(declared ast.Type, head lambdaHead, inferred types.Type, at ast.Span) {
-	if declared.IsNil() && (a.handed == notHanded || a.handed == handedBack && a.flow.mixedResult) && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
+	if declared.IsNil() && (a.handed == notHanded || a.flow.mixedResult) && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
 		a.report(named(MissingClosureReturnType, at, inferred.Describe()))
 	}
 }
@@ -107,15 +118,22 @@ func (a *Analyzer) documents(doc ast.Span, text string) bool {
 	return strings.Contains(doc.Text(a.src.Text), text)
 }
 
-func (a *Analyzer) mixedKey(array types.Type, d ast.ArrayDimFetch, s *scope) {
-	if d.Dim().IsNil() || !a.reports(codes(MixedArrayOffset)) || !isUnknown(array) && !a.allOf(array, isArray) || !a.restsOnUntyped(d.Dim(), s) {
+func (a *Analyzer) mixedKey(array, key types.Type, d ast.ArrayDimFetch, s *scope) {
+	if d.Dim().IsNil() || !a.reports(codes(MixedArrayOffset)) || !isUnknown(array) && !a.allOf(array, isArray) ||
+		!isUnknown(key) && !a.sumsUntyped(d.Dim(), s) || a.passedBefore(d.Dim(), s) || a.flow.mixed.lost || !a.insideKnownClass() {
 		return
 	}
 	a.report(named(MixedArrayOffset, d.Span(), d.Array().Span().Text(a.src.Text)))
 }
 
+func (a *Analyzer) mixedItemKey(key types.Type, array ast.Span) {
+	if isUnknown(key) && a.reports(codes(MixedArrayOffset)) && !a.flow.mixed.lost && a.insideKnownClass() && !a.reportedWithin(array, codes(MixedArrayOffset), array) {
+		a.report(named(MixedArrayOffset, array, token.TextArray))
+	}
+}
+
 func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch) {
-	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) || !a.anyOf(key, func(k types.Type) bool { return k.Kind() == types.KindArrayKey }) {
+	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) || !a.anyOf(key, isArrayKey) {
 		return
 	}
 	if v, ok := ast.As[ast.Variable](d.Dim()); a.allOf(array, holdsNarrowKeys) && (!ok || !a.provenOffset(ast.VariableName(a.src.Text, v))) {
@@ -131,37 +149,14 @@ func holdsNarrowKeys(array types.Type) bool {
 	return accepted == types.KindString || accepted == types.KindInt
 }
 
-func (a *Analyzer) restsOnUntyped(e ast.Expr, s *scope) bool {
+func (a *Analyzer) sumsUntyped(e ast.Expr, s *scope) bool {
 	switch e.Kind() {
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
-		return arithmeticOperators[b.Op()] && (a.restsOnUntyped(b.Left(), s) || a.restsOnUntyped(b.Right(), s))
+		return arithmeticOperators[b.Op()] && (a.sumsUntyped(b.Left(), s) || a.sumsUntyped(b.Right(), s))
 	case ast.KindVariable:
-		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
-		held, ok := s.get(name)
-		return ok && isUnknown(held.typ) && a.keepsArgument(name)
-	}
-	return false
-}
-
-func (a *Analyzer) keepsArgument(name string) bool {
-	return (a.takesParameter(name) || a.captures(name)) && !a.provenOffset(name)
-}
-
-func (a *Analyzer) captures(name string) bool {
-	for _, use := range a.fn.head.uses.All() {
-		if ast.VariableName(a.src.Text, use.Var()) == name {
-			return true
-		}
-	}
-	return false
-}
-
-func (a *Analyzer) takesParameter(name string) bool {
-	for i, p := range a.fn.head.params.All() {
-		if uint32(i) >= a.fn.head.hinted && ast.VariableName(a.src.Text, p.Var()) == name {
-			return true
-		}
+		held, ok := s.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)))
+		return ok && held.untyped()
 	}
 	return false
 }
@@ -251,11 +246,16 @@ func (a *Analyzer) insideKnownClass() bool {
 	}
 	at := a.fn.class.Decl().Span()
 	for c := range a.fn.class.Decl().File().Classes() {
-		if c.Span().Start > at.Start || c.Span().End < at.End || c.Parent() == token.TextNone {
+		if c.Span().Start > at.Start || c.Span().End < at.End {
 			continue
 		}
-		if _, ok := a.classNamed(c.Parent()); !ok {
+		if c.Parent() != token.TextNone && a.undeclaredClass(c.Parent()) {
 			return false
+		}
+		for name := range c.Interfaces() {
+			if a.undeclaredClass(name) {
+				return false
+			}
 		}
 	}
 	return true
@@ -298,4 +298,9 @@ func (a *Analyzer) inheritsParamName(k codex.Class, method string, i int, name s
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) undeclaredClass(name string) bool {
+	_, ok := a.classNamed(name)
+	return !ok
 }

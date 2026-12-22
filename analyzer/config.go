@@ -1,5 +1,7 @@
 package analyzer
 
+import "slices"
+
 type Level uint8
 
 const (
@@ -64,6 +66,8 @@ const (
 	FeatureCheckWholeVersionRange
 	FeatureReportBuiltinFailures
 	FeatureCheckCallableUnions
+	FeatureInferFromValidParts
+	FeatureReportConditionsOnce
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -137,7 +141,9 @@ func (c *Config) EnableStrictRules() {
 
 func (c *Config) EnablePsalmRules() {
 	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences |
-		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions
+		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions |
+		FeatureInferFromValidParts | FeatureReportConditionsOnce
+	c.Extenders = append(slices.Clone(c.Extenders), RuntimeValues)
 	c.enableGroup(psalmRules)
 	c.Severities[DeprecatedUsage] = Error
 }

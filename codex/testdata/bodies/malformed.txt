@@ -1,0 +1,15 @@
+Malformed\Signals::unreadable
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  has a malformed doc
+Malformed\Signals::readable
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []

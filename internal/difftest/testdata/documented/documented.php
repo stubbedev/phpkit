@@ -22,4 +22,9 @@ final class Documented
     {
         return count($given);
     }
+
+    public function first(array $values): ?int
+    {
+        return $values[0] ?? null;
+    }
 }

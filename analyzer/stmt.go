@@ -424,10 +424,12 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.escapes(a.fn.exits, false)
 			s.exited = true
 		}
-		a.assertedBy(e, s)
-		if name, args, ok := a.calledFunction(e); ok && name == functionAssert && args.Args().Len() > 0 {
-			a.narrow(args.Args().At(0).Value(), s, true)
-		}
+		a.typedByCall(s, func() {
+			a.assertedBy(e, s)
+			if name, args, ok := a.calledFunction(e); ok && name == functionAssert && args.Args().Len() > 0 {
+				a.narrow(args.Args().At(0).Value(), s, true)
+			}
+		})
 	case ast.KindEcho:
 		for _, e := range ast.Narrow[ast.Echo](st).Exprs().All() {
 			a.echoed(e, s)
@@ -467,7 +469,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
 				a.thisNamed(name, useGlobal, st.Span())
-				s.set(name, documented(a.annotated(name, a.global(name))))
+				s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
 			}
 		}
 	case ast.KindConst:
@@ -513,6 +515,14 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	then := a.branch(i.Cond(), rest)
 	a.branchBody(i.Then(), s.dead, then)
 	n := i.ElseIfs().Len()
+	leaves := then.exited
+	switch {
+	case n > 0:
+	case leaves:
+		a.typedByChecks(s, then, rest)
+	case i.Else().IsNil():
+		a.typedByReplacing(i, s, then, rest)
+	}
 	elseLast := i.Else().IsNil() || throwsOnly(i.Else())
 	for k, elseIf := range i.ElseIfs().All() {
 		a.flow.last = last
@@ -521,8 +531,12 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 		}
 		branch := a.branch(elseIf.Cond(), rest)
 		a.branchBody(elseIf.Body(), s.dead, branch)
+		leaves = leaves && branch.exited
 		a.absorb(then, branch)
 		a.release(branch)
+	}
+	if n > 0 && leaves && i.Else().IsNil() {
+		a.typedByChecks(s, then, rest)
 	}
 	a.branchBody(i.Else(), s.dead, rest)
 	mark := len(a.learned)
@@ -775,13 +789,13 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	}
 	a.flow.returnedTest = returnedTest(r.Value())
 	handed := a.handed
-	a.handed, a.closurePlace = handedBack, a.returnedPlace(r.Value())
+	a.handed, a.closurePlace, a.closureParams = handedBack, a.returnedPlace(r.Value()), a.returnedParams(r.Value())
 	held := a.after(r.Value(), a.sendExpr(r.Value(), s, a.returnTarget))
 	if tag, ok := a.loneVarTag(); ok && a.quiet == 0 {
 		a.checkVarTag(taggedValue{expr: r.Value(), of: msgReturnedValue, at: r.Span(), held: held}, tag, s)
 	}
 	t := a.expand(a.annotated(token.TextNone, held.typ))
-	a.handed, a.closurePlace = handed, lambdaPlace{}
+	a.handed, a.closurePlace, a.closureParams = handed, lambdaPlace{}, nil
 	a.exitPoint(r.Stmt(), outsideJumps, s)
 	a.flow.returned = append(a.flow.returned, t)
 	a.referencesLeft(s)
@@ -822,8 +836,14 @@ func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) 
 	case acceptsNone:
 		issue.Code = InvalidReturnStatement
 	case acceptsSome:
+		if a.infersFromValidParts() && isTemplate(declared) && isUnknown(declared.Bound()) && a.accepts(declared, a.without(t, types.KindNull)) == acceptsAll {
+			return
+		}
 		issue.Code = PossiblyInvalidReturnStatement
 	default:
+		if a.fn.trait == (codex.Class{}) && a.coercesUnknown(declared, t) {
+			a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, declared)
+		}
 		return
 	}
 	a.report(issue)

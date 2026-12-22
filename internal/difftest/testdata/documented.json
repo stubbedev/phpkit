@@ -34,5 +34,23 @@
         "message": "The inferred type 'int<0, max>' does not match the declared return type 'Sample\\Missing' for Sample\\Documented::counted",
         "file_name": "testdata/documented/documented.php",
         "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 28,
+        "line_to": 28,
+        "type": "MixedReturnStatement",
+        "message": "Could not infer a return type",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 28,
+        "line_to": 28,
+        "type": "MixedReturnStatement",
+        "message": "Possibly-mixed return value",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
     }
 ]

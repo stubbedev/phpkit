@@ -294,6 +294,7 @@ func (a *Analyzer) run(in Input) {
 	a.hooks.noted = a.hooks.noted[:0]
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	a.flow.evaluated = a.flow.evaluated[:0]
+	a.flow.mixed.reset()
 	clear(a.signatures)
 	a.signed = a.signed[:0]
 	if f := a.collected[in.Scan.Path()]; f != nil {
@@ -318,7 +319,9 @@ func (a *Analyzer) run(in Input) {
 	}
 	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.tagNames(in.Tree.Program())
+	mixed := a.flow.mixed.nest()
 	a.block(in.Tree.Program().Stmts(), top)
+	a.reportMixedAssignments(mixed)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
 		c := a.anonymous[n-1].Node()

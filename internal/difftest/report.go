@@ -41,6 +41,9 @@ const (
 	errDecodePHPStan = "decoding the PHPStan report: %w"
 	errDecodePsalm   = "decoding the Psalm report: %w"
 	errGeneral       = "the PHPStan report has errors outside files: %s"
+
+	psalmUnknownReturn  = "Could not infer a return type"
+	psalmPossiblyReturn = "Possibly-mixed return value"
 )
 
 func parsePHPStan(r io.Reader) ([]Finding, error) {
@@ -68,6 +71,9 @@ func parsePsalm(r io.Reader) ([]Finding, error) {
 	}
 	findings := make([]Finding, len(issues))
 	for i, issue := range issues {
+		if issue.Message == psalmPossiblyReturn {
+			issue.Message = psalmUnknownReturn
+		}
 		findings[i] = Finding{Path: issue.FilePath, Line: issue.LineFrom, Identifier: issue.Type, Message: issue.Message}
 	}
 	return sortFindings(findings), nil

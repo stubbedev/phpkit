@@ -47,9 +47,11 @@ func (a *Analyzer) capturedByRef(e ast.Expr) bool {
 }
 
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	if !a.reportedWithin(d.Span(), codes(MixedArrayOffset), d.Span()) {
+		a.mixedKey(container, key, d, s)
+	}
 	if !d.Dim().IsNil() && (!isUnknown(key) || !a.capturedByRef(d.Expr())) && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
 		a.arrayKey(container, key, d.Dim())
-		a.mixedKey(container, d, s)
 		a.coercedKey(container, key, d)
 	}
 	if !a.reports(offsetWriteCodes) {

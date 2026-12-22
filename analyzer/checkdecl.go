@@ -431,8 +431,7 @@ func (a *Analyzer) unknownClass(atom types.Type) bool {
 	if atom.Kind() != types.KindNamed {
 		return unresolved(atom)
 	}
-	_, ok := a.classNamed(atom.Class())
-	return !ok
+	return a.undeclaredClass(atom.Class())
 }
 
 func (a *Analyzer) unrelated(x, y types.Type) bool {

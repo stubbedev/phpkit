@@ -114,7 +114,9 @@ func (a *Analyzer) narrowContaining(c ast.Expr, s *scope) {
 	a.quiet++
 	needle, text := a.expr(args.Args().At(at.needle).Value(), s), a.expr(haystack, s)
 	a.quiet--
-	if !a.allOf(needle, nonEmptyString) || !a.allOf(text, func(t types.Type) bool { return isString(t) || isClassString(t) }) {
+	if !a.allOf(needle, nonEmptyString) || !a.allOf(text, func(t types.Type) bool {
+		return isString(t) || isClassString(t) || isArrayKey(t) && a.infersFromValidParts()
+	}) {
 		return
 	}
 	flags := types.NonEmpty

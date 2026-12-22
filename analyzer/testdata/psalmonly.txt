@@ -72,17 +72,25 @@ insecure.php:29:5 insecure-cookie setcookie sets the cookie without the secure f
 insecure.php:30:5 insecure-cookie setrawcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
 insecure.php:37:5 external-entities simplexml_load_string is given LIBXML_NOENT, so the parser loads the external entities of the document
 insecure.php:38:5 external-entities DOMDocument::loadXML is given LIBXML_DTDLOAD, so the parser loads the external entities of the document
-mixed.php:17:9 mixed-assignment $item takes a value that is declared as mixed
-mixed.php:19:9 mixed-assignment $made takes a value that is declared as mixed
-mixed.php:21:9 mixed-assignment $read takes a value that is declared as mixed
-mixed.php:22:9 mixed-assignment $said takes a value that is declared as mixed
-mixed.php:24:28 mixed-assignment $each takes a value that is declared as mixed
+mixed.php:16:9 mixed-assignment $copy takes a value whose type is unknown
+mixed.php:17:9 mixed-assignment $item takes a value whose type is unknown
+mixed.php:18:9 mixed-assignment $deep takes a value whose type is unknown
+mixed.php:19:9 mixed-assignment $made takes a value whose type is unknown
+mixed.php:20:9 mixed-assignment $called takes a value whose type is unknown
+mixed.php:21:9 mixed-assignment $read takes a value whose type is unknown
+mixed.php:22:9 mixed-assignment $said takes a value whose type is unknown
+mixed.php:24:28 mixed-assignment $each takes a value whose type is unknown
+mixed.php:25:13 mixed-assignment $kept[] takes a value whose type is unknown
+mixed.php:33:9 mixed-assignment $copy takes a value whose type is unknown
+mixed.php:38:9 mixed-assignment $sure takes a value whose type is unknown
 mixed.php:61:26 missing-closure-parameter-type closure has parameter $next with no type
 mixed.php:62:30 missing-closure-parameter-type closure has parameter $request with no type
 mixed.php:62:20 missing-closure-return-type closure has no return type, and returns mixed
 mixed.php:77:26 missing-closure-parameter-type closure has parameter $next with no type
 mixed.php:88:34 missing-closure-parameter-type closure has parameter $one with no type
 mixed.php:90:17 missing-closure-parameter-type closure has parameter $two with no type
+mixed.php:96:9 mixed-return-coercion App\Mixed\Closures::passed returns array<int>, and nothing shows that it is the declared array<int, int>
+mixed.php:93:9 mixed-return-coercion App\Mixed\Closures::passed returns array<int>, and nothing shows that it is the declared array<int, int>
 mixed.php:118:14 possibly-false-concatenation non-falsy-string|false is joined to a string, and false becomes an empty string
 mixed.php:118:31 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 mixed.php:119:15 possibly-false-concatenation int<0, max>|false is joined to a string, and false becomes an empty string
@@ -124,8 +132,8 @@ values.php:17:30 implicit-number-conversion % converts 7 and 2.0 to one type of 
 values.php:17:42 implicit-number-conversion % converts 5.5 and 2 to one type of number
 values.php:17:42 implicit-float-to-int-cast % converts 5.5 to an int, which loses part of its value
 values.php:22:19 invalid-literal-argument strpos searches the literal '.': its arguments might be swapped
-values.php:29:5 mixed-assignment $text[0] takes a value that is declared as mixed
 values.php:29:5 mixed-string-offset-assignment $text[0] stores a value of unknown type in a string
+values.php:29:5 mixed-assignment $text[0] takes a value whose type is unknown
 values.php:41:12 array-key-coercion the key array-key may not be one that array<string, int> holds
 values.php:50:17 continue-targeting-switch continue targets a switch, which makes it a break
 values.php:59:13 loop-variable-reassigned $i counts the enclosing for loop and is set to 0 inside it

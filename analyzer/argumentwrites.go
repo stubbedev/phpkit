@@ -7,6 +7,7 @@ import (
 )
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
+	a.argumentsTyped(d, args, s)
 	if !d.ok || keepsFluentArguments(d) {
 		return
 	}

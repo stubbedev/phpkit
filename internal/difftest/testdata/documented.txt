@@ -84,6 +84,7 @@ precision mixed-array-access                      0 / 0       100.0%
 precision mixed-conversion                        0 / 0       100.0%
 precision possibly-invalid-method-call            0 / 0       100.0%
 precision possibly-invalid-property-access        0 / 0       100.0%
+precision uncastable-array-values                 0 / 0       100.0%
 precision non-existent-magic-method               0 / 0       100.0%
 precision array-values-of-list                    0 / 0       100.0%
 precision redundant-isset                         0 / 0       100.0%
@@ -208,6 +209,9 @@ precision external-entities                       0 / 0       100.0%
 precision string-as-class                         0 / 0       100.0%
 precision invalid-reference-assignment            0 / 0       100.0%
 precision mixed-assignment                        0 / 0       100.0%
+precision mixed-argument-coercion                 0 / 0       100.0%
+precision mixed-return-coercion                   0 / 0       100.0%
+precision mixed-property-coercion                 0 / 0       100.0%
 precision possibly-null-concatenation             0 / 0       100.0%
 precision possibly-false-concatenation            0 / 0       100.0%
 precision implicit-number-conversion              0 / 0       100.0%
@@ -252,7 +256,7 @@ recall    InvalidReturnStatement                  1 / 1       100.0%
 recall    NullableReturnStatement                 0 / 0       100.0%
 recall    FalsableReturnStatement                 0 / 0       100.0%
 recall    LessSpecificReturnStatement             0 / 0       100.0%
-recall    MixedReturnStatement                    0 / 0       100.0%
+recall    MixedReturnStatement                    0 / 1         0.0%
 recall    MixedReturnTypeCoercion                 0 / 0       100.0%
 recall    NullReference                           0 / 0       100.0%
 recall    PossiblyNullReference                   0 / 0       100.0%
@@ -490,8 +494,9 @@ recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
 recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
 recall    DuplicateFunction                       0 / 0       100.0%
-recall    all                                     3 / 4        75.0%
+recall    all                                     3 / 5        60.0%
 
 
 testdata/documented/documented.php:19 InvalidReturnType The declared return type 'Sample\Missing' for Sample\Documented::counted is incorrect, got 'int<0, max>'
+testdata/documented/documented.php:28 MixedReturnStatement Could not infer a return type
 

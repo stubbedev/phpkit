@@ -62,6 +62,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	start := a.entered(st, s)
 	defer a.release(start)
 	head := a.clone(start)
+	lost := a.flow.mixed.lost
 	a.quiet++
 	back, out := a.pass(st, head)
 	a.quiet--
@@ -74,6 +75,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	deferred := a.deferredUnrolls
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
+		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
 		keepForeachReferences(out, back)
 		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
@@ -313,6 +315,7 @@ func (a *Analyzer) rejoin(entry, back *scope) *scope {
 }
 
 func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
+	a.flow.mixed.loopStart = repeatedFrom(st)
 	switch st.Kind() {
 	case ast.KindWhile:
 		w := ast.Narrow[ast.While](st)
@@ -350,7 +353,10 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			a.iterationVarTags(f, held, body)
 		}
 		a.bindIteration(f, held, body)
-		a.mixedAssigned(f.Value(), f.Subject(), e.value.typ, head)
+		a.mixedAssigned(f.Value(), e.value.typ, body)
+		if !f.Key().IsNil() {
+			a.mixedAssigned(f.Key(), e.key.typ, body)
+		}
 		a.stmt(f.Body(), body)
 		a.continued(body)
 		return body, a.clone(head)
@@ -516,7 +522,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 		if !x.links.equal(v.links, o.links) {
 			return false
 		}
-		o.links, o.by = v.links, v.by
+		o.links, o.by, o.mixed, o.passed = v.links, v.by, v.mixed, v.passed
 		if o != v {
 			return false
 		}

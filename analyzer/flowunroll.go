@@ -176,9 +176,11 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope)
 func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *scope) (entries, end *scope) {
 	chain := a.clone(s)
 	walked := 0
+	var held iteration
 	for item := range shape.Elems() {
 		iter := a.clone(chain)
-		a.bindIteration(f, a.itemIteration(shape, item, native), iter)
+		held = a.itemIteration(shape, item, native)
+		a.bindIteration(f, held, iter)
 		a.collect(&entries, iter)
 		walked++
 		a.quiet++
@@ -206,7 +208,12 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *sco
 		a.release(chain)
 		return nil, nil
 	case 1:
-		a.absorb(entries, chain)
+		again := a.clone(chain)
+		a.quiet++
+		a.bindIteration(f, held, again)
+		a.quiet--
+		a.absorb(entries, again)
+		a.release(again)
 	}
 	return entries, chain
 }

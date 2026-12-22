@@ -610,7 +610,7 @@ func (a *Analyzer) evaluatedTruth(ev evaluation) decision {
 }
 
 func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
-	return truth != types.MaybeTruthy && (!a.checked(e) || isCall(e))
+	return truth != types.MaybeTruthy && (!a.checked(e) || isCall(e) || a.features&FeatureReportConditionsOnce != 0)
 }
 
 func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {

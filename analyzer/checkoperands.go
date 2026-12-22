@@ -131,7 +131,7 @@ func (a *Analyzer) provenElsewhere(operand ast.Expr) bool {
 		name, _, called := a.calledFunction(operand)
 		return called && name == functionArrayReduce
 	}
-	if a.fn.lambda {
+	if a.fn.lambda && (a.fn.head.closure == (ast.Span{}) || !a.infersFromValidParts()) {
 		return true
 	}
 	proven := false

@@ -53,6 +53,8 @@ type variable struct {
 	origin ast.Expr
 	alias  uint32
 	links  uint32
+	mixed  uint32
+	passed bool
 	maybe  bool
 	path   bool
 	bound  binding
@@ -657,6 +659,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 				v.valued = v.with(other.valued, a.join)
 			}
 			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
+			v.mixed, v.passed = a.flow.mixed.joined(v.mixed, other.mixed), v.passed && other.passed
 			if v.bound != other.bound {
 				v.bound = boundByWrite
 			}

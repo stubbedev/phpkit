@@ -101,6 +101,10 @@ func (a *Analyzer) returnDeclaration(returned []types.Type) {
 	if !a.flow.converted.IsNil() {
 		a.breach(ImplicitStringCast, a.returnDeclarationSpan(a.fn.member), msgImplicitStringCast, a.flow.converted)
 	}
+	if a.declaresCoerced(returned) {
+		a.breach(MixedReturnCoercion, a.returnDeclarationSpan(a.fn.member), msgMixedReturnCoercion, a.declaredSubject(), a.arena.Union(returned...), a.declaredReturn())
+		return
+	}
 	if a.flow.undeclared.IsNil() || slices.ContainsFunc(returned, mayBeMixed) || slices.ContainsFunc(returned, boundLater) {
 		return
 	}
