@@ -373,7 +373,7 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 		}
 	}
 	n := node{kind: KindShape, a: uint32(a.own(s.RestKey)), b: uint32(a.own(s.RestValue))}
-	if s.List || !s.Unsealed && sequential(slices.Values(s.Items)) {
+	if s.List || !s.Unsealed && sequential(len(s.Items), func(i int) Type { return s.Items[i] }) {
 		n.flags |= flagListShape
 	}
 	if s.Unsealed {

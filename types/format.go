@@ -3,7 +3,6 @@ package types
 import (
 	"bytes"
 	"cmp"
-	"iter"
 	"math"
 	"slices"
 	"strconv"
@@ -510,20 +509,19 @@ func (t Type) describedAsList() bool {
 	return slices.ContainsFunc(t.ids(), func(id ID) bool { return Type{t.a, id}.Optional() })
 }
 
-func sequential(items iter.Seq[Type]) bool {
-	var i int64
-	for item := range items {
-		if item.Optional() || item.Key().Kind() != KindIntLit || item.Key().IntValue() != i {
+func sequential(n int, at func(int) Type) bool {
+	for i := range n {
+		item := at(i)
+		if item.Optional() || item.Key().Kind() != KindIntLit || item.Key().IntValue() != int64(i) {
 			return false
 		}
-		i++
 	}
 	return true
 }
 
 func (t Type) appendShape(b []byte, v verbosity) []byte {
 	b = append(b, token.CharLeftBrace)
-	if t.Kind() == KindShape && sequential(t.Elems()) {
+	if t.Kind() == KindShape && sequential(t.Len(), t.At) {
 		for i, id := range t.ids() {
 			if i > 0 {
 				b = append(b, phpdoc.TextListSeparator...)

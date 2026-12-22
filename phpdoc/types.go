@@ -92,10 +92,11 @@ func (t Type) Base() Type {
 }
 
 func (t Type) Templates() iter.Seq[Type] {
-	if head := t.pick(callableKinds, t.node().a); head.Kind() == KindGeneric {
-		return head.Elems()
+	return func(yield func(Type) bool) {
+		if head := t.pick(callableKinds, t.node().a); head.Kind() == KindGeneric {
+			head.Elems()(yield)
+		}
 	}
-	return func(func(Type) bool) {}
 }
 
 func (t Type) Key() Type {

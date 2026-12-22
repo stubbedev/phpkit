@@ -104,11 +104,11 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		return a.Union(inner, a.Null()), nil
 	case phpdoc.KindUnion:
 		if hasElem(t, phpdoc.KindArray) {
-			return r.joined(t, r.unionWithSuffixedArray)
+			return r.joined(t, (*Arena).unionWithSuffixedArray)
 		}
-		return r.joined(t, a.Union)
+		return r.joined(t, (*Arena).Union)
 	case phpdoc.KindIntersection:
-		return r.joined(t, a.docIntersection)
+		return r.joined(t, (*Arena).docIntersection)
 	case phpdoc.KindArray:
 		inner, err := r.read(t.Inner())
 		if err != nil {
@@ -205,8 +205,7 @@ func hasElem(t phpdoc.Type, k phpdoc.TypeKind) bool {
 	return false
 }
 
-func (r *docReader) unionWithSuffixedArray(parts ...Type) Type {
-	a := r.a
+func (a *Arena) unionWithSuffixedArray(parts ...Type) Type {
 	for i, part := range parts {
 		switch {
 		case part.Kind() == KindArray && isImplicitMixed(part.Value()):
@@ -225,13 +224,13 @@ func sizeOf(t Type) Size {
 	return MaybeEmpty
 }
 
-func (r *docReader) joined(t phpdoc.Type, join func(...Type) Type) (Type, error) {
+func (r *docReader) joined(t phpdoc.Type, join func(*Arena, ...Type) Type) (Type, error) {
 	defer r.a.drop(len(r.a.parts))
 	parts, err := r.all(t)
 	if err != nil {
 		return Type{}, err
 	}
-	return join(parts...), nil
+	return join(r.a, parts...), nil
 }
 
 func (r *docReader) name(t phpdoc.Type) (Type, error) {

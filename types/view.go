@@ -377,12 +377,17 @@ func (t Type) Atom(i int) Type {
 }
 
 func (t Type) Atoms() iter.Seq[Type] {
-	if t.IsUnion() {
-		return t.Elems()
-	}
 	return func(yield func(Type) bool) {
-		if !t.IsNil() {
-			yield(t)
+		if !t.IsUnion() {
+			if !t.IsNil() {
+				yield(t)
+			}
+			return
+		}
+		for _, id := range t.ids() {
+			if !yield(Type{t.a, id}) {
+				return
+			}
 		}
 	}
 }

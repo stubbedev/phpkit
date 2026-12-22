@@ -402,7 +402,10 @@ func (m Member) Native() types.Type                { return m.f.typ(m.r().native
 func (m Member) DocType() types.Type               { return m.f.typ(m.r().docType) }
 func (m Member) Value() types.Type                 { return m.f.typ(m.r().value) }
 func (m Member) SelfOut() types.Type               { return m.f.typ(m.signature().selfOut) }
-func (m Member) Throws() iter.Seq[types.Type]      { return m.f.typeList(m.signature().throws) }
+
+func (m Member) Throws() iter.Seq[types.Type] {
+	return func(yield func(types.Type) bool) { m.f.typeList(m.signature().throws)(yield) }
+}
 
 func (m Member) signature() signatureRecord {
 	if i := m.r().signature; i > 0 {
@@ -427,11 +430,15 @@ func (m Member) Params() iter.Seq[Param] {
 }
 
 func (m Member) Templates() iter.Seq[Template] {
-	return span(m.signature().templates, func(i uint32) Template { return Template{m.f, i} })
+	return func(yield func(Template) bool) {
+		span(m.signature().templates, func(i uint32) Template { return Template{m.f, i} })(yield)
+	}
 }
 
 func (m Member) Assertions() iter.Seq[Assertion] {
-	return span(m.signature().asserts, func(i uint32) Assertion { return Assertion{m.f, i} })
+	return func(yield func(Assertion) bool) {
+		span(m.signature().asserts, func(i uint32) Assertion { return Assertion{m.f, i} })(yield)
+	}
 }
 
 type Param struct {

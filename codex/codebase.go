@@ -969,7 +969,9 @@ func (l Lookup) SelfOut(dst *types.Arena) types.Type {
 	return l.inClass(dst, l.c.docsOf(&l.r).SelfOut(), l.r.docsOwner)
 }
 
-func (l Lookup) Params() iter.Seq[Param] { return l.Member().Params() }
+func (l Lookup) Params() iter.Seq[Param] {
+	return func(yield func(Param) bool) { l.Member().Params()(yield) }
+}
 
 func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	m := l.Member()
