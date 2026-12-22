@@ -92,7 +92,7 @@ func (a *Analyzer) methodAccess(k codex.Class, look codex.Lookup, at ast.Span) {
 func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
 	if a.enabled.has(InaccessibleProperty) && a.hidden(q, look.Visibility(), token.TextGet) {
-		a.report(member(InaccessibleProperty, at, k.Name(), look.Name()))
+		a.report(member(InaccessibleProperty, at, a.accessedClass(k, look), look.Name()))
 	}
 }
 
@@ -106,9 +106,22 @@ func (a *Analyzer) propertyWritable(k codex.Class, look codex.Lookup, at ast.Spa
 		return true
 	}
 	if _, magic := k.Method(token.TextSet); !magic && a.enabled.has(InaccessibleProperty) {
-		a.report(member(InaccessibleProperty, at, k.Name(), look.Name()))
+		a.report(member(InaccessibleProperty, at, a.accessedClass(k, look), look.Name()))
 	}
 	return false
+}
+
+func (a *Analyzer) accessedClass(k codex.Class, look codex.Lookup) string {
+	if look.Member().Flags()&symbols.Static == 0 {
+		return k.Name()
+	}
+	declaring := look.Declaring()
+	if declaring.Kind() == symbols.Trait {
+		if user, ok := traitUser(k, a.cb.TraitUsers(declaring.Name())); ok {
+			return user.Name()
+		}
+	}
+	return declaring.Name()
 }
 
 func (a *Analyzer) constantAccess(k codex.Class, look codex.Lookup, at ast.Span) {

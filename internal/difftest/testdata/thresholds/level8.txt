@@ -128,6 +128,7 @@ precision invalid-ancestor-type 1.000
 precision invalid-regex 1.000
 precision unwritten-property 1.000
 precision excess-type-arguments 1.000
+precision static-asymmetric-visibility 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.974
@@ -336,4 +337,5 @@ recall offsetAssign.dimType 0.666
 recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
+recall property.staticAsymmetricVisibility 0.000
 recall all 0.946

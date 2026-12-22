@@ -431,7 +431,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 	}
 	declaring := d.look.Declaring()
 	if declaring.Kind() == symbols.Trait {
-		user, ok := a.traitUser(d.class, declaring)
+		user, ok := traitUser(d.class, a.cb.TraitUsersWithin(declaring.Name(), a.analysed))
 		if !ok {
 			return callableKey{}, false
 		}
@@ -447,8 +447,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 	return key, true
 }
 
-func (a *Analyzer) traitUser(k codex.Class, trait codex.ClassLike) (codex.ClassLike, bool) {
-	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)
+func traitUser(k codex.Class, users []codex.TraitUser) (codex.ClassLike, bool) {
 	brings := func(c codex.ClassLike) bool {
 		return slices.ContainsFunc(users, func(u codex.TraitUser) bool { return u.Class == c })
 	}

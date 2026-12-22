@@ -153,6 +153,7 @@ const (
 	InvalidRegex
 	UnwrittenProperty
 	ExcessTypeArguments
+	StaticAsymmetricVisibility
 	numCodes
 )
 
@@ -296,6 +297,7 @@ const (
 	codeInvalidRegex                           = "invalid-regex"
 	codeUnwrittenProperty                      = "unwritten-property"
 	codeExcessTypeArguments                    = "excess-type-arguments"
+	codeStaticAsymmetricVisibility             = "static-asymmetric-visibility"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -426,6 +428,7 @@ const (
 	psalmInvalidRegex                           = "InvalidArgument"
 	psalmUnwrittenProperty                      = ""
 	psalmExcessTypeArguments                    = ""
+	psalmStaticAsymmetricVisibility             = "ParseError"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -463,6 +466,7 @@ const (
 	msgInaccessibleProperty            = "property %s::$%s is not visible here"
 	msgInaccessibleClassConstant       = "constant %s::%s is not visible here"
 	msgStaticCallToInstanceMethod      = "method %s::%s() is not static"
+	msgStaticAsymmetricVisibility      = "static property $%s has asymmetric visibility, which needs PHP 8.5"
 	msgReadonlyPropertyWrite           = "property %s::$%s is readonly here"
 	msgInvalidPropertyAssignment       = "property $%s of %s expects %s, %s given"
 	msgAbstractInstantiation           = "class %s is abstract and cannot be instantiated"
@@ -723,6 +727,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidRegex:                           {codeInvalidRegex, psalmInvalidRegex, 0, shapeFormatted, msgInvalidRegex},
 	UnwrittenProperty:                      {codeUnwrittenProperty, psalmUnwrittenProperty, 4, shapeMember, msgUnwrittenProperty},
 	ExcessTypeArguments:                    {codeExcessTypeArguments, psalmExcessTypeArguments, 2, shapeFormatted, msgExcessTypeArguments},
+	StaticAsymmetricVisibility:             {codeStaticAsymmetricVisibility, psalmStaticAsymmetricVisibility, 0, shapeName, msgStaticAsymmetricVisibility},
 }
 
 const (

@@ -1,3 +1,9 @@
-staticsetvisibility.php:23:9 inaccessible-property property StaticSetVisibility\Child::$total is not visible here
+staticsetvisibility.php:23:9 inaccessible-property property StaticSetVisibility\Counter::$total is not visible here
 staticsetvisibility.php:29:5 inaccessible-property property StaticSetVisibility\Counter::$total is not visible here
 staticsetvisibility.php:30:5 inaccessible-property property StaticSetVisibility\Counter::$limit is not visible here
+staticsetvisibility.php:40:7 trait-unused trait StaticSetVisibility\Unattached is used by no analysed class, so its methods are not analysed
+staticsetvisibility.php:74:5 inaccessible-property property StaticSetVisibility\Tallied::$tally is not visible here
+staticsetvisibility.php:76:5 inaccessible-property property StaticSetVisibility\Tallied::$implied is not visible here
+staticsetvisibility.php:77:5 inaccessible-property property StaticSetVisibility\Retallied::$own is not visible here
+staticsetvisibility.php:78:10 inaccessible-property property StaticSetVisibility\Tallied::$guarded is not visible here
+staticsetvisibility.php:87:5 unread-property private property StaticSetVisibility\OtherwiseInvalid::$sealed is never read

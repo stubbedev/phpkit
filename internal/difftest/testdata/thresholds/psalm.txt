@@ -70,6 +70,7 @@ precision mixed-property-access 1.000
 precision mixed-array-access 1.000
 precision possibly-invalid-method-call 1.000
 precision possibly-invalid-property-access 1.000
+precision static-asymmetric-visibility 1.000
 precision all 1.000
 recall UndefinedVariable 0.000
 recall UndefinedGlobalVariable 0.000
@@ -196,4 +197,5 @@ recall MixedFunctionCall 0.537
 recall InvalidThrow 0.000
 recall InvalidParamDefault 0.000
 recall RedundantNullsafeOperator 0.666
+recall ParseError 0.000
 recall all 0.334

@@ -210,6 +210,7 @@ const (
 	idOffsetAssignValue                 = "offsetAssign.valueType"
 	idGenericsNotCompatible             = "generics.notCompatible"
 	idRegexpPattern                     = "regexp.pattern"
+	idStaticAsymmetricVisibility        = "property.staticAsymmetricVisibility"
 )
 
 type identifier struct {
@@ -438,6 +439,7 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},
 	{idGenericsNotCompatible, []Code{InvalidAncestorType}},
 	{idRegexpPattern, []Code{InvalidRegex}},
+	{idStaticAsymmetricVisibility, []Code{StaticAsymmetricVisibility}},
 }
 
 var identifierCodes = func() map[string]codeSet {

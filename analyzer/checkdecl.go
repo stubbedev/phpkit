@@ -17,7 +17,7 @@ const classOverride = "Override"
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType)
+		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -72,6 +72,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Property:
+			a.staticAsymmetricVisibility(in, m)
 			look, ok := in.Property(m.Name())
 			if !ok || look.Member() != m {
 				continue
@@ -86,6 +87,15 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.knownClasses(m, memberHead(m))
 		}
 	}
+}
+
+func (a *Analyzer) staticAsymmetricVisibility(k codex.Class, m codex.Member) {
+	const asymmetric = symbols.Static | symbols.ExplicitSet
+	if a.cb.Version() >= token.PHP85 || k.Decl().Kind() != symbols.Class || m.Flags()&(asymmetric|symbols.Abstract) != asymmetric || m.Body()&codex.HookedProperty != 0 ||
+		m.Flags()&symbols.Final != 0 && m.Visibility() == symbols.Private {
+		return
+	}
+	a.report(named(StaticAsymmetricVisibility, m.NameSpan(), m.Name()))
 }
 
 func (a *Analyzer) docblockProperty(k codex.Class, m codex.Member) {
