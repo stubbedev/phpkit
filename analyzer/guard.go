@@ -95,3 +95,19 @@ func (a *Analyzer) silencedArguments(name string) codeSet {
 	}
 	return codeSet{}
 }
+
+func (a *Analyzer) callsNamed(c ast.Call, function string) bool {
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return false
+	}
+	name := fetch.Name().Span().Text(a.src.Text)
+	if r, ok := a.src.Names.Lookup(fetch.Name().ID()); ok {
+		name = r.Effective()
+	}
+	if !strings.EqualFold(name, function) {
+		return false
+	}
+	called, _, found := a.calledFunction(c.Expr())
+	return found && strings.EqualFold(called, function)
+}

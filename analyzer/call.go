@@ -237,12 +237,20 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		if !arg.Name().IsNil() {
 			at.name = arg.Name().Span().Text(a.src.Text)
 		}
-		if isLambda(arg.Value()) {
+		a.noteArgument(d, i, arg)
+		literal := !arg.Unpack() && holdsLambda(arg.Value())
+		switch {
+		case isLambda(arg.Value()):
 			lambdas, at.lambda = true, true
-		} else {
+		case literal && onlyLambdas(arg.Value()):
+			lambdas = true
+		case !literal:
 			a.argument(&at, arg, i, s, d)
 		}
 		a.argBuf = append(a.argBuf, at)
+		if literal && !onlyLambdas(arg.Value()) {
+			a.lambdaLiteral(d, i, a.argBuf[mark:], s)
+		}
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	if !lambdas {
@@ -250,6 +258,9 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	}
 	for i, arg := range list.Args().All() {
 		if !isLambda(arg.Value()) {
+			if !arg.Unpack() && onlyLambdas(arg.Value()) {
+				a.lambdaLiteral(d, i, args, s)
+			}
 			continue
 		}
 		params := a.expectedParams(d, i, args, s)
@@ -354,27 +365,12 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
-	c, ok := a.expectingCallee(d, args)
-	if !ok {
-		return nil
-	}
-	j, ok := c.paramIndex(i, args[i].name)
-	if !ok {
-		return nil
-	}
 	reserved := len(a.bindBuf)
 	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
-	binds := a.reserveBinds()
-	var pins []bound
-	passed := make([]string, 0, len(args))
-	for k, arg := range args {
-		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
-			pins = a.inferArgument(q.typ, arg.typ, &binds, pins)
-			passed = append(passed, q.name)
-		}
+	c, j, binds, ok := a.expectation(d, i, args)
+	if !ok {
+		return nil
 	}
-	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
-	a.pin(binds, pins)
 	expected, ok := signatureOf(c.params[j].typ)
 	if !ok || a.bind(c.params[j].typ, binds, c).Explicit() {
 		return nil
@@ -388,6 +384,29 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 		}
 	}
 	return a.boundParams(expected, binds, c)
+}
+
+func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int, []bound, bool) {
+	c, ok := a.expectingCallee(d, args)
+	if !ok {
+		return callee{}, 0, nil, false
+	}
+	j, ok := c.paramIndex(i, args[i].name)
+	if !ok {
+		return callee{}, 0, nil, false
+	}
+	binds := a.reserveBinds()
+	var pins []bound
+	passed := make([]string, 0, len(args))
+	for k, arg := range args {
+		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
+			pins = a.inferArgument(q.typ, arg.typ, &binds, pins)
+			passed = append(passed, q.name)
+		}
+	}
+	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
+	a.pin(binds, pins)
+	return c, j, binds, true
 }
 
 func hasSibling(args []argument, i int) bool {
@@ -3203,7 +3222,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	}
 	name, ok := memberName(p.Name(), a.src.Text)
 	if !ok {
-		a.expr(p.Name(), s)
+		a.dynamicName(p.Name(), s)
 		return types.Type{}
 	}
 	defer a.leaveFetch(a.enterFetch(p.ID()))
@@ -3353,7 +3372,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 	if name, ok := memberName(p.Name(), a.src.Text); ok {
 		t = a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Object()}, s)
 	} else {
-		a.expr(p.Name(), s)
+		a.dynamicName(p.Name(), s)
 	}
 	if a.rec != nil {
 		a.rec.expr(p.Expr(), t)
@@ -3442,6 +3461,9 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value types.Type, s *scope) {
 	target, ok := a.class(p.Class(), s)
 	v, isVariable := ast.As[ast.Variable](p.Name())
+	if !isVariable {
+		a.dynamicStaticName(p, s)
+	}
 	if !ok || !isVariable {
 		return
 	}
@@ -3502,6 +3524,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 		return a.onObjects(target.receiver, false, p.Span(), access{kind: staticPropertyAccess, name: ast.VariableName(a.src.Text, v), at: p.Span(), described: target.source}, s)
 	}
 	if !isVariable {
+		a.dynamicStaticName(p, s)
 		return types.Type{}
 	}
 	name := ast.VariableName(a.src.Text, v)
@@ -3547,6 +3570,12 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	k := target.class
 	if strings.EqualFold(name, token.TextClass) {
 		if target.late != types.Exact {
+			if held, ok := a.pathType(c.Expr(), s); ok {
+				return held
+			}
+			if a.finalClass(k) {
+				return a.arena.ClassStringLit(k.Name())
+			}
 			return a.arena.ClassString(types.AnyClass, target.receiver)
 		}
 		return a.arena.ClassStringLit(k.Name())

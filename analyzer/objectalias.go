@@ -238,6 +238,7 @@ func (s *scope) writeObjectPath(key string, t types.Type, write func(key string,
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
 	edges := s.objectAliases()
+	forgotten = keepingMethodGuards(forgotten)
 	s.forgetPaths(key, forgotten)
 	if len(edges) == 0 {
 		return
@@ -250,6 +251,10 @@ func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
 	s.reconnectObjects(edges, func(side string) bool {
 		return slices.ContainsFunc(targets, func(t string) bool { return heldIn(side, t) })
 	})
+}
+
+func keepingMethodGuards(forgotten func(rest string) bool) func(rest string) bool {
+	return func(rest string) bool { return !guardsMethodOf(rest) && forgotten(rest) }
 }
 
 func (a *Analyzer) linkObjectAlias(target, value ast.Expr, certain bool, s *scope) {
@@ -307,14 +312,14 @@ func (a *Analyzer) objectAliasSide(e ast.Expr, s *scope) (string, string, bool) 
 		a.quiet++
 		holder := a.expr(p.Object(), s)
 		a.quiet--
-		if a.nativeUnhookedProperty(holder, name) {
+		if a.nativeStoredProperty(holder, name) {
 			return object + pathSeparator + name, root, true
 		}
 	}
 	return token.TextNone, token.TextNone, false
 }
 
-func (a *Analyzer) nativeUnhookedProperty(holder types.Type, name string) bool {
+func (a *Analyzer) nativeStoredProperty(holder types.Type, name string) bool {
 	return holder.NumAtoms() > 0 && a.allOf(holder, func(atom types.Type) bool {
 		if atom.Kind() != types.KindNamed {
 			return false
@@ -328,7 +333,7 @@ func (a *Analyzer) nativeUnhookedProperty(holder types.Type, name string) bool {
 			return false
 		}
 		m := look.Member()
-		return m.Origin() == codex.Declared && m.Body()&codex.HookedProperty == 0
+		return m.Origin() == codex.Declared && m.Body()&codex.GetHook == 0
 	})
 }
 

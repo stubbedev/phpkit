@@ -32,6 +32,7 @@ const (
 	functionCtypeDigit     = "ctype_digit"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	existsSuffix           = string(rune(guardMark))
+	lateClassPath          = token.TextStatic + token.TextDoubleColon + token.TextClass
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
 	strictArgument         = 2
@@ -160,6 +161,9 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		current := a.orMixed(a.expr(target, s))
 		a.quiet--
 		changed := a.refined(current, r)
+		if a.lateClassName(target) && changed.Kind() == types.KindNever {
+			return
+		}
 		if !changed.IsNil() {
 			s.narrowPath(key, changed)
 			a.guarded(s, key, changed)
@@ -354,8 +358,13 @@ func (a *Analyzer) narrowable(e ast.Expr) bool {
 	return path || e.Kind() == ast.KindVariable
 }
 
+func (a *Analyzer) lateClassName(e ast.Expr) bool {
+	c, ok := ast.As[ast.ClassConstFetch](e)
+	return ok && strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass) && strings.EqualFold(c.Class().Span().Text(a.src.Text), token.TextStatic)
+}
+
 func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
-	if !pathable(e) {
+	if !pathable(e) && !a.lateClassName(e) {
 		return token.TextNone, false
 	}
 	return a.pathKey(e), true
@@ -1162,9 +1171,31 @@ func (a *Analyzer) methodExists(object, member ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	s.narrowPath(base+pathSeparator+name+existsSuffix, types.Type{})
-	if strings.EqualFold(name, token.TextToString) {
+	s.narrowPath(base+pathSeparator+strings.ToLower(name)+existsSuffix, types.Type{})
+	switch {
+	case strings.EqualFold(name, token.TextToString):
 		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
+	case strings.EqualFold(name, token.TextInvoke):
+		a.quiet++
+		current := a.expr(object, s)
+		a.quiet--
+		if a.allOf(current, isObject) {
+			a.refine(object, s, refinement{to: a.arena.Callable(types.CallableSpec{})})
+		}
+	}
+}
+
+func guardsMethodOf(rest string) bool {
+	name, ok := strings.CutSuffix(rest, existsSuffix)
+	name, member := strings.CutPrefix(name, pathSeparator)
+	return ok && member && !strings.Contains(name, pathSeparator) && !strings.Contains(name, dimOpen)
+}
+
+func (s *scope) copyMethodGuards(from *scope, object, to string) {
+	for _, v := range from.vars {
+		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
+			s.narrowPath(to+rest, types.Type{})
+		}
 	}
 }
 
@@ -1190,7 +1221,7 @@ func (a *Analyzer) methodGuarded(object ast.Expr, name string, s *scope) bool {
 	if !ok {
 		return false
 	}
-	a.keyBuf = append(append(append(append(a.keyBuf[:0], base...), pathSeparator...), name...), existsSuffix...)
+	a.keyBuf = append(token.AppendLowerASCII(append(append(a.keyBuf[:0], base...), pathSeparator...), name), existsSuffix...)
 	return s.has(a.keyBuf)
 }
 
@@ -1256,7 +1287,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		return
 	}
 	subject := ast.VariableName(a.src.Text, v)
-	a.rememberContaining(as.Value(), subject, s)
+	a.rememberNotFalse(as.Value(), subject, s)
 	if !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) {
 		return
 	}
@@ -1305,7 +1336,13 @@ func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) b
 	case types.Truthiness(value) == types.AlwaysFalsy && types.Truthiness(rest) == types.AlwaysTruthy:
 		a.narrow(side, s, !positive)
 	case value.Kind() == types.KindFalse && !positive:
-		a.narrowContaining(side, s)
+		a.narrowNotFalse(side, s)
+		return false
+	case isBoolean(value) && (value.Kind() == types.KindTrue) == positive:
+		a.applyDeclaredAssertions(side, s, codex.AssertsIfTrue)
+		return false
+	case isBoolean(value):
+		a.applyDeclaredAssertions(side, s, codex.AssertsIfFalse)
 		return false
 	default:
 		return false

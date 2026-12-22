@@ -11,7 +11,11 @@ import (
 )
 
 func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
-	if st.IsNil() || a.declaration(st.Node()) || s.exited {
+	if st.IsNil() || a.declaration(st.Node()) {
+		return
+	}
+	a.noteSkipped(st, s.exited)
+	if s.exited {
 		return
 	}
 	if a.rec != nil {
@@ -541,10 +545,12 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
 		a.release(final)
-		a.quiet++
-		a.block(t.Finally().Stmts(), after)
-		a.quiet--
-		after.exited = after.exited || exited
+		if !after.exited {
+			a.quiet++
+			a.block(t.Finally().Stmts(), after)
+			a.quiet--
+			after.exited = after.exited || exited
+		}
 	}
 	if catching {
 		a.leaveCover()
@@ -589,9 +595,6 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		return
 	}
 	t := a.expand(a.annotated(token.TextNone, a.sendExpr(r.Value(), s, a.returnTarget)))
-	if v, ok := ast.As[ast.Variable](r.Value()); ok {
-		a.sent(ast.VariableName(a.src.Text, v), a.returnTarget)
-	}
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true

@@ -223,6 +223,8 @@ const (
 	idArrayUnpackNonIterable            = "arrayUnpacking.nonIterable"
 	idArgumentUnpackNonIterable         = "argument.unpackNonIterable"
 	idArgumentUnresolvableType          = "argument.unresolvableType"
+	idAssignUnused                      = "assign.unused"
+	idAssignOverwritten                 = "assign.overwritten"
 )
 
 type identifier struct {
@@ -464,6 +466,8 @@ var phpstanIdentifiers = []identifier{
 	{idArrayUnpackNonIterable, []Code{InvalidArrayUnpacking}},
 	{idArgumentUnpackNonIterable, []Code{InvalidArgumentUnpacking}},
 	{idArgumentUnresolvableType, []Code{UnresolvableArgument}},
+	{idAssignUnused, []Code{UnusedAssignment}},
+	{idAssignOverwritten, []Code{OverwrittenAssignment}},
 }
 
 var identifierCodes = func() map[string]codeSet {

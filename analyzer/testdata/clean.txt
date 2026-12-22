@@ -1,6 +1,7 @@
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
 closurebind.php:7:5 unread-property private property ClosureBinding\Request::$format is never read
 closurebind.php:9:5 unread-property private property ClosureBinding\Request::$code is never read
+corpus.php:257:17 invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
 narrowedlisteners.php:20:32 redundant-condition is_string($listener[0]) is always true
 narrowedlisteners.php:29:38 redundant-isset $listener[0] in isset() is always set and never null
 narrowing.php:373:9 unknown-var-tag-variable @var names $self, which this statement neither assigns nor can read

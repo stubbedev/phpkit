@@ -55,7 +55,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		if set {
 			voidHook = codex.VoidThrowsSetHook
 		}
-		f := function{subject: subject{class: k.Name(), name: p.name}, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ}
+		f := function{subject: subject{class: k.Name(), name: p.name}, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
 		s := a.fresh()
 		s.set(token.TextThis, this)
 		if set {

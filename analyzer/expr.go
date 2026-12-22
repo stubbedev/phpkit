@@ -495,12 +495,22 @@ func (a *Analyzer) assignHeld(as ast.Assign, value types.Type, s *scope) {
 	a.assign(as.Target(), value, s)
 	name := ast.VariableName(a.src.Text, v)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
+	if object, ok := a.objectPath(cloned(as.Value())); ok && object != name {
+		s.copyMethodGuards(s, object, name)
+	}
 	if isCall(origin) && !a.heldThrough(origin, name, s) {
 		s.hold(name, origin)
 	}
 }
 
-func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
+func cloned(e ast.Expr) ast.Expr {
+	if c, ok := ast.As[ast.Clone](e); ok {
+		return c.Operand()
+	}
+	return e
+}
+
+func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
@@ -1050,6 +1060,7 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	next, shaped, implicit, items := int64(0), true, true, 0
+	var target ast.Expr
 	for _, item := range arr.Items().All() {
 		if item.IsNil() {
 			continue
@@ -1079,6 +1090,9 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		}
 		if key.Kind() == types.KindIntLit {
 			next = max(next, key.IntValue()+1)
+			if key.IntValue() == callableTarget {
+				target = item.Value()
+			}
 		} else if key.Kind() != types.KindStringLit {
 			shaped = false
 		}
@@ -1090,7 +1104,7 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	if shaped {
 		shape := lastByKey(a.entryColumn(mark, entries, entryItem))
 		if !oversized {
-			return ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0})
+			return a.guardedPair(target, ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0}), s)
 		}
 		implicit = isList(shape)
 	}
@@ -1106,6 +1120,16 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 	}
 	key := a.orMixed(ar.Union(a.entryColumn(mark, entries, entryKey)...))
 	return ar.Array(key, a.orMixed(ar.Union(a.entryColumn(mark, entries, entryValue)...)), size)
+}
+
+func (a *Analyzer) guardedPair(target ast.Expr, shape types.Type, s *scope) types.Type {
+	if target.IsNil() || shape.Len() != callableArrayLen {
+		return shape
+	}
+	if _, method, ok := callableParts(shape); !ok || !a.methodGuarded(target, method.Literal(), s) {
+		return shape
+	}
+	return a.arena.Intersection(shape, a.arena.Callable(types.CallableSpec{}))
 }
 
 func lastByKey(items []types.Type) []types.Type {
@@ -2225,6 +2249,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		name := ast.VariableName(a.src.Text, use.Var())
 		if v, ok := s.get(name); ok {
 			inner.set(name, v.typ)
+			inner.copyMethodGuards(s, name, name)
 			if !v.native.IsNil() {
 				inner.declareNative(name, v.native)
 			}
@@ -2238,7 +2263,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	returns := a.native(c.ReturnType())
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn = returns, subject{name: token.TextFunction}, true, cl.sent
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef()}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
 	end := make([]types.Type, len(cl.refs))
@@ -2261,6 +2286,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	switch {
 	case f.Static():
 		inner.unset(token.TextThis)
+		inner.forgetPath(lateClassPath)
 	case bound:
 		inner.set(token.TextThis, this)
 	}

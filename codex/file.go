@@ -39,7 +39,7 @@ const (
 	PureUnlessParameterPassed
 )
 
-type BodyFlags uint16
+type BodyFlags uint32
 
 const (
 	ReadsArguments BodyFlags = 1 << iota
@@ -58,6 +58,7 @@ const (
 	HandsThisOut
 	CallsNamedClass
 	LendsToCalls
+	GetHook
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

@@ -20,6 +20,7 @@ type walking struct {
 	members ast.Nodes[ast.Member]
 	current string
 	scan    *classScan
+	callers *callerScan
 }
 
 type calledKey struct {
@@ -133,11 +134,11 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 		return func() {}
 	}
 	in := a.fileInput(f)
-	tree, src, file, asserted, anonymous, outer := a.tree, a.src, a.file, a.asserting, a.anonymous, a.flow
+	tree, src, file, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow
 	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
-	a.asserting, a.anonymous, a.flow = map[ast.NodeID]asserting{}, nil, flow{}
+	a.asserting, a.anonymous, a.memberNames, a.flow = map[ast.NodeID]asserting{}, nil, nil, flow{}
 	return func() {
-		a.tree, a.src, a.file, a.asserting, a.anonymous, a.flow = tree, src, file, asserted, anonymous, outer
+		a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow = tree, src, file, asserted, anonymous, names, outer
 	}
 }
 

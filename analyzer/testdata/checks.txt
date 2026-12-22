@@ -31,6 +31,18 @@ boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
 boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
+callablepairs.php:24:10 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
+callablepairs.php:25:19 invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
+callablepairs.php:26:15 invalid-argument argument $callback of array_map expects (callable(int, mixed ...): mixed)|null, array{object, 'm'} given
+callablepairs.php:27:5 possibly-invalid-function-call invoking array{object, 'm'}, which might not be callable
+callablepairs.php:28:10 invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
+callablepairs.php:34:5 invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
+callablepairs.php:43:10 invalid-argument argument $c of CallablePairs\take expects callable, array{T, 'm'} given
+callablepairs.php:50:14 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'n'} given
+callablepairs.php:71:14 invalid-argument argument $c of CallablePairs\take expects callable, array{CallablePairs\Named, 'n'} given
+callablepairs.php:80:5 non-existent-property property object::$foo does not exist
+callablepairs.php:92:14 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
+callablepairs.php:109:18 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablescalar.php:20:10 invalid-argument argument $s of Checks\CallableScalar\text expects string, callable given
 callablescalar.php:21:11 invalid-argument argument $n of Checks\CallableScalar\count expects int|null, callable given
 castable.php:30:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
@@ -60,6 +72,14 @@ castable.php:52:5 uncastable-array-values argument #1 of array_fill_keys expects
 castable.php:53:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 castable.php:54:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
 castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
+closureitems.php:30:1 missing-iterable-value-type Checks\ClosureItems\undescribed has parameter $closures with no value type in iterable type array
+closureitems.php:34:32 non-existent-method method DateTime::one() does not exist
+closureitems.php:34:73 non-existent-method method ArrayObject::many() does not exist
+closureitems.php:34:107 non-existent-method method DateTime::listed() does not exist
+closureitems.php:35:43 non-existent-method method DateTime::templated() does not exist
+closureitems.php:36:36 non-existent-method method DateTime::reordered() does not exist
+closureitems.php:39:5 non-existent-method method DateTime::mixedItems() does not exist
+closureitems.php:41:12 invalid-method-call method onInt() called on int
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $array with no value type in iterable type array
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $maybeArray with no value type in iterable type array
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $iterable with no value type in iterable type iterable
@@ -94,6 +114,21 @@ comparisons.php:66:10 invalid-comparison == compares numeric-string|null with ar
 comparisons.php:67:10 invalid-comparison == compares GMP|null with array
 comparisons.php:68:10 impossible-condition $string == $array is always false
 comparisons.php:83:10 impossible-condition $float === $array is always false
+constructorhelpers.php:34:9 readonly-property-write property ConstructorHelpers\Direct::$c is readonly here
+constructorhelpers.php:56:9 readonly-property-write property ConstructorHelpers\Overridable::$a is readonly here
+constructorhelpers.php:61:9 readonly-property-write property ConstructorHelpers\Overridable::$b is readonly here
+constructorhelpers.php:80:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+constructorhelpers.php:92:9 readonly-property-write property ConstructorHelpers\SealedChild::$a is readonly here
+constructorhelpers.php:121:9 readonly-property-write property ConstructorHelpers\Elsewhere::$lambda is readonly here
+constructorhelpers.php:126:9 readonly-property-write property ConstructorHelpers\Elsewhere::$callable is readonly here
+constructorhelpers.php:131:9 readonly-property-write property ConstructorHelpers\Elsewhere::$placeholder is readonly here
+constructorhelpers.php:136:9 readonly-property-write property ConstructorHelpers\Elsewhere::$other is readonly here
+constructorhelpers.php:141:9 readonly-property-write property ConstructorHelpers\Elsewhere::$cycle is readonly here
+constructorhelpers.php:163:9 readonly-property-write property ConstructorHelpers\Dynamic::$a is readonly here
+constructorhelpers.php:179:9 readonly-property-write property ConstructorHelpers\Pair::$a is readonly here
+constructorhelpers.php:200:9 readonly-property-write property ConstructorHelpers\UsesTrait::$a is readonly here
+constructorhelpers.php:215:9 readonly-property-write property ConstructorHelpers\UsesInitializes::$a is readonly here
+constructorhelpers.php:239:9 readonly-property-write property ConstructorHelpers\Hooked::$a is readonly here
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden
@@ -154,6 +189,24 @@ destructuringtargets.php:54:12 invalid-destructuring destructuring string, which
 destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
 destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
 destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
+dynamicproperties.php:9:5 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
+dynamicproperties.php:10:5 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
+dynamicproperties.php:11:5 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read
+dynamicproperties.php:25:5 unread-property private property Checks\DynamicProperties\DocumentedNames::$other is never read
+dynamicproperties.php:56:5 unread-property private property Checks\DynamicProperties\NumericName::$first is never read
+dynamicproperties.php:67:5 unread-property private property Checks\DynamicProperties\StaticNames::$second is never read
+dynamicproperties.php:79:5 unwritten-property private property Checks\DynamicProperties\ReadOnlyNames::$first is never written
+dynamicproperties.php:92:5 unread-property private property Checks\DynamicProperties\AppendedNames::$first is never read
+dynamicproperties.php:104:5 unread-property private property Checks\DynamicProperties\NarrowedNames::$second is never read
+filenames.php:36:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
+filenames.php:38:20 possibly-invalid-argument argument $filename of unlink expects string, string|null given
+filenames.php:48:40 possibly-invalid-argument argument $filename of file_get_contents expects string, string|null given
+filenames.php:53:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
+filenames.php:59:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
+filenames.php:66:13 invalid-method-call method onString() called on string
+filenames.php:68:13 invalid-method-call method onInt() called on int
+filenames.php:72:13 invalid-method-call method onInt() called on int
+hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
 inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
 inarray.php:19:9 impossible-condition in_array(null, $numbers, true) is always false
@@ -204,6 +257,19 @@ instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
+lateclass.php:38:17 redundant-condition static::class === Child::class is always true
+lateclass.php:41:17 impossible-condition static::class === Other::class is always false
+lateclass.php:44:17 impossible-condition static::class !== Child::class is always false
+lateclass.php:47:17 redundant-condition static::class == Child::class is always true
+lateclass.php:51:13 impossible-condition static::class === Unrelated::class is always false
+lateclass.php:57:13 impossible-condition static::class === '' is always false
+lateclass.php:68:17 impossible-condition static::class === self::class is always false
+lateclass.php:109:33 redundant-condition static::class === Child::class is always true
+lateclass.php:123:9 possibly-invalid-return-statement Checks\LateClass\Base::counted returns int|null, declared int
+lateclass.php:150:13 impossible-condition $class === Unrelated::class is always false
+lateclass.php:153:13 impossible-condition $class === '' is always false
+lateclass.php:167:13 redundant-condition static::class === self::class is always true
+lateclass.php:170:13 impossible-condition static::class === Base::class is always false
 looseequal.php:7:9 redundant-condition 1 == '1' is always true
 looseequal.php:10:9 impossible-condition 'abc' == 0 is always false
 looseequal.php:13:9 redundant-condition null == false is always true
@@ -384,6 +450,11 @@ regexpatterns.php:32:5 invalid-regex regex /(/ cannot be compiled: the pattern i
 regexpatterns.php:34:5 invalid-regex regex /(?<!(a{1,2}).{256})/ cannot be compiled: the pattern is not valid
 regexpatterns.php:36:5 invalid-regex regex /(?<=a|bc)d\1/ cannot be compiled: the pattern is not valid
 regexpatterns.php:39:5 unused-pure-result calling preg_quote on its own has no effect: it is pure and its result is not used
+returnlines.php:11:8 non-existent-class class Checks\ReturnLines\MissingRow does not exist
+returnlines.php:18:8 non-existent-class class Checks\ReturnLines\MissingDoc does not exist
+returnlines.php:23:5 non-existent-class class Checks\ReturnLines\MissingUntyped does not exist
+returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingLeft does not exist
+returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingRight does not exist
 setness.php:20:5 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
 setness.php:10:5 missing-property-type property Checks\Setness\P::$none has no type
 setness.php:20:5 unread-property private property Checks\Setness\P::$aa is never read
@@ -508,7 +579,7 @@ throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own ha
 throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:17 non-existent-class class Unknown\Missing\Gateway does not exist
-unknown.php:22:1 non-existent-class class Unknown\Missing\Receipt does not exist
+unknown.php:22:28 non-existent-class class Unknown\Missing\Receipt does not exist
 unknown.php:24:5 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:35:5 non-existent-class class Unknown\Missing\Cache does not exist
 unknown.php:37:33 non-existent-class class Unknown\Missing\Logger does not exist
@@ -552,6 +623,7 @@ unreadproperties.php:44:33 unread-property private property Checks\UnreadPropert
 unreadproperties.php:44:111 unread-property private property Checks\UnreadProperties\A::$promotedAssigned is never read
 unreadproperties.php:44:142 unread-property private property Checks\UnreadProperties\A::$promotedDim is never read
 unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set and never null
+unreadproperties.php:91:34 unread-property private property Checks\UnreadProperties\Dyn2::$b is never read
 unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
 unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
 unreadproperties.php:93:13 unread-property private property Checks\UnreadProperties\Arr::$a is never read

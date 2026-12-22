@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -56,21 +57,26 @@ func (a *Analyzer) containingCall(c ast.Expr) (containingArgs, ast.ArgList, bool
 	return at, args, ok && args.Args().Len() > max(at.haystack, at.needle)
 }
 
-func (a *Analyzer) rememberContaining(value ast.Expr, subject string, s *scope) {
-	if _, _, ok := a.containingCall(value); !ok {
+func (a *Analyzer) narrowNotFalse(call ast.Expr, s *scope) {
+	a.narrowContaining(call, s)
+	a.applyDeclaredAssertions(call, s, codex.AssertsIfTrue)
+}
+
+func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
+	if _, _, ok := a.containingCall(value); !ok && !a.asserting[value.ID()].asserts {
 		return
 	}
 	assigned, ok := s.get(subject)
 	if !ok || assigned.typ.IsNil() {
 		return
 	}
-	guard := a.without(assigned.typ, types.KindFalse)
+	guard := a.check.Subtract(a.arena, assigned.typ, a.arena.False(), &a.cases)
 	if guard.Kind() == types.KindNever || types.Equal(guard, assigned.typ) {
 		return
 	}
 	branch := a.clone(s)
 	a.quiet++
-	a.narrowContaining(value, branch)
+	a.narrowNotFalse(value, branch)
 	a.quiet--
 	for _, narrowed := range branch.vars {
 		if narrowed.maybe || narrowed.name == subject || narrowed.typ.IsNil() {

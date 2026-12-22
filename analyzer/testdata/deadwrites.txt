@@ -1,0 +1,26 @@
+flow.php:29:9 overwritten-assignment value assigned to $x is overwritten before it is read
+flow.php:32:9 unused-assignment value assigned to $x is never read
+flow.php:43:9 overwritten-assignment value assigned to $lost is overwritten before it is read
+flow.php:50:13 unused-assignment value assigned to $lost is never read
+flow.php:61:9 unused-assignment value assigned to $text is never read
+flow.php:72:9 overwritten-assignment value assigned to $total is overwritten before it is read
+flow.php:74:13 overwritten-assignment value assigned to $total is overwritten before it is read
+flow.php:81:17 unused-assignment value assigned to $half is never read
+flow.php:86:9 overwritten-assignment value assigned to $again is overwritten before it is read
+flow.php:93:13 overwritten-assignment value assigned to $step is overwritten before it is read
+flow.php:103:17 overwritten-assignment value assigned to $x is overwritten before it is read
+flow.php:112:17 overwritten-assignment value assigned to $y is overwritten before it is read
+flow.php:116:9 overwritten-assignment value assigned to $z is overwritten before it is read
+flow.php:139:13 unused-assignment value assigned to $y is never read
+flow.php:145:14 overwritten-assignment value assigned to $b is overwritten before it is read
+flow.php:147:10 unused-assignment value assigned to $a is never read
+flow.php:157:9 overwritten-assignment value assigned to $a['x'] is overwritten before it is read
+flow.php:162:9 unused-assignment value assigned to $b['x'] is never read
+flow.php:166:9 unused-assignment value assigned to $c[] is never read
+flow.php:185:13 unused-assignment value assigned to $y is never read
+flow.php:190:34 unused-assignment value assigned to $z is never read
+flow.php:193:9 unused-assignment value assigned to $z is never read
+flow.php:232:9 overwritten-assignment value assigned to $x is overwritten before it is read
+flow.php:275:5 unused-assignment value assigned to $x is never read
+flow.php:129:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
+flow.php:131:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used

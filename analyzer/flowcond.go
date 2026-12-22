@@ -47,19 +47,21 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, typ
 		}
 		return t, types.MaybeTruthy
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		return t, truthOf(t)
+		return t, a.truthOf(t)
 	default:
 		return t, undecided
 	}
 	return a.truthType(t, truth), truth
 }
 
-func truthOf(t types.Type) types.Truth {
-	if !settled(t) {
+func (a *Analyzer) truthOf(t types.Type) types.Truth {
+	if !settled(t) || a.anyOf(t, unknownClassString) {
 		return types.MaybeTruthy
 	}
 	return types.Truthiness(t)
 }
+
+func unknownClassString(t types.Type) bool { return t.Kind() == types.KindClassString }
 
 func (a *Analyzer) truthType(t types.Type, truth types.Truth) types.Type {
 	switch truth {
@@ -307,20 +309,36 @@ func negate(t types.Truth) types.Truth {
 func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || l == r && !literal(l) || shares(l, r) || shares(r, l) || a.dynamic(b.Left()) || a.dynamic(b.Right()) || !a.known(l) || !a.known(r) {
+	if !lok || !rok || l == r && !constantValue(l) || shares(l, r) || shares(r, l) || a.dynamic(b.Left()) || a.dynamic(b.Right()) || !a.known(l) || !a.known(r) {
 		return types.MaybeTruthy
 	}
 	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
 		return types.MaybeTruthy
 	}
-	if literal(l) && types.Equal(l, r) {
+	if constantValue(l) && types.Equal(l, r) {
 		return types.AlwaysTruthy
 	}
-	if a.check.Intersect(a.arena, l, r).Kind() == types.KindNever {
+	if a.check.Intersect(a.arena, l, r).Kind() == types.KindNever && !a.mayNameSameClass(l, r) {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
 }
+
+func (a *Analyzer) mayNameSameClass(l, r types.Type) bool {
+	if !unknownClassString(l) && !unknownClassString(r) || !a.allOf(l, namesClass) || !a.allOf(r, namesClass) {
+		return false
+	}
+	left, _ := a.classObject(l)
+	right, _ := a.classObject(r)
+	if left.IsNil() || right.IsNil() || !a.known(left) || !a.known(right) {
+		return true
+	}
+	return a.check.Intersect(a.arena, a.exact(left), a.exact(right)).Kind() != types.KindNever
+}
+
+func namesClass(t types.Type) bool { return stringLike(t) && types.Truthiness(t) != types.AlwaysFalsy }
+
+func constantValue(t types.Type) bool { return literal(t) || t.Kind() == types.KindClassStringLit }
 
 func (a *Analyzer) maybeUnset(e ast.Expr, mark int) bool {
 	ev, ok := a.evaluation(e, mark)
@@ -366,8 +384,8 @@ func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	if a.cb.Version() < token.PHP80 || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	if lv, ok := l.ScalarValue(); ok {
-		if rv, ok := r.ScalarValue(); ok {
+	if lv, ok := comparedValue(l); ok {
+		if rv, ok := comparedValue(r); ok {
 			if equal, known := consteval.LooselyEqual(lv, rv); known {
 				return ordered(equal, !equal)
 			}
@@ -377,6 +395,13 @@ func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func comparedValue(t types.Type) (consteval.Value, bool) {
+	if t.Kind() == types.KindClassStringLit {
+		return consteval.StringValue(t.Class()), true
+	}
+	return t.ScalarValue()
 }
 
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
@@ -406,7 +431,7 @@ func (a *Analyzer) dynamic(e ast.Expr) bool {
 		return !keyword
 	case ast.KindClassConstFetch:
 		ref, ok := codex.ClassOf(ast.Narrow[ast.ClassConstFetch](e).Class(), a.src)
-		return !ok || ref.Late != types.Exact
+		return !ok || ref.Late != types.Exact && !a.lateClassName(e)
 	}
 	return false
 }
@@ -441,14 +466,14 @@ func (a *Analyzer) sideCondition(b ast.Binary, side ast.Expr, truth types.Truth)
 
 func (a *Analyzer) sideTruth(e ast.Expr, mark int) types.Truth {
 	if ev, ok := a.evaluation(e, mark); ok {
-		return ev.decided()
+		return a.evaluatedTruth(ev)
 	}
 	return types.MaybeTruthy
 }
 
-func (ev evaluation) decided() types.Truth {
+func (a *Analyzer) evaluatedTruth(ev evaluation) types.Truth {
 	if ev.truth == undecided {
-		return truthOf(ev.typ)
+		return a.truthOf(ev.typ)
 	}
 	return ev.truth
 }
@@ -714,6 +739,6 @@ func (a *Analyzer) namesOtherKind(t types.Type, exists func(symbols.ClassKind) b
 	})
 }
 
-func autoloadedOneName(t types.Type) bool {
+func constantText(t types.Type) bool {
 	return t.Kind() == types.KindStringLit || t.Kind() == types.KindClassStringLit
 }

@@ -40,6 +40,7 @@ type flow struct {
 	aliases   uint32
 	returned  []types.Type
 	result    types.Type
+	notes     writeNotes
 }
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
@@ -262,7 +263,7 @@ func (a *Analyzer) truthAfter(e ast.Expr) types.Truth {
 	if n == 0 || a.flow.evaluated[n-1].id != e.ID() {
 		return types.MaybeTruthy
 	}
-	return a.flow.evaluated[n-1].decided()
+	return a.evaluatedTruth(a.flow.evaluated[n-1])
 }
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
@@ -270,6 +271,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.flow.base = len(a.flow.catches)
 	defer a.uncovered()()
 	throws := a.openThrows()
+	notes := a.flow.notes.nest()
 	a.block(body.Stmts(), s)
 	if !s.exited {
 		a.missingReturn(body)
@@ -295,10 +297,15 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.closeThrows(throws)
 	a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	a.unused(body)
+	a.deadWrites(body)
+	a.flow.notes.leave(notes)
 }
 
 func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 	live := !s.exited
+	if !live && stmts.Len() > 0 {
+		a.noteSkipped(stmts.At(0), true)
+	}
 	var last ast.Stmt
 	for i, st := range stmts.All() {
 		if l, ok := ast.As[ast.Label](st); ok {
@@ -311,6 +318,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 				a.flow.last = lastCondition(st, stmts.At(i+1))
 			}
 			a.stmt(st, s)
+			a.noteEnd(st, s.exited)
 			last = st
 			continue
 		}

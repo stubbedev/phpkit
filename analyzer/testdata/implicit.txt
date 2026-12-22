@@ -20,6 +20,7 @@ failedoffsetwrites.php:28:5 mixed-array-access offset 'b' accessed on mixed
 failedoffsetwrites.php:29:5 invalid-offset-write offset 'a' cannot be written to string
 failedoffsetwrites.php:30:5 mixed-array-access offset 'b' accessed on mixed
 failedoffsetwrites.php:31:5 invalid-array-access offset 'a' accessed on int|null
+failedoffsetwrites.php:32:5 unused-assignment value assigned to $limit['b'] is never read
 failedoffsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to string
 failedoffsetwrites.php:38:5 mixed-array-access offset [] accessed on mixed
 failedoffsetwrites.php:44:5 invalid-array-access offset 'a' accessed on false
@@ -67,6 +68,8 @@ nestedoffsetwrites.php:21:13 invalid-array-access offset 'a' accessed on 5
 nestedoffsetwrites.php:21:13 mixed-array-access offset 'b' accessed on mixed
 nestedoffsetwrites.php:22:17 mixed-array-access offset 'b' accessed on mixed
 nestedoffsetwrites.php:22:17 invalid-offset-write offset 'a' cannot be written to string
+nestedoffsetwrites.php:15:14 overwritten-assignment value assigned to $x['a'][] is overwritten before it is read
+nestedoffsetwrites.php:23:5 unused-assignment value assigned to $created['a']['b'] is never read
 scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
 scalarpropertyoffsets.php:16:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
 scalarpropertyoffsets.php:17:5 mixed-array-access offset [] accessed on mixed

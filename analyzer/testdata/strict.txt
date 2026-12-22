@@ -31,6 +31,7 @@ instanceoftargets.php:40:24 invalid-instanceof $sh is array{a: int, b: string}, 
 instanceoftargets.php:41:24 undefined-variable variable $undef is not defined
 iterables.php:23:10 invalid-argument argument $rows of Strict\Iterables\rows expects iterable<int, string>, Traversable<int, int> given
 iterables.php:24:10 invalid-argument argument $rows of Strict\Iterables\rows expects iterable<int, string>, iterable<mixed, mixed> given
+lateclassname.php:18:16 impossible-condition static::class === Unrelated::class is always false
 mixed.php:65:5 missing-iterable-value-type App\Strict\Mixing::implicit has parameter $values with no value type in iterable type array
 mixed.php:102:5 missing-parameter-type App\Strict\Mixing::wrapped has parameter $untyped with no type
 mixed.php:123:5 missing-parameter-type App\Strict\Mixing::checkedArray has parameter $untyped with no type

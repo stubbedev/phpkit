@@ -323,7 +323,6 @@ func readsArguments(function string) bool {
 
 type bodyScan struct {
 	flags        BodyFlags
-	_            uint16
 	writes       list
 	calls        list
 	lambdaWrites list
@@ -878,13 +877,18 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 		flags |= HookedProperty
 	}
 	for _, h := range hooks.All() {
+		name := h.Name().Span().Text(s.src)
+		get := strings.EqualFold(name, token.TextHookGet)
+		if get {
+			flags |= GetHook
+		}
 		doc, ok := s.parse(&s.paramDoc, h.Doc())
 		if !ok {
 			continue
 		}
 		throws, void := s.throwsSomething(doc), s.throwsVoid(doc)
-		switch name := h.Name().Span().Text(s.src); {
-		case strings.EqualFold(name, token.TextHookGet):
+		switch {
+		case get:
 			if docFlags(doc)&Impure != 0 {
 				flags |= ImpureGetHook
 			}

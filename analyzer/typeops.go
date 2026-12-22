@@ -870,7 +870,7 @@ func (a *Analyzer) callableArray(shape types.Type) bool {
 
 func (a *Analyzer) callsMethod(target, method types.Type) bool {
 	switch target.Kind() {
-	case types.KindObject, types.KindObjectShape, types.KindString, types.KindClassString:
+	case types.KindString, types.KindClassString:
 		return true
 	case types.KindTemplate:
 		return !isUnknown(target.Bound()) && a.allOf(target.Bound(), func(atom types.Type) bool { return a.callsMethod(atom, method) })

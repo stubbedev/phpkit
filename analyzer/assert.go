@@ -190,6 +190,26 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 }
 
 func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
+	a.withCallTypes(e, s, func(call asserting, site callSite, argTypes []types.Type, receiver types.Type) {
+		if call.asserts {
+			a.assertions(call, site, argTypes, s, want)
+		}
+		if !call.specs.empty() || call.guarded {
+			a.specify(call, site, argTypes, receiver, s, want)
+		}
+	})
+}
+
+func (a *Analyzer) applyDeclaredAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
+	if call, ok := a.asserting[e.ID()]; !ok || !call.asserts {
+		return
+	}
+	a.withCallTypes(e, s, func(call asserting, site callSite, argTypes []types.Type, _ types.Type) {
+		a.assertions(call, site, argTypes, s, want)
+	})
+}
+
+func (a *Analyzer) withCallTypes(e ast.Expr, s *scope, apply func(call asserting, site callSite, argTypes []types.Type, receiver types.Type)) {
 	call, ok := a.asserting[e.ID()]
 	if !ok {
 		return
@@ -207,13 +227,7 @@ func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) 
 	}
 	a.quiet--
 	a.release(probe)
-	argTypes := a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)]
-	if call.asserts {
-		a.assertions(call, site, argTypes, s, want)
-	}
-	if !call.specs.empty() || call.guarded {
-		a.specify(call, site, argTypes, receiver, s, want)
-	}
+	apply(call, site, a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)], receiver)
 	a.typeBuf = a.typeBuf[:mark]
 }
 
@@ -337,7 +351,7 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 			continue
 		}
 		for i, p := range params {
-			if p.name != assertion.Target() || i >= site.args.Args().Len() || autoload && autoloadedOneName(argTypes[i]) {
+			if p.name != assertion.Target() || i >= site.args.Args().Len() || autoload && constantText(argTypes[i]) {
 				continue
 			}
 			asserted := a.expand(a.bind(assertion.Type(), binds, callee{}))

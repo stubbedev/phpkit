@@ -63,6 +63,8 @@ type Analyzer struct {
 	newProperty    types.Type
 	inferring      []closureSite
 	templates      *templateFrame
+	memberNames    map[ast.NodeID]types.Type
+	writeFlow      writeFlow
 	declaring      codex.Class
 	anonymous      []ast.ClassDecl
 	callScope      *scope
@@ -132,6 +134,7 @@ type function struct {
 	sentReturn   types.Type
 	body         ast.Block
 	closure      bool
+	head         bodyHead
 	lambda       bool
 	followed     bool
 	generator    generator
@@ -348,7 +351,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
 	s := a.fresh()
 	a.bindParams(a.memberParams(fn), fd.Params(), s)
-	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0}, s
+	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
@@ -373,7 +376,14 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.classTemplateOrder(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
 	a.aliasTemplateArguments(k.Decl(), contexts)
-	a.unreadProperties(k, decl)
+	uses := a.propertyUses(k, decl)
+	outerNames := a.memberNames
+	switch {
+	case !uses.awaitsNames():
+		uses.report()
+	case outerNames == nil:
+		a.memberNames = map[ast.NodeID]types.Type{}
+	}
 	a.requirements(k)
 	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)
@@ -394,6 +404,11 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	} else {
 		a.methodBodies(k, codex.Class{}, decl)
 	}
+	if uses.awaitsNames() {
+		uses.resolve(a.memberNames)
+		uses.report()
+	}
+	a.memberNames = outerNames
 	a.src.In, a.declaring = outer, outerClass
 }
 
@@ -541,6 +556,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if !ok {
 		return
 	}
+	f.head = bodyHead{params: m.Params(), returnsRef: m.ByRef()}
 	own := k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
 	if own {
 		f.effects = a.methodEffects(k, f.member, m.Body())

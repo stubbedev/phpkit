@@ -47,7 +47,7 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 		return
 	}
 	if key, ok := a.stateKey(object); ok {
-		s.mutateObject(key, everyPath)
+		a.stateWritten(key, s)
 	}
 }
 
@@ -59,13 +59,14 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	own := a.ownWrites(d, exactly)
 	switch {
 	case own.unknown && effect == writesReceiver:
-		s.mutateObject(token.TextThis, everyPath)
+		a.stateWritten(token.TextThis, s)
 	case own.unknown:
 	case effect == writesReceiver:
 		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
 			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
 		})
+		a.forgetStaticState(a.fn.class, s)
 	default:
 		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
@@ -76,9 +77,19 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 }
 
 func (a *Analyzer) staticStateWritten(k codex.Class, m codex.Member, s *scope) {
-	if receiverEffectOf(m) != writesReceiver || !a.withinHierarchyOf(k) {
-		return
+	if receiverEffectOf(m) == writesReceiver && a.withinHierarchyOf(k) {
+		a.forgetStaticState(k, s)
 	}
+}
+
+func (a *Analyzer) stateWritten(key string, s *scope) {
+	s.mutateObject(key, everyPath)
+	if key == token.TextThis && a.fn.inClass {
+		a.forgetStaticState(a.fn.class, s)
+	}
+}
+
+func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
 	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
 	written := func(v variable) bool {
 		owner, _, ok := strings.Cut(v.name, token.TextDoubleColon)

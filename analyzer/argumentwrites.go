@@ -20,7 +20,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 			continue
 		}
 		if key, ok := a.stateKey(arg.value); ok {
-			s.mutateObject(key, everyPath)
+			a.stateWritten(key, s)
 		}
 	}
 }

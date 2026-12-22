@@ -32,11 +32,12 @@ const (
 	FeatureCheckMoreCastableFunctions
 	FeatureReportMagicMethods
 	FeatureUnresolvedTemplateArguments
+	FeatureReportDeadWrites
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
 	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses | FeatureCheckMoreCastableFunctions |
-	FeatureUnresolvedTemplateArguments
+	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites
 
 type Plugin func() Extensions
 

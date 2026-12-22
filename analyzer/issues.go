@@ -162,6 +162,8 @@ const (
 	ExcessAliasTypeArguments
 	AliasTypeArgumentOutOfBound
 	UnresolvableArgument
+	UnusedAssignment
+	OverwrittenAssignment
 	numCodes
 )
 
@@ -314,6 +316,8 @@ const (
 	codeExcessAliasTypeArguments               = "excess-alias-type-arguments"
 	codeAliasTypeArgumentOutOfBound            = "alias-type-argument-out-of-bound"
 	codeUnresolvableArgument                   = "unresolvable-argument-type"
+	codeUnusedAssignment                       = "unused-assignment"
+	codeOverwrittenAssignment                  = "overwritten-assignment"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -453,6 +457,8 @@ const (
 	psalmExcessAliasTypeArguments               = ""
 	psalmAliasTypeArgumentOutOfBound            = ""
 	psalmUnresolvableArgument                   = "NoValue"
+	psalmUnusedAssignment                       = ""
+	psalmOverwrittenAssignment                  = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -593,6 +599,8 @@ const (
 	msgInvalidArgumentUnpacking        = "the arguments of %s unpack %s, which is not iterable"
 	msgExcessAliasTypeArguments        = "in a type alias, " + msgExcessTypeArguments
 	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
+	msgUnusedAssignment                = "value assigned to %s is never read"
+	msgOverwrittenAssignment           = "value assigned to %s is overwritten before it is read"
 )
 
 type shape uint8
@@ -768,6 +776,8 @@ var codeTable = [MaxCodes]codeInfo{
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
 	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
 	UnresolvableArgument:                   {codeUnresolvableArgument, psalmUnresolvableArgument, 5, shapeParameter, msgUnresolvableArgument},
+	UnusedAssignment:                       {codeUnusedAssignment, psalmUnusedAssignment, 4, shapeName, msgUnusedAssignment},
+	OverwrittenAssignment:                  {codeOverwrittenAssignment, psalmOverwrittenAssignment, 4, shapeName, msgOverwrittenAssignment},
 }
 
 const (

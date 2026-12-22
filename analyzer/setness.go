@@ -90,7 +90,7 @@ func (a *Analyzer) falsiness(t types.Type) setness {
 	case neverSet:
 		return neverSet
 	case alwaysSet:
-		switch truthOf(t) {
+		switch a.truthOf(t) {
 		case types.AlwaysTruthy:
 			return alwaysSet
 		case types.AlwaysFalsy:

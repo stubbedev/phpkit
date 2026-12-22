@@ -163,16 +163,53 @@ func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 		}
 		a.typeClasses(subject{class: m.Name(), name: p.Name()}, where, p.Native(), p.DocType())
 	}
-	a.typeClasses(subject{class: m.Name()}, at, m.Native(), m.DocType())
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	if unknown := a.unknownClasses(m.Native(), m.DocType()); len(unknown) > 0 {
+		a.reportUnknownClasses(subject{class: m.Name()}, a.returnTypeSpan(m, at), unknown)
+	}
+}
+
+func (a *Analyzer) returnTypeSpan(m codex.Member, head ast.Span) ast.Span {
+	returns := head
+	ast.Walk(a.tree.Program(), func(n ast.Node) bool {
+		span := n.Span()
+		if span == m.Span() {
+			if declared := declaredReturn(n); !declared.IsNil() {
+				returns = declared.Span()
+			}
+			return false
+		}
+		return span.Start <= m.Span().Start && m.Span().End <= span.End
+	})
+	return returns
+}
+
+func declaredReturn(n ast.Node) ast.Type {
+	switch n.Kind() {
+	case ast.KindMethod:
+		return ast.Narrow[ast.Method](n).ReturnType()
+	case ast.KindFunctionDecl:
+		return ast.Narrow[ast.FunctionDecl](n).ReturnType()
+	}
+	return ast.Type{}
 }
 
 func (a *Analyzer) typeClasses(where subject, at ast.Span, native, doc types.Type) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	a.unknownFrom = mark
+	a.reportUnknownClasses(where, at, a.unknownClasses(native, doc))
+}
+
+func (a *Analyzer) unknownClasses(native, doc types.Type) []types.Type {
+	a.unknownFrom = len(a.typeBuf)
 	native.Walk(a.visitUnknown)
 	doc.Walk(a.visitUnknown)
-	for _, t := range a.typeBuf[mark:] {
+	return a.typeBuf[a.unknownFrom:]
+}
+
+func (a *Analyzer) reportUnknownClasses(where subject, at ast.Span, unknown []types.Type) {
+	for _, t := range unknown {
 		a.report(Issue{Code: NonExistentClass, Span: at, subject: where, name: t.Class()})
 	}
 }

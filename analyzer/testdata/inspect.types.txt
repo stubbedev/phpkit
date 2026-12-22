@@ -2118,6 +2118,212 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
 classunion.php:35:16 possibly-null-method-call method next() called on class-string<Inspect\ClassUnion\Counter>|null, which might be null
+16:18 'a' => 'a'
+16:36 $a => DateTime
+16:25 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+16:40 'b' => 'b'
+16:70 $b => DateTime
+16:63 scope $this: $this(ClosureArrays), $b: DateTime
+16:47 function ($b) { return $b; } => pure-Closure(DateTime $b): DateTime
+16:17 ['a' => fn ($a) => $a, 'b' => function ($b) { return $b; }] => array{a: pure-Closure(DateTime $a): DateTime, b: pure-Closure(DateTime $b): DateTime}
+16:9 $held = ['a' => fn ($a) => $a, 'b' => function ($b) { return $b; }] => array{a: pure-Closure(DateTime $a): DateTime, b: pure-Closure(DateTime $b): DateTime}
+16:9 scope $this: $this(ClosureArrays)
+18:16 $held => array{a: pure-Closure(DateTime $a): DateTime, b: pure-Closure(DateTime $b): DateTime}
+18:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime, b: pure-Closure(DateTime $b): DateTime}
+24:17 [] => array{}
+24:9 $held = [] => array{}
+24:9 scope $this: $this(ClosureArrays)
+25:9 $held => array{}
+25:15 'a' => 'a'
+25:33 $a => DateTime
+25:22 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+25:9 $held['a'] = fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+25:9 scope $this: $this(ClosureArrays), $held: array{}
+26:9 $held => array{a: pure-Closure(DateTime $a): DateTime}
+26:15 'b' => 'b'
+26:22 5 => 5
+26:9 $held['b'] = 5 => 5
+26:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+26:9 paths $held['a']: pure-Closure(DateTime $a): DateTime
+28:16 $held => array{a: pure-Closure(DateTime $a): DateTime, b: 5}
+28:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime, b: 5}
+28:9 paths $held['a']: pure-Closure(DateTime $a): DateTime, $held['b']: 5
+34:18 'a' => 'a'
+34:26 'b' => 'b'
+34:44 $a => DateTime
+34:33 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+34:25 ['b' => fn ($a) => $a] => array{b: pure-Closure(DateTime $a): DateTime}
+34:17 ['a' => ['b' => fn ($a) => $a]] => array{a: array{b: pure-Closure(DateTime $a): DateTime}}
+34:9 $held = ['a' => ['b' => fn ($a) => $a]] => array{a: array{b: pure-Closure(DateTime $a): DateTime}}
+34:9 scope $this: $this(ClosureArrays)
+35:9 $held => array{a: array{b: pure-Closure(DateTime $a): DateTime}}
+35:15 'c' => 'c'
+35:9 $held['c'][] => pure-Closure(DateTime $b): DateTime
+35:35 $b => DateTime
+35:24 fn ($b) => $b => pure-Closure(DateTime $b): DateTime
+35:9 $held['c'][] = fn ($b) => $b => pure-Closure(DateTime $b): DateTime
+35:9 scope $this: $this(ClosureArrays), $held: array{a: array{b: pure-Closure(DateTime $a): DateTime}}
+37:16 $held => array{a: array{b: pure-Closure(DateTime $a): DateTime}, c: non-empty-list<pure-Closure(DateTime $b): DateTime>}
+37:9 scope $this: $this(ClosureArrays), $held: array{a: array{b: pure-Closure(DateTime $a): DateTime}, c: non-empty-list<pure-Closure(DateTime $b): DateTime>}
+37:9 paths $held['c']: non-empty-list<pure-Closure(DateTime $b): DateTime>
+43:18 'a' => 'a'
+43:39 $both => DateTime|string
+43:25 fn ($both) => $both => pure-Closure(DateTime|string $both): (DateTime|string)
+43:17 ['a' => fn ($both) => $both] => array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+43:9 $held = ['a' => fn ($both) => $both] => array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+43:9 scope $this: $this(ClosureArrays)
+44:22 $held => array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+44:9 takesStrings($held) => void
+44:9 enforced takesStrings($held)
+44:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+45:9 $held => array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+45:15 'b' => 'b'
+45:36 $late => DateTime
+45:22 fn ($late) => $late => pure-Closure(DateTime $late): DateTime
+45:9 $held['b'] = fn ($late) => $late => pure-Closure(DateTime $late): DateTime
+45:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime|string $both): (DateTime|string)}
+47:16 $held => array{a: pure-Closure(DateTime|string $both): (DateTime|string), b: pure-Closure(DateTime $late): DateTime}
+47:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime|string $both): (DateTime|string), b: pure-Closure(DateTime $late): DateTime}
+47:9 paths $held['b']: pure-Closure(DateTime $late): DateTime
+52:18 'a' => 'a'
+52:36 $a => DateTime
+52:25 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+52:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+52:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+52:9 scope $this: $this(ClosureArrays)
+53:9 $this => $this(ClosureArrays)
+53:9 $this->stored => array<Closure(DateTime): int>
+53:25 $held => array{a: pure-Closure(DateTime $a): DateTime}
+53:9 $this->stored = $held => array{a: pure-Closure(DateTime $a): DateTime}
+53:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+59:18 'a' => 'a'
+59:36 $a => DateTime
+59:25 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+59:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+59:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+59:9 scope $this: $this(ClosureArrays)
+60:15 $held => array{a: pure-Closure(DateTime $a): DateTime}
+60:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+66:28 $a => DateTime
+66:17 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+66:9 $held = fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+66:9 scope $this: $this(ClosureArrays)
+68:17 'a' => 'a'
+68:24 $held => pure-Closure(DateTime $a): DateTime
+68:16 ['a' => $held] => array{a: pure-Closure(DateTime $a): DateTime}
+68:9 scope $this: $this(ClosureArrays), $held: pure-Closure(DateTime $a): DateTime
+74:18 'a' => 'a'
+74:36 $a => DateTime
+74:25 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
+74:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+74:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(DateTime $a): DateTime}
+74:9 scope $this: $this(ClosureArrays)
+75:19 $held => array{a: pure-Closure(DateTime $a): DateTime}
+75:25 'a' => 'a'
+75:19 $held['a'] => pure-Closure(DateTime $a): DateTime
+75:19 offset exists $held['a']
+75:13 isset($held['a']) => bool
+76:18 1 => 1
+76:13 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+76:13 paths $held['a']: pure-Closure(DateTime $a): DateTime
+75:32 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+75:32 paths $held['a']: pure-Closure(DateTime $a): DateTime
+75:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+79:16 $held => array{a: pure-Closure(DateTime $a): DateTime}
+79:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(DateTime $a): DateTime}
+79:9 paths $held['a']: pure-Closure(DateTime $a): DateTime
+83:30 enforced bool $b
+85:18 'a' => 'a'
+85:25 $b => bool
+85:44 $then => DateTime
+85:30 fn ($then) => $then => pure-Closure(DateTime $then): DateTime
+85:66 $else => DateTime
+85:52 fn ($else) => $else => pure-Closure(DateTime $else): DateTime
+85:25 $b ? fn ($then) => $then : fn ($else) => $else => pure-Closure(DateTime $then): DateTime
+85:17 ['a' => $b ? fn ($then) => $then : fn ($else) => $else] => array{a: pure-Closure(DateTime $then): DateTime}
+85:9 $held = ['a' => $b ? fn ($then) => $then : fn ($else) => $else] => array{a: pure-Closure(DateTime $then): DateTime}
+85:9 scope $this: $this(ClosureArrays), $b: bool
+87:16 $held => array{a: pure-Closure(DateTime $then): DateTime}
+87:9 scope $this: $this(ClosureArrays), $b: bool, $held: array{a: pure-Closure(DateTime $then): DateTime}
+91:30 enforced callable $callable
+91:50 enforced bool $b
+93:17 $b => bool
+93:22 $callable => callable
+93:45 $a => mixed
+93:34 fn ($a) => $a => pure-Closure(mixed $a): mixed
+93:17 $b ? $callable : fn ($a) => $a => callable
+93:9 $held = $b ? $callable : fn ($a) => $a => callable
+93:9 scope $this: $this(ClosureArrays), $callable: callable, $b: bool
+95:16 $held => callable
+95:9 scope $this: $this(ClosureArrays), $callable: callable, $b: bool, $held: callable
+101:18 'a' => 'a'
+101:36 $a => mixed
+101:25 fn ($a) => $a => pure-Closure(mixed $a): mixed
+101:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+101:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+101:9 scope $this: $this(ClosureArrays)
+103:16 $held => array{a: pure-Closure(mixed $a): mixed}
+103:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+109:17 'a' => 'a'
+109:35 $a => mixed
+109:24 fn ($a) => $a => pure-Closure(mixed $a): mixed
+109:16 ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+109:9 scope $this: $this(ClosureArrays)
+114:18 'a' => 'a'
+114:36 $a => mixed
+114:25 fn ($a) => $a => pure-Closure(mixed $a): mixed
+114:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+114:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+114:9 scope $this: $this(ClosureArrays)
+115:22 $held => array{a: pure-Closure(mixed $a): mixed}
+115:9 takesStrings($held) => void
+115:9 enforced takesStrings($held)
+115:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+117:16 $held => array{a: pure-Closure(mixed $a): mixed}
+117:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+123:18 'a' => 'a'
+123:36 $a => mixed
+123:25 fn ($a) => $a => pure-Closure(mixed $a): mixed
+123:17 ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+123:9 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+123:9 scope $this: $this(ClosureArrays)
+125:20 $held => array{a: pure-Closure(mixed $a): mixed}
+125:13 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+124:18 function () use ($held) {
+            return $held;
+        } => pure-Closure(): array{a: pure-Closure(mixed $a): mixed}
+124:9 $other = function () use ($held) {
+            return $held;
+        } => pure-Closure(): array{a: pure-Closure(mixed $a): mixed}
+124:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+127:9 $other => pure-Closure(): array{a: pure-Closure(mixed $a): mixed}
+127:9 $other() => array{a: pure-Closure(mixed $a): mixed}
+127:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}, $other: pure-Closure(): array{a: pure-Closure(mixed $a): mixed}
+129:16 $held => array{a: pure-Closure(mixed $a): mixed}
+129:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}, $other: pure-Closure(): array{a: pure-Closure(mixed $a): mixed}
+135:31 'a' => 'a'
+135:49 $a => mixed
+135:38 fn ($a) => $a => pure-Closure(mixed $a): mixed
+135:30 ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+135:22 $held = ['a' => fn ($a) => $a] => array{a: pure-Closure(mixed $a): mixed}
+135:9 takesStrings($held = ['a' => fn ($a) => $a]) => void
+135:9 enforced takesStrings($held = ['a' => fn ($a) => $a])
+135:9 scope $this: $this(ClosureArrays)
+137:16 $held => array{a: pure-Closure(mixed $a): mixed}
+137:9 scope $this: $this(ClosureArrays), $held: array{a: pure-Closure(mixed $a): mixed}
+closurearrays.php:112:5 missing-iterable-value-type ClosureArrays::escaped return type with no value type in iterable type array
+closurearrays.php:18:9 invalid-return-statement ClosureArrays::returned returns array{a: Closure(DateTime): DateTime, b: Closure(DateTime): DateTime}, declared array<string, Closure(DateTime): int>
+closurearrays.php:28:9 invalid-return-statement ClosureArrays::written returns array{a: Closure(DateTime): DateTime, b: 5}, declared array<string, Closure(DateTime): int>
+closurearrays.php:37:9 invalid-return-statement ClosureArrays::nested returns array{a: array{b: Closure(DateTime): DateTime}, c: non-empty-list<Closure(DateTime): DateTime>}, declared array<string, array<Closure(DateTime): int>>
+closurearrays.php:44:22 invalid-argument argument $closures of takesStrings expects array<Closure(string): int>, array{a: Closure(DateTime|string): (DateTime|string)} given
+closurearrays.php:47:9 invalid-return-statement ClosureArrays::sentTwice returns array{a: Closure(DateTime|string): (DateTime|string), b: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
+closurearrays.php:53:9 invalid-property-assignment-value property $stored of ClosureArrays expects array<Closure(DateTime): int>, array{a: Closure(DateTime): DateTime} given
+closurearrays.php:60:9 invalid-yield ClosureArrays::yielded yields array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
+closurearrays.php:68:9 invalid-return-statement ClosureArrays::itemOfLiteral returns array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
+closurearrays.php:75:19 redundant-isset $held['a'] in isset() is always set and never null
+closurearrays.php:79:9 invalid-return-statement ClosureArrays::probed returns array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
+closurearrays.php:87:9 invalid-return-statement ClosureArrays::branched returns array{a: Closure(DateTime): DateTime}, declared array<Closure(DateTime): int>
+closurearrays.php:95:9 invalid-return-statement ClosureArrays::absorbed returns callable, declared Closure(DateTime): int
 11:12 $make => callable(): array<TKey, TValue>
 11:12 $make() => array<TKey, TValue>
 11:5 scope $make: callable(): array<TKey, TValue>
@@ -4249,6 +4455,7 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 24:5 $compound /= 4 => 2.5
 24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: , $compound: 10
 intfold.php:22:15 invalid-operand / on 7 and 0
+intfold.php:24:5 unused-assignment value assigned to $compound is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 4:40 enforced int $n
 4:74 $n => int
@@ -10849,6 +11056,7 @@ unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unrea
 19:19 ['k' => true] => array{k: true}
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
+written.php:14:5 unused-assignment value assigned to $list[] is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:37 enforced Handler $handler
 15:9 $this => $this(WrittenBack\Context)
