@@ -207,3 +207,11 @@ relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|n
 relations.php:41 $tags = $post->tags => App\Collections\TagCollection
 relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 relations.php:43 $drafts = $post->drafts => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+trashed.php:11 $trashed = Parcel::factory()->trashed() => Database\Factories\ParcelFactory<App\Models\Parcel>
+trashed.php:12 $created = Parcel::factory()->trashed()->create() => App\Models\Parcel
+trashed.php:13 $dated = Parcel::factory()->trashed('2024-01-01')->create() => App\Models\Parcel
+trashed.php:14 $many = Parcel::factory(2)->trashed()->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Parcel>
+trashed.php:15 $counted = Parcel::factory()->trashed()->count(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Parcel>
+trashed.php:16 $inherited = ExpressParcel::factory()->trashed()->create() => App\Models\ExpressParcel
+trashed.php:17 $declared = $factory->trashed() => Database\Factories\ParcelFactory
+trashed.php:18 $notSoftDeleting = Profile::factory()->trashed() => 

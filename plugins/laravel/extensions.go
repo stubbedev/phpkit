@@ -100,7 +100,7 @@ func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.R
 				return m, true
 			}
 		case k.Extends(classFactory):
-			if m, ok := r.factoryRelationMethod(dst, x); ok {
+			if m, ok := r.factoryStateMethod(dst, x); ok {
 				return m, true
 			}
 		}

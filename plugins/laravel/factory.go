@@ -30,6 +30,7 @@ const (
 	factoryForPrefix   = "for"
 	factoryHasPrefix   = "has"
 	camelSeparators    = "-_"
+	trashedMethod      = "trashed"
 )
 
 func (r *resolver) factoryReturns() []extension.Return {
@@ -152,9 +153,9 @@ func (r *resolver) declaredModel(factory string) types.Type {
 	return types.Type{}
 }
 
-func (r *resolver) factoryRelationMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
-	relationship, ok := factoryRelationship(x.Name)
-	if !ok || x.Receiver.Kind() != types.KindNamed {
+func (r *resolver) factoryStateMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
+	relationship, relates := factoryRelationship(x.Name)
+	if !relates && x.Name != trashedMethod || x.Receiver.Kind() != types.KindNamed {
 		return analyzer.ResolvedMethod{}, false
 	}
 	lifted, ok := r.cb.Lift(dst, x.Receiver, classFactory)
@@ -165,7 +166,12 @@ func (r *resolver) factoryRelationMethod(dst *types.Arena, x analyzer.MemberAcce
 	if !ok {
 		return analyzer.ResolvedMethod{}, false
 	}
-	if _, ok := model.Method(relationship); !ok {
+	if relates {
+		_, ok = model.Method(relationship)
+	} else {
+		ok = model.Extends(softDeletesTrait)
+	}
+	if !ok {
 		return analyzer.ResolvedMethod{}, false
 	}
 	return analyzer.ResolvedMethod{Callable: extension.Variadic(dst, dynamicWhereParam, x.Receiver)}, true
