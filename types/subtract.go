@@ -23,6 +23,9 @@ func (c *Checker) Subtract(dst *Arena, from, remove Type, cases Cases) Type {
 }
 
 func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {
+	if from.a == dst && casesOfOneEnum(from, remove) {
+		return dst.casesBesides(from, remove)
+	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	for at := range from.NumAtoms() {

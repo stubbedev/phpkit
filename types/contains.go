@@ -113,6 +113,9 @@ func (c *Checker) contains(container, input Type) bool {
 	if input.IsNil() {
 		return c.contains(container, c.known.mixed)
 	}
+	if casesOfOneEnum(container, input) {
+		return holdsCases(container, input)
+	}
 	lenient := c.accepting && input.Benevolent()
 	for at := range input.NumAtoms() {
 		if fits := c.atomIn(container, input.Atom(at)); fits == lenient {

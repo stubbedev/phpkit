@@ -317,11 +317,13 @@ func TestIntersect(t *testing.T) {
 	checker := types.NewChecker(h)
 	for _, c := range casefile.Fixed(t, intersectCases, 3) {
 		x, y, want := h.convert(t, a, c[0]), h.convert(t, a, c[1]), h.convert(t, a, c[2])
-		if got := checker.Intersect(dst, x, y); !types.Equal(got, want) {
-			t.Errorf(errIntersect, x, y, got, want)
-		}
-		if got := checker.Intersect(dst, y, x); !checker.Contains(got, want) || !checker.Contains(want, got) {
-			t.Errorf(errIntersect, y, x, got, want)
+		for _, into := range [...]*types.Arena{dst, a} {
+			if got := checker.Intersect(into, x, y); !types.Equal(got, want) {
+				t.Errorf(errIntersect, x, y, got, want)
+			}
+			if got := checker.Intersect(into, y, x); !checker.Contains(got, want) || !checker.Contains(want, got) {
+				t.Errorf(errIntersect, y, x, got, want)
+			}
 		}
 	}
 }
@@ -332,8 +334,10 @@ func TestSubtract(t *testing.T) {
 	checker := types.NewChecker(h)
 	for _, c := range casefile.Fixed(t, subtractCases, 3) {
 		from, remove, want := h.convert(t, a, c[0]), h.convert(t, a, c[1]), h.convert(t, a, c[2])
-		if got := checker.Subtract(dst, from, remove, h); !types.Equal(got, want) {
-			t.Errorf(errSubtract, from, remove, got, want)
+		for _, into := range [...]*types.Arena{dst, a} {
+			if got := checker.Subtract(into, from, remove, h); !types.Equal(got, want) {
+				t.Errorf(errSubtract, from, remove, got, want)
+			}
 		}
 	}
 }
