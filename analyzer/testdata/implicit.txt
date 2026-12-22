@@ -57,6 +57,148 @@ mixed.php:167:9 mixed-method-call method call() called on mixed
 mixed.php:168:18 mixed-property-access property $read accessed on mixed
 mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
+mixedmembers.php:6:12 missing-property-type property App\MixedMembers\U4::$un has no type
+mixedmembers.php:6:45 missing-property-type property App\MixedMembers\U4::$pr has no type
+mixedmembers.php:6:58 missing-property-type property App\MixedMembers\U4::$st has no type
+mixedmembers.php:6:77 missing-parameter-type App\MixedMembers\U4::m has parameter $p with no type
+mixedmembers.php:6:77 missing-return-type App\MixedMembers\U4::m has no return type
+mixedmembers.php:6:102 missing-return-type App\MixedMembers\U4::r has no return type
+mixedmembers.php:9:7 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:9:15 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:9:35 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:9:27 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:9:35 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:9:52 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:9:52 mixed-method-call method foo() called on mixed
+mixedmembers.php:9:80 mixed-property-access property $x accessed on mixed
+mixedmembers.php:9:80 mixed-conversion echo cannot convert mixed
+mixedmembers.php:9:94 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:9:94 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:9:119 mixed-method-call method foo() called on mixed
+mixedmembers.php:9:137 mixed-array-access offset [] accessed on mixed
+mixedmembers.php:10:15 mixed-array-access offset 'q' accessed on mixed
+mixedmembers.php:10:7 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:10:15 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:10:32 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:10:40 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:10:60 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:10:52 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:10:60 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:10:86 mixed-iterator foreach over mixed, which is not iterable
+mixedmembers.php:10:105 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:10:113 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:10:120 non-existent-method method App\MixedMembers\U4::un() does not exist
+mixedmembers.php:10:134 possibly-invalid-function-call invoking mixed, which might not be callable
+mixedmembers.php:11:7 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:11:15 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:11:35 invalid-operand . on mixed and 'x'
+mixedmembers.php:11:27 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:11:58 invalid-operand + on mixed and 1
+mixedmembers.php:11:81 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:11:73 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:11:81 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:11:103 mixed-conversion echo cannot convert mixed
+mixedmembers.php:18:13 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:18:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:18:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:19:13 non-existent-method method App\MixedMembers\F4::nope() does not exist
+mixedmembers.php:19:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:20:13 non-existent-property property App\MixedMembers\A4&Countable::$nope does not exist
+mixedmembers.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:20:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:21:13 non-existent-method method App\MixedMembers\A4&Countable::nope() does not exist
+mixedmembers.php:21:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:22:13 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:22:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:22:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:23:13 non-existent-property property App\MixedMembers\U4::$a does not exist
+mixedmembers.php:23:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:23:13 invalid-argument argument $string of strlen expects string, int given
+mixedmembers.php:24:13 non-existent-method method App\MixedMembers\F4::nope() does not exist
+mixedmembers.php:24:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:25:13 non-existent-property property App\MixedMembers\U4::$nope does not exist
+mixedmembers.php:25:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:25:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:26:13 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:26:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:26:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:27:13 non-existent-method method App\MixedMembers\F4::nope() does not exist
+mixedmembers.php:27:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:28:13 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:28:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:28:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:29:13 non-existent-method method App\MixedMembers\A4::nope() does not exist
+mixedmembers.php:29:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:30:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:30:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:31:5 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:31:5 mixed-property-access property $x accessed on mixed
+mixedmembers.php:31:5 unused-expression the result of this expression is not used
+mixedmembers.php:32:5 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:32:5 mixed-method-call method x() called on mixed
+mixedmembers.php:33:5 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:33:5 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:33:5 unused-expression the result of this expression is not used
+mixedmembers.php:34:10 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:34:20 mixed-method-call method foo() called on mixed
+mixedmembers.php:34:31 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:34:39 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:35:14 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:35:14 mixed-iterator foreach over mixed, which is not iterable
+mixedmembers.php:35:32 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:35:40 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:36:10 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:36:10 invalid-operand + on mixed and 1
+mixedmembers.php:37:9 non-existent-property property App\MixedMembers\F4::$nope does not exist
+mixedmembers.php:37:21 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:37:29 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:38:5 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:39:13 non-existent-class-constant constant App\MixedMembers\F4::NOPE does not exist
+mixedmembers.php:39:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:39:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:40:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:40:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:41:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:44:14 absent-coalesced-offset $x['a']['b'] on the left side of ?? is never set
+mixedmembers.php:44:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:45:14 undefined-array-index offset 'a' does not exist on array{}
+mixedmembers.php:45:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:46:14 undefined-array-index offset 'a' does not exist on array{}
+mixedmembers.php:46:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:47:14 undefined-array-index offset 'a' does not exist on array{}
+mixedmembers.php:47:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:48:14 absent-coalesced-offset $v['a'] on the left side of ?? is never set
+mixedmembers.php:49:14 absent-coalesced-offset $t['a']['b']['c'] on the left side of ?? is never set
+mixedmembers.php:49:14 mixed-array-access offset 'c' accessed on mixed
+mixedmembers.php:49:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:50:22 absent-coalesced-offset $s['q']['b'] on the left side of ?? is never set
+mixedmembers.php:50:22 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:45:14 unused-assignment value assigned to $y['a']['b'] is never read
+mixedmembers.php:46:14 unused-assignment value assigned to $z['a']['b'] is never read
+mixedmembers.php:48:14 unused-assignment value assigned to $v['a'] is never read
+mixedmembers.php:55:46 invalid-step-operand ++ on non-falsy-string
+mixedmembers.php:56:5 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:56:5 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:57:5 invalid-operand . on mixed and 'x'
+mixedmembers.php:58:5 absent-coalesced-offset $is['a']['b'] on the left side of ?? is never set
+mixedmembers.php:58:5 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:59:14 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:60:14 mixed-array-access offset [] accessed on mixed
+mixedmembers.php:61:16 undefined-array-index offset 'a' does not exist on array{}
+mixedmembers.php:61:16 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:62:15 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:60:14 overwritten-assignment value assigned to $x['a'][] is overwritten before it is read
+mixedmembers.php:65:13 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:65:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:65:13 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:65:35 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:65:27 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:65:35 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:66:26 mixed-array-access offset 'a' accessed on mixed
+mixedmembers.php:66:18 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:66:26 invalid-argument argument $string of strlen expects string, mixed given
+mixedmembers.php:67:17 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedmembers.php:67:25 invalid-argument argument $string of strlen expects string, 5 given
 nestedoffsetwrites.php:12:17 invalid-array-access offset 'z' accessed on int
 nestedoffsetwrites.php:12:17 mixed-array-access offset 'y' accessed on mixed
 nestedoffsetwrites.php:13:14 mixed-array-access offset 'b' accessed on mixed
@@ -70,6 +212,25 @@ nestedoffsetwrites.php:22:17 mixed-array-access offset 'b' accessed on mixed
 nestedoffsetwrites.php:22:17 invalid-offset-write offset 'a' cannot be written to string
 nestedoffsetwrites.php:15:14 overwritten-assignment value assigned to $x['a'][] is overwritten before it is read
 nestedoffsetwrites.php:23:5 unused-assignment value assigned to $created['a']['b'] is never read
+objectcasts.php:10:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+objectcasts.php:10:13 invalid-argument argument $string of strlen expects string, 0 given
+objectcasts.php:11:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+objectcasts.php:12:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+objectcasts.php:12:13 invalid-argument argument $string of strlen expects string, mixed given
+objectcasts.php:13:5 unused-pure-result calling abs on its own has no effect: it is pure and its result is not used
+objectcasts.php:13:10 invalid-argument argument $num of abs expects float|int, string given
+scalarelementwrites.php:10:5 invalid-offset-write offset string cannot be written to string
+scalarelementwrites.php:10:5 invalid-property-assignment-value property $ss of App\ScalarElementWrites\Held expects array<string, string>, non-empty-array<string, mixed> given
+scalarelementwrites.php:13:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:13:5 invalid-property-assignment-value property $si of App\ScalarElementWrites\Held expects array<string, int>, non-empty-array<string, mixed> given
+scalarelementwrites.php:17:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:18:21 invalid-offset-write offset [] cannot be written to string
+scalarelementwrites.php:21:5 invalid-array-access offset [] accessed on Closure|string
+scalarelementwrites.php:21:5 invalid-property-assignment-value property $w of App\ScalarElementWrites\Held expects array<string, Closure|string>, non-empty-array<string, mixed> given
+scalarelementwrites.php:24:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:24:5 invalid-property-assignment-value property $si of App\ScalarElementWrites\Held expects array<string, int>, non-empty-array<string, mixed> given
+scalarelementwrites.php:27:5 invalid-offset-write offset string cannot be written to string
+scalarelementwrites.php:27:5 invalid-property-assignment-value property $ss of App\ScalarElementWrites\Held expects array<string, string>, non-empty-array<string, mixed> given
 scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
 scalarpropertyoffsets.php:16:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
 scalarpropertyoffsets.php:17:5 mixed-array-access offset [] accessed on mixed
@@ -78,6 +239,31 @@ scalarpropertyoffsets.php:18:5 invalid-offset-write offset 'a' cannot be written
 scalarpropertyoffsets.php:18:5 invalid-property-assignment-value property $label of Implicit\ScalarPropertyOffsets\Counter expects string, mixed given
 scalarpropertyoffsets.php:19:5 invalid-array-access offset 'a' accessed on int|null
 scalarpropertyoffsets.php:19:5 invalid-property-assignment-value property $limit of Implicit\ScalarPropertyOffsets\Counter expects int|null, mixed given
+stepoperands.php:9:1 missing-parameter-type App\StepOperands\step has parameter $u with no type
+stepoperands.php:9:1 missing-iterable-value-type App\StepOperands\step has parameter $it with no value type in iterable type iterable
+stepoperands.php:13:14 invalid-step-operand ++ on string
+stepoperands.php:14:14 invalid-step-operand -- on string
+stepoperands.php:17:15 invalid-step-operand -- on non-empty-string
+stepoperands.php:18:14 invalid-step-operand ++ on bool
+stepoperands.php:19:14 invalid-step-operand -- on bool
+stepoperands.php:20:16 invalid-step-operand ++ on array<int>
+stepoperands.php:21:16 invalid-step-operand ++ on array<int>
+stepoperands.php:23:14 invalid-step-operand -- on int|null
+stepoperands.php:24:14 invalid-step-operand ++ on object
+stepoperands.php:28:14 invalid-step-operand ++ on stdClass
+stepoperands.php:29:14 invalid-step-operand ++ on mixed
+stepoperands.php:30:14 invalid-step-operand ++ on mixed
+stepoperands.php:31:15 invalid-step-operand ++ on array<int>|int
+stepoperands.php:33:15 invalid-step-operand -- on null
+stepoperands.php:34:15 invalid-step-operand ++ on int|string
+stepoperands.php:35:15 invalid-step-operand -- on int|string
+stepoperands.php:36:15 invalid-step-operand ++ on callable
+stepoperands.php:37:15 invalid-step-operand ++ on iterable
+stepoperands.php:38:15 invalid-step-operand ++ on bool|null
+stepoperands.php:39:15 invalid-step-operand ++ on bool|int
+stepoperands.php:40:17 invalid-step-operand -- on 'abc'
+stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
+stepoperands.php:43:14 invalid-step-operand -- on array{}
 strictmixedarguments.php:88:20 invalid-argument argument $box of StrictMixedArguments\Generic::own expects StrictMixedArguments\Box<T>, StrictMixedArguments\Box<mixed> given
 strictmixedarguments.php:88:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
 strictmixedarguments.php:89:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
@@ -131,6 +317,31 @@ undefinedmethods.php:41:9 non-existent-method method App\Implicit\UndefinedMetho
 undefinedmethods.php:41:9 possibly-invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, int|string given
 undefinedmethods.php:42:10 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
 undefinedmethods.php:42:10 mixed-array-access offset 'x' accessed on mixed
+undefinedmethods.php:42:10 mixed-conversion echo cannot convert mixed
+unioncalls.php:7:11 missing-iterable-value-type App\UnionCalls\C::s has parameter $c with no value type in iterable type Countable&Traversable
+unioncalls.php:10:1 missing-parameter-type App\UnionCalls\unionCalls has parameter $m with no type
+unioncalls.php:10:1 missing-iterable-value-type App\UnionCalls\unionCalls has parameter $a with no value type in iterable type array
+unioncalls.php:11:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, mixed given
+unioncalls.php:12:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
+unioncalls.php:13:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, mixed given
+unioncalls.php:14:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, array given
+unioncalls.php:17:11 possibly-invalid-argument argument $c of App\UnionCalls\A::i expects int|string, array<int>|int given
+unioncalls.php:19:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, mixed given
+unioncalls.php:20:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
+unioncalls.php:22:17 invalid-argument argument $b of App\UnionCalls\A::two expects int, string given
+unioncalls.php:23:13 invalid-argument argument $a of App\UnionCalls\A::two expects int|string, array given
+unioncalls.php:23:17 invalid-argument argument $b of App\UnionCalls\A::two expects int, string given
+unioncalls.php:24:11 invalid-argument argument $a of App\UnionCalls\A::p expects int, array given
+unioncalls.php:25:12 invalid-argument argument $c of App\UnionCalls\A::st expects int|string, array given
+unioncalls.php:29:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, mixed given
+unioncalls.php:31:5 too-few-arguments App\UnionCalls\A::i expects at least 1 arguments, 0 given
+unioncalls.php:32:5 too-many-arguments App\UnionCalls\A::i expects at most 1 arguments, 2 given
+unioncalls.php:35:1 missing-iterable-value-type App\UnionCalls\arrayArguments has parameter $arr with no value type in iterable type array
+unioncalls.php:36:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array given
+unioncalls.php:37:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unioncalls.php:37:13 invalid-argument argument $string of strlen expects string, array given
+unioncalls.php:38:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{} given
+unioncalls.php:39:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{1} given
 unpacking.php:14:1 missing-parameter-type App\Implicit\Unpacking\unpack has parameter $implicit with no type
 unpacking.php:16:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack T, which is not iterable
 unpacking.php:17:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack mixed, which is not iterable

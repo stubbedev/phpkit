@@ -308,7 +308,13 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.flow.voided = c.Operand().ID()
 		}
 		restore := a.discarding(e)
+		outer, explicit := a.impurity, a.explicitThrows
+		a.impurity = false
 		t := a.expr(e, s)
+		if !a.impurity && a.explicitThrows == explicit {
+			a.unusedExpression(e)
+		}
+		a.impurity = a.impurity || outer
 		restore()
 		if t.Kind() == types.KindNever && ends(e) {
 			s.exited = true
@@ -350,6 +356,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				s.set(name, a.annotated(name, a.global(name)))
 			}
 		}
+	case ast.KindConst:
+		a.constantMagic(ast.Narrow[ast.Const](st).Items(), a.magicScope())
 	case ast.KindStatic:
 		for _, v := range ast.Narrow[ast.Static](st).Vars().All() {
 			declared := a.arena.Null()

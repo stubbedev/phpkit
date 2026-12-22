@@ -8,6 +8,7 @@ narrowing.php:373:9 unknown-var-tag-variable @var names $self, which this statem
 plugins.php:96:33 unread-property private property PluginFixes\ArrayCollection::$elements is never read
 plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getRepository returns PluginFixes\Repository<object>, declared PluginFixes\Repository<T>
 plugins.php:152:5 unread-property private property PluginFixes\Model::$attributes is never read
+precision.php:348:15 possibly-invalid-argument argument $listener of Precision\subscribe expects callable, array{Precision\Forwarding, 'anything'} given
 thisescapes.php:35:5 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
 thisescapes.php:57:5 unread-property private property App\ThisEscapes\ThroughSelf::$count is never read
 calibration.php:158:5 unused-pure-result calling Calibration\variadicArgs on its own has no effect: it is pure and its result is not used

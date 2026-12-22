@@ -164,6 +164,9 @@ const (
 	UnresolvableArgument
 	UnusedAssignment
 	OverwrittenAssignment
+	InvalidStepOperand
+	EmptyMagicConstant
+	UnusedExpression
 	numCodes
 )
 
@@ -318,6 +321,9 @@ const (
 	codeUnresolvableArgument                   = "unresolvable-argument-type"
 	codeUnusedAssignment                       = "unused-assignment"
 	codeOverwrittenAssignment                  = "overwritten-assignment"
+	codeInvalidStepOperand                     = "invalid-step-operand"
+	codeEmptyMagicConstant                     = "empty-magic-constant"
+	codeUnusedExpression                       = "unused-expression"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -459,6 +465,9 @@ const (
 	psalmUnresolvableArgument                   = "NoValue"
 	psalmUnusedAssignment                       = ""
 	psalmOverwrittenAssignment                  = ""
+	psalmInvalidStepOperand                     = ""
+	psalmEmptyMagicConstant                     = ""
+	psalmUnusedExpression                       = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -601,6 +610,9 @@ const (
 	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
 	msgUnusedAssignment                = "value assigned to %s is never read"
 	msgOverwrittenAssignment           = "value assigned to %s is overwritten before it is read"
+	msgInvalidStepOperand              = "%s on %s"
+	msgEmptyMagicConstant              = "%s is always empty here"
+	msgUnusedExpression                = "the result of this expression is not used"
 )
 
 type shape uint8
@@ -778,6 +790,9 @@ var codeTable = [MaxCodes]codeInfo{
 	UnresolvableArgument:                   {codeUnresolvableArgument, psalmUnresolvableArgument, 5, shapeParameter, msgUnresolvableArgument},
 	UnusedAssignment:                       {codeUnusedAssignment, psalmUnusedAssignment, 4, shapeName, msgUnusedAssignment},
 	OverwrittenAssignment:                  {codeOverwrittenAssignment, psalmOverwrittenAssignment, 4, shapeName, msgOverwrittenAssignment},
+	InvalidStepOperand:                     {codeInvalidStepOperand, psalmInvalidStepOperand, 0, shapeNameType, msgInvalidStepOperand},
+	EmptyMagicConstant:                     {codeEmptyMagicConstant, psalmEmptyMagicConstant, 0, shapeName, msgEmptyMagicConstant},
+	UnusedExpression:                       {codeUnusedExpression, psalmUnusedExpression, 4, shapeFormatted, msgUnusedExpression},
 }
 
 const (

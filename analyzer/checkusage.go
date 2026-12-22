@@ -81,6 +81,35 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
+func (a *Analyzer) unusedExpression(e ast.Expr) {
+	if !a.reports(codes(UnusedExpression)) {
+		return
+	}
+	writable := func(ast.Expr) bool { return false }
+	switch e.Kind() {
+	case ast.KindAssign, ast.KindPostfix, ast.KindNew, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindClosure:
+		return
+	case ast.KindBinary:
+		switch ast.Narrow[ast.Binary](e).Op() {
+		case token.And, token.Or, token.Xor:
+			writable = a.ownTarget
+		}
+	}
+	effective := false
+	ast.Walk(e, func(n ast.Node) bool {
+		effective = effective || !a.possiblyPureNode(n, writable)
+		return !effective && n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction
+	})
+	if !effective {
+		a.report(named(UnusedExpression, e.Span(), msgUnusedExpression))
+	}
+}
+
+func (a *Analyzer) ownTarget(e ast.Expr) bool {
+	p, ok := ast.As[ast.PropertyFetch](e)
+	return a.localTarget(e) || ok && a.localTarget(p.Object()) || a.thisProperty(e)
+}
+
 func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument) {
 	if !a.discardedConstruction(n, args) || !a.pureConstructor(k, args) {
 		return

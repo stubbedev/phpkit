@@ -24,9 +24,33 @@ var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.ArrayCast: func(a *types.Arena) types.Type {
 		return a.Array(a.ArrayKey(), a.Mixed(types.MixedAny), types.MaybeEmpty)
 	},
-	token.ObjectCast: func(a *types.Arena) types.Type { return a.Named(token.TextStdClass, types.Exact) },
-	token.UnsetCast:  (*types.Arena).Null,
-	token.VoidCast:   (*types.Arena).Void,
+	token.UnsetCast: (*types.Arena).Null,
+	token.VoidCast:  (*types.Arena).Void,
+}
+
+func (a *Analyzer) objectCast(operand types.Type) types.Type {
+	plain := a.arena.Named(token.TextStdClass, types.Exact)
+	if isUnknown(operand) {
+		return plain
+	}
+	return a.arena.Map(operand, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case isObject(atom):
+			return atom, true
+		case atom.Kind() == types.KindShape && !atom.Unsealed() && namesProperties(atom):
+			return a.arena.Intersection(a.arena.ObjectShape(slices.Collect(atom.Elems()), false), plain), true
+		}
+		return plain, true
+	})
+}
+
+func namesProperties(shape types.Type) bool {
+	for item := range shape.Elems() {
+		if _, named := item.Key().StringValue(); !named {
+			return false
+		}
+	}
+	return shape.Len() > 0
 }
 
 func (a *Analyzer) arrayCast(operand types.Type) types.Type {
@@ -68,31 +92,53 @@ func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	if a.rec != nil {
 		a.rec.expr(e, t)
 	}
-	if t.Kind() == types.KindVoid && used {
-		a.voidUsed(e)
+	if used && a.enabled.has(VoidResultUsed) && a.anyOf(t, isVoid) && a.allOf(t, voidOrNull) {
+		a.voidUsed(e, t, s)
 	}
 	return t
 }
 
-func (a *Analyzer) voidUsed(e ast.Expr) {
+func isVoid(atom types.Type) bool { return atom.Kind() == types.KindVoid }
+
+func voidOrNull(atom types.Type) bool { return isVoid(atom) || isNull(atom) }
+
+func (a *Analyzer) voidUsed(e ast.Expr, t types.Type, s *scope) {
 	var callee ast.Node
+	var receiver ast.Expr
+	nullsafe := false
 	switch e.Kind() {
 	case ast.KindCall:
 		callee = ast.Narrow[ast.Call](e).Callee().Node()
+		receiver = ast.Narrow[ast.Call](e).Callee()
 	case ast.KindMethodCall:
-		callee = ast.Narrow[ast.MethodCall](e).Name().Node()
+		m := ast.Narrow[ast.MethodCall](e)
+		callee, receiver, nullsafe = m.Name().Node(), m.Object(), m.Nullsafe()
 	case ast.KindStaticCall:
-		callee = ast.Narrow[ast.StaticCall](e).Name().Node()
+		c := ast.Narrow[ast.StaticCall](e)
+		callee, receiver = c.Name().Node(), c.Class()
 	default:
 		return
+	}
+	if !nullsafe {
+		void, nullable := isVoid(t), a.nullable(receiver, s)
+		if a.strict&StrictNulls != 0 && (nullable || !void) || !nullable && !void {
+			return
+		}
 	}
 	a.report(named(VoidResultUsed, e.Span(), callee.Span().Text(a.src.Text)))
 }
 
-func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
-	if c.Token() == token.ClassConst && a.fn.inClass && !a.inTrait() {
-		return a.arena.ClassStringLit(a.fn.class.Name())
+func (a *Analyzer) nullable(receiver ast.Expr, s *scope) bool {
+	if a.namedClass(receiver) {
+		return false
 	}
+	a.quiet++
+	defer func() { a.quiet-- }()
+	return a.anyOf(a.expr(receiver, s), isNull)
+}
+
+func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
+	a.magicContext(c, a.magicScope())
 	src := a.src
 	if a.traitScope() {
 		src.In.Kind = symbols.Trait
@@ -128,7 +174,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindUnary:
 		return a.unary(ast.Narrow[ast.Unary](e), s)
 	case ast.KindPostfix:
-		return a.expr(ast.Narrow[ast.Postfix](e).Operand(), s)
+		p := ast.Narrow[ast.Postfix](e)
+		operand := a.expr(p.Operand(), s)
+		a.stepOperand(p.Op(), operand, p.Span())
+		return operand
 	case ast.KindTernary:
 		return a.ternary(ast.Narrow[ast.Ternary](e), s)
 	case ast.KindCast:
@@ -148,6 +197,8 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			return ar.ToBool(operand)
 		case token.ArrayCast:
 			return a.arrayCast(operand)
+		case token.ObjectCast:
+			return a.objectCast(operand)
 		}
 		if build := casts[c.Token()]; build != nil {
 			return build(ar)
@@ -364,6 +415,9 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 }
 
 func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
+	if d, ok := ast.As[ast.ArrayDimFetch](target); ok {
+		a.checkFailedContainers(d, s)
+	}
 	outer := a.silence(readTargetCodes)
 	a.assign(target, value, s)
 	a.silent = outer
@@ -541,9 +595,8 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 				a.rec.expr(target, value)
 			}
 			if nested && rewritable(inner) {
-				a.quiet++
-				a.assign(d.Array(), a.stored(d, a.heldForWrite(inner, container, s), key, value), s)
-				a.quiet--
+				held := a.heldForWrite(inner, container, s)
+				a.writeBackOffset(offsetWritten{d, container, key, value}, held, s)
 				a.rememberOffset(d, key, value, s)
 				return
 			}
@@ -556,7 +609,12 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 				a.quiet++
 				object := a.expr(p.Object(), s)
 				a.quiet--
-				a.offsetWrittenProperty(p, object, d, container, key, value)
+				if object.Kind() == types.KindNamed {
+					if k, ok := a.classNamed(object.Class()); ok {
+						name, _ := memberName(p.Name(), a.src.Text)
+						a.offsetWrittenProperty(writtenProperty{p.Expr(), k, object, name}, offsetWritten{d, container, key, value}, s)
+					}
+				}
 				if path, ok := a.pathOf(d.Array()); ok {
 					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
 						stored := a.stored(d, container, key, value)
@@ -569,6 +627,13 @@ func (a *Analyzer) assignTarget(target ast.Expr, value types.Type, s *scope) {
 				}
 				a.rememberOffset(d, key, value, s)
 				return
+			}
+			if p, ok := ast.As[ast.StaticPropertyFetch](d.Array()); ok && !container.IsNil() {
+				target, known := a.class(p.Class(), s)
+				if v, named := ast.As[ast.Variable](p.Name()); known && named {
+					name := ast.VariableName(a.src.Text, v)
+					a.offsetWrittenProperty(writtenProperty{p.Expr(), target.class, a.arena.Named(target.class.Name(), types.Exact), name}, offsetWritten{d, container, key, value}, s)
+				}
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.IsNil() {
 				a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
@@ -1825,6 +1890,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		}
 		return ar.Map(operand, a.bitwiseNot)
 	case token.Increment, token.Decrement:
+		a.stepOperand(u.Op(), operand, u.Span())
 		return a.stepped(u.Op(), operand)
 	}
 	return operand
@@ -1938,6 +2004,10 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 		return t
 	}
 	a.offsetRead(d, array, key)
+	return a.offsetValue(d, array, key)
+}
+
+func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types.Type {
 	if array.IsNil() {
 		return types.Type{}
 	}
@@ -1948,7 +2018,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 		atom := array.Atom(i)
 		switch atom.Kind() {
 		case types.KindShape, types.KindArray, types.KindList, types.KindIterable:
-			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok {
+			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok && !(generalArray(atom) && a.lacksLiteral(atom, key)) {
 				a.typeBuf = append(a.typeBuf, v)
 			}
 		case types.KindString, types.KindStringLit:
@@ -1963,7 +2033,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 			a.typeBuf = append(a.typeBuf, t)
 		case types.KindMixed:
 			if !atom.Explicit() {
-				return types.Type{}
+				return a.arena.Mixed(types.MixedAny)
 			}
 			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
 		case types.KindIntersection:
@@ -2015,7 +2085,7 @@ func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Typ
 
 var readTargetCodes = codes(MixedArrayAccess)
 
-var offsetCallCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments)
+var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments)
 
 func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFetch, key, value types.Type) (types.Type, bool) {
 	k, ok := a.classNamed(object.Class())
@@ -2040,7 +2110,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
-	outer := a.silence(offsetCallCodes)
+	outer := a.silence(argumentListCodes)
 	defer func() { a.silent = outer }()
 	defer a.leaveCallee(a.enterCallee(d.ID()))
 	return a.callLookup(MethodCall, k, look, object, args, d.Span()), true

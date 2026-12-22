@@ -465,7 +465,7 @@ func (p *parser) staticMagicMethods(members ast.Nodes[ast.Member]) {
 
 func (p *parser) anonymousClass() ast.ClassDecl {
 	start := p.start()
-	d := ast.ClassDeclData{Attrs: p.attributes()}
+	d := ast.ClassDeclData{Doc: p.doc(), Attrs: p.attributes()}
 	if p.peek() == token.Readonly {
 		m := p.modifier()
 		p.requires(token.PHP83, m.Span().Start, featureReadonlyAnonClasses)

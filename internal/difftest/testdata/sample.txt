@@ -139,6 +139,9 @@ precision alias-type-argument-out-of-bound        0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
 precision unused-assignment                       0 / 0       100.0%
 precision overwritten-assignment                  0 / 0       100.0%
+precision invalid-step-operand                    0 / 0       100.0%
+precision empty-magic-constant                    0 / 0       100.0%
+precision unused-expression                       0 / 0       100.0%
 precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -362,6 +365,20 @@ recall    argument.unpackNonIterable              0 / 0       100.0%
 recall    argument.unresolvableType               0 / 0       100.0%
 recall    assign.unused                           0 / 0       100.0%
 recall    assign.overwritten                      0 / 0       100.0%
+recall    preInc.type                             0 / 0       100.0%
+recall    postInc.type                            0 / 0       100.0%
+recall    preDec.type                             0 / 0       100.0%
+recall    postDec.type                            0 / 0       100.0%
+recall    magicConstant.outOfClass                0 / 0       100.0%
+recall    magicConstant.outOfTrait                0 / 0       100.0%
+recall    magicConstant.outOfFunction             0 / 0       100.0%
+recall    magicConstant.outOfNamespace            0 / 0       100.0%
+recall    booleanAnd.resultUnused                 0 / 0       100.0%
+recall    booleanOr.resultUnused                  0 / 0       100.0%
+recall    logicalAnd.resultUnused                 0 / 0       100.0%
+recall    logicalOr.resultUnused                  0 / 0       100.0%
+recall    logicalXor.resultUnused                 0 / 0       100.0%
+recall    ternary.resultUnused                    0 / 0       100.0%
 recall    all                                    23 / 23      100.0%
 
 

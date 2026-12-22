@@ -142,19 +142,19 @@ func (c *Codebase) alias(dst *types.Arena, ref, applied types.Type) (types.Type,
 		return types.Type{}, false
 	}
 	decl := k.Decl()
-	for a := range decl.Aliases() {
-		if a.Name() != ref.Name() || a.Type().IsNil() {
-			continue
-		}
-		if a.r().templates.count == 0 {
-			return a.Type(), true
-		}
-		owner := templateOwner{class: decl.Name(), member: a.Name()}
-		return dst.Map(a.Type(), func(atom types.Type) (types.Type, bool) {
-			return a.bind(dst, owner, applied, atom)
-		}), true
+	a, ok := decl.Alias(ref.Name())
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case a.Imported() && !applied.IsNil():
+		return dst.AppliedAlias(dst.Import(a.Type()), slices.Collect(applied.Elems())...), true
+	case a.r().templates.count == 0:
+		return a.Type(), true
 	}
-	return types.Type{}, false
+	owner := templateOwner{class: decl.Name(), member: a.Name()}
+	return dst.Map(a.Type(), func(atom types.Type) (types.Type, bool) {
+		return a.bind(dst, owner, applied, atom)
+	}), true
 }
 
 func (a Alias) bind(dst *types.Arena, owner templateOwner, applied, atom types.Type) (types.Type, bool) {

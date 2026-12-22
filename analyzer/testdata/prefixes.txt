@@ -125,6 +125,7 @@ built.php:189:14 $held => non-falsy-string starting with ""
 built.php:190:24 $meta => string starting with ""
 built.php:196:25 $meta => string starting with ""
 built.php:107:13 invalid-return-statement App\Uses\Built::coerced returns 5, declared string
+built.php:167:18 invalid-step-operand ++ on non-falsy-string
 other.php:9:33 $meta => string starting with ""
 other.php:19:39 $meta => string starting with ""
 other.php:24:27 $meta => string starting with ""

@@ -69,7 +69,7 @@ final class Reference
 {
 }
 
-/** @param array<string, array> $tags */
+/** @param array<int, array> $tags */
 function described(bool $lazy, ?string $fallback, array $tags): string
 {
     $help = $tags[0]['help'] ?? null;

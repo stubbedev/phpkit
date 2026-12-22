@@ -204,6 +204,23 @@ func (s *scanner) aliases(doc *phpdoc.Doc) list {
 		name := t.Ident.Text(s.src)
 		s.scope.aliases = append(s.scope.aliases, named{name, s.arena.Alias(s.scope.self, name)})
 	}
+	imported := len(s.scope.aliases)
+	s.scope.aliases = s.importedAliases(doc, s.scope.aliases)
+	first := len(s.f.aliases)
+	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
+	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+		name := t.Ident.Text(s.src)
+		s.scope.fnTemplates = s.scope.fnTemplates[:0]
+		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
+		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(name), typ: s.docType(t.Type), templates: templates})
+	}
+	for _, a := range s.scope.aliases[imported:] {
+		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(a.name), typ: a.typ.ID(), imported: true})
+	}
+	return s.since(first, len(s.f.aliases))
+}
+
+func (s *scanner) importedAliases(doc *phpdoc.Doc, into []named) []named {
 	for t := range doc.TagsOf(phpdoc.TagImportType) {
 		from := s.typeOrMixed(t.From)
 		if from.Kind() != types.KindNamed {
@@ -214,17 +231,32 @@ func (s *scanner) aliases(doc *phpdoc.Doc) list {
 		if t.Alias.End > t.Alias.Start {
 			local = t.Alias.Text(s.src)
 		}
-		s.scope.aliases = append(s.scope.aliases, named{local, s.arena.Alias(from.Class(), name)})
+		into = append(into, named{local, s.arena.Alias(from.Class(), name)})
 	}
-	first := len(s.f.aliases)
-	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
+	return into
+}
+
+func (s *scanner) functionAliases(doc *phpdoc.Doc, owner uint32) {
+	s.scope.fnAliases = s.importedAliases(doc, s.scope.fnAliases)
+	imported, declared := len(s.scope.fnAliases), 0
 	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
-		name := t.Ident.Text(s.src)
-		s.scope.fnTemplates = s.scope.fnTemplates[:0]
-		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
-		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(name), typ: s.docType(t.Type), templates: templates})
+		s.scope.fnAliases = append(s.scope.fnAliases, named{name: t.Ident.Text(s.src)})
+		declared++
 	}
-	return s.since(first, len(s.f.aliases))
+	for pass := range declared {
+		i := imported
+		for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+			if pass == declared-1 {
+				s.scope.fnAliases[i].typ = s.typeOrMixed(t.Type)
+			} else if resolved, err := s.arena.FromDoc(t.Type, s); err == nil {
+				s.scope.fnAliases[i].typ = resolved
+			}
+			i++
+		}
+	}
+	for _, a := range s.scope.fnAliases {
+		s.f.fnAliases = append(s.f.fnAliases, functionAliasRecord{owner: owner, name: s.intern(a.name), typ: a.typ.ID()})
+	}
 }
 
 func (s *scanner) inherit(doc *phpdoc.Doc, k inheritTag) {
@@ -346,7 +378,14 @@ func (s *scanner) Template(name string) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func (s *scanner) Alias(name string) (types.Type, bool) { return find(s.scope.aliases, name) }
+func (s *scanner) Alias(name string) (types.Type, bool) {
+	for _, group := range [...][]named{s.scope.fnAliases, s.scope.aliases} {
+		if t, ok := find(group, name); ok && !t.IsNil() {
+			return t, true
+		}
+	}
+	return types.Type{}, false
+}
 
 func find(group []named, name string) (types.Type, bool) {
 	for _, n := range slices.Backward(group) {

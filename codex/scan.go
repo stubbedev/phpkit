@@ -31,6 +31,7 @@ type scope struct {
 	templates    []named
 	fnTemplates  []named
 	aliases      []named
+	fnAliases    []named
 }
 
 type scanner struct {
@@ -151,7 +152,7 @@ func (s *scanner) release() {
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
 		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], handed: s.f.handed[:0], ids: s.f.ids[:0],
-		signatures: s.f.signatures[:0],
+		signatures: s.f.signatures[:0], fnAliases: s.f.fnAliases[:0],
 	}
 	s.text = s.text[:0]
 	s.base = base{classOrder: s.base.classOrder[:0], functionOrder: s.base.functionOrder[:0]}
@@ -160,7 +161,7 @@ func (s *scanner) release() {
 }
 
 func (s *scanner) clearScope() {
-	s.scope = scope{templates: s.scope.templates[:0], fnTemplates: s.scope.fnTemplates[:0], aliases: s.scope.aliases[:0]}
+	s.scope = scope{templates: s.scope.templates[:0], fnTemplates: s.scope.fnTemplates[:0], aliases: s.scope.aliases[:0], fnAliases: s.scope.fnAliases[:0]}
 }
 
 func (s *scanner) node(n ast.Node) bool {
@@ -725,10 +726,12 @@ func (s *scanner) callable(sig signature) memberRecord {
 	if sig.byRef {
 		r.flags |= symbols.ByRef
 	}
-	s.scope.fnTemplates = s.scope.fnTemplates[:0]
+	s.scope.fnTemplates, s.scope.fnAliases = s.scope.fnTemplates[:0], s.scope.fnAliases[:0]
+	defer func() { s.scope.fnAliases = s.scope.fnAliases[:0] }()
 	doc, hasDoc := s.statementDoc(&s.doc, sig.doc)
 	var d signatureRecord
 	if hasDoc {
+		s.functionAliases(doc, sig.name.Span().Start)
 		d.templates = s.templates(doc, sig.owner, &s.scope.fnTemplates)
 	}
 	r.params = s.params(sig.params, doc, hasDoc)

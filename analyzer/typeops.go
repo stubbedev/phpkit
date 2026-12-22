@@ -259,7 +259,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		}
 	}
 	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool {
-		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom)
+		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom) && !(plainArray(atom) && a.allOf(declared, neverArray))
 	}) {
 		opaque++
 	}
@@ -290,14 +290,19 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 }
 
 func (a *Analyzer) atomAccepted(declared, atom types.Type) acceptance {
+	if a.anyOf(declared, callableKind) {
+		if fit, named := a.nameAccepted(declared, atom); named {
+			return fit
+		}
+	}
 	accepted := a.checkAccepts(declared, atom)
-	literal := !accepted && atom.Kind() == types.KindStringLit && a.anyOf(declared, acceptsCallableName)
+	literal := !accepted && atom.Kind() == types.KindStringLit && a.anyOf(declared, callableString)
 	callable := trinaryYes
 	if literal {
 		callable = a.literalCallable(atom.Literal())
 	}
 	switch {
-	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom), !literal && a.anyOf(declared, anyCallable) && a.callableName(atom),
+	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom), atom.Kind() == types.KindShape && a.anyOf(declared, anyCallable) && a.callableArray(atom),
 		a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
 		return acceptsAll
 	case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
@@ -373,6 +378,8 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 		switch {
 		case d.Kind() == types.KindIterable && a.iterable(given), isArray(d) && isArray(given):
 			return a.maybeIterated(d, given)
+		case given.Kind() == types.KindNamed && callableKind(d) && d.Form() != types.Closure:
+			return a.maybeInvokable(given)
 		case given.Kind() == types.KindNamed || given.Kind() == types.KindIntersection:
 			return false
 		case d.Kind() == types.KindCallable && called.Kind() == types.KindCallable && d.HasSignature() && called.HasSignature():
@@ -659,6 +666,8 @@ func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 	})
 }
 
+func neverArray(t types.Type) bool { return scalarOrNull(t) || t.Kind() == types.KindNamed }
+
 func (a *Analyzer) plainKeyFits(declared, array types.Type) bool {
 	key, _ := a.keyValue(array)
 	if array.Kind() == types.KindArray && isUnknown(key) {
@@ -736,47 +745,14 @@ func itemWanted(declared, key types.Type) types.Type {
 	return types.Type{}
 }
 
-func (a *Analyzer) callableName(t types.Type) bool {
-	switch t.Kind() {
-	case types.KindStringLit:
-		return a.literalCallable(t.Literal()) == trinaryYes
-	case types.KindString:
-		return true
-	case types.KindShape:
-		return a.callableArray(t)
-	}
-	return false
-}
-
-func acceptsCallableName(t types.Type) bool {
-	return anyCallable(t) || t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
+func callableString(t types.Type) bool {
+	return t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
 }
 
 func (a *Analyzer) callableNameFits(declared, name types.Type) bool {
 	return a.anyOf(declared, func(d types.Type) bool {
-		switch d.Kind() {
-		case types.KindCallable:
-			return a.nameFits(d, name)
-		case types.KindString:
-			return d.StringFlags()&types.CallableString != 0 && a.check.Accepts(a.arena.String(d.StringFlags()&^types.CallableString), name)
-		}
-		return false
+		return callableString(d) && a.check.Accepts(a.arena.String(d.StringFlags()&^types.CallableString), name)
 	})
-}
-
-func (a *Analyzer) nameFits(declared, name types.Type) bool {
-	if name.Kind() != types.KindStringLit {
-		return true
-	}
-	fn, ok := a.cb.Function(name.Literal())
-	if !ok {
-		return true
-	}
-	returns := a.expand(fn.Type())
-	if a.cb.Builtin(fn.File()) {
-		returns = a.arena.Never()
-	}
-	return a.check.Contains(declared, a.lenient(a.callableFrom(types.CallableSpec{}, a.memberParams(fn), returns)))
 }
 
 type namedCallee struct {

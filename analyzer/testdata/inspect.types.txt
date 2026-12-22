@@ -1,4 +1,74 @@
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:10 $i => array<int, string>
+12:13 'a' => 'a'
+12:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>
+13:10 $i => array<int, string>
+13:13 '1' => '1'
+13:10 $i['1'] => string
+13:5 $t = $i['1'] => string
+13:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+14:10 $s => array<string, int>
+14:13 1 => 1
+14:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: string
+15:10 $s => array<string, int>
+15:13 '1' => '1'
+15:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+16:10 $u => array<int|string, int|string>
+16:13 'a' => 'a'
+16:10 $u['a'] => int|string
+16:5 $t = $u['a'] => int|string
+16:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+17:10 $l => array<'a'|'b', int>
+17:13 'c' => 'c'
+17:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: int|string
+18:10 $p => array<int<1, max>, int>
+18:13 0 => 0
+18:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+19:10 $li => list<int>
+19:15 1 => 1
+19:14 -1 => -1
+19:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+20:10 $li => list<int>
+20:14 'a' => 'a'
+20:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+21:10 $i => array<int, string>
+21:13 'a' => 'a'
+21:21 5 => 5
+21:10 $i['a'] ?? 5 => 5
+21:5 $t = $i['a'] ?? 5 => 5
+21:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 
+22:5 $i => array<int, string>
+22:8 'a' => 'a'
+22:13 'b' => 'b'
+22:5 $i['a']['b'] => 1
+22:20 1 => 1
+22:5 $i['a']['b'] = 1 => 1
+22:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+23:5 $s => array<string, int>
+23:8 1 => 1
+23:11 'b' => 'b'
+23:5 $s[1]['b'] => 1
+23:18 1 => 1
+23:5 $s[1]['b'] = 1 => 1
+23:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+23:5 paths $i['a']: array{b: 1}, $i['a']['b']: 1
+24:5 $l => array<'a'|'b', int>
+24:8 'c' => 'c'
+24:13 'b' => 'b'
+24:5 $l['c']['b'] => 1
+24:20 1 => 1
+24:5 $l['c']['b'] = 1 => 1
+24:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: non-empty-array<1|string, array{b: 1}|int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+24:5 paths $i['a']: array{b: 1}, $i['a']['b']: 1, $s[1]: array{b: 1}, $s[1]['b']: 1
+absentkeys.php:12:10 undefined-array-index offset 'a' does not exist on array<int, string>
+absentkeys.php:14:10 undefined-array-index offset 1 does not exist on array<string, int>
+absentkeys.php:15:10 undefined-array-index offset '1' does not exist on array<string, int>
+absentkeys.php:17:10 undefined-array-index offset 'c' does not exist on array<'a'|'b', int>
+absentkeys.php:18:10 undefined-array-index offset 0 does not exist on array<int<1, max>, int>
+absentkeys.php:19:10 undefined-array-index offset -1 does not exist on list<int>
+absentkeys.php:20:10 undefined-array-index offset 'a' does not exist on list<int>
+absentkeys.php:21:10 absent-coalesced-offset $i['a'] on the left side of ?? is never set
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:18 enforced ?int $n
 5:27 enforced array $list
 7:10 1 => 1
@@ -378,7 +448,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 21:17 enforced Bag $bag
 21:27 enforced \stdClass $object
 23:10 $bag => App\BuiltinProperties\Bag
+23:10 $bag->anything => mixed
 23:26 $object => stdClass
+23:26 $object->anything => mixed
 23:5 scope $bag: App\BuiltinProperties\Bag, $object: stdClass
 26:19 enforced \SimpleXMLElement $xml
 26:43 enforced Feed $feed
@@ -809,7 +881,7 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, string>
 140:5 scope $names: non-empty-array<int, string>
 143:25 enforced callable $callback
-145:24 $callback => callable
+145:24 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 145:34 0 => 0
 145:14 is_string($callback[0]) => bool
 145:14 enforced is_string($callback[0])
@@ -2058,12 +2130,16 @@ capturedreferences.php:39:16 redundant-condition $n > 0 is always true
 56:18 enforced Widget $widget
 56:49 enforced Gadget $gadget
 58:10 $widget => Inspect\ClassExpr\Widget
+58:10 $widget::MISSING => mixed
 58:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 59:10 $class => class-string<Inspect\ClassExpr\Widget>
+59:10 $class::MISSING => mixed
 59:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 60:10 $widget => Inspect\ClassExpr\Widget
+60:10 $widget::$missing => mixed
 60:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 61:10 $class => class-string<Inspect\ClassExpr\Widget>
+61:10 $class::$missing => mixed
 61:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
 62:9 $gadget => Inspect\ClassExpr\Gadget
 62:28 $widget => Inspect\ClassExpr\Widget
@@ -3223,9 +3299,17 @@ emptyextremes.php:8:13 too-few-arguments max expects at least 1 arguments, 0 giv
 44:5 array_map(fn (int $typed) => $typed, [1]) => non-empty-list<1>
 44:5 scope 
 facts.php:18:5 missing-parameter-type Inspect\Facts\Box::params has parameter $untyped with no type
+facts.php:30:5 unused-expression the result of this expression is not used
 facts.php:31:5 possibly-undefined-array-index offset 'b' might not exist on array{a: int, b?: int}
+facts.php:31:5 unused-expression the result of this expression is not used
+facts.php:32:5 unused-expression the result of this expression is not used
 facts.php:33:5 possibly-undefined-array-index offset 'c' might not exist on array{a: int}|array{a: string, c: int}
+facts.php:33:5 unused-expression the result of this expression is not used
+facts.php:34:5 unused-expression the result of this expression is not used
+facts.php:35:5 unused-expression the result of this expression is not used
+facts.php:37:5 unused-expression the result of this expression is not used
 facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? is never set
+facts.php:38:5 unused-expression the result of this expression is not used
 facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -3430,7 +3514,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 41:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 42:5 $ao => ArrayObject<string, int>
 42:9 'a' => 'a'
-42:5 $ao['a'] => int
+42:5 $ao['a'] => int|null
 42:17 1.5 => 1.5
 42:5 $ao['a'] += 1.5 => float
 42:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>, $k: int<0, max>, $v: string
@@ -3468,6 +3552,7 @@ failingoperations.php:25:10 invalid-operand + on 'a' and 1
 failingoperations.php:26:10 invalid-operand / on int and 0
 failingoperations.php:27:10 invalid-operand % on int and 0
 failingoperations.php:33:14 invalid-operand + on string and 1
+failingoperations.php:34:14 invalid-step-operand ++ on string
 failingoperations.php:35:10 invalid-unary-operand unary - on string
 failingoperations.php:36:10 invalid-unary-operand unary + on string
 failingoperations.php:38:10 invalid-unary-operand unary - on array<string, int>
@@ -4026,6 +4111,37 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+39:20 self::NEGATIVE => -3
+39:36 self::NEGATIVE_FRACTION => -1.5
+39:61 self::PLUS => 3
+39:73 self::TWICE => 3
+39:86 self::SUM => -2
+39:97 self::NUMERIC => -5
+39:112 BELOW => -7
+39:19 [self::NEGATIVE, self::NEGATIVE_FRACTION, self::PLUS, self::TWICE, self::SUM, self::NUMERIC, BELOW] => array{-3, -1.5, 3, 3, -2, -5, -7}
+39:9 $values = [self::NEGATIVE, self::NEGATIVE_FRACTION, self::PLUS, self::TWICE, self::SUM, self::NUMERIC, BELOW] => array{-3, -1.5, 3, 3, -2, -5, -7}
+39:9 scope $this: $this(Inspect\Initialisers\Holder)
+40:19 self::LOWEST => -9223372036854775807|-2147483647
+40:9 $lowest = self::LOWEST => -9223372036854775807|-2147483647
+40:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}
+41:19 self::NAME => Inspect\Initialisers\Holder::class
+41:31 self::METHOD => 'Inspect\\Initialisers\\Holder::run'
+41:45 Suit::NAME => Inspect\Initialisers\Suit::class
+41:57 NOWHERE => ''
+41:66 $this => $this(Inspect\Initialisers\Holder)
+41:66 $this->name => string
+41:66 enforced $this->name
+41:18 [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
+41:9 $names = [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
+41:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647
+42:16 self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
+42:9 $map = self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
+42:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647, $names: array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
+initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:19 enforced int $number
 14:32 enforced bool $flag
@@ -5722,6 +5838,7 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 597:5 paths $explicit[0]: 1
 598:5 $implicit => mixed
 598:15 'a' => 'a'
+598:5 $implicit['a'] => mixed
 598:20 'b' => 'b'
 598:5 $implicit['a']['b'] => 3
 598:27 3 => 3
@@ -6205,6 +6322,7 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 33:9 scope 
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 37:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty here
 11:19 'iv' => 'iv'
 11:25 'value' => 'value'
 11:18 ['iv', 'value'] => array{'iv', 'value'}
@@ -6428,6 +6546,112 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 24:13 $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 $back = $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 scope $o: object~(App\Inspect\Shape|App\Inspect\Widget), $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null, $twice: object~(App\Inspect\Shape|App\Inspect\Widget)
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:9 $token => array{int, string, int}|string
+11:16 0 => 0
+11:9 $token[0] => int|string
+11:23 5 => 5
+11:9 $token[0] === 5 => bool
+12:21 $token => array{5, string, int}
+12:14 \count($token) => 3
+12:9 scope $token: array{5, string, int}, $maybe: array{int}|null
+12:9 paths $token[0]: 5
+11:26 scope $token: array{5, string, int}, $maybe: array{int}|null
+11:26 paths $token[0]: 5
+11:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
+14:17 $token => array{int, string, int}|string
+14:24 0 => 0
+14:17 $token[0] => int|string
+14:9 \is_int($token[0]) => bool
+14:9 enforced \is_int($token[0])
+15:21 $token => array{int, string, int}
+15:14 \count($token) => 3
+15:9 scope $token: array{int, string, int}, $maybe: array{int}|null
+15:9 paths $token[0]: int
+14:29 scope $token: array{int, string, int}, $maybe: array{int}|null
+14:29 paths $token[0]: int
+14:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
+14:5 paths $token[0]: int|string
+17:9 $maybe => array{int}
+17:16 0 => 0
+17:9 $maybe[0] => int
+17:23 null => null
+17:9 $maybe[0] !== null => true
+18:21 $maybe => array{int}
+18:14 \count($maybe) => 1
+18:9 scope $token: array{int, string, int}|string, $maybe: array{int}
+18:9 paths $token[0]: int|string, $maybe[0]: int
+17:29 scope $token: array{int, string, int}|string, $maybe: array{int}
+17:29 paths $token[0]: int|string, $maybe[0]: int
+17:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
+17:5 paths $token[0]: int|string
+20:9 $maybe => array{int}
+20:16 0 => 0
+20:9 $maybe[0] => int
+20:9 offset exists $maybe[0]
+20:23 null => null
+20:9 $maybe[0] === null => false
+20:5 scope $token: array{int, string, int}|string, $maybe: array{int}
+20:5 paths $token[0]: int|string, $maybe[0]: int
+25:17 enforced string $code
+25:31 enforced int $i
+27:30 $code => string
+27:15 \token_get_all($code) => list<array{int, string, int}|string>
+27:5 $tokens = \token_get_all($code) => list<array{int, string, int}|string>
+27:5 scope $code: string, $i: int
+28:15 $tokens => list<array{int, string, int}|string>
+28:23 $i => int
+28:28 1 => 1
+28:23 $i + 1 => int
+28:15 $tokens[$i + 1] => array{int, string, int}|string
+28:9 isset($tokens[$i + 1]) => bool
+28:35 $tokens => list<array{int, string, int}|string>
+28:43 $i => int
+28:48 1 => 1
+28:43 $i + 1 => int
+28:35 $tokens[$i + 1] => array{int, string, int}|string
+28:51 0 => 0
+28:35 $tokens[$i + 1][0] => int|string
+28:58 \T_WHITESPACE => 397
+28:35 $tokens[$i + 1][0] === \T_WHITESPACE => bool
+28:9 isset($tokens[$i + 1]) && $tokens[$i + 1][0] === \T_WHITESPACE => bool
+29:9 $tokens => list<array{int, string, int}|string>
+29:17 $i => int
+29:22 1 => 1
+29:17 $i + 1 => int
+29:9 $tokens[$i + 1] => array{397, string, int}
+29:25 1 => 1
+29:9 $tokens[$i + 1][1] => non-falsy-string
+29:30 'x' => 'x'
+29:36 $tokens => list<array{int, string, int}|string>
+29:44 $i => int
+29:49 1 => 1
+29:44 $i + 1 => int
+29:36 $tokens[$i + 1] => array{397, string, int}
+29:52 1 => 1
+29:36 $tokens[$i + 1][1] => string
+29:36 offset exists $tokens[$i + 1][1]
+29:30 'x' . $tokens[$i + 1][1] => non-falsy-string
+29:9 $tokens[$i + 1][1] = 'x' . $tokens[$i + 1][1] => non-falsy-string
+29:9 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
+29:9 paths $tokens[$i + 1]: array{397, string, int}, $tokens[$i + 1][0]: 397
+30:9 $tokens => non-empty-array<int, array{int, string, int}|string>
+30:17 $i => int
+30:22 1 => 1
+30:17 $i + 1 => int
+30:9 $tokens[$i + 1] => array{397, non-falsy-string, int}
+30:25 2 => 2
+30:9 $tokens[$i + 1][2] => int
+30:9 offset exists $tokens[$i + 1][2]
+30:9 $tokens[$i + 1][2]-- => int
+30:9 scope $code: string, $i: int, $tokens: non-empty-array<int, array{int, string, int}|string>
+30:9 paths $tokens[$i + 1]: array{397, non-falsy-string, int}, $tokens[$i + 1][1]: non-falsy-string
+28:73 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
+28:73 paths $tokens[$i + 1]: array{397, string, int}, $tokens[$i + 1][0]: 397
+28:5 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
+offsetcontainers.php:17:9 possibly-undefined-array-index offset 0 might not exist on array{int}|null
+offsetcontainers.php:17:9 redundant-condition $maybe[0] !== null is always true
+offsetcontainers.php:20:9 impossible-condition $maybe[0] === null is always false
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:27 enforced string $k
 8:38 enforced ?string $ns
@@ -6562,7 +6786,7 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 36:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: ArrayObject
 37:5 $x => array{a: array<string>}|ArrayAccess<int, string>
 37:8 'a' => 'a'
-37:5 $x['a'] => array<string>|string
+37:5 $x['a'] => array<string>|string|null
 37:5 $x['a'][] => 'x'
 37:17 'x' => 'x'
 37:5 $x['a'][] = 'x' => 'x'
@@ -6597,7 +6821,7 @@ offsetwrites.php:22:5 invalid-offset-write offset [] cannot be written to list<s
 offsetwrites.php:25:5 invalid-offset-write offset 'a' cannot be written to list<string>|string
 offsetwrites.php:31:5 invalid-offset-write offset 'a' cannot be written to string|null
 offsetwrites.php:34:5 invalid-offset-write offset 'a' cannot be written to ArrayObject|string
-offsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to array<string>|string
+offsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to array<string>|string|null
 offsetwrites.php:37:5 invalid-offset-write offset 'a' cannot be written to array{a: array<string>}|ArrayAccess<int, string>
 offsetwrites.php:40:5 invalid-offset-write offset [] cannot be written to string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -8284,8 +8508,28 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 236:5 $either => Setters\Context|Setters\Limited
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
+setters.php:103:9 unused-expression the result of this expression is not used
+setters.php:105:9 unused-expression the result of this expression is not used
+setters.php:129:5 unused-expression the result of this expression is not used
+setters.php:131:5 unused-expression the result of this expression is not used
+setters.php:133:5 unused-expression the result of this expression is not used
+setters.php:139:5 unused-expression the result of this expression is not used
+setters.php:141:5 unused-expression the result of this expression is not used
+setters.php:147:5 unused-expression the result of this expression is not used
+setters.php:149:5 unused-expression the result of this expression is not used
+setters.php:155:5 unused-expression the result of this expression is not used
+setters.php:157:5 unused-expression the result of this expression is not used
+setters.php:159:5 unused-expression the result of this expression is not used
+setters.php:161:5 unused-expression the result of this expression is not used
+setters.php:169:5 unused-expression the result of this expression is not used
+setters.php:171:5 unused-expression the result of this expression is not used
+setters.php:181:5 unused-expression the result of this expression is not used
+setters.php:185:5 unused-expression the result of this expression is not used
+setters.php:192:9 unused-expression the result of this expression is not used
+setters.php:195:5 unused-expression the result of this expression is not used
 setters.php:210:5 unread-property private property Setters\Limited::$limit is never read
 setters.php:212:5 unread-property private property Setters\Limited::$strategy is never read
+setters.php:236:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:32 enforced ?Handler $handler
 19:9 $this => $this(SettersChained\Context)
@@ -8699,6 +8943,23 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 272:5 enforced $ctx->handler
 272:5 scope $ctx: SettersChained\ChainPassing
 272:5 paths $ctx->limit: 5
+setterschained.php:61:9 unused-expression the result of this expression is not used
+setterschained.php:68:5 unused-expression the result of this expression is not used
+setterschained.php:74:5 unused-expression the result of this expression is not used
+setterschained.php:80:5 unused-expression the result of this expression is not used
+setterschained.php:86:5 unused-expression the result of this expression is not used
+setterschained.php:92:5 unused-expression the result of this expression is not used
+setterschained.php:98:5 unused-expression the result of this expression is not used
+setterschained.php:104:5 unused-expression the result of this expression is not used
+setterschained.php:145:5 unused-expression the result of this expression is not used
+setterschained.php:148:5 unused-expression the result of this expression is not used
+setterschained.php:185:5 unused-expression the result of this expression is not used
+setterschained.php:187:5 unused-expression the result of this expression is not used
+setterschained.php:241:5 unused-expression the result of this expression is not used
+setterschained.php:243:5 unused-expression the result of this expression is not used
+setterschained.php:249:5 unused-expression the result of this expression is not used
+setterschained.php:270:5 unused-expression the result of this expression is not used
+setterschained.php:272:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)
@@ -8890,7 +9151,15 @@ setters.php:212:5 unread-property private property Setters\Limited::$strategy is
 111:5 $ctx->handler => SettersKept\Handler|null
 111:5 enforced $ctx->handler
 111:5 scope $ctx: SettersKept\Context
+setterskept.php:72:9 unused-expression the result of this expression is not used
+setterskept.php:76:9 unused-expression the result of this expression is not used
+setterskept.php:85:5 unused-expression the result of this expression is not used
+setterskept.php:93:5 unused-expression the result of this expression is not used
+setterskept.php:95:5 unused-expression the result of this expression is not used
+setterskept.php:102:5 unused-expression the result of this expression is not used
+setterskept.php:104:5 unused-expression the result of this expression is not used
 setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() does not exist
+setterskept.php:111:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:30 enforced Early $subject
 15:9 $this => $this(SettersMissed\Registry)
@@ -9639,6 +9908,29 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 457:5 $local->items => SettersMissed\Handler|null
 457:5 enforced $local->items
 457:5 scope $local: SettersMissed\LocalReceiver, $shrinker: SettersMissed\Shrinker
+settersmissed.php:59:5 unused-expression the result of this expression is not used
+settersmissed.php:61:5 unused-expression the result of this expression is not used
+settersmissed.php:63:5 unused-expression the result of this expression is not used
+settersmissed.php:86:5 unused-expression the result of this expression is not used
+settersmissed.php:196:5 unused-expression the result of this expression is not used
+settersmissed.php:198:5 unused-expression the result of this expression is not used
+settersmissed.php:200:5 unused-expression the result of this expression is not used
+settersmissed.php:202:5 unused-expression the result of this expression is not used
+settersmissed.php:204:5 unused-expression the result of this expression is not used
+settersmissed.php:206:5 unused-expression the result of this expression is not used
+settersmissed.php:208:5 unused-expression the result of this expression is not used
+settersmissed.php:254:5 unused-expression the result of this expression is not used
+settersmissed.php:256:5 unused-expression the result of this expression is not used
+settersmissed.php:293:5 unused-expression the result of this expression is not used
+settersmissed.php:299:5 unused-expression the result of this expression is not used
+settersmissed.php:337:5 unused-expression the result of this expression is not used
+settersmissed.php:339:5 unused-expression the result of this expression is not used
+settersmissed.php:395:5 unused-expression the result of this expression is not used
+settersmissed.php:397:5 unused-expression the result of this expression is not used
+settersmissed.php:451:5 unused-expression the result of this expression is not used
+settersmissed.php:453:5 unused-expression the result of this expression is not used
+settersmissed.php:455:5 unused-expression the result of this expression is not used
+settersmissed.php:457:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>
@@ -10026,10 +10318,12 @@ slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects in
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:27 enforced self $other
+21:17 static::PLAIN => mixed
+21:9 $seen = static::PLAIN => mixed
 21:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open
 22:17 static::DOCUMENTED => int<0, 9>
 22:9 $seen = static::DOCUMENTED => int<0, 9>
-22:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 
+22:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: mixed
 23:17 static::TYPED => int
 23:9 $seen = static::TYPED => int
 23:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: int<0, 9>
@@ -10052,11 +10346,13 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 29:9 $seen = self::BOTH => 5
 29:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 3
 30:17 $other => Inspect\StaticConstants\Open
+30:17 $other::PLAIN => mixed
+30:9 $seen = $other::PLAIN => mixed
 30:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 5
 31:17 $other => Inspect\StaticConstants\Open
 31:17 $other::DOCUMENTED => int<0, 9>
 31:9 $seen = $other::DOCUMENTED => int<0, 9>
-31:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: 
+31:9 scope $this: $this(Inspect\StaticConstants\Open), $other: Inspect\StaticConstants\Open, $seen: mixed
 32:17 $other => Inspect\StaticConstants\Open
 32:17 $other::TYPED => int
 32:9 $seen = $other::TYPED => int
@@ -10222,6 +10518,23 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 48:5 scope $rows: list<int>, $column: 'A'
 51:12 $column => literal-string
 51:5 scope $rows: list<int>, $column: literal-string, $row: int?
+steps.php:19:12 invalid-step-operand ++ on 'a'
+steps.php:20:11 invalid-step-operand ++ on 'b'
+steps.php:22:13 invalid-step-operand ++ on 'Zz'
+steps.php:23:13 invalid-step-operand -- on 'AAa'
+steps.php:25:12 invalid-step-operand ++ on ''
+steps.php:27:14 invalid-step-operand -- on ''
+steps.php:35:13 invalid-step-operand -- on null
+steps.php:37:16 invalid-step-operand ++ on '-'
+steps.php:39:15 invalid-step-operand ++ on 'App\\Steps\\Named'
+steps.php:41:10 invalid-step-operand ++ on class-string
+steps.php:41:32 invalid-step-operand ++ on literal-string
+steps.php:41:44 invalid-step-operand ++ on 'a'|'b'
+steps.php:41:55 invalid-step-operand ++ on 5|'a'
+steps.php:41:65 invalid-step-operand ++ on string
+steps.php:41:91 invalid-step-operand ++ on bool
+steps.php:41:100 invalid-step-operand ++ on int|string
+steps.php:49:9 invalid-step-operand ++ on literal-string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:16 enforced int $number
 10:56 enforced float $ratio
@@ -10784,9 +11097,13 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 46:9 $declared = $this->declared() => string
 46:9 scope $this: $this(Inspect\Uninferred)
 47:20 $this => $this(Inspect\Uninferred)
+47:20 $this->untyped() => mixed
+47:9 $untyped = $this->untyped() => mixed
 47:9 scope $this: $this(Inspect\Uninferred), $declared: string
 48:17 $this => $this(Inspect\Uninferred)
-48:9 scope $this: $this(Inspect\Uninferred), $declared: string, $untyped: 
+48:17 $this->repo => mixed
+48:9 $repo = $this->repo => mixed
+48:9 scope $this: $this(Inspect\Uninferred), $declared: string, $untyped: mixed
 uninferred.php:23:5 missing-property-type property Inspect\Uninferred::$repo has no type
 uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no return type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -10970,7 +11287,7 @@ uniontemplates.php:26:1 required-template-after-optional template type V of Unio
 68:3 scope $a: ArrayObject<'x', 1|2|3>
 69:3 $a => ArrayObject<'x', 1|2|3>
 69:6 'x' => 'x'
-69:3 $a['x'] => 1|2|3
+69:3 $a['x'] => 1|2|3|null
 69:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?
 70:8 new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
 70:3 $s = new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
@@ -11002,12 +11319,18 @@ uniontemplates.php:26:1 required-template-after-optional template type V of Unio
 78:3 $it => ArrayIterator<never, never>
 78:3 $it->current() => never
 78:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+unresolvedtemplates.php:39:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
 unresolvedtemplates.php:50:36 unreachable-code code after id is unreachable
 unresolvedtemplates.php:55:7 redundant-condition $c->maybe() === null is always true
 unresolvedtemplates.php:56:12 empty-iterator foreach over array{}, which is always empty
 unresolvedtemplates.php:56:32 unreachable-code code after id is unreachable
 unresolvedtemplates.php:61:3 unreachable-code code after (new Coll())->first() is unreachable
+unresolvedtemplates.php:68:30 unused-expression the result of this expression is not used
+unresolvedtemplates.php:68:34 unused-expression the result of this expression is not used
+unresolvedtemplates.php:69:3 unused-expression the result of this expression is not used
+unresolvedtemplates.php:71:3 unused-expression the result of this expression is not used
+unresolvedtemplates.php:75:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unreachable
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:5 $bag => ArrayAccess<string, int>
@@ -11400,6 +11723,18 @@ written.php:14:5 unused-assignment value assigned to $list[] is never read
 217:5 $unknown->handler => WrittenBack\Handler|null
 217:5 enforced $unknown->handler
 217:5 scope $unknown: WrittenBack\Unknown
+writtenback.php:30:5 unused-expression the result of this expression is not used
+writtenback.php:81:5 unused-expression the result of this expression is not used
+writtenback.php:83:5 unused-expression the result of this expression is not used
+writtenback.php:85:5 unused-expression the result of this expression is not used
+writtenback.php:161:5 unused-expression the result of this expression is not used
+writtenback.php:163:5 unused-expression the result of this expression is not used
+writtenback.php:165:5 unused-expression the result of this expression is not used
+writtenback.php:167:5 unused-expression the result of this expression is not used
+writtenback.php:169:5 unused-expression the result of this expression is not used
+writtenback.php:213:5 unused-expression the result of this expression is not used
+writtenback.php:215:5 unused-expression the result of this expression is not used
+writtenback.php:217:5 unused-expression the result of this expression is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime

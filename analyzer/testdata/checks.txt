@@ -31,18 +31,18 @@ boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
 boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
-callablepairs.php:24:10 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
-callablepairs.php:25:19 invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
-callablepairs.php:26:15 invalid-argument argument $callback of array_map expects (callable(int, mixed ...): mixed)|null, array{object, 'm'} given
+callablepairs.php:24:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
+callablepairs.php:25:19 possibly-invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
+callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(int, never ...): mixed)|null, array{object, 'm'} given
 callablepairs.php:27:5 possibly-invalid-function-call invoking array{object, 'm'}, which might not be callable
 callablepairs.php:28:10 invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
-callablepairs.php:34:5 invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
+callablepairs.php:34:5 possibly-invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
 callablepairs.php:43:10 invalid-argument argument $c of CallablePairs\take expects callable, array{T, 'm'} given
-callablepairs.php:50:14 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'n'} given
-callablepairs.php:71:14 invalid-argument argument $c of CallablePairs\take expects callable, array{CallablePairs\Named, 'n'} given
+callablepairs.php:50:14 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'n'} given
+callablepairs.php:71:14 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{CallablePairs\Named, 'n'} given
 callablepairs.php:80:5 non-existent-property property object::$foo does not exist
-callablepairs.php:92:14 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
-callablepairs.php:109:18 invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
+callablepairs.php:92:14 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
+callablepairs.php:109:18 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablescalar.php:20:10 invalid-argument argument $s of Checks\CallableScalar\text expects string, callable given
 callablescalar.php:21:11 invalid-argument argument $n of Checks\CallableScalar\count expects int|null, callable given
 castable.php:30:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
@@ -354,8 +354,10 @@ offsetwrites.php:109:16 invalid-offset-value Checks\OffsetWrites\Native does not
 offsetwrites.php:110:16 absent-coalesced-offset $x43[1] on the left side of ?? is never set
 offsetwrites.php:110:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:111:16 invalid-offset-value Checks\OffsetWrites\Native does not accept 'x'
+offsetwrites.php:112:16 invalid-step-operand ++ on string
 offsetwrites.php:113:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:117:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:118:15 undefined-array-index offset 'a' does not exist on string
 offsetwrites.php:120:22 invalid-offset-unset offset 1 cannot be unset on Checks\OffsetWrites\Native
 offsetwrites.php:121:17 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
 offsetwrites.php:122:17 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5

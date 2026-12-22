@@ -1,3 +1,37 @@
+aliasclasses.php:10:19 non-existent-class class App\AliasClasses\Missing does not exist
+aliasclasses.php:15:44 non-existent-class class App\AliasClasses\Missing does not exist
+aliasclasses.php:8:1 non-existent-class class App\AliasClasses\Missing does not exist
+aliasclasses.php:10:19 invalid-property-default the default of property $b of App\AliasClasses\Own is array{}, which Bad does not accept
+aliasclasses.php:14:40 invalid-return-statement App\AliasClasses\Own::m returns array{id: 'a'}, declared array{id: int}
+aliasscopes.php:27:24 non-existent-class class App\AliasScopes\One does not exist
+aliasscopes.php:12:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:12:13 invalid-argument argument $string of strlen expects string, array{id: int} given
+aliasscopes.php:14:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:14:13 invalid-argument argument $string of strlen expects string, list<array{id: int}> given
+aliasscopes.php:15:26 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:15:34 invalid-argument argument $string of strlen expects string, int given
+aliasscopes.php:17:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:17:13 invalid-argument argument $string of strlen expects string, array{g: int} given
+aliasscopes.php:18:66 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:18:74 invalid-argument argument $string of strlen expects string, array{id: int} given
+aliasscopes.php:19:53 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:25:29 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:25:37 invalid-argument argument $string of strlen expects string, array{t: array{o: int}} given
+aliasscopes.php:25:75 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:25:83 invalid-argument argument $string of strlen expects string, array{o: int} given
+aliasscopes.php:25:88 invalid-return-statement App\AliasScopes\Own::fwd returns array{o: 'x'}, declared array{o: int}
+aliasscopes.php:30:67 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:30:75 invalid-argument argument $string of strlen expects string, array{id: int} given
+aliasscopes.php:37:40 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:37:48 invalid-argument argument $string of strlen expects string, T given
+aliasscopes.php:37:53 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:37:61 invalid-argument argument $string of strlen expects string, array{id: int} given
+aliasscopes.php:37:84 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:37:92 invalid-argument argument $string of strlen expects string, array{f: int} given
+aliasscopes.php:38:5 invalid-argument argument $a of App\AliasScopes\fn1 expects array{f: int}, array{f: 'x'} given
+aliasscopes.php:38:19 invalid-argument argument $r of App\AliasScopes\fn1 expects Row, array{id: 'y'} given
+aliasscopes.php:39:161 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+aliasscopes.php:39:169 invalid-argument argument $string of strlen expects string, array{c: int} given
 aliastypearguments.php:39:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Box<int, string> gives 2 type arguments, but App\AliasTypeArguments\Box takes 1
 aliastypearguments.php:39:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Plain<int> gives 1 type arguments, but App\AliasTypeArguments\Plain takes 0
 aliastypearguments.php:39:1 alias-type-argument-out-of-bound in a type alias, type int in App\AliasTypeArguments\Cage<int> is not within the bound App\AliasTypeArguments\Animal of template type T of App\AliasTypeArguments\Cage
@@ -34,13 +68,18 @@ app.php:191:16 unsafe-new-static new static() in App\Pairs is unsafe: a subclass
 app.php:202:13 invalid-argument argument $pairs of App\numbers expects App\Pairs<int, int>, App\Pairs<int, string> given
 app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
-app.php:240:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'hidden'} given
-app.php:241:15 invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
+app.php:241:15 possibly-invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
 argumentwrites.php:91:13 impossible-condition $flag->on is always false
 argumentwrites.php:128:13 impossible-condition $flag->on is always false
 argumentwrites.php:155:13 impossible-condition $flag->on is always false
 argumentwrites.php:191:13 impossible-condition $flag->on is always false
 argumentwrites.php:209:13 impossible-condition $flag->on is always false
+arrayaccessreads.php:35:11 possibly-invalid-argument argument $count of App\ArrayAccessReads\takes expects int, int|null given
+arrayaccessreads.php:36:10 invalid-array-access offset 1 accessed on int|null
+arrayaccessreads.php:37:5 invalid-array-access offset 1 accessed on int|null
+arrayaccessreads.php:55:15 redundant-isset $rows[0][1] in isset() is always set and never null
+arrayaccessreads.php:59:15 redundant-isset $own[0] in isset() is always set and never null
+arrayaccessreads.php:62:10 non-nullable-coalesce $own[0] on the left side of ?? is always set and never null
 arrays.php:35:15 invalid-argument argument $list of App\Arrays\takesList expects list<string>, array<mixed> given
 arrays.php:36:17 invalid-argument argument $filled of App\Arrays\takesFilled expects non-empty-array<string>, array<mixed> given
 arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expects array{name: string}, array<mixed> given
@@ -77,6 +116,303 @@ callablekeys.php:17:10 undefined-array-index offset 'App\\CallableKeys\\Closed::
 callablekeys.php:19:10 undefined-array-index offset '1abc::x' does not exist on array<callable-string, int>
 callablekeys.php:20:10 undefined-array-index offset 'a b' does not exist on array<callable-string, int>
 callablekeys.php:25:10 undefined-array-index offset 'STRLEN' does not exist on array<callable-string, int>
+callablenames.php:6:256 missing-return-type App\CallableNames\Holder7::un has no return type
+callablenames.php:8:19 missing-iterable-value-type App\CallableNames\Mg7::__call has parameter $a with no value type in iterable type array
+callablenames.php:22:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'time' given
+callablenames.php:24:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'time' given
+callablenames.php:27:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'time' given
+callablenames.php:29:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\givesInt7' given
+callablenames.php:31:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\givesInt7' given
+callablenames.php:34:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\givesInt7' given
+callablenames.php:37:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\givesVoid7' given
+callablenames.php:38:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\givesVoid7' given
+callablenames.php:41:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\givesVoid7' given
+callablenames.php:42:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\givesVoid7' given
+callablenames.php:43:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\givesArg7' given
+callablenames.php:44:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\givesArg7' given
+callablenames.php:45:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\givesArg7' given
+callablenames.php:48:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\givesArg7' given
+callablenames.php:49:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\givesArg7' given
+callablenames.php:50:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'strtolower' given
+callablenames.php:51:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'strtolower' given
+callablenames.php:52:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'strtolower' given
+callablenames.php:55:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'strtolower' given
+callablenames.php:56:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'strtolower' given
+callablenames.php:57:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'nope7' given
+callablenames.php:58:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'nope7' given
+callablenames.php:59:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'nope7' given
+callablenames.php:60:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, 'nope7' given
+callablenames.php:61:8 invalid-argument argument $c of App\CallableNames\ta expects callable, 'nope7' given
+callablenames.php:62:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'nope7' given
+callablenames.php:63:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'nope7' given
+callablenames.php:65:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\Holder7::sv' given
+callablenames.php:66:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\Holder7::sv' given
+callablenames.php:69:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\Holder7::sv' given
+callablenames.php:70:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\Holder7::sv' given
+callablenames.php:71:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\Holder7::si' given
+callablenames.php:73:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\Holder7::si' given
+callablenames.php:76:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\Holder7::si' given
+callablenames.php:78:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:79:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:80:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:81:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:82:8 invalid-argument argument $c of App\CallableNames\ta expects callable, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:83:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:84:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\Holder7::vd' given
+callablenames.php:85:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:86:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:87:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:88:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:89:8 invalid-argument argument $c of App\CallableNames\ta expects callable, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:90:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:91:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\Holder7::nope' given
+callablenames.php:92:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:93:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:94:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:95:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:96:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:97:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:98:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 'App\\CallableNames\\Nope7::nope' given
+callablenames.php:100:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'vd'} given
+callablenames.php:101:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'vd'} given
+callablenames.php:104:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'vd'} given
+callablenames.php:105:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'vd'} given
+callablenames.php:106:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'vi'} given
+callablenames.php:108:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'vi'} given
+callablenames.php:111:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'vi'} given
+callablenames.php:114:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'sv'} given
+callablenames.php:115:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'sv'} given
+callablenames.php:118:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'sv'} given
+callablenames.php:119:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'sv'} given
+callablenames.php:125:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'pv'} given
+callablenames.php:127:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:128:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:129:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:130:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:131:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:132:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:133:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'nope'} given
+callablenames.php:134:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:135:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:136:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:137:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:139:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:140:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'args'} given
+callablenames.php:146:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'un'} given
+callablenames.php:148:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:149:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:150:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:151:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:152:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:153:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:154:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Bare7, 'nope'} given
+callablenames.php:155:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'App\\CallableNames\\Holder7', 'si'} given
+callablenames.php:157:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Holder7', 'si'} given
+callablenames.php:160:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Holder7', 'si'} given
+callablenames.php:163:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{'App\\CallableNames\\Holder7', 'sv'} given
+callablenames.php:164:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Holder7', 'sv'} given
+callablenames.php:167:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Holder7', 'sv'} given
+callablenames.php:168:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{'App\\CallableNames\\Holder7', 'sv'} given
+callablenames.php:169:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:170:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:171:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:172:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:173:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:174:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:175:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{'App\\CallableNames\\Holder7', 'vd'} given
+callablenames.php:176:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:177:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:178:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:179:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:180:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:181:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:182:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{'App\\CallableNames\\Holder7', 'nope'} given
+callablenames.php:184:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7, 'vd'} given
+callablenames.php:185:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7, 'vd'} given
+callablenames.php:188:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, 'vd'} given
+callablenames.php:189:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7, 'vd'} given
+callablenames.php:190:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7, 'vi'} given
+callablenames.php:192:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7, 'vi'} given
+callablenames.php:195:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, 'vi'} given
+callablenames.php:197:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:198:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:199:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:200:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:201:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:202:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:203:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7, 'nope'} given
+callablenames.php:204:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'App\\CallableNames\\Open7', 'si'} given
+callablenames.php:206:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Open7', 'si'} given
+callablenames.php:209:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Open7', 'si'} given
+callablenames.php:211:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:212:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:213:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:214:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:215:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:216:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:217:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{'App\\CallableNames\\Open7', 'nope'} given
+callablenames.php:218:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:219:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:220:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:221:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:222:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:223:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:224:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Mg7, 'x'} given
+callablenames.php:225:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, App\CallableNames\Iv7 given
+callablenames.php:227:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, App\CallableNames\Iv7 given
+callablenames.php:230:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Iv7 given
+callablenames.php:233:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, App\CallableNames\Vv7 given
+callablenames.php:234:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, App\CallableNames\Vv7 given
+callablenames.php:237:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Vv7 given
+callablenames.php:238:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), App\CallableNames\Vv7 given
+callablenames.php:239:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, App\CallableNames\Bare7 given
+callablenames.php:240:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, App\CallableNames\Bare7 given
+callablenames.php:241:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, App\CallableNames\Bare7 given
+callablenames.php:242:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, App\CallableNames\Bare7 given
+callablenames.php:243:8 invalid-argument argument $c of App\CallableNames\ta expects callable, App\CallableNames\Bare7 given
+callablenames.php:244:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Bare7 given
+callablenames.php:245:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), App\CallableNames\Bare7 given
+callablenames.php:246:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, App\CallableNames\Open7 given
+callablenames.php:247:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, App\CallableNames\Open7 given
+callablenames.php:248:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, App\CallableNames\Open7 given
+callablenames.php:249:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, App\CallableNames\Open7 given
+callablenames.php:250:8 invalid-argument argument $c of App\CallableNames\ta expects callable, App\CallableNames\Open7 given
+callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7 given
+callablenames.php:252:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), App\CallableNames\Open7 given
+callablenames.php:253:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7, string} given
+callablenames.php:254:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7, string} given
+callablenames.php:255:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7, string} given
+callablenames.php:256:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Open7, string} given
+callablenames.php:257:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Open7, string} given
+callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, string} given
+callablenames.php:259:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7, string} given
+callablenames.php:260:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, string given
+callablenames.php:261:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, string given
+callablenames.php:262:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, string given
+callablenames.php:263:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, string given
+callablenames.php:264:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, string given
+callablenames.php:265:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, string given
+callablenames.php:266:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), string given
+callablenames.php:267:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{string, 'x'} given
+callablenames.php:268:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{string, 'x'} given
+callablenames.php:269:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{string, 'x'} given
+callablenames.php:270:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{string, 'x'} given
+callablenames.php:271:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{string, 'x'} given
+callablenames.php:272:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{string, 'x'} given
+callablenames.php:273:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{string, 'x'} given
+callablenames.php:274:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, Closure(): int given
+callablenames.php:276:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(): int given
+callablenames.php:279:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, Closure(): int given
+callablenames.php:282:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, Closure(): void given
+callablenames.php:283:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(): void given
+callablenames.php:287:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), Closure(): void given
+callablenames.php:288:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, Closure(): 1 given
+callablenames.php:290:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(): 1 given
+callablenames.php:293:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, Closure(): 1 given
+callablenames.php:295:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, Closure(): 1 given
+callablenames.php:297:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(): 1 given
+callablenames.php:300:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, Closure(): 1 given
+callablenames.php:303:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, Closure(): void given
+callablenames.php:304:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(): void given
+callablenames.php:308:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), Closure(): void given
+callablenames.php:309:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, Closure(string): 1 given
+callablenames.php:310:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, Closure(string): 1 given
+callablenames.php:311:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, Closure(string): 1 given
+callablenames.php:314:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, Closure(string): 1 given
+callablenames.php:315:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), Closure(string): 1 given
+callablenames.php:316:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{1, 2} given
+callablenames.php:317:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{1, 2} given
+callablenames.php:318:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{1, 2} given
+callablenames.php:319:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{1, 2} given
+callablenames.php:320:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{1, 2} given
+callablenames.php:321:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{1, 2} given
+callablenames.php:322:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{1, 2} given
+callablenames.php:323:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{'x'} given
+callablenames.php:324:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{'x'} given
+callablenames.php:325:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{'x'} given
+callablenames.php:326:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{'x'} given
+callablenames.php:327:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{'x'} given
+callablenames.php:328:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{'x'} given
+callablenames.php:329:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{'x'} given
+callablenames.php:330:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 5 given
+callablenames.php:331:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, 5 given
+callablenames.php:332:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 5 given
+callablenames.php:333:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, 5 given
+callablenames.php:334:8 invalid-argument argument $c of App\CallableNames\ta expects callable, 5 given
+callablenames.php:335:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 5 given
+callablenames.php:336:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 5 given
+callablenames.php:355:1 missing-iterable-value-type App\CallableNames\go2 has parameter $ar with no value type in iterable type array
+callablenames.php:356:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{object, string} given
+callablenames.php:357:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{object, string} given
+callablenames.php:358:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{object, string} given
+callablenames.php:359:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{object, string} given
+callablenames.php:360:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{object, string} given
+callablenames.php:361:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{object, string} given
+callablenames.php:362:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{object, string} given
+callablenames.php:363:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{class-string, 'x'} given
+callablenames.php:364:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{class-string, 'x'} given
+callablenames.php:365:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{class-string, 'x'} given
+callablenames.php:366:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{class-string, 'x'} given
+callablenames.php:367:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{class-string, 'x'} given
+callablenames.php:368:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{class-string, 'x'} given
+callablenames.php:369:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{class-string, 'x'} given
+callablenames.php:370:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:371:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:372:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:373:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:374:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:375:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:376:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{class-string<App\CallableNames\Holder7>, 'vd'} given
+callablenames.php:377:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{a: 1} given
+callablenames.php:378:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{a: 1} given
+callablenames.php:379:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{a: 1} given
+callablenames.php:380:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{a: 1} given
+callablenames.php:381:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{a: 1} given
+callablenames.php:382:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{a: 1} given
+callablenames.php:383:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{a: 1} given
+callablenames.php:384:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:385:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:386:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:387:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:388:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:389:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:390:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:391:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:392:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:393:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:394:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:395:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:396:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:397:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:398:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{} given
+callablenames.php:399:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{} given
+callablenames.php:400:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{} given
+callablenames.php:401:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{} given
+callablenames.php:402:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{} given
+callablenames.php:403:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{} given
+callablenames.php:404:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{} given
+callablenames.php:405:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, class-string given
+callablenames.php:406:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, class-string given
+callablenames.php:407:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, class-string given
+callablenames.php:408:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, class-string given
+callablenames.php:409:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, class-string given
+callablenames.php:410:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, class-string given
+callablenames.php:411:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), class-string given
+callablenames.php:417:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, callable-string given
+callablenames.php:419:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{mixed, mixed} given
+callablenames.php:420:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{mixed, mixed} given
+callablenames.php:421:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{mixed, mixed} given
+callablenames.php:422:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{mixed, mixed} given
+callablenames.php:423:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{mixed, mixed} given
+callablenames.php:424:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{mixed, mixed} given
+callablenames.php:425:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{mixed, mixed} given
+callablenames.php:426:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{object, 'vd'} given
+callablenames.php:427:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{object, 'vd'} given
+callablenames.php:428:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{object, 'vd'} given
+callablenames.php:429:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{object, 'vd'} given
+callablenames.php:430:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{object, 'vd'} given
+callablenames.php:431:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{object, 'vd'} given
+callablenames.php:432:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{object, 'vd'} given
 callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int): null given
@@ -96,8 +432,8 @@ callablestrings.php:26:8 invalid-argument argument $c of Callables\cs expects ca
 callablestrings.php:28:8 invalid-argument argument $c of Callables\cs expects callable-string, 'nope_function' given
 callablestrings.php:29:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Fin::missing' given
 callablestrings.php:31:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Fin::inst' given
-callablestrings.php:32:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Open::missing' given
-callablestrings.php:33:7 invalid-argument argument $c of Callables\c expects callable, 'Callables\\Nope::missing' given
+callablestrings.php:32:7 possibly-invalid-argument argument $c of Callables\c expects callable, 'Callables\\Open::missing' given
+callablestrings.php:33:7 possibly-invalid-argument argument $c of Callables\c expects callable, 'Callables\\Nope::missing' given
 callablestrings.php:35:7 invalid-argument argument $c of Callables\c expects callable, 'nope_function' given
 callablestrings.php:41:5 invalid-function-call invoking 'Callables\\Fin::missing', which is not callable
 callablestrings.php:43:5 possibly-invalid-function-call invoking 'Callables\\Open::missing', which might not be callable
@@ -167,7 +503,11 @@ compoundoffsetkeys.php:34:5 invalid-offset-write offset 0 cannot be written to A
 constructedtemplates.php:16:3 missing-type-arguments ConstructedTemplates\Lz::c return type with generic CachingIterator but no type arguments
 constructedtemplates.php:16:46 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
 constructedtemplates.php:17:51 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
+constructedtemplates.php:17:77 unused-expression the result of this expression is not used
 constructedtemplates.php:47:1 missing-return-type ConstructedTemplates\f has no return type
+constructedtemplates.php:49:3 unused-expression the result of this expression is not used
+constructedtemplates.php:52:3 unused-expression the result of this expression is not used
+constructedtemplates.php:54:3 unused-expression the result of this expression is not used
 constructedtemplates.php:57:23 invalid-argument argument $items of ConstructedTemplates\Coll::merge expects iterable<never>, ConstructedTemplates\Coll<string> given
 corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
 corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block never throws it
@@ -242,6 +582,28 @@ emptyforeach.php:62:18 empty-iterator foreach over array{}, which is always empt
 emptyforeach.php:82:18 empty-iterator foreach over array{}, which is always empty
 emptyforeach.php:104:18 empty-iterator foreach over array{}, which is always empty
 emptyforeach.php:108:18 empty-iterator foreach over array{}, which is always empty
+emptymagic.php:2:6 empty-magic-constant __NAMESPACE__ is always empty here
+emptymagic.php:3:6 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:4:6 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:5:6 empty-magic-constant __FUNCTION__ is always empty here
+emptymagic.php:6:6 empty-magic-constant __METHOD__ is always empty here
+emptymagic.php:8:13 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:9:62 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:10:34 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:11:8 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:14:16 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:18:15 empty-magic-constant __CLASS__ is always empty here
+emptymagic.php:21:13 empty-magic-constant __FUNCTION__ is always empty here
+emptymagic.php:22:13 empty-magic-constant __METHOD__ is always empty here
+emptymagic.php:23:13 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:24:13 empty-magic-constant __NAMESPACE__ is always empty here
+emptymagic.php:26:22 empty-magic-constant __METHOD__ is always empty here
+emptymagic.php:27:102 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:29:7 trait-unused trait MagicT is used by no analysed class, so its methods are not analysed
+emptymagic.php:34:51 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:35:52 empty-magic-constant __TRAIT__ is always empty here
+emptymagic.php:35:72 empty-magic-constant __FUNCTION__ is always empty here
+emptymagic.php:33:101 empty-magic-constant __FUNCTION__ is always empty here
 enumvalueoffsets.php:13:41 undefined-array-index offset 'x' does not exist on array{y: int}
 enumvalueoffsets.php:13:62 undefined-array-index offset 'x' does not exist on array{y: int}
 enumvalueoffsets.php:15:49 undefined-array-index offset 'x' does not exist on array{y: int}
@@ -288,6 +650,9 @@ excesstypearguments.php:52:1 excess-type-arguments App\ExcessTypeArguments\Box<i
 excesstypearguments.php:59:5 excess-type-arguments App\ExcessTypeArguments\Box<int, int> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
 extraoffsets.php:10:76 invalid-array-access offset 0 accessed on DOMElement
 falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
+functionnames.php:10:21 possibly-invalid-argument argument $callback of call_user_func expects callable, non-falsy-string given
+functionnames.php:11:21 possibly-invalid-argument argument $callback of call_user_func expects callable, string given
+functionnames.php:12:27 possibly-invalid-argument argument $callback of call_user_func_array expects callable, string given
 genericreturns.php:17:9 invalid-return-statement App\GenericReturns\Bag::valuesAsInts returns App\GenericReturns\Bag<TKey, TValue>, declared App\GenericReturns\Bag<TKey, int>
 genericreturns.php:26:9 invalid-return-statement App\GenericReturns\Bag::plainUnionKey returns App\GenericReturns\Bag<int|string, int>, declared App\GenericReturns\Bag<int, int>
 gethooknoread.php:7:31 get-hook-no-read the get hook of non-virtual property App\GetHookNoRead\Hooks::$backedBySet does not read its value
@@ -359,6 +724,48 @@ keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no r
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given
 lesstypes.php:39:1 incomplete-type-arguments App\LessTypes\Couple<int> in the @extends tag does not give all template types of App\LessTypes\Couple: TKey, TValue
 lesstypes.php:56:1 incomplete-type-arguments App\LessTypes\Four<int> in the @extends tag does not give all template types of App\LessTypes\Four: TFirst, TSecond, TThird, TFourth
+looseequality.php:24:9 impossible-condition DEBUG === true is always false
+looseequality.php:27:9 impossible-condition DEBUG == true is always false
+looseequality.php:30:9 impossible-condition NAME === 'y' is always false
+looseequality.php:33:9 impossible-condition NAME == 'y' is always false
+looseequality.php:36:9 impossible-condition \OTHER == 4 is always false
+looseequality.php:39:9 impossible-condition \OTHER === 4 is always false
+looseequality.php:45:9 impossible-condition PHP_INT_MAX === 5 is always false
+looseequality.php:48:9 impossible-condition PHP_INT_MAX == 5 is always false
+looseequality.php:54:9 redundant-condition PHP_INT_MAX > 5 is always true
+looseequality.php:60:9 impossible-condition PHP_OS == '' is always false
+looseequality.php:63:9 impossible-condition PHP_EOL === 'x' is always false
+looseequality.php:66:9 impossible-condition DIRECTORY_SEPARATOR === 'x' is always false
+looseequality.php:72:9 impossible-condition PHP_VERSION_ID === 5 is always false
+looseequality.php:78:9 impossible-condition PHP_VERSION_ID < 50000 is always false
+looseequality.php:90:9 impossible-condition M_PI == 3 is always false
+looseequality.php:96:9 impossible-condition PHP_INT_SIZE === 5 is always false
+looseequality.php:105:9 impossible-condition S::A == S::B is always false
+looseequality.php:108:9 redundant-condition S::A == S::A is always true
+looseequality.php:111:9 impossible-condition $s == 'a' is always false
+looseequality.php:114:9 impossible-condition $s == $str is always false
+looseequality.php:120:9 redundant-condition $s == true is always true
+looseequality.php:123:9 impossible-condition $s == false is always false
+looseequality.php:126:9 impossible-condition $s == null is always false
+looseequality.php:132:9 impossible-condition $n == 'a' is always false
+looseequality.php:138:9 impossible-condition $s == new K is always false
+looseequality.php:141:9 impossible-condition $s == [] is always false
+looseequality.php:144:9 invalid-comparison == compares App\LooseEquality\K|App\LooseEquality\S with 1
+looseequality.php:147:9 redundant-condition $s != 'a' is always true
+looseequality.php:150:9 invalid-comparison == compares App\LooseEquality\S with float
+looseequality.php:150:9 impossible-condition $s == $fl is always false
+looseequality.php:153:9 impossible-condition $str == S::A is always false
+looseequality.php:156:19 impossible-condition $i == 3 is always false
+looseequality.php:156:9 impossible-condition $i > 5 && $i == 3 is always false
+looseequality.php:160:9 impossible-condition $x == 3 is always false
+looseequality.php:164:9 impossible-condition $y == 'c' is always false
+looseequality.php:168:9 impossible-condition $z == 'c' is always false
+looseequality.php:172:9 impossible-condition $z == '3' is always false
+looseequality.php:180:9 impossible-condition $z == 3 is always false
+looseequality.php:184:9 impossible-condition $z == 3 is always false
+looseequality.php:188:9 redundant-condition $z == null is always true
+looseequality.php:191:9 impossible-condition K::X == 3 is always false
+looseequality.php:194:9 impossible-condition S::D == S::B is always false
 matchcover.php:10:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 matchcover.php:25:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 matchcover.php:40:27 match-not-exhaustive match on $value does not handle 3
@@ -494,6 +901,7 @@ nonlitloops.php:14:110 undefined-array-index offset 'x'|'y' does not exist on ar
 nonlitloops.php:16:71 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
 nonlitloops.php:18:95 undefined-array-index offset 'x'|'y' does not exist on array{a: int}
 nonlitloops.php:27:59 undefined-array-index offset 1 does not exist on array{a: int}
+nonlitloops.php:27:77 invalid-step-operand ++ on 'a'
 nonlitloops.php:27:88 undefined-array-index offset 'b' does not exist on array{a: int}
 nonlitloops.php:29:57 undefined-array-index offset '1' does not exist on array{a: int}
 nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
@@ -536,11 +944,61 @@ nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array
 nonlitoffsets.php:51:58 impossible-isset $a['x'] in isset() is never set
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
+nullableoffsets.php:10:10 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:11:10 invalid-array-access offset 1 accessed on float|null
+nullableoffsets.php:12:10 invalid-array-access offset 1 accessed on bool|null
+nullableoffsets.php:13:10 invalid-array-access offset 1 accessed on bool|int
+nullableoffsets.php:14:10 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:15:10 invalid-array-access offset 1 accessed on array<int>|int
+nullableoffsets.php:16:10 possibly-undefined-array-index offset 1 might not exist on array<int>|null
+nullableoffsets.php:17:10 invalid-array-access offset 1 accessed on int|list<int>|null
+nullableoffsets.php:18:10 possibly-undefined-array-index offset 1 might not exist on string|null
+nullableoffsets.php:19:10 undefined-array-index offset 'x' does not exist on string|null
+nullableoffsets.php:20:10 invalid-array-access offset 1 accessed on stdClass|null
+nullableoffsets.php:21:10 undefined-array-index offset 1 does not exist on null
+nullableoffsets.php:22:10 invalid-array-access offset 1 accessed on int|stdClass
+nullableoffsets.php:23:10 invalid-array-access offset 1 accessed on Countable|null
+nullableoffsets.php:24:10 invalid-array-access offset 1 accessed on int
+nullableoffsets.php:25:10 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:28:5 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:29:5 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:30:5 invalid-array-access offset [] accessed on int|null
+nullableoffsets.php:31:5 invalid-array-access offset 1 accessed on int|null
+nullableoffsets.php:33:10 invalid-array-access offset int accessed on bool|int|null
+nullableoffsets.php:34:11 invalid-offset-unset offset int cannot be unset on bool|int|null
 nullablereceiver.php:14:5 possibly-null-method-call method send() called on NullableReceiver\Mailer|null, which might be null
 nullablereceiver.php:15:5 possibly-null-method-call method queue() called on NullableReceiver\Mailer|null, which might be null
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+nullsafeunions.php:5:11 missing-property-type property App\NullsafeUnions\H::$untyped has no type
+nullsafeunions.php:8:13 non-existent-property property App\NullsafeUnions\B::$shape does not exist
+nullsafeunions.php:8:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:8:13 invalid-argument argument $string of strlen expects string, array{a: int}|null given
+nullsafeunions.php:9:13 non-existent-method method App\NullsafeUnions\B::m() does not exist
+nullsafeunions.php:9:13 invalid-argument argument $string of strlen expects string, int|null given
+nullsafeunions.php:10:13 non-existent-property property App\NullsafeUnions\H::$x does not exist
+nullsafeunions.php:10:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:10:13 invalid-argument argument $string of strlen expects string, int|null given
+nullsafeunions.php:11:13 non-existent-method method App\NullsafeUnions\H::k() does not exist
+nullsafeunions.php:11:13 invalid-argument argument $string of strlen expects string, int|null given
+nullsafeunions.php:12:13 non-existent-property property App\NullsafeUnions\B::$nope does not exist
+nullsafeunions.php:12:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:13:13 non-existent-method method App\NullsafeUnions\B::nope() does not exist
+nullsafeunions.php:14:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:14:13 invalid-argument argument $string of strlen expects string, array{a: int}|null given
+nullsafeunions.php:15:13 non-existent-method method App\NullsafeUnions\B::m() does not exist
+nullsafeunions.php:15:13 invalid-argument argument $string of strlen expects string, int given
+nullsafeunions.php:16:13 non-existent-property property App\NullsafeUnions\B::$shape does not exist
+nullsafeunions.php:16:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:16:13 invalid-argument argument $string of strlen expects string, array{a: int} given
+nullsafeunions.php:17:13 non-existent-property property App\NullsafeUnions\B::$next does not exist
+nullsafeunions.php:17:13 possibly-null-property-access property $shape accessed on App\NullsafeUnions\H|null, which might be null
+nullsafeunions.php:17:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:17:13 invalid-argument argument $string of strlen expects string, array{a: int}|null given
+nullsafeunions.php:18:13 non-existent-property property App\NullsafeUnions\B::$next does not exist
+nullsafeunions.php:18:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullsafeunions.php:18:13 invalid-argument argument $string of strlen expects string, array{a: int}|null given
 numericstrings.php:9:10 invalid-operand + on '0x1p-2' and 1
 numericstrings.php:10:10 invalid-operand + on '1_0' and 1
 numericstrings.php:16:23 invalid-operand / on int and '0.0'
@@ -644,6 +1102,31 @@ propertyhooks.php:22:38 invalid-argument argument $string of strlen expects stri
 propertyhooks.php:34:13 missing-return-statement App\PropertyHooks\Box::missing can end without returning int
 propertyhooks.php:41:16 undefined-variable variable $nope is not defined
 propertyhooks.php:45:39 invalid-return-statement App\PropertyHooks\Box::promoted returns 'y', declared int
+propertyoffsetwrites.php:15:5 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
+propertyoffsetwrites.php:19:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: 'q', b: array{c: string}} given
+propertyoffsetwrites.php:20:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 5}} given
+propertyoffsetwrites.php:21:33 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'str'|int>> given
+propertyoffsetwrites.php:22:33 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<int<0, max>|string, 'str'|int>> given
+propertyoffsetwrites.php:23:33 invalid-property-assignment-value property $flat of App\PropertyOffsetWrites\Holder expects array<string, int>, non-empty-array<string, 'str'|int> given
+propertyoffsetwrites.php:24:33 invalid-property-assignment-value property $st of App\PropertyOffsetWrites\Holder expects array<string, list<int>>, non-empty-array<string, list<'str'|int>> given
+propertyoffsetwrites.php:25:33 invalid-property-assignment-value property $st of App\PropertyOffsetWrites\Holder expects array<string, list<int>>, non-empty-array<string, 'str'|list<int>> given
+propertyoffsetwrites.php:27:86 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int|string, array<int, string>> given
+propertyoffsetwrites.php:27:112 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int, array<int, int|string>> given
+propertyoffsetwrites.php:28:51 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int|string, array<int, string>> given
+propertyoffsetwrites.php:29:51 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int, array<int, int|string>> given
+propertyoffsetwrites.php:31:40 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int, array<int, 5|string>> given
+propertyoffsetwrites.php:33:33 invalid-property-assignment-value property $nul of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>|null, non-empty-array<string, array<string, 'str'|int>> given
+propertyoffsetwrites.php:34:60 invalid-property-assignment-value property $nul of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>|null, non-empty-array<string, array<string, 'b'|int>> given
+propertyoffsetwrites.php:35:33 possibly-null-property-access property $deep accessed on App\PropertyOffsetWrites\Holder|null, which might be null
+propertyoffsetwrites.php:36:40 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'str'|int>> given
+propertyoffsetwrites.php:36:68 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'str'|int>> given
+propertyoffsetwrites.php:37:40 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, int|non-falsy-string>> given
+propertyoffsetwrites.php:39:70 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 's'|int>> given
+propertyoffsetwrites.php:40:59 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 1.5|int>> given
+propertyoffsetwrites.php:41:41 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 1}} given
+propertyoffsetwrites.php:42:68 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: string|null}} given
+propertyoffsetwrites.php:42:97 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, int|string>> given
+propertyoffsetwrites.php:43:49 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int, array<'a'|int, array{b: 'x'}|string>> given
 propertyuses.php:7:5 missing-property-type property App\PropertyUses\Plain::$untyped has no type
 propertyuses.php:7:5 unwritten-property private property App\PropertyUses\Plain::$untyped is never written
 propertyuses.php:8:5 unwritten-property private property App\PropertyUses\Plain::$typed is never written
@@ -724,6 +1207,13 @@ returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but it
 returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty
 returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
 returns.php:41:19 void-result-used the result of write is used, but it returns void
+scalarelementwrites.php:10:5 invalid-offset-write offset string cannot be written to string
+scalarelementwrites.php:13:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:17:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:18:21 invalid-offset-write offset [] cannot be written to string
+scalarelementwrites.php:21:5 invalid-array-access offset [] accessed on Closure|string
+scalarelementwrites.php:24:5 invalid-array-access offset [] accessed on int
+scalarelementwrites.php:27:5 invalid-offset-write offset string cannot be written to string
 scalaroffsetwrites.php:11:5 invalid-array-access offset 'a' accessed on int
 scalaroffsetwrites.php:16:5 invalid-array-access offset [] accessed on int|null
 scalaroffsetwrites.php:21:5 invalid-array-access offset 'a' accessed on int
@@ -760,6 +1250,29 @@ staticthis.php:73:9 invalid-return-statement Issues\StaticThis\Pairs::widened re
 staticthis.php:79:9 invalid-return-statement Issues\StaticThis\Pairs::spelled returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<TKey, TValue>)
 staticthis.php:85:9 invalid-return-statement Issues\StaticThis\Pairs::made returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<array-key, mixed>)
 staticunionpurity.php:58:5 unused-pure-result calling pure on its own has no effect: it is pure and its result is not used
+stepoperands.php:9:1 missing-parameter-type App\StepOperands\step has parameter $u with no type
+stepoperands.php:9:1 missing-iterable-value-type App\StepOperands\step has parameter $it with no value type in iterable type iterable
+stepoperands.php:13:14 invalid-step-operand ++ on string
+stepoperands.php:14:14 invalid-step-operand -- on string
+stepoperands.php:17:15 invalid-step-operand -- on non-empty-string
+stepoperands.php:18:14 invalid-step-operand ++ on bool
+stepoperands.php:19:14 invalid-step-operand -- on bool
+stepoperands.php:20:16 invalid-step-operand ++ on array<int>
+stepoperands.php:21:16 invalid-step-operand ++ on array<int>
+stepoperands.php:23:14 invalid-step-operand -- on int|null
+stepoperands.php:24:14 invalid-step-operand ++ on object
+stepoperands.php:28:14 invalid-step-operand ++ on stdClass
+stepoperands.php:31:15 invalid-step-operand ++ on array<int>|int
+stepoperands.php:33:15 invalid-step-operand -- on null
+stepoperands.php:34:15 invalid-step-operand ++ on int|string
+stepoperands.php:35:15 invalid-step-operand -- on int|string
+stepoperands.php:36:15 invalid-step-operand ++ on callable
+stepoperands.php:37:15 invalid-step-operand ++ on iterable
+stepoperands.php:38:15 invalid-step-operand ++ on bool|null
+stepoperands.php:39:15 invalid-step-operand ++ on bool|int
+stepoperands.php:40:17 invalid-step-operand -- on 'abc'
+stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
+stepoperands.php:43:14 invalid-step-operand -- on array{}
 templatebounds.php:84:1 missing-return-type TemplateBounds\run has no return type
 templatebounds.php:86:36 invalid-argument argument $x of TemplateBounds\wrap expects TemplateBounds\Dog, TemplateBounds\Cat given
 templatebounds.php:88:37 invalid-argument argument $g of TemplateBounds\merge expects callable(TemplateBounds\Cat): void, Closure(TemplateBounds\Dog): void given
@@ -798,14 +1311,19 @@ templatestatics.php:33:3 missing-return-type TemplateStatics\Box::n has no retur
 templatestatics.php:34:3 missing-return-type TemplateStatics\Box::o has no return type
 templatestatics.php:14:33 invalid-return-statement TemplateStatics\Box::b returns static(TemplateStatics\Box<int>), declared static(TemplateStatics\Box<T>)
 templatestatics.php:20:18 invalid-return-statement TemplateStatics\Box::e returns static(TemplateStatics\Box<string>), declared static(TemplateStatics\Box<int>)
+templatestatics.php:22:18 unused-expression the result of this expression is not used
 templatestatics.php:24:18 invalid-return-statement TemplateStatics\Box::g returns static(TemplateStatics\Box<T>), declared $this(TemplateStatics\Box)
 templatestatics.php:26:18 invalid-return-statement TemplateStatics\Box::h returns TemplateStatics\Box<T>, declared static(TemplateStatics\Box<T>)
 templatestatics.php:30:26 invalid-return-statement TemplateStatics\Box::k returns static(TemplateStatics\Box<string>), declared static(TemplateStatics\Box<T>)
+templatestatics.php:32:62 unused-expression the result of this expression is not used
+templatestatics.php:33:62 unused-expression the result of this expression is not used
 templatestatics.php:36:18 invalid-return-statement TemplateStatics\Box::p returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<T>)
 templatestatics.php:38:62 invalid-return-statement TemplateStatics\Box::q returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<T>)
 templatestatics.php:42:18 invalid-return-statement TemplateStatics\Box::s returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<string>)
+templatestatics.php:45:26 unused-expression the result of this expression is not used
 templatestatics.php:46:82 invalid-argument argument $x of TemplateStatics\Box::u expects static(TemplateStatics\Box<T>), static(TemplateStatics\Box<int>) given
 templatestatics.php:46:107 invalid-argument argument $x of TemplateStatics\Box::u expects static(TemplateStatics\Box<T>), TemplateStatics\Box<T> given
+templatestatics.php:49:24 unused-expression the result of this expression is not used
 templatestatics.php:49:85 invalid-property-assignment-value property $w of TemplateStatics\Box expects static(TemplateStatics\Box<T>)|null, static(TemplateStatics\Box<int>) given
 templatestatics.php:54:18 unsafe-new-static new static() in TemplateStatics\NoCtor is unsafe: a subclass can change the constructor
 templatestatics.php:54:18 unused-pure-result calling TemplateStatics\NoCtor on its own has no effect: it is pure and its result is not used
@@ -917,6 +1435,7 @@ traitwalks.php:32:9 possibly-null-method-call method send() called on App\Called
 traitwalks.php:49:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 traitwalks.php:76:9 null-method-call method send() called on null
 traitwalks.php:94:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+typealiases.php:15:1 non-existent-class class App\TypeAliases\Nowhere does not exist
 typealiases.php:15:1 circular-type-alias type alias Loop has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Itself has a circular definition
 typealiases.php:15:1 circular-type-alias type alias Ping has a circular definition
@@ -926,6 +1445,26 @@ uncallableunions.php:16:5 invalid-method-call method getRelations() called on Ar
 uncallableunions.php:21:5 invalid-method-call method getRelations() called on stdClass
 uncallableunions.php:26:5 invalid-method-call method missing() called on int|UncallableUnions\Row
 uncallableunions.php:31:12 possibly-invalid-method-call method id() called on stdClass|UncallableUnions\Row, which might not be an object
+unioncalls.php:7:11 missing-iterable-value-type App\UnionCalls\C::s has parameter $c with no value type in iterable type Countable&Traversable
+unioncalls.php:10:1 missing-parameter-type App\UnionCalls\unionCalls has parameter $m with no type
+unioncalls.php:10:1 missing-iterable-value-type App\UnionCalls\unionCalls has parameter $a with no value type in iterable type array
+unioncalls.php:12:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
+unioncalls.php:14:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, array given
+unioncalls.php:17:11 possibly-invalid-argument argument $c of App\UnionCalls\A::i expects int|string, array<int>|int given
+unioncalls.php:20:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
+unioncalls.php:22:17 invalid-argument argument $b of App\UnionCalls\A::two expects int, string given
+unioncalls.php:23:13 invalid-argument argument $a of App\UnionCalls\A::two expects int|string, array given
+unioncalls.php:23:17 invalid-argument argument $b of App\UnionCalls\A::two expects int, string given
+unioncalls.php:24:11 invalid-argument argument $a of App\UnionCalls\A::p expects int, array given
+unioncalls.php:25:12 invalid-argument argument $c of App\UnionCalls\A::st expects int|string, array given
+unioncalls.php:31:5 too-few-arguments App\UnionCalls\A::i expects at least 1 arguments, 0 given
+unioncalls.php:32:5 too-many-arguments App\UnionCalls\A::i expects at most 1 arguments, 2 given
+unioncalls.php:35:1 missing-iterable-value-type App\UnionCalls\arrayArguments has parameter $arr with no value type in iterable type array
+unioncalls.php:36:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array given
+unioncalls.php:37:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unioncalls.php:37:13 invalid-argument argument $string of strlen expects string, array given
+unioncalls.php:38:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{} given
+unioncalls.php:39:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{1} given
 unionfetches.php:29:5 invalid-return-statement App\UnionFetches\constant returns 1|2, declared string
 unionfetches.php:35:5 invalid-return-statement App\UnionFetches\property returns int, declared string
 unionfetches.php:40:5 invalid-return-statement App\UnionFetches\objects returns 1|2, declared string
@@ -1013,6 +1552,7 @@ unresolvabletemplates.php:71:1 missing-parameter-type UnresolvableTemplates\run3
 unresolvabletemplates.php:71:1 missing-return-type UnresolvableTemplates\run3 has no return type
 unresolvabletemplates.php:72:12 empty-iterator foreach over array{}, which is always empty
 unresolvabletemplates.php:72:38 unreachable-code code after id is unreachable
+unresolvabletemplates.php:73:29 invalid-argument argument $callback of array_filter expects (callable(never, never): bool)|null, 'strlen' given
 unresolvabletemplates.php:73:51 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
 unresolvabletemplates.php:75:8 redundant-condition is_int($i) is always true
 unresolvabletemplates.php:75:25 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
@@ -1082,6 +1622,62 @@ unsetoffsets.php:144:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:145:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
 unsetoffsets.php:146:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
+unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array
+unusedexpressions.php:20:5 unused-expression the result of this expression is not used
+unusedexpressions.php:21:5 unused-expression the result of this expression is not used
+unusedexpressions.php:22:5 unused-expression the result of this expression is not used
+unusedexpressions.php:24:5 unused-expression the result of this expression is not used
+unusedexpressions.php:25:5 unused-expression the result of this expression is not used
+unusedexpressions.php:26:5 unused-expression the result of this expression is not used
+unusedexpressions.php:28:5 unused-expression the result of this expression is not used
+unusedexpressions.php:30:5 unused-expression the result of this expression is not used
+unusedexpressions.php:35:5 unused-expression the result of this expression is not used
+unusedexpressions.php:37:5 unused-expression the result of this expression is not used
+unusedexpressions.php:53:5 unused-expression the result of this expression is not used
+unusedexpressions.php:54:5 unused-expression the result of this expression is not used
+unusedexpressions.php:55:5 invalid-operand / on int and 0
+unusedexpressions.php:58:5 unused-expression the result of this expression is not used
+unusedexpressions.php:59:5 unused-expression the result of this expression is not used
+unusedexpressions.php:61:12 match-not-exhaustive match on $i does not handle int<min, 0>|int<2, max>
+unusedexpressions.php:62:5 unused-expression the result of this expression is not used
+unusedexpressions.php:64:5 unused-expression the result of this expression is not used
+unusedexpressions.php:65:5 unused-pure-result calling App\UnusedExpressions\P on its own has no effect: it is pure and its result is not used
+unusedexpressions.php:69:5 unused-expression the result of this expression is not used
+unusedexpressions.php:70:5 unused-expression the result of this expression is not used
+unusedexpressions.php:71:5 non-nullable-coalesce $x on the left side of ?? is always set and never null
+unusedexpressions.php:72:5 non-nullable-coalesce $s on the left side of ?? is always set and never null
+unusedexpressions.php:72:5 unused-expression the result of this expression is not used
+unusedexpressions.php:74:5 unused-expression the result of this expression is not used
+unusedexpressions.php:75:5 unused-expression the result of this expression is not used
+unusedexpressions.php:79:5 unused-expression the result of this expression is not used
+unusedexpressions.php:81:5 unused-expression the result of this expression is not used
+unusedexpressions.php:84:5 unused-expression the result of this expression is not used
+unusedexpressions.php:85:5 unused-expression the result of this expression is not used
+unusedexpressions.php:87:5 impossible-condition !print 'x' is always false
+unusedexpressions.php:88:5 unused-expression the result of this expression is not used
+unusedexpressions.php:89:5 unused-expression the result of this expression is not used
+unusedexpressions.php:90:5 unused-expression the result of this expression is not used
+unusedexpressions.php:91:5 unused-expression the result of this expression is not used
+unusedexpressions.php:92:5 unused-expression the result of this expression is not used
+unusedexpressions.php:93:6 unused-expression the result of this expression is not used
+unusedexpressions.php:94:6 unused-expression the result of this expression is not used
+unusedexpressions.php:97:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unusedexpressions.php:99:5 unused-expression the result of this expression is not used
+unusedexpressions.php:100:12 redundant-condition $b is always true
+unusedexpressions.php:100:5 unused-expression the result of this expression is not used
+unusedexpressions.php:101:12 redundant-condition $b is always true
+unusedexpressions.php:101:18 redundant-condition $x = 1 is always true
+unusedexpressions.php:102:5 unused-expression the result of this expression is not used
+unusedexpressions.php:103:5 impossible-condition $s instanceof P is always false
+unusedexpressions.php:103:5 unused-expression the result of this expression is not used
+unusedexpressions.php:104:5 unused-expression the result of this expression is not used
+unusedexpressions.php:105:5 unused-expression the result of this expression is not used
+unusedexpressions.php:106:5 unused-expression the result of this expression is not used
+unusedexpressions.php:107:5 non-existent-function function yieldless does not exist
+unusedexpressions.php:108:5 unused-expression the result of this expression is not used
+unusedexpressions.php:113:5 non-existent-function function unknown_fn does not exist
+unusedexpressions.php:114:5 unused-expression the result of this expression is not used
+unusedexpressions.php:117:5 unused-expression the result of this expression is not used
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
@@ -1189,6 +1785,26 @@ voidcoalesce.php:26:15 void-result-used the result of send is used, but it retur
 voidcoalesce.php:27:15 void-result-used the result of flush is used, but it returns void
 voidcoalesce.php:28:25 void-result-used the result of report is used, but it returns void
 voidcoalesce.php:29:17 void-result-used the result of report is used, but it returns void
+voidresults.php:10:10 void-result-used the result of vd is used, but it returns void
+voidresults.php:11:10 possibly-null-method-call method vd() called on App\VoidResults\V|null, which might be null
+voidresults.php:12:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
+voidresults.php:12:10 void-result-used the result of vd is used, but it returns void
+voidresults.php:19:10 void-result-used the result of vd is used, but it returns void
+voidresults.php:20:11 void-result-used the result of vd is used, but it returns void
+voidresults.php:21:9 void-result-used the result of vd is used, but it returns void
+voidresults.php:22:10 void-result-used the result of vd is used, but it returns void
+voidresults.php:23:11 void-result-used the result of vd is used, but it returns void
+voidresults.php:24:15 void-result-used the result of vd is used, but it returns void
+voidresults.php:25:12 void-result-used the result of vd is used, but it returns void
+voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null, but its return type is void
+voidresults.php:28:92 possibly-null-method-call method vs() called on App\VoidResults\V|null, which might be null
+voidresults.php:28:128 void-result-used the result of vd is used, but it returns void
+voidresults.php:31:60 void-result-used the result of $c is used, but it returns void
+voidresults.php:31:71 possibly-invalid-function-call invoking (Closure(): void)|null, which might not be callable
+voidresults.php:31:108 void-result-used the result of $c is used, but it returns void
+voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
+voidresults.php:40:10 void-result-used the result of vd is used, but it returns void
+voidresults.php:40:10 invalid-method-call method foo() called on void
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

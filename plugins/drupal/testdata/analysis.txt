@@ -65,12 +65,12 @@ web/modules/custom/mymod/src/Usage/fields.php:14 $target = $node->field_tags->ta
 web/modules/custom/mymod/src/Usage/fields.php:15 $got = $node->get('field_tags') => Drupal\Core\Field\FieldItemListInterface
 web/modules/custom/mymod/src/Usage/fields.php:16 $gotValue = $node->get('field_tags')->value => mixed
 web/modules/custom/mymod/src/Usage/fields.php:17 $first = $node->field_tags->first() => Drupal\Core\Field\FieldItemInterface|null
-web/modules/custom/mymod/src/Usage/fields.php:18 $declared = $concrete->in_preview => 
+web/modules/custom/mymod/src/Usage/fields.php:18 $declared = $concrete->in_preview => mixed
 web/modules/custom/mymod/src/Usage/fields.php:19 $magic = $concrete->body => Drupal\Core\Field\FieldItemListInterface
 web/modules/custom/mymod/src/Usage/fields.php:20 $itemValue = $item->value => mixed
 web/modules/custom/mymod/src/Usage/fields.php:21 $node->field_tags = 'new' => 'new'
 web/modules/custom/mymod/src/Usage/fields.php:22 $anyEntity = $entity->field_x => Drupal\Core\Field\FieldItemListInterface
-web/modules/custom/mymod/src/Usage/fields.php:23 $noFields = $config->field_x => 
+web/modules/custom/mymod/src/Usage/fields.php:23 $noFields = $config->field_x => mixed
 web/modules/custom/mymod/src/Usage/fields.php:23:15 non-existent-property property Drupal\Core\Config\Entity\ConfigEntityInterface::$field_x does not exist
 web/modules/custom/mymod/src/Usage/injection.php:10 $greeter = \Drupal::service('mymod.greeter') => Drupal\mymod\Greeter
 web/modules/custom/mymod/src/Usage/injection.php:15 $config = \Drupal::service('config.factory') => Drupal\Core\Config\ConfigFactory

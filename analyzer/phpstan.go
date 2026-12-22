@@ -225,6 +225,20 @@ const (
 	idArgumentUnresolvableType          = "argument.unresolvableType"
 	idAssignUnused                      = "assign.unused"
 	idAssignOverwritten                 = "assign.overwritten"
+	idPreIncType                        = "preInc.type"
+	idPostIncType                       = "postInc.type"
+	idPreDecType                        = "preDec.type"
+	idPostDecType                       = "postDec.type"
+	idMagicOutOfClass                   = "magicConstant.outOfClass"
+	idMagicOutOfTrait                   = "magicConstant.outOfTrait"
+	idMagicOutOfFunction                = "magicConstant.outOfFunction"
+	idMagicOutOfNamespace               = "magicConstant.outOfNamespace"
+	idBooleanAndResultUnused            = "booleanAnd.resultUnused"
+	idBooleanOrResultUnused             = "booleanOr.resultUnused"
+	idLogicalAndResultUnused            = "logicalAnd.resultUnused"
+	idLogicalOrResultUnused             = "logicalOr.resultUnused"
+	idLogicalXorResultUnused            = "logicalXor.resultUnused"
+	idTernaryResultUnused               = "ternary.resultUnused"
 )
 
 type identifier struct {
@@ -407,7 +421,7 @@ var phpstanIdentifiers = []identifier{
 	{idMethodResultUnused, []Code{UnusedPureResult}},
 	{idStaticMethodResultUnused, []Code{UnusedPureResult}},
 	{idNewResultUnused, []Code{UnusedPureResult}},
-	{idExprResultUnused, []Code{UnusedPureResult}},
+	{idExprResultUnused, []Code{UnusedPureResult, UnusedExpression}},
 	{idImpureFunctionCall, []Code{ImpureFunctionCall}},
 	{idImpureMethodCall, []Code{ImpureFunctionCall}},
 	{idFunctionResultDiscarded, []Code{DiscardedResult}},
@@ -468,6 +482,20 @@ var phpstanIdentifiers = []identifier{
 	{idArgumentUnresolvableType, []Code{UnresolvableArgument}},
 	{idAssignUnused, []Code{UnusedAssignment}},
 	{idAssignOverwritten, []Code{OverwrittenAssignment}},
+	{idPreIncType, []Code{InvalidStepOperand}},
+	{idPostIncType, []Code{InvalidStepOperand}},
+	{idPreDecType, []Code{InvalidStepOperand}},
+	{idPostDecType, []Code{InvalidStepOperand}},
+	{idMagicOutOfClass, []Code{EmptyMagicConstant}},
+	{idMagicOutOfTrait, []Code{EmptyMagicConstant}},
+	{idMagicOutOfFunction, []Code{EmptyMagicConstant}},
+	{idMagicOutOfNamespace, []Code{EmptyMagicConstant}},
+	{idBooleanAndResultUnused, []Code{UnusedExpression}},
+	{idBooleanOrResultUnused, []Code{UnusedExpression}},
+	{idLogicalAndResultUnused, []Code{UnusedExpression}},
+	{idLogicalOrResultUnused, []Code{UnusedExpression}},
+	{idLogicalXorResultUnused, []Code{UnusedExpression}},
+	{idTernaryResultUnused, []Code{UnusedExpression}},
 }
 
 var identifierCodes = func() map[string]codeSet {

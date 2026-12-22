@@ -97,7 +97,8 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		}
 		return
 	}
-	if operand.Kind() == ast.KindArrayDimFetch {
+	if d, ok := ast.As[ast.ArrayDimFetch](operand); ok {
+		a.checkFailedContainers(d, s)
 		a.quiet++
 		defer func() { a.quiet-- }()
 		if next := a.stepped(op, a.expr(operand, s)); !next.IsNil() {

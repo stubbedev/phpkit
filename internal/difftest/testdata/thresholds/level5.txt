@@ -139,6 +139,9 @@ precision alias-type-argument-out-of-bound 1.000
 precision unresolvable-argument-type 1.000
 precision unused-assignment 1.000
 precision overwritten-assignment 1.000
+precision invalid-step-operand 1.000
+precision empty-magic-constant 1.000
+precision unused-expression 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.974
@@ -152,7 +155,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.929
+recall argument.type 0.955
 recall return.type 0.980
 recall method.nonObject 0.000
 recall staticMethod.nonObject 0.000
@@ -175,7 +178,7 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.800
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.615
+recall booleanAnd.alwaysFalse 0.692
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanAnd.leftAlwaysTrue 0.500
@@ -236,7 +239,7 @@ recall method.childReturnType 0.857
 recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
-recall offsetAccess.notFound 0.000
+recall offsetAccess.notFound 0.750
 recall offsetAccess.nonOffsetAccessible 0.000
 recall binaryOp.invalid 0.500
 recall assignOp.invalid 0.000
@@ -362,4 +365,18 @@ recall argument.unpackNonIterable 0.000
 recall argument.unresolvableType 0.000
 recall assign.unused 0.000
 recall assign.overwritten 0.000
+recall preInc.type 0.000
+recall postInc.type 0.000
+recall preDec.type 0.000
+recall postDec.type 0.000
+recall magicConstant.outOfClass 0.000
+recall magicConstant.outOfTrait 0.000
+recall magicConstant.outOfFunction 0.000
+recall magicConstant.outOfNamespace 0.000
+recall booleanAnd.resultUnused 0.000
+recall booleanOr.resultUnused 0.000
+recall logicalAnd.resultUnused 0.000
+recall logicalOr.resultUnused 0.000
+recall logicalXor.resultUnused 0.000
+recall ternary.resultUnused 0.000
 recall all 0.943

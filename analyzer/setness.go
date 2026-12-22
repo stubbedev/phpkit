@@ -173,6 +173,9 @@ func (a *Analyzer) offsetSetness(d ast.ArrayDimFetch, check setCheck, found setn
 }
 
 func (a *Analyzer) heldValue(d ast.ArrayDimFetch, container, key types.Type, s *scope) types.Type {
+	if a.anyOf(container, isObject) {
+		return a.offsetValue(d, container, key)
+	}
 	if a.allOf(key, literalKey) {
 		return a.expr(d.Expr(), s)
 	}

@@ -628,10 +628,17 @@ func (a *Analyzer) args(list ast.ArgList, s *scope) {
 }
 
 func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, []bound) {
-	mark := len(a.pairs)
+	mark, inUnion := len(a.pairs), a.takeUnionCall()
 	defer func() { a.pairs = a.pairs[:mark] }()
 	a.namedArguments(c, args)
-	matched := a.pair(c, args, at)
+	matched := a.pair(c, args)
+	if !spreads(args) {
+		if n := arityOf(c, len(args), at); inUnion {
+			a.union.arities = append(a.union.arities, n)
+		} else {
+			a.checkArity(n)
+		}
+	}
 	reserved := len(a.bindBuf)
 	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
 	binds := a.reserveBinds()
@@ -681,17 +688,19 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				a.report(issue)
 				continue
 			}
-			switch a.accepts(want, m.arg.typ) {
-			case acceptsNone:
-				issue.Code = InvalidArgument
-				if a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
-					issue.Code = PossiblyInvalidArgument
-				}
-			case acceptsSome:
-				issue.Code = PossiblyInvalidArgument
-			default:
+			issue.types[0] = want
+			if inUnion {
+				a.union.arguments = append(a.union.arguments, issue)
 				continue
 			}
+			code, rejected := a.argumentCode(want, m.arg.typ)
+			if !rejected {
+				continue
+			}
+			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
+				code = PossiblyInvalidArgument
+			}
+			issue.Code = code
 			a.report(issue)
 		}
 	}
@@ -810,34 +819,17 @@ type pairing struct {
 	position int
 }
 
-func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
+func (a *Analyzer) pair(c callee, args []argument) []pairing {
 	mark := len(a.pairs)
-	required, variadic, unpacked := 0, false, false
-	for _, p := range c.params {
-		if p.flags&symbols.Optional == 0 {
-			required++
-		}
-		variadic = variadic || p.flags&symbols.Variadic != 0
-	}
-	given := 0
 	for i, arg := range args {
 		if arg.unpack {
-			unpacked = true
 			a.checkUnpacking(arg, c.subject)
 			a.pairUnpacked(c, arg, i)
 			continue
 		}
-		given++
 		if p, ok := c.paramFor(i, arg.name); ok {
 			a.pairs = append(a.pairs, pairing{p, arg, i + 1})
 		}
-	}
-	switch {
-	case unpacked:
-	case given < required:
-		a.report(Issue{Code: TooFewArguments, Span: at, subject: c.subject, counts: [2]int{required, given}})
-	case !variadic && !c.extra && given > len(c.params):
-		a.report(Issue{Code: TooManyArguments, Span: at, subject: c.subject, counts: [2]int{len(c.params), given}})
 	}
 	return a.pairs[mark:]
 }
@@ -1780,7 +1772,14 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
 	a.checkCall(call, codex.Class{}, args, at)
-	return call.Returns
+	return a.undeclaredReturn(c.returns, call.Returns)
+}
+
+func (a *Analyzer) undeclaredReturn(declared, returned types.Type) types.Type {
+	if declared.IsNil() {
+		return a.orMixed(returned)
+	}
+	return returned
 }
 
 func (a *Analyzer) functionName(t types.Type) bool {
@@ -2602,7 +2601,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if !a.uncheckedMixed(object) {
 			a.report(typed(c.mixed, at, x.name, object))
 		}
-		return types.Type{}
+		if object.IsNil() {
+			return object
+		}
+		return a.arena.Mixed(types.MixedAny)
 	}
 	mark, reported := len(a.typeBuf), len(a.issues)
 	defer func() {
@@ -2628,6 +2630,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	if x.kind.calls() && a.strict&StrictMaybes != 0 && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
 		outer := a.silence(argumentCodes)
 		defer func() { a.silent = outer }()
+	}
+	joins := x.kind.calls() && end-mark > 1
+	if joins {
+		defer a.closeUnionCall(a.openUnionCall())
 	}
 	for i := mark; i < end; i++ {
 		atom := a.typeBuf[i]
@@ -2657,7 +2663,15 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
 			}
 			return types.Type{}
-		case types.KindMixed, types.KindObjectShape:
+		case types.KindObjectShape:
+			held := shapeProperty(atom, x.name)
+			if x.kind != propertyAccess || held.IsNil() {
+				return types.Type{}
+			}
+			others++
+			a.typeBuf = append(a.typeBuf, held)
+			continue
+		case types.KindMixed:
 			return types.Type{}
 		default:
 			if !notObject(atom.Kind()) {
@@ -2668,6 +2682,12 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		others++
 		k, receiver, ok := a.objectClass(atom, x, s)
+		if !ok && x.kind == propertyAccess {
+			if held := shapeProperty(atom, x.name); !held.IsNil() {
+				a.typeBuf = append(a.typeBuf, held)
+				continue
+			}
+		}
 		if !ok {
 			if atom.Kind() == types.KindIntersection && a.missingOnEveryPart(atom, x) {
 				if unchecked {
@@ -2675,6 +2695,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				} else {
 					a.report(member(c.missing, x.at, atom.String(), x.name))
 				}
+				return a.arena.Mixed(types.MixedAny)
 			}
 			return types.Type{}
 		}
@@ -2684,7 +2705,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if unchecked {
 			a.quiet++
 		}
+		a.union.opened = joins
 		t, ok := a.member(x, k, receiver)
+		a.union.opened = false
 		if unchecked {
 			a.quiet--
 		}
@@ -2692,7 +2715,15 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			if unchecked {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
-			return a.heldByOthers(a.typeBuf[mark:end], x, t, s)
+			held := a.heldByOthers(a.typeBuf[mark:end], x, t, s)
+			if !nullsafe || held.IsNil() || !slices.ContainsFunc(a.typeBuf[mark:end], isNull) {
+				return held
+			}
+			if x.linked {
+				a.shorted = true
+				return held
+			}
+			return a.arena.Union(held, a.arena.Null())
 		}
 		a.typeBuf = append(a.typeBuf, t)
 	}
@@ -2915,7 +2946,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	if !a.receiverOut.IsNil() && isThisType(c.returns) {
 		call.Returns = a.receiverOut
 	}
-	return a.methodHooks(call, k, args, at)
+	return a.undeclaredReturn(c.returns, a.methodHooks(call, k, args, at))
 }
 
 func (a *Analyzer) methodHooks(c Call, k codex.Class, args []argument, at ast.Span) types.Type {
@@ -3097,6 +3128,10 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	if d.ok {
 		a.staticAccess(d.class, d.look, c.Span(), s)
 	}
+	if target.classString && a.without(objects, types.KindNull).IsUnion() {
+		outer := a.silence(argumentListCodes)
+		defer func() { a.silent = outer }()
+	}
 	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source}, s)
 }
 
@@ -3237,7 +3272,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
 		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
-		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.unwrapped(a.propertyType(k, look, receiver)))), true
+		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.propertyType(k, look, receiver))))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
@@ -3250,10 +3285,13 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if t, ok := a.viaMixin(access{kind: propertyAccess, name: name, at: at}, k, receiver); ok {
 		return t, true
 	}
-	if _, magic := k.Method(token.TextGet); !magic && !open(k) && !k.Extends(token.TextStdClass) {
+	if _, magic := k.Method(token.TextGet); magic || open(k) {
+		return types.Type{}, false
+	}
+	if !k.Extends(token.TextStdClass) {
 		a.report(member(NonExistentProperty, at, k.Name(), name))
 	}
-	return types.Type{}, false
+	return a.arena.Mixed(types.MixedAny), false
 }
 
 func (a *Analyzer) xmlChild(k codex.Class, name string) (types.Type, bool) {
@@ -3267,20 +3305,28 @@ func (a *Analyzer) xmlChild(k codex.Class, name string) (types.Type, bool) {
 }
 
 func (a *Analyzer) shapedProperty(receiver types.Type, name string, declared types.Type) types.Type {
-	if receiver.Kind() != types.KindIntersection {
-		return declared
+	if held := shapeProperty(receiver, name); !held.IsNil() {
+		return a.check.Intersect(a.arena, declared, held)
 	}
-	for part := range receiver.Elems() {
-		if part.Kind() != types.KindObjectShape {
-			continue
+	return declared
+}
+
+func shapeProperty(object types.Type, name string) types.Type {
+	switch object.Kind() {
+	case types.KindIntersection:
+		for part := range object.Elems() {
+			if held := shapeProperty(part, name); !held.IsNil() {
+				return held
+			}
 		}
-		for item := range part.Elems() {
+	case types.KindObjectShape:
+		for item := range object.Elems() {
 			if key, ok := item.Key().StringValue(); ok && key == name {
-				declared = a.check.Intersect(a.arena, declared, item.Value())
+				return item.Value()
 			}
 		}
 	}
-	return declared
+	return types.Type{}
 }
 
 func (a *Analyzer) refinedProperty(x MemberAccess, declared types.Type) types.Type {
@@ -3382,41 +3428,6 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value types.Type, s *scop
 		s.setPath(key, a.storedProperty(object, p, value))
 		a.wroteProperty(p, key)
 	}
-}
-
-func (a *Analyzer) offsetWrittenProperty(p ast.PropertyFetch, object types.Type, d ast.ArrayDimFetch, current, key, value types.Type) {
-	name, ok := memberName(p.Name(), a.src.Text)
-	if !ok || object.Kind() != types.KindNamed {
-		return
-	}
-	k, ok := a.classNamed(object.Class())
-	if !ok {
-		return
-	}
-	look, ok := k.Property(name)
-	if !ok {
-		return
-	}
-	declared := a.propertyType(k, look, object)
-	base := declared
-	if declared.IsUnion() {
-		base = a.filter(declared, func(atom types.Type) bool { return a.check.Intersect(a.arena, atom, current).Kind() != types.KindNever })
-	}
-	if !d.Dim().IsNil() && isUnknown(key) && a.allOf(base, isString) {
-		return
-	}
-	written := a.arena.Mixed(types.MixedAny)
-	if !a.anyOf(base, func(atom types.Type) bool { return a.offsetWriteFails(atom, d, key) }) {
-		written = a.stored(d, base, key, value)
-	}
-	a.assignable(k, declared, access{kind: propertyWrite, name: name, at: p.Span(), value: written})
-}
-
-func (a *Analyzer) offsetWriteFails(atom types.Type, d ast.ArrayDimFetch, key types.Type) bool {
-	if isString(atom) {
-		return d.Dim().IsNil() || !isUnknown(key) && !a.allOf(key, isInt)
-	}
-	return isScalar(atom)
 }
 
 func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {
@@ -3648,7 +3659,7 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 	look, found := k.Constant(name)
 	if !found {
 		a.report(member(NonExistentClassConstant, at, k.Name(), name))
-		return types.Type{}, false
+		return a.arena.Mixed(types.MixedAny), false
 	}
 	a.constantAccess(k, look, at)
 	a.memberUsed(k, look, at)
@@ -3656,7 +3667,7 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 		return a.constantResolved(k, look, look.ValueType(a.arena)), true
 	}
 	if a.overridable(k, look.Member()) {
-		return types.Type{}, true
+		return a.arena.Mixed(types.MixedAny), true
 	}
 	return a.constantResolved(k, look, look.Type(a.arena)), true
 }

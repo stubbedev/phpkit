@@ -36,11 +36,14 @@ var (
 )
 
 func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
-	if !a.reports(propertyCodes) {
-		return
+	if a.reports(propertyCodes) {
+		a.misassigned(k, declared, x, a.accepts(declared, x.value))
 	}
+}
+
+func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit acceptance) {
 	issue := Issue{Span: x.at, subject: subject{name: k.Name()}, name: x.name, types: [2]types.Type{declared, x.value}}
-	switch a.accepts(declared, x.value) {
+	switch fit {
 	case acceptsNone:
 		issue.Code = InvalidPropertyAssignmentValue
 	case acceptsSome:
@@ -273,6 +276,9 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	if key.IsNil() {
 		return
 	}
+	if a.strict&StrictNulls == 0 && array.IsUnion() {
+		array = a.without(array, types.KindNull)
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(array, a.typeBuf)
@@ -314,7 +320,7 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 func (a *Analyzer) readOffsetPresence(atoms []types.Type, offset types.Type) presence {
 	key := a.arena.CastKey(offset)
 	if !a.allOf(key, literalKey) {
-		return present
+		return elementlessPresence(atoms)
 	}
 	found, missing, maybe := false, false, false
 	if generalArrays(atoms) {
@@ -363,12 +369,31 @@ func (a *Analyzer) readPresence(atoms []types.Type, key types.Type) (found, miss
 			} else {
 				found = true
 			}
-		case types.KindArray, types.KindIterable, types.KindString, types.KindStringLit, types.KindNamed,
-			types.KindClassString, types.KindClassStringLit, types.KindMixed, types.KindNull:
+		case types.KindString, types.KindStringLit:
+			if a.allOf(key, neverInteger) {
+				missing = true
+			} else {
+				found = true
+			}
+		case types.KindArray, types.KindIterable, types.KindNamed, types.KindClassString, types.KindClassStringLit, types.KindMixed:
 			found = true
+		default:
+			missing = missing || elementless(atom)
 		}
 	}
 	return found, missing, maybe
+}
+
+func elementless(atom types.Type) bool { return scalarOrNull(atom) && !stringLike(atom) }
+
+func elementlessPresence(atoms []types.Type) presence {
+	switch {
+	case len(atoms) == 0 || !slices.ContainsFunc(atoms, elementless):
+		return present
+	case slices.ContainsFunc(atoms, func(atom types.Type) bool { return !elementless(atom) }):
+		return maybePresent
+	}
+	return absent
 }
 
 func generalArrays(atoms []types.Type) bool {
@@ -392,6 +417,11 @@ func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (fou
 		}
 	}
 	return found, missing
+}
+
+func (a *Analyzer) lacksLiteral(array, offset types.Type) bool {
+	key := a.arena.CastKey(offset)
+	return literalKey(key) && a.generalArrayLacks(array, offset, key, true)
 }
 
 func (a *Analyzer) generalArrayLacks(atom, offset, key types.Type, lists bool) bool {
@@ -1212,6 +1242,56 @@ func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
 	if !a.anyOf(a.toCheck(t, check), check) {
 		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
 	}
+}
+
+func (a *Analyzer) stepOperand(op token.Kind, t types.Type, at ast.Span) {
+	if !a.enabled.has(InvalidStepOperand) || t.Kind() == types.KindNever {
+		return
+	}
+	if a.checkedMixed(t) {
+		a.report(typed(InvalidStepOperand, at, op.Text(), t))
+		return
+	}
+	steps := func(atom types.Type) bool { return a.steps(op, atom) }
+	if a.strict&StrictNulls == 0 && t.IsUnion() && !steps(a.arena.Null()) {
+		t = a.without(t, types.KindNull)
+	}
+	if isUnknown(t) || !a.misfits(a.toCheck(t, steps), steps) {
+		return
+	}
+	a.report(typed(InvalidStepOperand, at, op.Text(), t))
+}
+
+func (a *Analyzer) steps(op token.Kind, atom types.Type) bool {
+	strictDecrement := a.cb.Version() >= token.PHP83
+	switch atom.Kind() {
+	case types.KindMixed, types.KindNumeric:
+		return true
+	case types.KindNull:
+		return op == token.Increment || !strictDecrement
+	case types.KindBool, types.KindTrue, types.KindFalse:
+		return !strictDecrement
+	case types.KindNamed:
+		return a.steppedObject(atom.Class())
+	}
+	if isNumber(atom) {
+		return true
+	}
+	if !stringLike(atom) {
+		return false
+	}
+	deprecated := strictDecrement
+	if op == token.Increment {
+		deprecated = a.cb.Version() >= token.PHP85
+	}
+	return !deprecated || numericString(atom)
+}
+
+func (a *Analyzer) steppedObject(class string) bool {
+	k, ok := a.classNamed(class)
+	return !ok || k.Extends(token.TextSimpleXMLElement) || slices.ContainsFunc(numberObjects[:], func(o numberObject) bool {
+		return a.cb.Version() >= o.since && k.Extends(o.class)
+	})
 }
 
 var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)

@@ -220,7 +220,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		ast.KindLiteral, ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindArray, ast.KindArrayItem, ast.KindList,
 		ast.KindTernary, ast.KindCast, ast.KindInstanceOf, ast.KindIsset, ast.KindEmpty, ast.KindPropertyFetch, ast.KindArrayDimFetch,
 		ast.KindArg, ast.KindArgList, ast.KindName, ast.KindIdentifier, ast.KindIdentifierExpr, ast.KindStringPart, ast.KindMatchArm,
-		ast.KindClosure, ast.KindArrowFunction:
+		ast.KindClosure, ast.KindArrowFunction, ast.KindClone:
 		return true
 	case ast.KindInterpolatedString:
 		return ast.Narrow[ast.InterpolatedString](n).Token() != token.Backtick
@@ -228,7 +228,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return !superglobals[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))]
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
-		return !as.ByRef() && assignable(as.Target()) && safeDivision(compoundOps[as.Op()], as.Value())
+		return !as.ByRef() && assignable(as.Target()) && a.safeDivision(compoundOps[as.Op()], as.Value())
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](n)
 		return u.Op() != token.Increment && u.Op() != token.Decrement || assignable(u.Operand())
@@ -236,7 +236,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return assignable(ast.Narrow[ast.Postfix](n).Operand())
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](n)
-		return b.Op() != token.Pipe && safeDivision(b.Op().Canonical(), b.Right())
+		return b.Op() != token.Pipe && a.safeDivision(b.Op().Canonical(), b.Right())
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](n)
 		return (f.Key().IsNil() || assignable(f.Key())) && assignable(f.Value())
@@ -276,12 +276,12 @@ func partial(args ast.ArgList) bool {
 	return false
 }
 
-func safeDivision(op token.Kind, divisor ast.Expr) bool {
+func (a *Analyzer) safeDivision(op token.Kind, divisor ast.Expr) bool {
 	if op != token.Slash && op != token.Percent {
 		return true
 	}
 	l, ok := ast.As[ast.Literal](divisor)
-	return ok && (l.Token() == token.IntegerLiteral || l.Token() == token.FloatLiteral)
+	return ok && (l.Token() == token.IntegerLiteral || l.Token() == token.FloatLiteral) && types.Truthiness(codex.LiteralType(a.arena, l, a.src.Text)) == types.AlwaysTruthy
 }
 
 func (a *Analyzer) namedClass(ref ast.Expr) bool {

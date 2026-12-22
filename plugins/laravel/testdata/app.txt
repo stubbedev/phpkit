@@ -143,7 +143,7 @@ factories.php:14 $counted = User::factory(2)->create() => Illuminate\Database\El
 factories.php:15 $namedCount = User::factory(count: 2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
 factories.php:16 $stateOnly = User::factory(state: ['name' => 'a'])->create() => App\Models\User
 factories.php:17 $namedTimes = User::factory()->count(count: 3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
-factories.php:18 $route = $request->route('user')->id => 
+factories.php:18 $route = $request->route('user')->id => mixed
 factories.php:19 $current = $request->route() => Illuminate\Routing\Route|null
 factories.php:20 $table = $responses->table([]) => string
 factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile

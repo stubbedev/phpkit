@@ -16,7 +16,7 @@ interface ArrayAccess [] doc= parent="" interfaces=[] traits=[] backing=-
   template TValue of - super - = - variance=0
   method offsetExists public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
     param $offset [] native=mixed doc-type=TKey out=- default=- doc=
-  method offsetGet public/public [] doc= origin=0 native=mixed doc-type=TValue value=- self-out=- throws=
+  method offsetGet public/public [] doc= origin=0 native=mixed doc-type=TValue|null value=- self-out=- throws=
     param $offset [] native=mixed doc-type=TKey out=- default=- doc=
   method offsetSet public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $offset [] native=mixed doc-type=TKey|null out=- default=- doc=

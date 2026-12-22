@@ -207,8 +207,20 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value types.Type, s *sco
 		a.rememberLiteral(d, key, value, s)
 	}
 	if !a.allOf(container, isArray) {
-		a.refine(d.Array(), s, refinement{to: a.offsetContainers(isInt(key)), exact: true})
-		return
+		to := a.offsetContainers(isInt(key))
+		if !value.IsNil() && !a.anyOf(value, isUnknown) {
+			to = a.filter(to, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value) })
+		}
+		a.refine(d.Array(), s, refinement{to: to, exact: true})
+		if value.IsNil() {
+			return
+		}
+		a.quiet++
+		container = a.expr(d.Array(), s)
+		a.quiet--
+		if !a.allOf(container, isArray) {
+			return
+		}
 	}
 	if a.allOf(container, generalArray) {
 		a.refineNonEmpty(d.Array(), s)
@@ -247,6 +259,12 @@ func (a *Analyzer) comparedOffset(side ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
+	switch {
+	case stringLike(shape):
+		return a.anyOf(value, func(atom types.Type) bool { return stringLike(atom) || isUnknown(atom) })
+	case shape.Kind() == types.KindNull:
+		return a.anyOf(value, func(atom types.Type) bool { return atom.Kind() == types.KindNull || isUnknown(atom) })
+	}
 	if shape.Kind() != types.KindShape || shape.Unsealed() {
 		return true
 	}
@@ -1053,6 +1071,10 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 		a.callablePairExists(args, s)
 		return
 	}
+	if ok && name == token.TextFunctionExists && args.Args().Len() > 0 {
+		a.functionNamed(args.Args().At(0).Value(), s)
+		return
+	}
 	if !ok || args.Args().Len() < 2 {
 		return
 	}
@@ -1075,6 +1097,15 @@ func (a *Analyzer) narrowMembership(c ast.Expr, s *scope) {
 		a.methodExists(needle, haystack, s)
 	case functionIsA, functionIsSubclassOf:
 		a.narrowSubclass(name == functionIsSubclassOf, args, s)
+	}
+}
+
+func (a *Analyzer) functionNamed(name ast.Expr, s *scope) {
+	a.quiet++
+	current := a.expr(name, s)
+	a.quiet--
+	if !a.anyOf(current, func(atom types.Type) bool { return atom.Kind() == types.KindStringLit }) {
+		a.refine(name, s, refinement{to: a.arena.Callable(types.CallableSpec{})})
 	}
 }
 

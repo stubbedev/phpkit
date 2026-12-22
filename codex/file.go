@@ -181,6 +181,14 @@ type aliasRecord struct {
 	name      text
 	typ       types.ID
 	templates list
+	imported  bool
+	_         [3]uint8
+}
+
+type functionAliasRecord struct {
+	owner uint32
+	name  text
+	typ   types.ID
 }
 
 type attributeRecord struct {
@@ -238,6 +246,7 @@ type records struct {
 	names       []text
 	ids         []types.ID
 	signatures  []signatureRecord
+	fnAliases   []functionAliasRecord
 	strictTypes bool
 }
 
@@ -484,6 +493,26 @@ func (a Alias) Type() types.Type { return a.f.typ(a.r().typ) }
 
 func (a Alias) Templates() iter.Seq[Template] {
 	return span(a.r().templates, func(i uint32) Template { return Template{a.f, i} })
+}
+
+func (a Alias) Imported() bool { return a.r().imported }
+
+func (c ClassLike) Alias(name string) (Alias, bool) {
+	for a := range c.Aliases() {
+		if a.Name() == name && !a.Type().IsNil() {
+			return a, true
+		}
+	}
+	return Alias{}, false
+}
+
+func (m Member) Alias(name string) (types.Type, bool) {
+	for i := range m.f.fnAliases {
+		if r := &m.f.fnAliases[i]; r.owner == m.NameSpan().Start && m.f.str(r.name) == name {
+			return m.f.typ(r.typ), true
+		}
+	}
+	return types.Type{}, false
 }
 
 type Attribute struct {

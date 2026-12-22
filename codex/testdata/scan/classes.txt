@@ -4,6 +4,7 @@ class App\Collection [final] doc=deprecated,immutable,consistent-constructor par
   inherit 0 App\Base<TModel>
   inherit 1 App\Contracts\Repository<TKey, TModel>
   alias Row = array{id: int, name: non-empty-string}
+  alias Where = Filter
   mixin App\Builder<TModel>
   adapt App\HasItems::get as "" insteadof [App\HasKeys] visibility=public changes=false
   adapt App\HasKeys::get as "getKey" insteadof [] visibility=protected changes=true

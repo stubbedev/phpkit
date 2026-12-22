@@ -41,6 +41,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	}
 	head := headOf(k.Decl())
 	a.unknownAncestors(k.Decl(), head)
+	a.aliasClasses(k.Decl(), head)
 	a.finalParent(k, head)
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
@@ -214,7 +215,24 @@ func (a *Analyzer) reportUnknownClasses(where subject, at ast.Span, unknown []ty
 	}
 }
 
+func (a *Analyzer) aliasClasses(decl codex.ClassLike, head ast.Span) {
+	if !a.enabled.has(NonExistentClass) {
+		return
+	}
+	for alias := range decl.Aliases() {
+		if !alias.Imported() {
+			a.typeClasses(subject{class: decl.Name(), name: alias.Name()}, head, types.Type{}, alias.Type())
+		}
+	}
+}
+
 func (a *Analyzer) collectUnknown(t types.Type) bool {
+	if t.Kind() == types.KindAlias || t.Kind() == types.KindAppliedAlias {
+		if body := a.expand(t); !types.Equal(body, t) {
+			body.Walk(a.visitUnknown)
+		}
+		return true
+	}
 	if t.Kind() != types.KindNamed || seenClass(a.typeBuf[a.unknownFrom:], t.Class()) {
 		return true
 	}
@@ -543,7 +561,7 @@ func (a *Analyzer) circularAliases(decl codex.ClassLike) {
 		return
 	}
 	for alias := range decl.Aliases() {
-		if !alias.Type().IsNil() && a.unexpandedAlias(a.expand(a.arena.Alias(decl.Name(), alias.Name()))) {
+		if !alias.Imported() && !alias.Type().IsNil() && a.unexpandedAlias(a.expand(a.arena.Alias(decl.Name(), alias.Name()))) {
 			a.report(named(CircularTypeAlias, headOf(decl), alias.Name()))
 		}
 	}
@@ -568,12 +586,8 @@ func (a *Analyzer) declaredAlias(ref types.Type) bool {
 	if !ok {
 		return false
 	}
-	for alias := range k.Decl().Aliases() {
-		if alias.Name() == ref.Name() && !alias.Type().IsNil() {
-			return true
-		}
-	}
-	return false
+	_, declared := k.Decl().Alias(ref.Name())
+	return declared
 }
 
 func (a *Analyzer) requirements(k codex.Class) {

@@ -384,14 +384,42 @@ func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	if a.cb.Version() < token.PHP80 || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	if lv, ok := comparedValue(l); ok {
-		if rv, ok := comparedValue(r); ok {
-			if equal, known := consteval.LooselyEqual(lv, rv); known {
+	return a.looselyEqual(l, r)
+}
+
+func (a *Analyzer) looselyEqual(l, r types.Type) types.Truth {
+	var truth types.Truth
+	first := true
+	for x := range l.Atoms() {
+		for y := range r.Atoms() {
+			pair := a.atomsLooselyEqual(x, y)
+			if pair == types.MaybeTruthy || !first && pair != truth {
+				return types.MaybeTruthy
+			}
+			truth, first = pair, false
+		}
+	}
+	return truth
+}
+
+func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
+	if xv, ok := comparedValue(x); ok {
+		if yv, ok := comparedValue(y); ok {
+			if equal, known := consteval.LooselyEqual(xv, yv); known {
 				return ordered(equal, !equal)
 			}
 		}
 	}
-	if a.neverLooselyEqual(l, r) || a.neverLooselyEqual(r, l) {
+	switch enumX, enumY := a.isEnum(x), a.isEnum(y); {
+	case enumX && enumY && x.Kind() == types.KindEnumCase && types.Equal(x, y):
+		return types.AlwaysTruthy
+	case enumX && isBoolean(y):
+		return types.Truthiness(y)
+	case enumY && isBoolean(x):
+		return types.Truthiness(x)
+	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
+		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Intersect(a.arena, x, y).Kind() == types.KindNever,
+		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x):
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
@@ -404,8 +432,20 @@ func comparedValue(t types.Type) (consteval.Value, bool) {
 	return t.ScalarValue()
 }
 
+func (a *Analyzer) isEnum(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed {
+		return atom.Kind() == types.KindEnumCase
+	}
+	k, ok := a.classNamed(atom.Class())
+	return ok && k.Decl().Kind() == symbols.Enum
+}
+
+func comparedAsText(x, y types.Type) bool {
+	return isString(x) && isString(y) && (nonNumericText(x) || nonNumericText(y))
+}
+
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
-	return a.allOf(t, isInt) && a.allOf(other, nonNumericText) || a.allOf(t, numberOrString) && a.allOf(other, isArray)
+	return isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other)
 }
 
 func isNaN(t types.Type) bool { return t.Kind() == types.KindFloatLit && math.IsNaN(t.FloatValue()) }
@@ -425,15 +465,12 @@ func shares(t, value types.Type) bool {
 }
 
 func (a *Analyzer) dynamic(e ast.Expr) bool {
-	switch e.Kind() {
-	case ast.KindConstFetch:
-		_, keyword := codex.KeywordConstant(a.arena, e.Span().Text(a.src.Text))
-		return !keyword
-	case ast.KindClassConstFetch:
-		ref, ok := codex.ClassOf(ast.Narrow[ast.ClassConstFetch](e).Class(), a.src)
-		return !ok || ref.Late != types.Exact && !a.lateClassName(e)
+	fetch, ok := ast.As[ast.ClassConstFetch](e)
+	if !ok {
+		return false
 	}
-	return false
+	ref, ok := codex.ClassOf(fetch.Class(), a.src)
+	return !ok || ref.Late != types.Exact && !a.lateClassName(e)
 }
 
 func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) types.Truth {

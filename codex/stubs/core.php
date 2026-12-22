@@ -44,7 +44,7 @@ interface ArrayAccess
 
     /**
      * @param TKey $offset
-     * @return TValue
+     * @return TValue|null
      */
     public function offsetGet(mixed $offset): mixed;
 

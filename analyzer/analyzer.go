@@ -82,6 +82,7 @@ type Analyzer struct {
 	siblings       []variable
 	shapePairs     []shapePair
 	createdRoot    ast.NodeID
+	writing        offsetWriteBack
 	declaredFrom   int
 	exits          []exit
 	flow           flow
@@ -89,6 +90,7 @@ type Analyzer struct {
 	spare           []*scope
 	params          []parameter
 	pairs           []pairing
+	union           unionCall
 	argBuf          []argument
 	typeBuf         []types.Type
 	bindBuf         []bound
@@ -337,6 +339,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.memberTemplateArguments(fn, memberHead(fn))
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.implicitlyNullableParams(fd.Params())
+		a.defaultMagic(fd.Params(), magicScope{function: true})
 		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 		f, s := a.functionEntry(fn, fd)
@@ -388,6 +391,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.circularAliases(k.Decl())
 	a.declarationHooks(k, n, decl.Members)
 	a.memberHookDocs(decl.Members)
+	a.memberMagic(k, decl.Members)
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok {
@@ -750,7 +754,25 @@ type docScope struct {
 }
 
 func (d docScope) Class(name string, at uint32) string { return d.names.Class(name, at) }
-func (d docScope) Alias(string) (types.Type, bool)     { return types.Type{}, false }
+
+func (d docScope) Alias(name string) (types.Type, bool) {
+	if d.fn.member != (codex.Member{}) {
+		if t, ok := d.fn.member.Alias(name); ok {
+			return t, true
+		}
+	}
+	if !d.fn.inClass {
+		return types.Type{}, false
+	}
+	decl := d.fn.class.Decl()
+	if d.fn.trait != (codex.Class{}) {
+		decl = d.fn.trait.Decl()
+	}
+	if _, ok := decl.Alias(name); !ok {
+		return types.Type{}, false
+	}
+	return d.arena.Alias(decl.Name(), name), true
+}
 
 func (d docScope) Template(name string) (types.Type, bool) {
 	if d.fn.member != (codex.Member{}) {
@@ -860,7 +882,7 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		if err != nil {
 			continue
 		}
-		out = append(out, written{name, typ})
+		out = append(out, written{name, a.expand(typ)})
 	}
 	return out
 }

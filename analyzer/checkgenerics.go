@@ -353,7 +353,7 @@ func (a *Analyzer) aliasTemplateArguments(decl codex.ClassLike, contexts []codex
 	}
 	head := headOf(decl)
 	for alias := range decl.Aliases() {
-		if t := a.expand(alias.Type()); !a.unexpandedAlias(t) {
+		if t := a.expand(alias.Type()); !alias.Imported() && !a.unexpandedAlias(t) {
 			a.templateArguments(AliasTypeArgumentOutOfBound, t, head)
 			a.excessTypeArguments(ExcessAliasTypeArguments, t, head)
 		}

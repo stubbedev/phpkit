@@ -16,6 +16,8 @@ const (
 	intBase        = 0
 	numberBits     = 64
 	maxShapeItems  = 64
+	negation       = -1
+	identity       = 1
 	textUnderscore = string(rune(token.CharUnderscore))
 )
 
@@ -66,6 +68,14 @@ func MagicConstType(a *types.Arena, c ast.MagicConst, src Source) types.Type {
 			return a.Prefixed(a.String(types.Literal), namespace)
 		}
 		return a.StringLit(namespace)
+	case token.ClassConst:
+		switch {
+		case src.In.Kind == symbols.Trait:
+		case src.In.Self == token.TextNone:
+			return a.StringLit(token.TextNone)
+		default:
+			return a.ClassStringLit(src.In.Self)
+		}
 	}
 	return a.String(0)
 }
@@ -214,19 +224,11 @@ func (s *scanner) propertyFetch(fetch ast.PropertyFetch) types.Type {
 }
 
 func (s *scanner) unary(u ast.Unary) types.Type {
-	operand := s.valueType(u.Operand())
 	switch u.Op() {
 	case token.Minus:
-		switch operand.Kind() {
-		case types.KindIntLit:
-			return s.arena.IntLit(-operand.IntValue())
-		case types.KindFloatLit:
-			return s.arena.FloatLit(-operand.FloatValue())
-		}
+		return s.folded(types.Product, s.arena.IntLit(negation), s.valueType(u.Operand()))
 	case token.Plus:
-		if operand.Kind() == types.KindIntLit || operand.Kind() == types.KindFloatLit {
-			return operand
-		}
+		return s.folded(types.Product, s.arena.IntLit(identity), s.valueType(u.Operand()))
 	case token.Bang:
 		return s.arena.Bool()
 	}
@@ -238,7 +240,10 @@ func (s *scanner) binary(b ast.Binary) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	l, r := s.valueType(b.Left()), s.valueType(b.Right())
+	return s.folded(op, s.valueType(b.Left()), s.valueType(b.Right()))
+}
+
+func (s *scanner) folded(op types.Operator, l, r types.Type) types.Type {
 	if deferredValue(l) || deferredValue(r) {
 		return s.arena.Operator(op, l, r)
 	}
