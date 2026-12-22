@@ -248,7 +248,7 @@ func (r *resolver) databaseProperty(k codex.Class, name string) types.Type {
 	}
 	t, converted := r.converted(k, m, name, column)
 	if presence != discovery.Present {
-		if !converted || t.IsNil() {
+		if !converted || t.IsNil() || t.Kind() == types.KindMixed || r.hidesCasts(k) {
 			return types.Type{}
 		}
 		return r.arena.Benevolent(t, r.arena.Null())
@@ -260,6 +260,17 @@ func (r *resolver) databaseProperty(k codex.Class, name string) types.Type {
 		return t
 	}
 	return r.arena.Union(t, r.arena.Null())
+}
+
+func (r *resolver) hidesCasts(k codex.Class) bool {
+	look, ok := k.Method(castsMethod)
+	switch {
+	case !ok || strings.EqualFold(look.Declaring().Name(), classModel):
+		return false
+	case r.options&ParseModelCastsMethod != 0:
+		return r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts.Partial
+	}
+	return look.Type(r.arena).Kind() != types.KindShape
 }
 
 func (r *resolver) converted(k codex.Class, m eloquentModel, name string, column discovery.Column) (types.Type, bool) {

@@ -20,3 +20,8 @@ function castsWithoutMigrations(Metric $metric): string
         null => 'none',
     };
 }
+
+function castsAMethodMayReplace(\App\Models\Gauge $gauge): void
+{
+    $kind = $gauge->kind;
+}

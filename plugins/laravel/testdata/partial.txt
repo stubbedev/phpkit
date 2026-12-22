@@ -5,6 +5,8 @@ casts.php:12 $created = $metric->created_at => __benevolent<Carbon\Carbon|null>
 casts.php:13 $labels = $metric->labels => __benevolent<array<__benevolent<int|string>, mixed>|null>
 casts.php:14 $key = $metric->id => int
 casts.php:15 $unknown = $metric->unit => mixed
+casts.php:26 $kind = $gauge->kind => mixed
+casts.php:24:1 void-without-effects App\Http\castsAMethodMayReplace returns nothing and has no effects
 collections.php:9 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 collections.php:10 $rows = Comment::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 collections.php:11 $replies = $post->replies => mixed
