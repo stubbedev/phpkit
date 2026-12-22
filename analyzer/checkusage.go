@@ -51,21 +51,6 @@ func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 	a.used(usage{doc: look.Member().Doc(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }
 
-func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
-	impurity := a.callImpurity(callee, args)
-	if impurity == effectless {
-		return
-	}
-	a.impurity = max(a.impurity, impurity)
-	if !a.fn.pure || !a.enabled.has(ImpureFunctionCall) {
-		return
-	}
-	if returns := callee.Type(); returns.IsNil() || returns.Kind() != types.KindVoid {
-		return
-	}
-	a.report(named(ImpureFunctionCall, at, a.fn.subject.String()))
-}
-
 func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) || referencesCallee(e) {
 		return
@@ -206,11 +191,7 @@ func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
 	if m.Doc()&codex.Pure != 0 {
 		return true
 	}
-	conditional := false
-	for p := range m.Params() {
-		conditional = conditional || p.Doc()&conditionallyPure != 0
-	}
-	if !conditional {
+	if !conditional(m) {
 		return false
 	}
 	for i, arg := range args {
@@ -311,8 +292,15 @@ func (a *Analyzer) pureCallback(t types.Type) bool {
 	if t.Kind() == types.KindNull || pureCallable(t) {
 		return true
 	}
-	c, ok := a.namedCallee(t)
-	return ok && c.member.Doc()&codex.Pure != 0
+	c, ok := a.originCallee(t)
+	if !ok {
+		c, ok = a.namedCallee(t)
+	}
+	if !ok {
+		return false
+	}
+	pure, _ := a.purityOf(c.member, c.class)
+	return pure
 }
 
 func pureCallable(t types.Type) bool { return t.Kind() == types.KindCallable && t.Pure() }

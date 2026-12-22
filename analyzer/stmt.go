@@ -342,6 +342,9 @@ func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, boo
 
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	a.flow.statement, a.flow.voided = 0, 0
+	if a.fn.pure {
+		a.impurePoints(st.Node())
+	}
 	switch st.Kind() {
 	case ast.KindExprStmt:
 		e := ast.Narrow[ast.ExprStmt](st).Expr()
@@ -527,7 +530,9 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	if s.exited {
 		return a.clone(s)
 	}
-	a.booleanOperand(a.expr(cond, s), token.If.Text(), cond.Span())
+	held := a.expr(cond, s)
+	a.booleanOperand(held, token.If.Text(), cond.Span())
+	a.riskyOperand(cond, held)
 	truth := a.truthAfter(cond)
 	if !a.checked(cond) {
 		a.condition(cond, truth)
@@ -703,7 +708,10 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.emptyReturn(r)
 		return
 	}
+	handed := a.handed
+	a.handed, a.closurePlace = true, a.returnedPlace(r.Value())
 	t := a.expand(a.annotated(token.TextNone, a.sendExpr(r.Value(), s, a.returnTarget)))
+	a.handed, a.closurePlace = handed, lambdaPlace{}
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true

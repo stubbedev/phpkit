@@ -673,6 +673,10 @@ func purityTags(p purity, params []param) []tag {
 	case p.effectFree || p.readsStateOnly:
 		return append(paramTags(phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable, params), paramTags(phpdoc.TagPureUnlessParameterPassed, p.unlessPassed, params)...)
 	}
+	written := slices.ContainsFunc(params, func(q param) bool { return !q.byRef && !q.optional && slices.Contains(p.writes, q.name) })
+	if p.leavesTraces && !written {
+		return []tag{{role: roleTail, name: phpdoc.TagWeaklyPure.String()}}
+	}
 	held := slices.DeleteFunc(slices.Clone(params), func(q param) bool { return q.byRef || q.optional })
 	return paramTags(phpdoc.TagPureUnlessParameterPassed, p.writes, held)
 }

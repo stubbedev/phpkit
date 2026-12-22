@@ -11,5 +11,8 @@ final class SideEffects
 	public const NONDETERMINISTIC = 'nondeterministic';
 	public const NONDETERMINISTIC_TIME = 'nondeterministic.time';
 	public const IO = 'io';
+	public const WARNS = 'warns';
+	public const WRITES_GLOBAL_ERROR = 'writes-global.error';
+	public const WRITES_GLOBAL_ERROR_JSON = 'writes-global.error.json';
 	public const WRITES_GLOBAL_CACHE = 'writes-global.cache';
 }

@@ -267,6 +267,20 @@ const (
 	MismatchedPlaceholders
 	AbstractMethodCall
 	NonExistentMagicProperty
+	MissingClosureParameterType
+	MissingClosureReturnType
+	MixedArrayOffset
+	RiskyTruthyFalsyComparison
+	ParameterNameMismatch
+	ImpureOutput
+	ImpureExecution
+	ImpureStateAccess
+	ImpurePropertyWrite
+	ImpureGenerator
+	InvalidPurityTag
+	ImpureWithoutEffects
+	VoidWithoutEffects
+	ImpureOverride
 	numCodes
 )
 
@@ -524,6 +538,20 @@ const (
 	codeMismatchedPlaceholders                 = "mismatched-placeholders"
 	codeAbstractMethodCall                     = "abstract-method-call"
 	codeNonExistentMagicProperty               = "non-existent-magic-property"
+	codeMissingClosureParameterType            = "missing-closure-parameter-type"
+	codeMissingClosureReturnType               = "missing-closure-return-type"
+	codeMixedArrayOffset                       = "mixed-array-offset"
+	codeRiskyTruthyFalsyComparison             = "risky-truthy-falsy-comparison"
+	codeParameterNameMismatch                  = "parameter-name-mismatch"
+	codeImpureOutput                           = "impure-output"
+	codeImpureExecution                        = "impure-execution"
+	codeImpureStateAccess                      = "impure-state-access"
+	codeImpurePropertyWrite                    = "impure-property-write"
+	codeImpureGenerator                        = "impure-generator"
+	codeInvalidPurityTag                       = "invalid-purity-tag"
+	codeImpureWithoutEffects                   = "impure-without-effects"
+	codeVoidWithoutEffects                     = "void-without-effects"
+	codeImpureOverride                         = "impure-override"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -755,6 +783,20 @@ const (
 	psalmMismatchedPlaceholders                 = psalmTooFewArguments
 	psalmAbstractMethodCall                     = "AbstractMethodCall"
 	psalmNonExistentMagicProperty               = ""
+	psalmMissingClosureParameterType            = "MissingClosureParamType"
+	psalmMissingClosureReturnType               = "MissingClosureReturnType"
+	psalmMixedArrayOffset                       = "MixedArrayOffset"
+	psalmRiskyTruthyFalsyComparison             = "RiskyTruthyFalsyComparison"
+	psalmParameterNameMismatch                  = "ParamNameMismatch"
+	psalmImpureOutput                           = psalmImpureFunctionCall
+	psalmImpureExecution                        = psalmImpureFunctionCall
+	psalmImpureStateAccess                      = "ImpureStaticProperty"
+	psalmImpurePropertyWrite                    = "ImpurePropertyAssignment"
+	psalmImpureGenerator                        = psalmImpureFunctionCall
+	psalmInvalidPurityTag                       = psalmInvalidDocblock
+	psalmImpureWithoutEffects                   = psalmInvalidDocblock
+	psalmVoidWithoutEffects                     = "MissingPureAnnotation"
+	psalmImpureOverride                         = psalmIncompatibleParameterType
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -952,6 +994,11 @@ const (
 	msgAbstractCall                    = "%s::%s() is abstract and cannot be called"
 	msgGenericEnum                     = "enum %s has a @template tag, but enums cannot be generic"
 	msgSpecific                        = "%s"
+	msgMissingClosureParameterType     = "closure has parameter $%s with no type"
+	msgMissingClosureReturnType        = "closure has no return type, and returns %s"
+	msgMixedArrayOffset                = "the key used on %s has an unknown type"
+	msgRiskyTruthyFalsyComparison      = "a condition of type %s is false for more than one kind of value"
+	msgParameterNameMismatch           = "%s names a parameter $%s that the overridden method names $%s"
 )
 
 type shape uint8
@@ -1232,6 +1279,20 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchedPlaceholders:                 {codeMismatchedPlaceholders, psalmMismatchedPlaceholders, 0, shapeFormatted, msgSpecific},
 	AbstractMethodCall:                     {codeAbstractMethodCall, psalmAbstractMethodCall, 0, shapeFormatted, msgSpecific},
 	NonExistentMagicProperty:               {codeNonExistentMagicProperty, psalmNonExistentMagicProperty, 1, shapeMember, msgNonExistentProperty},
+	MissingClosureParameterType:            {codeMissingClosureParameterType, psalmMissingClosureParameterType, psalmRules, shapeName, msgMissingClosureParameterType},
+	MissingClosureReturnType:               {codeMissingClosureReturnType, psalmMissingClosureReturnType, psalmRules, shapeName, msgMissingClosureReturnType},
+	MixedArrayOffset:                       {codeMixedArrayOffset, psalmMixedArrayOffset, psalmRules, shapeName, msgMixedArrayOffset},
+	RiskyTruthyFalsyComparison:             {codeRiskyTruthyFalsyComparison, psalmRiskyTruthyFalsyComparison, psalmRules, shapeName, msgRiskyTruthyFalsyComparison},
+	ParameterNameMismatch:                  {codeParameterNameMismatch, psalmParameterNameMismatch, psalmRules, shapeFormatted, msgParameterNameMismatch},
+	ImpureOutput:                           {codeImpureOutput, psalmImpureOutput, 2, shapeFormatted, msgSpecific},
+	ImpureExecution:                        {codeImpureExecution, psalmImpureExecution, 2, shapeFormatted, msgSpecific},
+	ImpureStateAccess:                      {codeImpureStateAccess, psalmImpureStateAccess, 2, shapeFormatted, msgSpecific},
+	ImpurePropertyWrite:                    {codeImpurePropertyWrite, psalmImpurePropertyWrite, 2, shapeFormatted, msgSpecific},
+	ImpureGenerator:                        {codeImpureGenerator, psalmImpureGenerator, 2, shapeFormatted, msgSpecific},
+	InvalidPurityTag:                       {codeInvalidPurityTag, psalmInvalidPurityTag, 2, shapeFormatted, msgSpecific},
+	ImpureWithoutEffects:                   {codeImpureWithoutEffects, psalmImpureWithoutEffects, 2, shapeFormatted, msgSpecific},
+	VoidWithoutEffects:                     {codeVoidWithoutEffects, psalmVoidWithoutEffects, 2, shapeFormatted, msgSpecific},
+	ImpureOverride:                         {codeImpureOverride, psalmImpureOverride, 0, shapeFormatted, msgSpecific},
 }
 
 const (

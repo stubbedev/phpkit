@@ -4,6 +4,7 @@ function anything(object $value): int {}
 function clock(): int {}
 function clears(): void {}
 function copies($from, $to): int {}
+function decodes($value): mixed {}
 function encodes($value): string {}
 function every($first, $second): bool {}
 function length($value): int {}

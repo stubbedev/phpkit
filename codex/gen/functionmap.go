@@ -32,6 +32,8 @@ const (
 	writesArgsName    = "WRITES_ARGS"
 	writesThisName    = "WRITES_THIS"
 	writesGlobalName  = "WRITES_GLOBAL"
+	writesErrorName   = "WRITES_GLOBAL_ERROR"
+	warnsName         = "WARNS"
 	anyEffect         = asterisk
 	subEffectSep      = "."
 	errSideEffects    = "%s: no constant %s"
@@ -82,6 +84,7 @@ type purity struct {
 	readsStateOnly bool
 	writesAll      bool
 	writesNothing  bool
+	leavesTraces   bool
 	writes         []string
 	unlessCallable []string
 	unlessPassed   []string
@@ -226,6 +229,8 @@ type effectKinds struct {
 	writesArgs   string
 	writesThis   string
 	writesGlobal string
+	writesError  string
+	warns        string
 }
 
 func readEffectKinds(files genfile.Files) (effectKinds, error) {
@@ -261,6 +266,8 @@ func readEffectKinds(files genfile.Files) (effectKinds, error) {
 		{&out.writesArgs, writesArgsName},
 		{&out.writesThis, writesThisName},
 		{&out.writesGlobal, writesGlobalName},
+		{&out.writesError, writesErrorName},
+		{&out.warns, warnsName},
 	} {
 		effect, ok := constants[kind.name]
 		if !ok {
@@ -297,6 +304,9 @@ func (m metadataReader) purityOf(spec ast.Array) (purity, bool) {
 			p.writes = m.writtenParams(effects)
 			p.writesNothing = !p.effectFree && !slices.ContainsFunc(effects, func(e string) bool {
 				return e == anyEffect || strings.HasPrefix(e, m.writesArgs) || isEffect(e, m.writesThis) || isEffect(e, m.writesGlobal)
+			})
+			p.leavesTraces = !p.effectFree && !p.writesAll && !slices.ContainsFunc(effects, func(e string) bool {
+				return !strings.HasPrefix(e, m.writesArgs) && !isEffect(e, m.writesError) && !isEffect(e, m.warns)
 			})
 		case metadataCallables:
 			p.unlessCallable = flaggedParams(values, m.src)

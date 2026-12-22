@@ -10,6 +10,10 @@ function clears() {}
  * @pure-unless-parameter-passed $to
  */
 function copies($from, $to) {}
+/**
+ * @weakly-pure
+ */
+function decodes($value) {}
 function encodes($value) {}
 /**
  * @impure
@@ -34,7 +38,13 @@ function mapped($value) {}
  */
 function prints($value) {}
 function reads($handle) {}
+/**
+ * @weakly-pure
+ */
 function resets($socket) {}
+/**
+ * @weakly-pure
+ */
 function sorts(&$array) {}
 /**
  * @param mixed $value

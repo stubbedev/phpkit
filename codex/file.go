@@ -64,6 +64,7 @@ const (
 	FinalGetHook
 	FinalSetHook
 	RefGetHook
+	WeaklyPure
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

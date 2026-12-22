@@ -48,7 +48,11 @@ const (
 	psalmLessSpecificImplementedReturnType    = "LessSpecificImplementedReturnType"
 	psalmPossiblyUndefinedIntArrayOffset      = "PossiblyUndefinedIntArrayOffset"
 	psalmPossiblyUndefinedStringArrayOffset   = "PossiblyUndefinedStringArrayOffset"
-	psalmMixedArrayOffset                     = "MixedArrayOffset"
+	psalmUnusedMethodCall                     = "UnusedMethodCall"
+	psalmImpureMethodCall                     = "ImpureMethodCall"
+	psalmImpureStaticVariable                 = "ImpureStaticVariable"
+	psalmImpureGlobalVariable                 = "ImpureGlobalVariable"
+	psalmImpureByReferenceAssignment          = "ImpureByReferenceAssignment"
 	psalmPossiblyInvalidArrayAccess           = "PossiblyInvalidArrayAccess"
 	psalmNullArrayAccess                      = "NullArrayAccess"
 	psalmPossiblyNullArrayAccess              = "PossiblyNullArrayAccess"
@@ -60,8 +64,6 @@ const (
 	psalmPossiblyNullOperand                  = "PossiblyNullOperand"
 	psalmPossiblyFalseOperand                 = "PossiblyFalseOperand"
 	psalmMixedOperand                         = "MixedOperand"
-	psalmMissingClosureParamType              = "MissingClosureParamType"
-	psalmMissingClosureReturnType             = "MissingClosureReturnType"
 	psalmNullIterator                         = "NullIterator"
 	psalmPossiblyNullIterator                 = "PossiblyNullIterator"
 	psalmPossiblyFalseIterator                = "PossiblyFalseIterator"
@@ -209,7 +211,7 @@ var psalmIssueTypes = []identifier{
 	{psalmPossiblyUndefinedStringArrayOffset, psalmUndefinedIndex},
 	{psalmInvalidArrayOffset, append([]Code{UndefinedArrayIndex}, psalmArrayOffset...)},
 	{psalmPossiblyInvalidArrayOffset, psalmArrayOffset},
-	{psalmMixedArrayOffset, psalmArrayOffset},
+	{psalmMixedArrayOffset, []Code{MixedArrayOffset}},
 	{psalmInvalidArrayAccess, []Code{InvalidArrayAccess}},
 	{psalmPossiblyInvalidArrayAccess, []Code{InvalidArrayAccess}},
 	{psalmNullArrayAccess, []Code{InvalidArrayAccess}},
@@ -217,7 +219,7 @@ var psalmIssueTypes = []identifier{
 	{psalmMixedArrayAccess, []Code{MixedArrayAccess}},
 	{psalmInvalidArrayAssignment, []Code{InvalidArrayAccess}},
 	{psalmPossiblyInvalidArrayAssignment, []Code{InvalidArrayAccess}},
-	{psalmMixedArrayAssignment, []Code{InvalidArrayAccess}},
+	{psalmMixedArrayAssignment, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{psalmInvalidOperand, []Code{InvalidOperand}},
 	{psalmPossiblyInvalidOperand, []Code{InvalidOperand}},
 	{psalmPossiblyNullOperand, []Code{InvalidOperand}},
@@ -228,9 +230,9 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidEnumCaseValue, []Code{InvalidEnumCaseValue}},
 	{psalmMissingTemplateParameter, []Code{MissingTemplateParameter}},
 	{psalmMissingParameterType, []Code{MissingParameterType}},
-	{psalmMissingClosureParamType, []Code{MissingParameterType}},
+	{psalmMissingClosureParameterType, []Code{MissingClosureParameterType}},
 	{psalmMissingReturnType, []Code{MissingReturnType}},
-	{psalmMissingClosureReturnType, []Code{MissingReturnType}},
+	{psalmMissingClosureReturnType, []Code{MissingClosureReturnType}},
 	{psalmMissingPropertyType, []Code{MissingPropertyType}},
 	{psalmUnsafeNewStatic, []Code{UnsafeNewStatic}},
 	{psalmTemplateVarianceViolation, []Code{TemplateArgumentOutOfBound}},
@@ -315,6 +317,17 @@ var psalmIssueTypes = []identifier{
 	{psalmInternalClass, []Code{InternalUsage}},
 	{psalmInternalFunction, []Code{InternalUsage}},
 	{psalmInternalProperty, []Code{InternalUsage}},
+	{psalmImpureFunctionCall, []Code{ImpureFunctionCall, ImpureOutput, ImpureExecution, ImpureGenerator}},
+	{psalmUnusedMethodCall, []Code{UnusedPureResult}},
+	{psalmUnusedPureResult, []Code{UnusedPureResult}},
+	{psalmImpureMethodCall, []Code{ImpureFunctionCall}},
+	{psalmImpureStaticVariable, []Code{ImpureStateAccess}},
+	{psalmImpureStateAccess, []Code{ImpureStateAccess}},
+	{psalmImpureGlobalVariable, []Code{ImpureStateAccess}},
+	{psalmImpurePropertyWrite, []Code{ImpurePropertyWrite}},
+	{psalmImpureByReferenceAssignment, []Code{ImpurePropertyWrite}},
+	{psalmRiskyTruthyFalsyComparison, []Code{RiskyTruthyFalsyComparison}},
+	{psalmParameterNameMismatch, []Code{ParameterNameMismatch}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

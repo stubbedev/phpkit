@@ -200,6 +200,7 @@ arithmeticerrors.php:13:43 invalid-operand + on 5|'x' and 1
 arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 arithmeticerrors.php:12:5 unread-variable variable $errors is never read
 arithmeticerrors.php:13:5 unread-variable variable $numbers is never read
+arithmeticerrors.php:10:1 void-without-effects ArithmeticErrors\operands returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:27 $map => array<TKey, TValue>
 14:16 array_flip($map) => array<TValue, TKey>
@@ -273,6 +274,7 @@ arrayplus.php:17:5 unread-variable variable $d is never read
 arrayplus.php:18:5 unread-variable variable $e is never read
 arrayplus.php:19:5 unread-variable variable $f is never read
 arrayplus.php:20:5 unread-variable variable $g is never read
+arrayplus.php:12:1 void-without-effects Inspect\ArrayPlus\added returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:33 enforced int $count
 12:21 $filled => non-empty-array<int, string>
@@ -456,6 +458,7 @@ bitwisenot.php:12:5 unread-variable variable $string is never read
 bitwisenot.php:13:5 unread-variable variable $literal is never read
 bitwisenot.php:14:5 unread-variable variable $both is never read
 bitwisenot.php:15:5 unread-variable variable $whole is never read
+bitwisenot.php:9:1 void-without-effects Inspect\BitwiseNot\inverted returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:18 enforced string $plain
 10:13 '3' => '3'
@@ -512,6 +515,7 @@ bitwisestrings.php:15:5 unread-variable variable $seen is never read
 bitwisestrings.php:16:5 unread-variable variable $seen is never read
 bitwisestrings.php:17:5 unread-variable variable $seen is never read
 bitwisestrings.php:18:5 unread-variable variable $seen is never read
+bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:19 enforced \DateInterval $interval
 9:44 enforced \DateTimeInterface $from
@@ -614,6 +618,7 @@ builtinproperties.php:32:5 unread-variable variable $nested is never read
 builtinproperties.php:34:9 unread-variable variable $title is never read
 builtinproperties.php:40:5 unread-variable variable $encoding is never read
 builtinproperties.php:41:5 unread-variable variable $idle is never read
+builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:80 enforced string $text
 13:27 'x' => 'x'
@@ -4485,8 +4490,10 @@ coalescedproperties.php:21:9 unread-variable variable $plain is never read
 18:5 scope $counts: array<string, int>, $read: int
 comparedoffsets.php:9:9 unread-variable variable $over is never read
 comparedoffsets.php:11:5 unread-variable variable $always is never read
+comparedoffsets.php:6:1 void-without-effects ComparedOffsets\compared returns nothing and has no effects
 comparedoffsets.php:17:5 unread-variable variable $read is never read
 comparedoffsets.php:18:5 unread-variable variable $maybe is never read
+comparedoffsets.php:15:1 void-without-effects ComparedOffsets\read returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:15 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -4631,6 +4638,7 @@ constantfold.php:34:5 unread-variable variable $both is never read
 constantfold.php:35:5 unread-variable variable $either is never read
 constantfold.php:36:5 unread-variable variable $chained is never read
 constantfold.php:37:5 unread-variable variable $global is never read
+constantfold.php:24:1 void-without-effects Inspect\ConstantFold\folded returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval
@@ -5385,6 +5393,7 @@ facts.php:35:5 unused-expression the result of this expression is not used
 facts.php:37:5 unused-expression the result of this expression is not used
 facts.php:38:5 absent-coalesced-offset $local['y'] on the left side of ?? is never set
 facts.php:38:5 unused-expression the result of this expression is not used
+facts.php:28:1 void-without-effects Inspect\Facts\offsets returns nothing and has no effects
 facts.php:43:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -6064,6 +6073,7 @@ floats.php:19:9 unread-variable variable $nonNegative is never read
 floats.php:21:9 unread-variable variable $negativeInt is never read
 floats.php:24:9 unread-variable variable $nullableBelow is never read
 floats.php:27:9 unread-variable variable $never is never read
+floats.php:5:1 void-without-effects Inspect\Floats\compared returns nothing and has no effects
 floats.php:40:5 unread-variable variable $plain is never read
 floats.php:41:5 unread-variable variable $int is never read
 floats.php:42:5 unread-variable variable $literal is never read
@@ -6133,6 +6143,7 @@ floats.php:128:5 unread-variable variable $intMinusFloat is never read
 floats.php:137:5 unread-variable variable $min is never read
 floats.php:138:5 unread-variable variable $over is never read
 floats.php:139:5 unread-variable variable $mixed is never read
+floats.php:135:1 void-without-effects Inspect\Floats\folded returns nothing and has no effects
 6:11 'a' => 'a'
 6:18 1 => 1
 6:5 yield 'a' => 1 => mixed
@@ -6192,6 +6203,7 @@ generators.php:14:5 unread-variable variable $received is never read
 generators.php:15:5 unread-variable variable $fromArray is never read
 generators.php:16:5 unread-variable variable $declared is never read
 generators.php:17:5 unread-variable variable $arrow is never read
+generators.php:10:1 void-without-effects generatorClosures returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\GenericStatic\Box<mixed>)
 13:9 scope $this: $this(Inspect\GenericStatic\Box<T>)
@@ -6303,6 +6315,7 @@ getclass.php:46:5 unread-variable variable $name is never read
 27:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool, $either: mixed~Inspect\HierarchyUnion\Wrapped
 hierarchyunion.php:26:5 unread-variable variable $either is never read
 hierarchyunion.php:27:5 unread-variable variable $family is never read
+hierarchyunion.php:21:1 void-without-effects Inspect\HierarchyUnion\joined returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 51:22 $count => int<0, max>
 51:14 new Box($count) => InferredGeneralization\Box<int<0, max>>
@@ -6774,6 +6787,7 @@ intarith.php:25:5 unread-variable variable $j is never read
 intarith.php:26:5 unread-variable variable $k is never read
 intarith.php:27:5 unread-variable variable $l is never read
 intarith.php:28:5 unread-variable variable $m is never read
+intarith.php:14:1 void-without-effects Inspect\IntArith\products returns nothing and has no effects
 intarith.php:38:5 unread-variable variable $a is never read
 intarith.php:39:5 unread-variable variable $b is never read
 intarith.php:40:5 unread-variable variable $c is never read
@@ -6782,6 +6796,7 @@ intarith.php:42:5 unread-variable variable $e is never read
 intarith.php:43:5 unread-variable variable $f is never read
 intarith.php:44:5 unread-variable variable $g is never read
 intarith.php:45:5 unread-variable variable $h is never read
+intarith.php:36:1 void-without-effects Inspect\IntArith\sums returns nothing and has no effects
 intarith.php:59:5 unread-variable variable $a is never read
 intarith.php:60:5 unread-variable variable $b is never read
 intarith.php:61:5 unread-variable variable $c is never read
@@ -6831,6 +6846,7 @@ intarith.php:128:5 unread-variable variable $truth is never read
 intarith.php:129:5 unread-variable variable $flagged is never read
 intarith.php:130:5 unread-variable variable $floating is never read
 intarith.php:131:5 unread-variable variable $nothing is never read
+intarith.php:120:1 void-without-effects Inspect\IntArith\bitwiseScalars returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:17 $large => 3|4
 11:26 $small => 1|2
@@ -8373,15 +8389,20 @@ language.php:88:13 unread-variable variable $matched is never read
 language.php:89:13 unread-variable variable $matchedKey is never read
 language.php:97:5 invalid-array-access offset int accessed on list<string>|false
 language.php:98:5 unread-variable variable $written is never read
+language.php:95:1 void-without-effects Inspect\Language\vivified returns nothing and has no effects
 language.php:108:9 invalid-array-access offset int<0, max> accessed on array<int<0, max>, string>|false
 language.php:106:13 unread-variable variable $previous is never read
+language.php:102:1 void-without-effects Inspect\Language\laterIterations returns nothing and has no effects
 language.php:115:5 unread-variable variable $needleList is never read
 language.php:116:5 unread-variable variable $countList is never read
 language.php:117:5 unread-variable variable $anythingList is never read
+language.php:113:1 void-without-effects Inspect\Language\castToArray returns nothing and has no effects
 language.php:124:5 unread-variable variable $written is never read
+language.php:121:1 void-without-effects Inspect\Language\nestedElementWrite returns nothing and has no effects
 language.php:130:5 invalid-destructuring destructuring array{int, string}|null, which might be no array
 language.php:131:5 unread-variable variable $named is never read
 language.php:136:5 unread-variable variable $fail is never read
+language.php:134:1 void-without-effects Inspect\Language\alwaysThrowing returns nothing and has no effects
 language.php:143:26 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
 language.php:168:13 unread-variable variable $queued is never read
@@ -8392,6 +8413,7 @@ language.php:208:5 unread-variable variable $written is never read
 language.php:211:5 unread-variable variable $sorted is never read
 language.php:213:5 unread-variable variable $removed is never read
 language.php:221:5 unread-variable variable $stepped is never read
+language.php:217:1 void-without-effects Inspect\Language\steppedOffsets returns nothing and has no effects
 language.php:227:5 unread-variable variable $scaled is never read
 language.php:228:5 unread-variable variable $both is never read
 language.php:229:5 unread-variable variable $remainder is never read
@@ -8402,15 +8424,18 @@ language.php:291:13 unread-variable variable $first is never read
 language.php:303:15 invalid-clone cloning $either, which is int|stdClass and not an object
 language.php:302:5 unread-variable variable $copy is never read
 language.php:303:5 unread-variable variable $object is never read
+language.php:300:1 void-without-effects Inspect\Language\cloned returns nothing and has no effects
 language.php:310:9 unread-variable variable $found is never read
 language.php:319:9 unread-variable variable $items is never read
 language.php:329:5 unread-variable variable $cases is never read
 language.php:336:5 unread-variable variable $stepped is never read
+language.php:332:1 void-without-effects Inspect\Language\steppedPair returns nothing and has no effects
 language.php:367:5 unread-variable variable $counts is never read
 language.php:396:32 unread-property private property Inspect\Language\Storage::$seen is never read
 language.php:399:38 unread-property private property Inspect\Language\Storage::$shared is never read
 language.php:411:5 unread-variable variable $known is never read
 language.php:412:5 unread-variable variable $joined is never read
+language.php:408:1 void-without-effects Inspect\Language\truthyOrEmpty returns nothing and has no effects
 language.php:422:9 unread-variable variable $many is never read
 language.php:424:9 unread-variable variable $one is never read
 language.php:432:9 unread-variable variable $held is never read
@@ -8444,6 +8469,7 @@ language.php:545:5 unread-variable variable $kept is never read
 language.php:559:5 unread-variable variable $appended is never read
 language.php:567:5 unread-variable variable $collected is never read
 language.php:571:5 unread-variable variable $after is never read
+language.php:553:1 void-without-effects Inspect\Language\appends returns nothing and has no effects
 language.php:577:9 unread-variable variable $digitsOrNumeric is never read
 language.php:579:9 unread-variable variable $negativeOrString is never read
 language.php:582:9 unread-variable variable $unchanged is never read
@@ -8457,6 +8483,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 language.php:605:5 unread-variable variable $cell is never read
 language.php:612:5 unread-variable variable $first is never read
 language.php:615:5 unread-variable variable $grown is never read
+language.php:608:1 void-without-effects Inspect\Language\appendedToNull returns nothing and has no effects
 language.php:633:5 unread-variable variable $unbound is never read
 language.php:634:5 unread-variable variable $storage is never read
 language.php:647:5 unread-variable variable $digits is never read
@@ -8474,6 +8501,7 @@ language.php:658:5 unread-variable variable $floating is never read
 language.php:660:24 overwritten-foreach-value foreach value $part is overwritten before it is read
 language.php:664:24 unused-foreach-value foreach value $part is never read
 language.php:667:5 unread-variable variable $widened is never read
+language.php:645:1 void-without-effects Inspect\Language\concatenations returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:26 enforced bool $flag
 8:18 'i' => 'i'
@@ -9065,6 +9093,7 @@ narrowedoffsets.php:59:13 unread-variable variable $read is never read
 numberobjects.php:5:5 unread-variable variable $product is never read
 numberobjects.php:6:5 unread-variable variable $sum is never read
 numberobjects.php:7:5 unread-variable variable $negated is never read
+numberobjects.php:3:1 void-without-effects numberObjects returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:25 enforced object $o
 13:36 enforced ?object $n
@@ -9999,6 +10028,7 @@ predefined.php:31:5 unread-variable variable $json is never read
 predefined.php:32:5 unread-variable variable $lowercase is never read
 predefined.php:33:5 unread-variable variable $inherited is never read
 predefined.php:34:5 unread-variable variable $fixed is never read
+predefined.php:29:1 void-without-effects Inspect\Predefined\dynamicClassConstants returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:73 enforced int $i
 14:81 enforced float $f
@@ -10808,6 +10838,7 @@ scalarcast.php:38:5 unread-variable variable $v is never read
 scalarcast.php:39:5 unread-variable variable $w is never read
 scalarcast.php:40:5 unread-variable variable $x is never read
 scalarcast.php:41:5 unread-variable variable $y is never read
+scalarcast.php:15:1 void-without-effects Inspect\ScalarCast\casts returns nothing and has no effects
 scalarcast.php:51:5 unread-variable variable $a is never read
 scalarcast.php:52:5 unread-variable variable $b is never read
 scalarcast.php:53:5 unread-variable variable $c is never read
@@ -10844,6 +10875,7 @@ scalarcast.php:57:5 unread-variable variable $g is never read
 sealed.php:31:5 unread-variable variable $whole is never read
 sealed.php:35:5 unread-variable variable $two is never read
 sealed.php:39:5 unread-variable variable $last is never read
+sealed.php:26:1 void-without-effects Inspect\Sealed\split returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 true => true
 14:9 scope $this: $this(Setters\Fast)
@@ -13177,6 +13209,7 @@ staticconstants.php:48:9 unread-variable variable $seen is never read
 staticconstants.php:59:5 unread-variable variable $seen is never read
 staticconstants.php:60:5 unread-variable variable $seen is never read
 staticconstants.php:61:5 unread-variable variable $seen is never read
+staticconstants.php:57:1 void-without-effects Inspect\StaticConstants\referenced returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:15 new \LogicException() => LogicException
 11:9 throw new \LogicException() => never

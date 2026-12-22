@@ -193,6 +193,7 @@ const (
 	TagAllMethodsPure
 	TagAllMethodsImpure
 	TagMutationFree
+	TagWeaklyPure
 	numTagKinds
 )
 
@@ -210,6 +211,7 @@ type tagSpec struct {
 
 var tagSpecs = [numTagKinds]tagSpec{
 	TagOther:                           {tagLabelOther, nil, (*parser).noGrammar, notPrefixed},
+	TagWeaklyPure:                      {nameWeaklyPure, []string{nameWeaklyPure}, (*parser).noGrammar, notPrefixed},
 	TagParam:                           {nameParam, []string{nameParam}, (*parser).paramTag, plainOrPHPStan},
 	TagReturn:                          {nameReturn, []string{nameReturn}, (*parser).describedType, plainOrPHPStan},
 	TagVar:                             {nameVar, []string{nameVar}, (*parser).varTag, plainOrPHPStan},

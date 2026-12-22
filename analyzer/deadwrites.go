@@ -106,6 +106,7 @@ type bodyHead struct {
 	params     ast.Nodes[ast.Param]
 	uses       ast.Nodes[ast.ClosureUse]
 	returnsRef bool
+	hinted     int
 }
 
 func (a *Analyzer) tracksWrites() bool {

@@ -856,6 +856,17 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 	return namedCallee{}, false
 }
 
+func (a *Analyzer) originCallee(callable types.Type) (namedCallee, bool) {
+	if fn, ok := a.originFunction(callable); ok {
+		return namedCallee{member: fn}, true
+	}
+	origin, ok := callable.Origin()
+	if !ok || origin.Class == token.TextNone {
+		return namedCallee{}, false
+	}
+	return a.namedMethod(origin.Class, origin.Function)
+}
+
 func (a *Analyzer) namedMethod(class, method string) (namedCallee, bool) {
 	k, ok := a.classNamed(class)
 	if !ok {

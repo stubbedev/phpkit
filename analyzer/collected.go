@@ -47,6 +47,7 @@ type effects struct {
 	accepted     []ast.NodeID
 	dependencies []callableKey
 	impure       bool
+	threw        bool
 }
 
 func (e *effects) accept(call ast.NodeID) {
@@ -143,7 +144,7 @@ func (a *Analyzer) methodEffects(k codex.Class, m codex.Member, body ast.Block) 
 		}
 		return a.bodyEffects(body, a.localTarget)
 	}
-	return a.bodyEffects(body, func(e ast.Expr) bool { return a.localTarget(e) || a.thisProperty(e) })
+	return a.bodyEffects(body, a.constructorTarget)
 }
 
 func constructor(m codex.Member) bool { return strings.EqualFold(m.Name(), token.TextConstructor) }
@@ -335,9 +336,26 @@ func (a *Analyzer) readHook(p codex.Member) {
 	}
 }
 
+func (a *Analyzer) mayRunGetHook(look codex.Lookup) bool {
+	if a.cb.Version() < token.PHP84 {
+		return false
+	}
+	m := look.Member()
+	if m.Body()&codex.GetHook != 0 {
+		return m.Body()&codex.VoidThrowsGetHook == 0
+	}
+	return m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && !final(look.Declaring())
+}
+
 func (a *Analyzer) writeHook(p codex.Member) {
 	if p.Body()&codex.ThrowingSetHook != 0 {
 		a.impureAt()
+	}
+}
+
+func (a *Analyzer) throwingEffect() {
+	if a.fn.effects != nil {
+		a.fn.effects.threw = true
 	}
 }
 

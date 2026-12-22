@@ -202,6 +202,9 @@ func (a *Analyzer) runningName(constant token.Kind) string {
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	ar := a.arena
 	a.dynamicNames(e)
+	if a.fn.pure {
+		a.impurePoints(e.Node())
+	}
 	switch e.Kind() {
 	case ast.KindLiteral:
 		return codex.LiteralType(ar, ast.Narrow[ast.Literal](e), a.src.Text)
@@ -291,7 +294,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.breach(DisallowedConstruct, e.Span(), msgDisallowed, constructEmpty)
 		outer := a.enterUndefinedRead(issetRead)
 		operand := ast.Narrow[ast.Empty](e).Operand()
-		a.expr(operand, s)
+		a.riskyOperand(operand, a.expr(operand, s))
 		a.leaveUndefinedRead(outer)
 		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
@@ -521,6 +524,9 @@ func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {
 }
 
 func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
+	if isLambda(as.Value()) {
+		a.closurePlace.assigned = as.Span().Start
+	}
 	switch as.Target().Kind() {
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		return a.sendExpr(as.Value(), s, func() types.Type { return a.targetPropertyType(as.Target(), s) })
@@ -777,6 +783,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		name := ast.VariableName(a.src.Text, v)
 		current, found := s.get(name)
 		if found && current.typ.IsNil() {
+			a.throwingEffect()
 			a.expr(d.Dim(), s)
 			return
 		}
@@ -1680,7 +1687,9 @@ func maskOf(l, r types.Type) (int64, bool) {
 
 func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
-	a.booleanOperand(a.expr(left, s), op.Text(), at)
+	held := a.expr(left, s)
+	a.booleanOperand(held, op.Text(), at)
+	a.riskyOperand(left, held)
 	continueWhen := op == token.BooleanAnd || op == token.And
 	rest := a.clone(s)
 	a.narrow(left, rest, continueWhen)
@@ -2101,6 +2110,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		a.steppedOperand(u.Op(), operand, u.Span())
 	case token.Bang:
 		a.booleanOperand(operand, u.Op().Text(), u.Span())
+		a.riskyOperand(u.Operand(), operand)
 	}
 	return a.unaryResult(u.Op(), operand)
 }
@@ -2174,6 +2184,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	} else {
 		a.booleanOperand(cond, token.Question.Text(), t.Span())
 	}
+	a.riskyOperand(t.Cond(), cond)
 	truth := a.truthAfter(t.Cond())
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
@@ -2236,6 +2247,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	a.leaveUndefinedRead(outer)
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
+	a.mixedKey(array, d, s)
 	if a.rec != nil {
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
@@ -2342,6 +2354,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	if !ok {
 		return types.Type{}, false
 	}
+	a.throwingEffect()
 	if key.IsNil() {
 		key = a.arena.Null()
 	}
@@ -2363,6 +2376,9 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 }
 
 func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
+	if !a.inert(container) {
+		a.throwingEffect()
+	}
 	a.arrayKey(container, key, d.Dim())
 	if container.Kind() == types.KindMixed {
 		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) {
@@ -2500,23 +2516,23 @@ func (a *Analyzer) returnType(d declared) types.Type {
 }
 
 type lambdaFrame struct {
-	assigning    pendingAssignment
-	pure, lambda bool
-	impurity     impurity
-	exit         *scope
-	effects      *effects
+	assigning            pendingAssignment
+	pure, lambda, handed bool
+	impurity             impurity
+	exit                 *scope
+	effects              *effects
 }
 
 func (a *Analyzer) enterLambda() lambdaFrame {
-	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.impurity, a.fn.exit, a.fn.effects}
-	a.assigning = pendingAssignment{}
+	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.handed, a.impurity, a.fn.exit, a.fn.effects}
+	a.assigning, a.handed = pendingAssignment{}, false
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, true, nil, nil
 	return outer
 }
 
 func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
 	pure := a.impurity == effectless && !a.impureSyntax(params, body)
-	a.assigning = outer.assigning
+	a.assigning, a.handed = outer.assigning, outer.handed
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
 	return pure
 }
@@ -2524,7 +2540,7 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
-	expected, sent, site := a.closureParams, a.closureReturn, a.closureSite
+	expected, sent, site, place := a.closureParams, a.closureReturn, a.closureSite, a.closurePlace
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
@@ -2546,7 +2562,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 			})
 		}
 	}
-	a.closureParams, a.closureSite = expected, site
+	a.closureParams, a.closureSite, a.closurePlace = expected, site, place
 	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	for _, ref := range refs {
 		s.set(ref.variable, ref.valued)
@@ -2589,13 +2605,15 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(c.Params(), c.ReturnType())
-	params := a.signature(c.Params(), inner)
+	head := a.lambdaHead(c.Expr())
+	params := a.signature(c.Params(), inner, head)
 	returns := a.native(c.ReturnType())
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef()}
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
+	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result), c.Span())
 	end := make([]valued, len(cl.refs))
 	for i, ref := range cl.refs {
 		v, _ := inner.get(ref.variable)
@@ -2623,7 +2641,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(f.Params(), f.ReturnType())
-	params := a.signature(f.Params(), inner)
+	head := a.lambdaHead(f.Expr())
+	params := a.signature(f.Params(), inner, head)
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()
 	defer a.returning(returns)()
@@ -2645,6 +2664,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
+	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.release(inner)
 	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
 }
@@ -2658,11 +2678,12 @@ func (a *Analyzer) returning(t types.Type) func() {
 	}
 }
 
-func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
+func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead) []types.Type {
 	expected, site := a.closureParams, a.closureSite
 	a.closureParams, a.closureSite = nil, nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
+		a.untypedLambdaParam(p, head, i)
 		native := codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
 		t, local := native, native
 		if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {

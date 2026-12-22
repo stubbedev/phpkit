@@ -767,6 +767,9 @@ func (s *scanner) callable(sig signature) memberRecord {
 	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
 	r.docFlags |= flags | Commented
 	r.flags |= positional(doc)
+	for range doc.TagsOf(phpdoc.TagWeaklyPure) {
+		r.bodyFlags |= WeaklyPure
+	}
 	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
 		r.docType = s.docType(t.Type)
 	}
@@ -789,7 +792,7 @@ func (s *scanner) method(m ast.Method) {
 	r.span = m.Span()
 	body, bodyFlags := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
-	r.body, r.bodyFlags = s.keepBody(body), bodyFlags
+	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
 	if len(s.chained) > 0 {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.chained})
 		s.chained = nil
@@ -840,7 +843,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span = s.intern(name), f.Span()
 	body, flags := s.body(f.Body())
-	r.body, r.bodyFlags = s.keepBody(body), flags
+	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|flags
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
 }

@@ -32,7 +32,7 @@ func (a *Analyzer) writesArguments(d declared) bool {
 	if !isConstructor && returnsVoid && !anyParam(m, callablePure) {
 		return !a.cb.Builtin(m.File()) || !listsWrites(m)
 	}
-	if pure, known := declaredPurity(d, isConstructor || !returnsVoid); known {
+	if pure, known := declaredPurity(d.member.Doc(), d.owner(), isConstructor || !returnsVoid); known {
 		return !pure
 	}
 	return d.kind != FunctionCall && isThisType(m.Type())
@@ -57,23 +57,26 @@ func keepsFluentArguments(d declared) bool {
 	if d.kind != MethodCall || !isThisType(d.member.Type()) {
 		return false
 	}
-	pure, known := declaredPurity(d, true)
+	pure, known := declaredPurity(d.member.Doc(), d.owner(), true)
 	return pure || !known
 }
 
-func declaredPurity(d declared, classPure bool) (pure, known bool) {
-	switch doc := d.member.Doc(); {
+func (d declared) owner() codex.DocFlags {
+	if d.kind == FunctionCall {
+		return 0
+	}
+	return d.look.Declaring().Doc()
+}
+
+func declaredPurity(doc, owner codex.DocFlags, classPure bool) (pure, known bool) {
+	switch {
 	case doc&codex.Pure != 0:
 		return true, true
 	case doc&codex.Impure != 0:
 		return false, true
-	case d.kind == FunctionCall:
-		return false, false
-	}
-	switch classDoc := d.look.Declaring().Doc(); {
-	case classDoc&codex.AllMethodsPure != 0:
+	case owner&codex.AllMethodsPure != 0:
 		return classPure, classPure
-	case classDoc&codex.AllMethodsImpure != 0:
+	case owner&codex.AllMethodsImpure != 0:
 		return false, true
 	}
 	return false, false

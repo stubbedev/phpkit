@@ -201,6 +201,7 @@ comparisons.php:66:10 invalid-comparison == compares numeric-string|null with ar
 comparisons.php:67:10 invalid-comparison == compares GMP|null with array
 comparisons.php:68:10 impossible-condition $string == $array is always false
 comparisons.php:83:10 impossible-condition $float === $array is always false
+comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
 constructorhelpers.php:34:9 readonly-property-write property ConstructorHelpers\Direct::$c is readonly here
 constructorhelpers.php:56:9 readonly-property-write property ConstructorHelpers\Overridable::$a is readonly here
 constructorhelpers.php:61:9 readonly-property-write property ConstructorHelpers\Overridable::$b is readonly here
@@ -276,6 +277,7 @@ destructuringtargets.php:54:12 invalid-destructuring destructuring string, which
 destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
 destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
 destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
+destructuringtargets.php:21:1 void-without-effects Checks\DestructuringTargets\f returns nothing and has no effects
 dynamicproperties.php:9:17 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
 dynamicproperties.php:10:17 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
 dynamicproperties.php:11:17 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read
@@ -829,12 +831,14 @@ unreadproperties.php:101:34 unread-property private property Checks\UnreadProper
 unreadproperties.php:101:63 unread-property private property Checks\UnreadProperties\Abs::$k is never read
 unreadproperties.php:97:30 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
+usage.php:39:17 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used
 usage.php:45:5 deprecated-usage Checks\Usage\Old::run is deprecated
 usage.php:46:10 deprecated-usage Checks\Usage\Old::count is deprecated
 usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
 usage.php:48:5 deprecated-usage Checks\Usage\retired is deprecated
+usage.php:57:1 invalid-purity-tag Checks\Usage\emit is pure unless $sink is passed, but $sink is not taken by reference
 usage.php:68:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used

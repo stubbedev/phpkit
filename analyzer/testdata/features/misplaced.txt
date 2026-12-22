@@ -22,6 +22,7 @@
 57:29 [7.4, 8.2, 8.6] undefined-variable variable $b is not defined
 57:33 [7.4, 8.2, 8.6] invalid-variable-name $_POST cannot be a closure's use
 58:5 [7.4, 8.2, 8.6] unused-expression the result of this expression is not used
+69:1 [7.4, 8.2, 8.6] void-without-effects Features\Misplaced\outside returns nothing and has no effects
 76:17 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch
 80:9 [7.4, 8.2, 8.6] invalid-jump break is used outside of a loop or a switch
 82:5 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch

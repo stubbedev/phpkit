@@ -48,6 +48,7 @@ type Analyzer struct {
 	strictTypes    bool
 	fn             function
 	impurity       impurity
+	handed         bool
 	pureCallee     pureCall
 	throwingCall   ast.NodeID
 	explicitThrows int
@@ -58,6 +59,7 @@ type Analyzer struct {
 	closureThis    types.Type
 	closureScope   codex.Class
 	closureParams  []types.Type
+	closurePlace   lambdaPlace
 	closureReturn  types.Type
 	sends          []lambdaSend
 	branchTarget   ast.Expr
@@ -409,10 +411,9 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 		f, s := a.functionEntry(fn, fd)
+		a.purityTags(fn, codex.Class{})
 		f.effects = a.functionEffects(fn, fd.Body())
-		a.body(f, fd.Body(), s)
-		a.release(s)
-		a.declare(functionCallable(fn.Name()), f.effects)
+		a.declare(functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
 		return
 	}
 }
@@ -420,7 +421,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
 	s := a.fresh()
 	a.bindParams(a.memberParams(fn), fd.Params(), s)
-	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: fn.Doc()&codex.Pure != 0, head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
+	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
@@ -664,15 +665,19 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		return
 	}
 	f.head = bodyHead{params: m.Params(), returnsRef: m.ByRef()}
+	if !m.Body().IsNil() {
+		a.purityTags(f.member, k)
+	}
 	own := k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
 	if own {
 		f.effects = a.methodEffects(k, f.member, m.Body())
 	}
-	a.body(f, m.Body(), s)
-	a.release(s)
-	if own {
-		a.declare(methodCallable(k.Name(), f.member.Name()), f.effects)
+	if !own {
+		a.body(f, m.Body(), s)
+		a.release(s)
+		return
 	}
+	a.declare(methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
 }
 
 func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *scope, bool) {
@@ -694,7 +699,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	throws := a.inheritedThrows(look)
 	f := function{
 		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
-		returns: a.memberType(look), pure: look.Member().Doc()&codex.Pure != 0,
+		returns: a.memberType(look), pure: a.checkedPure(look.Member(), k),
 	}
 	s := a.fresh()
 	switch {

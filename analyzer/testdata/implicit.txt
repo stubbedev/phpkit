@@ -2742,6 +2742,7 @@ stepoperands.php:41:16 overwritten-step value of $t after the step is overwritte
 stepoperands.php:42:17 overwritten-step value of $t after the step is overwritten before it is read
 stepoperands.php:43:14 overwritten-step value of $t after the step is overwritten before it is read
 stepoperands.php:44:21 unused-step value of $t after the step is never read
+stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
 steppedkeys.php:13:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 3 given
 steppedkeys.php:15:10 invalid-argument argument $type of SteppedKeys\show expects SteppedKeys\Nothing, 4 given
 steppedkeys.php:19:1 missing-iterable-value-type SteppedKeys\chained has parameter $row with no value type in iterable type array

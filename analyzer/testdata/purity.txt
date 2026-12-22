@@ -1,0 +1,161 @@
+idle.php:3:1 void-without-effects App\Idle\a returns nothing and has no effects
+idle.php:4:1 void-without-effects App\Idle\b returns nothing and has no effects
+idle.php:5:1 void-without-effects App\Idle\c returns nothing and has no effects
+idle.php:6:1 void-without-effects App\Idle\d returns nothing and has no effects
+idle.php:8:1 void-without-effects App\Idle\f returns nothing and has no effects
+idle.php:9:1 void-without-effects App\Idle\g returns nothing and has no effects
+idle.php:12:1 void-without-effects App\Idle\i returns nothing and has no effects
+idle.php:24:1 void-without-effects App\Idle\q returns nothing and has no effects
+idle.php:25:1 void-without-effects App\Idle\r returns nothing and has no effects
+idle.php:26:1 void-without-effects App\Idle\s returns nothing and has no effects
+idle.php:27:1 void-without-effects App\Idle\t returns nothing and has no effects
+idle.php:29:1 void-without-effects App\Idle\v returns nothing and has no effects
+idle.php:31:1 void-without-effects App\Idle\x returns nothing and has no effects
+idle.php:32:1 void-without-effects App\Idle\y returns nothing and has no effects
+idle.php:33:1 void-without-effects App\Idle\z returns nothing and has no effects
+inherited.php:5:59 impure-output pure App\Inherited\C::__construct writes output
+inherited.php:5:96 impure-output pure App\Inherited\C::a writes output
+inherited.php:8:61 impure-output pure App\Inherited\N::a writes output
+inherited.php:9:49 impure-output pure App\Inherited\NN::a writes output
+inherited.php:15:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:16:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:20:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:21:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:23:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:25:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:27:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:30:5 impure-function-call pure App\Inherited\f calls impure code
+inherited.php:31:5 impure-function-call pure App\Inherited\f calls impure code
+overrides.php:129:16 impure-function-call pure App\Overrides\Loud::both calls impure code
+points.php:34:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:35:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:36:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:37:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:38:15 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:39:15 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:39:15 invalid-unset property App\Points\Box::$value cannot be unset, because a child class may give it hooks
+points.php:40:10 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:41:25 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:42:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:43:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:44:14 impure-state-access pure App\Points\Box::writes uses state it shares with other code
+points.php:45:9 impure-property-write pure App\Points\Box::writes writes to a property
+points.php:45:9 impure-state-access pure App\Points\Box::writes uses state it shares with other code
+points.php:57:5 impure-output pure App\Points\syntax writes output
+points.php:58:5 impure-output pure App\Points\syntax writes output
+points.php:59:5 impure-execution pure App\Points\syntax runs other code or stops the program
+points.php:60:5 impure-execution pure App\Points\syntax runs other code or stops the program
+points.php:61:5 impure-execution pure App\Points\syntax runs other code or stops the program
+points.php:62:5 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:63:5 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:64:10 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:65:5 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:66:11 invalid-offset-unset offset 'c' cannot be unset on array{b: 1}
+points.php:66:11 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:67:10 impure-execution pure App\Points\syntax runs other code or stops the program
+points.php:67:10 deprecated-syntax the backtick operator is deprecated since PHP 8.5
+points.php:68:10 impure-function-call pure App\Points\syntax calls impure code
+points.php:69:5 impure-property-write pure App\Points\syntax writes to a property
+points.php:73:5 impure-property-write pure App\Points\syntax writes to a property
+points.php:74:5 impure-property-write pure App\Points\syntax writes to a property
+points.php:75:5 impure-state-access pure App\Points\syntax uses state it shares with other code
+points.php:76:11 impure-property-write pure App\Points\syntax writes to a property
+points.php:76:11 invalid-unset property App\Points\Box::$value cannot be unset, because a child class may give it hooks
+points.php:77:7 impure-output pure App\Points\syntax writes output
+points.php:85:5 impure-generator pure App\Points\gen is a generator
+points.php:86:5 impure-generator pure App\Points\gen is a generator
+points.php:93:9 impure-execution pure App\Points\stops runs other code or stops the program
+points.php:95:5 impure-execution pure App\Points\stops runs other code or stops the program
+points.php:112:5 impure-function-call pure App\Points\calls calls impure code
+points.php:113:5 impure-function-call pure App\Points\calls calls impure code
+points.php:114:5 impure-function-call pure App\Points\calls calls impure code
+points.php:117:5 impure-function-call pure App\Points\calls calls impure code
+points.php:119:5 impure-function-call pure App\Points\calls calls impure code
+points.php:120:5 impure-function-call pure App\Points\calls calls impure code
+points.php:121:5 impure-function-call pure App\Points\calls calls impure code
+points.php:122:5 non-existent-method method App\Points\Box::nothing() does not exist
+points.php:123:5 non-existent-function function nothing does not exist
+points.php:124:5 impure-function-call pure App\Points\calls calls impure code
+points.php:125:5 impure-function-call pure App\Points\calls calls impure code
+points.php:134:5 impure-function-call pure App\Points\calls calls impure code
+points.php:135:5 impure-function-call pure App\Points\calls calls impure code
+points.php:136:9 non-existent-class class App\Points\Missing does not exist
+points.php:158:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:159:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:160:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:161:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:162:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:167:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:169:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:170:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:171:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:173:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:175:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:178:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:179:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:182:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:184:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:185:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:186:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:187:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:188:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:190:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:191:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:192:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:193:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:194:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:195:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:196:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:197:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:201:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:202:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:203:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:204:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:208:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:210:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:211:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:212:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:213:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:218:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:219:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:220:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:221:5 impure-function-call pure App\Points\builtins calls impure code
+points.php:224:5 impure-function-call pure App\Points\builtins calls impure code
+tags.php:5:1 void-without-effects App\Tags\nothing returns nothing and has no effects
+tags.php:9:1 void-without-effects App\Tags\returnsOnly returns nothing and has no effects
+tags.php:17:32 non-existent-function function PHPStan\dumpType does not exist
+tags.php:18:1 void-without-effects App\Tags\loops returns nothing and has no effects
+tags.php:19:1 void-without-effects App\Tags\closes returns nothing and has no effects
+tags.php:21:1 void-without-effects App\Tags\reads returns nothing and has no effects
+tags.php:25:1 void-without-effects App\Tags\ternaries returns nothing and has no effects
+tags.php:27:1 impure-without-effects App\Tags\impureNothing is marked as impure but has no effects
+tags.php:31:1 impure-without-effects App\Tags\impureVoid is marked as impure but has no effects
+tags.php:33:1 impure-without-effects App\Tags\impureEmpty is marked as impure but has no effects
+tags.php:41:1 invalid-purity-tag App\Tags\pureVoid is marked as pure but returns nothing
+tags.php:47:1 invalid-purity-tag App\Tags\pureThrowsVoid is marked as pure but returns nothing
+tags.php:49:1 invalid-purity-tag App\Tags\pureRef is marked as pure but takes $a by reference
+tags.php:49:1 invalid-purity-tag App\Tags\pureRef is marked as pure but takes $b by reference
+tags.php:54:88 impure-output pure App\Tags\maybeCall writes output
+tags.php:54:96 impure-function-call pure App\Tags\maybeCall calls impure code
+tags.php:57:1 invalid-purity-tag App\Tags\redundant is pure unless $f is impure, but $f is always pure
+tags.php:60:1 invalid-purity-tag App\Tags\redundantClosure is pure unless $f is impure, but $f is always pure
+tags.php:62:1 invalid-purity-tag App\Tags\passedRequired is pure unless $a is passed, but $a is not optional
+tags.php:64:1 invalid-purity-tag App\Tags\passedValue is pure unless $a is passed, but $a is not taken by reference
+tags.php:66:1 invalid-purity-tag App\Tags\passedRequiredValue is pure unless $a is passed, but $a is not optional
+tags.php:66:1 invalid-purity-tag App\Tags\passedRequiredValue is pure unless $a is passed, but $a is not taken by reference
+tags.php:76:5 void-without-effects App\Tags\A::voidPrivate returns nothing and has no effects
+tags.php:79:5 void-without-effects App\Tags\A::voidReads returns nothing and has no effects
+tags.php:84:5 impure-without-effects App\Tags\A::impureFinal is marked as impure but has no effects
+tags.php:88:5 invalid-purity-tag App\Tags\A::pureVoid is marked as pure but returns nothing
+tags.php:92:5 invalid-purity-tag App\Tags\A::pureRef is marked as pure but takes $a by reference
+tags.php:94:5 invalid-purity-tag App\Tags\A::passed is pure unless $a is passed, but $a is not optional
+tags.php:94:5 invalid-purity-tag App\Tags\A::passed is pure unless $a is passed, but $a is not taken by reference
+tags.php:97:5 invalid-purity-tag App\Tags\A::redundant is pure unless $f is impure, but $f is always pure
+tags.php:104:5 impure-without-effects App\Tags\B::__construct is marked as impure but has no effects
+tags.php:106:5 impure-without-effects App\Tags\B::read is marked as impure but has no effects
+tags.php:113:37 impure-output pure App\Tags\C::__construct writes output
+tags.php:114:35 impure-output pure App\Tags\C::read writes output
+tags.php:121:5 impure-without-effects App\Tags\D::read is marked as impure but has no effects
+tags.php:122:5 impure-without-effects App\Tags\D::void is marked as impure but has no effects
+tags.php:126:65 impure-output pure App\Tags\E::inherited writes output
+tags.php:134:23 impure-property-write pure App\Tags\F::__construct writes to a property

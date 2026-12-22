@@ -45,6 +45,7 @@ arrays.php:32:21 duplicate-array-key the array has more than one item with key '
 arrays.php:37:38 duplicate-array-key the array has more than one item with key 'a'
 arrays.php:39:9 duplicate-array-key the array has more than one item with key 'x'
 arrays.php:39:9 duplicate-array-key the array has more than one item with key 'x'
+arrays.php:19:1 void-without-effects Arrays\duplicates returns nothing and has no effects
 arrays.php:53:1 missing-iterable-value-type Arrays\keys has parameter $l with no value type in iterable type array
 arrays.php:53:1 missing-parameter-type Arrays\keys has parameter $untyped with no type
 arrays.php:55:11 invalid-array-offset array key $o has the invalid type object
@@ -55,6 +56,7 @@ arrays.php:60:11 invalid-array-offset array key $f has the invalid type float
 arrays.php:62:11 invalid-array-offset array key $st has the invalid type Stringable
 arrays.php:64:11 invalid-array-offset array key E::X has the invalid type Arrays\E::X
 arrays.php:65:11 invalid-array-offset array key fn() => 1 has the invalid type Closure(): 1
+arrays.php:53:1 void-without-effects Arrays\keys returns nothing and has no effects
 attributes.php:47:5 invalid-override-attribute method AttributeRules\Used::run() is marked #[Override] but overrides nothing
 attributes.php:33:3 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a class
 attributes.php:34:3 not-an-attribute AttributeRules\Not is used as an attribute but is not an attribute class
@@ -201,6 +203,7 @@ exits.php:27:13 overwritten-exit-point this return overwrites the ones in the tr
 exits.php:29:9 overwritten-exit-point this throw overwrites the ones in the try and catch blocks
 exits.php:54:13 overwritten-exit-point this break is overwritten by a different one in the finally block
 exits.php:56:13 overwritten-exit-point this continue overwrites the ones in the try and catch blocks
+exits.php:44:1 void-without-effects Exits\d returns nothing and has no effects
 exits.php:65:13 overwritten-exit-point this return is overwritten by a different one in the finally block
 exits.php:70:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:78:9 unused-expression the result of this expression is not used
@@ -348,6 +351,7 @@ syntax.php:26:22 void-result-used the result of f is used, but it returns void
 syntax.php:31:29 invalid-variable-name $this cannot be the target of an assignment
 syntax.php:35:1 invalid-jump break is used outside of a loop or a switch
 syntax.php:36:22 invalid-jump continue is used outside of a loop or a switch
+syntax.php:36:1 void-without-effects Syntax\break_outOfLoop\f returns nothing and has no effects
 syntax.php:46:18 dead-catch Syntax\catch_notThrowable\A is caught, but the try block never throws it
 syntax.php:46:18 invalid-catch class Syntax\catch_notThrowable\A is caught, but is not throwable
 syntax.php:56:29 outside-class-scope parent is used in Syntax\class_noParent\A, which does not extend a class
@@ -358,7 +362,9 @@ syntax.php:63:7 trait-unused trait Syntax\classConstant_onTrait\T is used by no 
 syntax.php:65:6 trait-constant-access constant Syntax\classConstant_onTrait\T::X belongs to a trait and can only be read through a class using it
 syntax.php:69:28 invalid-clone cloning $a, which is int and not an object
 syntax.php:69:28 unused-expression the result of this expression is not used
+syntax.php:69:1 void-without-effects Syntax\clone_nonObject\f returns nothing and has no effects
 syntax.php:73:44 invalid-variable-name $_GET cannot be a closure's use
+syntax.php:73:1 void-without-effects Syntax\closure_useSuperGlobal\f returns nothing and has no effects
 syntax.php:78:59 invalid-variable-name $this cannot be a closure's use
 syntax.php:84:1 nested-function function g is declared inside another function
 syntax.php:88:7 trait-unused trait Syntax\generics_trait\T is used by no analysed class, so its methods are not analysed
@@ -429,3 +435,4 @@ words.php:11:21 redundant-condition $o is always true
 words.php:12:11 impossible-condition null is always false
 words.php:13:22 impossible-condition $i < 0 is always false
 words.php:13:11 impossible-condition $i > 1 and $i < 0 is always false
+words.php:5:1 void-without-effects Words\words returns nothing and has no effects

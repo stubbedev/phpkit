@@ -27,6 +27,7 @@
 43:14 [7.4, 8.0, 8.1, 8.6] [...$optional] => list{0?: int|string, 1?: int|string}
 44:14 [7.4, 8.0, 8.1, 8.6] [...$tail, 'x'] => list{0: int|string, 1: int|string, 2?: 'x'}
 45:14 [7.4, 8.0, 8.1, 8.6] ['x', ...$tail] => list{0: 'x', 1: int|string, 2?: int|string}
+48:1 [7.4, 8.0, 8.1, 8.6] void-without-effects Features\Spread\duplicates returns nothing and has no effects
 50:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 'a'
 51:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 1
 52:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 0

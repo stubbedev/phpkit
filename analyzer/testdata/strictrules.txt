@@ -79,6 +79,7 @@ strict.php:69:6 loose-comparison loose comparison with ==
 strict.php:70:6 loose-comparison loose comparison with !=
 strict.php:74:74 overwritten-foreach-value foreach value $i is overwritten before it is read
 strict.php:74:97 unused-foreach-key foreach key $i is never read
+strict.php:74:1 void-without-effects Strict\s_for_variableOverwrite\f returns nothing and has no effects
 strict.php:78:1 missing-iterable-value-type Strict\s_function_strict\f has parameter $a with no value type in iterable type array
 strict.php:78:30 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
 strict.php:78:30 loose-function-call in_array compares loosely unless its argument 3 is true
@@ -94,6 +95,7 @@ strict.php:84:26 dynamic-static-method-call static method Strict\s_staticMethod_
 strict.php:84:40 dynamic-static-method-call static method Strict\s_staticMethod_dynamicCall\A::f is called on an object
 strict.php:84:35 unread-variable variable $x is never read
 strict.php:89:1 switch-type-mismatch a case of type 'a' never matches a subject of type int
+strict.php:88:1 void-without-effects Strict\s_switch_type\f returns nothing and has no effects
 strict.php:94:6 disallowed-construct the short ternary operator is not allowed
 strict.php:98:22 implicit-array-creation array $a is created implicitly
 strict.php:98:32 implicit-array-creation array $b is created implicitly
@@ -101,9 +103,12 @@ strict.php:98:22 unused-assignment value assigned to $a[] is never read
 strict.php:98:32 unused-assignment value assigned to $b["x"]["y"] is never read
 undeclared.php:9:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
 undeclared.php:16:16 non-existent-property property Strict\Undeclared\Holder::$other does not exist
-undeclared.php:21:17 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
-undeclared.php:26:17 non-existent-class-constant constant Strict\Undeclared\Holder::MISSING does not exist
-undeclared.php:31:17 non-existent-method method Strict\Undeclared\Holder::missing() does not exist
-undeclared.php:36:17 non-existent-method method Strict\Undeclared\Holder::absent() does not exist
-undeclared.php:36:40 non-existent-function function missing does not exist
-undeclared.php:44:14 loose-function-call array_filter compares loosely without a callback
+undeclared.php:21:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
+undeclared.php:30:13 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
+undeclared.php:34:16 non-boolean-condition && expects a boolean, mixed given
+undeclared.php:39:17 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
+undeclared.php:44:17 non-existent-class-constant constant Strict\Undeclared\Holder::MISSING does not exist
+undeclared.php:49:17 non-existent-method method Strict\Undeclared\Holder::missing() does not exist
+undeclared.php:54:17 non-existent-method method Strict\Undeclared\Holder::absent() does not exist
+undeclared.php:54:40 non-existent-function function missing does not exist
+undeclared.php:62:14 loose-function-call array_filter compares loosely without a callback

@@ -644,20 +644,21 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 
 - Levels are PHPStan's 0 to 9; `DefaultLevel` is 8. Optional codes
   (`UnusedVariable`, `UnusedParameter`, `MissingThrowsDocblock`,
-  `DeprecatedUsage`, `InternalUsage`, `ImpureFunctionCall`, `UnusedPragma`)
+  `DeprecatedUsage`, `InternalUsage`, `UnusedLabel`, `UnusedPragma`)
   are off until given a severity.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
   body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports
   a value that only the next iteration of the loop overwrites.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
-  which no level includes.
+  and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
+  closures. No level includes either.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony
   corpus with PHPStan 2.4 at level max with strict-rules and bleeding edge
-  (84.8% precision, 83.9% recall), at levels 5, 8 and 9 for the per-level
-  gating, and with Psalm 7 at errorLevel 1 (73.5% precision, 11.3% recall),
+  (100% precision, 98.8% recall), at levels 5, 8 and 9 for the per-level
+  gating, and with Psalm 7 at errorLevel 1 (100% precision, 85.1% recall),
   and checks each run per code and identifier.
 - `Input.Scan` must be the scan the codebase holds for that file. The same
   holds for what `Config.Load` returns; it is asked again once the codebase

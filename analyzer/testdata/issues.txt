@@ -70,6 +70,8 @@ app.php:207:5 non-existent-method method object::undeclared() does not exist
 app.php:214:10 non-existent-property property object::$field does not exist
 app.php:229:5 unused-method private method App\Listener::hidden() is never called
 app.php:241:15 possibly-invalid-argument argument $listener of App\subscribe expects callable, array{App\Listener, 'missing'} given
+argumentwrites.php:30:5 impure-without-effects App\ArgumentWrites\Writers::check is marked as impure but has no effects
+argumentwrites.php:51:5 invalid-purity-tag App\ArgumentWrites\Holder::passed is pure unless $flag is passed, but $flag is not taken by reference
 argumentwrites.php:91:13 impossible-condition $flag->on is always false
 argumentwrites.php:128:13 impossible-condition $flag->on is always false
 argumentwrites.php:155:13 impossible-condition $flag->on is always false
@@ -416,6 +418,7 @@ callablenames.php:430:8 possibly-invalid-argument argument $c of App\CallableNam
 callablenames.php:431:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{object, 'vd'} given
 callablenames.php:432:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{object, 'vd'} given
 callablepurity.php:20:5 invalid-return-statement App\CallablePurity\wrapImpure returns Closure(): int, declared pure-callable(): int
+callablepurity.php:47:12 impure-function-call pure App\CallablePurity\callImpure calls impure code
 callables.php:53:11 possibly-invalid-argument argument #1 of callable(T): void expects T, int given
 callables.php:59:14 invalid-argument argument $callback of App\Callables\optional expects callable(int=): void, Closure(int): null given
 callables.php:60:14 invalid-argument argument $callback of App\Callables\variadic expects callable(int ...): void, Closure(int, int): null given
@@ -447,6 +450,7 @@ calledmethods.php:84:9 possibly-null-method-call method send() called on App\Cal
 calledmethods.php:121:5 unused-method private method App\CalledMethods\Relay::arm() is never called
 calledmethods.php:101:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:108:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
+calledmethods.php:121:5 void-without-effects App\CalledMethods\Relay::arm returns nothing and has no effects
 calledmethods.php:147:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledmethods.php:189:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 calledtraits.php:15:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
@@ -847,6 +851,7 @@ multicatch.php:23:27 dead-catch App\MultiCatch\Denied is caught, but the try blo
 multicatch.php:31:14 dead-catch App\MultiCatch\Denied is caught, but the try block never throws it
 multicatch.php:39:14 dead-catch Throwable is caught, but the try block never throws it
 multicatch.php:39:27 dead-catch App\MultiCatch\Denied is caught, but the try block never throws it
+multicatch.php:35:1 void-without-effects App\MultiCatch\nothingThrown returns nothing and has no effects
 multicatch.php:48:27 already-caught App\MultiCatch\Denied is already caught by an earlier catch, so this one never runs
 multicatch.php:56:14 dead-catch LogicException is caught, but the try block never throws it
 multicatch.php:57:14 dead-catch Error is caught, but the try block never throws it
@@ -943,6 +948,7 @@ nonlitoffsets.php:24:72 undefined-array-index offset 1 does not exist on array<s
 nonlitoffsets.php:26:70 undefined-array-index offset int<0, 2> does not exist on array{a: int}
 nonlitoffsets.php:30:92 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:30:122 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:30:1 void-without-effects App\NonLiteralOffsets\inClosure returns nothing and has no effects
 nonlitoffsets.php:32:68 undefined-array-index offset 'a' does not exist on array{}
 nonlitoffsets.php:34:56 undefined-array-index offset 'x' does not exist on array{a: int}
 nonlitoffsets.php:37:65 undefined-array-index offset 'x' does not exist on array{a: int}
@@ -1239,9 +1245,12 @@ scalarelementwrites.php:21:5 invalid-array-access offset [] accessed on Closure|
 scalarelementwrites.php:24:5 invalid-array-access offset [] accessed on int
 scalarelementwrites.php:27:5 invalid-offset-write offset string cannot be written to string
 scalaroffsetwrites.php:11:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:9:1 void-without-effects App\ScalarOffsetWrites\keyed returns nothing and has no effects
 scalaroffsetwrites.php:16:5 invalid-array-access offset [] accessed on int|null
+scalaroffsetwrites.php:14:1 void-without-effects App\ScalarOffsetWrites\appended returns nothing and has no effects
 scalaroffsetwrites.php:21:5 invalid-array-access offset 'a' accessed on int
 scalaroffsetwrites.php:26:5 invalid-array-access offset 'a' accessed on int
+scalaroffsetwrites.php:24:1 void-without-effects App\ScalarOffsetWrites\coalesced returns nothing and has no effects
 scalaroffsetwrites.php:31:5 invalid-array-access offset 'a' accessed on int
 scalaroffsetwrites.php:53:9 invalid-array-access offset 'config' accessed on App\ScalarOffsetWrites\Registry
 spread.php:20:28 invalid-argument argument $count of App\Spread\Target::pair expects int, string given
@@ -1297,6 +1306,7 @@ stepoperands.php:39:15 invalid-step-operand ++ on bool|int
 stepoperands.php:40:17 invalid-step-operand -- on 'abc'
 stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
 stepoperands.php:43:14 invalid-step-operand -- on array{}
+stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
 templatebounds.php:84:1 missing-return-type TemplateBounds\run has no return type
 templatebounds.php:86:36 invalid-argument argument $x of TemplateBounds\wrap expects TemplateBounds\Dog, TemplateBounds\Cat given
 templatebounds.php:88:37 invalid-argument argument $g of TemplateBounds\merge expects callable(TemplateBounds\Cat): void, Closure(TemplateBounds\Dog): void given
@@ -1420,6 +1430,7 @@ throwsvoid.php:19:41 throws-void-violated App\ThrowsVoid\division throws Divisio
 throwsvoid.php:19:57 throws-void-violated App\ThrowsVoid\division throws DivisionByZeroError, but its @throws tag is void
 throwsvoid.php:21:49 match-not-exhaustive match on $x does not handle int<min, 0>|int<2, max>
 throwsvoid.php:21:42 throws-void-violated App\ThrowsVoid\unmatched throws UnhandledMatchError, but its @throws tag is void
+throwsvoid.php:23:1 void-without-effects App\ThrowsVoid\inClosure returns nothing and has no effects
 throwsvoid.php:25:68 throws-void-violated App\ThrowsVoid\Inherits::run throws App\ThrowsVoid\Other, but its @throws tag is void
 throwsvoid.php:27:66 throws-void-violated App\ThrowsVoid\Ctor::__construct throws App\ThrowsVoid\Failure, but its @throws tag is void
 throwsvoid.php:34:1 invalid-throws-tag @throws of App\ThrowsVoid\voidAndMore is App\ThrowsVoid\Failure|void, which is not Throwable
@@ -1659,6 +1670,7 @@ unsetoffsets.php:144:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:145:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
 unsetoffsets.php:146:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
+unusedexpressions.php:13:24 impure-without-effects App\UnusedExpressions\impure is marked as impure but has no effects
 unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array
 unusedexpressions.php:20:5 unused-expression the result of this expression is not used
 unusedexpressions.php:21:5 unused-expression the result of this expression is not used

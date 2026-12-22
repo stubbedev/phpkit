@@ -16,6 +16,24 @@ final class Holder
         return $this->other->deeper ? 3 : 4;
     }
 
+    public function repeated(bool $flag): int
+    {
+        if (!$this->missing) {
+            return 1;
+        }
+
+        return $this->missing && $flag ? 2 : 3;
+    }
+
+    public function compared(mixed $known): int
+    {
+        if ($this->missing !== null && $this->missing) {
+            return 1;
+        }
+
+        return $known !== null && $known ? 2 : 3;
+    }
+
     public function staticProperty(): int
     {
         return !self::$missing ? 1 : 2;

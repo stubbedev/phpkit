@@ -82,6 +82,7 @@ counts.php:9 $latest = $post->latest_comments_count => int<0, max>
 counts.php:10 $latestCamel = $post->latestComments_count => int<0, max>
 counts.php:11 $plain = $post->summary_count => mixed
 counts.php:12 $missing = $post->missing_count => mixed
+counts.php:6:1 void-without-effects App\Http\counts returns nothing and has no effects
 eloquent.php:9 $where = User::where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:10 $whereIn = User::whereIn('id', [1]) => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:11 $count = User::count() => int
@@ -207,6 +208,7 @@ relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|n
 relations.php:41 $tags = $post->tags => App\Collections\TagCollection
 relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 relations.php:43 $drafts = $post->drafts => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+relations.php:36:1 void-without-effects App\Http\relationProperties returns nothing and has no effects
 scopes.php:14 $active = Article::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:15 $badActive = Article::query()->active('no') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:16 $chained = Article::query()->active()->titled('a')->popular(1)->first() => App\Models\Scoped\Article|null

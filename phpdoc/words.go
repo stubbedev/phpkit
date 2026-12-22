@@ -56,6 +56,7 @@ const (
 	nameReadonlyAllowPrivateMutation    = "readonly-allow-private-mutation"
 	nameAllMethodsPure                  = "all-methods-pure"
 	nameAllMethodsImpure                = "all-methods-impure"
+	nameWeaklyPure                      = "weakly-pure"
 	nameMutationFree                    = "mutation-free"
 
 	prefixPsalm   = "psalm-"

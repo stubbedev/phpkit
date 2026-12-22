@@ -7,6 +7,7 @@ const (
 	DefaultLevel       Level = 8
 	optional                 = MaxLevel + 1
 	strictRules              = MaxLevel + 2
+	psalmRules               = MaxLevel + 3
 	maybesLevel        Level = 7
 	nullsLevel         Level = 8
 	mixedLevel         Level = 9
@@ -44,12 +45,13 @@ const (
 	FeatureReportMaybesInSignatures
 	FeatureIsolateLoopScopes
 	FeatureReportDynamicProperties
+	FeatureReportPurityOverrides
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
 	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses | FeatureCheckMoreCastableFunctions |
 	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites | FeatureCheckInstantiatedTypes |
-	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions
+	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
 	FeatureIsolateLoopScopes | FeatureReportDynamicProperties
@@ -89,8 +91,14 @@ func Configure(level Level) Config {
 
 func (c *Config) EnableStrictRules() {
 	c.Features |= strictFeatures
+	c.enableGroup(strictRules)
+}
+
+func (c *Config) EnablePsalmRules() { c.enableGroup(psalmRules) }
+
+func (c *Config) enableGroup(group Level) {
 	for code := range registeredCodes() {
-		if codeTable[code].level == strictRules {
+		if codeTable[code].level == group {
 			c.Severities[code] = Error
 		}
 	}

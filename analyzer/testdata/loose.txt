@@ -239,6 +239,7 @@ closuresignatures.php:40:17 invalid-argument argument $callable of Loose\Closure
 comparisons.php:44:10 invalid-comparison == compares float with array
 comparisons.php:44:10 impossible-condition $float == $array is always false
 comparisons.php:46:10 impossible-condition $intOrString == $array is always false
+comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
 issetoffsets.php:22:39 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:22:58 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:23:20 invalid-array-access offset 1 accessed on Closure
@@ -316,6 +317,7 @@ stepoperands.php:37:15 invalid-step-operand ++ on iterable
 stepoperands.php:40:17 invalid-step-operand -- on 'abc'
 stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
 stepoperands.php:43:14 invalid-step-operand -- on array{}
+stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
 stringables.php:14:10 array-to-string-conversion (string) converts non-empty-array&callable to a string
 stringables.php:15:10 array-to-string-conversion (string) converts callable&Countable to a string
 stringables.php:18:10 array-to-string-conversion echo converts callable&Countable to a string

@@ -593,6 +593,44 @@ const (
 	idForeachValueOverwrite                          = "foreach.valueOverwrite"
 	idForeachKeyOverwrite                            = "foreach.keyOverwrite"
 	idForVariableOverwrite                           = "for.variableOverwrite"
+	idImpureEcho                                     = "impure.echo"
+	idImpurePrint                                    = "impure.print"
+	idImpureBetweenPhpTags                           = "impure.betweenPhpTags"
+	idImpureEval                                     = "impure.eval"
+	idImpureInclude                                  = "impure.include"
+	idImpureRequire                                  = "impure.require"
+	idImpureExit                                     = "impure.exit"
+	idImpureDie                                      = "impure.die"
+	idImpureShellExec                                = "impure.shellExec"
+	idImpureGlobal                                   = "impure.global"
+	idImpureStatic                                   = "impure.static"
+	idImpureSuperglobal                              = "impure.superglobal"
+	idImpureStaticPropertyAccess                     = "impure.staticPropertyAccess"
+	idImpurePropertyAssign                           = "impure.propertyAssign"
+	idPossiblyImpurePropertyAssignByRef              = "possiblyImpure.propertyAssignByRef"
+	idImpurePropertyUnset                            = "impure.propertyUnset"
+	idImpureYield                                    = "impure.yield"
+	idImpureYieldFrom                                = "impure.yieldFrom"
+	idImpureNew                                      = "impure.new"
+	idPossiblyImpureFunctionCall                     = "possiblyImpure.functionCall"
+	idPossiblyImpureMethodCall                       = "possiblyImpure.methodCall"
+	idPossiblyImpureNew                              = "possiblyImpure.new"
+	idPureFunctionRedundantUnlessCallable            = "pureFunction.redundantUnlessCallable"
+	idPureMethodRedundantUnlessCallable              = "pureMethod.redundantUnlessCallable"
+	idPureFunctionNonOptionalParameterPassed         = "pureFunction.nonOptionalParameterPassed"
+	idPureMethodNonOptionalParameterPassed           = "pureMethod.nonOptionalParameterPassed"
+	idPureFunctionUnlessByValue                      = "pureFunction.parameterPassedNotByRef"
+	idPureMethodUnlessByValue                        = "pureMethod.parameterPassedNotByRef"
+	idPureFunctionParameterByRef                     = "pureFunction.parameterByRef"
+	idPureMethodParameterByRef                       = "pureMethod.parameterByRef"
+	idPureFunctionVoid                               = "pureFunction.void"
+	idPureMethodVoid                                 = "pureMethod.void"
+	idImpureFunctionPure                             = "impureFunction.pure"
+	idImpureMethodPure                               = "impureMethod.pure"
+	idVoidPure                                       = "void.pure"
+	idMethodImpure                                   = "method.impure"
+	idMethodImpureOverridePureUnlessCallable         = "method.impureOverridePureUnlessCallable"
+	idMethodImpureOverrideConditional                = "method.impureOverridePureUnlessParameterPassed"
 )
 
 type identifier struct {
@@ -1204,6 +1242,44 @@ var phpstanIdentifiers = []identifier{
 	{idForeachValueOverwrite, []Code{ForeachValueOverwrite}},
 	{idForeachKeyOverwrite, []Code{ForeachKeyOverwrite}},
 	{idForVariableOverwrite, []Code{ForOverwrite}},
+	{idImpureEcho, []Code{ImpureOutput}},
+	{idImpurePrint, []Code{ImpureOutput}},
+	{idImpureBetweenPhpTags, []Code{ImpureOutput}},
+	{idImpureEval, []Code{ImpureExecution}},
+	{idImpureInclude, []Code{ImpureExecution}},
+	{idImpureRequire, []Code{ImpureExecution}},
+	{idImpureExit, []Code{ImpureExecution}},
+	{idImpureDie, []Code{ImpureExecution}},
+	{idImpureShellExec, []Code{ImpureExecution}},
+	{idImpureGlobal, []Code{ImpureStateAccess}},
+	{idImpureStatic, []Code{ImpureStateAccess}},
+	{idImpureSuperglobal, []Code{ImpureStateAccess}},
+	{idImpureStaticPropertyAccess, []Code{ImpureStateAccess}},
+	{idImpurePropertyAssign, []Code{ImpurePropertyWrite}},
+	{idPossiblyImpurePropertyAssignByRef, []Code{ImpurePropertyWrite}},
+	{idImpurePropertyUnset, []Code{ImpurePropertyWrite}},
+	{idImpureYield, []Code{ImpureGenerator}},
+	{idImpureYieldFrom, []Code{ImpureGenerator}},
+	{idImpureNew, []Code{ImpureFunctionCall}},
+	{idPossiblyImpureFunctionCall, []Code{ImpureFunctionCall}},
+	{idPossiblyImpureMethodCall, []Code{ImpureFunctionCall}},
+	{idPossiblyImpureNew, []Code{ImpureFunctionCall}},
+	{idPureFunctionRedundantUnlessCallable, []Code{InvalidPurityTag}},
+	{idPureMethodRedundantUnlessCallable, []Code{InvalidPurityTag}},
+	{idPureFunctionNonOptionalParameterPassed, []Code{InvalidPurityTag}},
+	{idPureMethodNonOptionalParameterPassed, []Code{InvalidPurityTag}},
+	{idPureFunctionUnlessByValue, []Code{InvalidPurityTag}},
+	{idPureMethodUnlessByValue, []Code{InvalidPurityTag}},
+	{idPureFunctionParameterByRef, []Code{InvalidPurityTag}},
+	{idPureMethodParameterByRef, []Code{InvalidPurityTag}},
+	{idPureFunctionVoid, []Code{InvalidPurityTag}},
+	{idPureMethodVoid, []Code{InvalidPurityTag}},
+	{idImpureFunctionPure, []Code{ImpureWithoutEffects}},
+	{idImpureMethodPure, []Code{ImpureWithoutEffects}},
+	{idVoidPure, []Code{VoidWithoutEffects}},
+	{idMethodImpure, []Code{ImpureOverride}},
+	{idMethodImpureOverridePureUnlessCallable, []Code{ImpureOverride}},
+	{idMethodImpureOverrideConditional, []Code{ImpureOverride}},
 }
 
 var identifierCodes = func() map[string]codeSet {

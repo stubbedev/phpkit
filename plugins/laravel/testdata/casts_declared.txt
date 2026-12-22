@@ -20,3 +20,4 @@ reads.php:29 $copyTotal = $copy->total => float
 reads.php:30 $draftNumber = $draft->number => string
 reads.php:31 $partialTotal = $partial->total => mixed
 reads.php:32 $partialNumber = $partial->number => mixed
+reads.php:9:1 void-without-effects App\Casting\reads returns nothing and has no effects

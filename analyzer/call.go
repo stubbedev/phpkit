@@ -263,6 +263,9 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	if value := a.assigning.value; !value.IsNil() && value.Span() == d.at {
 		a.assigning.callee = d
 	}
+	handed := a.handed
+	a.handed = true
+	defer func() { a.handed = handed }()
 	lambdas := false
 	for i, arg := range list.Args().All() {
 		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value()}
@@ -297,9 +300,9 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		}
 		params := a.expectedParams(d, i, args, s)
 		a.frameLambda(d, i, args)
-		a.closureParams = params
+		a.closureParams, a.closurePlace = params, a.argumentPlace(d, i, args)
 		a.argument(&args[i], arg, i, s, d)
-		a.closureParams = nil
+		a.closureParams, a.closurePlace = nil, lambdaPlace{}
 	}
 	return args
 }
@@ -1791,6 +1794,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		defer a.dropArguments(args)
 		a.invoked(callable, args)
 		a.discardedCallable(c, callable)
+		a.impureInvocation(c.Callee(), callable, c.Span())
 		a.recursed(c.Callee(), args)
 		if a.allOf(callable, func(atom types.Type) bool { return pureCallable(atom) || a.namesPureFunction(atom, args) }) {
 			a.pureCallee = pureCall{id: c.Expr().ID()}
@@ -1826,7 +1830,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
 	a.defineCalled(fn, args, s)
-	a.impure(fn, args, c.Span())
+	if !c.Args().RestPlaceholder() {
+		a.impure(fn, codex.Class{}, args, c.Span())
+	}
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args)
 	params := a.memberParams(fn)
@@ -2387,6 +2393,9 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 			defer func() { a.silent = outer }()
 		}
 		outer := a.enterCallee(n.ID())
+		if n.Anonymous().IsNil() {
+			a.impure(ctor.Member(), k, args, n.Span())
+		}
 		binds = a.constructorCalled(k, ctor, object, args, n.Span())
 		a.leaveCallee(outer)
 	}
@@ -3186,6 +3195,7 @@ func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type,
 		return a.missingMethod(kind, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, at)
 	}
 	a.nameCase(look.Name(), name, at)
+	a.impure(look.Member(), k, args, at)
 	return a.callLookup(kind, k, look, receiver, args, at), true
 }
 
@@ -3247,7 +3257,6 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
-	a.impure(look.Member(), args, at)
 	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.memberType(look), member: look.Member(),
@@ -3416,6 +3425,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true})
 	}
+	a.impure(look.Member(), k, args, c.Span())
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
 		t = closure
@@ -3629,6 +3639,9 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if ok {
 		a.propertyRead(k, look, at)
 		a.readHook(look.Member())
+		if a.mayRunGetHook(look) {
+			a.throwingEffect()
+		}
 		a.memberUsed(k, look, at)
 		a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
 		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.propertyType(k, look, receiver))))), true
@@ -3930,6 +3943,9 @@ func (a *Analyzer) enumDeclares(k codex.Class, receiver types.Type, name string)
 func (a *Analyzer) enumProperty(k codex.Class, receiver types.Type, name string) (types.Type, bool) {
 	if !k.Extends(token.TextUnitEnum) {
 		return types.Type{}, false
+	}
+	if k.Decl().Kind() != symbols.Enum && a.cb.Version() >= token.PHP84 {
+		a.throwingEffect()
 	}
 	cases := receiver
 	if receiver.Kind() != types.KindEnumCase {

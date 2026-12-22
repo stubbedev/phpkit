@@ -232,6 +232,7 @@ func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyz
 	cfg.Features = run.Tool.Features()
 	if run.Tool == difftest.Psalm {
 		cfg.EnableStrictRules()
+		cfg.EnablePsalmRules()
 	}
 	for line := range strings.Lines(readFile(t, filepath.Join(repoRoot, run.Config))) {
 		include, ok := strings.CutPrefix(strings.TrimSpace(line), includePrefix)

@@ -13,3 +13,5 @@ deadwrites 4 loop-overwrites -
 rules 8 bleeding-edge unused-label
 strictrules 8 strict-rules,bleeding-edge -
 strictest 10 strict-rules,bleeding-edge -
+psalmrules 4 psalm-rules -
+purity 2 - -

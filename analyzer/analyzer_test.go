@@ -60,6 +60,7 @@ const (
 	bleedingEdge       = "bleeding-edge"
 	loopOverwrites     = "loop-overwrites"
 	strictRules        = "strict-rules"
+	psalmRules         = "psalm-rules"
 	reportMagic        = "report-magic-members"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
@@ -96,6 +97,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 			cfg.Features |= analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
 		case strictRules:
 			cfg.EnableStrictRules()
+		case psalmRules:
+			cfg.EnablePsalmRules()
 		case reportMagic:
 			cfg.Features |= analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties
 		default:
