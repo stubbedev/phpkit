@@ -82,8 +82,10 @@ func TestParserAgreesWithPHPOnTheCorpus(t *testing.T) {
 
 func TestCompileErrorsAgreeWithPHP(t *testing.T) {
 	sources := map[string]string{}
-	for i, c := range casefile.Fixed(t, compileErrorCases, 3) {
-		sources[programNamePrefix+strconv.Itoa(i)] = c[0]
+	for file, fields := range map[string]int{compileErrorCases: 3, lexicalErrorCases: 4} {
+		for i, c := range casefile.Fixed(t, file, fields) {
+			sources[file+strconv.Itoa(i)] = c[0]
+		}
 	}
 	for _, php := range phpref.Versions(t) {
 		for name, result := range php.Run(t, lintScript, sources) {

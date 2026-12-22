@@ -30,17 +30,24 @@ func (r *reader) read(toks []lexer.Token) {
 			continue
 		}
 		switch tok.Kind {
-		case token.OpenTag, token.Whitespace:
-		case token.Comment:
-			p.unterminated(tok)
+		case token.OpenTag, token.Whitespace, token.Comment:
 		case token.DocComment:
-			p.unterminated(tok)
 			p.b.AddDoc(ast.DocComment{Doc: ast.Span{Start: tok.Start, End: tok.End}})
+		case token.BadCharacter:
+			if lexer.InvalidCharacter.OnlyWarns(p.version) && tok.End-tok.Start == 1 {
+				p.warnings = append(p.warnings, lexicalError(lexer.Error{Start: tok.Start, End: tok.End, Kind: lexer.InvalidCharacter}))
+				continue
+			}
+			r.keep(tok)
 		default:
-			r.pending = p.attachDocs(r.pending, tok.Start)
-			p.toks = append(p.toks, tok)
+			r.keep(tok)
 		}
 	}
+}
+
+func (r *reader) keep(tok lexer.Token) {
+	r.pending = r.p.attachDocs(r.pending, tok.Start)
+	r.p.toks = append(r.p.toks, tok)
 }
 
 func afterShebang(tok lexer.Token, shebangEnd uint32) (lexer.Token, bool) {

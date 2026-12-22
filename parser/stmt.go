@@ -51,6 +51,21 @@ func (p *parser) endStatement() {
 	p.accept(token.Semicolon)
 }
 
+// endHaltCompiler reads up to the rest of the source, which starts early when
+// PHP 7.4 has skipped an invalid character: it still counts as one of the three
+// tokens that __halt_compiler lexes.
+func (p *parser) endHaltCompiler() {
+	for _, k := range [...]token.Kind{token.LeftParen, token.RightParen} {
+		if p.peek() == token.InlineHTML {
+			return
+		}
+		p.expect(k)
+	}
+	if p.peek() != token.InlineHTML {
+		p.endStatement()
+	}
+}
+
 func (p *parser) statement() ast.Stmt {
 	if !p.incremental() {
 		return p.untracedStatement()
@@ -173,9 +188,7 @@ func (p *parser) statementBody() ast.Stmt {
 		return p.declare()
 	case token.HaltCompiler:
 		p.next()
-		p.expect(token.LeftParen)
-		p.expect(token.RightParen)
-		p.endStatement()
+		p.endHaltCompiler()
 		p.pos = len(p.toks)
 		return p.b.AddHaltCompiler(ast.HaltCompilerData{Span: p.span(start)}).Stmt()
 	case token.Namespace:

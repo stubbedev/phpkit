@@ -213,6 +213,7 @@ func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast
 	w.p = parser{src: src, version: in.version, b: b, toks: toks, stmts: w.stmts, holes: w.holes, shebang: shebangOf(src, all), listItemAt: -1}
 	p := &w.p
 	r := reader{p: p, shebang: p.shebang.End}
+	p.commentError(all)
 	if inc != nil && inc.from != nil {
 		u := inc.from.unchanged
 		r.read(all[:u.Head])
@@ -232,9 +233,12 @@ func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast
 	if inc != nil {
 		inc.record.finish(p.toks)
 	}
-	slices.SortStableFunc(p.errors, func(a, b ast.Error) int { return cmp.Compare(a.Start, b.Start) })
+	slices.SortStableFunc(p.errors, byStart)
+	slices.SortStableFunc(p.warnings, byStart)
 	return b.AddProgram(ast.ProgramData{Span: ast.Span{End: uint32(len(src))}, Stmts: ast.NodesOf(b, p.stmts)})
 }
+
+func byStart(a, b ast.Error) int { return cmp.Compare(a.Start, b.Start) }
 
 func (p *parser) file() {
 	var scope namespaceScope

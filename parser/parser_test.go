@@ -35,6 +35,7 @@ const (
 	versionedSyntaxCases     = "versioned_syntax.txt"
 	removedSyntaxCases       = "removed_syntax.txt"
 	compileErrorCases        = "compile_errors.txt"
+	lexicalErrorCases        = "lexical_errors.txt"
 	namesOn74Cases           = "names_on_74.txt"
 	nestedDestructuringCases = "nested_destructuring.txt"
 	parenthesizedCases       = "parenthesized.txt"
@@ -55,12 +56,13 @@ const (
 	methodStart    = " {\n    public function m() {\n        "
 	methodEnd      = "\n    }\n}\n"
 
+	diagnosticFormat    = "%d-%d %s"
+	diagnosticSeparator = "; "
+	errLexicalErrors    = "%q on PHP %s:\n got errors %q, warnings %q\nwant errors %q, warnings %q"
+
 	partialApplicationSource       = "<?php f(1, ...); f(?, a: ?); $o->m(?);"
 	partialApplicationPlaceholders = 4
 	partialApplicationError        = "partial function application requires PHP 8.6"
-	unterminatedCommentSource      = "<?php\nif ($a) {\n/* never closed\nclass A {}"
-	unterminatedCommentStart       = 16
-	unterminatedCommentEnd         = 18
 	unterminatedStringStart        = 11
 	codeSource                     = "class A {}"
 	anonymousClassSource           = "<?php new class(1) extends B {};"
@@ -358,10 +360,28 @@ func TestPartialApplicationNeedsPHP86(t *testing.T) {
 	}
 }
 
-func TestUnterminatedCommentIsAnError(t *testing.T) {
-	errs := mustParse(t, unterminatedCommentSource, token.Latest).Errors
-	if len(errs) != 1 || errs[0].Message != msgUnterminatedComment || errs[0].Start != unterminatedCommentStart || errs[0].End != unterminatedCommentEnd {
-		t.Fatalf(errGot, errs)
+func showDiagnostics(diagnostics []ast.Error) string {
+	shown := make([]string, len(diagnostics))
+	for i, d := range diagnostics {
+		shown[i] = fmt.Sprintf(diagnosticFormat, d.Start, d.End, d.Message)
+	}
+	return strings.Join(shown, diagnosticSeparator)
+}
+
+func TestLexicalErrors(t *testing.T) {
+	for _, c := range casefile.Fixed(t, lexicalErrorCases, 4) {
+		src, errsOn74, warningsOn74, errs := c[0], c[1], c[2], c[3]
+		for v := token.PHP74; v <= token.Latest; v++ {
+			wantErrors, wantWarnings := errs, token.TextNone
+			if v == token.PHP74 {
+				wantErrors, wantWarnings = errsOn74, warningsOn74
+			}
+			tree := mustParse(t, src, v)
+			if gotErrors, gotWarnings := showDiagnostics(tree.Errors), showDiagnostics(tree.Warnings); gotErrors != wantErrors || gotWarnings != wantWarnings {
+				t.Errorf(errLexicalErrors, src, v, gotErrors, gotWarnings, wantErrors, wantWarnings)
+			}
+			checkTree(t, src, v)
+		}
 	}
 }
 
@@ -376,7 +396,7 @@ func TestParseCodeStartsInPHP(t *testing.T) {
 func TestUnterminatedStringPointsAtItsOpening(t *testing.T) {
 	for _, src := range casefile.Strings(t, unterminatedStringCases) {
 		errs := mustParse(t, src, token.Latest).Errors
-		if len(errs) != 1 || errs[0].Message != msgUnterminatedString || errs[0].Start != unterminatedStringStart {
+		if len(errs) != 1 || errs[0].Message != lexer.UnterminatedString.Message() || errs[0].Start != unterminatedStringStart {
 			t.Errorf(errSourceGot, src, errs)
 		}
 	}

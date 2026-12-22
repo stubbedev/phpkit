@@ -2,24 +2,26 @@ package parser
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
-func (p *parser) unterminated(comment lexer.Token) {
-	text := comment.Text(p.src)
-	if !strings.HasPrefix(text, token.TextBlockCommentStart) || len(text) >= len(token.TextBlockCommentStart)+len(token.TextBlockCommentEnd) && strings.HasSuffix(text, token.TextBlockCommentEnd) {
-		return
+func lexicalError(e lexer.Error) ast.Error {
+	return ast.Error{Span: ast.Span{Start: e.Start, End: e.End}, Message: e.Kind.Message()}
+}
+
+func (p *parser) commentError(tokens []lexer.Token) {
+	e, ok := lexer.CommentError(p.src, tokens)
+	switch {
+	case !ok:
+	case e.Kind.OnlyWarns(p.version):
+		p.warnings = append(p.warnings, lexicalError(e))
+	default:
+		p.errors = append(p.errors, lexicalError(e))
+		p.truncated = true
 	}
-	start := ast.Span{Start: comment.Start, End: comment.Start + uint32(len(token.TextBlockCommentStart))}
-	if p.version < token.PHP80 {
-		p.warnings = append(p.warnings, ast.Error{Span: start, Message: msgUnterminatedComment})
-		return
-	}
-	p.unterminatedAt(start, msgUnterminatedComment)
 }
 
 func (p *parser) unterminatedAt(span ast.Span, message string) {

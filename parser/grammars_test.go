@@ -9,16 +9,13 @@ import (
 )
 
 const (
-	grammarRangeCases     = "grammar_ranges.txt"
-	noChosenGrammar       = "none"
-	unclosedCommentSource = "<?php /* never closed"
-	unclosedCommentStart  = 6
-	rangeOf81To84         = "8.1-8.4"
-	rangeOf74             = "7.4"
+	grammarRangeCases = "grammar_ranges.txt"
+	noChosenGrammar   = "none"
+	rangeOf81To84     = "8.1-8.4"
+	rangeOf74         = "7.4"
 
 	errGrammarParse    = "Parse = PHP %s with errors %v, want PHP %s with errors: %v"
 	errGrammarErrors   = "errors = %v, want PHP %s's %v"
-	errUnclosedWarning = "errors %v, warnings %v, want one unterminated-comment warning at %d"
 	errAnyGrammar      = "AnyGrammar() = %s, want every grammar as the zero value"
 	errBoundOrder      = "GrammarsBetween depends on the order of its bounds"
 	errBetween         = "GrammarsBetween(8.1, 8.4) = %s (%s to %s)"
@@ -42,13 +39,6 @@ func TestGrammarRangeParsesWithTheNewestGrammarThatHasNoErrors(t *testing.T) {
 				t.Errorf(errGrammarErrors, tree.Errors, want, wantTree.Errors)
 			}
 		})
-	}
-}
-
-func TestPHP74WarnsAboutAnUnterminatedComment(t *testing.T) {
-	tree := mustParse(t, unclosedCommentSource, token.PHP74)
-	if len(tree.Errors) != 0 || len(tree.Warnings) != 1 || tree.Warnings[0].Message != msgUnterminatedComment || tree.Warnings[0].Start != unclosedCommentStart {
-		t.Errorf(errUnclosedWarning, tree.Errors, tree.Warnings, unclosedCommentStart)
 	}
 }
 

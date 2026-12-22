@@ -49,6 +49,13 @@ var errorMessages = [numErrorKinds]string{
 
 func (k ErrorKind) Message() string { return errorMessages[k] }
 
+// OnlyWarns reports whether version compiles a source with an error of this
+// kind and warns about it, as PHP 7.4 does for an unterminated comment and for
+// an invalid character, which it skips.
+func (k ErrorKind) OnlyWarns(version token.Version) bool {
+	return version < token.PHP80 && (k == UnterminatedComment || k == InvalidCharacter)
+}
+
 // Error is a lexical error in the bytes [Start, End) of the source: the
 // opening delimiter of what is unterminated, the character or digit that is
 // invalid, or the token that `__halt_compiler` does not allow, which is empty
@@ -94,19 +101,18 @@ func (s haltStage) accepts(kind token.Kind) bool {
 
 // AppendErrors appends the lexical errors of src to dst, ordered by Start.
 // The tokens are all those of src, from any of the lexing functions, with or
-// without whitespace, and version is the one they were lexed for: before
-// PHP 8.0 an unterminated comment and an invalid character are only warnings
-// and not reported. After a misused `__halt_compiler` or interpolation nested
+// without whitespace, and version is the one they were lexed for: the
+// errors it OnlyWarns about are not reported. After a misused `__halt_compiler` or interpolation nested
 // too deep the rest of src is not lexed as PHP, so that error is the last.
 func AppendErrors(dst []Error, src string, tokens []Token, version token.Version) []Error {
 	var buf [maxNesting + 1]openLiteral
 	open := buf[:0]
 	halt := haltNotSeen
 	first := len(dst)
-	onlyWarns := version < token.PHP80
+	skipsInvalid := InvalidCharacter.OnlyWarns(version)
 	for i, t := range tokens {
 		if halt.pending() && !t.Kind.IsTrivia() {
-			if onlyWarns && t.Kind == token.BadCharacter {
+			if skipsInvalid && t.Kind == token.BadCharacter {
 				return dst
 			}
 			if !halt.accepts(t.Kind) {
@@ -120,13 +126,12 @@ func AppendErrors(dst []Error, src string, tokens []Token, version token.Version
 			if len(open) > maxNesting {
 				return append(dst, Error{Start: t.Start, End: t.End, Kind: InterpolationTooDeep})
 			}
-			if !onlyWarns {
+			if !skipsInvalid {
 				dst = append(dst, Error{Start: t.Start, End: t.End, Kind: InvalidCharacter})
 			}
 		case token.IntegerLiteral, token.FloatLiteral:
-			if digit := invalidOctalDigit(t.Text(src)); digit >= 0 {
-				at := t.Start + uint32(digit)
-				dst = append(dst, Error{Start: at, End: at + 1, Kind: InvalidOctalDigit})
+			if e, ok := OctalError(src, t); ok {
+				dst = append(dst, e)
 			}
 		case token.HaltCompiler:
 			if halt == haltNotSeen {
@@ -163,13 +168,13 @@ func AppendErrors(dst []Error, src string, tokens []Token, version token.Version
 		return dst
 	}
 	last := tokens[len(tokens)-1]
-	text := last.Text(src)
+	comment, unterminated := CommentError(src, tokens)
 	switch {
 	case last.Kind == token.EncapsedAndWhitespace && !inLiteral(open):
-		quote := strings.IndexByte(text, token.CharSingleQuote)
+		quote := strings.IndexByte(last.Text(src), token.CharSingleQuote)
 		return append(dst, Error{Start: last.Start, End: last.Start + uint32(quote) + 1, Kind: UnterminatedString})
-	case !onlyWarns && last.Kind.IsTrivia() && isUnterminatedComment(text):
-		return append(dst, Error{Start: last.Start, End: last.Start + uint32(len(token.TextBlockCommentStart)), Kind: UnterminatedComment})
+	case unterminated && !comment.Kind.OnlyWarns(version):
+		return append(dst, comment)
 	case halt.pending():
 		return append(dst, Error{Start: uint32(len(src)), End: uint32(len(src)), Kind: haltErrors[halt]})
 	}
@@ -180,9 +185,32 @@ func inLiteral(open []openLiteral) bool {
 	return len(open) > 0 && open[len(open)-1].braces == 0
 }
 
-func isUnterminatedComment(text string) bool {
-	body, ok := strings.CutPrefix(text, token.TextBlockCommentStart)
-	return ok && !strings.HasSuffix(body, token.TextBlockCommentEnd)
+// CommentError is the error of the comment that src ends in without closing
+// it. The tokens are all those of src, or its last ones.
+func CommentError(src string, tokens []Token) (Error, bool) {
+	if len(tokens) == 0 {
+		return Error{}, false
+	}
+	last := tokens[len(tokens)-1]
+	if last.Kind != token.Comment && last.Kind != token.DocComment {
+		return Error{}, false
+	}
+	body, ok := strings.CutPrefix(last.Text(src), token.TextBlockCommentStart)
+	if !ok || strings.HasSuffix(body, token.TextBlockCommentEnd) {
+		return Error{}, false
+	}
+	return Error{Start: last.Start, End: last.Start + uint32(len(token.TextBlockCommentStart)), Kind: UnterminatedComment}, true
+}
+
+// OctalError is the error of a number whose leading zero makes it octal and
+// that has a digit above 7.
+func OctalError(src string, number Token) (Error, bool) {
+	digit := invalidOctalDigit(number.Text(src))
+	if digit < 0 {
+		return Error{}, false
+	}
+	at := number.Start + uint32(digit)
+	return Error{Start: at, End: at + 1, Kind: InvalidOctalDigit}, true
 }
 
 func invalidOctalDigit(number string) int {

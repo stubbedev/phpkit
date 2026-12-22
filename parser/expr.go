@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -382,11 +383,16 @@ func (p *parser) primary() ast.Expr {
 		return p.b.AddVariable(ast.VariableData{Span: p.span(start)}).Expr()
 	case token.Dollar:
 		return p.variableVariable()
-	case token.IntegerLiteral, token.FloatLiteral, token.ConstantString:
+	case token.IntegerLiteral, token.FloatLiteral:
+		if e, ok := lexer.OctalError(p.src, p.next()); ok {
+			p.errorAt(ast.Span{Start: e.Start, End: e.End}, e.Kind.Message())
+		}
+		return p.literal(k, start)
+	case token.ConstantString:
 		p.next()
 		return p.literal(k, start)
 	case token.EncapsedAndWhitespace:
-		p.unterminatedAt(ast.Span{Start: start, End: start + 1}, msgUnterminatedString)
+		p.unterminatedAt(ast.Span{Start: start, End: start + 1}, lexer.UnterminatedString.Message())
 		p.next()
 		return p.literal(k, start)
 	case token.DoubleQuote, token.Backtick:
@@ -1101,7 +1107,7 @@ func (p *parser) interpolated(open, close token.Kind) ast.Expr {
 	}
 	list := parts.Finish()
 	if p.peek() == eof {
-		p.unterminatedAt(ast.Span{Start: opening.Start, End: opening.End}, msgUnterminatedString)
+		p.unterminatedAt(ast.Span{Start: opening.Start, End: opening.End}, lexer.UnterminatedString.Message())
 	} else {
 		p.expect(close)
 	}
