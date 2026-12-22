@@ -13,5 +13,6 @@ final class Locator
         if ($container->has('app.optional')) {
             $guarded = $container->get('app.optional');
         }
+        $hasPrivate = $container->has('app.clock');
     }
 }

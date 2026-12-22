@@ -85,3 +85,4 @@ Locator.php:10 $public = $container->get('app.mailer') => object|null
 Locator.php:11 $private = $container->get('app.clock') => object|null
 Locator.php:12 $unknown = $container->get('app.unknown') => object|null
 Locator.php:14 $guarded = $container->get('app.optional') => object|null
+Locator.php:16 $hasPrivate = $container->has('app.clock') => bool

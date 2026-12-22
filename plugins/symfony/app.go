@@ -4,7 +4,6 @@ import (
 	"errors"
 	"io/fs"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/composer"
@@ -38,7 +37,6 @@ type App struct {
 	compiled   bool
 	services   map[string]string
 	private    map[string]struct{}
-	autowired  []string
 	parameters map[string]types.Type
 	commands   []command
 	defaults   definition
@@ -136,8 +134,4 @@ func (app *App) resolveAliases(aliases map[string]string) {
 		}
 		app.services[id] = class
 	}
-}
-
-func (app *App) autowires(class string) bool {
-	return slices.ContainsFunc(app.autowired, func(prefix string) bool { return strings.HasPrefix(class, prefix) })
 }

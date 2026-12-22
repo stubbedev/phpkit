@@ -12,7 +12,6 @@ import (
 
 const (
 	keyParameters = "parameters"
-	keyResource   = "resource"
 	keyAbstract   = "abstract"
 	keyTags       = "tags"
 	keyName       = "name"
@@ -44,13 +43,7 @@ func (app *App) servicesYAML(path string, doc yaml.Node, aliases map[string]stri
 }
 
 func (app *App) yamlService(id string, def yaml.Node, aliases map[string]string) {
-	if strings.HasPrefix(id, extension.PrivateServicePrefix) {
-		return
-	}
-	if strings.HasSuffix(id, token.TextNamespaceSeparator) {
-		if _, ok := def.Get(keyResource); ok {
-			app.autowired = append(app.autowired, id)
-		}
+	if strings.HasPrefix(id, extension.PrivateServicePrefix) || strings.HasSuffix(id, token.TextNamespaceSeparator) {
 		return
 	}
 	switch def.Kind {

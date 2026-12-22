@@ -93,6 +93,7 @@ Locator.php:10 $public = $container->get('app.mailer') => App\Service\Mailer
 Locator.php:11 $private = $container->get('app.clock') => App\Service\Clock
 Locator.php:12 $unknown = $container->get('app.unknown') => object|null
 Locator.php:14 $guarded = $container->get('app.optional') => object|null
+Locator.php:16 $hasPrivate = $container->has('app.clock') => false
 Locator.php:11:36 symfony-private-service service "app.clock" is private
 Locator.php:12:20 symfony-unknown-service service "app.unknown" is not registered in the container
 Locator.php:13:13 impossible-condition $container->has('app.optional') is always false

@@ -150,12 +150,15 @@ func (r *resolver) has(c analyzer.Call) (types.Type, bool) {
 		return r.hasParameter(c)
 	}
 	id, ok := textArg(c, paramID)
-	if !ok {
+	if !ok || !r.app.compiled {
+		return types.Type{}, false
+	}
+	_, private := r.app.private[id]
+	if private && r.reachesPrivate(c) {
 		return types.Type{}, false
 	}
 	_, known := r.app.services[id]
-	known = known || !r.app.compiled && r.app.autowires(id)
-	return r.app.answer(c.Arena, known)
+	return c.Arena.BoolLit(known && !private), true
 }
 
 func (app *App) answer(dst *types.Arena, known bool) (types.Type, bool) {
