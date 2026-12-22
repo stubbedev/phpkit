@@ -196,24 +196,26 @@ var (
 		KindNumeric:  kinds(KindInt, KindFloat, KindString),
 	}
 	merges = [numKinds]kindSet{
-		KindTrue:        kinds(KindFalse),
-		KindFalse:       kinds(KindTrue),
-		KindInt:         intKinds,
-		KindIntLit:      kinds(KindInt),
-		KindFloat:       floatKinds,
-		KindFloatLit:    kinds(KindFloat),
-		KindString:      kinds(KindString, KindStringLit),
-		KindStringLit:   kinds(KindString),
-		KindMixed:       kinds(KindNull),
-		KindNull:        kinds(KindMixed),
-		KindArray:       arrayKinds,
-		KindList:        arrayKinds,
-		KindShape:       arrayKinds,
-		KindNamed:       kinds(KindNamed, KindObject),
-		KindEnumCase:    kinds(KindObject),
-		KindObject:      kinds(KindNamed, KindEnumCase),
-		KindClassString: kinds(KindClassString),
-		KindIterable:    kinds(KindIterable),
+		KindTrue:         kinds(KindFalse),
+		KindFalse:        kinds(KindTrue),
+		KindInt:          intKinds,
+		KindIntLit:       kinds(KindInt),
+		KindFloat:        floatKinds,
+		KindFloatLit:     kinds(KindFloat),
+		KindString:       kinds(KindString, KindStringLit),
+		KindStringLit:    kinds(KindString),
+		KindMixed:        kinds(KindNull),
+		KindNull:         kinds(KindMixed),
+		KindArray:        arrayKinds,
+		KindList:         arrayKinds,
+		KindShape:        arrayKinds,
+		KindIntersection: kinds(KindIntersection, KindTemplate),
+		KindTemplate:     kinds(KindIntersection),
+		KindNamed:        kinds(KindNamed, KindObject),
+		KindEnumCase:     kinds(KindObject),
+		KindObject:       kinds(KindNamed, KindEnumCase),
+		KindClassString:  kinds(KindClassString),
+		KindIterable:     kinds(KindIterable),
 	}
 )
 
@@ -384,6 +386,11 @@ func (a *Arena) insert(j joining, x Type) {
 			continue
 		}
 		at := a.scratch[i]
+		if whole, ok := narrowedWhole(a.Type(at), x); ok {
+			a.scratch = slices.Delete(a.scratch, i, i+1)
+			a.insert(j, whole)
+			return
+		}
 		if (generic || ny.flags&flagTemplate != 0) && !onlySizeApart(a.Type(at), x) {
 			continue
 		}
@@ -416,6 +423,45 @@ func (a *Arena) absorbArray(container, x Type) Type {
 }
 
 func HasTemplate(t Type) bool { return t.has(flagTemplate) }
+
+func narrowedWhole(y, x Type) (Type, bool) {
+	switch {
+	case y.Kind() == KindTemplate && narrows(x, y):
+		return y, true
+	case x.Kind() == KindTemplate && narrows(y, x):
+		return x, true
+	}
+	yWhole, yTruth := truthNarrowed(y)
+	xWhole, xTruth := truthNarrowed(x)
+	if yTruth == MaybeTruthy || xTruth == MaybeTruthy || yTruth == xTruth || !Equal(yWhole, xWhole) {
+		return Type{}, false
+	}
+	return yWhole, true
+}
+
+func narrows(t, template Type) bool {
+	if t.Kind() != KindIntersection {
+		return false
+	}
+	for part := range t.Elems() {
+		if Equal(part, template) {
+			return true
+		}
+	}
+	return false
+}
+
+func truthNarrowed(t Type) (Type, Truth) {
+	if t.Kind() != KindIntersection || t.Len() != 2 {
+		return Type{}, MaybeTruthy
+	}
+	for i := range t.Len() {
+		if part, whole := t.At(i), t.At(1-i); part.Kind() == KindMixed && whole.Kind() == KindTemplate {
+			return whole, Truthiness(part)
+		}
+	}
+	return Type{}, MaybeTruthy
+}
 
 func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 	ky, kx := y.Kind(), x.Kind()

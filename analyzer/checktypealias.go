@@ -47,7 +47,7 @@ func (a *Analyzer) definesAliases(doc ast.Span) bool {
 }
 
 func (a *Analyzer) functionAliasTags(m codex.Member, class codex.Class, doc ast.Span) {
-	if !a.reports(codes(InvalidTypeAlias, UndefinedTypeAlias)) || !a.definesAliases(doc) {
+	if !a.reports(codes(InvalidTypeAlias, UndefinedTypeAlias, NonExistentClass)) || !a.definesAliases(doc) {
 		return
 	}
 	fn := &function{member: m, class: class, inClass: class != (codex.Class{})}
@@ -82,6 +82,9 @@ func (t *aliasTags) importing(tag *phpdoc.Tag) {
 	}
 	from, known := a.classNamed(named.Class())
 	if !known {
+		if t.function {
+			a.missingImport(named.Class(), t.at)
+		}
 		return
 	}
 	name := tag.Ident.Text(a.src.Text)

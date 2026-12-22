@@ -1,0 +1,7 @@
+9:1 [8.3] non-existent-class class Missingimports\Missing does not exist
+9:1 [8.3] undefined-type-alias Missingimports\SomeEnum declares no type alias A to import
+14:5 [8.3] missing-parameter-type Missingimports\Importer::f has parameter $g with no type
+14:33 [8.3] invalid-return-statement Missingimports\Importer::f returns 1, declared Foo2
+21:1 [8.3] non-existent-class class Missingimports\Missing does not exist
+24:1 [8.3] non-existent-class class Missingimports\Missing does not exist
+26:1 [8.3] non-existent-class class Missingimports\Missing does not exist

@@ -1,0 +1,7 @@
+9:5 [8.3] missing-iterable-value-type Aliasedmethods\Period::base return type with no value type in iterable type array
+9:5 [8.3] missing-iterable-value-type Aliasedmethods\Plain::info return type with no value type in iterable type array
+11:31 [8.3] non-existent-method method Aliasedmethods\Period::missing() does not exist
+11:31 [8.3] non-existent-method method Aliasedmethods\Plain::missing() does not exist
+16:9 [8.3] invalid-return-statement Aliasedmethods\Period::baseText returns int, declared string
+16:9 [8.3] invalid-return-statement Aliasedmethods\Plain::text returns int, declared string
+21:9 [8.3] invalid-return-statement Aliasedmethods\Plain::hidden returns 1, declared string

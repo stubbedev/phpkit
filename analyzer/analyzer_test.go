@@ -377,7 +377,9 @@ func TestInspect(t *testing.T) {
 
 func TestNatives(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, nativesProject))
-	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Load = codextest.Loader(t, files)
+	a := analyzer.New(cb, cfg)
 	var lines []string
 	for _, f := range files {
 		result := a.Inspect(f.Input(), types.NewArena())

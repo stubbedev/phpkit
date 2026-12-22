@@ -76,10 +76,11 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 			if trait && m.Flags()&symbols.Abstract != 0 {
 				continue
 			}
-			if look, ok := in.Method(m.Name()); ok && look.Member() == m {
-				a.methodMissingTypes(look, subject{class: in.Name(), name: m.Name()}, memberHead(m))
+			if look, ok := in.MethodFrom(m); ok {
+				where := subject{class: in.Name(), name: look.Name()}
+				a.methodMissingTypes(look, where, memberHead(m))
 				for i := range m.NumParams() {
-					a.defaults(subject{class: in.Name(), name: m.Name()}, look.ParamType(a.arena, i), m.Param(i))
+					a.defaults(where, look.ParamType(a.arena, i), m.Param(i))
 				}
 			}
 		case m.Kind() == symbols.Property && m.Flags()&symbols.Promoted == 0:

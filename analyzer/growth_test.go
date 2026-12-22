@@ -3,6 +3,7 @@ package analyzer_test
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -14,38 +15,79 @@ import (
 )
 
 const (
-	growthCases   = "growth.txt"
-	growthSource  = "growth.php"
-	growthPlace   = "/* repeated */"
-	growthNumber  = "@"
-	growthRepeats = 100
-	growthLimit   = 3
-	errGrowth     = "%d repetitions carry %d facts through their branches, %d carry %d"
+	growthCases    = "growth.txt"
+	growthSource   = "growth.php"
+	growthPlace    = "/* repeated */"
+	growthNumber   = "@"
+	growthRepeats  = 100
+	growthLimit    = 3
+	growthOperands = 100
+	bytesLimit     = 2
+	conditionCases = "conditions.txt"
+	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
+	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
 )
 
-func factsThroughBranches(t *testing.T, source, statement string, repeats int) int {
-	var body strings.Builder
-	for i := range repeats {
-		body.WriteString(strings.ReplaceAll(statement, growthNumber, strconv.Itoa(i)))
-		body.WriteString(token.TextNewline)
-	}
+func growing(t *testing.T, source, body string) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
-	f := b.Add(growthSource, strings.Replace(source, growthPlace, body.String(), 1))
-	a := analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel))
-	a.File(f.Input())
+	f := b.Add(growthSource, strings.Replace(source, growthPlace, body, 1))
+	return analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)), f.Input()
+}
+
+func repeated(text, separator string, repeats int) string {
+	var all strings.Builder
+	for i := range repeats {
+		if i > 0 {
+			all.WriteString(separator)
+		}
+		all.WriteString(strings.ReplaceAll(text, growthNumber, strconv.Itoa(i)))
+	}
+	return all.String()
+}
+
+func factsThroughBranches(t *testing.T, source, statement string, repeats int) int {
+	a, in := growing(t, source, repeated(statement, token.TextNewline, repeats))
+	a.File(in)
 	return repeats * a.FactsCarried()
 }
 
-func TestFactsThroughRepeatedStatementsGrowLinearly(t *testing.T) {
+func bytesThroughCondition(t *testing.T, source string, condition []string, operands int) uint64 {
+	joined := repeated(condition[0], condition[1], operands)
+	a, in := growing(t, source, strings.Replace(condition[2], growthNumber, joined, 1))
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	a.File(in)
+	runtime.ReadMemStats(&after)
+	return after.TotalAlloc - before.TotalAlloc
+}
+
+func growthTemplate(t *testing.T) string {
 	source, err := os.ReadFile(filepath.Join(testdata, growthSource))
 	if err != nil {
 		t.Fatal(err)
 	}
+	return string(source)
+}
+
+func TestFactsThroughRepeatedStatementsGrowLinearly(t *testing.T) {
+	source := growthTemplate(t)
 	for _, c := range casefile.Fixed(t, growthCases, 2) {
 		t.Run(c[0], func(t *testing.T) {
-			once, twice := factsThroughBranches(t, string(source), c[1], growthRepeats), factsThroughBranches(t, string(source), c[1], 2*growthRepeats)
+			once, twice := factsThroughBranches(t, source, c[1], growthRepeats), factsThroughBranches(t, source, c[1], 2*growthRepeats)
 			if twice > growthLimit*once {
 				t.Errorf(errGrowth, growthRepeats, once, 2*growthRepeats, twice)
+			}
+		})
+	}
+}
+
+func TestBytesOfLongConditionsGrowLinearly(t *testing.T) {
+	source := growthTemplate(t)
+	for _, c := range casefile.Fixed(t, conditionCases, 4) {
+		t.Run(c[0], func(t *testing.T) {
+			once, twice := bytesThroughCondition(t, source, c[1:], growthOperands), bytesThroughCondition(t, source, c[1:], 2*growthOperands)
+			if twice > bytesLimit*once {
+				t.Errorf(errBytes, growthOperands, once, 2*growthOperands, twice)
 			}
 		})
 	}

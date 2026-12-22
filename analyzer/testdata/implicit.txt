@@ -2663,7 +2663,7 @@ repeatedcalls.php:20:45 invalid-argument argument $type of Repeatedcalls\show ex
 repeatedcalls.php:21:44 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, int given
 repeatedcalls.php:22:38 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, int|null given
 repeatedcalls.php:23:54 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, int given
-repeatedcalls.php:23:93 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, array<int, int> given
+repeatedcalls.php:23:93 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, non-empty-array<int, int> given
 repeatedcalls.php:24:38 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, int given
 repeatedcalls.php:25:30 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, 7 given
 repeatedcalls.php:25:52 invalid-argument argument $type of Repeatedcalls\show expects Repeatedcalls\Nothing, non-empty-array<int, int|null> given

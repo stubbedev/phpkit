@@ -1,0 +1,19 @@
+18:18 [8.3] func_get_args() => list<mixed>
+19:27 [8.3] invalid-argument argument $unit of Unknownbindings\Unit::add expects int|string, mixed given
+27:18 [8.3] non-existent-property property $this(Unknownbindings\Unit)&DateTimeInterface::$other does not exist
+30:40 [8.3] non-existent-property property Unknownbindings\Unit::$gone does not exist
+39:17 [8.3] non-existent-property property Unknownbindings\Closed::$absent does not exist
+39:46 [8.3] non-existent-property property Unknownbindings\Closed::$gone does not exist
+69:31 [8.3] non-existent-class class Absent\Client does not exist
+70:30 [8.3] non-existent-class class Absent\Client does not exist
+71:22 [8.3] $options => object
+74:38 [8.3] non-existent-property property object::$options does not exist
+74:79 [8.3] invalid-argument argument $newThis of Closure::bind expects object|null, mixed given
+74:87 [8.3] invalid-argument argument $newScope of Closure::bind expects 'static'|class-string|object|null, mixed given
+75:47 [8.3] $this => mixed
+75:58 [8.3] invalid-argument argument $newThis of Closure::bind expects object|null, mixed given
+82:18 [8.3] $m => array<string>
+84:22 [8.3] $m => non-empty-array<string>
+90:18 [8.3] $m => array{0: string, user?: string, 1?: string, password?: string, 2?: string}
+92:22 [8.3] $m => array{0: string, user?: string, 1?: string, password: string, 2?: string}
+93:18 [8.3] possibly-undefined-array-index offset 'user' might not exist on array{0: string, user?: string, 1?: string, password: string, 2?: string}

@@ -1755,6 +1755,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 
 func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
+	l, r = a.operandType(l), a.operandType(r)
 	if a.hasNoResult(op, l, r) {
 		return types.Type{}
 	}
@@ -1796,12 +1797,24 @@ func isString(t types.Type) bool {
 
 func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
+	continueWhen := op.Connective() == token.BooleanAnd
+	awaited, chained := at == a.awaited, false
+	if inner, ok := ast.As[ast.Binary](left); ok {
+		chained = inner.Op().Connective() == op.Connective()
+	}
+	a.awaited = ast.Span{}
+	if chained {
+		a.awaited = left.Span()
+	}
 	held := a.expr(left, s)
 	a.booleanOperand(held, op.Text(), at)
 	a.riskyOperand(left, held)
-	continueWhen := op == token.BooleanAnd || op == token.And
-	rest := a.clone(s)
-	a.narrow(left, rest, continueWhen)
+	rest := a.passed
+	a.passed = nil
+	if !chained || rest == nil {
+		rest = a.clone(s)
+		a.narrow(left, rest, continueWhen)
+	}
 	continued := a.expr(right, rest)
 	a.booleanOperand(continued, op.Text(), at)
 	switch {
@@ -1816,6 +1829,11 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	default:
 		a.absorb(s, rest)
 	}
+	if awaited {
+		a.narrow(right, rest, continueWhen)
+		a.passed = rest
+		return
+	}
 	a.release(rest)
 }
 
@@ -1824,7 +1842,6 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	if l.Kind() == types.KindNever || r.Kind() == types.KindNever {
 		return ar.Never()
 	}
-	l, r = a.templatesAsMixed(l), a.templatesAsMixed(r)
 	if l.Kind() == types.KindMixed && !r.IsNil() {
 		return a.mixedArithmetic(op, r)
 	}

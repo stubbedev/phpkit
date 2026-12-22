@@ -1,0 +1,53 @@
+20:18 [8.3] $this->name => string|null
+21:18 [8.3] $x => string
+23:18 [8.3] $this->name => string
+30:22 [8.3] $this->name => null
+33:18 [8.3] $this->name => string
+40:22 [8.3] $o->name => non-empty-string
+45:18 [8.3] $o->name => non-empty-string
+52:18 [8.3] $this->map => non-empty-array<string, int>
+53:18 [8.3] $this->map[$this->key()] => 1
+55:18 [8.3] $this->map => non-empty-array<string, int>
+56:18 [8.3] $this->map['b'] => int
+69:18 [8.3] $l => array{int, int}
+70:18 [8.3] $l[1] => int
+72:18 [8.3] $y => int
+77:14 [8.3] $l => array{int, int, int}
+78:37 [8.3] $n => array{int}
+79:37 [8.3] $a => non-empty-array<int>
+80:37 [8.3] $m => non-empty-array<string, int>
+81:35 [8.3] $n => non-empty-list<int>
+82:37 [8.3] $n => array{int, int}
+83:38 [8.3] $n => array{int, int}
+84:36 [8.3] $n => array{int, int}
+85:36 [8.3] $n => non-empty-list<int>
+86:35 [8.3] $n => non-empty-list<int>
+87:43 [8.3] $n => array{int, int}
+87:72 [8.3] $n => array{int, int, int}
+88:10 [8.3] void-expression-used the result of match (count($n)) { 2 => dumpType($n), default => dumpType($n) } is used, but it returns void
+88:44 [8.3] $n => array{int, int}
+88:69 [8.3] $n => non-empty-list<int>
+90:30 [8.3] $n => non-empty-list<int>
+91:35 [8.3] possibly-undefined-variable variable $x might not be defined
+92:41 [8.3] $parts => array{lowercase-string, lowercase-string}
+106:10 [8.3] invalid-argument argument $p of Narrowedreads\pair expects array{int, int}, non-empty-list<int> given
+107:10 [8.3] invalid-argument argument $p of Narrowedreads\pair expects array{int, int}, list<int> given
+108:10 [8.3] invalid-argument argument $p of Narrowedreads\pair expects array{int, int}, non-empty-list<string> given
+116:18 [8.3] $deep[$k] => non-empty-array<int, string>
+117:18 [8.3] $deep[$k][$i] => string
+118:18 [8.3] $deep => non-empty-array<string, array<int, string>>
+122:14 [8.3] $a => non-empty-array<string, 1>
+124:14 [8.3] $a => non-empty-array<int|string, 1|'x'>
+126:14 [8.3] $b1 => non-empty-array<string, 1>
+127:11 [8.3] invalid-array-offset array key $f has the invalid type float
+128:14 [8.3] $c => non-empty-array<int, 1|2>
+130:8 [8.3] possibly-invalid-array-offset array key $m might have the invalid type mixed
+131:14 [8.3] $d => non-empty-array<1>
+133:14 [8.3] $d => non-empty-array<1|2>
+134:14 [8.3] $d['z'] => 2
+135:49 [8.3] $deep[$k] => array<int, string>
+135:70 [8.3] $deep => non-empty-array<string, array<int, string>>
+136:46 [8.3] $deep[$key] => array<int, string>
+136:90 [8.3] $deep[$key] => non-empty-array<int, string>
+137:14 [8.3] $deep => array<string, non-empty-array<int, string>>
+139:14 [8.3] $d => array<1|2>

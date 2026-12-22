@@ -671,6 +671,16 @@ func (k Kind) Canonical() Kind {
 	return k
 }
 
+func (k Kind) Connective() Kind {
+	switch k {
+	case BooleanAnd, And:
+		return BooleanAnd
+	case BooleanOr, Or:
+		return BooleanOr
+	}
+	return Invalid
+}
+
 func (k Kind) Text() string {
 	return specs[k].text
 }

@@ -874,6 +874,21 @@ func (k Class) Property(name string) (Lookup, bool) { return k.member(symbols.Pr
 func (k Class) Constant(name string) (Lookup, bool) { return k.member(symbols.Constant, name) }
 func (k Class) Case(name string) (Lookup, bool)     { return k.member(symbols.Case, name) }
 
+func (k Class) MethodFrom(declared Member) (Lookup, bool) {
+	if look, ok := k.Method(declared.Name()); ok && look.Member() == declared {
+		return look, true
+	}
+	for a := range k.c.decl.Adaptations() {
+		if a.Alias() == token.TextNone || !strings.EqualFold(a.Method(), declared.Name()) {
+			continue
+		}
+		if look, ok := k.Method(a.Alias()); ok && look.Member() == declared {
+			return look, true
+		}
+	}
+	return Lookup{}, false
+}
+
 func (k Class) Members() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
 		for _, r := range k.c.members {

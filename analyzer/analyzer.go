@@ -54,6 +54,9 @@ type Analyzer struct {
 	explicitThrows int
 	quiet          int
 	disjuncts      int
+	connected      []ast.Binary
+	awaited        ast.Span
+	passed         *scope
 	silent         codeSet
 	undefinedRead  undefinedRead
 	outsideRead    codeSet
@@ -802,7 +805,11 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	switch {
 	case trait == (codex.Class{}):
 	case ok && (look.Member().File() != a.file || look.Member().Span() != m.Span()):
-		return function{}, nil, false
+		own, _ := trait.Method(name)
+		if look, ok = k.MethodFrom(own.Member()); !ok {
+			return function{}, nil, false
+		}
+		name = look.Name()
 	case !ok:
 		declaring = trait
 		look, ok = trait.Method(name)

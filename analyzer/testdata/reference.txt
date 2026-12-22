@@ -1289,7 +1289,7 @@ countedarrays.php:10:126 invalid-argument argument $values of PHPStan\dumpType e
 countedarrays.php:11:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 countedarrays.php:11:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 countedarrays.php:16:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
-countedarrays.php:17:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+countedarrays.php:17:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{string, string} given
 countedarrays.php:17:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 countedarrays.php:17:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
 countedarrays.php:18:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
@@ -2863,10 +2863,13 @@ mixedcalls.php:15:12 invalid-operand / on mixed and mixed
 mixedcalls.php:16:12 mixed-array-access offset 0 accessed on mixed
 mixedcalls.php:16:20 mixed-array-access offset 1 accessed on mixed
 mixedcalls.php:16:12 invalid-operand / on mixed and mixed
+mixedcalls.php:17:12 invalid-operand / on TV and 2
 mixedcalls.php:18:12 mixed-array-access offset 0 accessed on mixed
 mixedcalls.php:18:12 invalid-operand / on mixed and 2
 mixedcalls.php:19:12 mixed-array-access offset 0 accessed on mixed
 mixedcalls.php:19:12 invalid-operand . on mixed and 'a'
+mixedcalls.php:20:12 invalid-operand / on int|TV and 2
+mixedcalls.php:21:12 invalid-operand + on int|TV and 2
 mixedcalls.php:22:12 invalid-operand / on mixed and 2
 mixedcalls.php:23:12 invalid-operand + on mixed and 2
 mixedcalls.php:24:12 invalid-operand / on 2 and mixed
@@ -2878,6 +2881,9 @@ mixedcalls.php:29:12 invalid-operand % on 2 and mixed
 mixedcalls.php:30:12 invalid-operand ** on mixed and 2
 mixedcalls.php:31:12 invalid-operand | on mixed and 2
 mixedcalls.php:32:12 invalid-operand << on mixed and 2
+mixedcalls.php:33:12 invalid-operand % on TV and 2
+mixedcalls.php:34:12 invalid-operand * on TV and 2
+mixedcalls.php:35:12 invalid-operand / on 2 and TV
 mixedcomparisons.php:4:1 missing-iterable-value-type Mixedcomparisons\b has parameter $u with no value type in iterable type array
 mixedcomparisons.php:5:21 invalid-argument argument $class of class_exists expects string, mixed given
 mixedcomparisons.php:5:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -3695,6 +3701,7 @@ pairoffsets.php:21:36 invalid-operand + on mixed and 1
 pairoffsets.php:21:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 pairoffsets.php:23:36 mixed-array-access offset 1 accessed on mixed
 pairoffsets.php:23:36 invalid-step-operand ++ on mixed
+pairoffsets.php:25:41 invalid-operand + on TV and 1
 pairoffsets.php:25:54 mixed-property-access property $a accessed on mixed
 pairoffsets.php:25:54 mixed-conversion echo cannot convert mixed
 pairoffsets.php:25:67 mixed-conversion interpolation cannot convert mixed
@@ -3703,6 +3710,7 @@ pairoffsets.php:25:79 invalid-argument argument $string of strlen expects string
 pairoffsets.php:25:93 invalid-iterator foreach over TV, which is not iterable
 pairoffsets.php:25:115 invalid-clone cloning $v, which is TV and not an object
 pairoffsets.php:25:115 unused-expression the result of this expression is not used
+pairoffsets.php:25:125 possibly-invalid-function-call invoking TV, which might not be callable
 pairoffsets.php:25:99 unused-foreach-value foreach value $x is never read
 pairoffsets.php:27:36 invalid-offset-write offset 1 cannot be written to array{0, 0}|TV
 pairoffsets.php:27:36 mixed-array-access offset 1 accessed on mixed

@@ -94,6 +94,9 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 	trait, current := a.walking.trait, a.walking.current
 	a.walking.trait, a.walking.current = m.trait, m.name
 	defer func() { a.walking.trait, a.walking.current = trait, current }()
+	rec, outs, overwritten := a.rec, a.outs, a.overwritten
+	a.rec, a.outs, a.overwritten = nil, nil, nil
+	defer func() { a.rec, a.outs, a.overwritten = rec, outs, overwritten }()
 	f, s, ok := a.methodEntry(a.walking.class, m.trait, m.method)
 	if !ok {
 		return calledExit{}
@@ -102,12 +105,10 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 	exit := a.fresh()
 	exit.exited = true
 	f.exit = exit
-	mark, rec, outs, overwritten := len(a.writes), a.rec, a.outs, a.overwritten
-	a.rec, a.outs, a.overwritten = nil, nil, nil
+	mark := len(a.writes)
 	a.quiet++
 	a.body(f, m.method.Body(), s)
 	a.quiet--
-	a.rec, a.outs, a.overwritten = rec, outs, overwritten
 	a.absorb(exit, s)
 	from := len(a.calledPaths)
 	for _, key := range a.writes[mark:] {

@@ -343,7 +343,7 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.833
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.857
+recall booleanAnd.alwaysFalse 0.928
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanAnd.leftAlwaysTrue 0.750
@@ -368,7 +368,7 @@ recall equal.alwaysTrue 0.000
 recall equal.alwaysFalse 0.000
 recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
-recall instanceof.alwaysTrue 0.846
+recall instanceof.alwaysTrue 0.857
 recall instanceof.alwaysFalse 0.904
 recall function.alreadyNarrowedType 0.823
 recall function.impossibleType 0.769
@@ -1048,4 +1048,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.965
+recall all 0.966

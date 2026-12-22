@@ -1,0 +1,25 @@
+12:14 [8.3] $l + $n => array
+13:14 [8.3] $n + $l => array
+14:14 [8.3] $l + $ia => array
+15:14 [8.3] $l + $sa => array
+16:14 [8.3] $l + $fa => array
+17:14 [8.3] $l + $oa => array
+18:14 [8.3] $l + $it => mixed
+18:14 [8.3] invalid-operand + on array<int> and iterable<int>
+19:14 [8.3] $fa + $fa => array<int>|false
+20:14 [8.3] $l + $a => array
+20:14 [8.3] invalid-operand + on array<int> and mixed
+23:14 [8.3] $m + $n => mixed
+23:14 [8.3] invalid-operand + on array|float|int and array<int>|null
+24:14 [8.3] $m + $l => array
+25:14 [8.3] $m + $ia => __benevolent<array|float|int>
+26:14 [8.3] $m + $sa => array|float|int|string
+27:14 [8.3] $m + $fa => array|float|int|false
+28:14 [8.3] $m + $oa => mixed
+28:14 [8.3] invalid-operand + on array|float|int and array<int>|stdClass
+29:14 [8.3] $n + $m => mixed
+29:14 [8.3] invalid-operand + on array<int>|null and array|float|int
+30:14 [8.3] $m + $m => __benevolent<array|float|int>
+31:14 [8.3] $m + $i => __benevolent<float|int>
+32:14 [8.3] $m - $i => __benevolent<float|int>
+33:14 [8.3] $m + null => __benevolent<float|int>

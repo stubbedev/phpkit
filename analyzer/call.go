@@ -383,17 +383,33 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	}
 }
 
-const bindScopeArg = 2
+const (
+	bindThisArg  = 1
+	bindScopeArg = 2
+)
 
 func (a *Analyzer) closureBinding(d declared, i int, args []argument) (types.Type, codex.Class, bool) {
-	if i != 0 || d.kind != StaticCall || !strings.EqualFold(d.class.Name(), token.TextClosure) || !strings.EqualFold(d.name, methodBind) || len(args) <= bindScopeArg {
+	if i != 0 || d.kind != StaticCall || !strings.EqualFold(d.class.Name(), token.TextClosure) || !strings.EqualFold(d.name, methodBind) || len(args) <= bindThisArg {
 		return types.Type{}, codex.Class{}, false
 	}
-	k, ok := a.scopeClass(args[bindScopeArg].typ)
-	if !ok {
-		return types.Type{}, codex.Class{}, false
+	this := args[bindThisArg].typ
+	if len(args) > bindScopeArg {
+		scope := args[bindScopeArg].typ
+		if k, ok := a.scopeClass(scope); ok {
+			return a.arena.Named(k.Name(), types.Exact), k, true
+		}
+		if this.Kind() == types.KindObject || isUnknown(this) {
+			this = a.unnamedThis(scope)
+		}
 	}
-	return a.arena.Named(k.Name(), types.Exact), k, true
+	return this, codex.Class{}, !a.allOf(this, isNull)
+}
+
+func (a *Analyzer) unnamedThis(scope types.Type) types.Type {
+	if scope.Kind() == types.KindObject {
+		return a.arena.UnresolvedMixed()
+	}
+	return a.arena.Object()
 }
 
 func (a *Analyzer) scopeClass(t types.Type) (codex.Class, bool) {
@@ -1776,12 +1792,16 @@ func boundReceiver(receiver types.Type) types.Type {
 }
 
 func templateReceiver(object, atom types.Type) types.Type {
+	template := atom
 	for held := range object.Atoms() {
-		if held.Kind() == types.KindTemplate && types.Equal(boundReceiver(held), atom) {
-			return held
+		switch {
+		case types.Equal(held, atom):
+			return atom
+		case held.Kind() == types.KindTemplate && template == atom && types.Equal(boundReceiver(held), atom):
+			template = held
 		}
 	}
-	return atom
+	return template
 }
 
 func ownPart(receiver types.Type, k codex.Class) types.Type {
@@ -3322,7 +3342,7 @@ func (a *Analyzer) missingOnEveryPart(intersection types.Type, x access) bool {
 		a.quiet++
 		_, found := a.member(x, k, part)
 		a.quiet--
-		if found {
+		if found || x.kind == propertyAccess && !a.lacksProperty(k) {
 			return false
 		}
 	}

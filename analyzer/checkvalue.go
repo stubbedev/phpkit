@@ -646,11 +646,13 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	if l.IsNil() || r.IsNil() || l.Kind() == types.KindNever || r.Kind() == types.KindNever || !a.enabled.has(InvalidOperand) {
 		return
 	}
+	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
+	given := invalid.types
+	l, r = a.operandType(l), a.operandType(r)
 	mixed := a.checkedMixed(l) || a.checkedMixed(r)
 	if !mixed && (isUnknown(l) || isUnknown(r)) {
 		return
 	}
-	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
 	if op == token.Dot {
 		if mixed {
 			a.report(invalid)
@@ -661,7 +663,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 			return
 		}
 		if a.strict&StrictMaybes != 0 && (a.anyOf(l, isArray) || a.anyOf(r, isArray)) || !a.anyOf(l, a.stringable) || !a.anyOf(r, a.stringable) {
-			invalid.types = [2]types.Type{l, r}
+			invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
 			a.report(invalid)
 		}
 		return
@@ -678,8 +680,15 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {
 		return
 	}
-	invalid.types = [2]types.Type{l, r}
+	invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
 	a.report(invalid)
+}
+
+func shownOperand(given, checked types.Type) types.Type {
+	if types.HasTemplate(given) {
+		return given
+	}
+	return checked
 }
 
 var numericOperators = [token.NumKinds]bool{
@@ -775,14 +784,16 @@ func (a *Analyzer) operandsToCheck(op token.Kind, l, r types.Type) (types.Type, 
 	if op != token.Plus {
 		return left, right
 	}
-	if l.Benevolent() && a.anyOf(left, isArray) {
+	if l.Benevolent() && a.anyOf(left, isArray) && !a.partlyArray(right) {
 		left = a.partsToCheck(left, func(atom types.Type) bool { return !a.operationFails(op, atom, right) })
 	}
-	if r.Benevolent() && a.anyOf(right, isArray) {
+	if r.Benevolent() && a.anyOf(right, isArray) && !a.partlyArray(left) {
 		right = a.partsToCheck(right, func(atom types.Type) bool { return !a.operationFails(op, left, atom) })
 	}
 	return left, right
 }
+
+func (a *Analyzer) partlyArray(t types.Type) bool { return a.anyOf(t, isArray) && !a.allOf(t, isArray) }
 
 func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) types.Type {
 	if a.strict&StrictMaybes != 0 {
@@ -956,6 +967,10 @@ func (a *Analyzer) checkedMixed(t types.Type) bool {
 	return isUnknown(t) && !a.uncheckedMixed(t)
 }
 
+func (a *Analyzer) uncheckedTemplate(t types.Type) bool {
+	return unboundTemplate(t) && a.strict&StrictMixed == 0
+}
+
 func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindArray, types.KindList, types.KindShape, types.KindIterable, types.KindObject, types.KindEnumCase, types.KindResource, types.KindScalar, types.KindCallable:
@@ -1121,6 +1136,16 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		}
 		a.overwrite(d.Array(), left, s)
 	})
+	if literalKey(key.typ) && a.holdsAnyOffset(name, s) {
+		a.refineNonEmpty(d.Array(), s)
+	}
+}
+
+func (a *Analyzer) holdsAnyOffset(container string, s *scope) bool {
+	return slices.ContainsFunc(s.vars, func(v variable) bool {
+		offset, below := strings.CutPrefix(v.name, container)
+		return v.path && below && strings.HasPrefix(offset, dimOpen) && a.neverNull(v.typ)
+	})
 }
 
 func (a *Analyzer) unsetIn(d ast.ArrayDimFetch, s *scope) (key, container valued, ok bool) {
@@ -1175,8 +1200,10 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 			switch {
 			case !literal:
 				return ar.Array(arrayKey, value, types.MaybeEmpty), true
-			case arrayKey.Kind() == types.KindArrayKey || !a.check.Contains(arrayKey, key):
+			case !a.check.Contains(arrayKey, key):
 				return atom, true
+			case arrayKey.Kind() == types.KindArrayKey:
+				return ar.Array(arrayKey, value, types.MaybeEmpty), true
 			}
 			if left := a.check.Subtract(ar, arrayKey, key, &a.cases); left.Kind() != types.KindNever {
 				return ar.Array(left, value, types.MaybeEmpty), true
@@ -1323,7 +1350,7 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span) {
 	t = a.toCheck(a.expand(t), a.invokes)
 	var yes, no, maybe int
 	for atom := range t.Atoms() {
-		if a.uncheckedMixed(atom) || unboundTemplate(atom) {
+		if a.uncheckedMixed(atom) || a.uncheckedTemplate(atom) {
 			return
 		}
 		if atom.Kind() == types.KindNull && a.strict&StrictNulls == 0 || atom.Kind() == types.KindNever {
@@ -1386,12 +1413,13 @@ func (a *Analyzer) callability(atom types.Type) types.Truth {
 	return types.MaybeTruthy
 }
 
-func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
+func (a *Analyzer) unaryOperand(u ast.Unary, given types.Type) {
+	t := a.operandType(given)
 	if a.uncheckedMixed(t) || t.Kind() == types.KindNever || !a.enabled.has(InvalidUnaryOperand) {
 		return
 	}
 	if isUnknown(t) {
-		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
+		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), given))
 		return
 	}
 	check := a.arithmeticOperand
@@ -1401,7 +1429,7 @@ func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
 		}
 	}
 	if !a.anyOf(a.toCheck(t, check), check) {
-		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
+		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), given))
 	}
 }
 
@@ -1469,7 +1497,7 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	fits, misses := 0, 0
 	for atom := range t.Atoms() {
 		switch {
-		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, a.uncheckedMixed(atom), atom.Kind() == types.KindNever, unboundTemplate(atom):
+		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, a.uncheckedMixed(atom), atom.Kind() == types.KindNever, a.uncheckedTemplate(atom):
 		case a.throwable(atom):
 			fits++
 		default:

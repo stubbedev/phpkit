@@ -1,0 +1,85 @@
+9:14 [8.3] $x + $y => __benevolent<array|float|int>
+9:14 [8.3] invalid-operand + on T and T
+10:14 [8.3] $x . 'a' => non-falsy-string
+10:14 [8.3] invalid-operand . on T and 'a'
+11:14 [8.3] $x * 2 => __benevolent<float|int>
+11:14 [8.3] invalid-operand * on T and 2
+12:14 [8.3] -$x => float|int
+12:14 [8.3] invalid-unary-operand unary - on T
+13:14 [8.3] +$x => float|int
+13:14 [8.3] invalid-unary-operand unary + on T
+14:14 [8.3] invalid-unary-operand unary ~ on T
+14:14 [8.3] ~$x => int
+15:14 [8.3] $x & 1 => int<0, 1>
+15:14 [8.3] invalid-operand & on T and 1
+16:14 [8.3] $x | $y => __benevolent<int|string>
+16:14 [8.3] invalid-operand | on T and T
+17:14 [8.3] $x ** 2 => __benevolent<float|int>
+17:14 [8.3] invalid-operand ** on T and 2
+18:14 [8.3] $x % 2 => int<-1, 1>
+18:14 [8.3] invalid-operand % on T and 2
+19:14 [8.3] $x << 2 => __benevolent<float|int>
+19:14 [8.3] invalid-operand << on T and 2
+20:14 [8.3] $x <=> $y => int<-1, 1>
+21:14 [8.3] $x < 1 => bool
+22:14 [8.3] 2 - $x => __benevolent<float|int>
+22:14 [8.3] invalid-operand - on 2 and T
+23:14 [8.3] [1] + $x => non-empty-array
+23:14 [8.3] invalid-operand + on array{1} and T
+24:14 [8.3] $x ?: 1 => 1|(T&non-empty-mixed)
+25:14 [8.3] $x => T
+26:24 [8.3] $x => T&non-empty-mixed
+26:47 [8.3] $x => T&empty
+27:14 [8.3] $x => T
+28:33 [8.3] $x => T
+28:56 [8.3] $x => T&null
+29:14 [8.3] $x => T
+30:5 [8.3] possibly-invalid-function-call invoking T, which might not be callable
+34:35 [8.3] invalid-throw throwing T, which is not Throwable
+38:44 [8.3] invalid-operand + on T and 1
+38:62 [8.3] $a => __benevolent<float|int>
+38:76 [8.3] invalid-operand . on T and 'q'
+38:96 [8.3] $a => non-falsy-string
+38:110 [8.3] invalid-step-operand ++ on T
+38:125 [8.3] $a => __benevolent<float|int>
+38:139 [8.3] invalid-step-operand -- on T
+40:31 [8.3] possibly-invalid-function-call invoking mixed, which might not be callable
+40:56 [8.3] $x => non-empty-mixed
+40:79 [8.3] $x => 0|0.0|''|'0'|array{}|false|null
+40:95 [8.3] $x => mixed
+40:106 [8.3] invalid-throw throwing mixed, which is not Throwable
+43:35 [8.3] $x + 1 => mixed
+43:35 [8.3] invalid-operand + on T and 1
+43:53 [8.3] $x . 'a' => non-falsy-string
+43:53 [8.3] invalid-operand . on T and 'a'
+43:73 [8.3] -$x => mixed
+43:73 [8.3] invalid-unary-operand unary - on T
+46:36 [8.3] $x + 1 => int
+46:54 [8.3] $x . 'a' => non-falsy-string
+46:74 [8.3] -$x => float|int
+46:89 [8.3] $x % 2 => int<-1, 1>
+49:35 [8.3] $x + 1 => mixed
+49:35 [8.3] invalid-operand + on T and 1
+49:53 [8.3] $x + [1] => non-empty-array<int>
+49:73 [8.3] $x . 'a' => non-falsy-string
+49:73 [8.3] invalid-operand . on T and 'a'
+53:38 [8.3] $y + 1 => mixed
+53:38 [8.3] invalid-operand + on int|string and 1
+53:56 [8.3] $x + 1 => mixed
+53:56 [8.3] invalid-operand + on T and 1
+53:74 [8.3] $x . 'a' => non-falsy-string
+53:94 [8.3] $x * 2 => mixed
+53:94 [8.3] invalid-operand * on T and 2
+56:35 [8.3] $x + 1 => mixed
+56:35 [8.3] invalid-operand + on T and 1
+58:1 [8.3] missing-iterable-value-type Templateoperands\sums has parameter $ba with no value type in iterable type array
+58:1 [8.3] missing-iterable-value-type Templateoperands\sums has parameter $ia with no value type in iterable type array
+58:1 [8.3] missing-iterable-value-type Templateoperands\sums has parameter $sa with no value type in iterable type array
+58:1 [8.3] void-without-effects Templateoperands\sums returns nothing and has no effects
+61:10 [8.3] invalid-operand + on array|float|int and array<int>|null
+67:10 [8.3] invalid-operand + on array|float|int and 'a'
+71:10 [8.3] invalid-operand - on float|int and array<int>|null
+72:10 [8.3] invalid-operand + on array<int>|null and array|float|int
+73:10 [8.3] invalid-operand + on array<int>|null and array<int>|null
+74:10 [8.3] invalid-operand + on array|int and array<int>|null
+76:10 [8.3] invalid-operand + on array|int and 1

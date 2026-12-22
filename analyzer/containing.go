@@ -125,15 +125,16 @@ func (a *Analyzer) narrowContaining(c ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
-	if c.Op() != token.Coalesce || r.to.IsNil() || !r.removed.IsNil() {
+	if c.Op() != token.Coalesce {
 		return false
 	}
 	a.quiet++
 	fallback := a.expr(c.Right(), s)
 	a.quiet--
-	if fallback.IsNil() || a.check.Intersect(a.arena, r.to, fallback).Kind() != types.KindNever {
+	if fallback.IsNil() || a.refinedType(fallback, r).Kind() != types.KindNever {
 		return false
 	}
-	a.refine(c.Left(), s, refinement{to: a.without(r.to, types.KindNull), exact: r.exact})
+	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
+	a.refine(c.Left(), s, r)
 	return true
 }

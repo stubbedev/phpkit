@@ -212,10 +212,7 @@ func (a *Analyzer) withoutNull(v valued) valued {
 }
 
 func (a *Analyzer) nonNull(t types.Type) types.Type {
-	if t.Kind() == types.KindMixed {
-		return a.check.Subtract(a.arena, t, a.arena.Null(), &a.cases)
-	}
-	return a.without(t, types.KindNull)
+	return a.check.Subtract(a.arena, t, a.arena.Null(), &a.cases)
 }
 
 func (a *Analyzer) truthy(t types.Type) types.Type {

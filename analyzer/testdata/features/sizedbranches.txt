@@ -1,0 +1,41 @@
+13:8 [8.3] possibly-invalid-array-offset array key $m might have the invalid type mixed
+14:14 [8.3] $d => non-empty-array<1>
+16:14 [8.3] $d => array<1>
+19:8 [8.3] possibly-invalid-array-offset array key $m might have the invalid type mixed
+20:14 [8.3] $e => non-empty-array<1>
+22:14 [8.3] $e => array<1>
+24:14 [8.3] $n => non-empty-array<int, int>
+26:14 [8.3] $n => array<int, int>
+28:14 [8.3] $l => array<int<1, max>, int>
+30:18 [8.3] $deep => non-empty-array<string, array<int, string>>
+32:18 [8.3] $deep => array<string, array<int, string>>
+34:15 [8.3] impossible-isset $deep['a']['b'] in isset() is never set
+35:18 [8.3] $deep => non-empty-array<string, array<int, string>>
+36:18 [8.3] $deep['a'] => non-empty-array<int, string>
+37:15 [8.3] invalid-offset-unset offset 'b' cannot be unset on non-empty-array<int, string>
+38:18 [8.3] $deep => non-empty-array<string, array<int, string>>
+40:40 [8.3] $deep => non-empty-array<string, array<int, string>>
+41:38 [8.3] $deep => array<string, array<int, string>>
+42:34 [8.3] $n => array<int, int>
+43:15 [8.3] redundant-isset $n[$i] in isset() is always set and never null
+43:35 [8.3] $n => non-empty-array<int, int>
+43:58 [8.3] $w[$i] => int
+54:37 [8.3] $o => array{int, int}
+54:60 [8.3] $o => array{0: int, 1?: int}
+55:37 [8.3] $o => array{int}
+55:60 [8.3] $o => array{0: int, 1?: int}
+56:37 [8.3] $q => array{int, int}
+56:60 [8.3] $q => list{0: int, 1?: int}
+57:37 [8.3] $r => non-empty-array<__benevolent<'a'|int<0, max>>, int>
+57:60 [8.3] $r => array<'a'|int<0, max>, int>
+58:37 [8.3] $t => array{0: int, 1?: int, 2?: int}
+58:60 [8.3] $t => array{0: int, 1?: int, 2?: int}
+59:36 [8.3] $t => array{0: int, 1?: int, 2?: int}
+59:59 [8.3] $t => array{0: int, 1?: int, 2?: int}
+60:37 [8.3] $v => non-empty-array{a?: int, b?: int}
+60:60 [8.3] $v => array{a?: int, b?: int}
+61:37 [8.3] $v => array{a: int, b: int}
+61:60 [8.3] $v => array{a?: int, b?: int}
+62:54 [8.3] $r => non-empty-array<__benevolent<'a'|int<0, max>>, int>
+69:41 [8.3] $l => non-empty-list<int>
+70:52 [8.3] $l => non-empty-list<int>

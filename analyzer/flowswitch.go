@@ -76,6 +76,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 		a.narrowCase(m, value.typ, branch, rest)
 	}
 	if !m.conditions {
+		a.sizeMatched(m.subject, value.typ, branch)
 		a.definesCompared(m.subject, c.Cond(), branch)
 		a.definesCompared(m.subject, c.Cond(), rest)
 	}

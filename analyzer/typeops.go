@@ -740,6 +740,13 @@ func (a *Analyzer) templatesAsMixed(t types.Type) types.Type {
 	return a.arena.ExplicitMixed()
 }
 
+func (a *Analyzer) operandType(t types.Type) types.Type {
+	if !a.anyOf(t, func(atom types.Type) bool { return isTemplate(atom) || unboundTemplate(atom) }) {
+		return t
+	}
+	return a.expand(a.templateBounds(a.templatesAsMixed(t)))
+}
+
 func (a *Analyzer) widestTemplates(t types.Type) types.Type {
 	if !a.anyOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindIntersection && unboundTemplate(atom) }) {
 		return t
@@ -996,7 +1003,7 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 func (a *Analyzer) itemsAccept(shape, array types.Type) bool {
 	key, value := a.keyValue(array)
 	for item := range shape.Elems() {
-		held := array.NonEmpty() && types.Equal(key, item.Key())
+		held := array.NonEmpty() && (types.Equal(key, item.Key()) || array.IsList() && isZeroLit(item.Key()))
 		switch {
 		case !held && !item.Optional():
 			return false

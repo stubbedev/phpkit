@@ -15,16 +15,25 @@ const (
 )
 
 func (a *Analyzer) importedAliases(decl codex.ClassLike, head ast.Span) {
-	if !a.enabled.has(UndefinedTypeAlias) {
+	if !a.reports(codes(UndefinedTypeAlias, NonExistentClass)) {
 		return
 	}
 	for alias := range decl.Aliases() {
 		if !alias.Imported() || alias.Type().Kind() != types.KindAlias {
 			continue
 		}
-		if from, ok := a.classNamed(alias.Type().Class()); ok && !a.declaredAlias(alias.Type()) {
+		from, ok := a.classNamed(alias.Type().Class())
+		if !ok {
+			a.missingImport(alias.Type().Class(), head)
+		} else if !a.declaredAlias(alias.Type()) {
 			a.breach(UndefinedTypeAlias, head, msgUndefinedTypeAlias, from.Name(), alias.Type().Name())
 		}
+	}
+}
+
+func (a *Analyzer) missingImport(class string, at ast.Span) {
+	if a.enabled.has(NonExistentClass) {
+		a.report(named(NonExistentClass, at, class))
 	}
 }
 

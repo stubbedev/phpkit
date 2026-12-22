@@ -1,0 +1,21 @@
+22:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, list<int> given
+23:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, non-empty-list<string> given
+24:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, array<int, int> given
+25:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, array<int|string, mixed> given
+26:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, non-empty-array<mixed> given
+27:5 [8.3] invalid-argument argument $p of Packedshapes\one expects array{0: int, 1?: int}, array<string, int> given
+30:6 [8.3] invalid-argument argument $p of Packedshapes\none expects array{0?: int, 1?: int}, non-empty-list<string> given
+33:5 [8.3] invalid-argument argument $p of Packedshapes\two expects array{int, int}, non-empty-list<int> given
+34:5 [8.3] invalid-argument argument $p of Packedshapes\two expects array{int, int}, array<int, int> given
+35:5 [8.3] invalid-argument argument $p of Packedshapes\two expects array{int, int}, non-empty-array<mixed> given
+38:7 [8.3] invalid-argument argument $p of Packedshapes\named expects array{a?: int}, array<string, int|string> given
+39:7 [8.3] invalid-argument argument $p of Packedshapes\named expects array{a?: int}, array<int|string, mixed> given
+41:10 [8.3] invalid-argument argument $p of Packedshapes\namedTwo expects array{a?: int, b: string}, array<string, int> given
+42:10 [8.3] invalid-argument argument $p of Packedshapes\namedTwo expects array{a?: int, b: string}, array<string, int|string> given
+45:6 [8.3] invalid-argument argument $p of Packedshapes\open expects array{a?: int, ...}, array<string, int|string> given
+46:6 [8.3] invalid-argument argument $p of Packedshapes\open expects array{a?: int, ...}, array<int|string, mixed> given
+47:9 [8.3] invalid-argument argument $p of Packedshapes\openReq expects array{a: int, ...}, array<string, int> given
+48:9 [8.3] invalid-argument argument $p of Packedshapes\openReq expects array{a: int, ...}, array<string, int|string> given
+49:9 [8.3] invalid-argument argument $p of Packedshapes\openReq expects array{a: int, ...}, non-empty-array<'a'|'b', int> given
+50:9 [8.3] invalid-argument argument $p of Packedshapes\openStr expects array{a: int, ...<string, int>}, array<string, int> given
+51:9 [8.3] invalid-argument argument $p of Packedshapes\openStr expects array{a: int, ...<string, int>}, array<string, int|string> given

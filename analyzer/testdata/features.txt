@@ -1,6 +1,9 @@
 # File, then the PHP versions it is analysed for at level 9; the golden features/<file>.txt names the versions each line holds on.
+addedarrays 8.3
+aliasedmethods 8.3
 attributes 8.0 8.1 8.6
 callables 8.1 8.6
+chainedreads 8.3
 clonewith 8.5 8.6
 constantcasts 8.5 8.6
 deprecated 8.4 8.5 8.6
@@ -9,31 +12,39 @@ deprecations 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
 dnf 8.2 8.6
 dynamicconstants 8.3 8.6
 enums 8.1 8.3 8.6
+generators 7.4 8.6
+globalconstants 8.5 8.6
 hooks 8.4 8.6
 initializers 8.1 8.6
+initializerscopes 8.1 8.6
+interfaceconstants 8.0 8.1 8.6
+looseversions 7.4 8.0 8.6
 matches 8.1 8.6
+misplaced 7.4 8.2 8.6
+missingimports 8.3
 named 8.0 8.1 8.6
+narrowedreads 8.3
 nevers 8.1 8.6
 nodiscard 8.5 8.6
 nullsafes 8.0 8.6
+overridden 8.5 8.6
 override 8.3 8.5 8.6
+packedshapes 8.3
 pipes 8.5 8.6
 promoted 8.1 8.6
 readonly 8.2 8.3 8.6
+rebound 8.3
 requiredparameters 8.0 8.1 8.3 8.4 8.6
+scopebound 8.1 8.5 8.6
+sethooks 8.4 8.6
+sizedbranches 8.3
 spread 7.4 8.0 8.1 8.6
+templatebounds 8.3
+templateoperands 8.3
 traitconstants 8.2 8.6
 typedconstants 8.3 8.6
 typedproperties 7.4 8.6
-visibility 8.4 8.6
-unusedtraits 8.0 8.4
-overridden 8.5 8.6
 unionnames 8.0 8.5
-initializerscopes 8.1 8.6
-sethooks 8.4 8.6
-looseversions 7.4 8.0 8.6
-misplaced 7.4 8.2 8.6
-generators 7.4 8.6
-globalconstants 8.5 8.6
-interfaceconstants 8.0 8.1 8.6
-scopebound 8.1 8.5 8.6
+unknownbindings 8.3
+unusedtraits 8.0 8.4
+visibility 8.4 8.6

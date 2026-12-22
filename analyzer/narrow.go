@@ -160,6 +160,7 @@ type refinement struct {
 	removed  types.Type
 	equal    types.Type
 	unequal  types.Type
+	size     int
 	exact    bool
 	implicit bool
 }
@@ -174,6 +175,8 @@ func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 		return a.implicitElements(a.refinedType(t, r))
 	}
 	switch {
+	case r.size > 0:
+		return a.sizedTo(t, r.size)
 	case !r.equal.IsNil():
 		return a.looselyEqualTo(t, r.equal)
 	case !r.unequal.IsNil():
@@ -431,7 +434,11 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
 		s.narrowPath(key, present)
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
+			general := a.allOf(a.quietly(d.Array(), s).typ, generalArray)
 			a.refineContainer(d, present, s)
+			if general {
+				a.refineNonEmpty(d.Array(), s)
+			}
 		}
 		a.holdsProperty(e, s)
 	}
@@ -501,6 +508,13 @@ func assigned(e ast.Expr) ast.Expr {
 func (a *Analyzer) narrowable(e ast.Expr) bool {
 	_, path := a.pathOf(e)
 	return path || e.Kind() == ast.KindVariable
+}
+
+func (a *Analyzer) refinable(e ast.Expr) bool {
+	if c, ok := ast.As[ast.Binary](e); ok && c.Op() == token.Coalesce {
+		return a.narrowable(c.Left())
+	}
+	return a.narrowable(e)
 }
 
 func (a *Analyzer) lateClassName(e ast.Expr) bool {
@@ -791,7 +805,7 @@ func (a *Analyzer) narrowEquality(target, other ast.Expr, s *scope, positive boo
 		return false
 	case isBoolean(value):
 		a.narrow(target, s, (value.Kind() == types.KindTrue) == positive)
-	case !a.narrowable(assigned(target)):
+	case !a.refinable(assigned(target)):
 		return false
 	case a.forgetful(assigned(target), value, positive):
 	case positive:
@@ -896,7 +910,7 @@ func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool)
 		if positive {
 			a.offsetFound(target, pair[1], s)
 		}
-		if !a.narrowable(target) {
+		if !a.refinable(target) {
 			continue
 		}
 		a.quiet++
@@ -1003,8 +1017,8 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 		a.refineFilled(target, s)
 	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
 		a.refineNotEmpty(target, s)
-	case (op == token.IsIdentical || op == token.IsEqual) && limit >= 1 && !a.fixedCount(target, s):
-		a.refineCounted(target, s)
+	case op == token.IsIdentical || op == token.IsEqual:
+		a.refineSize(size, target, n, s)
 	}
 	return true
 }
@@ -1160,7 +1174,7 @@ func (a *Analyzer) compared(target ast.Expr, current valued, op token.Kind, boun
 	if chained {
 		a.reachedBeside(target, op, bound, s)
 	}
-	if !chained && !a.narrowable(target) || !a.allOf(current.typ, func(t types.Type) bool { return isNumber(t) || isNull(t) || isBoolean(t) }) {
+	if !chained && !a.refinable(target) || !a.allOf(current.typ, func(t types.Type) bool { return isNumber(t) || isNull(t) || isBoolean(t) }) {
 		return
 	}
 	to, ok := a.comparable(op, bound, truthy)
@@ -1346,10 +1360,7 @@ func (a *Analyzer) counted(e ast.Expr) (ast.Expr, bool) {
 		return ast.Expr{}, false
 	}
 	target := args.Args().At(0).Value()
-	if c, ok := ast.As[ast.Binary](target); ok && c.Op() == token.Coalesce {
-		return target, a.narrowable(c.Left())
-	}
-	return target, a.narrowable(target)
+	return target, a.refinable(target)
 }
 
 func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bool {
@@ -1464,25 +1475,59 @@ func (a *Analyzer) withoutFallback(c ast.Binary, fallback types.Type, s *scope) 
 
 func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
 	a.narrow(b.Left(), s, truthy)
-	a.quiet++
-	a.expr(b.Right(), s)
-	a.quiet--
+	a.rerun(b.Right(), s)
 	a.narrow(b.Right(), s, truthy)
 }
 
+func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {
+	mark := len(a.flow.evaluated)
+	a.quiet++
+	a.expr(e, s)
+	a.quiet--
+	truth := a.truthAfter(e)
+	a.flow.evaluated = a.flow.evaluated[:mark]
+	return truth
+}
+
 func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
-	short := a.clone(s)
+	from := len(a.connected)
+	first := a.chain(b)
+	short, ran := a.clone(s), a.clone(s)
 	a.disjuncts++
-	a.narrow(b.Left(), short, truthy)
+	a.narrow(first, short, truthy)
 	a.disjuncts--
-	both := a.clone(s)
-	a.narrow(b.Left(), both, !truthy)
+	a.narrow(first, ran, !truthy)
+	for at := len(a.connected) - 1; at > from; at-- {
+		link := a.connected[at]
+		next := a.clone(ran)
+		a.rerun(link.Right(), next)
+		a.narrow(link.Right(), next, !truthy)
+		a.disjuncts++
+		a.joinFailed(link, s, short, ran, truthy)
+		a.disjuncts--
+		ran = next
+	}
+	a.joinFailed(b, s, short, ran, truthy)
+	a.connected = a.connected[:from]
+	a.replace(s, short)
+}
+
+func (a *Analyzer) chain(b ast.Binary) ast.Expr {
+	op := b.Op().Connective()
+	for {
+		a.connected = append(a.connected, b)
+		inner, ok := ast.As[ast.Binary](b.Left())
+		if !ok || inner.Op().Connective() != op {
+			return b.Left()
+		}
+		b = inner
+	}
+}
+
+func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) {
 	failed := a.clone(both)
 	held, identifies := a.identified(b.Left(), !truthy, failed)
-	a.quiet++
-	a.expr(b.Right(), both)
-	a.quiet--
-	both.exited = both.exited || a.truthAfter(b.Right()).truth == ordered(!truthy, truthy)
+	both.exited = a.rerun(b.Right(), both).truth == ordered(!truthy, truthy) || both.exited
 	a.narrow(b.Right(), both, truthy)
 	unevaluated, outside := scopeCursor{scope: failed}, scopeCursor{scope: s}
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
@@ -1502,8 +1547,7 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	}
 	a.absorb(short, both)
 	a.release(both)
-	a.replace(s, short)
-	a.addFacts(s, a.learned[mark:])
+	a.addFacts(short, a.learned[mark:])
 	a.learned = a.learned[:mark]
 }
 
@@ -2232,7 +2276,7 @@ func (a *Analyzer) countedValue(e ast.Expr) bool {
 
 func (a *Analyzer) specified(e ast.Expr) bool {
 	call, ok := a.asserting.at(e.ID())
-	return ok && (!call.specs.empty() || call.guarded)
+	return ok && (call.asserts || !call.specs.empty() || call.guarded)
 }
 
 func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) bool {

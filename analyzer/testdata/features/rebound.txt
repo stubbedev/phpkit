@@ -1,0 +1,22 @@
+9:17 [8.3] unread-property private property Rebound\Other::$n is never read
+19:47 [8.3] $this => Rebound\Other
+19:78 [8.3] inaccessible-property property Rebound\Other::$n is not visible here
+20:47 [8.3] $this => Rebound\Other
+21:47 [8.3] $this => Rebound\Other
+22:47 [8.3] $this => Rebound\Other
+22:84 [8.3] invalid-argument argument $newScope of Closure::bind expects 'static'|class-string|object|null, string given
+23:47 [8.3] $this => Rebound\Other
+24:47 [8.3] $this => object
+25:47 [8.3] $this => mixed
+25:58 [8.3] invalid-argument argument $newThis of Closure::bind expects object|null, mixed given
+26:47 [8.3] $this => object
+26:58 [8.3] invalid-argument argument $newThis of Closure::bind expects object|null, mixed given
+26:64 [8.3] invalid-argument argument $newScope of Closure::bind expects 'static'|class-string|object|null, mixed given
+27:47 [8.3] $this => $this(Rebound\Binds)
+28:47 [8.3] 1 => 1
+28:60 [8.3] invalid-argument argument $newScope of Closure::bind expects 'static'|class-string|object|null, string given
+29:47 [8.3] 1 => 1
+34:47 [8.3] $this => Rebound\Binds
+35:38 [8.3] non-existent-property property object::$options does not exist
+35:79 [8.3] invalid-argument argument $newThis of Closure::bind expects object|null, mixed given
+35:85 [8.3] invalid-argument argument $newScope of Closure::bind expects 'static'|class-string|object|null, mixed given
