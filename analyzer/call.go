@@ -848,6 +848,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	result := a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c))))
 	if a.builtin(c) {
 		result = a.pastEnd(c, result)
+		a.provenResult(c, result, at)
 	}
 	return result, a.keepBinds(binds)
 }

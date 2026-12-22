@@ -383,6 +383,7 @@ const (
 	PossiblyNumericKey
 	UnprovenVarTag
 	UnprovenReturn
+	UnprovenResult
 	numCodes
 )
 
@@ -756,6 +757,7 @@ const (
 	codePossiblyNumericKey                     = "possibly-numeric-key"
 	codeUnprovenVarTag                         = "unproven-var-tag"
 	codeUnprovenReturn                         = "unproven-return"
+	codeUnprovenResult                         = "unproven-result"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1098,6 +1100,7 @@ const (
 	psalmPossiblyNumericKey                     = ""
 	psalmUnprovenVarTag                         = ""
 	psalmUnprovenReturn                         = ""
+	psalmUnprovenResult                         = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1705,6 +1708,7 @@ var codeTable = [MaxCodes]codeInfo{
 	PossiblyNumericKey:                     {codePossiblyNumericKey, psalmPossiblyNumericKey, proofRules, shapeFormatted, msgSpecific},
 	UnprovenVarTag:                         {codeUnprovenVarTag, psalmUnprovenVarTag, proofRules, shapeFormatted, msgSpecific},
 	UnprovenReturn:                         {codeUnprovenReturn, psalmUnprovenReturn, proofRules, shapeFormatted, msgSpecific},
+	UnprovenResult:                         {codeUnprovenResult, psalmUnprovenResult, proofRules, shapeFormatted, msgSpecific},
 }
 
 const (

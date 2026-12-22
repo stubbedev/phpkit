@@ -17,6 +17,7 @@ const (
 	msgNumericKey      = "the key %s may be a decimal integer, which PHP stores as an int"
 	msgUnprovenVarTag  = "nothing shows that %s has the type %s of its @var: it is %s"
 	msgUnprovenReturn  = "nothing shows that %s returns %s in the case where it returns %s"
+	msgUnprovenResult  = "nothing shows that %s returns %s: PHP declares that it can return %s"
 )
 
 var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetProperty, UninitializedRead, UnprovenArgument)
@@ -221,4 +222,31 @@ func (a *Analyzer) returnsInEveryCase(declared, t types.Type, s *scope) bool {
 	}
 	return (truth == types.AlwaysFalsy || a.returnsInEveryCase(declared.Then(), t, s)) &&
 		(truth == types.AlwaysTruthy || a.returnsInEveryCase(declared.Else(), t, s))
+}
+
+func (a *Analyzer) provenResult(c callee, result types.Type, at ast.Span) {
+	if !a.reports(codes(UnprovenResult)) || isUnknown(result) {
+		return
+	}
+	if readsPosition(c) {
+		a.missingResult(c, result, a.arena.Null(), at)
+		return
+	}
+	hooked := c.subject.class == token.TextNone && len(a.hooks.returns.functions[string(a.hooks.lowered(c.subject.name))]) > 0
+	if hooked || c.returns.Kind() == types.KindNever ||
+		a.anyOf(c.returns, func(atom types.Type) bool { return isConditional(atom) || isTemplate(atom) }) {
+		return
+	}
+	native := a.arena.Import(c.member.Native())
+	for _, absent := range [...]types.Type{a.arena.Null(), a.arena.False()} {
+		if !native.IsNil() && !isUnknown(native) && a.check.Contains(native, absent) {
+			a.missingResult(c, result, absent, at)
+		}
+	}
+}
+
+func (a *Analyzer) missingResult(c callee, result, absent types.Type, at ast.Span) {
+	if !a.check.Contains(result, absent) {
+		a.breach(UnprovenResult, at, msgUnprovenResult, c.subject, result, absent)
+	}
 }

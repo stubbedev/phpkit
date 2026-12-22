@@ -662,10 +662,11 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   integer arithmetic that can overflow to a float, reads of array and string
   offsets nothing shows to exist, string keys PHP may turn into integers,
   `@var` tags the value does not bear out, returns that a conditional
-  `@return` type may not allow, and properties left unset. It also turns on
-  every `Strictness`, so `mixed` is reported wherever it is used. A bound, an
-  `isset`, a `count` comparison or a comparison with another integer counts as
-  proof.
+  `@return` type may not allow, results of builtins that PHP declares can be
+  `null` or `false` although their type says otherwise, and properties left
+  unset. It also turns on every `Strictness`, so `mixed` is reported wherever it
+  is used. A bound, an `isset`, a `count` comparison or a comparison with
+  another integer counts as proof.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony
