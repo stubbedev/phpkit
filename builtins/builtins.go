@@ -4,11 +4,11 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
-	"path"
 	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins/internal/stubfile"
 	"github.com/stubbedev/phpkit/internal/embedphp"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -23,9 +23,8 @@ const (
 	Path           = "php://builtins.php"
 	UnknownDefault = "UNKNOWN"
 	Syntax         = token.Latest
-	stubsDir       = "stubs"
-	extensionsGlob = stubsDir + "/extensions/*" + stubExtension
-	stubExtension  = ".php.gz"
+	extensionsGlob = stubfile.Dir + "/extensions/*.php.gz"
+	reflectionPath = stubfile.Dir + "/" + stubfile.Reflection
 	errParse       = "parsing the embedded PHP %s %s: %v"
 	errRead        = "reading the embedded PHP %s stubs: %v"
 )
@@ -58,23 +57,17 @@ var extensionStubs = sync.OnceValue(func() []string {
 	return files
 })
 
-func reflectionStubs(v token.Version) string { return path.Join(stubsDir, v.String()+stubExtension) }
-
-func read(v token.Version, files ...string) string {
-	src, err := embedphp.Read(stubs, files...)
+func read(v token.Version, extensions ...string) string {
+	src, err := embedphp.ReadVersion(stubs, reflectionPath, int(v), extensions...)
 	if err != nil {
 		panic(fmt.Sprintf(errRead, v, err))
 	}
 	return src
 }
 
-func Source(v token.Version) string {
-	extensions := extensionStubs()
-	files := make([]string, 0, len(extensions)+1)
-	return read(v, append(append(files, reflectionStubs(v)), extensions...)...)
-}
+func Source(v token.Version) string { return read(v, extensionStubs()...) }
 
-func Reflection(v token.Version) string { return read(v, reflectionStubs(v)) }
+func Reflection(v token.Version) string { return read(v) }
 
 func inspect(v token.Version, use func(tree *ast.File, src string, resolved *names.Table)) {
 	src := Source(v)

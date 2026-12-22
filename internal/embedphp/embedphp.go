@@ -113,22 +113,35 @@ func (r *reader) whole(a archive) error {
 	return nil
 }
 
-func Read(fsys fs.FS, names ...string) (_ string, err error) {
+func (r *reader) append(files archives) error {
+	for _, a := range files {
+		if err := r.whole(a); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func read(fsys fs.FS, names []string, fill func(r *reader, files archives) error) (_ string, err error) {
 	files, err := open(fsys, names)
 	if err != nil {
 		return token.TextNone, err
 	}
 	defer func() { err = errors.Join(err, files.close()) }()
-	size, err := files.textSize()
-	if err != nil {
+	r := newReader()
+	if err := fill(r, files); err != nil {
 		return token.TextNone, err
 	}
-	r := newReader()
-	r.out.Grow(size)
-	for _, a := range files {
-		if err := r.whole(a); err != nil {
-			return token.TextNone, err
-		}
-	}
 	return r.out.String(), nil
+}
+
+func Read(fsys fs.FS, names ...string) (string, error) {
+	return read(fsys, names, func(r *reader, files archives) error {
+		size, err := files.textSize()
+		if err != nil {
+			return err
+		}
+		r.out.Grow(size)
+		return r.append(files)
+	})
 }

@@ -13,6 +13,8 @@ import (
 	"sync"
 	"text/template"
 
+	"github.com/stubbedev/phpkit/builtins/internal/stubfile"
+	"github.com/stubbedev/phpkit/internal/embedphp"
 	"github.com/stubbedev/phpkit/internal/genfile"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -25,8 +27,6 @@ const (
 	scriptName         = "reflect.php"
 	metaArg            = "meta"
 	generatorDir       = "gen"
-	stubsDir           = "stubs"
-	stubExtension      = ".php.gz"
 	metaPath           = "releases_generated.go"
 	dockerBuild        = "build"
 	dockerRun          = "run"
@@ -67,7 +67,7 @@ var releases = [...]release{
 }
 `
 	errReadScript    = "reading the reflection script: %w"
-	errCompress      = "compressing the PHP %s stubs: %w"
+	errCompress      = "compressing the stubs: %w"
 	errWrite         = "writing %s: %w"
 	errFormat        = "formatting %s: %w"
 	errDockerfile    = "writing the PHP %s Dockerfile: %w"
@@ -121,17 +121,19 @@ func run() error {
 	if err := errors.Join(errs...); err != nil {
 		return err
 	}
-	if err := genfile.MkdirAll(stubsDir); err != nil {
+	if err := genfile.MkdirAll(stubfile.Dir); err != nil {
 		return err
 	}
+	texts := make([][]byte, len(results))
 	for v, r := range results {
-		compressed, err := genfile.Gzip(r.stubs)
-		if err != nil {
-			return fmt.Errorf(errCompress, token.Version(v), err)
-		}
-		if err := genfile.Write(filepath.Join(stubsDir, token.Version(v).String()+stubExtension), compressed); err != nil {
-			return err
-		}
+		texts[v] = r.stubs
+	}
+	compressed, err := genfile.Gzip(embedphp.Merge(texts))
+	if err != nil {
+		return fmt.Errorf(errCompress, err)
+	}
+	if err := genfile.Write(filepath.Join(stubfile.Dir, stubfile.Reflection), compressed); err != nil {
+		return err
 	}
 	var src bytes.Buffer
 	if err := metaTemplate.Execute(&src, metaFile{Separator: extensionSeparator, Releases: results}); err != nil {
