@@ -135,6 +135,7 @@ type Analyzer struct {
 	pure            map[callableKey]bool
 	lowerNames      map[string]string
 	targetBuf       []declared
+	targetKeys      []callableKey
 	declarationBuf  []declaration
 	deferredUnrolls int
 }

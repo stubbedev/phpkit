@@ -414,15 +414,15 @@ func (a *Analyzer) opaque(d declared) bool {
 }
 
 func (a *Analyzer) callTargets(e ast.Expr, targets []declared) ([]callableKey, bool) {
-	keys := make([]callableKey, 0, len(targets))
+	a.targetKeys = a.targetKeys[:0]
 	for _, d := range targets {
 		key, ok := a.callTarget(e, d)
 		if !ok {
 			return nil, false
 		}
-		keys = append(keys, key)
+		a.targetKeys = append(a.targetKeys, key)
 	}
-	return keys, true
+	return a.targetKeys, true
 }
 
 func (a *Analyzer) invokedPure(c ast.Call) {
@@ -529,7 +529,7 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
 	}) {
 		return
 	}
-	call.issue.Severity = a.severities[UnusedPureResult]
+	call.issue.Severity, call.callees = a.severities[UnusedPureResult], slices.Clone(keys)
 	f.calls = append(f.calls, call)
 }
 
