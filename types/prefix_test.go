@@ -17,10 +17,12 @@ const (
 	prefixConcat   = "concat"
 	operandBreak   = " "
 
+	concatRuns         = 100
 	errPrefix          = "%s: got prefix %q, want %q"
 	errPrefixOperation = "unknown operation %q"
 	errPrefixShown     = "%s with prefix %q is not %s in print, equality or containment"
 	errPrefixNested    = "%s: %s nests a string that keeps its prefix"
+	errConcatAllocs    = "concatenating two known literals allocates %v times, want only the joined text"
 	errPrefixGrows     = "a union of literals beyond its limit has prefix %q, want %q"
 )
 
@@ -99,5 +101,13 @@ func TestPrefixOfCappedLiterals(t *testing.T) {
 	}
 	if prefix, _ := joined.Prefix(); joined.Kind() != types.KindString || prefix != selfClass {
 		t.Errorf(errPrefixGrows, prefix, selfClass)
+	}
+}
+
+func TestConcatAllocatesOnlyTheJoinedText(t *testing.T) {
+	a := types.NewArena()
+	left, right := a.StringLit(selfClass), a.StringLit(prefixConcat)
+	if got := testing.AllocsPerRun(concatRuns, func() { a.Concat(left, right) }); got > 1 {
+		t.Errorf(errConcatAllocs, got)
 	}
 }

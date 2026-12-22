@@ -1,6 +1,7 @@
 package types
 
 import (
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -20,8 +21,39 @@ const (
 	fractionDot = string(rune(token.CharDot))
 )
 
+type constantSet struct {
+	first string
+	rest  []string
+	count int
+}
+
+func (c *constantSet) add(v string) {
+	switch {
+	case c.count == 0:
+		c.first = v
+	case v == c.first || slices.Contains(c.rest, v):
+		return
+	default:
+		c.rest = append(c.rest, v)
+	}
+	c.count++
+}
+
+func (c constantSet) all() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		if c.count == 0 || !yield(c.first) {
+			return
+		}
+		for _, v := range c.rest {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+
 type stringSet struct {
-	constants      []string
+	constants      constantSet
 	typed          bool
 	typedPrefix    string
 	flags          StringFlags
@@ -36,11 +68,11 @@ func (a *Arena) Concat(l, r Type) Type {
 		return a.stringsOf(right)
 	case right.emptyString():
 		return a.stringsOf(left)
-	case !left.typed && !right.typed && len(left.constants)*len(right.constants) <= ScalarsLimit:
+	case !left.typed && !right.typed && left.constants.count*right.constants.count <= ScalarsLimit:
 		mark := len(a.parts)
 		defer a.drop(mark)
-		for _, x := range left.constants {
-			for _, y := range right.constants {
+		for x := range left.constants.all() {
+			for y := range right.constants.all() {
 				a.parts = append(a.parts, a.StringLit(x+y))
 			}
 		}
@@ -109,25 +141,25 @@ func stringSetOf(t Type) (stringSet, bool) {
 		switch atom := t.Atom(i); atom.Kind() {
 		case KindStringLit, KindClassStringLit:
 			v, _ := atom.StringValue()
-			s.add(v)
+			s.constants.add(v)
 		case KindIntLit:
-			s.add(strconv.FormatInt(atom.IntValue(), decimal))
+			s.constants.add(strconv.FormatInt(atom.IntValue(), decimal))
 		case KindFloatLit:
 			text, _ := consteval.FloatValue(atom.FloatValue()).StringCast()
-			s.add(text)
+			s.constants.add(text)
 		case KindTrue:
-			s.add(castTrue)
+			s.constants.add(castTrue)
 		case KindFalse, KindNull:
-			s.add(token.TextNone)
+			s.constants.add(token.TextNone)
 		case KindBool:
-			s.add(token.TextNone)
-			s.add(castTrue)
+			s.constants.add(token.TextNone)
+			s.constants.add(castTrue)
 		case KindInt:
 			s.addInts(atom.Range())
 		case KindFloat:
-			s.add(token.TextInf)
-			s.add(minusInf)
-			s.add(token.TextNan)
+			s.constants.add(token.TextInf)
+			s.constants.add(minusInf)
+			s.constants.add(token.TextNan)
 			s.addTyped(Numeric|Uppercase, false, true, token.TextNone)
 		case KindString:
 			f := atom.StringFlags()
@@ -144,7 +176,7 @@ func stringSetOf(t Type) (stringSet, bool) {
 func (s *stringSet) addInts(r Range) {
 	if r.HasMin && r.HasMax && uint64(r.Max-r.Min) <= ScalarsLimit {
 		for v := r.Min; ; v++ {
-			s.add(strconv.FormatInt(v, decimal))
+			s.constants.add(strconv.FormatInt(v, decimal))
 			if v == r.Max {
 				return
 			}
@@ -155,12 +187,6 @@ func (s *stringSet) addInts(r Range) {
 		f |= NonFalsy
 	}
 	s.addTyped(f, r.HasMin && r.Min >= 0, true, token.TextNone)
-}
-
-func (s *stringSet) add(v string) {
-	if !slices.Contains(s.constants, v) {
-		s.constants = append(s.constants, v)
-	}
 }
 
 func (s *stringSet) addTyped(f StringFlags, digits, whitespaceFree bool, prefix string) {
@@ -178,7 +204,7 @@ func (s *stringSet) addTyped(f StringFlags, digits, whitespaceFree bool, prefix 
 func (a *Arena) stringsOf(s stringSet) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		a.parts = append(a.parts, a.StringLit(c))
 	}
 	if s.typed {
@@ -188,10 +214,10 @@ func (a *Arena) stringsOf(s stringSet) Type {
 }
 
 func (s stringSet) single() (string, bool) {
-	if s.typed || len(s.constants) != 1 {
+	if s.typed || s.constants.count != 1 {
 		return token.TextNone, false
 	}
-	return s.constants[0], true
+	return s.constants.first, true
 }
 
 func (s stringSet) emptyString() bool {
@@ -201,17 +227,17 @@ func (s stringSet) emptyString() bool {
 
 func (s stringSet) prefix() string {
 	common := s.typedPrefix
-	if !s.typed && len(s.constants) > 0 {
-		common = s.constants[0]
+	if !s.typed && s.constants.count > 0 {
+		common = s.constants.first
 	}
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		common = commonPrefix(common, c)
 	}
 	return common
 }
 
 func (s stringSet) has(f StringFlags) bool {
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		if literalFlags(c)&f != f {
 			return false
 		}
@@ -220,7 +246,7 @@ func (s stringSet) has(f StringFlags) bool {
 }
 
 func (s stringSet) numericOrEmpty() bool {
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		if c != token.TextNone && !lexer.IsNumeric(c) {
 			return false
 		}
@@ -229,7 +255,7 @@ func (s stringSet) numericOrEmpty() bool {
 }
 
 func (s stringSet) canEndInWhitespace() bool {
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		if c != token.TextNone && lexer.IsNumericSpace(c[len(c)-1]) {
 			return true
 		}
@@ -238,7 +264,7 @@ func (s stringSet) canEndInWhitespace() bool {
 }
 
 func (s stringSet) numberSuffix(afterInteger bool) bool {
-	for _, c := range s.constants {
+	for c := range s.constants.all() {
 		if c != token.TextNone && !numberSuffix(c, afterInteger) {
 			return false
 		}
