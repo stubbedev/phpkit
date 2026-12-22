@@ -28,6 +28,10 @@ const (
 	confirmationsFile      = "testdata/confirmations.txt"
 	verifiedFile           = "testdata/verified.txt"
 	verifiedDir            = "testdata/verified"
+	refutedFile            = "testdata/refuted.txt"
+	refutedDir             = "testdata/refuted"
+	refutedHolds           = "true"
+	refutedScript          = `require_once $argv[1]; echo $path, "\t", var_export(eval("?>" . $source), true), "\n";`
 	thresholdsDir          = "testdata/thresholds"
 	thresholdsGlob         = "*.txt"
 	thresholdsExt          = ".txt"
@@ -48,6 +52,8 @@ const (
 	errUnused              = "%s:%d %s is verified for run %s, but the analyzer does not report it there"
 	errNoRun               = "%s:%d %s is verified for run %s, which is not in %s"
 	errNotReproduced       = "%s does not reproduce %s at level %d of run %s"
+	errNotFound            = "%s:%d %s is refuted by %s, but %s does not report it in run %s"
+	errNotRefuted          = "%s gives %s in PHP %s, so it does not refute %s:%d %s"
 	corpusPHP              = token.PHP84
 	includePrefix          = "- "
 	bleedingEdgeInclude    = "conf/bleedingEdge.neon"
@@ -143,7 +149,7 @@ func TestReports(t *testing.T) {
 	root := phpref.CorpusDir()
 	cb, files := codextest.Composer(t, root).Load(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
 	isAnalysed := analysed(t, files)
-	verified := readVerified(t)
+	verified, refuted := readVerified(t), readRefuted(t)
 	runs := readRuns(t)
 	confirmers := readConfirmations(t, runs)
 	findings := make(map[string][]difftest.Finding, len(runs))
@@ -160,7 +166,11 @@ func TestReports(t *testing.T) {
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
-			result := run.Tool.Compare(issues, findings[run.Name], verifiedFor(verified, run), confirming)
+			theirs, unfound := run.Tool.WithoutRefuted(findings[run.Name], refuted)
+			for _, r := range unfound {
+				t.Errorf(errNotFound, r.Path, r.Line, r.Identifier, r.Proof, r.Tool, run.Name)
+			}
+			result := run.Tool.Compare(issues, theirs, verifiedFor(verified, run), confirming)
 			for _, v := range result.Unused {
 				t.Errorf(errUnused, v.Path, v.Line, v.Code, v.Run)
 			}
@@ -200,6 +210,30 @@ func TestVerified(t *testing.T) {
 			t.Errorf(errNotReproduced, repro, v.Code, runs[i].Level, v.Run)
 		}
 	}
+}
+
+func TestRefuted(t *testing.T) {
+	refuted := readRefuted(t)
+	php := phpref.LocalPHP(t, corpusPHP)
+	proofs := map[string]string{}
+	for _, r := range refuted {
+		proofs[r.Proof] = readFile(t, filepath.Join(refutedDir, r.Proof))
+	}
+	results := php.Run(t, refutedScript, proofs, phpref.Autoload())
+	for _, r := range refuted {
+		if got := results[r.Proof]; got != refutedHolds {
+			t.Errorf(errNotRefuted, r.Proof, got, php.Version, r.Path, r.Line, r.Identifier)
+		}
+	}
+}
+
+func readRefuted(t *testing.T) []difftest.Refuted {
+	t.Helper()
+	refuted, err := difftest.ParseRefuted(readFile(t, refutedFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return refuted
 }
 
 func readVerified(t *testing.T) []difftest.Verified {

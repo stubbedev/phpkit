@@ -1,0 +1,3 @@
+phpstan vendor/guzzlehttp/psr7/src/UriResolver.php 291 identical.alwaysFalse guzzle.php
+phpstan vendor/symfony/routing/Generator/UrlGenerator.php 408 identical.alwaysFalse symfony.php
+phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1702 isset.offset snake.php
