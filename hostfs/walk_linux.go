@@ -45,20 +45,27 @@ type walker struct {
 }
 
 func walkHost(root string, visit Visit) error {
+	fd, err := openPath(root, openDirectory)
+	if err != nil {
+		return visitUnopened(root, visit, err)
+	}
+	if !visit(root, true) {
+		return unix.Close(fd)
+	}
+	w := walker{path: []byte(root), dirents: make([]byte, direntBuffer), visit: visit}
+	return w.walk(fd)
+}
+
+func visitUnopened(root string, visit Visit, openErr error) error {
 	var st unix.Stat_t
 	if err := retryEINTR(func() error { return unix.Stat(root, &st) }); err != nil {
-		return &fs.PathError{Op: opStatEntry, Path: root, Err: err}
+		return &fs.PathError{Op: opStat, Path: root, Err: err}
 	}
 	dir := st.Mode&unix.S_IFMT == unix.S_IFDIR
 	if !visit(root, dir) || !dir {
 		return nil
 	}
-	fd, err := openPath(root, openDirectory)
-	if err != nil {
-		return &fs.PathError{Op: opOpenDir, Path: root, Err: err}
-	}
-	w := walker{path: []byte(root), dirents: make([]byte, direntBuffer), visit: visit}
-	return w.walk(fd)
+	return &fs.PathError{Op: opOpenDir, Path: root, Err: openErr}
 }
 
 func (w *walker) walk(fd int) error {

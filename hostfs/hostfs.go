@@ -43,7 +43,7 @@ func (host) ReadFile(name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return os.ReadFile(abs) //nolint:gosec // reading any host path is what this file system is for
+	return readFile(abs)
 }
 
 func (host) ReadDir(name string) ([]fs.DirEntry, error) {

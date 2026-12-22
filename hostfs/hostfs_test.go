@@ -21,6 +21,7 @@ const (
 	phpFile        = "a.php"
 	bigFile        = "big.php"
 	smallFile      = "small.php"
+	emptyFile      = "empty.php"
 	missingFile    = "missing.php"
 	echoLine       = token.TextOpenTag + " echo 1;\n"
 	echoLines      = 10000
@@ -95,7 +96,7 @@ func TestOnVolumeOf(t *testing.T) {
 func TestReader(t *testing.T) {
 	dir := t.TempDir()
 	big := strings.Repeat(echoLine, echoLines)
-	files := map[string]string{bigFile: big, smallFile: token.TextOpenTag}
+	files := map[string]string{bigFile: big, smallFile: token.TextOpenTag, emptyFile: token.TextNone}
 	mapped := fstest.MapFS{}
 	for name, src := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o600); err != nil {
@@ -104,15 +105,22 @@ func TestReader(t *testing.T) {
 		mapped[hostfs.Name(filepath.Join(dir, name))] = &fstest.MapFile{Data: []byte(src)}
 	}
 	for _, fsys := range []fs.FS{hostfs.OS(), mapped} {
-		r := hostfs.NewReader(fsys)
-		for _, name := range []string{bigFile, smallFile, bigFile} {
-			data, err := r.Read(filepath.Join(dir, name))
-			if err != nil || string(data) != files[name] {
-				t.Errorf(errRead, fsys, name, len(data), err, len(files[name]))
+		reads := [...]func(string) ([]byte, error){
+			hostfs.NewReader(fsys).Read,
+			func(abs string) ([]byte, error) { return hostfs.ReadFile(fsys, abs) },
+		}
+		for _, name := range []string{bigFile, smallFile, emptyFile, bigFile} {
+			for _, read := range reads {
+				data, err := read(filepath.Join(dir, name))
+				if err != nil || string(data) != files[name] {
+					t.Errorf(errRead, fsys, name, len(data), err, len(files[name]))
+				}
 			}
 		}
-		if _, err := r.Read(filepath.Join(dir, missingFile)); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf(errMissing, fsys, err)
+		for _, read := range reads {
+			if _, err := read(filepath.Join(dir, missingFile)); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf(errMissing, fsys, err)
+			}
 		}
 	}
 }
@@ -143,7 +151,7 @@ func TestWalkMatchesFSWalk(t *testing.T) {
 		})
 		return seen, err
 	}
-	for _, root := range []string{dir, filepath.Join(dir, subDir), filepath.Join(dir, phpFile), filepath.Join(dir, missingDir)} {
+	for _, root := range []string{dir, filepath.Join(dir, subDir), filepath.Join(dir, phpFile), filepath.Join(dir, skippedDir), filepath.Join(dir, missingDir)} {
 		got, gotErr := walk(hostfs.OS(), root)
 		want, wantErr := walk(mapped, root)
 		if !slices.Equal(got, want) || errors.Is(gotErr, fs.ErrNotExist) != errors.Is(wantErr, fs.ErrNotExist) {

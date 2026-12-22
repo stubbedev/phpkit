@@ -7,6 +7,10 @@ import (
 	"os"
 )
 
+func readFile(abs string) ([]byte, error) {
+	return os.ReadFile(abs) //nolint:gosec // reading any host path is what this file system is for
+}
+
 func (r *Reader) readHost(abs string) ([]byte, error) {
 	f, err := os.Open(abs) //nolint:gosec // reading any host path is what this file system is for
 	if err != nil {
