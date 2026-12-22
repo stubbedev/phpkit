@@ -1,0 +1,267 @@
+package soundness
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	recordOpen     = "\\Phpkit\\Soundness\\seen(%d, ("
+	recordClose    = "))"
+	recordOverflow = "), true)"
+)
+
+type insertion struct {
+	at   uint32
+	text string
+}
+
+type instrumenter struct {
+	src     string
+	result  analyzer.Result
+	skipped map[ast.NodeID]bool
+	opened  []insertion
+	closed  []insertion
+}
+
+func instrument(root ast.Node, src string, result analyzer.Result) string {
+	in := &instrumenter{src: src, result: result, skipped: map[ast.NodeID]bool{}}
+	in.visit(root)
+	return in.rewritten()
+}
+
+func (in *instrumenter) rewritten() string {
+	byPlace := func(x, y insertion) int { return cmp.Compare(x.at, y.at) }
+	slices.SortStableFunc(in.opened, byPlace)
+	slices.SortStableFunc(in.closed, byPlace)
+	var out strings.Builder
+	last := uint32(0)
+	opened, closed := in.opened, in.closed
+	for len(opened)+len(closed) > 0 {
+		var next insertion
+		if len(opened) == 0 || len(closed) > 0 && closed[0].at <= opened[0].at {
+			next, closed = closed[0], closed[1:]
+		} else {
+			next, opened = opened[0], opened[1:]
+		}
+		out.WriteString(in.src[last:next.at])
+		out.WriteString(next.text)
+		last = next.at
+	}
+	out.WriteString(in.src[last:])
+	return out.String()
+}
+
+func (in *instrumenter) place(e ast.Expr) {
+	for !e.IsNil() {
+		in.skip(e)
+		switch e.Kind() {
+		case ast.KindArrayDimFetch:
+			e = ast.Narrow[ast.ArrayDimFetch](e).Array()
+		case ast.KindPropertyFetch:
+			e = ast.Narrow[ast.PropertyFetch](e).Object()
+		case ast.KindMethodCall:
+			e = ast.Narrow[ast.MethodCall](e).Object()
+		case ast.KindArray:
+			in.placeItems(ast.Narrow[ast.Array](e).Items())
+			return
+		case ast.KindList:
+			in.placeItems(ast.Narrow[ast.List](e).Items())
+			return
+		default:
+			return
+		}
+	}
+}
+
+func (in *instrumenter) placeItems(items ast.Nodes[ast.ArrayItem]) {
+	for _, item := range items.All() {
+		if !item.IsNil() {
+			in.place(item.Value())
+		}
+	}
+}
+
+func (in *instrumenter) skip(e ast.Expr) {
+	if !e.IsNil() {
+		in.skipped[e.ID()] = true
+	}
+}
+
+func (in *instrumenter) receiver(e ast.Expr) {
+	if !e.IsNil() && strings.Contains(e.Span().Text(in.src), token.TextNullsafeObjectOperator) {
+		in.place(e)
+	}
+}
+
+func byReference(target ast.Expr) bool {
+	found := false
+	ast.Walk(target, func(n ast.Node) bool {
+		if n.Kind() == ast.KindArrayItem {
+			found = found || ast.Narrow[ast.ArrayItem](n).ByRef()
+		}
+		return !found
+	})
+	return found
+}
+
+func isPlace(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return true
+	}
+	return false
+}
+
+func (in *instrumenter) visit(n ast.Node) {
+	switch n.Kind() {
+	case ast.KindAttributeGroup, ast.KindClassConst, ast.KindPropertyItem, ast.KindEnumCase, ast.KindConst, ast.KindDeclareDirective, ast.KindStaticVar,
+		ast.KindGlobal, ast.KindClosureUse, ast.KindInlineHTML, ast.KindParam:
+		return
+	case ast.KindInterpolatedString:
+		in.record(n, func() {})
+		return
+	}
+	in.leavePlaces(n)
+	in.leaveNames(n)
+	in.record(n, func() { ast.Children(n, in.visit) })
+}
+
+func (in *instrumenter) leavePlaces(n ast.Node) {
+	switch n.Kind() {
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](n)
+		in.place(as.Target())
+		if as.ByRef() || byReference(as.Target()) {
+			in.place(as.Value())
+		}
+	case ast.KindArg:
+		if arg := ast.Narrow[ast.Arg](n); !arg.Placeholder() && isPlace(arg.Value()) {
+			in.place(arg.Value())
+		}
+	case ast.KindArrayItem:
+		if item := ast.Narrow[ast.ArrayItem](n); item.ByRef() {
+			in.place(item.Value())
+		}
+	case ast.KindForeach:
+		f := ast.Narrow[ast.Foreach](n)
+		in.place(f.Value())
+		in.place(f.Key())
+		if f.ByRef() || byReference(f.Value()) {
+			in.place(f.Subject())
+		}
+	case ast.KindUnary:
+		switch u := ast.Narrow[ast.Unary](n); u.Op() {
+		case token.Increment, token.Decrement, token.Ampersand:
+			in.place(u.Operand())
+		}
+	case ast.KindPostfix:
+		in.place(ast.Narrow[ast.Postfix](n).Operand())
+	case ast.KindIsset:
+		for _, v := range ast.Narrow[ast.Isset](n).Vars().All() {
+			in.place(v)
+		}
+	case ast.KindEmpty:
+		in.place(ast.Narrow[ast.Empty](n).Operand())
+	case ast.KindUnset:
+		for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+			in.place(v)
+		}
+	case ast.KindBinary:
+		if b := ast.Narrow[ast.Binary](n); b.Op() == token.Coalesce {
+			in.place(b.Left())
+		}
+	case ast.KindExprStmt:
+		in.skip(ast.Narrow[ast.ExprStmt](n).Expr())
+	}
+}
+
+func (in *instrumenter) leaveNames(n ast.Node) {
+	switch n.Kind() {
+	case ast.KindCatch:
+		in.skip(ast.Narrow[ast.Catch](n).Var().Expr())
+	case ast.KindCall:
+		if callee := ast.Narrow[ast.Call](n).Callee(); !isPlace(callee) {
+			in.skip(callee)
+		}
+	case ast.KindNew:
+		in.skip(ast.Narrow[ast.New](n).Class())
+	case ast.KindInstanceOf:
+		in.skip(ast.Narrow[ast.InstanceOf](n).Class())
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](n)
+		in.receiver(m.Object())
+		in.skip(m.Name())
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](n)
+		in.receiver(p.Object())
+		in.skip(p.Name())
+	case ast.KindArrayDimFetch:
+		in.receiver(ast.Narrow[ast.ArrayDimFetch](n).Array())
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](n)
+		in.skip(c.Class())
+		in.skip(c.Name())
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](n)
+		in.skip(p.Class())
+		in.skip(p.Name())
+	case ast.KindClassConstFetch:
+		c := ast.Narrow[ast.ClassConstFetch](n)
+		in.skip(c.Class())
+		in.skip(c.Name())
+	}
+}
+
+func (in *instrumenter) record(n ast.Node, inner func()) {
+	if !recordable(n.Kind()) || in.skipped[n.ID()] || in.result.TypeOf(n.ID()).IsNil() {
+		inner()
+		return
+	}
+	in.opened = append(in.opened, insertion{n.Span().Start, fmt.Sprintf(recordOpen, n.ID())})
+	inner()
+	end := recordClose
+	if in.mayOverflow(n) {
+		end = recordOverflow
+	}
+	in.closed = append(in.closed, insertion{n.Span().End, end})
+}
+
+func (in *instrumenter) mayOverflow(n ast.Node) bool {
+	switch n.Kind() {
+	case ast.KindBinary:
+		switch ast.Narrow[ast.Binary](n).Op() {
+		case token.Plus, token.Minus, token.Asterisk, token.Pow:
+		default:
+			return false
+		}
+	case ast.KindUnary, ast.KindAssign:
+	default:
+		return false
+	}
+	for atom := range in.result.TypeOf(n.ID()).Atoms() {
+		switch atom.Kind() {
+		case types.KindFloat, types.KindFloatLit, types.KindMixed:
+			return false
+		}
+	}
+	return true
+}
+
+func recordable(k ast.Kind) bool {
+	switch k {
+	case ast.KindVariable, ast.KindArray, ast.KindBinary, ast.KindUnary, ast.KindPostfix, ast.KindAssign, ast.KindTernary, ast.KindCast, ast.KindInstanceOf,
+		ast.KindIsset, ast.KindEmpty, ast.KindClone, ast.KindYield, ast.KindYieldFrom, ast.KindCall, ast.KindNew, ast.KindMethodCall, ast.KindStaticCall,
+		ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindClassConstFetch, ast.KindArrayDimFetch, ast.KindConstFetch, ast.KindMatch,
+		ast.KindInterpolatedString, ast.KindMagicConst, ast.KindPrint, ast.KindClosure, ast.KindArrowFunction:
+		return true
+	}
+	return false
+}

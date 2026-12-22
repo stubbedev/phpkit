@@ -1,0 +1,113 @@
+mixed	null
+mixed	true
+mixed	false
+mixed	0
+mixed	1
+mixed	-5
+mixed	1.5
+mixed	0.0
+mixed	''
+mixed	'0'
+mixed	'abc'
+mixed	'12'
+mixed	[]
+mixed	[1, 2]
+mixed	['a' => 1, 'b' => null]
+mixed	[[1], 'x']
+mixed	new \stdClass()
+mixed	new \ArrayObject([1, 2])
+mixed	fn () => 1
+null	null
+bool	true
+bool	false
+true	true
+false	false
+float	0.0
+float	-0.0
+float	1.0
+float	1.5
+float	-2.5
+float	NAN
+float	INF
+float	-INF
+float	1e100
+float	9.3e18
+float	0.1
+int	0
+int	1
+int	-1
+int	2
+int	3
+int	7
+int	10
+int	255
+int	-100
+int	9223372036854775807
+int	-9223372036854775808
+string	""
+string	"0"
+string	"1"
+string	"a"
+string	"abc"
+string	"ABC"
+string	"1.5"
+string	" 1"
+string	"1 "
+string	"1e3"
+string	"-7"
+string	"0.0"
+string	"00"
+string	"a b"
+string	"é"
+string	"strlen"
+string	"x"
+string	"id"
+string	"42"
+string	"Zz9"
+string	"2024-01-02"
+string	"9223372036854775808"
+string	"a,b"
+string	"/a/"
+string	"%s"
+class-string	\stdClass::class
+class-string	\ArrayObject::class
+scalar	true
+scalar	false
+scalar	1
+scalar	0
+scalar	2.5
+scalar	'a'
+scalar	''
+numeric	1
+numeric	0
+numeric	2.5
+numeric	'12'
+numeric	'1.5'
+array-key	0
+array-key	3
+array-key	-1
+array-key	'a'
+array-key	''
+array-key	'x y'
+resource	fopen('php://memory', 'r+')
+object	new \stdClass()
+object	new \ArrayObject([1])
+object	fn () => 1
+object	new \DateTimeImmutable('@0')
+callable	fn (...$a) => $a[0] ?? null
+callable	strlen(...)
+void	function (...$a): void {}
+\stdclass	new \stdClass()
+\arrayobject	new \ArrayObject([1, 2])
+\arrayiterator	new \ArrayIterator(['a' => 1])
+\datetimeimmutable	new \DateTimeImmutable('2024-01-02 03:04:05')
+\datetime	new \DateTime('2024-01-02')
+\datetimeinterface	new \DateTimeImmutable('@5')
+\countable	new \ArrayObject([1])
+\closure	fn (...$a) => $a[0] ?? null
+\stringable	new \Exception('s')
+\exception	new \Exception('e')
+\throwable	new \Exception('t')
+\dateinterval	new \DateInterval('P1D')
+\datetimezone	new \DateTimeZone('UTC')
+\splobjectstorage	new \SplObjectStorage()

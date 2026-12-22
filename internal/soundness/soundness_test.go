@@ -1,0 +1,365 @@
+// Package soundness runs analysed PHP and checks that every value an
+// expression takes lies in the type the analyzer inferred for it.
+package soundness
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/internal/phpref"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	projectsDir   = "../../analyzer/testdata"
+	unsoundGolden = "testdata/unsound.txt"
+	driverPath    = "testdata/driver.php"
+	iniPath       = "testdata/php.ini"
+
+	projectChecks   = "checks"
+	projectFeatures = "features"
+	projectImplicit = "implicit"
+	projectInspect  = "inspect"
+
+	unusedPrefix  = "unused"
+	missingPrefix = "missing"
+	unreadPrefix  = "unread"
+
+	classMapName = "classes.php"
+	driverName   = "driver.php"
+	callsSuffix  = ".calls"
+	seenSuffix   = ".out"
+
+	mapOpen      = "<?php return [\n"
+	mapClose     = "];"
+	mapEntry     = "%s => %s,\n"
+	callEntry    = "function () { %s },\n"
+	callStart    = "\nfunction () {"
+	callMark     = "call"
+	staticMethod = "return (static function () { %s })->bindTo(null, \\%s::class)();"
+	objectMethod = "$o = %s; return (function () { %s })->bindTo($o, \\%s::class)();"
+	thisMethod   = "$this->"
+
+	callsPerFunction = 40
+	callsPerMethod   = 20
+	restartLimit     = 200
+	runTimeout       = 20 * time.Second
+	processes        = 4
+	fileMode         = 0o600
+
+	iniFlag        = "-c"
+	settingFlag    = "-d"
+	openBasedir    = "open_basedir="
+	temporaryDir   = "sys_temp_dir="
+	homeVariable   = "HOME="
+	pathVariable   = "PATH"
+	assignOperator = "="
+
+	unsoundLine  = "%s/%s:%d:%d %s => %s\n"
+	unloadedLine = "%s/%s cannot be loaded\n"
+	logUnsound   = "%s:%d %s => %s, but is %s"
+	logChecked   = "%s: %d values checked"
+	errNoValues  = "%s: no value was checked"
+	errRun       = "running %s: %v"
+	errSeen      = "%s: value of node %s: %v"
+)
+
+var (
+	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect}
+	ignoredCodes = [...]string{unusedPrefix, missingPrefix, unreadPrefix}
+)
+
+type program struct {
+	t       *testing.T
+	project string
+	php     phpref.PHP
+	dir     string
+	cb      *codex.Codebase
+	files   []codextest.File
+	results []analyzer.Result
+	m       *membership
+	g       *sampler
+}
+
+func TestTypesHoldAtRunTime(t *testing.T) {
+	php := phpref.LocalPHP(t, token.PHP85)
+	var unsound strings.Builder
+	for _, project := range projects {
+		p := load(t, php, project)
+		p.write()
+		p.run()
+		unsound.WriteString(p.report())
+	}
+	golden.Check(t, unsoundGolden, unsound.String())
+}
+
+func load(t *testing.T, php phpref.PHP, project string) *program {
+	t.Helper()
+	cb, files := codextest.LoadAt(t, filepath.Join(projectsDir, project), php.Version)
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.Features = analyzer.BleedingEdge
+	cfg.Load = codextest.Loader(t, files)
+	a := analyzer.New(cb, cfg)
+	m := &membership{t: t, cb: cb}
+	p := &program{t: t, project: project, php: php, dir: t.TempDir(), cb: cb, files: files, m: m}
+	p.g = &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t), rng: rand.New(rand.NewPCG(seedHigh, seedLow))}
+	for _, f := range files {
+		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
+		p.g.classes = slices.AppendSeq(p.g.classes, f.Scan.Classes())
+	}
+	return p
+}
+
+func (p *program) save(name, text string) {
+	if err := os.WriteFile(filepath.Join(p.dir, name), []byte(text), fileMode); err != nil {
+		p.t.Fatal(err)
+	}
+}
+
+func (p *program) copy(name, from string) {
+	text, err := os.ReadFile(from)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	p.save(name, string(text))
+}
+
+func (p *program) write() {
+	p.copy(driverName, driverPath)
+	var classes strings.Builder
+	classes.WriteString(mapOpen)
+	for i, f := range p.files {
+		for c := range f.Scan.Classes() {
+			fmt.Fprintf(&classes, mapEntry, quote(strings.ToLower(c.Name())), quote(codextest.Base(f)))
+		}
+		p.save(codextest.Base(f), instrument(f.Tree.Program().Node(), f.Src, p.results[i]))
+		p.save(codextest.Base(f)+callsSuffix, p.g.calls(f))
+	}
+	classes.WriteString(mapClose)
+	p.save(classMapName, classes.String())
+}
+
+func (g *sampler) calls(f codextest.File) string {
+	var b strings.Builder
+	b.WriteString(mapOpen)
+	for fn := range f.Scan.Functions() {
+		for range callsPerFunction {
+			args, ok := g.functionArguments(fn)
+			if !ok {
+				break
+			}
+			fmt.Fprintf(&b, callEntry, call(token.TextNamespaceSeparator+fn.Name(), args))
+			if len(args) == 0 {
+				break
+			}
+		}
+	}
+	for c := range f.Scan.Classes() {
+		k, ok := g.cb.Class(c.Name())
+		if !ok || c.Kind() != symbols.Class && c.Kind() != symbols.Enum || isAnonymous(c) {
+			continue
+		}
+		for l := range k.Members() {
+			g.methodCalls(&b, c.Name(), l)
+		}
+	}
+	b.WriteString(mapClose)
+	return b.String()
+}
+
+func (g *sampler) functionArguments(fn codex.Member) ([]string, bool) {
+	var args []string
+	for p := range fn.Params() {
+		s := g.samples(g.cb.Expand(g.arena, g.arena.Import(p.Type())), 0)
+		if len(s) == 0 {
+			return nil, false
+		}
+		args = append(args, g.one(s))
+	}
+	return args, true
+}
+
+func (g *sampler) methodCalls(b *strings.Builder, class string, l codex.Lookup) {
+	m := l.Member()
+	if m.Kind() != symbols.Method || l.Name() == token.TextConstructor || l.Name() == token.TextDestructor || m.Flags()&symbols.Abstract != 0 {
+		return
+	}
+	for range callsPerMethod {
+		args, ok := g.arguments(l, 0)
+		if !ok {
+			return
+		}
+		body := fmt.Sprintf(staticMethod, call(token.TextNamespaceSeparator+class+token.TextDoubleColon+l.Name(), args), class)
+		if m.Flags()&symbols.Static == 0 {
+			objects := g.projectObjects(class, 0)
+			if len(objects) == 0 {
+				return
+			}
+			body = fmt.Sprintf(objectMethod, g.one(objects), call(thisMethod+l.Name(), args), class)
+		}
+		fmt.Fprintf(b, callEntry, body)
+	}
+}
+
+func (p *program) run() {
+	ini, err := filepath.Abs(iniPath)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	var running sync.WaitGroup
+	free := make(chan struct{}, processes)
+	for _, f := range p.files {
+		running.Go(func() {
+			free <- struct{}{}
+			defer func() { <-free }()
+			p.runFile(ini, codextest.Base(f))
+		})
+	}
+	running.Wait()
+}
+
+func (p *program) runFile(ini, name string) {
+	total := strings.Count(p.read(name+callsSuffix), callStart)
+	for first, restarts := 0, 0; restarts < restartLimit; restarts++ {
+		p.start(ini, name, first)
+		last := lastCall(p.read(name + seenSuffix))
+		if last < 0 || last >= total {
+			return
+		}
+		first = last + 1
+	}
+}
+
+func (p *program) start(ini, name string, first int) {
+	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
+	defer cancel()
+	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+p.dir, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
+	cmd := exec.CommandContext(ctx, p.php.Command[0], args...)
+	cmd.Dir = p.dir
+	cmd.Env = []string{homeVariable + p.dir, pathVariable + assignOperator + os.Getenv(pathVariable)}
+	var exit *exec.ExitError
+	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
+		p.t.Errorf(errRun, name, err)
+	}
+}
+
+func (p *program) read(name string) string {
+	text, err := os.ReadFile(filepath.Join(p.dir, name))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		p.t.Error(err)
+	}
+	return string(text)
+}
+
+func lastCall(seen string) int {
+	last := -1
+	for line := range strings.Lines(seen) {
+		if n, ok := strings.CutPrefix(line, callMark+fieldEnd); ok {
+			last, _ = strconv.Atoi(strings.TrimSuffix(n, token.TextNewline))
+		}
+	}
+	return last
+}
+
+func (p *program) report() string {
+	var out strings.Builder
+	checked := 0
+	for i, f := range p.files {
+		name := codextest.Base(f)
+		text := p.read(name + seenSuffix)
+		if lastCall(text) < 0 {
+			fmt.Fprintf(&out, unloadedLine, p.project, name)
+			continue
+		}
+		seen := p.seen(name, text)
+		lines, flagged := ast.NewLines(f.Src), reportedBodies(f, p.results[i])
+		for _, id := range slices.Sorted(maps.Keys(seen)) {
+			checked += len(seen[id])
+			at := f.Tree.Node(id).Span()
+			if covered(flagged, at) {
+				continue
+			}
+			typ := p.results[i].TypeOf(id)
+			expanded := p.cb.Expand(p.g.arena, p.g.arena.Import(typ))
+			outside := slices.IndexFunc(seen[id], func(v value) bool { return !p.m.holds(expanded, v) })
+			if outside < 0 {
+				continue
+			}
+			line, column := lines.Position(at.Start)
+			p.t.Logf(logUnsound, name, line+1, at.Text(f.Src), typ, seen[id][outside])
+			fmt.Fprintf(&out, unsoundLine, p.project, name, line+1, column+1, at.Text(f.Src), typ)
+		}
+	}
+	if checked == 0 {
+		p.t.Errorf(errNoValues, p.project)
+	}
+	p.t.Logf(logChecked, p.project, checked)
+	return out.String()
+}
+
+func (p *program) seen(name, text string) map[ast.NodeID][]value {
+	out := map[ast.NodeID][]value{}
+	lines := bufio.NewScanner(strings.NewReader(text))
+	lines.Buffer(nil, len(text)+1)
+	for lines.Scan() {
+		node, encoded, _ := strings.Cut(lines.Text(), fieldEnd)
+		if node == callMark {
+			continue
+		}
+		id, err := strconv.Atoi(node)
+		if err != nil {
+			p.t.Fatalf(errSeen, name, node, err)
+		}
+		v, err := decode(encoded)
+		if err != nil {
+			p.t.Fatalf(errSeen, name, node, err)
+		}
+		out[ast.NodeID(id)] = append(out[ast.NodeID(id)], v)
+	}
+	return out
+}
+
+func reportedBodies(f codextest.File, r analyzer.Result) []ast.Span {
+	var out []ast.Span
+	ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+		if n.Kind() == ast.KindFunctionDecl || n.Kind() == ast.KindMethod {
+			body := n.Span()
+			if slices.ContainsFunc(r.Issues(), func(i analyzer.Issue) bool { return covers(body, i.Span) && !ignored(i.Code) }) {
+				out = append(out, body)
+			}
+		}
+		return true
+	})
+	return out
+}
+
+func ignored(c analyzer.Code) bool {
+	return slices.ContainsFunc(ignoredCodes[:], func(prefix string) bool { return strings.HasPrefix(c.String(), prefix) })
+}
+
+func covers(outer, inner ast.Span) bool { return outer.Start <= inner.Start && inner.End <= outer.End }
+
+func covered(spans []ast.Span, s ast.Span) bool {
+	return slices.ContainsFunc(spans, func(o ast.Span) bool { return covers(o, s) })
+}

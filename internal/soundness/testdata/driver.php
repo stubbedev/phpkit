@@ -1,0 +1,131 @@
+<?php
+
+namespace Phpkit\Soundness;
+
+final class Stop extends \Error
+{
+}
+
+final class Recorder
+{
+    private const MAX_DEPTH = 4;
+    private const MAX_ITEMS = 40;
+    private const MAX_VALUES = 48;
+    private const MAX_STEPS = 4000;
+
+    /** @var array<int, array<string, true>> */
+    private array $seen = [];
+    private int $steps = 0;
+
+    /** @param resource $out */
+    public function __construct(private $out)
+    {
+    }
+
+    public function begin(int $call): void
+    {
+        $this->steps = 0;
+        fwrite($this->out, "call\t$call\n");
+        fflush($this->out);
+    }
+
+    public function record(int $node, mixed $value, bool $overflows): mixed
+    {
+        if ($overflows && is_float($value)) {
+            throw new Stop();
+        }
+        if (++$this->steps > self::MAX_STEPS) {
+            throw new Stop();
+        }
+        if (count($this->seen[$node] ?? []) < self::MAX_VALUES) {
+            $described = $this->describe($value, 0);
+            if (!isset($this->seen[$node][$described])) {
+                $this->seen[$node][$described] = true;
+                fwrite($this->out, "$node\t" . base64_encode($described) . "\n");
+            }
+        }
+
+        return $value;
+    }
+
+    private function describe(mixed $value, int $depth): string
+    {
+        switch (true) {
+            case $value === null:
+                return 'n';
+            case is_bool($value):
+                return $value ? 't' : 'f';
+            case is_int($value):
+                return "i$value;";
+            case is_float($value):
+                return 'd' . bin2hex(pack('E', $value)) . ';';
+            case is_string($value):
+                return (is_callable($value) ? 'S' : 's') . strlen($value) . ':' . $value;
+            case is_array($value):
+                if ($depth >= self::MAX_DEPTH || count($value) > self::MAX_ITEMS) {
+                    return 'u';
+                }
+                $items = '';
+                foreach ($value as $key => $item) {
+                    $items .= $this->describe($key, $depth + 1) . $this->describe($item, $depth + 1);
+                }
+
+                return (is_callable($value) ? 'A' : 'a') . count($value) . ':' . $items;
+            case $value instanceof \UnitEnum:
+                $case = $value::class . '::' . $value->name;
+
+                return 'e' . strlen($case) . ':' . $case;
+            case is_object($value):
+                $class = $value::class;
+
+                return (is_callable($value) ? 'O' : 'o') . strlen($class) . ':' . $class;
+        }
+
+        return 'r';
+    }
+}
+
+function seen(int $node, mixed $value, bool $overflows = false): mixed
+{
+    return $GLOBALS['phpkit recorder']->record($node, $value, $overflows);
+}
+
+function drain(mixed $result): void
+{
+    if ($result instanceof \Generator) {
+        $result->current();
+    }
+}
+
+[, $dir, $target, $first] = $argv;
+error_reporting(E_ALL);
+set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
+    if (error_reporting() & $level & ~(E_DEPRECATED | E_USER_DEPRECATED | E_USER_WARNING | E_USER_NOTICE | E_USER_ERROR)) {
+        throw new Stop($message);
+    }
+
+    return true;
+});
+$GLOBALS['phpkit recorder'] = new Recorder(fopen("$dir/$target.out", 'a'));
+ob_start(static fn (): string => '', 4096);
+/** @var array<string, string> $classes */
+$classes = require "$dir/classes.php";
+spl_autoload_register(static function (string $class) use ($classes, $dir): void {
+    if (isset($classes[strtolower($class)])) {
+        require_once $dir . '/' . $classes[strtolower($class)];
+    }
+});
+$GLOBALS['phpkit recorder']->begin(-1);
+try {
+    require_once "$dir/$target";
+} catch (\Throwable) {
+}
+$calls = require "$dir/$target.calls";
+for ($i = (int) $first; $i < count($calls); $i++) {
+    $GLOBALS['phpkit recorder']->begin($i);
+    try {
+        drain($calls[$i]());
+    } catch (\Throwable) {
+    }
+}
+$GLOBALS['phpkit recorder']->begin(count($calls));
