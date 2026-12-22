@@ -73,6 +73,10 @@ func (s *scope) findNear(name string, near int) int {
 	return nearest.Index(len(s.vars), near, func(at int) bool { return s.vars[at].name == name })
 }
 
+func (s *scope) holdsPath(key []byte) bool {
+	return slices.ContainsFunc(s.vars, func(v variable) bool { return v.path && v.name == string(key) })
+}
+
 type scopeCursor struct {
 	scope *scope
 	next  int
@@ -248,10 +252,33 @@ func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 	under := func(name string) bool {
 		return pathUnder(name, key) && forgotten(name[len(key):]) || indexedWhere(name, key, reaches)
 	}
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && under(v.name) })
-	s.forgetSetters(under)
+	s.forgetWhere(under)
+}
+
+func (s *scope) forgetWhere(forgotten func(key string) bool) {
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && forgotten(v.name) })
+	s.forgetSetters(forgotten)
 	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && under(f.variable) || under(f.subject) })
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && forgotten(f.variable) || forgotten(f.subject) })
+	}
+}
+
+func (s *scope) forgetStatics() { s.forgetWhere(readsStatic) }
+
+func (s *scope) forgetMethodResults(object string) {
+	s.forgetWhere(func(key string) bool { return pathUnder(key, object) && methodResult(key[len(object):]) })
+}
+
+func readsStatic(key string) bool {
+	for rest := key; ; {
+		_, member, found := strings.Cut(rest, token.TextDoubleColon)
+		if !found {
+			return false
+		}
+		if _, tail := splitLabel(member); strings.HasPrefix(member, token.TextVariablePrefix) || strings.HasPrefix(tail, token.TextLeftParen) {
+			return true
+		}
+		rest = member
 	}
 }
 

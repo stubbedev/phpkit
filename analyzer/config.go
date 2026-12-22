@@ -61,6 +61,7 @@ const (
 	FeatureCheckDurations
 	FeatureReportUnusedParameters
 	FeatureReportImportedTemplates
+	FeatureCheckWholeVersionRange
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -70,7 +71,7 @@ const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignatures
 	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
 	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools |
 	FeatureKeepArraysApart | FeatureSealShapes | FeatureCheckForeachReferences | FeatureCheckDurations |
-	FeatureReportUnusedParameters | FeatureReportImportedTemplates
+	FeatureReportUnusedParameters | FeatureReportImportedTemplates | FeatureCheckWholeVersionRange
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
 	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys

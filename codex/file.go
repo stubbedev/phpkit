@@ -542,10 +542,18 @@ func (p Param) ClosureThis() types.Type { return p.f.typ(p.r().closureThis) }
 func (p Param) Default() types.Type     { return p.f.typ(p.r().def) }
 
 func (p Param) Type() types.Type {
-	if doc := p.DocType(); !doc.IsNil() {
+	if doc := p.Documented(); !doc.IsNil() {
 		return doc
 	}
 	return p.Native()
+}
+
+func (p Param) Documented() types.Type {
+	doc := p.DocType()
+	if !doc.IsNil() && unresolvable(doc) {
+		return types.Type{}
+	}
+	return doc
 }
 
 type Template struct {

@@ -18,6 +18,7 @@ const (
 	flagVariadic
 	flagNegated
 	flagUnsealed
+	flagNullDefault
 )
 
 type node struct {
@@ -157,6 +158,8 @@ func (t Type) ByRef() bool    { return t.has(flagByRef) }
 func (t Type) Variadic() bool { return t.has(flagVariadic) }
 func (t Type) Negated() bool  { return t.has(flagNegated) }
 func (t Type) Unsealed() bool { return t.has(flagUnsealed) }
+
+func (t Type) DefaultsToNull() bool { return t.has(flagNullDefault) }
 
 func (t Type) Variance() Variance { return t.node().variance }
 

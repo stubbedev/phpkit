@@ -288,8 +288,10 @@ func (a *Arena) pair(k Kind, first, second string) node {
 
 func (a *Arena) EnumCase(class, name string) Type { return a.add(a.pair(KindEnumCase, class, name)) }
 
-func (a *Arena) ClassConst(class, pattern string) Type {
-	return a.add(a.pair(KindClassConst, class, pattern))
+func (a *Arena) ClassConst(class string, late Late, pattern string) Type {
+	n := a.pair(KindClassConst, class, pattern)
+	n.aux = uint8(late)
+	return a.add(n)
 }
 
 func (a *Arena) FallbackConstant(name string) Type {

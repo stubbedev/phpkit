@@ -1447,9 +1447,40 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 		if a.shapeLacks(array, key) {
 			return types.Type{}, false
 		}
+		if v, ok := a.reachedItems(array, key); ok {
+			return v, true
+		}
 	}
 	_, v := a.keyValue(array)
 	return v, true
+}
+
+func (a *Analyzer) reachedItems(shape, key types.Type) (types.Type, bool) {
+	if key.IsNil() || shape.Unsealed() || isUnknown(key) {
+		return types.Type{}, false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range shape.Len() {
+		if item := shape.At(i); a.anyOf(key, func(atom types.Type) bool { return reachesKey(atom, item.Key()) }) {
+			a.typeBuf = append(a.typeBuf, item.Value())
+		}
+	}
+	reached := len(a.typeBuf) - mark
+	return a.arena.Union(a.typeBuf[mark:]...), reached > 0 && reached < shape.Len()
+}
+
+func reachesKey(key, literal types.Type) bool {
+	switch key.Kind() {
+	case types.KindIntLit, types.KindStringLit:
+		return types.Equal(key, literal)
+	case types.KindInt:
+		r := key.Range()
+		return literal.Kind() == types.KindIntLit && (!r.HasMin || literal.IntValue() >= r.Min) && (!r.HasMax || literal.IntValue() <= r.Max)
+	case types.KindString:
+		return literal.Kind() == types.KindStringLit
+	}
+	return true
 }
 
 const arrayCountLimit = 256
@@ -2828,6 +2859,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.closureReturn = types.Type{}
 	inner := a.clone(s)
 	inner.exited = false
+	inner.forgetStatics()
 	switch {
 	case f.Static():
 		inner.unset(token.TextThis)

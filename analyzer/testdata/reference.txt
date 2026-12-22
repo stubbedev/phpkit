@@ -980,8 +980,8 @@ comparedoffsets.php:28:38 unused-local-parameter Comparedoffsets\f13 never uses 
 comparedoffsets.php:28:49 unused-local-parameter Comparedoffsets\f13 never uses its parameter $s
 comparedoffsets.php:30:71 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:30:71 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
-comparedoffsets.php:30:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
-comparedoffsets.php:30:111 array-to-string-conversion echo converts non-empty-array to a string
+comparedoffsets.php:30:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+comparedoffsets.php:30:111 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:30:138 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:30:138 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:30:153 mixed-array-access offset 'a' accessed on mixed
@@ -1216,7 +1216,7 @@ constantkeys.php:46:51 invalid-argument argument $values of PHPStan\dumpType exp
 constantkeys.php:47:24 possibly-invalid-argument argument $key of array_key_exists expects int|string, bool|int|string|null given
 constantkeys.php:47:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1|''|'0'|'1' given
 constantkeys.php:48:24 possibly-invalid-argument argument $key of array_key_exists expects int|string, bool|int|string|null given
-constantkeys.php:48:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+constantkeys.php:48:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<int|string> given
 constructedstatics.php:44:3 missing-type-arguments Constructedstatics\Box::t return type with generic Constructedstatics\Box but no type arguments
 constructedstatics.php:33:3 missing-return-type Constructedstatics\Box::m has no return type
 constructedstatics.php:34:3 missing-return-type Constructedstatics\Box::n has no return type
@@ -1727,7 +1727,7 @@ filescope.php:16:19 mixed-conversion echo cannot convert mixed
 filescope.php:17:11 undefined-variable variable $l is not defined
 filescope.php:17:11 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 filescope.php:17:5 non-boolean-condition if expects a boolean, int<0, max> given
-filescope.php:17:23 array-to-string-conversion echo converts non-empty-array to a string
+filescope.php:17:23 mixed-conversion echo cannot convert mixed
 filescope.php:18:5 undefined-variable variable $m is not defined
 filescope.php:18:5 loose-comparison loose comparison with ==
 filescope.php:18:23 mixed-conversion echo cannot convert mixed
@@ -2323,15 +2323,15 @@ itemcallbacks.php:4:1 missing-iterable-value-type Itemcallbacks\c has parameter 
 itemcallbacks.php:5:22 invalid-argument argument $callback of array_map expects (callable(mixed): 1)|null, Closure(int): 1 given
 itemcallbacks.php:6:22 invalid-argument argument $callback of array_map expects (callable(mixed): 1)|null, Closure(int): 1 given
 itemcallbacks.php:7:22 invalid-argument argument $callback of array_map expects (callable(mixed): 1)|null, Closure(int): 1 given
-itemcallbacks.php:7:41 invalid-argument argument $array of array_map expects array<int>, mixed given
+itemcallbacks.php:7:41 invalid-argument argument $array of array_map expects array, mixed given
 itemcallbacks.php:8:22 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): 1)|null, Closure(int, int): 1 given
 itemcallbacks.php:9:22 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): 1)|null, Closure(int, int): 1 given
 itemcallbacks.php:10:30 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
 itemcallbacks.php:11:31 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
-itemcallbacks.php:12:28 invalid-argument argument $callback of array_find expects callable(mixed, array-key), Closure(int): true given
-itemcallbacks.php:13:29 invalid-argument argument $callback of array_find expects callable(mixed, array-key), Closure(int): true given
-itemcallbacks.php:14:19 invalid-argument argument $callback of array_walk expects callable(mixed, array-key), Closure(int): void given
-itemcallbacks.php:15:20 invalid-argument argument $callback of array_walk expects callable(mixed, array-key), Closure(int): void given
+itemcallbacks.php:12:28 invalid-argument argument $callback of array_find expects callable(mixed, array-key): mixed, Closure(int): true given
+itemcallbacks.php:13:29 invalid-argument argument $callback of array_find expects callable(mixed, array-key): mixed, Closure(int): true given
+itemcallbacks.php:14:19 invalid-argument argument $callback of array_walk expects callable(mixed, array-key): mixed, Closure(int): void given
+itemcallbacks.php:15:20 invalid-argument argument $callback of array_walk expects callable(mixed, array-key): mixed, Closure(int): void given
 itemcallbacks.php:17:22 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, 'strtoupper' given
 itemcallbacks.php:18:22 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, 'strtoupper' given
 itemcallbacks.php:19:22 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, Closure(string): string given
@@ -2346,14 +2346,14 @@ itemcallbacks.php:29:29 invalid-argument argument $callback of array_filter expe
 itemcallbacks.php:30:29 invalid-argument argument $callback of array_filter expects (callable(string): bool)|null, Closure(int): true given
 itemcallbacks.php:31:29 invalid-argument argument $callback of array_filter expects (callable(string): bool)|null, Closure(string): 1 given
 itemcallbacks.php:32:29 invalid-argument argument $callback of array_filter expects (callable(string): bool)|null, 'strlen' given
-itemcallbacks.php:33:26 invalid-argument argument $callback of array_any expects callable(string, string), Closure(string, int): true given
-itemcallbacks.php:34:26 invalid-argument argument $callback of array_all expects callable(string, string), Closure(int, string): true given
-itemcallbacks.php:35:31 invalid-argument argument $callback of array_find_key expects callable(string, string), Closure(int, string): true given
-itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(string, string), Closure(string, string, int): void given
+itemcallbacks.php:33:26 invalid-argument argument $callback of array_any expects callable(string, string): mixed, Closure(string, int): true given
+itemcallbacks.php:34:26 invalid-argument argument $callback of array_all expects callable(string, string): mixed, Closure(int, string): true given
+itemcallbacks.php:35:31 invalid-argument argument $callback of array_find_key expects callable(string, string): mixed, Closure(int, string): true given
+itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(string, string): mixed, Closure(string, string, int): void given
 itemcallbacks.php:38:14 invalid-argument argument $array of array_walk expects array|object, mixed given
-itemcallbacks.php:38:18 invalid-argument argument $callback of array_walk expects callable(mixed, mixed), Closure(string, string): void given
+itemcallbacks.php:38:18 invalid-argument argument $callback of array_walk expects callable(mixed, mixed): mixed, Closure(string, string): void given
 itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(string): true)|null, Closure(int): true given
-itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|(callable(mixed, mixed): bool)|null, Closure(int): true given
+itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
 iteratedarguments.php:4:1 missing-iterable-value-type Iteratedarguments\a has parameter $l with no value type in iterable type array
 iteratedarguments.php:4:1 missing-parameter-type Iteratedarguments\a has parameter $un with no type
 iteratedarguments.php:5:44 invalid-argument argument $class of class_exists expects string, mixed given

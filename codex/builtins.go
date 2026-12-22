@@ -55,9 +55,11 @@ func scanBuiltins(v token.Version) *File {
 	var mode lexer.Mode
 	s.path = builtins.Path
 	builtins.Inspect(v, func(t *ast.File, src string, resolved *names.Table) {
-		s.src, s.names, mode = src, resolved, t.Mode
+		s.open(src, resolved, builtins.Table(v))
+		mode = t.Mode
 		ast.Walk(t.Program(), s.visit)
 	})
+	s.defines = s.defines[:0]
 	s.markBase()
 	s.scanStubs(v, token.TextNone)
 	s.overlay(documenting)

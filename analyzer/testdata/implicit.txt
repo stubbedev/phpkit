@@ -534,13 +534,13 @@ countednarrowing.php:12:35 invalid-argument argument $type of Countednarrowing\s
 countednarrowing.php:13:24 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
 countednarrowing.php:13:34 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:14:20 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
-countednarrowing.php:14:30 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, non-empty-list<int> given
+countednarrowing.php:14:30 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:15:25 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
 countednarrowing.php:15:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:16:29 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
 countednarrowing.php:16:39 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:17:26 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, 3 given
-countednarrowing.php:17:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, non-empty-list<int> given
+countednarrowing.php:17:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:18:26 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
 countednarrowing.php:18:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 countednarrowing.php:19:25 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, int<0, max> given
@@ -3076,7 +3076,7 @@ variadicproperties.php:24:39 invalid-argument argument $type of Variadicproperti
 variadicproperties.php:24:77 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, array<int<0, max>|string, int> given
 variadicproperties.php:24:113 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, array<int<0, max>|string, int> given
 variadicproperties.php:24:156 possibly-invalid-argument argument $k of Variadicproperties\U::m expects int, int<0, max>|string given
-variadicproperties.php:24:195 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, non-empty-array<int<0, max>|string, string> given
+variadicproperties.php:24:195 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, non-empty-array<__benevolent<int<0, max>|string>, string> given
 variadicproperties.php:24:205 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, int<1, max> given
 variadicproperties.php:24:44 unread-variable variable $c is never read
 variadicproperties.php:24:85 unread-variable variable $d is never read

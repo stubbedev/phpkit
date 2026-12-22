@@ -57,8 +57,11 @@ type docReader struct {
 }
 
 type localTemplate struct {
-	name string
-	typ  Type
+	name    string
+	owner   string
+	bound   phpdoc.Type
+	reading bool
+	typ     Type
 }
 
 func (a *Arena) FromDoc(t phpdoc.Type, scope Scope) (Type, error) {
@@ -300,9 +303,9 @@ func (r *docReader) joined(t phpdoc.Type, join func(*Arena, ...Type) Type) (Type
 func (r *docReader) name(t phpdoc.Type) (Type, error) {
 	text := t.Text()
 	if !strings.ContainsRune(text, token.CharBackslash) {
-		for _, local := range slices.Backward(r.locals) {
+		for i, local := range slices.Backward(r.locals) {
 			if local.name == text {
-				return local.typ, nil
+				return r.declared(i)
 			}
 		}
 		if tpl, ok := r.scope.Template(text); ok {
@@ -649,6 +652,9 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 			}
 			continue
 		}
+		if word == token.TextObject && r.templateKey(e.Key()) {
+			continue
+		}
 		key, err := r.shapeKey(e.Key(), next)
 		if err != nil {
 			return Type{}, err
@@ -664,6 +670,9 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	}
 	spec.Items = r.a.parts[mark:]
 	if word == token.TextObject {
+		if len(spec.Items) == 0 && t.Len() > 0 {
+			return r.a.Object(), nil
+		}
 		return r.a.ObjectShape(spec.Items, spec.Unsealed), nil
 	}
 	if spec.Unsealed && len(spec.Items) == 0 {
@@ -684,6 +693,14 @@ func (a *Arena) openArray(spec ShapeSpec) Type {
 		return a.List(value, size(spec.NonEmpty))
 	}
 	return a.Array(key, value, size(spec.NonEmpty))
+}
+
+func (r *docReader) templateKey(key phpdoc.Type) bool {
+	if key.Kind() != phpdoc.KindKey {
+		return false
+	}
+	_, ok := r.scope.Template(key.Text())
+	return ok
 }
 
 func (r *docReader) shapeKey(key phpdoc.Type, next int64) (Type, error) {
@@ -767,8 +784,12 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 	defer r.scoped(len(r.locals))
 	mark := len(r.a.parts)
 	defer r.a.drop(mark)
+	first := len(r.locals)
 	for decl := range t.Templates() {
-		tpl, err := r.declare(decl, t.String())
+		r.locals = append(r.locals, localTemplate{name: decl.Text(), owner: t.String(), bound: decl.Bound()})
+	}
+	for i := first; i < len(r.locals); i++ {
+		tpl, err := r.declared(i)
 		if err != nil {
 			return Type{}, err
 		}
@@ -795,21 +816,30 @@ func (r *docReader) callable(t phpdoc.Type) (Type, error) {
 
 func (r *docReader) scoped(mark int) { r.locals = r.locals[:mark] }
 
-func (r *docReader) declare(decl phpdoc.Type, owner string) (Type, error) {
+func (r *docReader) declared(i int) (Type, error) {
+	local := r.locals[i]
+	if !local.typ.IsNil() {
+		return local.typ, nil
+	}
 	var bound Type
-	if b := decl.Bound(); !b.IsNil() {
-		out, err := r.read(b)
+	if !local.reading && !local.bound.IsNil() {
+		r.locals[i].reading = true
+		out, err := r.read(local.bound)
 		if err != nil {
 			return Type{}, err
 		}
 		bound = out
 	}
-	return r.local(decl.Text(), owner, bound), nil
+	tpl := r.a.Template(local.name, local.owner, bound)
+	if !local.reading {
+		r.locals[i].typ = tpl
+	}
+	return tpl, nil
 }
 
 func (r *docReader) local(name, owner string, bound Type) Type {
 	tpl := r.a.Template(name, owner, bound)
-	r.locals = append(r.locals, localTemplate{name, tpl})
+	r.locals = append(r.locals, localTemplate{name: name, typ: tpl})
 	return tpl
 }
 
@@ -860,19 +890,25 @@ func (r *docReader) constFetch(t phpdoc.Type) (Type, error) {
 	name := t.Name().Text()
 	class := t.Class()
 	if class.IsNil() {
-		return r.a.ClassConst(token.TextNone, name), nil
+		return r.a.ClassConst(token.TextNone, Exact, name), nil
 	}
 	owner, err := r.read(class)
 	if err != nil {
 		return Type{}, err
 	}
-	if owner.Kind() != KindNamed {
+	naming := strings.EqualFold(name, token.TextClass)
+	switch {
+	case owner.Kind() == KindTemplate && naming:
+		return r.a.ClassString(AnyClass, owner), nil
+	case owner.Kind() == KindTemplate:
+		return r.a.Mixed(MixedAny), nil
+	case owner.Kind() != KindNamed:
 		return Type{}, fmt.Errorf(errGenericBase, class.Text())
 	}
-	if strings.EqualFold(name, token.TextClass) {
+	if naming {
 		return r.a.ClassStringLit(owner.Class()), nil
 	}
-	return r.a.ClassConst(owner.Class(), name), nil
+	return r.a.ClassConst(owner.Class(), owner.Late(), name), nil
 }
 
 func iterationArgs(a *Arena, class string, args []Type) []Type {

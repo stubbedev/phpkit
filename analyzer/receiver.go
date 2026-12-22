@@ -133,16 +133,29 @@ func (a *Analyzer) preservable(property string, escapes bool) bool {
 }
 
 func propertyOf(rest string) (string, bool) {
-	rest, ok := strings.CutPrefix(rest, pathSeparator)
-	if !ok || strings.Contains(rest, token.TextLeftParen) {
+	name, tail, ok := splitMember(rest)
+	if !ok || strings.Contains(tail, token.TextLeftParen) {
 		return token.TextNone, false
 	}
-	for end := range len(rest) {
-		if !lexer.IsLabelChar(rest[end]) {
-			return rest[:end], true
+	return name, true
+}
+
+func splitMember(rest string) (name, tail string, ok bool) {
+	member, ok := strings.CutPrefix(rest, pathSeparator)
+	if !ok {
+		return token.TextNone, rest, false
+	}
+	name, tail = splitLabel(member)
+	return name, tail, true
+}
+
+func splitLabel(text string) (label, tail string) {
+	for end := range len(text) {
+		if !lexer.IsLabelChar(text[end]) {
+			return text[:end], text[end:]
 		}
 	}
-	return rest, true
+	return text, token.TextNone
 }
 
 type ownCall struct {

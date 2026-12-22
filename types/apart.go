@@ -93,6 +93,15 @@ func atomValues(atom Type) valueKinds {
 	return valueAny
 }
 
+func (t Type) HoldsNonObjects() bool {
+	for atom := range t.Atoms() {
+		if values := atomValues(atom); values != 0 && values&valueObject == 0 || atom.Kind() == KindTemplate && atom.Bound().HoldsNonObjects() {
+			return true
+		}
+	}
+	return false
+}
+
 func disjoint(x, y valueKinds) bool { return x&y == 0 && x != 0 && y != 0 }
 
 func arrayValues(array Type) (keys, values valueKinds) {

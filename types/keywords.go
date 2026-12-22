@@ -252,6 +252,9 @@ func arrayOf(s Size) func(*Arena, []Type) Type {
 		if len(args) == 1 {
 			return a.Array(a.ArrayKey(), args[0], s)
 		}
+		if key := args[0]; key.Kind() == KindStringLit || key.Kind() == KindIntLit {
+			return a.Shape(ShapeSpec{Items: []Type{a.ShapeItem(key, args[1], true)}, NonEmpty: s == NonEmptySize})
+		}
 		return a.Array(args[0], args[1], s)
 	}
 }

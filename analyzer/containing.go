@@ -60,6 +60,18 @@ func (a *Analyzer) containingCall(c ast.Expr) (containingArgs, ast.ArgList, bool
 func (a *Analyzer) narrowNotFalse(call ast.Expr, s *scope) {
 	a.narrowContaining(call, s)
 	a.applyDeclaredAssertions(call, s, codex.AssertsIfTrue)
+	a.certainMatches(call, s)
+}
+
+func (a *Analyzer) certainMatches(call ast.Expr, s *scope) {
+	name, args, ok := a.calledFunction(call)
+	if !ok || name != functionPregMatchAll || args.Args().Len() <= pregMatchesArg {
+		return
+	}
+	matches := args.Args().At(pregMatchesArg).Value()
+	if held := a.quietly(matches, s); settled(held.typ) {
+		a.refine(matches, s, refinement{to: held.typ})
+	}
 }
 
 func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {

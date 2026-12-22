@@ -38,11 +38,6 @@ var builtinClosureParams = map[string]closureParams{
 	functionArrayMap:     {mapperArg, mappedParams},
 }
 
-func passesItems(function string) bool {
-	_, ok := builtinClosureParams[function]
-	return ok
-}
-
 type builtinClosureTyping struct{}
 
 func (builtinClosureTyping) Callees() []Callee { return calleesOf(builtinClosureParams) }
@@ -141,25 +136,4 @@ func walkedParams(c Call) ([]types.Type, bool) {
 		params = append(params, extra)
 	}
 	return params, true
-}
-
-func (a *Analyzer) itemCallback(declared types.Type, c Call, args []argument, callback pairing) types.Type {
-	c = a.hookCall(c, args, callback.arg.span)
-	defer a.dropCall(c)
-	passed, ok := builtinClosureTyping{}.ClosureParams(c, callback.position-1)
-	if !ok {
-		return declared
-	}
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for _, item := range passed {
-		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{Type: item}))
-	}
-	params := a.typeBuf[mark:]
-	return a.arena.Map(declared, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindCallable {
-			return types.Type{}, false
-		}
-		return a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: atom.Return()}), true
-	})
 }

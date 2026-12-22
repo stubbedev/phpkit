@@ -653,7 +653,7 @@ func (a *Analyzer) docblockSignature(m codex.Member, inClass func(types.Type) ty
 	subject := subject{name: m.Name()}
 	for i := range m.NumParams() {
 		p := m.Param(i)
-		if doc := inClass(p.DocType()); p.Doc()&codex.TypedByProperty == 0 && a.mismatched(p.Native(), doc) {
+		if doc := inClass(p.Documented()); p.Doc()&codex.TypedByProperty == 0 && a.mismatched(p.Native(), doc) {
 			a.report(Issue{Code: MismatchingDocblockParamType, Span: head, subject: subject, name: p.Name(), types: [2]types.Type{doc, p.Native()}})
 		}
 	}

@@ -909,6 +909,9 @@ func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
 	trait := decl.Kind() == symbols.Trait
 	var into types.Mapping
 	into = func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindClassConst && (trait || atom.Late() != types.Exact) && strings.EqualFold(atom.Class(), decl.Name()) {
+			return dst.ClassConst(l.c.decl.Name(), atom.Late(), atom.Name()), true
+		}
 		if atom.Kind() != types.KindNamed || !strings.EqualFold(atom.Class(), decl.Name()) || !trait && atom.Late() == types.Exact {
 			return decl.argOf(args, atom)
 		}
@@ -934,6 +937,8 @@ func (l Lookup) Type(dst *types.Arena) types.Type {
 	}
 	return l.inClass(dst, m.Value(), l.r.owner)
 }
+
+func (l Lookup) Documented() bool { return !l.c.docsOf(&l.r).DocType().IsNil() }
 
 func (l Lookup) docType() types.Type {
 	docs := l.c.docsOf(&l.r)
@@ -983,7 +988,7 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 		return types.Type{}
 	}
 	p := m.Param(i)
-	if doc := p.DocType(); !doc.IsNil() {
+	if doc := p.Documented(); !doc.IsNil() {
 		return l.inClass(dst, doc, l.r.owner)
 	}
 	if doc, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.documented); ok {
@@ -1008,7 +1013,7 @@ func (l Lookup) ParamOut(dst *types.Arena, i int) types.Type {
 }
 
 func (l Lookup) documented(p Param) types.Type {
-	if doc := p.DocType(); !doc.IsNil() || !l.c.cb.Builtin(p.f) || l.c.cb.Builtin(l.Member().File()) {
+	if doc := p.Documented(); !doc.IsNil() || !l.c.cb.Builtin(p.f) || l.c.cb.Builtin(l.Member().File()) {
 		return doc
 	}
 	return p.Native()

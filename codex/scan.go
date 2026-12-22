@@ -108,19 +108,25 @@ func ParseAnonymousClassName(name string) (string, uint32, bool) {
 func Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()
-	s.path, s.src, s.names, s.table = path, src, resolved, table
-	for i := range table.NumConstants() {
-		s.defines = append(s.defines, i)
-	}
-	slices.SortStableFunc(s.defines, func(x, y uint32) int {
-		return cmp.Compare(table.ConstantAt(x).Span().Start, table.ConstantAt(y).Span().Start)
-	})
+	s.path = path
+	s.open(src, resolved, table)
 	s.f.strictTypes = declaresStrictTypes(tree, src)
 	ast.Walk(tree.Program(), s.visit)
 	return s.finish(tree.Version, tree.Mode)
 }
 
 const directiveStrictTypes = "strict_types"
+
+func (s *scanner) open(src string, resolved *names.Table, table *symbols.Table) {
+	s.src, s.names, s.table = src, resolved, table
+	s.defines, s.next = s.defines[:0], 0
+	for i := range table.NumConstants() {
+		s.defines = append(s.defines, i)
+	}
+	slices.SortStableFunc(s.defines, func(x, y uint32) int {
+		return cmp.Compare(table.ConstantAt(x).Span().Start, table.ConstantAt(y).Span().Start)
+	})
+}
 
 func declaresStrictTypes(tree *ast.File, src string) bool {
 	for _, st := range tree.Program().Stmts().All() {

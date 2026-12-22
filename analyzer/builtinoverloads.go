@@ -13,10 +13,16 @@ const (
 )
 
 var overloadedParameters = map[string]func(c Call, param int) (types.Type, bool){
-	functionMin:       extremesParameter,
-	functionMax:       extremesParameter,
-	functionSetlocale: localeParameter,
-	functionArrayMap:  mapperParameter,
+	functionMin:          extremesParameter,
+	functionMax:          extremesParameter,
+	functionSetlocale:    localeParameter,
+	functionArrayMap:     itemsParameter,
+	functionArrayFilter:  itemsParameter,
+	functionArrayFind:    itemsParameter,
+	functionArrayFindKey: itemsParameter,
+	functionArrayAny:     itemsParameter,
+	functionArrayAll:     itemsParameter,
+	functionArrayWalk:    itemsParameter,
 }
 
 type overloading struct{}
@@ -37,11 +43,12 @@ func extremesParameter(c Call, param int) (types.Type, bool) {
 	return c.Arena.MixedArray(types.NonEmptySize), true
 }
 
-func mapperParameter(c Call, param int) (types.Type, bool) {
-	if param != mapperArg || len(c.args) <= mappedArgs+1 {
+func itemsParameter(c Call, param int) (types.Type, bool) {
+	typing := builtinClosureParams[c.Callee.Name]
+	if param != typing.arg {
 		return types.Type{}, false
 	}
-	passed, ok := mappedParams(c)
+	passed, ok := typing.types(c)
 	if !ok {
 		return types.Type{}, false
 	}
@@ -49,10 +56,10 @@ func mapperParameter(c Call, param int) (types.Type, bool) {
 		passed[i] = c.Arena.Param(types.ParamSpec{Type: t})
 	}
 	return c.Arena.Map(c.param, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindCallable || !atom.HasSignature() {
+		if atom.Kind() != types.KindCallable {
 			return types.Type{}, false
 		}
-		return c.Arena.Callable(types.CallableSpec{Form: atom.Form(), Signature: true, Params: passed, Return: atom.Return()}), true
+		return c.Arena.Callable(types.CallableSpec{Form: atom.Form(), Signature: true, Params: passed, Return: c.from.orMixed(atom.Return())}), true
 	}), true
 }
 

@@ -1,6 +1,8 @@
 package phpdoc
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -251,8 +253,12 @@ func (p *parser) methodParam() TypeID {
 	n.b = p.leaf(KindVariable, p.advance())
 	if p.accept(tokEquals) {
 		n.flags |= flagOptional
+		at := p.cur().span.Start
 		if p.constExpr(); p.failed {
 			return 0
+		}
+		if strings.EqualFold(p.spanFrom(at).Text(p.d.src), token.TextNull) {
+			n.flags |= flagNullDefault
 		}
 	}
 	n.span = p.spanFrom(start)

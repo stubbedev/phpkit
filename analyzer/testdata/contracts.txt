@@ -110,6 +110,8 @@ closureuses.php:38:9 unused-assignment-flow value assigned to $c only flows into
 closureuses.php:40:13 unused-assignment-flow value assigned to $c only flows into values that are never used
 docs.php:18:11 invalid-docblock class-string<self>: self outside a class
 docs.php:28:115 non-existent-class class Docs\Missing does not exist
+docs.php:28:1 undetermined-template @template T of Docs\names is not used by any parameter
+docs.php:28:1 undetermined-template @template U of Docs\names is not used by any parameter
 docs.php:28:1 invalid-docblock-tag @return of Docs\names has the type class-string<T>, which no value can have
 docs.php:28:1 invalid-docblock-tag @param of $a has the type class-string<T>, which no value can have
 docs.php:28:1 invalid-docblock-tag @param of $b has the type class-string<U>, which no value can have
@@ -133,8 +135,8 @@ docs.php:28:148 unused-local-parameter Docs\names never uses its parameter $m
 docs.php:28:156 unused-local-parameter Docs\names never uses its parameter $n
 docs.php:28:164 unused-local-parameter Docs\names never uses its parameter $o
 docs.php:28:174 unused-local-parameter Docs\names never uses its parameter $p
+docs.php:40:19 mismatching-docblock-property-type @var of property Docs\Existing::$c is class-string<Docs\Existing|null>, which its native type string does not allow
 docs.php:38:16 invalid-property-default the default of property $b of Docs\Existing is 1, which int&string does not accept
-docs.php:40:19 invalid-property-default the default of property $c of Docs\Existing is '', which class-string<Docs\Existing|null> does not accept
 docs.php:42:19 invalid-property-default the default of property $d of Docs\Existing is '', which class-string<static(Docs\Existing)> does not accept
 docs.php:44:19 invalid-property-default the default of property $e of Docs\Existing is '', which class-string<Docs\Existing> does not accept
 docs.php:52:12 missing-iterable-value-type Docs\Existing::$i type with no value type in iterable type Traversable&Countable

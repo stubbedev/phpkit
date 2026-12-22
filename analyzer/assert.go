@@ -191,6 +191,15 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 	return Link{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}}, true
 }
 
+func (a *Analyzer) assertedBy(e ast.Expr, s *scope) {
+	if b, ok := ast.As[ast.Binary](e); ok && (b.Op() == token.BooleanOr || b.Op() == token.Or) {
+		a.assertedBy(b.Left(), s)
+		a.assertedBy(b.Right(), s)
+		return
+	}
+	a.applyAssertions(e, s, codex.Asserts)
+}
+
 func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
 	a.withCallTypes(e, s, func(call asserting, site callSite, argTypes []types.Type, receiver types.Type) {
 		if call.asserts {

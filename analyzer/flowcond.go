@@ -630,8 +630,9 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	argTypes := a.typeBuf[typeMark:len(a.typeBuf):len(a.typeBuf)]
 	assertedMark := len(a.flow.asserted)
 	truth, seen := types.AlwaysTruthy, false
+	kindExists, autoloads := classExistsKinds[token.ToLowerASCII(call.declared.member.Name())]
 	for _, target := range a.asserted(call, site, argTypes, codex.AssertsIfTrue) {
-		if target.kind != codex.AssertsIfTrue || target.equality {
+		if target.kind != codex.AssertsIfTrue || target.equality && !autoloads {
 			continue
 		}
 		seen = true
@@ -664,7 +665,6 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	member, membered := a.memberTruth(call, site, argTypes, s)
 	truth, seen = both(truth, member), seen || membered
 	a.typeBuf = a.typeBuf[:typeMark]
-	kindExists, autoloads := classExistsKinds[token.ToLowerASCII(call.declared.member.Name())]
 	if autoloads && len(argTypes) > 0 && a.namesOtherKind(argTypes[0], kindExists) {
 		return types.AlwaysFalsy
 	}

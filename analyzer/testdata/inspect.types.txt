@@ -1008,7 +1008,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 146:23 $callback[1] => mixed
 146:12 "{$class}@{$callback[1]}" => non-falsy-string
 146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: mixed
-146:5 paths $callback[0]: mixed
+146:5 paths $callback[0]: mixed, $is_string($callback[0]): bool
 149:18 enforced string $value
 149:33 enforced string $format
 151:19 $value => string
@@ -1272,7 +1272,9 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 252:19 $text => non-falsy-string
 252:9 $direct = $text => non-falsy-string
 252:9 scope $option: Inspect\Shortcut, $text: non-falsy-string
+252:9 paths $strpos($text ?? '', '|'): int<0, max>
 251:45 scope $option: Inspect\Shortcut, $text: non-falsy-string
+251:45 paths $strpos($text ?? '', '|'): int<0, max>
 251:5 scope $option: Inspect\Shortcut, $text: string|null
 254:19 $option => Inspect\Shortcut
 254:19 $option->shortcut() => string|null
@@ -1283,6 +1285,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 254:12 strpos($option->shortcut() ?? '', '|') => int<0, max>|false
 254:5 $pos = strpos($option->shortcut() ?? '', '|') => int<0, max>|false
 254:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?
+254:5 paths $strpos($text ?? '', '|'): int<0, max>|false
 255:9 false => false
 255:19 $pos => int<0, max>|false
 255:9 false !== $pos => bool
@@ -1290,10 +1293,11 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 256:23 $option->shortcut() => non-falsy-string
 256:9 $remembered = $option->shortcut() => non-falsy-string
 256:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
-256:9 paths $option->shortcut(): non-falsy-string
+256:9 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string
 255:25 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
-255:25 paths $option->shortcut(): non-falsy-string
+255:25 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string
 255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false
+255:5 paths $strpos($text ?? '', '|'): int<0, max>|false
 258:31 $text => string|null
 258:22 (string) $text => string
 258:38 '0' => '0'
@@ -1302,8 +1306,11 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 259:17 $text => string|null
 259:9 $cast = $text => string|null
 259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+259:9 paths $strpos($text ?? '', '|'): int<0, max>|false
 258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+258:44 paths $strpos($text ?? '', '|'): int<0, max>|false
 258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
+258:5 paths $strpos($text ?? '', '|'): int<0, max>|false
 263:22 enforced string $subject
 263:39 enforced ?int $nullable
 263:55 enforced int $limit
@@ -5622,7 +5629,9 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 41:46 show($v * 2) => void
 41:46 enforced show($v * 2)
 41:46 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>, $k: int<0, max>, $v: string
+41:46 paths $explode(',', $s)[$k]: string
 41:44 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>, $k: int<0, max>, $v: string
+41:44 paths $explode(',', $s)[$k]: string
 41:5 scope $s: string, $ns: numeric-string, $i: int, $ni: int|null, $is: int|string, $a: array<string, int>, $o: Inspect\FailingOperations\Obj, $b: bool, $f: float, $m: mixed, $ao: ArrayObject<string, int>, $x: __benevolent<float|int|string>
 42:5 $ao => ArrayObject<string, int>
 42:9 'a' => 'a'
@@ -6410,8 +6419,8 @@ inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 41:18 [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 41:9 $names = [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 41:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647
-42:16 self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
-42:9 $map = self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
+42:16 self::MAP => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
+42:9 $map = self::MAP => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
 42:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647, $names: array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
 initialisers.php:39:9 unread-variable variable $values is never read
@@ -7348,8 +7357,11 @@ keysort.php:20:5 unread-variable variable $d is never read
 168:23 $job => object
 168:13 $queued = $job => object
 168:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
+168:13 paths $is_object($job): bool
 167:28 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
+167:28 paths $is_object($job): bool
 167:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: mixed
+167:9 paths $is_object($job): bool
 172:30 enforced mixed $job
 174:28 $job => mixed
 174:18 is_object($job) => bool
@@ -7368,8 +7380,11 @@ keysort.php:20:5 unread-variable variable $d is never read
 176:24 $job => object
 176:13 $delayed = $job => object
 176:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+176:13 paths $is_object($job): bool
 175:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
+175:30 paths $is_object($job): bool
 175:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
+175:9 paths $is_object($job): bool
 184:12 $options => array{flags?: int}
 184:21 'flags' => 'flags'
 184:12 $options['flags'] => int
@@ -7838,11 +7853,15 @@ keysort.php:20:5 unread-variable variable $d is never read
 422:17 $keys => array<TKey>
 422:9 $many = $keys => array<TKey>
 422:9 scope $keys: array<TKey>
+422:9 paths $is_array($keys): true
 421:26 scope $keys: array<TKey>
+421:26 paths $is_array($keys): true
 424:16 $keys => TKey
 424:9 $one = $keys => TKey
 424:9 scope $keys: TKey
+424:9 paths $is_array($keys): false
 423:12 scope $keys: TKey
+423:12 paths $is_array($keys): false
 421:5 scope $keys: array<TKey>|TKey
 429:30 enforced string $url
 431:15 $maybe => array{a?: int}|int|false
@@ -7883,12 +7902,15 @@ keysort.php:20:5 unread-variable variable $d is never read
 443:19 $callback[0] => class-string|object
 443:9 $target = $callback[0] => class-string|object
 443:9 scope $callback: callable&array<mixed, mixed>
+443:9 paths $is_array($callback): true
 444:19 $callback => callable&array<mixed, mixed>
 444:29 1 => 1
 444:19 $callback[1] => non-falsy-string
 444:9 $method = $callback[1] => non-falsy-string
 444:9 scope $callback: callable&array<mixed, mixed>, $target: class-string|object
+444:9 paths $is_array($callback): true
 442:30 scope $callback: callable&array<mixed, mixed>
+442:30 paths $is_array($callback): true
 442:5 scope $callback: callable
 453:26 enforced bool $quiet
 455:13 $quiet => bool
@@ -7914,7 +7936,6 @@ keysort.php:20:5 unread-variable variable $d is never read
 464:19 $locale => array-key
 464:45 $prefix => mixed
 464:35 is_string($prefix) => bool
-464:35 enforced is_string($prefix)
 464:56 $prefix => string
 464:66 '' => ''
 464:35 is_string($prefix) ? $prefix : '' => string
@@ -8085,7 +8106,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 534:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}
 535:11 $chosen => array{a: int, b?: string, c: bool}
 535:19 $either => 'a'|'c'
-535:11 $chosen[$either] => bool|int|string
+535:11 $chosen[$either] => bool|int
 535:11 offset exists $chosen[$either]
 535:5 scope $list: array<int<1, max>, int>, $map: array<string, int>, $shape: array{a: int, b?: string, c: bool}, $either: 'a'|'c', $name: string, $at: int, $pair: array{1}, $last: array{1}, $triple: array{0: 1, 2: 3}, $gapped: array{0: 1, 2: 3}, $shifted: array<int<1, max>, int>, $mapped: array<string, int>, $named: array{b?: string, c: bool}, $chosen: array{a: int, b?: string, c: bool}
 536:12 $shape => array{a: int, b?: string, c: bool}
@@ -8781,7 +8802,6 @@ modulo.php:19:5 unread-variable variable $seen is never read
 9:60 $item => 'iv'|'value'
 9:51 $payload[$item] => nonnull
 9:41 is_string($payload[$item]) => bool
-9:41 enforced is_string($payload[$item])
 9:40 !is_string($payload[$item]) => bool
 9:13 !isset($payload[$item]) || !is_string($payload[$item]) => bool
 10:20 '' => ''
@@ -8795,24 +8815,24 @@ modulo.php:19:5 unread-variable variable $seen is never read
 13:11 $payload['iv'] => string
 13:5 $iv = $payload['iv'] => string
 13:5 scope $payload: non-empty-array<string, mixed>, $item: 'value'
-13:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+13:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 14:14 $payload => non-empty-array<string, mixed>
 14:23 'value' => 'value'
 14:14 $payload['value'] => string
 14:5 $value = $payload['value'] => string
 14:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string
-14:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+14:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 15:12 $payload => non-empty-array<string, mixed>
 15:21 'mac' => 'mac'
 15:12 $payload['mac'] => mixed
 15:5 $mac = $payload['mac'] => mixed
 15:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string
-15:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+15:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 16:12 $iv => string
 16:18 $value => string
 16:12 $iv . $value => string
 16:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
-16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 namedoffsets.php:15:5 unread-variable variable $mac is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:37 enforced int $value
@@ -8922,7 +8942,6 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 12:66 $item => 'iv'|'value'
 12:57 $payload[$item] => nonnull
 12:47 is_string($payload[$item]) => bool
-12:47 enforced is_string($payload[$item])
 12:45 ! is_string($payload[$item]) => bool
 12:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
 13:24 false => false
@@ -8939,7 +8958,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 17:43 3 => 3
 17:16 strlen($payload['iv']) === 3 => bool
 17:9 scope $this: $this(NarrowedOffsets), $payload: array{iv: string, value: string}, $item: 'value'
-17:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+17:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 23:19 'iv' => 'iv'
 23:25 'value' => 'value'
 23:18 ['iv', 'value'] => array{'iv', 'value'}
@@ -8952,7 +8971,6 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 24:66 $item => 'iv'|'value'
 24:57 $payload[$item] => nonnull
 24:47 is_string($payload[$item]) => bool
-24:47 enforced is_string($payload[$item])
 24:45 ! is_string($payload[$item]) => bool
 24:17 ! isset($payload[$item]) || ! is_string($payload[$item]) => bool
 25:24 false => false
@@ -8971,7 +8989,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 29:43 strlen($payload['value']) => int<0, max>
 29:16 strlen($payload['iv']) === strlen($payload['value']) => bool
 29:9 scope $this: $this(NarrowedOffsets), $payload: non-empty-array<string, mixed>, $item: 'value'
-29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
 35:19 $shape => array{a?: int|null, n?: array{x?: int|null}}
 35:26 'n' => 'n'
 35:19 $shape['n'] => array{x?: int|null}
@@ -9170,9 +9188,9 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 15:21 $token => array{int, string, int}
 15:14 \count($token) => 3
 15:9 scope $token: array{int, string, int}, $maybe: array{int}|null
-15:9 paths $token[0]: int
+15:9 paths $token[0]: int, $\is_int($token[0]): true
 14:29 scope $token: array{int, string, int}, $maybe: array{int}|null
-14:29 paths $token[0]: int
+14:29 paths $token[0]: int, $\is_int($token[0]): true
 14:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
 14:5 paths $token[0]: int|non-empty-string
 17:9 $maybe => array{int}|null
@@ -9183,11 +9201,11 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 18:21 $maybe => array{int}
 18:14 \count($maybe) => 1
 18:9 scope $token: array{int, string, int}|string, $maybe: array{int}
-18:9 paths $token[0]: int|non-empty-string, $maybe[0]: int
+18:9 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: int
 17:29 scope $token: array{int, string, int}|string, $maybe: array{int}
-17:29 paths $token[0]: int|non-empty-string, $maybe[0]: int
+17:29 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: int
 17:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
-17:5 paths $token[0]: int|non-empty-string
+17:5 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool
 20:9 $maybe => array{int}
 20:16 0 => 0
 20:9 $maybe[0] => int
@@ -9197,11 +9215,11 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 21:24 $maybe => array{int}
 21:14 \is_array($maybe) => true
 21:9 scope $token: array{int, string, int}|string, $maybe: array{int}
-21:9 paths $token[0]: int|non-empty-string, $maybe[0]: never
+21:9 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: never
 20:29 scope $token: array{int, string, int}|string, $maybe: array{int}
-20:29 paths $token[0]: int|non-empty-string, $maybe[0]: never
+20:29 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: never
 20:5 scope $token: array{int, string, int}|string, $maybe: array{int}
-20:5 paths $token[0]: int|non-empty-string, $maybe[0]: int
+20:5 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: int
 25:17 enforced string $code
 25:31 enforced int $i
 27:30 $code => string
@@ -9788,13 +9806,13 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 46:21 $map[$this->key] => array<mixed, mixed>
 46:13 $kept = $map[$this->key] => array<mixed, mixed>
 46:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-46:13 paths $map[$this->key]: array<mixed, mixed>
+46:13 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 47:13 $this => $this(Paths\PropertyOffsets)
 47:13 $this->key => string
 47:26 'b' => 'b'
 47:13 $this->key = 'b' => 'b'
 47:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
-47:13 paths $map[$this->key]: array<mixed, mixed>
+47:13 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 48:21 $map => array<string, mixed>
 48:26 $this => $this(Paths\PropertyOffsets)
 48:26 $this->key => 'b'
@@ -9803,7 +9821,7 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 48:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
 48:13 paths $this->key: 'b'
 45:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-45:41 paths $map[$this->key]: array<mixed, mixed>
+45:41 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 45:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
 50:9 $map => array<string, mixed>
 50:14 $this => $this(Paths\PropertyOffsets)
@@ -9831,7 +9849,7 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 58:13 $this->reads() => int
 58:13 enforced $this->reads()
 58:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-58:13 paths $map[$this->key]: array<mixed, mixed>
+58:13 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 59:21 $map => array<string, mixed>
 59:26 $this => $this(Paths\PropertyOffsets)
 59:26 $this->key => string
@@ -9839,12 +9857,12 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 59:21 $map[$this->key] => array<mixed, mixed>
 59:13 $kept = $map[$this->key] => array<mixed, mixed>
 59:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-59:13 paths $map[$this->key]: array<mixed, mixed>
+59:13 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 60:13 $this => $this(Paths\PropertyOffsets)
 60:13 $this->writes() => void
 60:13 enforced $this->writes()
 60:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
-60:13 paths $map[$this->key]: array<mixed, mixed>
+60:13 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 61:21 $map => array<string, mixed>
 61:26 $this => $this(Paths\PropertyOffsets)
 61:26 $this->key => string
@@ -9853,7 +9871,7 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 61:13 $lost = $map[$this->key] => mixed
 61:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $kept: array<mixed, mixed>
 57:41 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
-57:41 paths $map[$this->key]: array<mixed, mixed>
+57:41 paths $map[$this->key]: array<mixed, mixed>, $is_array($map[$this->key]): true
 57:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>
 66:47 enforced PropertyOffsets $other
 68:22 $map => array<string, mixed>
@@ -9874,13 +9892,13 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 69:21 $map[$this->inner->key] => array<mixed, mixed>
 69:13 $kept = $map[$this->inner->key] => array<mixed, mixed>
 69:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
-69:13 paths $map[$this->inner->key]: array<mixed, mixed>
+69:13 paths $map[$this->inner->key]: array<mixed, mixed>, $is_array($map[$this->inner->key]): true
 70:13 $this => $this(Paths\PropertyOffsets)
 70:13 $this->inner => Paths\PropertyOffsets
 70:28 $other => Paths\PropertyOffsets
 70:13 $this->inner = $other => Paths\PropertyOffsets
 70:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>
-70:13 paths $map[$this->inner->key]: array<mixed, mixed>
+70:13 paths $map[$this->inner->key]: array<mixed, mixed>, $is_array($map[$this->inner->key]): true
 71:21 $map => array<string, mixed>
 71:26 $this => $this(Paths\PropertyOffsets)
 71:26 $this->inner => Paths\PropertyOffsets
@@ -9891,7 +9909,7 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 71:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>
 71:13 paths $this->inner: Paths\PropertyOffsets
 68:48 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
-68:48 paths $map[$this->inner->key]: array<mixed, mixed>
+68:48 paths $map[$this->inner->key]: array<mixed, mixed>, $is_array($map[$this->inner->key]): true
 68:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets
 73:22 $map => array<string, mixed>
 73:27 $other => Paths\PropertyOffsets
@@ -9907,12 +9925,12 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 74:21 $map[$other->key] => array<mixed, mixed>
 74:13 $kept = $map[$other->key] => array<mixed, mixed>
 74:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
-74:13 paths $map[$other->key]: array<mixed, mixed>
+74:13 paths $map[$other->key]: array<mixed, mixed>, $is_array($map[$other->key]): true
 75:13 $other => Paths\PropertyOffsets
 75:13 $other->writes() => void
 75:13 enforced $other->writes()
 75:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>, $lost: mixed?
-75:13 paths $map[$other->key]: array<mixed, mixed>
+75:13 paths $map[$other->key]: array<mixed, mixed>, $is_array($map[$other->key]): true
 76:21 $map => array<string, mixed>
 76:26 $other => Paths\PropertyOffsets
 76:26 $other->key => string
@@ -9921,7 +9939,7 @@ overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFina
 76:13 $lost = $map[$other->key] => mixed
 76:13 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>, $lost: mixed?
 73:42 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
-73:42 paths $map[$other->key]: array<mixed, mixed>
+73:42 paths $map[$other->key]: array<mixed, mixed>, $is_array($map[$other->key]): true
 73:9 scope $this: $this(Paths\PropertyOffsets), $map: array<string, mixed>, $other: Paths\PropertyOffsets, $kept: array<mixed, mixed>?, $lost: mixed?
 80:38 $this => $this(Paths\PropertyOffsets)
 80:38 $this->key => string
@@ -12744,7 +12762,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 13:34 1 => 1
 13:13 $this->values['b'] = 1 => 1
 13:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-13:13 paths $this->values['a']: string, $this->values: non-empty-array<mixed>
+13:13 paths $this->values['a']: string, $this->values: non-empty-array<mixed>, $is_string($this->values['a']): true
 14:21 $this => $this(Inspect\SiblingOffsets\Holder)
 14:21 $this->values => non-empty-array<mixed>
 14:35 'a' => 'a'
@@ -12753,7 +12771,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
 14:13 paths $this->values: non-empty-array<mixed>, $this->values['a']: string, $this->values['b']: 1
 12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
-12:44 paths $this->values['a']: string, $this->values: non-empty-array<mixed>
+12:44 paths $this->values['a']: string, $this->values: non-empty-array<mixed>, $is_string($this->values['a']): true
 12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)
 19:17 enforced array $e
 19:27 enforced \ArrayAccess $object
@@ -12781,7 +12799,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 22:19 1 => 1
 22:9 $e['c'] = 1 => 1
 22:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
-22:9 paths $e['a']: string, $e['b']: int, $e[3]: int
+22:9 paths $e['a']: string, $is_string($e['a']): true, $e['b']: int, $is_int($e['b']): true, $e[3]: int, $is_int($e[3]): true
 23:24 $e => non-empty-array
 23:27 'a' => 'a'
 23:24 $e['a'] => string
@@ -12863,7 +12881,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 35:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
 35:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']: mixed, $e['b']['x']: 1
 21:65 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
-21:65 paths $e['a']: string, $e['b']: int, $e[3]: int
+21:65 paths $e['a']: string, $is_string($e['a']): true, $e['b']: int, $is_int($e['b']): true, $e[3]: int, $is_int($e[3]): true
 21:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string
 37:19 $object => ArrayAccess
 37:27 'a' => 'a'
@@ -12876,7 +12894,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 38:24 1 => 1
 38:9 $object['b'] = 1 => 1
 38:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
-38:9 paths $object['a']: string
+38:9 paths $object['a']: string, $is_string($object['a']): true
 39:22 $object => ArrayAccess
 39:30 'a' => 'a'
 39:22 $object['a'] => mixed
@@ -12885,7 +12903,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 39:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 39:9 paths $object['b']: 1
 37:34 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
-37:34 paths $object['a']: string
+37:34 paths $object['a']: string, $is_string($object['a']): true
 37:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 41:19 $mixed => mixed
 41:26 'a' => 'a'
@@ -12897,7 +12915,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 42:23 1 => 1
 42:9 $mixed['b'] = 1 => 1
 42:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
-42:9 paths $mixed['a']: string
+42:9 paths $mixed['a']: string, $is_string($mixed['a']): true
 43:22 $mixed => mixed
 43:29 'a' => 'a'
 43:22 $mixed['a'] => string
@@ -12917,7 +12935,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 45:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
 45:9 paths $mixed[$key]: 1
 41:33 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
-41:33 paths $mixed['a']: string
+41:33 paths $mixed['a']: string, $is_string($mixed['a']): true
 41:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 siblingoffsets.php:14:13 unread-variable variable $kept is never read
 siblingoffsets.php:19:1 missing-type-arguments Inspect\SiblingOffsets\writes has parameter $object with generic ArrayAccess but no type arguments
@@ -13562,6 +13580,7 @@ stringcast.php:40:5 unread-variable variable $j is never read
 8:13 $value => mixed~(array<mixed, mixed>|int)
 8:5 $rest = $value => mixed~(array<mixed, mixed>|int)
 8:5 scope $value: mixed~(array<mixed, mixed>|int)
+8:5 paths $is_int($value): false, $is_array($value): false
 subtractedmixed.php:8:5 unread-variable variable $rest is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve

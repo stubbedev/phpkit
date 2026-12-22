@@ -24,6 +24,38 @@ appendedrows.php:14:158 invalid-argument argument $type of Agreed\shown expects 
 appendedrows.php:17:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<array{string, string}>, array<array{string, string}>, array<array{string, string}>, non-empty-array<array{string, string}>} given
 appendedrows.php:17:207 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<array{string, string}> given
 appendedrows.php:17:265 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<array{string, string}> given
+arrayadditions.php:5:2 missing-parameter-type Agreed\Arrayadditions\Sup::f has parameter $m with no type
+arrayadditions.php:18:2 missing-iterable-value-type Agreed\Arrayadditions\Sup::lint has parameter $d with no value type in iterable type array
+arrayadditions.php:18:2 missing-iterable-value-type Agreed\Arrayadditions\Sup::lint has parameter $er with no value type in iterable type array
+arrayadditions.php:3:54 unread-property private property Agreed\Arrayadditions\Sup::$fl is never read
+arrayadditions.php:12:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, mixed} given
+arrayadditions.php:12:214 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<array{string, mixed}> given
+arrayadditions.php:14:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+arrayadditions.php:14:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+arrayadditions.php:14:116 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+arrayadditions.php:14:156 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+arrayadditions.php:17:234 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<'verify', bool|string> given
+arrayadditions.php:18:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, bool}> given
+arrayadditions.php:21:259 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+arrayadditions.php:21:288 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+arrayadditions.php:21:304 possibly-invalid-argument argument $string of strtr expects string, string|null given
+arraycolumns.php:3:33 mismatching-docblock-constant-type constant Agreed\Arraycolumns\A1::E has the value array{'Agreed\\Arraycolumns\\A1', 'e'}, which its documented type callable does not cover
+arraycolumns.php:13:42 unsafe-new-static new static() in Agreed\Arraycolumns\A2 is unsafe: a subclass can change the constructor
+arraycolumns.php:14:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, static(Agreed\Arraycolumns\A2) given
+arraycolumns.php:18:25 missing-parameter-type Agreed\Arraycolumns\A3::to has parameter $s with no type
+arraycolumns.php:18:25 missing-return-type Agreed\Arraycolumns\A3::to has no return type
+arraycolumns.php:16:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Arraycolumns\A3|null given
+arraycolumns.php:17:100 unsafe-new-static new static() in Agreed\Arraycolumns\T3 is unsafe: a subclass can change the constructor
+arraycolumns.php:18:103 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+arraycolumns.php:18:118 invalid-argument argument $date of Agreed\Arraycolumns\A3::rc expects DateTimeInterface|string|null, mixed given
+arraycolumns.php:25:2 missing-iterable-value-type Agreed\Arraycolumns\A4::kk has parameter $path with no value type in iterable type array
+arraycolumns.php:25:2 missing-parameter-type Agreed\Arraycolumns\A4::kk has parameter $u with no type
+arraycolumns.php:24:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<string> given
+arraycolumns.php:24:128 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<string|null> given
+arraycolumns.php:24:192 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, string> given
+arraycolumns.php:26:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
+arraycolumns.php:34:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<non-falsy-string> given
+arraycolumns.php:34:148 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<non-falsy-string> given
 arrayfilters.php:12:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, Agreed\Arrayfilters\B> given
 arrayfilters.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, Agreed\Arrayfilters\B> given
 arrayfilters.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, Agreed\Arrayfilters\A> given
@@ -51,6 +83,33 @@ arrayfilters.php:34:17 invalid-argument argument $type of Agreed\shown expects A
 arrayfilters.php:35:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int|string|null> given
 arrayfilters.php:36:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int|string|null> given
 arrayfilters.php:37:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, string> given
+arraykeys.php:3:1 missing-iterable-value-type Agreed\Arraykeys\a has parameter $u with no value type in iterable type array
+arraykeys.php:3:1 missing-iterable-value-type Agreed\Arraykeys\a has parameter $v with no value type in iterable type array
+arraykeys.php:3:1 missing-parameter-type Agreed\Arraykeys\a has parameter $m with no type
+arraykeys.php:5:13 invalid-argument argument $array of key expects array|object, array|null given
+arraykeys.php:6:9 possibly-invalid-argument argument $string of substr expects string, array-key|null given
+arraykeys.php:7:9 possibly-invalid-argument argument $string of substr expects string, array-key|null given
+arraykeys.php:8:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int<min, -1>|int<1, max>|non-falsy-string> given
+arraykeys.php:15:32 possibly-invalid-argument argument $f of Agreed\Arraykeys\inv expects callable-string, 'nope'|'strlen' given
+arraykeys.php:15:50 invalid-argument argument $f of Agreed\Arraykeys\inv expects callable-string, 'nope' given
+arraykeys.php:15:63 possibly-invalid-argument argument $f of Agreed\Arraykeys\inw expects callable, 'nope'|'strlen' given
+arraykeys.php:15:81 invalid-argument argument $f of Agreed\Arraykeys\inw expects callable, 'nope' given
+arraykeytests.php:4:1 missing-parameter-type Agreed\Arraykeytests\a has parameter $m with no type
+arraykeytests.php:4:1 missing-iterable-value-type Agreed\Arraykeytests\a has parameter $v with no value type in iterable type array
+arraykeytests.php:5:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, string> given
+arraykeytests.php:6:80 possibly-invalid-argument argument $haystack of str_starts_with expects string, int|string given
+arraykeytests.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int|string> given
+arraykeytests.php:7:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int<min, -1>|int<1, max>|non-falsy-string> given
+arraykeytests.php:8:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+arraykeytests.php:8:54 unused-pure-result calling str_starts_with on its own has no effect: it is pure and its result is not used
+arraykeytests.php:8:70 possibly-invalid-argument argument $haystack of str_starts_with expects string, int|string given
+arraykeytests.php:13:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|3 given
+arraykeytests.php:13:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{2: 'jpeg', 3: 'png', 1: 'gif'} given
+arraykeytests.php:13:116 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'jpeg'|'png' given
+arraykeytests.php:13:150 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'jpeg'|'png' given
+arraykeytests.php:13:184 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{jpeg: 2, png: 3, gif: 1} given
+arraykeytests.php:13:226 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{1: 'b', 2: 'c'} given
+arraykeytests.php:13:296 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{jpeg: 2, png: 3, gif: 1, jpg: 2} given
 assignedcalls.php:7:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:7:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:10:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
@@ -132,6 +191,54 @@ bitwiseranges.php:48:16 invalid-argument argument $type of Agreed\shown expects 
 bitwiseranges.php:49:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, 3> given
 bitwiseranges.php:50:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, 511> given
 bitwiseranges.php:51:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+callablestrings.php:10:12 undefined-variable variable $q is not defined
+callablestrings.php:10:16 invalid-argument argument $callback of usort expects callable(int, int): int, array{class-string<Agreed\Callablestrings\HB>, 'st'} given
+callresults.php:3:12 too-wide-return-type Agreed\Callresults\fun never returns Agreed\Callresults\V, so it can be removed from the return type
+callresults.php:17:2 missing-iterable-value-type Agreed\Callresults\Q::k has parameter $m with no value type in iterable type array
+callresults.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V|null given
+callresults.php:7:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V|null given
+callresults.php:8:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V given
+callresults.php:9:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V given
+callresults.php:11:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V|null given
+callresults.php:12:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V given
+callresults.php:13:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V given
+callresults.php:15:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Callresults\V given
+callresults.php:16:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
+callresults.php:18:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max>|false given
+callresults.php:19:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
+callresults.php:20:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0 given
+callresults.php:21:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+callresults.php:22:16 impossible-condition is_int($s) is always false
+callresults.php:22:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+callresults.php:23:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+callresults.php:24:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+callresults.php:25:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0 given
+callresults.php:26:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<4, max> given
+callresults.php:27:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+callresults.php:28:16 redundant-condition is_callable($s) is always true
+callresults.php:28:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
+callresults.php:30:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+callresults.php:31:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+callresults.php:32:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+callresults.php:33:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{type: int, message: string, file: string, line: int, trace?: list<array{function: string, line?: int, file?: string, class?: class-string, type?: '->'|'::', args?: list<mixed>, object?: object}>}|null given
+callresults.php:34:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+callresults.php:35:16 impossible-condition is_numeric($s) is always false
+callresults.php:35:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+closuretemplates.php:3:42 invalid-docblock phpdoc: expected the end of the line, found "with"
+closuretemplates.php:6:21 invalid-docblock phpdoc: expected a type, found the end of the tag
+closuretemplates.php:7:19 invalid-docblock phpdoc: expected a type, found the end of the tag
+closuretemplates.php:12:111 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int} given
+closuretemplates.php:20:2 missing-iterable-value-type Agreed\Closuretemplates\R::gg return type with no value type in iterable type array
+closuretemplates.php:21:2 invalid-property-access property $thing accessed on array<string, int>
+closuretemplates.php:21:31 invalid-clone cloning $context, which is array<string, int> and not an object
+closuretemplates.php:21:53 invalid-property-access property $foo accessed on array<string, int>
+closuretemplates.php:21:69 invalid-property-access property $foo accessed on array<string, int>
+closuretemplates.php:21:114 invalid-property-access property $foo accessed on array<string, int>
+closuretemplates.php:24:3 mismatching-docblock-var-type @var of $r is list<array{string, int}>, which the assigned list<array{string, int<-1, max>}> does not allow
+closuretemplates.php:24:29 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, int}> given
+closuretemplates.php:24:48 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, int<-1, max>}> given
+closuretemplates.php:24:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<array{string, int<-1, max>}>, list<array{''|'b', int<-1, max>}>} given
+closuretemplates.php:26:3 mismatching-docblock-var-type @var of $r2 is array<array{string, int}>, which the assigned list<array{string, int<-1, max>}> does not allow
 coalescednulls.php:3:25 missing-iterable-value-type Agreed\Coalescednulls\C::$n type with no value type in iterable type array
 coalescednulls.php:5:2 missing-iterable-value-type Agreed\Coalescednulls\C::a has parameter $r with no value type in iterable type array
 coalescednulls.php:6:31 invalid-property-assignment-value property $n of Agreed\Coalescednulls\C expects array|null, mixed given
@@ -149,6 +256,48 @@ coalescednulls.php:11:137 void-result-used the result of v is used, but it retur
 coalescednulls.php:11:191 void-result-used the result of v is used, but it returns void
 coalescednulls.php:12:45 void-result-used the result of v is used, but it returns void
 coalescednulls.php:13:32 void-result-used the result of v is used, but it returns void
+columnitems.php:12:1 missing-type-arguments Agreed\Columnitems\St::h has parameter $c with generic ReflectionClass but no type arguments
+columnitems.php:6:72 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<non-empty-string>|false given
+columnitems.php:7:34 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+columnitems.php:8:32 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+columnitems.php:8:65 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+columnitems.php:9:39 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+columnitems.php:9:67 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+columnitems.php:10:43 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, string>, list<string>|false given
+columnitems.php:13:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<ReflectionIntersectionType|ReflectionNamedType> given
+compacted.php:4:2 missing-parameter-type Agreed\Compacted\F1::g has parameter $x with no type
+compacted.php:4:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, mixed>|null given
+compacted.php:7:12 missing-parameter-type Agreed\Compacted\F2::__call has parameter $a with no type
+compacted.php:7:12 missing-parameter-type Agreed\Compacted\F2::__call has parameter $b with no type
+compacted.php:7:12 missing-return-type Agreed\Compacted\F2::__call has no return type
+compacted.php:10:2 missing-iterable-value-type Agreed\Compacted\F4::a has parameter $loaders with no value type in iterable type array
+compacted.php:11:114 non-existent-class class Composer\Autoload\ClassLoader does not exist
+compacted.php:11:209 possibly-invalid-argument argument $haystack of str_starts_with expects string, int|string given
+compacted.php:11:77 possibly-invalid-argument argument $path of dirname expects string, int|string given
+compacted.php:11:3 invalid-return-statement Agreed\Compacted\F4::a returns mixed, declared string
+compacted.php:13:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<string> given
+compacted.php:15:29 missing-iterable-value-type Agreed\Compacted\F5::$matches type with no value type in iterable type array
+compacted.php:16:2 missing-iterable-value-type Agreed\Compacted\F5::m return type with no value type in iterable type array
+compacted.php:17:59 invalid-argument argument $array of array_keys expects array<mixed>, array|null given
+compacted.php:17:75 possibly-invalid-array-offset array key $this->h might have the invalid type int|null
+compacted.php:19:15 missing-iterable-value-type Agreed\Compacted\F6::$p type with no value type in iterable type array
+compacted.php:20:2 missing-iterable-value-type Agreed\Compacted\F6::a has parameter $order with no value type in iterable type array
+compacted.php:20:2 missing-parameter-type Agreed\Compacted\F6::a has parameter $after with no type
+compacted.php:21:88 possibly-invalid-argument argument $offset of array_splice expects int, array-key|false given
+compacted.php:22:58 missing-iterable-value-type Agreed\Compacted\F7::$vars type with no value type in iterable type array
+compacted.php:23:23 missing-iterable-value-type Agreed\Compacted\F7::g return type with no value type in iterable type array
+compacted.php:23:108 invalid-return-statement Agreed\Compacted\F7::g returns null, declared array
+compacted.php:27:162 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'imagejpeg'|'imagepng' given
+compacted.php:28:152 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{jpeg: 2, png: 3, gif: 1, jpg: 2} given
+compacted.php:28:217 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2|3 given
+compacted.php:30:63 missing-parameter-type Agreed\Compacted\F8::s has parameter $det with no type
+compacted.php:30:63 missing-iterable-value-type Agreed\Compacted\F8::s return type with no value type in iterable type array
+compacted.php:31:23 missing-iterable-value-type Agreed\Compacted\F8::an return type with no value type in iterable type array
+compacted.php:30:157 array-values-of-list array_values of array{1}, which is already a list, has no effect
+compacted.php:30:201 invalid-return-statement Agreed\Compacted\F8::s returns non-empty-array, declared array{a: array, d: array, u: array}
+compacted.php:34:153 invalid-return-statement class@anonymoustestdata/agreed/compacted.php:3265::rr returns '', declared stdClass
+compacted.php:33:102 incompatible-override class@anonymoustestdata/agreed/compacted.php:3101::r() returns an undeclared type, which string does not cover, unlike the overridden method of Agreed\Compacted\F9
+compacted.php:33:102 missing-return-type class@anonymoustestdata/agreed/compacted.php:3101::r has no return type
 comparednulls.php:8:20 possibly-invalid-iterator foreach over array<string, class-string>|false, which might not be iterable
 comparednulls.php:8:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
 comparednulls.php:8:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, class-string>|false given
@@ -192,6 +341,26 @@ comparednulls.php:36:31 invalid-argument argument $type of Agreed\shown expects 
 comparednulls.php:36:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 comparednulls.php:37:30 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
 comparednulls.php:37:58 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+constantkeys.php:5:15 missing-iterable-value-type Agreed\Constantkeys\K::$p type with no value type in iterable type array
+constantkeys.php:5:65 missing-property-type property Agreed\Constantkeys\K::$ps has no type
+constantkeys.php:10:2 missing-parameter-type Agreed\Constantkeys\K::f has parameter $m with no type
+constantkeys.php:5:65 unread-property private property Agreed\Constantkeys\K::$ps is never read
+constantkeys.php:4:224 duplicate-array-key the array has more than one item with key 'a'
+constantkeys.php:11:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|'x' given
+constantkeys.php:11:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
+constantkeys.php:11:72 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|null given
+constantkeys.php:11:100 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|null given
+constantkeys.php:11:128 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+constantkeys.php:11:156 possibly-undefined-array-index offset 'a'|'z' might not exist on array{5: 1, z: true, 9: null}
+constantkeys.php:11:156 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
+constantkeys.php:11:184 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|true|null given
+constantkeys.php:11:212 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+constantkeys.php:11:247 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+constantkeys.php:12:48 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a'|'b' given
+constantkeys.php:12:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|'x' given
+constantkeys.php:13:10 undefined-array-index offset 'nope' does not exist on array{a: 1, b: 'x'}
+constantkeys.php:17:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1, b: 'x'} given
+constantkeys.php:17:123 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1, b: 'x'} given
 correlatedbranches.php:6:9 possibly-undefined-variable variable $o might not be defined
 correlatedbranches.php:6:26 possibly-undefined-variable variable $o might not be defined
 correlatedbranches.php:8:9 possibly-undefined-variable variable $q might not be defined
@@ -206,6 +375,144 @@ correlatedbranches.php:18:9 redundant-condition ($b || $y = 5) || $c is always t
 correlatedbranches.php:18:38 possibly-undefined-variable variable $y might not be defined
 correlatedbranches.php:19:16 redundant-condition $z = 5 is always true
 correlatedbranches.php:19:34 redundant-condition $z = 6 is always true
+countedcoalesces.php:4:1 missing-iterable-value-type Agreed\Countedcoalesces\a has parameter $u with no value type in iterable type array
+countedcoalesces.php:4:1 missing-iterable-value-type Agreed\Countedcoalesces\a has parameter $x with no value type in iterable type array
+countedcoalesces.php:5:45 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedcoalesces.php:5:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedcoalesces.php:6:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedcoalesces.php:6:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedcoalesces.php:7:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedcoalesces.php:7:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedcoalesces.php:8:45 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedcoalesces.php:8:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedcoalesces.php:9:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedmixed.php:9:2 missing-iterable-value-type Agreed\Countedmixed\L::b has parameter $u with no value type in iterable type array
+countedmixed.php:9:2 missing-parameter-type Agreed\Countedmixed\L::b has parameter $y with no type
+countedmixed.php:10:13 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+countedmixed.php:10:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+countedmixed.php:10:68 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+countedmixed.php:13:7 impossible-condition count($s ?? []) === 1 is always false
+countedmixed.php:13:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedmixed.php:13:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedmixed.php:14:45 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
+countedmixed.php:14:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedmixed.php:15:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
+countedmixed.php:15:72 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedmixed.php:16:13 possibly-invalid-argument argument $value of count expects array<0|1, int>|Countable, array{0: int, 1?: int}|null given
+countedmixed.php:16:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: int, 1?: int}|null given
+countedmixed.php:16:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: int, 1?: int}|null given
+countedmixed.php:20:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
+countedmixed.php:20:75 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:21:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '' given
+countedmixed.php:21:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:22:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:22:75 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
+countedmixed.php:23:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:23:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:24:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
+countedmixed.php:24:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedmixed.php:25:7 redundant-condition 1 === strlen($e) is always true
+countedmixed.php:25:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+countedmixed.php:26:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 3 given
+countedmixed.php:27:42 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a'|'b' given
+countedmixed.php:28:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a'|'b' given
+countedobjects.php:5:1 missing-type-arguments Agreed\Countedobjects\a has parameter $o with generic ArrayObject but no type arguments
+countedobjects.php:5:1 missing-type-arguments Agreed\Countedobjects\a has parameter $u with generic ArrayObject but no type arguments
+countedobjects.php:5:1 missing-iterable-value-type Agreed\Countedobjects\a has parameter $c with no value type in iterable type array
+countedobjects.php:5:1 missing-iterable-value-type Agreed\Countedobjects\a has parameter $u with no value type in iterable type array
+countedobjects.php:5:1 missing-iterable-value-type Agreed\Countedobjects\a has parameter $i with no value type in iterable type iterable
+countedobjects.php:5:1 missing-iterable-value-type Agreed\Countedobjects\a has parameter $t with no value type in iterable type array
+countedobjects.php:5:1 missing-iterable-value-type Agreed\Countedobjects\a has parameter $p with no value type in iterable type array
+countedobjects.php:6:12 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|null given
+countedobjects.php:6:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+countedobjects.php:6:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+countedobjects.php:7:12 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|null given
+countedobjects.php:7:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+countedobjects.php:7:61 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+countedobjects.php:8:12 possibly-invalid-argument argument $value of count expects array<0|1, int>|Countable, array{int, int}|null given
+countedobjects.php:8:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
+countedobjects.php:8:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedobjects.php:9:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array|Countable given
+countedobjects.php:9:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|Countable given
+countedobjects.php:10:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:10:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
+countedobjects.php:10:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:11:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:11:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:12:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:12:61 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:13:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:13:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
+countedobjects.php:14:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array|ArrayObject given
+countedobjects.php:14:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|ArrayObject given
+countedobjects.php:15:12 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+countedobjects.php:15:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
+countedobjects.php:15:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
+countedobjects.php:16:12 possibly-invalid-argument argument $value of count expects array<mixed, mixed>|Countable, Countable|null given
+countedobjects.php:16:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+countedobjects.php:16:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+countedobjects.php:17:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable given
+countedobjects.php:17:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+countedobjects.php:18:12 invalid-argument argument $value of count expects array|Countable, array|string given
+countedobjects.php:18:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedobjects.php:18:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|string given
+countedobjects.php:19:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedobjects.php:19:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+countedshapes.php:23:2 missing-iterable-value-type Agreed\Countedshapes\L::b has parameter $u with no value type in iterable type array
+countedshapes.php:23:2 missing-iterable-value-type Agreed\Countedshapes\L::b has parameter $n with no value type in iterable type array
+countedshapes.php:14:58 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedshapes.php:15:58 possibly-undefined-array-index offset 1 might not exist on array{int, int}|null
+countedshapes.php:15:80 possibly-undefined-array-index offset 0 might not exist on array{int, int}|null
+countedshapes.php:15:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int<1, max>, int} given
+countedshapes.php:16:53 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedshapes.php:17:53 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+countedshapes.php:18:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
+countedshapes.php:19:53 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
+countedshapes.php:24:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{DateTime, string|false, float} given
+countedshapes.php:25:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{DateTime, string|false, float} given
+countedshapes.php:26:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{DateTime, string|false, float} given
+countedshapes.php:27:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+countedshapes.php:27:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+countedshapes.php:28:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedshapes.php:28:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedshapes.php:29:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+countedshapes.php:29:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+countedshapes.php:30:3 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
+countedshapes.php:36:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $a with generic ArrayObject but no type arguments
+documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $rc with generic ReflectionClass but no type arguments
+documentedreturns.php:4:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, SimpleXMLElement|null given
+documentedreturns.php:5:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+documentedreturns.php:6:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string<ArrayIterator> given
+documentedreturns.php:7:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{value: numeric-string} given
+documentedreturns.php:8:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Dom\NodeList<Dom\Element> given
+documentedreturns.php:9:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<ReflectionIntersectionType|ReflectionNamedType> given
+documentedreturns.php:10:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string> given
+documentedreturns.php:11:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
+documentedreturns.php:12:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+documentedreturns.php:14:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string> given
+documentedreturns.php:15:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+documentedreturns.php:16:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<ReflectionClassConstant> given
+documentedreturns.php:17:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Transliterator|null given
+documentedreturns.php:18:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<4, max> given
+documentedreturns.php:19:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string> given
+documentedtemplates.php:8:6 invalid-docblock phpdoc: expected a variable, found the end of the tag
+documentedtemplates.php:10:6 invalid-docblock phpdoc: expected ">", found the end of the tag
+documentedtemplates.php:15:6 invalid-docblock phpdoc: expected a type, found the end of the tag
+documentedtemplates.php:17:12 invalid-docblock phpdoc: expected a type, found the end of the tag
+documentedtemplates.php:20:15 invalid-docblock phpdoc: expected a type, found the end of the tag
+documentedtemplates.php:24:15 invalid-docblock phpdoc: expected a variable, found the end of the tag
+documentedtemplates.php:25:9 invalid-docblock phpdoc: expected a type, found the end of the tag
+documentedtemplates.php:26:12 invalid-docblock phpdoc: expected a type, found the end of the tag
+documentedtemplates.php:13:2 missing-iterable-value-type Agreed\Documentedtemplates\A::a has parameter $foo with no value type in iterable type array
+documentedtemplates.php:13:2 missing-iterable-value-type Agreed\Documentedtemplates\A::a return type with no value type in iterable type array
+documentedtemplates.php:19:2 missing-parameter-type Agreed\Documentedtemplates\A::d has parameter $x with no type
+documentedtemplates.php:19:2 missing-return-type Agreed\Documentedtemplates\A::d has no return type
+documentedtemplates.php:22:9 missing-property-type property Agreed\Documentedtemplates\A::$p has no type
+documentedtemplates.php:28:2 missing-parameter-type Agreed\Documentedtemplates\A::e has parameter $x with no type
+documentedtemplates.php:28:2 missing-return-type Agreed\Documentedtemplates\A::e has no return type
+documentedtemplates.php:28:35 invalid-docblock phpdoc: expected a type, found "$u"
+documentedtemplates.php:28:46 non-existent-function function foo does not exist
 domiteration.php:4:1 missing-type-arguments Agreed\Domiteration\a has parameter $i with generic DatePeriod but no type arguments
 domiteration.php:4:1 missing-type-arguments Agreed\Domiteration\a has parameter $j with generic SplObjectStorage but no type arguments
 domiteration.php:4:1 missing-type-arguments Agreed\Domiteration\a has parameter $n with generic WeakMap but no type arguments
@@ -258,6 +565,16 @@ dynamicoffsets.php:29:456 invalid-argument argument $type of Agreed\shown expect
 dynamicoffsets.php:29:484 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|non-empty-string given
 dynamicoffsets.php:30:1 missing-iterable-value-type Agreed\Dynamicoffsets\o2 has parameter $a with no value type in iterable type array
 dynamicoffsets.php:30:1 void-without-effects Agreed\Dynamicoffsets\o2 returns nothing and has no effects
+existencechecks.php:8:2 missing-parameter-type Agreed\Existencechecks\R::g has parameter $d with no type
+existencechecks.php:4:138 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+existencechecks.php:4:176 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+existencechecks.php:5:135 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
+existencechecks.php:6:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
+existencechecks.php:6:148 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
+existencechecks.php:7:222 non-existent-method method Agreed\Existencechecks\O::yy() does not exist
+existencechecks.php:8:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, DateTime given
+existencechecks.php:13:85 invalid-argument argument #3 of callable(V, K, array<K, V>): bool expects array<K, V>, iterable<K, V> given
+extensionconstants.php:4:1 non-existent-class class Ds\Key does not exist
 filteredtypes.php:6:31 invalid-property-declaration property Agreed\Filteredtypes\Named::$extra is readonly, so it cannot have a default value
 filteredtypes.php:6:31 invalid-property-declaration property Agreed\Filteredtypes\Named3::$extra is readonly, so it cannot have a default value
 filteredtypes.php:6:31 missing-iterable-value-type Agreed\Filteredtypes\Named::$extra type with no value type in iterable type array
@@ -310,6 +627,15 @@ finallystates.php:15:157 invalid-argument argument $type of Agreed\shown expects
 genericliterals.php:33:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 5 given
 genericliterals.php:34:18 invalid-argument argument $x of Agreed\Genericliterals\onex expects 5, 6 given
 genericliterals.php:34:37 invalid-argument argument $x of Agreed\Genericliterals\onex expects 'x', 'y' given
+guardedcalls.php:9:26 missing-parameter-type Agreed\Guardedcalls\P::dyn has parameter $a with no type
+guardedcalls.php:10:2 missing-parameter-type Agreed\Guardedcalls\P::am has parameter $a with no type
+guardedcalls.php:8:21 unwritten-property private property Agreed\Guardedcalls\P::$z is never written
+guardedcalls.php:4:111 invalid-return-statement Agreed\Guardedcalls\P::content returns mixed, declared string
+guardedcalls.php:7:156 non-existent-method method Countable&Traversable<int, int>::gf() does not exist
+guardedcalls.php:8:128 non-existent-method method Countable::gf() does not exist
+guardedcalls.php:9:123 non-existent-method method object::__invoke() does not exist
+guardedcalls.php:9:123 too-many-arguments ArrayObject::count expects at most 0 arguments, 1 given
+guardedcalls.php:10:105 non-existent-method method Countable::valid() does not exist
 implicitextremes.php:3:66 missing-iterable-value-type Agreed\Implicitextremes\C::$m type with no value type in iterable type array
 implicitextremes.php:3:97 missing-iterable-value-type Agreed\Implicitextremes\C::$styles type with no value type in iterable type array
 implicitextremes.php:3:121 missing-property-type property Agreed\Implicitextremes\C::$style has no type
@@ -327,6 +653,44 @@ implicitextremes.php:19:1 missing-template-parameter IteratorAggregate is generi
 implicitextremes.php:21:40 missing-iterable-value-type Agreed\Implicitextremes\J::jsonSerialize return type with no value type in iterable type array
 implicitextremes.php:22:1 missing-template-parameter IteratorIterator is generic but its type arguments are not given
 implicitextremes.php:23:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
+inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
+itemcallbacks.php:5:1 missing-iterable-value-type Agreed\Itemcallbacks\a has parameter $m with no value type in iterable type array
+itemcallbacks.php:7:12 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, Closure(string): string given
+itemcallbacks.php:8:2 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:9:2 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:9:12 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, Closure(string): string given
+itemcallbacks.php:10:2 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:11:2 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:11:12 invalid-argument argument $callback of array_map expects (callable(mixed): int<0, max>)|null, 'strlen' given
+itemcallbacks.php:12:19 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(string): string given
+itemcallbacks.php:13:19 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(string): string given
+itemcallbacks.php:14:2 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:14:19 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, 'strlen' given
+itemcallbacks.php:15:2 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+itemcallbacks.php:18:17 invalid-argument argument $callback of array_walk expects callable(mixed, array-key): mixed, Closure(string, int): bool given
+itemcallbacks.php:21:12 invalid-argument argument $callback of usort expects callable(mixed, mixed): int, Closure(string, int): bool given
+itemcallbacks.php:22:12 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): bool)|null, Closure(string, int): bool given
+itemcallbacks.php:24:19 invalid-argument argument $callback of array_reduce expects callable(1|bool, mixed): (1|bool), Closure(string, int): bool given
+lateconstants.php:12:30 unresolvable-constant the type of j names the constant Agreed\Lateconstants\A::NOPE, which does not exist
+lateconstants.php:13:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lateconstants.php:13:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+lateconstants.php:13:139 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lateconstants.php:13:165 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 5 given
+lateconstants.php:14:64 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2 given
+lateconstants.php:14:91 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+lateconstants.php:14:118 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'x' given
+lateconstants.php:14:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lateconstants.php:14:172 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int> given
+lateconstants.php:14:199 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lateconstants.php:14:226 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+lateconstants.php:17:44 invalid-return-statement Agreed\Lateconstants\B::a returns 1, declared 2|3|'z'
+lateconstants.php:21:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2 given
+lateconstants.php:21:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|3|'z' given
+lateconstants.php:22:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|'z' given
+lateconstants.php:23:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'z' given
+lateconstants.php:24:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'z' given
+lateconstants.php:25:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 latedefinitions.php:20:30 redundant-condition $tag = $v is always true
 latedefinitions.php:20:65 redundant-condition $tag = $v->t() is always true
 latedefinitions.php:33:63 unreachable-code code after foreach is unreachable
@@ -428,6 +792,34 @@ looseunset.php:21:1 void-without-effects Agreed\Looseunset\u2 returns nothing an
 looseunset.php:22:1 missing-iterable-value-type Agreed\Looseunset\u3 has parameter $a with no value type in iterable type array
 looseunset.php:22:62 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
 looseunset.php:22:100 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array|null given
+magicguards.php:3:11 missing-parameter-type Agreed\Magicguards\M::__call has parameter $a with no type
+magicguards.php:3:11 missing-parameter-type Agreed\Magicguards\M::__call has parameter $b with no type
+magicguards.php:3:11 missing-return-type Agreed\Magicguards\M::__call has no return type
+magicguards.php:3:49 missing-parameter-type Agreed\Magicguards\M::__callStatic has parameter $a with no type
+magicguards.php:3:49 missing-parameter-type Agreed\Magicguards\M::__callStatic has parameter $b with no type
+magicguards.php:3:49 missing-return-type Agreed\Magicguards\M::__callStatic has no return type
+magicguards.php:4:2 missing-return-type Agreed\Magicguards\M::x has no return type
+magicguards.php:7:2 missing-return-type Agreed\Magicguards\M::y has no return type
+magicguards.php:8:15 too-wide-property-type property Agreed\Magicguards\M::$g is never assigned int, so it can be removed from the property type
+magicguards.php:11:46 missing-property-type property Agreed\Magicguards\N::$k has no type
+magicguards.php:12:21 missing-return-type Agreed\Magicguards\N::c has no return type
+magicguards.php:13:2 missing-return-type Agreed\Magicguards\N::d has no return type
+magicguards.php:14:2 missing-return-type Agreed\Magicguards\N::e has no return type
+magicguards.php:16:11 missing-return-type Agreed\Magicguards\P::h has no return type
+magicreturns.php:3:121 missing-parameter-type Agreed\Magicreturns\A::__isset has parameter $n with no type
+magicreturns.php:3:159 missing-parameter-type Agreed\Magicreturns\A::__unserialize has parameter $d with no type
+magicreturns.php:3:234 missing-parameter-type Agreed\Magicreturns\A::__set_state has parameter $x with no type
+magicreturns.php:3:324 missing-parameter-type Agreed\Magicreturns\A::__unset has parameter $n with no type
+magicreturns.php:3:348 missing-parameter-type Agreed\Magicreturns\A::__get has parameter $n with no type
+magicreturns.php:3:348 missing-return-type Agreed\Magicreturns\A::__get has no return type
+magicreturns.php:3:381 missing-parameter-type Agreed\Magicreturns\A::__set has parameter $n with no type
+magicreturns.php:3:381 missing-parameter-type Agreed\Magicreturns\A::__set has parameter $v with no type
+magicreturns.php:3:407 missing-return-type Agreed\Magicreturns\A::__invoke has no return type
+magicreturns.php:4:97 missing-iterable-value-type Agreed\Magicreturns\B::__debugInfo return type with no value type in iterable type array
+magicreturns.php:4:143 missing-iterable-value-type Agreed\Magicreturns\B::__unserialize has parameter $d with no value type in iterable type array
+magicreturns.php:4:185 missing-iterable-value-type Agreed\Magicreturns\B::__set_state has parameter $x with no value type in iterable type array
+magicreturns.php:5:87 missing-iterable-value-type Agreed\Magicreturns\C::__debugInfo return type with no value type in iterable type array
+magicreturns.php:5:146 missing-iterable-value-type Agreed\Magicreturns\C::__serialize return type with no value type in iterable type array
 maskedoffsets.php:6:42 invalid-docblock phpdoc: expected the end of the line, found "trailing"
 maskedoffsets.php:7:40 invalid-docblock phpdoc: expected the end of the line, found "trailing"
 maskedoffsets.php:26:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, int> given
@@ -442,6 +834,7 @@ maskedoffsets.php:41:119 invalid-argument argument $e of Agreed\Maskedoffsets\T:
 maskedoffsets.php:44:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1|2|3 given
 maskedoffsets.php:45:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|2 given
 maskedoffsets.php:46:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1|2|3 given
+matchtags.php:3:11 missing-iterable-value-type Agreed\Matchtags\R::m return type with no value type in iterable type array
 maybearguments.php:10:80 invalid-argument argument $i of Agreed\Maybearguments\Coll::__construct expects iterable<array-key, mixed>|null, mixed given
 maybearguments.php:10:222 possibly-invalid-argument argument $x of Agreed\Maybearguments\A::ks expects string, int|string given
 maybearguments.php:10:63 invalid-return-statement Agreed\Maybearguments\A::c returns Agreed\Maybearguments\Coll<array-key, int>, declared Agreed\Maybearguments\Coll<array-key, mixed>
@@ -479,7 +872,7 @@ mergedarrays.php:16:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:17:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
 mergedarrays.php:18:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
 mergedarrays.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
-mergedarrays.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int<0, max>|string, int> given
+mergedarrays.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<__benevolent<int<0, max>|string>, int> given
 mergedarrays.php:24:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 mergedarrays.php:25:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 mergedarrays.php:26:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
@@ -518,6 +911,16 @@ narrowedconstants.php:16:121 invalid-argument argument $type of Agreed\shown exp
 narrowedconstants.php:17:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 narrowedconstants.php:17:68 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0 given
 narrowedconstants.php:18:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80100, max> given
+nativematches.php:4:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{}|array{non-falsy-string, 'b'} given
+nativematches.php:4:117 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{}|array{non-falsy-string, 'b'} given
+nativematches.php:5:82 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, 'b'} given
+nativematches.php:5:111 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+nativematches.php:6:80 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<string>, list<'b'>} given
+nativematches.php:7:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{}|array{non-falsy-string, 'b'} given
+nativematches.php:8:90 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<string>, list<'b'>} given
+nativematches.php:8:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<string>, list<'b'>} given
+nativematches.php:9:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<string>, list<'b'>} given
+nativematches.php:9:121 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<string>, list<'b'>} given
 negatedchecks.php:8:10 impossible-condition is_int($a = $l) is always false
 negatedchecks.php:10:9 impossible-condition !is_string($b = $l) is always false
 negatedchecks.php:12:10 redundant-condition is_string($cfg['x'] = $l) is always true
@@ -526,6 +929,43 @@ negatedchecks.php:17:9 impossible-condition !is_string(($i = $l)) is always fals
 negatedchecks.php:18:10 redundant-condition ($j = $this) instanceof V is always true
 negatedchecks.php:19:9 impossible-condition !is_string($k = $l) is always false
 negatedchecks.php:20:10 impossible-condition !is_string($n = $l) is always false
+neverreceivers.php:6:2 missing-iterable-value-type Agreed\Neverreceivers\R::k has parameter $z with no value type in iterable type array
+neverreceivers.php:24:33 missing-parameter-type Agreed\Neverreceivers\R::out has parameter $a with no type
+neverreceivers.php:15:3 mismatching-docblock-var-type @var of $r3 is array<string, string>, which the assigned list does not allow
+objectmethods.php:5:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:6:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:7:80 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:8:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:9:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:10:50 possibly-null-property-access property $o accessed on Agreed\Objectmethods\S|null, which might be null
+objectmethods.php:10:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+objectmethods.php:11:50 possibly-null-property-access property $o accessed on Agreed\Objectmethods\S|null, which might be null
+objectmethods.php:11:82 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+objectmethods.php:12:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+objectmethods.php:13:56 invalid-property-assignment-value property $t of Agreed\Objectmethods\S expects list<array{string, string}>, array<0|int<2, max>, array{string, string}> given
+objectmethods.php:13:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:14:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:15:83 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+objectmethods.php:16:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ',' given
+objectmethods.php:17:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+objectmethods.php:19:87 invalid-property-declaration property Agreed\Objectmethods\U::$b is readonly, so it cannot have a default value
+objectmethods.php:19:47 invalid-property-declaration property Agreed\Objectmethods\V::$a is readonly, so it cannot have a default value
+objectmethods.php:19:87 invalid-property-declaration property Agreed\Objectmethods\V::$b is readonly, so it cannot have a default value
+objectmethods.php:19:109 invalid-property-declaration property Agreed\Objectmethods\V::$c is readonly, so it cannot have a default value
+objectmethods.php:19:179 readonly-doc-write property Agreed\Objectmethods\U::$b is readonly here
+objectmethods.php:19:179 readonly-doc-write property Agreed\Objectmethods\V::$b is readonly here
+objectmethods.php:21:60 invalid-property-declaration property Agreed\Objectmethods\V::$d is readonly, so it cannot have a default value
+objectmethods.php:21:100 invalid-property-declaration property Agreed\Objectmethods\V::$e is readonly, so it cannot have a default value
+objectmethods.php:22:65 invalid-property-declaration property Agreed\Objectmethods\VV::$q is readonly, so it cannot have a default value
+objectmethods.php:23:45 missing-iterable-value-type Agreed\Objectmethods\H::x has parameter $hs with no value type in iterable type array
+objectmethods.php:24:105 unresolvable-template-type Agreed\Objectmethods\C::timed cannot infer its template type R from the arguments
+objectmethods.php:24:114 possibly-invalid-argument argument $f of Agreed\Objectmethods\C::timed expects callable(Agreed\Objectmethods\HE): mixed, array{class-string<Agreed\Objectmethods\HI>, 'nope'} given
+platformchecks.php:4:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+platformchecks.php:5:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+platformchecks.php:7:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+platformchecks.php:8:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+platformchecks.php:10:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 propertynulls.php:7:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-array<int, int>, int} given
 propertynulls.php:8:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array<int, int>, int} given
 propertynulls.php:17:2 missing-return-type Agreed\Propertynulls\Vo::e has no return type
@@ -604,6 +1044,85 @@ rememberedcalls.php:12:56 invalid-argument argument $type of Agreed\shown expect
 rememberedcalls.php:13:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
 rememberedcalls.php:14:51 possibly-invalid-array-offset array key self::$sp might have the invalid type string|null
 rememberedcalls.php:15:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+repeatedcalls.php:12:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:12:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:12:125 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:12:150 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:12:216 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:12:263 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:12:293 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:13:61 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:13:94 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:13:139 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:13:156 redundant-condition P::out(...) instanceof \Closure is always true
+repeatedcalls.php:14:57 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:14:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:14:197 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\P given
+repeatedcalls.php:14:226 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:15:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:15:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:15:125 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:15:156 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:15:193 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:15:241 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
+repeatedcalls.php:16:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V|null given
+repeatedcalls.php:16:149 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:16:172 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:16:187 impossible-isset $q in isset() is never set
+repeatedcalls.php:16:209 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|Agreed\Repeatedcalls\V given
+repeatedcalls.php:16:262 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:16:302 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Repeatedcalls\V given
+repeatedcalls.php:16:327 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
+repeatedcalls.php:18:1 too-wide-return-type Agreed\Repeatedcalls\fun never returns Agreed\Repeatedcalls\V, so it can be removed from the return type
+repeatedcalls.php:20:24 too-wide-return-type Agreed\Repeatedcalls\imp never returns Agreed\Repeatedcalls\V, so it can be removed from the return type
+repeatedcalls.php:20:24 impure-without-effects Agreed\Repeatedcalls\imp is marked as impure but has no effects
+shapekeys.php:3:11 missing-parameter-type Agreed\Shapekeys\M::__get has parameter $k with no type
+shapekeys.php:3:11 missing-return-type Agreed\Shapekeys\M::__get has no return type
+shapekeys.php:6:1 required-template-after-optional template type Z of Agreed\Shapekeys\R has no default but follows A, which has one
+shapekeys.php:9:59 invalid-return-statement Agreed\Shapekeys\R::h returns Agreed\Shapekeys\M, declared object{x: int}
+spreadmerges.php:9:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+spreadmerges.php:9:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int> given
+spreadmerges.php:9:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
+spreadmerges.php:9:190 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
+spreadmerges.php:9:239 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+spreadmerges.php:9:288 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
+spreadmerges.php:9:327 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+spreadmerges.php:10:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
+spreadmerges.php:12:45 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int|string> given
+spreadmerges.php:12:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<'x'> given
+spreadmerges.php:12:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<1> given
+statementasserts.php:10:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+statementasserts.php:11:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+statementasserts.php:12:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+statementasserts.php:13:96 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+statementasserts.php:14:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
+statementasserts.php:15:94 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
+statementasserts.php:16:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false|null given
+statementasserts.php:17:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false|null given
+statementasserts.php:18:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+staticcalls.php:3:34 non-existent-class class Agreed\Staticcalls\V does not exist
+staticcalls.php:3:148 non-existent-class class Agreed\Staticcalls\V does not exist
+staticcalls.php:11:2 missing-parameter-type Agreed\Staticcalls\Q::i has parameter $x with no type
+staticcalls.php:4:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V|null given
+staticcalls.php:5:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:6:72 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:7:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:8:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:9:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:10:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V|null given
+staticcalls.php:10:123 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V|null given
+staticcalls.php:10:172 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:10:203 non-existent-class class Agreed\Staticcalls\V does not exist
+staticcalls.php:10:220 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:11:46 non-existent-property property Agreed\Staticcalls\Q::$zz does not exist
+staticcalls.php:11:75 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:11:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+staticcalls.php:11:201 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:11:242 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:11:300 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V|null given
+staticcalls.php:11:358 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V|null given
+staticcalls.php:11:415 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Staticcalls\V given
+staticcalls.php:13:34 non-existent-class class Agreed\Staticcalls\V does not exist
 staticgenerics.php:4:34 unused-constructor-parameter Agreed\Staticgenerics\Coll::__construct never uses its parameter $m
 staticgenerics.php:32:19 possibly-invalid-return-statement Agreed\Staticgenerics\Rel::a returns Agreed\Staticgenerics\Model, declared T
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, string, non-empty-string, string, string, string} given
@@ -643,6 +1162,31 @@ templatebounds.php:57:3 template-argument-out-of-bound type M in static(Agreed\T
 templatebounds.php:57:3 undetermined-template @template M of Agreed\Templatebounds\Ie::map3 is not used by any parameter
 templatebounds.php:59:47 template-argument-out-of-bound type static(Agreed\Templatebounds\Ps) in Agreed\Templatebounds\Bu<static(Agreed\Templatebounds\Ps)> is not within the bound Agreed\Templatebounds\Mo of template type T of Agreed\Templatebounds\Bu
 templatebounds.php:59:84 template-argument-out-of-bound type Agreed\Templatebounds\Ps in Agreed\Templatebounds\Bu<Agreed\Templatebounds\Ps> is not within the bound Agreed\Templatebounds\Mo of template type T of Agreed\Templatebounds\Bu
+templatekeys.php:10:24 unwritten-property private property Agreed\Templatekeys\R::$m is never written
+templatekeys.php:10:50 unwritten-property private property Agreed\Templatekeys\R::$n is never written
+templatekeys.php:10:76 unwritten-property private property Agreed\Templatekeys\R::$v is never written
+templatekeys.php:11:49 invalid-return-statement Agreed\Templatekeys\R::a returns T, declared T&object{b: int}
+templatekeys.php:12:49 invalid-return-statement Agreed\Templatekeys\R::b returns U, declared U&object{b: int}
+templatekeys.php:13:49 invalid-return-statement Agreed\Templatekeys\R::c returns V, declared V&object{b: int}
+templatekeys.php:14:47 invalid-return-statement Agreed\Templatekeys\R::d returns T, declared object{b: int}
+templatekeys.php:15:47 invalid-return-statement Agreed\Templatekeys\R::e returns U, declared object{b: int}
+templatekeys.php:16:51 invalid-return-statement Agreed\Templatekeys\R::f returns Agreed\Templatekeys\M, declared object{b: int}
+templatekeys.php:17:51 invalid-return-statement Agreed\Templatekeys\R::g returns Agreed\Templatekeys\N, declared object{b: int}
+templatekeys.php:19:52 invalid-return-statement Agreed\Templatekeys\R::i returns Agreed\Templatekeys\O1, declared object{b: int}
+templatekeys.php:20:53 invalid-return-statement Agreed\Templatekeys\R::j returns Agreed\Templatekeys\M, declared Agreed\Templatekeys\M&object{b: int}
+templatekeys.php:21:53 invalid-return-statement Agreed\Templatekeys\R::k returns Agreed\Templatekeys\N, declared Agreed\Templatekeys\N&object{b: int}
+templatekeys.php:22:59 invalid-return-statement Agreed\Templatekeys\R::l returns stdClass, declared object{b: int}
+templatekeys.php:23:61 invalid-return-statement Agreed\Templatekeys\R::m returns array{T}, declared array<int, T&object{b: int}>
+templatekeys.php:24:61 invalid-return-statement Agreed\Templatekeys\R::n returns array{U}, declared array<int, U&object{b: int}>
+templatekeys.php:25:104 mismatching-docblock-var-type @var of $x is ArrayObject<int, T>, which the assigned 1 does not allow
+templatekeys.php:25:112 invalid-return-statement Agreed\Templatekeys\R::o returns ArrayObject<int, T>, declared ArrayObject<int, T&object{b: int}>
+templatekeys.php:26:104 mismatching-docblock-var-type @var of $x is ArrayObject<int, U>, which the assigned 1 does not allow
+templatekeys.php:26:112 invalid-return-statement Agreed\Templatekeys\R::p returns ArrayObject<int, U>, declared ArrayObject<int, U&object{b: int}>
+templateshapes.php:3:11 missing-parameter-type Agreed\Templateshapes\M::__get has parameter $k with no type
+templateshapes.php:3:11 missing-return-type Agreed\Templateshapes\M::__get has no return type
+templateshapes.php:9:24 unwritten-property private property Agreed\Templateshapes\R::$m is never written
+templateshapes.php:10:47 invalid-return-statement Agreed\Templateshapes\R::a returns T, declared T&object{b: U}
+templateshapes.php:16:51 invalid-return-statement Agreed\Templateshapes\R::g returns Agreed\Templateshapes\M, declared object{b: int}
 textconversions.php:17:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Boolean>, list<Agreed\Textconversions\Double>, list<Agreed\Textconversions\Number>, list<Agreed\Textconversions\Numeric>, list<Agreed\Textconversions\Integer>, list<Agreed\Textconversions\Resource>, list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Integer>, list<never>, list<Agreed\Textconversions\Nothing>, list<Agreed\Textconversions\Callback>} given
 textconversions.php:23:1 missing-type-arguments Agreed\Textconversions\c has parameter $s with generic SplObjectStorage but no type arguments
 textconversions.php:23:1 unknown-param-tag @param references $st, which is not a parameter
@@ -653,8 +1197,72 @@ textconversions.php:37:197 invalid-argument argument $callback of array_map expe
 textconversions.php:39:60 invalid-argument argument $m of Agreed\Textconversions\Id3::__construct expects string, string given
 textconversions.php:39:79 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string} given
 textconversions.php:42:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+textconversions.php:56:1 undetermined-template @template T of Agreed\Textconversions\lon is not used by any parameter
 textconversions.php:56:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
-textconversions.php:56:49 invalid-argument argument $c of Agreed\Textconversions\lo expects class-string<object>, class-string<T> given
+textconversions.php:56:49 invalid-argument argument $c of Agreed\Textconversions\lo expects class-string<object>, mixed given
+unknownparents.php:3:1 non-existent-class class Missing\P does not exist
+unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:43 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:60 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:76 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:109 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:163 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:192 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:5:207 non-existent-method method Agreed\Unknownparents\C::foo() does not exist
+unknownparents.php:5:226 non-existent-method method Agreed\Unknownparents\C::bar() does not exist
+unknownparents.php:5:239 non-existent-property property Agreed\Unknownparents\C::$baz does not exist
+unknownparents.php:5:239 unused-expression the result of this expression is not used
+unknownparents.php:6:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:6:48 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
+unknownparents.php:8:69 non-existent-method method Agreed\Unknownparents\C::zed() does not exist
+unknownparents.php:10:32 outside-class-scope parent is used in Agreed\Unknownparents\F, which does not extend a class
+unknownparents.php:10:45 outside-class-scope parent is used in Agreed\Unknownparents\F, which does not extend a class
+unknownparents.php:10:45 unused-expression the result of this expression is not used
+unknownparents.php:11:1 non-existent-class class Missing\P does not exist
+unresolvableparams.php:9:1 missing-parameter-type Agreed\Unresolvableparams\f has parameter $f with no type
+unresolvableparams.php:9:1 invalid-docblock-tag @param of $d has the type class-string<object|null>, which no value can have
+unresolvableparams.php:9:1 invalid-docblock-tag @param of $e has the type class-string<int>, which no value can have
+unresolvableparams.php:9:1 invalid-docblock-tag @param of $f has the type class-string<int>, which no value can have
+unresolvableparams.php:9:1 invalid-docblock-tag @param of $g has the type class-string<int>, which no value can have
+unresolvableparams.php:10:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+unresolvableparams.php:11:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+unresolvableparams.php:13:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+unresolvableparams.php:14:4 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, class-string<T> given
+unresolvableparams.php:14:11 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, mixed given
+unresolvableparams.php:14:18 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, string given
+unresolvableparams.php:14:32 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, string|null given
+unresolvableparams.php:20:1 missing-parameter-type Agreed\Unresolvableparams\g has parameter $a with no type
+unresolvableparams.php:20:1 undetermined-template @template T of Agreed\Unresolvableparams\g is not used by any parameter
+unresolvableparams.php:20:1 invalid-docblock-tag @param of $a has the type class-string<T>, which no value can have
+unresolvableparams.php:20:1 invalid-docblock-tag @param of $b has the type class-string<T>, which no value can have
+unresolvableparams.php:20:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
+unresolvableparams.php:22:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+unresolvableparams.php:23:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+unresolvableparams.php:24:11 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, string given
+unresolvableparams.php:24:18 invalid-argument argument $x of Agreed\Unresolvableparams\h expects class-string<object>, mixed given
+unresolvableparams.php:29:1 missing-parameter-type Agreed\Unresolvableparams\first has parameter $unknown with no type
+unresolvableparams.php:31:1 missing-parameter-type Agreed\Unresolvableparams\filled has parameter $unknown with no type
+unresolvableparams.php:38:12 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+unresolvableparams.php:38:42 invalid-argument argument $array of reset expects array|object, mixed given
+unresolvableparams.php:38:29 invalid-return-statement Agreed\Unresolvableparams\single returns mixed, declared array<int, string>
+unrolledshapes.php:7:1 missing-iterable-value-type Agreed\Unrolledshapes\r has parameter $m with no value type in iterable type array
+unrolledshapes.php:8:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+unrolledshapes.php:8:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int> given
+unrolledshapes.php:8:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, string} given
+unrolledshapes.php:8:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a?: int} given
+unrolledshapes.php:9:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{1, 2} given
+unrolledshapes.php:9:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+unrolledshapes.php:10:26 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+unrolledshapes.php:10:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+unrolledshapes.php:11:2 unused-pure-result calling key on its own has no effect: it is pure and its result is not used
+unrolledshapes.php:11:11 unused-pure-result calling current on its own has no effect: it is pure and its result is not used
+unrolledshapes.php:11:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{1, 2} given
+unrolledshapes.php:14:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, non-empty-list<int>} given
+unrolledshapes.php:14:126 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, non-empty-list<int>} given
+unrolledshapes.php:20:32 invalid-return-statement Agreed\Unrolledshapes\n2 returns array{v?: int}, declared array{v: int}
+unrolledshapes.php:26:1 missing-iterable-value-type Agreed\Unrolledshapes\n4 has parameter $p with no value type in iterable type array
+unrolledshapes.php:26:31 redundant-condition \is_array($p) is always true
 unsetproperties.php:3:105 unsafe-new-static new static() in Agreed\Unsetproperties\A is unsafe: a subclass can change the constructor
 unsetproperties.php:6:28 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Unsetproperties\B given
 unsetproperties.php:6:39 invalid-unset property Agreed\Unsetproperties\A::$x cannot be unset, because a child class may give it hooks
@@ -670,6 +1278,38 @@ unsetproperties.php:26:7 non-existent-property property Agreed\Unsetproperties\A
 vacuousfacts.php:5:136 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
 vacuousfacts.php:6:134 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
 vacuousfacts.php:7:124 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
+valueclassstrings.php:20:44 missing-parameter-type Agreed\Valueclassstrings\A::c has parameter $v with no type
+valueclassstrings.php:20:44 missing-parameter-type Agreed\Valueclassstrings\A::c has parameter $c with no type
+valueclassstrings.php:20:44 missing-parameter-type Agreed\Valueclassstrings\A::c has parameter $d with no type
+valueclassstrings.php:22:34 missing-parameter-type Agreed\Valueclassstrings\A::e has parameter $v with no type
+valueclassstrings.php:22:34 missing-parameter-type Agreed\Valueclassstrings\A::e has parameter $c with no type
+valueclassstrings.php:24:36 missing-parameter-type Agreed\Valueclassstrings\A::f has parameter $v with no type
+valueclassstrings.php:24:36 missing-parameter-type Agreed\Valueclassstrings\A::f has parameter $c with no type
+valueclassstrings.php:24:36 missing-parameter-type Agreed\Valueclassstrings\A::f has parameter $d with no type
+valueclassstrings.php:12:33 undetermined-template @template T of Agreed\Valueclassstrings\A::nonEmptyMap is not used by any parameter
+valueclassstrings.php:20:44 undetermined-template @template T of Agreed\Valueclassstrings\A::c is not used by any parameter
+valueclassstrings.php:22:34 undetermined-template @template T of Agreed\Valueclassstrings\A::e is not used by any parameter
+valueclassstrings.php:20:44 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$c has the type class-string<T>, which no value can have
+valueclassstrings.php:20:44 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$d has the type class-string<T|null>, which no value can have
+valueclassstrings.php:20:44 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$e has the type iterable<class-string<T>>, which no value can have
+valueclassstrings.php:22:34 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$c has the type class-string<T>, which no value can have
+valueclassstrings.php:24:36 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$c has the type class-string<DateTime|null>, which no value can have
+valueclassstrings.php:24:36 invalid-docblock-tag @param of Agreed\Valueclassstrings\A::$d has the type class-string<int>, which no value can have
+valueclassstrings.php:7:66 possibly-invalid-return-statement Agreed\Valueclassstrings\A::notFalse returns T|false, declared T
+valueclassstrings.php:12:74 invalid-return-statement Agreed\Valueclassstrings\A::nonEmptyMap returns mixed, declared array<string, T>
+valueclassstrings.php:16:77 invalid-return-statement Agreed\Valueclassstrings\A::inst returns mixed, declared T
+valueclassstrings.php:20:86 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:20:122 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
+valueclassstrings.php:20:127 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:20:170 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:22:68 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:24:88 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:24:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
+valueclassstrings.php:24:111 unresolvable-template-type Agreed\Valueclassstrings\A::inst cannot infer its template type T from the arguments
+valueclassstrings.php:26:42 missing-property-type property Agreed\Valueclassstrings\LC::$s2 has no type
+valueclassstrings.php:26:42 unread-property private property Agreed\Valueclassstrings\LC::$s2 is never read
+valueclassstrings.php:26:62 unread-property private property Agreed\Valueclassstrings\LC::$s3 is never read
+valueclassstrings.php:27:72 missing-iterable-value-type class@anonymoustestdata/agreed/valueclassstrings.php:1364::$cache type with no value type in iterable type array
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used

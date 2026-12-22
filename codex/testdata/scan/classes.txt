@@ -34,7 +34,7 @@ class App\Collection [final] doc=deprecated,immutable,consistent-constructor par
     param $key [] native=- doc-type=TKey out=- default=- doc=
     param $names [variadic,optional] native=- doc-type=string out=- default=- doc=
   method rows public/public [] doc= origin=4 native=- doc-type=list<Row> value=- self-out=- throws=
-    param $where [optional] native=- doc-type=Filter out=- default=- doc=
+    param $where [optional] native=- doc-type=Filter|null out=- default=- doc=
 interface App\Shape [] doc= parent="" interfaces=[Countable Stringable] traits=[] backing=-
 trait App\HasItems [] doc= parent="" interfaces=[] traits=[] backing=-
   method get public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=

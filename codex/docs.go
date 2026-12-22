@@ -418,6 +418,9 @@ func (s *scanner) pseudoMethod(t *phpdoc.Tag) {
 		if inner := p.Inner(); !inner.IsNil() {
 			param.docType = s.docType(inner)
 		}
+		if p.DefaultsToNull() && param.docType != 0 {
+			param.docType = s.arena.Union(s.arena.Type(param.docType), s.arena.Null()).ID()
+		}
 		for _, f := range [...]struct {
 			set  bool
 			flag symbols.Flags

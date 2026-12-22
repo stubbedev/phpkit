@@ -162,9 +162,9 @@ func (s *scanner) constFetch(fetch ast.ConstFetch) types.Type {
 	case r.Fallback:
 		return s.arena.FallbackConstant(r.Name)
 	default:
-		return s.arena.ClassConst(token.TextNone, r.Name)
+		return s.arena.ClassConst(token.TextNone, types.Exact, r.Name)
 	}
-	return s.arena.ClassConst(token.TextNone, text)
+	return s.arena.ClassConst(token.TextNone, types.Exact, text)
 }
 
 func (s *scanner) source() Source {
@@ -231,7 +231,7 @@ func (s *scanner) classConstFetch(fetch ast.ClassConstFetch) types.Type {
 	if strings.EqualFold(constant, token.TextClass) {
 		return s.arena.ClassStringLit(class)
 	}
-	return s.arena.ClassConst(class, constant)
+	return s.arena.ClassConst(class, types.Exact, constant)
 }
 
 func (s *scanner) propertyFetch(fetch ast.PropertyFetch) types.Type {
@@ -333,27 +333,39 @@ func (s *scanner) array(arr ast.Array) types.Type {
 		return s.generalArray(items)
 	}
 	shape := make([]types.Type, 0, items.Len())
-	next, list := int64(0), true
+	next, list, constants := int64(0), true, false
 	for _, item := range items.All() {
 		if item.IsNil() || item.Unpack() || item.ByRef() {
 			return s.generalArray(items)
 		}
 		key := a.IntLit(next)
 		if k := item.Key(); !k.IsNil() {
-			key = a.CastKey(s.valueType(k))
-			if key.IsNil() {
-				return s.generalArray(items)
-			}
+			key = s.shapeKey(k)
+		} else if constants {
+			return s.generalArray(items)
 		}
-		if key.Kind() == types.KindIntLit {
+		switch key.Kind() {
+		case types.KindIntLit:
 			list = list && key.IntValue() == next
 			next = max(next, key.IntValue()+1)
-		} else {
+		case types.KindStringLit:
 			list = false
+		case types.KindClassConst:
+			list, constants = false, true
+		default:
+			return s.generalArray(items)
 		}
 		shape = append(shape, a.ShapeItem(key, s.orMixed(s.valueType(item.Value())), false))
 	}
 	return a.Shape(types.ShapeSpec{Items: shape, List: list && len(shape) > 0})
+}
+
+func (s *scanner) shapeKey(k ast.Expr) types.Type {
+	t := s.valueType(k)
+	if t.Kind() == types.KindClassConst && t.Class() != token.TextNone {
+		return t
+	}
+	return s.arena.CastKey(t)
 }
 
 func (s *scanner) orMixed(t types.Type) types.Type {

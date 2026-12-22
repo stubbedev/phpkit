@@ -206,11 +206,23 @@ func (a *Analyzer) classScope(ref ast.Expr) {
 	text := ref.Span().Text(a.src.Text)
 	if a.src.In.Self != token.TextNone {
 		if strings.EqualFold(text, token.TextParent) && a.src.In.Parent == token.TextNone {
-			a.breach(OutsideClassScope, ref.Span(), msgWithoutParent, a.src.In.Self)
+			a.withoutParent(ref.Span())
 		}
 		return
 	}
 	a.breach(OutsideClassScope, ref.Span(), msgOutsideClass, strings.ToLower(text))
+}
+
+func (a *Analyzer) withoutParent(at ast.Span) {
+	a.breach(OutsideClassScope, at, msgWithoutParent, a.src.In.Self)
+}
+
+func (a *Analyzer) missingClass(at ast.Span, name string) {
+	if strings.EqualFold(at.Text(a.src.Text), token.TextParent) {
+		a.withoutParent(at)
+		return
+	}
+	a.report(named(NonExistentClass, at, name))
 }
 
 func (a *Analyzer) parentType(t ast.Type) {
@@ -223,7 +235,7 @@ func (a *Analyzer) parentType(t ast.Type) {
 		}
 	case ast.KindNamedType:
 		if a.src.In.Self != token.TextNone && a.src.In.Parent == token.TextNone && a.src.In.Kind != symbols.Trait && strings.EqualFold(t.Span().Text(a.src.Text), token.TextParent) {
-			a.breach(OutsideClassScope, t.Span(), msgWithoutParent, a.src.In.Self)
+			a.withoutParent(t.Span())
 		}
 	}
 }
@@ -282,7 +294,7 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
 	case fetched.receiver.Instance() && strings.EqualFold(fetched.receiver.Class(), owner.Name()):
-	case a.runsOnlySince(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
+	case a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
 	}
 }

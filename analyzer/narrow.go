@@ -88,11 +88,11 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		}
 		a.isSet(operand, s)
 		a.narrow(operand, s, true)
-	case ast.KindCall, ast.KindStaticCall:
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		a.narrowCall(cond, s, truthy)
-	case ast.KindMethodCall:
-		a.narrowCall(cond, s, truthy)
-		a.narrowTruthiness(cond, s, truthy)
+		if !a.narrowsArguments(cond) {
+			a.narrowTruthiness(cond, s, truthy)
+		}
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](cond)
 		if a.mirrors(as) && !coalesces(as.Value()) {
@@ -111,7 +111,7 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 func (a *Analyzer) narrowAssigned(value ast.Expr, s *scope, truthy bool) {
 	switch value.Kind() {
 	case ast.KindStaticPropertyFetch:
-	case ast.KindMethodCall:
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		a.narrowCall(value, s, truthy)
 		if truthy {
 			a.nullsafeReached(value, s, a.truthiness(truthy))
@@ -204,7 +204,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		return
 	}
 	if key, ok := a.pathOf(target); ok {
-		changed := a.refined(a.quietly(target, s), r)
+		changed := a.refined(a.quietlyApart(target, s), r)
 		if a.lateClassName(target) && changed.typ.Kind() == types.KindNever {
 			return
 		}
@@ -420,7 +420,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 	}
 	for ; steady(e); e = inner(e) {
 		key := a.pathKey(e)
-		current := a.quietly(e, s)
+		current := a.quietlyApart(e, s)
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
 		s.narrowPath(key, present)
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
@@ -447,13 +447,15 @@ func constantArguments(list ast.ArgList) bool {
 }
 
 func inner(e ast.Expr) ast.Expr {
-	if p, ok := ast.As[ast.PropertyFetch](e); ok {
-		return p.Object()
+	switch e.Kind() {
+	case ast.KindPropertyFetch:
+		return ast.Narrow[ast.PropertyFetch](e).Object()
+	case ast.KindMethodCall:
+		return ast.Narrow[ast.MethodCall](e).Object()
+	case ast.KindArrayDimFetch:
+		return ast.Narrow[ast.ArrayDimFetch](e).Array()
 	}
-	if m, ok := ast.As[ast.MethodCall](e); ok {
-		return m.Object()
-	}
-	return ast.Narrow[ast.ArrayDimFetch](e).Array()
+	return ast.Expr{}
 }
 
 func (a *Analyzer) define(e ast.Expr, s *scope) {
@@ -503,10 +505,51 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 	if e.Kind() == ast.KindConstFetch {
 		return a.constantPath(ast.Narrow[ast.ConstFetch](e))
 	}
-	if !pathable(e) && !a.lateClassName(e) {
+	if !a.recallable(e) {
 		return token.TextNone, false
 	}
 	return a.pathKey(e), true
+}
+
+func (a *Analyzer) recallable(e ast.Expr) bool {
+	return (pathable(e) || a.lateClassName(e)) && a.repeats(e)
+}
+
+func (a *Analyzer) pathHeldIn(e ast.Expr, s *scope) bool {
+	a.keyBuf = a.appendPath(a.keyBuf[:0], e)
+	return s.holdsPath(a.keyBuf)
+}
+
+func (a *Analyzer) repeats(e ast.Expr) bool {
+	c, ok := ast.As[ast.Call](e)
+	if !ok {
+		return true
+	}
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return false
+	}
+	fn, _, found := a.function(fetch.Name())
+	return found && fn.Doc()&codex.Impure == 0 && (fn.Doc()&codex.Pure != 0 || !a.cb.Builtin(fn.File()))
+}
+
+func (a *Analyzer) quietlyApart(e ast.Expr, s *scope) valued {
+	if !throughCall(e) {
+		return a.quietly(e, s)
+	}
+	branch := a.clone(s)
+	defer a.release(branch)
+	return a.quietly(e, branch)
+}
+
+func throughCall(e ast.Expr) bool {
+	for ; !e.IsNil(); e = inner(e) {
+		switch e.Kind() {
+		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) literalPath(d ast.ArrayDimFetch, key types.Type) (string, bool) {
@@ -553,14 +596,14 @@ func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
 		b = append(append(a.appendPath(b, m.Object()), pathSeparator...), m.Name().Span().Text(a.src.Text)...)
-		b = append(b, token.CharLeftParen)
-		for i, arg := range m.Args().Args().All() {
-			if i > 0 {
-				b = append(b, phpdoc.TextListSeparator...)
-			}
-			b = a.appendOperand(b, arg.Value())
-		}
-		return append(b, token.CharRightParen)
+		return a.appendArguments(b, m.Args())
+	case ast.KindCall:
+		c := ast.Narrow[ast.Call](e)
+		return a.appendArguments(append(b, c.Callee().Span().Text(a.src.Text)...), c.Args())
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](e)
+		b = append(append(b, c.Class().Span().Text(a.src.Text)...), token.TextDoubleColon...)
+		return a.appendArguments(append(b, c.Name().Span().Text(a.src.Text)...), c.Args())
 	case ast.KindStaticPropertyFetch:
 		p := ast.Narrow[ast.StaticPropertyFetch](e)
 		return a.appendOperand(append(append(b, p.Class().Span().Text(a.src.Text)...), token.TextDoubleColon...), p.Name())
@@ -571,6 +614,17 @@ func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 func (a *Analyzer) appendBinary(b []byte, op token.Kind, left, right ast.Expr) []byte {
 	b = append(append(a.appendOperand(b, left), token.CharSpace), op.Text()...)
 	return a.appendOperand(append(b, token.CharSpace), right)
+}
+
+func (a *Analyzer) appendArguments(b []byte, args ast.ArgList) []byte {
+	b = append(b, token.CharLeftParen)
+	for i, arg := range args.Args().All() {
+		if i > 0 {
+			b = append(b, phpdoc.TextListSeparator...)
+		}
+		b = a.appendOperand(b, arg.Value())
+	}
+	return append(b, token.CharRightParen)
 }
 
 func (a *Analyzer) appendOperand(b []byte, e ast.Expr) []byte {
@@ -625,14 +679,22 @@ func steady(e ast.Expr) bool {
 			return false
 		}
 		inner = m.Object()
+	case ast.KindCall:
+		c := ast.Narrow[ast.Call](e)
+		return c.Callee().Kind() == ast.KindConstFetch && constantArguments(c.Args())
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](e)
+		return c.Name().Kind() == ast.KindIdentifierExpr && writtenClass(c.Class()) && constantArguments(c.Args())
 	case ast.KindStaticPropertyFetch:
 		p := ast.Narrow[ast.StaticPropertyFetch](e)
-		return p.Name().Kind() == ast.KindVariable && (p.Class().Kind() == ast.KindConstFetch || p.Class().Kind() == ast.KindName)
+		return p.Name().Kind() == ast.KindVariable && writtenClass(p.Class())
 	default:
 		return false
 	}
 	return inner.Kind() == ast.KindVariable || steady(inner)
 }
+
+func writtenClass(e ast.Expr) bool { return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindName }
 
 func root(e ast.Expr) (ast.Variable, bool) {
 	for {
@@ -727,6 +789,7 @@ func (a *Analyzer) narrowEquality(target, other ast.Expr, s *scope, positive boo
 		a.narrow(target, s, (value.Kind() == types.KindTrue) == positive)
 	case !a.narrowable(assigned(target)):
 		return false
+	case a.forgetful(assigned(target), value, positive):
 	case positive:
 		a.refine(target, s, refinement{equal: value})
 	default:
@@ -835,6 +898,9 @@ func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool)
 		a.quiet++
 		value := a.expr(pair[1], s)
 		a.quiet--
+		if a.forgetful(target, value, positive) {
+			return
+		}
 		if !literal(value) {
 			if positive && !isUnknown(value) {
 				a.refine(pair[0], s, refinement{to: value})
@@ -929,17 +995,55 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	}
 	defer a.narrowSize(size, op, n, s)
 	switch {
-	case op == token.GreaterThan && limit >= 0,
-		op == token.IsGreaterOrEqual && limit >= 1,
-		(op == token.IsIdentical || op == token.IsEqual) && limit >= 1,
-		(op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
-		a.refineNonEmpty(target, s)
+	case op == token.GreaterThan && limit >= 0, op == token.IsGreaterOrEqual && limit >= 1:
+		a.refineFilled(target, s)
+	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
+		a.refineNotEmpty(target, s)
+	case (op == token.IsIdentical || op == token.IsEqual) && limit >= 1 && !a.fixedCount(target, s):
+		a.refineCounted(target, s)
 	}
 	return true
 }
 
+func (a *Analyzer) fixedCount(target ast.Expr, s *scope) bool {
+	return target.Kind() == ast.KindBinary && a.allOf(a.quietly(target, s).typ, func(atom types.Type) bool {
+		return atom.Kind() == types.KindShape && atom.IsList() && !atom.Unsealed() && !hasOptionalItem(atom)
+	})
+}
+
+func (a *Analyzer) refineCounted(target ast.Expr, s *scope) {
+	a.define(target, s)
+	if a.allOf(a.quietly(target, s).typ, isArray) {
+		a.refineNonEmpty(target, s)
+	}
+}
+
+func (a *Analyzer) refineFilled(target ast.Expr, s *scope) {
+	a.define(target, s)
+	if held := a.quietly(target, s).typ; a.anyOf(held, a.countsItself) || !a.anyOf(held, isArray) {
+		a.refineNotEmpty(target, s)
+		return
+	}
+	a.refineNonEmpty(target, s)
+}
+
+func (a *Analyzer) countsItself(atom types.Type) bool {
+	return isUnknown(atom) || atom.Kind() == types.KindIterable || a.check.Contains(a.arena.Named(token.TextCountable, types.Exact), atom)
+}
+
+func (a *Analyzer) refineNotEmpty(target ast.Expr, s *scope) {
+	empty := a.arena.Shape(types.ShapeSpec{})
+	if c, ok := ast.As[ast.Binary](target); ok {
+		if types.Equal(a.quietly(c.Right(), s).typ, empty) {
+			a.withoutFallback(c, empty, s)
+		}
+		return
+	}
+	a.refine(target, s, refinement{removed: empty})
+}
+
 func (a *Analyzer) trackCounted(list, index ast.Expr, at types.Type, s *scope) {
-	if literalKey(at) || !pure(index) || !a.allOf(at, nonNegative) {
+	if literalKey(at) || !a.narrowable(list) || !pure(index) || !a.allOf(at, nonNegative) {
 		return
 	}
 	held := a.quietly(list, s)
@@ -1231,6 +1335,9 @@ func (a *Analyzer) counted(e ast.Expr) (ast.Expr, bool) {
 		return ast.Expr{}, false
 	}
 	target := args.Args().At(0).Value()
+	if c, ok := ast.As[ast.Binary](target); ok && c.Op() == token.Coalesce {
+		return target, a.narrowable(c.Left())
+	}
 	return target, a.narrowable(target)
 }
 
@@ -1331,13 +1438,17 @@ func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
 	if !literal(value) || !types.Equal(fallback, value) {
 		return false
 	}
-	a.define(c.Left(), s)
-	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
-	a.refine(c.Left(), s, refinement{removed: value})
+	a.withoutFallback(c, value, s)
 	if assigns {
 		a.refine(as.Target(), s, refinement{removed: value})
 	}
 	return true
+}
+
+func (a *Analyzer) withoutFallback(c ast.Binary, fallback types.Type, s *scope) {
+	a.define(c.Left(), s)
+	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
+	a.refine(c.Left(), s, refinement{removed: fallback})
 }
 
 func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
@@ -1503,7 +1614,7 @@ func (a *Analyzer) nullsafeReached(e ast.Expr, s *scope, r refinement) {
 	}
 	outer := a.rec
 	a.rec = nil
-	value := a.refined(a.refined(a.quietly(e, s), present), r)
+	value := a.refined(a.refined(a.quietlyApart(e, s), present), r)
 	a.rec = outer
 	if !value.typ.IsNil() {
 		s.narrowPath(a.pathKey(e), value)
@@ -1518,7 +1629,7 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 		a.narrowMembership(c, s)
 		a.narrowContaining(c, s)
 		if target, ok := a.counted(c); ok {
-			a.refineNonEmpty(target, s)
+			a.refineCounted(target, s)
 		}
 	}
 	if !truthy {
@@ -1540,6 +1651,17 @@ func (a *Analyzer) narrowKeyAbsence(c ast.Expr, s *scope) {
 	if literalKey(key) && !isUnknown(container) {
 		a.lacksKey(array, container, key, s)
 	}
+}
+
+func (a *Analyzer) narrowsArguments(c ast.Expr) bool {
+	if _, _, ok := a.membershipCall(c); ok {
+		return true
+	}
+	if _, _, ok := a.containingCall(c); ok {
+		return true
+	}
+	name, _, ok := a.calledFunction(c)
+	return ok && (name == functionCtypeDigit || name == functionArraySearch)
 }
 
 func (a *Analyzer) narrowDigits(c ast.Expr, s *scope, truthy bool) {

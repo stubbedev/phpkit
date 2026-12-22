@@ -33,7 +33,7 @@ func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {
 		t := c.subtractAtom(dst, atom, remove, cases)
 		dst.parts = append(dst.parts, t)
 	}
-	if from.Benevolent() {
+	if from.narrowsBenevolently() {
 		return dst.Benevolent(dst.parts[mark:]...)
 	}
 	return dst.Union(dst.parts[mark:]...)

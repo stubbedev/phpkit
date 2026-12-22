@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -107,15 +108,26 @@ func (a *Analyzer) constantPath(c ast.ConstFetch) (string, bool) {
 	return string(appendConstantKey(buf[:0], k.Name(), a.fullyQualified(c))), true
 }
 
-func (a *Analyzer) runsOnlySince(v token.Version, s *scope) bool {
+func (a *Analyzer) supports(v token.Version, s *scope) bool {
+	oldest, newest := a.versionRange(s)
+	if a.features&FeatureCheckWholeVersionRange != 0 {
+		return newest >= v.ID()
+	}
+	return oldest >= v.ID()
+}
+
+func (a *Analyzer) versionRange(s *scope) (oldest, newest int64) {
 	version := a.cb.Version().ID()
 	declared, _ := codex.PredefinedConstant(a.arena, codex.ConstantPHPVersionID)
-	switch bounds, limited := intBounds(a.heldConstant(codex.ConstantPHPVersionID, declared, false, s)); {
-	case !limited:
-	case bounds.HasMin && bounds.Min > codex.MinAnalyzableVersionID:
-		version = bounds.Min
-	case bounds.HasMax:
-		version = min(version, bounds.Max)
+	bounds, limited := intBounds(a.heldConstant(codex.ConstantPHPVersionID, declared, false, s))
+	since := limited && bounds.HasMin && bounds.Min > codex.MinAnalyzableVersionID
+	switch {
+	case since && bounds.HasMax:
+		return bounds.Min, bounds.Max
+	case since:
+		return bounds.Min, math.MaxInt64
+	case limited && bounds.HasMax:
+		return min(version, bounds.Max), bounds.Max
 	}
-	return version >= v.ID()
+	return version, version
 }

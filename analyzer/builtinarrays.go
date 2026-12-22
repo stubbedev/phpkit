@@ -250,12 +250,19 @@ func arrayReverse(c Call) (types.Type, bool) {
 }
 
 func arrayMap(c Call) (types.Type, bool) {
-	if len(c.args) != 2 || c.args[1].unpack {
+	if len(c.args) < 2 || slices.ContainsFunc(c.args[1:], func(arg argument) bool { return arg.unpack }) {
 		return types.Type{}, false
 	}
 	a, ok := c.arrayAt(1)
 	if !ok {
 		return types.Type{}, false
+	}
+	if len(c.args) > 2 {
+		if !c.from.allOf(c.Args[mapperArg], c.from.invokes) {
+			return types.Type{}, false
+		}
+		_, value := c.from.keyValue(c.Returns)
+		return c.Arena.List(value, sizeOf(a.nonEmpty)), true
 	}
 	if shape, ok := c.mappedShape(); ok {
 		return shape, true
@@ -347,8 +354,9 @@ func arrayFill(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	count, counted := c.intArg(1)
-	size := sizeOf(counted && count > 0)
+	count, _ := c.arg(1)
+	least, bounded := intMin(count)
+	size := sizeOf(bounded && least > 0)
 	if start, ok := c.intArg(0); ok && start == 0 {
 		return c.Arena.List(value, size), true
 	}
@@ -463,6 +471,9 @@ func (c Call) columnOf(row, column types.Type) (value types.Type, certain, ok bo
 	if column.Kind() == types.KindNull {
 		return row, true, true
 	}
+	if column.Kind() == types.KindUnion && c.from.allOf(column, literalKey) {
+		return c.eitherColumn(row, column)
+	}
 	key := c.keyOf(column)
 	certain = true
 	var buf [4]types.Type
@@ -497,6 +508,18 @@ func (c Call) columnOf(row, column types.Type) (value types.Type, certain, ok bo
 		return c.Arena.Never(), certain, true
 	}
 	return c.Arena.Union(parts...), certain, true
+}
+
+func (c Call) eitherColumn(row, columns types.Type) (value types.Type, certain, ok bool) {
+	value, certain = c.Arena.Never(), true
+	for column := range columns.Atoms() {
+		held, known, ok := c.columnOf(row, column)
+		if !ok {
+			return types.Type{}, false, false
+		}
+		value, certain = c.Arena.Union(value, held), certain && known && held.Kind() != types.KindNever
+	}
+	return value, certain, true
 }
 
 func (c Call) propertyColumn(object, column types.Type) (t types.Type, known bool) {
@@ -581,11 +604,16 @@ func arrayMerge(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	for i, arg := range c.args {
-		if !arg.unpack && c.from.allOf(c.Args[i], nonEmptyArray) {
+		if c.from.allOf(c.Args[i], nonEmptyArray) && (!arg.unpack || c.spreadsNonEmpty(i)) {
 			return c.from.check.Intersect(c.Arena, c.Returns, c.Arena.MixedArray(types.NonEmptySize)), true
 		}
 	}
 	return types.Type{}, false
+}
+
+func (c Call) spreadsNonEmpty(i int) bool {
+	_, spread := c.from.keyValue(c.Args[i])
+	return c.from.allOf(spread, nonEmptyArray)
 }
 
 func (c Call) mergedShapes() (types.Type, bool) {
@@ -815,8 +843,12 @@ func (c Call) partlyRead(t, missing types.Type) (types.Type, bool) {
 
 func (r edgeRead) returns(c Call) (types.Type, bool) {
 	t, ok := c.arg(0)
+	if r.key && r.at == anyEdge && len(c.Args) > 0 && isUnknown(c.Args[0]) {
+		key, _ := c.from.iterate(c.Args[0])
+		return key, true
+	}
 	if !ok {
-		return types.Type{}, false
+		return c.Arena.Mixed(types.MixedAny), len(c.Args) > 0 && isUnknown(c.Args[0]) && !c.Args[0].Explicit()
 	}
 	missing, nonEmpty := r.missing(c.Arena), c.from.allOf(t, types.Type.NonEmpty)
 	if !c.from.allOf(t, isArray) {
@@ -994,11 +1026,50 @@ func arrayFlip(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
+	if shape, ok := c.flippedShape(c.Args[0]); ok {
+		return shape, true
+	}
 	key := a.key
 	if a.list {
 		key = listKey(c.Arena)
 	}
 	return c.Arena.Array(c.keyOf(a.value), key, sizeOf(a.nonEmpty)), true
+}
+
+func (c Call) flippedShape(t types.Type) (types.Type, bool) {
+	if t.Kind() != types.KindShape || t.Unsealed() || !t.KeyOrderKnown() {
+		return types.Type{}, false
+	}
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for item := range t.Elems() {
+		key := c.keyOf(item.Value())
+		if !literalKey(key) || item.Optional() {
+			return types.Type{}, false
+		}
+		a.typeBuf = append(a.typeBuf, c.Arena.ShapeItem(key, item.Key(), false), key, item.Key())
+	}
+	return a.entriesShape(mark), true
+}
+
+func compactVariables(c Call) (types.Type, bool) {
+	if c.scope == nil || len(c.Args) == 0 {
+		return types.Type{}, false
+	}
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, name := range c.Args {
+		if name.Kind() != types.KindStringLit {
+			return types.Type{}, false
+		}
+		if v, ok := c.scope.get(name.Literal()); ok && !v.path {
+			value := a.orMixed(v.typ)
+			a.typeBuf = append(a.typeBuf, c.Arena.ShapeItem(name, value, v.maybe), name, value)
+		}
+	}
+	return a.entriesShape(mark), true
 }
 
 func minMax(c Call) (types.Type, bool) {

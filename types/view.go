@@ -302,6 +302,9 @@ func (t Type) Explicit() bool { return t.Kind() == KindMixed && t.has(flagExplic
 func (t Type) Unresolved() bool { return t.Kind() == KindMixed && t.has(flagUnresolved) }
 
 func (t Type) Benevolent() bool { return t.IsUnion() && t.has(flagBenevolent) }
+
+func (t Type) narrowsBenevolently() bool { return t.Benevolent() || t.Kind() == KindArrayKey }
+
 func (t Type) IsList() bool {
 	switch t.Kind() {
 	case KindList:

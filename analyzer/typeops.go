@@ -906,13 +906,24 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 		if !ok || method.Kind() != types.KindStringLit {
 			return namedCallee{}, false
 		}
-		class, ok := calledClass(target)
+		class, ok := pairedClass(target)
 		if !ok {
 			return namedCallee{}, false
 		}
-		return a.namedMethod(class, method.Literal())
+		callee, ok := a.namedMethod(class, method.Literal())
+		return callee, ok && (target.Kind() != types.KindClassString || callee.member.Flags()&symbols.Static != 0)
 	}
 	return namedCallee{}, false
+}
+
+func pairedClass(target types.Type) (string, bool) {
+	if target.Kind() == types.KindClassString {
+		target = target.Of()
+	}
+	if target.Kind() == types.KindTemplate {
+		target = target.Bound()
+	}
+	return calledClass(target)
 }
 
 func (a *Analyzer) originCallee(callable types.Type) (namedCallee, bool) {

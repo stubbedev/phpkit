@@ -216,13 +216,18 @@ func (s *scope) reconnectReplaced(edges []objectAlias, key string) {
 
 func (s *scope) writeObjectPath(key string, t valued, write func(key string, t valued)) {
 	edges := s.objectAliases()
+	object, name, property := splitPropertyPath(key)
+	if property {
+		s.forgetMethodResults(object)
+	}
 	if len(edges) == 0 {
 		write(key, t)
 		return
 	}
 	written := []string{key}
-	if object, name, ok := splitPropertyPath(key); ok {
+	if property {
 		for _, alias := range aliasClass(object, edges) {
+			s.forgetMethodResults(alias.key)
 			aliased := alias.key + pathSeparator + name
 			written = append(written, aliased)
 			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
@@ -234,6 +239,11 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 	}
 	write(key, t)
 	s.reconnectObjects(edges, replacedBy(written))
+}
+
+func methodResult(rest string) bool {
+	_, tail, ok := splitMember(rest)
+	return ok && strings.HasPrefix(tail, token.TextLeftParen)
 }
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {

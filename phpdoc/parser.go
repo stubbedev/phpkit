@@ -2,6 +2,7 @@ package phpdoc
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,6 +19,7 @@ type parser struct {
 	lenient bool
 	stack   []TypeID
 	lower   []byte
+	heading ast.Span
 }
 
 type state struct {
@@ -49,6 +51,7 @@ func (p *parser) tag(t *Tag) {
 	s := scanner{src: p.d.src, at: int(t.Span.Start) + 1, end: int(t.Span.End)}
 	s.ident()
 	t.Name = ast.Span{Start: t.Span.Start + 1, End: uint32(s.at)}
+	p.heading = t.Name
 	var name tagName
 	name, t.Prefix = lookupTag(t.Name.Text(p.d.src))
 	t.Kind, t.Variance = name.kind, name.variance
@@ -171,7 +174,14 @@ func (p *parser) report(message string) {
 		return
 	}
 	p.failed = true
-	p.d.Errors = append(p.d.Errors, ast.Error{Span: p.cur().span, Message: message})
+	p.d.Errors = append(p.d.Errors, ast.Error{Span: p.errorSpan(), Message: message})
+}
+
+func (p *parser) errorSpan() ast.Span {
+	if slices.ContainsFunc(p.toks[:p.pos+1], func(t tok) bool { return t.line }) {
+		return p.heading
+	}
+	return p.cur().span
 }
 
 func (p *parser) failsQuietly() bool {

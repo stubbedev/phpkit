@@ -422,7 +422,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.escapes(a.fn.exits, false)
 			s.exited = true
 		}
-		a.applyAssertions(e, s, codex.Asserts)
+		a.assertedBy(e, s)
 		if name, args, ok := a.calledFunction(e); ok && name == functionAssert && args.Args().Len() > 0 {
 			a.narrow(args.Args().At(0).Value(), s, true)
 		}

@@ -93,6 +93,7 @@ type sources struct {
 	fm     functionMap
 	docs   php8Docs
 	throws throwTags
+	storm  stormMethods
 	stubs  []*decl
 	added  []*decl
 	at     base
@@ -514,7 +515,25 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	if text != token.TextNone && !c.has(roleReturn, 0) {
 		c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: text})
 	}
+	if docs := o.src.storm[key].returns; stub == nil && len(docs) > 0 && !o.added[key] {
+		o.documentedReturn(owner, &c, docs)
+	}
 	return c
+}
+
+func (o *overlays) documentedReturn(owner string, c *callable, docs []tag) {
+	if native := c.base.Native(); native.Kind() == types.KindUnion || o.ranker.dropsNull(native, o.ranker.arena.Never()) {
+		return
+	}
+	at := slices.IndexFunc(c.tags, func(t tag) bool { return t.role == roleReturn })
+	if at < 0 {
+		c.tags = append(c.tags, docs[0])
+		return
+	}
+	if signed := c.tags[at].text; strings.Contains(signed, phpdoc.TextUnion) || signed[0] == token.CharQuestion {
+		return
+	}
+	o.narrowSignature(owner, c, docs)
 }
 
 func mappedParams(entry mapEntry) []param {
@@ -635,6 +654,7 @@ type inputs struct {
 	fms    *functionMaps
 	docs   [target + 1]php8Docs
 	throws [target + 1]throwTags
+	storm  [target + 1]stormMethods
 	stubs  []*decl
 	added  [target + 1][]*decl
 	at     [target + 1]base
@@ -648,7 +668,7 @@ func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (ver
 		if v == target {
 			into = rep
 		}
-		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs, added: in.added[v], at: in.at[v]}, n)
+		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], storm: in.storm[v], stubs: in.stubs, added: in.added[v], at: in.at[v]}, n)
 		if err != nil {
 			return nil, err
 		}

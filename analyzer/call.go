@@ -777,9 +777,6 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			}
 			want = a.bindArgument(want, binds, c)
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
-			if a.builtin(c) && passesItems(c.subject.name) {
-				want = a.itemCallback(want, Call{Kind: FunctionCall, Callee: Callee{Name: c.subject.name}}, args, m)
-			}
 			if a.unresolvable(m.param.typ, want, matched) {
 				issue.Code = UnresolvableArgument
 				a.report(issue)
@@ -1701,6 +1698,10 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, as substitu
 			if atom.Len() > 0 && !atom.OwnTemplates() && types.HasTemplate(atom) {
 				return a.boundArguments(atom, atom.Class(), atom.Late(), binds, c, as), true
 			}
+		case types.KindClassConst:
+			if atom.Late() != types.Exact && c.receiver.Kind() == types.KindNamed && c.receiver.Late() == types.Exact {
+				return a.cb.LateConstant(a.arena, c.receiver.Class(), atom.Name())
+			}
 		case types.KindIntersection:
 			if types.HasTemplate(atom) {
 				return a.boundIntersection(atom, binds, c, as)
@@ -1954,7 +1955,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.noteCallee(Callee{Name: fn.Name()})
 		return a.callableFrom(types.CallableSpec{Form: types.Closure, Pure: fn.Doc()&codex.Pure != 0, NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
-	return a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))
+	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span())), s)
 }
 
 func (a *Analyzer) invokableObject(t types.Type) bool {
@@ -2233,7 +2234,7 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 		k, found := a.classNamed(r.Name)
 		if !found {
 			if !guarded(s, names.Class, r.Name) {
-				a.report(named(NonExistentClass, ref.Span(), r.Name))
+				a.missingClass(ref.Span(), r.Name)
 			}
 			return classTarget{receiver: a.arena.Named(r.Name, r.Late), late: r.Late}, false
 		}
@@ -2316,7 +2317,7 @@ func (a *Analyzer) className(name ast.Name, s *scope) (string, bool) {
 	if k, found := a.classNamed(r.Name); found {
 		a.classNameCase(k, r.Name, name.Span())
 	} else if !guarded(s, names.Class, r.Name) {
-		a.report(named(NonExistentClass, name.Span(), r.Name))
+		a.missingClass(name.Span(), r.Name)
 	}
 	return r.Name, true
 }
@@ -2803,7 +2804,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	defer a.leaveCallee(a.enterCallee(m.ID()))
 	guarded := a.methodGuarded(m.Object(), name, s)
 	if guarded {
-		outer := a.silence(codes(NonExistentMethod))
+		outer := a.silence(codes(NonExistentMethod, NonExistentMagicMethod))
 		defer func() { a.silent = outer }()
 	}
 	if m.Args().RestPlaceholder() {
@@ -2843,12 +2844,18 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 			a.fluent = fluentReturned(m.Expr(), on, called, t)
 		}
 	}
-	if key, ok := a.pathOf(m.Expr()); ok {
-		if t, ok := a.heldAt(key, s); ok {
-			return t
-		}
+	return a.recalled(m.Expr(), d, t, s)
+}
+
+func (a *Analyzer) recalled(call ast.Expr, d declared, t types.Type, s *scope) types.Type {
+	if d.ok && d.member.Doc()&codex.Impure != 0 {
+		return t
 	}
-	return t
+	if !a.recallable(call) || !a.pathHeldIn(call, s) {
+		return t
+	}
+	held, _ := a.heldAt(a.pathKey(call), s)
+	return held
 }
 
 func (a *Analyzer) methodCallNamed(m ast.MethodCall, object, named types.Type, linked bool, s *scope) types.Type {
@@ -3014,7 +3021,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		return a.arena.Mixed(types.MixedAny)
 	}
 	if object.Kind() == types.KindNever {
-		return object
+		return a.arena.UnresolvedMixed()
 	}
 	mark, reported := len(a.typeBuf), len(a.issues)
 	defer func() {
@@ -3596,6 +3603,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			a.fluent = fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 		}
 	}
+	t = a.recalled(c.Expr(), d, t, s)
 	a.staticStateWritten(k, look.Member(), s)
 	return t
 }

@@ -76,27 +76,68 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 		return c.operator(dst, atom, e)
 	case types.KindNamed:
 		return c.namedConstant(dst, atom)
-	case types.KindShapeItem:
-		return c.constKey(dst, atom)
+	case types.KindShape:
+		return c.constKeyed(dst, atom)
+	case types.KindClassString:
+		if unresolvable(atom) {
+			return dst.Mixed(types.MixedAny), true
+		}
 	}
 	return types.Type{}, false
 }
 
-func (c *Codebase) constKey(dst *types.Arena, item types.Type) (types.Type, bool) {
-	key := item.Key()
-	if key.Kind() != types.KindClassConst {
+func unresolvable(t types.Type) bool {
+	return t.Kind() == types.KindClassString && t.Of().HoldsNonObjects()
+}
+
+func constantKey(item types.Type) bool { return item.Key().Kind() == types.KindClassConst }
+
+func (c *Codebase) constKeyed(dst *types.Arena, shape types.Type) (types.Type, bool) {
+	constants := false
+	for item := range shape.Elems() {
+		constants = constants || constantKey(item)
+	}
+	if !constants {
 		return types.Type{}, false
 	}
-	value, ok := c.classConst(dst, key)
+	spec := shape.Spec()
+	items := make([]types.Type, 0, len(spec.Items))
+	for _, item := range spec.Items {
+		if constantKey(item) {
+			key := c.literalKey(dst, item.Key())
+			if key.IsNil() {
+				return dst.Array(dst.ArrayKey(), itemValues(dst, spec.Items), types.NonEmptySize), true
+			}
+			item = dst.ShapeItem(key, item.Value(), item.Optional())
+		}
+		if at := slices.IndexFunc(items, func(held types.Type) bool { return types.Equal(held.Key(), item.Key()) }); at >= 0 {
+			items[at] = item
+			continue
+		}
+		items = append(items, item)
+	}
+	spec.Items = items
+	return dst.Shape(spec), true
+}
+
+func itemValues(dst *types.Arena, items []types.Type) types.Type {
+	values := make([]types.Type, len(items))
+	for i, item := range items {
+		values[i] = item.Value()
+	}
+	return dst.Union(values...)
+}
+
+func (c *Codebase) literalKey(dst *types.Arena, constant types.Type) types.Type {
+	value, ok := c.classConst(dst, constant)
 	if !ok {
-		return types.Type{}, false
+		return types.Type{}
 	}
-	cast := dst.CastKey(value)
-	switch cast.Kind() {
+	switch key := dst.CastKey(value); key.Kind() {
 	case types.KindIntLit, types.KindStringLit:
-		return dst.ShapeItem(cast, item.Value(), item.Optional()), true
+		return key
 	}
-	return types.Type{}, false
+	return types.Type{}
 }
 
 func (c *Codebase) namedConstant(dst *types.Arena, atom types.Type) (types.Type, bool) {
@@ -196,6 +237,34 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 	if !ok {
 		return types.Type{}, false
 	}
+	if atom.Late() != types.Exact && !c.Final(class) {
+		return k.lateConstant(dst, pattern, false), true
+	}
+	return k.constants(dst, pattern, Lookup.ValueType)
+}
+
+func (c *Codebase) LateConstant(dst *types.Arena, class, pattern string) (types.Type, bool) {
+	k, ok := c.Class(class)
+	if !ok {
+		return types.Type{}, false
+	}
+	return k.lateConstant(dst, pattern, true), true
+}
+
+func (k Class) lateConstant(dst *types.Arena, pattern string, known bool) types.Type {
+	decl := k.Decl()
+	extended := !known || decl.Kind() == symbols.Interface || decl.Flags()&symbols.Abstract != 0
+	if strings.Contains(pattern, wildcard) && extended && !k.c.cb.Final(decl.Name()) {
+		return dst.Mixed(types.MixedAny)
+	}
+	t, ok := k.constants(dst, pattern, Lookup.Type)
+	if !ok {
+		return dst.Mixed(types.MixedAny)
+	}
+	return t
+}
+
+func (k Class) constants(dst *types.Arena, pattern string, typeOf func(Lookup, *types.Arena) types.Type) (types.Type, bool) {
 	var found []types.Type
 	for l := range k.Members() {
 		if !matches(pattern, l.Name()) {
@@ -205,7 +274,7 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 		case symbols.Case:
 			found = append(found, dst.EnumCase(l.Declaring().Name(), l.Name()))
 		case symbols.Constant:
-			if t := l.ValueType(dst); !t.IsNil() {
+			if t := typeOf(l, dst); !t.IsNil() {
 				found = append(found, t)
 			}
 		}

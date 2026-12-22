@@ -2533,1020 +2533,1052 @@ const (
 	constantName2460 = "SODIUM_CRYPTO_GENERICHASH_KEYBYTES"
 	constantName2461 = "SODIUM_CRYPTO_GENERICHASH_KEYBYTES_MAX"
 	constantName2462 = "SODIUM_CRYPTO_GENERICHASH_KEYBYTES_MIN"
-	constantName2463 = "SODIUM_CRYPTO_KDF_BYTES_MAX"
-	constantName2464 = "SODIUM_CRYPTO_KDF_BYTES_MIN"
-	constantName2465 = "SODIUM_CRYPTO_KDF_CONTEXTBYTES"
-	constantName2466 = "SODIUM_CRYPTO_KDF_KEYBYTES"
-	constantName2467 = "SODIUM_CRYPTO_KX_KEYPAIRBYTES"
-	constantName2468 = "SODIUM_CRYPTO_KX_PUBLICKEYBYTES"
-	constantName2469 = "SODIUM_CRYPTO_KX_SECRETKEYBYTES"
-	constantName2470 = "SODIUM_CRYPTO_KX_SEEDBYTES"
-	constantName2471 = "SODIUM_CRYPTO_KX_SESSIONKEYBYTES"
-	constantName2472 = "SODIUM_CRYPTO_PWHASH_ALG_ARGON2I13"
-	constantName2473 = "SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13"
-	constantName2474 = "SODIUM_CRYPTO_PWHASH_ALG_DEFAULT"
-	constantName2475 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE"
-	constantName2476 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_MODERATE"
-	constantName2477 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_SENSITIVE"
-	constantName2478 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE"
-	constantName2479 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_MODERATE"
-	constantName2480 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_SENSITIVE"
-	constantName2481 = "SODIUM_CRYPTO_PWHASH_SALTBYTES"
-	constantName2482 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_MEMLIMIT_INTERACTIVE"
-	constantName2483 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_MEMLIMIT_SENSITIVE"
-	constantName2484 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_OPSLIMIT_INTERACTIVE"
-	constantName2485 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_OPSLIMIT_SENSITIVE"
-	constantName2486 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_SALTBYTES"
-	constantName2487 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_STRPREFIX"
-	constantText2487 = "$7$"
-	constantName2488 = "SODIUM_CRYPTO_PWHASH_STRPREFIX"
-	constantText2488 = "$argon2id$"
-	constantName2489 = "SODIUM_CRYPTO_SCALARMULT_BYTES"
-	constantName2490 = "SODIUM_CRYPTO_SCALARMULT_RISTRETTO255_BYTES"
-	constantName2491 = "SODIUM_CRYPTO_SCALARMULT_RISTRETTO255_SCALARBYTES"
-	constantName2492 = "SODIUM_CRYPTO_SCALARMULT_SCALARBYTES"
-	constantName2493 = "SODIUM_CRYPTO_SECRETBOX_KEYBYTES"
-	constantName2494 = "SODIUM_CRYPTO_SECRETBOX_MACBYTES"
-	constantName2495 = "SODIUM_CRYPTO_SECRETBOX_NONCEBYTES"
-	constantName2496 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES"
-	constantName2497 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES"
-	constantName2498 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES"
-	constantName2499 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_MESSAGEBYTES_MAX"
-	constantName2500 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL"
-	constantName2501 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE"
-	constantName2502 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_PUSH"
-	constantName2503 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_REKEY"
-	constantName2504 = "SODIUM_CRYPTO_SHORTHASH_BYTES"
-	constantName2505 = "SODIUM_CRYPTO_SHORTHASH_KEYBYTES"
-	constantName2506 = "SODIUM_CRYPTO_SIGN_BYTES"
-	constantName2507 = "SODIUM_CRYPTO_SIGN_KEYPAIRBYTES"
-	constantName2508 = "SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES"
-	constantName2509 = "SODIUM_CRYPTO_SIGN_SECRETKEYBYTES"
-	constantName2510 = "SODIUM_CRYPTO_SIGN_SEEDBYTES"
-	constantName2511 = "SODIUM_CRYPTO_STREAM_KEYBYTES"
-	constantName2512 = "SODIUM_CRYPTO_STREAM_NONCEBYTES"
-	constantName2513 = "SODIUM_CRYPTO_STREAM_XCHACHA20_KEYBYTES"
-	constantName2514 = "SODIUM_CRYPTO_STREAM_XCHACHA20_NONCEBYTES"
-	constantName2515 = "SODIUM_LIBRARY_MAJOR_VERSION"
-	constantName2516 = "SODIUM_LIBRARY_MINOR_VERSION"
-	constantName2517 = "SODIUM_LIBRARY_VERSION"
-	constantText2517 = "1.0.18"
-	constantName2518 = "SOL_SOCKET"
-	constantName2519 = "SOL_TCP"
-	constantName2520 = "SOL_UDP"
-	constantName2521 = "SOL_UDPLITE"
-	constantName2522 = "SOMAXCONN"
-	constantName2523 = "SORT_ASC"
-	constantName2524 = "SORT_DESC"
-	constantName2525 = "SORT_FLAG_CASE"
-	constantName2526 = "SORT_LOCALE_STRING"
-	constantName2527 = "SORT_NATURAL"
-	constantName2528 = "SORT_NUMERIC"
-	constantName2529 = "SORT_REGULAR"
-	constantName2530 = "SORT_STRING"
-	constantName2531 = "SO_ATTACH_REUSEPORT_CBPF"
-	constantName2532 = "SO_BINDTODEVICE"
-	constantName2533 = "SO_BINDTOIFINDEX"
-	constantName2534 = "SO_BPF_EXTENSIONS"
-	constantName2535 = "SO_BROADCAST"
-	constantName2536 = "SO_BUSY_POLL"
-	constantName2537 = "SO_DEBUG"
-	constantName2538 = "SO_DETACH_BPF"
-	constantName2539 = "SO_DETACH_FILTER"
-	constantName2540 = "SO_DETACH_REUSEPORT_BPF"
-	constantName2541 = "SO_DONTROUTE"
-	constantName2542 = "SO_ERROR"
-	constantName2543 = "SO_INCOMING_CPU"
-	constantName2544 = "SO_KEEPALIVE"
-	constantName2545 = "SO_LINGER"
-	constantName2546 = "SO_MARK"
-	constantName2547 = "SO_MEMINFO"
-	constantName2548 = "SO_OOBINLINE"
-	constantName2549 = "SO_PASSCRED"
-	constantName2550 = "SO_RCVBUF"
-	constantName2551 = "SO_RCVLOWAT"
-	constantName2552 = "SO_RCVTIMEO"
-	constantName2553 = "SO_REUSEADDR"
-	constantName2554 = "SO_REUSEPORT"
-	constantName2555 = "SO_SNDBUF"
-	constantName2556 = "SO_SNDLOWAT"
-	constantName2557 = "SO_SNDTIMEO"
-	constantName2558 = "SO_TYPE"
-	constantName2559 = "SO_ZEROCOPY"
-	constantName2560 = "SQLITE3_ASSOC"
-	constantName2561 = "SQLITE3_BLOB"
-	constantName2562 = "SQLITE3_BOTH"
-	constantName2563 = "SQLITE3_DETERMINISTIC"
-	constantName2564 = "SQLITE3_FLOAT"
-	constantName2565 = "SQLITE3_INTEGER"
-	constantName2566 = "SQLITE3_NULL"
-	constantName2567 = "SQLITE3_NUM"
-	constantName2568 = "SQLITE3_OPEN_CREATE"
-	constantName2569 = "SQLITE3_OPEN_READONLY"
-	constantName2570 = "SQLITE3_OPEN_READWRITE"
-	constantName2571 = "SQLITE3_TEXT"
-	constantName2572 = "STREAM_BUFFER_FULL"
-	constantName2573 = "STREAM_BUFFER_LINE"
-	constantName2574 = "STREAM_BUFFER_NONE"
-	constantName2575 = "STREAM_CAST_AS_STREAM"
-	constantName2576 = "STREAM_CAST_FOR_SELECT"
-	constantName2577 = "STREAM_CLIENT_ASYNC_CONNECT"
-	constantName2578 = "STREAM_CLIENT_CONNECT"
-	constantName2579 = "STREAM_CLIENT_PERSISTENT"
-	constantName2580 = "STREAM_CRYPTO_METHOD_ANY_CLIENT"
-	constantName2581 = "STREAM_CRYPTO_METHOD_ANY_SERVER"
-	constantName2582 = "STREAM_CRYPTO_METHOD_SSLv23_CLIENT"
-	constantName2583 = "STREAM_CRYPTO_METHOD_SSLv23_SERVER"
-	constantName2584 = "STREAM_CRYPTO_METHOD_SSLv2_CLIENT"
-	constantName2585 = "STREAM_CRYPTO_METHOD_SSLv2_SERVER"
-	constantName2586 = "STREAM_CRYPTO_METHOD_SSLv3_CLIENT"
-	constantName2587 = "STREAM_CRYPTO_METHOD_SSLv3_SERVER"
-	constantName2588 = "STREAM_CRYPTO_METHOD_TLS_CLIENT"
-	constantName2589 = "STREAM_CRYPTO_METHOD_TLS_SERVER"
-	constantName2590 = "STREAM_CRYPTO_METHOD_TLSv1_0_CLIENT"
-	constantName2591 = "STREAM_CRYPTO_METHOD_TLSv1_0_SERVER"
-	constantName2592 = "STREAM_CRYPTO_METHOD_TLSv1_1_CLIENT"
-	constantName2593 = "STREAM_CRYPTO_METHOD_TLSv1_1_SERVER"
-	constantName2594 = "STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT"
-	constantName2595 = "STREAM_CRYPTO_METHOD_TLSv1_2_SERVER"
-	constantName2596 = "STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT"
-	constantName2597 = "STREAM_CRYPTO_METHOD_TLSv1_3_SERVER"
-	constantName2598 = "STREAM_CRYPTO_PROTO_SSLv3"
-	constantName2599 = "STREAM_CRYPTO_PROTO_TLSv1_0"
-	constantName2600 = "STREAM_CRYPTO_PROTO_TLSv1_1"
-	constantName2601 = "STREAM_CRYPTO_PROTO_TLSv1_2"
-	constantName2602 = "STREAM_CRYPTO_PROTO_TLSv1_3"
-	constantName2603 = "STREAM_CRYPTO_STATUS_NONE"
-	constantName2604 = "STREAM_CRYPTO_STATUS_WANT_READ"
-	constantName2605 = "STREAM_CRYPTO_STATUS_WANT_WRITE"
-	constantName2606 = "STREAM_FILTER_ALL"
-	constantName2607 = "STREAM_FILTER_READ"
-	constantName2608 = "STREAM_FILTER_WRITE"
-	constantName2609 = "STREAM_IGNORE_URL"
-	constantName2610 = "STREAM_IPPROTO_ICMP"
-	constantName2611 = "STREAM_IPPROTO_IP"
-	constantName2612 = "STREAM_IPPROTO_RAW"
-	constantName2613 = "STREAM_IPPROTO_TCP"
-	constantName2614 = "STREAM_IPPROTO_UDP"
-	constantName2615 = "STREAM_IS_URL"
-	constantName2616 = "STREAM_META_ACCESS"
-	constantName2617 = "STREAM_META_GROUP"
-	constantName2618 = "STREAM_META_GROUP_NAME"
-	constantName2619 = "STREAM_META_OWNER"
-	constantName2620 = "STREAM_META_OWNER_NAME"
-	constantName2621 = "STREAM_META_TOUCH"
-	constantName2622 = "STREAM_MKDIR_RECURSIVE"
-	constantName2623 = "STREAM_MUST_SEEK"
-	constantName2624 = "STREAM_NOTIFY_AUTH_REQUIRED"
-	constantName2625 = "STREAM_NOTIFY_AUTH_RESULT"
-	constantName2626 = "STREAM_NOTIFY_COMPLETED"
-	constantName2627 = "STREAM_NOTIFY_CONNECT"
-	constantName2628 = "STREAM_NOTIFY_FAILURE"
-	constantName2629 = "STREAM_NOTIFY_FILE_SIZE_IS"
-	constantName2630 = "STREAM_NOTIFY_MIME_TYPE_IS"
-	constantName2631 = "STREAM_NOTIFY_PROGRESS"
-	constantName2632 = "STREAM_NOTIFY_REDIRECTED"
-	constantName2633 = "STREAM_NOTIFY_RESOLVE"
-	constantName2634 = "STREAM_NOTIFY_SEVERITY_ERR"
-	constantName2635 = "STREAM_NOTIFY_SEVERITY_INFO"
-	constantName2636 = "STREAM_NOTIFY_SEVERITY_WARN"
-	constantName2637 = "STREAM_OOB"
-	constantName2638 = "STREAM_OPTION_BLOCKING"
-	constantName2639 = "STREAM_OPTION_READ_BUFFER"
-	constantName2640 = "STREAM_OPTION_READ_TIMEOUT"
-	constantName2641 = "STREAM_OPTION_WRITE_BUFFER"
-	constantName2642 = "STREAM_PEEK"
-	constantName2643 = "STREAM_PF_INET"
-	constantName2644 = "STREAM_PF_INET6"
-	constantName2645 = "STREAM_PF_UNIX"
-	constantName2646 = "STREAM_REPORT_ERRORS"
-	constantName2647 = "STREAM_SERVER_BIND"
-	constantName2648 = "STREAM_SERVER_LISTEN"
-	constantName2649 = "STREAM_SHUT_RD"
-	constantName2650 = "STREAM_SHUT_RDWR"
-	constantName2651 = "STREAM_SHUT_WR"
-	constantName2652 = "STREAM_SOCK_DGRAM"
-	constantName2653 = "STREAM_SOCK_RAW"
-	constantName2654 = "STREAM_SOCK_RDM"
-	constantName2655 = "STREAM_SOCK_SEQPACKET"
-	constantName2656 = "STREAM_SOCK_STREAM"
-	constantName2657 = "STREAM_URL_STAT_LINK"
-	constantName2658 = "STREAM_URL_STAT_QUIET"
-	constantName2659 = "STREAM_USE_PATH"
-	constantName2660 = "STR_PAD_BOTH"
-	constantName2661 = "STR_PAD_LEFT"
-	constantName2662 = "STR_PAD_RIGHT"
-	constantName2663 = "SUNFUNCS_RET_DOUBLE"
-	constantName2664 = "SUNFUNCS_RET_STRING"
-	constantName2665 = "SUNFUNCS_RET_TIMESTAMP"
-	constantName2666 = "TCP_CONGESTION"
-	constantName2667 = "TCP_DEFER_ACCEPT"
-	constantName2668 = "TCP_KEEPCNT"
-	constantName2669 = "TCP_KEEPIDLE"
-	constantName2670 = "TCP_KEEPINTVL"
-	constantName2671 = "TCP_NODELAY"
-	constantName2672 = "TCP_NOTSENT_LOWAT"
-	constantName2673 = "TCP_QUICKACK"
-	constantName2674 = "TCP_REPAIR"
-	constantName2675 = "TCP_SYNCNT"
-	constantName2676 = "TCP_USER_TIMEOUT"
-	constantName2677 = "THOUSANDS_SEP"
-	constantName2678 = "THOUSEP"
-	constantName2679 = "TOKEN_PARSE"
-	constantName2680 = "TRAP_BRKPT"
-	constantName2681 = "TRAP_TRACE"
-	constantName2682 = "T_ABSTRACT"
-	constantName2683 = "T_ABSTRACT"
-	constantName2684 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2685 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2686 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2687 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2688 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2689 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
-	constantName2690 = "T_AND_EQUAL"
-	constantName2691 = "T_AND_EQUAL"
-	constantName2692 = "T_AND_EQUAL"
-	constantName2693 = "T_AND_EQUAL"
-	constantName2694 = "T_ARRAY"
-	constantName2695 = "T_ARRAY"
-	constantName2696 = "T_ARRAY"
-	constantName2697 = "T_ARRAY"
-	constantName2698 = "T_ARRAY_CAST"
-	constantName2699 = "T_ARRAY_CAST"
-	constantName2700 = "T_ARRAY_CAST"
-	constantName2701 = "T_ARRAY_CAST"
-	constantName2702 = "T_AS"
-	constantName2703 = "T_AS"
-	constantName2704 = "T_ATTRIBUTE"
-	constantName2705 = "T_ATTRIBUTE"
-	constantName2706 = "T_ATTRIBUTE"
-	constantName2707 = "T_BAD_CHARACTER"
-	constantName2708 = "T_BAD_CHARACTER"
-	constantName2709 = "T_BAD_CHARACTER"
-	constantName2710 = "T_BAD_CHARACTER"
-	constantName2711 = "T_BAD_CHARACTER"
-	constantName2712 = "T_BOOLEAN_AND"
-	constantName2713 = "T_BOOLEAN_AND"
-	constantName2714 = "T_BOOLEAN_AND"
-	constantName2715 = "T_BOOLEAN_AND"
-	constantName2716 = "T_BOOLEAN_OR"
-	constantName2717 = "T_BOOLEAN_OR"
-	constantName2718 = "T_BOOLEAN_OR"
-	constantName2719 = "T_BOOLEAN_OR"
-	constantName2720 = "T_BOOL_CAST"
-	constantName2721 = "T_BOOL_CAST"
-	constantName2722 = "T_BOOL_CAST"
-	constantName2723 = "T_BOOL_CAST"
-	constantName2724 = "T_BREAK"
-	constantName2725 = "T_BREAK"
-	constantName2726 = "T_CALLABLE"
-	constantName2727 = "T_CALLABLE"
-	constantName2728 = "T_CALLABLE"
-	constantName2729 = "T_CALLABLE"
-	constantName2730 = "T_CASE"
-	constantName2731 = "T_CASE"
-	constantName2732 = "T_CATCH"
-	constantName2733 = "T_CATCH"
-	constantName2734 = "T_CLASS"
-	constantName2735 = "T_CLASS"
-	constantName2736 = "T_CLASS"
-	constantName2737 = "T_CLASS"
-	constantName2738 = "T_CLASS_C"
-	constantName2739 = "T_CLASS_C"
-	constantName2740 = "T_CLASS_C"
-	constantName2741 = "T_CLASS_C"
-	constantName2742 = "T_CLONE"
-	constantName2743 = "T_CLONE"
-	constantName2744 = "T_CLOSE_TAG"
-	constantName2745 = "T_CLOSE_TAG"
-	constantName2746 = "T_CLOSE_TAG"
-	constantName2747 = "T_CLOSE_TAG"
-	constantName2748 = "T_CLOSE_TAG"
-	constantName2749 = "T_COALESCE"
-	constantName2750 = "T_COALESCE"
-	constantName2751 = "T_COALESCE"
-	constantName2752 = "T_COALESCE"
-	constantName2753 = "T_COALESCE"
-	constantName2754 = "T_COALESCE_EQUAL"
-	constantName2755 = "T_COALESCE_EQUAL"
-	constantName2756 = "T_COALESCE_EQUAL"
-	constantName2757 = "T_COALESCE_EQUAL"
-	constantName2758 = "T_COMMENT"
-	constantName2759 = "T_COMMENT"
-	constantName2760 = "T_COMMENT"
-	constantName2761 = "T_COMMENT"
-	constantName2762 = "T_COMMENT"
-	constantName2763 = "T_CONCAT_EQUAL"
-	constantName2764 = "T_CONCAT_EQUAL"
-	constantName2765 = "T_CONCAT_EQUAL"
-	constantName2766 = "T_CONCAT_EQUAL"
-	constantName2767 = "T_CONST"
-	constantName2768 = "T_CONST"
-	constantName2769 = "T_CONSTANT_ENCAPSED_STRING"
-	constantName2770 = "T_CONSTANT_ENCAPSED_STRING"
-	constantName2771 = "T_CONTINUE"
-	constantName2772 = "T_CONTINUE"
-	constantName2773 = "T_CURLY_OPEN"
-	constantName2774 = "T_CURLY_OPEN"
-	constantName2775 = "T_CURLY_OPEN"
-	constantName2776 = "T_CURLY_OPEN"
-	constantName2777 = "T_CURLY_OPEN"
-	constantName2778 = "T_DEC"
-	constantName2779 = "T_DEC"
-	constantName2780 = "T_DEC"
-	constantName2781 = "T_DEC"
-	constantName2782 = "T_DECLARE"
-	constantName2783 = "T_DECLARE"
-	constantName2784 = "T_DEFAULT"
-	constantName2785 = "T_DEFAULT"
-	constantName2786 = "T_DIR"
-	constantName2787 = "T_DIR"
-	constantName2788 = "T_DIR"
-	constantName2789 = "T_DIR"
-	constantName2790 = "T_DIV_EQUAL"
-	constantName2791 = "T_DIV_EQUAL"
-	constantName2792 = "T_DIV_EQUAL"
-	constantName2793 = "T_DIV_EQUAL"
-	constantName2794 = "T_DNUMBER"
-	constantName2795 = "T_DNUMBER"
-	constantName2796 = "T_DO"
-	constantName2797 = "T_DO"
-	constantName2798 = "T_DOC_COMMENT"
-	constantName2799 = "T_DOC_COMMENT"
-	constantName2800 = "T_DOC_COMMENT"
-	constantName2801 = "T_DOC_COMMENT"
-	constantName2802 = "T_DOC_COMMENT"
-	constantName2803 = "T_DOLLAR_OPEN_CURLY_BRACES"
-	constantName2804 = "T_DOLLAR_OPEN_CURLY_BRACES"
-	constantName2805 = "T_DOLLAR_OPEN_CURLY_BRACES"
-	constantName2806 = "T_DOLLAR_OPEN_CURLY_BRACES"
-	constantName2807 = "T_DOLLAR_OPEN_CURLY_BRACES"
-	constantName2808 = "T_DOUBLE_ARROW"
-	constantName2809 = "T_DOUBLE_ARROW"
-	constantName2810 = "T_DOUBLE_ARROW"
-	constantName2811 = "T_DOUBLE_ARROW"
-	constantName2812 = "T_DOUBLE_ARROW"
-	constantName2813 = "T_DOUBLE_CAST"
-	constantName2814 = "T_DOUBLE_CAST"
-	constantName2815 = "T_DOUBLE_CAST"
-	constantName2816 = "T_DOUBLE_CAST"
-	constantName2817 = "T_DOUBLE_COLON"
-	constantName2818 = "T_DOUBLE_COLON"
-	constantName2819 = "T_DOUBLE_COLON"
-	constantName2820 = "T_DOUBLE_COLON"
-	constantName2821 = "T_DOUBLE_COLON"
-	constantName2822 = "T_ECHO"
-	constantName2823 = "T_ECHO"
-	constantName2824 = "T_ELLIPSIS"
-	constantName2825 = "T_ELLIPSIS"
-	constantName2826 = "T_ELLIPSIS"
-	constantName2827 = "T_ELLIPSIS"
-	constantName2828 = "T_ELLIPSIS"
-	constantName2829 = "T_ELSE"
-	constantName2830 = "T_ELSE"
-	constantName2831 = "T_ELSEIF"
-	constantName2832 = "T_ELSEIF"
-	constantName2833 = "T_EMPTY"
-	constantName2834 = "T_EMPTY"
-	constantName2835 = "T_EMPTY"
-	constantName2836 = "T_EMPTY"
-	constantName2837 = "T_ENCAPSED_AND_WHITESPACE"
-	constantName2838 = "T_ENCAPSED_AND_WHITESPACE"
-	constantName2839 = "T_ENDDECLARE"
-	constantName2840 = "T_ENDDECLARE"
-	constantName2841 = "T_ENDFOR"
-	constantName2842 = "T_ENDFOR"
-	constantName2843 = "T_ENDFOREACH"
-	constantName2844 = "T_ENDFOREACH"
-	constantName2845 = "T_ENDIF"
-	constantName2846 = "T_ENDIF"
-	constantName2847 = "T_ENDSWITCH"
-	constantName2848 = "T_ENDSWITCH"
-	constantName2849 = "T_ENDWHILE"
-	constantName2850 = "T_ENDWHILE"
-	constantName2851 = "T_END_HEREDOC"
-	constantName2852 = "T_END_HEREDOC"
-	constantName2853 = "T_END_HEREDOC"
-	constantName2854 = "T_END_HEREDOC"
-	constantName2855 = "T_END_HEREDOC"
-	constantName2856 = "T_ENUM"
-	constantName2857 = "T_ENUM"
-	constantName2858 = "T_EVAL"
-	constantName2859 = "T_EVAL"
-	constantName2860 = "T_EXIT"
-	constantName2861 = "T_EXIT"
-	constantName2862 = "T_EXTENDS"
-	constantName2863 = "T_EXTENDS"
-	constantName2864 = "T_EXTENDS"
-	constantName2865 = "T_EXTENDS"
-	constantName2866 = "T_FILE"
-	constantName2867 = "T_FILE"
-	constantName2868 = "T_FILE"
-	constantName2869 = "T_FILE"
-	constantName2870 = "T_FINAL"
-	constantName2871 = "T_FINAL"
-	constantName2872 = "T_FINALLY"
-	constantName2873 = "T_FINALLY"
-	constantName2874 = "T_FMT"
-	constantName2875 = "T_FMT_AMPM"
-	constantName2876 = "T_FN"
-	constantName2877 = "T_FN"
-	constantName2878 = "T_FOR"
-	constantName2879 = "T_FOR"
-	constantName2880 = "T_FOREACH"
-	constantName2881 = "T_FOREACH"
-	constantName2882 = "T_FUNCTION"
-	constantName2883 = "T_FUNCTION"
-	constantName2884 = "T_FUNC_C"
-	constantName2885 = "T_FUNC_C"
-	constantName2886 = "T_FUNC_C"
-	constantName2887 = "T_FUNC_C"
-	constantName2888 = "T_GLOBAL"
-	constantName2889 = "T_GLOBAL"
-	constantName2890 = "T_GOTO"
-	constantName2891 = "T_GOTO"
-	constantName2892 = "T_HALT_COMPILER"
-	constantName2893 = "T_HALT_COMPILER"
-	constantName2894 = "T_HALT_COMPILER"
-	constantName2895 = "T_HALT_COMPILER"
-	constantName2896 = "T_IF"
-	constantName2897 = "T_IF"
-	constantName2898 = "T_IMPLEMENTS"
-	constantName2899 = "T_IMPLEMENTS"
-	constantName2900 = "T_IMPLEMENTS"
-	constantName2901 = "T_IMPLEMENTS"
-	constantName2902 = "T_INC"
-	constantName2903 = "T_INC"
-	constantName2904 = "T_INC"
-	constantName2905 = "T_INC"
-	constantName2906 = "T_INCLUDE"
-	constantName2907 = "T_INCLUDE"
-	constantName2908 = "T_INCLUDE_ONCE"
-	constantName2909 = "T_INCLUDE_ONCE"
-	constantName2910 = "T_INLINE_HTML"
-	constantName2911 = "T_INLINE_HTML"
-	constantName2912 = "T_INSTANCEOF"
-	constantName2913 = "T_INSTANCEOF"
-	constantName2914 = "T_INSTEADOF"
-	constantName2915 = "T_INSTEADOF"
-	constantName2916 = "T_INTERFACE"
-	constantName2917 = "T_INTERFACE"
-	constantName2918 = "T_INTERFACE"
-	constantName2919 = "T_INTERFACE"
-	constantName2920 = "T_INT_CAST"
-	constantName2921 = "T_INT_CAST"
-	constantName2922 = "T_INT_CAST"
-	constantName2923 = "T_INT_CAST"
-	constantName2924 = "T_ISSET"
-	constantName2925 = "T_ISSET"
-	constantName2926 = "T_ISSET"
-	constantName2927 = "T_ISSET"
-	constantName2928 = "T_IS_EQUAL"
-	constantName2929 = "T_IS_EQUAL"
-	constantName2930 = "T_IS_EQUAL"
-	constantName2931 = "T_IS_EQUAL"
-	constantName2932 = "T_IS_GREATER_OR_EQUAL"
-	constantName2933 = "T_IS_GREATER_OR_EQUAL"
-	constantName2934 = "T_IS_GREATER_OR_EQUAL"
-	constantName2935 = "T_IS_GREATER_OR_EQUAL"
-	constantName2936 = "T_IS_IDENTICAL"
-	constantName2937 = "T_IS_IDENTICAL"
-	constantName2938 = "T_IS_IDENTICAL"
-	constantName2939 = "T_IS_IDENTICAL"
-	constantName2940 = "T_IS_NOT_EQUAL"
-	constantName2941 = "T_IS_NOT_EQUAL"
-	constantName2942 = "T_IS_NOT_EQUAL"
-	constantName2943 = "T_IS_NOT_EQUAL"
-	constantName2944 = "T_IS_NOT_IDENTICAL"
-	constantName2945 = "T_IS_NOT_IDENTICAL"
-	constantName2946 = "T_IS_NOT_IDENTICAL"
-	constantName2947 = "T_IS_NOT_IDENTICAL"
-	constantName2948 = "T_IS_SMALLER_OR_EQUAL"
-	constantName2949 = "T_IS_SMALLER_OR_EQUAL"
-	constantName2950 = "T_IS_SMALLER_OR_EQUAL"
-	constantName2951 = "T_IS_SMALLER_OR_EQUAL"
-	constantName2952 = "T_LINE"
-	constantName2953 = "T_LINE"
-	constantName2954 = "T_LINE"
-	constantName2955 = "T_LINE"
-	constantName2956 = "T_LIST"
-	constantName2957 = "T_LIST"
-	constantName2958 = "T_LIST"
-	constantName2959 = "T_LIST"
-	constantName2960 = "T_LNUMBER"
-	constantName2961 = "T_LNUMBER"
-	constantName2962 = "T_LOGICAL_AND"
-	constantName2963 = "T_LOGICAL_AND"
-	constantName2964 = "T_LOGICAL_OR"
-	constantName2965 = "T_LOGICAL_OR"
-	constantName2966 = "T_LOGICAL_XOR"
-	constantName2967 = "T_LOGICAL_XOR"
-	constantName2968 = "T_MATCH"
-	constantName2969 = "T_METHOD_C"
-	constantName2970 = "T_METHOD_C"
-	constantName2971 = "T_METHOD_C"
-	constantName2972 = "T_METHOD_C"
-	constantName2973 = "T_MINUS_EQUAL"
-	constantName2974 = "T_MINUS_EQUAL"
-	constantName2975 = "T_MINUS_EQUAL"
-	constantName2976 = "T_MINUS_EQUAL"
-	constantName2977 = "T_MOD_EQUAL"
-	constantName2978 = "T_MOD_EQUAL"
-	constantName2979 = "T_MOD_EQUAL"
-	constantName2980 = "T_MOD_EQUAL"
-	constantName2981 = "T_MUL_EQUAL"
-	constantName2982 = "T_MUL_EQUAL"
-	constantName2983 = "T_MUL_EQUAL"
-	constantName2984 = "T_MUL_EQUAL"
-	constantName2985 = "T_NAMESPACE"
-	constantName2986 = "T_NAMESPACE"
-	constantName2987 = "T_NAMESPACE"
-	constantName2988 = "T_NAMESPACE"
-	constantName2989 = "T_NAME_FULLY_QUALIFIED"
-	constantName2990 = "T_NAME_QUALIFIED"
-	constantName2991 = "T_NAME_RELATIVE"
-	constantName2992 = "T_NEW"
-	constantName2993 = "T_NEW"
-	constantName2994 = "T_NS_C"
-	constantName2995 = "T_NS_C"
-	constantName2996 = "T_NS_C"
-	constantName2997 = "T_NS_C"
-	constantName2998 = "T_NS_SEPARATOR"
-	constantName2999 = "T_NS_SEPARATOR"
-	constantName3000 = "T_NS_SEPARATOR"
-	constantName3001 = "T_NS_SEPARATOR"
-	constantName3002 = "T_NS_SEPARATOR"
-	constantName3003 = "T_NULLSAFE_OBJECT_OPERATOR"
-	constantName3004 = "T_NULLSAFE_OBJECT_OPERATOR"
-	constantName3005 = "T_NULLSAFE_OBJECT_OPERATOR"
-	constantName3006 = "T_NULLSAFE_OBJECT_OPERATOR"
-	constantName3007 = "T_NUM_STRING"
-	constantName3008 = "T_NUM_STRING"
-	constantName3009 = "T_OBJECT_CAST"
-	constantName3010 = "T_OBJECT_CAST"
-	constantName3011 = "T_OBJECT_CAST"
-	constantName3012 = "T_OBJECT_CAST"
-	constantName3013 = "T_OBJECT_OPERATOR"
-	constantName3014 = "T_OBJECT_OPERATOR"
-	constantName3015 = "T_OBJECT_OPERATOR"
-	constantName3016 = "T_OBJECT_OPERATOR"
-	constantName3017 = "T_OBJECT_OPERATOR"
-	constantName3018 = "T_OPEN_TAG"
-	constantName3019 = "T_OPEN_TAG"
-	constantName3020 = "T_OPEN_TAG"
-	constantName3021 = "T_OPEN_TAG"
-	constantName3022 = "T_OPEN_TAG"
-	constantName3023 = "T_OPEN_TAG_WITH_ECHO"
-	constantName3024 = "T_OPEN_TAG_WITH_ECHO"
-	constantName3025 = "T_OPEN_TAG_WITH_ECHO"
-	constantName3026 = "T_OPEN_TAG_WITH_ECHO"
-	constantName3027 = "T_OPEN_TAG_WITH_ECHO"
-	constantName3028 = "T_OR_EQUAL"
-	constantName3029 = "T_OR_EQUAL"
-	constantName3030 = "T_OR_EQUAL"
-	constantName3031 = "T_OR_EQUAL"
-	constantName3032 = "T_PAAMAYIM_NEKUDOTAYIM"
-	constantName3033 = "T_PAAMAYIM_NEKUDOTAYIM"
-	constantName3034 = "T_PAAMAYIM_NEKUDOTAYIM"
-	constantName3035 = "T_PAAMAYIM_NEKUDOTAYIM"
-	constantName3036 = "T_PAAMAYIM_NEKUDOTAYIM"
-	constantName3037 = "T_PIPE"
-	constantName3038 = "T_PLUS_EQUAL"
-	constantName3039 = "T_PLUS_EQUAL"
-	constantName3040 = "T_PLUS_EQUAL"
-	constantName3041 = "T_PLUS_EQUAL"
-	constantName3042 = "T_POW"
-	constantName3043 = "T_POW"
-	constantName3044 = "T_POW"
-	constantName3045 = "T_POW"
-	constantName3046 = "T_POW"
-	constantName3047 = "T_POW_EQUAL"
-	constantName3048 = "T_POW_EQUAL"
-	constantName3049 = "T_POW_EQUAL"
-	constantName3050 = "T_POW_EQUAL"
-	constantName3051 = "T_POW_EQUAL"
-	constantName3052 = "T_PRINT"
-	constantName3053 = "T_PRINT"
-	constantName3054 = "T_PRIVATE"
-	constantName3055 = "T_PRIVATE"
-	constantName3056 = "T_PRIVATE_SET"
-	constantName3057 = "T_PROPERTY_C"
-	constantName3058 = "T_PROTECTED"
-	constantName3059 = "T_PROTECTED"
-	constantName3060 = "T_PROTECTED_SET"
-	constantName3061 = "T_PUBLIC"
-	constantName3062 = "T_PUBLIC"
-	constantName3063 = "T_PUBLIC_SET"
-	constantName3064 = "T_READONLY"
-	constantName3065 = "T_READONLY"
-	constantName3066 = "T_REQUIRE"
-	constantName3067 = "T_REQUIRE"
-	constantName3068 = "T_REQUIRE_ONCE"
-	constantName3069 = "T_REQUIRE_ONCE"
-	constantName3070 = "T_RETURN"
-	constantName3071 = "T_RETURN"
-	constantName3072 = "T_SL"
-	constantName3073 = "T_SL"
-	constantName3074 = "T_SL"
-	constantName3075 = "T_SL"
-	constantName3076 = "T_SL_EQUAL"
-	constantName3077 = "T_SL_EQUAL"
-	constantName3078 = "T_SL_EQUAL"
-	constantName3079 = "T_SL_EQUAL"
-	constantName3080 = "T_SPACESHIP"
-	constantName3081 = "T_SPACESHIP"
-	constantName3082 = "T_SPACESHIP"
-	constantName3083 = "T_SPACESHIP"
-	constantName3084 = "T_SR"
-	constantName3085 = "T_SR"
-	constantName3086 = "T_SR"
-	constantName3087 = "T_SR"
-	constantName3088 = "T_SR_EQUAL"
-	constantName3089 = "T_SR_EQUAL"
-	constantName3090 = "T_SR_EQUAL"
-	constantName3091 = "T_SR_EQUAL"
-	constantName3092 = "T_START_HEREDOC"
-	constantName3093 = "T_START_HEREDOC"
-	constantName3094 = "T_START_HEREDOC"
-	constantName3095 = "T_START_HEREDOC"
-	constantName3096 = "T_START_HEREDOC"
-	constantName3097 = "T_STATIC"
-	constantName3098 = "T_STATIC"
-	constantName3099 = "T_STRING"
-	constantName3100 = "T_STRING"
-	constantName3101 = "T_STRING_CAST"
-	constantName3102 = "T_STRING_CAST"
-	constantName3103 = "T_STRING_CAST"
-	constantName3104 = "T_STRING_CAST"
-	constantName3105 = "T_STRING_VARNAME"
-	constantName3106 = "T_STRING_VARNAME"
-	constantName3107 = "T_SWITCH"
-	constantName3108 = "T_SWITCH"
-	constantName3109 = "T_THROW"
-	constantName3110 = "T_THROW"
-	constantName3111 = "T_TRAIT"
-	constantName3112 = "T_TRAIT"
-	constantName3113 = "T_TRAIT"
-	constantName3114 = "T_TRAIT"
-	constantName3115 = "T_TRAIT_C"
-	constantName3116 = "T_TRAIT_C"
-	constantName3117 = "T_TRAIT_C"
-	constantName3118 = "T_TRAIT_C"
-	constantName3119 = "T_TRY"
-	constantName3120 = "T_TRY"
-	constantName3121 = "T_UNSET"
-	constantName3122 = "T_UNSET"
-	constantName3123 = "T_UNSET"
-	constantName3124 = "T_UNSET"
-	constantName3125 = "T_UNSET_CAST"
-	constantName3126 = "T_UNSET_CAST"
-	constantName3127 = "T_UNSET_CAST"
-	constantName3128 = "T_UNSET_CAST"
-	constantName3129 = "T_USE"
-	constantName3130 = "T_USE"
-	constantName3131 = "T_VAR"
-	constantName3132 = "T_VAR"
-	constantName3133 = "T_VAR"
-	constantName3134 = "T_VAR"
-	constantName3135 = "T_VARIABLE"
-	constantName3136 = "T_VARIABLE"
-	constantName3137 = "T_VOID_CAST"
-	constantName3138 = "T_WHILE"
-	constantName3139 = "T_WHILE"
-	constantName3140 = "T_WHITESPACE"
-	constantName3141 = "T_WHITESPACE"
-	constantName3142 = "T_WHITESPACE"
-	constantName3143 = "T_WHITESPACE"
-	constantName3144 = "T_WHITESPACE"
-	constantName3145 = "T_XOR_EQUAL"
-	constantName3146 = "T_XOR_EQUAL"
-	constantName3147 = "T_XOR_EQUAL"
-	constantName3148 = "T_XOR_EQUAL"
-	constantName3149 = "T_YIELD"
-	constantName3150 = "T_YIELD"
-	constantName3151 = "T_YIELD_FROM"
-	constantName3152 = "T_YIELD_FROM"
-	constantName3153 = "UDP_SEGMENT"
-	constantName3154 = "ULOC_ACTUAL_LOCALE"
-	constantName3155 = "ULOC_VALID_LOCALE"
-	constantName3156 = "UNKNOWN_TYPE"
-	constantName3157 = "UPLOAD_ERR_CANT_WRITE"
-	constantName3158 = "UPLOAD_ERR_EXTENSION"
-	constantName3159 = "UPLOAD_ERR_FORM_SIZE"
-	constantName3160 = "UPLOAD_ERR_INI_SIZE"
-	constantName3161 = "UPLOAD_ERR_NO_FILE"
-	constantName3162 = "UPLOAD_ERR_NO_TMP_DIR"
-	constantName3163 = "UPLOAD_ERR_OK"
-	constantName3164 = "UPLOAD_ERR_PARTIAL"
-	constantName3165 = "U_AMBIGUOUS_ALIAS_WARNING"
-	constantName3166 = "U_BAD_VARIABLE_DEFINITION"
-	constantName3167 = "U_BRK_ASSIGN_ERROR"
-	constantName3168 = "U_BRK_ERROR_LIMIT"
-	constantName3169 = "U_BRK_ERROR_START"
-	constantName3170 = "U_BRK_HEX_DIGITS_EXPECTED"
-	constantName3171 = "U_BRK_INIT_ERROR"
-	constantName3172 = "U_BRK_INTERNAL_ERROR"
-	constantName3173 = "U_BRK_MALFORMED_RULE_TAG"
-	constantName3174 = "U_BRK_MISMATCHED_PAREN"
-	constantName3175 = "U_BRK_NEW_LINE_IN_QUOTED_STRING"
-	constantName3176 = "U_BRK_RULE_EMPTY_SET"
-	constantName3177 = "U_BRK_RULE_SYNTAX"
-	constantName3178 = "U_BRK_SEMICOLON_EXPECTED"
-	constantName3179 = "U_BRK_UNCLOSED_SET"
-	constantName3180 = "U_BRK_UNDEFINED_VARIABLE"
-	constantName3181 = "U_BRK_UNRECOGNIZED_OPTION"
-	constantName3182 = "U_BRK_VARIABLE_REDFINITION"
-	constantName3183 = "U_BUFFER_OVERFLOW_ERROR"
-	constantName3184 = "U_CE_NOT_FOUND_ERROR"
-	constantName3185 = "U_COLLATOR_VERSION_MISMATCH"
-	constantName3186 = "U_DIFFERENT_UCA_VERSION"
-	constantName3187 = "U_ENUM_OUT_OF_SYNC_ERROR"
-	constantName3188 = "U_ERROR_LIMIT"
-	constantName3189 = "U_ERROR_WARNING_LIMIT"
-	constantName3190 = "U_ERROR_WARNING_START"
-	constantName3191 = "U_FILE_ACCESS_ERROR"
-	constantName3192 = "U_FMT_PARSE_ERROR_LIMIT"
-	constantName3193 = "U_FMT_PARSE_ERROR_LIMIT"
-	constantName3194 = "U_FMT_PARSE_ERROR_START"
-	constantName3195 = "U_IDNA_ACE_PREFIX_ERROR"
-	constantName3196 = "U_IDNA_CHECK_BIDI_ERROR"
-	constantName3197 = "U_IDNA_DOMAIN_NAME_TOO_LONG_ERROR"
-	constantName3198 = "U_IDNA_ERROR_LIMIT"
-	constantName3199 = "U_IDNA_ERROR_START"
-	constantName3200 = "U_IDNA_LABEL_TOO_LONG_ERROR"
-	constantName3201 = "U_IDNA_PROHIBITED_ERROR"
-	constantName3202 = "U_IDNA_STD3_ASCII_RULES_ERROR"
-	constantName3203 = "U_IDNA_UNASSIGNED_ERROR"
-	constantName3204 = "U_IDNA_VERIFICATION_ERROR"
-	constantName3205 = "U_IDNA_ZERO_LENGTH_LABEL_ERROR"
-	constantName3206 = "U_ILLEGAL_ARGUMENT_ERROR"
-	constantName3207 = "U_ILLEGAL_CHARACTER"
-	constantName3208 = "U_ILLEGAL_CHAR_FOUND"
-	constantName3209 = "U_ILLEGAL_CHAR_IN_SEGMENT"
-	constantName3210 = "U_ILLEGAL_ESCAPE_SEQUENCE"
-	constantName3211 = "U_ILLEGAL_PAD_POSITION"
-	constantName3212 = "U_INDEX_OUTOFBOUNDS_ERROR"
-	constantName3213 = "U_INTERNAL_PROGRAM_ERROR"
-	constantName3214 = "U_INTERNAL_TRANSLITERATOR_ERROR"
-	constantName3215 = "U_INVALID_CHAR_FOUND"
-	constantName3216 = "U_INVALID_FORMAT_ERROR"
-	constantName3217 = "U_INVALID_FUNCTION"
-	constantName3218 = "U_INVALID_ID"
-	constantName3219 = "U_INVALID_PROPERTY_PATTERN"
-	constantName3220 = "U_INVALID_RBT_SYNTAX"
-	constantName3221 = "U_INVALID_STATE_ERROR"
-	constantName3222 = "U_INVALID_TABLE_FILE"
-	constantName3223 = "U_INVALID_TABLE_FORMAT"
-	constantName3224 = "U_INVARIANT_CONVERSION_ERROR"
-	constantName3225 = "U_MALFORMED_EXPONENTIAL_PATTERN"
-	constantName3226 = "U_MALFORMED_PRAGMA"
-	constantName3227 = "U_MALFORMED_RULE"
-	constantName3228 = "U_MALFORMED_SET"
-	constantName3229 = "U_MALFORMED_SYMBOL_REFERENCE"
-	constantName3230 = "U_MALFORMED_UNICODE_ESCAPE"
-	constantName3231 = "U_MALFORMED_VARIABLE_DEFINITION"
-	constantName3232 = "U_MALFORMED_VARIABLE_REFERENCE"
-	constantName3233 = "U_MEMORY_ALLOCATION_ERROR"
-	constantName3234 = "U_MESSAGE_PARSE_ERROR"
-	constantName3235 = "U_MISMATCHED_SEGMENT_DELIMITERS"
-	constantName3236 = "U_MISPLACED_ANCHOR_START"
-	constantName3237 = "U_MISPLACED_COMPOUND_FILTER"
-	constantName3238 = "U_MISPLACED_CURSOR_OFFSET"
-	constantName3239 = "U_MISPLACED_QUANTIFIER"
-	constantName3240 = "U_MISSING_OPERATOR"
-	constantName3241 = "U_MISSING_RESOURCE_ERROR"
-	constantName3242 = "U_MISSING_SEGMENT_CLOSE"
-	constantName3243 = "U_MULTIPLE_ANTE_CONTEXTS"
-	constantName3244 = "U_MULTIPLE_COMPOUND_FILTERS"
-	constantName3245 = "U_MULTIPLE_CURSORS"
-	constantName3246 = "U_MULTIPLE_DECIMAL_SEPARATORS"
-	constantName3247 = "U_MULTIPLE_DECIMAL_SEPERATORS"
-	constantName3248 = "U_MULTIPLE_EXPONENTIAL_SYMBOLS"
-	constantName3249 = "U_MULTIPLE_PAD_SPECIFIERS"
-	constantName3250 = "U_MULTIPLE_PERCENT_SYMBOLS"
-	constantName3251 = "U_MULTIPLE_PERMILL_SYMBOLS"
-	constantName3252 = "U_MULTIPLE_POST_CONTEXTS"
-	constantName3253 = "U_NO_SPACE_AVAILABLE"
-	constantName3254 = "U_NO_WRITE_PERMISSION"
-	constantName3255 = "U_PARSE_ERROR"
-	constantName3256 = "U_PARSE_ERROR_LIMIT"
-	constantName3257 = "U_PARSE_ERROR_START"
-	constantName3258 = "U_PATTERN_SYNTAX_ERROR"
-	constantName3259 = "U_PRIMARY_TOO_LONG_ERROR"
-	constantName3260 = "U_REGEX_BAD_ESCAPE_SEQUENCE"
-	constantName3261 = "U_REGEX_BAD_INTERVAL"
-	constantName3262 = "U_REGEX_ERROR_LIMIT"
-	constantName3263 = "U_REGEX_ERROR_START"
-	constantName3264 = "U_REGEX_INTERNAL_ERROR"
-	constantName3265 = "U_REGEX_INVALID_BACK_REF"
-	constantName3266 = "U_REGEX_INVALID_FLAG"
-	constantName3267 = "U_REGEX_INVALID_STATE"
-	constantName3268 = "U_REGEX_LOOK_BEHIND_LIMIT"
-	constantName3269 = "U_REGEX_MAX_LT_MIN"
-	constantName3270 = "U_REGEX_MISMATCHED_PAREN"
-	constantName3271 = "U_REGEX_NUMBER_TOO_BIG"
-	constantName3272 = "U_REGEX_PROPERTY_SYNTAX"
-	constantName3273 = "U_REGEX_RULE_SYNTAX"
-	constantName3274 = "U_REGEX_SET_CONTAINS_STRING"
-	constantName3275 = "U_REGEX_UNIMPLEMENTED"
-	constantName3276 = "U_RESOURCE_TYPE_MISMATCH"
-	constantName3277 = "U_RULE_MASK_ERROR"
-	constantName3278 = "U_SAFECLONE_ALLOCATED_WARNING"
-	constantName3279 = "U_SORT_KEY_TOO_SHORT_WARNING"
-	constantName3280 = "U_STANDARD_ERROR_LIMIT"
-	constantName3281 = "U_STANDARD_ERROR_LIMIT"
-	constantName3282 = "U_STATE_OLD_WARNING"
-	constantName3283 = "U_STATE_TOO_OLD_ERROR"
-	constantName3284 = "U_STRINGPREP_CHECK_BIDI_ERROR"
-	constantName3285 = "U_STRINGPREP_PROHIBITED_ERROR"
-	constantName3286 = "U_STRINGPREP_UNASSIGNED_ERROR"
-	constantName3287 = "U_STRING_NOT_TERMINATED_WARNING"
-	constantName3288 = "U_TOO_MANY_ALIASES_ERROR"
-	constantName3289 = "U_TRAILING_BACKSLASH"
-	constantName3290 = "U_TRUNCATED_CHAR_FOUND"
-	constantName3291 = "U_UNCLOSED_SEGMENT"
-	constantName3292 = "U_UNDEFINED_SEGMENT_REFERENCE"
-	constantName3293 = "U_UNDEFINED_VARIABLE"
-	constantName3294 = "U_UNEXPECTED_TOKEN"
-	constantName3295 = "U_UNMATCHED_BRACES"
-	constantName3296 = "U_UNQUOTED_SPECIAL"
-	constantName3297 = "U_UNSUPPORTED_ATTRIBUTE"
-	constantName3298 = "U_UNSUPPORTED_ERROR"
-	constantName3299 = "U_UNSUPPORTED_ESCAPE_SEQUENCE"
-	constantName3300 = "U_UNSUPPORTED_PROPERTY"
-	constantName3301 = "U_UNTERMINATED_QUOTE"
-	constantName3302 = "U_USELESS_COLLATOR_ERROR"
-	constantName3303 = "U_USING_DEFAULT_WARNING"
-	constantName3304 = "U_USING_FALLBACK_WARNING"
-	constantName3305 = "U_VARIABLE_RANGE_EXHAUSTED"
-	constantName3306 = "U_VARIABLE_RANGE_OVERLAP"
-	constantName3307 = "U_ZERO_ERROR"
-	constantName3308 = "WCONTINUED"
-	constantName3309 = "WEXITED"
-	constantName3310 = "WNOHANG"
-	constantName3311 = "WNOWAIT"
-	constantName3312 = "WSDL_CACHE_BOTH"
-	constantName3313 = "WSDL_CACHE_DISK"
-	constantName3314 = "WSDL_CACHE_MEMORY"
-	constantName3315 = "WSDL_CACHE_NONE"
-	constantName3316 = "WSTOPPED"
-	constantName3317 = "WUNTRACED"
-	constantName3318 = "X509_PURPOSE_ANY"
-	constantName3319 = "X509_PURPOSE_CRL_SIGN"
-	constantName3320 = "X509_PURPOSE_NS_SSL_SERVER"
-	constantName3321 = "X509_PURPOSE_OCSP_HELPER"
-	constantName3322 = "X509_PURPOSE_SMIME_ENCRYPT"
-	constantName3323 = "X509_PURPOSE_SMIME_SIGN"
-	constantName3324 = "X509_PURPOSE_SSL_CLIENT"
-	constantName3325 = "X509_PURPOSE_SSL_SERVER"
-	constantName3326 = "X509_PURPOSE_TIMESTAMP_SIGN"
-	constantName3327 = "XHPROF_FLAGS_CPU"
-	constantName3328 = "XHPROF_FLAGS_MEMORY"
-	constantName3329 = "XHPROF_FLAGS_NO_BUILTINS"
-	constantName3330 = "XML_ATTRIBUTE_CDATA"
-	constantName3331 = "XML_ATTRIBUTE_DECL_NODE"
-	constantName3332 = "XML_ATTRIBUTE_ENTITY"
-	constantName3333 = "XML_ATTRIBUTE_ENUMERATION"
-	constantName3334 = "XML_ATTRIBUTE_ID"
-	constantName3335 = "XML_ATTRIBUTE_IDREF"
-	constantName3336 = "XML_ATTRIBUTE_IDREFS"
-	constantName3337 = "XML_ATTRIBUTE_NMTOKEN"
-	constantName3338 = "XML_ATTRIBUTE_NMTOKENS"
-	constantName3339 = "XML_ATTRIBUTE_NODE"
-	constantName3340 = "XML_ATTRIBUTE_NOTATION"
-	constantName3341 = "XML_CDATA_SECTION_NODE"
-	constantName3342 = "XML_COMMENT_NODE"
-	constantName3343 = "XML_DOCUMENT_FRAG_NODE"
-	constantName3344 = "XML_DOCUMENT_NODE"
-	constantName3345 = "XML_DOCUMENT_TYPE_NODE"
-	constantName3346 = "XML_DTD_NODE"
-	constantName3347 = "XML_ELEMENT_DECL_NODE"
-	constantName3348 = "XML_ELEMENT_NODE"
-	constantName3349 = "XML_ENTITY_DECL_NODE"
-	constantName3350 = "XML_ENTITY_NODE"
-	constantName3351 = "XML_ENTITY_REF_NODE"
-	constantName3352 = "XML_ERROR_ASYNC_ENTITY"
-	constantName3353 = "XML_ERROR_ATTRIBUTE_EXTERNAL_ENTITY_REF"
-	constantName3354 = "XML_ERROR_BAD_CHAR_REF"
-	constantName3355 = "XML_ERROR_BINARY_ENTITY_REF"
-	constantName3356 = "XML_ERROR_DUPLICATE_ATTRIBUTE"
-	constantName3357 = "XML_ERROR_EXTERNAL_ENTITY_HANDLING"
-	constantName3358 = "XML_ERROR_INCORRECT_ENCODING"
-	constantName3359 = "XML_ERROR_INVALID_TOKEN"
-	constantName3360 = "XML_ERROR_JUNK_AFTER_DOC_ELEMENT"
-	constantName3361 = "XML_ERROR_MISPLACED_XML_PI"
-	constantName3362 = "XML_ERROR_NONE"
-	constantName3363 = "XML_ERROR_NO_ELEMENTS"
-	constantName3364 = "XML_ERROR_NO_MEMORY"
-	constantName3365 = "XML_ERROR_PARAM_ENTITY_REF"
-	constantName3366 = "XML_ERROR_PARTIAL_CHAR"
-	constantName3367 = "XML_ERROR_RECURSIVE_ENTITY_REF"
-	constantName3368 = "XML_ERROR_SYNTAX"
-	constantName3369 = "XML_ERROR_TAG_MISMATCH"
-	constantName3370 = "XML_ERROR_UNCLOSED_CDATA_SECTION"
-	constantName3371 = "XML_ERROR_UNCLOSED_TOKEN"
-	constantName3372 = "XML_ERROR_UNDEFINED_ENTITY"
-	constantName3373 = "XML_ERROR_UNKNOWN_ENCODING"
-	constantName3374 = "XML_HTML_DOCUMENT_NODE"
-	constantName3375 = "XML_LOCAL_NAMESPACE"
-	constantName3376 = "XML_NAMESPACE_DECL_NODE"
-	constantName3377 = "XML_NOTATION_NODE"
-	constantName3378 = "XML_OPTION_CASE_FOLDING"
-	constantName3379 = "XML_OPTION_PARSE_HUGE"
-	constantName3380 = "XML_OPTION_SKIP_TAGSTART"
-	constantName3381 = "XML_OPTION_SKIP_WHITE"
-	constantName3382 = "XML_OPTION_TARGET_ENCODING"
-	constantName3383 = "XML_PI_NODE"
-	constantName3384 = "XML_SAX_IMPL"
-	constantText3384 = "libxml"
-	constantName3385 = "XML_TEXT_NODE"
-	constantName3386 = "XSD_1999_NAMESPACE"
-	constantText3386 = "http://www.w3.org/1999/XMLSchema"
-	constantName3387 = "XSD_1999_TIMEINSTANT"
-	constantName3388 = "XSD_ANYTYPE"
-	constantName3389 = "XSD_ANYURI"
-	constantName3390 = "XSD_ANYXML"
-	constantName3391 = "XSD_BASE64BINARY"
-	constantName3392 = "XSD_BOOLEAN"
-	constantName3393 = "XSD_BYTE"
-	constantName3394 = "XSD_DATE"
-	constantName3395 = "XSD_DATETIME"
-	constantName3396 = "XSD_DECIMAL"
-	constantName3397 = "XSD_DOUBLE"
-	constantName3398 = "XSD_DURATION"
-	constantName3399 = "XSD_ENTITIES"
-	constantName3400 = "XSD_ENTITY"
-	constantName3401 = "XSD_FLOAT"
-	constantName3402 = "XSD_GDAY"
-	constantName3403 = "XSD_GMONTH"
-	constantName3404 = "XSD_GMONTHDAY"
-	constantName3405 = "XSD_GYEAR"
-	constantName3406 = "XSD_GYEARMONTH"
-	constantName3407 = "XSD_HEXBINARY"
-	constantName3408 = "XSD_ID"
-	constantName3409 = "XSD_IDREF"
-	constantName3410 = "XSD_IDREFS"
-	constantName3411 = "XSD_INT"
-	constantName3412 = "XSD_INTEGER"
-	constantName3413 = "XSD_LANGUAGE"
-	constantName3414 = "XSD_LONG"
-	constantName3415 = "XSD_NAME"
-	constantName3416 = "XSD_NAMESPACE"
-	constantText3416 = "http://www.w3.org/2001/XMLSchema"
-	constantName3417 = "XSD_NCNAME"
-	constantName3418 = "XSD_NEGATIVEINTEGER"
-	constantName3419 = "XSD_NMTOKEN"
-	constantName3420 = "XSD_NMTOKENS"
-	constantName3421 = "XSD_NONNEGATIVEINTEGER"
-	constantName3422 = "XSD_NONPOSITIVEINTEGER"
-	constantName3423 = "XSD_NORMALIZEDSTRING"
-	constantName3424 = "XSD_NOTATION"
-	constantName3425 = "XSD_POSITIVEINTEGER"
-	constantName3426 = "XSD_QNAME"
-	constantName3427 = "XSD_SHORT"
-	constantName3428 = "XSD_STRING"
-	constantName3429 = "XSD_TIME"
-	constantName3430 = "XSD_TOKEN"
-	constantName3431 = "XSD_UNSIGNEDBYTE"
-	constantName3432 = "XSD_UNSIGNEDINT"
-	constantName3433 = "XSD_UNSIGNEDLONG"
-	constantName3434 = "XSD_UNSIGNEDSHORT"
-	constantName3435 = "YESEXPR"
-	constantName3436 = "YESSTR"
-	constantName3437 = "ZEND_DEBUG_BUILD"
-	constantName3438 = "ZEND_THREAD_SAFE"
-	constantName3439 = "ZEND_THREAD_SAFE"
-	constantName3440 = "ZEND_VM_KIND"
-	constantText3440 = "ZEND_VM_KIND_HYBRID"
-	constantName3441 = "ZLIB_BLOCK"
-	constantName3442 = "ZLIB_BUF_ERROR"
-	constantName3443 = "ZLIB_DATA_ERROR"
-	constantName3444 = "ZLIB_DEFAULT_STRATEGY"
-	constantName3445 = "ZLIB_ENCODING_DEFLATE"
-	constantName3446 = "ZLIB_ENCODING_GZIP"
-	constantName3447 = "ZLIB_ENCODING_RAW"
-	constantName3448 = "ZLIB_ERRNO"
-	constantName3449 = "ZLIB_FILTERED"
-	constantName3450 = "ZLIB_FINISH"
-	constantName3451 = "ZLIB_FIXED"
-	constantName3452 = "ZLIB_FULL_FLUSH"
-	constantName3453 = "ZLIB_HUFFMAN_ONLY"
-	constantName3454 = "ZLIB_MEM_ERROR"
-	constantName3455 = "ZLIB_NEED_DICT"
-	constantName3456 = "ZLIB_NO_FLUSH"
-	constantName3457 = "ZLIB_OK"
-	constantName3458 = "ZLIB_PARTIAL_FLUSH"
-	constantName3459 = "ZLIB_RLE"
-	constantName3460 = "ZLIB_STREAM_END"
-	constantName3461 = "ZLIB_STREAM_ERROR"
-	constantName3462 = "ZLIB_SYNC_FLUSH"
-	constantName3463 = "ZLIB_VERNUM"
-	constantName3464 = "ZLIB_VERNUM"
-	constantName3465 = "ZLIB_VERSION"
-	constantText3465 = "1.2.11"
-	constantName3466 = "ZLIB_VERSION"
-	constantText3466 = "1.3.1"
-	constantName3467 = "ZLIB_VERSION_ERROR"
+	constantName2463 = "SODIUM_CRYPTO_IPCRYPT_BYTES"
+	constantName2464 = "SODIUM_CRYPTO_IPCRYPT_KEYBYTES"
+	constantName2465 = "SODIUM_CRYPTO_IPCRYPT_NDX_INPUTBYTES"
+	constantName2466 = "SODIUM_CRYPTO_IPCRYPT_NDX_KEYBYTES"
+	constantName2467 = "SODIUM_CRYPTO_IPCRYPT_NDX_OUTPUTBYTES"
+	constantName2468 = "SODIUM_CRYPTO_IPCRYPT_NDX_TWEAKBYTES"
+	constantName2469 = "SODIUM_CRYPTO_IPCRYPT_ND_INPUTBYTES"
+	constantName2470 = "SODIUM_CRYPTO_IPCRYPT_ND_KEYBYTES"
+	constantName2471 = "SODIUM_CRYPTO_IPCRYPT_ND_OUTPUTBYTES"
+	constantName2472 = "SODIUM_CRYPTO_IPCRYPT_ND_TWEAKBYTES"
+	constantName2473 = "SODIUM_CRYPTO_IPCRYPT_PFX_BYTES"
+	constantName2474 = "SODIUM_CRYPTO_IPCRYPT_PFX_KEYBYTES"
+	constantName2475 = "SODIUM_CRYPTO_KDF_BYTES_MAX"
+	constantName2476 = "SODIUM_CRYPTO_KDF_BYTES_MIN"
+	constantName2477 = "SODIUM_CRYPTO_KDF_CONTEXTBYTES"
+	constantName2478 = "SODIUM_CRYPTO_KDF_KEYBYTES"
+	constantName2479 = "SODIUM_CRYPTO_KEM_CIPHERTEXTBYTES"
+	constantName2480 = "SODIUM_CRYPTO_KEM_KEYPAIRBYTES"
+	constantName2481 = "SODIUM_CRYPTO_KEM_MLKEM768_CIPHERTEXTBYTES"
+	constantName2482 = "SODIUM_CRYPTO_KEM_MLKEM768_KEYPAIRBYTES"
+	constantName2483 = "SODIUM_CRYPTO_KEM_MLKEM768_PUBLICKEYBYTES"
+	constantName2484 = "SODIUM_CRYPTO_KEM_MLKEM768_SECRETKEYBYTES"
+	constantName2485 = "SODIUM_CRYPTO_KEM_MLKEM768_SEEDBYTES"
+	constantName2486 = "SODIUM_CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES"
+	constantName2487 = "SODIUM_CRYPTO_KEM_PUBLICKEYBYTES"
+	constantName2488 = "SODIUM_CRYPTO_KEM_SECRETKEYBYTES"
+	constantName2489 = "SODIUM_CRYPTO_KEM_SEEDBYTES"
+	constantName2490 = "SODIUM_CRYPTO_KEM_SHAREDSECRETBYTES"
+	constantName2491 = "SODIUM_CRYPTO_KX_KEYPAIRBYTES"
+	constantName2492 = "SODIUM_CRYPTO_KX_PUBLICKEYBYTES"
+	constantName2493 = "SODIUM_CRYPTO_KX_SECRETKEYBYTES"
+	constantName2494 = "SODIUM_CRYPTO_KX_SEEDBYTES"
+	constantName2495 = "SODIUM_CRYPTO_KX_SESSIONKEYBYTES"
+	constantName2496 = "SODIUM_CRYPTO_PWHASH_ALG_ARGON2I13"
+	constantName2497 = "SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13"
+	constantName2498 = "SODIUM_CRYPTO_PWHASH_ALG_DEFAULT"
+	constantName2499 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE"
+	constantName2500 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_MODERATE"
+	constantName2501 = "SODIUM_CRYPTO_PWHASH_MEMLIMIT_SENSITIVE"
+	constantName2502 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE"
+	constantName2503 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_MODERATE"
+	constantName2504 = "SODIUM_CRYPTO_PWHASH_OPSLIMIT_SENSITIVE"
+	constantName2505 = "SODIUM_CRYPTO_PWHASH_SALTBYTES"
+	constantName2506 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_MEMLIMIT_INTERACTIVE"
+	constantName2507 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_MEMLIMIT_SENSITIVE"
+	constantName2508 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_OPSLIMIT_INTERACTIVE"
+	constantName2509 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_OPSLIMIT_SENSITIVE"
+	constantName2510 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_SALTBYTES"
+	constantName2511 = "SODIUM_CRYPTO_PWHASH_SCRYPTSALSA208SHA256_STRPREFIX"
+	constantText2511 = "$7$"
+	constantName2512 = "SODIUM_CRYPTO_PWHASH_STRPREFIX"
+	constantText2512 = "$argon2id$"
+	constantName2513 = "SODIUM_CRYPTO_SCALARMULT_BYTES"
+	constantName2514 = "SODIUM_CRYPTO_SCALARMULT_RISTRETTO255_BYTES"
+	constantName2515 = "SODIUM_CRYPTO_SCALARMULT_RISTRETTO255_SCALARBYTES"
+	constantName2516 = "SODIUM_CRYPTO_SCALARMULT_SCALARBYTES"
+	constantName2517 = "SODIUM_CRYPTO_SECRETBOX_KEYBYTES"
+	constantName2518 = "SODIUM_CRYPTO_SECRETBOX_MACBYTES"
+	constantName2519 = "SODIUM_CRYPTO_SECRETBOX_NONCEBYTES"
+	constantName2520 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES"
+	constantName2521 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES"
+	constantName2522 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES"
+	constantName2523 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_MESSAGEBYTES_MAX"
+	constantName2524 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL"
+	constantName2525 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE"
+	constantName2526 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_PUSH"
+	constantName2527 = "SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_REKEY"
+	constantName2528 = "SODIUM_CRYPTO_SHORTHASH_BYTES"
+	constantName2529 = "SODIUM_CRYPTO_SHORTHASH_KEYBYTES"
+	constantName2530 = "SODIUM_CRYPTO_SIGN_BYTES"
+	constantName2531 = "SODIUM_CRYPTO_SIGN_KEYPAIRBYTES"
+	constantName2532 = "SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES"
+	constantName2533 = "SODIUM_CRYPTO_SIGN_SECRETKEYBYTES"
+	constantName2534 = "SODIUM_CRYPTO_SIGN_SEEDBYTES"
+	constantName2535 = "SODIUM_CRYPTO_STREAM_KEYBYTES"
+	constantName2536 = "SODIUM_CRYPTO_STREAM_NONCEBYTES"
+	constantName2537 = "SODIUM_CRYPTO_STREAM_XCHACHA20_KEYBYTES"
+	constantName2538 = "SODIUM_CRYPTO_STREAM_XCHACHA20_NONCEBYTES"
+	constantName2539 = "SODIUM_CRYPTO_XOF_SHAKE128_BLOCKBYTES"
+	constantName2540 = "SODIUM_CRYPTO_XOF_SHAKE128_STATEBYTES"
+	constantName2541 = "SODIUM_CRYPTO_XOF_SHAKE256_BLOCKBYTES"
+	constantName2542 = "SODIUM_CRYPTO_XOF_SHAKE256_STATEBYTES"
+	constantName2543 = "SODIUM_CRYPTO_XOF_TURBOSHAKE128_BLOCKBYTES"
+	constantName2544 = "SODIUM_CRYPTO_XOF_TURBOSHAKE128_STATEBYTES"
+	constantName2545 = "SODIUM_CRYPTO_XOF_TURBOSHAKE256_BLOCKBYTES"
+	constantName2546 = "SODIUM_CRYPTO_XOF_TURBOSHAKE256_STATEBYTES"
+	constantName2547 = "SODIUM_LIBRARY_MAJOR_VERSION"
+	constantName2548 = "SODIUM_LIBRARY_MINOR_VERSION"
+	constantName2549 = "SODIUM_LIBRARY_VERSION"
+	constantText2549 = "1.0.18"
+	constantName2550 = "SOL_SOCKET"
+	constantName2551 = "SOL_TCP"
+	constantName2552 = "SOL_UDP"
+	constantName2553 = "SOL_UDPLITE"
+	constantName2554 = "SOMAXCONN"
+	constantName2555 = "SORT_ASC"
+	constantName2556 = "SORT_DESC"
+	constantName2557 = "SORT_FLAG_CASE"
+	constantName2558 = "SORT_LOCALE_STRING"
+	constantName2559 = "SORT_NATURAL"
+	constantName2560 = "SORT_NUMERIC"
+	constantName2561 = "SORT_REGULAR"
+	constantName2562 = "SORT_STRING"
+	constantName2563 = "SO_ATTACH_REUSEPORT_CBPF"
+	constantName2564 = "SO_BINDTODEVICE"
+	constantName2565 = "SO_BINDTOIFINDEX"
+	constantName2566 = "SO_BPF_EXTENSIONS"
+	constantName2567 = "SO_BROADCAST"
+	constantName2568 = "SO_BUSY_POLL"
+	constantName2569 = "SO_DEBUG"
+	constantName2570 = "SO_DETACH_BPF"
+	constantName2571 = "SO_DETACH_FILTER"
+	constantName2572 = "SO_DETACH_REUSEPORT_BPF"
+	constantName2573 = "SO_DONTROUTE"
+	constantName2574 = "SO_ERROR"
+	constantName2575 = "SO_INCOMING_CPU"
+	constantName2576 = "SO_KEEPALIVE"
+	constantName2577 = "SO_LINGER"
+	constantName2578 = "SO_MARK"
+	constantName2579 = "SO_MEMINFO"
+	constantName2580 = "SO_OOBINLINE"
+	constantName2581 = "SO_PASSCRED"
+	constantName2582 = "SO_RCVBUF"
+	constantName2583 = "SO_RCVLOWAT"
+	constantName2584 = "SO_RCVTIMEO"
+	constantName2585 = "SO_REUSEADDR"
+	constantName2586 = "SO_REUSEPORT"
+	constantName2587 = "SO_SNDBUF"
+	constantName2588 = "SO_SNDLOWAT"
+	constantName2589 = "SO_SNDTIMEO"
+	constantName2590 = "SO_TYPE"
+	constantName2591 = "SO_ZEROCOPY"
+	constantName2592 = "SQLITE3_ASSOC"
+	constantName2593 = "SQLITE3_BLOB"
+	constantName2594 = "SQLITE3_BOTH"
+	constantName2595 = "SQLITE3_DETERMINISTIC"
+	constantName2596 = "SQLITE3_FLOAT"
+	constantName2597 = "SQLITE3_INTEGER"
+	constantName2598 = "SQLITE3_NULL"
+	constantName2599 = "SQLITE3_NUM"
+	constantName2600 = "SQLITE3_OPEN_CREATE"
+	constantName2601 = "SQLITE3_OPEN_READONLY"
+	constantName2602 = "SQLITE3_OPEN_READWRITE"
+	constantName2603 = "SQLITE3_TEXT"
+	constantName2604 = "STREAM_BUFFER_FULL"
+	constantName2605 = "STREAM_BUFFER_LINE"
+	constantName2606 = "STREAM_BUFFER_NONE"
+	constantName2607 = "STREAM_CAST_AS_STREAM"
+	constantName2608 = "STREAM_CAST_FOR_SELECT"
+	constantName2609 = "STREAM_CLIENT_ASYNC_CONNECT"
+	constantName2610 = "STREAM_CLIENT_CONNECT"
+	constantName2611 = "STREAM_CLIENT_PERSISTENT"
+	constantName2612 = "STREAM_CRYPTO_METHOD_ANY_CLIENT"
+	constantName2613 = "STREAM_CRYPTO_METHOD_ANY_SERVER"
+	constantName2614 = "STREAM_CRYPTO_METHOD_SSLv23_CLIENT"
+	constantName2615 = "STREAM_CRYPTO_METHOD_SSLv23_SERVER"
+	constantName2616 = "STREAM_CRYPTO_METHOD_SSLv2_CLIENT"
+	constantName2617 = "STREAM_CRYPTO_METHOD_SSLv2_SERVER"
+	constantName2618 = "STREAM_CRYPTO_METHOD_SSLv3_CLIENT"
+	constantName2619 = "STREAM_CRYPTO_METHOD_SSLv3_SERVER"
+	constantName2620 = "STREAM_CRYPTO_METHOD_TLS_CLIENT"
+	constantName2621 = "STREAM_CRYPTO_METHOD_TLS_SERVER"
+	constantName2622 = "STREAM_CRYPTO_METHOD_TLSv1_0_CLIENT"
+	constantName2623 = "STREAM_CRYPTO_METHOD_TLSv1_0_SERVER"
+	constantName2624 = "STREAM_CRYPTO_METHOD_TLSv1_1_CLIENT"
+	constantName2625 = "STREAM_CRYPTO_METHOD_TLSv1_1_SERVER"
+	constantName2626 = "STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT"
+	constantName2627 = "STREAM_CRYPTO_METHOD_TLSv1_2_SERVER"
+	constantName2628 = "STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT"
+	constantName2629 = "STREAM_CRYPTO_METHOD_TLSv1_3_SERVER"
+	constantName2630 = "STREAM_CRYPTO_PROTO_SSLv3"
+	constantName2631 = "STREAM_CRYPTO_PROTO_TLSv1_0"
+	constantName2632 = "STREAM_CRYPTO_PROTO_TLSv1_1"
+	constantName2633 = "STREAM_CRYPTO_PROTO_TLSv1_2"
+	constantName2634 = "STREAM_CRYPTO_PROTO_TLSv1_3"
+	constantName2635 = "STREAM_CRYPTO_STATUS_NONE"
+	constantName2636 = "STREAM_CRYPTO_STATUS_WANT_READ"
+	constantName2637 = "STREAM_CRYPTO_STATUS_WANT_WRITE"
+	constantName2638 = "STREAM_FILTER_ALL"
+	constantName2639 = "STREAM_FILTER_READ"
+	constantName2640 = "STREAM_FILTER_WRITE"
+	constantName2641 = "STREAM_IGNORE_URL"
+	constantName2642 = "STREAM_IPPROTO_ICMP"
+	constantName2643 = "STREAM_IPPROTO_IP"
+	constantName2644 = "STREAM_IPPROTO_RAW"
+	constantName2645 = "STREAM_IPPROTO_TCP"
+	constantName2646 = "STREAM_IPPROTO_UDP"
+	constantName2647 = "STREAM_IS_URL"
+	constantName2648 = "STREAM_META_ACCESS"
+	constantName2649 = "STREAM_META_GROUP"
+	constantName2650 = "STREAM_META_GROUP_NAME"
+	constantName2651 = "STREAM_META_OWNER"
+	constantName2652 = "STREAM_META_OWNER_NAME"
+	constantName2653 = "STREAM_META_TOUCH"
+	constantName2654 = "STREAM_MKDIR_RECURSIVE"
+	constantName2655 = "STREAM_MUST_SEEK"
+	constantName2656 = "STREAM_NOTIFY_AUTH_REQUIRED"
+	constantName2657 = "STREAM_NOTIFY_AUTH_RESULT"
+	constantName2658 = "STREAM_NOTIFY_COMPLETED"
+	constantName2659 = "STREAM_NOTIFY_CONNECT"
+	constantName2660 = "STREAM_NOTIFY_FAILURE"
+	constantName2661 = "STREAM_NOTIFY_FILE_SIZE_IS"
+	constantName2662 = "STREAM_NOTIFY_MIME_TYPE_IS"
+	constantName2663 = "STREAM_NOTIFY_PROGRESS"
+	constantName2664 = "STREAM_NOTIFY_REDIRECTED"
+	constantName2665 = "STREAM_NOTIFY_RESOLVE"
+	constantName2666 = "STREAM_NOTIFY_SEVERITY_ERR"
+	constantName2667 = "STREAM_NOTIFY_SEVERITY_INFO"
+	constantName2668 = "STREAM_NOTIFY_SEVERITY_WARN"
+	constantName2669 = "STREAM_OOB"
+	constantName2670 = "STREAM_OPTION_BLOCKING"
+	constantName2671 = "STREAM_OPTION_READ_BUFFER"
+	constantName2672 = "STREAM_OPTION_READ_TIMEOUT"
+	constantName2673 = "STREAM_OPTION_WRITE_BUFFER"
+	constantName2674 = "STREAM_PEEK"
+	constantName2675 = "STREAM_PF_INET"
+	constantName2676 = "STREAM_PF_INET6"
+	constantName2677 = "STREAM_PF_UNIX"
+	constantName2678 = "STREAM_REPORT_ERRORS"
+	constantName2679 = "STREAM_SERVER_BIND"
+	constantName2680 = "STREAM_SERVER_LISTEN"
+	constantName2681 = "STREAM_SHUT_RD"
+	constantName2682 = "STREAM_SHUT_RDWR"
+	constantName2683 = "STREAM_SHUT_WR"
+	constantName2684 = "STREAM_SOCK_DGRAM"
+	constantName2685 = "STREAM_SOCK_RAW"
+	constantName2686 = "STREAM_SOCK_RDM"
+	constantName2687 = "STREAM_SOCK_SEQPACKET"
+	constantName2688 = "STREAM_SOCK_STREAM"
+	constantName2689 = "STREAM_URL_STAT_LINK"
+	constantName2690 = "STREAM_URL_STAT_QUIET"
+	constantName2691 = "STREAM_USE_PATH"
+	constantName2692 = "STR_PAD_BOTH"
+	constantName2693 = "STR_PAD_LEFT"
+	constantName2694 = "STR_PAD_RIGHT"
+	constantName2695 = "SUNFUNCS_RET_DOUBLE"
+	constantName2696 = "SUNFUNCS_RET_STRING"
+	constantName2697 = "SUNFUNCS_RET_TIMESTAMP"
+	constantName2698 = "TCP_CONGESTION"
+	constantName2699 = "TCP_DEFER_ACCEPT"
+	constantName2700 = "TCP_KEEPCNT"
+	constantName2701 = "TCP_KEEPIDLE"
+	constantName2702 = "TCP_KEEPINTVL"
+	constantName2703 = "TCP_NODELAY"
+	constantName2704 = "TCP_NOTSENT_LOWAT"
+	constantName2705 = "TCP_QUICKACK"
+	constantName2706 = "TCP_REPAIR"
+	constantName2707 = "TCP_SYNCNT"
+	constantName2708 = "TCP_USER_TIMEOUT"
+	constantName2709 = "THOUSANDS_SEP"
+	constantName2710 = "THOUSEP"
+	constantName2711 = "TOKEN_PARSE"
+	constantName2712 = "TRAP_BRKPT"
+	constantName2713 = "TRAP_TRACE"
+	constantName2714 = "T_ABSTRACT"
+	constantName2715 = "T_ABSTRACT"
+	constantName2716 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2717 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2718 = "T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2719 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2720 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2721 = "T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG"
+	constantName2722 = "T_AND_EQUAL"
+	constantName2723 = "T_AND_EQUAL"
+	constantName2724 = "T_AND_EQUAL"
+	constantName2725 = "T_AND_EQUAL"
+	constantName2726 = "T_ARRAY"
+	constantName2727 = "T_ARRAY"
+	constantName2728 = "T_ARRAY"
+	constantName2729 = "T_ARRAY"
+	constantName2730 = "T_ARRAY_CAST"
+	constantName2731 = "T_ARRAY_CAST"
+	constantName2732 = "T_ARRAY_CAST"
+	constantName2733 = "T_ARRAY_CAST"
+	constantName2734 = "T_AS"
+	constantName2735 = "T_AS"
+	constantName2736 = "T_ATTRIBUTE"
+	constantName2737 = "T_ATTRIBUTE"
+	constantName2738 = "T_ATTRIBUTE"
+	constantName2739 = "T_BAD_CHARACTER"
+	constantName2740 = "T_BAD_CHARACTER"
+	constantName2741 = "T_BAD_CHARACTER"
+	constantName2742 = "T_BAD_CHARACTER"
+	constantName2743 = "T_BAD_CHARACTER"
+	constantName2744 = "T_BOOLEAN_AND"
+	constantName2745 = "T_BOOLEAN_AND"
+	constantName2746 = "T_BOOLEAN_AND"
+	constantName2747 = "T_BOOLEAN_AND"
+	constantName2748 = "T_BOOLEAN_OR"
+	constantName2749 = "T_BOOLEAN_OR"
+	constantName2750 = "T_BOOLEAN_OR"
+	constantName2751 = "T_BOOLEAN_OR"
+	constantName2752 = "T_BOOL_CAST"
+	constantName2753 = "T_BOOL_CAST"
+	constantName2754 = "T_BOOL_CAST"
+	constantName2755 = "T_BOOL_CAST"
+	constantName2756 = "T_BREAK"
+	constantName2757 = "T_BREAK"
+	constantName2758 = "T_CALLABLE"
+	constantName2759 = "T_CALLABLE"
+	constantName2760 = "T_CALLABLE"
+	constantName2761 = "T_CALLABLE"
+	constantName2762 = "T_CASE"
+	constantName2763 = "T_CASE"
+	constantName2764 = "T_CATCH"
+	constantName2765 = "T_CATCH"
+	constantName2766 = "T_CLASS"
+	constantName2767 = "T_CLASS"
+	constantName2768 = "T_CLASS"
+	constantName2769 = "T_CLASS"
+	constantName2770 = "T_CLASS_C"
+	constantName2771 = "T_CLASS_C"
+	constantName2772 = "T_CLASS_C"
+	constantName2773 = "T_CLASS_C"
+	constantName2774 = "T_CLONE"
+	constantName2775 = "T_CLONE"
+	constantName2776 = "T_CLOSE_TAG"
+	constantName2777 = "T_CLOSE_TAG"
+	constantName2778 = "T_CLOSE_TAG"
+	constantName2779 = "T_CLOSE_TAG"
+	constantName2780 = "T_CLOSE_TAG"
+	constantName2781 = "T_COALESCE"
+	constantName2782 = "T_COALESCE"
+	constantName2783 = "T_COALESCE"
+	constantName2784 = "T_COALESCE"
+	constantName2785 = "T_COALESCE"
+	constantName2786 = "T_COALESCE_EQUAL"
+	constantName2787 = "T_COALESCE_EQUAL"
+	constantName2788 = "T_COALESCE_EQUAL"
+	constantName2789 = "T_COALESCE_EQUAL"
+	constantName2790 = "T_COMMENT"
+	constantName2791 = "T_COMMENT"
+	constantName2792 = "T_COMMENT"
+	constantName2793 = "T_COMMENT"
+	constantName2794 = "T_COMMENT"
+	constantName2795 = "T_CONCAT_EQUAL"
+	constantName2796 = "T_CONCAT_EQUAL"
+	constantName2797 = "T_CONCAT_EQUAL"
+	constantName2798 = "T_CONCAT_EQUAL"
+	constantName2799 = "T_CONST"
+	constantName2800 = "T_CONST"
+	constantName2801 = "T_CONSTANT_ENCAPSED_STRING"
+	constantName2802 = "T_CONSTANT_ENCAPSED_STRING"
+	constantName2803 = "T_CONTINUE"
+	constantName2804 = "T_CONTINUE"
+	constantName2805 = "T_CURLY_OPEN"
+	constantName2806 = "T_CURLY_OPEN"
+	constantName2807 = "T_CURLY_OPEN"
+	constantName2808 = "T_CURLY_OPEN"
+	constantName2809 = "T_CURLY_OPEN"
+	constantName2810 = "T_DEC"
+	constantName2811 = "T_DEC"
+	constantName2812 = "T_DEC"
+	constantName2813 = "T_DEC"
+	constantName2814 = "T_DECLARE"
+	constantName2815 = "T_DECLARE"
+	constantName2816 = "T_DEFAULT"
+	constantName2817 = "T_DEFAULT"
+	constantName2818 = "T_DIR"
+	constantName2819 = "T_DIR"
+	constantName2820 = "T_DIR"
+	constantName2821 = "T_DIR"
+	constantName2822 = "T_DIV_EQUAL"
+	constantName2823 = "T_DIV_EQUAL"
+	constantName2824 = "T_DIV_EQUAL"
+	constantName2825 = "T_DIV_EQUAL"
+	constantName2826 = "T_DNUMBER"
+	constantName2827 = "T_DNUMBER"
+	constantName2828 = "T_DO"
+	constantName2829 = "T_DO"
+	constantName2830 = "T_DOC_COMMENT"
+	constantName2831 = "T_DOC_COMMENT"
+	constantName2832 = "T_DOC_COMMENT"
+	constantName2833 = "T_DOC_COMMENT"
+	constantName2834 = "T_DOC_COMMENT"
+	constantName2835 = "T_DOLLAR_OPEN_CURLY_BRACES"
+	constantName2836 = "T_DOLLAR_OPEN_CURLY_BRACES"
+	constantName2837 = "T_DOLLAR_OPEN_CURLY_BRACES"
+	constantName2838 = "T_DOLLAR_OPEN_CURLY_BRACES"
+	constantName2839 = "T_DOLLAR_OPEN_CURLY_BRACES"
+	constantName2840 = "T_DOUBLE_ARROW"
+	constantName2841 = "T_DOUBLE_ARROW"
+	constantName2842 = "T_DOUBLE_ARROW"
+	constantName2843 = "T_DOUBLE_ARROW"
+	constantName2844 = "T_DOUBLE_ARROW"
+	constantName2845 = "T_DOUBLE_CAST"
+	constantName2846 = "T_DOUBLE_CAST"
+	constantName2847 = "T_DOUBLE_CAST"
+	constantName2848 = "T_DOUBLE_CAST"
+	constantName2849 = "T_DOUBLE_COLON"
+	constantName2850 = "T_DOUBLE_COLON"
+	constantName2851 = "T_DOUBLE_COLON"
+	constantName2852 = "T_DOUBLE_COLON"
+	constantName2853 = "T_DOUBLE_COLON"
+	constantName2854 = "T_ECHO"
+	constantName2855 = "T_ECHO"
+	constantName2856 = "T_ELLIPSIS"
+	constantName2857 = "T_ELLIPSIS"
+	constantName2858 = "T_ELLIPSIS"
+	constantName2859 = "T_ELLIPSIS"
+	constantName2860 = "T_ELLIPSIS"
+	constantName2861 = "T_ELSE"
+	constantName2862 = "T_ELSE"
+	constantName2863 = "T_ELSEIF"
+	constantName2864 = "T_ELSEIF"
+	constantName2865 = "T_EMPTY"
+	constantName2866 = "T_EMPTY"
+	constantName2867 = "T_EMPTY"
+	constantName2868 = "T_EMPTY"
+	constantName2869 = "T_ENCAPSED_AND_WHITESPACE"
+	constantName2870 = "T_ENCAPSED_AND_WHITESPACE"
+	constantName2871 = "T_ENDDECLARE"
+	constantName2872 = "T_ENDDECLARE"
+	constantName2873 = "T_ENDFOR"
+	constantName2874 = "T_ENDFOR"
+	constantName2875 = "T_ENDFOREACH"
+	constantName2876 = "T_ENDFOREACH"
+	constantName2877 = "T_ENDIF"
+	constantName2878 = "T_ENDIF"
+	constantName2879 = "T_ENDSWITCH"
+	constantName2880 = "T_ENDSWITCH"
+	constantName2881 = "T_ENDWHILE"
+	constantName2882 = "T_ENDWHILE"
+	constantName2883 = "T_END_HEREDOC"
+	constantName2884 = "T_END_HEREDOC"
+	constantName2885 = "T_END_HEREDOC"
+	constantName2886 = "T_END_HEREDOC"
+	constantName2887 = "T_END_HEREDOC"
+	constantName2888 = "T_ENUM"
+	constantName2889 = "T_ENUM"
+	constantName2890 = "T_EVAL"
+	constantName2891 = "T_EVAL"
+	constantName2892 = "T_EXIT"
+	constantName2893 = "T_EXIT"
+	constantName2894 = "T_EXTENDS"
+	constantName2895 = "T_EXTENDS"
+	constantName2896 = "T_EXTENDS"
+	constantName2897 = "T_EXTENDS"
+	constantName2898 = "T_FILE"
+	constantName2899 = "T_FILE"
+	constantName2900 = "T_FILE"
+	constantName2901 = "T_FILE"
+	constantName2902 = "T_FINAL"
+	constantName2903 = "T_FINAL"
+	constantName2904 = "T_FINALLY"
+	constantName2905 = "T_FINALLY"
+	constantName2906 = "T_FMT"
+	constantName2907 = "T_FMT_AMPM"
+	constantName2908 = "T_FN"
+	constantName2909 = "T_FN"
+	constantName2910 = "T_FOR"
+	constantName2911 = "T_FOR"
+	constantName2912 = "T_FOREACH"
+	constantName2913 = "T_FOREACH"
+	constantName2914 = "T_FUNCTION"
+	constantName2915 = "T_FUNCTION"
+	constantName2916 = "T_FUNC_C"
+	constantName2917 = "T_FUNC_C"
+	constantName2918 = "T_FUNC_C"
+	constantName2919 = "T_FUNC_C"
+	constantName2920 = "T_GLOBAL"
+	constantName2921 = "T_GLOBAL"
+	constantName2922 = "T_GOTO"
+	constantName2923 = "T_GOTO"
+	constantName2924 = "T_HALT_COMPILER"
+	constantName2925 = "T_HALT_COMPILER"
+	constantName2926 = "T_HALT_COMPILER"
+	constantName2927 = "T_HALT_COMPILER"
+	constantName2928 = "T_IF"
+	constantName2929 = "T_IF"
+	constantName2930 = "T_IMPLEMENTS"
+	constantName2931 = "T_IMPLEMENTS"
+	constantName2932 = "T_IMPLEMENTS"
+	constantName2933 = "T_IMPLEMENTS"
+	constantName2934 = "T_INC"
+	constantName2935 = "T_INC"
+	constantName2936 = "T_INC"
+	constantName2937 = "T_INC"
+	constantName2938 = "T_INCLUDE"
+	constantName2939 = "T_INCLUDE"
+	constantName2940 = "T_INCLUDE_ONCE"
+	constantName2941 = "T_INCLUDE_ONCE"
+	constantName2942 = "T_INLINE_HTML"
+	constantName2943 = "T_INLINE_HTML"
+	constantName2944 = "T_INSTANCEOF"
+	constantName2945 = "T_INSTANCEOF"
+	constantName2946 = "T_INSTEADOF"
+	constantName2947 = "T_INSTEADOF"
+	constantName2948 = "T_INTERFACE"
+	constantName2949 = "T_INTERFACE"
+	constantName2950 = "T_INTERFACE"
+	constantName2951 = "T_INTERFACE"
+	constantName2952 = "T_INT_CAST"
+	constantName2953 = "T_INT_CAST"
+	constantName2954 = "T_INT_CAST"
+	constantName2955 = "T_INT_CAST"
+	constantName2956 = "T_ISSET"
+	constantName2957 = "T_ISSET"
+	constantName2958 = "T_ISSET"
+	constantName2959 = "T_ISSET"
+	constantName2960 = "T_IS_EQUAL"
+	constantName2961 = "T_IS_EQUAL"
+	constantName2962 = "T_IS_EQUAL"
+	constantName2963 = "T_IS_EQUAL"
+	constantName2964 = "T_IS_GREATER_OR_EQUAL"
+	constantName2965 = "T_IS_GREATER_OR_EQUAL"
+	constantName2966 = "T_IS_GREATER_OR_EQUAL"
+	constantName2967 = "T_IS_GREATER_OR_EQUAL"
+	constantName2968 = "T_IS_IDENTICAL"
+	constantName2969 = "T_IS_IDENTICAL"
+	constantName2970 = "T_IS_IDENTICAL"
+	constantName2971 = "T_IS_IDENTICAL"
+	constantName2972 = "T_IS_NOT_EQUAL"
+	constantName2973 = "T_IS_NOT_EQUAL"
+	constantName2974 = "T_IS_NOT_EQUAL"
+	constantName2975 = "T_IS_NOT_EQUAL"
+	constantName2976 = "T_IS_NOT_IDENTICAL"
+	constantName2977 = "T_IS_NOT_IDENTICAL"
+	constantName2978 = "T_IS_NOT_IDENTICAL"
+	constantName2979 = "T_IS_NOT_IDENTICAL"
+	constantName2980 = "T_IS_SMALLER_OR_EQUAL"
+	constantName2981 = "T_IS_SMALLER_OR_EQUAL"
+	constantName2982 = "T_IS_SMALLER_OR_EQUAL"
+	constantName2983 = "T_IS_SMALLER_OR_EQUAL"
+	constantName2984 = "T_LINE"
+	constantName2985 = "T_LINE"
+	constantName2986 = "T_LINE"
+	constantName2987 = "T_LINE"
+	constantName2988 = "T_LIST"
+	constantName2989 = "T_LIST"
+	constantName2990 = "T_LIST"
+	constantName2991 = "T_LIST"
+	constantName2992 = "T_LNUMBER"
+	constantName2993 = "T_LNUMBER"
+	constantName2994 = "T_LOGICAL_AND"
+	constantName2995 = "T_LOGICAL_AND"
+	constantName2996 = "T_LOGICAL_OR"
+	constantName2997 = "T_LOGICAL_OR"
+	constantName2998 = "T_LOGICAL_XOR"
+	constantName2999 = "T_LOGICAL_XOR"
+	constantName3000 = "T_MATCH"
+	constantName3001 = "T_METHOD_C"
+	constantName3002 = "T_METHOD_C"
+	constantName3003 = "T_METHOD_C"
+	constantName3004 = "T_METHOD_C"
+	constantName3005 = "T_MINUS_EQUAL"
+	constantName3006 = "T_MINUS_EQUAL"
+	constantName3007 = "T_MINUS_EQUAL"
+	constantName3008 = "T_MINUS_EQUAL"
+	constantName3009 = "T_MOD_EQUAL"
+	constantName3010 = "T_MOD_EQUAL"
+	constantName3011 = "T_MOD_EQUAL"
+	constantName3012 = "T_MOD_EQUAL"
+	constantName3013 = "T_MUL_EQUAL"
+	constantName3014 = "T_MUL_EQUAL"
+	constantName3015 = "T_MUL_EQUAL"
+	constantName3016 = "T_MUL_EQUAL"
+	constantName3017 = "T_NAMESPACE"
+	constantName3018 = "T_NAMESPACE"
+	constantName3019 = "T_NAMESPACE"
+	constantName3020 = "T_NAMESPACE"
+	constantName3021 = "T_NAME_FULLY_QUALIFIED"
+	constantName3022 = "T_NAME_QUALIFIED"
+	constantName3023 = "T_NAME_RELATIVE"
+	constantName3024 = "T_NEW"
+	constantName3025 = "T_NEW"
+	constantName3026 = "T_NS_C"
+	constantName3027 = "T_NS_C"
+	constantName3028 = "T_NS_C"
+	constantName3029 = "T_NS_C"
+	constantName3030 = "T_NS_SEPARATOR"
+	constantName3031 = "T_NS_SEPARATOR"
+	constantName3032 = "T_NS_SEPARATOR"
+	constantName3033 = "T_NS_SEPARATOR"
+	constantName3034 = "T_NS_SEPARATOR"
+	constantName3035 = "T_NULLSAFE_OBJECT_OPERATOR"
+	constantName3036 = "T_NULLSAFE_OBJECT_OPERATOR"
+	constantName3037 = "T_NULLSAFE_OBJECT_OPERATOR"
+	constantName3038 = "T_NULLSAFE_OBJECT_OPERATOR"
+	constantName3039 = "T_NUM_STRING"
+	constantName3040 = "T_NUM_STRING"
+	constantName3041 = "T_OBJECT_CAST"
+	constantName3042 = "T_OBJECT_CAST"
+	constantName3043 = "T_OBJECT_CAST"
+	constantName3044 = "T_OBJECT_CAST"
+	constantName3045 = "T_OBJECT_OPERATOR"
+	constantName3046 = "T_OBJECT_OPERATOR"
+	constantName3047 = "T_OBJECT_OPERATOR"
+	constantName3048 = "T_OBJECT_OPERATOR"
+	constantName3049 = "T_OBJECT_OPERATOR"
+	constantName3050 = "T_OPEN_TAG"
+	constantName3051 = "T_OPEN_TAG"
+	constantName3052 = "T_OPEN_TAG"
+	constantName3053 = "T_OPEN_TAG"
+	constantName3054 = "T_OPEN_TAG"
+	constantName3055 = "T_OPEN_TAG_WITH_ECHO"
+	constantName3056 = "T_OPEN_TAG_WITH_ECHO"
+	constantName3057 = "T_OPEN_TAG_WITH_ECHO"
+	constantName3058 = "T_OPEN_TAG_WITH_ECHO"
+	constantName3059 = "T_OPEN_TAG_WITH_ECHO"
+	constantName3060 = "T_OR_EQUAL"
+	constantName3061 = "T_OR_EQUAL"
+	constantName3062 = "T_OR_EQUAL"
+	constantName3063 = "T_OR_EQUAL"
+	constantName3064 = "T_PAAMAYIM_NEKUDOTAYIM"
+	constantName3065 = "T_PAAMAYIM_NEKUDOTAYIM"
+	constantName3066 = "T_PAAMAYIM_NEKUDOTAYIM"
+	constantName3067 = "T_PAAMAYIM_NEKUDOTAYIM"
+	constantName3068 = "T_PAAMAYIM_NEKUDOTAYIM"
+	constantName3069 = "T_PIPE"
+	constantName3070 = "T_PLUS_EQUAL"
+	constantName3071 = "T_PLUS_EQUAL"
+	constantName3072 = "T_PLUS_EQUAL"
+	constantName3073 = "T_PLUS_EQUAL"
+	constantName3074 = "T_POW"
+	constantName3075 = "T_POW"
+	constantName3076 = "T_POW"
+	constantName3077 = "T_POW"
+	constantName3078 = "T_POW"
+	constantName3079 = "T_POW_EQUAL"
+	constantName3080 = "T_POW_EQUAL"
+	constantName3081 = "T_POW_EQUAL"
+	constantName3082 = "T_POW_EQUAL"
+	constantName3083 = "T_POW_EQUAL"
+	constantName3084 = "T_PRINT"
+	constantName3085 = "T_PRINT"
+	constantName3086 = "T_PRIVATE"
+	constantName3087 = "T_PRIVATE"
+	constantName3088 = "T_PRIVATE_SET"
+	constantName3089 = "T_PROPERTY_C"
+	constantName3090 = "T_PROTECTED"
+	constantName3091 = "T_PROTECTED"
+	constantName3092 = "T_PROTECTED_SET"
+	constantName3093 = "T_PUBLIC"
+	constantName3094 = "T_PUBLIC"
+	constantName3095 = "T_PUBLIC_SET"
+	constantName3096 = "T_READONLY"
+	constantName3097 = "T_READONLY"
+	constantName3098 = "T_REQUIRE"
+	constantName3099 = "T_REQUIRE"
+	constantName3100 = "T_REQUIRE_ONCE"
+	constantName3101 = "T_REQUIRE_ONCE"
+	constantName3102 = "T_RETURN"
+	constantName3103 = "T_RETURN"
+	constantName3104 = "T_SL"
+	constantName3105 = "T_SL"
+	constantName3106 = "T_SL"
+	constantName3107 = "T_SL"
+	constantName3108 = "T_SL_EQUAL"
+	constantName3109 = "T_SL_EQUAL"
+	constantName3110 = "T_SL_EQUAL"
+	constantName3111 = "T_SL_EQUAL"
+	constantName3112 = "T_SPACESHIP"
+	constantName3113 = "T_SPACESHIP"
+	constantName3114 = "T_SPACESHIP"
+	constantName3115 = "T_SPACESHIP"
+	constantName3116 = "T_SR"
+	constantName3117 = "T_SR"
+	constantName3118 = "T_SR"
+	constantName3119 = "T_SR"
+	constantName3120 = "T_SR_EQUAL"
+	constantName3121 = "T_SR_EQUAL"
+	constantName3122 = "T_SR_EQUAL"
+	constantName3123 = "T_SR_EQUAL"
+	constantName3124 = "T_START_HEREDOC"
+	constantName3125 = "T_START_HEREDOC"
+	constantName3126 = "T_START_HEREDOC"
+	constantName3127 = "T_START_HEREDOC"
+	constantName3128 = "T_START_HEREDOC"
+	constantName3129 = "T_STATIC"
+	constantName3130 = "T_STATIC"
+	constantName3131 = "T_STRING"
+	constantName3132 = "T_STRING"
+	constantName3133 = "T_STRING_CAST"
+	constantName3134 = "T_STRING_CAST"
+	constantName3135 = "T_STRING_CAST"
+	constantName3136 = "T_STRING_CAST"
+	constantName3137 = "T_STRING_VARNAME"
+	constantName3138 = "T_STRING_VARNAME"
+	constantName3139 = "T_SWITCH"
+	constantName3140 = "T_SWITCH"
+	constantName3141 = "T_THROW"
+	constantName3142 = "T_THROW"
+	constantName3143 = "T_TRAIT"
+	constantName3144 = "T_TRAIT"
+	constantName3145 = "T_TRAIT"
+	constantName3146 = "T_TRAIT"
+	constantName3147 = "T_TRAIT_C"
+	constantName3148 = "T_TRAIT_C"
+	constantName3149 = "T_TRAIT_C"
+	constantName3150 = "T_TRAIT_C"
+	constantName3151 = "T_TRY"
+	constantName3152 = "T_TRY"
+	constantName3153 = "T_UNSET"
+	constantName3154 = "T_UNSET"
+	constantName3155 = "T_UNSET"
+	constantName3156 = "T_UNSET"
+	constantName3157 = "T_UNSET_CAST"
+	constantName3158 = "T_UNSET_CAST"
+	constantName3159 = "T_UNSET_CAST"
+	constantName3160 = "T_UNSET_CAST"
+	constantName3161 = "T_USE"
+	constantName3162 = "T_USE"
+	constantName3163 = "T_VAR"
+	constantName3164 = "T_VAR"
+	constantName3165 = "T_VAR"
+	constantName3166 = "T_VAR"
+	constantName3167 = "T_VARIABLE"
+	constantName3168 = "T_VARIABLE"
+	constantName3169 = "T_VOID_CAST"
+	constantName3170 = "T_WHILE"
+	constantName3171 = "T_WHILE"
+	constantName3172 = "T_WHITESPACE"
+	constantName3173 = "T_WHITESPACE"
+	constantName3174 = "T_WHITESPACE"
+	constantName3175 = "T_WHITESPACE"
+	constantName3176 = "T_WHITESPACE"
+	constantName3177 = "T_XOR_EQUAL"
+	constantName3178 = "T_XOR_EQUAL"
+	constantName3179 = "T_XOR_EQUAL"
+	constantName3180 = "T_XOR_EQUAL"
+	constantName3181 = "T_YIELD"
+	constantName3182 = "T_YIELD"
+	constantName3183 = "T_YIELD_FROM"
+	constantName3184 = "T_YIELD_FROM"
+	constantName3185 = "UDP_SEGMENT"
+	constantName3186 = "ULOC_ACTUAL_LOCALE"
+	constantName3187 = "ULOC_VALID_LOCALE"
+	constantName3188 = "UNKNOWN_TYPE"
+	constantName3189 = "UPLOAD_ERR_CANT_WRITE"
+	constantName3190 = "UPLOAD_ERR_EXTENSION"
+	constantName3191 = "UPLOAD_ERR_FORM_SIZE"
+	constantName3192 = "UPLOAD_ERR_INI_SIZE"
+	constantName3193 = "UPLOAD_ERR_NO_FILE"
+	constantName3194 = "UPLOAD_ERR_NO_TMP_DIR"
+	constantName3195 = "UPLOAD_ERR_OK"
+	constantName3196 = "UPLOAD_ERR_PARTIAL"
+	constantName3197 = "U_AMBIGUOUS_ALIAS_WARNING"
+	constantName3198 = "U_BAD_VARIABLE_DEFINITION"
+	constantName3199 = "U_BRK_ASSIGN_ERROR"
+	constantName3200 = "U_BRK_ERROR_LIMIT"
+	constantName3201 = "U_BRK_ERROR_START"
+	constantName3202 = "U_BRK_HEX_DIGITS_EXPECTED"
+	constantName3203 = "U_BRK_INIT_ERROR"
+	constantName3204 = "U_BRK_INTERNAL_ERROR"
+	constantName3205 = "U_BRK_MALFORMED_RULE_TAG"
+	constantName3206 = "U_BRK_MISMATCHED_PAREN"
+	constantName3207 = "U_BRK_NEW_LINE_IN_QUOTED_STRING"
+	constantName3208 = "U_BRK_RULE_EMPTY_SET"
+	constantName3209 = "U_BRK_RULE_SYNTAX"
+	constantName3210 = "U_BRK_SEMICOLON_EXPECTED"
+	constantName3211 = "U_BRK_UNCLOSED_SET"
+	constantName3212 = "U_BRK_UNDEFINED_VARIABLE"
+	constantName3213 = "U_BRK_UNRECOGNIZED_OPTION"
+	constantName3214 = "U_BRK_VARIABLE_REDFINITION"
+	constantName3215 = "U_BUFFER_OVERFLOW_ERROR"
+	constantName3216 = "U_CE_NOT_FOUND_ERROR"
+	constantName3217 = "U_COLLATOR_VERSION_MISMATCH"
+	constantName3218 = "U_DIFFERENT_UCA_VERSION"
+	constantName3219 = "U_ENUM_OUT_OF_SYNC_ERROR"
+	constantName3220 = "U_ERROR_LIMIT"
+	constantName3221 = "U_ERROR_WARNING_LIMIT"
+	constantName3222 = "U_ERROR_WARNING_START"
+	constantName3223 = "U_FILE_ACCESS_ERROR"
+	constantName3224 = "U_FMT_PARSE_ERROR_LIMIT"
+	constantName3225 = "U_FMT_PARSE_ERROR_LIMIT"
+	constantName3226 = "U_FMT_PARSE_ERROR_START"
+	constantName3227 = "U_IDNA_ACE_PREFIX_ERROR"
+	constantName3228 = "U_IDNA_CHECK_BIDI_ERROR"
+	constantName3229 = "U_IDNA_DOMAIN_NAME_TOO_LONG_ERROR"
+	constantName3230 = "U_IDNA_ERROR_LIMIT"
+	constantName3231 = "U_IDNA_ERROR_START"
+	constantName3232 = "U_IDNA_LABEL_TOO_LONG_ERROR"
+	constantName3233 = "U_IDNA_PROHIBITED_ERROR"
+	constantName3234 = "U_IDNA_STD3_ASCII_RULES_ERROR"
+	constantName3235 = "U_IDNA_UNASSIGNED_ERROR"
+	constantName3236 = "U_IDNA_VERIFICATION_ERROR"
+	constantName3237 = "U_IDNA_ZERO_LENGTH_LABEL_ERROR"
+	constantName3238 = "U_ILLEGAL_ARGUMENT_ERROR"
+	constantName3239 = "U_ILLEGAL_CHARACTER"
+	constantName3240 = "U_ILLEGAL_CHAR_FOUND"
+	constantName3241 = "U_ILLEGAL_CHAR_IN_SEGMENT"
+	constantName3242 = "U_ILLEGAL_ESCAPE_SEQUENCE"
+	constantName3243 = "U_ILLEGAL_PAD_POSITION"
+	constantName3244 = "U_INDEX_OUTOFBOUNDS_ERROR"
+	constantName3245 = "U_INTERNAL_PROGRAM_ERROR"
+	constantName3246 = "U_INTERNAL_TRANSLITERATOR_ERROR"
+	constantName3247 = "U_INVALID_CHAR_FOUND"
+	constantName3248 = "U_INVALID_FORMAT_ERROR"
+	constantName3249 = "U_INVALID_FUNCTION"
+	constantName3250 = "U_INVALID_ID"
+	constantName3251 = "U_INVALID_PROPERTY_PATTERN"
+	constantName3252 = "U_INVALID_RBT_SYNTAX"
+	constantName3253 = "U_INVALID_STATE_ERROR"
+	constantName3254 = "U_INVALID_TABLE_FILE"
+	constantName3255 = "U_INVALID_TABLE_FORMAT"
+	constantName3256 = "U_INVARIANT_CONVERSION_ERROR"
+	constantName3257 = "U_MALFORMED_EXPONENTIAL_PATTERN"
+	constantName3258 = "U_MALFORMED_PRAGMA"
+	constantName3259 = "U_MALFORMED_RULE"
+	constantName3260 = "U_MALFORMED_SET"
+	constantName3261 = "U_MALFORMED_SYMBOL_REFERENCE"
+	constantName3262 = "U_MALFORMED_UNICODE_ESCAPE"
+	constantName3263 = "U_MALFORMED_VARIABLE_DEFINITION"
+	constantName3264 = "U_MALFORMED_VARIABLE_REFERENCE"
+	constantName3265 = "U_MEMORY_ALLOCATION_ERROR"
+	constantName3266 = "U_MESSAGE_PARSE_ERROR"
+	constantName3267 = "U_MISMATCHED_SEGMENT_DELIMITERS"
+	constantName3268 = "U_MISPLACED_ANCHOR_START"
+	constantName3269 = "U_MISPLACED_COMPOUND_FILTER"
+	constantName3270 = "U_MISPLACED_CURSOR_OFFSET"
+	constantName3271 = "U_MISPLACED_QUANTIFIER"
+	constantName3272 = "U_MISSING_OPERATOR"
+	constantName3273 = "U_MISSING_RESOURCE_ERROR"
+	constantName3274 = "U_MISSING_SEGMENT_CLOSE"
+	constantName3275 = "U_MULTIPLE_ANTE_CONTEXTS"
+	constantName3276 = "U_MULTIPLE_COMPOUND_FILTERS"
+	constantName3277 = "U_MULTIPLE_CURSORS"
+	constantName3278 = "U_MULTIPLE_DECIMAL_SEPARATORS"
+	constantName3279 = "U_MULTIPLE_DECIMAL_SEPERATORS"
+	constantName3280 = "U_MULTIPLE_EXPONENTIAL_SYMBOLS"
+	constantName3281 = "U_MULTIPLE_PAD_SPECIFIERS"
+	constantName3282 = "U_MULTIPLE_PERCENT_SYMBOLS"
+	constantName3283 = "U_MULTIPLE_PERMILL_SYMBOLS"
+	constantName3284 = "U_MULTIPLE_POST_CONTEXTS"
+	constantName3285 = "U_NO_SPACE_AVAILABLE"
+	constantName3286 = "U_NO_WRITE_PERMISSION"
+	constantName3287 = "U_PARSE_ERROR"
+	constantName3288 = "U_PARSE_ERROR_LIMIT"
+	constantName3289 = "U_PARSE_ERROR_START"
+	constantName3290 = "U_PATTERN_SYNTAX_ERROR"
+	constantName3291 = "U_PRIMARY_TOO_LONG_ERROR"
+	constantName3292 = "U_REGEX_BAD_ESCAPE_SEQUENCE"
+	constantName3293 = "U_REGEX_BAD_INTERVAL"
+	constantName3294 = "U_REGEX_ERROR_LIMIT"
+	constantName3295 = "U_REGEX_ERROR_START"
+	constantName3296 = "U_REGEX_INTERNAL_ERROR"
+	constantName3297 = "U_REGEX_INVALID_BACK_REF"
+	constantName3298 = "U_REGEX_INVALID_FLAG"
+	constantName3299 = "U_REGEX_INVALID_STATE"
+	constantName3300 = "U_REGEX_LOOK_BEHIND_LIMIT"
+	constantName3301 = "U_REGEX_MAX_LT_MIN"
+	constantName3302 = "U_REGEX_MISMATCHED_PAREN"
+	constantName3303 = "U_REGEX_NUMBER_TOO_BIG"
+	constantName3304 = "U_REGEX_PROPERTY_SYNTAX"
+	constantName3305 = "U_REGEX_RULE_SYNTAX"
+	constantName3306 = "U_REGEX_SET_CONTAINS_STRING"
+	constantName3307 = "U_REGEX_UNIMPLEMENTED"
+	constantName3308 = "U_RESOURCE_TYPE_MISMATCH"
+	constantName3309 = "U_RULE_MASK_ERROR"
+	constantName3310 = "U_SAFECLONE_ALLOCATED_WARNING"
+	constantName3311 = "U_SORT_KEY_TOO_SHORT_WARNING"
+	constantName3312 = "U_STANDARD_ERROR_LIMIT"
+	constantName3313 = "U_STANDARD_ERROR_LIMIT"
+	constantName3314 = "U_STATE_OLD_WARNING"
+	constantName3315 = "U_STATE_TOO_OLD_ERROR"
+	constantName3316 = "U_STRINGPREP_CHECK_BIDI_ERROR"
+	constantName3317 = "U_STRINGPREP_PROHIBITED_ERROR"
+	constantName3318 = "U_STRINGPREP_UNASSIGNED_ERROR"
+	constantName3319 = "U_STRING_NOT_TERMINATED_WARNING"
+	constantName3320 = "U_TOO_MANY_ALIASES_ERROR"
+	constantName3321 = "U_TRAILING_BACKSLASH"
+	constantName3322 = "U_TRUNCATED_CHAR_FOUND"
+	constantName3323 = "U_UNCLOSED_SEGMENT"
+	constantName3324 = "U_UNDEFINED_SEGMENT_REFERENCE"
+	constantName3325 = "U_UNDEFINED_VARIABLE"
+	constantName3326 = "U_UNEXPECTED_TOKEN"
+	constantName3327 = "U_UNMATCHED_BRACES"
+	constantName3328 = "U_UNQUOTED_SPECIAL"
+	constantName3329 = "U_UNSUPPORTED_ATTRIBUTE"
+	constantName3330 = "U_UNSUPPORTED_ERROR"
+	constantName3331 = "U_UNSUPPORTED_ESCAPE_SEQUENCE"
+	constantName3332 = "U_UNSUPPORTED_PROPERTY"
+	constantName3333 = "U_UNTERMINATED_QUOTE"
+	constantName3334 = "U_USELESS_COLLATOR_ERROR"
+	constantName3335 = "U_USING_DEFAULT_WARNING"
+	constantName3336 = "U_USING_FALLBACK_WARNING"
+	constantName3337 = "U_VARIABLE_RANGE_EXHAUSTED"
+	constantName3338 = "U_VARIABLE_RANGE_OVERLAP"
+	constantName3339 = "U_ZERO_ERROR"
+	constantName3340 = "WCONTINUED"
+	constantName3341 = "WEXITED"
+	constantName3342 = "WNOHANG"
+	constantName3343 = "WNOWAIT"
+	constantName3344 = "WSDL_CACHE_BOTH"
+	constantName3345 = "WSDL_CACHE_DISK"
+	constantName3346 = "WSDL_CACHE_MEMORY"
+	constantName3347 = "WSDL_CACHE_NONE"
+	constantName3348 = "WSTOPPED"
+	constantName3349 = "WUNTRACED"
+	constantName3350 = "X509_PURPOSE_ANY"
+	constantName3351 = "X509_PURPOSE_CRL_SIGN"
+	constantName3352 = "X509_PURPOSE_NS_SSL_SERVER"
+	constantName3353 = "X509_PURPOSE_OCSP_HELPER"
+	constantName3354 = "X509_PURPOSE_SMIME_ENCRYPT"
+	constantName3355 = "X509_PURPOSE_SMIME_SIGN"
+	constantName3356 = "X509_PURPOSE_SSL_CLIENT"
+	constantName3357 = "X509_PURPOSE_SSL_SERVER"
+	constantName3358 = "X509_PURPOSE_TIMESTAMP_SIGN"
+	constantName3359 = "XHPROF_FLAGS_CPU"
+	constantName3360 = "XHPROF_FLAGS_MEMORY"
+	constantName3361 = "XHPROF_FLAGS_NO_BUILTINS"
+	constantName3362 = "XML_ATTRIBUTE_CDATA"
+	constantName3363 = "XML_ATTRIBUTE_DECL_NODE"
+	constantName3364 = "XML_ATTRIBUTE_ENTITY"
+	constantName3365 = "XML_ATTRIBUTE_ENUMERATION"
+	constantName3366 = "XML_ATTRIBUTE_ID"
+	constantName3367 = "XML_ATTRIBUTE_IDREF"
+	constantName3368 = "XML_ATTRIBUTE_IDREFS"
+	constantName3369 = "XML_ATTRIBUTE_NMTOKEN"
+	constantName3370 = "XML_ATTRIBUTE_NMTOKENS"
+	constantName3371 = "XML_ATTRIBUTE_NODE"
+	constantName3372 = "XML_ATTRIBUTE_NOTATION"
+	constantName3373 = "XML_CDATA_SECTION_NODE"
+	constantName3374 = "XML_COMMENT_NODE"
+	constantName3375 = "XML_DOCUMENT_FRAG_NODE"
+	constantName3376 = "XML_DOCUMENT_NODE"
+	constantName3377 = "XML_DOCUMENT_TYPE_NODE"
+	constantName3378 = "XML_DTD_NODE"
+	constantName3379 = "XML_ELEMENT_DECL_NODE"
+	constantName3380 = "XML_ELEMENT_NODE"
+	constantName3381 = "XML_ENTITY_DECL_NODE"
+	constantName3382 = "XML_ENTITY_NODE"
+	constantName3383 = "XML_ENTITY_REF_NODE"
+	constantName3384 = "XML_ERROR_ASYNC_ENTITY"
+	constantName3385 = "XML_ERROR_ATTRIBUTE_EXTERNAL_ENTITY_REF"
+	constantName3386 = "XML_ERROR_BAD_CHAR_REF"
+	constantName3387 = "XML_ERROR_BINARY_ENTITY_REF"
+	constantName3388 = "XML_ERROR_DUPLICATE_ATTRIBUTE"
+	constantName3389 = "XML_ERROR_EXTERNAL_ENTITY_HANDLING"
+	constantName3390 = "XML_ERROR_INCORRECT_ENCODING"
+	constantName3391 = "XML_ERROR_INVALID_TOKEN"
+	constantName3392 = "XML_ERROR_JUNK_AFTER_DOC_ELEMENT"
+	constantName3393 = "XML_ERROR_MISPLACED_XML_PI"
+	constantName3394 = "XML_ERROR_NONE"
+	constantName3395 = "XML_ERROR_NO_ELEMENTS"
+	constantName3396 = "XML_ERROR_NO_MEMORY"
+	constantName3397 = "XML_ERROR_PARAM_ENTITY_REF"
+	constantName3398 = "XML_ERROR_PARTIAL_CHAR"
+	constantName3399 = "XML_ERROR_RECURSIVE_ENTITY_REF"
+	constantName3400 = "XML_ERROR_SYNTAX"
+	constantName3401 = "XML_ERROR_TAG_MISMATCH"
+	constantName3402 = "XML_ERROR_UNCLOSED_CDATA_SECTION"
+	constantName3403 = "XML_ERROR_UNCLOSED_TOKEN"
+	constantName3404 = "XML_ERROR_UNDEFINED_ENTITY"
+	constantName3405 = "XML_ERROR_UNKNOWN_ENCODING"
+	constantName3406 = "XML_HTML_DOCUMENT_NODE"
+	constantName3407 = "XML_LOCAL_NAMESPACE"
+	constantName3408 = "XML_NAMESPACE_DECL_NODE"
+	constantName3409 = "XML_NOTATION_NODE"
+	constantName3410 = "XML_OPTION_CASE_FOLDING"
+	constantName3411 = "XML_OPTION_PARSE_HUGE"
+	constantName3412 = "XML_OPTION_SKIP_TAGSTART"
+	constantName3413 = "XML_OPTION_SKIP_WHITE"
+	constantName3414 = "XML_OPTION_TARGET_ENCODING"
+	constantName3415 = "XML_PI_NODE"
+	constantName3416 = "XML_SAX_IMPL"
+	constantText3416 = "libxml"
+	constantName3417 = "XML_TEXT_NODE"
+	constantName3418 = "XSD_1999_NAMESPACE"
+	constantText3418 = "http://www.w3.org/1999/XMLSchema"
+	constantName3419 = "XSD_1999_TIMEINSTANT"
+	constantName3420 = "XSD_ANYTYPE"
+	constantName3421 = "XSD_ANYURI"
+	constantName3422 = "XSD_ANYXML"
+	constantName3423 = "XSD_BASE64BINARY"
+	constantName3424 = "XSD_BOOLEAN"
+	constantName3425 = "XSD_BYTE"
+	constantName3426 = "XSD_DATE"
+	constantName3427 = "XSD_DATETIME"
+	constantName3428 = "XSD_DECIMAL"
+	constantName3429 = "XSD_DOUBLE"
+	constantName3430 = "XSD_DURATION"
+	constantName3431 = "XSD_ENTITIES"
+	constantName3432 = "XSD_ENTITY"
+	constantName3433 = "XSD_FLOAT"
+	constantName3434 = "XSD_GDAY"
+	constantName3435 = "XSD_GMONTH"
+	constantName3436 = "XSD_GMONTHDAY"
+	constantName3437 = "XSD_GYEAR"
+	constantName3438 = "XSD_GYEARMONTH"
+	constantName3439 = "XSD_HEXBINARY"
+	constantName3440 = "XSD_ID"
+	constantName3441 = "XSD_IDREF"
+	constantName3442 = "XSD_IDREFS"
+	constantName3443 = "XSD_INT"
+	constantName3444 = "XSD_INTEGER"
+	constantName3445 = "XSD_LANGUAGE"
+	constantName3446 = "XSD_LONG"
+	constantName3447 = "XSD_NAME"
+	constantName3448 = "XSD_NAMESPACE"
+	constantText3448 = "http://www.w3.org/2001/XMLSchema"
+	constantName3449 = "XSD_NCNAME"
+	constantName3450 = "XSD_NEGATIVEINTEGER"
+	constantName3451 = "XSD_NMTOKEN"
+	constantName3452 = "XSD_NMTOKENS"
+	constantName3453 = "XSD_NONNEGATIVEINTEGER"
+	constantName3454 = "XSD_NONPOSITIVEINTEGER"
+	constantName3455 = "XSD_NORMALIZEDSTRING"
+	constantName3456 = "XSD_NOTATION"
+	constantName3457 = "XSD_POSITIVEINTEGER"
+	constantName3458 = "XSD_QNAME"
+	constantName3459 = "XSD_SHORT"
+	constantName3460 = "XSD_STRING"
+	constantName3461 = "XSD_TIME"
+	constantName3462 = "XSD_TOKEN"
+	constantName3463 = "XSD_UNSIGNEDBYTE"
+	constantName3464 = "XSD_UNSIGNEDINT"
+	constantName3465 = "XSD_UNSIGNEDLONG"
+	constantName3466 = "XSD_UNSIGNEDSHORT"
+	constantName3467 = "YESEXPR"
+	constantName3468 = "YESSTR"
+	constantName3469 = "ZEND_DEBUG_BUILD"
+	constantName3470 = "ZEND_THREAD_SAFE"
+	constantName3471 = "ZEND_THREAD_SAFE"
+	constantName3472 = "ZEND_VM_KIND"
+	constantText3472 = "ZEND_VM_KIND_HYBRID"
+	constantName3473 = "ZLIB_BLOCK"
+	constantName3474 = "ZLIB_BUF_ERROR"
+	constantName3475 = "ZLIB_DATA_ERROR"
+	constantName3476 = "ZLIB_DEFAULT_STRATEGY"
+	constantName3477 = "ZLIB_ENCODING_DEFLATE"
+	constantName3478 = "ZLIB_ENCODING_GZIP"
+	constantName3479 = "ZLIB_ENCODING_RAW"
+	constantName3480 = "ZLIB_ERRNO"
+	constantName3481 = "ZLIB_FILTERED"
+	constantName3482 = "ZLIB_FINISH"
+	constantName3483 = "ZLIB_FIXED"
+	constantName3484 = "ZLIB_FULL_FLUSH"
+	constantName3485 = "ZLIB_HUFFMAN_ONLY"
+	constantName3486 = "ZLIB_MEM_ERROR"
+	constantName3487 = "ZLIB_NEED_DICT"
+	constantName3488 = "ZLIB_NO_FLUSH"
+	constantName3489 = "ZLIB_OK"
+	constantName3490 = "ZLIB_PARTIAL_FLUSH"
+	constantName3491 = "ZLIB_RLE"
+	constantName3492 = "ZLIB_STREAM_END"
+	constantName3493 = "ZLIB_STREAM_ERROR"
+	constantName3494 = "ZLIB_SYNC_FLUSH"
+	constantName3495 = "ZLIB_VERNUM"
+	constantName3496 = "ZLIB_VERNUM"
+	constantName3497 = "ZLIB_VERSION"
+	constantText3497 = "1.2.11"
+	constantName3498 = "ZLIB_VERSION"
+	constantText3498 = "1.3.1"
+	constantName3499 = "ZLIB_VERSION_ERROR"
 )
 
 var constantTable = [...]constant{
@@ -6013,1009 +6045,1041 @@ var constantTable = [...]constant{
 	{name: constantName2460, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
 	{name: constantName2461, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
 	{name: constantName2462, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2463, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2463, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
 	{name: constantName2464, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2465, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2465, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
 	{name: constantName2466, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2467, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
-	{name: constantName2468, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2469, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2470, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2471, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2472, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2473, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2474, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2475, kind: consteval.Int, integer: 67108864, from: token.PHP74, to: token.PHP86},
-	{name: constantName2476, kind: consteval.Int, integer: 268435456, from: token.PHP74, to: token.PHP86},
-	{name: constantName2477, kind: consteval.Int, integer: 1073741824, from: token.PHP74, to: token.PHP86},
-	{name: constantName2478, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2479, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2480, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2481, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2482, kind: consteval.Int, integer: 16777216, from: token.PHP74, to: token.PHP86},
-	{name: constantName2483, kind: consteval.Int, integer: 1073741824, from: token.PHP74, to: token.PHP86},
-	{name: constantName2484, kind: consteval.Int, integer: 524288, from: token.PHP74, to: token.PHP86},
-	{name: constantName2485, kind: consteval.Int, integer: 33554432, from: token.PHP74, to: token.PHP86},
+	{name: constantName2467, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2468, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2469, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2470, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2471, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
+	{name: constantName2472, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2473, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2474, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2475, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2476, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2477, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2478, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2479, kind: consteval.Int, integer: 1120, from: token.PHP74, to: token.PHP86},
+	{name: constantName2480, kind: consteval.Int, integer: 1248, from: token.PHP74, to: token.PHP86},
+	{name: constantName2481, kind: consteval.Int, integer: 1088, from: token.PHP74, to: token.PHP86},
+	{name: constantName2482, kind: consteval.Int, integer: 3584, from: token.PHP74, to: token.PHP86},
+	{name: constantName2483, kind: consteval.Int, integer: 1184, from: token.PHP74, to: token.PHP86},
+	{name: constantName2484, kind: consteval.Int, integer: 2400, from: token.PHP74, to: token.PHP86},
+	{name: constantName2485, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
 	{name: constantName2486, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2487, kind: consteval.String, text: constantText2487, from: token.PHP74, to: token.PHP86},
-	{name: constantName2488, kind: consteval.String, text: constantText2488, from: token.PHP74, to: token.PHP86},
+	{name: constantName2487, kind: consteval.Int, integer: 1216, from: token.PHP74, to: token.PHP86},
+	{name: constantName2488, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
 	{name: constantName2489, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2490, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
-	{name: constantName2491, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
+	{name: constantName2490, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2491, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
 	{name: constantName2492, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
 	{name: constantName2493, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2494, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2495, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
-	{name: constantName2496, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName2497, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
-	{name: constantName2498, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2499, kind: consteval.Int, integer: 274877906816, from: token.PHP74, to: token.PHP86},
-	{name: constantName2500, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2501, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2502, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2503, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2504, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2494, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2495, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2496, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2497, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2498, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2499, kind: consteval.Int, integer: 67108864, from: token.PHP74, to: token.PHP86},
+	{name: constantName2500, kind: consteval.Int, integer: 268435456, from: token.PHP74, to: token.PHP86},
+	{name: constantName2501, kind: consteval.Int, integer: 1073741824, from: token.PHP74, to: token.PHP86},
+	{name: constantName2502, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2503, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2504, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
 	{name: constantName2505, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2506, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
-	{name: constantName2507, kind: consteval.Int, integer: 96, from: token.PHP74, to: token.PHP86},
-	{name: constantName2508, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2509, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2506, kind: consteval.Int, integer: 16777216, from: token.PHP74, to: token.PHP86},
+	{name: constantName2507, kind: consteval.Int, integer: 1073741824, from: token.PHP74, to: token.PHP86},
+	{name: constantName2508, kind: consteval.Int, integer: 524288, from: token.PHP74, to: token.PHP86},
+	{name: constantName2509, kind: consteval.Int, integer: 33554432, from: token.PHP74, to: token.PHP86},
 	{name: constantName2510, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2511, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2512, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
-	{name: constantName2513, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
-	{name: constantName2514, kind: consteval.Int, integer: 24, from: token.PHP81, to: token.PHP86},
-	{name: constantName2515, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName2516, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2517, kind: consteval.String, text: constantText2517, from: token.PHP74, to: token.PHP86},
-	{name: constantName2518, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2519, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2511, kind: consteval.String, text: constantText2511, from: token.PHP74, to: token.PHP86},
+	{name: constantName2512, kind: consteval.String, text: constantText2512, from: token.PHP74, to: token.PHP86},
+	{name: constantName2513, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2514, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
+	{name: constantName2515, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
+	{name: constantName2516, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2517, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2518, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2519, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
 	{name: constantName2520, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName2521, kind: consteval.Int, integer: 136, from: token.PHP83, to: token.PHP86},
-	{name: constantName2522, kind: consteval.Int, integer: 4096, from: token.PHP74, to: token.PHP86},
-	{name: constantName2523, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2521, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
+	{name: constantName2522, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2523, kind: consteval.Int, integer: 274877906816, from: token.PHP74, to: token.PHP86},
 	{name: constantName2524, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2525, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2526, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2527, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName2528, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2529, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2530, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2531, kind: consteval.Int, integer: 51, from: token.PHP83, to: token.PHP86},
-	{name: constantName2532, kind: consteval.Int, integer: 25, from: token.PHP74, to: token.PHP86},
-	{name: constantName2533, kind: consteval.Int, integer: 62, from: token.PHP84, to: token.PHP86},
-	{name: constantName2534, kind: consteval.Int, integer: 48, from: token.PHP82, to: token.PHP86},
-	{name: constantName2535, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName2536, kind: consteval.Int, integer: 46, from: token.PHP85, to: token.PHP86},
-	{name: constantName2537, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2538, kind: consteval.Int, integer: 27, from: token.PHP83, to: token.PHP86},
-	{name: constantName2539, kind: consteval.Int, integer: 27, from: token.PHP83, to: token.PHP86},
-	{name: constantName2540, kind: consteval.Int, integer: 68, from: token.PHP86, to: token.PHP86},
-	{name: constantName2541, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2542, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2543, kind: consteval.Int, integer: 49, from: token.PHP82, to: token.PHP86},
-	{name: constantName2544, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName2545, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
-	{name: constantName2546, kind: consteval.Int, integer: 36, from: token.PHP81, to: token.PHP86},
-	{name: constantName2547, kind: consteval.Int, integer: 55, from: token.PHP82, to: token.PHP86},
-	{name: constantName2548, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName2549, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2550, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2551, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
-	{name: constantName2552, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
-	{name: constantName2553, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2554, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
-	{name: constantName2555, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName2556, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
-	{name: constantName2557, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
-	{name: constantName2558, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2559, kind: consteval.Int, integer: 60, from: token.PHP82, to: token.PHP86},
+	{name: constantName2525, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2526, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2527, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2528, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2529, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2530, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2531, kind: consteval.Int, integer: 96, from: token.PHP74, to: token.PHP86},
+	{name: constantName2532, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2533, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2534, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2535, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2536, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
+	{name: constantName2537, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
+	{name: constantName2538, kind: consteval.Int, integer: 24, from: token.PHP81, to: token.PHP86},
+	{name: constantName2539, kind: consteval.Int, integer: 168, from: token.PHP74, to: token.PHP86},
+	{name: constantName2540, kind: consteval.Int, integer: 256, from: token.PHP74, to: token.PHP86},
+	{name: constantName2541, kind: consteval.Int, integer: 136, from: token.PHP74, to: token.PHP86},
+	{name: constantName2542, kind: consteval.Int, integer: 256, from: token.PHP74, to: token.PHP86},
+	{name: constantName2543, kind: consteval.Int, integer: 168, from: token.PHP74, to: token.PHP86},
+	{name: constantName2544, kind: consteval.Int, integer: 256, from: token.PHP74, to: token.PHP86},
+	{name: constantName2545, kind: consteval.Int, integer: 136, from: token.PHP74, to: token.PHP86},
+	{name: constantName2546, kind: consteval.Int, integer: 256, from: token.PHP74, to: token.PHP86},
+	{name: constantName2547, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName2548, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2549, kind: consteval.String, text: constantText2549, from: token.PHP74, to: token.PHP86},
+	{name: constantName2550, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2551, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2552, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName2553, kind: consteval.Int, integer: 136, from: token.PHP83, to: token.PHP86},
+	{name: constantName2554, kind: consteval.Int, integer: 4096, from: token.PHP74, to: token.PHP86},
+	{name: constantName2555, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2556, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2557, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2558, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2559, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
 	{name: constantName2560, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2561, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2562, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2563, kind: consteval.Int, integer: 2048, from: token.PHP74, to: token.PHP86},
-	{name: constantName2564, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2565, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2566, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2567, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2568, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2561, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2562, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2563, kind: consteval.Int, integer: 51, from: token.PHP83, to: token.PHP86},
+	{name: constantName2564, kind: consteval.Int, integer: 25, from: token.PHP74, to: token.PHP86},
+	{name: constantName2565, kind: consteval.Int, integer: 62, from: token.PHP84, to: token.PHP86},
+	{name: constantName2566, kind: consteval.Int, integer: 48, from: token.PHP82, to: token.PHP86},
+	{name: constantName2567, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2568, kind: consteval.Int, integer: 46, from: token.PHP85, to: token.PHP86},
 	{name: constantName2569, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2570, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2571, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2572, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2573, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2574, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2575, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2576, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2577, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2578, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2579, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2580, kind: consteval.Int, integer: 127, from: token.PHP74, to: token.PHP86},
-	{name: constantName2581, kind: consteval.Int, integer: 126, from: token.PHP74, to: token.PHP86},
-	{name: constantName2582, kind: consteval.Int, integer: 57, from: token.PHP74, to: token.PHP86},
-	{name: constantName2583, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
-	{name: constantName2584, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2570, kind: consteval.Int, integer: 27, from: token.PHP83, to: token.PHP86},
+	{name: constantName2571, kind: consteval.Int, integer: 27, from: token.PHP83, to: token.PHP86},
+	{name: constantName2572, kind: consteval.Int, integer: 68, from: token.PHP86, to: token.PHP86},
+	{name: constantName2573, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2574, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2575, kind: consteval.Int, integer: 49, from: token.PHP82, to: token.PHP86},
+	{name: constantName2576, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName2577, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
+	{name: constantName2578, kind: consteval.Int, integer: 36, from: token.PHP81, to: token.PHP86},
+	{name: constantName2579, kind: consteval.Int, integer: 55, from: token.PHP82, to: token.PHP86},
+	{name: constantName2580, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName2581, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2582, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2583, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
+	{name: constantName2584, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
 	{name: constantName2585, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2586, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2587, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2588, kind: consteval.Int, integer: 121, from: token.PHP74, to: token.PHP86},
-	{name: constantName2589, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
-	{name: constantName2590, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName2591, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2592, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName2593, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2594, kind: consteval.Int, integer: 33, from: token.PHP74, to: token.PHP86},
-	{name: constantName2595, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2596, kind: consteval.Int, integer: 65, from: token.PHP74, to: token.PHP86},
-	{name: constantName2597, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
-	{name: constantName2598, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2599, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2600, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2601, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
-	{name: constantName2602, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
-	{name: constantName2603, kind: consteval.Int, integer: 0, from: token.PHP86, to: token.PHP86},
-	{name: constantName2604, kind: consteval.Int, integer: 1, from: token.PHP86, to: token.PHP86},
-	{name: constantName2605, kind: consteval.Int, integer: 2, from: token.PHP86, to: token.PHP86},
-	{name: constantName2606, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2607, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2608, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2586, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
+	{name: constantName2587, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName2588, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
+	{name: constantName2589, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
+	{name: constantName2590, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2591, kind: consteval.Int, integer: 60, from: token.PHP82, to: token.PHP86},
+	{name: constantName2592, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2593, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2594, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2595, kind: consteval.Int, integer: 2048, from: token.PHP74, to: token.PHP86},
+	{name: constantName2596, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2597, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2598, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2599, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2600, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2601, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2602, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2603, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2604, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2605, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2606, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2607, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2608, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
 	{name: constantName2609, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2610, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2611, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2612, kind: consteval.Int, integer: 255, from: token.PHP74, to: token.PHP86},
-	{name: constantName2613, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName2614, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName2615, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2616, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName2617, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2618, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2619, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2620, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2621, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2622, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2623, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName2624, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2625, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName2626, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2627, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2628, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName2629, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2610, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2611, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2612, kind: consteval.Int, integer: 127, from: token.PHP74, to: token.PHP86},
+	{name: constantName2613, kind: consteval.Int, integer: 126, from: token.PHP74, to: token.PHP86},
+	{name: constantName2614, kind: consteval.Int, integer: 57, from: token.PHP74, to: token.PHP86},
+	{name: constantName2615, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
+	{name: constantName2616, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2617, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2618, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2619, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2620, kind: consteval.Int, integer: 121, from: token.PHP74, to: token.PHP86},
+	{name: constantName2621, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
+	{name: constantName2622, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName2623, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2624, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName2625, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2626, kind: consteval.Int, integer: 33, from: token.PHP74, to: token.PHP86},
+	{name: constantName2627, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2628, kind: consteval.Int, integer: 65, from: token.PHP74, to: token.PHP86},
+	{name: constantName2629, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
 	{name: constantName2630, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2631, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName2632, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName2633, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2634, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2635, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2636, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2637, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2638, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2639, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2640, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2641, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2642, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2643, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2644, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName2645, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2646, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2647, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2648, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName2649, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2650, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2651, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2631, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2632, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2633, kind: consteval.Int, integer: 32, from: token.PHP74, to: token.PHP86},
+	{name: constantName2634, kind: consteval.Int, integer: 64, from: token.PHP74, to: token.PHP86},
+	{name: constantName2635, kind: consteval.Int, integer: 0, from: token.PHP86, to: token.PHP86},
+	{name: constantName2636, kind: consteval.Int, integer: 1, from: token.PHP86, to: token.PHP86},
+	{name: constantName2637, kind: consteval.Int, integer: 2, from: token.PHP86, to: token.PHP86},
+	{name: constantName2638, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2639, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2640, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2641, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2642, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2643, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2644, kind: consteval.Int, integer: 255, from: token.PHP74, to: token.PHP86},
+	{name: constantName2645, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2646, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName2647, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2648, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2649, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2650, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2651, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
 	{name: constantName2652, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2653, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName2654, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName2655, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName2656, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2657, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2658, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2659, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2660, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2661, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2662, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2663, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2664, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2665, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName2666, kind: consteval.Int, integer: 13, from: token.PHP82, to: token.PHP86},
-	{name: constantName2667, kind: consteval.Int, integer: 9, from: token.PHP81, to: token.PHP86},
-	{name: constantName2668, kind: consteval.Int, integer: 6, from: token.PHP82, to: token.PHP86},
-	{name: constantName2669, kind: consteval.Int, integer: 4, from: token.PHP82, to: token.PHP86},
-	{name: constantName2670, kind: consteval.Int, integer: 5, from: token.PHP82, to: token.PHP86},
-	{name: constantName2671, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2672, kind: consteval.Int, integer: 25, from: token.PHP82, to: token.PHP86},
-	{name: constantName2673, kind: consteval.Int, integer: 12, from: token.PHP83, to: token.PHP86},
-	{name: constantName2674, kind: consteval.Int, integer: 19, from: token.PHP83, to: token.PHP86},
-	{name: constantName2675, kind: consteval.Int, integer: 7, from: token.PHP84, to: token.PHP86},
-	{name: constantName2676, kind: consteval.Int, integer: 18, from: token.PHP86, to: token.PHP86},
-	{name: constantName2677, kind: consteval.Int, integer: 65537, from: token.PHP82, to: token.PHP86},
-	{name: constantName2678, kind: consteval.Int, integer: 65537, from: token.PHP74, to: token.PHP86},
-	{name: constantName2679, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2680, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName2681, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName2682, kind: consteval.Int, integer: 354, from: token.PHP74, to: token.PHP74},
-	{name: constantName2683, kind: consteval.Int, integer: 322, from: token.PHP80, to: token.PHP86},
-	{name: constantName2684, kind: consteval.Int, integer: 403, from: token.PHP81, to: token.PHP83},
-	{name: constantName2685, kind: consteval.Int, integer: 407, from: token.PHP84, to: token.PHP84},
-	{name: constantName2686, kind: consteval.Int, integer: 409, from: token.PHP85, to: token.PHP86},
-	{name: constantName2687, kind: consteval.Int, integer: 404, from: token.PHP81, to: token.PHP83},
-	{name: constantName2688, kind: consteval.Int, integer: 408, from: token.PHP84, to: token.PHP84},
-	{name: constantName2689, kind: consteval.Int, integer: 410, from: token.PHP85, to: token.PHP86},
-	{name: constantName2690, kind: consteval.Int, integer: 276, from: token.PHP74, to: token.PHP74},
-	{name: constantName2691, kind: consteval.Int, integer: 356, from: token.PHP80, to: token.PHP80},
-	{name: constantName2692, kind: consteval.Int, integer: 358, from: token.PHP81, to: token.PHP83},
-	{name: constantName2693, kind: consteval.Int, integer: 362, from: token.PHP84, to: token.PHP86},
-	{name: constantName2694, kind: consteval.Int, integer: 371, from: token.PHP74, to: token.PHP74},
-	{name: constantName2695, kind: consteval.Int, integer: 339, from: token.PHP80, to: token.PHP80},
-	{name: constantName2696, kind: consteval.Int, integer: 341, from: token.PHP81, to: token.PHP83},
-	{name: constantName2697, kind: consteval.Int, integer: 344, from: token.PHP84, to: token.PHP86},
-	{name: constantName2698, kind: consteval.Int, integer: 299, from: token.PHP74, to: token.PHP74},
-	{name: constantName2699, kind: consteval.Int, integer: 378, from: token.PHP80, to: token.PHP80},
-	{name: constantName2700, kind: consteval.Int, integer: 380, from: token.PHP81, to: token.PHP83},
-	{name: constantName2701, kind: consteval.Int, integer: 384, from: token.PHP84, to: token.PHP86},
-	{name: constantName2702, kind: consteval.Int, integer: 334, from: token.PHP74, to: token.PHP74},
-	{name: constantName2703, kind: consteval.Int, integer: 301, from: token.PHP80, to: token.PHP86},
-	{name: constantName2704, kind: consteval.Int, integer: 349, from: token.PHP80, to: token.PHP80},
-	{name: constantName2705, kind: consteval.Int, integer: 351, from: token.PHP81, to: token.PHP83},
-	{name: constantName2706, kind: consteval.Int, integer: 355, from: token.PHP84, to: token.PHP86},
-	{name: constantName2707, kind: consteval.Int, integer: 395, from: token.PHP74, to: token.PHP74},
-	{name: constantName2708, kind: consteval.Int, integer: 401, from: token.PHP80, to: token.PHP80},
-	{name: constantName2709, kind: consteval.Int, integer: 405, from: token.PHP81, to: token.PHP83},
-	{name: constantName2710, kind: consteval.Int, integer: 409, from: token.PHP84, to: token.PHP84},
-	{name: constantName2711, kind: consteval.Int, integer: 411, from: token.PHP85, to: token.PHP86},
-	{name: constantName2712, kind: consteval.Int, integer: 285, from: token.PHP74, to: token.PHP74},
-	{name: constantName2713, kind: consteval.Int, integer: 363, from: token.PHP80, to: token.PHP80},
-	{name: constantName2714, kind: consteval.Int, integer: 365, from: token.PHP81, to: token.PHP83},
-	{name: constantName2715, kind: consteval.Int, integer: 369, from: token.PHP84, to: token.PHP86},
-	{name: constantName2716, kind: consteval.Int, integer: 284, from: token.PHP74, to: token.PHP74},
-	{name: constantName2717, kind: consteval.Int, integer: 362, from: token.PHP80, to: token.PHP80},
-	{name: constantName2718, kind: consteval.Int, integer: 364, from: token.PHP81, to: token.PHP83},
-	{name: constantName2719, kind: consteval.Int, integer: 368, from: token.PHP84, to: token.PHP86},
-	{name: constantName2720, kind: consteval.Int, integer: 301, from: token.PHP74, to: token.PHP74},
-	{name: constantName2721, kind: consteval.Int, integer: 380, from: token.PHP80, to: token.PHP80},
-	{name: constantName2722, kind: consteval.Int, integer: 382, from: token.PHP81, to: token.PHP83},
-	{name: constantName2723, kind: consteval.Int, integer: 386, from: token.PHP84, to: token.PHP86},
-	{name: constantName2724, kind: consteval.Int, integer: 339, from: token.PHP74, to: token.PHP74},
-	{name: constantName2725, kind: consteval.Int, integer: 307, from: token.PHP80, to: token.PHP86},
-	{name: constantName2726, kind: consteval.Int, integer: 372, from: token.PHP74, to: token.PHP74},
-	{name: constantName2727, kind: consteval.Int, integer: 340, from: token.PHP80, to: token.PHP80},
-	{name: constantName2728, kind: consteval.Int, integer: 342, from: token.PHP81, to: token.PHP83},
-	{name: constantName2729, kind: consteval.Int, integer: 345, from: token.PHP84, to: token.PHP86},
-	{name: constantName2730, kind: consteval.Int, integer: 337, from: token.PHP74, to: token.PHP74},
-	{name: constantName2731, kind: consteval.Int, integer: 304, from: token.PHP80, to: token.PHP86},
-	{name: constantName2732, kind: consteval.Int, integer: 347, from: token.PHP74, to: token.PHP74},
-	{name: constantName2733, kind: consteval.Int, integer: 315, from: token.PHP80, to: token.PHP86},
-	{name: constantName2734, kind: consteval.Int, integer: 364, from: token.PHP74, to: token.PHP74},
-	{name: constantName2735, kind: consteval.Int, integer: 332, from: token.PHP80, to: token.PHP80},
-	{name: constantName2736, kind: consteval.Int, integer: 333, from: token.PHP81, to: token.PHP83},
-	{name: constantName2737, kind: consteval.Int, integer: 336, from: token.PHP84, to: token.PHP86},
-	{name: constantName2738, kind: consteval.Int, integer: 376, from: token.PHP74, to: token.PHP74},
-	{name: constantName2739, kind: consteval.Int, integer: 344, from: token.PHP80, to: token.PHP80},
-	{name: constantName2740, kind: consteval.Int, integer: 346, from: token.PHP81, to: token.PHP83},
-	{name: constantName2741, kind: consteval.Int, integer: 349, from: token.PHP84, to: token.PHP86},
-	{name: constantName2742, kind: consteval.Int, integer: 305, from: token.PHP74, to: token.PHP74},
-	{name: constantName2743, kind: consteval.Int, integer: 285, from: token.PHP80, to: token.PHP86},
-	{name: constantName2744, kind: consteval.Int, integer: 384, from: token.PHP74, to: token.PHP74},
-	{name: constantName2745, kind: consteval.Int, integer: 389, from: token.PHP80, to: token.PHP80},
-	{name: constantName2746, kind: consteval.Int, integer: 391, from: token.PHP81, to: token.PHP83},
-	{name: constantName2747, kind: consteval.Int, integer: 395, from: token.PHP84, to: token.PHP84},
-	{name: constantName2748, kind: consteval.Int, integer: 396, from: token.PHP85, to: token.PHP86},
-	{name: constantName2749, kind: consteval.Int, integer: 283, from: token.PHP74, to: token.PHP74},
-	{name: constantName2750, kind: consteval.Int, integer: 398, from: token.PHP80, to: token.PHP80},
-	{name: constantName2751, kind: consteval.Int, integer: 400, from: token.PHP81, to: token.PHP83},
-	{name: constantName2752, kind: consteval.Int, integer: 404, from: token.PHP84, to: token.PHP84},
-	{name: constantName2753, kind: consteval.Int, integer: 405, from: token.PHP85, to: token.PHP86},
-	{name: constantName2754, kind: consteval.Int, integer: 282, from: token.PHP74, to: token.PHP74},
-	{name: constantName2755, kind: consteval.Int, integer: 361, from: token.PHP80, to: token.PHP80},
-	{name: constantName2756, kind: consteval.Int, integer: 363, from: token.PHP81, to: token.PHP83},
-	{name: constantName2757, kind: consteval.Int, integer: 367, from: token.PHP84, to: token.PHP86},
-	{name: constantName2758, kind: consteval.Int, integer: 380, from: token.PHP74, to: token.PHP74},
-	{name: constantName2759, kind: consteval.Int, integer: 385, from: token.PHP80, to: token.PHP80},
-	{name: constantName2760, kind: consteval.Int, integer: 387, from: token.PHP81, to: token.PHP83},
-	{name: constantName2761, kind: consteval.Int, integer: 391, from: token.PHP84, to: token.PHP84},
-	{name: constantName2762, kind: consteval.Int, integer: 392, from: token.PHP85, to: token.PHP86},
-	{name: constantName2763, kind: consteval.Int, integer: 274, from: token.PHP74, to: token.PHP74},
-	{name: constantName2764, kind: consteval.Int, integer: 354, from: token.PHP80, to: token.PHP80},
-	{name: constantName2765, kind: consteval.Int, integer: 356, from: token.PHP81, to: token.PHP83},
-	{name: constantName2766, kind: consteval.Int, integer: 360, from: token.PHP84, to: token.PHP86},
-	{name: constantName2767, kind: consteval.Int, integer: 344, from: token.PHP74, to: token.PHP74},
-	{name: constantName2768, kind: consteval.Int, integer: 312, from: token.PHP80, to: token.PHP86},
-	{name: constantName2769, kind: consteval.Int, integer: 315, from: token.PHP74, to: token.PHP74},
-	{name: constantName2770, kind: consteval.Int, integer: 269, from: token.PHP80, to: token.PHP86},
-	{name: constantName2771, kind: consteval.Int, integer: 340, from: token.PHP74, to: token.PHP74},
-	{name: constantName2772, kind: consteval.Int, integer: 308, from: token.PHP80, to: token.PHP86},
-	{name: constantName2773, kind: consteval.Int, integer: 389, from: token.PHP74, to: token.PHP74},
-	{name: constantName2774, kind: consteval.Int, integer: 394, from: token.PHP80, to: token.PHP80},
-	{name: constantName2775, kind: consteval.Int, integer: 396, from: token.PHP81, to: token.PHP83},
-	{name: constantName2776, kind: consteval.Int, integer: 400, from: token.PHP84, to: token.PHP84},
-	{name: constantName2777, kind: consteval.Int, integer: 401, from: token.PHP85, to: token.PHP86},
-	{name: constantName2778, kind: consteval.Int, integer: 320, from: token.PHP74, to: token.PHP74},
-	{name: constantName2779, kind: consteval.Int, integer: 374, from: token.PHP80, to: token.PHP80},
-	{name: constantName2780, kind: consteval.Int, integer: 376, from: token.PHP81, to: token.PHP83},
-	{name: constantName2781, kind: consteval.Int, integer: 380, from: token.PHP84, to: token.PHP86},
-	{name: constantName2782, kind: consteval.Int, integer: 332, from: token.PHP74, to: token.PHP74},
-	{name: constantName2783, kind: consteval.Int, integer: 299, from: token.PHP80, to: token.PHP86},
-	{name: constantName2784, kind: consteval.Int, integer: 338, from: token.PHP74, to: token.PHP74},
-	{name: constantName2785, kind: consteval.Int, integer: 305, from: token.PHP80, to: token.PHP86},
-	{name: constantName2786, kind: consteval.Int, integer: 375, from: token.PHP74, to: token.PHP74},
-	{name: constantName2787, kind: consteval.Int, integer: 343, from: token.PHP80, to: token.PHP80},
-	{name: constantName2788, kind: consteval.Int, integer: 345, from: token.PHP81, to: token.PHP83},
-	{name: constantName2789, kind: consteval.Int, integer: 348, from: token.PHP84, to: token.PHP86},
-	{name: constantName2790, kind: consteval.Int, integer: 273, from: token.PHP74, to: token.PHP74},
-	{name: constantName2791, kind: consteval.Int, integer: 353, from: token.PHP80, to: token.PHP80},
-	{name: constantName2792, kind: consteval.Int, integer: 355, from: token.PHP81, to: token.PHP83},
-	{name: constantName2793, kind: consteval.Int, integer: 359, from: token.PHP84, to: token.PHP86},
-	{name: constantName2794, kind: consteval.Int, integer: 310, from: token.PHP74, to: token.PHP74},
-	{name: constantName2795, kind: consteval.Int, integer: 261, from: token.PHP80, to: token.PHP86},
-	{name: constantName2796, kind: consteval.Int, integer: 325, from: token.PHP74, to: token.PHP74},
-	{name: constantName2797, kind: consteval.Int, integer: 292, from: token.PHP80, to: token.PHP86},
-	{name: constantName2798, kind: consteval.Int, integer: 381, from: token.PHP74, to: token.PHP74},
-	{name: constantName2799, kind: consteval.Int, integer: 386, from: token.PHP80, to: token.PHP80},
-	{name: constantName2800, kind: consteval.Int, integer: 388, from: token.PHP81, to: token.PHP83},
-	{name: constantName2801, kind: consteval.Int, integer: 392, from: token.PHP84, to: token.PHP84},
-	{name: constantName2802, kind: consteval.Int, integer: 393, from: token.PHP85, to: token.PHP86},
-	{name: constantName2803, kind: consteval.Int, integer: 388, from: token.PHP74, to: token.PHP74},
-	{name: constantName2804, kind: consteval.Int, integer: 393, from: token.PHP80, to: token.PHP80},
-	{name: constantName2805, kind: consteval.Int, integer: 395, from: token.PHP81, to: token.PHP83},
-	{name: constantName2806, kind: consteval.Int, integer: 399, from: token.PHP84, to: token.PHP84},
-	{name: constantName2807, kind: consteval.Int, integer: 400, from: token.PHP85, to: token.PHP86},
-	{name: constantName2808, kind: consteval.Int, integer: 268, from: token.PHP74, to: token.PHP74},
-	{name: constantName2809, kind: consteval.Int, integer: 384, from: token.PHP80, to: token.PHP80},
-	{name: constantName2810, kind: consteval.Int, integer: 386, from: token.PHP81, to: token.PHP83},
-	{name: constantName2811, kind: consteval.Int, integer: 390, from: token.PHP84, to: token.PHP84},
-	{name: constantName2812, kind: consteval.Int, integer: 391, from: token.PHP85, to: token.PHP86},
-	{name: constantName2813, kind: consteval.Int, integer: 297, from: token.PHP74, to: token.PHP74},
-	{name: constantName2814, kind: consteval.Int, integer: 376, from: token.PHP80, to: token.PHP80},
-	{name: constantName2815, kind: consteval.Int, integer: 378, from: token.PHP81, to: token.PHP83},
-	{name: constantName2816, kind: consteval.Int, integer: 382, from: token.PHP84, to: token.PHP86},
-	{name: constantName2817, kind: consteval.Int, integer: 390, from: token.PHP74, to: token.PHP74},
-	{name: constantName2818, kind: consteval.Int, integer: 395, from: token.PHP80, to: token.PHP80},
-	{name: constantName2819, kind: consteval.Int, integer: 397, from: token.PHP81, to: token.PHP83},
-	{name: constantName2820, kind: consteval.Int, integer: 401, from: token.PHP84, to: token.PHP84},
-	{name: constantName2821, kind: consteval.Int, integer: 402, from: token.PHP85, to: token.PHP86},
-	{name: constantName2822, kind: consteval.Int, integer: 324, from: token.PHP74, to: token.PHP74},
-	{name: constantName2823, kind: consteval.Int, integer: 291, from: token.PHP80, to: token.PHP86},
-	{name: constantName2824, kind: consteval.Int, integer: 394, from: token.PHP74, to: token.PHP74},
-	{name: constantName2825, kind: consteval.Int, integer: 397, from: token.PHP80, to: token.PHP80},
-	{name: constantName2826, kind: consteval.Int, integer: 399, from: token.PHP81, to: token.PHP83},
-	{name: constantName2827, kind: consteval.Int, integer: 403, from: token.PHP84, to: token.PHP84},
-	{name: constantName2828, kind: consteval.Int, integer: 404, from: token.PHP85, to: token.PHP86},
-	{name: constantName2829, kind: consteval.Int, integer: 308, from: token.PHP74, to: token.PHP74},
-	{name: constantName2830, kind: consteval.Int, integer: 289, from: token.PHP80, to: token.PHP86},
-	{name: constantName2831, kind: consteval.Int, integer: 307, from: token.PHP74, to: token.PHP74},
-	{name: constantName2832, kind: consteval.Int, integer: 288, from: token.PHP80, to: token.PHP86},
-	{name: constantName2833, kind: consteval.Int, integer: 362, from: token.PHP74, to: token.PHP74},
-	{name: constantName2834, kind: consteval.Int, integer: 330, from: token.PHP80, to: token.PHP80},
-	{name: constantName2835, kind: consteval.Int, integer: 331, from: token.PHP81, to: token.PHP83},
-	{name: constantName2836, kind: consteval.Int, integer: 334, from: token.PHP84, to: token.PHP86},
-	{name: constantName2837, kind: consteval.Int, integer: 314, from: token.PHP74, to: token.PHP74},
-	{name: constantName2838, kind: consteval.Int, integer: 268, from: token.PHP80, to: token.PHP86},
-	{name: constantName2839, kind: consteval.Int, integer: 333, from: token.PHP74, to: token.PHP74},
-	{name: constantName2840, kind: consteval.Int, integer: 300, from: token.PHP80, to: token.PHP86},
-	{name: constantName2841, kind: consteval.Int, integer: 329, from: token.PHP74, to: token.PHP74},
-	{name: constantName2842, kind: consteval.Int, integer: 296, from: token.PHP80, to: token.PHP86},
-	{name: constantName2843, kind: consteval.Int, integer: 331, from: token.PHP74, to: token.PHP74},
-	{name: constantName2844, kind: consteval.Int, integer: 298, from: token.PHP80, to: token.PHP86},
-	{name: constantName2845, kind: consteval.Int, integer: 323, from: token.PHP74, to: token.PHP74},
-	{name: constantName2846, kind: consteval.Int, integer: 290, from: token.PHP80, to: token.PHP86},
-	{name: constantName2847, kind: consteval.Int, integer: 336, from: token.PHP74, to: token.PHP74},
-	{name: constantName2848, kind: consteval.Int, integer: 303, from: token.PHP80, to: token.PHP86},
-	{name: constantName2849, kind: consteval.Int, integer: 327, from: token.PHP74, to: token.PHP74},
-	{name: constantName2850, kind: consteval.Int, integer: 294, from: token.PHP80, to: token.PHP86},
-	{name: constantName2851, kind: consteval.Int, integer: 387, from: token.PHP74, to: token.PHP74},
-	{name: constantName2852, kind: consteval.Int, integer: 392, from: token.PHP80, to: token.PHP80},
-	{name: constantName2853, kind: consteval.Int, integer: 394, from: token.PHP81, to: token.PHP83},
-	{name: constantName2854, kind: consteval.Int, integer: 398, from: token.PHP84, to: token.PHP84},
-	{name: constantName2855, kind: consteval.Int, integer: 399, from: token.PHP85, to: token.PHP86},
-	{name: constantName2856, kind: consteval.Int, integer: 336, from: token.PHP81, to: token.PHP83},
-	{name: constantName2857, kind: consteval.Int, integer: 339, from: token.PHP84, to: token.PHP86},
-	{name: constantName2858, kind: consteval.Int, integer: 318, from: token.PHP74, to: token.PHP74},
-	{name: constantName2859, kind: consteval.Int, integer: 274, from: token.PHP80, to: token.PHP86},
-	{name: constantName2860, kind: consteval.Int, integer: 321, from: token.PHP74, to: token.PHP74},
-	{name: constantName2861, kind: consteval.Int, integer: 286, from: token.PHP80, to: token.PHP86},
-	{name: constantName2862, kind: consteval.Int, integer: 367, from: token.PHP74, to: token.PHP74},
-	{name: constantName2863, kind: consteval.Int, integer: 335, from: token.PHP80, to: token.PHP80},
-	{name: constantName2864, kind: consteval.Int, integer: 337, from: token.PHP81, to: token.PHP83},
-	{name: constantName2865, kind: consteval.Int, integer: 340, from: token.PHP84, to: token.PHP86},
-	{name: constantName2866, kind: consteval.Int, integer: 374, from: token.PHP74, to: token.PHP74},
-	{name: constantName2867, kind: consteval.Int, integer: 342, from: token.PHP80, to: token.PHP80},
-	{name: constantName2868, kind: consteval.Int, integer: 344, from: token.PHP81, to: token.PHP83},
-	{name: constantName2869, kind: consteval.Int, integer: 347, from: token.PHP84, to: token.PHP86},
-	{name: constantName2870, kind: consteval.Int, integer: 355, from: token.PHP74, to: token.PHP74},
-	{name: constantName2871, kind: consteval.Int, integer: 323, from: token.PHP80, to: token.PHP86},
-	{name: constantName2872, kind: consteval.Int, integer: 348, from: token.PHP74, to: token.PHP74},
-	{name: constantName2873, kind: consteval.Int, integer: 316, from: token.PHP80, to: token.PHP86},
-	{name: constantName2874, kind: consteval.Int, integer: 131114, from: token.PHP74, to: token.PHP86},
-	{name: constantName2875, kind: consteval.Int, integer: 131115, from: token.PHP74, to: token.PHP86},
-	{name: constantName2876, kind: consteval.Int, integer: 343, from: token.PHP74, to: token.PHP74},
-	{name: constantName2877, kind: consteval.Int, integer: 311, from: token.PHP80, to: token.PHP86},
-	{name: constantName2878, kind: consteval.Int, integer: 328, from: token.PHP74, to: token.PHP74},
-	{name: constantName2879, kind: consteval.Int, integer: 295, from: token.PHP80, to: token.PHP86},
-	{name: constantName2880, kind: consteval.Int, integer: 330, from: token.PHP74, to: token.PHP74},
-	{name: constantName2881, kind: consteval.Int, integer: 297, from: token.PHP80, to: token.PHP86},
-	{name: constantName2882, kind: consteval.Int, integer: 342, from: token.PHP74, to: token.PHP74},
-	{name: constantName2883, kind: consteval.Int, integer: 310, from: token.PHP80, to: token.PHP86},
-	{name: constantName2884, kind: consteval.Int, integer: 379, from: token.PHP74, to: token.PHP74},
-	{name: constantName2885, kind: consteval.Int, integer: 347, from: token.PHP80, to: token.PHP80},
-	{name: constantName2886, kind: consteval.Int, integer: 349, from: token.PHP81, to: token.PHP83},
-	{name: constantName2887, kind: consteval.Int, integer: 352, from: token.PHP84, to: token.PHP86},
-	{name: constantName2888, kind: consteval.Int, integer: 352, from: token.PHP74, to: token.PHP74},
-	{name: constantName2889, kind: consteval.Int, integer: 320, from: token.PHP80, to: token.PHP86},
-	{name: constantName2890, kind: consteval.Int, integer: 341, from: token.PHP74, to: token.PHP74},
-	{name: constantName2891, kind: consteval.Int, integer: 309, from: token.PHP80, to: token.PHP86},
-	{name: constantName2892, kind: consteval.Int, integer: 363, from: token.PHP74, to: token.PHP74},
-	{name: constantName2893, kind: consteval.Int, integer: 331, from: token.PHP80, to: token.PHP80},
-	{name: constantName2894, kind: consteval.Int, integer: 332, from: token.PHP81, to: token.PHP83},
-	{name: constantName2895, kind: consteval.Int, integer: 335, from: token.PHP84, to: token.PHP86},
-	{name: constantName2896, kind: consteval.Int, integer: 322, from: token.PHP74, to: token.PHP74},
-	{name: constantName2897, kind: consteval.Int, integer: 287, from: token.PHP80, to: token.PHP86},
-	{name: constantName2898, kind: consteval.Int, integer: 368, from: token.PHP74, to: token.PHP74},
-	{name: constantName2899, kind: consteval.Int, integer: 336, from: token.PHP80, to: token.PHP80},
-	{name: constantName2900, kind: consteval.Int, integer: 338, from: token.PHP81, to: token.PHP83},
-	{name: constantName2901, kind: consteval.Int, integer: 341, from: token.PHP84, to: token.PHP86},
-	{name: constantName2902, kind: consteval.Int, integer: 319, from: token.PHP74, to: token.PHP74},
-	{name: constantName2903, kind: consteval.Int, integer: 373, from: token.PHP80, to: token.PHP80},
-	{name: constantName2904, kind: consteval.Int, integer: 375, from: token.PHP81, to: token.PHP83},
-	{name: constantName2905, kind: consteval.Int, integer: 379, from: token.PHP84, to: token.PHP86},
-	{name: constantName2906, kind: consteval.Int, integer: 259, from: token.PHP74, to: token.PHP74},
-	{name: constantName2907, kind: consteval.Int, integer: 272, from: token.PHP80, to: token.PHP86},
-	{name: constantName2908, kind: consteval.Int, integer: 260, from: token.PHP74, to: token.PHP74},
-	{name: constantName2909, kind: consteval.Int, integer: 273, from: token.PHP80, to: token.PHP86},
-	{name: constantName2910, kind: consteval.Int, integer: 313, from: token.PHP74, to: token.PHP74},
-	{name: constantName2911, kind: consteval.Int, integer: 267, from: token.PHP80, to: token.PHP86},
-	{name: constantName2912, kind: consteval.Int, integer: 295, from: token.PHP74, to: token.PHP74},
-	{name: constantName2913, kind: consteval.Int, integer: 283, from: token.PHP80, to: token.PHP86},
-	{name: constantName2914, kind: consteval.Int, integer: 351, from: token.PHP74, to: token.PHP74},
-	{name: constantName2915, kind: consteval.Int, integer: 319, from: token.PHP80, to: token.PHP86},
-	{name: constantName2916, kind: consteval.Int, integer: 366, from: token.PHP74, to: token.PHP74},
-	{name: constantName2917, kind: consteval.Int, integer: 334, from: token.PHP80, to: token.PHP80},
-	{name: constantName2918, kind: consteval.Int, integer: 335, from: token.PHP81, to: token.PHP83},
-	{name: constantName2919, kind: consteval.Int, integer: 338, from: token.PHP84, to: token.PHP86},
-	{name: constantName2920, kind: consteval.Int, integer: 296, from: token.PHP74, to: token.PHP74},
-	{name: constantName2921, kind: consteval.Int, integer: 375, from: token.PHP80, to: token.PHP80},
-	{name: constantName2922, kind: consteval.Int, integer: 377, from: token.PHP81, to: token.PHP83},
-	{name: constantName2923, kind: consteval.Int, integer: 381, from: token.PHP84, to: token.PHP86},
-	{name: constantName2924, kind: consteval.Int, integer: 361, from: token.PHP74, to: token.PHP74},
-	{name: constantName2925, kind: consteval.Int, integer: 329, from: token.PHP80, to: token.PHP80},
-	{name: constantName2926, kind: consteval.Int, integer: 330, from: token.PHP81, to: token.PHP83},
-	{name: constantName2927, kind: consteval.Int, integer: 333, from: token.PHP84, to: token.PHP86},
-	{name: constantName2928, kind: consteval.Int, integer: 286, from: token.PHP74, to: token.PHP74},
-	{name: constantName2929, kind: consteval.Int, integer: 364, from: token.PHP80, to: token.PHP80},
-	{name: constantName2930, kind: consteval.Int, integer: 366, from: token.PHP81, to: token.PHP83},
-	{name: constantName2931, kind: consteval.Int, integer: 370, from: token.PHP84, to: token.PHP86},
-	{name: constantName2932, kind: consteval.Int, integer: 292, from: token.PHP74, to: token.PHP74},
-	{name: constantName2933, kind: consteval.Int, integer: 369, from: token.PHP80, to: token.PHP80},
-	{name: constantName2934, kind: consteval.Int, integer: 371, from: token.PHP81, to: token.PHP83},
-	{name: constantName2935, kind: consteval.Int, integer: 375, from: token.PHP84, to: token.PHP86},
-	{name: constantName2936, kind: consteval.Int, integer: 288, from: token.PHP74, to: token.PHP74},
-	{name: constantName2937, kind: consteval.Int, integer: 366, from: token.PHP80, to: token.PHP80},
-	{name: constantName2938, kind: consteval.Int, integer: 368, from: token.PHP81, to: token.PHP83},
-	{name: constantName2939, kind: consteval.Int, integer: 372, from: token.PHP84, to: token.PHP86},
-	{name: constantName2940, kind: consteval.Int, integer: 287, from: token.PHP74, to: token.PHP74},
-	{name: constantName2941, kind: consteval.Int, integer: 365, from: token.PHP80, to: token.PHP80},
-	{name: constantName2942, kind: consteval.Int, integer: 367, from: token.PHP81, to: token.PHP83},
-	{name: constantName2943, kind: consteval.Int, integer: 371, from: token.PHP84, to: token.PHP86},
-	{name: constantName2944, kind: consteval.Int, integer: 289, from: token.PHP74, to: token.PHP74},
-	{name: constantName2945, kind: consteval.Int, integer: 367, from: token.PHP80, to: token.PHP80},
-	{name: constantName2946, kind: consteval.Int, integer: 369, from: token.PHP81, to: token.PHP83},
-	{name: constantName2947, kind: consteval.Int, integer: 373, from: token.PHP84, to: token.PHP86},
-	{name: constantName2948, kind: consteval.Int, integer: 291, from: token.PHP74, to: token.PHP74},
-	{name: constantName2949, kind: consteval.Int, integer: 368, from: token.PHP80, to: token.PHP80},
-	{name: constantName2950, kind: consteval.Int, integer: 370, from: token.PHP81, to: token.PHP83},
-	{name: constantName2951, kind: consteval.Int, integer: 374, from: token.PHP84, to: token.PHP86},
-	{name: constantName2952, kind: consteval.Int, integer: 373, from: token.PHP74, to: token.PHP74},
-	{name: constantName2953, kind: consteval.Int, integer: 341, from: token.PHP80, to: token.PHP80},
-	{name: constantName2954, kind: consteval.Int, integer: 343, from: token.PHP81, to: token.PHP83},
-	{name: constantName2955, kind: consteval.Int, integer: 346, from: token.PHP84, to: token.PHP86},
-	{name: constantName2956, kind: consteval.Int, integer: 370, from: token.PHP74, to: token.PHP74},
-	{name: constantName2957, kind: consteval.Int, integer: 338, from: token.PHP80, to: token.PHP80},
-	{name: constantName2958, kind: consteval.Int, integer: 340, from: token.PHP81, to: token.PHP83},
-	{name: constantName2959, kind: consteval.Int, integer: 343, from: token.PHP84, to: token.PHP86},
-	{name: constantName2960, kind: consteval.Int, integer: 309, from: token.PHP74, to: token.PHP74},
-	{name: constantName2961, kind: consteval.Int, integer: 260, from: token.PHP80, to: token.PHP86},
-	{name: constantName2962, kind: consteval.Int, integer: 265, from: token.PHP74, to: token.PHP74},
-	{name: constantName2963, kind: consteval.Int, integer: 279, from: token.PHP80, to: token.PHP86},
-	{name: constantName2964, kind: consteval.Int, integer: 263, from: token.PHP74, to: token.PHP74},
-	{name: constantName2965, kind: consteval.Int, integer: 277, from: token.PHP80, to: token.PHP86},
-	{name: constantName2966, kind: consteval.Int, integer: 264, from: token.PHP74, to: token.PHP74},
-	{name: constantName2967, kind: consteval.Int, integer: 278, from: token.PHP80, to: token.PHP86},
-	{name: constantName2968, kind: consteval.Int, integer: 306, from: token.PHP80, to: token.PHP86},
-	{name: constantName2969, kind: consteval.Int, integer: 378, from: token.PHP74, to: token.PHP74},
-	{name: constantName2970, kind: consteval.Int, integer: 346, from: token.PHP80, to: token.PHP80},
-	{name: constantName2971, kind: consteval.Int, integer: 348, from: token.PHP81, to: token.PHP83},
-	{name: constantName2972, kind: consteval.Int, integer: 351, from: token.PHP84, to: token.PHP86},
-	{name: constantName2973, kind: consteval.Int, integer: 271, from: token.PHP74, to: token.PHP74},
-	{name: constantName2974, kind: consteval.Int, integer: 351, from: token.PHP80, to: token.PHP80},
-	{name: constantName2975, kind: consteval.Int, integer: 353, from: token.PHP81, to: token.PHP83},
-	{name: constantName2976, kind: consteval.Int, integer: 357, from: token.PHP84, to: token.PHP86},
-	{name: constantName2977, kind: consteval.Int, integer: 275, from: token.PHP74, to: token.PHP74},
-	{name: constantName2978, kind: consteval.Int, integer: 355, from: token.PHP80, to: token.PHP80},
-	{name: constantName2979, kind: consteval.Int, integer: 357, from: token.PHP81, to: token.PHP83},
-	{name: constantName2980, kind: consteval.Int, integer: 361, from: token.PHP84, to: token.PHP86},
-	{name: constantName2981, kind: consteval.Int, integer: 272, from: token.PHP74, to: token.PHP74},
-	{name: constantName2982, kind: consteval.Int, integer: 352, from: token.PHP80, to: token.PHP80},
-	{name: constantName2983, kind: consteval.Int, integer: 354, from: token.PHP81, to: token.PHP83},
-	{name: constantName2984, kind: consteval.Int, integer: 358, from: token.PHP84, to: token.PHP86},
-	{name: constantName2985, kind: consteval.Int, integer: 391, from: token.PHP74, to: token.PHP74},
-	{name: constantName2986, kind: consteval.Int, integer: 337, from: token.PHP80, to: token.PHP80},
-	{name: constantName2987, kind: consteval.Int, integer: 339, from: token.PHP81, to: token.PHP83},
-	{name: constantName2988, kind: consteval.Int, integer: 342, from: token.PHP84, to: token.PHP86},
-	{name: constantName2989, kind: consteval.Int, integer: 263, from: token.PHP80, to: token.PHP86},
-	{name: constantName2990, kind: consteval.Int, integer: 265, from: token.PHP80, to: token.PHP86},
-	{name: constantName2991, kind: consteval.Int, integer: 264, from: token.PHP80, to: token.PHP86},
-	{name: constantName2992, kind: consteval.Int, integer: 304, from: token.PHP74, to: token.PHP74},
-	{name: constantName2993, kind: consteval.Int, integer: 284, from: token.PHP80, to: token.PHP86},
-	{name: constantName2994, kind: consteval.Int, integer: 392, from: token.PHP74, to: token.PHP74},
-	{name: constantName2995, kind: consteval.Int, integer: 348, from: token.PHP80, to: token.PHP80},
-	{name: constantName2996, kind: consteval.Int, integer: 350, from: token.PHP81, to: token.PHP83},
-	{name: constantName2997, kind: consteval.Int, integer: 354, from: token.PHP84, to: token.PHP86},
-	{name: constantName2998, kind: consteval.Int, integer: 393, from: token.PHP74, to: token.PHP74},
-	{name: constantName2999, kind: consteval.Int, integer: 396, from: token.PHP80, to: token.PHP80},
-	{name: constantName3000, kind: consteval.Int, integer: 398, from: token.PHP81, to: token.PHP83},
-	{name: constantName3001, kind: consteval.Int, integer: 402, from: token.PHP84, to: token.PHP84},
-	{name: constantName3002, kind: consteval.Int, integer: 403, from: token.PHP85, to: token.PHP86},
-	{name: constantName3003, kind: consteval.Int, integer: 383, from: token.PHP80, to: token.PHP80},
-	{name: constantName3004, kind: consteval.Int, integer: 385, from: token.PHP81, to: token.PHP83},
-	{name: constantName3005, kind: consteval.Int, integer: 389, from: token.PHP84, to: token.PHP84},
-	{name: constantName3006, kind: consteval.Int, integer: 390, from: token.PHP85, to: token.PHP86},
-	{name: constantName3007, kind: consteval.Int, integer: 317, from: token.PHP74, to: token.PHP74},
-	{name: constantName3008, kind: consteval.Int, integer: 271, from: token.PHP80, to: token.PHP86},
-	{name: constantName3009, kind: consteval.Int, integer: 300, from: token.PHP74, to: token.PHP74},
-	{name: constantName3010, kind: consteval.Int, integer: 379, from: token.PHP80, to: token.PHP80},
-	{name: constantName3011, kind: consteval.Int, integer: 381, from: token.PHP81, to: token.PHP83},
-	{name: constantName3012, kind: consteval.Int, integer: 385, from: token.PHP84, to: token.PHP86},
-	{name: constantName3013, kind: consteval.Int, integer: 369, from: token.PHP74, to: token.PHP74},
-	{name: constantName3014, kind: consteval.Int, integer: 382, from: token.PHP80, to: token.PHP80},
-	{name: constantName3015, kind: consteval.Int, integer: 384, from: token.PHP81, to: token.PHP83},
-	{name: constantName3016, kind: consteval.Int, integer: 388, from: token.PHP84, to: token.PHP84},
-	{name: constantName3017, kind: consteval.Int, integer: 389, from: token.PHP85, to: token.PHP86},
-	{name: constantName3018, kind: consteval.Int, integer: 382, from: token.PHP74, to: token.PHP74},
-	{name: constantName3019, kind: consteval.Int, integer: 387, from: token.PHP80, to: token.PHP80},
-	{name: constantName3020, kind: consteval.Int, integer: 389, from: token.PHP81, to: token.PHP83},
-	{name: constantName3021, kind: consteval.Int, integer: 393, from: token.PHP84, to: token.PHP84},
-	{name: constantName3022, kind: consteval.Int, integer: 394, from: token.PHP85, to: token.PHP86},
-	{name: constantName3023, kind: consteval.Int, integer: 383, from: token.PHP74, to: token.PHP74},
-	{name: constantName3024, kind: consteval.Int, integer: 388, from: token.PHP80, to: token.PHP80},
-	{name: constantName3025, kind: consteval.Int, integer: 390, from: token.PHP81, to: token.PHP83},
-	{name: constantName3026, kind: consteval.Int, integer: 394, from: token.PHP84, to: token.PHP84},
-	{name: constantName3027, kind: consteval.Int, integer: 395, from: token.PHP85, to: token.PHP86},
-	{name: constantName3028, kind: consteval.Int, integer: 277, from: token.PHP74, to: token.PHP74},
-	{name: constantName3029, kind: consteval.Int, integer: 357, from: token.PHP80, to: token.PHP80},
-	{name: constantName3030, kind: consteval.Int, integer: 359, from: token.PHP81, to: token.PHP83},
-	{name: constantName3031, kind: consteval.Int, integer: 363, from: token.PHP84, to: token.PHP86},
-	{name: constantName3032, kind: consteval.Int, integer: 390, from: token.PHP74, to: token.PHP74},
-	{name: constantName3033, kind: consteval.Int, integer: 395, from: token.PHP80, to: token.PHP80},
-	{name: constantName3034, kind: consteval.Int, integer: 397, from: token.PHP81, to: token.PHP83},
-	{name: constantName3035, kind: consteval.Int, integer: 401, from: token.PHP84, to: token.PHP84},
-	{name: constantName3036, kind: consteval.Int, integer: 402, from: token.PHP85, to: token.PHP86},
-	{name: constantName3037, kind: consteval.Int, integer: 408, from: token.PHP85, to: token.PHP86},
-	{name: constantName3038, kind: consteval.Int, integer: 270, from: token.PHP74, to: token.PHP74},
-	{name: constantName3039, kind: consteval.Int, integer: 350, from: token.PHP80, to: token.PHP80},
-	{name: constantName3040, kind: consteval.Int, integer: 352, from: token.PHP81, to: token.PHP83},
-	{name: constantName3041, kind: consteval.Int, integer: 356, from: token.PHP84, to: token.PHP86},
-	{name: constantName3042, kind: consteval.Int, integer: 303, from: token.PHP74, to: token.PHP74},
-	{name: constantName3043, kind: consteval.Int, integer: 399, from: token.PHP80, to: token.PHP80},
-	{name: constantName3044, kind: consteval.Int, integer: 401, from: token.PHP81, to: token.PHP83},
-	{name: constantName3045, kind: consteval.Int, integer: 405, from: token.PHP84, to: token.PHP84},
-	{name: constantName3046, kind: consteval.Int, integer: 406, from: token.PHP85, to: token.PHP86},
-	{name: constantName3047, kind: consteval.Int, integer: 281, from: token.PHP74, to: token.PHP74},
-	{name: constantName3048, kind: consteval.Int, integer: 400, from: token.PHP80, to: token.PHP80},
-	{name: constantName3049, kind: consteval.Int, integer: 402, from: token.PHP81, to: token.PHP83},
-	{name: constantName3050, kind: consteval.Int, integer: 406, from: token.PHP84, to: token.PHP84},
-	{name: constantName3051, kind: consteval.Int, integer: 407, from: token.PHP85, to: token.PHP86},
-	{name: constantName3052, kind: consteval.Int, integer: 266, from: token.PHP74, to: token.PHP74},
-	{name: constantName3053, kind: consteval.Int, integer: 280, from: token.PHP80, to: token.PHP86},
-	{name: constantName3054, kind: consteval.Int, integer: 356, from: token.PHP74, to: token.PHP74},
-	{name: constantName3055, kind: consteval.Int, integer: 324, from: token.PHP80, to: token.PHP86},
-	{name: constantName3056, kind: consteval.Int, integer: 327, from: token.PHP84, to: token.PHP86},
-	{name: constantName3057, kind: consteval.Int, integer: 353, from: token.PHP84, to: token.PHP86},
-	{name: constantName3058, kind: consteval.Int, integer: 357, from: token.PHP74, to: token.PHP74},
-	{name: constantName3059, kind: consteval.Int, integer: 325, from: token.PHP80, to: token.PHP86},
-	{name: constantName3060, kind: consteval.Int, integer: 328, from: token.PHP84, to: token.PHP86},
-	{name: constantName3061, kind: consteval.Int, integer: 358, from: token.PHP74, to: token.PHP74},
-	{name: constantName3062, kind: consteval.Int, integer: 326, from: token.PHP80, to: token.PHP86},
-	{name: constantName3063, kind: consteval.Int, integer: 329, from: token.PHP84, to: token.PHP86},
-	{name: constantName3064, kind: consteval.Int, integer: 327, from: token.PHP81, to: token.PHP83},
-	{name: constantName3065, kind: consteval.Int, integer: 330, from: token.PHP84, to: token.PHP86},
-	{name: constantName3066, kind: consteval.Int, integer: 261, from: token.PHP74, to: token.PHP74},
-	{name: constantName3067, kind: consteval.Int, integer: 275, from: token.PHP80, to: token.PHP86},
-	{name: constantName3068, kind: consteval.Int, integer: 262, from: token.PHP74, to: token.PHP74},
-	{name: constantName3069, kind: consteval.Int, integer: 276, from: token.PHP80, to: token.PHP86},
-	{name: constantName3070, kind: consteval.Int, integer: 345, from: token.PHP74, to: token.PHP74},
-	{name: constantName3071, kind: consteval.Int, integer: 313, from: token.PHP80, to: token.PHP86},
-	{name: constantName3072, kind: consteval.Int, integer: 293, from: token.PHP74, to: token.PHP74},
-	{name: constantName3073, kind: consteval.Int, integer: 371, from: token.PHP80, to: token.PHP80},
-	{name: constantName3074, kind: consteval.Int, integer: 373, from: token.PHP81, to: token.PHP83},
-	{name: constantName3075, kind: consteval.Int, integer: 377, from: token.PHP84, to: token.PHP86},
-	{name: constantName3076, kind: consteval.Int, integer: 279, from: token.PHP74, to: token.PHP74},
-	{name: constantName3077, kind: consteval.Int, integer: 359, from: token.PHP80, to: token.PHP80},
-	{name: constantName3078, kind: consteval.Int, integer: 361, from: token.PHP81, to: token.PHP83},
-	{name: constantName3079, kind: consteval.Int, integer: 365, from: token.PHP84, to: token.PHP86},
-	{name: constantName3080, kind: consteval.Int, integer: 290, from: token.PHP74, to: token.PHP74},
-	{name: constantName3081, kind: consteval.Int, integer: 370, from: token.PHP80, to: token.PHP80},
-	{name: constantName3082, kind: consteval.Int, integer: 372, from: token.PHP81, to: token.PHP83},
-	{name: constantName3083, kind: consteval.Int, integer: 376, from: token.PHP84, to: token.PHP86},
-	{name: constantName3084, kind: consteval.Int, integer: 294, from: token.PHP74, to: token.PHP74},
-	{name: constantName3085, kind: consteval.Int, integer: 372, from: token.PHP80, to: token.PHP80},
-	{name: constantName3086, kind: consteval.Int, integer: 374, from: token.PHP81, to: token.PHP83},
-	{name: constantName3087, kind: consteval.Int, integer: 378, from: token.PHP84, to: token.PHP86},
-	{name: constantName3088, kind: consteval.Int, integer: 280, from: token.PHP74, to: token.PHP74},
-	{name: constantName3089, kind: consteval.Int, integer: 360, from: token.PHP80, to: token.PHP80},
-	{name: constantName3090, kind: consteval.Int, integer: 362, from: token.PHP81, to: token.PHP83},
-	{name: constantName3091, kind: consteval.Int, integer: 366, from: token.PHP84, to: token.PHP86},
-	{name: constantName3092, kind: consteval.Int, integer: 386, from: token.PHP74, to: token.PHP74},
-	{name: constantName3093, kind: consteval.Int, integer: 391, from: token.PHP80, to: token.PHP80},
-	{name: constantName3094, kind: consteval.Int, integer: 393, from: token.PHP81, to: token.PHP83},
-	{name: constantName3095, kind: consteval.Int, integer: 397, from: token.PHP84, to: token.PHP84},
-	{name: constantName3096, kind: consteval.Int, integer: 398, from: token.PHP85, to: token.PHP86},
-	{name: constantName3097, kind: consteval.Int, integer: 353, from: token.PHP74, to: token.PHP74},
-	{name: constantName3098, kind: consteval.Int, integer: 321, from: token.PHP80, to: token.PHP86},
-	{name: constantName3099, kind: consteval.Int, integer: 311, from: token.PHP74, to: token.PHP74},
-	{name: constantName3100, kind: consteval.Int, integer: 262, from: token.PHP80, to: token.PHP86},
-	{name: constantName3101, kind: consteval.Int, integer: 298, from: token.PHP74, to: token.PHP74},
-	{name: constantName3102, kind: consteval.Int, integer: 377, from: token.PHP80, to: token.PHP80},
-	{name: constantName3103, kind: consteval.Int, integer: 379, from: token.PHP81, to: token.PHP83},
-	{name: constantName3104, kind: consteval.Int, integer: 383, from: token.PHP84, to: token.PHP86},
-	{name: constantName3105, kind: consteval.Int, integer: 316, from: token.PHP74, to: token.PHP74},
-	{name: constantName3106, kind: consteval.Int, integer: 270, from: token.PHP80, to: token.PHP86},
-	{name: constantName3107, kind: consteval.Int, integer: 335, from: token.PHP74, to: token.PHP74},
-	{name: constantName3108, kind: consteval.Int, integer: 302, from: token.PHP80, to: token.PHP86},
-	{name: constantName3109, kind: consteval.Int, integer: 349, from: token.PHP74, to: token.PHP74},
-	{name: constantName3110, kind: consteval.Int, integer: 317, from: token.PHP80, to: token.PHP86},
-	{name: constantName3111, kind: consteval.Int, integer: 365, from: token.PHP74, to: token.PHP74},
-	{name: constantName3112, kind: consteval.Int, integer: 333, from: token.PHP80, to: token.PHP80},
-	{name: constantName3113, kind: consteval.Int, integer: 334, from: token.PHP81, to: token.PHP83},
-	{name: constantName3114, kind: consteval.Int, integer: 337, from: token.PHP84, to: token.PHP86},
-	{name: constantName3115, kind: consteval.Int, integer: 377, from: token.PHP74, to: token.PHP74},
-	{name: constantName3116, kind: consteval.Int, integer: 345, from: token.PHP80, to: token.PHP80},
-	{name: constantName3117, kind: consteval.Int, integer: 347, from: token.PHP81, to: token.PHP83},
-	{name: constantName3118, kind: consteval.Int, integer: 350, from: token.PHP84, to: token.PHP86},
-	{name: constantName3119, kind: consteval.Int, integer: 346, from: token.PHP74, to: token.PHP74},
-	{name: constantName3120, kind: consteval.Int, integer: 314, from: token.PHP80, to: token.PHP86},
-	{name: constantName3121, kind: consteval.Int, integer: 360, from: token.PHP74, to: token.PHP74},
-	{name: constantName3122, kind: consteval.Int, integer: 328, from: token.PHP80, to: token.PHP80},
-	{name: constantName3123, kind: consteval.Int, integer: 329, from: token.PHP81, to: token.PHP83},
-	{name: constantName3124, kind: consteval.Int, integer: 332, from: token.PHP84, to: token.PHP86},
-	{name: constantName3125, kind: consteval.Int, integer: 302, from: token.PHP74, to: token.PHP74},
-	{name: constantName3126, kind: consteval.Int, integer: 381, from: token.PHP80, to: token.PHP80},
-	{name: constantName3127, kind: consteval.Int, integer: 383, from: token.PHP81, to: token.PHP83},
-	{name: constantName3128, kind: consteval.Int, integer: 387, from: token.PHP84, to: token.PHP86},
-	{name: constantName3129, kind: consteval.Int, integer: 350, from: token.PHP74, to: token.PHP74},
-	{name: constantName3130, kind: consteval.Int, integer: 318, from: token.PHP80, to: token.PHP86},
-	{name: constantName3131, kind: consteval.Int, integer: 359, from: token.PHP74, to: token.PHP74},
-	{name: constantName3132, kind: consteval.Int, integer: 327, from: token.PHP80, to: token.PHP80},
-	{name: constantName3133, kind: consteval.Int, integer: 328, from: token.PHP81, to: token.PHP83},
-	{name: constantName3134, kind: consteval.Int, integer: 331, from: token.PHP84, to: token.PHP86},
-	{name: constantName3135, kind: consteval.Int, integer: 312, from: token.PHP74, to: token.PHP74},
-	{name: constantName3136, kind: consteval.Int, integer: 266, from: token.PHP80, to: token.PHP86},
-	{name: constantName3137, kind: consteval.Int, integer: 388, from: token.PHP85, to: token.PHP86},
-	{name: constantName3138, kind: consteval.Int, integer: 326, from: token.PHP74, to: token.PHP74},
-	{name: constantName3139, kind: consteval.Int, integer: 293, from: token.PHP80, to: token.PHP86},
-	{name: constantName3140, kind: consteval.Int, integer: 385, from: token.PHP74, to: token.PHP74},
-	{name: constantName3141, kind: consteval.Int, integer: 390, from: token.PHP80, to: token.PHP80},
-	{name: constantName3142, kind: consteval.Int, integer: 392, from: token.PHP81, to: token.PHP83},
-	{name: constantName3143, kind: consteval.Int, integer: 396, from: token.PHP84, to: token.PHP84},
-	{name: constantName3144, kind: consteval.Int, integer: 397, from: token.PHP85, to: token.PHP86},
-	{name: constantName3145, kind: consteval.Int, integer: 278, from: token.PHP74, to: token.PHP74},
-	{name: constantName3146, kind: consteval.Int, integer: 358, from: token.PHP80, to: token.PHP80},
-	{name: constantName3147, kind: consteval.Int, integer: 360, from: token.PHP81, to: token.PHP83},
-	{name: constantName3148, kind: consteval.Int, integer: 364, from: token.PHP84, to: token.PHP86},
-	{name: constantName3149, kind: consteval.Int, integer: 267, from: token.PHP74, to: token.PHP74},
-	{name: constantName3150, kind: consteval.Int, integer: 281, from: token.PHP80, to: token.PHP86},
-	{name: constantName3151, kind: consteval.Int, integer: 269, from: token.PHP74, to: token.PHP74},
-	{name: constantName3152, kind: consteval.Int, integer: 282, from: token.PHP80, to: token.PHP86},
-	{name: constantName3153, kind: consteval.Int, integer: 103, from: token.PHP85, to: token.PHP86},
-	{name: constantName3154, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3155, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3156, kind: consteval.Int, integer: 999998, from: token.PHP74, to: token.PHP86},
-	{name: constantName3157, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3158, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3159, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3160, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3161, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3162, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3163, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3164, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3165, kind: consteval.Int, integer: -122, from: token.PHP74, to: token.PHP86},
-	{name: constantName3166, kind: consteval.Int, integer: 65536, from: token.PHP74, to: token.PHP86},
-	{name: constantName3167, kind: consteval.Int, integer: 66053, from: token.PHP74, to: token.PHP86},
-	{name: constantName3168, kind: consteval.Int, integer: 66062, from: token.PHP74, to: token.PHP86},
-	{name: constantName3169, kind: consteval.Int, integer: 66048, from: token.PHP74, to: token.PHP86},
-	{name: constantName3170, kind: consteval.Int, integer: 66049, from: token.PHP74, to: token.PHP86},
-	{name: constantName3171, kind: consteval.Int, integer: 66058, from: token.PHP74, to: token.PHP86},
-	{name: constantName3172, kind: consteval.Int, integer: 66048, from: token.PHP74, to: token.PHP86},
-	{name: constantName3173, kind: consteval.Int, integer: 66061, from: token.PHP74, to: token.PHP86},
-	{name: constantName3174, kind: consteval.Int, integer: 66055, from: token.PHP74, to: token.PHP86},
-	{name: constantName3175, kind: consteval.Int, integer: 66056, from: token.PHP74, to: token.PHP86},
-	{name: constantName3176, kind: consteval.Int, integer: 66059, from: token.PHP74, to: token.PHP86},
-	{name: constantName3177, kind: consteval.Int, integer: 66051, from: token.PHP74, to: token.PHP86},
-	{name: constantName3178, kind: consteval.Int, integer: 66050, from: token.PHP74, to: token.PHP86},
-	{name: constantName3179, kind: consteval.Int, integer: 66052, from: token.PHP74, to: token.PHP86},
-	{name: constantName3180, kind: consteval.Int, integer: 66057, from: token.PHP74, to: token.PHP86},
-	{name: constantName3181, kind: consteval.Int, integer: 66060, from: token.PHP74, to: token.PHP86},
-	{name: constantName3182, kind: consteval.Int, integer: 66054, from: token.PHP74, to: token.PHP86},
-	{name: constantName3183, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
-	{name: constantName3184, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
-	{name: constantName3185, kind: consteval.Int, integer: 28, from: token.PHP74, to: token.PHP86},
-	{name: constantName3186, kind: consteval.Int, integer: -121, from: token.PHP74, to: token.PHP86},
-	{name: constantName3187, kind: consteval.Int, integer: 25, from: token.PHP74, to: token.PHP86},
-	{name: constantName3188, kind: consteval.Int, integer: 66818, from: token.PHP74, to: token.PHP86},
-	{name: constantName3189, kind: consteval.Int, integer: -119, from: token.PHP74, to: token.PHP86},
-	{name: constantName3190, kind: consteval.Int, integer: -128, from: token.PHP74, to: token.PHP86},
-	{name: constantName3191, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3192, kind: consteval.Int, integer: 65812, from: token.PHP74, to: token.PHP80},
-	{name: constantName3193, kind: consteval.Int, integer: 65824, from: token.PHP81, to: token.PHP86},
-	{name: constantName3194, kind: consteval.Int, integer: 65792, from: token.PHP74, to: token.PHP86},
-	{name: constantName3195, kind: consteval.Int, integer: 66564, from: token.PHP74, to: token.PHP86},
-	{name: constantName3196, kind: consteval.Int, integer: 66562, from: token.PHP74, to: token.PHP86},
-	{name: constantName3197, kind: consteval.Int, integer: 66568, from: token.PHP74, to: token.PHP86},
-	{name: constantName3198, kind: consteval.Int, integer: 66569, from: token.PHP74, to: token.PHP86},
-	{name: constantName3199, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
-	{name: constantName3200, kind: consteval.Int, integer: 66566, from: token.PHP74, to: token.PHP86},
-	{name: constantName3201, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
-	{name: constantName3202, kind: consteval.Int, integer: 66563, from: token.PHP74, to: token.PHP86},
-	{name: constantName3203, kind: consteval.Int, integer: 66561, from: token.PHP74, to: token.PHP86},
-	{name: constantName3204, kind: consteval.Int, integer: 66565, from: token.PHP74, to: token.PHP86},
-	{name: constantName3205, kind: consteval.Int, integer: 66567, from: token.PHP74, to: token.PHP86},
-	{name: constantName3206, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3207, kind: consteval.Int, integer: 65567, from: token.PHP74, to: token.PHP86},
-	{name: constantName3208, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
-	{name: constantName3209, kind: consteval.Int, integer: 65564, from: token.PHP74, to: token.PHP86},
-	{name: constantName3210, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
-	{name: constantName3211, kind: consteval.Int, integer: 65800, from: token.PHP74, to: token.PHP86},
-	{name: constantName3212, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3213, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3214, kind: consteval.Int, integer: 65568, from: token.PHP74, to: token.PHP86},
-	{name: constantName3215, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName3216, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3217, kind: consteval.Int, integer: 65570, from: token.PHP74, to: token.PHP86},
-	{name: constantName3218, kind: consteval.Int, integer: 65569, from: token.PHP74, to: token.PHP86},
-	{name: constantName3219, kind: consteval.Int, integer: 65561, from: token.PHP74, to: token.PHP86},
-	{name: constantName3220, kind: consteval.Int, integer: 65560, from: token.PHP74, to: token.PHP86},
-	{name: constantName3221, kind: consteval.Int, integer: 27, from: token.PHP74, to: token.PHP86},
-	{name: constantName3222, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
-	{name: constantName3223, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
-	{name: constantName3224, kind: consteval.Int, integer: 26, from: token.PHP74, to: token.PHP86},
-	{name: constantName3225, kind: consteval.Int, integer: 65795, from: token.PHP74, to: token.PHP86},
-	{name: constantName3226, kind: consteval.Int, integer: 65562, from: token.PHP74, to: token.PHP86},
-	{name: constantName3227, kind: consteval.Int, integer: 65537, from: token.PHP74, to: token.PHP86},
-	{name: constantName3228, kind: consteval.Int, integer: 65538, from: token.PHP74, to: token.PHP86},
-	{name: constantName3229, kind: consteval.Int, integer: 65539, from: token.PHP74, to: token.PHP86},
-	{name: constantName3230, kind: consteval.Int, integer: 65540, from: token.PHP74, to: token.PHP86},
-	{name: constantName3231, kind: consteval.Int, integer: 65541, from: token.PHP74, to: token.PHP86},
-	{name: constantName3232, kind: consteval.Int, integer: 65542, from: token.PHP74, to: token.PHP86},
-	{name: constantName3233, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3234, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3235, kind: consteval.Int, integer: 65543, from: token.PHP74, to: token.PHP86},
-	{name: constantName3236, kind: consteval.Int, integer: 65544, from: token.PHP74, to: token.PHP86},
-	{name: constantName3237, kind: consteval.Int, integer: 65558, from: token.PHP74, to: token.PHP86},
-	{name: constantName3238, kind: consteval.Int, integer: 65545, from: token.PHP74, to: token.PHP86},
-	{name: constantName3239, kind: consteval.Int, integer: 65546, from: token.PHP74, to: token.PHP86},
-	{name: constantName3240, kind: consteval.Int, integer: 65547, from: token.PHP74, to: token.PHP86},
-	{name: constantName3241, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3242, kind: consteval.Int, integer: 65548, from: token.PHP74, to: token.PHP86},
-	{name: constantName3243, kind: consteval.Int, integer: 65549, from: token.PHP74, to: token.PHP86},
-	{name: constantName3244, kind: consteval.Int, integer: 65559, from: token.PHP74, to: token.PHP86},
-	{name: constantName3245, kind: consteval.Int, integer: 65550, from: token.PHP74, to: token.PHP86},
-	{name: constantName3246, kind: consteval.Int, integer: 65793, from: token.PHP74, to: token.PHP86},
-	{name: constantName3247, kind: consteval.Int, integer: 65793, from: token.PHP74, to: token.PHP86},
-	{name: constantName3248, kind: consteval.Int, integer: 65794, from: token.PHP74, to: token.PHP86},
-	{name: constantName3249, kind: consteval.Int, integer: 65798, from: token.PHP74, to: token.PHP86},
-	{name: constantName3250, kind: consteval.Int, integer: 65796, from: token.PHP74, to: token.PHP86},
-	{name: constantName3251, kind: consteval.Int, integer: 65797, from: token.PHP74, to: token.PHP86},
-	{name: constantName3252, kind: consteval.Int, integer: 65551, from: token.PHP74, to: token.PHP86},
-	{name: constantName3253, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
-	{name: constantName3254, kind: consteval.Int, integer: 30, from: token.PHP74, to: token.PHP86},
-	{name: constantName3255, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName3256, kind: consteval.Int, integer: 65571, from: token.PHP74, to: token.PHP86},
-	{name: constantName3257, kind: consteval.Int, integer: 65536, from: token.PHP74, to: token.PHP86},
-	{name: constantName3258, kind: consteval.Int, integer: 65799, from: token.PHP74, to: token.PHP86},
-	{name: constantName3259, kind: consteval.Int, integer: 22, from: token.PHP74, to: token.PHP86},
-	{name: constantName3260, kind: consteval.Int, integer: 66307, from: token.PHP74, to: token.PHP86},
-	{name: constantName3261, kind: consteval.Int, integer: 66312, from: token.PHP74, to: token.PHP86},
-	{name: constantName3262, kind: consteval.Int, integer: 66326, from: token.PHP74, to: token.PHP86},
-	{name: constantName3263, kind: consteval.Int, integer: 66304, from: token.PHP74, to: token.PHP86},
-	{name: constantName3264, kind: consteval.Int, integer: 66304, from: token.PHP74, to: token.PHP86},
-	{name: constantName3265, kind: consteval.Int, integer: 66314, from: token.PHP74, to: token.PHP86},
-	{name: constantName3266, kind: consteval.Int, integer: 66315, from: token.PHP74, to: token.PHP86},
-	{name: constantName3267, kind: consteval.Int, integer: 66306, from: token.PHP74, to: token.PHP86},
-	{name: constantName3268, kind: consteval.Int, integer: 66316, from: token.PHP74, to: token.PHP86},
-	{name: constantName3269, kind: consteval.Int, integer: 66313, from: token.PHP74, to: token.PHP86},
-	{name: constantName3270, kind: consteval.Int, integer: 66310, from: token.PHP74, to: token.PHP86},
-	{name: constantName3271, kind: consteval.Int, integer: 66311, from: token.PHP74, to: token.PHP86},
-	{name: constantName3272, kind: consteval.Int, integer: 66308, from: token.PHP74, to: token.PHP86},
-	{name: constantName3273, kind: consteval.Int, integer: 66305, from: token.PHP74, to: token.PHP86},
-	{name: constantName3274, kind: consteval.Int, integer: 66317, from: token.PHP74, to: token.PHP86},
-	{name: constantName3275, kind: consteval.Int, integer: 66309, from: token.PHP74, to: token.PHP86},
-	{name: constantName3276, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName3277, kind: consteval.Int, integer: 65557, from: token.PHP74, to: token.PHP86},
-	{name: constantName3278, kind: consteval.Int, integer: -126, from: token.PHP74, to: token.PHP86},
-	{name: constantName3279, kind: consteval.Int, integer: -123, from: token.PHP74, to: token.PHP86},
-	{name: constantName3280, kind: consteval.Int, integer: 31, from: token.PHP74, to: token.PHP80},
-	{name: constantName3281, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
-	{name: constantName3282, kind: consteval.Int, integer: -125, from: token.PHP74, to: token.PHP86},
-	{name: constantName3283, kind: consteval.Int, integer: 23, from: token.PHP74, to: token.PHP86},
-	{name: constantName3284, kind: consteval.Int, integer: 66562, from: token.PHP74, to: token.PHP86},
-	{name: constantName3285, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
-	{name: constantName3286, kind: consteval.Int, integer: 66561, from: token.PHP74, to: token.PHP86},
-	{name: constantName3287, kind: consteval.Int, integer: -124, from: token.PHP74, to: token.PHP86},
-	{name: constantName3288, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
-	{name: constantName3289, kind: consteval.Int, integer: 65552, from: token.PHP74, to: token.PHP86},
-	{name: constantName3290, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
-	{name: constantName3291, kind: consteval.Int, integer: 65563, from: token.PHP74, to: token.PHP86},
-	{name: constantName3292, kind: consteval.Int, integer: 65553, from: token.PHP74, to: token.PHP86},
-	{name: constantName3293, kind: consteval.Int, integer: 65554, from: token.PHP74, to: token.PHP86},
-	{name: constantName3294, kind: consteval.Int, integer: 65792, from: token.PHP74, to: token.PHP86},
-	{name: constantName3295, kind: consteval.Int, integer: 65801, from: token.PHP74, to: token.PHP86},
-	{name: constantName3296, kind: consteval.Int, integer: 65555, from: token.PHP74, to: token.PHP86},
-	{name: constantName3297, kind: consteval.Int, integer: 65803, from: token.PHP74, to: token.PHP86},
-	{name: constantName3298, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName3299, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
-	{name: constantName3300, kind: consteval.Int, integer: 65802, from: token.PHP74, to: token.PHP86},
-	{name: constantName3301, kind: consteval.Int, integer: 65556, from: token.PHP74, to: token.PHP86},
-	{name: constantName3302, kind: consteval.Int, integer: 29, from: token.PHP74, to: token.PHP86},
-	{name: constantName3303, kind: consteval.Int, integer: -127, from: token.PHP74, to: token.PHP86},
-	{name: constantName3304, kind: consteval.Int, integer: -128, from: token.PHP74, to: token.PHP86},
-	{name: constantName3305, kind: consteval.Int, integer: 65565, from: token.PHP74, to: token.PHP86},
-	{name: constantName3306, kind: consteval.Int, integer: 65566, from: token.PHP74, to: token.PHP86},
-	{name: constantName3307, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3308, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3309, kind: consteval.Int, integer: 4, from: token.PHP84, to: token.PHP86},
-	{name: constantName3310, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3311, kind: consteval.Int, integer: 16777216, from: token.PHP84, to: token.PHP86},
-	{name: constantName3312, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3313, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3314, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3315, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3316, kind: consteval.Int, integer: 2, from: token.PHP84, to: token.PHP86},
-	{name: constantName3317, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3318, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3319, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3320, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3321, kind: consteval.Int, integer: 8, from: token.PHP84, to: token.PHP86},
-	{name: constantName3322, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3323, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3324, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3325, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3326, kind: consteval.Int, integer: 9, from: token.PHP84, to: token.PHP86},
-	{name: constantName3327, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3328, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3329, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3330, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3331, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName3332, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3333, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName3334, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3335, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3336, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3337, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3338, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3339, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3340, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName3341, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3342, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3343, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
-	{name: constantName3344, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName3345, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName3346, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
-	{name: constantName3347, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
-	{name: constantName3348, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3349, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName3350, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3351, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3352, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
-	{name: constantName3353, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
-	{name: constantName3354, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
-	{name: constantName3355, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
-	{name: constantName3356, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
-	{name: constantName3357, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
-	{name: constantName3358, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
-	{name: constantName3359, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3360, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
-	{name: constantName3361, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
-	{name: constantName3362, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3363, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3364, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3365, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
-	{name: constantName3366, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
-	{name: constantName3367, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
-	{name: constantName3368, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2653, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2654, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2655, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName2656, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2657, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName2658, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2659, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2660, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName2661, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2662, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2663, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName2664, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName2665, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2666, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2667, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2668, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2669, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2670, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2671, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2672, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2673, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2674, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2675, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2676, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName2677, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2678, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2679, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2680, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName2681, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2682, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2683, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2684, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2685, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName2686, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName2687, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName2688, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2689, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2690, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2691, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2692, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2693, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2694, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2695, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2696, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2697, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName2698, kind: consteval.Int, integer: 13, from: token.PHP82, to: token.PHP86},
+	{name: constantName2699, kind: consteval.Int, integer: 9, from: token.PHP81, to: token.PHP86},
+	{name: constantName2700, kind: consteval.Int, integer: 6, from: token.PHP82, to: token.PHP86},
+	{name: constantName2701, kind: consteval.Int, integer: 4, from: token.PHP82, to: token.PHP86},
+	{name: constantName2702, kind: consteval.Int, integer: 5, from: token.PHP82, to: token.PHP86},
+	{name: constantName2703, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2704, kind: consteval.Int, integer: 25, from: token.PHP82, to: token.PHP86},
+	{name: constantName2705, kind: consteval.Int, integer: 12, from: token.PHP83, to: token.PHP86},
+	{name: constantName2706, kind: consteval.Int, integer: 19, from: token.PHP83, to: token.PHP86},
+	{name: constantName2707, kind: consteval.Int, integer: 7, from: token.PHP84, to: token.PHP86},
+	{name: constantName2708, kind: consteval.Int, integer: 18, from: token.PHP86, to: token.PHP86},
+	{name: constantName2709, kind: consteval.Int, integer: 65537, from: token.PHP82, to: token.PHP86},
+	{name: constantName2710, kind: consteval.Int, integer: 65537, from: token.PHP74, to: token.PHP86},
+	{name: constantName2711, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2712, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName2713, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName2714, kind: consteval.Int, integer: 354, from: token.PHP74, to: token.PHP74},
+	{name: constantName2715, kind: consteval.Int, integer: 322, from: token.PHP80, to: token.PHP86},
+	{name: constantName2716, kind: consteval.Int, integer: 403, from: token.PHP81, to: token.PHP83},
+	{name: constantName2717, kind: consteval.Int, integer: 407, from: token.PHP84, to: token.PHP84},
+	{name: constantName2718, kind: consteval.Int, integer: 409, from: token.PHP85, to: token.PHP86},
+	{name: constantName2719, kind: consteval.Int, integer: 404, from: token.PHP81, to: token.PHP83},
+	{name: constantName2720, kind: consteval.Int, integer: 408, from: token.PHP84, to: token.PHP84},
+	{name: constantName2721, kind: consteval.Int, integer: 410, from: token.PHP85, to: token.PHP86},
+	{name: constantName2722, kind: consteval.Int, integer: 276, from: token.PHP74, to: token.PHP74},
+	{name: constantName2723, kind: consteval.Int, integer: 356, from: token.PHP80, to: token.PHP80},
+	{name: constantName2724, kind: consteval.Int, integer: 358, from: token.PHP81, to: token.PHP83},
+	{name: constantName2725, kind: consteval.Int, integer: 362, from: token.PHP84, to: token.PHP86},
+	{name: constantName2726, kind: consteval.Int, integer: 371, from: token.PHP74, to: token.PHP74},
+	{name: constantName2727, kind: consteval.Int, integer: 339, from: token.PHP80, to: token.PHP80},
+	{name: constantName2728, kind: consteval.Int, integer: 341, from: token.PHP81, to: token.PHP83},
+	{name: constantName2729, kind: consteval.Int, integer: 344, from: token.PHP84, to: token.PHP86},
+	{name: constantName2730, kind: consteval.Int, integer: 299, from: token.PHP74, to: token.PHP74},
+	{name: constantName2731, kind: consteval.Int, integer: 378, from: token.PHP80, to: token.PHP80},
+	{name: constantName2732, kind: consteval.Int, integer: 380, from: token.PHP81, to: token.PHP83},
+	{name: constantName2733, kind: consteval.Int, integer: 384, from: token.PHP84, to: token.PHP86},
+	{name: constantName2734, kind: consteval.Int, integer: 334, from: token.PHP74, to: token.PHP74},
+	{name: constantName2735, kind: consteval.Int, integer: 301, from: token.PHP80, to: token.PHP86},
+	{name: constantName2736, kind: consteval.Int, integer: 349, from: token.PHP80, to: token.PHP80},
+	{name: constantName2737, kind: consteval.Int, integer: 351, from: token.PHP81, to: token.PHP83},
+	{name: constantName2738, kind: consteval.Int, integer: 355, from: token.PHP84, to: token.PHP86},
+	{name: constantName2739, kind: consteval.Int, integer: 395, from: token.PHP74, to: token.PHP74},
+	{name: constantName2740, kind: consteval.Int, integer: 401, from: token.PHP80, to: token.PHP80},
+	{name: constantName2741, kind: consteval.Int, integer: 405, from: token.PHP81, to: token.PHP83},
+	{name: constantName2742, kind: consteval.Int, integer: 409, from: token.PHP84, to: token.PHP84},
+	{name: constantName2743, kind: consteval.Int, integer: 411, from: token.PHP85, to: token.PHP86},
+	{name: constantName2744, kind: consteval.Int, integer: 285, from: token.PHP74, to: token.PHP74},
+	{name: constantName2745, kind: consteval.Int, integer: 363, from: token.PHP80, to: token.PHP80},
+	{name: constantName2746, kind: consteval.Int, integer: 365, from: token.PHP81, to: token.PHP83},
+	{name: constantName2747, kind: consteval.Int, integer: 369, from: token.PHP84, to: token.PHP86},
+	{name: constantName2748, kind: consteval.Int, integer: 284, from: token.PHP74, to: token.PHP74},
+	{name: constantName2749, kind: consteval.Int, integer: 362, from: token.PHP80, to: token.PHP80},
+	{name: constantName2750, kind: consteval.Int, integer: 364, from: token.PHP81, to: token.PHP83},
+	{name: constantName2751, kind: consteval.Int, integer: 368, from: token.PHP84, to: token.PHP86},
+	{name: constantName2752, kind: consteval.Int, integer: 301, from: token.PHP74, to: token.PHP74},
+	{name: constantName2753, kind: consteval.Int, integer: 380, from: token.PHP80, to: token.PHP80},
+	{name: constantName2754, kind: consteval.Int, integer: 382, from: token.PHP81, to: token.PHP83},
+	{name: constantName2755, kind: consteval.Int, integer: 386, from: token.PHP84, to: token.PHP86},
+	{name: constantName2756, kind: consteval.Int, integer: 339, from: token.PHP74, to: token.PHP74},
+	{name: constantName2757, kind: consteval.Int, integer: 307, from: token.PHP80, to: token.PHP86},
+	{name: constantName2758, kind: consteval.Int, integer: 372, from: token.PHP74, to: token.PHP74},
+	{name: constantName2759, kind: consteval.Int, integer: 340, from: token.PHP80, to: token.PHP80},
+	{name: constantName2760, kind: consteval.Int, integer: 342, from: token.PHP81, to: token.PHP83},
+	{name: constantName2761, kind: consteval.Int, integer: 345, from: token.PHP84, to: token.PHP86},
+	{name: constantName2762, kind: consteval.Int, integer: 337, from: token.PHP74, to: token.PHP74},
+	{name: constantName2763, kind: consteval.Int, integer: 304, from: token.PHP80, to: token.PHP86},
+	{name: constantName2764, kind: consteval.Int, integer: 347, from: token.PHP74, to: token.PHP74},
+	{name: constantName2765, kind: consteval.Int, integer: 315, from: token.PHP80, to: token.PHP86},
+	{name: constantName2766, kind: consteval.Int, integer: 364, from: token.PHP74, to: token.PHP74},
+	{name: constantName2767, kind: consteval.Int, integer: 332, from: token.PHP80, to: token.PHP80},
+	{name: constantName2768, kind: consteval.Int, integer: 333, from: token.PHP81, to: token.PHP83},
+	{name: constantName2769, kind: consteval.Int, integer: 336, from: token.PHP84, to: token.PHP86},
+	{name: constantName2770, kind: consteval.Int, integer: 376, from: token.PHP74, to: token.PHP74},
+	{name: constantName2771, kind: consteval.Int, integer: 344, from: token.PHP80, to: token.PHP80},
+	{name: constantName2772, kind: consteval.Int, integer: 346, from: token.PHP81, to: token.PHP83},
+	{name: constantName2773, kind: consteval.Int, integer: 349, from: token.PHP84, to: token.PHP86},
+	{name: constantName2774, kind: consteval.Int, integer: 305, from: token.PHP74, to: token.PHP74},
+	{name: constantName2775, kind: consteval.Int, integer: 285, from: token.PHP80, to: token.PHP86},
+	{name: constantName2776, kind: consteval.Int, integer: 384, from: token.PHP74, to: token.PHP74},
+	{name: constantName2777, kind: consteval.Int, integer: 389, from: token.PHP80, to: token.PHP80},
+	{name: constantName2778, kind: consteval.Int, integer: 391, from: token.PHP81, to: token.PHP83},
+	{name: constantName2779, kind: consteval.Int, integer: 395, from: token.PHP84, to: token.PHP84},
+	{name: constantName2780, kind: consteval.Int, integer: 396, from: token.PHP85, to: token.PHP86},
+	{name: constantName2781, kind: consteval.Int, integer: 283, from: token.PHP74, to: token.PHP74},
+	{name: constantName2782, kind: consteval.Int, integer: 398, from: token.PHP80, to: token.PHP80},
+	{name: constantName2783, kind: consteval.Int, integer: 400, from: token.PHP81, to: token.PHP83},
+	{name: constantName2784, kind: consteval.Int, integer: 404, from: token.PHP84, to: token.PHP84},
+	{name: constantName2785, kind: consteval.Int, integer: 405, from: token.PHP85, to: token.PHP86},
+	{name: constantName2786, kind: consteval.Int, integer: 282, from: token.PHP74, to: token.PHP74},
+	{name: constantName2787, kind: consteval.Int, integer: 361, from: token.PHP80, to: token.PHP80},
+	{name: constantName2788, kind: consteval.Int, integer: 363, from: token.PHP81, to: token.PHP83},
+	{name: constantName2789, kind: consteval.Int, integer: 367, from: token.PHP84, to: token.PHP86},
+	{name: constantName2790, kind: consteval.Int, integer: 380, from: token.PHP74, to: token.PHP74},
+	{name: constantName2791, kind: consteval.Int, integer: 385, from: token.PHP80, to: token.PHP80},
+	{name: constantName2792, kind: consteval.Int, integer: 387, from: token.PHP81, to: token.PHP83},
+	{name: constantName2793, kind: consteval.Int, integer: 391, from: token.PHP84, to: token.PHP84},
+	{name: constantName2794, kind: consteval.Int, integer: 392, from: token.PHP85, to: token.PHP86},
+	{name: constantName2795, kind: consteval.Int, integer: 274, from: token.PHP74, to: token.PHP74},
+	{name: constantName2796, kind: consteval.Int, integer: 354, from: token.PHP80, to: token.PHP80},
+	{name: constantName2797, kind: consteval.Int, integer: 356, from: token.PHP81, to: token.PHP83},
+	{name: constantName2798, kind: consteval.Int, integer: 360, from: token.PHP84, to: token.PHP86},
+	{name: constantName2799, kind: consteval.Int, integer: 344, from: token.PHP74, to: token.PHP74},
+	{name: constantName2800, kind: consteval.Int, integer: 312, from: token.PHP80, to: token.PHP86},
+	{name: constantName2801, kind: consteval.Int, integer: 315, from: token.PHP74, to: token.PHP74},
+	{name: constantName2802, kind: consteval.Int, integer: 269, from: token.PHP80, to: token.PHP86},
+	{name: constantName2803, kind: consteval.Int, integer: 340, from: token.PHP74, to: token.PHP74},
+	{name: constantName2804, kind: consteval.Int, integer: 308, from: token.PHP80, to: token.PHP86},
+	{name: constantName2805, kind: consteval.Int, integer: 389, from: token.PHP74, to: token.PHP74},
+	{name: constantName2806, kind: consteval.Int, integer: 394, from: token.PHP80, to: token.PHP80},
+	{name: constantName2807, kind: consteval.Int, integer: 396, from: token.PHP81, to: token.PHP83},
+	{name: constantName2808, kind: consteval.Int, integer: 400, from: token.PHP84, to: token.PHP84},
+	{name: constantName2809, kind: consteval.Int, integer: 401, from: token.PHP85, to: token.PHP86},
+	{name: constantName2810, kind: consteval.Int, integer: 320, from: token.PHP74, to: token.PHP74},
+	{name: constantName2811, kind: consteval.Int, integer: 374, from: token.PHP80, to: token.PHP80},
+	{name: constantName2812, kind: consteval.Int, integer: 376, from: token.PHP81, to: token.PHP83},
+	{name: constantName2813, kind: consteval.Int, integer: 380, from: token.PHP84, to: token.PHP86},
+	{name: constantName2814, kind: consteval.Int, integer: 332, from: token.PHP74, to: token.PHP74},
+	{name: constantName2815, kind: consteval.Int, integer: 299, from: token.PHP80, to: token.PHP86},
+	{name: constantName2816, kind: consteval.Int, integer: 338, from: token.PHP74, to: token.PHP74},
+	{name: constantName2817, kind: consteval.Int, integer: 305, from: token.PHP80, to: token.PHP86},
+	{name: constantName2818, kind: consteval.Int, integer: 375, from: token.PHP74, to: token.PHP74},
+	{name: constantName2819, kind: consteval.Int, integer: 343, from: token.PHP80, to: token.PHP80},
+	{name: constantName2820, kind: consteval.Int, integer: 345, from: token.PHP81, to: token.PHP83},
+	{name: constantName2821, kind: consteval.Int, integer: 348, from: token.PHP84, to: token.PHP86},
+	{name: constantName2822, kind: consteval.Int, integer: 273, from: token.PHP74, to: token.PHP74},
+	{name: constantName2823, kind: consteval.Int, integer: 353, from: token.PHP80, to: token.PHP80},
+	{name: constantName2824, kind: consteval.Int, integer: 355, from: token.PHP81, to: token.PHP83},
+	{name: constantName2825, kind: consteval.Int, integer: 359, from: token.PHP84, to: token.PHP86},
+	{name: constantName2826, kind: consteval.Int, integer: 310, from: token.PHP74, to: token.PHP74},
+	{name: constantName2827, kind: consteval.Int, integer: 261, from: token.PHP80, to: token.PHP86},
+	{name: constantName2828, kind: consteval.Int, integer: 325, from: token.PHP74, to: token.PHP74},
+	{name: constantName2829, kind: consteval.Int, integer: 292, from: token.PHP80, to: token.PHP86},
+	{name: constantName2830, kind: consteval.Int, integer: 381, from: token.PHP74, to: token.PHP74},
+	{name: constantName2831, kind: consteval.Int, integer: 386, from: token.PHP80, to: token.PHP80},
+	{name: constantName2832, kind: consteval.Int, integer: 388, from: token.PHP81, to: token.PHP83},
+	{name: constantName2833, kind: consteval.Int, integer: 392, from: token.PHP84, to: token.PHP84},
+	{name: constantName2834, kind: consteval.Int, integer: 393, from: token.PHP85, to: token.PHP86},
+	{name: constantName2835, kind: consteval.Int, integer: 388, from: token.PHP74, to: token.PHP74},
+	{name: constantName2836, kind: consteval.Int, integer: 393, from: token.PHP80, to: token.PHP80},
+	{name: constantName2837, kind: consteval.Int, integer: 395, from: token.PHP81, to: token.PHP83},
+	{name: constantName2838, kind: consteval.Int, integer: 399, from: token.PHP84, to: token.PHP84},
+	{name: constantName2839, kind: consteval.Int, integer: 400, from: token.PHP85, to: token.PHP86},
+	{name: constantName2840, kind: consteval.Int, integer: 268, from: token.PHP74, to: token.PHP74},
+	{name: constantName2841, kind: consteval.Int, integer: 384, from: token.PHP80, to: token.PHP80},
+	{name: constantName2842, kind: consteval.Int, integer: 386, from: token.PHP81, to: token.PHP83},
+	{name: constantName2843, kind: consteval.Int, integer: 390, from: token.PHP84, to: token.PHP84},
+	{name: constantName2844, kind: consteval.Int, integer: 391, from: token.PHP85, to: token.PHP86},
+	{name: constantName2845, kind: consteval.Int, integer: 297, from: token.PHP74, to: token.PHP74},
+	{name: constantName2846, kind: consteval.Int, integer: 376, from: token.PHP80, to: token.PHP80},
+	{name: constantName2847, kind: consteval.Int, integer: 378, from: token.PHP81, to: token.PHP83},
+	{name: constantName2848, kind: consteval.Int, integer: 382, from: token.PHP84, to: token.PHP86},
+	{name: constantName2849, kind: consteval.Int, integer: 390, from: token.PHP74, to: token.PHP74},
+	{name: constantName2850, kind: consteval.Int, integer: 395, from: token.PHP80, to: token.PHP80},
+	{name: constantName2851, kind: consteval.Int, integer: 397, from: token.PHP81, to: token.PHP83},
+	{name: constantName2852, kind: consteval.Int, integer: 401, from: token.PHP84, to: token.PHP84},
+	{name: constantName2853, kind: consteval.Int, integer: 402, from: token.PHP85, to: token.PHP86},
+	{name: constantName2854, kind: consteval.Int, integer: 324, from: token.PHP74, to: token.PHP74},
+	{name: constantName2855, kind: consteval.Int, integer: 291, from: token.PHP80, to: token.PHP86},
+	{name: constantName2856, kind: consteval.Int, integer: 394, from: token.PHP74, to: token.PHP74},
+	{name: constantName2857, kind: consteval.Int, integer: 397, from: token.PHP80, to: token.PHP80},
+	{name: constantName2858, kind: consteval.Int, integer: 399, from: token.PHP81, to: token.PHP83},
+	{name: constantName2859, kind: consteval.Int, integer: 403, from: token.PHP84, to: token.PHP84},
+	{name: constantName2860, kind: consteval.Int, integer: 404, from: token.PHP85, to: token.PHP86},
+	{name: constantName2861, kind: consteval.Int, integer: 308, from: token.PHP74, to: token.PHP74},
+	{name: constantName2862, kind: consteval.Int, integer: 289, from: token.PHP80, to: token.PHP86},
+	{name: constantName2863, kind: consteval.Int, integer: 307, from: token.PHP74, to: token.PHP74},
+	{name: constantName2864, kind: consteval.Int, integer: 288, from: token.PHP80, to: token.PHP86},
+	{name: constantName2865, kind: consteval.Int, integer: 362, from: token.PHP74, to: token.PHP74},
+	{name: constantName2866, kind: consteval.Int, integer: 330, from: token.PHP80, to: token.PHP80},
+	{name: constantName2867, kind: consteval.Int, integer: 331, from: token.PHP81, to: token.PHP83},
+	{name: constantName2868, kind: consteval.Int, integer: 334, from: token.PHP84, to: token.PHP86},
+	{name: constantName2869, kind: consteval.Int, integer: 314, from: token.PHP74, to: token.PHP74},
+	{name: constantName2870, kind: consteval.Int, integer: 268, from: token.PHP80, to: token.PHP86},
+	{name: constantName2871, kind: consteval.Int, integer: 333, from: token.PHP74, to: token.PHP74},
+	{name: constantName2872, kind: consteval.Int, integer: 300, from: token.PHP80, to: token.PHP86},
+	{name: constantName2873, kind: consteval.Int, integer: 329, from: token.PHP74, to: token.PHP74},
+	{name: constantName2874, kind: consteval.Int, integer: 296, from: token.PHP80, to: token.PHP86},
+	{name: constantName2875, kind: consteval.Int, integer: 331, from: token.PHP74, to: token.PHP74},
+	{name: constantName2876, kind: consteval.Int, integer: 298, from: token.PHP80, to: token.PHP86},
+	{name: constantName2877, kind: consteval.Int, integer: 323, from: token.PHP74, to: token.PHP74},
+	{name: constantName2878, kind: consteval.Int, integer: 290, from: token.PHP80, to: token.PHP86},
+	{name: constantName2879, kind: consteval.Int, integer: 336, from: token.PHP74, to: token.PHP74},
+	{name: constantName2880, kind: consteval.Int, integer: 303, from: token.PHP80, to: token.PHP86},
+	{name: constantName2881, kind: consteval.Int, integer: 327, from: token.PHP74, to: token.PHP74},
+	{name: constantName2882, kind: consteval.Int, integer: 294, from: token.PHP80, to: token.PHP86},
+	{name: constantName2883, kind: consteval.Int, integer: 387, from: token.PHP74, to: token.PHP74},
+	{name: constantName2884, kind: consteval.Int, integer: 392, from: token.PHP80, to: token.PHP80},
+	{name: constantName2885, kind: consteval.Int, integer: 394, from: token.PHP81, to: token.PHP83},
+	{name: constantName2886, kind: consteval.Int, integer: 398, from: token.PHP84, to: token.PHP84},
+	{name: constantName2887, kind: consteval.Int, integer: 399, from: token.PHP85, to: token.PHP86},
+	{name: constantName2888, kind: consteval.Int, integer: 336, from: token.PHP81, to: token.PHP83},
+	{name: constantName2889, kind: consteval.Int, integer: 339, from: token.PHP84, to: token.PHP86},
+	{name: constantName2890, kind: consteval.Int, integer: 318, from: token.PHP74, to: token.PHP74},
+	{name: constantName2891, kind: consteval.Int, integer: 274, from: token.PHP80, to: token.PHP86},
+	{name: constantName2892, kind: consteval.Int, integer: 321, from: token.PHP74, to: token.PHP74},
+	{name: constantName2893, kind: consteval.Int, integer: 286, from: token.PHP80, to: token.PHP86},
+	{name: constantName2894, kind: consteval.Int, integer: 367, from: token.PHP74, to: token.PHP74},
+	{name: constantName2895, kind: consteval.Int, integer: 335, from: token.PHP80, to: token.PHP80},
+	{name: constantName2896, kind: consteval.Int, integer: 337, from: token.PHP81, to: token.PHP83},
+	{name: constantName2897, kind: consteval.Int, integer: 340, from: token.PHP84, to: token.PHP86},
+	{name: constantName2898, kind: consteval.Int, integer: 374, from: token.PHP74, to: token.PHP74},
+	{name: constantName2899, kind: consteval.Int, integer: 342, from: token.PHP80, to: token.PHP80},
+	{name: constantName2900, kind: consteval.Int, integer: 344, from: token.PHP81, to: token.PHP83},
+	{name: constantName2901, kind: consteval.Int, integer: 347, from: token.PHP84, to: token.PHP86},
+	{name: constantName2902, kind: consteval.Int, integer: 355, from: token.PHP74, to: token.PHP74},
+	{name: constantName2903, kind: consteval.Int, integer: 323, from: token.PHP80, to: token.PHP86},
+	{name: constantName2904, kind: consteval.Int, integer: 348, from: token.PHP74, to: token.PHP74},
+	{name: constantName2905, kind: consteval.Int, integer: 316, from: token.PHP80, to: token.PHP86},
+	{name: constantName2906, kind: consteval.Int, integer: 131114, from: token.PHP74, to: token.PHP86},
+	{name: constantName2907, kind: consteval.Int, integer: 131115, from: token.PHP74, to: token.PHP86},
+	{name: constantName2908, kind: consteval.Int, integer: 343, from: token.PHP74, to: token.PHP74},
+	{name: constantName2909, kind: consteval.Int, integer: 311, from: token.PHP80, to: token.PHP86},
+	{name: constantName2910, kind: consteval.Int, integer: 328, from: token.PHP74, to: token.PHP74},
+	{name: constantName2911, kind: consteval.Int, integer: 295, from: token.PHP80, to: token.PHP86},
+	{name: constantName2912, kind: consteval.Int, integer: 330, from: token.PHP74, to: token.PHP74},
+	{name: constantName2913, kind: consteval.Int, integer: 297, from: token.PHP80, to: token.PHP86},
+	{name: constantName2914, kind: consteval.Int, integer: 342, from: token.PHP74, to: token.PHP74},
+	{name: constantName2915, kind: consteval.Int, integer: 310, from: token.PHP80, to: token.PHP86},
+	{name: constantName2916, kind: consteval.Int, integer: 379, from: token.PHP74, to: token.PHP74},
+	{name: constantName2917, kind: consteval.Int, integer: 347, from: token.PHP80, to: token.PHP80},
+	{name: constantName2918, kind: consteval.Int, integer: 349, from: token.PHP81, to: token.PHP83},
+	{name: constantName2919, kind: consteval.Int, integer: 352, from: token.PHP84, to: token.PHP86},
+	{name: constantName2920, kind: consteval.Int, integer: 352, from: token.PHP74, to: token.PHP74},
+	{name: constantName2921, kind: consteval.Int, integer: 320, from: token.PHP80, to: token.PHP86},
+	{name: constantName2922, kind: consteval.Int, integer: 341, from: token.PHP74, to: token.PHP74},
+	{name: constantName2923, kind: consteval.Int, integer: 309, from: token.PHP80, to: token.PHP86},
+	{name: constantName2924, kind: consteval.Int, integer: 363, from: token.PHP74, to: token.PHP74},
+	{name: constantName2925, kind: consteval.Int, integer: 331, from: token.PHP80, to: token.PHP80},
+	{name: constantName2926, kind: consteval.Int, integer: 332, from: token.PHP81, to: token.PHP83},
+	{name: constantName2927, kind: consteval.Int, integer: 335, from: token.PHP84, to: token.PHP86},
+	{name: constantName2928, kind: consteval.Int, integer: 322, from: token.PHP74, to: token.PHP74},
+	{name: constantName2929, kind: consteval.Int, integer: 287, from: token.PHP80, to: token.PHP86},
+	{name: constantName2930, kind: consteval.Int, integer: 368, from: token.PHP74, to: token.PHP74},
+	{name: constantName2931, kind: consteval.Int, integer: 336, from: token.PHP80, to: token.PHP80},
+	{name: constantName2932, kind: consteval.Int, integer: 338, from: token.PHP81, to: token.PHP83},
+	{name: constantName2933, kind: consteval.Int, integer: 341, from: token.PHP84, to: token.PHP86},
+	{name: constantName2934, kind: consteval.Int, integer: 319, from: token.PHP74, to: token.PHP74},
+	{name: constantName2935, kind: consteval.Int, integer: 373, from: token.PHP80, to: token.PHP80},
+	{name: constantName2936, kind: consteval.Int, integer: 375, from: token.PHP81, to: token.PHP83},
+	{name: constantName2937, kind: consteval.Int, integer: 379, from: token.PHP84, to: token.PHP86},
+	{name: constantName2938, kind: consteval.Int, integer: 259, from: token.PHP74, to: token.PHP74},
+	{name: constantName2939, kind: consteval.Int, integer: 272, from: token.PHP80, to: token.PHP86},
+	{name: constantName2940, kind: consteval.Int, integer: 260, from: token.PHP74, to: token.PHP74},
+	{name: constantName2941, kind: consteval.Int, integer: 273, from: token.PHP80, to: token.PHP86},
+	{name: constantName2942, kind: consteval.Int, integer: 313, from: token.PHP74, to: token.PHP74},
+	{name: constantName2943, kind: consteval.Int, integer: 267, from: token.PHP80, to: token.PHP86},
+	{name: constantName2944, kind: consteval.Int, integer: 295, from: token.PHP74, to: token.PHP74},
+	{name: constantName2945, kind: consteval.Int, integer: 283, from: token.PHP80, to: token.PHP86},
+	{name: constantName2946, kind: consteval.Int, integer: 351, from: token.PHP74, to: token.PHP74},
+	{name: constantName2947, kind: consteval.Int, integer: 319, from: token.PHP80, to: token.PHP86},
+	{name: constantName2948, kind: consteval.Int, integer: 366, from: token.PHP74, to: token.PHP74},
+	{name: constantName2949, kind: consteval.Int, integer: 334, from: token.PHP80, to: token.PHP80},
+	{name: constantName2950, kind: consteval.Int, integer: 335, from: token.PHP81, to: token.PHP83},
+	{name: constantName2951, kind: consteval.Int, integer: 338, from: token.PHP84, to: token.PHP86},
+	{name: constantName2952, kind: consteval.Int, integer: 296, from: token.PHP74, to: token.PHP74},
+	{name: constantName2953, kind: consteval.Int, integer: 375, from: token.PHP80, to: token.PHP80},
+	{name: constantName2954, kind: consteval.Int, integer: 377, from: token.PHP81, to: token.PHP83},
+	{name: constantName2955, kind: consteval.Int, integer: 381, from: token.PHP84, to: token.PHP86},
+	{name: constantName2956, kind: consteval.Int, integer: 361, from: token.PHP74, to: token.PHP74},
+	{name: constantName2957, kind: consteval.Int, integer: 329, from: token.PHP80, to: token.PHP80},
+	{name: constantName2958, kind: consteval.Int, integer: 330, from: token.PHP81, to: token.PHP83},
+	{name: constantName2959, kind: consteval.Int, integer: 333, from: token.PHP84, to: token.PHP86},
+	{name: constantName2960, kind: consteval.Int, integer: 286, from: token.PHP74, to: token.PHP74},
+	{name: constantName2961, kind: consteval.Int, integer: 364, from: token.PHP80, to: token.PHP80},
+	{name: constantName2962, kind: consteval.Int, integer: 366, from: token.PHP81, to: token.PHP83},
+	{name: constantName2963, kind: consteval.Int, integer: 370, from: token.PHP84, to: token.PHP86},
+	{name: constantName2964, kind: consteval.Int, integer: 292, from: token.PHP74, to: token.PHP74},
+	{name: constantName2965, kind: consteval.Int, integer: 369, from: token.PHP80, to: token.PHP80},
+	{name: constantName2966, kind: consteval.Int, integer: 371, from: token.PHP81, to: token.PHP83},
+	{name: constantName2967, kind: consteval.Int, integer: 375, from: token.PHP84, to: token.PHP86},
+	{name: constantName2968, kind: consteval.Int, integer: 288, from: token.PHP74, to: token.PHP74},
+	{name: constantName2969, kind: consteval.Int, integer: 366, from: token.PHP80, to: token.PHP80},
+	{name: constantName2970, kind: consteval.Int, integer: 368, from: token.PHP81, to: token.PHP83},
+	{name: constantName2971, kind: consteval.Int, integer: 372, from: token.PHP84, to: token.PHP86},
+	{name: constantName2972, kind: consteval.Int, integer: 287, from: token.PHP74, to: token.PHP74},
+	{name: constantName2973, kind: consteval.Int, integer: 365, from: token.PHP80, to: token.PHP80},
+	{name: constantName2974, kind: consteval.Int, integer: 367, from: token.PHP81, to: token.PHP83},
+	{name: constantName2975, kind: consteval.Int, integer: 371, from: token.PHP84, to: token.PHP86},
+	{name: constantName2976, kind: consteval.Int, integer: 289, from: token.PHP74, to: token.PHP74},
+	{name: constantName2977, kind: consteval.Int, integer: 367, from: token.PHP80, to: token.PHP80},
+	{name: constantName2978, kind: consteval.Int, integer: 369, from: token.PHP81, to: token.PHP83},
+	{name: constantName2979, kind: consteval.Int, integer: 373, from: token.PHP84, to: token.PHP86},
+	{name: constantName2980, kind: consteval.Int, integer: 291, from: token.PHP74, to: token.PHP74},
+	{name: constantName2981, kind: consteval.Int, integer: 368, from: token.PHP80, to: token.PHP80},
+	{name: constantName2982, kind: consteval.Int, integer: 370, from: token.PHP81, to: token.PHP83},
+	{name: constantName2983, kind: consteval.Int, integer: 374, from: token.PHP84, to: token.PHP86},
+	{name: constantName2984, kind: consteval.Int, integer: 373, from: token.PHP74, to: token.PHP74},
+	{name: constantName2985, kind: consteval.Int, integer: 341, from: token.PHP80, to: token.PHP80},
+	{name: constantName2986, kind: consteval.Int, integer: 343, from: token.PHP81, to: token.PHP83},
+	{name: constantName2987, kind: consteval.Int, integer: 346, from: token.PHP84, to: token.PHP86},
+	{name: constantName2988, kind: consteval.Int, integer: 370, from: token.PHP74, to: token.PHP74},
+	{name: constantName2989, kind: consteval.Int, integer: 338, from: token.PHP80, to: token.PHP80},
+	{name: constantName2990, kind: consteval.Int, integer: 340, from: token.PHP81, to: token.PHP83},
+	{name: constantName2991, kind: consteval.Int, integer: 343, from: token.PHP84, to: token.PHP86},
+	{name: constantName2992, kind: consteval.Int, integer: 309, from: token.PHP74, to: token.PHP74},
+	{name: constantName2993, kind: consteval.Int, integer: 260, from: token.PHP80, to: token.PHP86},
+	{name: constantName2994, kind: consteval.Int, integer: 265, from: token.PHP74, to: token.PHP74},
+	{name: constantName2995, kind: consteval.Int, integer: 279, from: token.PHP80, to: token.PHP86},
+	{name: constantName2996, kind: consteval.Int, integer: 263, from: token.PHP74, to: token.PHP74},
+	{name: constantName2997, kind: consteval.Int, integer: 277, from: token.PHP80, to: token.PHP86},
+	{name: constantName2998, kind: consteval.Int, integer: 264, from: token.PHP74, to: token.PHP74},
+	{name: constantName2999, kind: consteval.Int, integer: 278, from: token.PHP80, to: token.PHP86},
+	{name: constantName3000, kind: consteval.Int, integer: 306, from: token.PHP80, to: token.PHP86},
+	{name: constantName3001, kind: consteval.Int, integer: 378, from: token.PHP74, to: token.PHP74},
+	{name: constantName3002, kind: consteval.Int, integer: 346, from: token.PHP80, to: token.PHP80},
+	{name: constantName3003, kind: consteval.Int, integer: 348, from: token.PHP81, to: token.PHP83},
+	{name: constantName3004, kind: consteval.Int, integer: 351, from: token.PHP84, to: token.PHP86},
+	{name: constantName3005, kind: consteval.Int, integer: 271, from: token.PHP74, to: token.PHP74},
+	{name: constantName3006, kind: consteval.Int, integer: 351, from: token.PHP80, to: token.PHP80},
+	{name: constantName3007, kind: consteval.Int, integer: 353, from: token.PHP81, to: token.PHP83},
+	{name: constantName3008, kind: consteval.Int, integer: 357, from: token.PHP84, to: token.PHP86},
+	{name: constantName3009, kind: consteval.Int, integer: 275, from: token.PHP74, to: token.PHP74},
+	{name: constantName3010, kind: consteval.Int, integer: 355, from: token.PHP80, to: token.PHP80},
+	{name: constantName3011, kind: consteval.Int, integer: 357, from: token.PHP81, to: token.PHP83},
+	{name: constantName3012, kind: consteval.Int, integer: 361, from: token.PHP84, to: token.PHP86},
+	{name: constantName3013, kind: consteval.Int, integer: 272, from: token.PHP74, to: token.PHP74},
+	{name: constantName3014, kind: consteval.Int, integer: 352, from: token.PHP80, to: token.PHP80},
+	{name: constantName3015, kind: consteval.Int, integer: 354, from: token.PHP81, to: token.PHP83},
+	{name: constantName3016, kind: consteval.Int, integer: 358, from: token.PHP84, to: token.PHP86},
+	{name: constantName3017, kind: consteval.Int, integer: 391, from: token.PHP74, to: token.PHP74},
+	{name: constantName3018, kind: consteval.Int, integer: 337, from: token.PHP80, to: token.PHP80},
+	{name: constantName3019, kind: consteval.Int, integer: 339, from: token.PHP81, to: token.PHP83},
+	{name: constantName3020, kind: consteval.Int, integer: 342, from: token.PHP84, to: token.PHP86},
+	{name: constantName3021, kind: consteval.Int, integer: 263, from: token.PHP80, to: token.PHP86},
+	{name: constantName3022, kind: consteval.Int, integer: 265, from: token.PHP80, to: token.PHP86},
+	{name: constantName3023, kind: consteval.Int, integer: 264, from: token.PHP80, to: token.PHP86},
+	{name: constantName3024, kind: consteval.Int, integer: 304, from: token.PHP74, to: token.PHP74},
+	{name: constantName3025, kind: consteval.Int, integer: 284, from: token.PHP80, to: token.PHP86},
+	{name: constantName3026, kind: consteval.Int, integer: 392, from: token.PHP74, to: token.PHP74},
+	{name: constantName3027, kind: consteval.Int, integer: 348, from: token.PHP80, to: token.PHP80},
+	{name: constantName3028, kind: consteval.Int, integer: 350, from: token.PHP81, to: token.PHP83},
+	{name: constantName3029, kind: consteval.Int, integer: 354, from: token.PHP84, to: token.PHP86},
+	{name: constantName3030, kind: consteval.Int, integer: 393, from: token.PHP74, to: token.PHP74},
+	{name: constantName3031, kind: consteval.Int, integer: 396, from: token.PHP80, to: token.PHP80},
+	{name: constantName3032, kind: consteval.Int, integer: 398, from: token.PHP81, to: token.PHP83},
+	{name: constantName3033, kind: consteval.Int, integer: 402, from: token.PHP84, to: token.PHP84},
+	{name: constantName3034, kind: consteval.Int, integer: 403, from: token.PHP85, to: token.PHP86},
+	{name: constantName3035, kind: consteval.Int, integer: 383, from: token.PHP80, to: token.PHP80},
+	{name: constantName3036, kind: consteval.Int, integer: 385, from: token.PHP81, to: token.PHP83},
+	{name: constantName3037, kind: consteval.Int, integer: 389, from: token.PHP84, to: token.PHP84},
+	{name: constantName3038, kind: consteval.Int, integer: 390, from: token.PHP85, to: token.PHP86},
+	{name: constantName3039, kind: consteval.Int, integer: 317, from: token.PHP74, to: token.PHP74},
+	{name: constantName3040, kind: consteval.Int, integer: 271, from: token.PHP80, to: token.PHP86},
+	{name: constantName3041, kind: consteval.Int, integer: 300, from: token.PHP74, to: token.PHP74},
+	{name: constantName3042, kind: consteval.Int, integer: 379, from: token.PHP80, to: token.PHP80},
+	{name: constantName3043, kind: consteval.Int, integer: 381, from: token.PHP81, to: token.PHP83},
+	{name: constantName3044, kind: consteval.Int, integer: 385, from: token.PHP84, to: token.PHP86},
+	{name: constantName3045, kind: consteval.Int, integer: 369, from: token.PHP74, to: token.PHP74},
+	{name: constantName3046, kind: consteval.Int, integer: 382, from: token.PHP80, to: token.PHP80},
+	{name: constantName3047, kind: consteval.Int, integer: 384, from: token.PHP81, to: token.PHP83},
+	{name: constantName3048, kind: consteval.Int, integer: 388, from: token.PHP84, to: token.PHP84},
+	{name: constantName3049, kind: consteval.Int, integer: 389, from: token.PHP85, to: token.PHP86},
+	{name: constantName3050, kind: consteval.Int, integer: 382, from: token.PHP74, to: token.PHP74},
+	{name: constantName3051, kind: consteval.Int, integer: 387, from: token.PHP80, to: token.PHP80},
+	{name: constantName3052, kind: consteval.Int, integer: 389, from: token.PHP81, to: token.PHP83},
+	{name: constantName3053, kind: consteval.Int, integer: 393, from: token.PHP84, to: token.PHP84},
+	{name: constantName3054, kind: consteval.Int, integer: 394, from: token.PHP85, to: token.PHP86},
+	{name: constantName3055, kind: consteval.Int, integer: 383, from: token.PHP74, to: token.PHP74},
+	{name: constantName3056, kind: consteval.Int, integer: 388, from: token.PHP80, to: token.PHP80},
+	{name: constantName3057, kind: consteval.Int, integer: 390, from: token.PHP81, to: token.PHP83},
+	{name: constantName3058, kind: consteval.Int, integer: 394, from: token.PHP84, to: token.PHP84},
+	{name: constantName3059, kind: consteval.Int, integer: 395, from: token.PHP85, to: token.PHP86},
+	{name: constantName3060, kind: consteval.Int, integer: 277, from: token.PHP74, to: token.PHP74},
+	{name: constantName3061, kind: consteval.Int, integer: 357, from: token.PHP80, to: token.PHP80},
+	{name: constantName3062, kind: consteval.Int, integer: 359, from: token.PHP81, to: token.PHP83},
+	{name: constantName3063, kind: consteval.Int, integer: 363, from: token.PHP84, to: token.PHP86},
+	{name: constantName3064, kind: consteval.Int, integer: 390, from: token.PHP74, to: token.PHP74},
+	{name: constantName3065, kind: consteval.Int, integer: 395, from: token.PHP80, to: token.PHP80},
+	{name: constantName3066, kind: consteval.Int, integer: 397, from: token.PHP81, to: token.PHP83},
+	{name: constantName3067, kind: consteval.Int, integer: 401, from: token.PHP84, to: token.PHP84},
+	{name: constantName3068, kind: consteval.Int, integer: 402, from: token.PHP85, to: token.PHP86},
+	{name: constantName3069, kind: consteval.Int, integer: 408, from: token.PHP85, to: token.PHP86},
+	{name: constantName3070, kind: consteval.Int, integer: 270, from: token.PHP74, to: token.PHP74},
+	{name: constantName3071, kind: consteval.Int, integer: 350, from: token.PHP80, to: token.PHP80},
+	{name: constantName3072, kind: consteval.Int, integer: 352, from: token.PHP81, to: token.PHP83},
+	{name: constantName3073, kind: consteval.Int, integer: 356, from: token.PHP84, to: token.PHP86},
+	{name: constantName3074, kind: consteval.Int, integer: 303, from: token.PHP74, to: token.PHP74},
+	{name: constantName3075, kind: consteval.Int, integer: 399, from: token.PHP80, to: token.PHP80},
+	{name: constantName3076, kind: consteval.Int, integer: 401, from: token.PHP81, to: token.PHP83},
+	{name: constantName3077, kind: consteval.Int, integer: 405, from: token.PHP84, to: token.PHP84},
+	{name: constantName3078, kind: consteval.Int, integer: 406, from: token.PHP85, to: token.PHP86},
+	{name: constantName3079, kind: consteval.Int, integer: 281, from: token.PHP74, to: token.PHP74},
+	{name: constantName3080, kind: consteval.Int, integer: 400, from: token.PHP80, to: token.PHP80},
+	{name: constantName3081, kind: consteval.Int, integer: 402, from: token.PHP81, to: token.PHP83},
+	{name: constantName3082, kind: consteval.Int, integer: 406, from: token.PHP84, to: token.PHP84},
+	{name: constantName3083, kind: consteval.Int, integer: 407, from: token.PHP85, to: token.PHP86},
+	{name: constantName3084, kind: consteval.Int, integer: 266, from: token.PHP74, to: token.PHP74},
+	{name: constantName3085, kind: consteval.Int, integer: 280, from: token.PHP80, to: token.PHP86},
+	{name: constantName3086, kind: consteval.Int, integer: 356, from: token.PHP74, to: token.PHP74},
+	{name: constantName3087, kind: consteval.Int, integer: 324, from: token.PHP80, to: token.PHP86},
+	{name: constantName3088, kind: consteval.Int, integer: 327, from: token.PHP84, to: token.PHP86},
+	{name: constantName3089, kind: consteval.Int, integer: 353, from: token.PHP84, to: token.PHP86},
+	{name: constantName3090, kind: consteval.Int, integer: 357, from: token.PHP74, to: token.PHP74},
+	{name: constantName3091, kind: consteval.Int, integer: 325, from: token.PHP80, to: token.PHP86},
+	{name: constantName3092, kind: consteval.Int, integer: 328, from: token.PHP84, to: token.PHP86},
+	{name: constantName3093, kind: consteval.Int, integer: 358, from: token.PHP74, to: token.PHP74},
+	{name: constantName3094, kind: consteval.Int, integer: 326, from: token.PHP80, to: token.PHP86},
+	{name: constantName3095, kind: consteval.Int, integer: 329, from: token.PHP84, to: token.PHP86},
+	{name: constantName3096, kind: consteval.Int, integer: 327, from: token.PHP81, to: token.PHP83},
+	{name: constantName3097, kind: consteval.Int, integer: 330, from: token.PHP84, to: token.PHP86},
+	{name: constantName3098, kind: consteval.Int, integer: 261, from: token.PHP74, to: token.PHP74},
+	{name: constantName3099, kind: consteval.Int, integer: 275, from: token.PHP80, to: token.PHP86},
+	{name: constantName3100, kind: consteval.Int, integer: 262, from: token.PHP74, to: token.PHP74},
+	{name: constantName3101, kind: consteval.Int, integer: 276, from: token.PHP80, to: token.PHP86},
+	{name: constantName3102, kind: consteval.Int, integer: 345, from: token.PHP74, to: token.PHP74},
+	{name: constantName3103, kind: consteval.Int, integer: 313, from: token.PHP80, to: token.PHP86},
+	{name: constantName3104, kind: consteval.Int, integer: 293, from: token.PHP74, to: token.PHP74},
+	{name: constantName3105, kind: consteval.Int, integer: 371, from: token.PHP80, to: token.PHP80},
+	{name: constantName3106, kind: consteval.Int, integer: 373, from: token.PHP81, to: token.PHP83},
+	{name: constantName3107, kind: consteval.Int, integer: 377, from: token.PHP84, to: token.PHP86},
+	{name: constantName3108, kind: consteval.Int, integer: 279, from: token.PHP74, to: token.PHP74},
+	{name: constantName3109, kind: consteval.Int, integer: 359, from: token.PHP80, to: token.PHP80},
+	{name: constantName3110, kind: consteval.Int, integer: 361, from: token.PHP81, to: token.PHP83},
+	{name: constantName3111, kind: consteval.Int, integer: 365, from: token.PHP84, to: token.PHP86},
+	{name: constantName3112, kind: consteval.Int, integer: 290, from: token.PHP74, to: token.PHP74},
+	{name: constantName3113, kind: consteval.Int, integer: 370, from: token.PHP80, to: token.PHP80},
+	{name: constantName3114, kind: consteval.Int, integer: 372, from: token.PHP81, to: token.PHP83},
+	{name: constantName3115, kind: consteval.Int, integer: 376, from: token.PHP84, to: token.PHP86},
+	{name: constantName3116, kind: consteval.Int, integer: 294, from: token.PHP74, to: token.PHP74},
+	{name: constantName3117, kind: consteval.Int, integer: 372, from: token.PHP80, to: token.PHP80},
+	{name: constantName3118, kind: consteval.Int, integer: 374, from: token.PHP81, to: token.PHP83},
+	{name: constantName3119, kind: consteval.Int, integer: 378, from: token.PHP84, to: token.PHP86},
+	{name: constantName3120, kind: consteval.Int, integer: 280, from: token.PHP74, to: token.PHP74},
+	{name: constantName3121, kind: consteval.Int, integer: 360, from: token.PHP80, to: token.PHP80},
+	{name: constantName3122, kind: consteval.Int, integer: 362, from: token.PHP81, to: token.PHP83},
+	{name: constantName3123, kind: consteval.Int, integer: 366, from: token.PHP84, to: token.PHP86},
+	{name: constantName3124, kind: consteval.Int, integer: 386, from: token.PHP74, to: token.PHP74},
+	{name: constantName3125, kind: consteval.Int, integer: 391, from: token.PHP80, to: token.PHP80},
+	{name: constantName3126, kind: consteval.Int, integer: 393, from: token.PHP81, to: token.PHP83},
+	{name: constantName3127, kind: consteval.Int, integer: 397, from: token.PHP84, to: token.PHP84},
+	{name: constantName3128, kind: consteval.Int, integer: 398, from: token.PHP85, to: token.PHP86},
+	{name: constantName3129, kind: consteval.Int, integer: 353, from: token.PHP74, to: token.PHP74},
+	{name: constantName3130, kind: consteval.Int, integer: 321, from: token.PHP80, to: token.PHP86},
+	{name: constantName3131, kind: consteval.Int, integer: 311, from: token.PHP74, to: token.PHP74},
+	{name: constantName3132, kind: consteval.Int, integer: 262, from: token.PHP80, to: token.PHP86},
+	{name: constantName3133, kind: consteval.Int, integer: 298, from: token.PHP74, to: token.PHP74},
+	{name: constantName3134, kind: consteval.Int, integer: 377, from: token.PHP80, to: token.PHP80},
+	{name: constantName3135, kind: consteval.Int, integer: 379, from: token.PHP81, to: token.PHP83},
+	{name: constantName3136, kind: consteval.Int, integer: 383, from: token.PHP84, to: token.PHP86},
+	{name: constantName3137, kind: consteval.Int, integer: 316, from: token.PHP74, to: token.PHP74},
+	{name: constantName3138, kind: consteval.Int, integer: 270, from: token.PHP80, to: token.PHP86},
+	{name: constantName3139, kind: consteval.Int, integer: 335, from: token.PHP74, to: token.PHP74},
+	{name: constantName3140, kind: consteval.Int, integer: 302, from: token.PHP80, to: token.PHP86},
+	{name: constantName3141, kind: consteval.Int, integer: 349, from: token.PHP74, to: token.PHP74},
+	{name: constantName3142, kind: consteval.Int, integer: 317, from: token.PHP80, to: token.PHP86},
+	{name: constantName3143, kind: consteval.Int, integer: 365, from: token.PHP74, to: token.PHP74},
+	{name: constantName3144, kind: consteval.Int, integer: 333, from: token.PHP80, to: token.PHP80},
+	{name: constantName3145, kind: consteval.Int, integer: 334, from: token.PHP81, to: token.PHP83},
+	{name: constantName3146, kind: consteval.Int, integer: 337, from: token.PHP84, to: token.PHP86},
+	{name: constantName3147, kind: consteval.Int, integer: 377, from: token.PHP74, to: token.PHP74},
+	{name: constantName3148, kind: consteval.Int, integer: 345, from: token.PHP80, to: token.PHP80},
+	{name: constantName3149, kind: consteval.Int, integer: 347, from: token.PHP81, to: token.PHP83},
+	{name: constantName3150, kind: consteval.Int, integer: 350, from: token.PHP84, to: token.PHP86},
+	{name: constantName3151, kind: consteval.Int, integer: 346, from: token.PHP74, to: token.PHP74},
+	{name: constantName3152, kind: consteval.Int, integer: 314, from: token.PHP80, to: token.PHP86},
+	{name: constantName3153, kind: consteval.Int, integer: 360, from: token.PHP74, to: token.PHP74},
+	{name: constantName3154, kind: consteval.Int, integer: 328, from: token.PHP80, to: token.PHP80},
+	{name: constantName3155, kind: consteval.Int, integer: 329, from: token.PHP81, to: token.PHP83},
+	{name: constantName3156, kind: consteval.Int, integer: 332, from: token.PHP84, to: token.PHP86},
+	{name: constantName3157, kind: consteval.Int, integer: 302, from: token.PHP74, to: token.PHP74},
+	{name: constantName3158, kind: consteval.Int, integer: 381, from: token.PHP80, to: token.PHP80},
+	{name: constantName3159, kind: consteval.Int, integer: 383, from: token.PHP81, to: token.PHP83},
+	{name: constantName3160, kind: consteval.Int, integer: 387, from: token.PHP84, to: token.PHP86},
+	{name: constantName3161, kind: consteval.Int, integer: 350, from: token.PHP74, to: token.PHP74},
+	{name: constantName3162, kind: consteval.Int, integer: 318, from: token.PHP80, to: token.PHP86},
+	{name: constantName3163, kind: consteval.Int, integer: 359, from: token.PHP74, to: token.PHP74},
+	{name: constantName3164, kind: consteval.Int, integer: 327, from: token.PHP80, to: token.PHP80},
+	{name: constantName3165, kind: consteval.Int, integer: 328, from: token.PHP81, to: token.PHP83},
+	{name: constantName3166, kind: consteval.Int, integer: 331, from: token.PHP84, to: token.PHP86},
+	{name: constantName3167, kind: consteval.Int, integer: 312, from: token.PHP74, to: token.PHP74},
+	{name: constantName3168, kind: consteval.Int, integer: 266, from: token.PHP80, to: token.PHP86},
+	{name: constantName3169, kind: consteval.Int, integer: 388, from: token.PHP85, to: token.PHP86},
+	{name: constantName3170, kind: consteval.Int, integer: 326, from: token.PHP74, to: token.PHP74},
+	{name: constantName3171, kind: consteval.Int, integer: 293, from: token.PHP80, to: token.PHP86},
+	{name: constantName3172, kind: consteval.Int, integer: 385, from: token.PHP74, to: token.PHP74},
+	{name: constantName3173, kind: consteval.Int, integer: 390, from: token.PHP80, to: token.PHP80},
+	{name: constantName3174, kind: consteval.Int, integer: 392, from: token.PHP81, to: token.PHP83},
+	{name: constantName3175, kind: consteval.Int, integer: 396, from: token.PHP84, to: token.PHP84},
+	{name: constantName3176, kind: consteval.Int, integer: 397, from: token.PHP85, to: token.PHP86},
+	{name: constantName3177, kind: consteval.Int, integer: 278, from: token.PHP74, to: token.PHP74},
+	{name: constantName3178, kind: consteval.Int, integer: 358, from: token.PHP80, to: token.PHP80},
+	{name: constantName3179, kind: consteval.Int, integer: 360, from: token.PHP81, to: token.PHP83},
+	{name: constantName3180, kind: consteval.Int, integer: 364, from: token.PHP84, to: token.PHP86},
+	{name: constantName3181, kind: consteval.Int, integer: 267, from: token.PHP74, to: token.PHP74},
+	{name: constantName3182, kind: consteval.Int, integer: 281, from: token.PHP80, to: token.PHP86},
+	{name: constantName3183, kind: consteval.Int, integer: 269, from: token.PHP74, to: token.PHP74},
+	{name: constantName3184, kind: consteval.Int, integer: 282, from: token.PHP80, to: token.PHP86},
+	{name: constantName3185, kind: consteval.Int, integer: 103, from: token.PHP85, to: token.PHP86},
+	{name: constantName3186, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3187, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3188, kind: consteval.Int, integer: 999998, from: token.PHP74, to: token.PHP86},
+	{name: constantName3189, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName3190, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3191, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3192, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3193, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3194, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3195, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3196, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3197, kind: consteval.Int, integer: -122, from: token.PHP74, to: token.PHP86},
+	{name: constantName3198, kind: consteval.Int, integer: 65536, from: token.PHP74, to: token.PHP86},
+	{name: constantName3199, kind: consteval.Int, integer: 66053, from: token.PHP74, to: token.PHP86},
+	{name: constantName3200, kind: consteval.Int, integer: 66062, from: token.PHP74, to: token.PHP86},
+	{name: constantName3201, kind: consteval.Int, integer: 66048, from: token.PHP74, to: token.PHP86},
+	{name: constantName3202, kind: consteval.Int, integer: 66049, from: token.PHP74, to: token.PHP86},
+	{name: constantName3203, kind: consteval.Int, integer: 66058, from: token.PHP74, to: token.PHP86},
+	{name: constantName3204, kind: consteval.Int, integer: 66048, from: token.PHP74, to: token.PHP86},
+	{name: constantName3205, kind: consteval.Int, integer: 66061, from: token.PHP74, to: token.PHP86},
+	{name: constantName3206, kind: consteval.Int, integer: 66055, from: token.PHP74, to: token.PHP86},
+	{name: constantName3207, kind: consteval.Int, integer: 66056, from: token.PHP74, to: token.PHP86},
+	{name: constantName3208, kind: consteval.Int, integer: 66059, from: token.PHP74, to: token.PHP86},
+	{name: constantName3209, kind: consteval.Int, integer: 66051, from: token.PHP74, to: token.PHP86},
+	{name: constantName3210, kind: consteval.Int, integer: 66050, from: token.PHP74, to: token.PHP86},
+	{name: constantName3211, kind: consteval.Int, integer: 66052, from: token.PHP74, to: token.PHP86},
+	{name: constantName3212, kind: consteval.Int, integer: 66057, from: token.PHP74, to: token.PHP86},
+	{name: constantName3213, kind: consteval.Int, integer: 66060, from: token.PHP74, to: token.PHP86},
+	{name: constantName3214, kind: consteval.Int, integer: 66054, from: token.PHP74, to: token.PHP86},
+	{name: constantName3215, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
+	{name: constantName3216, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
+	{name: constantName3217, kind: consteval.Int, integer: 28, from: token.PHP74, to: token.PHP86},
+	{name: constantName3218, kind: consteval.Int, integer: -121, from: token.PHP74, to: token.PHP86},
+	{name: constantName3219, kind: consteval.Int, integer: 25, from: token.PHP74, to: token.PHP86},
+	{name: constantName3220, kind: consteval.Int, integer: 66818, from: token.PHP74, to: token.PHP86},
+	{name: constantName3221, kind: consteval.Int, integer: -119, from: token.PHP74, to: token.PHP86},
+	{name: constantName3222, kind: consteval.Int, integer: -128, from: token.PHP74, to: token.PHP86},
+	{name: constantName3223, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3224, kind: consteval.Int, integer: 65812, from: token.PHP74, to: token.PHP80},
+	{name: constantName3225, kind: consteval.Int, integer: 65824, from: token.PHP81, to: token.PHP86},
+	{name: constantName3226, kind: consteval.Int, integer: 65792, from: token.PHP74, to: token.PHP86},
+	{name: constantName3227, kind: consteval.Int, integer: 66564, from: token.PHP74, to: token.PHP86},
+	{name: constantName3228, kind: consteval.Int, integer: 66562, from: token.PHP74, to: token.PHP86},
+	{name: constantName3229, kind: consteval.Int, integer: 66568, from: token.PHP74, to: token.PHP86},
+	{name: constantName3230, kind: consteval.Int, integer: 66569, from: token.PHP74, to: token.PHP86},
+	{name: constantName3231, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
+	{name: constantName3232, kind: consteval.Int, integer: 66566, from: token.PHP74, to: token.PHP86},
+	{name: constantName3233, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
+	{name: constantName3234, kind: consteval.Int, integer: 66563, from: token.PHP74, to: token.PHP86},
+	{name: constantName3235, kind: consteval.Int, integer: 66561, from: token.PHP74, to: token.PHP86},
+	{name: constantName3236, kind: consteval.Int, integer: 66565, from: token.PHP74, to: token.PHP86},
+	{name: constantName3237, kind: consteval.Int, integer: 66567, from: token.PHP74, to: token.PHP86},
+	{name: constantName3238, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3239, kind: consteval.Int, integer: 65567, from: token.PHP74, to: token.PHP86},
+	{name: constantName3240, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
+	{name: constantName3241, kind: consteval.Int, integer: 65564, from: token.PHP74, to: token.PHP86},
+	{name: constantName3242, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
+	{name: constantName3243, kind: consteval.Int, integer: 65800, from: token.PHP74, to: token.PHP86},
+	{name: constantName3244, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3245, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3246, kind: consteval.Int, integer: 65568, from: token.PHP74, to: token.PHP86},
+	{name: constantName3247, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName3248, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3249, kind: consteval.Int, integer: 65570, from: token.PHP74, to: token.PHP86},
+	{name: constantName3250, kind: consteval.Int, integer: 65569, from: token.PHP74, to: token.PHP86},
+	{name: constantName3251, kind: consteval.Int, integer: 65561, from: token.PHP74, to: token.PHP86},
+	{name: constantName3252, kind: consteval.Int, integer: 65560, from: token.PHP74, to: token.PHP86},
+	{name: constantName3253, kind: consteval.Int, integer: 27, from: token.PHP74, to: token.PHP86},
+	{name: constantName3254, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
+	{name: constantName3255, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
+	{name: constantName3256, kind: consteval.Int, integer: 26, from: token.PHP74, to: token.PHP86},
+	{name: constantName3257, kind: consteval.Int, integer: 65795, from: token.PHP74, to: token.PHP86},
+	{name: constantName3258, kind: consteval.Int, integer: 65562, from: token.PHP74, to: token.PHP86},
+	{name: constantName3259, kind: consteval.Int, integer: 65537, from: token.PHP74, to: token.PHP86},
+	{name: constantName3260, kind: consteval.Int, integer: 65538, from: token.PHP74, to: token.PHP86},
+	{name: constantName3261, kind: consteval.Int, integer: 65539, from: token.PHP74, to: token.PHP86},
+	{name: constantName3262, kind: consteval.Int, integer: 65540, from: token.PHP74, to: token.PHP86},
+	{name: constantName3263, kind: consteval.Int, integer: 65541, from: token.PHP74, to: token.PHP86},
+	{name: constantName3264, kind: consteval.Int, integer: 65542, from: token.PHP74, to: token.PHP86},
+	{name: constantName3265, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName3266, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3267, kind: consteval.Int, integer: 65543, from: token.PHP74, to: token.PHP86},
+	{name: constantName3268, kind: consteval.Int, integer: 65544, from: token.PHP74, to: token.PHP86},
+	{name: constantName3269, kind: consteval.Int, integer: 65558, from: token.PHP74, to: token.PHP86},
+	{name: constantName3270, kind: consteval.Int, integer: 65545, from: token.PHP74, to: token.PHP86},
+	{name: constantName3271, kind: consteval.Int, integer: 65546, from: token.PHP74, to: token.PHP86},
+	{name: constantName3272, kind: consteval.Int, integer: 65547, from: token.PHP74, to: token.PHP86},
+	{name: constantName3273, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3274, kind: consteval.Int, integer: 65548, from: token.PHP74, to: token.PHP86},
+	{name: constantName3275, kind: consteval.Int, integer: 65549, from: token.PHP74, to: token.PHP86},
+	{name: constantName3276, kind: consteval.Int, integer: 65559, from: token.PHP74, to: token.PHP86},
+	{name: constantName3277, kind: consteval.Int, integer: 65550, from: token.PHP74, to: token.PHP86},
+	{name: constantName3278, kind: consteval.Int, integer: 65793, from: token.PHP74, to: token.PHP86},
+	{name: constantName3279, kind: consteval.Int, integer: 65793, from: token.PHP74, to: token.PHP86},
+	{name: constantName3280, kind: consteval.Int, integer: 65794, from: token.PHP74, to: token.PHP86},
+	{name: constantName3281, kind: consteval.Int, integer: 65798, from: token.PHP74, to: token.PHP86},
+	{name: constantName3282, kind: consteval.Int, integer: 65796, from: token.PHP74, to: token.PHP86},
+	{name: constantName3283, kind: consteval.Int, integer: 65797, from: token.PHP74, to: token.PHP86},
+	{name: constantName3284, kind: consteval.Int, integer: 65551, from: token.PHP74, to: token.PHP86},
+	{name: constantName3285, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
+	{name: constantName3286, kind: consteval.Int, integer: 30, from: token.PHP74, to: token.PHP86},
+	{name: constantName3287, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName3288, kind: consteval.Int, integer: 65571, from: token.PHP74, to: token.PHP86},
+	{name: constantName3289, kind: consteval.Int, integer: 65536, from: token.PHP74, to: token.PHP86},
+	{name: constantName3290, kind: consteval.Int, integer: 65799, from: token.PHP74, to: token.PHP86},
+	{name: constantName3291, kind: consteval.Int, integer: 22, from: token.PHP74, to: token.PHP86},
+	{name: constantName3292, kind: consteval.Int, integer: 66307, from: token.PHP74, to: token.PHP86},
+	{name: constantName3293, kind: consteval.Int, integer: 66312, from: token.PHP74, to: token.PHP86},
+	{name: constantName3294, kind: consteval.Int, integer: 66326, from: token.PHP74, to: token.PHP86},
+	{name: constantName3295, kind: consteval.Int, integer: 66304, from: token.PHP74, to: token.PHP86},
+	{name: constantName3296, kind: consteval.Int, integer: 66304, from: token.PHP74, to: token.PHP86},
+	{name: constantName3297, kind: consteval.Int, integer: 66314, from: token.PHP74, to: token.PHP86},
+	{name: constantName3298, kind: consteval.Int, integer: 66315, from: token.PHP74, to: token.PHP86},
+	{name: constantName3299, kind: consteval.Int, integer: 66306, from: token.PHP74, to: token.PHP86},
+	{name: constantName3300, kind: consteval.Int, integer: 66316, from: token.PHP74, to: token.PHP86},
+	{name: constantName3301, kind: consteval.Int, integer: 66313, from: token.PHP74, to: token.PHP86},
+	{name: constantName3302, kind: consteval.Int, integer: 66310, from: token.PHP74, to: token.PHP86},
+	{name: constantName3303, kind: consteval.Int, integer: 66311, from: token.PHP74, to: token.PHP86},
+	{name: constantName3304, kind: consteval.Int, integer: 66308, from: token.PHP74, to: token.PHP86},
+	{name: constantName3305, kind: consteval.Int, integer: 66305, from: token.PHP74, to: token.PHP86},
+	{name: constantName3306, kind: consteval.Int, integer: 66317, from: token.PHP74, to: token.PHP86},
+	{name: constantName3307, kind: consteval.Int, integer: 66309, from: token.PHP74, to: token.PHP86},
+	{name: constantName3308, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName3309, kind: consteval.Int, integer: 65557, from: token.PHP74, to: token.PHP86},
+	{name: constantName3310, kind: consteval.Int, integer: -126, from: token.PHP74, to: token.PHP86},
+	{name: constantName3311, kind: consteval.Int, integer: -123, from: token.PHP74, to: token.PHP86},
+	{name: constantName3312, kind: consteval.Int, integer: 31, from: token.PHP74, to: token.PHP80},
+	{name: constantName3313, kind: consteval.Int, integer: 32, from: token.PHP81, to: token.PHP86},
+	{name: constantName3314, kind: consteval.Int, integer: -125, from: token.PHP74, to: token.PHP86},
+	{name: constantName3315, kind: consteval.Int, integer: 23, from: token.PHP74, to: token.PHP86},
+	{name: constantName3316, kind: consteval.Int, integer: 66562, from: token.PHP74, to: token.PHP86},
+	{name: constantName3317, kind: consteval.Int, integer: 66560, from: token.PHP74, to: token.PHP86},
+	{name: constantName3318, kind: consteval.Int, integer: 66561, from: token.PHP74, to: token.PHP86},
+	{name: constantName3319, kind: consteval.Int, integer: -124, from: token.PHP74, to: token.PHP86},
+	{name: constantName3320, kind: consteval.Int, integer: 24, from: token.PHP74, to: token.PHP86},
+	{name: constantName3321, kind: consteval.Int, integer: 65552, from: token.PHP74, to: token.PHP86},
+	{name: constantName3322, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
+	{name: constantName3323, kind: consteval.Int, integer: 65563, from: token.PHP74, to: token.PHP86},
+	{name: constantName3324, kind: consteval.Int, integer: 65553, from: token.PHP74, to: token.PHP86},
+	{name: constantName3325, kind: consteval.Int, integer: 65554, from: token.PHP74, to: token.PHP86},
+	{name: constantName3326, kind: consteval.Int, integer: 65792, from: token.PHP74, to: token.PHP86},
+	{name: constantName3327, kind: consteval.Int, integer: 65801, from: token.PHP74, to: token.PHP86},
+	{name: constantName3328, kind: consteval.Int, integer: 65555, from: token.PHP74, to: token.PHP86},
+	{name: constantName3329, kind: consteval.Int, integer: 65803, from: token.PHP74, to: token.PHP86},
+	{name: constantName3330, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName3331, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
+	{name: constantName3332, kind: consteval.Int, integer: 65802, from: token.PHP74, to: token.PHP86},
+	{name: constantName3333, kind: consteval.Int, integer: 65556, from: token.PHP74, to: token.PHP86},
+	{name: constantName3334, kind: consteval.Int, integer: 29, from: token.PHP74, to: token.PHP86},
+	{name: constantName3335, kind: consteval.Int, integer: -127, from: token.PHP74, to: token.PHP86},
+	{name: constantName3336, kind: consteval.Int, integer: -128, from: token.PHP74, to: token.PHP86},
+	{name: constantName3337, kind: consteval.Int, integer: 65565, from: token.PHP74, to: token.PHP86},
+	{name: constantName3338, kind: consteval.Int, integer: 65566, from: token.PHP74, to: token.PHP86},
+	{name: constantName3339, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3340, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3341, kind: consteval.Int, integer: 4, from: token.PHP84, to: token.PHP86},
+	{name: constantName3342, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3343, kind: consteval.Int, integer: 16777216, from: token.PHP84, to: token.PHP86},
+	{name: constantName3344, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3345, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3346, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3347, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3348, kind: consteval.Int, integer: 2, from: token.PHP84, to: token.PHP86},
+	{name: constantName3349, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3350, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName3351, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3352, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3353, kind: consteval.Int, integer: 8, from: token.PHP84, to: token.PHP86},
+	{name: constantName3354, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3355, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3356, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3357, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3358, kind: consteval.Int, integer: 9, from: token.PHP84, to: token.PHP86},
+	{name: constantName3359, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3360, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3361, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3362, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3363, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName3364, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3365, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName3366, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3367, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3368, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
 	{name: constantName3369, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3370, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
-	{name: constantName3371, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3372, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
-	{name: constantName3373, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
-	{name: constantName3374, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
-	{name: constantName3375, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
-	{name: constantName3376, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
-	{name: constantName3377, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
-	{name: constantName3378, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3379, kind: consteval.Int, integer: 5, from: token.PHP84, to: token.PHP86},
-	{name: constantName3380, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3381, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3382, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3383, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
-	{name: constantName3384, kind: consteval.String, text: constantText3384, from: token.PHP74, to: token.PHP86},
-	{name: constantName3385, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3386, kind: consteval.String, text: constantText3386, from: token.PHP74, to: token.PHP86},
-	{name: constantName3387, kind: consteval.Int, integer: 401, from: token.PHP74, to: token.PHP86},
-	{name: constantName3388, kind: consteval.Int, integer: 145, from: token.PHP74, to: token.PHP86},
-	{name: constantName3389, kind: consteval.Int, integer: 117, from: token.PHP74, to: token.PHP86},
-	{name: constantName3390, kind: consteval.Int, integer: 147, from: token.PHP74, to: token.PHP86},
-	{name: constantName3391, kind: consteval.Int, integer: 116, from: token.PHP74, to: token.PHP86},
-	{name: constantName3392, kind: consteval.Int, integer: 102, from: token.PHP74, to: token.PHP86},
-	{name: constantName3393, kind: consteval.Int, integer: 137, from: token.PHP74, to: token.PHP86},
-	{name: constantName3394, kind: consteval.Int, integer: 109, from: token.PHP74, to: token.PHP86},
-	{name: constantName3395, kind: consteval.Int, integer: 107, from: token.PHP74, to: token.PHP86},
-	{name: constantName3396, kind: consteval.Int, integer: 103, from: token.PHP74, to: token.PHP86},
-	{name: constantName3397, kind: consteval.Int, integer: 105, from: token.PHP74, to: token.PHP86},
-	{name: constantName3398, kind: consteval.Int, integer: 106, from: token.PHP74, to: token.PHP86},
-	{name: constantName3399, kind: consteval.Int, integer: 130, from: token.PHP74, to: token.PHP86},
-	{name: constantName3400, kind: consteval.Int, integer: 129, from: token.PHP74, to: token.PHP86},
-	{name: constantName3401, kind: consteval.Int, integer: 104, from: token.PHP74, to: token.PHP86},
-	{name: constantName3402, kind: consteval.Int, integer: 113, from: token.PHP74, to: token.PHP86},
-	{name: constantName3403, kind: consteval.Int, integer: 114, from: token.PHP74, to: token.PHP86},
-	{name: constantName3404, kind: consteval.Int, integer: 112, from: token.PHP74, to: token.PHP86},
-	{name: constantName3405, kind: consteval.Int, integer: 111, from: token.PHP74, to: token.PHP86},
-	{name: constantName3406, kind: consteval.Int, integer: 110, from: token.PHP74, to: token.PHP86},
-	{name: constantName3407, kind: consteval.Int, integer: 115, from: token.PHP74, to: token.PHP86},
-	{name: constantName3408, kind: consteval.Int, integer: 126, from: token.PHP74, to: token.PHP86},
-	{name: constantName3409, kind: consteval.Int, integer: 127, from: token.PHP74, to: token.PHP86},
-	{name: constantName3410, kind: consteval.Int, integer: 128, from: token.PHP74, to: token.PHP86},
-	{name: constantName3411, kind: consteval.Int, integer: 135, from: token.PHP74, to: token.PHP86},
-	{name: constantName3412, kind: consteval.Int, integer: 131, from: token.PHP74, to: token.PHP86},
-	{name: constantName3413, kind: consteval.Int, integer: 122, from: token.PHP74, to: token.PHP86},
-	{name: constantName3414, kind: consteval.Int, integer: 134, from: token.PHP74, to: token.PHP86},
-	{name: constantName3415, kind: consteval.Int, integer: 124, from: token.PHP74, to: token.PHP86},
+	{name: constantName3370, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3371, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3372, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName3373, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3374, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3375, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
+	{name: constantName3376, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName3377, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName3378, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
+	{name: constantName3379, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
+	{name: constantName3380, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3381, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName3382, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3383, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3384, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
+	{name: constantName3385, kind: consteval.Int, integer: 16, from: token.PHP74, to: token.PHP86},
+	{name: constantName3386, kind: consteval.Int, integer: 14, from: token.PHP74, to: token.PHP86},
+	{name: constantName3387, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
+	{name: constantName3388, kind: consteval.Int, integer: 8, from: token.PHP74, to: token.PHP86},
+	{name: constantName3389, kind: consteval.Int, integer: 21, from: token.PHP74, to: token.PHP86},
+	{name: constantName3390, kind: consteval.Int, integer: 19, from: token.PHP74, to: token.PHP86},
+	{name: constantName3391, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3392, kind: consteval.Int, integer: 9, from: token.PHP74, to: token.PHP86},
+	{name: constantName3393, kind: consteval.Int, integer: 17, from: token.PHP74, to: token.PHP86},
+	{name: constantName3394, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3395, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3396, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3397, kind: consteval.Int, integer: 10, from: token.PHP74, to: token.PHP86},
+	{name: constantName3398, kind: consteval.Int, integer: 6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3399, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
+	{name: constantName3400, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3401, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
+	{name: constantName3402, kind: consteval.Int, integer: 20, from: token.PHP74, to: token.PHP86},
+	{name: constantName3403, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3404, kind: consteval.Int, integer: 11, from: token.PHP74, to: token.PHP86},
+	{name: constantName3405, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
+	{name: constantName3406, kind: consteval.Int, integer: 13, from: token.PHP74, to: token.PHP86},
+	{name: constantName3407, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
+	{name: constantName3408, kind: consteval.Int, integer: 18, from: token.PHP74, to: token.PHP86},
+	{name: constantName3409, kind: consteval.Int, integer: 12, from: token.PHP74, to: token.PHP86},
+	{name: constantName3410, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3411, kind: consteval.Int, integer: 5, from: token.PHP84, to: token.PHP86},
+	{name: constantName3412, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3413, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3414, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3415, kind: consteval.Int, integer: 7, from: token.PHP74, to: token.PHP86},
 	{name: constantName3416, kind: consteval.String, text: constantText3416, from: token.PHP74, to: token.PHP86},
-	{name: constantName3417, kind: consteval.Int, integer: 125, from: token.PHP74, to: token.PHP86},
-	{name: constantName3418, kind: consteval.Int, integer: 133, from: token.PHP74, to: token.PHP86},
-	{name: constantName3419, kind: consteval.Int, integer: 123, from: token.PHP74, to: token.PHP86},
-	{name: constantName3420, kind: consteval.Int, integer: 144, from: token.PHP74, to: token.PHP86},
-	{name: constantName3421, kind: consteval.Int, integer: 138, from: token.PHP74, to: token.PHP86},
-	{name: constantName3422, kind: consteval.Int, integer: 132, from: token.PHP74, to: token.PHP86},
-	{name: constantName3423, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
-	{name: constantName3424, kind: consteval.Int, integer: 119, from: token.PHP74, to: token.PHP86},
-	{name: constantName3425, kind: consteval.Int, integer: 143, from: token.PHP74, to: token.PHP86},
-	{name: constantName3426, kind: consteval.Int, integer: 118, from: token.PHP74, to: token.PHP86},
-	{name: constantName3427, kind: consteval.Int, integer: 136, from: token.PHP74, to: token.PHP86},
-	{name: constantName3428, kind: consteval.Int, integer: 101, from: token.PHP74, to: token.PHP86},
-	{name: constantName3429, kind: consteval.Int, integer: 108, from: token.PHP74, to: token.PHP86},
-	{name: constantName3430, kind: consteval.Int, integer: 121, from: token.PHP74, to: token.PHP86},
-	{name: constantName3431, kind: consteval.Int, integer: 142, from: token.PHP74, to: token.PHP86},
-	{name: constantName3432, kind: consteval.Int, integer: 140, from: token.PHP74, to: token.PHP86},
-	{name: constantName3433, kind: consteval.Int, integer: 139, from: token.PHP74, to: token.PHP86},
-	{name: constantName3434, kind: consteval.Int, integer: 141, from: token.PHP74, to: token.PHP86},
-	{name: constantName3435, kind: consteval.Int, integer: 327680, from: token.PHP74, to: token.PHP86},
-	{name: constantName3436, kind: consteval.Int, integer: 327682, from: token.PHP82, to: token.PHP86},
-	{name: constantName3437, kind: consteval.Bool, boolean: false, from: token.PHP74, to: token.PHP86},
-	{name: constantName3438, kind: consteval.Bool, boolean: false, from: token.PHP74, to: token.PHP85},
-	{name: constantName3439, kind: consteval.Bool, boolean: true, from: token.PHP86, to: token.PHP86},
-	{name: constantName3440, kind: consteval.String, text: constantText3440, from: token.PHP85, to: token.PHP86},
-	{name: constantName3441, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3442, kind: consteval.Int, integer: -5, from: token.PHP74, to: token.PHP86},
-	{name: constantName3443, kind: consteval.Int, integer: -3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3444, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3445, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
-	{name: constantName3446, kind: consteval.Int, integer: 31, from: token.PHP74, to: token.PHP86},
-	{name: constantName3447, kind: consteval.Int, integer: -15, from: token.PHP74, to: token.PHP86},
-	{name: constantName3448, kind: consteval.Int, integer: -1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3449, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3450, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3451, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3452, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3453, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3454, kind: consteval.Int, integer: -4, from: token.PHP74, to: token.PHP86},
-	{name: constantName3455, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3456, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3457, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
-	{name: constantName3458, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3459, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
-	{name: constantName3460, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
-	{name: constantName3461, kind: consteval.Int, integer: -2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3462, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
-	{name: constantName3463, kind: consteval.Int, integer: 4784, from: token.PHP74, to: token.PHP80},
-	{name: constantName3464, kind: consteval.Int, integer: 4880, from: token.PHP81, to: token.PHP86},
-	{name: constantName3465, kind: consteval.String, text: constantText3465, from: token.PHP74, to: token.PHP80},
-	{name: constantName3466, kind: consteval.String, text: constantText3466, from: token.PHP81, to: token.PHP86},
-	{name: constantName3467, kind: consteval.Int, integer: -6, from: token.PHP74, to: token.PHP86},
+	{name: constantName3417, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3418, kind: consteval.String, text: constantText3418, from: token.PHP74, to: token.PHP86},
+	{name: constantName3419, kind: consteval.Int, integer: 401, from: token.PHP74, to: token.PHP86},
+	{name: constantName3420, kind: consteval.Int, integer: 145, from: token.PHP74, to: token.PHP86},
+	{name: constantName3421, kind: consteval.Int, integer: 117, from: token.PHP74, to: token.PHP86},
+	{name: constantName3422, kind: consteval.Int, integer: 147, from: token.PHP74, to: token.PHP86},
+	{name: constantName3423, kind: consteval.Int, integer: 116, from: token.PHP74, to: token.PHP86},
+	{name: constantName3424, kind: consteval.Int, integer: 102, from: token.PHP74, to: token.PHP86},
+	{name: constantName3425, kind: consteval.Int, integer: 137, from: token.PHP74, to: token.PHP86},
+	{name: constantName3426, kind: consteval.Int, integer: 109, from: token.PHP74, to: token.PHP86},
+	{name: constantName3427, kind: consteval.Int, integer: 107, from: token.PHP74, to: token.PHP86},
+	{name: constantName3428, kind: consteval.Int, integer: 103, from: token.PHP74, to: token.PHP86},
+	{name: constantName3429, kind: consteval.Int, integer: 105, from: token.PHP74, to: token.PHP86},
+	{name: constantName3430, kind: consteval.Int, integer: 106, from: token.PHP74, to: token.PHP86},
+	{name: constantName3431, kind: consteval.Int, integer: 130, from: token.PHP74, to: token.PHP86},
+	{name: constantName3432, kind: consteval.Int, integer: 129, from: token.PHP74, to: token.PHP86},
+	{name: constantName3433, kind: consteval.Int, integer: 104, from: token.PHP74, to: token.PHP86},
+	{name: constantName3434, kind: consteval.Int, integer: 113, from: token.PHP74, to: token.PHP86},
+	{name: constantName3435, kind: consteval.Int, integer: 114, from: token.PHP74, to: token.PHP86},
+	{name: constantName3436, kind: consteval.Int, integer: 112, from: token.PHP74, to: token.PHP86},
+	{name: constantName3437, kind: consteval.Int, integer: 111, from: token.PHP74, to: token.PHP86},
+	{name: constantName3438, kind: consteval.Int, integer: 110, from: token.PHP74, to: token.PHP86},
+	{name: constantName3439, kind: consteval.Int, integer: 115, from: token.PHP74, to: token.PHP86},
+	{name: constantName3440, kind: consteval.Int, integer: 126, from: token.PHP74, to: token.PHP86},
+	{name: constantName3441, kind: consteval.Int, integer: 127, from: token.PHP74, to: token.PHP86},
+	{name: constantName3442, kind: consteval.Int, integer: 128, from: token.PHP74, to: token.PHP86},
+	{name: constantName3443, kind: consteval.Int, integer: 135, from: token.PHP74, to: token.PHP86},
+	{name: constantName3444, kind: consteval.Int, integer: 131, from: token.PHP74, to: token.PHP86},
+	{name: constantName3445, kind: consteval.Int, integer: 122, from: token.PHP74, to: token.PHP86},
+	{name: constantName3446, kind: consteval.Int, integer: 134, from: token.PHP74, to: token.PHP86},
+	{name: constantName3447, kind: consteval.Int, integer: 124, from: token.PHP74, to: token.PHP86},
+	{name: constantName3448, kind: consteval.String, text: constantText3448, from: token.PHP74, to: token.PHP86},
+	{name: constantName3449, kind: consteval.Int, integer: 125, from: token.PHP74, to: token.PHP86},
+	{name: constantName3450, kind: consteval.Int, integer: 133, from: token.PHP74, to: token.PHP86},
+	{name: constantName3451, kind: consteval.Int, integer: 123, from: token.PHP74, to: token.PHP86},
+	{name: constantName3452, kind: consteval.Int, integer: 144, from: token.PHP74, to: token.PHP86},
+	{name: constantName3453, kind: consteval.Int, integer: 138, from: token.PHP74, to: token.PHP86},
+	{name: constantName3454, kind: consteval.Int, integer: 132, from: token.PHP74, to: token.PHP86},
+	{name: constantName3455, kind: consteval.Int, integer: 120, from: token.PHP74, to: token.PHP86},
+	{name: constantName3456, kind: consteval.Int, integer: 119, from: token.PHP74, to: token.PHP86},
+	{name: constantName3457, kind: consteval.Int, integer: 143, from: token.PHP74, to: token.PHP86},
+	{name: constantName3458, kind: consteval.Int, integer: 118, from: token.PHP74, to: token.PHP86},
+	{name: constantName3459, kind: consteval.Int, integer: 136, from: token.PHP74, to: token.PHP86},
+	{name: constantName3460, kind: consteval.Int, integer: 101, from: token.PHP74, to: token.PHP86},
+	{name: constantName3461, kind: consteval.Int, integer: 108, from: token.PHP74, to: token.PHP86},
+	{name: constantName3462, kind: consteval.Int, integer: 121, from: token.PHP74, to: token.PHP86},
+	{name: constantName3463, kind: consteval.Int, integer: 142, from: token.PHP74, to: token.PHP86},
+	{name: constantName3464, kind: consteval.Int, integer: 140, from: token.PHP74, to: token.PHP86},
+	{name: constantName3465, kind: consteval.Int, integer: 139, from: token.PHP74, to: token.PHP86},
+	{name: constantName3466, kind: consteval.Int, integer: 141, from: token.PHP74, to: token.PHP86},
+	{name: constantName3467, kind: consteval.Int, integer: 327680, from: token.PHP74, to: token.PHP86},
+	{name: constantName3468, kind: consteval.Int, integer: 327682, from: token.PHP82, to: token.PHP86},
+	{name: constantName3469, kind: consteval.Bool, boolean: false, from: token.PHP74, to: token.PHP86},
+	{name: constantName3470, kind: consteval.Bool, boolean: false, from: token.PHP74, to: token.PHP85},
+	{name: constantName3471, kind: consteval.Bool, boolean: true, from: token.PHP86, to: token.PHP86},
+	{name: constantName3472, kind: consteval.String, text: constantText3472, from: token.PHP85, to: token.PHP86},
+	{name: constantName3473, kind: consteval.Int, integer: 5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3474, kind: consteval.Int, integer: -5, from: token.PHP74, to: token.PHP86},
+	{name: constantName3475, kind: consteval.Int, integer: -3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3476, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3477, kind: consteval.Int, integer: 15, from: token.PHP74, to: token.PHP86},
+	{name: constantName3478, kind: consteval.Int, integer: 31, from: token.PHP74, to: token.PHP86},
+	{name: constantName3479, kind: consteval.Int, integer: -15, from: token.PHP74, to: token.PHP86},
+	{name: constantName3480, kind: consteval.Int, integer: -1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3481, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3482, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3483, kind: consteval.Int, integer: 4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3484, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3485, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3486, kind: consteval.Int, integer: -4, from: token.PHP74, to: token.PHP86},
+	{name: constantName3487, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3488, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3489, kind: consteval.Int, integer: 0, from: token.PHP74, to: token.PHP86},
+	{name: constantName3490, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3491, kind: consteval.Int, integer: 3, from: token.PHP74, to: token.PHP86},
+	{name: constantName3492, kind: consteval.Int, integer: 1, from: token.PHP74, to: token.PHP86},
+	{name: constantName3493, kind: consteval.Int, integer: -2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3494, kind: consteval.Int, integer: 2, from: token.PHP74, to: token.PHP86},
+	{name: constantName3495, kind: consteval.Int, integer: 4784, from: token.PHP74, to: token.PHP80},
+	{name: constantName3496, kind: consteval.Int, integer: 4880, from: token.PHP81, to: token.PHP86},
+	{name: constantName3497, kind: consteval.String, text: constantText3497, from: token.PHP74, to: token.PHP80},
+	{name: constantName3498, kind: consteval.String, text: constantText3498, from: token.PHP81, to: token.PHP86},
+	{name: constantName3499, kind: consteval.Int, integer: -6, from: token.PHP74, to: token.PHP86},
 }

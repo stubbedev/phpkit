@@ -103,7 +103,26 @@ func (a *Analyzer) methodMissingTypes(look codex.Lookup, where subject, at ast.S
 	for i := range m.NumParams() {
 		a.parameterMissingTypes(m.Param(i), look.ParamType(a.arena, i), where, at)
 	}
-	a.returnMissingTypes(m.Native(), look.Type(a.arena), where, at)
+	a.returnMissingTypes(m.Native(), a.magicReturn(look, look.Type(a.arena)), where, at)
+}
+
+func (a *Analyzer) magicReturn(look codex.Lookup, returned types.Type) types.Type {
+	m := look.Member()
+	switch {
+	case strings.EqualFold(look.Name(), token.TextSleep):
+		if !a.check.Contains(m.Native(), returned) {
+			return m.Native()
+		}
+	case strings.EqualFold(look.Name(), token.TextSetState):
+		if isImplicit(returned) {
+			return a.arena.Object()
+		}
+	case strings.EqualFold(look.Name(), token.TextDebugInfo):
+		if !look.Documented() && (returned.IsNil() || !returned.IsUnion()) {
+			return a.arena.Array(a.arena.ExplicitMixed(), a.arena.ExplicitMixed(), types.MaybeEmpty)
+		}
+	}
+	return returned
 }
 
 func (a *Analyzer) functionMissingTypes(fn codex.Member) {
