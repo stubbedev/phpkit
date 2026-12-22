@@ -133,6 +133,7 @@ type Analyzer struct {
 	loaded          map[string]Input
 	collected       map[string]*collectedFile
 	pure            map[callableKey]bool
+	lowerNames      map[string]string
 	targetBuf       []declared
 	deferredUnrolls int
 }
@@ -191,7 +192,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
-		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
+		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]string{},
 		load: cfg.Load, loaded: map[string]Input{},
 	}
 	if a.analysed == nil {
@@ -416,7 +417,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		f, s := a.functionEntry(fn, fd)
 		a.purityTags(fn, codex.Class{})
 		f.effects = a.functionEffects(fn, fd.Body())
-		a.declare(functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
+		a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
 		return
 	}
 }
@@ -680,7 +681,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		a.release(s)
 		return
 	}
-	a.declare(methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
+	a.declare(a.methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
 }
 
 func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *scope, bool) {

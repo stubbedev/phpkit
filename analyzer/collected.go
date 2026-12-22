@@ -17,12 +17,22 @@ type callableKey struct {
 	class, name string
 }
 
-func functionCallable(name string) callableKey {
-	return callableKey{name: strings.ToLower(lexer.TrimLeadingSeparator(name))}
+func (a *Analyzer) functionCallable(name string) callableKey {
+	return callableKey{name: a.lowered(lexer.TrimLeadingSeparator(name))}
 }
 
-func methodCallable(class, name string) callableKey {
-	return callableKey{class: strings.ToLower(lexer.TrimLeadingSeparator(class)), name: strings.ToLower(name)}
+func (a *Analyzer) methodCallable(class, name string) callableKey {
+	return callableKey{class: a.lowered(lexer.TrimLeadingSeparator(class)), name: a.lowered(name)}
+}
+
+func (a *Analyzer) lowered(name string) string {
+	lower, ok := a.lowerNames[name]
+	if !ok {
+		name = strings.Clone(name)
+		lower = strings.ToLower(name)
+		a.lowerNames[name] = lower
+	}
+	return lower
 }
 
 type declaration struct {
@@ -447,7 +457,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 		return callableKey{}, false
 	}
 	if d.kind == FunctionCall {
-		return functionCallable(d.member.Name()), true
+		return a.functionCallable(d.member.Name()), true
 	}
 	declaring := d.look.Declaring()
 	if declaring.Kind() == symbols.Trait {
@@ -457,7 +467,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 		}
 		declaring = user
 	}
-	key := methodCallable(declaring.Name(), d.member.Name())
+	key := a.methodCallable(declaring.Name(), d.member.Name())
 	switch e.Kind() {
 	case ast.KindMethodCall:
 		return key, exactTarget(d.member, declaring) || final(d.class.Decl())
