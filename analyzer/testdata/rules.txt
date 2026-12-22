@@ -121,6 +121,7 @@ attributes.php:81:3 invalid-attribute-target #[AllowDynamicProperties] cannot be
 attributes.php:91:3 invalid-attribute-target #[Deprecated] cannot be used on an enum
 attributes.php:67:16 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a class
 attributes.php:68:11 invalid-attribute-target #[AttributeRules\OnMethod] cannot be used on a property
+byteordermark.php:1:1 file-whitespace the file begins with a byte order mark, which is sent before the output
 callarguments.php:13:1 missing-iterable-value-type Calls\filters has parameter $any with no value type in iterable type array
 callarguments.php:15:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
 callarguments.php:16:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
@@ -200,6 +201,17 @@ classrules.php:232:16 invalid-property-declaration property ClassRules\Frozen::$
 classrules.php:237:16 invalid-property-declaration property ClassRules\Hooked::$virtual is virtual, so it cannot have a default value
 classrules.php:241:17 unread-property private property ClassRules\Hooked::$final is never read
 classrules.php:248:23 incompatible-property-override property ClassRules\Rehooked::$virtual overrides property ClassRules\Hooked::$virtual, which has the type int
+coalesces.php:18:14 unnecessary-coalesce ?? null is unnecessary: $n is always set
+coalesces.php:19:14 unnecessary-coalesce ?? null is unnecessary: $box->value is always set
+coalesces.php:21:14 unnecessary-nullsafe ?-> on $box->next?->value on the left side of ?? is unnecessary: use -> instead
+coalesces.php:23:14 unnecessary-coalesce ?? null is unnecessary: $shape['a'] is always set
+coalesces.php:27:14 unnecessary-nullsafe ?-> on $maybe?->value on the left side of ?? is unnecessary: use -> instead
+coalesces.php:28:14 unnecessary-coalesce ?? null is unnecessary: maybe() is always set
+coalesces.php:29:5 unnecessary-coalesce ??= null is unnecessary: $n is always set
+coalesces.php:30:5 unnecessary-coalesce ??= null is unnecessary: $shape['a'] is always set
+coalesces.php:36:14 unnecessary-coalesce ?? null is unnecessary: $n is always set
+coalesces.php:30:5 unused-assignment value assigned to $shape['a'] is never read
+coalesces.php:33:21 unread-variable variable $x is never read
 doctags.php:12:19 unread-property private property DocTags\Misplaced::$held is never read
 doctags.php:6:1 invalid-docblock-tag the @var tag above a class has no effect
 doctags.php:15:5 invalid-docblock-tag the @var tag above a method has no effect
@@ -254,6 +266,51 @@ doctags.php:196:1 invalid-docblock-tag @phpstan-require-implements is only valid
 doctags.php:201:1 invalid-docblock-tag @phpstan-sealed is only valid on a class or an interface, not on trait DocTags\SealedTrait
 doctags.php:201:7 trait-unused trait DocTags\SealedTrait is used by no analysed class, so its methods are not analysed
 doctags.php:206:1 invalid-docblock-tag @phpstan-sealed is only valid on a class or an interface, not on enum DocTags\SealedEnum
+dynamicnames.php:56:15 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:57:15 invalid-dynamic-name [1] names a property but is array{1}
+dynamicnames.php:59:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:60:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:61:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:61:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:62:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:62:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:63:21 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:64:15 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:65:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:73:15 invalid-dynamic-name $sp names a property but is Rules\Names\Plain|string
+dynamicnames.php:74:15 invalid-dynamic-name $u names a property but is array{string, int}|int
+dynamicnames.php:75:15 invalid-dynamic-name $np names a property but is Rules\Names\Plain|null
+dynamicnames.php:76:15 invalid-dynamic-name $c names a property but is callable
+dynamicnames.php:77:14 invalid-dynamic-name $si names a method but is int|string
+dynamicnames.php:78:14 invalid-dynamic-name $c names a method but is callable
+dynamicnames.php:83:14 invalid-dynamic-name $i names a method but is int
+dynamicnames.php:84:14 invalid-dynamic-name $f names a method but is float
+dynamicnames.php:85:14 invalid-dynamic-name $s names a method but is string|null
+dynamicnames.php:86:14 invalid-dynamic-name $t names a method but is Rules\Names\Text
+dynamicnames.php:87:14 invalid-dynamic-name $p names a method but is Rules\Names\Plain
+dynamicnames.php:90:18 invalid-dynamic-name $i names a method but is int
+dynamicnames.php:91:18 invalid-dynamic-name $s names a method but is string|null
+dynamicnames.php:92:18 invalid-dynamic-name $t names a method but is Rules\Names\Text
+dynamicnames.php:93:19 invalid-dynamic-name $p names a method but is Rules\Names\Plain
+dynamicnames.php:95:14 invalid-dynamic-name $i names a method but is int
+dynamicnames.php:96:15 invalid-dynamic-name 1 names a method but is 1
+dynamicnames.php:97:15 invalid-dynamic-name $i names a method but is int
+dynamicnames.php:105:19 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:106:15 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:107:14 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:115:11 invalid-dynamic-name $p names a variable but is Rules\Names\Plain
+dynamicnames.php:116:6 invalid-dynamic-name $p names a variable but is Rules\Names\Plain
+dynamicnames.php:117:6 invalid-dynamic-name $p names a variable but is 1|Rules\Names\Plain
+dynamicnames.php:117:6 invalid-dynamic-name $p names a variable but is 1|Rules\Names\Plain
+dynamicnames.php:118:17 invalid-dynamic-name $p names a variable but is float|int|Rules\Names\Plain
+dynamicnames.php:119:12 invalid-dynamic-name $p names a variable but is float|int|Rules\Names\Plain
+dynamicnames.php:120:12 invalid-dynamic-name [1] names a variable but is array{1}
+dynamicnames.php:126:14 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:127:14 invalid-dynamic-name $p names a property but is Rules\Names\Plain
+dynamicnames.php:128:14 invalid-dynamic-name $p names a method but is Rules\Names\Plain
+enumswitches.php:23:5 missing-return-statement Rules\EnumSwitches\partial can end without returning int
+enumswitches.php:53:5 unreachable-code code after switch is unreachable
+enumswitches.php:71:14 redundant-condition $i <= 1 is always true
 exits.php:8:9 overwritten-exit-point this return is overwritten by a different one in the finally block
 exits.php:10:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:10:9 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
@@ -340,6 +397,30 @@ generators.php:85:5 misplaced-yield yield is used in a function that returns int
 generators.php:87:25 misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:88:1 misplaced-yield yield is used outside of a function
 generators.php:89:1 misplaced-yield yield is used outside of a function
+haystacks.php:19:14 impossible-haystack-value 'a' in the haystack of in_array never equals the needle, which is int
+haystacks.php:20:14 impossible-condition in_array($i, ['a', 'b'], true) is always false
+haystacks.php:21:14 impossible-haystack-value null in the haystack of in_array never equals the needle, which is int
+haystacks.php:22:14 impossible-haystack-value 'x' in the haystack of in_array never equals the needle, which is int|null
+haystacks.php:23:14 impossible-haystack-value Rules\Haystacks\Other::One in the haystack of in_array never equals the needle, which is Rules\Haystacks\Suit
+haystacks.php:24:14 impossible-haystack-value 'h' in the haystack of in_array never equals the needle, which is Rules\Haystacks\Suit
+haystacks.php:25:14 impossible-haystack-value 'h' in the haystack of in_array never equals the needle, which is Rules\Haystacks\Suit
+haystacks.php:27:14 impossible-haystack-value 1 in the haystack of in_array never equals the needle, which is 'a'|'b'
+haystacks.php:28:14 impossible-condition in_array($ab, ['c', 'd'], true) is always false
+haystacks.php:29:14 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is int
+haystacks.php:29:14 impossible-haystack-value 'b' in the haystack of array_search never equals the needle, which is int
+haystacks.php:30:14 impossible-haystack-value 'c' in the haystack of array_search never equals the needle, which is 'a'|'b'
+haystacks.php:30:14 impossible-haystack-value 'd' in the haystack of array_search never equals the needle, which is 'a'|'b'
+haystacks.php:31:14 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is int
+haystacks.php:32:14 impossible-haystack-value 'a' in the haystack of array_keys never equals the needle, which is int
+haystacks.php:33:14 impossible-haystack-value 'a' in the haystack of array_keys never equals the needle, which is int
+haystacks.php:34:14 impossible-haystack-value 'a' in the haystack of in_array never equals the needle, which is int
+haystacks.php:35:14 impossible-haystack-value 1 in the haystack of in_array never equals the needle, which is string
+haystacks.php:39:14 impossible-haystack-value 1.0 in the haystack of in_array never equals the needle, which is int
+haystacks.php:40:14 impossible-haystack-value 'z' in the haystack of in_array never equals the needle, which is int
+interpolatednames.php:5:1 missing-iterable-value-type Rules\InterpolatedNames\f has parameter $l with no value type in iterable type array
+interpolatednames.php:8:11 undefined-variable variable $missing is not defined
+interpolatednames.php:9:21 array-to-string-conversion interpolation converts array to a string
+interpolatednames.php:13:11 possibly-undefined-variable variable $maybe might not be defined
 loops.php:12:12 redundant-condition true is always true
 loops.php:19:12 redundant-condition true is always true
 loops.php:63:1 missing-type-arguments Loops\yielding return type with generic Generator but no type arguments
@@ -443,8 +524,130 @@ readonly.php:102:16 invalid-property-declaration property ReadonlyRules\Frozen::
 readonly.php:103:16 uninitialized-readonly-property readonly property ReadonlyRules\Frozen::$y is never initialized
 readonly.php:107:9 readonly-doc-write property ReadonlyRules\Frozen::$x is readonly here
 readonly.php:113:25 uninitialized-readonly-property readonly property ReadonlyRules\Base::$z is never initialized
+references.php:5:1 missing-iterable-value-type Rules\References\assigned has parameter $a with no value type in iterable type array
+references.php:7:5 invalid-reference-assignment parameter &$i of Rules\References\assigned expects int, 'a' given
+references.php:9:5 invalid-reference-assignment parameter &$i of Rules\References\assigned expects int, 2.5 given
+references.php:10:5 invalid-reference-assignment parameter &$s of Rules\References\assigned expects string|null, 1 given
+references.php:14:5 invalid-reference-assignment parameter &$a of Rules\References\assigned expects array, 1 given
+references.php:15:5 invalid-reference-assignment parameter &$rest of Rules\References\assigned expects string, 1 given
+references.php:16:5 invalid-reference-assignment parameter &$rest of Rules\References\assigned expects string, 1|2 given
+references.php:5:1 too-wide-reference-type Rules\References\assigned never assigns null to &$s, so it can be removed from the parameter type
+references.php:22:5 invalid-reference-assignment parameter &$j of Rules\References\more expects int, null given
+references.php:24:23 invalid-reference-assignment parameter &$i of Rules\References\more expects int, 'a' given
+references.php:27:6 invalid-reference-assignment parameter &$j of Rules\References\more expects int, 'a' given
+references.php:29:5 invalid-reference-assignment parameter &$b of Rules\References\more expects bool, 1 given
+references.php:30:28 invalid-reference-assignment parameter &$text of Rules\References\more expects string, array<string> given
+references.php:30:28 invalid-reference-assignment parameter &$text of Rules\References\more expects string, array{}|array{non-empty-string} given
+references.php:19:1 too-wide-reference-type Rules\References\more never assigns int to &$n, so it can be removed from the parameter type
+references.php:19:1 too-wide-bool $b is never true, so its type can be changed to false
+references.php:37:5 invalid-reference-assignment parameter &$l of Rules\References\lists expects list<int>, non-empty-list<'a'|int> given
+references.php:38:5 invalid-reference-assignment parameter &$l of Rules\References\lists expects list<int>, non-empty-array<'x'|int<0, max>, 'a'|int> given
+references.php:39:10 invalid-reference-assignment parameter &$l of Rules\References\lists expects list<int>, non-empty-list<'a'|int> given
+references.php:40:5 invalid-reference-assignment parameter &$l of Rules\References\lists expects list<int>, array{a: 1} given
+references.php:46:5 unused-expression the result of this expression is not used
+references.php:54:1 missing-iterable-value-type Rules\References\out has parameter $l with no value type in iterable type array
+references.php:56:5 invalid-reference-assignment parameter &$i of Rules\References\out expects int, 'a' given
+references.php:57:5 invalid-reference-assignment parameter &$s of Rules\References\out expects string, null given
+references.php:62:5 invalid-reference-assignment parameter &$l of Rules\References\out expects list<int>, array given
+references.php:66:1 invalid-reference-assignment parameter &$i of Rules\References\never expects int, string given
+references.php:90:5 invalid-reference-assignment parameter &$out of Rules\References\generic expects T, 1 given
+references.php:98:9 invalid-reference-assignment parameter &$i of Rules\References\Box::m expects int, 'a' given
+references.php:106:9 invalid-reference-assignment parameter &$i of Rules\References\Box::s expects int<1, max>, 0 given
+references.php:115:9 invalid-reference-assignment parameter &$u of Rules\References\Box::doc expects int, 'x' given
+references.php:116:9 invalid-reference-assignment parameter &$v of Rules\References\Box::doc expects int|string, array{} given
+references.php:137:9 invalid-reference-assignment parameter &$i of Rules\References\Impl::m expects int, 'x' given
+references.php:141:1 missing-type-arguments Rules\References\gen return type with generic Generator but no type arguments
+references.php:143:5 invalid-reference-assignment parameter &$i of Rules\References\gen expects int, 'x' given
+references.php:147:1 too-wide-reference-type Rules\References\wide never assigns string to &$v, so it can be removed from the parameter type
+references.php:147:1 too-wide-reference-type Rules\References\wide never assigns null to &$n, so it can be removed from the parameter type
+references.php:147:1 too-wide-bool $b is never false, so its type can be changed to true
+references.php:160:1 too-wide-reference-type Rules\References\wideOut never assigns string to &$v, so it can be removed from the parameter type
+references.php:160:1 too-wide-bool $b is never false, so its type can be changed to true
+references.php:160:1 too-wide-bool Rules\References\wideOut is never false, so its type can be changed to true
+references.php:209:5 too-wide-bool Rules\References\Wide::flag is never false, so its type can be changed to true
+references.php:219:5 too-wide-return-type Rules\References\Wide::mixed never returns bool, so it can be removed from the return type
+references.php:224:5 too-wide-bool Rules\References\Wide::open is never true, so its type can be changed to false
+references.php:229:5 too-wide-reference-type Rules\References\Wide::refs never assigns null to &$x, so it can be removed from the parameter type
+references.php:178:18 too-wide-property-type property Rules\References\Wide::$never is never assigned null, so it can be removed from the property type
+references.php:179:18 too-wide-bool Rules\References\Wide::$flag is never true, so its type can be changed to false
+references.php:181:24 too-wide-property-type property Rules\References\Wide::$union is never assigned string, so it can be removed from the property type
+references.php:183:13 too-wide-property-type property Rules\References\Wide::$doc is never assigned string, so it can be removed from the property type
+references.php:185:13 too-wide-property-type property Rules\References\Wide::$undefaulted is never assigned int, so it can be removed from the property type
+references.php:186:25 too-wide-property-type property Rules\References\Wide::$static is never assigned null, so it can be removed from the property type
+references.php:189:29 too-wide-property-type property Rules\References\Wide::$three is never assigned int, so it can be removed from the property type
+references.php:245:5 too-wide-reference-type Rules\References\Open::hidden never assigns null to &$x, so it can be removed from the parameter type
+references.php:265:1 too-wide-bool Rules\References\flag is never false, so its type can be changed to true
+references.php:283:10 too-wide-return-type function never returns string, so it can be removed from the return type
+references.php:284:9 too-wide-return-type function never returns string, so it can be removed from the return type
+referencesleft.php:8:5 invalid-reference-assignment parameter &$i of Rules\Ends\maybe expects int, 1|string given
+referencesleft.php:19:9 invalid-reference-assignment parameter &$i of Rules\Ends\branches expects int, string given
+referencesleft.php:29:5 invalid-reference-assignment parameter &$i of Rules\Ends\afterwards expects int, 1|string given
+referencesleft.php:39:5 invalid-reference-assignment parameter &$i of Rules\Ends\returned expects int, string given
+referencesleft.php:43:1 missing-iterable-value-type Rules\Ends\loops has parameter $b with no value type in iterable type array
+referencesleft.php:45:5 invalid-reference-assignment parameter &$i of Rules\Ends\loops expects int, string given
+referencesleft.php:51:1 missing-iterable-value-type Rules\Ends\looped has parameter $b with no value type in iterable type array
+referencesleft.php:53:5 invalid-reference-assignment parameter &$i of Rules\Ends\looped expects int, 5|string given
+referencesleft.php:53:20 unused-foreach-value foreach value $x is never read
+referencesleft.php:59:1 missing-iterable-value-type Rules\Ends\matched has parameter $b with no value type in iterable type array
+referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array<string> given
+referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array{}|array{non-empty-string} given
+referencesleft.php:93:5 invalid-reference-assignment parameter &$i of Rules\Ends\switched expects int, 1|string given
+referencesleft.php:114:5 invalid-reference-assignment parameter &$i of Rules\Ends\closing expects int, int|string given
+referencesleft.php:139:25 invalid-reference-assignment parameter &$i of Rules\Ends\caught expects int, Exception given
+referencesleft.php:143:1 missing-iterable-value-type Rules\Ends\refs has parameter $a with no value type in iterable type array
+referencesleft.php:146:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'a' given
+referencesleft.php:149:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'x' given
+referencesleft.php:152:10 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'z' given
+referencesleft.php:153:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'zz' given
+referencesleft.php:153:9 redundant-condition $i = 'zz' is always true
+referencesleft.php:156:5 invalid-step-operand -- on 'zz'
+referencesleft.php:156:7 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'zz' given
+referencesleft.php:157:5 non-nullable-coalesce $i on the left side of ?? is always set and never null
+referencesleft.php:157:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'q'|'zz' given
+referencesleft.php:148:20 unused-foreach-key foreach key $k is never read
+referencesleft.php:164:16 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
+referencesleft.php:165:5 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-array<int<0, max>, 1|string> given
+referencesleft.php:166:11 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, array<int<1, max>, 1|string> given
+replacements.php:13:10 too-few-replacements str_replace replaces array{'a', 'b'} with only array{'c'}
+replacements.php:17:10 too-few-replacements str_ireplace replaces array{string, string} with only array{'c'}
+replacements.php:18:10 too-few-replacements preg_replace replaces array{'/a/', '/b/', '/c/'} with only array{'c', 'd'}
+replacements.php:19:10 too-few-replacements preg_filter replaces array{'/a/', '/b/'} with only array{'c'}
+replacements.php:22:10 too-few-replacements str_replace replaces array{'a', 'b', 'c'} with only array{0: string, 1?: string}
+replacements.php:24:10 too-few-replacements str_replace replaces array{'a', 'b'} with only array{'c'}
+sorts.php:17:5 sort-without-effect sort sorts array{}, which is empty
+sorts.php:19:5 sort-without-effect ksort sorts array{}, which is empty
+sorts.php:20:5 sort-without-effect ksort sorts list<int>, whose keys are already in order
+sorts.php:26:5 sort-without-effect ksort sorts non-empty-list<int>, whose keys are already in order
+sorts.php:28:5 sort-without-effect sort sorts array{int}, which has at most one item
+sorts.php:46:5 sort-without-effect ksort sorts list<string>, whose keys are already in order
+sorts.php:48:5 sort-without-effect asort sorts array{0?: int}, which has at most one item
+sorts.php:50:5 sort-without-effect asort sorts array{a: int}, which has at most one item
+sorts.php:54:20 invalid-argument argument $callback of uksort expects callable(int<0, max>, int<0, max>): int, Closure(string, string): int<-1, 1> given
+sorts.php:64:5 sort-without-effect ksort sorts list<int>, whose keys are already in order
 strictplace.php:5:1 invalid-declare strict_types must be declared by the first statement
 strictvalue.php:2:1 invalid-declare strict_types can be 0 or 1 only, not 2
+switchcases.php:19:9 duplicate-switch-case the case 1 repeats the case 1
+switchcases.php:22:9 duplicate-switch-case the case '1' repeats the case 1
+switchcases.php:25:9 duplicate-switch-case the case 1.0 repeats the case 1
+switchcases.php:28:9 impossible-switch-case a case of type 'abc' never matches the subject, which is int<min, 0>|int<3, max> here
+switchcases.php:36:9 redundant-switch-case a case of type 'b' always matches the subject, which is 'b' here
+switchcases.php:44:9 impossible-switch-case a case of type 'c' never matches the subject, which is 'a'|'b' here
+switchcases.php:60:14 redundant-condition is_int($i) is always true
+switchcases.php:60:9 redundant-switch-case a case of type true always matches the subject, which is true here
+switchcases.php:71:14 impossible-condition is_string($i) is always false
+switchcases.php:71:9 impossible-switch-case a case of type false never matches the subject, which is true here
+switchcases.php:82:9 duplicate-switch-case the case Rules\Cases\Suit::Hearts repeats the case Rules\Cases\Suit::Hearts
+switchcases.php:93:9 redundant-switch-case a case of type Rules\Cases\Suit::Spades always matches the subject, which is Rules\Cases\Suit::Spades here
+switchcases.php:104:9 duplicate-switch-case the case true repeats the case 1
+switchcases.php:110:9 duplicate-switch-case the case 'x' repeats the case 'x'
+switchcases.php:116:9 duplicate-switch-case the case '' repeats the case null
+switchcases.php:119:9 duplicate-switch-case the case false repeats the case null
+switchcases.php:122:9 duplicate-switch-case the case 0 repeats the case null
+switchcases.php:135:9 duplicate-switch-case the case 1 repeats the case 1
+switchcases.php:140:9 redundant-switch-case a case of type 5 always matches the subject, which is 5 here
+switchcases.php:145:5 unreachable-code code after switch is unreachable
+switchcases.php:174:14 redundant-condition is_int($i) is always true
+switchcases.php:174:9 impossible-switch-case a case of type true never matches the subject, which is false here
 syntax.php:51:1 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:288:1 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice
@@ -536,6 +739,53 @@ syntax.php:279:32 invalid-unset readonly property Syntax\unset_readOnlyPropertyB
 syntax.php:283:28 undefined-variable variable $a is not defined
 syntax.php:292:7 trait-unused trait Syntax\varTag_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:294:18 unread-variable variable $a is never read
+templatebounds.php:16:5 unsupported-template-bound template T of Rules\Bounds\Types::classString is bound by class-string, which cannot be a bound
+templatebounds.php:21:5 unsupported-template-bound template T of Rules\Bounds\Types::genericClassString is bound by class-string<stdClass>, which cannot be a bound
+templatebounds.php:26:5 unsupported-template-bound template T of Rules\Bounds\Types::callable is bound by callable, which cannot be a bound
+templatebounds.php:31:5 unsupported-template-bound template T of Rules\Bounds\Types::signature is bound by callable(int): string, which cannot be a bound
+templatebounds.php:41:5 unsupported-template-bound template T of Rules\Bounds\Types::closureSignature is bound by Closure(int): string, which cannot be a bound
+templatebounds.php:46:5 unsupported-template-bound template T of Rules\Bounds\Types::resource is bound by resource, which cannot be a bound
+templatebounds.php:51:5 unsupported-template-bound template T of Rules\Bounds\Types::true is bound by true, which cannot be a bound
+templatebounds.php:66:5 unsupported-template-bound template T of Rules\Bounds\Types::void is bound by void, which cannot be a bound
+templatebounds.php:71:5 unsupported-template-bound template T of Rules\Bounds\Types::never is bound by never, which cannot be a bound
+templatebounds.php:76:5 unsupported-template-bound template T of Rules\Bounds\Types::enumCase is bound by Rules\Bounds\Suit::Hearts, which cannot be a bound
+templatebounds.php:86:5 unsupported-template-bound template T of Rules\Bounds\Types::static is bound by static(Rules\Bounds\Types), which cannot be a bound
+templatebounds.php:96:5 unsupported-template-bound template T of Rules\Bounds\Types::alias is bound by Handler, which cannot be a bound
+templatebounds.php:140:1 unsupported-template-bound template T of Rules\Bounds\Holder is bound by callable, which cannot be a bound
+templatebounds.php:146:1 unsupported-template-bound template T of Rules\Bounds\named is bound by interface-string, which cannot be a bound
+toowide.php:27:13 non-existent-class class Missing\Client does not exist
+toowide.php:17:24 unread-property private property Rules\TooWide\Properties::$number is never read
+toowide.php:18:24 unread-property private property Rules\TooWide\Properties::$either is never read
+toowide.php:19:21 unread-property private property Rules\TooWide\Properties::$shared is never read
+toowide.php:20:18 unread-property private property Rules\TooWide\Properties::$always is never read
+toowide.php:21:18 unread-property private property Rules\TooWide\Properties::$flag is never read
+toowide.php:23:13 unread-property private property Rules\TooWide\Properties::$documented is never read
+toowide.php:24:25 unread-property private property Rules\TooWide\Properties::$count is never read
+toowide.php:25:30 unread-property private property Rules\TooWide\Properties::$ratio is never read
+toowide.php:27:13 unread-property private property Rules\TooWide\Properties::$client is never read
+toowide.php:28:22 unread-property private property Rules\TooWide\Properties::$listed is never read
+toowide.php:17:24 too-wide-property-type property Rules\TooWide\Properties::$number is never assigned string, so it can be removed from the property type
+toowide.php:20:18 too-wide-bool Rules\TooWide\Properties::$always is never false, so its type can be changed to true
+toowide.php:23:13 too-wide-bool Rules\TooWide\Properties::$documented is never true, so its type can be changed to false
+toowide.php:24:25 too-wide-property-type property Rules\TooWide\Properties::$count is never assigned int, so it can be removed from the property type
+toowide.php:28:22 too-wide-property-type property Rules\TooWide\Properties::$listed is never assigned null, so it can be removed from the property type
+toowide.php:53:21 unread-property private property Rules\TooWide\MaybeNull::$value is never read
+toowide.php:54:19 unread-property private property Rules\TooWide\MaybeNull::$next is never read
+toowide.php:58:9 possibly-null-property-access property $value accessed on Rules\TooWide\MaybeNull|null, which might be null
+toowide.php:64:21 unread-property private property Rules\TooWide\OtherReceiver::$value is never read
+toowide.php:68:9 non-existent-property property object::$value does not exist
+toowide.php:80:5 too-wide-return-type Rules\TooWide\Returns::sealed never returns string, so it can be removed from the return type
+toowide.php:96:1 too-wide-return-type Rules\TooWide\calledClass never returns string, so it can be removed from the return type
+toowide.php:106:17 redundant-condition is_int($square) is always true
+toowide.php:108:9 impossible-condition $small ** 2 > 81 is always false
+toowide.php:111:9 impossible-condition 3 ** $small < 1 is always false
+toowide.php:114:9 impossible-condition (-$small) ** 3 > 0 is always false
+toowide.php:118:13 redundant-condition is_int($power) is always true
+toowide.php:102:1 too-wide-bool Rules\TooWide\powers is never true, so its type can be changed to false
+toowide.php:121:12 too-wide-return-type function never returns null, so it can be removed from the return type
+toowide.php:122:10 too-wide-return-type function never returns string, so it can be removed from the return type
+trailingblank.php:5:1 file-whitespace the file ends with whitespace after ?>, which is sent after the output
+trailingnested.php:5:1 file-whitespace the file ends with whitespace after ?>, which is sent after the output
 words.php:7:5 redundant-condition $a = $o is always true
 words.php:7:5 unused-expression the result of this expression is not used
 words.php:8:11 redundant-condition $o is always true
@@ -553,3 +803,6 @@ words.php:11:5 unread-variable variable $e is never read
 words.php:12:5 unread-variable variable $f is never read
 words.php:13:5 unread-variable variable $g is never read
 words.php:5:1 void-without-effects Words\words returns nothing and has no effects
+references.php:231:9 unused-pure-result calling flagged on its own has no effect: it is pure and its result is not used
+references.php:232:9 unused-pure-result calling flag on its own has no effect: it is pure and its result is not used
+references.php:233:9 unused-pure-result calling mixed on its own has no effect: it is pure and its result is not used

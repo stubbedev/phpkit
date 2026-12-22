@@ -87,6 +87,7 @@ const (
 	TextCRLF                   = "\r\n"
 	TextNewline                = string(rune(CharNewline))
 	TextBlanks                 = string(rune(CharSpace)) + string(rune(CharTab))
+	TextByteOrderMark          = "\uFEFF"
 	TextSpaces                 = " \t\n\r\v\f"
 	TextPathSeparator          = "/"
 	TextCurrentDir             = "."

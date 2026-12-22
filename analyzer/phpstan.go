@@ -636,6 +636,33 @@ const (
 	idMethodImpure                                   = "method.impure"
 	idMethodImpureOverridePureUnlessCallable         = "method.impureOverridePureUnlessCallable"
 	idMethodImpureOverrideConditional                = "method.impureOverridePureUnlessParameterPassed"
+	idPropertyNameNotString                          = "property.nameNotString"
+	idMethodNameNotString                            = "method.nameNotString"
+	idStaticMethodNameNotString                      = "staticMethod.nameNotString"
+	idStaticPropertyNameNotString                    = "staticProperty.nameNotString"
+	idVariableNameNotString                          = "variable.nameNotString"
+	idNullCoalesceUnnecessary                        = "nullCoalesce.unnecessary"
+	idSwitchDuplicateCase                            = "switch.duplicateCase"
+	idSwitchAlwaysTrue                               = "switch.alwaysTrue"
+	idSwitchAlwaysFalse                              = "switch.alwaysFalse"
+	idSortArrayEmpty                                 = "sortArray.empty"
+	idSortArrayList                                  = "sortArray.list"
+	idSortArrayNoop                                  = "sortArray.noop"
+	idArgumentReplaceCount                           = "argument.replaceCount"
+	idFunctionImpossibleHaystackValue                = "function.impossibleHaystackValue"
+	idParameterByRefType                             = "parameterByRef.type"
+	idParamOutType                                   = "paramOut.type"
+	idParameterByRefUnusedType                       = "parameterByRef.unusedType"
+	idParamOutUnusedType                             = "paramOut.unusedType"
+	idPropertyUnusedType                             = "property.unusedType"
+	idReturnTooWideBool                              = "return.tooWideBool"
+	idPropertyTooWideBool                            = "property.tooWideBool"
+	idParameterByRefTooWideBool                      = "parameterByRef.tooWideBool"
+	idParamOutTooWideBool                            = "paramOut.tooWideBool"
+	idWhitespaceBom                                  = "whitespace.bom"
+	idWhitespaceFileEnd                              = "whitespace.fileEnd"
+	idGenericsNotSupportedBound                      = "generics.notSupportedBound"
+	idVarTagType                                     = "varTag.type"
 )
 
 type identifier struct {
@@ -1291,6 +1318,33 @@ var phpstanIdentifiers = []identifier{
 	{idMethodImpure, []Code{ImpureOverride}},
 	{idMethodImpureOverridePureUnlessCallable, []Code{ImpureOverride}},
 	{idMethodImpureOverrideConditional, []Code{ImpureOverride}},
+	{idPropertyNameNotString, []Code{InvalidDynamicName}},
+	{idMethodNameNotString, []Code{InvalidDynamicName}},
+	{idStaticMethodNameNotString, []Code{InvalidDynamicName}},
+	{idStaticPropertyNameNotString, []Code{InvalidDynamicName}},
+	{idVariableNameNotString, []Code{InvalidDynamicName}},
+	{idNullCoalesceUnnecessary, []Code{UnnecessaryCoalesce}},
+	{idSwitchDuplicateCase, []Code{DuplicateSwitchCase}},
+	{idSwitchAlwaysTrue, []Code{RedundantSwitchCase}},
+	{idSwitchAlwaysFalse, []Code{ImpossibleSwitchCase}},
+	{idSortArrayEmpty, []Code{SortWithoutEffect}},
+	{idSortArrayList, []Code{SortWithoutEffect}},
+	{idSortArrayNoop, []Code{SortWithoutEffect}},
+	{idArgumentReplaceCount, []Code{TooFewReplacements}},
+	{idFunctionImpossibleHaystackValue, []Code{ImpossibleHaystackValue}},
+	{idParameterByRefType, []Code{InvalidReferenceAssignment}},
+	{idParamOutType, []Code{InvalidReferenceAssignment}},
+	{idParameterByRefUnusedType, []Code{TooWideReferenceType}},
+	{idParamOutUnusedType, []Code{TooWideReferenceType}},
+	{idPropertyUnusedType, []Code{TooWidePropertyType}},
+	{idReturnTooWideBool, []Code{TooWideBool}},
+	{idPropertyTooWideBool, []Code{TooWideBool}},
+	{idParameterByRefTooWideBool, []Code{TooWideBool}},
+	{idParamOutTooWideBool, []Code{TooWideBool}},
+	{idWhitespaceBom, []Code{FileWhitespace}},
+	{idWhitespaceFileEnd, []Code{FileWhitespace}},
+	{idGenericsNotSupportedBound, []Code{UnsupportedTemplateBound}},
+	{idVarTagType, []Code{MismatchedVarTag}},
 }
 
 var identifierCodes = func() map[string]codeSet {

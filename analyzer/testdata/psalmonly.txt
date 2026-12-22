@@ -49,6 +49,7 @@ properties.php:24:1 unset-property property App\Properties\Derived::$path has no
 properties.php:28:17 unwritten-property private property App\Properties\Derived::$forgotten is never written
 properties.php:52:20 unwritten-property private property App\Properties\Lazy::$text is never written
 properties.php:64:19 initialization-check property App\Properties\Lazy::$text cannot be null, so the check only finds out whether it was ever set
+properties.php:53:21 too-wide-property-type property App\Properties\Lazy::$cache is never assigned string, so it can be removed from the property type
 returns.php:18:12 hidden-generator-return the returned value cannot be read: the declared return type iterable<int, string> has no Generator
 returns.php:30:12 non-variable-reference-return only a variable can be returned by reference
 returns.php:38:18 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method

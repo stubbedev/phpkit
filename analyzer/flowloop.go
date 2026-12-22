@@ -279,7 +279,11 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		f := ast.Narrow[ast.Foreach](st)
 		e := &a.exits[len(a.exits)-1]
 		body := a.clone(head)
-		a.bindIteration(f, iteration{key: e.key, value: e.value}, body)
+		held := iteration{key: e.key, value: e.value}
+		if a.quiet == 0 {
+			a.iterationVarTags(f, held, body)
+		}
+		a.bindIteration(f, held, body)
 		a.stmt(f.Body(), body)
 		a.continued(body)
 		return body, a.clone(head)

@@ -97,25 +97,77 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value valued, s *scope) {
 		return
 	}
 	tag, name := a.declared[a.declaredFrom], ast.VariableName(a.src.Text, v)
-	if tag.variable != token.TextNone && tag.variable != name {
+	if tag.variable == token.TextNone || tag.variable == name {
+		a.unnecessaryVarTag(tag.typ, name, value, as.Span())
+		a.checkVarTag(taggedValue{expr: as.Value(), of: token.TextVariablePrefix + name, at: as.Span(), held: value}, tag.typ, s)
+	}
+}
+
+func (a *Analyzer) unnecessaryVarTag(tag types.Type, name string, value valued, at ast.Span) {
+	if !a.enabled.has(UnnecessaryVarAnnotation) {
 		return
 	}
-	annotated := a.expand(tag.typ)
-	if a.enabled.has(UnnecessaryVarAnnotation) && !isUnknown(annotated) && types.Equal(annotated, value.typ) {
-		a.breach(UnnecessaryVarAnnotation, as.Span(), msgUnnecessaryVarAnnotation, name, annotated)
+	if annotated := a.expand(tag); !isUnknown(annotated) && types.Equal(annotated, value.typ) {
+		a.breach(UnnecessaryVarAnnotation, at, msgUnnecessaryVarAnnotation, name, annotated)
 	}
+}
+
+type taggedValue struct {
+	expr ast.Expr
+	of   string
+	at   ast.Span
+	held valued
+}
+
+func (a *Analyzer) checkVarTag(v taggedValue, tag types.Type, s *scope) {
+	annotated := a.expand(tag)
 	if !a.allOf(annotated, concreteAnnotation) {
 		return
 	}
-	native, ok := a.nativeOfConstant(as.Value(), value.typ, s)
-	if !ok && !fetchedOnVariable(as.Value()) {
-		native = value.native
+	native, constant := a.nativeOfConstant(v.expr, v.held.typ, s)
+	if !constant {
+		if fetchedOnVariable(v.expr) {
+			return
+		}
+		native = v.held.native
 	}
-	if !settled(native) {
+	if settled(native) && !a.varTagFits(v.expr, native, annotated) {
+		a.report(Issue{Code: MismatchingDocblockVarType, Span: v.at, name: v.of, types: [2]types.Type{tag, native}})
 		return
 	}
-	if !a.varTagFits(as.Value(), native, annotated) {
-		a.report(Issue{Code: MismatchingDocblockVarType, Span: as.Span(), name: name, types: [2]types.Type{tag.typ, native}})
+	if held := a.expand(v.held.typ); !constant && a.enabled.has(MismatchedVarTag) && settled(held) && !a.varTagFits(v.expr, held, annotated) {
+		a.report(Issue{Code: MismatchedVarTag, Span: v.at, name: v.of, types: [2]types.Type{tag, held}})
+	}
+}
+
+func (a *Analyzer) loneVarTag() (types.Type, bool) {
+	if tags := a.declared[a.declaredFrom:]; len(tags) == 1 && tags[0].variable == token.TextNone {
+		return tags[0].typ, true
+	}
+	return types.Type{}, false
+}
+
+func (a *Analyzer) iterationVarTags(f ast.Foreach, held iteration, s *scope) {
+	if len(a.declared) == a.declaredFrom {
+		return
+	}
+	bound, _ := a.boundByStatement(f.Stmt())
+	for _, item := range [...]struct {
+		target ast.Expr
+		held   valued
+	}{{f.Key(), held.key}, {f.Value(), held.value}} {
+		v, ok := ast.As[ast.Variable](item.target)
+		if !ok {
+			continue
+		}
+		name := ast.VariableName(a.src.Text, v)
+		tag, tagged := a.annotation(name)
+		if !tagged && len(bound) == 1 {
+			tag, tagged = a.annotation(token.TextNone)
+		}
+		if tagged {
+			a.checkVarTag(taggedValue{of: token.TextVariablePrefix + name, at: ast.Span{Start: f.Span().Start, End: f.Value().Span().End}, held: item.held}, tag, s)
+		}
 	}
 }
 
@@ -164,7 +216,7 @@ func (a *Analyzer) varTagMaybeFits(native, annotated types.Type) bool {
 func (a *Analyzer) varTagOverlaps(native, annotated types.Type) bool {
 	return a.anyOf(native, func(n types.Type) bool {
 		return a.anyOf(annotated, func(t types.Type) bool {
-			if n.Kind() != types.KindShape || emptyShape(n) || !itemTyped(t) {
+			if !itemTyped(n) && (n.Kind() != types.KindShape || emptyShape(n)) || !itemTyped(t) {
 				return a.check.Intersect(a.arena, n, t).Kind() != types.KindNever
 			}
 			nk, nv := a.keyValue(n)
@@ -565,39 +617,6 @@ func throwsOnly(st ast.Stmt) bool {
 	return b.Stmts().Len() == 1 && throws(b.Stmts().At(0))
 }
 
-func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
-	subject := a.expr(sw.Subject(), s)
-	conditions := subject.Kind() == types.KindTrue
-	a.exits = append(a.exits, exit{})
-	rest := a.clone(s)
-	rest.exited = false
-	after := a.fresh()
-	after.exited = true
-	hasDefault := false
-	for _, c := range sw.Cases().All() {
-		if !c.Cond().IsNil() {
-			a.caseMatches(subject, a.expr(c.Cond(), rest), c.Span())
-		}
-		branch := a.clone(rest)
-		switch {
-		case c.Cond().IsNil():
-			hasDefault = true
-		case conditions:
-			a.narrow(c.Cond(), branch, true)
-			a.narrow(c.Cond(), rest, false)
-		}
-		a.absorb(branch, after)
-		a.block(c.Stmts(), branch)
-		a.replace(after, branch)
-	}
-	if !hasDefault {
-		a.absorb(after, rest)
-	}
-	a.release(rest)
-	a.replace(s, after)
-	a.leave(s)
-}
-
 func (a *Analyzer) try(t ast.Try, s *scope) {
 	a.flow.notes.tries++
 	defer func() { a.flow.notes.tries-- }()
@@ -626,6 +645,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		branch := a.thrownFrom(s, body, states)
 		if !c.Var().IsNil() {
 			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
+			a.referenceAssigned(c.Var().Expr(), branch)
 		}
 		if dead.has(i) {
 			throws, left := a.openThrows(), len(a.flow.leaving)
@@ -707,6 +727,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.escapes(a.fn.exits, false)
 	if r.Value().IsNil() {
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
+		a.referencesLeft(s)
 		a.exitThrough(s)
 		s.exited = true
 		a.emptyReturn(r)
@@ -715,9 +736,14 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.flow.returnedTest = returnedTest(r.Value())
 	handed := a.handed
 	a.handed, a.closurePlace = true, a.returnedPlace(r.Value())
-	t := a.expand(a.annotated(token.TextNone, a.sendExpr(r.Value(), s, a.returnTarget)))
+	held := a.after(r.Value(), a.sendExpr(r.Value(), s, a.returnTarget))
+	if tag, ok := a.loneVarTag(); ok && a.quiet == 0 {
+		a.checkVarTag(taggedValue{expr: r.Value(), of: msgReturnedValue, at: r.Span(), held: held}, tag, s)
+	}
+	t := a.expand(a.annotated(token.TextNone, held.typ))
 	a.handed, a.closurePlace = handed, lambdaPlace{}
 	a.flow.returned = append(a.flow.returned, t)
+	a.referencesLeft(s)
 	a.exitThrough(s)
 	s.exited = true
 	a.returnedReference(r.Value())

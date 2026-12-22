@@ -7,7 +7,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -121,6 +120,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		name := ast.VariableName(a.src.Text, v)
 		if current, ok := s.get(name); ok {
 			s.set(name, current.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
+			a.referenceWritten(name, operand.Span(), s)
 		}
 		return
 	}
@@ -295,7 +295,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
+	a.resetReferences()
 	a.block(body.Stmts(), s)
+	a.endReferences(s)
 	if !s.exited {
 		a.missingReturn(body)
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
@@ -345,6 +347,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			}
 			a.stmt(st, s)
 			a.noteEnd(st, s.exited)
+			a.stmtEnded(st, s)
 			last = st
 			continue
 		}
@@ -517,46 +520,6 @@ func (a *Analyzer) bufferDelta(e ast.Expr) (int64, bool) {
 	}
 	delta, ok := bufferDeltas[name]
 	return delta, ok
-}
-
-func (a *Analyzer) tooWideReturn(returned []types.Type) {
-	declared := a.expand(a.fn.returns)
-	if !a.enabled.has(TooWideReturnType) || !declared.IsUnion() || len(returned) == 0 || !a.closedMember() || a.generator() {
-		return
-	}
-	actual := a.inferredReturn(returned)
-	if isUnknown(actual) || a.anyOf(actual, func(t types.Type) bool { return isUnknown(t) || isTemplate(t) || t.Kind() == types.KindVoid }) {
-		return
-	}
-	for atom := range declared.Atoms() {
-		if isBoolean(atom) || isTemplate(atom) || isUnknown(atom) {
-			continue
-		}
-		if a.anyOf(actual, func(t types.Type) bool { return a.check.Intersect(a.arena, atom, t).Kind() != types.KindNever }) {
-			continue
-		}
-		start := a.fn.member.Span().Start
-		a.reportFormatted(TooWideReturnType, ast.Span{Start: start, End: start}, []any{a.fn.subject.String(), atom.String()})
-	}
-}
-
-func (a *Analyzer) closedMember() bool {
-	if a.fn.member == (codex.Member{}) || a.fn.trait != (codex.Class{}) {
-		return false
-	}
-	if !a.fn.inClass {
-		return true
-	}
-	m := a.fn.member
-	if m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && a.fn.class.Decl().Flags()&symbols.Final == 0 {
-		return false
-	}
-	for anc := range a.fn.class.Ancestors() {
-		if _, _, ok := a.ancestorMethod(anc, m.Name()); ok {
-			return false
-		}
-	}
-	return true
 }
 
 func (a *Analyzer) generate(key, value types.Type) {

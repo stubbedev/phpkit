@@ -321,6 +321,21 @@ const (
 	InsecureCookie
 	ExternalEntities
 	StringAsClass
+	InvalidDynamicName
+	UnnecessaryCoalesce
+	DuplicateSwitchCase
+	RedundantSwitchCase
+	ImpossibleSwitchCase
+	SortWithoutEffect
+	TooFewReplacements
+	ImpossibleHaystackValue
+	InvalidReferenceAssignment
+	TooWideReferenceType
+	TooWidePropertyType
+	TooWideBool
+	FileWhitespace
+	UnsupportedTemplateBound
+	MismatchedVarTag
 	numCodes
 )
 
@@ -632,6 +647,21 @@ const (
 	codeInsecureCookie                         = "insecure-cookie"
 	codeExternalEntities                       = "external-entities"
 	codeStringAsClass                          = "string-as-class"
+	codeInvalidDynamicName                     = "invalid-dynamic-name"
+	codeUnnecessaryCoalesce                    = "unnecessary-coalesce"
+	codeDuplicateSwitchCase                    = "duplicate-switch-case"
+	codeRedundantSwitchCase                    = "redundant-switch-case"
+	codeImpossibleSwitchCase                   = "impossible-switch-case"
+	codeSortWithoutEffect                      = "sort-without-effect"
+	codeTooFewReplacements                     = "too-few-replacements"
+	codeImpossibleHaystackValue                = "impossible-haystack-value"
+	codeInvalidReferenceAssignment             = "invalid-reference-assignment"
+	codeTooWideReferenceType                   = "too-wide-reference-type"
+	codeTooWidePropertyType                    = "too-wide-property-type"
+	codeTooWideBool                            = "too-wide-bool"
+	codeFileWhitespace                         = "file-whitespace"
+	codeUnsupportedTemplateBound               = "unsupported-template-bound"
+	codeMismatchedVarTag                       = "mismatched-var-tag"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -917,6 +947,21 @@ const (
 	psalmInsecureCookie                         = "InsecureCookie"
 	psalmExternalEntities                       = "XmlExternalEntity"
 	psalmStringAsClass                          = "InvalidStringClass"
+	psalmInvalidDynamicName                     = ""
+	psalmUnnecessaryCoalesce                    = psalmRedundantCondition
+	psalmDuplicateSwitchCase                    = psalmParadoxicalCondition
+	psalmRedundantSwitchCase                    = psalmRedundantCondition
+	psalmImpossibleSwitchCase                   = psalmImpossibleCondition
+	psalmSortWithoutEffect                      = psalmRedundantFunctionCall
+	psalmTooFewReplacements                     = psalmInvalidArgument
+	psalmImpossibleHaystackValue                = psalmImpossibleCondition
+	psalmInvalidReferenceAssignment             = ""
+	psalmTooWideReferenceType                   = ""
+	psalmTooWidePropertyType                    = ""
+	psalmTooWideBool                            = ""
+	psalmFileWhitespace                         = ""
+	psalmUnsupportedTemplateBound               = ""
+	psalmMismatchedVarTag                       = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1000,7 +1045,7 @@ const (
 	msgPossiblyNullConstantFetch       = "constant %s fetched on %s, which might be null"
 	msgPossiblyInvalidMethodCall       = "method %s() called on %s, which might not be an object"
 	msgPossiblyInvalidPropertyAccess   = "property $%s accessed on %s, which might not be an object"
-	msgMismatchingDocblockVarType      = "@var of $%s is %s, which the assigned %s does not allow"
+	msgMismatchingDocblockVarType      = "@var of %s is %s, which the assigned %s does not allow"
 	msgThrowsVoidViolated              = "%s throws %s, but its @throws tag is void"
 	msgPossiblyInvalidIterator         = "foreach over %s, which might not be iterable"
 	msgInvalidFunctionCall             = "invoking %s, which is not callable"
@@ -1120,6 +1165,12 @@ const (
 	msgMixedArrayOffset                = "the key used on %s has an unknown type"
 	msgRiskyTruthyFalsyComparison      = "a condition of type %s is false for more than one kind of value"
 	msgParameterNameMismatch           = "%s names a parameter $%s that the overridden method names $%s"
+	msgInvalidReferenceAssignment      = "parameter &$%s of %s expects %s, %s given"
+	msgTooWideReferenceType            = "%s never assigns %s to &$%s, so it can be removed from the parameter type"
+	msgTooWidePropertyType             = "property %s::$%s is never assigned %s, so it can be removed from the property type"
+	msgTooWideBool                     = "%s is never %s, so its type can be changed to %s"
+	msgUnsupportedTemplateBound        = "template %s of %s is bound by %s, which cannot be a bound"
+	msgReturnedValue                   = "the returned value"
 )
 
 type shape uint8
@@ -1454,6 +1505,21 @@ var codeTable = [MaxCodes]codeInfo{
 	InsecureCookie:                         {codeInsecureCookie, psalmInsecureCookie, psalmRules, shapeFormatted, msgSpecific},
 	ExternalEntities:                       {codeExternalEntities, psalmExternalEntities, psalmRules, shapeFormatted, msgSpecific},
 	StringAsClass:                          {codeStringAsClass, psalmStringAsClass, psalmRules, shapeFormatted, msgSpecific},
+	InvalidDynamicName:                     {codeInvalidDynamicName, psalmInvalidDynamicName, 0, shapeFormatted, msgSpecific},
+	UnnecessaryCoalesce:                    {codeUnnecessaryCoalesce, psalmUnnecessaryCoalesce, 1, shapeFormatted, msgSpecific},
+	DuplicateSwitchCase:                    {codeDuplicateSwitchCase, psalmDuplicateSwitchCase, 4, shapeFormatted, msgSpecific},
+	RedundantSwitchCase:                    {codeRedundantSwitchCase, psalmRedundantSwitchCase, 4, shapeFormatted, msgSpecific},
+	ImpossibleSwitchCase:                   {codeImpossibleSwitchCase, psalmImpossibleSwitchCase, 4, shapeFormatted, msgSpecific},
+	SortWithoutEffect:                      {codeSortWithoutEffect, psalmSortWithoutEffect, 5, shapeFormatted, msgSpecific},
+	TooFewReplacements:                     {codeTooFewReplacements, psalmTooFewReplacements, 5, shapeFormatted, msgSpecific},
+	ImpossibleHaystackValue:                {codeImpossibleHaystackValue, psalmImpossibleHaystackValue, 4, shapeFormatted, msgSpecific},
+	InvalidReferenceAssignment:             {codeInvalidReferenceAssignment, psalmInvalidReferenceAssignment, 3, shapeFormatted, msgInvalidReferenceAssignment},
+	TooWideReferenceType:                   {codeTooWideReferenceType, psalmTooWideReferenceType, 4, shapeFormatted, msgTooWideReferenceType},
+	TooWidePropertyType:                    {codeTooWidePropertyType, psalmTooWidePropertyType, 4, shapeFormatted, msgTooWidePropertyType},
+	TooWideBool:                            {codeTooWideBool, psalmTooWideBool, 4, shapeFormatted, msgTooWideBool},
+	FileWhitespace:                         {codeFileWhitespace, psalmFileWhitespace, 0, shapeFormatted, msgSpecific},
+	UnsupportedTemplateBound:               {codeUnsupportedTemplateBound, psalmUnsupportedTemplateBound, 2, shapeFormatted, msgUnsupportedTemplateBound},
+	MismatchedVarTag:                       {codeMismatchedVarTag, psalmMismatchedVarTag, strictRules, shapeNameTypes, msgMismatchingDocblockVarType},
 }
 
 const (

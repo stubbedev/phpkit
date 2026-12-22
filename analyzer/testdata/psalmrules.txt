@@ -30,6 +30,7 @@ conditions.php:30:9 risky-truthy-falsy-comparison a condition of type array<int>
 conditions.php:37:9 impossible-condition $n is always false
 conditions.php:37:15 impossible-condition $f is always false
 conditions.php:43:21 unread-property private property App\Conditions\Titled::$title is never read
+conditions.php:43:21 too-wide-property-type property App\Conditions\Titled::$title is never assigned string, so it can be removed from the property type
 names.php:24:25 parameter-name-mismatch App\Names\Middle::run names a parameter $number that the overridden method names $count
 names.php:24:5 missing-override-attribute method App\Names\Middle::run() overrides an inherited member but is not marked #[Override]
 names.php:29:38 parameter-name-mismatch App\Names\Child::run names a parameter $text that the overridden method names $label

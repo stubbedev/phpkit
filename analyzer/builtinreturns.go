@@ -157,6 +157,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
 	functionGetClass:            getClass,
+	functionGetCalledClass:      getCalledClass,
 	functionCallUserFunc:        callUserFunc,
 	functionCallUserFuncArray:   callUserFuncArray,
 	functionFilterVar:           filterVar,
@@ -312,7 +313,7 @@ func withBuiltins(e Extensions) Extensions {
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{})
-	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, defineChecking{}, regexChecking{})
+	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, arrayValuesChecking{}, defineChecking{}, regexChecking{}, arrayCallChecking{})
 	return e
 }
 
@@ -852,7 +853,7 @@ func stringLength(c Call) (types.Type, bool) {
 func literalLengths(ar *types.Arena, t types.Type) (types.Type, bool) {
 	least, most := math.MaxInt, 0
 	for i := range t.NumAtoms() {
-		if t.Atom(i).Kind() != types.KindStringLit {
+		if !constantText(t.Atom(i)) {
 			return types.Type{}, false
 		}
 		n := len(t.Atom(i).Literal())
@@ -882,7 +883,7 @@ func foldLiterals(ar *types.Arena, t types.Type, fold func(string) string) (type
 	var buf [4]types.Type
 	parts := buf[:0]
 	for atom := range t.Atoms() {
-		if atom.Kind() != types.KindStringLit || !utf8.ValidString(atom.Literal()) {
+		if !constantText(atom) || !utf8.ValidString(atom.Literal()) {
 			return types.Type{}, false
 		}
 		parts = append(parts, ar.StringLit(fold(atom.Literal())))
@@ -1060,6 +1061,10 @@ func getenv(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return ar.Union(ar.String(0), ar.False()), true
+}
+
+func getCalledClass(c Call) (types.Type, bool) {
+	return c.Arena.False(), !c.from.fn.inClass
 }
 
 func getClass(c Call) (types.Type, bool) {

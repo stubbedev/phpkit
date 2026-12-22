@@ -95,6 +95,7 @@ strict.php:84:26 dynamic-static-method-call static method Strict\s_staticMethod_
 strict.php:84:40 dynamic-static-method-call static method Strict\s_staticMethod_dynamicCall\A::f is called on an object
 strict.php:84:35 unread-variable variable $x is never read
 strict.php:89:1 switch-type-mismatch a case of type 'a' never matches a subject of type int
+strict.php:89:1 impossible-switch-case a case of type 'a' never matches the subject, which is int here
 strict.php:88:1 void-without-effects Strict\s_switch_type\f returns nothing and has no effects
 strict.php:94:6 disallowed-construct the short ternary operator is not allowed
 strict.php:98:22 implicit-array-creation array $a is created implicitly
@@ -112,3 +113,17 @@ undeclared.php:49:17 non-existent-method method Strict\Undeclared\Holder::missin
 undeclared.php:54:17 non-existent-method method Strict\Undeclared\Holder::absent() does not exist
 undeclared.php:54:40 non-existent-function function missing does not exist
 undeclared.php:62:14 loose-function-call array_filter compares loosely without a callback
+vartags.php:15:5 too-wide-return-type Rules\VarTags\Source::either never returns string, so it can be removed from the return type
+vartags.php:25:5 mismatched-var-tag @var of $a is list<int>, which the assigned list<string> does not allow
+vartags.php:29:5 mismatched-var-tag @var of $c is string, which the assigned non-empty-string does not allow
+vartags.php:33:5 mismatched-var-tag @var of $e is array<int, int>, which the assigned array<string, int> does not allow
+vartags.php:35:5 mismatched-var-tag @var of $f is array<string, string>, which the assigned array<string, int> does not allow
+vartags.php:39:5 mismatched-var-tag @var of $h is float, which the assigned int|string does not allow
+vartags.php:45:5 mismatched-var-tag @var of $k is array<int, string>, which the assigned array<int, Rules\VarTags\Source> does not allow
+vartags.php:49:5 mismatched-var-tag @var of $m is ''|'0', which the assigned non-empty-string does not allow
+vartags.php:51:5 mismatched-var-tag @var of $n is int, which the assigned string does not allow
+vartags.php:55:5 mismatched-var-tag @var of $o is int, which the assigned int<0, max> does not allow
+vartags.php:67:5 mismatched-var-tag @var of the returned value is list<int>, which the assigned list<string> does not allow
+vartags.php:67:5 invalid-return-statement Rules\VarTags\returned returns list<int>, declared list<string>
+vartags.php:74:5 mismatched-var-tag @var of $name is int, which the assigned string does not allow
+vartags.php:78:5 mismatched-var-tag @var of $key is string, which the assigned int does not allow

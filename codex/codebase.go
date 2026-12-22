@@ -985,16 +985,40 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	if doc := p.DocType(); !doc.IsNil() {
 		return l.inClass(dst, doc, l.r.owner)
 	}
-	if doc, o, ok := l.inheritedParamDoc(i, p.Name()); ok {
+	if doc, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.documented); ok {
 		return l.inClass(dst, doc, o)
 	}
 	return l.inClass(dst, p.Native(), l.r.owner)
 }
 
-func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) {
+func (l Lookup) ParamOut(dst *types.Arena, i int) types.Type {
+	m := l.Member()
+	if i >= m.NumParams() || m.Param(i).Flags()&symbols.ByRef == 0 {
+		return types.Type{}
+	}
+	p := m.Param(i)
+	if out := p.Out(); !out.IsNil() {
+		return l.inClass(dst, out, l.r.owner)
+	}
+	if out, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.writtenOut); ok {
+		return l.inClass(dst, out, o)
+	}
+	return types.Type{}
+}
+
+func (l Lookup) documented(p Param) types.Type {
+	if doc := p.DocType(); !doc.IsNil() || !l.c.cb.Builtin(p.f) || l.c.cb.Builtin(l.Member().File()) {
+		return doc
+	}
+	return p.Native()
+}
+
+func (l Lookup) writtenOut(p Param) types.Type { return p.Out() }
+
+func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) types.Type) (types.Type, owner, bool) {
 	byName := strings.EqualFold(l.r.name, token.TextConstructor)
 	if l.r.docsOwner != l.r.owner {
-		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), i, name, byName); ok {
+		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), paramPlace{i, name, byName}, read); ok {
 			return doc, l.r.docsOwner, true
 		}
 	}
@@ -1003,7 +1027,7 @@ func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) 
 		if !ok || byName && l.c.cb.Builtin(a.cls.decl.File()) {
 			continue
 		}
-		if doc, ok := l.paramDoc(a.cls.docsOf(r), i, name, byName); ok {
+		if doc, ok := l.paramDoc(a.cls.docsOf(r), paramPlace{i, name, byName}, read); ok {
 			return doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name())), true
 		}
 	}
@@ -1072,18 +1096,21 @@ func (cl *class) parentThrows(parent, name string) (Member, bool) {
 	return p.methodThrows(name)
 }
 
-func (l Lookup) paramDoc(m Member, i int, name string, byName bool) (types.Type, bool) {
-	if byName {
-		i = slices.IndexFunc(cut(m.f.params, m.r().params), func(p paramRecord) bool { return m.f.str(p.name) == name })
+type paramPlace struct {
+	at     int
+	name   string
+	byName bool
+}
+
+func (l Lookup) paramDoc(m Member, place paramPlace, read func(Lookup, Param) types.Type) (types.Type, bool) {
+	i := place.at
+	if place.byName {
+		i = slices.IndexFunc(cut(m.f.params, m.r().params), func(p paramRecord) bool { return m.f.str(p.name) == place.name })
 	}
 	if i < 0 || i >= m.NumParams() {
 		return types.Type{}, false
 	}
-	p := m.Param(i)
-	doc := p.DocType()
-	if doc.IsNil() && l.c.cb.Builtin(m.File()) && !l.c.cb.Builtin(l.Member().File()) {
-		doc = p.Native()
-	}
+	doc := read(l, m.Param(i))
 	return doc, !doc.IsNil()
 }
 

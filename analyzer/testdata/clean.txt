@@ -1,20 +1,29 @@
+anonymousbodies.php:7:21 too-wide-property-type property AnonymousBodies\Outer::$value is never assigned string, so it can be removed from the property type
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
 byrefcallables.php:18:5 unused-expression the result of this expression is not used
 calibration.php:281:1 undetermined-template @template T of Calibration\unresolvedBag is not used by any parameter
 calledmethods.php:137:5 void-without-effects App\CalledMethods\Lazy::prepare returns nothing and has no effects
 closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read
 closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read
+closurebind.php:7:28 too-wide-property-type property ClosureBinding\Request::$format is never assigned string, so it can be removed from the property type
 corpus.php:257:17 possibly-invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
+directwrites.php:14:21 too-wide-property-type property DirectWrites\Kept::$value is never assigned string, so it can be removed from the property type
 generics.php:98:23 possibly-invalid-array-offset array key $offset might have the invalid type string|null
 narrowedlisteners.php:20:32 redundant-condition is_string($listener[0]) is always true
 narrowedlisteners.php:29:38 redundant-isset $listener[0] in isset() is always set and never null
+narrowing.php:137:21 too-wide-property-type property Narrowing\Option::$shortcut is never assigned string, so it can be removed from the property type
 narrowing.php:373:9 unknown-var-tag-variable @var names $self, which this statement neither assigns nor can read
+narrowing.php:423:24 too-wide-property-type property Narrowing\Spaced::$item is never assigned stdClass, so it can be removed from the property type
 plugins.php:96:33 unread-property private property PluginFixes\ArrayCollection::$elements is never read
 plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getRepository returns PluginFixes\Repository<object>, declared PluginFixes\Repository<T>
 plugins.php:152:17 unread-property private property PluginFixes\Model::$attributes is never read
 precision.php:348:15 possibly-invalid-argument argument $listener of Precision\subscribe expects callable, array{Precision\Forwarding, 'anything'} given
+thisescapes.php:7:21 too-wide-property-type property App\ThisEscapes\Untouched::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:35:17 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
+thisescapes.php:33:21 too-wide-property-type property App\ThisEscapes\FluentStatic::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:57:17 unread-property private property App\ThisEscapes\ThroughSelf::$count is never read
+thisescapes.php:55:21 too-wide-property-type property App\ThisEscapes\ThroughSelf::$name is never assigned string, so it can be removed from the property type
+thisescapes.php:76:21 too-wide-property-type property App\ThisEscapes\LeakingCounter::$name is never assigned string, so it can be removed from the property type
 calibration.php:158:5 unused-pure-result calling Calibration\variadicArgs on its own has no effect: it is pure and its result is not used
 features.php:95:5 unused-pure-result calling Features\covariantShelter on its own has no effect: it is pure and its result is not used
 plugins.php:25:5 unused-pure-result calling addArgument on its own has no effect: it is pure and its result is not used

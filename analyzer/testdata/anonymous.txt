@@ -4,6 +4,7 @@ anonymous.php:39:27 invalid-argument argument $count of class@anonymoustestdata/
 anonymous.php:45:17 invalid-argument argument $value of App\Anonymous\takesString expects string, int given
 anonymous.php:46:5 too-few-arguments class@anonymoustestdata/anonymous/anonymous.php:835::__construct expects at least 1 arguments, 0 given
 anonymous.php:73:12 too-many-arguments class@anonymoustestdata/anonymous/anonymous.php:1364::__construct expects at most 0 arguments, 1 given
+anonymous.php:78:5 too-wide-return-type class@anonymoustestdata/anonymous/anonymous.php:1400::value never returns null, so it can be removed from the return type
 anonymous.php:34:40 invalid-argument argument $name of class@anonymoustestdata/anonymous/anonymous.php:349::greet expects string, 1 given
 inertconstruction.php:19:5 unused-pure-result calling Anonymous\InertConstruction\Plain on its own has no effect: it is pure and its result is not used
 inertconstruction.php:21:5 unused-pure-result calling new class on its own has no effect: it is pure and its result is not used

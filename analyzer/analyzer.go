@@ -123,6 +123,7 @@ type Analyzer struct {
 	walking         walking
 	calledPaths     []written
 	assigned        []assignment
+	widths          propertyWidths
 	calledAssigned  []assignment
 	writes          []string
 	signatures      map[signatureKey][]parameter
@@ -169,6 +170,7 @@ type function struct {
 	statics      []staticVar
 	closures     []closureSite
 	effects      *effects
+	references   *references
 	unrollFactor int
 }
 
@@ -255,6 +257,7 @@ func (a *Analyzer) run(in Input) {
 	if a.enabled.has(DuplicateDeclaration) {
 		a.namesInUse(in.Tree.Program().Stmts())
 	}
+	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
@@ -413,7 +416,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
 		a.signatureDeclared(fd.Params(), fd.ReturnType())
 		a.paramInitializers(fd.Params(), fn.Name())
-		a.templateOrder(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
+		a.templateTags(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
 		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
 		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
 		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
@@ -428,8 +431,9 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
 	s := a.fresh()
-	a.bindParams(a.memberParams(fn), fd.Params(), s)
-	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
+	params := a.memberParams(fn)
+	a.bindParams(params, fd.Params(), s)
+	return function{references: a.referencesOf(params, fd.Body()), subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
@@ -451,7 +455,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	if trait {
 		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
 	}
-	a.classTemplateOrder(k.Decl(), contexts)
+	a.classTemplateTags(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
 	a.aliasTemplateArguments(k.Decl(), contexts)
 	uses := a.memberUses(k, decl)
@@ -496,7 +500,11 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	if trait {
 		a.traitBodies(k, decl, contexts)
 	} else {
+		outerWidths := a.widths
+		a.widths = a.propertyWidths(k, decl.Members)
 		a.methodBodies(k, codex.Class{}, decl)
+		a.tooWideProperties()
+		a.widths = outerWidths
 	}
 	if uses.awaitsNames() {
 		uses.resolve(uses.dynamic, a.memberNames)
@@ -540,7 +548,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	a.propertyHookBodies(k, trait, decl.Members)
 }
 
-var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive)
+var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce)
 
 func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
 	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)
@@ -717,7 +725,9 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	default:
 		s.set(token.TextThis, certain(a.ownType(k, types.This)))
 	}
-	a.bindParams(a.lookupParams(declaring, look), m.Params(), s)
+	params := a.lookupParams(declaring, look)
+	a.bindParams(params, m.Params(), s)
+	f.references = a.referencesOf(params, m.Body())
 	return f, s, true
 }
 
@@ -1001,7 +1011,7 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		if err != nil {
 			continue
 		}
-		out = append(out, written{name, documented(a.expand(typ))})
+		out = append(out, written{variable: name, valued: documented(a.expand(typ))})
 	}
 	return out
 }

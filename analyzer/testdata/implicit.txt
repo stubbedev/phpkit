@@ -100,6 +100,7 @@ appendedkeys.php:45:199 invalid-argument argument $rest of setlocale expects str
 appendedkeys.php:45:245 invalid-argument argument $locales of setlocale expects array|string|null, 1.5 given
 appendedkeys.php:45:269 invalid-argument argument $locales of setlocale expects array|string|null, true given
 appendedkeys.php:46:66 possibly-invalid-return-statement Appendedkeys\D::rd returns bool|Redis|RedisCluster, declared bool
+appendedkeys.php:39:23 too-wide-bool Appendedkeys\D::$ia is never true, so its type can be changed to false
 appendedproperties.php:11:42 invalid-property-assignment-value property $strs of Appendedproperties\U expects array<int, string>, non-empty-array<int, 1|string> given
 appendedproperties.php:11:64 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, 1|string> given
 appendedproperties.php:12:69 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int, string> given
@@ -821,6 +822,7 @@ excludedbranches.php:22:10 redundant-condition $c[$m] instanceof Cmd is always t
 excludedbranches.php:22:44 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
 excludedbranches.php:22:62 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
 excludedbranches.php:23:10 invalid-argument argument $type of Excludedbranches\show expects Excludedbranches\Nothing, non-empty-array<Excludedbranches\Cmd>|null given
+excludedbranches.php:9:14 too-wide-property-type property Excludedbranches\U::$l is never assigned Excludedbranches\L, so it can be removed from the property type
 excludedcalls.php:13:7 impossible-condition false is always false
 excludedcalls.php:13:24 unreachable-code code after return is unreachable
 excludedcalls.php:14:7 impossible-condition is_int($s) is always false
@@ -1149,6 +1151,7 @@ flippedarrays.php:27:82 redundant-condition $list[$n] instanceof Cmd is always t
 flippedarrays.php:27:122 possibly-null-method-call method get() called on Flippedarrays\L|null, which might be null
 flippedarrays.php:27:156 possibly-invalid-array-offset array key $n might have the invalid type mixed
 flippedarrays.php:27:7 unread-variable variable $q is never read
+flippedarrays.php:9:68 too-wide-property-type property Flippedarrays\U::$l is never assigned Flippedarrays\L, so it can be removed from the property type
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $object with generic ReflectionObject but no type arguments
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $filter with generic RecursiveFilterIterator but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments
@@ -1315,6 +1318,7 @@ mixed.php:21:28 invalid-argument argument $name of App\Implicit\Names::name expe
 mixed.php:26:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:32:28 mixed-array-access offset 'name' accessed on mixed
 mixed.php:32:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
+mixed.php:48:5 too-wide-reference-type App\Implicit\Globbing::glob never assigns null to &$resource, so it can be removed from the parameter type
 mixed.php:119:13 invalid-return-statement function returns mixed, declared int
 mixed.php:129:9 invalid-return-statement App\Implicit\Streams::dynamic returns mixed, declared string
 mixed.php:156:40 invalid-argument argument $string of mb_substr expects string, mixed given
@@ -2587,6 +2591,7 @@ propertyoverwrites.php:74:67 invalid-property-assignment-value property $stack o
 propertyoverwrites.php:75:58 invalid-argument argument $locales of setlocale expects array|string|null, 0 given
 propertyoverwrites.php:75:82 possibly-invalid-argument argument $locales of setlocale expects array|string|null, string|false given
 propertyoverwrites.php:77:45 possibly-invalid-argument argument $i of Propertyoverwrites\U::cbt expects Closure|string, array|Closure|string given
+propertyoverwrites.php:19:11 too-wide-property-type property Propertyoverwrites\U::$cb is never assigned callable(Throwable, int): bool, so it can be removed from the property type
 propertyoverwrites.php:84:24 invalid-argument argument $a of Closure(int, string=, bool ...): int expects int, 'x' given
 propertyoverwrites.php:84:30 too-few-arguments Closure(int, string=, bool ...): int expects at least 1 arguments, 0 given
 propertyoverwrites.php:84:72 invalid-argument argument $b of Closure(int, string=, bool ...): int expects string, 2 given
@@ -2769,12 +2774,16 @@ steppedproperties.php:31:69 redundant-condition $this->p < 5 is always true
 steppedproperties.php:32:35 invalid-property-assignment-value property $magic of Steppedproperties\M expects int<0, max>, int<-1, max> given
 steppedproperties.php:33:91 invalid-property-assignment-value property $n of Steppedproperties\U expects int, array{}|array{non-empty-string} given
 steppedproperties.php:33:107 invalid-property-assignment-value property $m of Steppedproperties\U expects array<string, int<0, 5>>, list<int<0, 5>> given
+steppedproperties.php:33:118 sort-without-effect ksort sorts list<int<0, 5>>, whose keys are already in order
 steppedproperties.php:33:124 invalid-property-assignment-value property $m of Steppedproperties\U expects array<string, int<0, 5>>, array<int<0, max>, int<0, 5>> given
 steppedproperties.php:33:146 invalid-property-assignment-value property $strs of Steppedproperties\U expects array<int, string>, array{1}|array{non-empty-string, 1} given
 steppedproperties.php:33:177 invalid-property-assignment-value property $strs of Steppedproperties\U expects array<int, string>, array{'a', 1}|array{'a', non-empty-string, 1} given
+steppedproperties.php:36:3 invalid-reference-assignment parameter &$x of Steppedproperties\U::rs expects string, int given
 steppedproperties.php:38:74 invalid-property-assignment-value property $str of Steppedproperties\U expects string, int given
 steppedproperties.php:38:150 invalid-property-assignment-value property $str of Steppedproperties\U expects string, int given
 steppedproperties.php:38:200 invalid-property-assignment-value property $strs of Steppedproperties\U expects array<int, string>, non-empty-list<1|string> given
+steppedproperties.php:14:14 too-wide-property-type property Steppedproperties\U::$u is never assigned Steppedproperties\U, so it can be removed from the property type
+steppedproperties.php:19:22 too-wide-property-type property Steppedproperties\U::$is is never assigned string, so it can be removed from the property type
 strictmixedarguments.php:88:20 invalid-argument argument $box of StrictMixedArguments\Generic::own expects StrictMixedArguments\Box<T>, StrictMixedArguments\Box<mixed> given
 strictmixedarguments.php:88:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
 strictmixedarguments.php:89:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given

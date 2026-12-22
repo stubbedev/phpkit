@@ -59,7 +59,7 @@ func (a *Analyzer) inheritConstants(s *scope) (outer int) {
 	}
 	for _, v := range s.vars {
 		if name, ok := strings.CutPrefix(v.name, constantKey); ok {
-			a.constants = append(a.constants, written{name, v.valued})
+			a.constants = append(a.constants, written{variable: name, valued: v.valued})
 		}
 	}
 	return outer

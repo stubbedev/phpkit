@@ -18,6 +18,7 @@ const (
 	functionSizeof         = "sizeof"
 	functionGettype        = "gettype"
 	functionGetClass       = "get_class"
+	functionGetCalledClass = "get_called_class"
 	functionInArray        = "in_array"
 	functionArrayKeyExists = "array_key_exists"
 	functionArrayIsList    = "array_is_list"
@@ -917,7 +918,7 @@ func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bo
 			return true
 		}
 		t = build(a.arena)
-	case of == probeClass && (value.Kind() == types.KindStringLit || value.Kind() == types.KindClassStringLit):
+	case of == probeClass && constantText(value):
 		class := value.Literal()
 		if value.Kind() == types.KindClassStringLit {
 			class = value.Class()

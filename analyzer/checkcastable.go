@@ -50,12 +50,12 @@ type castedArgument struct {
 	to            castTarget
 }
 
-type castedCall struct {
+type boundCall struct {
 	Call
 	bound []int
 }
 
-type castedArguments func(c castedCall) []castedArgument
+type castedArguments func(c boundCall) []castedArgument
 
 var castedArgumentsOf = map[string]castedArguments{
 	functionImplode:             imploded,
@@ -90,11 +90,11 @@ var moreCastedArgumentsOf = map[string]castedArguments{
 
 var keyIntersectedCasts = []string{functionArrayIntersectAssoc, functionArrayDiffAssoc}
 
-func imploded(c castedCall) []castedArgument {
+func imploded(c boundCall) []castedArgument {
 	return argumentsAt(len(c.bound) - 1)(c)
 }
 
-func everyArgument(c castedCall) []castedArgument {
+func everyArgument(c boundCall) []castedArgument {
 	out := make([]castedArgument, len(c.Args))
 	for i := range out {
 		out[i] = castedArgument{i, i, castToString}
@@ -102,11 +102,11 @@ func everyArgument(c castedCall) []castedArgument {
 	return out
 }
 
-func allButLastArgument(c castedCall) []castedArgument {
+func allButLastArgument(c boundCall) []castedArgument {
 	return everyArgument(c)[:len(c.Args)-1]
 }
 
-func strtrPairs(c castedCall) []castedArgument {
+func strtrPairs(c boundCall) []castedArgument {
 	if len(c.bound) != strtrPairsArgs {
 		return nil
 	}
@@ -114,7 +114,7 @@ func strtrPairs(c castedCall) []castedArgument {
 }
 
 func argumentsAt(at ...int) castedArguments {
-	return func(c castedCall) []castedArgument {
+	return func(c boundCall) []castedArgument {
 		out := make([]castedArgument, 0, len(at))
 		for _, i := range at {
 			if arg, ok := c.boundAt(i); ok {
@@ -126,7 +126,7 @@ func argumentsAt(at ...int) castedArguments {
 }
 
 func sortedBy(defaultFlags int64) castedArguments {
-	return func(c castedCall) []castedArgument {
+	return func(c boundCall) []castedArgument {
 		array, ok := c.boundAt(0)
 		if !ok {
 			return nil
@@ -143,11 +143,20 @@ func sortedBy(defaultFlags int64) castedArguments {
 	}
 }
 
-func (c castedCall) boundAt(position int) (int, bool) {
+func (c boundCall) boundAt(position int) (int, bool) {
 	if position >= len(c.bound) || c.bound[position] == unboundArgument {
 		return 0, false
 	}
 	return c.bound[position], true
+}
+
+func (c Call) bind() (boundCall, bool) {
+	fn, ok := c.from.cb.Function(c.Callee.Name)
+	if !ok || spreads(c.args) {
+		return boundCall{}, false
+	}
+	bound, ok := boundArguments(fn, c.args)
+	return boundCall{c, bound}, ok
 }
 
 func boundArguments(fn codex.Member, args []argument) ([]int, bool) {
@@ -231,7 +240,7 @@ func (castableChecking) Callees() []Callee {
 
 func (castableChecking) CheckCall(c Call) {
 	a := c.from
-	if !a.enabled.has(UncastableArrayValues) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+	if !a.enabled.has(UncastableArrayValues) {
 		return
 	}
 	of, ok := castedArgumentsOf[c.Callee.Name]
@@ -241,16 +250,12 @@ func (castableChecking) CheckCall(c Call) {
 	if !ok || len(c.Args) == 0 {
 		return
 	}
-	fn, ok := a.cb.Function(c.Callee.Name)
-	if !ok {
-		return
-	}
-	bound, ok := boundArguments(fn, c.args)
+	call, ok := c.bind()
 	if !ok {
 		return
 	}
 	keyed := slices.Contains(keyIntersectedCasts, c.Callee.Name) && len(c.Args) > 1
-	for _, cast := range of(castedCall{c, bound}) {
+	for _, cast := range of(call) {
 		arrays, ok := a.arraysToCheck(c.Args[cast.arg])
 		if !ok || keyed && !a.keysIntersectWhole(c.Args, cast.arg) || !a.uncastableValues(arrays, cast.to) {
 			continue

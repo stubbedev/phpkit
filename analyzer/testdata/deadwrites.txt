@@ -162,6 +162,8 @@ throwing.php:157:9 foreach-value-overwrite foreach value $i replaces a variable 
 throwing.php:164:9 unread-variable variable $x is never read
 throwing.php:168:13 unread-variable variable $x is never read
 throwing.php:173:9 overwritten-assignment value assigned to $r is overwritten before it is read
+throwing.php:194:13 impossible-switch-case a case of type 1 never matches the subject, which is int<5, max> here
+throwing.php:197:13 impossible-switch-case a case of type 2 never matches the subject, which is int<5, max> here
 throwing.php:187:9 unread-variable variable $w is never read
 throwing.php:190:13 unread-variable variable $w is never read
 throwing.php:192:9 overwritten-assignment value assigned to $z is overwritten before it is read

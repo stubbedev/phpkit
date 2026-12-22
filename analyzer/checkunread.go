@@ -677,8 +677,8 @@ func (u *memberUses) holdsArray(container ast.Expr) bool {
 	return slices.ContainsFunc(u.properties, func(p usedProperty) bool { return p.name == name && p.array })
 }
 
-func (a *Analyzer) dynamicName(name ast.Expr, s *scope) types.Type {
-	t := a.expr(name, s)
+func (a *Analyzer) dynamicProperty(name ast.Expr, s *scope) types.Type {
+	t := a.dynamicName(name, accessedProperty, s)
 	if a.memberNames == nil {
 		return t
 	}
@@ -692,6 +692,6 @@ func (a *Analyzer) dynamicName(name ast.Expr, s *scope) types.Type {
 
 func (a *Analyzer) dynamicStaticName(p ast.StaticPropertyFetch, s *scope) {
 	if v, ok := ast.As[ast.VariableVariable](p.Name()); ok {
-		a.dynamicName(v.Name(), s)
+		a.dynamicProperty(v.Name(), s)
 	}
 }

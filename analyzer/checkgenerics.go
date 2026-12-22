@@ -30,11 +30,11 @@ func generic(c codex.ClassLike) bool {
 	return false
 }
 
-func (a *Analyzer) classTemplateOrder(decl codex.ClassLike, contexts []codex.Class) {
-	if !a.enabled.has(RequiredTemplateAfterOptional) {
+func (a *Analyzer) classTemplateTags(decl codex.ClassLike, contexts []codex.Class) {
+	if !a.enabled.intersects(codes(RequiredTemplateAfterOptional, UnsupportedTemplateBound)) {
 		return
 	}
-	a.templateOrder(decl.Templates(), subject{name: decl.Name()}, headOf(decl))
+	a.templateTags(decl.Templates(), subject{name: decl.Name()}, headOf(decl))
 	if len(contexts) == 0 {
 		return
 	}
@@ -46,13 +46,16 @@ func (a *Analyzer) classTemplateOrder(decl codex.ClassLike, contexts []codex.Cla
 		if m.Origin() != codex.Declared {
 			at = headOf(decl)
 		}
-		a.templateOrder(m.Templates(), subject{class: decl.Name(), name: m.Name()}, at)
+		a.templateTags(m.Templates(), subject{class: decl.Name(), name: m.Name()}, at)
 	}
 }
 
-func (a *Analyzer) templateOrder(templates iter.Seq[codex.Template], owner subject, at ast.Span) {
+func (a *Analyzer) templateTags(templates iter.Seq[codex.Template], owner subject, at ast.Span) {
 	optional := token.TextNone
 	for t := range templates {
+		if a.enabled.has(UnsupportedTemplateBound) && a.unsupportedBound(t.Bound()) {
+			a.reportFormatted(UnsupportedTemplateBound, at, []any{t.Name(), owner.String(), t.Bound().String()})
+		}
 		switch {
 		case !t.Default().IsNil():
 			optional = t.Name()
@@ -60,6 +63,18 @@ func (a *Analyzer) templateOrder(templates iter.Seq[codex.Template], owner subje
 			a.reportFormatted(RequiredTemplateAfterOptional, at, []any{t.Name(), owner.String(), optional})
 		}
 	}
+}
+
+func (a *Analyzer) unsupportedBound(bound types.Type) bool {
+	switch bound = a.expand(a.arena.Import(bound)); bound.Kind() {
+	case types.KindNever, types.KindVoid, types.KindTrue, types.KindFalse, types.KindClassString, types.KindResource, types.KindEnumCase:
+		return true
+	case types.KindCallable:
+		return bound.Form() != types.Closure || bound.HasSignature()
+	case types.KindNamed:
+		return bound.Late() != types.Exact
+	}
+	return false
 }
 
 func (a *Analyzer) inheritedGenerics(k codex.Class, head ast.Span) {

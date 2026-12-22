@@ -216,7 +216,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.variable(ast.Narrow[ast.Variable](e), s)
 	case ast.KindVariableVariable:
 		v := ast.Narrow[ast.VariableVariable](e)
-		name := a.expr(v.Name(), s)
+		name := a.dynamicName(v.Name(), accessedVariable, s)
 		if key, ok := a.dynamicKey(v); ok {
 			held, _ := s.get(key)
 			return a.orMixed(held.typ)
@@ -380,6 +380,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	for _, w := range a.outs {
 		s.set(w.variable, w.valued)
+		a.referenceWritten(w.variable, w.at, s)
 	}
 	a.outs = a.outs[:0]
 	replaced := a.overwritten
@@ -407,7 +408,7 @@ func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
 		return
 	}
-	silent, rec, sources, sourced := a.silence(a.enabled.without(propertyCodes)), a.rec, a.sources, a.sourced
+	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
 	a.rec = nil
 	a.assign(target, value, s)
 	a.silent, a.rec, a.sources, a.sourced = silent, rec, sources, sourced
@@ -488,11 +489,13 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.silence(offsetCodes)
 		current := a.evaluate(as.Target(), s)
 		a.leaveUndefinedRead(outer)
-		if a.checkSet(as.Target(), coalesceCheck, s) == neverSet {
+		held := a.checkSet(as.Target(), coalesceCheck, s)
+		if held == neverSet {
 			current = certain(a.arena.Never())
 		}
 		a.newForProperty(as, s)
 		assigned := a.evaluate(as.Value(), s)
+		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
 		value := a.withoutNull(current).with(assigned, a.unionOf)
 		silenced := codes(InvalidOffsetValue)
@@ -547,6 +550,7 @@ func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valu
 	a.quiet++
 	name := a.expr(v.Name(), s)
 	a.quiet--
+	a.checkDynamicName(v.Name(), name, accessedVariable, a.stringable)
 	names, named := literalStrings(name)
 	if !named {
 		names = s.names()
@@ -1522,6 +1526,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
 		r := a.expr(right, s)
+		a.checkCoalesceNeeded(coalescing{op: op, left: left, right: right, held: held, fallback: r}, s)
 		switch held {
 		case neverSet:
 			return r
@@ -1731,6 +1736,9 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	l, r = a.asNumber(l), a.asNumber(r)
 	if !a.allOf(l, isNumber) || !a.allOf(r, isNumber) {
 		return ar.Union(ar.Int(), ar.Float())
+	}
+	if op == token.Pow && a.allOf(l, isInt) && a.allOf(r, isInt) {
+		return a.integerPower(l, r)
 	}
 	var ints, floats types.Type
 	if li, ri := a.filter(l, isInt), a.filter(r, isInt); li.Kind() != types.KindNever && ri.Kind() != types.KindNever {
@@ -2567,7 +2575,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
 			name := ast.VariableName(a.src.Text, use.Var())
-			a.declared = append(a.declared, written{name, a.capturedReference(name, s)})
+			a.declared = append(a.declared, written{variable: name, valued: a.capturedReference(name, s)})
 		}
 	}
 	refs := a.declared[mark:]
@@ -2633,6 +2641,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
+	if !returns.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.IsNil() && returnsValue(a.flow.result) {
+		a.tooWideLambda(returns, a.flow.result, c.Span())
+	}
 	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result), c.Span())
 	end := make([]valued, len(cl.refs))
 	for i, ref := range cl.refs {
@@ -2676,8 +2687,11 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.endDiscard(unused)
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
-	} else if !returns.IsNil() && inferred.Kind() != types.KindNever && a.reports(returnCodes) {
-		a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
+	} else if !returns.IsNil() && inferred.Kind() != types.KindNever {
+		a.tooWideLambda(returns, inferred, f.Span())
+		if a.reports(returnCodes) {
+			a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
+		}
 	}
 	returns = a.lambdaReturn(returns, inferred)
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated

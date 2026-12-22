@@ -862,22 +862,19 @@ func arraySize(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return ar.Map(t, func(atom types.Type) (types.Type, bool) {
-		switch {
-		case atom.Kind() != types.KindShape:
-		case !atom.Unsealed():
-			required := int64(requiredItems(atom))
-			if required == int64(atom.Len()) {
-				return ar.IntLit(required), true
-			}
-			return ar.IntRange(types.Range{Min: required, Max: int64(atom.Len()), HasMin: true, HasMax: true}), true
-		default:
-			return ar.IntRange(types.Range{Min: int64(requiredItems(atom)), HasMin: true}), true
-		}
-		if atom.NonEmpty() {
-			return ar.IntRange(types.Range{Min: 1, HasMin: true}), true
-		}
-		return listKey(ar), true
+		return ar.IntRange(itemCount(atom)), true
 	}), true
+}
+
+func itemCount(array types.Type) types.Range {
+	count := types.Range{HasMin: true}
+	switch {
+	case array.Kind() == types.KindShape:
+		count.Min, count.Max, count.HasMax = int64(requiredItems(array)), int64(array.Len()), !array.Unsealed()
+	case array.NonEmpty():
+		count.Min = 1
+	}
+	return count
 }
 
 func (c Call) countsTopLevel(t types.Type) bool {

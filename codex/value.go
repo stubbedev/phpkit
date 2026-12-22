@@ -124,6 +124,8 @@ func LiteralType(a *types.Arena, lit ast.Literal, src string) types.Type {
 			return a.StringLit(v)
 		}
 		return a.String(0)
+	case token.StringVarname:
+		return a.StringLit(text)
 	}
 	return types.Type{}
 }

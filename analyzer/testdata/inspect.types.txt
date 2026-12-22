@@ -2764,6 +2764,7 @@ closurearrays.php:127:9 unused-expression the result of this expression is not u
 19:17 fn (): string => 1 => pure-Closure(): string
 19:5 $disjoint = fn (): string => 1 => pure-Closure(): string
 19:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null), $throwing: Closure(): never
+closurereturns.php:17:17 too-wide-return-type function never returns null, so it can be removed from the return type
 closurereturns.php:19:34 invalid-return-statement fn returns 1, declared string
 closurereturns.php:16:5 unread-variable variable $keyed is never read
 closurereturns.php:17:5 unread-variable variable $nullable is never read
@@ -9709,11 +9710,15 @@ overrides.php:94:9 unread-variable variable $seen is never read
 overrides2.php:35:9 unread-variable variable $seen is never read
 overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 overrides2.php:62:9 unread-variable variable $seen is never read
+overrides2.php:41:29 too-wide-property-type property Inspect\Overrides2\Helper::$value is never assigned string, so it can be removed from the property type
 overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 overrides2.php:79:9 unread-variable variable $f is never read
 overrides2.php:87:9 unread-variable variable $seen is never read
+overrides2.php:68:29 too-wide-property-type property Inspect\Overrides2\Closures::$value is never assigned null, so it can be removed from the property type
 overrides2.php:109:9 unread-variable variable $seen is never read
+overrides2.php:93:29 too-wide-property-type property Inspect\Overrides2\Other::$value is never assigned null, so it can be removed from the property type
 overrides2.php:130:9 unread-variable variable $seen is never read
+overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFinal::$value is never assigned null, so it can be removed from the property type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:9 $this => $this(Paths\Job)
 21:9 $this->own => Paths\FooHandler|null
@@ -12683,6 +12688,10 @@ settersmissed.php:59:5 unused-expression the result of this expression is not us
 settersmissed.php:61:5 unused-expression the result of this expression is not used
 settersmissed.php:63:5 unused-expression the result of this expression is not used
 settersmissed.php:86:5 unused-expression the result of this expression is not used
+settersmissed.php:91:5 too-wide-reference-type SettersMissed\Sorter::shrink never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
+settersmissed.php:101:5 too-wide-reference-type SettersMissed\Sorter::shrinkStatic never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
+settersmissed.php:109:5 too-wide-reference-type SettersMissed\Taker::__construct never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
+settersmissed.php:182:5 too-wide-reference-type SettersMissed\Lent::drop never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
 settersmissed.php:196:5 unused-expression the result of this expression is not used
 settersmissed.php:198:5 unused-expression the result of this expression is not used
 settersmissed.php:200:5 unused-expression the result of this expression is not used
@@ -12694,6 +12703,7 @@ settersmissed.php:254:5 unused-expression the result of this expression is not u
 settersmissed.php:256:5 unused-expression the result of this expression is not used
 settersmissed.php:293:5 unused-expression the result of this expression is not used
 settersmissed.php:299:5 unused-expression the result of this expression is not used
+settersmissed.php:304:5 too-wide-reference-type SettersMissed\Shrinker::count never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
 settersmissed.php:337:5 unused-expression the result of this expression is not used
 settersmissed.php:339:5 unused-expression the result of this expression is not used
 settersmissed.php:395:5 unused-expression the result of this expression is not used

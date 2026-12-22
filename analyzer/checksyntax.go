@@ -256,7 +256,14 @@ func (a *Analyzer) firstStatement() ast.NodeID {
 
 func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	p, ok := ast.As[ast.PropertyFetch](e)
-	if !ok || !a.enabled.has(InvalidUnset) {
+	if !ok {
+		return
+	}
+	if _, named := codex.MemberName(p.Name(), a.src.Text); !named {
+		a.dynamicName(p.Name(), accessedProperty, s)
+		return
+	}
+	if !a.enabled.has(InvalidUnset) {
 		return
 	}
 	fetched, ok := a.fetchedInstanceProperty(e, s)

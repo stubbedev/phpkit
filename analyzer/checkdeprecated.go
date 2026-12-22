@@ -135,12 +135,17 @@ func returnsIn(block ast.Block, use func(ast.Return)) {
 				returnsIn(c.Body(), use)
 			}
 			return false
-		case ast.KindFunctionDecl, ast.KindClosure:
-			return false
 		}
-		_, class := symbols.ClassDeclOf(n)
-		return !class
+		return !nestsBody(n)
 	})
+}
+
+func nestsBody(n ast.Node) bool {
+	if n.Kind() == ast.KindFunctionDecl || n.Kind() == ast.KindClosure {
+		return true
+	}
+	_, class := symbols.ClassDeclOf(n)
+	return class
 }
 
 func (a *Analyzer) finalPrivate(k codex.Class, m codex.Member) {

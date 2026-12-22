@@ -21,6 +21,7 @@ const (
 
 	msgLooseComparison    = "loose comparison with %s"
 	msgNonBoolean         = "%s expects a boolean, %s given"
+	msgInvalidDynamicName = "%s names %s but is %s"
 	msgDynamicName        = "%s is accessed by a dynamic name"
 	msgDisallowed         = "%s is not allowed"
 	msgUselessCast        = "%s converts a value that is already %s"
@@ -89,6 +90,29 @@ func (a *Analyzer) dynamicNames(e ast.Expr) {
 	}
 	if name.Kind() != ast.KindIdentifierExpr {
 		a.breach(DynamicNameAccess, e.Span(), msgDynamicName, accessed)
+	}
+}
+
+func (a *Analyzer) dynamicMethod(name ast.Expr, args ast.ArgList, s *scope) types.Type {
+	t := a.expr(name, s)
+	if !args.RestPlaceholder() {
+		a.checkDynamicName(name, t, accessedMethod, stringLike)
+	}
+	return t
+}
+
+func (a *Analyzer) dynamicName(name ast.Expr, accessed string, s *scope) types.Type {
+	t := a.expr(name, s)
+	a.checkDynamicName(name, t, accessed, a.stringable)
+	return t
+}
+
+func (a *Analyzer) checkDynamicName(name ast.Expr, t types.Type, accessed string, fits func(types.Type) bool) {
+	if !a.reports(codes(InvalidDynamicName)) || a.uncheckedMixed(t) {
+		return
+	}
+	if held := a.checkedPart(a.expand(t), fits); isUnknown(held) || a.misfits(held, fits) {
+		a.breach(InvalidDynamicName, name.Span(), msgInvalidDynamicName, name.Span().Text(a.src.Text), accessed, held.Describe())
 	}
 }
 

@@ -458,7 +458,7 @@ func (a *Analyzer) parameterOutHooks(c Call, k codex.Class, args []argument, at 
 			if arg.variable == token.TextNone {
 				a.willOverwrite(arg.value, out)
 			} else {
-				a.outs = append(a.outs, written{arg.variable, out})
+				a.outs = append(a.outs, written{arg.variable, arg.span, out})
 			}
 			break
 		}

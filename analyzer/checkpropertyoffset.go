@@ -65,6 +65,9 @@ func characterWriteFails(text, key, value types.Type) bool {
 }
 
 func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *scope) {
+	if width := a.widths.find(p.class, p.name); width != nil {
+		width.assigned = append(width.assigned, a.stored(w.at, w.container.typ, w.key.typ, w.value.typ))
+	}
 	if a.quiet != a.writing.depth || !a.enabled.intersects(propertyCodes) {
 		return
 	}

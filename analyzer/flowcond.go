@@ -108,7 +108,7 @@ func (a *Analyzer) ownTruth(e ast.Expr, mark int) decision {
 	return a.sideTruth(e, mark)
 }
 
-func (a *Analyzer) checked(e ast.Expr) bool {
+func checkedApart(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindInstanceOf, ast.KindTernary, ast.KindIsset, ast.KindEmpty:
 		return true
@@ -120,14 +120,19 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 			token.IsSmallerOrEqual, token.IsGreaterOrEqual, token.BooleanAnd, token.BooleanOr, token.And, token.Or:
 			return true
 		}
-	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		if _, _, ok := a.membershipCall(e); ok {
-			return true
-		}
-		call, ok := a.asserting[e.ID()]
-		return ok && call.asserts && !testsProperty(e)
 	}
 	return false
+}
+
+func (a *Analyzer) checked(e ast.Expr) bool {
+	if !isCall(e) {
+		return checkedApart(e)
+	}
+	if _, _, ok := a.membershipCall(e); ok {
+		return true
+	}
+	call, ok := a.asserting[e.ID()]
+	return ok && call.asserts && !testsProperty(e)
 }
 
 func testsProperty(call ast.Expr) bool {
@@ -404,14 +409,18 @@ func (a *Analyzer) withoutNativeType(class, property string) bool {
 func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || !a.known(l) || !a.known(r) {
+	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	if a.allOf(l, isNaN) || a.allOf(r, isNaN) {
+	return a.looseRelation(l, r)
+}
+
+func (a *Analyzer) looseRelation(l, r types.Type) types.Truth {
+	switch {
+	case !a.known(l) || !a.known(r):
+		return types.MaybeTruthy
+	case a.allOf(l, isNaN) || a.allOf(r, isNaN):
 		return types.AlwaysFalsy
-	}
-	if a.dynamic(b.Left()) || a.dynamic(b.Right()) {
-		return types.MaybeTruthy
 	}
 	return a.looselyEqual(l, r)
 }

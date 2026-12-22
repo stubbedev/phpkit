@@ -205,6 +205,11 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 }
 
 func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
+	a.assignTracked(target, value, s)
+	a.referenceAssigned(target, s)
+}
+
+func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {
 	if !a.tracksWrites() {
 		a.assignTarget(target, value, s)
 		return

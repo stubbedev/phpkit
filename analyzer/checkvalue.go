@@ -31,6 +31,7 @@ var extraOffsetAccessible = [...]string{
 
 var (
 	propertyCodes      = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
+	assignedCodes      = propertyCodes.union(codes(InvalidReferenceAssignment))
 	missingOffsetCodes = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
 	offsetCodes        = missingOffsetCodes.union(codes(InvalidArrayAccess))
 )
@@ -1064,6 +1065,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, func() {
 		if d.Array().Kind() == ast.KindVariable {
 			s.set(name, left)
+			a.referenceWritten(name, e.Span(), s)
 			return
 		}
 		a.overwrite(d.Array(), left, s)

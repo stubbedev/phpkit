@@ -73,3 +73,10 @@ function constructorless(): object
     return new class (1) {
     };
 }
+
+$narrow = new class {
+    public function value(): ?int
+    {
+        return 1;
+    }
+};

@@ -29,11 +29,14 @@ const (
 	placeIsset    = " in isset()"
 	placeEmpty    = " in empty()"
 	placeCoalesce = " on the left side of ??"
+
+	msgUnnecessaryCoalesce = "%s null is unnecessary: %s is always set"
 )
 
 var (
 	issetCheck    = setCheck{always: RedundantIsset, never: ImpossibleIsset, place: placeIsset, holds: (*Analyzer).nullness}
 	emptyCheck    = setCheck{always: ImpossibleEmpty, never: RedundantEmpty, place: placeEmpty, holds: (*Analyzer).falsiness}
+	presenceCheck = setCheck{holds: (*Analyzer).presence}
 	coalesceCheck = setCheck{always: NonNullableCoalesce, never: ImpossibleCoalesce, place: placeCoalesce, holds: (*Analyzer).nullness}
 )
 
@@ -55,6 +58,26 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 		a.initializationCheck(e, s)
 	}
 	return found
+}
+
+type coalescing struct {
+	op          token.Kind
+	left, right ast.Expr
+	held        setness
+	fallback    types.Type
+}
+
+func (a *Analyzer) checkCoalesceNeeded(c coalescing, s *scope) {
+	if !a.reports(codes(UnnecessaryCoalesce)) || c.held != maybeSet || c.fallback.Kind() != types.KindNull ||
+		nullsafeFetch(c.left) || !a.sideEffectFree(c.right.Node(), nil) {
+		return
+	}
+	a.quiet++
+	found := a.setness(c.left, presenceCheck, maybeSet, s)
+	a.quiet--
+	if found == alwaysSet {
+		a.breach(UnnecessaryCoalesce, ast.Span{Start: c.left.Span().Start, End: c.right.Span().End}, msgUnnecessaryCoalesce, c.op.Text(), c.left.Span().Text(a.src.Text))
+	}
 }
 
 func (a *Analyzer) setTruth(found setness, set, unset types.Type) types.Type {
@@ -87,6 +110,13 @@ func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
 func nullsafeFetch(e ast.Expr) bool {
 	p, ok := ast.As[ast.PropertyFetch](e)
 	return ok && p.Nullsafe()
+}
+
+func (a *Analyzer) presence(t types.Type) setness {
+	if t.IsNil() {
+		return maybeSet
+	}
+	return alwaysSet
 }
 
 func (a *Analyzer) nullness(t types.Type) setness {

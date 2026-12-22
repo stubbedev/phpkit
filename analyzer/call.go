@@ -36,6 +36,7 @@ type argument struct {
 
 type written struct {
 	variable string
+	at       ast.Span
 	valued
 }
 
@@ -778,7 +779,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		case m.arg.variable == token.TextNone:
 			a.willOverwrite(m.arg.value, out)
 		default:
-			a.outs = append(a.outs, written{m.arg.variable, out})
+			a.outs = append(a.outs, written{m.arg.variable, m.arg.span, out})
 		}
 	}
 	a.observeCall(c, matched, at)
@@ -1740,14 +1741,18 @@ func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types
 }
 
 func (a *Analyzer) lookupParams(k codex.Class, look codex.Lookup) []parameter {
-	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) types.Type { return look.ParamType(a.arena, i) })
+	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) (typ, out types.Type) {
+		return look.ParamType(a.arena, i), look.ParamOut(a.arena, i)
+	})
 }
 
 func (a *Analyzer) memberParams(m codex.Member) []parameter {
-	return a.cachedParams(signatureKey{name: m.Name()}, m, func(i int) types.Type { return a.arena.Import(m.Param(i).Type()) })
+	return a.cachedParams(signatureKey{name: m.Name()}, m, func(i int) (typ, out types.Type) {
+		return a.arena.Import(m.Param(i).Type()), a.arena.Import(m.Param(i).Out())
+	})
 }
 
-func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typeOf func(int) types.Type) []parameter {
+func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typesOf func(int) (typ, out types.Type)) []parameter {
 	if params, ok := a.signatures[key]; ok {
 		return params
 	}
@@ -1755,8 +1760,9 @@ func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typeOf func(in
 	for i := range m.NumParams() {
 		p := m.Param(i)
 		native := a.arena.Import(p.Native())
+		typ, out := typesOf(i)
 		next := parameter{
-			name: p.Name(), typ: a.decided(native, typeOf(i), p.Default()), out: p.Out(), def: p.Default(),
+			name: p.Name(), typ: a.decided(native, typ, p.Default()), out: out, def: p.Default(),
 			flags: p.Flags() | m.Flags()&symbols.Positional,
 		}
 		if !native.IsNil() {
@@ -2650,7 +2656,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.fluent = fluentCall{}
 	name, ok := codex.MemberName(m.Name(), a.src.Text)
 	if !ok {
-		named := constantNames(a.expr(m.Name(), s))
+		named := constantNames(a.dynamicMethod(m.Name(), m.Args(), s))
 		switch {
 		case named.IsNil():
 			a.args(m.Args(), s)
@@ -3367,7 +3373,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		a.stringAsClass(target.source, c.Class().Span())
 	}
 	if !named {
-		if constant := constantNames(a.expr(c.Name(), s)); constant.NumAtoms() == 1 {
+		if constant := constantNames(a.dynamicMethod(c.Name(), c.Args(), s)); constant.NumAtoms() == 1 {
 			name, named = constant.Literal(), true
 		}
 	}
@@ -3617,6 +3623,8 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 				outer, sourced := a.silence(undeclaredCodes), a.takeSourced()
 				a.fetchNamed(p, object, name, false, s)
 				a.silent, a.sourced = outer, sourced
+			} else if !ok {
+				a.dynamicProperty(p.Name(), s)
 			}
 			return t
 		}
@@ -3632,7 +3640,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
 		return a.fetchNamed(p, object, name, linked, s)
 	}
-	named := constantNames(a.dynamicName(p.Name(), s))
+	named := constantNames(a.dynamicProperty(p.Name(), s))
 	if named.IsNil() {
 		return a.arena.Mixed(types.MixedAny)
 	}
@@ -3828,6 +3836,7 @@ func (a *Analyzer) mixins(k codex.Class, receiver types.Type, out []types.Type) 
 func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
 	look, ok := k.Property(x.name)
 	if !ok {
+		a.widths.unknown = true
 		if child, ok := a.xmlChild(k, x.name); ok {
 			a.assignable(k, a.arena.Union(child, a.arena.Scalar()), x)
 			return child, true
@@ -3841,6 +3850,9 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 			return t, true
 		}
 		return a.property(k, receiver, x.name, x.at)
+	}
+	if width := a.widths.find(k, x.name); width != nil {
+		width.assigned = append(width.assigned, x.value)
 	}
 	writable := a.propertyWritable(k, look, x.at)
 	a.writeHook(look.Member())
@@ -3858,12 +3870,14 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 
 func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	object := a.expr(p.Object(), s)
+	a.widths.unknown = a.widths.unknown || a.anyOf(object, mayLackProperty)
 	var t types.Type
 	sources := a.enterSources()
 	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
 		t = a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Object()}, s)
 	} else {
-		a.dynamicName(p.Name(), s)
+		a.widths.unknown = true
+		a.dynamicProperty(p.Name(), s)
 	}
 	a.leaveSources(sources)
 	if declared := a.takeSourced(); a.rec != nil {
@@ -3920,6 +3934,7 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
+		a.widths.unknown = true
 		a.dynamicStaticName(p, s)
 	}
 	if !ok || !isVariable {
@@ -4068,6 +4083,9 @@ func (a *Analyzer) dynamicConstant(c ast.ClassConstFetch, target classTarget, kn
 	name := a.expr(c.Name(), s)
 	unchecked := a.arena.Mixed(types.MixedAny)
 	if isUnknown(name) {
+		if !a.uncheckedMixed(name) {
+			a.report(typed(InvalidConstantName, c.Name().Span(), c.Name().Span().Text(a.src.Text), name))
+		}
 		return unchecked
 	}
 	fits, misses := tally(a.checkedPart(a.expand(name), stringLike), stringLike)

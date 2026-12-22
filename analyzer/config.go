@@ -46,15 +46,37 @@ const (
 	FeatureIsolateLoopScopes
 	FeatureReportDynamicProperties
 	FeatureReportPurityOverrides
+	FeatureCheckDynamicNames
+	FeatureReportUnnecessaryCoalesces
+	FeatureCheckSwitchCases
+	FeatureReportSortsWithoutEffect
+	FeatureCheckReplacementCounts
+	FeatureCheckHaystackValues
+	FeatureReportTooWideBools
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
 	FeatureCheckGenericIterableClasses | FeatureCheckSkippedGenericClasses | FeatureCheckMoreCastableFunctions |
 	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites | FeatureCheckInstantiatedTypes |
-	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides
+	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides |
+	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
+	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
 	FeatureIsolateLoopScopes | FeatureReportDynamicProperties
+
+var featureCodes = [...]struct {
+	feature Feature
+	codes   codeSet
+}{
+	{FeatureCheckDynamicNames, codes(InvalidDynamicName)},
+	{FeatureReportUnnecessaryCoalesces, codes(UnnecessaryCoalesce)},
+	{FeatureCheckSwitchCases, codes(DuplicateSwitchCase, RedundantSwitchCase, ImpossibleSwitchCase)},
+	{FeatureReportSortsWithoutEffect, codes(SortWithoutEffect)},
+	{FeatureCheckReplacementCounts, codes(TooFewReplacements)},
+	{FeatureCheckHaystackValues, codes(ImpossibleHaystackValue)},
+	{FeatureReportTooWideBools, codes(TooWideBool)},
+}
 
 type Plugin func() Extensions
 
@@ -163,6 +185,11 @@ func (c *Config) enabled() codeSet {
 	for code, severity := range c.Severities {
 		if severity != Off {
 			s.add(Code(code))
+		}
+	}
+	for _, gated := range featureCodes {
+		if c.Features&gated.feature == 0 {
+			s = s.without(gated.codes)
 		}
 	}
 	return s
