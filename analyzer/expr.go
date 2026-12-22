@@ -513,10 +513,16 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.release(before)
 			return value.typ
 		}
+		var slots []slotReference
+		if name, refers := a.referenceTarget(as); refers {
+			slots = a.referencedSlots(name, as.Value(), s)
+			s.detach(name)
+		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
 		}
+		a.refer(slots, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
 			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ, s), s)
 		}
@@ -613,7 +619,7 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 		a.closurePlace.assigned = as.Span().Start
 	}
 	if as.ByRef() {
-		outer := a.silence(codes(AppendRead))
+		outer := a.silence(createdOffsetCodes.union(codes(MixedArrayAccess)))
 		defer func() { a.silent = outer }()
 	}
 	switch as.Target().Kind() {
@@ -795,6 +801,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		a.thisNamed(name, useAssigned, target.Span())
 		s.set(name, a.annotatedValue(name, value))
+		s.replaceSlots(name)
 	case ast.KindVariableVariable:
 		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) valued { return value })
 	case ast.KindArray, ast.KindList:
@@ -2989,6 +2996,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.closureReturn = types.Type{}
 	inner := a.clone(s)
 	inner.exited = false
+	inner.references = inner.references[:0]
 	inner.forgetStatics()
 	switch {
 	case f.Static():

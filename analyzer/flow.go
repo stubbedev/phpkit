@@ -92,6 +92,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.propertyReferenced(as.Value(), s)
 		a.link(as, s)
 	}
+	if changesPlaces(e.Kind()) {
+		a.followReferences(s)
+	}
 	if a.extracts(e) {
 		a.extract(ast.Narrow[ast.Call](e), mark, s)
 	}

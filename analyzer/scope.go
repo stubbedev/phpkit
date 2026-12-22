@@ -79,15 +79,16 @@ type guard struct {
 }
 
 type scope struct {
-	vars    []variable
-	facts   []fact
-	setters []setterPath
-	effects []evaluation
-	links   *linkTable
-	arena   *types.Arena
-	linked  bool
-	exited  bool
-	dead    uint8
+	vars       []variable
+	facts      []fact
+	setters    []setterPath
+	effects    []evaluation
+	references []slotReference
+	links      *linkTable
+	arena      *types.Arena
+	linked     bool
+	exited     bool
+	dead       uint8
 }
 
 func (s *scope) find(name string) int { return s.findNear(name, 0) }
@@ -590,6 +591,7 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 func (s *scope) unset(name string) {
 	var edgeBuf [aliasBuffer]objectAlias
 	edges := s.objectAliases(edgeBuf[:0])
+	s.replaceSlots(name)
 	s.forgetVariable(name)
 	s.reconnectReplaced(edges, name)
 }
@@ -611,6 +613,7 @@ func (a *Analyzer) fresh() *scope {
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
 	s.vars, s.facts, s.setters, s.effects = s.vars[:0], s.facts[:0], s.setters[:0], s.effects[:0]
+	s.references = s.references[:0]
 	s.exited, s.dead, s.linked = false, 0, false
 	return s
 }
@@ -618,7 +621,7 @@ func (a *Analyzer) fresh() *scope {
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
-	c.effects = append(c.effects, s.effects...)
+	c.effects, c.references = append(c.effects, s.effects...), append(c.references, s.references...)
 	c.exited, c.dead, c.linked = s.exited, s.dead, s.linked
 	return c
 }
@@ -630,6 +633,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.facts, with.facts = with.facts, s.facts
 	s.setters, with.setters = with.setters, s.setters
 	s.effects, with.effects = with.effects, s.effects
+	s.references, with.references = with.references, s.references
 	s.exited, s.dead, s.linked = with.exited, with.dead, with.linked
 	a.release(with)
 }
@@ -646,8 +650,10 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	case dst.exited, dst.dead > src.dead:
 		dst.dead, dst.linked = src.dead, src.linked
 		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
+		dst.references = append(dst.references[:0], src.references...)
 		return
 	}
+	a.joinReferences(dst, src)
 	dst.setters = a.joinSetters(dst, src)
 	a.joinLinks(dst, src)
 	dst.facts = a.joinFacts(dst, src)
@@ -692,6 +698,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			dst.vars = append(dst.vars, v)
 		}
 	}
+	a.settleReferences(dst)
 }
 
 func (a *Analyzer) join(x, y types.Type) types.Type {

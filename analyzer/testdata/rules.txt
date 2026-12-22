@@ -42,9 +42,9 @@ appendreads.php:10:10 append-read $a[] reads from an offset that only a write ca
 appendreads.php:13:3 non-existent-property property object::$p does not exist
 appendreads.php:16:12 append-read $a[] reads from an offset that only a write can create
 appendreads.php:21:3 append-read $a[] reads from an offset that only a write can create
-appendreads.php:21:3 invalid-operand . on 1|array and 'x'
+appendreads.php:21:3 invalid-operand . on 1|array|null and 'x'
 appendreads.php:22:3 append-read $a[] reads from an offset that only a write can create
-appendreads.php:22:3 invalid-step-operand ++ on 1|array|non-falsy-string
+appendreads.php:22:3 invalid-step-operand ++ on 1|array|non-falsy-string|null
 appendreads.php:24:11 append-read $a[] reads from an offset that only a write can create
 appendreads.php:24:3 non-existent-function function unknown does not exist
 appendreads.php:16:20 unused-foreach-value foreach value $z is never read

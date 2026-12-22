@@ -1933,7 +1933,7 @@ func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typesOf func(i
 		case !next.out.IsNil():
 			next.written = next.out
 		case !a.cb.Builtin(m.File()):
-			next.written = next.typ
+			next.written = a.orMixed(next.typ)
 		}
 		a.signed = append(a.signed, next)
 	}

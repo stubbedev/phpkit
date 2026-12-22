@@ -506,7 +506,7 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) {
+	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
 		return false
 	}
 	for _, f := range x.facts {
