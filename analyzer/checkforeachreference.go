@@ -16,7 +16,9 @@ const (
 
 func isForeachReferenceKey(name string) bool { return strings.HasPrefix(name, foreachReferenceKey) }
 
-func survivesJoin(name string) bool { return isObjectAliasKey(name) || isForeachReferenceKey(name) }
+func survivesJoin(name string) bool {
+	return isObjectAliasKey(name) || isForeachReferenceKey(name) || isSharedCellKey(name)
+}
 
 func (a *Analyzer) foreachReferenceLeft(st ast.Stmt, s *scope) {
 	f, ok := ast.As[ast.Foreach](st)

@@ -2,33 +2,39 @@ package analyzer
 
 import (
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-const slotDepthLimit = 3
+const (
+	slotDepthLimit = 3
+	sharedCellKey  = "\\cell\\"
+)
 
 type slot struct {
 	variable string
 	property ast.Expr
+	root     string
 	keys     []types.Type
 }
 
 type slotReference struct {
 	name string
 	slot
-	root    string
 	path    string
 	beyond  []types.Type
 	written valued
 	stored  valued
+	holder  types.Type
 	maybe   bool
 }
 
 func (x slot) equal(y slot) bool {
-	return x.variable == y.variable && x.property == y.property && slices.EqualFunc(x.keys, y.keys, types.Equal)
+	return x.variable == y.variable && x.root == y.root && slices.EqualFunc(x.keys, y.keys, types.Equal)
 }
 
 func (r slotReference) refersAs(o slotReference) bool {
@@ -135,12 +141,11 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 			return
 		}
 		if len(r.keys) > slotDepthLimit {
-			r.keys = r.keys[:1]
-			a.fill(r, documented(a.arena.Mixed(types.MixedAny)), s)
+			a.register(r, s)
 			continue
 		}
 		if a.opens(r.slot, s) {
-			s.set(r.name, certain(a.arena.Null()))
+			s.assignCell(r.name, certain(a.arena.Null()))
 			held, _ = s.get(r.name)
 		}
 		r.written = held.valued
@@ -148,15 +153,7 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 		if r.path != token.TextNone && len(r.beyond) == 0 && !r.maybe {
 			s.narrowPath(r.path, r.written)
 		}
-		for i, key := range r.keys {
-			if key.IsNil() {
-				r.keys[i] = a.arena.Int()
-			}
-		}
-		r.stored = a.slotValue(r.slot, s)
-		if !slices.ContainsFunc(s.references, r.refersAs) {
-			s.references = append(s.references, r)
-		}
+		a.register(r, s)
 	}
 }
 
@@ -202,7 +199,7 @@ func (a *Analyzer) keptAt(container, key types.Type) types.Type {
 		return types.Type{}
 	}
 	if literalKey(key) && a.allOf(container, isShape) {
-		if a.offsetPresence(container, key) != present {
+		if a.offsetPresence(container, key) == absent {
 			return types.Type{}
 		}
 		return a.shapeValues(container, key)
@@ -260,32 +257,253 @@ func (a *Analyzer) followReferences(s *scope) {
 	if len(s.references) == 0 || a.peeking() {
 		return
 	}
-	for i := 0; i < len(s.references); i++ {
-		r := s.references[i]
+	for range len(s.references) {
+		if !a.syncReferences(s) {
+			break
+		}
+	}
+	for i, r := range s.references {
+		s.references[i].holder = a.holderOf(r.slot, s)
+	}
+}
+
+func (a *Analyzer) syncReferences(s *scope) bool {
+	changed := false
+	kept := s.references[:0]
+	for _, r := range s.references {
 		held, ok := s.get(r.name)
-		_, contained := a.slotContainer(r.slot, s)
-		if !ok || !contained {
-			s.references = slices.Delete(s.references, i, i+1)
-			i--
+		if _, contained := a.slotContainer(r.slot, s); !ok || !contained {
 			continue
 		}
 		stored := a.slotValue(r.slot, s)
 		switch {
 		case held.valued != r.written:
 			a.fill(r, held.valued, s)
-			stored = a.slotValue(r.slot, s)
+			changed = true
 		case stored.typ.IsNil():
-			s.references = slices.Delete(s.references, i, i+1)
-			i--
 			continue
 		case stored != r.stored:
 			if r.maybe || !a.fixedSlot(r.slot) {
 				stored = stored.with(held.valued, a.either)
 			}
-			s.set(r.name, stored)
+			s.assignCell(r.name, stored)
+			s.doubtBeneath(r.name)
+			changed = true
 		}
+		r.maybe = r.maybe || !a.slotHeld(r.slot, s)
 		held, _ = s.get(r.name)
-		s.references[i].written, s.references[i].stored = held.valued, a.slotValue(r.slot, s)
+		r.written, r.stored = held.valued, a.slotValue(r.slot, s)
+		kept = append(kept, r)
+	}
+	s.references = kept
+	return changed
+}
+
+func (s *scope) doubtBeneath(variable string) {
+	for i, r := range s.references {
+		if r.variable == variable && len(r.keys) > 0 {
+			s.references[i].maybe = true
+		}
+	}
+}
+
+func (a *Analyzer) holderOf(at slot, s *scope) types.Type {
+	container, _ := a.slotContainer(at, s)
+	return container.typ
+}
+
+func (a *Analyzer) rearrangedReferences(s *scope) {
+	if a.peeking() {
+		return
+	}
+	for i, r := range s.references {
+		if len(r.keys) == 0 || a.holderOf(r.slot, s) == r.holder {
+			continue
+		}
+		r.keys = slices.Clone(r.keys)
+		r.keys[0] = a.arena.ArrayKey()
+		r.path, r.maybe = token.TextNone, true
+		s.references[i] = r
+	}
+}
+
+func (a *Analyzer) slotHeld(at slot, s *scope) bool {
+	t := a.holderOf(at, s)
+	for _, key := range at.keys {
+		if t.IsNil() || literalKey(key) && a.allOf(t, isShape) && a.offsetPresence(t, key) != present {
+			return false
+		}
+		t = a.keptAt(t, key)
+	}
+	return true
+}
+
+func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
+	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
+	array, literal := ast.As[ast.Array](as.Value())
+	if a.peeking() || len(s.references) == 0 && !byRef && (!literal || !holdsReference(array)) {
+		return
+	}
+	placed := a.referencedSlots(token.TextNone, as.Target(), s)
+	if len(placed) != 1 {
+		return
+	}
+	at := placed[0]
+	if as.Target().Kind() != ast.KindVariable {
+		s.replaceBeneath(at.slot, byRef)
+	}
+	if byRef {
+		a.referTo(as.Value(), at, s)
+		return
+	}
+	a.referWithin(as.Value(), at, s)
+}
+
+func (s *scope) replaceBeneath(at slot, itself bool) {
+	kept := s.references[:0]
+	for _, r := range s.references {
+		switch at.covers(r.slot, itself) {
+		case present:
+			continue
+		case maybePresent:
+			r.maybe = true
+		}
+		kept = append(kept, r)
+	}
+	s.references = kept
+}
+
+func (x slot) covers(y slot, itself bool) presence {
+	if x.variable != y.variable || x.root != y.root || len(x.keys) > len(y.keys) || !itself && len(x.keys) == len(y.keys) {
+		return absent
+	}
+	covered := present
+	for i, key := range x.keys {
+		switch {
+		case key.IsNil():
+			return absent
+		case !literalKey(key) || !literalKey(y.keys[i]):
+			covered = maybePresent
+		case !types.Equal(key, y.keys[i]):
+			return absent
+		}
+	}
+	return covered
+}
+
+func (a *Analyzer) referTo(source ast.Expr, at slotReference, s *scope) {
+	if v, ok := ast.As[ast.Variable](source); ok {
+		at.name = ast.VariableName(a.src.Text, v)
+		a.register(at, s)
+		return
+	}
+	cell := sharedCellKey + strconv.FormatUint(uint64(source.Span().Start), decimalBase)
+	at = at.settled(a.arena.Int())
+	slots := a.referencedSlots(cell, source, s)
+	if len(slots) == 0 {
+		a.fill(at, documented(a.arena.Mixed(types.MixedAny)), s)
+		return
+	}
+	s.detach(cell)
+	s.assignCell(cell, a.quietly(source, s))
+	a.refer(slots, s)
+	held, _ := s.get(cell)
+	a.fill(at, held.valued, s)
+	at.name = cell
+	a.register(at, s)
+}
+
+func isSharedCellKey(name string) bool { return strings.HasPrefix(name, sharedCellKey) }
+
+func (s *scope) assignCell(name string, value valued) {
+	if isSharedCellKey(name) {
+		s.rewritePath(name, value)
+		return
+	}
+	s.set(name, value)
+}
+
+func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
+	array, ok := ast.As[ast.Array](value)
+	if !ok {
+		a.copyReferences(value, at, s)
+		return
+	}
+	var keys autoKeys
+	for _, item := range array.Items().All() {
+		if item.IsNil() {
+			continue
+		}
+		key := a.arena.Int()
+		switch {
+		case item.Unpack():
+			keys.most++
+			continue
+		case !item.Key().IsNil():
+			key = a.arena.CastKey(a.quietly(item.Key(), s).typ)
+			if key.Kind() == types.KindIntLit {
+				keys.taken(key.IntValue())
+			}
+		case keys.least == keys.most:
+			key = a.arena.IntLit(keys.most)
+			keys.taken(keys.most)
+		}
+		inner := at
+		inner.slot, inner.path = at.within(key), token.TextNone
+		if item.ByRef() {
+			a.referTo(item.Value(), inner, s)
+			continue
+		}
+		a.referWithin(item.Value(), inner, s)
+	}
+}
+
+func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
+	if len(s.references) == 0 {
+		return
+	}
+	copied := a.referencedSlots(token.TextNone, value, s)
+	if len(copied) != 1 {
+		return
+	}
+	from := copied[0].slot
+	for _, r := range slices.Clone(s.references) {
+		covered := from.covers(r.slot, false)
+		if covered == absent {
+			continue
+		}
+		r.maybe = r.maybe || covered == maybePresent
+		keys := append(slices.Clip(at.keys), r.keys[len(from.keys):]...)
+		r.slot, r.keys = at.slot, keys
+		r.path = token.TextNone
+		a.register(r, s)
+	}
+}
+
+func (r slotReference) settled(appended types.Type) slotReference {
+	r.keys = slices.Clone(r.keys)
+	for i, key := range r.keys {
+		if key.IsNil() {
+			r.keys[i] = appended
+		}
+	}
+	return r
+}
+
+func (a *Analyzer) register(r slotReference, s *scope) {
+	if len(r.keys) > slotDepthLimit {
+		r.keys = r.keys[:1]
+		a.fill(r.settled(a.arena.Int()), documented(a.arena.Mixed(types.MixedAny)), s)
+		return
+	}
+	held, ok := s.get(r.name)
+	if !ok || r.name == r.variable {
+		return
+	}
+	r = r.settled(a.arena.Int())
+	r.written, r.stored, r.holder = held.valued, a.slotValue(r.slot, s), a.holderOf(r.slot, s)
+	if !slices.ContainsFunc(s.references, r.refersAs) {
+		s.references = append(s.references, r)
 	}
 }
 
@@ -339,12 +557,15 @@ func sameReferences(x, y []slotReference) bool {
 	})
 }
 
-func changesPlaces(k ast.Kind) bool {
-	switch k {
-	case ast.KindAssign, ast.KindPostfix, ast.KindUnary, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
-		return true
+func (a *Analyzer) followChanges(e ast.Expr, s *scope) {
+	switch e.Kind() {
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+		a.rearrangedReferences(s)
+	case ast.KindAssign, ast.KindPostfix, ast.KindUnary:
+	default:
+		return
 	}
-	return false
+	a.followReferences(s)
 }
 
 func (a *Analyzer) referenceTarget(as ast.Assign) (string, bool) {

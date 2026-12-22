@@ -523,6 +523,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
 		}
 		a.refer(slots, s)
+		a.storeReferences(as, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
 			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ, s), s)
 		}

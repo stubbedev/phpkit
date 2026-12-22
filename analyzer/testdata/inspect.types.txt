@@ -6430,6 +6430,266 @@ getclass.php:43:5 unread-variable variable $name is never read
 getclass.php:44:5 unread-variable variable $name is never read
 getclass.php:45:5 unread-variable variable $name is never read
 getclass.php:46:5 unread-variable variable $name is never read
+3:25 enforced string $key
+5:14 1 => 1
+5:5 $first = 1 => 1
+5:5 scope $key: string
+6:17 'a' => 'a'
+6:26 $first => 1
+6:34 2 => 2
+6:24 [&$first, 2] => array{1, 2}
+6:16 ['a' => [&$first, 2]] => array{a: array{1, 2}}
+6:5 $literal = ['a' => [&$first, 2]] => array{a: array{1, 2}}
+6:5 scope $key: string, $first: 1
+7:14 's' => 's'
+7:5 $first = 's' => 's'
+7:5 scope $key: string, $first: 1, $literal: array{a: array{1, 2}}
+8:12 $literal => array{a: array{'s', 2}}
+8:21 'a' => 'a'
+8:12 $literal['a'] => array{'s', 2}
+8:12 offset exists $literal['a']
+8:5 $row = $literal['a'] => array{'s', 2}
+8:5 scope $key: string, $first: 's', $literal: array{a: array{'s', 2}}
+9:14 5 => 5
+9:5 $first = 5 => 5
+9:5 scope $key: string, $first: 's', $literal: array{a: array{'s', 2}}, $row: array{'s', 2}
+10:15 1 => 1
+10:5 $second = 1 => 1
+10:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}
+11:17 $second => 1
+11:15 [&$second] => array{1}
+11:5 $listed = [&$second] => array{1}
+11:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 1
+12:5 $listed => array{1}
+12:13 0 => 0
+12:18 'back' => 'back'
+12:5 $listed[0] = 'back' => 'back'
+12:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 1, $listed: array{1}
+13:14 1 => 1
+13:5 $third = 1 => 1
+13:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}
+13:5 paths $listed[0]: 'back'
+14:15 2 => 2
+14:5 $fourth = 2 => 2
+14:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 1
+14:5 paths $listed[0]: 'back'
+15:16 [] => array{}
+15:5 $rebound = [] => array{}
+15:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 1, $fourth: 2
+15:5 paths $listed[0]: 'back'
+16:5 $rebound => array{}
+16:14 'q' => 'q'
+16:22 $third => 1
+16:5 $rebound['q'] = &$third => 1
+16:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 1, $fourth: 2, $rebound: array{}
+16:5 paths $listed[0]: 'back'
+17:5 $rebound => array{q: 1}
+17:14 'q' => 'q'
+17:22 $fourth => 2
+17:5 $rebound['q'] = &$fourth => 2
+17:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 1, $fourth: 2, $rebound: array{q: 1}
+17:5 paths $listed[0]: 'back', $rebound['q']: 1
+18:14 'no' => 'no'
+18:5 $third = 'no' => 'no'
+18:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 1, $fourth: 2, $rebound: array{q: 2}
+18:5 paths $listed[0]: 'back', $rebound['q']: 2
+19:17 [] => array{}
+19:5 $appended = [] => array{}
+19:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 'no', $fourth: 2, $rebound: array{q: 2}
+19:5 paths $listed[0]: 'back', $rebound['q']: 2
+20:5 $appended => array{}
+20:20 $fourth => 2
+20:5 $appended[] = &$fourth => 2
+20:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 'no', $fourth: 2, $rebound: array{q: 2}, $appended: array{}
+20:5 paths $listed[0]: 'back', $rebound['q']: 2
+21:15 'ap' => 'ap'
+21:5 $fourth = 'ap' => 'ap'
+21:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 'no', $fourth: 2, $rebound: array{q: 2}, $appended: array{2}
+21:5 paths $listed[0]: 'back', $rebound['q']: 2
+23:13 $literal => array{a: array{5, 2}}
+23:23 $row => array{5, 2}
+23:29 $second => 'back'
+23:38 $rebound => array{q: 'ap'}
+23:48 $appended => non-empty-array<int, 2|'ap'>
+23:12 [$literal, $row, $second, $rebound, $appended] => array{array{a: array{5, 2}}, array{5, 2}, 'back', array{q: 'ap'}, non-empty-array<int, 2|'ap'>}
+23:5 scope $key: string, $first: 5, $literal: array{a: array{5, 2}}, $row: array{5, 2}, $second: 'back', $listed: array{'back'}, $third: 'no', $fourth: 'ap', $rebound: array{q: 'ap'}, $appended: non-empty-array<int, 2|'ap'>
+23:5 paths $listed[0]: 'back', $rebound['q']: 'ap'
+26:26 enforced string $key
+28:16 'a' => 'a'
+28:23 1 => 1
+28:15 ['a' => 1] => array{a: 1}
+28:5 $copied = ['a' => 1] => array{a: 1}
+28:5 scope $key: string
+29:14 $copied => array{a: 1}
+29:22 'a' => 'a'
+29:14 $copied['a'] => 1
+29:14 offset exists $copied['a']
+29:5 $item = &$copied['a'] => 1
+29:5 scope $key: string, $copied: array{a: 1}
+30:13 $copied => array{a: 1}
+30:5 $copy = $copied => array{a: 1}
+30:5 scope $key: string, $copied: array{a: 1}, $item: 1
+30:5 paths $copied['a']: 1
+31:13 2 => 2
+31:5 $item = 2 => 2
+31:5 scope $key: string, $copied: array{a: 1}, $item: 1, $copy: array{a: 1}
+31:5 paths $copied['a']: 1
+32:18 'a' => 'a'
+32:26 'b' => 'b'
+32:33 1 => 1
+32:25 ['b' => 1] => array{b: 1}
+32:17 ['a' => ['b' => 1]] => array{a: array{b: 1}}
+32:5 $replaced = ['a' => ['b' => 1]] => array{a: array{b: 1}}
+32:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}
+32:5 paths $copied['a']: 2
+33:15 $replaced => array{a: array{b: 1}}
+33:25 'a' => 'a'
+33:15 $replaced['a'] => array{b: 1}
+33:15 offset exists $replaced['a']
+33:30 'b' => 'b'
+33:15 $replaced['a']['b'] => 1
+33:15 offset exists $replaced['a']['b']
+33:5 $inner = &$replaced['a']['b'] => 1
+33:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 1}}
+33:5 paths $copied['a']: 2
+34:5 $replaced => array{a: array{b: 1}}
+34:15 'a' => 'a'
+34:23 'b' => 'b'
+34:30 2 => 2
+34:22 ['b' => 2] => array{b: 2}
+34:5 $replaced['a'] = ['b' => 2] => array{b: 2}
+34:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 1}}, $inner: 1
+34:5 paths $copied['a']: 2, $replaced['a']['b']: 1
+35:16 3 => 3
+35:19 1 => 1
+35:15 [3, 1] => array{3, 1}
+35:5 $sorted = [3, 1] => array{3, 1}
+35:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1
+35:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+36:15 $sorted => array{3, 1}
+36:23 0 => 0
+36:15 $sorted[0] => 3
+36:15 offset exists $sorted[0]
+36:5 $moved = &$sorted[0] => 3
+36:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: array{3, 1}
+36:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+37:10 $sorted => array{3, 1}
+37:5 sort($sorted) => true
+37:5 enforced sort($sorted)
+37:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: array{3, 1}, $moved: 3
+37:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}, $sorted[0]: 3
+38:14 'x' => 'x'
+38:5 $moved = 'x' => 'x'
+38:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-list<1|3>, $moved: 1|3
+38:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+39:17 'a' => 'a'
+39:24 1 => 1
+39:27 'k' => 'k'
+39:34 2 => 2
+39:16 ['a' => 1, 'k' => 2] => array{a: 1, k: 2}
+39:5 $thinned = ['a' => 1, 'k' => 2] => array{a: 1, k: 2}
+39:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-array<1|3|'x'>, $moved: 'x'
+39:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+40:14 $thinned => array{a: 1, k: 2}
+40:23 'a' => 'a'
+40:14 $thinned['a'] => 1
+40:14 offset exists $thinned['a']
+40:5 $left = &$thinned['a'] => 1
+40:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-array<1|3|'x'>, $moved: 'x', $thinned: array{a: 1, k: 2}
+40:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+41:11 $thinned => array{a: 1, k: 2}
+41:20 $key => string
+41:11 $thinned[$key] => 1|2
+41:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-array<1|3|'x'>, $moved: 'x', $thinned: array{a: 1, k: 2}, $left: 1
+41:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}, $thinned['a']: 1
+42:13 'x' => 'x'
+42:5 $left = 'x' => 'x'
+42:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-array<1|3|'x'>, $moved: 'x', $thinned: array{a?: 1, k?: 2}, $left: 1
+42:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}, $thinned['a']: 1
+44:13 $copy => array{a: 2}
+44:20 $inner => 1
+44:28 $sorted => non-empty-array<1|3|'x'>
+44:37 $thinned => array{a?: 1|'x', k?: 2}
+44:12 [$copy, $inner, $sorted, $thinned] => array{array{a: 2}, 1, non-empty-array<1|3|'x'>, array{a?: 1|'x', k?: 2}}
+44:5 scope $key: string, $copied: array{a: 2}, $item: 2, $copy: array{a: 2}, $replaced: array{a: array{b: 2}}, $inner: 1, $sorted: non-empty-array<1|3|'x'>, $moved: 'x', $thinned: array{a?: 1|'x', k?: 2}, $left: 'x'
+44:5 paths $copied['a']: 2, $replaced['a']: array{b: 2}
+47:22 enforced Slots $slots
+47:36 enforced bool $flag
+49:5 $slots => Slots
+49:5 $slots->value => mixed
+49:21 1 => 1
+49:5 $slots->value = 1 => 1
+49:5 scope $slots: Slots, $flag: bool
+50:13 'p' => 'p'
+50:20 0 => 0
+50:12 ['p' => 0] => array{p: 0}
+50:5 $row = ['p' => 0] => array{p: 0}
+50:5 scope $slots: Slots, $flag: bool
+50:5 paths $slots->value: 1
+51:5 $row => array{p: 0}
+51:10 'p' => 'p'
+51:18 $slots => Slots
+51:18 $slots->value => 1
+51:5 $row['p'] = &$slots->value => 1
+51:5 scope $slots: Slots, $flag: bool, $row: array{p: 0}
+51:5 paths $slots->value: 1
+52:5 $slots => Slots
+52:5 $slots->value => mixed
+52:21 8 => 8
+52:5 $slots->value = 8 => 8
+52:5 scope $slots: Slots, $flag: bool, $row: array{p: 1}
+52:5 paths $slots->value: 1, $row['p']: 1
+53:13 $row => array{p: 8}
+53:5 $read = $row => array{p: 8}
+53:5 scope $slots: Slots, $flag: bool, $row: array{p: 8}
+53:5 paths $slots->value: 8, $row['p']: 8
+54:9 $flag => bool
+55:9 $row => array{p: 8}
+55:14 'p' => 'p'
+55:21 'w' => 'w'
+55:9 $row['p'] = 'w' => 'w'
+55:9 scope $slots: Slots, $flag: true, $row: array{p: 8}, $read: array{p: 8}
+55:9 paths $slots->value: 8, $row['p']: 8
+54:16 scope $slots: Slots, $flag: true, $row: array{p: 8}, $read: array{p: 8}
+54:16 paths $slots->value: 8, $row['p']: 8
+54:5 scope $slots: Slots, $flag: bool, $row: array{p: 8}, $read: array{p: 8}
+54:5 paths $slots->value: 8, $row['p']: 8
+57:14 'k' => 'k'
+57:21 1 => 1
+57:13 ['k' => 1] => array{k: 1}
+57:5 $rows = ['k' => 1] => array{k: 1}
+57:5 scope $slots: Slots, $flag: bool, $row: array{p: 'w'}|array{p: 8}, $read: array{p: 'w'}|array{p: 8}
+57:5 paths $slots->value: 8|'w', $row['p']: 8|'w'
+58:15 $rows => array{k: 1}
+58:21 'k' => 'k'
+58:15 $rows['k'] => 1
+58:15 offset exists $rows['k']
+58:28 $rows => array{k: 1}
+58:34 'n' => 'n'
+58:28 $rows['n'] => mixed
+58:13 [&$rows['k'], &$rows['n']] => array{1, mixed}
+58:5 $pair = [&$rows['k'], &$rows['n']] => array{1, mixed}
+58:5 scope $slots: Slots, $flag: bool, $row: array{p: 'w'}|array{p: 8}, $read: array{p: 'w'}|array{p: 8}, $rows: array{k: 1}
+58:5 paths $slots->value: 8|'w', $row['p']: 8|'w'
+59:5 $pair => array{1, null}
+59:11 0 => 0
+59:16 'first' => 'first'
+59:5 $pair[0] = 'first' => 'first'
+59:5 scope $slots: Slots, $flag: bool, $row: array{p: 'w'}|array{p: 8}, $read: array{p: 'w'}|array{p: 8}, $rows: array{k: 1, n: null}, $pair: array{1, null}
+59:5 paths $slots->value: 8|'w', $row['p']: 8|'w', $rows['n']: null
+61:13 $slots => Slots
+61:13 $slots->value => 8|'w'
+61:28 $read => array{p: 'w'}|array{p: 8}
+61:35 $rows => array{k: 'first', n: null}
+61:42 $pair => array{'first', null}
+61:12 [$slots->value, $read, $rows, $pair] => array{8|'w', array{p: 'w'}|array{p: 8}, array{k: 'first', n: null}, array{'first', null}}
+61:5 scope $slots: Slots, $flag: bool, $row: array{p: 'w'}|array{p: 8}, $read: array{p: 'w'}|array{p: 8}, $rows: array{k: 'first', n: null}, $pair: array{'first', null}
+61:5 paths $slots->value: 8|'w', $row['p']: 8|'w', $pair[0]: 'first'
+heldreferences.php:3:1 missing-iterable-value-type heldReferences return type with no value type in iterable type array
+heldreferences.php:3:32 unused-local-parameter heldReferences never uses its parameter $key
+heldreferences.php:26:1 missing-iterable-value-type movedReferences return type with no value type in iterable type array
+heldreferences.php:47:1 missing-iterable-value-type sharedCells return type with no value type in iterable type array
+heldreferences.php:58:28 undefined-array-index offset 'n' does not exist on array{k: 1}
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:17 enforced mixed $value
 21:31 enforced Gadget $gadget

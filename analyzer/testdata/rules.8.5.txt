@@ -35,10 +35,11 @@ appendreads.php:8:8 append-read $a[] reads from an offset that only a write can 
 appendreads.php:10:10 append-read $a[] reads from an offset that only a write can create
 appendreads.php:13:3 non-existent-property property object::$p does not exist
 appendreads.php:16:12 append-read $a[] reads from an offset that only a write can create
+appendreads.php:16:12 possibly-invalid-iterator foreach over array<mixed>|null, which might not be iterable
 appendreads.php:21:3 append-read $a[] reads from an offset that only a write can create
-appendreads.php:21:3 invalid-operand . on 1|array|null and 'x'
+appendreads.php:21:3 invalid-operand . on 1|array<mixed>|null and 'x'
 appendreads.php:22:3 append-read $a[] reads from an offset that only a write can create
-appendreads.php:22:3 invalid-step-operand ++ on 1|array|non-falsy-string|null
+appendreads.php:22:3 invalid-step-operand ++ on 1|array<mixed>|non-falsy-string|null
 appendreads.php:24:11 append-read $a[] reads from an offset that only a write can create
 appendreads.php:24:3 non-existent-function function unknown does not exist
 appendreads.php:26:1 missing-iterable-value-type Rules\AppendReads\r has parameter $a with no value type in iterable type array
