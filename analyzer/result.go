@@ -2,10 +2,12 @@ package analyzer
 
 import (
 	"cmp"
+	"math/bits"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -32,15 +34,47 @@ type entryRange struct{ first, last uint32 }
 type inspection struct {
 	tree    *ast.File
 	arena   *types.Arena
-	types   []types.ID
+	types   nodeTypes
 	natives []nativeType
 	facts   []factedNode
 	scopes  []statementScope
-	names   []string
+	names   []types.TextRef
 	vars    []scopeEntry
 	paths   []scopeEntry
 	calls   []callRange
-	callees []Callee
+	callees []calleeRef
+}
+
+type calleeRef struct{ class, name types.TextRef }
+
+const nodesPerWord = 32
+
+type typedNodes struct{ typed, before uint32 }
+
+type nodeTypes struct {
+	words []typedNodes
+	ids   []types.ID
+}
+
+func (t *nodeTypes) add(n ast.NodeID, typ types.ID) {
+	if n%nodesPerWord == 0 {
+		t.words = append(t.words, typedNodes{before: uint32(len(t.ids))})
+	}
+	if typ != 0 {
+		t.words[n/nodesPerWord].typed |= 1 << (n % nodesPerWord)
+		t.ids = append(t.ids, typ)
+	}
+}
+
+func (t *nodeTypes) at(n ast.NodeID) types.ID {
+	if int(n/nodesPerWord) >= len(t.words) {
+		return 0
+	}
+	w, bit := t.words[n/nodesPerWord], uint32(1)<<(n%nodesPerWord)
+	if w.typed&bit == 0 {
+		return 0
+	}
+	return t.ids[w.before+uint32(bits.OnesCount32(w.typed&(bit-1)))]
 }
 
 type nativeType struct {
@@ -88,34 +122,66 @@ type recorder struct {
 	sites   []resolution
 	places  []int32
 	passes  uint32
+	staged  *types.Arena
+	texts   []issueTexts
 }
 
-func (in *recorder) begin(tree *ast.File, from, to *types.Arena) {
+type issueTexts struct{ name, class, subject types.TextRef }
+
+func (in *recorder) begin(tree *ast.File, from, dst *types.Arena) {
+	to := dst
+	if dst.Empty() {
+		to = in.staged
+	}
 	in.tree, in.arena = tree, to
 	in.nodes = slices.Grow(in.nodes[:0], tree.NumNodes())[:tree.NumNodes()]
 	clear(in.nodes)
 	in.imports.Reset(from, to)
 }
 
-func (in *recorder) finish(issues []Issue) Result {
+func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
 	in.finishScopes()
 	in.finishCalls()
 	in.finishNodes()
-	kept := in.inspection
-	kept.natives, kept.facts = slices.Clone(in.natives), slices.Clone(in.facts)
-	kept.scopes, kept.names, kept.vars, kept.paths = slices.Clone(in.scopes), slices.Clone(in.names), slices.Clone(in.vars), slices.Clone(in.paths)
-	kept.calls, kept.callees = slices.Clone(in.calls), slices.Clone(in.callees)
 	issues = slices.Clone(issues)
 	for i := range issues {
-		issues[i] = in.issue(issues[i])
+		in.keepIssue(&issues[i])
 	}
-	return Result{issues: issues, inspection: &kept}
+	if in.arena != dst {
+		dst.Adopt(in.arena)
+		in.arena = dst
+	}
+	for i := range issues {
+		in.bindIssue(&issues[i], in.texts[i])
+	}
+	return Result{issues: issues, inspection: in.packed()}
+}
+
+func (in *inspection) packed() *inspection {
+	kept := &inspection{tree: in.tree, arena: in.arena}
+	rest := packed.Block(in.size())
+	rest = packed.Move(&kept.types.words, rest, in.types.words)
+	rest = packed.Move(&kept.types.ids, rest, in.types.ids)
+	rest = packed.Move(&kept.natives, rest, in.natives)
+	rest = packed.Move(&kept.facts, rest, in.facts)
+	rest = packed.Move(&kept.scopes, rest, in.scopes)
+	rest = packed.Move(&kept.names, rest, in.names)
+	rest = packed.Move(&kept.vars, rest, in.vars)
+	rest = packed.Move(&kept.paths, rest, in.paths)
+	rest = packed.Move(&kept.calls, rest, in.calls)
+	packed.Move(&kept.callees, rest, in.callees)
+	return kept
+}
+
+func (in *inspection) size() int {
+	return len(packed.Bytes(in.types.words)) + len(packed.Bytes(in.types.ids)) + len(packed.Bytes(in.natives)) + len(packed.Bytes(in.facts)) +
+		len(packed.Bytes(in.scopes)) + len(packed.Bytes(in.names)) + len(packed.Bytes(in.vars)) + len(packed.Bytes(in.paths)) +
+		len(packed.Bytes(in.calls)) + len(packed.Bytes(in.callees))
 }
 
 func (in *recorder) finishNodes() {
-	in.types = make([]types.ID, len(in.nodes))
 	for i, n := range in.nodes {
-		in.types[i] = n.typ
+		in.types.add(ast.NodeID(i), n.typ)
 		if n.native != n.typ {
 			in.natives = append(in.natives, nativeType{node: ast.NodeID(i), typ: n.native})
 		}
@@ -126,22 +192,29 @@ func (in *recorder) finishNodes() {
 }
 
 func (in *recorder) release() {
-	clear(in.names)
-	clear(in.callees)
 	clear(in.sites)
 	clear(in.nameIDs)
 	in.imports.Reset(nil, nil)
-	in.inspection = inspection{natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
+	in.staged.Reset()
+	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
+	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
 	in.sites, in.passes = in.sites[:0], 0
 }
 
-func (in *recorder) issue(i Issue) Issue {
-	i.name = in.arena.Text(i.name)
-	i.subject = subject{class: in.arena.Text(i.subject.class), name: in.arena.Text(i.subject.name), value: in.imports.Import(i.subject.value)}
+func (in *recorder) keepIssue(i *Issue) {
+	in.texts = append(in.texts, issueTexts{name: in.arena.Intern(i.name), class: in.arena.Intern(i.subject.class), subject: in.arena.Intern(i.subject.name)})
+	i.subject.value = in.imports.Import(i.subject.value)
 	for t := range i.types {
 		i.types[t] = in.imports.Import(i.types[t])
 	}
-	return i
+}
+
+func (in *recorder) bindIssue(i *Issue, texts issueTexts) {
+	i.name = in.arena.TextAt(texts.name)
+	i.subject = subject{class: in.arena.TextAt(texts.class), name: in.arena.TextAt(texts.subject), value: in.typ(i.subject.value.ID())}
+	for t := range i.types {
+		i.types[t] = in.typ(i.types[t].ID())
+	}
 }
 
 type calleeSite struct {
@@ -198,8 +271,8 @@ func (in *recorder) finishCalls() {
 		}
 		first := uint32(len(in.callees))
 		for _, r := range in.sites[start:end] {
-			if r.callee != (Callee{}) && !slices.Contains(in.callees[first:], r.callee) {
-				in.callees = append(in.callees, Callee{Class: in.arena.Text(r.callee.Class), Name: in.arena.Text(r.callee.Name)})
+			if r.callee != (Callee{}) && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return in.callee(c) == r.callee }) {
+				in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name)})
 			}
 		}
 		if last := uint32(len(in.callees)); last > first {
@@ -339,7 +412,7 @@ func (in *recorder) name(name string) uint32 {
 		in.nameIDs = map[string]uint32{}
 	}
 	id := uint32(len(in.names))
-	in.names, in.nameIDs[name] = append(in.names, in.arena.Text(name)), id
+	in.names, in.nameIDs[name] = append(in.names, in.arena.Intern(name)), id
 	return id
 }
 
@@ -390,7 +463,15 @@ func (r Result) Callees(n ast.NodeID) []Callee {
 	if !ok {
 		return nil
 	}
-	return r.inspection.callees[calls[i].first:calls[i].last:calls[i].last]
+	callees := make([]Callee, 0, calls[i].last-calls[i].first)
+	for _, c := range r.inspection.callees[calls[i].first:calls[i].last] {
+		callees = append(callees, r.inspection.callee(c))
+	}
+	return callees
+}
+
+func (in *inspection) callee(c calleeRef) Callee {
+	return Callee{Class: in.arena.TextAt(c.class), Name: in.arena.TextAt(c.name)}
 }
 
 func (r Result) TypeOf(n ast.NodeID) types.Type {
@@ -413,10 +494,7 @@ func (r Result) NativeTypeOf(n ast.NodeID) types.Type {
 }
 
 func (in *inspection) typeOf(n ast.NodeID) types.Type {
-	if int(n) >= len(in.types) {
-		return types.Type{}
-	}
-	return in.typ(in.types[n])
+	return in.typ(in.types.at(n))
 }
 
 func (in *inspection) typ(id types.ID) types.Type {
@@ -468,7 +546,7 @@ func (r Result) scope(stmt ast.NodeID) (statementScope, bool) {
 func (in *inspection) variables(entries []scopeEntry, span entryRange) []Variable {
 	vars := make([]Variable, 0, span.last-span.first)
 	for _, e := range entries[span.first:span.last] {
-		vars = append(vars, Variable{Name: in.names[e.name()], Type: in.typ(e.typ), Possibly: e.possibly()})
+		vars = append(vars, Variable{Name: in.arena.TextAt(in.names[e.name()]), Type: in.typ(e.typ), Possibly: e.possibly()})
 	}
 	return vars
 }

@@ -53,16 +53,24 @@ type declaration struct {
 }
 
 type unusedCall struct {
-	issue   Issue
-	callees []callableKey
-	user    codex.Class
+	at          ast.Span
+	name        string
+	user        codex.Class
+	first, last uint32
 }
 
 type collectedFile struct {
 	declarations []declaration
 	dependencies []callableKey
 	calls        []unusedCall
+	callees      []callableKey
 }
+
+func (f *collectedFile) empty() {
+	f.declarations, f.dependencies, f.calls, f.callees = f.declarations[:0], f.dependencies[:0], f.calls[:0], f.callees[:0]
+}
+
+func (f *collectedFile) calleesOf(c unusedCall) []callableKey { return f.callees[c.first:c.last] }
 
 func (f *collectedFile) dependsOnly(d declaration, on map[callableKey]bool) bool {
 	return !slices.ContainsFunc(f.dependencies[d.from:d.to], func(k callableKey) bool { return !on[k] })
@@ -99,8 +107,10 @@ func (a *Analyzer) Collected(file *codex.File) []Issue {
 	pure := a.pureCallables()
 	var issues []Issue
 	for _, c := range f.calls {
-		if !slices.ContainsFunc(c.callees, func(k callableKey) bool { return !pure[k] }) {
-			issues = append(issues, c.issue)
+		if !slices.ContainsFunc(f.calleesOf(c), func(k callableKey) bool { return !pure[k] }) {
+			issue := named(UnusedPureResult, c.at, c.name)
+			issue.Severity = a.severities[UnusedPureResult]
+			issues = append(issues, issue)
 		}
 	}
 	return issues
@@ -160,7 +170,7 @@ func (a *Analyzer) keepDeclarations() {
 		return
 	}
 	f := a.collectedFile()
-	f.declarations, f.dependencies = slices.Clone(a.declarationBuf), slices.Clone(a.dependencyBuf)
+	f.declarations, f.dependencies = append(f.declarations, a.declarationBuf...), append(f.dependencies, a.dependencyBuf...)
 }
 
 func (a *Analyzer) freshEffects() *effects {
@@ -227,7 +237,7 @@ func declaresThrows(m codex.Member) bool {
 func mayHaveSideEffects(m codex.Member) bool {
 	returns := m.Type()
 	if returns.Kind() == types.KindVoid {
-		return slices.ContainsFunc(slices.Collect(m.Params()), callablePure)
+		return anyParam(m, callablePure)
 	}
 	return !isThisType(returns)
 }
@@ -564,14 +574,14 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
 		return
 	}
 	f := a.collectedFile()
-	call := unusedCall{issue: named(UnusedPureResult, e.Span(), d.name), callees: keys, user: a.declaring}
 	if slices.ContainsFunc(f.calls, func(c unusedCall) bool {
-		return c.issue.Span == call.issue.Span && c.user == call.user && slices.Equal(c.callees, call.callees)
+		return c.at == e.Span() && c.user == a.declaring && slices.Equal(f.calleesOf(c), keys)
 	}) {
 		return
 	}
-	call.issue.Severity, call.callees = a.severities[UnusedPureResult], slices.Clone(keys)
-	f.calls = append(f.calls, call)
+	first := uint32(len(f.callees))
+	f.callees = append(f.callees, keys...)
+	f.calls = append(f.calls, unusedCall{at: e.Span(), name: d.name, user: a.declaring, first: first, last: uint32(len(f.callees))})
 }
 
 func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {

@@ -16,8 +16,8 @@ const (
 	varianceCovariant     = "covariant"
 	varianceContravariant = "contravariant"
 	inParameter           = "in parameter $%s of %s"
-	inReturn              = "in the return type of %s"
-	inProperty            = "in property %s"
+	inReturn              = "in the return type of %[2]s"
+	inProperty            = "in property %[2]s"
 	inDeclaration         = "in the declaration of %s"
 	inAncestor            = "in the ancestor type %s of %s"
 )
@@ -37,10 +37,11 @@ func compose(position, inner types.Variance) types.Variance {
 }
 
 type varianceSite struct {
-	class    codex.Class
-	format   string
-	location []any
-	at       ast.Span
+	class  codex.Class
+	format string
+	name   string
+	owner  subject
+	at     ast.Span
 }
 
 func (a *Analyzer) classVariance(k codex.Class, contexts []codex.Class) {
@@ -52,7 +53,7 @@ func (a *Analyzer) classVariance(k codex.Class, contexts []codex.Class) {
 		head := headOf(decl)
 		for h := range decl.Inherits() {
 			for i := range h.NumArgs() {
-				a.variance(h.Arg(i), compose(types.Covariant, a.cb.Variance(h.Name(), i)), varianceSite{k, inAncestor, []any{h.Name(), k.Name()}, head})
+				a.variance(h.Arg(i), compose(types.Covariant, a.cb.Variance(h.Name(), i)), varianceSite{k, inAncestor, h.Name(), subject{name: k.Name()}, head})
 			}
 		}
 	}
@@ -74,18 +75,18 @@ func (a *Analyzer) memberVariance(decl codex.ClassLike, in codex.Class) {
 			if !ok || look.Member() != m || strings.EqualFold(m.Name(), token.TextConstructor) {
 				continue
 			}
-			where := subject{class: in.Name(), name: m.Name()}.String()
+			where := subject{class: in.Name(), name: m.Name()}
 			for i := range m.NumParams() {
-				a.variance(look.ParamType(a.arena, i), types.Contravariant, varianceSite{in, inParameter, []any{m.Param(i).Name(), where}, memberHead(m)})
+				a.variance(look.ParamType(a.arena, i), types.Contravariant, varianceSite{in, inParameter, m.Param(i).Name(), where, memberHead(m)})
 			}
-			a.variance(look.Type(a.arena), types.Covariant, varianceSite{in, inReturn, []any{where}, memberHead(m)})
+			a.variance(look.Type(a.arena), types.Covariant, varianceSite{in, inReturn, token.TextNone, where, memberHead(m)})
 		case symbols.Property:
 			position := types.Invariant
 			if m.Flags()&symbols.Readonly != 0 || m.Doc()&codex.Readonly != 0 || m.SetVisibility() == symbols.Private {
 				position = types.Covariant
 			}
-			where := subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}.String()
-			a.variance(m.Type(), position, varianceSite{in, inProperty, []any{where}, memberHead(m)})
+			where := subject{class: in.Name(), name: a.arena.Text(token.TextVariablePrefix, m.Name())}
+			a.variance(m.Type(), position, varianceSite{in, inProperty, token.TextNone, where, memberHead(m)})
 		}
 	}
 }
@@ -104,7 +105,7 @@ func (a *Analyzer) variance(t types.Type, position types.Variance, site variance
 	case types.KindTemplate:
 		declared, ok := a.declaredVariance(site.class, t)
 		if ok && declared != types.Invariant && declared != position {
-			location := fmt.Sprintf(site.format, site.location...)
+			location := fmt.Sprintf(site.format, site.name, site.owner)
 			a.reportFormatted(TemplateVarianceViolation, site.at, []any{t.Name(), varianceNames[declared], varianceNames[position], location})
 		}
 	case types.KindUnion:

@@ -10,6 +10,8 @@ import (
 
 const (
 	wordSize          = int(unsafe.Sizeof(uint32(0)))
+	alwaysKept        = 1 << 20
+	spareFactor       = 8
 	msgOverAligned    = "packed: %T needs %d-byte alignment, more than a block's %d"
 	msgShortBlockBody = "packed: %d %T need %d bytes, the block has %d"
 )
@@ -52,6 +54,11 @@ func Cut[S ~[]T, T any](dst *S, body []byte, n uint32) []byte {
 	return body[size:]
 }
 
+func Move[S ~[]T, T any](dst *S, body []byte, src S) []byte {
+	copy(body, Bytes(src))
+	return Cut(dst, body, uint32(len(src)))
+}
+
 //nolint:gosec // The caller never writes the bytes again while the string is in use.
 func Text(body []byte) string {
 	if len(body) == 0 {
@@ -63,9 +70,30 @@ func Text(body []byte) string {
 //nolint:gosec // The string is only read.
 func TextBytes(s string) []byte { return unsafe.Slice(unsafe.StringData(s), len(s)) }
 
+func Oversized[S ~[]T, T any](s S, used int) bool {
+	return Size[T](uint32(cap(s))) > alwaysKept && used < cap(s)/spareFactor
+}
+
+func Emptied[S ~[]T, T any](s S) S {
+	if Oversized(s, len(s)) {
+		return nil
+	}
+	return s[:0]
+}
+
+//nolint:gosec // at is a multiple of 4 bytes in a block that holds n records from there.
+func At[T any](body []byte, at, n uint32) []T {
+	if n == 0 {
+		return nil
+	}
+	records := body[at:]
+	_ = records[Size[T](n)-1]
+	return unsafe.Slice((*T)(unsafe.Pointer(unsafe.SliceData(records))), n)
+}
+
 func Reserve[S ~[]T, T any](s S, n int) S {
 	if cap(s)-len(s) >= n {
 		return s
 	}
-	return slices.Grow(s, max(n, len(s)))
+	return slices.Grow(s, max(n, 2*cap(s)-len(s)))
 }

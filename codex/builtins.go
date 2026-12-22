@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/embedphp"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -215,7 +216,7 @@ func (s *scanner) redeclare() {
 		return
 	}
 	slices.SortStableFunc(s.redeclared, func(x, y redeclared) int { return cmp.Compare(x.class, y.class) })
-	members := make([]memberRecord, 0, len(s.f.members)+len(s.redeclared))
+	members := packed.Reserve(s.spareMembers[:0], max(cap(s.f.members), len(s.f.members)+len(s.redeclared)))
 	next := 0
 	for i := range s.f.classes {
 		c := &s.f.classes[i]
@@ -226,7 +227,7 @@ func (s *scanner) redeclare() {
 		}
 		c.members = s.since(first, len(members))
 	}
-	s.f.members, s.base.members = members, len(members)
+	s.spareMembers, s.f.members, s.base.members = s.f.members, members, len(members)
 	s.redeclared = s.redeclared[:0]
 }
 

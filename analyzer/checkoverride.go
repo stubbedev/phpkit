@@ -282,10 +282,9 @@ func (a *Analyzer) overrideReturns(o *overriding, owner codex.Class, from codex.
 	if native.IsNil() {
 		return false
 	}
-	own, returned := a.arena.Mixed(types.MixedAny), undeclaredReturn
+	own := a.arena.Mixed(types.MixedAny)
 	if declared := o.look.Member().Native(); !declared.IsNil() {
 		own = o.look.InClass(a.arena, declared)
-		returned = own.Describe()
 	}
 	inherited := a.inContext(o.k, owner, native)
 	if inherited.Kind() == types.KindMixed {
@@ -294,6 +293,10 @@ func (a *Analyzer) overrideReturns(o *overriding, owner codex.Class, from codex.
 		}
 	} else if !a.mayRefuse(inherited, own) {
 		return false
+	}
+	returned := undeclaredReturn
+	if !o.look.Member().Native().IsNil() {
+		returned = own.Describe()
 	}
 	if a.cb.Builtin(from.Member().File()) && unenforcedReturn(from.Member()) {
 		o.broken = true

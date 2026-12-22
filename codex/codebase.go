@@ -124,8 +124,8 @@ func (c *Codebase) invalidateAll(sources ...source) []string {
 	var changed []string
 	for _, s := range sources {
 		if s.file != nil {
-			for i := range s.file.classes {
-				changed = c.invalidate(token.ToLowerASCII(s.file.str(s.file.classes[i].name)), changed)
+			for k := range s.file.Classes() {
+				changed = c.invalidate(token.ToLowerASCII(k.Name()), changed)
 			}
 		}
 		for _, key := range s.aliases {
@@ -249,8 +249,9 @@ func (c *Codebase) anonymous(name, path string, start uint32) (ClassLike, bool) 
 	if !ok {
 		return ClassLike{}, false
 	}
-	i := startAt(f.classes, classSpan, start)
-	return ClassLike{f, uint32(i)}, i < len(f.classes) && f.str(f.classes[i].name) == name
+	classes := f.classes
+	i := startAt(classes, classSpan, start)
+	return ClassLike{f, uint32(i)}, i < len(classes) && f.str(classes[i].name) == name
 }
 
 func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
@@ -308,8 +309,9 @@ func (c *Codebase) Constant(name string) (Constant, bool) {
 	if !ok {
 		return Constant{}, false
 	}
-	i, _ := at(f.constants, constantSpan, d.Symbol.Span())
-	for ; i < len(f.constants) && f.constants[i].span == d.Symbol.Span(); i++ {
+	constants := f.constants()
+	i, _ := at(constants, constantSpan, d.Symbol.Span())
+	for ; i < len(constants) && constants[i].span == d.Symbol.Span(); i++ {
 		if k := (Constant{f, uint32(i)}); k.NameSpan() == d.Symbol.NameSpan() && k.Name() == d.Symbol.Name() {
 			return k, true
 		}
@@ -456,7 +458,7 @@ func (c *Codebase) link(cl *class) {
 	if r.parent.length > 0 {
 		c.parents = append(c.parents, c.inherit(cl, f.str(r.parent)))
 	}
-	interfaces := cut(f.names, r.interfaces)
+	interfaces := cut(f.names(), r.interfaces)
 	declared := len(c.parents)
 	c.parents = append(c.parents, make([]*class, len(interfaces))...)
 	for _, typed := range [...]bool{true, false} {
@@ -467,7 +469,7 @@ func (c *Codebase) link(cl *class) {
 			}
 		}
 	}
-	for _, n := range cut(f.names, r.traits) {
+	for _, n := range cut(f.names(), r.traits) {
 		c.parents = append(c.parents, c.inherit(cl, f.str(n)))
 	}
 	for _, n := range implicitInterfaces(cl.decl, c.version) {
@@ -612,7 +614,7 @@ func (c ClassLike) templateIndex(atom types.Type) (int, bool) {
 	if atom.Kind() != types.KindTemplate || !strings.EqualFold(atom.Owner(), c.Name()) {
 		return 0, false
 	}
-	for i, t := range cut(c.f.templates, c.r().templates) {
+	for i, t := range cut(c.f.templates(), c.r().templates) {
 		if c.f.str(t.name) == atom.Name() {
 			return i, true
 		}
@@ -670,9 +672,10 @@ func (d directParents) inherited() [2][]*class {
 func (c *Codebase) members(cl *class, direct directParents) {
 	set := memberSet{cl: cl, out: c.scratch[:0], owners: c.owners[:0]}
 	f, own := cl.decl.f, cl.decl.r().members
+	records := f.members
 	for _, pass := range memberPasses {
 		for i := own.first; i < own.first+own.count; i++ {
-			if r := &f.members[i]; pass.own(r) {
+			if r := &records[i]; pass.own(r) {
 				set.add(set.documented(resolved{name: f.str(r.name), member: i, docs: i, owner: ownClass, docsOwner: ownClass, kind: r.kind, visibility: r.visibility}))
 			}
 		}
@@ -750,17 +753,10 @@ func (s *memberSet) addTrait(t *class, keep func(*memberRecord) bool) {
 }
 
 func (s *memberSet) excluded(trait, method string) bool {
-	for a := range s.cl.decl.Adaptations() {
-		if !strings.EqualFold(a.Method(), method) {
-			continue
-		}
-		for other := range a.InsteadOf() {
-			if strings.EqualFold(other, trait) {
-				return true
-			}
-		}
-	}
-	return false
+	f := s.cl.decl.f
+	return slices.ContainsFunc(cut(f.adaptations(), s.cl.decl.r().adaptations), func(a adaptationRecord) bool {
+		return strings.EqualFold(f.str(a.method), method) && slices.ContainsFunc(cut(f.names(), a.insteadOf), func(other text) bool { return strings.EqualFold(f.str(other), trait) })
+	})
 }
 
 func (s *memberSet) documented(r resolved) resolved {
@@ -1070,12 +1066,12 @@ func (cl *class) inheritedThrows(name string) (Member, bool) {
 			return m, true
 		}
 	}
-	for _, n := range cut(f.names, r.interfaces) {
+	for _, n := range cut(f.names(), r.interfaces) {
 		if m, ok := cl.parentThrows(f.str(n), name); ok {
 			return m, true
 		}
 	}
-	for _, n := range cut(f.names, r.traits) {
+	for _, n := range cut(f.names(), r.traits) {
 		i := cl.ancestorIndex(f.str(n))
 		if i == ownClass {
 			continue

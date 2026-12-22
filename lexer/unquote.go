@@ -1,6 +1,7 @@
 package lexer
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -38,18 +39,38 @@ var doubleQuotedEscapes = map[byte]byte{
 	escapeEscape:          token.CharEscape,
 }
 
+const literalBuffer = 64
+
 func Unquote(lit string) (string, bool) {
+	body, ok := quotedBody(lit)
+	if !ok || strings.IndexByte(body, token.CharBackslash) < 0 {
+		return body, ok
+	}
+	var buf [literalBuffer]byte
+	out, ok := AppendUnquoted(buf[:0], lit)
+	return string(out), ok
+}
+
+func AppendUnquoted(dst []byte, lit string) ([]byte, bool) {
+	body, ok := quotedBody(lit)
+	switch {
+	case !ok:
+		return dst, false
+	case lit[0] == token.CharSingleQuote:
+		return appendSingleQuoted(dst, body), true
+	}
+	return appendUnescaped(dst, body)
+}
+
+func quotedBody(lit string) (string, bool) {
 	if len(lit) < 2 || (lit[0] != token.CharSingleQuote && lit[0] != token.CharDoubleQuote) || lit[len(lit)-1] != lit[0] {
 		return token.TextNone, false
 	}
 	body := lit[1 : len(lit)-1]
-	if lit[0] == token.CharSingleQuote {
-		return singleQuotedValue(body), true
-	}
-	if interpolates(body) {
+	if lit[0] == token.CharDoubleQuote && interpolates(body) {
 		return token.TextNone, false
 	}
-	return UnescapeStringPart(body)
+	return body, true
 }
 
 func interpolates(body string) bool {
@@ -65,47 +86,52 @@ func interpolates(body string) bool {
 }
 
 func UnescapeStringPart(body string) (string, bool) {
-	var out strings.Builder
-	out.Grow(len(body))
+	if strings.IndexByte(body, token.CharBackslash) < 0 {
+		return body, true
+	}
+	var buf [literalBuffer]byte
+	out, ok := appendUnescaped(buf[:0], body)
+	return string(out), ok
+}
+
+func appendUnescaped(dst []byte, body string) ([]byte, bool) {
+	start := len(dst)
+	dst = slices.Grow(dst, len(body))
 	for i := 0; i < len(body); i++ {
 		c := body[i]
 		if c != token.CharBackslash || i+1 == len(body) {
-			out.WriteByte(c)
+			dst = append(dst, c)
 			continue
 		}
 		next := body[i+1]
 		if decoded, ok := doubleQuotedEscapes[next]; ok {
-			out.WriteByte(decoded)
+			dst = append(dst, decoded)
 			i++
 			continue
 		}
 		n, width, valid := escapedNumber(body[i+1:])
 		if !valid {
-			return token.TextNone, false
+			return dst[:start], false
 		}
 		if width > 0 {
-			out.WriteString(n)
+			dst = append(dst, n...)
 			i += width
 			continue
 		}
-		out.WriteByte(c)
+		dst = append(dst, c)
 	}
-	return out.String(), true
+	return dst, true
 }
 
-func singleQuotedValue(body string) string {
-	if strings.IndexByte(body, token.CharBackslash) < 0 {
-		return body
-	}
-	var out strings.Builder
-	out.Grow(len(body))
+func appendSingleQuoted(dst []byte, body string) []byte {
+	dst = slices.Grow(dst, len(body))
 	for i := 0; i < len(body); i++ {
 		if body[i] == token.CharBackslash && i+1 < len(body) && (body[i+1] == token.CharBackslash || body[i+1] == token.CharSingleQuote) {
 			i++
 		}
-		out.WriteByte(body[i])
+		dst = append(dst, body[i])
 	}
-	return out.String()
+	return dst
 }
 
 func escapedNumber(s string) (string, int, bool) {

@@ -38,7 +38,7 @@ type missingType struct {
 
 type place struct{ tag, owner, member, name string }
 
-func (p place) String() string { return p.tag + p.owner + p.member + p.name }
+func (p place) in(ar *types.Arena) string { return ar.Text(p.tag, p.owner, p.member, p.name) }
 
 func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 	if !a.reports(missingTypeCodes) {
@@ -88,7 +88,7 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 			if look, ok := in.Property(m.Name()); ok && look.Member() == m {
 				typ = look.Type(a.arena)
 			}
-			where := subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}
+			where := subject{class: in.Name(), name: a.arena.Text(token.TextVariablePrefix, m.Name())}
 			if isImplicit(typ) {
 				a.report(named(MissingPropertyType, memberHead(m), where.String()))
 				continue
@@ -173,7 +173,7 @@ func (a *Analyzer) iterableValues(t types.Type, m missingType) {
 	a.typeBuf = valueless(t, a.typeBuf)
 	for i, it := range a.typeBuf[mark:] {
 		if !seenType(a.typeBuf[mark:mark+i], it) {
-			a.report(Issue{Code: MissingIterableValueType, Span: m.at, subject: m.where, name: m.what.String(), types: [2]types.Type{it}})
+			a.report(Issue{Code: MissingIterableValueType, Span: m.at, subject: m.where, name: m.what.in(a.arena), types: [2]types.Type{it}})
 		}
 	}
 }

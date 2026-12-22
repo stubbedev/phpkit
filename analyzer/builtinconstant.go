@@ -16,7 +16,8 @@ func constantNamed(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	constants, ok := literalStrings(name)
+	var buf [literalBuffer]string
+	constants, ok := literalStrings(buf[:0], name)
 	if !ok {
 		return types.Type{}, false
 	}

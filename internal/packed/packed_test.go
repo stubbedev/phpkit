@@ -11,6 +11,7 @@ const (
 	errNoPanic    = "cutting past the block did not panic"
 	errReserve    = "Reserve(%d) gave length %d, capacity %d"
 	reserveLength = 10
+	errEmptied    = "emptying %d of %d records kept capacity %d"
 )
 
 type pair struct {
@@ -54,5 +55,18 @@ func TestReserveGrowsAtLeastTwofold(t *testing.T) {
 	}
 	if got := Reserve(s[:0], reserveLength); cap(got) != cap(s) {
 		t.Errorf(errReserve, reserveLength, len(got), cap(got))
+	}
+}
+
+func TestEmptiedDropsOnlyOversizedBuffers(t *testing.T) {
+	large := alwaysKept
+	for _, c := range [...]struct{ used, capacity, kept int }{
+		{1, reserveLength, reserveLength},
+		{large, large, large},
+		{1, large, 0},
+	} {
+		if got := Emptied(make([]pair, c.used, c.capacity)); len(got) != 0 || cap(got) != c.kept {
+			t.Errorf(errEmptied, c.used, c.capacity, cap(got))
+		}
 	}
 }

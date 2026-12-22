@@ -66,7 +66,7 @@ func (m Member) passes(via, or handedVia) iter.Seq[Passed] {
 
 func (m Member) handed() []handedRecord {
 	l := m.body().handed
-	return m.f.handed[l.first : l.first+l.count]
+	return m.f.handed()[l.first : l.first+l.count]
 }
 
 func (s *scanner) handed(m ast.Method, flags BodyFlags) list {

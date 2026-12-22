@@ -53,6 +53,7 @@ func (arrayCallChecking) CheckCall(c Call) {
 		return
 	}
 	if call, ok := c.bind(); ok {
+		defer call.release()
 		arrayCallChecks[c.Callee.Name](call)
 	}
 }

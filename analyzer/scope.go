@@ -81,6 +81,7 @@ type scope struct {
 	facts   []fact
 	setters []setterPath
 	links   *linkTable
+	arena   *types.Arena
 	linked  bool
 	exited  bool
 	dead    uint8
@@ -135,7 +136,8 @@ func (s *scope) get(name string) (variable, bool) {
 }
 
 func (s *scope) set(name string, t valued) {
-	edges := s.objectAliases()
+	var edgeBuf [aliasBuffer]objectAlias
+	edges := s.objectAliases(edgeBuf[:0])
 	s.setVariable(name, t)
 	s.reconnectReplaced(edges, name)
 }
@@ -245,7 +247,8 @@ func (s *scope) rewritePath(key string, t valued) {
 }
 
 func (s *scope) dropPath(key string) {
-	edges := s.objectAliases()
+	var edgeBuf [aliasBuffer]objectAlias
+	edges := s.objectAliases(edgeBuf[:0])
 	s.forgetPath(key)
 	s.reconnectReplaced(edges, key)
 }
@@ -582,7 +585,8 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 }
 
 func (s *scope) unset(name string) {
-	edges := s.objectAliases()
+	var edgeBuf [aliasBuffer]objectAlias
+	edges := s.objectAliases(edgeBuf[:0])
 	s.forgetVariable(name)
 	s.reconnectReplaced(edges, name)
 }
@@ -599,7 +603,7 @@ func (s *scope) forgetVariable(name string) {
 func (a *Analyzer) fresh() *scope {
 	n := len(a.spare)
 	if n == 0 {
-		return &scope{links: &a.links}
+		return &scope{links: &a.links, arena: a.arena}
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
@@ -781,8 +785,10 @@ func (w dimWrite) leaves(path string) bool {
 }
 
 func plainOffset(operand string) (string, bool) {
-	if n, err := strconv.ParseInt(operand, decimalBase, 64); err == nil {
-		return operand, strconv.FormatInt(n, decimalBase) == operand
+	if operand != token.TextNone && (token.IsDigit(operand[0]) || strings.IndexByte(printfSigns, operand[0]) >= 0) {
+		if n, err := strconv.ParseInt(operand, decimalBase, 64); err == nil {
+			return operand, strconv.FormatInt(n, decimalBase) == operand
+		}
 	}
 	if len(operand) < len(quotes) || operand[0] != operand[len(operand)-1] || !strings.ContainsRune(quotes, rune(operand[0])) {
 		return token.TextNone, false

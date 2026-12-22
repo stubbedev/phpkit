@@ -1788,6 +1788,17 @@ func (i Issue) Message() string {
 	return fmt.Sprintf(info.format, i.name)
 }
 
+var subjectShapes = [...]bool{shapeMember: true, shapeCount: true, shapeArgument: true, shapeParameter: true, shapeReturn: true, shapeSubjectName: true, shapeSubjectNameType: true}
+
+func (i Issue) differsInClass(o Issue) bool {
+	if shape := int(codeTable[i.Code].shape); shape >= len(subjectShapes) || !subjectShapes[shape] || !i.subject.value.IsNil() || i.subject.class == o.subject.class {
+		return false
+	}
+	named := i.subject.class != token.TextNone && o.subject.class != token.TextNone
+	i.subject.class = o.subject.class
+	return named && i == o
+}
+
 func (i Issue) parameter() string {
 	if i.name != token.TextNone {
 		return token.TextVariablePrefix + i.name

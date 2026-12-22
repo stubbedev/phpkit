@@ -580,10 +580,7 @@ func (a *Analyzer) heldKey(text string) string {
 	if text == string(a.keyBuf) {
 		return text
 	}
-	if a.lastKey != string(a.keyBuf) {
-		a.lastKey = string(a.keyBuf)
-	}
-	return a.lastKey
+	return a.arena.TextOf(a.keyBuf)
 }
 
 func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
@@ -1064,7 +1061,7 @@ func (a *Analyzer) trackCounted(list, index ast.Expr, at types.Type, s *scope) {
 func (a *Analyzer) dimKey(array, dim ast.Expr) string {
 	a.keyBuf = append(a.appendPath(a.keyBuf[:0], array), dimOpen...)
 	a.keyBuf = append(a.appendOperand(a.keyBuf, dim), token.CharRightBracket)
-	return string(a.keyBuf)
+	return a.arena.TextOf(a.keyBuf)
 }
 
 func (a *Analyzer) narrowCountedLess(b ast.Binary, s *scope, truthy bool) {
@@ -2234,7 +2231,7 @@ func (a *Analyzer) countedValue(e ast.Expr) bool {
 }
 
 func (a *Analyzer) specified(e ast.Expr) bool {
-	call, ok := a.asserting[e.ID()]
+	call, ok := a.asserting.at(e.ID())
 	return ok && (!call.specs.empty() || call.guarded)
 }
 
@@ -2271,7 +2268,7 @@ func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) b
 }
 
 func (a *Analyzer) calleeReturn(e ast.Expr) (types.Type, bool) {
-	if call, ok := a.asserting[e.ID()]; ok {
+	if call, ok := a.asserting.at(e.ID()); ok {
 		return call.declared.member.Type(), true
 	}
 	c, ok := ast.As[ast.Call](e)

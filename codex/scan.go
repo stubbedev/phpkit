@@ -67,8 +67,11 @@ type scanner struct {
 	links        []ast.Expr
 	unspoiled    []string
 	chained      []string
+	chainedCalls []string
 	chainedBy    []chainedReturn
 	redeclared   []redeclared
+	spareMembers []memberRecord
+	items        []types.Type
 	moved        []movedParams
 }
 
@@ -119,7 +122,10 @@ const directiveStrictTypes = "strict_types"
 
 func (s *scanner) open(src string, resolved *names.Table, table *symbols.Table) {
 	s.src, s.names, s.table = src, resolved, table
-	s.defines, s.next = s.defines[:0], 0
+	s.f.classes, s.f.members = packed.Reserve(s.f.classes, int(table.NumClasses())), packed.Reserve(s.f.members, int(table.NumMembers()))
+	s.f.params, s.f.functions = packed.Reserve(s.f.params, int(table.NumParams())), packed.Reserve(s.f.functions, int(table.NumFunctions()))
+	s.f.constants = packed.Reserve(s.f.constants, int(table.NumConstants()))
+	s.defines, s.next = packed.Reserve(s.defines[:0], int(table.NumConstants())), 0
 	for i := range table.NumConstants() {
 		s.defines = append(s.defines, i)
 	}
@@ -270,7 +276,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r.attributes = s.attributes(d.Attrs)
 	r.inherits = s.since(inherits, len(s.f.inherits))
 	first := len(s.f.members)
-	s.chainedBy = s.chainedBy[:0]
+	s.chainedBy, s.chainedCalls = s.chainedBy[:0], s.chainedCalls[:0]
 	for _, m := range d.Members.All() {
 		s.member(m)
 	}
@@ -491,7 +497,7 @@ func (s *scanner) keepBody(b bodyRecord) uint32 {
 
 type chainedReturn struct {
 	member int
-	calls  []string
+	calls  list
 }
 
 func (s *scanner) chainedOnThis(e ast.Expr) bool {
@@ -529,7 +535,7 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 	for changed := true; changed; {
 		changed = false
 		s.chainedBy = slices.DeleteFunc(s.chainedBy, func(c chainedReturn) bool {
-			if !slices.ContainsFunc(c.calls, func(name string) bool { return !returnsThis(name) }) {
+			if !slices.ContainsFunc(cut(s.chainedCalls, c.calls), func(name string) bool { return !returnsThis(name) }) {
 				m := &members[c.member-first]
 				m.bodyFlags |= ReturnsThis
 				if m.body > 0 {
@@ -543,7 +549,7 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 	}
 	for _, c := range s.chainedBy {
 		start := len(s.f.names)
-		for _, name := range c.calls {
+		for _, name := range cut(s.chainedCalls, c.calls) {
 			s.f.names = append(s.f.names, s.intern(name))
 		}
 		m, chained := &members[c.member-first], s.since(start, len(s.f.names))
@@ -811,8 +817,8 @@ func (s *scanner) method(m ast.Method) {
 	body.handed = s.handed(m, bodyFlags)
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
 	if len(s.chained) > 0 {
-		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.chained})
-		s.chained = nil
+		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.since(len(s.chainedCalls), len(s.chainedCalls)+len(s.chained))})
+		s.chainedCalls, s.chained = append(s.chainedCalls, s.chained...), s.chained[:0]
 	}
 	if magic, ok := magicReturns[string(s.lowered(name))]; ok {
 		r.native = magic(s.arena).ID()

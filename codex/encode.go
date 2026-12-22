@@ -18,7 +18,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 10
+	encodingFormat    = 11
 	encodingName      = "codex file"
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
 	errEncoding       = "writing a codex file of %d classes: %w"
@@ -132,10 +132,11 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 	nodes, lists, arenaText := arena.Sections()
 	at := 0
 	for _, s := range [...][]byte{
-		packed.Bytes(r.classes), packed.Bytes(r.members), packed.Bytes(r.params), packed.Bytes(r.templates),
+		packed.Bytes(r.classes), packed.Bytes(r.members), packed.Bytes(r.params), packed.Bytes(r.functions),
+		packed.Bytes(r.signatures), packed.Bytes(r.bodies), packed.Bytes(r.templates),
 		packed.Bytes(r.inherits), packed.Bytes(r.aliases), packed.Bytes(r.adaptations), packed.Bytes(r.attributes), packed.Bytes(r.asserts),
-		packed.Bytes(r.functions), packed.Bytes(r.constants), packed.Bytes(r.issues), packed.Bytes(r.names), packed.Bytes(r.handed),
-		packed.Bytes(r.ids), packed.Bytes(r.signatures), packed.Bytes(r.bodies), packed.Bytes(r.fnAliases), nodes, lists, text, arenaText,
+		packed.Bytes(r.constants), packed.Bytes(r.issues), packed.Bytes(r.names), packed.Bytes(r.handed),
+		packed.Bytes(r.ids), packed.Bytes(r.fnAliases), nodes, lists, text, arenaText,
 	} {
 		at += copy(body[at:], s)
 	}
@@ -144,25 +145,28 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 func unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
 	f := &File{body: body, path: path, version: version, mode: mode}
 	f.strictTypes = l.strictTypes != 0
-	rest := body
-	rest = packed.Cut(&f.classes, rest, l.classes)
+	rest := packed.Cut(&f.classes, body, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
 	rest = packed.Cut(&f.params, rest, l.params)
-	rest = packed.Cut(&f.templates, rest, l.templates)
-	rest = packed.Cut(&f.inherits, rest, l.inherits)
-	rest = packed.Cut(&f.aliases, rest, l.aliases)
-	rest = packed.Cut(&f.adaptations, rest, l.adaptations)
-	rest = packed.Cut(&f.attributes, rest, l.attributes)
-	rest = packed.Cut(&f.asserts, rest, l.asserts)
 	rest = packed.Cut(&f.functions, rest, l.functions)
-	rest = packed.Cut(&f.constants, rest, l.constants)
-	rest = packed.Cut(&f.issues, rest, l.issues)
-	rest = packed.Cut(&f.names, rest, l.names)
-	rest = packed.Cut(&f.handed, rest, l.handed)
-	rest = packed.Cut(&f.ids, rest, l.ids)
 	rest = packed.Cut(&f.signatures, rest, l.signatures)
 	rest = packed.Cut(&f.bodies, rest, l.bodies)
-	rest = packed.Cut(&f.fnAliases, rest, l.fnAliases)
+	at := uint32(len(body) - len(rest))
+	f.sections = sections{
+		templates:   sectionAt[templateRecord](&at, l.templates),
+		inherits:    sectionAt[inheritRecord](&at, l.inherits),
+		aliases:     sectionAt[aliasRecord](&at, l.aliases),
+		adaptations: sectionAt[adaptationRecord](&at, l.adaptations),
+		attributes:  sectionAt[attributeRecord](&at, l.attributes),
+		asserts:     sectionAt[assertRecord](&at, l.asserts),
+		constants:   sectionAt[constantRecord](&at, l.constants),
+		issues:      sectionAt[issueRecord](&at, l.issues),
+		names:       sectionAt[text](&at, l.names),
+		handed:      sectionAt[handedRecord](&at, l.handed),
+		ids:         sectionAt[types.ID](&at, l.ids),
+		fnAliases:   sectionAt[functionAliasRecord](&at, l.fnAliases),
+	}
+	rest = body[at:]
 	text := rest[l.arena.WordSize():]
 	f.arena.Unpack(l.arena, rest, text[l.text:])
 	f.text = packed.Text(text[:l.text])
@@ -170,18 +174,19 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 }
 
 func (f *File) Encode(w io.Writer, src string) error {
+	records := f.records()
 	h := header{
 		Header: fileFormat.Header(cache.Source{Text: src, Version: f.version, Mode: f.mode}),
-		layout: layoutOf(&f.records, len(f.text), &f.arena),
+		layout: layoutOf(&records, len(f.text), &f.arena),
 		path:   cache.SourceHash(f.path),
 		body:   cache.Checksum(f.body),
 	}
 	h.sum = h.checksum()
 	if _, err := w.Write(h.bytes()); err != nil {
-		return fmt.Errorf(errEncoding, len(f.classes), err)
+		return fmt.Errorf(errEncoding, len(records.classes), err)
 	}
 	if _, err := w.Write(f.body); err != nil {
-		return fmt.Errorf(errEncoding, len(f.classes), err)
+		return fmt.Errorf(errEncoding, len(records.classes), err)
 	}
 	return nil
 }

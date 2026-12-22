@@ -75,7 +75,8 @@ func (a *Analyzer) certainMatches(call ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
-	if _, _, ok := a.containingCall(value); !ok && !a.asserting[value.ID()].asserts {
+	call, _ := a.asserting.at(value.ID())
+	if _, _, ok := a.containingCall(value); !ok && !call.asserts {
 		return
 	}
 	assigned, ok := s.get(subject)

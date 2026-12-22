@@ -18,6 +18,37 @@ type asserting struct {
 	specs    noted
 }
 
+type assertingCalls struct {
+	places map[ast.NodeID]uint32
+	calls  []asserting
+}
+
+func newAssertingCalls() assertingCalls {
+	return assertingCalls{places: map[ast.NodeID]uint32{}}
+}
+
+func (c *assertingCalls) at(n ast.NodeID) (asserting, bool) {
+	i, ok := c.places[n]
+	if !ok {
+		return asserting{}, false
+	}
+	return c.calls[i], true
+}
+
+func (c *assertingCalls) put(n ast.NodeID, call asserting) {
+	if i, ok := c.places[n]; ok {
+		c.calls[i] = call
+		return
+	}
+	c.places[n] = uint32(len(c.calls))
+	c.calls = append(c.calls, call)
+}
+
+func (c *assertingCalls) clear() {
+	clear(c.places)
+	c.calls = c.calls[:0]
+}
+
 type noted [2]uint32
 
 func (n noted) empty() bool { return n[0] == n[1] }
@@ -45,7 +76,7 @@ func (a *Analyzer) noteCall(e ast.Expr, d declared) {
 	if !asserts && specs.empty() && guards.empty() {
 		return
 	}
-	a.asserting[e.ID()] = asserting{declared: d, asserts: asserts, guarded: !guards.empty(), specs: specs}
+	a.asserting.put(e.ID(), asserting{declared: d, asserts: asserts, guarded: !guards.empty(), specs: specs})
 }
 
 type callSite struct {
@@ -212,7 +243,7 @@ func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) 
 }
 
 func (a *Analyzer) applyDeclaredAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
-	if call, ok := a.asserting[e.ID()]; !ok || !call.asserts {
+	if call, ok := a.asserting.at(e.ID()); !ok || !call.asserts {
 		return
 	}
 	a.withCallTypes(e, s, func(call asserting, site callSite, argTypes []types.Type, _ types.Type) {
@@ -221,7 +252,7 @@ func (a *Analyzer) applyDeclaredAssertions(e ast.Expr, s *scope, want codex.Asse
 }
 
 func (a *Analyzer) withCallTypes(e ast.Expr, s *scope, apply func(call asserting, site callSite, argTypes []types.Type, receiver types.Type)) {
-	call, ok := a.asserting[e.ID()]
+	call, ok := a.asserting.at(e.ID())
 	if !ok {
 		return
 	}

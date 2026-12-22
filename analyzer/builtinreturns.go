@@ -98,12 +98,12 @@ var builtinReturns = map[string]builtinReturn{
 	functionIteratorToArray:     iteratorToArray,
 	functionArrayKeyFirst:       edgeRead{at: firstEdge, key: true, missing: (*types.Arena).Null}.returns,
 	functionArrayKeyLast:        edgeRead{at: lastEdge, key: true, missing: (*types.Arena).Null}.returns,
-	functionStrToLower:          caseChange{fold: asciiLower, lower: forced}.returns,
-	functionStrToUpper:          caseChange{fold: asciiUpper, upper: forced}.returns,
+	functionStrToLower:          caseChange{fold: token.ToLowerASCII, lower: forced}.returns,
+	functionStrToUpper:          caseChange{fold: token.ToUpperASCII, upper: forced}.returns,
 	functionMbStrToLower:        caseChange{fold: strings.ToLower, lower: forced}.returns,
 	functionMbStrToUpper:        caseChange{fold: strings.ToUpper, upper: forced}.returns,
-	functionLcfirst:             caseChange{fold: firstByte(asciiLower), lower: kept}.returns,
-	functionUcfirst:             caseChange{fold: firstByte(asciiUpper), upper: kept}.returns,
+	functionLcfirst:             caseChange{fold: firstByte(token.LowerASCII), lower: kept}.returns,
+	functionUcfirst:             caseChange{fold: firstByte(token.UpperASCII), upper: kept}.returns,
 	functionMbLcfirst:           caseChange{fold: firstRune(unicode.ToLower), lower: kept}.returns,
 	functionMbUcfirst:           caseChange{fold: firstRune(unicode.ToUpper), upper: kept}.returns,
 	functionUcwords:             caseChange{fold: ucwords, upper: kept}.returns,
@@ -287,7 +287,8 @@ func authenticationTag(c Call, arg int) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	written := c.Arena.String(types.NonEmpty)
-	ciphers, known := literalStrings(c.Args[encryptCipher])
+	var buf [literalBuffer]string
+	ciphers, known := literalStrings(buf[:0], c.Args[encryptCipher])
 	if !known {
 		return c.Arena.Union(written, c.Arena.Null()), true
 	}
@@ -605,8 +606,8 @@ func replaced(c Call, subjectArg int, replacement types.Type) (types.Type, bool)
 	if isUnknown(subject) {
 		return ar.Benevolent(c.Returns), true
 	}
-	var parts []types.Type
-	var texts []types.Type
+	var partBuf, textBuf [foldedParts]types.Type
+	parts, texts := partBuf[:0], textBuf[:0]
 	for atom := range subject.Atoms() {
 		switch {
 		case isArray(atom):
@@ -909,11 +910,13 @@ func emptiness(flags types.StringFlags) types.StringFlags {
 	return flags & types.NonEmpty
 }
 
+const foldedParts = 4
+
 func foldLiterals(ar *types.Arena, t types.Type, fold func(string) string) (types.Type, bool) {
 	if t.IsNil() {
 		return types.Type{}, false
 	}
-	var buf [4]types.Type
+	var buf [foldedParts]types.Type
 	parts := buf[:0]
 	for atom := range t.Atoms() {
 		if !constantText(atom) || !utf8.ValidString(atom.Literal()) {
@@ -924,23 +927,12 @@ func foldLiterals(ar *types.Arena, t types.Type, fold func(string) string) (type
 	return ar.Union(parts...), true
 }
 
-func asciiLower(s string) string { return token.ToLowerASCII(s) }
-
-func asciiUpper(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r < utf8.RuneSelf {
-			return unicode.ToUpper(r)
-		}
-		return r
-	}, s)
-}
-
-func firstByte(fold func(string) string) func(string) string {
+func firstByte(fold func(byte) byte) func(string) string {
 	return func(s string) string {
-		if s == token.TextNone {
+		if s == token.TextNone || fold(s[0]) == s[0] {
 			return s
 		}
-		return fold(s[:1]) + s[1:]
+		return string(rune(fold(s[0]))) + s[1:]
 	}
 }
 
@@ -959,7 +951,7 @@ func ucwords(s string) string {
 	start := true
 	for i, c := range b {
 		if start {
-			b[i] = asciiUpper(string(c))[0]
+			b[i] = token.ToUpperASCII(string(c))[0]
 		}
 		start = strings.IndexByte(wordDelimiters, c) >= 0
 	}

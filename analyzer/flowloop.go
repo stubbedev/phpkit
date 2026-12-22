@@ -178,7 +178,7 @@ func (a *Analyzer) neverEntered(subject ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) variableDim(array string, key ast.Variable) string {
-	return array + dimOpen + token.TextVariablePrefix + ast.VariableName(a.src.Text, key) + dimClose
+	return a.arena.Text(array, dimOpen, token.TextVariablePrefix, ast.VariableName(a.src.Text, key), dimClose)
 }
 
 func (a *Analyzer) iterationElement(f ast.Foreach) string {

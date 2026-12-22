@@ -4,7 +4,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -31,9 +34,11 @@ const (
 	printfExpUpper      = 'E'
 	printfSpecifiers    = "bcdeEfFgGhHosuxX%"
 	printfSigns         = "+-"
+	printfEscaped       = string(rune(token.CharPercent)) + string(rune(token.CharPercent))
 	printfTrue          = "1"
 	printfZero          = string(rune(token.CharDigitZero))
 	printfScalarsLimit  = 256
+	printfBuffer        = 8
 	decimalBase         = 10
 	binaryBase          = 2
 	octalBase           = 8
@@ -63,24 +68,23 @@ type printfFormat struct {
 func (a *Analyzer) printfFormat(format string) printfFormat {
 	f, parsed := a.printfFormats[format]
 	if !parsed {
-		f = parsePrintf(format)
+		f = a.parsePrintf(format)
 		a.printfFormats[format] = f
 	}
 	return f
 }
 
-func parsePrintf(format string) printfFormat {
+func (a *Analyzer) parsePrintf(format string) printfFormat {
 	var f printfFormat
-	var piece strings.Builder
-	next := 0
+	pieces, placeholders := len(a.printfPieces), len(a.placed)
+	next, piece := 0, 0
 	for i := 0; i < len(format); i++ {
 		if format[i] != token.CharPercent {
-			piece.WriteByte(format[i])
 			continue
 		}
+		start := i
 		i++
 		if i < len(format) && format[i] == token.CharPercent {
-			piece.WriteByte(token.CharPercent)
 			continue
 		}
 		p := placeholder{pad: token.CharSpace}
@@ -111,13 +115,17 @@ func parsePrintf(format string) printfFormat {
 		}
 		p.specifier = format[i]
 		f.unprintable = f.unprintable || p.specifier == token.CharPercent
-		f.pieces = append(f.pieces, piece.String())
-		piece.Reset()
-		f.placeholders = append(f.placeholders, p)
+		a.printfPieces = append(a.printfPieces, printfPiece(format[piece:start]))
+		piece = i + 1
+		a.placed = append(a.placed, p)
 	}
-	f.pieces = append(f.pieces, piece.String())
-	f.valid = true
+	a.printfPieces = append(a.printfPieces, printfPiece(format[piece:]))
+	f.pieces, f.placeholders, f.valid = slices.Clip(a.printfPieces[pieces:]), slices.Clip(a.placed[placeholders:]), true
 	return f
+}
+
+func printfPiece(text string) string {
+	return strings.ReplaceAll(text, printfEscaped, string(rune(token.CharPercent)))
 }
 
 func printfPosition(format string, i int) (int, int, bool) {
@@ -172,6 +180,9 @@ func digits(s string, i int) (int, int) {
 	for end < len(s) && token.IsDigit(s[end]) {
 		end++
 	}
+	if end == i {
+		return 0, end
+	}
 	n, _ := strconv.Atoi(s[i:end])
 	return n, end
 }
@@ -222,25 +233,26 @@ func leadingInt(text string) int64 {
 	for end < len(text) && token.IsDigit(text[end]) {
 		end++
 	}
+	if end == 0 {
+		return 0
+	}
 	n, _ := strconv.ParseInt(text[:end], decimalBase, 64)
 	return n
 }
 
-func (f printfFormat) print(values []scalar) (string, bool) {
-	var out strings.Builder
+func (f printfFormat) appendTo(out []byte, values []scalar) ([]byte, bool) {
 	for i, p := range f.placeholders {
-		out.WriteString(f.pieces[i])
+		out = append(out, f.pieces[i]...)
 		if p.arg >= len(values) {
-			return token.TextNone, false
+			return out, false
 		}
 		text, ok := p.print(values[p.arg])
 		if !ok {
-			return token.TextNone, false
+			return out, false
 		}
-		out.WriteString(text)
+		out = append(out, text...)
 	}
-	out.WriteString(f.pieces[len(f.pieces)-1])
-	return out.String(), true
+	return append(out, f.pieces[len(f.pieces)-1]...), true
 }
 
 func (p placeholder) print(value scalar) (string, bool) {
@@ -369,7 +381,8 @@ func printed(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	formats := make([]printfFormat, 0, format.NumAtoms())
+	var formatBuf [printfBuffer]printfFormat
+	formats := formatBuf[:0]
 	for atom := range format.Atoms() {
 		if atom.Kind() != types.KindStringLit {
 			continue
@@ -381,29 +394,27 @@ func printed(c Call) (types.Type, bool) {
 		formats = append(formats, parsed)
 	}
 	call := c.printfValues()
-	return c.Arena.Prefixed(call.printed(format, formats), call.prefix(format, formats)), true
+	var prefix [foldBuffer]byte
+	return c.Arena.Prefixed(call.printed(format, formats), packed.Text(call.appendPrefix(prefix[:0], format, formats))), true
 }
 
-func (p printfCall) prefix(format types.Type, formats []printfFormat) string {
+func (p printfCall) appendPrefix(out []byte, format types.Type, formats []printfFormat) []byte {
 	if format.Kind() != types.KindStringLit {
 		text, _ := format.Prefix()
 		if at := strings.IndexByte(text, token.CharPercent); at >= 0 {
 			text = text[:at]
 		}
-		return text
+		return append(out, text...)
 	}
 	f := formats[0]
-	var out strings.Builder
 	for i, at := range f.placeholders {
 		text, whole := p.leading(at)
-		out.WriteString(f.pieces[i])
-		out.WriteString(text)
+		out = append(append(out, f.pieces[i]...), text...)
 		if !whole {
-			return out.String()
+			return out
 		}
 	}
-	out.WriteString(f.pieces[len(f.pieces)-1])
-	return out.String()
+	return append(out, f.pieces[len(f.pieces)-1]...)
 }
 
 func (p printfCall) leading(at placeholder) (string, bool) {
@@ -442,12 +453,13 @@ func (p printfCall) printed(format types.Type, formats []printfFormat) types.Typ
 		}
 	}
 	nonEmpty, nonFalsy := literal, literal
+	var constantBuf [foldBuffer]byte
 	for _, f := range formats {
-		constant, ok := f.constantParts(p)
+		constant, ok := f.appendConstantParts(constantBuf[:0], p)
 		switch {
-		case !ok, constant == token.TextNone:
+		case !ok, len(constant) == 0:
 			nonEmpty, nonFalsy = false, false
-		case constant == printfZero || len(constant) == 1 && printsAnyByte(f):
+		case string(constant) == printfZero || len(constant) == 1 && printsAnyByte(f):
 			nonFalsy = false
 		}
 	}
@@ -464,62 +476,65 @@ func (p printfCall) printed(format types.Type, formats []printfFormat) types.Typ
 
 func printsAnyByte(f printfFormat) bool { return f.uses(printfChar) }
 
-func (f printfFormat) constantParts(call printfCall) (string, bool) {
+func (f printfFormat) appendConstantParts(out []byte, call printfCall) ([]byte, bool) {
 	if !call.known || call.count == 0 {
-		return token.TextNone, false
+		return out, false
 	}
-	return f.print(make([]scalar, call.count))
+	var buf [printfBuffer]scalar
+	return f.appendTo(out, append(buf[:0], make([]scalar, call.count)...))
 }
 
 func (p printfCall) constant(formats []printfFormat) (types.Type, bool) {
 	if !p.known {
 		return types.Type{}, false
 	}
-	choices := make([][]scalar, p.count)
-	combinations := len(formats)
+	var scalarBuf, valueBuf [printfBuffer]scalar
+	var endBuf [printfBuffer]int
+	scalars, ends := scalarBuf[:0], endBuf[:0]
+	combinations := 1
 	for i := range p.count {
 		value, ok := p.value(i)
 		if !ok || isUnknown(value) {
 			return types.Type{}, false
 		}
+		start := len(scalars)
 		for atom := range value.Atoms() {
 			v, ok := scalarOf(atom)
 			if !ok {
 				return types.Type{}, false
 			}
-			choices[i] = append(choices[i], v)
+			scalars = append(scalars, v)
 		}
-		combinations *= len(choices[i])
-		if combinations > printfScalarsLimit {
+		ends = append(ends, len(scalars))
+		combinations *= len(scalars) - start
+		if len(formats)*combinations > printfScalarsLimit {
 			return types.Type{}, false
 		}
 	}
-	texts := make([]types.Type, 0, combinations)
-	values := make([]scalar, p.count)
-	var each func(i int) bool
-	each = func(i int) bool {
-		if i < len(values) {
-			for _, v := range choices[i] {
-				values[i] = v
-				if !each(i + 1) {
-					return false
-				}
+	a := p.c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	values := append(valueBuf[:0], make([]scalar, p.count)...)
+	var textBuf [foldBuffer]byte
+	for combination := range combinations {
+		for i := p.count - 1; i >= 0; i-- {
+			start := 0
+			if i > 0 {
+				start = ends[i-1]
 			}
-			return true
+			choices := scalars[start:ends[i]]
+			values[i] = choices[combination%len(choices)]
+			combination /= len(choices)
 		}
 		for _, f := range formats {
-			text, ok := f.print(values)
+			text, ok := f.appendTo(textBuf[:0], values)
 			if !ok {
-				return false
+				return types.Type{}, false
 			}
-			texts = append(texts, p.c.Arena.StringLit(text))
+			a.typeBuf = append(a.typeBuf, a.arena.StringLit(packed.Text(text)))
 		}
-		return true
 	}
-	if !each(0) {
-		return types.Type{}, false
-	}
-	return p.c.Arena.Union(texts...), true
+	return a.arena.Union(a.typeBuf[mark:]...), true
 }
 
 func (p printfCall) single(formats []printfFormat, flags types.StringFlags) (types.Type, bool) {
@@ -563,20 +578,24 @@ func (p printfCall) placeholderOnly(f printfFormat, flags types.StringFlags) (ty
 }
 
 func (p printfCall) printedEach(f printfFormat, arg int, value types.Type) (types.Type, bool) {
-	values := make([]scalar, max(arg+1, p.count))
-	texts := make([]types.Type, 0, value.NumAtoms())
+	var valueBuf [printfBuffer]scalar
+	var textBuf [foldBuffer]byte
+	values := append(valueBuf[:0], make([]scalar, max(arg+1, p.count))...)
+	a := p.c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for atom := range value.Atoms() {
 		if atom.Kind() != types.KindStringLit && atom.Kind() != types.KindIntLit {
 			return types.Type{}, false
 		}
 		values[arg], _ = scalarOf(atom)
-		text, ok := f.print(values)
+		text, ok := f.appendTo(textBuf[:0], values)
 		if !ok {
 			return types.Type{}, false
 		}
-		texts = append(texts, p.c.Arena.StringLit(text))
+		a.typeBuf = append(a.typeBuf, a.arena.StringLit(packed.Text(text)))
 	}
-	return p.c.Arena.Union(texts...), true
+	return a.arena.Union(a.typeBuf[mark:]...), true
 }
 
 func (a *Analyzer) stringified(t types.Type) types.Type {
@@ -591,11 +610,15 @@ func (a *Analyzer) stringified(t types.Type) types.Type {
 	})
 }
 
+func lowercase(text string) bool {
+	return utf8.ValidString(text) && !strings.ContainsFunc(text, func(r rune) bool { return unicode.ToLower(r) != r })
+}
+
 func lowercaseString(t types.Type) bool {
 	for atom := range t.Atoms() {
 		switch atom.Kind() {
 		case types.KindStringLit:
-			if strings.ToLower(atom.Literal()) != atom.Literal() {
+			if !lowercase(atom.Literal()) {
 				return false
 			}
 		case types.KindString:

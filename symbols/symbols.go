@@ -363,6 +363,8 @@ func (t *Table) Aliases() iter.Seq[AliasSymbol] {
 }
 
 func (t *Table) NumClasses() uint32   { return t.layout.classes }
+func (t *Table) NumMembers() uint32   { return t.layout.members }
+func (t *Table) NumParams() uint32    { return t.layout.params }
 func (t *Table) NumFunctions() uint32 { return t.layout.functions }
 func (t *Table) NumConstants() uint32 { return t.layout.constants }
 func (t *Table) NumIncludes() uint32  { return t.layout.includes }

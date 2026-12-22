@@ -131,7 +131,7 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 	if !isCall(e) {
 		return checkedApart(e)
 	}
-	call := a.asserting[e.ID()]
+	call, _ := a.asserting.at(e.ID())
 	if call.held {
 		return false
 	}
@@ -617,7 +617,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	if name, args, ok := a.calledFunction(e); ok && name == functionInArray {
 		return a.membershipTruth(args, mark)
 	}
-	call, ok := a.asserting[e.ID()]
+	call, ok := a.asserting.at(e.ID())
 	if !ok || !call.asserts || !a.allOf(a.branches(call.declared.member.Type()), isBoolean) {
 		return types.MaybeTruthy
 	}
@@ -643,7 +643,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		}
 		if d, ok := ast.As[ast.ArrayDimFetch](target.arg); ok && !call.held {
 			_, call.held = a.pathType(d.Expr(), s)
-			a.asserting[e.ID()] = call
+			a.asserting.put(e.ID(), call)
 		}
 		relation := a.relation(arg, target.typ)
 		if target.negated {
@@ -651,7 +651,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		}
 		if as, ok := ast.As[ast.Assign](target.arg); ok && !call.held {
 			call.held = a.assignmentDecides(as, relation, s)
-			a.asserting[e.ID()] = call
+			a.asserting.put(e.ID(), call)
 		}
 		if relation == types.AlwaysFalsy {
 			truth = types.AlwaysFalsy

@@ -155,12 +155,20 @@ func (c Call) bind() (boundCall, bool) {
 	if !ok || spreads(c.args) {
 		return boundCall{}, false
 	}
-	bound, ok := boundArguments(fn, c.args)
-	return boundCall{c, bound}, ok
+	mark := len(c.from.boundBuf)
+	bound, ok := boundArguments(c.from.boundBuf[mark:], fn, c.args)
+	if !ok {
+		return boundCall{}, false
+	}
+	c.from.boundBuf = append(c.from.boundBuf, bound...)
+	return boundCall{c, c.from.boundBuf[mark:]}, true
 }
 
-func boundArguments(fn codex.Member, args []argument) ([]int, bool) {
-	bound := make([]int, 0, len(args))
+const boundBuffer = 8
+
+func (c boundCall) release() { c.from.boundBuf = c.from.boundBuf[:len(c.from.boundBuf)-len(c.bound)] }
+
+func boundArguments(bound []int, fn codex.Member, args []argument) ([]int, bool) {
 	for i, arg := range args {
 		at := i
 		if arg.name != token.TextNone {
@@ -254,6 +262,7 @@ func (castableChecking) CheckCall(c Call) {
 	if !ok {
 		return
 	}
+	defer call.release()
 	keyed := slices.Contains(keyIntersectedCasts, c.Callee.Name) && len(c.Args) > 1
 	for _, cast := range of(call) {
 		arrays, ok := a.arraysToCheck(c.Args[cast.arg])

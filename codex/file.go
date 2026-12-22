@@ -4,6 +4,7 @@ import (
 	"iter"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -279,14 +280,94 @@ type records struct {
 	strictTypes bool
 }
 
+type section[T any] list
+
+func sectionAt[T any](at *uint32, count uint32) section[T] {
+	s := section[T]{first: *at, count: count}
+	*at += uint32(packed.Size[T](count))
+	return s
+}
+
+func (s section[T]) of(body []byte) []T { return packed.At[T](body, s.first, s.count) }
+
+type sections struct {
+	templates   section[templateRecord]
+	inherits    section[inheritRecord]
+	aliases     section[aliasRecord]
+	adaptations section[adaptationRecord]
+	attributes  section[attributeRecord]
+	asserts     section[assertRecord]
+	constants   section[constantRecord]
+	issues      section[issueRecord]
+	names       section[text]
+	handed      section[handedRecord]
+	ids         section[types.ID]
+	fnAliases   section[functionAliasRecord]
+}
+
 type File struct {
-	records
-	arena   types.Arena
-	body    []byte
-	path    string
-	text    string
-	version token.Version
-	mode    lexer.Mode
+	classes    []classRecord
+	members    []memberRecord
+	params     []paramRecord
+	functions  []memberRecord
+	signatures []signatureRecord
+	bodies     []bodyRecord
+	sections
+	arena       types.Arena
+	body        []byte
+	path        string
+	text        string
+	version     token.Version
+	mode        lexer.Mode
+	strictTypes bool
+}
+
+func (f *File) templates() []templateRecord { return f.sections.templates.of(f.body) }
+
+func (f *File) inherits() []inheritRecord { return f.sections.inherits.of(f.body) }
+
+func (f *File) aliases() []aliasRecord { return f.sections.aliases.of(f.body) }
+
+func (f *File) adaptations() []adaptationRecord { return f.sections.adaptations.of(f.body) }
+
+func (f *File) attributes() []attributeRecord { return f.sections.attributes.of(f.body) }
+
+func (f *File) asserts() []assertRecord { return f.sections.asserts.of(f.body) }
+
+func (f *File) constants() []constantRecord { return f.sections.constants.of(f.body) }
+
+func (f *File) issues() []issueRecord { return f.sections.issues.of(f.body) }
+
+func (f *File) names() []text { return f.sections.names.of(f.body) }
+
+func (f *File) handed() []handedRecord { return f.sections.handed.of(f.body) }
+
+func (f *File) ids() []types.ID { return f.sections.ids.of(f.body) }
+
+func (f *File) fnAliases() []functionAliasRecord { return f.sections.fnAliases.of(f.body) }
+
+func (f *File) records() records {
+	return records{
+		classes:     f.classes,
+		members:     f.members,
+		params:      f.params,
+		templates:   f.templates(),
+		inherits:    f.inherits(),
+		aliases:     f.aliases(),
+		adaptations: f.adaptations(),
+		attributes:  f.attributes(),
+		asserts:     f.asserts(),
+		functions:   f.functions,
+		constants:   f.constants(),
+		issues:      f.issues(),
+		names:       f.names(),
+		handed:      f.handed(),
+		ids:         f.ids(),
+		signatures:  f.signatures,
+		bodies:      f.bodies,
+		fnAliases:   f.fnAliases(),
+		strictTypes: f.strictTypes,
+	}
 }
 
 func (f *File) str(t text) string { return f.text[t.at : t.at+t.length] }
@@ -313,12 +394,12 @@ func all[V any](n int, view func(i uint32) V) iter.Seq[V] {
 }
 
 func (f *File) nameList(l list) iter.Seq[string] {
-	return span(l, func(i uint32) string { return f.str(f.names[i]) })
+	return span(l, func(i uint32) string { return f.str(f.names()[i]) })
 }
 
 func (f *File) nameLists(yield func(string) bool, lists ...list) {
 	for _, l := range lists {
-		for _, name := range cut(f.names, l) {
+		for _, name := range cut(f.names(), l) {
 			if !yield(f.str(name)) {
 				return
 			}
@@ -327,7 +408,7 @@ func (f *File) nameLists(yield func(string) bool, lists ...list) {
 }
 
 func (f *File) typeList(l list) iter.Seq[types.Type] {
-	return span(l, func(i uint32) types.Type { return f.typ(f.ids[i]) })
+	return span(l, func(i uint32) types.Type { return f.typ(f.ids()[i]) })
 }
 
 func (f *File) Arena() *types.Arena { return &f.arena }
@@ -351,11 +432,11 @@ func (f *File) Functions() iter.Seq[Member] {
 }
 
 func (f *File) Constants() iter.Seq[Constant] {
-	return all(len(f.constants), func(i uint32) Constant { return Constant{f, i} })
+	return all(int(f.sections.constants.count), func(i uint32) Constant { return Constant{f, i} })
 }
 
 func (f *File) Issues() iter.Seq[Issue] {
-	return all(len(f.issues), func(i uint32) Issue { return Issue{f, i} })
+	return all(int(f.sections.issues.count), func(i uint32) Issue { return Issue{f, i} })
 }
 
 type ClassLike struct {
@@ -561,7 +642,7 @@ type Template struct {
 	i uint32
 }
 
-func (t Template) r() *templateRecord { return &t.f.templates[t.i] }
+func (t Template) r() *templateRecord { return &t.f.templates()[t.i] }
 
 func (t Template) Name() string             { return t.f.str(t.r().name) }
 func (t Template) Bound() types.Type        { return t.f.typ(t.r().bound) }
@@ -575,20 +656,20 @@ type Inherit struct {
 	i uint32
 }
 
-func (h Inherit) r() *inheritRecord { return &h.f.inherits[h.i] }
+func (h Inherit) r() *inheritRecord { return &h.f.inherits()[h.i] }
 
 func (h Inherit) Name() string               { return h.f.str(h.r().name) }
 func (h Inherit) Kind() InheritKind          { return h.r().kind }
 func (h Inherit) Args() iter.Seq[types.Type] { return h.f.typeList(h.r().args) }
 func (h Inherit) NumArgs() int               { return int(h.r().args.count) }
-func (h Inherit) Arg(i int) types.Type       { return h.f.typ(h.f.ids[h.r().args.first+uint32(i)]) }
+func (h Inherit) Arg(i int) types.Type       { return h.f.typ(h.f.ids()[h.r().args.first+uint32(i)]) }
 
 type Alias struct {
 	f *File
 	i uint32
 }
 
-func (a Alias) r() *aliasRecord { return &a.f.aliases[a.i] }
+func (a Alias) r() *aliasRecord { return &a.f.aliases()[a.i] }
 
 func (a Alias) Name() string     { return a.f.str(a.r().name) }
 func (a Alias) Type() types.Type { return a.f.typ(a.r().typ) }
@@ -609,8 +690,9 @@ func (c ClassLike) Alias(name string) (Alias, bool) {
 }
 
 func (m Member) Alias(name string) (types.Type, bool) {
-	for i := range m.f.fnAliases {
-		if r := &m.f.fnAliases[i]; r.owner == m.NameSpan().Start && m.f.str(r.name) == name {
+	aliases := m.f.fnAliases()
+	for i := range aliases {
+		if r := &aliases[i]; r.owner == m.NameSpan().Start && m.f.str(r.name) == name {
 			return m.f.typ(r.typ), true
 		}
 	}
@@ -622,7 +704,7 @@ type Attribute struct {
 	i uint32
 }
 
-func (a Attribute) r() *attributeRecord { return &a.f.attributes[a.i] }
+func (a Attribute) r() *attributeRecord { return &a.f.attributes()[a.i] }
 
 func (a Attribute) Name() string     { return a.f.str(a.r().name) }
 func (a Attribute) Args() types.Type { return a.f.typ(a.r().args) }
@@ -632,7 +714,7 @@ type Adaptation struct {
 	i uint32
 }
 
-func (a Adaptation) r() *adaptationRecord { return &a.f.adaptations[a.i] }
+func (a Adaptation) r() *adaptationRecord { return &a.f.adaptations()[a.i] }
 
 func (a Adaptation) Trait() string                          { return a.f.str(a.r().trait) }
 func (a Adaptation) Method() string                         { return a.f.str(a.r().method) }
@@ -645,7 +727,7 @@ type Assertion struct {
 	i uint32
 }
 
-func (a Assertion) r() *assertRecord { return &a.f.asserts[a.i] }
+func (a Assertion) r() *assertRecord { return &a.f.asserts()[a.i] }
 
 func (a Assertion) Target() string   { return a.f.str(a.r().target) }
 func (a Assertion) Member() string   { return a.f.str(a.r().member) }
@@ -660,7 +742,7 @@ type Constant struct {
 	i uint32
 }
 
-func (c Constant) r() *constantRecord { return &c.f.constants[c.i] }
+func (c Constant) r() *constantRecord { return &c.f.constants()[c.i] }
 
 func (c Constant) Name() string        { return c.f.str(c.r().name) }
 func (c Constant) Value() types.Type   { return c.f.typ(c.r().value) }
@@ -681,5 +763,5 @@ type Issue struct {
 	i uint32
 }
 
-func (s Issue) Message() string { return s.f.str(s.f.issues[s.i].message) }
-func (s Issue) Span() ast.Span  { return s.f.issues[s.i].span }
+func (s Issue) Message() string { return s.f.str(s.f.issues()[s.i].message) }
+func (s Issue) Span() ast.Span  { return s.f.issues()[s.i].span }

@@ -1,6 +1,9 @@
 package token
 
-import "cmp"
+import (
+	"cmp"
+	"strings"
+)
 
 func IsDigit(c byte) bool { return c >= CharDigitZero && c <= CharDigitNine }
 
@@ -22,11 +25,13 @@ func mapASCII(s string, changes func(byte) bool, to func(byte) byte) string {
 		if !changes(s[first]) {
 			continue
 		}
-		b := []byte(s)
-		for i, c := range b[first:] {
-			b[first+i] = to(c)
+		var b strings.Builder
+		b.Grow(len(s))
+		b.WriteString(s[:first])
+		for i := first; i < len(s); i++ {
+			b.WriteByte(to(s[i]))
 		}
-		return string(b)
+		return b.String()
 	}
 	return s
 }

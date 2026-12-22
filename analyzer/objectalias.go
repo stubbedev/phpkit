@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -15,6 +16,7 @@ const (
 	objectAliasPrefix     = "\\alias\\"
 	objectAliasSeparator  = string(rune(token.CharBackslash))
 	objectAliasClassLimit = 256
+	aliasBuffer           = 8
 )
 
 type objectAlias struct {
@@ -28,11 +30,12 @@ type aliasedObject struct {
 	certain bool
 }
 
-func objectAliasKey(x, y string) string {
+func appendObjectAliasKey(b []byte, x, y string) []byte {
 	if x > y {
 		x, y = y, x
 	}
-	return objectAliasPrefix + token.TextVariablePrefix + x + objectAliasSeparator + token.TextVariablePrefix + y
+	b = append(append(append(b, objectAliasPrefix...), token.TextVariablePrefix...), x...)
+	return append(append(append(b, objectAliasSeparator...), token.TextVariablePrefix...), y...)
 }
 
 func isObjectAliasKey(name string) bool { return strings.HasPrefix(name, objectAliasPrefix) }
@@ -47,8 +50,7 @@ func (e objectAlias) across(side string) (string, bool) {
 	return token.TextNone, false
 }
 
-func (s *scope) objectAliases() []objectAlias {
-	var edges []objectAlias
+func (s *scope) objectAliases(edges []objectAlias) []objectAlias {
 	for _, v := range s.vars {
 		rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
 		if !ok {
@@ -66,7 +68,8 @@ func (s *scope) objectAliases() []objectAlias {
 
 func (s *scope) linkObjects(x, y string, certain bool) {
 	if x != y {
-		s.put(variable{name: objectAliasKey(x, y), path: true, maybe: !certain})
+		var buf [foldBuffer]byte
+		s.put(variable{name: s.arena.TextOf(appendObjectAliasKey(buf[:0], x, y)), path: true, maybe: !certain})
 	}
 }
 
@@ -103,8 +106,8 @@ func fetchedFrom(key, object string) (string, bool) {
 	}
 }
 
-func aliasClass(key string, edges []objectAlias) []aliasedObject {
-	class := []aliasedObject{{key: key, certain: true}}
+func aliasClass(buf []aliasedObject, key string, edges []objectAlias) []aliasedObject {
+	class := append(buf, aliasedObject{key: key, certain: true})
 	for i := 0; i < len(class); i++ {
 		member := class[i]
 		for prefix := member.key; ; {
@@ -134,11 +137,13 @@ func aliasClass(key string, edges []objectAlias) []aliasedObject {
 }
 
 func heldObjects(key string, edges []objectAlias) []string {
-	visited := []string{key}
-	targets := []string{}
-	for queue := []string{key}; len(queue) > 0; queue = queue[1:] {
-		members := []string{queue[0]}
-		for _, m := range aliasClass(queue[0], edges) {
+	var visitedBuf, queueBuf, memberBuf [aliasBuffer]string
+	var classBuf [aliasBuffer]aliasedObject
+	visited := append(visitedBuf[:0], key)
+	var targets []string
+	for queue := append(queueBuf[:0], key); len(queue) > 0; queue = queue[1:] {
+		members := append(memberBuf[:0], queue[0])
+		for _, m := range aliasClass(classBuf[:0], queue[0], edges) {
 			members = append(members, m.key)
 			if !slices.Contains(visited, m.key) {
 				visited = append(visited, m.key)
@@ -165,15 +170,18 @@ func heldIn(key, object string) bool {
 	return ok && names != token.TextNone
 }
 
+type brokenAlias struct {
+	side     string
+	survivor aliasedObject
+}
+
 func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) bool) {
-	type group struct {
-		side      string
-		survivors []aliasedObject
-	}
-	var groups []group
+	var brokenBuf [aliasBuffer]brokenAlias
+	broken := brokenBuf[:0]
 	in := scopeCursor{scope: s}
+	var keyBuf [foldBuffer]byte
 	for _, e := range edges {
-		if in.find(objectAliasKey(e.side, e.other)) >= 0 {
+		if in.find(packed.Text(appendObjectAliasKey(keyBuf[:0], e.side, e.other))) >= 0 {
 			continue
 		}
 		side, survivor := e.side, e.other
@@ -183,22 +191,24 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		case otherChanged:
 			side, survivor = survivor, side
 		}
-		i := slices.IndexFunc(groups, func(g group) bool { return g.side == side })
-		if i < 0 {
-			i = len(groups)
-			groups = append(groups, group{side: side})
-		}
-		groups[i].survivors = append(groups[i].survivors, aliasedObject{key: survivor, certain: e.certain})
+		broken = append(broken, brokenAlias{side: side, survivor: aliasedObject{key: survivor, certain: e.certain}})
 	}
-	for _, g := range groups {
-		class := aliasClass(g.side, edges)
+	var classBuf [aliasBuffer]aliasedObject
+	for i, b := range broken {
+		sameSide := func(other brokenAlias) bool { return other.side == b.side }
+		if slices.ContainsFunc(broken[:i], sameSide) {
+			continue
+		}
+		class := aliasClass(classBuf[:0], b.side, edges)
 		r := slices.IndexFunc(class, func(m aliasedObject) bool { return !changed(m.key) })
 		if r < 0 {
 			continue
 		}
 		representative := class[r]
-		for _, survivor := range g.survivors {
-			s.linkObjects(survivor.key, representative.key, survivor.certain && representative.certain)
+		for _, other := range broken[i:] {
+			if sameSide(other) {
+				s.linkObjects(other.survivor.key, representative.key, other.survivor.certain && representative.certain)
+			}
 		}
 	}
 }
@@ -216,7 +226,8 @@ func (s *scope) reconnectReplaced(edges []objectAlias, key string) {
 }
 
 func (s *scope) writeObjectPath(key string, t valued, write func(key string, t valued)) {
-	edges := s.objectAliases()
+	var edgeBuf [aliasBuffer]objectAlias
+	edges := s.objectAliases(edgeBuf[:0])
 	object, name, property := splitPropertyPath(key)
 	if property {
 		s.forgetMethodResults(object)
@@ -227,9 +238,10 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 	}
 	written := []string{key}
 	if property {
-		for _, alias := range aliasClass(object, edges) {
+		var classBuf [aliasBuffer]aliasedObject
+		for _, alias := range aliasClass(classBuf[:0], object, edges) {
 			s.forgetMethodResults(alias.key)
-			aliased := alias.key + pathSeparator + name
+			aliased := s.arena.Text(alias.key, pathSeparator, name)
 			written = append(written, aliased)
 			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
 				s.replacePath(aliased, t)
@@ -248,7 +260,8 @@ func methodResult(rest string) bool {
 }
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
-	edges := s.objectAliases()
+	var edgeBuf [aliasBuffer]objectAlias
+	edges := s.objectAliases(edgeBuf[:0])
 	if s.holdsBinding(key, boundByForeach) {
 		s.bind(key, boundByWrite)
 	}

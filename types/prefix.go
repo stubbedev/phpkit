@@ -56,7 +56,7 @@ func (a *Arena) setPrefix(n *node, first, rest string) {
 	first = first[:min(len(first), PrefixLimit)]
 	rest = rest[:min(len(rest), PrefixLimit-len(first))]
 	n.flags &^= flagPrefixed
-	n.c, n.d = a.internJoined(first, rest)
+	n.c, n.d = a.intern(first, rest)
 	if n.d > 0 {
 		n.flags |= flagPrefixed
 	}

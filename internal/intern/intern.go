@@ -3,6 +3,8 @@ package intern
 import (
 	"bytes"
 	"hash/maphash"
+
+	"github.com/stubbedev/phpkit/internal/packed"
 )
 
 const (
@@ -26,7 +28,12 @@ type Set struct {
 
 func New() Set { return Set{seed: maphash.MakeSeed(), epoch: 1} }
 
+func (s *Set) Empty() bool { return s.used == 0 }
+
 func (s *Set) Reset() {
+	if packed.Oversized(s.slots, s.used) {
+		s.slots = nil
+	}
 	s.used = 0
 	s.epoch++
 	if s.epoch == 0 {

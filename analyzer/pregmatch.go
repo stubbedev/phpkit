@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/pcre"
@@ -130,11 +131,7 @@ func (c Call) matchedBy(pattern types.Type, m regexMatch, flagsArg int) (types.T
 		if atom.Kind() != types.KindStringLit || len(parts) == len(buf) {
 			return types.Type{}, false
 		}
-		p, ok := c.from.regex(atom.Literal())
-		if !ok {
-			return types.Type{}, false
-		}
-		t, ok := m.shape(c.Arena, p)
+		t, ok := c.from.matchShape(atom.Literal(), m)
 		if !ok {
 			return types.Type{}, false
 		}
@@ -143,16 +140,41 @@ func (c Call) matchedBy(pattern types.Type, m regexMatch, flagsArg int) (types.T
 	return c.Arena.Union(parts...), true
 }
 
+const patternsLimit = 256
+
 func (a *Analyzer) regex(pattern string) (*pcre.Pattern, bool) {
 	if p, ok := a.patterns[pattern]; ok {
 		return p, p != nil
 	}
+	if len(a.patterns) >= patternsLimit {
+		clear(a.patterns)
+	}
+	pattern = strings.Clone(pattern)
 	p, err := pcre.Parse(pattern)
 	if err != nil {
 		p = nil
 	}
 	a.patterns[pattern] = p
 	return p, p != nil
+}
+
+type matchedShape struct {
+	pattern string
+	match   regexMatch
+}
+
+func (a *Analyzer) matchShape(pattern string, m regexMatch) (types.Type, bool) {
+	key := matchedShape{pattern, m}
+	if t, ok := a.matchShapes[key]; ok {
+		return t, !t.IsNil()
+	}
+	p, ok := a.regex(pattern)
+	if !ok {
+		return types.Type{}, false
+	}
+	t, _ := m.shape(a.arena, p)
+	a.matchShapes[key] = t
+	return t, !t.IsNil()
 }
 
 func (m regexMatch) shape(ar *types.Arena, p *pcre.Pattern) (types.Type, bool) {
@@ -233,7 +255,7 @@ func (m regexMatch) build(ar *types.Arena, p *pcre.Pattern, subject types.Type, 
 }
 
 func (m regexMatch) buildWithout(ar *types.Arena, p *pcre.Pattern, subject types.Type, trailing int, removed []int) types.Type {
-	items := []types.Type{ar.ShapeItem(ar.IntLit(0), m.subjectValue(ar, subject), !m.all && m.outcome != matched)}
+	items := append(make([]types.Type, 0, 1+len(p.Groups)), ar.ShapeItem(ar.IntLit(0), m.subjectValue(ar, subject), !m.all && m.outcome != matched))
 	list := true
 	count := len(p.Groups) - len(removed)
 	position := 0

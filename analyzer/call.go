@@ -649,7 +649,9 @@ func (a *Analyzer) retypedParams(d declared, params []parameter, args []argument
 			continue
 		}
 		if out == nil {
-			out = slices.Clone(params)
+			mark := len(a.signed)
+			a.signed = append(a.signed, params...)
+			out = slices.Clip(a.signed[mark:])
 		}
 		out[i].typ, out[i].written, out[i].enforced = t, t, false
 	}

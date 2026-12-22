@@ -105,7 +105,7 @@ func (a *Analyzer) constantPath(c ast.ConstFetch) (string, bool) {
 		a.holdsConstants = true
 	}
 	var buf [foldBuffer]byte
-	return string(appendConstantKey(buf[:0], k.Name(), a.fullyQualified(c))), true
+	return a.arena.TextOf(appendConstantKey(buf[:0], k.Name(), a.fullyQualified(c))), true
 }
 
 func (a *Analyzer) supports(v token.Version, s *scope) bool {

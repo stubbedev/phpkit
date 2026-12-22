@@ -597,7 +597,8 @@ func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valu
 	name := a.expr(v.Name(), s)
 	a.quiet--
 	a.checkDynamicName(v.Name(), name, accessedVariable, a.stringable)
-	names, named := literalStrings(name)
+	var buf [literalBuffer]string
+	names, named := literalStrings(buf[:0], name)
 	if !named {
 		names = s.names()
 	}
@@ -703,11 +704,12 @@ func (a *Analyzer) evaluatedWith(own variable, value dynamicValue) valued {
 	return t
 }
 
-func literalStrings(t types.Type) ([]string, bool) {
+const literalBuffer = 4
+
+func literalStrings(names []string, t types.Type) ([]string, bool) {
 	if t.IsNil() {
 		return nil, false
 	}
-	names := make([]string, 0, t.NumAtoms())
 	for atom := range t.Atoms() {
 		if atom.Kind() != types.KindStringLit {
 			return nil, false
@@ -1168,18 +1170,20 @@ func literalKey(t types.Type) bool {
 }
 
 func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
-	items := make([]types.Type, 0, shape.Len()+1)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	replaced := false
 	for i := range shape.Len() {
 		item := shape.At(i)
 		if types.Equal(item.Key(), key) {
 			item, replaced = a.arena.ShapeItem(key, value, false), true
 		}
-		items = append(items, item)
+		a.typeBuf = append(a.typeBuf, item)
 	}
 	if !replaced {
-		items = append(items, a.arena.ShapeItem(key, value, false))
+		a.typeBuf = append(a.typeBuf, a.arena.ShapeItem(key, value, false))
 	}
+	items := a.typeBuf[mark:]
 	return a.arena.Shape(types.ShapeSpec{
 		Items: items, List: !shape.Unsealed() && isList(items), UnorderedKeys: !shape.KeyOrderKnown(),
 		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(),
@@ -1340,14 +1344,16 @@ func appendsItem(atom types.Type) bool {
 	return true
 }
 
-func nextIndexes(shape types.Type) []int64 {
+const spareIndexes = 4
+
+func nextIndexes(indexes []int64, shape types.Type) []int64 {
 	next := int64(0)
 	for item := range shape.Elems() {
 		if key := item.Key(); !item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
 			next = key.IntValue() + 1
 		}
 	}
-	indexes := []int64{next}
+	indexes = append(indexes, next)
 	for item := range shape.Elems() {
 		if key := item.Key(); item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
 			indexes = append(indexes, key.IntValue()+1)
@@ -1358,19 +1364,20 @@ func nextIndexes(shape types.Type) []int64 {
 
 func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	ar := a.arena
-	spec := shape.Spec()
-	indexes := nextIndexes(shape)
-	items := make([]types.Type, 0, len(spec.Items)+1)
+	var buf [spareIndexes]int64
+	indexes := nextIndexes(buf[:0], shape)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	overwrites := false
-	for _, item := range spec.Items {
+	for item := range shape.Elems() {
 		if key := item.Key(); key.Kind() == types.KindIntLit && slices.Contains(indexes, key.IntValue()) {
 			item = ar.ShapeItem(key, ar.Union(item.Value(), value), overwrites)
 			overwrites = true
 		}
-		items = append(items, item)
+		a.typeBuf = append(a.typeBuf, item)
 	}
-	spec.Items = append(items, ar.ShapeItem(ar.IntLit(slices.Max(indexes)), value, overwrites))
-	return ar.Shape(spec)
+	a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(slices.Max(indexes)), value, overwrites))
+	return ar.Shape(shape.SpecWith(a.typeBuf[mark:]))
 }
 
 func (a *Analyzer) appendedBound(lists types.Type) types.Type {
@@ -1722,7 +1729,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.fractionDropped(op, l, left.Span())
 		a.fractionDropped(op, r, right.Span())
 	}
-	if op == token.IsEqual || op == token.IsNotEqual {
+	if (op == token.IsEqual || op == token.IsNotEqual) && a.enabled.has(LooseComparison) {
 		a.breach(LooseComparison, at, msgLooseComparison, op.Text())
 	}
 	a.comparedOperands(op, l, r, at)

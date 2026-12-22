@@ -78,6 +78,10 @@ type Analyzer struct {
 	callScope      *scope
 	receiverOut    types.Type
 	printfFormats  map[string]printfFormat
+	printfPieces   []string
+	placed         []placeholder
+	shapes         map[string]propertyShape
+	spareUses      []memberUses
 	chained        bool
 	contravariant  bool
 	shorted        bool
@@ -118,7 +122,9 @@ type Analyzer struct {
 	union           unionCall
 	argBuf          []argument
 	typeBuf         []types.Type
+	boundBuf        []int
 	rangeBuf        []types.Range
+	floatBuf        []floatInterval
 	nativeBuf       []types.Type
 	manyKeysSeen    map[types.Type]ast.Span
 	keyPlaces       map[types.Type]int
@@ -126,11 +132,10 @@ type Analyzer struct {
 	keySpans        []ast.Span
 	keysSeen        map[types.Type]ast.Span
 	bindBuf         []bound
-	lastKey         string
 	textBuf         []string
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
-	asserting       map[ast.NodeID]asserting
+	asserting       assertingCalls
 	called          map[calledKey]calledExit
 	setterCallees   map[setterCalleeKey]setterCallees
 	setterUntolds   map[string]codex.BodyFlags
@@ -150,6 +155,7 @@ type Analyzer struct {
 	signatures      map[signatureKey][]parameter
 	signed          []parameter
 	patterns        map[string]*pcre.Pattern
+	matchShapes     map[matchedShape]types.Type
 	analysed        func(path string) bool
 	load            func(path string) Input
 	loaded          map[string]Input
@@ -218,17 +224,16 @@ const (
 )
 
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
-	arena := types.NewArena()
-	arena.NormalizeAgainst(cb)
-	arena.KeepArraysApart(cfg.Features&FeatureKeepArraysApart != 0)
 	a := &Analyzer{
-		cb: cb, check: types.NewChecker(cb), arena: arena, cases: closedClasses{cb: cb},
+		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
-		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
+		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
-		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
+		patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{},
 	}
+	a.normalize(a.arena)
+	a.normalize(a.recording.staged)
 	if a.analysed == nil {
 		a.analysed = func(string) bool { return true }
 	}
@@ -243,8 +248,7 @@ func (a *Analyzer) File(in Input) Result {
 }
 
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
-	dst.NormalizeAgainst(a.cb)
-	dst.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
+	a.normalize(dst)
 	a.arena.Reset()
 	a.rec = &a.recording
 	defer func() {
@@ -253,7 +257,12 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	}()
 	a.rec.begin(in.Tree, a.arena, dst)
 	a.run(in)
-	return a.rec.finish(a.issues)
+	return a.rec.finish(a.issues, dst)
+}
+
+func (a *Analyzer) normalize(arena *types.Arena) {
+	arena.NormalizeAgainst(a.cb)
+	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
 }
 
 func (a *Analyzer) run(in Input) {
@@ -267,7 +276,9 @@ func (a *Analyzer) run(in Input) {
 	clear(a.mirroredTypes)
 	clear(a.expanded)
 	clear(a.printfFormats)
-	clear(a.asserting)
+	a.printfPieces, a.placed = a.printfPieces[:0], a.placed[:0]
+	clear(a.matchShapes)
+	a.asserting.clear()
 	clear(a.called)
 	clear(a.setterCallees)
 	clear(a.setterUntolds)
@@ -281,7 +292,9 @@ func (a *Analyzer) run(in Input) {
 	a.flow.evaluated = a.flow.evaluated[:0]
 	clear(a.signatures)
 	a.signed = a.signed[:0]
-	delete(a.collected, in.Scan.Path())
+	if f := a.collected[in.Scan.Path()]; f != nil {
+		f.empty()
+	}
 	a.declarationBuf, a.dependencyBuf = a.declarationBuf[:0], a.dependencyBuf[:0]
 	clear(a.usersOf)
 	a.pure = nil
@@ -569,6 +582,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		uses.resolve(uses.dynamic, a.memberNames)
 		uses.report()
 	}
+	a.spareUses = append(a.spareUses, uses)
 	a.memberNames = outerNames
 	a.src.In, a.declaring = outer, outerClass
 }
@@ -675,7 +689,7 @@ func (a *Analyzer) distinctIssues(issues []Issue) []Issue {
 		message := token.TextNone
 		repeated := false
 		for i, other := range out {
-			if other.Span != issue.Span || other.Code != issue.Code {
+			if other.Span != issue.Span || other.Code != issue.Code || issue.differsInClass(other) {
 				continue
 			}
 			if message == token.TextNone {

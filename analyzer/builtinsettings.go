@@ -38,7 +38,8 @@ func iniGet(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	names, ok := literalStrings(name)
+	var buf [literalBuffer]string
+	names, ok := literalStrings(buf[:0], name)
 	if !ok {
 		return types.Type{}, false
 	}

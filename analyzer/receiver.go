@@ -41,7 +41,7 @@ type ownWalk struct {
 func receiverEffectOf(m codex.Member) receiverEffect {
 	returns := m.Type()
 	switch {
-	case returns.Kind() == types.KindVoid && !slices.ContainsFunc(slices.Collect(m.Params()), callablePure):
+	case returns.Kind() == types.KindVoid && !anyParam(m, callablePure):
 		return writesReceiver
 	case m.Doc()&codex.Pure != 0:
 		return keepsReceiver

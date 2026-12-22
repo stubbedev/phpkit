@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -120,8 +121,9 @@ func LiteralType(a *types.Arena, lit ast.Literal, src string) types.Type {
 		}
 		return a.Float()
 	case token.ConstantString:
-		if v, ok := lexer.Unquote(text); ok {
-			return a.StringLit(v)
+		var buf [keyBuffer]byte
+		if v, ok := lexer.AppendUnquoted(buf[:0], text); ok {
+			return a.StringLit(packed.Text(v))
 		}
 		return a.String(0)
 	case token.StringVarname:
@@ -332,7 +334,8 @@ func (s *scanner) array(arr ast.Array) types.Type {
 	if items.Len() > maxShapeItems {
 		return s.generalArray(items)
 	}
-	shape := make([]types.Type, 0, items.Len())
+	mark := len(s.items)
+	defer func() { s.items = s.items[:mark] }()
 	next, list, constants := int64(0), true, false
 	for _, item := range items.All() {
 		if item.IsNil() || item.Unpack() || item.ByRef() {
@@ -355,8 +358,10 @@ func (s *scanner) array(arr ast.Array) types.Type {
 		default:
 			return s.generalArray(items)
 		}
-		shape = append(shape, a.ShapeItem(key, s.orMixed(s.valueType(item.Value())), false))
+		value := s.orMixed(s.valueType(item.Value()))
+		s.items = append(s.items, a.ShapeItem(key, value, false))
 	}
+	shape := s.items[mark:]
 	return a.Shape(types.ShapeSpec{Items: shape, List: list && len(shape) > 0})
 }
 

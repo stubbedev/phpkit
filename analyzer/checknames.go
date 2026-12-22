@@ -55,7 +55,7 @@ func (a *Analyzer) classNameCase(k codex.Class, written string, at ast.Span) {
 }
 
 func (a *Analyzer) nameCase(declared, written string, at ast.Span) {
-	if miscased(declared, written) {
+	if a.enabled.has(IncorrectNameCase) && miscased(declared, written) {
 		a.breach(IncorrectNameCase, at, msgNameCase, declared, written)
 	}
 }

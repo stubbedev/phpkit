@@ -6,7 +6,6 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/intern"
 	"github.com/stubbedev/phpkit/internal/packed"
-	"github.com/stubbedev/phpkit/token"
 )
 
 type ID uint32
@@ -68,9 +67,13 @@ var layouts = [numKinds]fields{
 func (f fields) has(x fields) bool { return f&x != 0 }
 
 type Arena struct {
-	nodes     []node
-	lists     []ID
-	text      []byte
+	nodes []node
+	lists []ID
+	text  []byte
+	*builder
+}
+
+type builder struct {
 	texts     intern.Set
 	seen      []slot
 	scratch   []ID
@@ -82,21 +85,33 @@ type Arena struct {
 	valueIDs  map[uint64]ID
 	outlines  map[ID]shapeOutline
 	places    []int
+	constants [2][]string
 }
 
 func NewArena() *Arena {
-	return &Arena{nodes: []node{{}}, texts: intern.New()}
+	return &Arena{nodes: []node{{}}, builder: &builder{texts: intern.New()}}
 }
 
 func (a *Arena) Reset() {
-	a.nodes, a.lists, a.text = a.nodes[:1], a.lists[:0], a.text[:0]
+	if a.nodes = packed.Emptied(a.nodes); a.nodes == nil {
+		a.seen = nil
+	}
+	a.nodes, a.lists, a.text = append(a.nodes, node{}), packed.Emptied(a.lists), packed.Emptied(a.text)
 	a.texts.Reset()
 	clear(a.seen)
 }
 
+func (a *Arena) Empty() bool { return a.Len() == 0 && len(a.lists) == 0 && len(a.text) == 0 }
+
+func (a *Arena) Adopt(from *Arena) {
+	a.nodes, a.lists, a.text = append(a.nodes[:0], from.nodes...), append(a.lists[:0], from.lists...), append(a.text[:0], from.text...)
+	a.seen = nil
+	a.texts.Reset()
+}
+
 func (a *Arena) Freeze() {
 	a.nodes, a.lists, a.text = slices.Clip(a.nodes), slices.Clip(a.lists), slices.Clip(a.text)
-	a.texts, a.seen, a.scratch, a.places, a.hierarchy, a.norm, a.parts, a.keyIndex, a.valueIDs, a.outlines = intern.Set{}, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	a.builder = nil
 }
 
 func (a *Arena) Len() int { return len(a.nodes) - 1 }
@@ -105,17 +120,45 @@ func (a *Arena) Type(id ID) Type { return Type{a, id} }
 
 func (a *Arena) str(at, length uint32) string { return packed.Text(a.text[at : at+length]) }
 
-func (a *Arena) Text(s string) string { return a.str(a.intern(s)) }
+func (a *Arena) Text(parts ...string) string { return a.str(a.intern(parts...)) }
 
-func (a *Arena) intern(s string) (uint32, uint32) { return a.internJoined(s, token.TextNone) }
+type TextRef struct{ at, length uint32 }
 
-func (a *Arena) internJoined(x, y string) (uint32, uint32) {
-	if len(x)+len(y) == 0 {
+func (a *Arena) Intern(text string) TextRef {
+	at, length := a.intern(text)
+	return TextRef{at: at, length: length}
+}
+
+func (a *Arena) TextAt(r TextRef) string { return a.str(r.at, r.length) }
+
+func (a *Arena) TextOf(b []byte) string { return a.Text(packed.Text(b)) }
+
+func (a *Arena) intern(parts ...string) (uint32, uint32) {
+	start := len(a.text)
+	if start > 0 && a.texts.Empty() {
+		a.indexTexts()
+	}
+	for _, part := range parts {
+		a.text = append(a.text, part...)
+	}
+	length := len(a.text) - start
+	if length == 0 {
 		return 0, 0
 	}
 	var at uint32
-	a.text, at = a.texts.Dedupe(append(append(a.text, x...), y...), len(a.text))
-	return at, uint32(len(x) + len(y))
+	a.text, at = a.texts.Dedupe(a.text, start)
+	return at, uint32(length)
+}
+
+func (a *Arena) indexTexts() {
+	for _, n := range a.nodes {
+		if f := layouts[n.kind]; f.has(textAB) && n.b > 0 {
+			a.texts.Keep(a.text[:n.a+n.b], int(n.a))
+		}
+		if f := layouts[n.kind]; f.has(textCD) && n.d > 0 {
+			a.texts.Keep(a.text[:n.c+n.d], int(n.c))
+		}
+	}
 }
 
 func (a *Arena) list(n node) []ID { return a.lists[n.c : n.c+n.d] }

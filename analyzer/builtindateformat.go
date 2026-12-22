@@ -124,7 +124,8 @@ func formattedDate(c Call, fixed func(format string) (string, bool)) (types.Type
 	if !ok {
 		return types.Type{}, false
 	}
-	formats, ok := literalStrings(t)
+	var buf [literalBuffer]string
+	formats, ok := literalStrings(buf[:0], t)
 	if !ok {
 		flags, _ := types.StringFlagsOf(t)
 		return c.Arena.String(flags & types.NonEmpty), true

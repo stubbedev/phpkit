@@ -538,7 +538,7 @@ func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) 
 		return a.expr(value, s)
 	}
 	mark := len(a.sends)
-	a.send(value, target)
+	a.send(value, target, 0)
 	t := a.expr(value, s)
 	a.sends = a.sends[:mark]
 	if a.observesClosures() && a.holdsClosure(t) {
@@ -547,32 +547,36 @@ func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) 
 	return t
 }
 
-func (a *Analyzer) send(value ast.Expr, target func() types.Type) {
+func (a *Analyzer) send(value ast.Expr, target func() types.Type, nested int) {
 	switch value.Kind() {
 	case ast.KindClosure, ast.KindArrowFunction:
-		params, returns := a.sentSignature(target())
+		sent := target()
+		for range nested {
+			sent = a.sentValue(sent)
+		}
+		params, returns := a.sentSignature(sent)
 		declared := lambdaParams(value)
 		params = a.withDefaults(params, declared)
 		a.sends = append(a.sends, lambdaSend{value.ID(), params, returns})
 	case ast.KindArray:
 		for _, item := range ast.Narrow[ast.Array](value).Items().All() {
 			if !item.IsNil() && !item.Unpack() {
-				a.send(item.Value(), func() types.Type { return a.sentValue(target()) })
+				a.send(item.Value(), target, nested+1)
 			}
 		}
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](value)
 		if !t.Then().IsNil() {
-			a.send(t.Then(), target)
+			a.send(t.Then(), target, nested)
 		}
-		a.send(t.Else(), target)
+		a.send(t.Else(), target, nested)
 	case ast.KindMatch:
 		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
-			a.send(arm.Body(), target)
+			a.send(arm.Body(), target, nested)
 		}
 	case ast.KindAssign:
 		if as := ast.Narrow[ast.Assign](value); as.Op() == token.Equals {
-			a.send(as.Value(), target)
+			a.send(as.Value(), target, nested)
 		}
 	}
 }

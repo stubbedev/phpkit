@@ -223,13 +223,13 @@ func normalFlags(f StringFlags) StringFlags {
 	return f
 }
 
-func (a *Arena) textNode(k Kind, s string) node {
+func (a *Arena) textNode(k Kind, parts ...string) node {
 	n := node{kind: k}
-	n.a, n.b = a.intern(s)
+	n.a, n.b = a.intern(parts...)
 	return n
 }
 
-func (a *Arena) StringLit(v string) Type { return a.add(a.textNode(KindStringLit, v)) }
+func (a *Arena) StringLit(parts ...string) Type { return a.add(a.textNode(KindStringLit, parts...)) }
 
 func (a *Arena) ClassString(f ClassFilter, of Type) Type {
 	return a.add(node{kind: KindClassString, aux: uint8(f), a: uint32(a.own(of))})

@@ -264,8 +264,11 @@ func (k Class) lateConstant(dst *types.Arena, pattern string, known bool) types.
 	return t
 }
 
+const constantsBuffer = 8
+
 func (k Class) constants(dst *types.Arena, pattern string, typeOf func(Lookup, *types.Arena) types.Type) (types.Type, bool) {
-	var found []types.Type
+	var buf [constantsBuffer]types.Type
+	found := buf[:0]
 	for l := range k.Members() {
 		if !matches(pattern, l.Name()) {
 			continue

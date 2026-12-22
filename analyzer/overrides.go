@@ -468,12 +468,16 @@ func ownWritten(k codex.Class, property codex.Lookup) bool {
 	return false
 }
 
+const walkBuffer = 16
+
 func (a *Analyzer) collectWrites(c *classScan, root string) ([]string, bool, bool) {
 	k := a.walking.class
 	handler, magic := k.Method(token.TextCall)
 	magic = magic && ownCode(k, handler)
-	var written, visited []string
-	pending := []scannedCall{{name: root, exact: true}}
+	var written []string
+	var visitedBuf [walkBuffer]string
+	var pendingBuf [walkBuffer]scannedCall
+	visited, pending := visitedBuf[:0], append(pendingBuf[:0], scannedCall{name: root, exact: true})
 	escapes, followedOut, closures := false, false, false
 	for {
 		if len(pending) == 0 {
@@ -544,7 +548,8 @@ func (a *Analyzer) collectWrites(c *classScan, root string) ([]string, bool, boo
 }
 
 func (c *classScan) followedMethods(root string, escapes bool) []string {
-	pending := []scannedCall{{name: root}}
+	var pendingBuf [walkBuffer]scannedCall
+	pending := append(pendingBuf[:0], scannedCall{name: root})
 	if escapes {
 		pending = append(pending, c.handedOut...)
 	}

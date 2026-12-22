@@ -183,7 +183,7 @@ func (a *Analyzer) memberGenerics(in codex.Class, m codex.Member, at ast.Span) {
 		if look, ok := in.Property(m.Name()); ok && look.Member() == m {
 			typ = look.Type(a.arena)
 		}
-		a.typeGenerics(typ, missingType{subject{class: in.Name(), name: token.TextVariablePrefix + m.Name()}, place{tag: whereType}, at})
+		a.typeGenerics(typ, missingType{subject{class: in.Name(), name: a.arena.Text(token.TextVariablePrefix, m.Name())}, place{tag: whereType}, at})
 	}
 }
 
@@ -247,7 +247,7 @@ func (a *Analyzer) typeGenerics(t types.Type, m missingType) {
 	a.typeBuf = a.bareGenerics(t, a.typeBuf)
 	for i, g := range a.typeBuf[mark:] {
 		if !seenClass(a.typeBuf[mark:mark+i], g.Class()) {
-			a.report(Issue{Code: MissingTypeArguments, Span: m.at, subject: m.where, name: m.what.String(), types: [2]types.Type{g}})
+			a.report(Issue{Code: MissingTypeArguments, Span: m.at, subject: m.where, name: m.what.in(a.arena), types: [2]types.Type{g}})
 		}
 	}
 }
@@ -540,7 +540,12 @@ func (a *Analyzer) directAncestor(decl codex.ClassLike, h codex.Inherit) bool {
 }
 
 func (a *Analyzer) ancestor(h codex.Inherit) types.Type {
-	return a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range h.NumArgs() {
+		a.typeBuf = append(a.typeBuf, h.Arg(i))
+	}
+	return a.arena.Named(h.Name(), types.Exact, a.typeBuf[mark:]...)
 }
 
 func inherits(decl codex.ClassLike, h codex.Inherit) bool {

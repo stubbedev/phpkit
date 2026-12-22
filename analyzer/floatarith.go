@@ -23,7 +23,7 @@ type numberSet struct {
 
 func (a *Analyzer) numbersOf(t types.Type) numberSet {
 	var n numberSet
-	mark := len(a.rangeBuf)
+	mark, floats := len(a.rangeBuf), len(a.floatBuf)
 	for atom := range t.Atoms() {
 		switch atom.Kind() {
 		case types.KindIntLit, types.KindInt:
@@ -32,17 +32,17 @@ func (a *Analyzer) numbersOf(t types.Type) numberSet {
 			if v := atom.FloatValue(); math.IsNaN(v) {
 				n.nan = true
 			} else {
-				n.floats = append(n.floats, floatInterval{min: v, max: v, infinite: true})
+				a.floatBuf = append(a.floatBuf, floatInterval{min: v, max: v, infinite: true})
 			}
 		case types.KindFloat:
 			r, ranged := atom.FloatRange()
 			if !ranged {
 				r, n.nan = types.FloatRange{Min: math.Inf(-1), Max: math.Inf(1)}, true
 			}
-			n.floats = append(n.floats, floatInterval{min: r.Min, max: r.Max, infinite: true})
+			a.floatBuf = append(a.floatBuf, floatInterval{min: r.Min, max: r.Max, infinite: true})
 		}
 	}
-	n.ints = slices.Clip(a.rangeBuf[mark:])
+	n.ints, n.floats = slices.Clip(a.rangeBuf[mark:]), slices.Clip(a.floatBuf[floats:])
 	return n
 }
 
@@ -112,7 +112,7 @@ func integerDivisors(f floatInterval) []floatInterval {
 }
 
 func (a *Analyzer) numberOperands(l, r types.Type) (numberSet, numberSet) {
-	a.rangeBuf = a.rangeBuf[:0]
+	a.rangeBuf, a.floatBuf = a.rangeBuf[:0], a.floatBuf[:0]
 	left, right := a.numbersOf(l), a.numbersOf(r)
 	if left.members()*right.members() > types.ScalarsLimit {
 		return left.hull(), right.hull()
@@ -200,8 +200,9 @@ func (n numberSet) anyInt() bool {
 	return false
 }
 
-func quotientDivisors(divisor types.Range) []types.Range {
-	var out []types.Range
+const signedDivisors = 2
+
+func quotientDivisors(out []types.Range, divisor types.Range) []types.Range {
 	if !divisor.HasMin || divisor.Min < 0 {
 		negative := types.Range{Min: divisor.Min, HasMin: divisor.HasMin, Max: -1, HasMax: true}
 		if divisor.HasMax {
@@ -232,7 +233,8 @@ func (a *Analyzer) integerQuotient(dividend, divisor types.Range) types.Type {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for _, d := range quotientDivisors(divisor) {
+	var buf [signedDivisors]types.Range
+	for _, d := range quotientDivisors(buf[:0], divisor) {
 		low, high := quotientBound{infinity: 1}, quotientBound{infinity: -1}
 		for _, n := range [...]quotientBound{lowerBound(dividend), upperBound(dividend)} {
 			for _, m := range [...]quotientBound{lowerBound(d), upperBound(d)} {
@@ -259,7 +261,8 @@ func (a *Analyzer) integerQuotientFloats(dividend, divisor types.Range, dst []ty
 			return dst
 		}
 	}
-	for _, d := range quotientDivisors(divisor) {
+	var buf [signedDivisors]types.Range
+	for _, d := range quotientDivisors(buf[:0], divisor) {
 		dst = a.calculateFloats(token.Slash, intFloats(dividend), intFloats(d), dst)
 	}
 	if a.cb.Version() >= token.PHP80 || divisor.HasMin && divisor.Min > 0 || divisor.HasMax && divisor.Max < 0 {
@@ -444,7 +447,7 @@ func innerNeighbours(bound, low, high float64) iter.Seq[float64] {
 
 func (a *Analyzer) negatedFloats(t types.Type) types.Type {
 	ar := a.arena
-	a.rangeBuf = a.rangeBuf[:0]
+	a.rangeBuf, a.floatBuf = a.rangeBuf[:0], a.floatBuf[:0]
 	n := a.numbersOf(t)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()

@@ -62,7 +62,8 @@ type stringSet struct {
 }
 
 func (a *Arena) Concat(l, r Type) Type {
-	left, right := operandStrings(l), operandStrings(r)
+	left, right := operandStrings(a.constants[0][:0], l), operandStrings(a.constants[1][:0], r)
+	a.constants[0], a.constants[1] = left.constants.rest, right.constants.rest
 	switch {
 	case left.emptyString():
 		return a.stringsOf(right)
@@ -73,7 +74,7 @@ func (a *Arena) Concat(l, r Type) Type {
 		defer a.drop(mark)
 		for x := range left.constants.all() {
 			for y := range right.constants.all() {
-				a.parts = append(a.parts, a.StringLit(x+y))
+				a.parts = append(a.parts, a.StringLit(x, y))
 			}
 		}
 		return a.Union(a.parts[mark:]...)
@@ -84,23 +85,23 @@ func (a *Arena) Concat(l, r Type) Type {
 	return a.prefixedString(concatFlags(left, right), left.prefix(), token.TextNone)
 }
 
-func operandStrings(t Type) stringSet {
-	s, ok := stringSetOf(t)
+func operandStrings(buf []string, t Type) stringSet {
+	s, ok := stringSetOf(buf, t)
 	if ok {
 		return s
 	}
-	unknown := stringSet{typed: true}
 	if t.Kind() == KindMixed && Truthiness(t) == AlwaysTruthy {
-		unknown.flags = NonFalsy
+		s.flags = NonFalsy
 	}
-	return unknown
+	return s
 }
 
 func (a *Arena) ToString(t Type) Type {
 	if !t.IsNil() && onlyKinds(t, stringKinds) {
 		return t
 	}
-	s, ok := stringSetOf(t)
+	s, ok := stringSetOf(a.constants[0][:0], t)
+	a.constants[0] = s.constants.rest
 	if !ok {
 		return a.String(0)
 	}
@@ -135,11 +136,12 @@ func concatFlags(left, right stringSet) StringFlags {
 	return f
 }
 
-func stringSetOf(t Type) (stringSet, bool) {
+func stringSetOf(buf []string, t Type) (stringSet, bool) {
+	unknown := stringSet{typed: true, constants: constantSet{rest: buf}}
 	if t.IsNil() {
-		return stringSet{typed: true}, false
+		return unknown, false
 	}
-	var s stringSet
+	s := stringSet{constants: unknown.constants}
 	for i := range t.NumAtoms() {
 		switch atom := t.Atom(i); atom.Kind() {
 		case KindStringLit, KindClassStringLit:
@@ -170,7 +172,7 @@ func stringSetOf(t Type) (stringSet, bool) {
 		case KindClassString:
 			s.addTyped(NonFalsy, false, false, atom.typedPrefix())
 		default:
-			return stringSet{typed: true}, false
+			return unknown, false
 		}
 	}
 	return s, true

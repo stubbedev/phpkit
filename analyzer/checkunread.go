@@ -76,13 +76,13 @@ type memberUses struct {
 }
 
 func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses {
-	uses := memberUses{a: a, class: k, untracked: true}
+	uses := a.freshUses(k)
 	if !a.reports(memberUseCodes) || k.Decl().Kind() != symbols.Class && k.Decl().Kind() != symbols.Enum {
 		return uses
 	}
 	uses.untracked = false
 	uses.constructor, uses.constructed = a.ownConstructor(k, decl.Members)
-	shapes := propertyShapes(decl.Members, a.src.Text)
+	shapes := a.propertyShapes(decl.Members)
 	for m := range k.Decl().Members() {
 		if m.Origin() != codex.Declared {
 			continue
@@ -116,6 +116,17 @@ func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses 
 	}
 	for name := range k.Decl().Traits() {
 		uses.trait(name, decl.Members)
+	}
+	return uses
+}
+
+func (a *Analyzer) freshUses(k codex.Class) memberUses {
+	uses := memberUses{a: a, class: k, untracked: true}
+	if n := len(a.spareUses); n > 0 {
+		spare := a.spareUses[n-1]
+		a.spareUses = a.spareUses[:n-1]
+		uses.properties, uses.methods, uses.constants = spare.properties[:0], spare.methods[:0], spare.constants[:0]
+		uses.written, uses.offsets, uses.dynamic = spare.written[:0], spare.offsets[:0], spare.dynamic[:0]
 	}
 	return uses
 }
@@ -252,8 +263,9 @@ type propertyShape struct {
 	hooks     ast.Nodes[ast.PropertyHook]
 }
 
-func propertyShapes(members ast.Nodes[ast.Member], src string) map[string]propertyShape {
-	shapes := map[string]propertyShape{}
+func (a *Analyzer) propertyShapes(members ast.Nodes[ast.Member]) map[string]propertyShape {
+	shapes, src := a.shapes, a.src.Text
+	clear(shapes)
 	for _, m := range members.All() {
 		switch m.Kind() {
 		case ast.KindProperty:

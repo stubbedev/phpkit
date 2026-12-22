@@ -49,7 +49,8 @@ func (regexChecking) CheckCall(c Call) {
 	if !ok || !a.reports(patternCodes) {
 		return
 	}
-	bound, ok := boundArguments(fn, c.args)
+	var boundBuf [boundBuffer]int
+	bound, ok := boundArguments(boundBuf[:0], fn, c.args)
 	if !ok || len(bound) == 0 || bound[pregPatternArg] == unboundArgument {
 		return
 	}
@@ -57,7 +58,8 @@ func (regexChecking) CheckCall(c Call) {
 	place := patternPlaces[c.Callee.Name]
 	a.quotedPatterns(c.args[at].value, place)
 	check := func(pattern types.Type) {
-		patterns, literal := literalStrings(pattern)
+		var buf [literalBuffer]string
+		patterns, literal := literalStrings(buf[:0], pattern)
 		if !literal {
 			return
 		}

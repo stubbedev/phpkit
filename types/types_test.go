@@ -52,6 +52,7 @@ const (
 	errWantError   = "%s: got error %v, want one starting %q"
 	errRoundTrip   = "%s: printed as %s, which converts to %s"
 	errBuiltTwice  = "%s: built twice as %d and %d"
+	errAdopted     = "building the adopted types again grew the arena from %d to %d bytes"
 	errImported    = "%s: imported as %s"
 	errWantAnswer  = "%s: want %q, not yes or no"
 	errContains    = "%s contains %s: got %v, want %v"
@@ -186,6 +187,29 @@ func TestImport(t *testing.T) {
 		if copied := to.Import(original); copied.Arena() != to || !types.Equal(original, copied) || copied.String() != c[1] {
 			t.Errorf(errImported, c[0], copied)
 		}
+	}
+}
+
+func TestAdopt(t *testing.T) {
+	from, to := types.NewArena(), types.NewArena()
+	cases := readableCases(t)
+	ids := make([]types.ID, len(cases))
+	for i, c := range cases {
+		ids[i] = mustConvert(t, from, c[0]).ID()
+	}
+	to.Adopt(from)
+	from.Reset()
+	size := to.Size()
+	for i, c := range cases {
+		if got := to.Type(ids[i]); got.String() != c[1] {
+			t.Errorf(errImported, c[0], got)
+		}
+		if again := mustConvert(t, to, c[0]); again.ID() != ids[i] {
+			t.Errorf(errBuiltTwice, c[0], ids[i], again.ID())
+		}
+	}
+	if to.Size() != size {
+		t.Errorf(errAdopted, size, to.Size())
 	}
 }
 
