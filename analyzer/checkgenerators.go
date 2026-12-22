@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -13,6 +14,7 @@ const (
 	msgYieldOutside = "yield is used outside of a function"
 	msgHiddenReturn = "the returned value cannot be read: the declared return type %s has no Generator"
 	msgYieldReturn  = "yield is used in a function that returns %s, not a Generator, an Iterator, a Traversable or an iterable"
+	msgGenerator    = "%s declares the return type %s but returns a Generator"
 	msgDelegation   = "the delegated generator expects to be sent %s, but %s is sent %s"
 )
 
@@ -22,6 +24,16 @@ func (a *Analyzer) hiddenReturn(t types.Type, value ast.Expr) {
 	}
 	if returns := a.declaredReturn(); !a.anyOf(returns, a.namesGenerator) {
 		a.breach(HiddenGeneratorReturn, value.Span(), msgHiddenReturn, returns.Describe())
+	}
+}
+
+func (a *Analyzer) generatorDeclaration() {
+	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || a.fn.member == (codex.Member{}) || !a.generator() {
+		return
+	}
+	documented := a.fn.member.DocType()
+	if !documented.IsNil() && a.allOf(documented, isArray) && !a.allOf(a.declaredReturn(), isArray) {
+		a.breach(InvalidReturnDeclaration, a.returnDeclarationSpan(a.fn.member), msgGenerator, a.declaredSubject(), documented)
 	}
 }
 

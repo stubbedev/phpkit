@@ -213,10 +213,21 @@ func (a *Analyzer) interpolation(n ast.InterpolatedString, valueOf func(part ast
 	case n.Token() == token.Backtick:
 		a.breach(DisallowedConstruct, n.Span(), msgDisallowed, constructBacktick)
 		return a.arena.Union(a.arena.String(0), a.arena.False(), a.arena.Null())
+	case !folds && a.printsText(n):
+		return a.arena.String(types.NonEmpty)
 	case !folds:
 		return a.arena.String(0)
 	}
 	return folded
+}
+
+func (a *Analyzer) printsText(n ast.InterpolatedString) bool {
+	for _, part := range n.Parts().All() {
+		if part.Kind() == ast.KindStringPart && strings.TrimSpace(part.Span().Text(a.src.Text)) != token.TextNone {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) offsetAccessible(atom types.Type) bool {

@@ -1,3 +1,8 @@
+failures.php:12:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
+failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
+failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
+failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
+failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
 reach.php:45:9 invalid-property-assignment-value property $exit of Reach\Exits expects int|null, mixed given
 reach.php:47:9 possibly-invalid-return-statement Reach\Exits::fromMixed returns int|null, declared int
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int
@@ -24,3 +29,7 @@ reach.php:111:19 uninitialized-property property Reach\Started::$shown has no de
 reach.php:163:16 useless-cast  converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1
+failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
+failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
+failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
+failures.php:15:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used

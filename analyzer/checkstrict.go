@@ -11,6 +11,9 @@ import (
 )
 
 const (
+	functionShellExec = "shell_exec"
+	functionVarDump   = "var_dump"
+
 	accessedVariable = "a variable"
 	accessedProperty = "a property"
 	accessedMethod   = "a method"
@@ -364,3 +367,11 @@ func (a *Analyzer) caseMatches(subject, value types.Type, at ast.Span) {
 		a.breach(SwitchTypeMismatch, at, msgSwitchTypeMismatch, value.Describe(), subject.Describe())
 	}
 }
+
+type forbiddenChecking struct{}
+
+func (forbiddenChecking) Callees() []Callee {
+	return []Callee{{Name: functionShellExec}, {Name: functionVarDump}}
+}
+
+func (forbiddenChecking) CheckCall(c Call) { c.Report(ForbiddenFunction, WholeCall, c.Callee.Name) }

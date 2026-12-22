@@ -63,7 +63,7 @@ func (a *Analyzer) overrideContract(o *overriding) {
 	own := contractOf(o.look.Member(), o.look.Declaring())
 	for ancestor := range o.k.Ancestors() {
 		m, ok := ancestor.DeclaredMethod(o.look.Name())
-		if !ok || m == o.look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) || contractOf(m, ancestor).Allows(own) {
+		if !ok || m == o.look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) && m.Capabilities() == 0 || contractOf(m, ancestor).Allows(own) {
 			continue
 		}
 		at := o.head

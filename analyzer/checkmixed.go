@@ -205,12 +205,12 @@ func (a *Analyzer) riskyOperand(e ast.Expr, t types.Type) {
 		}
 		decided, open = decided || clear, open || !clear
 	}
-	if (open || openInt) && (decided || decidedInt && !openInt) && !a.fromRebound(e) {
+	if (open || openInt) && (decided || decidedInt && !openInt) && !a.assignedFrom(e, a.callsRebound) {
 		a.report(named(RiskyTruthyFalsyComparison, e.Span(), t.Describe()))
 	}
 }
 
-func (a *Analyzer) fromRebound(e ast.Expr) bool {
+func (a *Analyzer) assignedFrom(e ast.Expr, source func(ast.Expr) bool) bool {
 	v, ok := ast.As[ast.Variable](e)
 	if !ok || a.fn.body.IsNil() {
 		return false
@@ -219,7 +219,7 @@ func (a *Analyzer) fromRebound(e ast.Expr) bool {
 	ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
 		if n.Kind() == ast.KindAssign {
 			as := ast.Narrow[ast.Assign](n)
-			found = found || a.callsRebound(as.Value()) && a.mentions(as.Target(), names)
+			found = found || source(as.Value()) && a.mentions(as.Target(), names)
 		}
 		return !found
 	})

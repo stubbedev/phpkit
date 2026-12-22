@@ -62,6 +62,8 @@ const (
 	FeatureReportUnusedParameters
 	FeatureReportImportedTemplates
 	FeatureCheckWholeVersionRange
+	FeatureReportBuiltinFailures
+	FeatureCheckCallableUnions
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -134,8 +136,10 @@ func (c *Config) EnableStrictRules() {
 }
 
 func (c *Config) EnablePsalmRules() {
-	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences
+	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences |
+		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions
 	c.enableGroup(psalmRules)
+	c.Severities[DeprecatedUsage] = Error
 }
 
 func (c *Config) enableGroup(group Level) {

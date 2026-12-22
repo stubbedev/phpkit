@@ -379,6 +379,9 @@ function strlen(string $string): int {}
  */
 function getcwd(): string|false {}
 
+/** @return non-empty-string */
+function date_default_timezone_get(): string {}
+
 /**
  * @return ($start is int ? ($end is int ? ($step is int ? non-empty-list<int> : non-empty-list<int|float>) : non-empty-list<int|float|string>) : non-empty-list<int|float|string>)
  */
@@ -479,32 +482,80 @@ class DateTimeImmutable implements DateTimeInterface
     /** @return static */
     public static function createFromInterface(DateTimeInterface $object): DateTimeImmutable {}
 
-    /** @return static|false */
+    /**
+     * @return static|false
+     * @psalm-capabilities read-props
+     */
     public static function createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTimeImmutable|false {}
 
-    /** @return static|false */
+    /**
+     * @return static|false
+     * @psalm-capabilities read-props
+     */
     public function modify(string $modifier): DateTimeImmutable|false {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function add(DateInterval $interval): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function sub(DateInterval $interval): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function setDate(int $year, int $month, int $day): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function setISODate(int $year, int $week, int $dayOfWeek = 1): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function setTime(int $hour, int $minute, int $second = 0, int $microsecond = 0): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function setTimestamp(int $timestamp): DateTimeImmutable {}
 
-    /** @return static */
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
     public function setTimezone(DateTimeZone $timezone): DateTimeImmutable {}
+
+    /**
+     * @return static
+     * @psalm-capabilities read-props
+     */
+    public static function createFromMutable(DateTime $object): DateTimeImmutable {}
+
+    /** @psalm-capabilities read-props */
+    public function format(string $format): string {}
+
+    /** @psalm-capabilities read-props */
+    public function getTimezone(): DateTimeZone|false {}
+
+    /** @psalm-capabilities read-props */
+    public function getOffset(): int {}
+
+    /** @psalm-capabilities read-props */
+    public function getTimestamp(): int {}
+
+    /** @psalm-capabilities read-props */
+    public function diff(DateTimeInterface $targetObject, bool $absolute = false): DateInterval {}
 }
 
 class ReflectionClass implements Reflector, Stringable
@@ -577,4 +628,157 @@ class ReflectionIntersectionType extends ReflectionType
 {
     /** @return array<ReflectionNamedType> */
     public function getTypes(): array {}
+}
+
+class DOMElement extends DOMNode
+{
+    /** @var string */
+    public $localName;
+}
+
+class DOMAttr extends DOMNode
+{
+    /** @var string */
+    public $localName;
+}
+
+class SplFileInfo implements Stringable
+{
+    /** @psalm-capabilities read-props */
+    public function getPath() {}
+
+    /** @psalm-capabilities read-props */
+    public function getFilename() {}
+
+    /** @psalm-capabilities read-props */
+    public function getExtension() {}
+
+    /** @psalm-capabilities read-props */
+    public function getBasename() {}
+
+    /** @psalm-capabilities read-props */
+    public function getPathname() {}
+
+    /** @psalm-capabilities read-props */
+    public function getFileInfo() {}
+
+    /** @psalm-capabilities read-props */
+    public function getPathInfo() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getPerms() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getInode() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getSize() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getOwner() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getGroup() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getATime() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getMTime() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getCTime() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getType() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isWritable() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isReadable() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isExecutable() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isFile() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isDir() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function isLink() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getLinkTarget() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getRealPath() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function openFile() {}
+}
+
+class DirectoryIterator extends SplFileInfo implements SeekableIterator
+{
+    /** @psalm-capabilities read-props */
+    public function current() {}
+
+    /** @psalm-capabilities read-props */
+    public function key() {}
+
+    /** @psalm-capabilities read-props */
+    public function valid() {}
+
+    /** @psalm-capabilities read-props */
+    public function getFilename() {}
+
+    /** @psalm-capabilities read-props */
+    public function getExtension() {}
+
+    /** @psalm-capabilities read-props|write-this-props|io */
+    public function next() {}
+
+    /** @psalm-capabilities read-props|write-this-props|io */
+    public function rewind() {}
+
+    /** @psalm-capabilities read-props|write-this-props|io */
+    public function seek() {}
+}
+
+class FilesystemIterator extends DirectoryIterator
+{
+    /** @psalm-capabilities read-props */
+    public function current() {}
+
+    /** @psalm-capabilities read-props */
+    public function key() {}
+
+    /** @psalm-capabilities read-props */
+    public function getFlags() {}
+
+    /** @psalm-capabilities read-props|write-this-props */
+    public function setFlags() {}
+
+    /** @psalm-capabilities read-props|write-this-props|io */
+    public function rewind() {}
+}
+
+class RecursiveDirectoryIterator extends FilesystemIterator implements RecursiveIterator
+{
+    /** @psalm-capabilities read-props */
+    public function getSubPath() {}
+
+    /** @psalm-capabilities read-props */
+    public function getSubPathname() {}
+
+    /** @psalm-capabilities read-props */
+    public function key() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function hasChildren() {}
+
+    /** @psalm-capabilities read-props|io */
+    public function getChildren() {}
 }

@@ -133,6 +133,7 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
     param $force [optional] native=bool|null doc-type=- out=- default=null doc=
   property attributes public/public [] doc= origin=0 native=- doc-type=DOMNamedNodeMap<DOMAttr> value=- self-out=- throws=
+  property localName public/public [] doc= origin=0 native=- doc-type=string value=- self-out=- throws=
 class SplHeap [abstract] doc= parent="" interfaces=[Countable Iterator Traversable] traits=[] backing=-
   template TValue of - super - = - variance=0
   inherit 1 Iterator<int, TValue>

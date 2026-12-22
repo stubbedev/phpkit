@@ -71,7 +71,7 @@ func (a *Analyzer) usedTraits(k codex.Class, use ast.TraitUse) {
 			continue
 		}
 		a.classNameCase(trait, r.Name, name.Span())
-		a.used(usage{doc: trait.Decl().Doc(), owner: trait.Name(), what: subject{name: trait.Name()}}, use.Span())
+		a.classUsed(trait, use.Span())
 	}
 }
 

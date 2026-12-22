@@ -58,7 +58,9 @@ precision missing-parameter-type                  0 / 0       100.0%
 precision missing-return-type                     0 / 0       100.0%
 precision missing-property-type                   0 / 0       100.0%
 precision unsafe-new-static                       0 / 0       100.0%
+precision invalid-template-variance               0 / 0       100.0%
 precision void-result-used                        0 / 0       100.0%
+precision void-return-value                       0 / 0       100.0%
 precision unknown-param-tag                       0 / 0       100.0%
 precision invalid-iterator                        0 / 0       100.0%
 precision possibly-invalid-iterator               0 / 0       100.0%
@@ -82,9 +84,11 @@ precision mixed-array-access                      0 / 0       100.0%
 precision mixed-conversion                        0 / 0       100.0%
 precision possibly-invalid-method-call            0 / 0       100.0%
 precision possibly-invalid-property-access        0 / 0       100.0%
+precision non-existent-magic-method               0 / 0       100.0%
 precision array-values-of-list                    0 / 0       100.0%
 precision redundant-isset                         0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
+precision invalid-array-unpacking                 0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
 precision invalid-enum-member                     0 / 0       100.0%
 precision duplicate-enum-value                    0 / 0       100.0%
@@ -150,6 +154,7 @@ precision readonly-doc-write                      0 / 0       100.0%
 precision invalid-docblock-tag                    0 / 0       100.0%
 precision void-expression-used                    0 / 0       100.0%
 precision mismatched-placeholders                 0 / 0       100.0%
+precision non-existent-magic-property             0 / 0       100.0%
 precision missing-closure-parameter-type          0 / 0       100.0%
 precision missing-closure-return-type             0 / 0       100.0%
 precision mixed-array-offset                      0 / 0       100.0%
@@ -205,6 +210,9 @@ precision invalid-reference-assignment            0 / 0       100.0%
 precision mixed-assignment                        0 / 0       100.0%
 precision possibly-null-concatenation             0 / 0       100.0%
 precision possibly-false-concatenation            0 / 0       100.0%
+precision implicit-number-conversion              0 / 0       100.0%
+precision forbidden-function                      0 / 0       100.0%
+precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
 precision all                                     3 / 3       100.0%
@@ -392,6 +400,7 @@ recall    InheritorViolation                      0 / 0       100.0%
 recall    TooManyTemplateParams                   0 / 0       100.0%
 recall    EmptyArrayAccess                        0 / 0       100.0%
 recall    NullArrayOffset                         0 / 0       100.0%
+recall    DeprecatedMethod                        0 / 0       100.0%
 recall    DeprecatedClass                         0 / 0       100.0%
 recall    DeprecatedFunction                      0 / 0       100.0%
 recall    DeprecatedProperty                      0 / 0       100.0%

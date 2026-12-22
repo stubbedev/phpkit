@@ -317,7 +317,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	case ast.KindWhile:
 		w := ast.Narrow[ast.While](st)
 		at := a.clone(head)
-		body, met := a.enter(w.Cond(), at)
+		body, met := a.enterTest(w.Cond(), at)
 		a.loopOperand(met.held, w.Span())
 		a.stmt(w.Body(), body)
 		a.continued(body)
@@ -360,7 +360,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	a.stmt(d.Body(), body)
 	a.continued(body)
 	reachable := !body.exited
-	back, met := a.enter(d.Cond(), body)
+	back, met := a.enterTest(d.Cond(), body)
 	a.loopOperand(met.held, d.Span())
 	e := a.exits[len(a.exits)-1]
 	if reachable && !e.broken && (met.truth == types.AlwaysFalsy || !e.escaped) {
@@ -459,6 +459,12 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 		body.exited = true
 	}
 	return body, condition
+}
+
+func (a *Analyzer) enterTest(cond ast.Expr, s *scope) (*scope, tested) {
+	a.loopTest = cond.Span()
+	defer func() { a.loopTest = ast.Span{} }()
+	return a.enter(cond, s)
 }
 
 func (a *Analyzer) loopOperand(held types.Type, at ast.Span) {

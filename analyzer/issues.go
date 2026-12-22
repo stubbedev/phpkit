@@ -339,6 +339,9 @@ const (
 	MixedAssignment
 	PossiblyNullConcatenation
 	PossiblyFalseConcatenation
+	ImplicitNumberConversion
+	ForbiddenFunction
+	UnprovenArgument
 	CircularTemplate
 	TemplateDefaultOutOfBound
 	InvalidCallSiteVariance
@@ -700,6 +703,9 @@ const (
 	codeMismatchedVarTag                       = "mismatched-var-tag"
 	codeMixedAssignment                        = "mixed-assignment"
 	codePossiblyNullConcatenation              = "possibly-null-concatenation"
+	codeImplicitNumberConversion               = "implicit-number-conversion"
+	codeForbiddenFunction                      = "forbidden-function"
+	codeUnprovenArgument                       = "unproven-argument"
 	codePossiblyFalseConcatenation             = "possibly-false-concatenation"
 	codeCircularTemplate                       = "circular-template"
 	codeTemplateDefaultOutOfBound              = "template-default-out-of-bound"
@@ -844,7 +850,7 @@ const (
 	psalmGetHookNoRead                          = ""
 	psalmUncastableArrayValues                  = ""
 	psalmImplicitlyNullableParameter            = ""
-	psalmNonExistentMagicMethod                 = ""
+	psalmNonExistentMagicMethod                 = psalmUndefinedMagicMethod
 	psalmArrayValuesOfEmpty                     = ""
 	psalmArrayValuesOfList                      = ""
 	psalmImpossibleCoalesce                     = "TypeDoesNotContainType"
@@ -884,7 +890,7 @@ const (
 	psalmReservedWord                           = "ReservedWord"
 	psalmInvalidOffsetUnset                     = ""
 	psalmEmptyIterator                          = ""
-	psalmInvalidArrayUnpacking                  = ""
+	psalmInvalidArrayUnpacking                  = psalmInvalidOperand
 	psalmInvalidArgumentUnpacking               = ""
 	psalmExcessAliasTypeArguments               = ""
 	psalmAliasTypeArgumentOutOfBound            = ""
@@ -964,7 +970,7 @@ const (
 	psalmVoidExpressionUsed                     = psalmVoidResultUsed
 	psalmMismatchedPlaceholders                 = psalmTooFewArguments
 	psalmAbstractMethodCall                     = "AbstractMethodCall"
-	psalmNonExistentMagicProperty               = ""
+	psalmNonExistentMagicProperty               = psalmUndefinedMagicPropertyFetch
 	psalmMissingClosureParameterType            = "MissingClosureParamType"
 	psalmMissingClosureReturnType               = "MissingClosureReturnType"
 	psalmMixedArrayOffset                       = "MixedArrayOffset"
@@ -1034,6 +1040,9 @@ const (
 	psalmFileWhitespace                         = ""
 	psalmUnsupportedTemplateBound               = ""
 	psalmMismatchedVarTag                       = ""
+	psalmImplicitNumberConversion               = psalmInvalidOperand
+	psalmForbiddenFunction                      = psalmDisallowedConstruct
+	psalmUnprovenArgument                       = psalmArgumentTypeCoercion
 	psalmMixedAssignment                        = "MixedAssignment"
 	psalmCircularTemplate                       = ""
 	psalmTemplateDefaultOutOfBound              = ""
@@ -1124,6 +1133,7 @@ const (
 	msgInvalidOperand                  = "%s on %s and %s"
 	msgArrayToStringConversion         = "%s converts %s to a string"
 	msgDeprecatedUsage                 = "%s is deprecated"
+	msgForbiddenFunction               = "%s() is a debugging or shell function"
 	msgInternalUsage                   = "%s is internal"
 	msgMissingThrowsDocblock           = "%s can throw %s, which it does not declare"
 	msgImpureFunctionCall              = "pure %s calls impure code"
@@ -1629,6 +1639,9 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchedVarTag:                       {codeMismatchedVarTag, psalmMismatchedVarTag, strictRules, shapeNameTypes, msgMismatchingDocblockVarType},
 	MixedAssignment:                        {codeMixedAssignment, psalmMixedAssignment, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyNullConcatenation:              {codePossiblyNullConcatenation, psalmPossiblyNullOperand, psalmRules, shapeFormatted, msgSpecific},
+	ImplicitNumberConversion:               {codeImplicitNumberConversion, psalmImplicitNumberConversion, psalmRules, shapeFormatted, msgSpecific},
+	ForbiddenFunction:                      {codeForbiddenFunction, psalmForbiddenFunction, psalmRules, shapeFormatted, msgForbiddenFunction},
+	UnprovenArgument:                       {codeUnprovenArgument, psalmUnprovenArgument, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyFalseConcatenation:             {codePossiblyFalseConcatenation, psalmPossiblyFalseOperand, psalmRules, shapeFormatted, msgSpecific},
 	CircularTemplate:                       {codeCircularTemplate, psalmCircularTemplate, 2, shapeFormatted, msgSpecific},
 	TemplateDefaultOutOfBound:              {codeTemplateDefaultOutOfBound, psalmTemplateDefaultOutOfBound, 2, shapeFormatted, msgSpecific},

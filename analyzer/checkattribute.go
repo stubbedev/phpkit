@@ -105,7 +105,7 @@ func (a *Analyzer) attributesOn(groups ast.Nodes[ast.AttributeGroup], at attribu
 			a.attributeTargeted(attr, k.Name(), flags, at, a.attributeBefore(groups, g, i, class))
 			a.classNameCase(k, class, attr.Name().Span())
 			a.instantiable(k, types.Exact, attr.Span())
-			a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, attr.Span())
+			a.classUsed(k, attr.Span())
 			a.attributeCall(attr, k)
 		}
 	}

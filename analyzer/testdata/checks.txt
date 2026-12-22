@@ -837,6 +837,7 @@ usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used
 usage.php:45:5 deprecated-usage Checks\Usage\Old::run is deprecated
 usage.php:46:10 deprecated-usage Checks\Usage\Old::count is deprecated
+usage.php:47:10 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
 usage.php:48:5 deprecated-usage Checks\Usage\retired is deprecated
 usage.php:57:1 invalid-purity-tag Checks\Usage\emit is pure unless $sink is passed, but $sink is not taken by reference

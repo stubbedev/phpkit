@@ -58,6 +58,7 @@ type Analyzer struct {
 	awaited        ast.Span
 	passed         *scope
 	silent         codeSet
+	loopTest       ast.Span
 	undefinedRead  undefinedRead
 	outsideRead    codeSet
 	closureThis    types.Type

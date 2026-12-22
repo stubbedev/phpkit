@@ -1,3 +1,17 @@
+builtins.php:12:5 forbidden-function shell_exec() is a debugging or shell function
+builtins.php:13:5 forbidden-function var_dump() is a debugging or shell function
+builtins.php:19:16 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
+builtins.php:21:18 unproven-argument preg_replace takes non-empty-string, but list<string> is given, and the call fails for the rest
+builtins.php:22:16 unproven-argument bcdiv takes numeric-string, but string is given, and the call fails for the rest
+builtins.php:24:23 unproven-argument DateTimeZone::__construct takes non-empty-string, but string is given, and the call fails for the rest
+builtins.php:32:5 invalid-return-declaration App\Builtins\lazily declares the return type array<string> but returns a Generator
+builtins.php:49:12 too-many-arguments (callable(int, int): int)|(Closure(int): int) expects at most 1 arguments, 2 given
+builtins.php:54:5 immutable-dependency App\Builtins\Size::getSize may change more than SplFileInfo::getSize, which it overrides, allows
+builtins.php:54:5 missing-override-attribute method App\Builtins\Size::getSize() overrides an inherited member but is not marked #[Override]
+builtins.php:60:5 missing-override-attribute method App\Builtins\Size::getFilename() overrides an inherited member but is not marked #[Override]
+builtins.php:81:5 non-existent-magic-method method App\Builtins\Magic::unknown() does not exist
+builtins.php:82:31 non-existent-magic-property property App\Builtins\Magic::$missing does not exist
+builtins.php:87:63 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 capabilities.php:23:5 immutable-dependency App\Capabilities\Loosened::first may change more than App\Capabilities\Reading::first, which it overrides, allows
 capabilities.php:46:1 immutable-dependency App\Capabilities\Unstated::read may change more than App\Capabilities\Source::read, which it overrides, allows
 capabilities.php:46:1 immutable-dependency App\Capabilities\Unstated::size may change more than App\Capabilities\Source::size, which it overrides, allows
@@ -16,6 +30,12 @@ classes.php:88:5 missing-override-attribute method App\Classes\Square::count() o
 classes.php:114:5 unused-constructor private method App\Classes\Closed::__construct() is never called
 classes.php:151:16 unsafe-generic-instantiation new static() in generic App\Classes\Box is unsafe: a subclass can fix the type arguments
 classes.php:188:36 if-this-is-mismatch App\Classes\Box::increment may only be called on App\Classes\Box<int>, called on App\Classes\Box<string>
+conditions.php:8:5 untyped-class-constant constant PsalmOnly\Conditions\Stale::NAME has no declared type
+conditions.php:28:26 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+conditions.php:31:13 impossible-condition $line is always false
+conditions.php:35:16 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
+conditions.php:35:32 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
+conditions.php:44:68 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
 contracts.php:8:16 invalid-property-declaration property App\Contracts\Point::$x is readonly, so it cannot have a default value
 contracts.php:22:1 immutable-dependency App\Contracts\Movable may change more than its parent App\Contracts\Point allows
 contracts.php:28:5 immutable-dependency App\Contracts\Fixed::x may change more than App\Contracts\Point::x, which it overrides, allows
@@ -67,6 +87,15 @@ mixed.php:118:14 possibly-false-concatenation non-falsy-string|false is joined t
 mixed.php:118:31 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 mixed.php:119:15 possibly-false-concatenation int<0, max>|false is joined to a string, and false becomes an empty string
 mixed.php:121:21 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+operands.php:11:16 implicit-number-conversion + converts int and float to one type of number
+operands.php:12:9 implicit-number-conversion + converts float and float|int to one type of number
+operands.php:17:16 implicit-number-conversion + converts float and int to one type of number
+operands.php:29:16 implicit-number-conversion . converts float to a string
+operands.php:29:24 implicit-number-conversion . converts bool to a string
+operands.php:29:41 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+operands.php:34:36 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+operands.php:34:50 possibly-false-concatenation int|false is joined to a string, and false becomes an empty string
+operands.php:40:12 implicit-number-conversion + converts int and float to one type of number
 properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor never sets it
 properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor never sets it
 properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
@@ -89,7 +118,10 @@ returns.php:74:19 implicit-string-cast App\Returns\Name is converted to a string
 returns.php:75:18 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
 values.php:5:1 invalid-global global does nothing outside of a function
 values.php:15:14 risky-cast (int) of array{'hello'} gives 0 or 1, depending on whether the array is empty
+values.php:17:13 implicit-number-conversion | converts int and 1.5 to one type of number
 values.php:17:22 implicit-float-to-int-cast | converts 1.5 to an int, which loses part of its value
+values.php:17:30 implicit-number-conversion % converts 7 and 2.0 to one type of number
+values.php:17:42 implicit-number-conversion % converts 5.5 and 2 to one type of number
 values.php:17:42 implicit-float-to-int-cast % converts 5.5 to an int, which loses part of its value
 values.php:22:19 invalid-literal-argument strpos searches the literal '.': its arguments might be swapped
 values.php:29:5 mixed-assignment $text[0] takes a value that is declared as mixed

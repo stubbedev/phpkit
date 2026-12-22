@@ -323,6 +323,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
 		a.returnDeclaration(a.flow.returned[returned:])
+		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
 	a.flow.mixedReturns, a.flow.storesMixed = mixedReturns, storesMixed

@@ -1977,7 +1977,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.noteCallee(Callee{Name: fn.Name()})
 		return a.callableFrom(types.CallableSpec{Form: types.Closure, Pure: fn.Doc()&codex.Pure != 0, NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
-	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span())), s)
+	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.withFailure(fn.Name(), a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))), s)
 }
 
 func (a *Analyzer) invokableObject(t types.Type) bool {
@@ -2187,6 +2187,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	}
 	callable = a.filter(callable, func(atom types.Type) bool { return a.callability(atom) != types.AlwaysFalsy })
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
+		a.callableUnionArity(callable, args, at, who)
 		if a.allOf(callable, func(atom types.Type) bool { return atom.Kind() == types.KindCallable || plainClosure(atom) }) {
 			for _, arg := range args {
 				a.checkUnpacking(arg, who)
@@ -2199,6 +2200,23 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	defer a.dropBinds(len(a.keptBinds))
 	t, _ := a.invoke(callee{subject: who, params: a.callableParams(callable), returns: callable.Return(), callable: callable}, args, at)
 	return t
+}
+
+func (a *Analyzer) callableUnionArity(callables types.Type, args []argument, at ast.Span, who subject) {
+	if a.features&FeatureCheckCallableUnions == 0 || !callables.IsUnion() || spreads(args) {
+		return
+	}
+	mark := len(a.params)
+	defer func() { a.params = a.params[:mark] }()
+	for atom := range callables.Atoms() {
+		if atom.Kind() != types.KindCallable || !atom.HasSignature() {
+			continue
+		}
+		if n := arityOf(callee{subject: who, params: a.callableParams(atom)}, len(args), at); n.given > n.allowed {
+			a.checkArity(n)
+			return
+		}
+	}
 }
 
 func (a *Analyzer) returnOfAny(callables types.Type) types.Type {
@@ -2371,7 +2389,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.traitAsClass(k, n.Span(), InvalidTraitUse)
 	}
 	a.instantiable(k, late, n.Span())
-	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, n.Span())
+	a.classUsed(k, n.Span())
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	if late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
 		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
@@ -2518,6 +2536,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
 	a.constructedDate(k, args)
+	a.rejectedArguments(Callee{Class: k.Name(), Name: token.TextConstructor}, args)
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()
@@ -3531,6 +3550,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return t
 	}
 	target, ok := a.class(c.Class(), s)
+	a.deprecatedClass(target, c.Class())
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if !a.checksMethodExists(c.Class(), name) {
 		a.stringAsClass(target.source, c.Class().Span())
@@ -4172,6 +4192,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.class(p.Class(), s)
+	a.deprecatedClass(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if isVariable && target.receiver.NumAtoms() > 1 {
@@ -4217,6 +4238,7 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.orMixed(a.classOfObject(object))
 	}
 	target, ok := a.class(c.Class(), s)
+	a.deprecatedClass(target, c.Class())
 	a.stringAsClass(target.source, c.Class().Span())
 	if named {
 		a.constantFetchedOn(name, target.source, c.Span())

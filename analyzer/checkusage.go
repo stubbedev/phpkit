@@ -47,6 +47,20 @@ func rootNamespace(name string) string {
 	return root
 }
 
+func (a *Analyzer) classUsed(k codex.Class, at ast.Span) {
+	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, at)
+}
+
+func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
+	k := target.class
+	if !a.enabled.has(DeprecatedUsage) || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || codex.ClassKeyword(ref, a.src.Text) || strings.EqualFold(k.Name(), a.src.In.Self) {
+		return
+	}
+	if k.Decl().Doc()&codex.Deprecated != 0 {
+		a.report(named(DeprecatedUsage, ref.Span(), k.Name()))
+	}
+}
+
 func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 	a.used(usage{doc: look.Member().Doc(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }

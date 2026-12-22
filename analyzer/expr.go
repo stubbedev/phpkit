@@ -1719,9 +1719,8 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	a.operands(op, l, r, at)
 	a.numericOperands(op, l, r, at)
+	a.convertedOperands(op, valuedOperand{l, left}, valuedOperand{r, right}, at)
 	if op == token.Dot {
-		a.joinedToString(l, left)
-		a.joinedToString(r, right)
 		a.objectToString(a.arena.String(0), l, left.Span())
 		a.objectToString(a.arena.String(0), r, right.Span())
 	}
@@ -1806,17 +1805,27 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if chained {
 		a.awaited = left.Span()
 	}
+	conjoined := continueWhen && at == a.loopTest
+	if conjoined {
+		a.loopTest = left.Span()
+	}
 	held := a.expr(left, s)
 	a.booleanOperand(held, op.Text(), at)
-	a.riskyOperand(left, held)
 	rest := a.passed
 	a.passed = nil
 	if !chained || rest == nil {
 		rest = a.clone(s)
 		a.narrow(left, rest, continueWhen)
 	}
+	if conjoined {
+		a.loopTest = right.Span()
+	}
 	continued := a.expr(right, rest)
 	a.booleanOperand(continued, op.Text(), at)
+	if !conjoined {
+		a.riskyOperand(left, held)
+		a.riskyOperand(right, continued)
+	}
 	switch {
 	case continued.Kind() == types.KindNever && ends(right):
 		a.narrow(left, s, !continueWhen)

@@ -48,5 +48,5 @@ func (c Call) rebound(closure types.Type, thisArg int) (types.Type, bool) {
 			return null, true
 		}
 	}
-	return c.Arena.Benevolent(closure, null), true
+	return c.from.withFailure(c.Callee.Name, c.Arena.Benevolent(closure, null)), true
 }
