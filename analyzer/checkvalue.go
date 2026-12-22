@@ -103,6 +103,10 @@ func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type 
 	if !t.Benevolent() {
 		return t
 	}
+	return a.partsToCheck(t, keep)
+}
+
+func (a *Analyzer) partsToCheck(t types.Type, keep func(types.Type) bool) types.Type {
 	if kept := a.filter(t, keep); kept.Kind() != types.KindNever {
 		return kept
 	}
@@ -669,8 +673,8 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		a.report(invalid)
 		return
 	}
+	l, r = a.operandsToCheck(op, l, r)
 	keep := a.operandOf(op)
-	l, r = a.toCheck(l, keep), a.toCheck(r, keep)
 	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {
 		return
 	}
@@ -761,18 +765,30 @@ func (a *Analyzer) hasNoResult(op token.Kind, l, r types.Type) bool {
 	if !numericOperators[op] || isUnknown(l) || isUnknown(r) || l.Kind() == types.KindNever || r.Kind() == types.KindNever {
 		return false
 	}
+	l, r = a.operandsToCheck(op, l, r)
+	return a.operationFails(op, l, r)
+}
+
+func (a *Analyzer) operandsToCheck(op token.Kind, l, r types.Type) (types.Type, types.Type) {
 	keep := a.operandOf(op)
-	return a.operationFails(op, a.toCheck(l, keep), a.toCheck(r, keep))
+	left, right := a.toCheck(l, keep), a.toCheck(r, keep)
+	if op != token.Plus {
+		return left, right
+	}
+	if l.Benevolent() && a.anyOf(left, isArray) {
+		left = a.partsToCheck(left, func(atom types.Type) bool { return !a.operationFails(op, atom, right) })
+	}
+	if r.Benevolent() && a.anyOf(right, isArray) {
+		right = a.partsToCheck(right, func(atom types.Type) bool { return !a.operationFails(op, left, atom) })
+	}
+	return left, right
 }
 
 func (a *Analyzer) operandToCheck(t types.Type, keep func(types.Type) bool) types.Type {
 	if a.strict&StrictMaybes != 0 {
 		return t
 	}
-	if kept := a.filter(t, keep); kept.Kind() != types.KindNever {
-		return kept
-	}
-	return t
+	return a.partsToCheck(t, keep)
 }
 
 func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {

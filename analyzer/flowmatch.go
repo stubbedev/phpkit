@@ -111,7 +111,11 @@ func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued) decision {
 	case m.settled:
 		return certainly(types.MaybeTruthy)
 	case m.conditions:
-		return a.truthAfter(cond)
+		d := a.truthAfter(cond)
+		if !a.checked(cond) {
+			a.condition(cond, d)
+		}
+		return d
 	case a.dynamic(m.subject) || a.dynamic(cond):
 		return certainly(types.MaybeTruthy)
 	}

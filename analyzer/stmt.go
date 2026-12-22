@@ -868,6 +868,10 @@ func (a *Analyzer) discard(e ast.Expr) (outer int) {
 	return outer
 }
 
+func (a *Analyzer) discards(e ast.Expr) bool {
+	return a.flow.unusedAt < len(a.flow.unused) && a.flow.unused[a.flow.unusedAt] == e.ID()
+}
+
 func (a *Analyzer) endDiscard(outer int) {
 	a.flow.unused, a.flow.unusedAt = a.flow.unused[:a.flow.unusedAt], outer
 }

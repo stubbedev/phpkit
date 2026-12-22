@@ -7733,30 +7733,29 @@ keysort.php:20:5 unread-variable variable $d is never read
 360:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue?
 360:9 paths $this->items: list<TValue>
 367:15 $bag => Inspect\Language\Bag<int>
-368:9 $carry => array{0, int<0, max>}
+368:9 $carry => non-empty-array|ArrayAccess
 368:16 1 => 1
-368:9 $carry[1] => int<0, max>
-368:9 offset exists $carry[1]
-368:9 $carry[1]++ => int<0, max>
-368:9 scope $carry: array{0, int<0, max>}, $value: int
-369:16 $carry => array{0, int<1, max>}
-369:9 scope $carry: array{0, int<1, max>}, $value: int
-369:9 paths $carry[1]: int<1, max>
+368:9 $carry[1] => mixed
+368:9 $carry[1]++ => mixed
+368:9 scope $carry: non-empty-array|ArrayAccess, $value: int
+369:16 $carry => non-empty-array|ArrayAccess
+369:9 scope $carry: non-empty-array|ArrayAccess, $value: int
+369:9 paths $carry[1]: __benevolent<float|int>
 367:28 static function ($carry, $value) {
         $carry[1]++;
         return $carry;
-    } => static-pure-Closure(array{0, int<0, max>} $carry, int $value): array{0, int<1, max>}
+    } => static-pure-Closure(non-empty-array|ArrayAccess $carry, int $value): (non-empty-array|ArrayAccess)
 370:9 0 => 0
 370:12 0 => 0
 370:8 [0, 0] => array{0, 0}
 367:15 $bag->reduce(static function ($carry, $value) {
         $carry[1]++;
         return $carry;
-    }, [0, 0]) => array{0, int<0, max>}
+    }, [0, 0]) => non-empty-array|ArrayAccess
 367:5 $counts = $bag->reduce(static function ($carry, $value) {
         $carry[1]++;
         return $carry;
-    }, [0, 0]) => array{0, int<0, max>}
+    }, [0, 0]) => non-empty-array|ArrayAccess
 367:5 scope $bag: Inspect\Language\Bag<int>
 373:22 enforced string $text
 376:16 $matches => array{non-empty-string}
@@ -13366,7 +13365,7 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 41:67 $any => string
 41:65 ++$any => __benevolent<float|int|string>
 41:75 $any => __benevolent<float|int|string>
-41:73 --$any => float|int
+41:73 --$any => __benevolent<float|int>
 41:83 $count => int|null
 41:81 ++$count => int
 41:93 $flag => bool
@@ -14259,6 +14258,7 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 unresolvedtemplates.php:39:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
 unresolvedtemplates.php:50:36 unreachable-code code after id is unreachable
+unresolvedtemplates.php:54:7 impossible-condition $c->maybe() is always false
 unresolvedtemplates.php:55:7 redundant-condition $c->maybe() === null is always true
 unresolvedtemplates.php:56:12 empty-iterator foreach over array{}, which is always empty
 unresolvedtemplates.php:56:32 unreachable-code code after id is unreachable

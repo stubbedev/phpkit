@@ -271,8 +271,8 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			}
 		}
 	}
-	declared = a.expand(declared)
-	given = a.expand(given)
+	declared = a.widestTemplates(a.expand(declared))
+	given = a.widestTemplates(a.expand(given))
 	given = a.withoutStaticInstances(given)
 	if a.anyOf(declared, isVoid) {
 		declared = a.arena.Union(declared, a.arena.Null())
@@ -740,7 +740,34 @@ func (a *Analyzer) templatesAsMixed(t types.Type) types.Type {
 	return a.arena.ExplicitMixed()
 }
 
-func unboundTemplate(t types.Type) bool { return isTemplate(t) && isUnknown(t.Bound()) }
+func (a *Analyzer) widestTemplates(t types.Type) types.Type {
+	if !a.anyOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindIntersection && unboundTemplate(atom) }) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindIntersection || !unboundTemplate(atom) {
+			return atom, true
+		}
+		for part := range atom.Elems() {
+			if isTemplate(part) {
+				return part, true
+			}
+		}
+		return atom, true
+	})
+}
+
+func unboundTemplate(t types.Type) bool {
+	if t.Kind() != types.KindIntersection {
+		return isTemplate(t) && isUnknown(t.Bound())
+	}
+	for part := range t.Elems() {
+		if part.Kind() != types.KindMixed && !unboundTemplate(part) {
+			return false
+		}
+	}
+	return true
+}
 
 func plainClosure(t types.Type) bool {
 	return t.Kind() == types.KindNamed && t.Len() == 0 && strings.EqualFold(t.Class(), token.TextClosure)

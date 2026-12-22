@@ -1,3 +1,61 @@
+accumulators.php:40:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+accumulators.php:40:53 invalid-operand + on mixed and 1
+accumulators.php:40:65 invalid-step-operand ++ on mixed
+accumulators.php:40:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+accumulators.php:41:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+accumulators.php:42:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
+accumulators.php:43:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
+accumulators.php:44:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+accumulators.php:45:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+accumulators.php:46:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+accumulators.php:47:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+accumulators.php:48:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+accumulators.php:49:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+accumulators.php:51:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|string|null given
+accumulators.php:53:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max>|null given
+accumulators.php:54:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+accumulators.php:55:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+accumulators.php:56:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+accumulators.php:57:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+accumulators.php:58:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+accumulators.php:58:76 non-numeric-operand + expects a number, int|null given
+accumulators.php:59:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+accumulators.php:60:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: R|null}|null given
+accumulators.php:61:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: array{n: string, p: R|null}|null}|null given
+accumulators.php:63:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|string|false given
+accumulators.php:67:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:67:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:68:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+accumulators.php:68:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+accumulators.php:69:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+accumulators.php:70:58 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{int<1, max>, int<1, max>} given
+accumulators.php:70:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{int<1, max>, int<1, max>} given
+accumulators.php:71:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:71:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:72:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, 1> given
+accumulators.php:72:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, 1> given
+accumulators.php:73:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+accumulators.php:73:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+accumulators.php:74:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|null given
+accumulators.php:74:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|null given
+accumulators.php:75:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
+accumulators.php:75:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
+accumulators.php:76:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+accumulators.php:76:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int> given
+accumulators.php:77:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<list<R>> given
+accumulators.php:77:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<list<list<R>>> given
+accumulators.php:81:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:81:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:82:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+accumulators.php:82:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+accumulators.php:83:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+accumulators.php:83:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+accumulators.php:84:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+accumulators.php:93:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|Z given
+accumulators.php:93:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|Z given
+accumulators.php:94:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+accumulators.php:94:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+accumulators.php:94:168 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
 argumentshapes.php:9:23 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $i
 argumentshapes.php:9:33 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $c
@@ -105,6 +163,56 @@ arraypushes.php:36:34 invalid-argument argument $values of PHPStan\dumpType expe
 arraypushes.php:37:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: array{5}} given
 arraypushes.php:38:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
+arrowconditions.php:5:22 too-wide-return-type ArrowConditions\V::nu never returns int, so it can be removed from the return type
+arrowconditions.php:12:19 non-boolean-condition && expects a boolean, int|null given
+arrowconditions.php:13:19 non-boolean-condition && expects a boolean, void given
+arrowconditions.php:15:19 non-boolean-condition && expects a boolean, void given
+arrowconditions.php:16:13 non-boolean-condition && expects a boolean, void given
+arrowconditions.php:17:13 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:17:13 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:17:13 impossible-condition $d() is always false
+arrowconditions.php:18:13 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:18:13 non-boolean-condition ? expects a boolean, null given
+arrowconditions.php:18:13 impossible-condition $d() ? 1 : 2 is always false
+arrowconditions.php:19:14 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:19:13 non-boolean-condition ! expects a boolean, null given
+arrowconditions.php:19:13 redundant-condition !$d() is always true
+arrowconditions.php:20:44 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:20:38 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:20:44 impossible-condition $d() is always false
+arrowconditions.php:21:31 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:21:31 non-boolean-condition if expects a boolean, null given
+arrowconditions.php:21:31 impossible-condition $d() is always false
+arrowconditions.php:22:13 non-boolean-condition && expects a boolean, 0 given
+arrowconditions.php:23:13 non-boolean-condition || expects a boolean, void given
+arrowconditions.php:24:27 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:24:21 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:24:27 impossible-condition $d() is always false
+arrowconditions.php:24:13 useless-cast  converts a value that is already false
+arrowconditions.php:25:20 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:25:14 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:25:20 impossible-condition $d() is always false
+arrowconditions.php:26:20 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:26:14 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:26:20 impossible-condition $d() is always false
+arrowconditions.php:26:13 impossible-condition ($b && $d()) === true is always false
+arrowconditions.php:10:3 unread-variable variable $x is never read
+arrowconditions.php:32:3 non-boolean-condition && expects a boolean, void given
+arrowconditions.php:33:3 non-boolean-condition || expects a boolean, void given
+arrowconditions.php:35:3 impossible-condition $this->no() is always false
+arrowconditions.php:36:3 non-boolean-condition && expects a boolean, 0 given
+arrowconditions.php:36:3 unused-expression the result of this expression is not used
+arrowconditions.php:37:9 redundant-condition $b is always true
+arrowconditions.php:38:10 impossible-condition $this->no() is always false
+arrowconditions.php:39:23 redundant-condition $b is always true
+arrowconditions.php:41:31 redundant-condition $b is always true
+arrowconditions.php:39:3 unread-variable variable $q is never read
+arrowconditions.php:44:56 void-result-used the result of $d is used, but it returns void
+arrowconditions.php:44:50 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:44:56 impossible-condition $d() is always false
+arrowconditions.php:45:43 void-result-used the result of iv is used, but it returns void
+arrowconditions.php:45:37 non-boolean-condition && expects a boolean, null given
+arrowconditions.php:45:43 impossible-condition $this->iv() is always false
 assertedmembers.php:22:3 redundant-assert-tag @phpstan-assert-if-true for $this->ps tells nothing new: the type is already string
 assertedmembers.php:25:3 impossible-assert-tag @phpstan-assert-if-true for $this->pi can never hold: the type is int
 assertedmembers.php:28:3 impossible-assert-tag @phpstan-assert-if-true for $this->ni can never hold: the type is int
@@ -444,13 +552,16 @@ callablereturns.php:75:12 invalid-argument argument $values of PHPStan\dumpType 
 callablereturns.php:77:9 non-existent-method method Callablereturns\A::nope() does not exist
 callablereturns.php:78:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
 callablereturns.php:80:8 non-existent-method method Callablereturns\A::nope() does not exist
-callablereturns.php:87:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{float, int<1, max>} given
+callablereturns.php:87:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 callablereturns.php:88:19 impossible-condition is_null($resolved = $callback($value)) is always false
-callablereturns.php:94:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{float, int<1, max>} given
-callablereturns.php:95:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0|float, 0} given
-callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0|float, 0} given
+callablereturns.php:89:17 invalid-operand + on mixed and float
+callablereturns.php:90:17 invalid-step-operand ++ on mixed
+callablereturns.php:94:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+callablereturns.php:95:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+callablereturns.php:95:91 invalid-operand + on mixed and 1.5
+callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 callablereturns.php:97:58 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|2|'a' given
-callablereturns.php:99:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+callablereturns.php:99:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
 callablereturns.php:97:3 unread-variable variable $r3 is never read
 callablestacks.php:6:24 unread-property private property Callablestacks\Stack::$h is never read
 callablestacks.php:17:18 disallowed-construct the short ternary operator is not allowed
@@ -958,27 +1069,34 @@ compoundoffsets.php:19:120 unused-assignment value assigned to $c[$l] is never r
 compoundoffsets.php:19:174 unused-assignment value assigned to $e[$l] is never read
 compoundstringoffsets.php:14:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:14:7 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:15:7 invalid-offset-write offset 0 cannot be written to array<mixed>|T
 compoundstringoffsets.php:15:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:15:7 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:16:7 invalid-offset-write offset 0 cannot be written to string|T
 compoundstringoffsets.php:16:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:16:7 invalid-operand . on mixed and 'a'
 compoundstringoffsets.php:17:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:17:7 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:18:7 invalid-offset-write offset 0 cannot be written to ArrayObject<int, int>|T
 compoundstringoffsets.php:18:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:18:7 invalid-operand . on mixed and 'a'
 compoundstringoffsets.php:19:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:19:7 invalid-operand . on mixed and 'a'
 compoundstringoffsets.php:20:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:20:7 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:21:7 invalid-offset-write offset 0 cannot be written to array<mixed>|T|null
 compoundstringoffsets.php:21:7 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:21:7 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:24:36 invalid-offset-write offset 'k' cannot be written to array<mixed>|T
 compoundstringoffsets.php:24:36 mixed-array-access offset 'k' accessed on mixed
 compoundstringoffsets.php:24:36 invalid-operand . on mixed and 'a'
+compoundstringoffsets.php:26:47 invalid-offset-write offset string cannot be written to array<mixed>|T
 compoundstringoffsets.php:26:47 mixed-array-access offset string accessed on mixed
 compoundstringoffsets.php:26:47 invalid-operand . on mixed and 'a'
 compoundstringoffsets.php:28:36 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:28:36 invalid-step-operand ++ on mixed
 compoundstringoffsets.php:30:36 mixed-array-access offset 0 accessed on mixed
+compoundstringoffsets.php:30:36 invalid-offset-write offset 0 cannot be written to array<mixed>|T
 compoundstringoffsets.php:32:36 mixed-array-access offset 0 accessed on mixed
 compoundstringoffsets.php:32:36 mixed-array-access offset 1 accessed on mixed
 compoundstringoffsets.php:32:36 invalid-operand . on mixed and 'a'
@@ -1237,6 +1355,37 @@ defaultassertions.php:45:12 invalid-argument argument $values of PHPStan\dumpTyp
 defaultassertions.php:45:26 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{'a', 'b'}|null given
 defaultassertions.php:46:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
 defaultassertions.php:48:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{'a', 'b'}|null given
+discardedresults.php:5:23 impossible-condition $this->no() is always false
+discardedresults.php:6:23 redundant-condition $this->yes() is always true
+discardedresults.php:7:36 impossible-condition $this->no() is always false
+discardedresults.php:8:24 impossible-condition $this->yes() is always false
+discardedresults.php:9:24 redundant-condition $this->no() is always true
+discardedresults.php:10:23 redundant-condition $l instanceof L is always true
+discardedresults.php:11:23 impossible-condition $l instanceof \Exception is always false
+discardedresults.php:12:23 redundant-condition is_int($i) is always true
+discardedresults.php:13:23 impossible-condition is_string($i) is always false
+discardedresults.php:14:23 redundant-condition !$this->no() is always true
+discardedresults.php:15:23 impossible-condition $this->no() is always false
+discardedresults.php:17:23 impossible-condition $i === 'a' is always false
+discardedresults.php:18:7 void-result-used the result of vd is used, but it returns void
+discardedresults.php:18:7 non-boolean-condition if expects a boolean, null given
+discardedresults.php:18:7 impossible-condition $this->vd() is always false
+discardedresults.php:19:8 void-result-used the result of vd is used, but it returns void
+discardedresults.php:19:7 non-boolean-condition ! expects a boolean, null given
+discardedresults.php:19:7 redundant-condition !$this->vd() is always true
+discardedresults.php:20:8 void-result-used the result of vd is used, but it returns void
+discardedresults.php:20:8 non-boolean-condition ? expects a boolean, null given
+discardedresults.php:20:8 impossible-condition $this->vd() ? 1 : 2 is always false
+discardedresults.php:21:10 void-result-used the result of vd is used, but it returns void
+discardedresults.php:21:3 non-boolean-condition while expects a boolean, null given
+discardedresults.php:21:10 impossible-condition $this->vd() is always false
+discardedresults.php:22:17 void-result-used the result of vd is used, but it returns void
+discardedresults.php:22:7 non-boolean-condition && expects a boolean, null given
+discardedresults.php:22:17 impossible-condition $this->vd() is always false
+discardedresults.php:23:23 void-result-used the result of vd is used, but it returns void
+discardedresults.php:23:23 impossible-condition $this->vd() is always false
+discardedresults.php:27:66 non-boolean-condition && expects a boolean, void given
+discardedresults.php:29:43 non-boolean-condition && expects a boolean, void given
 disjunctions.php:4:5 undefined-variable variable $logger is not defined
 disjunctions.php:4:5 non-boolean-condition if expects a boolean, mixed given
 disjunctions.php:4:25 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -1652,6 +1801,225 @@ foundoffsets.php:11:7 non-boolean-condition if expects a boolean, int|false give
 foundoffsets.php:11:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 foundoffsets.php:13:7 non-boolean-condition if expects a boolean, 1|null given
 foundoffsets.php:13:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+generictags.php:165:20 invalid-docblock phpdoc: expected "<", found the end of the tag
+generictags.php:166:13 invalid-docblock phpdoc: expected "<", found the end of the tag
+generictags.php:11:34 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:11:67 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:12:33 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:13:26 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:14:36 excess-alias-type-arguments in a type alias, GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:15:50 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:16:49 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:16:49 invalid-docblock-tag @phpstan-self-out of GenericTags\C1f::f is GenericTags\Plain<int>, which is not a GenericTags\C1f
+generictags.php:17:45 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:17:45 invalid-reference-assignment parameter &$x of GenericTags\C1g::f expects GenericTags\Plain<int>, mixed given
+generictags.php:18:54 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:19:39 invalid-throws-tag @throws of f is GenericTags\Plain<int>, which is not Throwable
+generictags.php:20:33 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:21:39 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:22:34 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:23:36 mismatching-docblock-constant-type constant GenericTags\C1m::X has the value 1, which its documented type GenericTags\Plain<int> does not cover
+generictags.php:23:36 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:24:43 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:26:19 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:26:19 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:28:19 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:28:19 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:29:38 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:30:33 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:30:33 invalid-reference-assignment parameter &$x of GenericTags\fq1 expects GenericTags\Plain<int>, mixed given
+generictags.php:31:42 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:32:27 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:33:29 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:35:2 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:35:2 unread-variable variable $x is never read
+generictags.php:37:31 invalid-docblock-tag @phpstan-implements names GenericTags\Plain, which class GenericTags\C1q does not directly extend or implement
+generictags.php:39:64 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:40:54 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:41:43 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:41:79 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0
+generictags.php:41:79 invalid-reference-assignment parameter &$x of GenericTags\C1v::f expects GenericTags\Plain<int>, mixed given
+generictags.php:43:37 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:43:70 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:44:36 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:45:29 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:46:39 excess-alias-type-arguments in a type alias, GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:47:53 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:48:52 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:48:52 invalid-docblock-tag @phpstan-self-out of GenericTags\C2f::f is GenericTags\One<int, int>, which is not a GenericTags\C2f
+generictags.php:49:48 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:49:48 invalid-reference-assignment parameter &$x of GenericTags\C2g::f expects GenericTags\One<int, int>, mixed given
+generictags.php:50:57 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:51:42 invalid-throws-tag @throws of f is GenericTags\One<int, int>, which is not Throwable
+generictags.php:52:36 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:53:42 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:54:37 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:55:39 mismatching-docblock-constant-type constant GenericTags\C2m::X has the value 1, which its documented type GenericTags\One<int, int> does not cover
+generictags.php:55:39 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:56:46 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:58:19 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:58:19 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:60:19 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:60:19 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:61:41 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:62:36 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:62:36 invalid-reference-assignment parameter &$x of GenericTags\fq2 expects GenericTags\One<int, int>, mixed given
+generictags.php:63:45 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:64:30 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:65:32 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:67:2 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:67:2 unread-variable variable $x is never read
+generictags.php:69:34 invalid-docblock-tag @phpstan-implements names GenericTags\One, which class GenericTags\C2q does not directly extend or implement
+generictags.php:71:67 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:72:57 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:73:46 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:73:85 excess-type-arguments GenericTags\One<int, int> gives 2 type arguments, but GenericTags\One takes 1
+generictags.php:73:85 invalid-reference-assignment parameter &$x of GenericTags\C2v::f expects GenericTags\One<int, int>, mixed given
+generictags.php:75:32 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:75:65 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:76:31 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:77:24 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:78:34 incomplete-alias-type-arguments in a type alias, GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:79:48 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:80:47 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:80:47 invalid-docblock-tag @phpstan-self-out of GenericTags\C3f::f is GenericTags\Two<int>, which is not a GenericTags\C3f
+generictags.php:81:43 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:81:43 invalid-reference-assignment parameter &$x of GenericTags\C3g::f expects GenericTags\Two<int>, mixed given
+generictags.php:82:52 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:83:37 invalid-throws-tag @throws of f is GenericTags\Two<int>, which is not Throwable
+generictags.php:84:31 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:85:37 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:86:32 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:87:34 mismatching-docblock-constant-type constant GenericTags\C3m::X has the value 1, which its documented type GenericTags\Two<int> does not cover
+generictags.php:87:34 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:88:41 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:90:19 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:90:19 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:92:19 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:92:19 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:93:36 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:94:31 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:94:31 invalid-reference-assignment parameter &$x of GenericTags\fq3 expects GenericTags\Two<int>, mixed given
+generictags.php:95:40 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:96:25 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:97:27 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:99:2 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:99:2 unread-variable variable $x is never read
+generictags.php:101:29 invalid-docblock-tag @phpstan-implements names GenericTags\Two, which class GenericTags\C3q does not directly extend or implement
+generictags.php:103:62 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:104:52 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:105:41 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:105:75 incomplete-type-arguments GenericTags\Two<int> does not give all template types of GenericTags\Two: A, B
+generictags.php:105:75 invalid-reference-assignment parameter &$x of GenericTags\C3v::f expects GenericTags\Two<int>, mixed given
+generictags.php:107:40 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:107:73 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:108:39 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:109:32 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:110:42 alias-type-argument-out-of-bound in a type alias, type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:111:56 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:112:55 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:112:55 invalid-docblock-tag @phpstan-self-out of GenericTags\C4f::f is GenericTags\Two<int, string>, which is not a GenericTags\C4f
+generictags.php:113:51 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:113:51 invalid-reference-assignment parameter &$x of GenericTags\C4g::f expects GenericTags\Two<int, string>, mixed given
+generictags.php:114:60 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:115:45 invalid-throws-tag @throws of f is GenericTags\Two<int, string>, which is not Throwable
+generictags.php:116:39 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:117:45 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:118:40 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:119:42 mismatching-docblock-constant-type constant GenericTags\C4m::X has the value 1, which its documented type GenericTags\Two<int, string> does not cover
+generictags.php:119:42 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:120:49 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:122:19 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:122:19 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:124:19 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:124:19 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:125:44 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:126:39 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:126:39 invalid-reference-assignment parameter &$x of GenericTags\fq4 expects GenericTags\Two<int, string>, mixed given
+generictags.php:127:48 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:128:33 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:129:35 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:131:2 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:131:2 unread-variable variable $x is never read
+generictags.php:133:37 invalid-docblock-tag @phpstan-implements names GenericTags\Two, which class GenericTags\C4q does not directly extend or implement
+generictags.php:135:70 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:136:60 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:137:49 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:137:91 template-argument-out-of-bound type string in GenericTags\Two<int, string> is not within the bound int of template type B of GenericTags\Two
+generictags.php:137:91 invalid-reference-assignment parameter &$x of GenericTags\C4v::f expects GenericTags\Two<int, string>, mixed given
+generictags.php:141:19 missing-type-arguments GenericTags\C5c has PHPDoc tag @mixin with generic GenericTags\One but no type arguments
+generictags.php:142:29 missing-type-arguments GenericTags\C5d has type alias Al with generic GenericTags\One but no type arguments
+generictags.php:143:43 missing-type-arguments GenericTags\C5e::f has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:144:42 missing-type-arguments GenericTags\C5f::f has PHPDoc tag @phpstan-self-out with generic GenericTags\One but no type arguments
+generictags.php:144:42 invalid-docblock-tag @phpstan-self-out of GenericTags\C5f::f is GenericTags\One, which is not a GenericTags\C5f
+generictags.php:145:38 missing-type-arguments GenericTags\C5g::f has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:145:38 invalid-reference-assignment parameter &$x of GenericTags\C5g::f expects GenericTags\One, mixed given
+generictags.php:146:47 missing-type-arguments GenericTags\C5h::f has PHPDoc tag @param-closure-this for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:147:32 invalid-throws-tag @throws of f is GenericTags\One, which is not Throwable
+generictags.php:148:26 missing-type-arguments GenericTags\C5j has PHPDoc tag @method for method foo() return type with generic GenericTags\One but no type arguments
+generictags.php:149:32 missing-type-arguments GenericTags\C5k has PHPDoc tag @method for method foo() parameter $a with generic GenericTags\One but no type arguments
+generictags.php:150:27 missing-type-arguments GenericTags\C5l has PHPDoc tag @property for property $foo with generic GenericTags\One but no type arguments
+generictags.php:151:29 missing-type-arguments GenericTags\C5m::X type with generic GenericTags\One but no type arguments
+generictags.php:151:29 mismatching-docblock-constant-type constant GenericTags\C5m::X has the value 1, which its documented type GenericTags\One does not cover
+generictags.php:152:36 missing-type-arguments GenericTags\C5n::$x type with generic GenericTags\One but no type arguments
+generictags.php:157:31 missing-type-arguments GenericTags\fp5 has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:158:26 missing-type-arguments GenericTags\fq5 has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:158:26 invalid-reference-assignment parameter &$x of GenericTags\fq5 expects GenericTags\One, mixed given
+generictags.php:159:35 missing-type-arguments GenericTags\fr5 has PHPDoc tag @param-closure-this for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:160:20 missing-type-arguments GenericTags\fs5 return type with generic GenericTags\One but no type arguments
+generictags.php:161:22 missing-type-arguments GenericTags\ft5 has parameter $x with generic GenericTags\One but no type arguments
+generictags.php:163:2 missing-type-arguments PHPDoc tag @var for variable $x with generic GenericTags\One but no type arguments
+generictags.php:163:2 unread-variable variable $x is never read
+generictags.php:167:57 missing-type-arguments GenericTags\C5s::f has PHPDoc tag @phpstan-assert for $this with generic GenericTags\One but no type arguments
+generictags.php:168:47 missing-type-arguments GenericTags\C5t::f has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:169:36 missing-type-arguments GenericTags\C5v::$q type with generic GenericTags\One but no type arguments
+generictags.php:169:65 missing-type-arguments GenericTags\C5v::f has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:169:65 invalid-reference-assignment parameter &$x of GenericTags\C5v::f expects GenericTags\One, mixed given
+generictags.php:173:36 missing-type-arguments GenericTags\C6d has type alias Al with generic GenericTags\One but no type arguments
+generictags.php:174:50 missing-type-arguments GenericTags\C6e::f has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:175:49 missing-type-arguments GenericTags\C6f::f has PHPDoc tag @phpstan-self-out with generic GenericTags\One but no type arguments
+generictags.php:175:49 invalid-docblock-tag @phpstan-self-out of GenericTags\C6f::f is array<GenericTags\One>, which is not a GenericTags\C6f
+generictags.php:176:45 missing-type-arguments GenericTags\C6g::f has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:176:45 invalid-reference-assignment parameter &$x of GenericTags\C6g::f expects array<GenericTags\One>, mixed given
+generictags.php:177:39 invalid-throws-tag @throws of f is array<GenericTags\One>, which is not Throwable
+generictags.php:178:33 missing-type-arguments GenericTags\C6j has PHPDoc tag @method for method foo() return type with generic GenericTags\One but no type arguments
+generictags.php:179:39 missing-type-arguments GenericTags\C6k has PHPDoc tag @method for method foo() parameter $a with generic GenericTags\One but no type arguments
+generictags.php:180:34 missing-type-arguments GenericTags\C6l has PHPDoc tag @property for property $foo with generic GenericTags\One but no type arguments
+generictags.php:181:36 missing-type-arguments GenericTags\C6m::X type with generic GenericTags\One but no type arguments
+generictags.php:181:36 mismatching-docblock-constant-type constant GenericTags\C6m::X has the value 1, which its documented type array<GenericTags\One> does not cover
+generictags.php:182:43 missing-type-arguments GenericTags\C6n::$x type with generic GenericTags\One but no type arguments
+generictags.php:187:38 missing-type-arguments GenericTags\fp6 has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:188:33 missing-type-arguments GenericTags\fq6 has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:188:33 invalid-reference-assignment parameter &$x of GenericTags\fq6 expects array<GenericTags\One>, mixed given
+generictags.php:189:27 missing-type-arguments GenericTags\fs6 return type with generic GenericTags\One but no type arguments
+generictags.php:190:29 missing-type-arguments GenericTags\ft6 has parameter $x with generic GenericTags\One but no type arguments
+generictags.php:192:2 missing-type-arguments PHPDoc tag @var for variable $x with generic GenericTags\One but no type arguments
+generictags.php:192:2 unread-variable variable $x is never read
+generictags.php:193:64 missing-type-arguments GenericTags\C6s::f has PHPDoc tag @phpstan-assert for $this with generic GenericTags\One but no type arguments
+generictags.php:194:54 missing-type-arguments GenericTags\C6t::f has PHPDoc tag @phpstan-assert for $x with generic GenericTags\One but no type arguments
+generictags.php:195:43 missing-type-arguments GenericTags\C6v::$q type with generic GenericTags\One but no type arguments
+generictags.php:195:79 missing-type-arguments GenericTags\C6v::f has PHPDoc tag @param-out for parameter $x with generic GenericTags\One but no type arguments
+generictags.php:195:79 invalid-reference-assignment parameter &$x of GenericTags\C6v::f expects array<GenericTags\One>, mixed given
+generictags.php:198:28 invalid-docblock-tag @phpstan-implements names GenericTags\PI, which class GenericTags\A1 does not directly extend or implement
+generictags.php:199:28 missing-template-parameter GenericTags\GI is generic but its type arguments are not given
+generictags.php:199:28 invalid-docblock-tag @phpstan-implements names GenericTags\PI, which class GenericTags\A2 does not directly extend or implement
+generictags.php:200:28 excess-type-arguments GenericTags\PI<int> gives 1 type arguments, but GenericTags\PI takes 0
+generictags.php:201:25 invalid-docblock-tag @phpstan-extends names GenericTags\Pl, which class GenericTags\A4 does not directly extend or implement
+generictags.php:202:25 missing-template-parameter GenericTags\G is generic but its type arguments are not given
+generictags.php:202:25 invalid-docblock-tag @phpstan-extends names GenericTags\Pl, which class GenericTags\A5 does not directly extend or implement
+generictags.php:203:25 excess-type-arguments GenericTags\Pl<int> gives 1 type arguments, but GenericTags\Pl takes 0
+generictags.php:204:28 invalid-docblock-tag @phpstan-implements names GenericTags\GI, which class GenericTags\A7 does not directly extend or implement
+generictags.php:205:28 invalid-docblock-tag @phpstan-implements names GenericTags\GI, which class GenericTags\A8 does not directly extend or implement
+generictags.php:206:24 invalid-docblock-tag @phpstan-extends names GenericTags\G, which class GenericTags\A9 does not directly extend or implement
+generictags.php:207:24 invalid-docblock-tag @phpstan-extends names GenericTags\G, which class GenericTags\B1 does not directly extend or implement
+generictags.php:208:25 invalid-docblock-tag @phpstan-extends names GenericTags\PI, which interface GenericTags\B2 does not directly extend or implement
+generictags.php:209:25 missing-template-parameter GenericTags\GI is generic but its type arguments are not given
+generictags.php:209:25 invalid-docblock-tag @phpstan-extends names GenericTags\PI, which interface GenericTags\B3 does not directly extend or implement
+generictags.php:210:28 invalid-docblock-tag @phpstan-implements names GenericTags\PI, which interface GenericTags\B4 does not directly extend or implement
+generictags.php:211:25 invalid-docblock-tag @phpstan-extends names GenericTags\GI, which interface GenericTags\B5 does not directly extend or implement
+generictags.php:212:28 invalid-docblock-tag @phpstan-implements names GenericTags\GI, which enum GenericTags\B6 does not directly extend or implement
+generictags.php:213:28 invalid-docblock-tag @phpstan-implements names GenericTags\PI, which enum GenericTags\B7 does not directly extend or implement
+generictags.php:214:30 invalid-docblock-tag @phpstan-implements names GenericTags\Nope, which class GenericTags\B8 does not directly extend or implement
 guardedancestors.php:5:37 non-existent-class class No\Other does not exist
 guardedancestors.php:7:37 non-existent-class class No\Key does not exist
 guardedancestors.php:7:78 non-existent-class class No\Cls does not exist
@@ -2147,6 +2515,71 @@ literalconditions.php:20:43 invalid-argument argument $values of PHPStan\dumpTyp
 literalconditions.php:21:7 non-boolean-condition || expects a boolean, string given
 literalconditions.php:21:7 non-boolean-condition || expects a boolean, string given
 literalconditions.php:21:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+literalreturns.php:15:7 impossible-condition $this->no() is always false
+literalreturns.php:16:7 redundant-condition !$this->no() is always true
+literalreturns.php:17:7 redundant-condition $this->yes() is always true
+literalreturns.php:18:7 impossible-condition $this->nat() is always false
+literalreturns.php:19:7 non-boolean-condition if expects a boolean, null given
+literalreturns.php:19:7 impossible-condition $this->nul() is always false
+literalreturns.php:20:7 non-boolean-condition if expects a boolean, 0 given
+literalreturns.php:20:7 impossible-condition $this->zero() is always false
+literalreturns.php:21:7 non-boolean-condition if expects a boolean, array{a: 1} given
+literalreturns.php:21:7 redundant-condition $this->shape() is always true
+literalreturns.php:22:7 impossible-condition self::sno() is always false
+literalreturns.php:23:7 non-boolean-condition if expects a boolean, LiteralReturns\L given
+literalreturns.php:23:7 redundant-condition $this->obj() is always true
+literalreturns.php:24:7 void-result-used the result of vd is used, but it returns void
+literalreturns.php:24:7 non-boolean-condition if expects a boolean, null given
+literalreturns.php:24:7 impossible-condition $this->vd() is always false
+literalreturns.php:25:8 impossible-condition $this->no() ? 1 : 2 is always false
+literalreturns.php:26:8 disallowed-construct the short ternary operator is not allowed
+literalreturns.php:26:8 impossible-condition $this->no() ?: 2 is always false
+literalreturns.php:27:10 impossible-condition $this->no() is always false
+literalreturns.php:28:25 impossible-condition $this->no() is always false
+literalreturns.php:30:7 non-boolean-condition && expects a boolean, int<0, max> given
+literalreturns.php:30:17 impossible-condition $this->no() is always false
+literalreturns.php:31:7 non-boolean-condition || expects a boolean, int<0, max> given
+literalreturns.php:31:7 impossible-condition $this->no() is always false
+literalreturns.php:32:7 non-boolean-condition && expects a boolean, int<0, max> given
+literalreturns.php:32:7 impossible-condition $this->no() is always false
+literalreturns.php:33:7 non-boolean-condition if expects a boolean, int<0, max> given
+literalreturns.php:33:35 impossible-condition $this->no() is always false
+literalreturns.php:34:7 redundant-condition $this->no() === false is always true
+literalreturns.php:35:8 redundant-condition !$this->no() is always true
+literalreturns.php:36:8 non-boolean-condition && expects a boolean, int<0, max> given
+literalreturns.php:36:8 impossible-condition $this->no() is always false
+literalreturns.php:37:7 impossible-condition sno() is always false
+literalreturns.php:38:7 impossible-condition nsno() is always false
+literalreturns.php:39:7 impossible-condition $q = $this->no() is always false
+literalreturns.php:40:7 impossible-condition $this->no() is always false
+literalreturns.php:41:18 impossible-condition $this->no() is always false
+literalreturns.php:42:7 unnecessary-nullsafe ?-> on $this(LiteralReturns\L) is unnecessary: use -> instead
+literalreturns.php:42:7 impossible-condition $this?->no() is always false
+literalreturns.php:43:7 useless-cast  converts a value that is already false
+literalreturns.php:43:7 impossible-condition (bool) $this->no() is always false
+literalreturns.php:44:7 disallowed-construct empty() is not allowed
+literalreturns.php:44:13 redundant-empty $this->no() in empty() is always empty
+literalreturns.php:46:7 impossible-condition $f() is always false
+literalreturns.php:47:7 non-boolean-condition if expects a boolean, LiteralReturns\L given
+literalreturns.php:47:7 redundant-condition new L is always true
+literalreturns.php:25:3 unread-variable variable $x is never read
+literalreturns.php:26:3 unread-variable variable $x is never read
+literalreturns.php:35:3 unread-variable variable $y is never read
+literalreturns.php:36:3 unread-variable variable $z is never read
+literalreturns.php:39:7 unread-variable variable $q is never read
+literalreturns.php:54:44 missing-parameter-type LiteralReturns\G::cond has parameter $x with no type
+literalreturns.php:55:44 impossible-condition $this->lit() is always false
+literalreturns.php:58:6 impossible-condition $g->g() is always false
+literalreturns.php:58:31 redundant-condition $g->cond(1) is always true
+literalreturns.php:58:60 impossible-condition $g->cond('a') is always false
+literalreturns.php:59:82 non-boolean-condition if expects a boolean, 2 given
+literalreturns.php:59:82 redundant-condition count([1, 2]) is always true
+literalreturns.php:60:6 non-boolean-condition if expects a boolean, 3 given
+literalreturns.php:60:6 redundant-condition strlen('abc') is always true
+literalreturns.php:61:6 redundant-condition in_array(1, [1, 2], true) is always true
+literalreturns.php:63:6 non-boolean-condition if expects a boolean, 1 given
+literalreturns.php:63:6 redundant-condition abs(-1) is always true
+literalreturns.php:66:16 non-boolean-condition if expects a boolean, string given
 loopedge.php:5:7 non-boolean-condition if expects a boolean, list<int> given
 loopedge.php:14:7 non-boolean-condition ! expects a boolean, list<int> given
 loopedge.php:18:7 non-boolean-condition if expects a boolean, list<int> given
@@ -2191,7 +2624,7 @@ loosecomparisons.php:54:14 invalid-argument argument $values of PHPStan\dumpType
 loosecomparisons.php:55:14 invalid-operand + on string|false and array<string>|false
 loosecomparisons.php:55:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 loosecomparisons.php:56:14 invalid-operand + on mixed and array<string>|false
-loosecomparisons.php:56:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+loosecomparisons.php:56:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string>|false given
 loosecomparisons.php:57:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 loosecomparisons.php:58:14 invalid-operand + on array|null and array<string>|false
 loosecomparisons.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -2204,7 +2637,7 @@ loosecomparisons.php:61:14 invalid-argument argument $values of PHPStan\dumpType
 loosecomparisons.php:62:14 invalid-operand + on mixed and mixed
 loosecomparisons.php:62:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
 loosecomparisons.php:63:14 invalid-operand + on array<int>|int and mixed
-loosecomparisons.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+loosecomparisons.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int>|int given
 magicreceivers.php:4:65 missing-iterable-value-type Magicreceivers\R::__call has parameter $a with no value type in iterable type array
 magicreceivers.php:18:37 unused-local-parameter Magicreceivers\transform never uses its parameter $callback
 magicreceivers.php:18:48 unused-local-parameter Magicreceivers\transform never uses its parameter $default
@@ -2274,6 +2707,37 @@ methodsignatures.php:80:3 missing-parameter-type Methodsignatures\F::untyped has
 methodsignatures.php:86:3 missing-return-type Methodsignatures\F::ints has no return type
 methodsignatures.php:90:3 missing-return-type Methodsignatures\F::call has no return type
 methodsignatures.php:97:3 missing-return-type Methodsignatures\F::am has no return type
+mixedaccumulators.php:14:38 invalid-operand + on __benevolent<array|float|int> and mixed
+mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:15:79 invalid-operand + on __benevolent<array|float|int> and mixed
+mixedaccumulators.php:15:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:16:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:16:79 invalid-operand + on __benevolent<array|float|int> and mixed
+mixedaccumulators.php:16:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedaccumulators.php:17:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|string given
+mixedaccumulators.php:17:79 invalid-operand . on 0|string and mixed
+mixedaccumulators.php:17:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+mixedaccumulators.php:18:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedaccumulators.php:18:79 invalid-operand * on __benevolent<float|int> and mixed
+mixedaccumulators.php:18:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedaccumulators.php:19:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+mixedaccumulators.php:19:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+mixedaccumulators.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:27:9 non-boolean-condition && expects a boolean, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:27:18 mixed-method-call method failed() called on mixed
+mixedaccumulators.php:27:9 non-boolean-condition && expects a boolean, mixed given
+mixedaccumulators.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:29:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+mixedaccumulators.php:29:12 invalid-argument argument $string of strlen expects string, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:25:3 possibly-invalid-return-statement MixedAccumulators\pipe returns (R&mixed)|MixedAccumulators\P|null, declared MixedAccumulators\P
+mixedaccumulators.php:24:33 unused-local-parameter MixedAccumulators\pipe never uses its parameter $o
+mixedaccumulators.php:35:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:35:72 mixed-method-call method failed() called on mixed
+mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, mixed given
+mixedaccumulators.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+mixedaccumulators.php:37:3 mixed-method-call method failed() called on mixed
 mixedarguments.php:6:5 missing-parameter-type Mixedarguments\C::r1 has parameter $u with no type
 mixedarguments.php:6:5 missing-parameter-type Mixedarguments\C::r1 has parameter $a with no type
 mixedarguments.php:7:12 invalid-operand + on mixed and mixed
@@ -2580,6 +3044,29 @@ mixedoperands.php:14:35 mixed-array-access offset 0 accessed on mixed
 mixedoperands.php:14:35 mixed-method-call method foo() called on mixed
 mixedoperands.php:15:7 mixed-array-access offset 0 accessed on mixed
 mixedoperands.php:15:7 mixed-method-call method foo() called on mixed
+mixedsums.php:7:7 invalid-operand + on mixed and mixed
+mixedsums.php:8:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:8:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:8:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+mixedsums.php:8:68 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+mixedsums.php:9:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:9:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:9:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedsums.php:9:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
+mixedsums.php:10:11 invalid-operand + on array|float|int and string
+mixedsums.php:10:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+mixedsums.php:11:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:11:30 non-numeric-operand + expects a number, null given
+mixedsums.php:11:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:12:20 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:12:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:12:50 invalid-operand + on mixed and mixed
+mixedsums.php:12:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+mixedsums.php:13:7 invalid-operand + on mixed and mixed
+mixedsums.php:13:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:13:41 invalid-operand + on mixed and mixed
+mixedsums.php:13:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 narrowedcommands.php:7:16 missing-iterable-value-type Narrowedcommands\App::$commands type with no value type in iterable type array
 narrowedcommands.php:9:2 missing-iterable-value-type Narrowedcommands\App::f has parameter $names with no value type in iterable type array
 narrowedcommands.php:30:2 missing-iterable-value-type Narrowedcommands\App::g has parameter $names with no value type in iterable type array
@@ -2750,6 +3237,225 @@ offsetincrements.php:12:33 invalid-argument argument $values of PHPStan\dumpType
 offsetincrements.php:13:7 non-boolean-condition if expects a boolean, int|string given
 offsetincrements.php:13:25 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
 offsetincrements.php:14:54 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
+opencompounds.php:5:34 invalid-offset-write offset 0 cannot be written to array<string>|T
+opencompounds.php:5:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:5:34 invalid-operand + on mixed and 1
+opencompounds.php:5:21 unused-local-parameter OpenCompounds\f1 never uses its parameter $k
+opencompounds.php:8:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:8:34 invalid-offset-write offset 0 cannot be written to array<string>|T
+opencompounds.php:8:21 unused-local-parameter OpenCompounds\f2 never uses its parameter $k
+opencompounds.php:11:34 invalid-offset-write offset 'b' cannot be written to array<string>|T
+opencompounds.php:11:34 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:11:34 invalid-operand . on mixed and 1
+opencompounds.php:11:21 unused-local-parameter OpenCompounds\f3 never uses its parameter $k
+opencompounds.php:14:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:14:21 unused-local-parameter OpenCompounds\f4 never uses its parameter $k
+opencompounds.php:17:34 invalid-offset-write offset int cannot be written to array<string>|T
+opencompounds.php:17:34 mixed-array-access offset int accessed on mixed
+opencompounds.php:17:34 invalid-operand - on mixed and 1
+opencompounds.php:20:34 invalid-offset-write offset 0 cannot be written to string|T
+opencompounds.php:20:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:20:34 invalid-operand + on mixed and 1
+opencompounds.php:20:21 unused-local-parameter OpenCompounds\f6 never uses its parameter $k
+opencompounds.php:23:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:23:34 invalid-offset-write offset 0 cannot be written to string|T
+opencompounds.php:23:21 unused-local-parameter OpenCompounds\f7 never uses its parameter $k
+opencompounds.php:26:34 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:26:34 invalid-operand . on mixed and 1
+opencompounds.php:26:21 unused-local-parameter OpenCompounds\f8 never uses its parameter $k
+opencompounds.php:29:34 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:29:21 unused-local-parameter OpenCompounds\f9 never uses its parameter $k
+opencompounds.php:32:35 invalid-offset-write offset int cannot be written to string|T
+opencompounds.php:32:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:32:35 invalid-operand - on mixed and 1
+opencompounds.php:35:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:35:35 invalid-operand + on mixed and 1
+opencompounds.php:35:22 unused-local-parameter OpenCompounds\f11 never uses its parameter $k
+opencompounds.php:38:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:38:22 unused-local-parameter OpenCompounds\f12 never uses its parameter $k
+opencompounds.php:41:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:41:35 invalid-operand . on mixed and 1
+opencompounds.php:41:22 unused-local-parameter OpenCompounds\f13 never uses its parameter $k
+opencompounds.php:44:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:44:22 unused-local-parameter OpenCompounds\f14 never uses its parameter $k
+opencompounds.php:47:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:47:35 invalid-operand - on mixed and 1
+opencompounds.php:50:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:50:35 invalid-operand + on mixed and 1
+opencompounds.php:50:22 unused-local-parameter OpenCompounds\f16 never uses its parameter $k
+opencompounds.php:53:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:53:22 unused-local-parameter OpenCompounds\f17 never uses its parameter $k
+opencompounds.php:56:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:56:35 invalid-operand . on mixed and 1
+opencompounds.php:56:22 unused-local-parameter OpenCompounds\f18 never uses its parameter $k
+opencompounds.php:59:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:59:22 unused-local-parameter OpenCompounds\f19 never uses its parameter $k
+opencompounds.php:62:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:62:35 invalid-operand - on mixed and 1
+opencompounds.php:65:35 invalid-offset-write offset 0 cannot be written to stdClass|T
+opencompounds.php:65:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:65:35 invalid-operand + on mixed and 1
+opencompounds.php:65:22 unused-local-parameter OpenCompounds\f21 never uses its parameter $k
+opencompounds.php:68:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:68:35 invalid-offset-write offset 0 cannot be written to stdClass|T
+opencompounds.php:68:22 unused-local-parameter OpenCompounds\f22 never uses its parameter $k
+opencompounds.php:71:35 invalid-offset-write offset 'b' cannot be written to stdClass|T
+opencompounds.php:71:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:71:35 invalid-operand . on mixed and 1
+opencompounds.php:71:22 unused-local-parameter OpenCompounds\f23 never uses its parameter $k
+opencompounds.php:74:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:74:22 unused-local-parameter OpenCompounds\f24 never uses its parameter $k
+opencompounds.php:77:35 invalid-offset-write offset int cannot be written to stdClass|T
+opencompounds.php:77:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:77:35 invalid-operand - on mixed and 1
+opencompounds.php:80:35 invalid-offset-write offset 0 cannot be written to ArrayAccess<int, int>|T
+opencompounds.php:80:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:80:35 invalid-operand + on mixed and 1
+opencompounds.php:80:22 unused-local-parameter OpenCompounds\f26 never uses its parameter $k
+opencompounds.php:83:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:83:35 invalid-offset-write offset 0 cannot be written to ArrayAccess<int, int>|T
+opencompounds.php:83:22 unused-local-parameter OpenCompounds\f27 never uses its parameter $k
+opencompounds.php:86:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:86:35 invalid-operand . on mixed and 1
+opencompounds.php:86:22 unused-local-parameter OpenCompounds\f28 never uses its parameter $k
+opencompounds.php:89:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:89:22 unused-local-parameter OpenCompounds\f29 never uses its parameter $k
+opencompounds.php:92:35 invalid-offset-write offset int cannot be written to ArrayAccess<int, int>|T
+opencompounds.php:92:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:92:35 invalid-operand - on mixed and 1
+opencompounds.php:95:35 invalid-offset-write offset 0 cannot be written to array<string>|int|T
+opencompounds.php:95:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:95:35 invalid-operand + on mixed and 1
+opencompounds.php:95:22 unused-local-parameter OpenCompounds\f31 never uses its parameter $k
+opencompounds.php:98:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:98:35 invalid-offset-write offset 0 cannot be written to array<string>|int|T
+opencompounds.php:98:22 unused-local-parameter OpenCompounds\f32 never uses its parameter $k
+opencompounds.php:101:35 invalid-offset-write offset 'b' cannot be written to array<string>|int|T
+opencompounds.php:101:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:101:35 invalid-operand . on mixed and 1
+opencompounds.php:101:22 unused-local-parameter OpenCompounds\f33 never uses its parameter $k
+opencompounds.php:104:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:104:22 unused-local-parameter OpenCompounds\f34 never uses its parameter $k
+opencompounds.php:107:35 invalid-offset-write offset int cannot be written to array<string>|int|T
+opencompounds.php:107:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:107:35 invalid-operand - on mixed and 1
+opencompounds.php:110:35 invalid-offset-write offset 0 cannot be written to callable|T
+opencompounds.php:110:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:110:35 invalid-operand + on mixed and 1
+opencompounds.php:110:22 unused-local-parameter OpenCompounds\f36 never uses its parameter $k
+opencompounds.php:113:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:113:35 invalid-offset-write offset 0 cannot be written to callable|T
+opencompounds.php:113:22 unused-local-parameter OpenCompounds\f37 never uses its parameter $k
+opencompounds.php:116:35 invalid-offset-write offset 'b' cannot be written to callable|T
+opencompounds.php:116:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:116:35 invalid-operand . on mixed and 1
+opencompounds.php:116:22 unused-local-parameter OpenCompounds\f38 never uses its parameter $k
+opencompounds.php:119:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:119:22 unused-local-parameter OpenCompounds\f39 never uses its parameter $k
+opencompounds.php:122:35 invalid-offset-write offset int cannot be written to callable|T
+opencompounds.php:122:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:122:35 invalid-operand - on mixed and 1
+opencompounds.php:125:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:125:35 invalid-operand + on mixed and 1
+opencompounds.php:125:22 unused-local-parameter OpenCompounds\f41 never uses its parameter $k
+opencompounds.php:128:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:128:22 unused-local-parameter OpenCompounds\f42 never uses its parameter $k
+opencompounds.php:131:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:131:35 invalid-operand . on mixed and 1
+opencompounds.php:131:22 unused-local-parameter OpenCompounds\f43 never uses its parameter $k
+opencompounds.php:134:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:134:22 unused-local-parameter OpenCompounds\f44 never uses its parameter $k
+opencompounds.php:137:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:137:35 invalid-operand - on mixed and 1
+opencompounds.php:140:35 invalid-offset-write offset 0 cannot be written to list<int>|T
+opencompounds.php:140:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:140:35 invalid-operand + on mixed and 1
+opencompounds.php:140:22 unused-local-parameter OpenCompounds\f46 never uses its parameter $k
+opencompounds.php:143:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:143:35 invalid-offset-write offset 0 cannot be written to list<int>|T
+opencompounds.php:143:22 unused-local-parameter OpenCompounds\f47 never uses its parameter $k
+opencompounds.php:146:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:146:35 invalid-operand . on mixed and 1
+opencompounds.php:146:22 unused-local-parameter OpenCompounds\f48 never uses its parameter $k
+opencompounds.php:149:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:149:22 unused-local-parameter OpenCompounds\f49 never uses its parameter $k
+opencompounds.php:152:35 invalid-offset-write offset int cannot be written to list<int>|T
+opencompounds.php:152:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:152:35 invalid-operand - on mixed and 1
+opencompounds.php:155:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:155:35 invalid-offset-write offset 0 cannot be written to OpenCompounds\P|T
+opencompounds.php:155:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:155:35 invalid-operand + on mixed and 1
+opencompounds.php:155:22 unused-local-parameter OpenCompounds\f51 never uses its parameter $k
+opencompounds.php:158:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:158:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:158:35 invalid-offset-write offset 0 cannot be written to OpenCompounds\P|T
+opencompounds.php:158:22 unused-local-parameter OpenCompounds\f52 never uses its parameter $k
+opencompounds.php:161:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:161:35 invalid-offset-write offset 'b' cannot be written to OpenCompounds\P|T
+opencompounds.php:161:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:161:35 invalid-operand . on mixed and 1
+opencompounds.php:161:22 unused-local-parameter OpenCompounds\f53 never uses its parameter $k
+opencompounds.php:164:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:164:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:164:22 unused-local-parameter OpenCompounds\f54 never uses its parameter $k
+opencompounds.php:167:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:167:35 invalid-offset-write offset int cannot be written to OpenCompounds\P|T
+opencompounds.php:167:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:167:35 invalid-operand - on mixed and 1
+opencompounds.php:170:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:170:35 invalid-offset-write offset 0 cannot be written to array<string>|OpenCompounds\P|T
+opencompounds.php:170:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:170:35 invalid-operand + on mixed and 1
+opencompounds.php:170:22 unused-local-parameter OpenCompounds\f56 never uses its parameter $k
+opencompounds.php:173:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:173:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:173:35 invalid-offset-write offset 0 cannot be written to array<string>|OpenCompounds\P|T
+opencompounds.php:173:22 unused-local-parameter OpenCompounds\f57 never uses its parameter $k
+opencompounds.php:176:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:176:35 invalid-offset-write offset 'b' cannot be written to array<string>|OpenCompounds\P|T
+opencompounds.php:176:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:176:35 invalid-operand . on mixed and 1
+opencompounds.php:176:22 unused-local-parameter OpenCompounds\f58 never uses its parameter $k
+opencompounds.php:179:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:179:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:179:22 unused-local-parameter OpenCompounds\f59 never uses its parameter $k
+opencompounds.php:182:14 non-existent-class class OpenCompounds\P does not exist
+opencompounds.php:182:35 invalid-offset-write offset int cannot be written to array<string>|OpenCompounds\P|T
+opencompounds.php:182:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:182:35 invalid-operand - on mixed and 1
+opencompounds.php:185:35 invalid-offset-write offset 0 cannot be written to object|T
+opencompounds.php:185:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:185:35 invalid-operand + on mixed and 1
+opencompounds.php:185:22 unused-local-parameter OpenCompounds\f61 never uses its parameter $k
+opencompounds.php:188:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:188:35 invalid-offset-write offset 0 cannot be written to object|T
+opencompounds.php:188:22 unused-local-parameter OpenCompounds\f62 never uses its parameter $k
+opencompounds.php:191:35 invalid-offset-write offset 'b' cannot be written to object|T
+opencompounds.php:191:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:191:35 invalid-operand . on mixed and 1
+opencompounds.php:191:22 unused-local-parameter OpenCompounds\f63 never uses its parameter $k
+opencompounds.php:194:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:194:22 unused-local-parameter OpenCompounds\f64 never uses its parameter $k
+opencompounds.php:197:35 invalid-offset-write offset int cannot be written to object|T
+opencompounds.php:197:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:197:35 invalid-operand - on mixed and 1
+opencompounds.php:200:35 invalid-offset-write offset 0 cannot be written to iterable<int>|T
+opencompounds.php:200:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:200:35 invalid-operand + on mixed and 1
+opencompounds.php:200:22 unused-local-parameter OpenCompounds\f66 never uses its parameter $k
+opencompounds.php:203:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:203:35 invalid-offset-write offset 0 cannot be written to iterable<int>|T
+opencompounds.php:203:22 unused-local-parameter OpenCompounds\f67 never uses its parameter $k
+opencompounds.php:206:35 invalid-offset-write offset 'b' cannot be written to iterable<int>|T
+opencompounds.php:206:35 mixed-array-access offset 'b' accessed on mixed
+opencompounds.php:206:35 invalid-operand . on mixed and 1
+opencompounds.php:206:22 unused-local-parameter OpenCompounds\f68 never uses its parameter $k
+opencompounds.php:209:35 mixed-array-access offset 0 accessed on mixed
+opencompounds.php:209:22 unused-local-parameter OpenCompounds\f69 never uses its parameter $k
+opencompounds.php:212:35 invalid-offset-write offset int cannot be written to iterable<int>|T
+opencompounds.php:212:35 mixed-array-access offset int accessed on mixed
+opencompounds.php:212:35 invalid-operand - on mixed and 1
 optionalcallables.php:14:29 unused-local-parameter Optionalcallables\a never uses its parameter $callback
 optionalcallables.php:14:40 unused-local-parameter Optionalcallables\a never uses its parameter $default
 optionalcallables.php:24:29 unused-local-parameter Optionalcallables\b never uses its parameter $callback
@@ -2905,6 +3611,7 @@ pairoffsets.php:25:93 invalid-iterator foreach over TV, which is not iterable
 pairoffsets.php:25:115 invalid-clone cloning $v, which is TV and not an object
 pairoffsets.php:25:115 unused-expression the result of this expression is not used
 pairoffsets.php:25:99 unused-foreach-value foreach value $x is never read
+pairoffsets.php:27:36 invalid-offset-write offset 1 cannot be written to array{0, 0}|TV
 pairoffsets.php:27:36 mixed-array-access offset 1 accessed on mixed
 pairoffsets.php:27:36 invalid-operand + on mixed and 1
 pairoffsets.php:27:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
@@ -3101,19 +3808,21 @@ recursiveclosures.php:12:84 invalid-argument argument $values of PHPStan\dumpTyp
 recursiveclosures.php:12:111 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0} given
 recursiveclosures.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0|1} given
 recursiveclosures.php:16:9 impossible-condition is_string($x) is always false
-reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
-reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
+reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<float|int> given
 reducers.php:32:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 reducers.php:32:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
-reducers.php:33:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
-reducers.php:33:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
-reducers.php:34:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{int, int<1, max>} given
-reducers.php:34:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{int, int<0, max>} given
-reducers.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{int, int<1, max>} given
-reducers.php:35:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
-reducers.php:35:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
-reducers.php:36:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-reducers.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+reducers.php:33:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|TR given
+reducers.php:33:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|TR given
+reducers.php:34:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+reducers.php:34:57 invalid-operand + on mixed and int
+reducers.php:34:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+reducers.php:34:84 invalid-step-operand ++ on mixed
+reducers.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+reducers.php:35:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+reducers.php:35:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+reducers.php:36:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, TR given
+reducers.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, TR given
 reducers.php:37:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 reducers.php:37:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 reducers.php:38:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
@@ -3124,8 +3833,11 @@ reducers.php:40:56 invalid-argument argument $values of PHPStan\dumpType expects
 reducers.php:40:23 invalid-argument argument $callback of Reducers\C::reduce expects callable(1|non-falsy-string, int): non-falsy-string, Closure(int, int): non-falsy-string given
 reducers.php:40:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|non-falsy-string given
 reducers.php:42:9 non-boolean-condition if expects a boolean, int<0, 1> given
-reducers.php:42:23 invalid-operand + on __benevolent<float|int> and mixed
-reducers.php:41:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|array{__benevolent<float|int>, int<1, max>} given
+reducers.php:42:23 invalid-offset-write offset 0 cannot be written to non-empty-array|ArrayAccess|TR
+reducers.php:42:23 mixed-array-access offset 0 accessed on mixed
+reducers.php:42:23 invalid-operand + on mixed and mixed
+reducers.php:42:36 invalid-step-operand ++ on mixed
+reducers.php:41:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|TR given
 reflectedtypes.php:4:1 missing-type-arguments Reflectedtypes\f has parameter $c with generic ReflectionClass but no type arguments
 reflectedtypes.php:4:1 missing-type-arguments Reflectedtypes\f has parameter $e with generic ReflectionEnum but no type arguments
 reflectedtypes.php:4:1 missing-type-arguments Reflectedtypes\f has parameter $a with generic ReflectionAttribute but no type arguments

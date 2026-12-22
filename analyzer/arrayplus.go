@@ -61,6 +61,16 @@ func (a *Analyzer) partlyArrayPlus(l, r types.Type) types.Type {
 	return a.arena.Union(l, r)
 }
 
+func (a *Analyzer) mixedArrayPlus(other types.Type) types.Type {
+	switch {
+	case a.allOf(other, isArray):
+		return a.arena.MixedArray(sizeOf(a.allOf(other, nonEmptyArray)))
+	case a.allOf(other, addable):
+		return other
+	}
+	return types.Type{}
+}
+
 func (a *Analyzer) shapePlus(left, right types.Type) types.Type {
 	ar := a.arena
 	spec := left.Spec()

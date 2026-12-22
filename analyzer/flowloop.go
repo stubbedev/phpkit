@@ -36,7 +36,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	switch st.Kind() {
 	case ast.KindFor:
 		e.counters = ast.Narrow[ast.For](st).Init()
-		a.exprs(e.counters, s)
+		a.discardAll(e.counters, s)
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
@@ -336,7 +336,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			return body, at
 		}
 		for k := range n - 1 {
-			a.expr(f.Cond().At(k), at)
+			a.discardValue(f.Cond().At(k), at)
 		}
 		body, _ := a.enter(f.Cond().At(n-1), at)
 		a.forBody(f, body)
@@ -385,7 +385,7 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 			return out
 		}
 		for k := range n - 1 {
-			a.expr(conds.At(k), out)
+			a.discardValue(conds.At(k), out)
 		}
 		body, _ := a.enter(conds.At(n-1), out)
 		a.release(body)
@@ -420,7 +420,19 @@ func (a *Analyzer) unentered(f ast.Foreach, iterated valued, s *scope) {
 func (a *Analyzer) forBody(f ast.For, body *scope) {
 	a.stmt(f.Body(), body)
 	a.continued(body)
-	a.exprs(f.Loop(), body)
+	a.discardAll(f.Loop(), body)
+}
+
+func (a *Analyzer) discardAll(es ast.Nodes[ast.Expr], s *scope) {
+	for _, e := range es.All() {
+		a.discardValue(e, s)
+	}
+}
+
+func (a *Analyzer) discardValue(e ast.Expr, s *scope) {
+	outer := a.discard(e)
+	a.expr(e, s)
+	a.endDiscard(outer)
 }
 
 type tested struct {

@@ -939,7 +939,7 @@ var phpstanIdentifiers = []identifier{
 	{idTraitUnused, []Code{TraitUnused}},
 	{idReturnUnusedType, []Code{TooWideReturnType}},
 	{idNullsafeNeverNull, []Code{UnnecessaryNullsafe}},
-	{idGenericsLessTypes, []Code{IncompleteTypeArguments}},
+	{idGenericsLessTypes, []Code{IncompleteTypeArguments, IncompleteAliasTypeArguments}},
 	{idCatchNeverThrown, []Code{DeadCatch}},
 	{idCatchAlreadyCaught, []Code{AlreadyCaught}},
 	{idTypeAliasTrait, []Code{InvalidDocblockTag}},

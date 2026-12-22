@@ -141,6 +141,7 @@ precision string-key-unpacking                    0 / 0       100.0%
 precision invalid-argument-unpacking              0 / 0       100.0%
 precision excess-alias-type-arguments             0 / 0       100.0%
 precision alias-type-argument-out-of-bound        0 / 0       100.0%
+precision incomplete-alias-type-arguments         0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
 precision unused-assignment                       0 / 0       100.0%
 precision overwritten-assignment                  0 / 0       100.0%

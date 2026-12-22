@@ -1,8 +1,6 @@
 package analyzer
 
 import (
-	"strings"
-
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -87,27 +85,13 @@ func (a *Analyzer) ancestorTag(decl codex.ClassLike, h codex.Inherit) {
 	if _, _, anonymous := codex.ParseAnonymousClassName(decl.Name()); anonymous {
 		return
 	}
-	if named, ok := a.classNamed(h.Name()); !ok || named.Decl().NumTemplates() == 0 {
-		return
-	}
 	extends := h.Kind() == codex.InheritExtends
 	tag := phpdoc.TagImplements
 	if extends {
 		tag = phpdoc.TagExtends
 	}
-	switch {
-	case extends && kind == symbols.Enum:
+	if extends && kind == symbols.Enum || inherits(decl, h) || a.readsAsIterable(a.ancestor(h)) {
 		return
-	case extends && kind == symbols.Class:
-		if strings.EqualFold(decl.Parent(), h.Name()) {
-			return
-		}
-	case extends || kind != symbols.Interface:
-		for name := range decl.Interfaces() {
-			if strings.EqualFold(name, h.Name()) {
-				return
-			}
-		}
 	}
 	a.breach(InvalidDocblockTag, headOf(decl), msgTagAncestor, tag, h.Name(), kind, decl.Name())
 }

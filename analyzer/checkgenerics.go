@@ -175,6 +175,7 @@ func (a *Analyzer) memberGenerics(in codex.Class, m codex.Member, at ast.Span) {
 			a.typeGenerics(look.ParamType(a.arena, i), missingType{where, place{tag: whereParameter, name: m.Param(i).Name()}, at})
 		}
 		a.typeGenerics(look.Type(a.arena), missingType{where, place{tag: whereReturn}, at})
+		a.taggedGenerics(m, where, at)
 	case m.Kind() == symbols.Constant:
 		a.typeGenerics(m.DocType(), missingType{subject{class: in.Name(), name: m.Name()}, place{tag: whereType}, at})
 	case m.Kind() == symbols.Property:
@@ -198,6 +199,43 @@ func (a *Analyzer) signatureGenerics(m codex.Member, where subject, at ast.Span)
 		a.typeGenerics(p.Type(), missingType{where, place{tag: whereParameter, name: p.Name()}, at})
 	}
 	a.typeGenerics(m.Type(), missingType{where, place{tag: whereReturn}, at})
+	a.taggedGenerics(m, where, at)
+}
+
+func (a *Analyzer) taggedGenerics(m codex.Member, where subject, at ast.Span) {
+	for what, t := range taggedTypes(m) {
+		a.typeGenerics(t, missingType{where, what, at})
+	}
+}
+
+func objectsOnly(t types.Type) bool {
+	for atom := range t.Atoms() {
+		if !isObject(atom) {
+			return false
+		}
+	}
+	return !t.IsNil()
+}
+
+func taggedTypes(m codex.Member) iter.Seq2[place, types.Type] {
+	return func(yield func(place, types.Type) bool) {
+		for p := range m.Params() {
+			if !yield(place{tag: whereParamOut, name: p.Name()}, p.Out()) {
+				return
+			}
+			if this := p.ClosureThis(); objectsOnly(this) && !yield(place{tag: whereClosureThis, name: p.Name()}, this) {
+				return
+			}
+		}
+		for assertion := range m.Assertions() {
+			if assertedParameter(m, assertion.Target()) && !yield(place{tag: whereAssert, name: assertion.Target()}, assertion.Type()) {
+				return
+			}
+		}
+		if m.Kind() == symbols.Method {
+			yield(place{tag: whereSelfOut}, m.SelfOut())
+		}
+	}
 }
 
 func (a *Analyzer) typeGenerics(t types.Type, m missingType) {
@@ -373,6 +411,9 @@ func (a *Analyzer) memberTemplateBounds(m codex.Member, in codex.Class, at ast.S
 		bounded(p.DocType())
 	}
 	bounded(m.DocType())
+	for _, t := range taggedTypes(m) {
+		bounded(t)
+	}
 }
 
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
@@ -381,20 +422,17 @@ func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
 	}
 	a.typeArguments(m.DocType(), at)
 	a.templateTypeArguments(m.Templates(), at)
-	for assertion := range m.Assertions() {
-		if assertion.Member() == token.TextNone && assertedParameter(m, assertion.Target()) {
-			a.typeArguments(assertion.Type(), at)
-		}
-	}
-	if m.Kind() == symbols.Method {
-		a.typeArguments(m.SelfOut(), at)
+	for _, t := range taggedTypes(m) {
+		a.typeArguments(t, at)
 	}
 }
 
 func (a *Analyzer) templateTypeArguments(templates iter.Seq[codex.Template], at ast.Span) {
 	for t := range templates {
-		a.typeArguments(t.Bound(), at)
-		a.typeArguments(t.Default(), at)
+		for _, part := range [...]types.Type{t.Bound(), t.Default()} {
+			a.typeArguments(part, at)
+			a.templateArguments(TemplateArgumentOutOfBound, part, at)
+		}
 	}
 }
 
@@ -413,15 +451,7 @@ func assertedParameter(m codex.Member, target string) bool {
 func (a *Analyzer) typeArguments(t types.Type, at ast.Span) {
 	a.excessTypeArguments(ExcessTypeArguments, t, at)
 	a.callSiteVariances(t, at)
-	if t.IsNil() || !a.enabled.has(IncompleteTypeArguments) {
-		return
-	}
-	t.Walk(func(atom types.Type) bool {
-		if atom.Kind() == types.KindNamed && atom.Len() > 0 && !a.readsAsIterable(atom) {
-			a.lessTypeArguments(atom, at)
-		}
-		return true
-	})
+	a.lessTypeArguments(IncompleteTypeArguments, t, at)
 }
 
 func (a *Analyzer) callSiteVariances(t types.Type, at ast.Span) {
@@ -478,7 +508,7 @@ func (a *Analyzer) conflictingArguments(decl codex.ClassLike, at ast.Span) {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for h := range decl.Inherits() {
 		if h.NumArgs() > 0 && a.directAncestor(decl, h) {
-			a.typeBuf = append(a.typeBuf, a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...))
+			a.typeBuf = append(a.typeBuf, a.ancestor(h))
 		}
 	}
 	routes := a.typeBuf[mark:]
@@ -507,6 +537,32 @@ func (a *Analyzer) directAncestor(decl codex.ClassLike, h codex.Inherit) bool {
 		}
 	}
 	return declared
+}
+
+func (a *Analyzer) ancestor(h codex.Inherit) types.Type {
+	return a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...)
+}
+
+func inherits(decl codex.ClassLike, h codex.Inherit) bool {
+	if h.Kind() == codex.InheritUse {
+		for name := range decl.Traits() {
+			if strings.EqualFold(name, h.Name()) {
+				return true
+			}
+		}
+		return false
+	}
+	switch extends := h.Kind() == codex.InheritExtends; {
+	case extends == (decl.Kind() == symbols.Interface):
+		for name := range decl.Interfaces() {
+			if strings.EqualFold(name, h.Name()) {
+				return true
+			}
+		}
+	case extends:
+		return strings.EqualFold(decl.Parent(), h.Name())
+	}
+	return false
 }
 
 func (a *Analyzer) conflictingRoutes(decl codex.ClassLike, first, second types.Type, at ast.Span) {
@@ -552,11 +608,14 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike, contexts []codex
 	head := headOf(decl)
 	for h := range decl.Inherits() {
 		if h.NumArgs() > 0 {
-			named, tag := a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...), h.Kind().Tag().String()
+			named, tag := a.ancestor(h), h.Kind().Tag().String()
 			if a.readsAsIterable(named) {
 				if a.enabled.has(InvalidAncestorType) {
 					a.reportFormatted(InvalidAncestorType, head, []any{named, tag})
 				}
+				continue
+			}
+			if !inherits(decl, h) {
 				continue
 			}
 			a.templateArguments(TemplateArgumentOutOfBound, named, head)
@@ -572,6 +631,10 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike, contexts []codex
 	if decl.Kind() != symbols.Trait {
 		for mixin := range decl.Mixins() {
 			a.typeArguments(mixin, head)
+			a.templateArguments(TemplateArgumentOutOfBound, mixin, head)
+			if a.enabled.has(MissingTypeArguments) && objectsOnly(mixin) {
+				a.typeGenerics(mixin, missingType{subject{name: decl.Name()}, place{tag: whereMixin}, head})
+			}
 			a.docClasses(subject{class: decl.Name()}, mixin, InvalidDocblockTag, head)
 		}
 	}
@@ -596,6 +659,10 @@ func (a *Analyzer) aliasTemplateArguments(decl codex.ClassLike, contexts []codex
 		if t := a.expand(alias.Type()); !alias.Imported() && !a.unexpandedAlias(t) {
 			a.templateArguments(AliasTypeArgumentOutOfBound, t, head)
 			a.excessTypeArguments(ExcessAliasTypeArguments, t, head)
+			a.lessTypeArguments(IncompleteAliasTypeArguments, t, head)
+			if a.enabled.has(MissingTypeArguments) {
+				a.typeGenerics(t, missingType{subject{name: decl.Name()}, place{tag: whereTypeAlias, name: alias.Name()}, head})
+			}
 		}
 	}
 }
@@ -611,7 +678,19 @@ func (a *Analyzer) readsAsIterable(named types.Type) bool {
 	return templates == 0 || named.Len() == 1 && templates > 1
 }
 
-func (a *Analyzer) lessTypeArguments(named types.Type, at ast.Span) {
+func (a *Analyzer) lessTypeArguments(incomplete Code, t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(incomplete) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() == types.KindNamed && atom.Len() > 0 && !a.readsAsIterable(atom) {
+			a.incompleteArguments(incomplete, atom, at)
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) incompleteArguments(incomplete Code, named types.Type, at ast.Span) {
 	g, ok := a.classNamed(named.Class())
 	if !ok {
 		return
@@ -633,5 +712,5 @@ func (a *Analyzer) lessTypeArguments(named types.Type, at ast.Span) {
 	for i := range names {
 		names[i] = decl.Template(i).Name()
 	}
-	a.reportFormatted(IncompleteTypeArguments, at, []any{named, g.Name(), strings.Join(names, phpdoc.TextListSeparator)})
+	a.reportFormatted(incomplete, at, []any{named, g.Name(), strings.Join(names, phpdoc.TextListSeparator)})
 }

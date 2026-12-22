@@ -153,30 +153,60 @@ func (a *Analyzer) checkCoalescedOffsetValue(target ast.Expr, value types.Type, 
 	a.checkWrittenValue(d, container, value)
 }
 
-func (a *Analyzer) compoundOffsetMaybeHeld(target ast.Expr, s *scope) bool {
+type compoundOffset struct {
+	at             ast.Span
+	container, key types.Type
+}
+
+func (a *Analyzer) compoundOffset(target ast.Expr, s *scope) (compoundOffset, bool) {
 	d, ok := ast.As[ast.ArrayDimFetch](target)
 	if !ok || d.Dim().IsNil() || !rewritable(d) || !a.reports(codes(InvalidOffsetWrite)) {
-		return false
+		return compoundOffset{}, false
 	}
 	a.quiet++
-	container := a.expr(d.Array(), s)
-	key := a.arena.CastKey(a.expr(d.Dim(), s))
+	o := compoundOffset{at: d.Span(), container: a.expr(d.Array(), s), key: a.arena.CastKey(a.expr(d.Dim(), s))}
 	a.quiet--
-	if isUnknown(container) || isUnknown(key) {
-		return false
+	return o, !isUnknown(o.container) && !isUnknown(o.key)
+}
+
+func (a *Analyzer) checkOpenOffset(o compoundOffset) {
+	if a.strict&StrictMixed == 0 || !a.anyOf(o.container, unboundTemplate) {
+		return
 	}
+	if a.anyOf(o.container, func(atom types.Type) bool { return !unboundTemplate(atom) && a.mayHold(atom, o.key) }) {
+		a.report(typed(InvalidOffsetWrite, o.at, o.key.Describe(), o.container))
+	}
+}
+
+func (a *Analyzer) compoundOffsetMaybeHeld(o compoundOffset) bool {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	a.typeBuf = a.receivers(container, a.typeBuf)
-	return slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return a.arrayMayHold(atom, key) })
+	a.typeBuf = a.receivers(o.container, a.typeBuf)
+	return slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return a.arrayMayHold(atom, o.key) })
+}
+
+func (a *Analyzer) mayHold(atom, key types.Type) bool {
+	switch {
+	case isArray(atom):
+		return a.arrayMayHold(atom, key)
+	case isString(atom):
+		return !a.allOf(key, neverInteger)
+	case a.offsetAccessible(atom):
+		return !isNull(atom) && a.keyFit(atom, func(fits func(types.Type) bool) bool { return a.keyWithin(key, fits) }) != offsetRejected
+	}
+	return a.maybeOffsetAccessible(atom)
 }
 
 func (a *Analyzer) arrayMayHold(atom, key types.Type) bool {
 	switch atom.Kind() {
 	case types.KindShape:
-		return !a.allOf(key, literalKey) || a.shapePresence(atom, key) != absent
+		if a.allOf(key, literalKey) {
+			return a.shapePresence(atom, key) != absent
+		}
+		k, _ := a.keyValue(atom)
+		return a.check.Intersect(a.arena, k, key).Kind() != types.KindNever
 	case types.KindList:
-		return a.listPresence(atom, key) != absent
+		return !a.allOf(key, neverInteger) && a.listPresence(atom, key) != absent
 	case types.KindArray:
 		k, _ := a.keyValue(atom)
 		return a.anyOf(key, func(atom types.Type) bool { return a.check.Contains(k, atom) })

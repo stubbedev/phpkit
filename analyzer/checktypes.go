@@ -20,6 +20,12 @@ const (
 	whereMagicProperty  = "has PHPDoc tag @property for property $"
 	whereVarTag         = "PHPDoc tag @var"
 	whereVarTagVariable = "for variable $"
+	whereParamOut       = "has PHPDoc tag @param-out for parameter $"
+	whereClosureThis    = "has PHPDoc tag @param-closure-this for parameter $"
+	whereAssert         = "has PHPDoc tag @phpstan-assert for $"
+	whereSelfOut        = "has PHPDoc tag @phpstan-self-out"
+	whereMixin          = "has PHPDoc tag @mixin"
+	whereTypeAlias      = "has type alias "
 )
 
 var missingTypeCodes = codes(MissingIterableValueType, MissingParameterType, MissingReturnType, MissingPropertyType, InvalidParamDefault, InvalidPropertyDefault)

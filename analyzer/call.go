@@ -454,12 +454,12 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	if !ok || a.bind(c.params[j].typ, binds, c).Explicit() {
 		return nil
 	}
-	if accumulates(expected) {
+	if passes(expected, expected.Return()) {
 		l := lambda{d: d, i: i, args: args, c: c, expected: expected}
-		if hasSibling(args, i) {
+		if seeded(expected, binds) {
 			binds = a.accumulated(l, binds, s)
 		} else {
-			binds = a.inferLambdaReturn(l, binds, a.probeLambda(l, nil, s))
+			binds = a.inferLambdaReturn(l, binds, a.probeLambda(l, a.open(l, binds, a.arena.Import), s))
 		}
 	}
 	return a.boundParams(expected, binds, c)
@@ -488,13 +488,22 @@ func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int,
 	return c, j, binds, true
 }
 
-func hasSibling(args []argument, i int) bool {
-	for k, arg := range args {
-		if k != i && !arg.typ.IsNil() {
-			return true
+func seeded(expected types.Type, binds []bound) bool {
+	return slices.ContainsFunc(binds, func(b bound) bool {
+		return !b.absorbed() && sharesTemplate(expected.Return(), b.template) && passes(expected, b.template)
+	})
+}
+
+func (a *Analyzer) open(l lambda, binds []bound, start func(template types.Type) types.Type) []bound {
+	binds = slices.Clone(binds)
+	l.expected.Return().Walk(func(t types.Type) bool {
+		if t.Kind() == types.KindTemplate && l.c.owns(t) && rawBound(binds, t).IsNil() {
+			from := start(t)
+			binds = append(binds, bound{template: t, value: from, raw: from})
 		}
-	}
-	return false
+		return true
+	})
+	return binds
 }
 
 func (a *Analyzer) expectingCallee(d declared, args []argument) (callee, bool) {
@@ -519,9 +528,9 @@ type lambda struct {
 	expected types.Type
 }
 
-func accumulates(expected types.Type) bool {
+func passes(expected, templates types.Type) bool {
 	for k := range expected.Len() {
-		if sharesTemplate(expected.At(k).ParamType(), expected.Return()) {
+		if sharesTemplate(expected.At(k).ParamType(), templates) {
 			return true
 		}
 	}
@@ -537,13 +546,7 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 }
 
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
-	binds := slices.Clone(seed)
-	l.expected.Return().Walk(func(t types.Type) bool {
-		if t.Kind() == types.KindTemplate && l.c.owns(t) && !slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, t) && !b.absorbed() }) {
-			binds = append(binds, bound{template: t, value: a.arena.Never(), raw: a.arena.Never()})
-		}
-		return true
-	})
+	binds := a.open(l, seed, func(types.Type) types.Type { return a.arena.Never() })
 	for round := range maxPasses {
 		next := a.inferLambdaReturn(l, binds, a.probeLambda(l, binds, s))
 		if round >= widenAfter {
@@ -789,6 +792,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			}
 			code, rejected := a.argumentCode(want, m.arg.typ)
 			a.coercedToString(want, m.arg.typ, m.arg.span)
+			if rejected {
+				code, rejected = a.argumentCode(want, a.untypedAs(want, m.arg))
+			}
 			if !rejected {
 				continue
 			}
@@ -828,6 +834,22 @@ func (a *Analyzer) keepBinds(binds []bound) []bound {
 }
 
 func (a *Analyzer) dropBinds(mark int) { a.keptBinds = a.keptBinds[:mark] }
+
+func (a *Analyzer) untypedAs(want types.Type, arg argument) types.Type {
+	expected, ok := signatureOf(want)
+	params := lambdaParams(arg.value)
+	if !ok || params.Len() == 0 {
+		return arg.typ
+	}
+	at := -1
+	return a.withParams(arg.typ, func(t types.Type) types.Type {
+		at++
+		if at >= min(params.Len(), expected.Len()) || !params.At(at).Type().IsNil() {
+			return t
+		}
+		return expected.At(at).ParamType()
+	})
+}
 
 func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []bound) (valued, bool) {
 	out := m.param.written

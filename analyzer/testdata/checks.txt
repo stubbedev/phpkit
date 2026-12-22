@@ -989,6 +989,7 @@ vartagnativevalues.php:66:24 mismatching-docblock-var-type @var of $a is string,
 vartagnativevalues.php:68:21 mismatching-docblock-var-type @var of $a is int, which the assigned VarTagNativeValues\P does not allow
 vartagnativevalues.php:72:27 mismatching-docblock-var-type @var of $a is list<int>, which the assigned list<string> does not allow
 vartagnativevalues.php:82:26 void-result-used the result of vd is used, but it returns void
+vartagnativevalues.php:82:21 mismatching-docblock-var-type @var of $a is int, which the assigned null does not allow
 vartagnativevalues.php:84:42 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\Q does not allow
 vartagnativevalues.php:85:42 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
 vartagnativevalues.php:86:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow

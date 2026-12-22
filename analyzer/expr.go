@@ -99,18 +99,22 @@ func (a *Analyzer) explicitMixedArray() types.Type {
 	return a.arena.Array(a.arena.ArrayKey(), a.arena.ExplicitMixed(), types.MaybeEmpty)
 }
 
-func (a *Analyzer) exprs(es ast.Nodes[ast.Expr], s *scope) {
-	for _, e := range es.All() {
-		a.expr(e, s)
-	}
-}
-
 func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	t := a.resultOf(e, s)
-	if a.allOf(t, isVoid) && !slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID()) {
-		return a.arena.Null()
+	if !a.allOf(t, isVoid) || slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID()) {
+		return t
 	}
-	return t
+	null := a.arena.Null()
+	if n := len(a.flow.evaluated); n > 0 && a.flow.evaluated[n-1].id == e.ID() {
+		held := &a.flow.evaluated[n-1].valued
+		*held = held.each(func(t types.Type) types.Type {
+			if isVoid(t) {
+				return null
+			}
+			return t
+		})
+	}
+	return null
 }
 
 func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
@@ -176,8 +180,12 @@ func (a *Analyzer) nullable(receiver ast.Expr, s *scope) bool {
 	if a.namedClass(receiver) {
 		return false
 	}
+	mark := len(a.flow.evaluated)
 	a.quiet++
-	defer func() { a.quiet-- }()
+	defer func() {
+		a.quiet--
+		a.flow.evaluated = a.flow.evaluated[:mark]
+	}()
 	return a.anyOf(a.expr(receiver, s), isNull)
 }
 
@@ -296,7 +304,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindIsset:
 		outer := a.enterUndefinedRead(issetRead)
 		vars := ast.Narrow[ast.Isset](e).Vars()
-		a.exprs(vars, s)
+		for _, v := range vars.All() {
+			a.expr(v, s)
+		}
 		a.leaveUndefinedRead(outer)
 		all := alwaysSet
 		for _, v := range vars.All() {
@@ -521,6 +531,11 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		assigned := a.evaluate(as.Value(), s)
 		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
+		if a.strict&StrictMixed != 0 {
+			if offset, ok := a.compoundOffset(as.Target(), s); ok {
+				a.checkOpenOffset(offset)
+			}
+		}
 		value := a.withoutNull(current).with(assigned, a.unionOf)
 		silenced := codes(InvalidOffsetValue)
 		if isPropertyFetch(as.Target()) {
@@ -534,8 +549,11 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		return value.typ
 	}
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
-	if a.compoundOffsetMaybeHeld(as.Target(), s) {
-		silenced = codes(InvalidArrayAccess)
+	if offset, ok := a.compoundOffset(as.Target(), s); ok {
+		a.checkOpenOffset(offset)
+		if a.compoundOffsetMaybeHeld(offset) {
+			silenced = codes(InvalidArrayAccess)
+		}
 	}
 	mark := len(a.flow.evaluated)
 	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
@@ -1785,7 +1803,7 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	}
 	l, r = a.asNumber(l), a.asNumber(r)
 	if !a.allOf(l, isNumber) || !a.allOf(r, isNumber) {
-		return ar.Union(ar.Int(), ar.Float())
+		return a.resultOfBoth(l, r, ar.Int(), ar.Float())
 	}
 	if op == token.Pow && a.allOf(l, isInt) && a.allOf(r, isInt) {
 		return a.integerPower(l, r)
@@ -1804,10 +1822,14 @@ func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	default:
 		floats = a.floatArithmetic(op, l, r)
 	}
+	return a.resultOfBoth(l, r, ints, floats)
+}
+
+func (a *Analyzer) resultOfBoth(l, r types.Type, results ...types.Type) types.Type {
 	if l.Benevolent() || r.Benevolent() {
-		return ar.Benevolent(ints, floats)
+		return a.arena.Benevolent(results...)
 	}
-	return ar.Union(ints, floats)
+	return a.arena.Union(results...)
 }
 
 func (a *Analyzer) quotient(l, r types.Type) types.Type {
@@ -1905,10 +1927,11 @@ func (a *Analyzer) mixedArithmetic(op token.Kind, other types.Type) types.Type {
 		}
 		return ar.Benevolent(ar.Int(), ar.Float())
 	}
+	if op == token.Plus && a.anyOf(other, isArray) {
+		return a.mixedArrayPlus(other)
+	}
 	other = a.asNumber(other)
 	switch {
-	case op == token.Plus && a.allOf(other, isArray):
-		return ar.MixedArray(sizeOf(a.allOf(other, nonEmptyArray)))
 	case !a.allOf(other, isNumber):
 		return types.Type{}
 	case a.allOf(other, isFloat):
@@ -2357,6 +2380,10 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range array.NumAtoms() {
 		atom := array.Atom(i)
+		if unboundTemplate(atom) {
+			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
+			continue
+		}
 		switch atom.Kind() {
 		case types.KindShape, types.KindArray, types.KindList, types.KindIterable:
 			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {

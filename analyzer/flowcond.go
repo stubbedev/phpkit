@@ -38,11 +38,11 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })
-		if truth.truth != types.MaybeTruthy && a.checked(e) {
-			a.condition(e, truth)
-		}
-		if call, ok := a.asserting[e.ID()]; ok && !a.cb.Builtin(call.declared.member.File()) {
+		if truth.truth == types.MaybeTruthy {
 			return t, open
+		}
+		if a.checked(e) {
+			a.condition(e, truth)
 		}
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
@@ -549,11 +549,12 @@ func (a *Analyzer) dynamic(e ast.Expr) bool {
 func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) decision {
 	left, right := a.sideTruth(b.Left(), mark), a.sideTruth(b.Right(), mark)
 	a.sideCondition(b, b.Left(), left)
-	if b.ID() != a.flow.statement {
+	used := !a.discards(b.Expr())
+	if used {
 		a.sideCondition(b, b.Right(), right)
 	}
 	truth := decision{joined(left.truth, right.truth, decisive), joined(left.natively, right.natively, decisive)}
-	if b.ID() != a.flow.statement && !a.reportedSide(b.Left(), left.truth) && !a.reportedSide(b.Right(), right.truth) {
+	if used && !a.reportedSide(b.Left(), left.truth) && !a.reportedSide(b.Right(), right.truth) {
 		a.condition(b.Expr(), truth)
 	}
 	return truth

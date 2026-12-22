@@ -162,6 +162,7 @@ const (
 	InvalidArgumentUnpacking
 	ExcessAliasTypeArguments
 	AliasTypeArgumentOutOfBound
+	IncompleteAliasTypeArguments
 	UnresolvableArgument
 	UnusedAssignment
 	OverwrittenAssignment
@@ -547,6 +548,7 @@ const (
 	codeUnresolvableNativeType                 = "unresolvable-native-type"
 	codeExcessAliasTypeArguments               = "excess-alias-type-arguments"
 	codeAliasTypeArgumentOutOfBound            = "alias-type-argument-out-of-bound"
+	codeIncompleteAliasTypeArguments           = "incomplete-alias-type-arguments"
 	codeUnresolvableArgument                   = "unresolvable-argument-type"
 	codeUnusedAssignment                       = "unused-assignment"
 	codeOverwrittenAssignment                  = "overwritten-assignment"
@@ -879,6 +881,7 @@ const (
 	psalmInvalidArgumentUnpacking               = ""
 	psalmExcessAliasTypeArguments               = ""
 	psalmAliasTypeArgumentOutOfBound            = ""
+	psalmIncompleteAliasTypeArguments           = ""
 	psalmUnresolvableArgument                   = "NoValue"
 	psalmUnusedAssignment                       = ""
 	psalmOverwrittenAssignment                  = ""
@@ -1194,6 +1197,7 @@ const (
 	msgInvalidArgumentUnpacking        = "the arguments of %s unpack %s, which is not iterable"
 	msgExcessAliasTypeArguments        = "in a type alias, " + msgExcessTypeArguments
 	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
+	msgIncompleteAliasTypeArguments    = "in a type alias, " + msgIncompleteTypeArguments
 	msgUnusedAssignment                = "value assigned to %s is never read"
 	msgOverwrittenAssignment           = "value assigned to %s is overwritten before it is read"
 	msgInvalidStepOperand              = "%s on %s"
@@ -1437,6 +1441,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
 	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
+	IncompleteAliasTypeArguments:           {codeIncompleteAliasTypeArguments, psalmIncompleteAliasTypeArguments, 0, shapeFormatted, msgIncompleteAliasTypeArguments},
 	UnresolvableArgument:                   {codeUnresolvableArgument, psalmUnresolvableArgument, 5, shapeParameter, msgUnresolvableArgument},
 	UnusedAssignment:                       {codeUnusedAssignment, psalmUnusedAssignment, 4, shapeName, msgUnusedAssignment},
 	OverwrittenAssignment:                  {codeOverwrittenAssignment, psalmOverwrittenAssignment, 4, shapeName, msgOverwrittenAssignment},
