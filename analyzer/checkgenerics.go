@@ -225,8 +225,8 @@ func namedIn(classes []string, name string) bool {
 	return slices.ContainsFunc(classes, func(c string) bool { return strings.EqualFold(c, name) })
 }
 
-func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
-	if t.IsNil() || !a.enabled.has(TemplateArgumentOutOfBound) && !a.enabled.has(TemplateArgumentBelowLowerBound) {
+func (a *Analyzer) templateArguments(outOfBound Code, t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(outOfBound) && !a.enabled.has(TemplateArgumentBelowLowerBound) {
 		return
 	}
 	t.Walk(func(atom types.Type) bool {
@@ -247,7 +247,7 @@ func (a *Analyzer) templateArguments(t types.Type, at ast.Span) {
 				continue
 			}
 			if checkedBound(bound) && !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {
-				a.reportFormatted(TemplateArgumentOutOfBound, at, []any{arg, atom, bound, tpl.Name(), g.Name()})
+				a.reportFormatted(outOfBound, at, []any{arg, atom, bound, tpl.Name(), g.Name()})
 			}
 			if lower := a.arena.Import(tpl.Lower()); checkedBound(lower) && !types.HasTemplate(arg) && !a.check.Contains(a.expand(arg), a.expand(lower)) {
 				a.reportFormatted(TemplateArgumentBelowLowerBound, at, []any{arg, atom, lower, tpl.Name(), g.Name()})
@@ -263,24 +263,24 @@ func checkedBound(bound types.Type) bool {
 
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
 	for p := range m.Params() {
-		a.templateArguments(p.DocType(), at)
-		a.excessTypeArguments(p.DocType(), at)
+		a.templateArguments(TemplateArgumentOutOfBound, p.DocType(), at)
+		a.excessTypeArguments(ExcessTypeArguments, p.DocType(), at)
 	}
-	a.templateArguments(m.DocType(), at)
-	a.excessTypeArguments(m.DocType(), at)
+	a.templateArguments(TemplateArgumentOutOfBound, m.DocType(), at)
+	a.excessTypeArguments(ExcessTypeArguments, m.DocType(), at)
 	a.templateExcessTypeArguments(m.Templates(), at)
 	for assertion := range m.Assertions() {
 		if assertion.Member() == token.TextNone && assertedParameter(m, assertion.Target()) {
-			a.excessTypeArguments(assertion.Type(), at)
+			a.excessTypeArguments(ExcessTypeArguments, assertion.Type(), at)
 		}
 	}
-	a.excessTypeArguments(m.SelfOut(), at)
+	a.excessTypeArguments(ExcessTypeArguments, m.SelfOut(), at)
 }
 
 func (a *Analyzer) templateExcessTypeArguments(templates iter.Seq[codex.Template], at ast.Span) {
 	for t := range templates {
-		a.excessTypeArguments(t.Bound(), at)
-		a.excessTypeArguments(t.Default(), at)
+		a.excessTypeArguments(ExcessTypeArguments, t.Bound(), at)
+		a.excessTypeArguments(ExcessTypeArguments, t.Default(), at)
 	}
 }
 
@@ -296,8 +296,8 @@ func assertedParameter(m codex.Member, target string) bool {
 	return false
 }
 
-func (a *Analyzer) excessTypeArguments(t types.Type, at ast.Span) {
-	if t.IsNil() || !a.enabled.has(ExcessTypeArguments) {
+func (a *Analyzer) excessTypeArguments(excess Code, t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(excess) {
 		return
 	}
 	t.Walk(func(atom types.Type) bool {
@@ -310,7 +310,7 @@ func (a *Analyzer) excessTypeArguments(t types.Type, at ast.Span) {
 		}
 		templates := g.Decl().NumTemplates()
 		if atom.Len() > templates && (templates > 0 || atom.Len() > iterableArguments || !g.Extends(token.TextTraversable)) {
-			a.reportFormatted(ExcessTypeArguments, at, []any{atom, atom.Len(), g.Name(), templates})
+			a.reportFormatted(excess, at, []any{atom, atom.Len(), g.Name(), templates})
 		}
 		return true
 	})
@@ -327,18 +327,15 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 				}
 				continue
 			}
-			a.templateArguments(named, head)
-			a.excessTypeArguments(named, head)
+			a.templateArguments(TemplateArgumentOutOfBound, named, head)
+			a.excessTypeArguments(ExcessTypeArguments, named, head)
 			a.lessTypeArguments(named, tag, head)
 		}
 	}
 	a.templateExcessTypeArguments(decl.Templates(), head)
 	if decl.Kind() != symbols.Trait {
 		for mixin := range decl.Mixins() {
-			a.excessTypeArguments(mixin, head)
-		}
-		for alias := range decl.Aliases() {
-			a.excessTypeArguments(alias.Type(), head)
+			a.excessTypeArguments(ExcessTypeArguments, mixin, head)
 		}
 	}
 	for m := range decl.Members() {
@@ -347,6 +344,19 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 			at = head
 		}
 		a.memberTemplateArguments(m, at)
+	}
+}
+
+func (a *Analyzer) aliasTemplateArguments(decl codex.ClassLike, contexts []codex.Class) {
+	if len(contexts) == 0 {
+		return
+	}
+	head := headOf(decl)
+	for alias := range decl.Aliases() {
+		if t := a.expand(alias.Type()); !a.unexpandedAlias(t) {
+			a.templateArguments(AliasTypeArgumentOutOfBound, t, head)
+			a.excessTypeArguments(ExcessAliasTypeArguments, t, head)
+		}
 	}
 }
 

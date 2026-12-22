@@ -13,6 +13,31 @@ compoundoffset.php:7:5 invalid-operand + on mixed and int
 compoundoffset.php:8:5 mixed-array-access offset 'label' accessed on mixed
 compoundoffset.php:8:5 invalid-operand . on mixed and 'x'
 compoundoffset.php:9:5 mixed-array-access offset 'value' accessed on mixed
+emptiedunpack.php:18:18 empty-iterator foreach over array{}, which is always empty
+failedoffsetwrites.php:21:9 invalid-offset-write offset mixed cannot be written to string
+failedoffsetwrites.php:27:5 invalid-array-access offset 'a' accessed on int
+failedoffsetwrites.php:28:5 mixed-array-access offset 'b' accessed on mixed
+failedoffsetwrites.php:29:5 invalid-offset-write offset 'a' cannot be written to string
+failedoffsetwrites.php:30:5 mixed-array-access offset 'b' accessed on mixed
+failedoffsetwrites.php:31:5 invalid-array-access offset 'a' accessed on int|null
+failedoffsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to string
+failedoffsetwrites.php:38:5 mixed-array-access offset [] accessed on mixed
+failedoffsetwrites.php:44:5 invalid-array-access offset 'a' accessed on false
+failedoffsetwrites.php:45:5 mixed-array-access offset 'b' accessed on mixed
+failedoffsetwrites.php:50:5 invalid-array-access offset 0 accessed on App\Implicit\FailedOffsetWrites\Open
+failedoffsetwrites.php:52:5 invalid-array-access offset 0 accessed on App\Implicit\FailedOffsetWrites\Sealed
+failedoffsetwrites.php:53:5 mixed-array-access offset 1 accessed on mixed
+failedoffsetwrites.php:58:5 invalid-array-access offset 'a' accessed on int
+failedoffsetwrites.php:58:5 invalid-property-assignment-value property $count of App\Implicit\FailedOffsetWrites\Holder expects int, mixed given
+failedoffsetwrites.php:59:5 mixed-array-access offset 'b' accessed on mixed
+failedoffsetwrites.php:59:5 invalid-property-assignment-value property $count of App\Implicit\FailedOffsetWrites\Holder expects int, mixed given
+failedoffsetwrites.php:68:5 invalid-offset-write offset 'b' cannot be written to string
+failedoffsetwrites.php:69:14 undefined-array-index offset 'c' does not exist on array{b: 'x'}
+failedoffsetwrites.php:70:5 invalid-offset-write offset 'b' cannot be written to array{b: 'x'}|string
+failedoffsetwrites.php:71:14 undefined-array-index offset 'c' does not exist on array{b: 'x'}
+failedoffsetwrites.php:74:5 mixed-array-access offset 'a' accessed on mixed
+failedoffsetwrites.php:74:5 mixed-array-access offset 'b' accessed on mixed
+failedoffsetwrites.php:75:14 mixed-array-access offset 'c' accessed on mixed
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $object with generic ReflectionObject but no type arguments
 genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has parameter $filter with generic RecursiveFilterIterator but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments
@@ -33,6 +58,7 @@ mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
 scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
 scalarpropertyoffsets.php:16:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
+scalarpropertyoffsets.php:17:5 mixed-array-access offset [] accessed on mixed
 scalarpropertyoffsets.php:17:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
 scalarpropertyoffsets.php:18:5 invalid-offset-write offset 'a' cannot be written to string
 scalarpropertyoffsets.php:18:5 invalid-property-assignment-value property $label of Implicit\ScalarPropertyOffsets\Counter expects string, mixed given
@@ -42,3 +68,13 @@ throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has p
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:10:1 missing-parameter-type App\Implicit\ThrowMixed\invoked has parameter $callback with no type
 throwmixed.php:12:5 possibly-invalid-function-call invoking mixed, which might not be callable
+unpacking.php:14:1 missing-parameter-type App\Implicit\Unpacking\unpack has parameter $implicit with no type
+unpacking.php:16:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack T, which is not iterable
+unpacking.php:17:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack mixed, which is not iterable
+unpacking.php:17:12 invalid-argument argument $values of App\Implicit\Unpacking\spread expects int, mixed given
+unpacking.php:18:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack mixed, which is not iterable
+unpacking.php:18:12 invalid-argument argument $values of App\Implicit\Unpacking\spread expects int, mixed given
+unpacking.php:20:13 invalid-array-unpacking unpacking T into an array, which is not iterable
+unpacking.php:20:23 invalid-array-unpacking unpacking mixed into an array, which is not iterable
+unpacking.php:20:37 invalid-array-unpacking unpacking mixed into an array, which is not iterable
+unpacking.php:20:5 invalid-return-statement App\Implicit\Unpacking\unpack returns array<mixed, mixed>, declared list<mixed>

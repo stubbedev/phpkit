@@ -762,6 +762,7 @@ func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
 	for i, arg := range args {
 		if arg.unpack {
 			unpacked = true
+			a.checkUnpacking(arg, c.subject)
 			a.pairUnpacked(c, arg, i)
 			continue
 		}
@@ -778,6 +779,12 @@ func (a *Analyzer) pair(c callee, args []argument, at ast.Span) []pairing {
 		a.report(Issue{Code: TooManyArguments, Span: at, subject: c.subject, counts: [2]int{len(c.params), given}})
 	}
 	return a.pairs[mark:]
+}
+
+func (a *Analyzer) checkUnpacking(arg argument, callee subject) {
+	if arg.unpack && a.reports(codes(InvalidArgumentUnpacking)) && a.notIterable(arg.typ) {
+		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: arg.typ.Describe()})
+	}
 }
 
 func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
@@ -1470,6 +1477,11 @@ func (a *Analyzer) function(name ast.Name) (codex.Member, string, bool) {
 
 func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, who subject) types.Type {
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
+		if a.allOf(callable, func(atom types.Type) bool { return atom.Kind() == types.KindCallable || plainClosure(atom) }) {
+			for _, arg := range args {
+				a.checkUnpacking(arg, who)
+			}
+		}
 		return types.Type{}
 	}
 	mark := len(a.params)
@@ -2945,6 +2957,9 @@ func (a *Analyzer) offsetWrittenProperty(p ast.PropertyFetch, object types.Type,
 	base := declared
 	if declared.IsUnion() {
 		base = a.filter(declared, func(atom types.Type) bool { return a.check.Intersect(a.arena, atom, current).Kind() != types.KindNever })
+	}
+	if !d.Dim().IsNil() && isUnknown(key) && a.allOf(base, isString) {
+		return
 	}
 	written := a.arena.Mixed(types.MixedAny)
 	if !a.anyOf(base, func(atom types.Type) bool { return a.offsetWriteFails(atom, d, key) }) {

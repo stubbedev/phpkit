@@ -392,6 +392,13 @@ func (a *Analyzer) atomPresence(container, key types.Type) presence {
 		return absent
 	case types.KindStringLit:
 		return a.stringPresence(int64(len(container.Literal())), key)
+	case types.KindNamed:
+		accepted := a.offsetSetFit(container, offsetSetKey, func(declared types.Type) bool {
+			return a.keyPresence(declared, key) != absent
+		})
+		if accepted == offsetRejected {
+			return absent
+		}
 	}
 	return maybePresent
 }

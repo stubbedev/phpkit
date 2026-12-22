@@ -353,7 +353,9 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			s.set(name, a.annotated(name, a.staticType(name, declared)))
 		}
 	case ast.KindUnset:
-		for _, v := range ast.Narrow[ast.Unset](st).Vars().All() {
+		vars := ast.Narrow[ast.Unset](st).Vars()
+		a.checkUnsetOffsets(vars, s)
+		for _, v := range vars.All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				s.unset(ast.VariableName(a.src.Text, variable))
 				continue
@@ -674,7 +676,7 @@ func discarded(e ast.Expr, out []ast.NodeID) []ast.NodeID {
 		}
 		out = discarded(t.Else(), out)
 	case ast.KindBinary:
-		if b := ast.Narrow[ast.Binary](e); b.Op() == token.Coalesce || logical(b.Op()) {
+		if b := ast.Narrow[ast.Binary](e); logical(b.Op()) {
 			out = discarded(b.Right(), out)
 		}
 	case ast.KindMatch:

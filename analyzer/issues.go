@@ -155,6 +155,12 @@ const (
 	UnwrittenProperty
 	ExcessTypeArguments
 	StaticAsymmetricVisibility
+	InvalidOffsetUnset
+	EmptyIterator
+	InvalidArrayUnpacking
+	InvalidArgumentUnpacking
+	ExcessAliasTypeArguments
+	AliasTypeArgumentOutOfBound
 	numCodes
 )
 
@@ -300,6 +306,12 @@ const (
 	codeUnwrittenProperty                      = "unwritten-property"
 	codeExcessTypeArguments                    = "excess-type-arguments"
 	codeStaticAsymmetricVisibility             = "static-asymmetric-visibility"
+	codeInvalidOffsetUnset                     = "invalid-offset-unset"
+	codeEmptyIterator                          = "empty-iterator"
+	codeInvalidArrayUnpacking                  = "invalid-array-unpacking"
+	codeInvalidArgumentUnpacking               = "invalid-argument-unpacking"
+	codeExcessAliasTypeArguments               = "excess-alias-type-arguments"
+	codeAliasTypeArgumentOutOfBound            = "alias-type-argument-out-of-bound"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -432,6 +444,12 @@ const (
 	psalmUnwrittenProperty                      = ""
 	psalmExcessTypeArguments                    = ""
 	psalmStaticAsymmetricVisibility             = "ParseError"
+	psalmInvalidOffsetUnset                     = ""
+	psalmEmptyIterator                          = ""
+	psalmInvalidArrayUnpacking                  = ""
+	psalmInvalidArgumentUnpacking               = ""
+	psalmExcessAliasTypeArguments               = ""
+	psalmAliasTypeArgumentOutOfBound            = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -565,6 +583,12 @@ const (
 	msgInvalidRegex                    = "regex %s cannot be compiled: %s"
 	msgUnwrittenProperty               = "private property %s::$%s is never written"
 	msgExcessTypeArguments             = "%s gives %d type arguments, but %s takes %d"
+	msgInvalidOffsetUnset              = "offset %s cannot be unset on %s"
+	msgEmptyIterator                   = "foreach over %s, which is always empty"
+	msgInvalidArrayUnpacking           = "unpacking %s into an array, which is not iterable"
+	msgInvalidArgumentUnpacking        = "the arguments of %s unpack %s, which is not iterable"
+	msgExcessAliasTypeArguments        = "in a type alias, " + msgExcessTypeArguments
+	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
 )
 
 type shape uint8
@@ -733,6 +757,12 @@ var codeTable = [MaxCodes]codeInfo{
 	UnwrittenProperty:                      {codeUnwrittenProperty, psalmUnwrittenProperty, 4, shapeMember, msgUnwrittenProperty},
 	ExcessTypeArguments:                    {codeExcessTypeArguments, psalmExcessTypeArguments, 2, shapeFormatted, msgExcessTypeArguments},
 	StaticAsymmetricVisibility:             {codeStaticAsymmetricVisibility, psalmStaticAsymmetricVisibility, 0, shapeName, msgStaticAsymmetricVisibility},
+	InvalidOffsetUnset:                     {codeInvalidOffsetUnset, psalmInvalidOffsetUnset, 0, shapeNameType, msgInvalidOffsetUnset},
+	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeName, msgEmptyIterator},
+	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeName, msgInvalidArrayUnpacking},
+	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
+	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
+	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
 }
 
 const (

@@ -530,13 +530,13 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			}
 			if nested && rewritable(inner) {
 				a.quiet++
-				a.assign(d.Array(), a.stored(d, element(container), key, value), s)
+				a.assign(d.Array(), a.stored(d, a.heldForWrite(inner, container, s), key, value), s)
 				a.quiet--
 				a.rememberOffset(d, key, value, s)
 				return
 			}
 			if before != nil {
-				a.storeThrough(inner, a.stored(d, element(container), key, value), before, s)
+				a.storeThrough(inner, a.stored(d, a.heldForWrite(inner, container, before), key, value), before, s)
 				a.release(before)
 				return
 			}
@@ -547,7 +547,11 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 				a.offsetWrittenProperty(p, object, d, container, key, value)
 				if path, ok := a.pathOf(d.Array()); ok {
 					a.rewriteOffset(dimWrite{container: path, array: container, key: a.arena.CastKey(key)}, s, func() {
-						s.writeObjectPath(path, a.storedProperty(object, p, a.stored(d, container, key, value)), s.rewritePath)
+						stored := a.stored(d, container, key, value)
+						if !isUnknown(stored) {
+							stored = a.storedProperty(object, p, stored)
+						}
+						s.writeObjectPath(path, stored, s.rewritePath)
 					})
 					a.rememberOffset(d, key, value, s)
 				}
@@ -582,7 +586,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		_, tracked := a.pathType(target, s)
 		a.offsetWrite(d, current.typ, key, value, s)
 		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key)}, s, func() {
-			if a.allOf(current.typ, isObject) {
+			if a.allOf(current.typ, isObject) && a.allOf(current.typ, a.offsetAccessible) {
 				s.mutateObject(name, everyPath)
 				return
 			}
@@ -621,12 +625,12 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value types.Type, before, s
 	inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
 	var container types.Type
 	if nested {
-		container = a.expr(d.Array(), keys)
+		container = a.heldForWrite(inner, a.expr(d.Array(), keys), keys)
 	}
 	a.quiet--
 	a.release(keys)
 	if nested {
-		a.storeThrough(inner, a.stored(d, element(container), key, value), before, s)
+		a.storeThrough(inner, a.stored(d, container, key, value), before, s)
 		return
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
@@ -673,17 +677,24 @@ func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type)
 	if container.Kind() == types.KindMixed {
 		return container
 	}
-	if writable := a.filter(container, offsetWritable); container.IsUnion() && writable.Kind() != types.KindNever {
-		container = writable
+	failed := a.arena.Mixed(types.MixedAny)
+	if !container.IsNil() && container.Kind() != types.KindNever {
+		if container = a.offsetReceiver(container); container.Kind() == types.KindNever {
+			return failed
+		}
 	}
-	if a.anyOf(container, isString) && (d.Dim().IsNil() || !a.allOf(key, isInt)) {
-		container = a.filter(container, func(atom types.Type) bool { return !isString(atom) })
-		if container.Kind() == types.KindNever {
+	if a.anyOf(container, stringLike) && (d.Dim().IsNil() || !a.integerKey(key)) {
+		container = a.filter(container, func(atom types.Type) bool { return !stringLike(atom) })
+		switch {
+		case container.Kind() != types.KindNever:
+		case !d.Dim().IsNil() && key.IsNil():
 			return types.Type{}
+		default:
+			return failed
 		}
 	}
 	if !a.allOf(container, isObject) && a.spoiledByWrite(d, container, key, value) {
-		return types.Type{}
+		return failed
 	}
 	if d.Dim().IsNil() {
 		return a.appended(container, value)
@@ -691,7 +702,52 @@ func (a *Analyzer) stored(d ast.ArrayDimFetch, container, key, value types.Type)
 	return a.withElement(container, a.arena.CastKey(key), value)
 }
 
-func offsetWritable(atom types.Type) bool { return !isScalar(atom) || isString(atom) }
+func (a *Analyzer) offsetReceiver(container types.Type) types.Type {
+	accessible := func(atom types.Type) bool {
+		return stringLike(atom) || atom.Kind() == types.KindIterable || !isScalar(atom) && a.offsetAccessible(atom)
+	}
+	receiver := a.filter(container, func(atom types.Type) bool { return accessible(atom) || a.maybeOffsetAccessible(atom) })
+	if a.allOf(receiver, accessible) {
+		return receiver
+	}
+	return a.arena.Map(receiver, func(atom types.Type) (types.Type, bool) {
+		if accessible(atom) {
+			return atom, true
+		}
+		return a.arena.Intersection(atom, a.arena.Named(token.TextArrayAccess, types.Exact)), true
+	})
+}
+
+func (a *Analyzer) integerKey(key types.Type) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(key, a.typeBuf)
+	return !key.IsNil() && !slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return !isInt(atom) })
+}
+
+func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) types.Type {
+	held = element(held)
+	if held.Kind() == types.KindMixed || !held.IsNil() && a.allOf(held, isArray) {
+		return held
+	}
+	if _, known := a.pathType(d.Expr(), s); known {
+		return held
+	}
+	a.quiet++
+	outer := a.expr(d.Array(), s)
+	key := a.expr(d.Dim(), s)
+	a.quiet--
+	switch {
+	case outer.Kind() == types.KindMixed:
+		return outer
+	case held.IsNil():
+		return held
+	}
+	if _, known := a.literalPathType(d, key, s); known || a.offsetExists(outer, key) || a.anyOf(outer, isObject) {
+		return held
+	}
+	return a.arena.Union(held, a.arena.Shape(types.ShapeSpec{}))
+}
 
 func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 	ar := a.arena
@@ -710,7 +766,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 			return a.vivified(key, value), true
 		case isObject(atom):
 			return atom, true
-		case isString(atom):
+		case stringLike(atom):
 			return ar.String(types.NonEmpty), true
 		case atom.Kind() == types.KindShape && !atom.Unsealed() && literalKey(key):
 			return a.withItem(atom, key, value), true
@@ -982,8 +1038,12 @@ func (a *Analyzer) array(arr ast.Array, s *scope) types.Type {
 		if item.IsNil() {
 			continue
 		}
-		value := a.orMixed(a.expr(item.Value(), s))
+		written := a.expr(item.Value(), s)
+		value := a.orMixed(written)
 		if item.Unpack() {
+			if a.reports(codes(InvalidArrayUnpacking)) && a.notIterable(written) {
+				a.report(named(InvalidArrayUnpacking, item.Span(), written.Describe()))
+			}
 			if spread, ok := a.spreadItems(value, &next); ok {
 				implicit = implicit && value.IsList()
 				for _, entry := range spread {

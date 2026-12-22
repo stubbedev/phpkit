@@ -1,3 +1,10 @@
+aliastypearguments.php:39:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Box<int, string> gives 2 type arguments, but App\AliasTypeArguments\Box takes 1
+aliastypearguments.php:39:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Plain<int> gives 1 type arguments, but App\AliasTypeArguments\Plain takes 0
+aliastypearguments.php:39:1 alias-type-argument-out-of-bound in a type alias, type int in App\AliasTypeArguments\Cage<int> is not within the bound App\AliasTypeArguments\Animal of template type T of App\AliasTypeArguments\Cage
+aliastypearguments.php:39:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Box<int, string> gives 2 type arguments, but App\AliasTypeArguments\Box takes 1
+aliastypearguments.php:47:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Box<int, string> gives 2 type arguments, but App\AliasTypeArguments\Box takes 1
+aliastypearguments.php:52:7 trait-unused trait App\AliasTypeArguments\Orphan is used by no analysed class, so its methods are not analysed
+aliastypearguments.php:57:1 excess-alias-type-arguments in a type alias, App\AliasTypeArguments\Box<int, string> gives 2 type arguments, but App\AliasTypeArguments\Box takes 1
 app.php:30:12 undefined-variable variable $missing is not defined
 app.php:38:12 possibly-undefined-variable variable $value might not be defined
 app.php:43:9 non-existent-class class App\Missing does not exist
@@ -216,6 +223,20 @@ dynamicnew.php:48:5 unused-pure-result calling App\DynamicNew\Pure on its own ha
 dynamicthrows.php:32:14 dead-catch LogicException is caught, but the try block never throws it
 dynamicthrows.php:39:9 unused-pure-result calling App\DynamicThrows\Quiet on its own has no effect: it is pure and its result is not used
 dynamicthrows.php:40:14 dead-catch RuntimeException is caught, but the try block never throws it
+emptyforeach.php:15:14 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:18:14 empty-iterator foreach over array{}|null, which is always empty
+emptyforeach.php:18:14 possibly-invalid-iterator foreach over array{}|null, which might not be iterable
+emptyforeach.php:24:14 empty-iterator foreach over array{}|int, which is always empty
+emptyforeach.php:24:14 possibly-invalid-iterator foreach over array{}|int, which might not be iterable
+emptyforeach.php:33:14 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:36:14 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:39:14 invalid-iterator foreach over null, which is not iterable
+emptyforeach.php:42:14 impossible-coalesce null on the left side of ?? is always null or undefined
+emptyforeach.php:42:14 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:62:18 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:82:18 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:104:18 empty-iterator foreach over array{}, which is always empty
+emptyforeach.php:108:18 empty-iterator foreach over array{}, which is always empty
 enumvalueoffsets.php:13:41 undefined-array-index offset 'x' does not exist on array{y: int}
 enumvalueoffsets.php:13:62 undefined-array-index offset 'x' does not exist on array{y: int}
 enumvalueoffsets.php:15:49 undefined-array-index offset 'x' does not exist on array{y: int}
@@ -243,12 +264,13 @@ exceptions.php:262:14 dead-catch App\Exceptions\Denied is caught, but the try bl
 excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
-excessdoctypes.php:20:1 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:23:5 excess-type-arguments App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:28:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:45:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
+excessdoctypes.php:20:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:35:9 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:55:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:65:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:70:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Plain<int> gives 1 type arguments, but App\ExcessTypeArguments\Plain takes 0
@@ -320,7 +342,9 @@ issetoffsets.php:23:93 invalid-array-access offset 1 accessed on App\IssetOffset
 issetoffsets.php:24:20 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
 issetoffsets.php:24:33 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
 issetoffsets.php:29:11 invalid-array-access offset 1 accessed on object
+issetoffsets.php:30:11 invalid-offset-unset offset 1 cannot be unset on App\IssetOffsets\Sealed
 issetoffsets.php:30:11 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
+issetoffsets.php:31:11 invalid-offset-unset offset 1 cannot be unset on int
 iteration.php:16:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
 iteration.php:18:14 possibly-invalid-iterator foreach over array<string, int>|null, which might not be iterable
 iteration.php:22:14 invalid-iterator foreach over App\Iteration\Plain, which is not iterable
@@ -336,6 +360,28 @@ matchcover.php:40:27 match-not-exhaustive match on $value does not handle 3
 matchcover.php:55:35 match-not-exhaustive match on $value does not handle 3
 matchcover.php:98:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 matchcover.php:100:27 match-not-exhaustive match on $value does not handle 3
+maybeoffsets.php:35:1 missing-iterable-value-type App\MaybeOffsets\probe has parameter $tr with no value type in iterable type Traversable
+maybeoffsets.php:37:20 invalid-array-access offset 1 accessed on T
+maybeoffsets.php:38:20 invalid-array-access offset 1 accessed on S
+maybeoffsets.php:39:20 invalid-array-access offset 1 accessed on O
+maybeoffsets.php:41:20 invalid-array-access offset 1 accessed on iterable<int>
+maybeoffsets.php:42:20 invalid-array-access offset 1 accessed on iterable<int>&App\MaybeOffsets\Open
+maybeoffsets.php:43:20 invalid-array-access offset 1 accessed on iterable<int>
+maybeoffsets.php:44:20 invalid-array-access offset 1 accessed on App\MaybeOffsets\Open|array<int>
+maybeoffsets.php:45:20 invalid-array-access offset 1 accessed on callable
+maybeoffsets.php:46:20 invalid-array-access offset 1 accessed on T
+maybeoffsets.php:47:20 invalid-array-access offset 1 accessed on array<int>|T
+maybeoffsets.php:48:20 invalid-array-access offset 1 accessed on object
+maybeoffsets.php:49:20 invalid-array-access offset 1 accessed on Traversable
+maybeoffsets.php:50:20 invalid-array-access offset 1 accessed on Closure
+maybeoffsets.php:51:20 invalid-array-access offset 1 accessed on App\MaybeOffsets\Suit
+maybeoffsets.php:53:20 invalid-array-access offset 1 accessed on App\MaybeOffsets\Open
+maybeoffsets.php:54:14 invalid-array-access offset 1 accessed on iterable<int>
+maybeoffsets.php:55:14 invalid-array-access offset 1 accessed on T
+maybeoffsets.php:56:14 invalid-array-access offset 1 accessed on O
+maybeoffsets.php:57:20 invalid-array-access offset 1 accessed on T
+maybeoffsets.php:58:14 invalid-array-access offset 1 accessed on iterable<int>
+maybeoffsets.php:59:14 invalid-array-access offset 1 accessed on object
 memberasserts.php:56:14 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 memberasserts.php:57:21 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 methodexists.php:29:9 possibly-null-method-call method use() called on App\MethodExists\Item|null, which might be null
@@ -828,6 +874,42 @@ unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen ex
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:89:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+unpacking.php:58:1 missing-parameter-type App\Unpacking\unpack has parameter $im with no type
+unpacking.php:58:1 missing-iterable-value-type App\Unpacking\unpack has parameter $tr with no value type in iterable type Traversable
+unpacking.php:61:11 invalid-array-unpacking unpacking TB into an array, which is not iterable
+unpacking.php:62:11 invalid-array-unpacking unpacking TO into an array, which is not iterable
+unpacking.php:65:11 invalid-array-unpacking unpacking array<int>|int into an array, which is not iterable
+unpacking.php:66:11 invalid-array-unpacking unpacking array<int>|null into an array, which is not iterable
+unpacking.php:68:11 invalid-array-unpacking unpacking array<int>|false into an array, which is not iterable
+unpacking.php:72:11 invalid-array-unpacking unpacking int into an array, which is not iterable
+unpacking.php:73:11 invalid-array-unpacking unpacking int|null into an array, which is not iterable
+unpacking.php:74:11 invalid-array-unpacking unpacking string into an array, which is not iterable
+unpacking.php:75:11 invalid-array-unpacking unpacking App\Unpacking\Plain into an array, which is not iterable
+unpacking.php:76:11 invalid-array-unpacking unpacking App\Unpacking\Open into an array, which is not iterable
+unpacking.php:77:11 invalid-array-unpacking unpacking object into an array, which is not iterable
+unpacking.php:79:11 invalid-array-unpacking unpacking null into an array, which is not iterable
+unpacking.php:80:11 invalid-array-unpacking unpacking int into an array, which is not iterable
+unpacking.php:80:26 invalid-array-unpacking unpacking string into an array, which is not iterable
+unpacking.php:81:11 invalid-array-unpacking unpacking Closure into an array, which is not iterable
+unpacking.php:83:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack TB, which is not iterable
+unpacking.php:84:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack TO, which is not iterable
+unpacking.php:87:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack array<int>|int, which is not iterable
+unpacking.php:88:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack array<int>|null, which is not iterable
+unpacking.php:90:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack array<int>|false, which is not iterable
+unpacking.php:94:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack int, which is not iterable
+unpacking.php:95:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack int|null, which is not iterable
+unpacking.php:96:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack string, which is not iterable
+unpacking.php:97:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack App\Unpacking\Plain, which is not iterable
+unpacking.php:98:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack App\Unpacking\Open, which is not iterable
+unpacking.php:99:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack object, which is not iterable
+unpacking.php:101:12 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack null, which is not iterable
+unpacking.php:102:15 invalid-argument-unpacking the arguments of App\Unpacking\spread unpack int, which is not iterable
+unpacking.php:105:16 invalid-argument-unpacking the arguments of App\Unpacking\Target::__construct unpack int, which is not iterable
+unpacking.php:107:27 invalid-argument-unpacking the arguments of App\Unpacking\Target::many unpack int, which is not iterable
+unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
+unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack int, which is not iterable
+unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
 unrolledforeach.php:4:85 undefined-array-index offset 3 does not exist on array{a: int}
 unrolledforeach.php:5:83 undefined-array-index offset 2 does not exist on array{'a', 'b'}
 unrolledforeach.php:6:100 undefined-array-index offset 'z' does not exist on array{x: 1, y: 2}
@@ -841,6 +923,7 @@ unrolledforeach.php:17:107 undefined-array-index offset 1 does not exist on arra
 unrolledforeach.php:18:113 undefined-array-index offset 2 does not exist on array{1, 3}
 unrolledforeach.php:20:98 undefined-array-index offset 'w' does not exist on array{x: int}|array{y: int, z: int}
 unrolledforeach.php:21:124 possibly-undefined-array-index offset 'a'|'b' might not exist on array{a: 1}
+unrolledforeach.php:22:50 empty-iterator foreach over array{}, which is always empty
 unrolledforeach.php:22:80 undefined-array-index offset 1 does not exist on array{1}
 unrolledforeach.php:24:80 unreachable-code code after foreach is unreachable
 unrolledforeach.php:25:132 undefined-array-index offset 3 does not exist on array{2: 'y'}
@@ -854,6 +937,39 @@ unserializethrows.php:20:14 dead-catch TypeError is caught, but the try block ne
 unserializethrows.php:31:14 dead-catch ValueError is caught, but the try block never throws it
 unserializethrows.php:60:14 dead-catch ValueError is caught, but the try block never throws it
 unserializethrows.php:81:14 dead-catch ValueError is caught, but the try block never throws it
+unsetoffsets.php:59:11 invalid-offset-unset offset 1 cannot be unset on int
+unsetoffsets.php:63:11 invalid-offset-unset offset 'a' cannot be unset on non-falsy-string
+unsetoffsets.php:64:11 invalid-offset-unset offset 1 cannot be unset on int|null
+unsetoffsets.php:70:11 invalid-offset-unset offset 'c' cannot be unset on array{a: int, b?: string}
+unsetoffsets.php:74:11 invalid-offset-unset offset 1 cannot be unset on array<string, int>
+unsetoffsets.php:76:11 invalid-offset-unset offset -1 cannot be unset on list<int>
+unsetoffsets.php:78:11 invalid-offset-unset offset 'a' cannot be unset on list<int>
+unsetoffsets.php:82:11 invalid-offset-unset offset 'a' cannot be unset on array<int, int>
+unsetoffsets.php:86:11 invalid-offset-unset offset 'c' cannot be unset on array{b: int}
+unsetoffsets.php:88:11 invalid-offset-unset offset 'c' cannot be unset on array{a: array{b: int}}
+unsetoffsets.php:90:11 invalid-offset-unset offset 'c' cannot be unset on int
+unsetoffsets.php:94:11 invalid-offset-unset offset 'a' cannot be unset on null
+unsetoffsets.php:96:11 invalid-offset-unset offset 'a' cannot be unset on array{}
+unsetoffsets.php:97:11 invalid-offset-unset offset 1 cannot be unset on App\UnsetOffsets\Sealed
+unsetoffsets.php:97:11 invalid-array-access offset 1 accessed on App\UnsetOffsets\Sealed
+unsetoffsets.php:98:11 invalid-array-access offset 1 accessed on App\UnsetOffsets\Open
+unsetoffsets.php:100:11 invalid-offset-unset offset 'a' cannot be unset on App\UnsetOffsets\Ints
+unsetoffsets.php:101:11 invalid-array-access offset 1 accessed on object
+unsetoffsets.php:102:11 invalid-offset-unset offset 1 cannot be unset on T
+unsetoffsets.php:103:11 invalid-array-access offset 1 accessed on iterable<int>
+unsetoffsets.php:104:11 invalid-offset-unset offset 1 cannot be unset on Closure
+unsetoffsets.php:104:11 invalid-array-access offset 1 accessed on Closure
+unsetoffsets.php:105:11 invalid-offset-unset offset 1 cannot be unset on App\UnsetOffsets\Suit
+unsetoffsets.php:105:11 invalid-array-access offset 1 accessed on App\UnsetOffsets\Suit
+unsetoffsets.php:111:11 invalid-offset-unset offset 'c' cannot be unset on array{a: int}|array{b: int}
+unsetoffsets.php:113:11 invalid-offset-unset offset 'a' cannot be unset on bool
+unsetoffsets.php:113:20 invalid-offset-unset offset 'a' cannot be unset on float
+unsetoffsets.php:121:11 invalid-offset-unset offset 'a' cannot be unset on array{b?: string}
+unsetoffsets.php:122:11 invalid-offset-unset offset 1 cannot be unset on int
+unsetoffsets.php:144:15 invalid-offset-unset offset 'a' cannot be unset on int
+unsetoffsets.php:145:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
+unsetoffsets.php:146:15 invalid-offset-unset offset 'a' cannot be unset on int
+unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
 variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
@@ -950,6 +1066,17 @@ vartagnativestrings.php:27:5 mismatching-docblock-var-type @var of $either is in
 vartagnativestrings.php:33:5 mismatching-docblock-var-type @var of $padded is decimal-int-string, which the assigned '012' does not allow
 vartagnativestrings.php:35:5 mismatching-docblock-var-type @var of $letters is decimal-int-string, which the assigned 'abc' does not allow
 vartagnativestrings.php:37:5 mismatching-docblock-var-type @var of $nonDecimal is non-decimal-int-string, which the assigned '12' does not allow
+voidcallables.php:37:13 invalid-argument argument $task of App\VoidCallables\run expects callable(): void, Closure(): bool given
+voidcallables.php:38:13 invalid-argument argument $task of App\VoidCallables\run expects callable(): void, Closure(): bool given
+voidcallables.php:39:13 invalid-argument argument $task of App\VoidCallables\run expects callable(): void, Closure(): bool given
+voidcallables.php:40:13 invalid-argument argument $task of App\VoidCallables\run expects callable(): void, Closure(): 1 given
+voidcallables.php:41:13 invalid-argument argument $task of App\VoidCallables\run expects callable(): void, Closure(): 1 given
+voidcallables.php:48:20 invalid-argument argument $task of App\VoidCallables\runClosure expects Closure(): void, Closure(): bool given
+voidcoalesce.php:25:15 void-result-used the result of report is used, but it returns void
+voidcoalesce.php:26:15 void-result-used the result of send is used, but it returns void
+voidcoalesce.php:27:15 void-result-used the result of flush is used, but it returns void
+voidcoalesce.php:28:25 void-result-used the result of report is used, but it returns void
+voidcoalesce.php:29:17 void-result-used the result of report is used, but it returns void
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -967,3 +1094,5 @@ memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on 
 memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 nodiscard.php:32:5 unused-pure-result calling App\NoDiscard\mustUse on its own has no effect: it is pure and its result is not used
 nodiscard.php:35:5 unused-pure-result calling acquire on its own has no effect: it is pure and its result is not used
+unpacking.php:105:5 unused-pure-result calling App\Unpacking\Target on its own has no effect: it is pure and its result is not used
+unpacking.php:106:5 unused-pure-result calling App\Unpacking\Target on its own has no effect: it is pure and its result is not used

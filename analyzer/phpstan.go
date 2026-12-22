@@ -218,6 +218,10 @@ const (
 	idGenericsNotCompatible             = "generics.notCompatible"
 	idRegexpPattern                     = "regexp.pattern"
 	idStaticAsymmetricVisibility        = "property.staticAsymmetricVisibility"
+	idUnsetOffset                       = "unset.offset"
+	idForeachEmptyArray                 = "foreach.emptyArray"
+	idArrayUnpackNonIterable            = "arrayUnpacking.nonIterable"
+	idArgumentUnpackNonIterable         = "argument.unpackNonIterable"
 )
 
 type identifier struct {
@@ -389,7 +393,7 @@ var phpstanIdentifiers = []identifier{
 	{idParameterDefaultValue, []Code{InvalidParamDefault}},
 	{idPropertyDefaultValue, []Code{InvalidPropertyDefault}},
 	{idArgumentTemplateType, []Code{UnresolvableTemplate}},
-	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound}},
+	{idGenericsNotSubtype, []Code{TemplateArgumentOutOfBound, AliasTypeArgumentOutOfBound}},
 	{idOffsetInvalidOffset, []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}},
 	{idClassMissingExtends, []Code{MissingRequiredAncestor}},
 	{idClassMissingImplements, []Code{MissingRequiredAncestor}},
@@ -446,14 +450,18 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyNeverRead, []Code{UnreadProperty}},
 	{idPropertyOnlyRead, []Code{UnwrittenProperty}},
 	{idPropertyNeverWritten, []Code{UnwrittenProperty}},
-	{idGenericsNotGeneric, []Code{ExcessTypeArguments}},
-	{idGenericsMoreTypes, []Code{ExcessTypeArguments}},
+	{idGenericsNotGeneric, []Code{ExcessTypeArguments, ExcessAliasTypeArguments}},
+	{idGenericsMoreTypes, []Code{ExcessTypeArguments, ExcessAliasTypeArguments}},
 	{idOffsetNonArray, []Code{InvalidDestructuring}},
 	{idOffsetAssignDim, []Code{InvalidOffsetWrite}},
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},
 	{idGenericsNotCompatible, []Code{InvalidAncestorType}},
 	{idRegexpPattern, []Code{InvalidRegex}},
 	{idStaticAsymmetricVisibility, []Code{StaticAsymmetricVisibility}},
+	{idUnsetOffset, []Code{InvalidOffsetUnset}},
+	{idForeachEmptyArray, []Code{EmptyIterator}},
+	{idArrayUnpackNonIterable, []Code{InvalidArrayUnpacking}},
+	{idArgumentUnpackNonIterable, []Code{InvalidArgumentUnpacking}},
 }
 
 var identifierCodes = func() map[string]codeSet {

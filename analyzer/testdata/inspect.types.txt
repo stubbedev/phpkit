@@ -4585,10 +4585,10 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 123:23 $text => string
 123:5 $tokens[$at][1] = $text => string
 123:5 scope $tokens: list<array{int, string, int}|string>, $at: int, $text: string
-124:16 $tokens => non-empty-array<int, array{int, string, int}|string>
-124:5 $written = $tokens => non-empty-array<int, array{int, string, int}|string>
-124:5 scope $tokens: non-empty-array<int, array{int, string, int}|string>, $at: int, $text: string
-124:5 paths $tokens[$at]: array{int, string, int}|non-empty-string, $tokens[$at][1]: string
+124:16 $tokens => non-empty-array<int, array{1: string}|array{int, string, int}|string>
+124:5 $written = $tokens => non-empty-array<int, array{1: string}|array{int, string, int}|string>
+124:5 scope $tokens: non-empty-array<int, array{1: string}|array{int, string, int}|string>, $at: int, $text: string
+124:5 paths $tokens[$at]: array{1: string}|array{int, string, int}|non-empty-string, $tokens[$at][1]: string
 130:6 $position => int
 130:17 $name => string
 130:5 [$position, $name] => array{int, string}|null
@@ -5519,7 +5519,7 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 599:15 $implicit => mixed
 599:5 $nested = $implicit => mixed
 599:5 scope $explicit: mixed, $implicit: mixed, $written: mixed
-599:5 paths $implicit['a']: array{b: 3}, $implicit['a']['b']: 3
+599:5 paths $implicit['a']: mixed, $implicit['a']['b']: 3
 602:28 enforced array $rows
 602:41 enforced int $line
 602:52 enforced int $column
@@ -6085,37 +6085,40 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 10:15 'x' => 'x'
 10:5 $x['x'] = 'x' => 'x'
 10:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+11:10 $x => mixed
 11:5 show($x) => void
 11:5 enforced show($x)
-11:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+11:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 11:5 paths $x['x']: 'x'
 12:10 $aaa => array<int, string>|ArrayAccess<int, string>
 12:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
-12:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+12:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 13:5 $x => array<int, string>|ArrayAccess<int, string>
 13:8 1 => 1
 13:13 5 => 5
 13:5 $x[1] = 5 => 5
 13:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+14:10 $x => mixed
 14:5 show($x) => void
 14:5 enforced show($x)
-14:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+14:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 14:5 paths $x[1]: 5
 15:10 $aaa => array<int, string>|ArrayAccess<int, string>
 15:5 $x = $aaa => array<int, string>|ArrayAccess<int, string>
-15:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+15:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 16:5 $x => array<int, string>|ArrayAccess<int, string>
 16:8 $is => int|string
 16:15 'x' => 'x'
 16:5 $x[$is] = 'x' => 'x'
 16:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array<int, string>|ArrayAccess<int, string>
+17:10 $x => mixed
 17:5 show($x) => void
 17:5 enforced show($x)
-17:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+17:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 17:5 paths $x[$is]: 'x'
 18:10 $q => array<string, list<string>|string>
 18:5 $x = $q => array<string, list<string>|string>
-18:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+18:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 19:5 $x => array<string, list<string>|string>
 19:8 $k => string
 19:5 $x[$k] => list<string>|string
@@ -6208,20 +6211,22 @@ namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Numbe
 37:17 'x' => 'x'
 37:5 $x['a'][] = 'x' => 'x'
 37:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: array{a: array<string>}|ArrayAccess<int, string>
+38:10 $x => mixed
 38:5 show($x) => void
 38:5 enforced show($x)
-38:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+38:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 38:5 paths $x['a']: non-empty-array<string>
 39:10 $k => string
 39:5 $x = $k => string
-39:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+39:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 40:5 $x => string
 40:12 'x' => 'x'
 40:5 $x[] = 'x' => 'x'
 40:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: string
+41:10 $x => mixed
 41:5 show($x) => void
 41:5 enforced show($x)
-41:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: 
+41:5 scope $aaa: array<int, string>|ArrayAccess<int, string>, $q: array<string, list<string>|string>, $ls: list<string>|string, $k: string, $ns: string|null, $sa: ArrayObject|string, $s: array{a: array<string>}|ArrayAccess<int, string>, $is: int|string, $x: mixed
 43:15 enforced mixed ...$values
 43:50 $values => list<mixed>
 43:41 var_dump($values) => void
@@ -9408,7 +9413,7 @@ setterskept.php:110:5 non-existent-method method SettersKept\Context::missing() 
 35:19 $e['b'] => mixed
 35:9 $nested = $e['b'] => mixed
 35:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnknown: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
-35:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']['x']: 1
+35:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']: mixed, $e['b']['x']: 1
 21:65 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string
 21:65 paths $e['a']: string, $e['b']: int, $e[3]: int
 21:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string

@@ -130,6 +130,12 @@ precision invalid-regex                           0 / 0       100.0%
 precision unwritten-property                      0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
 precision static-asymmetric-visibility            0 / 0       100.0%
+precision invalid-offset-unset                    0 / 0       100.0%
+precision empty-iterator                          0 / 0       100.0%
+precision invalid-array-unpacking                 0 / 0       100.0%
+precision invalid-argument-unpacking              0 / 0       100.0%
+precision excess-alias-type-arguments             0 / 0       100.0%
+precision alias-type-argument-out-of-bound        0 / 0       100.0%
 precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -346,6 +352,10 @@ recall    offsetAssign.valueType                  0 / 0       100.0%
 recall    generics.notCompatible                  0 / 0       100.0%
 recall    regexp.pattern                          0 / 0       100.0%
 recall    property.staticAsymmetricVisibility      0 / 0       100.0%
+recall    unset.offset                            0 / 0       100.0%
+recall    foreach.emptyArray                      0 / 0       100.0%
+recall    arrayUnpacking.nonIterable              0 / 0       100.0%
+recall    argument.unpackNonIterable              0 / 0       100.0%
 recall    all                                    23 / 23      100.0%
 
 

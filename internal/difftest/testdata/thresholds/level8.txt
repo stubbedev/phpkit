@@ -130,6 +130,12 @@ precision invalid-regex 1.000
 precision unwritten-property 1.000
 precision excess-type-arguments 1.000
 precision static-asymmetric-visibility 1.000
+precision invalid-offset-unset 1.000
+precision empty-iterator 1.000
+precision invalid-array-unpacking 1.000
+precision invalid-argument-unpacking 1.000
+precision excess-alias-type-arguments 1.000
+precision alias-type-argument-out-of-bound 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.974
@@ -346,4 +352,8 @@ recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
 recall property.staticAsymmetricVisibility 0.000
+recall unset.offset 0.000
+recall foreach.emptyArray 0.000
+recall arrayUnpacking.nonIterable 0.000
+recall argument.unpackNonIterable 0.000
 recall all 0.946

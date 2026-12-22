@@ -368,6 +368,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	}
 	a.classTemplateOrder(k.Decl(), contexts)
 	a.classTemplateArguments(k.Decl())
+	a.aliasTemplateArguments(k.Decl(), contexts)
 	a.unreadProperties(k, decl)
 	a.requirements(k)
 	a.circularAliases(k.Decl())
@@ -754,7 +755,7 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	if st.Kind() != ast.KindConst {
 		for _, v := range a.declared[mark:] {
 			a.iterableValues(v.typ, varTagMissingType(v.variable, st.Span()))
-			a.excessTypeArguments(v.typ, st.Span())
+			a.excessTypeArguments(ExcessTypeArguments, v.typ, st.Span())
 		}
 	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {

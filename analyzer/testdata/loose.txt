@@ -15,7 +15,10 @@ issetoffsets.php:22:58 invalid-array-access offset 1 accessed on Loose\IssetOffs
 issetoffsets.php:23:20 invalid-array-access offset 1 accessed on Closure
 issetoffsets.php:24:20 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:24:33 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:30:11 invalid-offset-unset offset 1 cannot be unset on Loose\IssetOffsets\Sealed
 issetoffsets.php:30:11 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
+issetoffsets.php:31:11 invalid-offset-unset offset 1 cannot be unset on int
+maybeoffsets.php:22:20 invalid-array-access offset 1 accessed on App\Loose\MaybeOffsets\Suit
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T
 maybes.php:85:22 invalid-argument argument $number of App\Loose\Arguments::whole expects int, string given
@@ -43,3 +46,29 @@ stringables.php:22:10 invalid-operand . on 'a' and callable&Countable
 templatearguments.php:46:9 invalid-property-assignment-value property $held of App\Loose\TemplateArguments\Paginator expects App\Loose\TemplateArguments\Held<TValue>, App\Loose\TemplateArguments\Held<TSetValue> given
 templatekeywrites.php:46:9 invalid-offset-write offset TKey cannot be written to $this(Loose\TemplateKeyWrites\ArrayKeyNullable<TKey, TValue>)
 traitstrictloose.php:9:23 invalid-argument argument $string of strlen expects string, TraitStrict\Label given
+unpacking.php:61:11 invalid-array-unpacking unpacking TB into an array, which is not iterable
+unpacking.php:72:11 invalid-array-unpacking unpacking int into an array, which is not iterable
+unpacking.php:73:11 invalid-array-unpacking unpacking int|null into an array, which is not iterable
+unpacking.php:74:11 invalid-array-unpacking unpacking string into an array, which is not iterable
+unpacking.php:75:11 invalid-array-unpacking unpacking App\Loose\Unpacking\Plain into an array, which is not iterable
+unpacking.php:76:11 invalid-array-unpacking unpacking App\Loose\Unpacking\Open into an array, which is not iterable
+unpacking.php:79:11 invalid-array-unpacking unpacking null into an array, which is not iterable
+unpacking.php:80:11 invalid-array-unpacking unpacking int into an array, which is not iterable
+unpacking.php:80:26 invalid-array-unpacking unpacking string into an array, which is not iterable
+unpacking.php:81:11 invalid-array-unpacking unpacking Closure into an array, which is not iterable
+unpacking.php:83:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack TB, which is not iterable
+unpacking.php:94:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack int, which is not iterable
+unpacking.php:95:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack int|null, which is not iterable
+unpacking.php:96:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack string, which is not iterable
+unpacking.php:97:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack App\Loose\Unpacking\Plain, which is not iterable
+unpacking.php:98:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack App\Loose\Unpacking\Open, which is not iterable
+unpacking.php:101:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack null, which is not iterable
+unpacking.php:102:15 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack int, which is not iterable
+unpacking.php:105:16 invalid-argument-unpacking the arguments of App\Loose\Unpacking\Target::__construct unpack int, which is not iterable
+unpacking.php:107:27 invalid-argument-unpacking the arguments of App\Loose\Unpacking\Target::many unpack int, which is not iterable
+unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
+unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack int, which is not iterable
+unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
+unpacking.php:105:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used
+unpacking.php:106:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used

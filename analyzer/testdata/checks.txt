@@ -286,10 +286,12 @@ offsetwrites.php:106:16 invalid-offset-write offset 1 cannot be written to Check
 offsetwrites.php:107:16 invalid-offset-write offset 'b' cannot be written to string
 offsetwrites.php:108:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
 offsetwrites.php:109:16 invalid-offset-value Checks\OffsetWrites\Native does not accept non-falsy-string
+offsetwrites.php:110:16 absent-coalesced-offset $x43[1] on the left side of ?? is never set
 offsetwrites.php:110:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:111:16 invalid-offset-value Checks\OffsetWrites\Native does not accept 'x'
 offsetwrites.php:113:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:117:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
+offsetwrites.php:120:22 invalid-offset-unset offset 1 cannot be unset on Checks\OffsetWrites\Native
 offsetwrites.php:121:17 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
 offsetwrites.php:122:17 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5
 offsetwrites.php:123:16 invalid-offset-write offset 'b' cannot be written to string
@@ -587,6 +589,7 @@ values.php:47:16 impossible-isset $row['missing'] in isset() is never set
 values.php:48:10 invalid-array-access offset 0 accessed on int
 values.php:49:10 invalid-array-access offset 0 accessed on list<int>|false
 values.php:50:10 invalid-array-access offset 'size' accessed on Checks\Values\Box|null
+values.php:52:11 invalid-offset-unset offset 'missing' cannot be unset on array{id: int, name?: string}
 values.php:56:10 undefined-array-index offset 'right' does not exist on array{left: 1}
 values.php:59:1 missing-iterable-value-type Checks\Values\operands has parameter $list with no value type in iterable type array
 values.php:61:10 invalid-operand + on array and 1

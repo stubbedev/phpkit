@@ -198,7 +198,7 @@ func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
 func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindInt, types.KindIntLit, types.KindFloat, types.KindFloatLit, types.KindBool, types.KindTrue, types.KindFalse,
-		types.KindEnumCase, types.KindResource, types.KindCallable, types.KindObject:
+		types.KindEnumCase, types.KindResource, types.KindCallable, types.KindObject, types.KindIterable:
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
@@ -214,19 +214,31 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 	return true
 }
 
-func (a *Analyzer) offsetAccessIllegal(atom types.Type) bool {
-	return !a.offsetAccessible(atom) && !isScalar(atom) && atom.Kind() != types.KindResource
+func (a *Analyzer) offsetAccessIllegal(array types.Type) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(array, a.typeBuf)
+	return slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool {
+		return !a.offsetAccessible(atom) && !isScalar(atom) && atom.Kind() != types.KindResource
+	})
 }
 
 func (a *Analyzer) maybeOffsetAccessible(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindObject:
+	case types.KindObject, types.KindIterable:
 		return true
 	case types.KindCallable:
 		return atom.Form() != types.Closure
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return ok && k.Decl().Flags()&symbols.Final == 0
+		return ok && k.Decl().Flags()&symbols.Final == 0 && k.Decl().Kind() != symbols.Enum
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if !a.maybeOffsetAccessible(part) {
+				return false
+			}
+		}
+		return true
 	}
 	return false
 }
@@ -253,7 +265,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 		array = a.without(array, types.KindNull)
 	}
 	if a.offsetInaccessible(array) {
-		if a.undefinedRead == definedRead || a.anyOf(array, a.offsetAccessIllegal) {
+		if a.undefinedRead == definedRead || a.offsetAccessIllegal(array) {
 			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
 		}
 		return
@@ -909,6 +921,41 @@ func (a *Analyzer) echoed(e ast.Expr, s *scope) {
 	a.convertsToString(a.expr(e, s), token.Echo.Text(), e.Span())
 }
 
+func (a *Analyzer) checkUnsetOffsets(vars ast.Nodes[ast.Expr], s *scope) {
+	if !a.reports(codes(InvalidOffsetUnset)) {
+		return
+	}
+	for _, v := range vars.All() {
+		for d, ok := ast.As[ast.ArrayDimFetch](v); ok && !d.Dim().IsNil() && !a.checkUnsetOffset(d, s); {
+			d, ok = ast.As[ast.ArrayDimFetch](d.Array())
+		}
+	}
+}
+
+func (a *Analyzer) checkUnsetOffset(d ast.ArrayDimFetch, s *scope) bool {
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	key := a.expr(d.Dim(), s)
+	a.quiet--
+	if isUnknown(container) || isUnknown(key) || !a.lacksOffset(container, key) {
+		return false
+	}
+	a.report(typed(InvalidOffsetUnset, d.Span(), key.String(), container))
+	return true
+}
+
+func (a *Analyzer) lacksOffset(container, key types.Type) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(container, a.typeBuf)
+	return len(a.typeBuf) > mark && !slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool {
+		if !a.offsetAccessible(atom) {
+			return a.maybeOffsetAccessible(atom)
+		}
+		return a.atomPresence(atom, key) != absent
+	})
+}
+
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	outer := a.enterUndefinedRead(unsetRead)
 	a.expr(e, s)
@@ -997,6 +1044,9 @@ func (a *Analyzer) unsetsKey(key, itemKey types.Type) bool {
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
 
 func (a *Analyzer) iterated(t types.Type, at ast.Span) {
+	if a.neverIterates(t) {
+		a.report(named(EmptyIterator, at, t.Describe()))
+	}
 	if isUnknown(t) {
 		if !a.uncheckedMixed(t) {
 			a.report(named(MixedIterator, at, t.Describe()))
@@ -1006,25 +1056,54 @@ func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 	if !a.reports(iteratorCodes) {
 		return
 	}
-	t = a.toCheck(a.expand(t), a.iterableAtom)
-	fits, misses := 0, 0
-	for atom := range t.Atoms() {
-		switch {
-		case atom.Kind() == types.KindNull && a.strict&StrictNulls == 0, isUnknown(atom), atom.Kind() == types.KindNever,
-			atom.Kind() == types.KindObject, atom.Kind() == types.KindObjectShape, atom.Kind() == types.KindNamed && a.unknownClass(atom):
-		case a.iterableAtom(atom):
+	switch checked, fits, misses := a.iterability(t); {
+	case misses == 0:
+	case fits == 0:
+		a.report(named(InvalidIterator, at, checked.Describe()))
+	default:
+		a.report(named(PossiblyInvalidIterator, at, checked.Describe()))
+	}
+}
+
+func (a *Analyzer) iterability(t types.Type) (checked types.Type, fits, misses int) {
+	checked = a.toCheck(a.expand(t), a.iterableAtom)
+	if checked.IsUnion() && a.strict&StrictNulls == 0 {
+		checked = a.without(checked, types.KindNull)
+	}
+	for atom := range checked.Atoms() {
+		if a.iterates(atom) {
 			fits++
-		default:
+		} else {
 			misses++
 		}
 	}
+	return checked, fits, misses
+}
+
+func (a *Analyzer) iterates(atom types.Type) bool {
 	switch {
-	case misses == 0:
-	case fits == 0:
-		a.report(named(InvalidIterator, at, t.Describe()))
-	default:
-		a.report(named(PossiblyInvalidIterator, at, t.Describe()))
+	case unboundTemplate(atom):
+		return a.strict&StrictMixed == 0
+	case isTemplate(atom):
+		return a.allOf(a.expand(atom.Bound()), a.iterates)
+	case isUnknown(atom), atom.Kind() == types.KindNever, a.unknownClass(atom):
+		return true
+	case atom.Kind() == types.KindObject, atom.Kind() == types.KindObjectShape:
+		return a.strict&StrictMaybes == 0
 	}
+	return a.iterableAtom(atom)
+}
+
+func (a *Analyzer) notIterable(t types.Type) bool {
+	if isUnknown(t) {
+		return a.checkedMixed(t)
+	}
+	_, fits, misses := a.iterability(t)
+	return misses > 0 && (fits == 0 || a.strict&StrictMaybes != 0)
+}
+
+func (a *Analyzer) neverIterates(t types.Type) bool {
+	return a.anyOf(t, emptyShape) && a.allOf(t, func(atom types.Type) bool { return emptyShape(atom) || scalarOrNull(atom) })
 }
 
 func (a *Analyzer) iterableAtom(atom types.Type) bool {
