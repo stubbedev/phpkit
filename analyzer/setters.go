@@ -21,6 +21,14 @@ type setterWrite struct {
 	param    int
 }
 
+type setterWalk struct {
+	a       *Analyzer
+	class   codex.Class
+	untold  codex.BodyFlags
+	through []codex.Member
+	writes  []setterWrite
+}
+
 type fluentCall struct {
 	call    ast.Expr
 	object  string
@@ -36,47 +44,78 @@ type propertyWrites struct {
 }
 
 func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
-	for _, w := range a.setterWrites(d.class, d.look, a.setterUntold(d.class), nil) {
+	walk := &a.setterWalk
+	walk.begin(a, d.class)
+	walk.follow(d.look)
+	for _, w := range walk.writes {
 		if t, ok := a.setterStored(d, w, args); ok {
 			s.setterWrote(object+pathSeparator+w.property, t)
 		}
 	}
 }
 
-func (a *Analyzer) setterWrites(k codex.Class, look codex.Lookup, untold codex.BodyFlags, through []codex.Member) []setterWrite {
+func (w *setterWalk) begin(a *Analyzer, k codex.Class) {
+	w.a, w.class, w.untold = a, k, a.setterUntold(k)
+	w.through, w.writes = w.through[:0], w.writes[:0]
+}
+
+func (w *setterWalk) follow(look codex.Lookup) {
+	mark, depth := len(w.writes), len(w.through)
+	if !w.collect(look) {
+		w.writes = w.writes[:mark]
+	}
+	w.through = w.through[:depth]
+}
+
+func (w *setterWalk) collect(look codex.Lookup) bool {
 	m := look.Member()
-	if m.Flags()&symbols.Static != 0 || m.Body()&untold != 0 || slices.Contains(through, m) || writesHooked(k, m) {
-		return nil
+	if m.Flags()&symbols.Static != 0 || m.Body()&w.untold != 0 || slices.Contains(w.through, m) || writesHooked(w.class, m) {
+		return false
 	}
-	callees := a.setterCalleesOf(k, look)
+	callees := w.a.setterCalleesOf(w.class, look)
 	if callees.unknown {
-		return nil
+		return false
 	}
-	var writes []setterWrite
 	for stored := range m.Stores() {
-		if ownProperty(k, look, stored.Property) && !callees.writes(stored.Property) && !a.laterWritten(k, m, stored.Property, untold, codex.Member{}) {
-			writes = append(writes, setterWrite{property: stored.Property, param: stored.Param})
+		if ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, m, stored.Property, w.untold, codex.Member{}) {
+			w.writes = append(w.writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
-	passes := m.Passes()
-	if m.Body()&codex.ReturnsThis == 0 && returnsThisOn(k, look, nil) {
-		passes = m.PassesThroughChain()
-	}
-	for passed := range passes {
-		called, ok := k.Method(passed.Method)
-		if !ok || passed.Arg >= called.Member().NumParams() {
-			continue
-		}
-		if called.Member().Param(passed.Arg).Flags()&symbols.ByRef != 0 {
-			return nil
-		}
-		for _, w := range a.setterWrites(k, called, untold, append(through, m)) {
-			if w.param == passed.Arg && !writesNamed(m, w.property) && !callees.writes(w.property) && !a.laterWritten(k, m, w.property, untold, called.Member()) {
-				writes = append(writes, setterWrite{property: w.property, param: passed.Param})
+	w.through = append(w.through, m)
+	if m.Body()&codex.ReturnsThis == 0 && returnsThisOn(w.class, look, nil) {
+		for passed := range m.PassesThroughChain() {
+			if !w.pass(m, passed, callees) {
+				return false
 			}
 		}
+		return true
 	}
-	return writes
+	for passed := range m.Passes() {
+		if !w.pass(m, passed, callees) {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *setterWalk) pass(m codex.Member, passed codex.Passed, callees setterCallees) bool {
+	called, ok := w.class.Method(passed.Method)
+	if !ok || passed.Arg >= called.Member().NumParams() {
+		return true
+	}
+	if called.Member().Param(passed.Arg).Flags()&symbols.ByRef != 0 {
+		return false
+	}
+	mark := len(w.writes)
+	w.follow(called)
+	kept := w.writes[:mark]
+	for _, write := range w.writes[mark:] {
+		if write.param == passed.Arg && !writesNamed(m, write.property) && !callees.writes(write.property) && !w.a.laterWritten(w.class, m, write.property, w.untold, called.Member()) {
+			kept = append(kept, setterWrite{property: write.property, param: passed.Param})
+		}
+	}
+	w.writes = kept
+	return true
 }
 
 func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
