@@ -1,8 +1,6 @@
 package phpdoc
 
 import (
-	"strconv"
-
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -98,7 +96,7 @@ func (p *parser) extendsTag(t *Tag) {
 	c := p.advance()
 	base := p.leaf(p.nameKind(c), c)
 	if !p.at(tokLess) {
-		p.fail(strconv.Quote(tokTexts[tokLess]))
+		p.failWord(tokTexts[tokLess])
 		return
 	}
 	t.Type = p.typeOf(p.generic(base))

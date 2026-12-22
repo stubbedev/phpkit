@@ -22,6 +22,7 @@ type parser struct {
 
 type state struct {
 	pos, depth, nodes, lists, errs, stack int
+	lenient                               bool
 }
 
 type sequence uint8
@@ -143,11 +144,21 @@ func (p *parser) expect(k tokKind) bool {
 	if p.accept(k) {
 		return true
 	}
-	p.fail(strconv.Quote(tokTexts[k]))
+	p.failWord(tokTexts[k])
 	return false
 }
 
+func (p *parser) failWord(expected string) {
+	if p.failsQuietly() {
+		return
+	}
+	p.fail(strconv.Quote(expected))
+}
+
 func (p *parser) fail(expected string) {
+	if p.failsQuietly() {
+		return
+	}
 	found := msgEndOfTag
 	if c := p.cur(); c.kind != tokEnd {
 		found = strconv.Quote(c.span.Text(p.d.src))
@@ -156,21 +167,28 @@ func (p *parser) fail(expected string) {
 }
 
 func (p *parser) report(message string) {
-	if p.failed {
+	if p.failsQuietly() {
 		return
 	}
 	p.failed = true
-	if !p.lenient {
-		p.d.Errors = append(p.d.Errors, ast.Error{Span: p.cur().span, Message: message})
-	}
+	p.d.Errors = append(p.d.Errors, ast.Error{Span: p.cur().span, Message: message})
 }
 
-func (p *parser) save() state {
-	return state{p.pos, p.depth, len(p.d.nodes), len(p.d.lists), len(p.d.Errors), len(p.stack)}
+func (p *parser) failsQuietly() bool {
+	p.failed = p.failed || p.lenient
+	return p.failed
 }
+
+func (p *parser) try() state {
+	s := state{p.pos, p.depth, len(p.d.nodes), len(p.d.lists), len(p.d.Errors), len(p.stack), p.lenient}
+	p.lenient = true
+	return s
+}
+
+func (p *parser) keep(s state) { p.lenient = s.lenient }
 
 func (p *parser) restore(s state) {
-	p.pos, p.depth, p.failed = s.pos, s.depth, false
+	p.pos, p.depth, p.failed, p.lenient = s.pos, s.depth, false, s.lenient
 	p.d.nodes, p.d.lists, p.d.Errors, p.stack = p.d.nodes[:s.nodes], p.d.lists[:s.lists], p.d.Errors[:s.errs], p.stack[:s.stack]
 }
 
@@ -215,7 +233,7 @@ func (p *parser) inner() TypeID {
 	case p.atVariable():
 		subject := p.leaf(KindVariable, p.advance())
 		if !p.exactly(wordIs) {
-			p.fail(strconv.Quote(wordIs))
+			p.failWord(wordIs)
 			return 0
 		}
 		return p.conditional(subject)
@@ -342,13 +360,14 @@ func (p *parser) postfix(t TypeID) TypeID {
 		if !p.attached(tokLeftBracket) {
 			return t
 		}
-		saved := p.save()
+		saved := p.try()
 		p.advance()
 		key := p.typ()
 		if p.failed || !p.expect(tokRightBracket) {
 			p.restore(saved)
 			return t
 		}
+		p.keep(saved)
 		t = p.add(node{kind: KindOffset, a: t, b: key, span: p.spanFrom(p.start(t))})
 	}
 	return t
@@ -376,16 +395,18 @@ func (p *parser) named() TypeID {
 		if p.isHTML() {
 			return base
 		}
-		saved := p.save()
+		saved := p.try()
 		if head := p.templates(base); !p.failed {
 			if t := p.signature(head); !p.failed {
+				p.keep(saved)
 				return t
 			}
 		}
 		p.restore(saved)
 	case p.at(tokLeftParen):
-		saved := p.save()
+		saved := p.try()
 		if t := p.signature(base); !p.failed {
+			p.keep(saved)
 			return t
 		}
 		p.restore(saved)
@@ -681,7 +702,7 @@ func (p *parser) arrayRestArgs() {
 
 func (p *parser) signature(head TypeID) TypeID {
 	if !p.at(tokLeftParen) {
-		p.fail(strconv.Quote(tokTexts[tokLeftParen]))
+		p.failWord(tokTexts[tokLeftParen])
 		return 0
 	}
 	p.advance()
