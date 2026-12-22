@@ -21,6 +21,8 @@ func (a *Arena) Packed() Packed {
 
 func (p Packed) WordSize() int { return packed.Size[node](p.Nodes) + packed.Size[ID](p.Lists) }
 
+func (a *Arena) Size() int { return a.Packed().WordSize() + len(a.text) }
+
 func (a *Arena) Sections() (nodes, lists, text []byte) {
 	return packed.Bytes(a.nodes), packed.Bytes(a.lists), a.text
 }

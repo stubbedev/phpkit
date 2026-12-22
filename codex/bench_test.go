@@ -5,9 +5,11 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/project"
@@ -29,6 +31,24 @@ func BenchmarkScanBuiltins(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		codex.Scan(builtins.Path, tree, src, resolved, table)
+	}
+}
+
+func BenchmarkScanCorpus(b *testing.B) {
+	paths := phpref.Corpus(b)
+	sources := phpref.ReadAll(b, paths)
+	b.ReportAllocs()
+	for b.Loop() {
+		for _, path := range paths {
+			src := sources[path]
+			if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
+				names.Inspect(tree, src, func(resolved *names.Table) {
+					codex.Scan(path, tree, src, resolved, symbols.Build(tree, src, resolved))
+				})
+			}); err != nil {
+				b.Fatal(err)
+			}
+		}
 	}
 }
 

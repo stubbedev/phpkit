@@ -13,12 +13,14 @@ import (
 )
 
 const (
-	intBase        = 0
-	numberBits     = 64
-	maxShapeItems  = 64
-	negation       = -1
-	identity       = 1
-	textUnderscore = string(rune(token.CharUnderscore))
+	intBase         = 0
+	numberBits      = 64
+	maxShapeItems   = 64
+	minJoinSize     = 64 << 10
+	compactedGrowth = 2
+	negation        = -1
+	identity        = 1
+	textUnderscore  = string(rune(token.CharUnderscore))
 )
 
 func (s *scanner) value(e ast.Expr) types.ID {
@@ -354,38 +356,67 @@ func (s *scanner) orMixed(t types.Type) types.Type {
 }
 
 func (s *scanner) generalArray(items ast.Nodes[ast.ArrayItem]) types.Type {
+	j := arrayJoin{list: true, size: types.MaybeEmpty, limit: minJoinSize}
+	if s.arena == s.joining {
+		for _, item := range items.All() {
+			j.add(s, item)
+		}
+		return j.array(s)
+	}
 	outer := s.arena
+	s.joining.Reset()
 	s.arena = s.joining
-	t := s.joinedArray(items)
+	for _, item := range items.All() {
+		j.add(s, item)
+		j.compact(s)
+	}
+	t := outer.Import(j.array(s))
 	s.arena = outer
-	return outer.Import(t)
+	return t
 }
 
-func (s *scanner) joinedArray(items ast.Nodes[ast.ArrayItem]) types.Type {
+type arrayJoin struct {
+	key, value types.Type
+	list       bool
+	size       types.Size
+	limit      int
+}
+
+func (j *arrayJoin) add(s *scanner, item ast.ArrayItem) {
+	if item.IsNil() {
+		return
+	}
 	a := s.arena
-	var key, value types.Type
-	list, size := true, types.MaybeEmpty
-	for _, item := range items.All() {
-		if item.IsNil() {
-			continue
-		}
-		if item.Unpack() {
-			list = false
-			key, value = a.Union(key, a.ArrayKey()), a.Union(value, a.Mixed(types.MixedAny))
-			continue
-		}
-		size = types.NonEmptySize
-		k := a.IntRange(types.Range{HasMin: true})
-		if !item.Key().IsNil() {
-			list = false
-			if k = a.CastKey(s.valueType(item.Key())); k.IsNil() {
-				k = a.ArrayKey()
-			}
-		}
-		key, value = a.Union(key, k), a.Union(value, s.orMixed(s.valueType(item.Value())))
+	if item.Unpack() {
+		j.list = false
+		j.key, j.value = a.Union(j.key, a.ArrayKey()), a.Union(j.value, a.Mixed(types.MixedAny))
+		return
 	}
-	if list {
-		return a.List(s.orMixed(value), size)
+	j.size = types.NonEmptySize
+	k := a.IntRange(types.Range{HasMin: true})
+	if !item.Key().IsNil() {
+		j.list = false
+		if k = a.CastKey(s.valueType(item.Key())); k.IsNil() {
+			k = a.ArrayKey()
+		}
 	}
-	return a.Array(s.orMixed(key), s.orMixed(value), size)
+	j.key, j.value = a.Union(j.key, k), a.Union(j.value, s.orMixed(s.valueType(item.Value())))
+}
+
+func (j *arrayJoin) compact(s *scanner) {
+	if s.joining.Size() < j.limit {
+		return
+	}
+	s.joining, s.spare = s.spare, s.joining
+	s.joining.Reset()
+	s.arena = s.joining
+	j.key, j.value = s.joining.Import(j.key), s.joining.Import(j.value)
+	j.limit = max(minJoinSize, compactedGrowth*s.joining.Size())
+}
+
+func (j *arrayJoin) array(s *scanner) types.Type {
+	if j.list {
+		return s.arena.List(s.orMixed(j.value), j.size)
+	}
+	return s.arena.Array(s.orMixed(j.key), s.orMixed(j.value), j.size)
 }
