@@ -26,9 +26,13 @@ var missingTypeCodes = codes(MissingIterableValueType, MissingParameterType, Mis
 
 type missingType struct {
 	where subject
-	what  string
+	what  place
 	at    ast.Span
 }
+
+type place struct{ tag, owner, member, name string }
+
+func (p place) String() string { return p.tag + p.owner + p.member + p.name }
 
 func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 	if !a.reports(missingTypeCodes) {
@@ -48,13 +52,13 @@ func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 
 func pseudoTypes(class subject, m codex.Member, at ast.Span, check func(types.Type, missingType)) {
 	if m.Origin() != codex.PseudoMethod {
-		check(m.Type(), missingType{class, whereMagicProperty + m.Name(), at})
+		check(m.Type(), missingType{class, place{tag: whereMagicProperty, name: m.Name()}, at})
 		return
 	}
 	for p := range m.Params() {
-		check(p.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicParameter + p.Name(), at})
+		check(p.Type(), missingType{class, place{whereMagicMethod, m.Name(), whereMagicParameter, p.Name()}, at})
 	}
-	check(m.Type(), missingType{class, whereMagicMethod + m.Name() + whereMagicReturn, at})
+	check(m.Type(), missingType{class, place{tag: whereMagicMethod, owner: m.Name(), member: whereMagicReturn}, at})
 }
 
 func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
@@ -83,7 +87,7 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 				a.report(named(MissingPropertyType, memberHead(m), where.String()))
 				continue
 			}
-			a.iterableValues(typ, missingType{where, whereType, memberHead(m)})
+			a.iterableValues(typ, missingType{where, place{tag: whereType}, memberHead(m)})
 		}
 	}
 }
@@ -113,7 +117,7 @@ func (a *Analyzer) parameterMissingTypes(p codex.Param, t types.Type, where subj
 		a.report(Issue{Code: MissingParameterType, Span: at, subject: where, name: p.Name()})
 		return
 	}
-	a.iterableValues(t, missingType{where, whereParameter + p.Name(), at})
+	a.iterableValues(t, missingType{where, place{tag: whereParameter, name: p.Name()}, at})
 }
 
 func (a *Analyzer) returnMissingTypes(native, t types.Type, where subject, at ast.Span) {
@@ -121,14 +125,14 @@ func (a *Analyzer) returnMissingTypes(native, t types.Type, where subject, at as
 		a.report(named(MissingReturnType, at, where.String()))
 		return
 	}
-	a.iterableValues(t, missingType{where, whereReturn, at})
+	a.iterableValues(t, missingType{where, place{tag: whereReturn}, at})
 }
 
 func varTagMissingType(variable string, at ast.Span) missingType {
 	if variable == token.TextNone {
-		return missingType{subject{name: whereVarTag}, whereType, at}
+		return missingType{subject{name: whereVarTag}, place{tag: whereType}, at}
 	}
-	return missingType{subject{name: whereVarTag}, whereVarTagVariable + variable, at}
+	return missingType{subject{name: whereVarTag}, place{tag: whereVarTagVariable, name: variable}, at}
 }
 
 func isImplicit(t types.Type) bool {
@@ -144,7 +148,7 @@ func (a *Analyzer) iterableValues(t types.Type, m missingType) {
 	a.typeBuf = valueless(t, a.typeBuf)
 	for i, it := range a.typeBuf[mark:] {
 		if !seenType(a.typeBuf[mark:mark+i], it) {
-			a.report(Issue{Code: MissingIterableValueType, Span: m.at, subject: m.where, name: m.what, types: [2]types.Type{it}})
+			a.report(Issue{Code: MissingIterableValueType, Span: m.at, subject: m.where, name: m.what.String(), types: [2]types.Type{it}})
 		}
 	}
 }

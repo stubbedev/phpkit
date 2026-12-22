@@ -399,7 +399,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 			continue
 		}
 		a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
-		a.noDiscardTarget(fn, fd.ReturnType(), fn.Name())
+		a.noDiscardTarget(fn, fd.ReturnType(), subject{name: fn.Name()})
 		a.functionGenerics(fn)
 		a.functionMissingTypes(fn)
 		a.memberTemplateArguments(fn, memberHead(fn))
@@ -407,7 +407,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
 		a.signatureDeclared(fd.Params(), fd.ReturnType())
 		a.paramInitializers(fd.Params(), fn.Name())
-		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
+		a.templateOrder(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
 		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
 		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
 		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
@@ -484,7 +484,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 			if strings.EqualFold(look.Name(), token.TextConstructor) {
 				a.parentConstructed(k, method)
 			}
-			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()}.String())
+			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()})
 		}
 	}
 	if trait {

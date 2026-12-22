@@ -429,12 +429,12 @@ func (a *Analyzer) resultUse(e ast.Expr, d declared) {
 	}
 }
 
-func (a *Analyzer) noDiscardTarget(m codex.Member, returns ast.Type, subject string) {
+func (a *Analyzer) noDiscardTarget(m codex.Member, returns ast.Type, target subject) {
 	if m.Doc()&codex.NoDiscard == 0 || returns.IsNil() {
 		return
 	}
 	switch m.Native().Kind() {
 	case types.KindVoid, types.KindNever:
-		a.report(named(InvalidNoDiscard, returns.Span(), subject))
+		a.report(named(InvalidNoDiscard, returns.Span(), target.String()))
 	}
 }
