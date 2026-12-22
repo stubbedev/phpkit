@@ -567,11 +567,29 @@ func traitIssues(issues []Issue, passes []int, mark int) []Issue {
 
 func distinctIssues(issues []Issue) []Issue {
 	var out []Issue
+	var messages []string
 	for _, issue := range issues {
-		if !slices.ContainsFunc(out, func(other Issue) bool {
-			return other == issue || other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
-		}) {
-			out = append(out, issue)
+		if slices.Contains(out, issue) {
+			continue
+		}
+		message := token.TextNone
+		repeated := false
+		for i, other := range out {
+			if other.Span != issue.Span || other.Code != issue.Code {
+				continue
+			}
+			if message == token.TextNone {
+				message = issue.Message()
+			}
+			if messages[i] == token.TextNone {
+				messages[i] = other.Message()
+			}
+			if repeated = messages[i] == message; repeated {
+				break
+			}
+		}
+		if !repeated {
+			out, messages = append(out, issue), append(messages, message)
 		}
 	}
 	return out
