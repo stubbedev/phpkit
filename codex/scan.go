@@ -156,7 +156,7 @@ func (s *scanner) release() {
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
 		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], handed: s.f.handed[:0], ids: s.f.ids[:0],
-		signatures: s.f.signatures[:0], fnAliases: s.f.fnAliases[:0],
+		signatures: s.f.signatures[:0], bodies: s.f.bodies[:0], fnAliases: s.f.fnAliases[:0],
 	}
 	s.text = s.text[:0]
 	s.base = base{classOrder: s.base.classOrder[:0], functionOrder: s.base.functionOrder[:0]}
@@ -204,6 +204,9 @@ func (s *scanner) lowered(name string) []byte {
 }
 
 func (s *scanner) since(first, end int) list {
+	if first == end {
+		return list{}
+	}
 	return list{first: uint32(first), count: uint32(end - first)}
 }
 
@@ -334,19 +337,7 @@ func readsArguments(function string) bool {
 	return false
 }
 
-type bodyScan struct {
-	flags        BodyFlags
-	writes       list
-	calls        list
-	lambdaWrites list
-	lambdaCalls  list
-	parentCalls  list
-	lent         list
-	chained      list
-	handed       list
-}
-
-func (s *scanner) body(body ast.Block) bodyScan {
+func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 	var flags BodyFlags
 	s.written, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
 	add := func(to []text, name string) []text {
@@ -473,7 +464,15 @@ func (s *scanner) body(body ast.Block) bodyScan {
 		s.f.names = append(s.f.names, names...)
 		return s.since(first, len(s.f.names))
 	}
-	return bodyScan{flags: flags, writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}
+	return bodyRecord{writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags
+}
+
+func (s *scanner) keepBody(b bodyRecord) uint32 {
+	if b == noBody {
+		return 0
+	}
+	s.f.bodies = append(s.f.bodies, b)
+	return uint32(len(s.f.bodies))
 }
 
 type chainedReturn struct {
@@ -508,7 +507,7 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 	returnsThis := func(name string) bool {
 		for _, m := range members {
 			if m.kind == symbols.Method && strings.EqualFold(string(s.text[m.name.at:m.name.at+m.name.length]), name) {
-				return m.flags&symbols.Static == 0 && m.body.flags&ReturnsThis != 0 && (final || m.flags&symbols.Final != 0 || m.visibility == symbols.Private)
+				return m.flags&symbols.Static == 0 && m.bodyFlags&ReturnsThis != 0 && (final || m.flags&symbols.Final != 0 || m.visibility == symbols.Private)
 			}
 		}
 		return false
@@ -517,8 +516,11 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 		changed = false
 		s.chainedBy = slices.DeleteFunc(s.chainedBy, func(c chainedReturn) bool {
 			if !slices.ContainsFunc(c.calls, func(name string) bool { return !returnsThis(name) }) {
-				members[c.member-first].body.flags |= ReturnsThis
-				s.ownChained(members[c.member-first].body.handed)
+				m := &members[c.member-first]
+				m.bodyFlags |= ReturnsThis
+				if m.body > 0 {
+					s.ownChained(s.f.bodies[m.body-1].handed)
+				}
 				changed = true
 				return true
 			}
@@ -530,7 +532,12 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 		for _, name := range c.calls {
 			s.f.names = append(s.f.names, s.intern(name))
 		}
-		members[c.member-first].body.chained = s.since(start, len(s.f.names))
+		m, chained := &members[c.member-first], s.since(start, len(s.f.names))
+		if m.body == 0 {
+			m.body = s.keepBody(bodyRecord{chained: chained})
+			continue
+		}
+		s.f.bodies[m.body-1].chained = chained
 	}
 }
 
@@ -779,8 +786,9 @@ func (s *scanner) method(m ast.Method) {
 		params: m.Params(), returns: m.ReturnType(), byRef: m.ByRef(),
 	})
 	r.span = m.Span()
-	r.body = s.body(m.Body())
-	r.body.handed = s.handed(m, r.body.flags)
+	body, bodyFlags := s.body(m.Body())
+	body.handed = s.handed(m, bodyFlags)
+	r.body, r.bodyFlags = s.keepBody(body), bodyFlags
 	if len(s.chained) > 0 {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.chained})
 		s.chained = nil
@@ -808,7 +816,7 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 	r := memberRecord{
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
-		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, body: bodyScan{flags: s.hooks(p.Hooks())},
+		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, bodyFlags: s.hooks(p.Hooks()),
 		attributes: s.attributes(p.Attrs()),
 	}
 	if p.Hooks().Len() > 0 {
@@ -830,7 +838,8 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	name := names.NameOf(s.names, f.Name(), s.src)
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span = s.intern(name), f.Span()
-	r.body = s.body(f.Body())
+	body, flags := s.body(f.Body())
+	r.body, r.bodyFlags = s.keepBody(body), flags
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
 }
@@ -882,14 +891,14 @@ func (s *scanner) property(p ast.Property) {
 			docType = s.docType(t.Type)
 		}
 	}
-	hooks, attributes := bodyScan{flags: s.hooks(p.Hooks())}, s.attributes(p.Attrs())
+	hooks, attributes := s.hooks(p.Hooks()), s.attributes(p.Attrs())
 	setParam := s.setHookParam(p.Hooks())
 	for _, item := range p.Items().All() {
 		name := ast.VariableName(s.src, item.Var())
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Property, name: s.intern(name),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, body: hooks, attributes: attributes, params: setParam,
+			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, bodyFlags: hooks, attributes: attributes, params: setParam,
 		})
 	}
 }

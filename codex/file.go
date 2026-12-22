@@ -140,8 +140,22 @@ type memberRecord struct {
 	origin        Origin
 	flags         symbols.Flags
 	docFlags      DocFlags
-	body          bodyScan
+	body          uint32
+	bodyFlags     BodyFlags
 }
+
+type bodyRecord struct {
+	writes       list
+	calls        list
+	lambdaWrites list
+	lambdaCalls  list
+	parentCalls  list
+	lent         list
+	chained      list
+	handed       list
+}
+
+var noBody bodyRecord
 
 type signatureRecord struct {
 	templates list
@@ -249,6 +263,7 @@ type records struct {
 	names       []text
 	ids         []types.ID
 	signatures  []signatureRecord
+	bodies      []bodyRecord
 	fnAliases   []functionAliasRecord
 	strictTypes bool
 }
@@ -398,21 +413,42 @@ func (m Member) SetVisibility() symbols.Visibility { return m.r().setVisibility 
 func (m Member) Origin() Origin                    { return m.r().origin }
 func (m Member) Flags() symbols.Flags              { return m.r().flags }
 func (m Member) Doc() DocFlags                     { return m.r().docFlags }
-func (m Member) Body() BodyFlags                   { return m.r().body.flags }
-func (m Member) Writes() iter.Seq[string]          { return m.f.nameList(m.r().body.writes) }
-func (m Member) Calls() iter.Seq[string]           { return m.f.nameList(m.r().body.calls) }
-func (m Member) LambdaWrites() iter.Seq[string]    { return m.f.nameList(m.r().body.lambdaWrites) }
-func (m Member) LambdaCalls() iter.Seq[string]     { return m.f.nameList(m.r().body.lambdaCalls) }
-func (m Member) ParentCalls() iter.Seq[string]     { return m.f.nameList(m.r().body.parentCalls) }
-func (m Member) Lends() iter.Seq[string]           { return m.f.nameList(m.r().body.lent) }
-func (m Member) ReturnedChain() iter.Seq[string]   { return m.f.nameList(m.r().body.chained) }
+func (m Member) Body() BodyFlags                   { return m.r().bodyFlags }
+
+func (m Member) Writes() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes) }
+}
+
+func (m Member) Calls() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().calls) }
+}
+
+func (m Member) LambdaWrites() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lambdaWrites) }
+}
+
+func (m Member) LambdaCalls() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lambdaCalls) }
+}
+
+func (m Member) ParentCalls() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().parentCalls) }
+}
+
+func (m Member) Lends() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lent) }
+}
+
+func (m Member) ReturnedChain() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().chained) }
+}
 
 func (m Member) CallsAnywhere() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.r().body.calls, m.r().body.lambdaCalls) }
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().calls, m.body().lambdaCalls) }
 }
 
 func (m Member) WritesAnywhere() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.r().body.writes, m.r().body.lambdaWrites) }
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes, m.body().lambdaWrites) }
 }
 
 func (m Member) Span() ast.Span      { return m.r().span }
@@ -424,6 +460,13 @@ func (m Member) SelfOut() types.Type { return m.f.typ(m.signature().selfOut) }
 
 func (m Member) Throws() iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) { m.f.typeList(m.signature().throws)(yield) }
+}
+
+func (m Member) body() *bodyRecord {
+	if i := m.r().body; i > 0 {
+		return &m.f.bodies[i-1]
+	}
+	return &noBody
 }
 
 func (m Member) signature() signatureRecord {

@@ -65,7 +65,7 @@ func (m Member) passes(via, or handedVia) iter.Seq[Passed] {
 }
 
 func (m Member) handed() []handedRecord {
-	l := m.r().body.handed
+	l := m.body().handed
 	return m.f.handed[l.first : l.first+l.count]
 }
 
