@@ -173,6 +173,7 @@ type function struct {
 	generator    generator
 	exits        int
 	exit         *scope
+	assigns      bool
 	gotos        []jumped
 	statics      []staticVar
 	closures     []closureSite
@@ -268,6 +269,9 @@ func (a *Analyzer) run(in Input) {
 	if a.enabled.has(DuplicateDeclaration) {
 		a.namesInUse(in.Tree.Program().Stmts())
 	}
+	if a.enabled.has(DuplicateFunction) {
+		a.repeatedFunctions(in.Tree.Program().Stmts())
+	}
 	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
@@ -287,8 +291,8 @@ func (a *Analyzer) run(in Input) {
 
 var (
 	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
-	unsetReadCodes  = missingOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
-	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(missingOffsetCodes)
+	unsetReadCodes  = createdOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
+	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(createdOffsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument, ImplicitStringCast)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
@@ -430,6 +434,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.signatureDeclared(fd.Params(), fd.ReturnType())
 		a.paramInitializers(fd.Params(), fn.Name())
 		a.templateTags(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
+		a.variantTemplates(fn, subject{name: fn.Name()}, memberHead(fn))
 		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
 		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
 		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
@@ -988,6 +993,7 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 			if a.enabled.has(MissingTypeArguments) {
 				a.typeGenerics(v.typ, where)
 			}
+			a.docClasses(subject{name: whereVarTag}, v.typ, InvalidDocblockTag, st.Span())
 			a.typeArguments(v.typ, st.Span())
 			a.templateArguments(TemplateArgumentOutOfBound, v.typ, st.Span())
 		}

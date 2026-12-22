@@ -13,6 +13,7 @@ const (
 	msgYieldOutside = "yield is used outside of a function"
 	msgHiddenReturn = "the returned value cannot be read: the declared return type %s has no Generator"
 	msgYieldReturn  = "yield is used in a function that returns %s, not a Generator, an Iterator, a Traversable or an iterable"
+	msgDelegation   = "the delegated generator expects to be sent %s, but %s is sent %s"
 )
 
 func (a *Analyzer) hiddenReturn(t types.Type, value ast.Expr) {

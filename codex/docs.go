@@ -181,28 +181,86 @@ type templateDecl struct {
 	variance          phpdoc.Variance
 }
 
-func (s *scanner) templates(doc *phpdoc.Doc, o templateOwner, into *[]named) list {
-	first := len(s.f.templates)
-	for t := range doc.TagsOf(phpdoc.TagTemplate) {
-		s.template(templateDecl{t.Ident.Text(s.src), t.Bound, t.Lower, t.Default, t.Variance}, o, into)
+type CircularParts uint8
+
+const (
+	CircularBound CircularParts = 1 << iota
+	CircularDefault
+)
+
+func (d templateDecl) boundType() phpdoc.Type   { return d.bound }
+func (d templateDecl) defaultType() phpdoc.Type { return d.def }
+
+type declaredTemplates struct {
+	owner templateOwner
+	decls []templateDecl
+}
+
+func (d declaredTemplates) circular(i int) CircularParts {
+	var parts CircularParts
+	if d.returnsTo(d.decls[i].name, d.decls[i].bound, templateDecl.boundType, len(d.decls)) {
+		parts |= CircularBound
 	}
+	if d.returnsTo(d.decls[i].name, d.decls[i].def, templateDecl.defaultType, len(d.decls)) {
+		parts |= CircularDefault
+	}
+	return parts
+}
+
+func (d declaredTemplates) returnsTo(name string, from phpdoc.Type, part func(templateDecl) phpdoc.Type, steps int) bool {
+	switch from.Kind() {
+	case phpdoc.KindName:
+		if from.Text() == name {
+			return true
+		}
+		i := d.index(from.Text())
+		return i >= 0 && steps > 1 && d.returnsTo(name, part(d.decls[i]), part, steps-1)
+	case phpdoc.KindNullable:
+		return d.returnsTo(name, from.Inner(), part, steps)
+	case phpdoc.KindUnion, phpdoc.KindIntersection:
+		for e := range from.Elems() {
+			if d.returnsTo(name, e, part, steps) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (d declaredTemplates) index(name string) int {
+	return slices.IndexFunc(d.decls, func(t templateDecl) bool { return t.name == name })
+}
+
+func (s *scanner) templates(doc *phpdoc.Doc, o templateOwner, into *[]named) list {
+	for t := range doc.TagsOf(phpdoc.TagTemplate) {
+		s.declaring.decls = append(s.declaring.decls, templateDecl{t.Ident.Text(s.src), t.Bound, t.Lower, t.Default, t.Variance})
+	}
+	return s.declareTemplates(o, into)
+}
+
+func (s *scanner) declareTemplates(o templateOwner, into *[]named) list {
+	first := len(s.f.templates)
+	s.declaring.owner = o
+	for i, d := range s.declaring.decls {
+		s.template(d, s.declaring.circular(i), o, into)
+	}
+	s.declaring.decls = s.declaring.decls[:0]
 	return s.since(first, len(s.f.templates))
 }
 
 func (s *scanner) declaredTemplates(decls phpdoc.Type, o templateOwner, into *[]named) list {
-	first := len(s.f.templates)
 	for d := range decls.Elems() {
-		s.template(templateDecl{d.Text(), d.Bound(), d.Lower(), d.Default(), phpdoc.Invariant}, o, into)
+		s.declaring.decls = append(s.declaring.decls, templateDecl{d.Text(), d.Bound(), d.Lower(), d.Default(), phpdoc.Invariant})
 	}
-	return s.since(first, len(s.f.templates))
+	return s.declareTemplates(o, into)
 }
 
-func (s *scanner) template(d templateDecl, o templateOwner, into *[]named) {
+func (s *scanner) template(d templateDecl, circular CircularParts, o templateOwner, into *[]named) {
 	bound := s.typeOrMixed(d.bound)
 	*into = append(*into, named{d.name, s.arena.Template(d.name, s.ownerText(o), bound)})
 	s.f.templates = append(s.f.templates, templateRecord{
 		name: s.intern(d.name), bound: bound.ID(), lower: s.typeOrMixed(d.lower).ID(), def: s.typeOrMixed(d.def).ID(),
-		variance: types.Variance(d.variance),
+		variance: types.Variance(d.variance), circular: circular,
 	})
 }
 
@@ -390,6 +448,9 @@ func (s *scanner) Template(name string) (types.Type, bool) {
 		if t, ok := find(group, name); ok {
 			return t, true
 		}
+	}
+	if s.declaring.index(name) >= 0 {
+		return s.arena.Template(name, s.ownerText(s.declaring.owner), types.Type{}), true
 	}
 	return types.Type{}, false
 }

@@ -75,6 +75,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
+		keepForeachReferences(out, back)
 		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
 		if iterates || st.Kind() == ast.KindForeach {
 			a.release(out)
@@ -305,6 +306,7 @@ func (a *Analyzer) withElements(array, elements types.Type) types.Type {
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {
 	next := a.clone(entry)
+	back.vars = slices.DeleteFunc(back.vars, func(v variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
 	a.absorb(next, back)
 	a.release(back)
 	return next

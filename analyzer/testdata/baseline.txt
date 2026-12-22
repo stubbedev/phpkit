@@ -539,6 +539,7 @@
 2 excess-type-arguments "excessdoctypes.php" "App\\ExcessDocTypes\\Plain<string> gives 1 type arguments, but App\\ExcessDocTypes\\Plain takes 0"
 1 excess-alias-type-arguments "excessdoctypes.php" "in a type alias, App\\ExcessDocTypes\\Plain<int> gives 1 type arguments, but App\\ExcessDocTypes\\Plain takes 0"
 1 excess-alias-type-arguments "excessdoctypes.php" "in a type alias, App\\ExcessDocTypes\\Plain<string> gives 1 type arguments, but App\\ExcessDocTypes\\Plain takes 0"
+1 invalid-docblock-tag "excessdoctypes.php" "@phpstan-self-out of App\\ExcessDocTypes\\Host::selfOut is App\\ExcessDocTypes\\Box<int, int>, which is not a App\\ExcessDocTypes\\Host"
 1 undetermined-template "excessdoctypes.php" "@template T of App\\ExcessDocTypes\\bounded is not used by any parameter"
 1 undetermined-template "excessdoctypes.php" "@template W of App\\ExcessDocTypes\\Host::bounded is not used by any parameter"
 1 excess-type-arguments "excesstypearguments.php" "App\\ExcessTypeArguments\\Bag<int, string, bool> gives 3 type arguments, but App\\ExcessTypeArguments\\Bag takes 0"

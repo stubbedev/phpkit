@@ -780,8 +780,10 @@ documentedarrays.php:93:58 unused-pure-result calling strlen on its own has no e
 documentedarrays.php:93:65 invalid-argument argument $string of strlen expects string, mixed given
 documentedarrays.php:94:54 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:94:61 invalid-argument argument $string of strlen expects string, mixed given
+documentedarrays.php:95:37 foreach-reference-overwrite $v still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 documentedarrays.php:95:58 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:95:65 invalid-argument argument $string of strlen expects string, mixed given
+documentedarrays.php:96:37 foreach-reference-overwrite $v still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 documentedarrays.php:96:56 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:96:63 invalid-argument argument $string of strlen expects string, mixed given
 documentedarrays.php:97:21 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used

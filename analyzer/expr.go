@@ -356,6 +356,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		if isUnknown(from) || a.allOf(from, a.iterableAtom) {
 			a.yielded(e.Span(), key, value)
 		}
+		a.delegated(e.Span(), from)
 		a.generate(key, value)
 		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
@@ -394,9 +395,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 }
 
 func (a *Analyzer) written(result types.Type, s *scope) types.Type {
-	for _, w := range a.outs {
+	for i, w := range a.outs {
 		s.set(w.variable, w.valued)
 		a.referenceWritten(w.variable, w.at, s)
+		if !slices.ContainsFunc(a.outs[:i], func(o written) bool { return o.at == w.at }) {
+			a.foreachReferenceWritten(w.variable, w.at, s)
+		}
 	}
 	a.outs = a.outs[:0]
 	replaced := a.overwritten
@@ -506,7 +510,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)
-		a.silence(offsetCodes)
+		a.silence(writableOffsetCodes)
 		current := a.evaluate(as.Target(), s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(as.Target(), coalesceCheck, s)
@@ -552,6 +556,10 @@ func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {
 func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 	if isLambda(as.Value()) {
 		a.closurePlace.assigned = as.Span().Start
+	}
+	if as.ByRef() {
+		outer := a.silence(codes(AppendRead))
+		defer func() { a.silent = outer }()
 	}
 	switch as.Target().Kind() {
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
@@ -747,7 +755,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 			if nested && !rewritable(inner) && dimRooted(inner) {
 				before = a.clone(s)
 			}
-			outer := a.silence(missingOffsetCodes)
+			outer := a.silence(createdOffsetCodes)
 			container := a.createdBy(d.Array(), s)
 			key := a.evaluate(d.Dim(), s)
 			a.noteKey(d.Dim(), key.typ)
@@ -2316,6 +2324,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	outer := a.leaveReadChain()
 	key := a.expr(d.Dim(), s)
 	a.leaveUndefinedRead(outer)
+	if d.Dim().IsNil() {
+		a.breach(AppendRead, d.Span(), msgAppendRead, d.Span().Text(a.src.Text))
+	}
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	a.mixedKey(array, d, s)

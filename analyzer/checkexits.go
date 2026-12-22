@@ -11,6 +11,7 @@ const (
 	wordExitPoint = "exit point"
 
 	msgOverwrittenExit = "this %s is overwritten by a different one in the finally block"
+	msgReturnChanged   = "$%s is returned by reference from %s, and the finally block changes it to %s, declared %s"
 	msgOverwritingExit = "this %s overwrites the ones in the try and catch blocks"
 )
 

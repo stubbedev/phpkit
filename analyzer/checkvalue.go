@@ -30,10 +30,12 @@ var extraOffsetAccessible = [...]string{
 }
 
 var (
-	propertyCodes      = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
-	assignedCodes      = propertyCodes.union(codes(InvalidReferenceAssignment))
-	missingOffsetCodes = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
-	offsetCodes        = missingOffsetCodes.union(codes(InvalidArrayAccess))
+	propertyCodes       = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
+	assignedCodes       = propertyCodes.union(codes(InvalidReferenceAssignment))
+	missingOffsetCodes  = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
+	offsetCodes         = missingOffsetCodes.union(codes(InvalidArrayAccess))
+	createdOffsetCodes  = missingOffsetCodes.union(codes(AppendRead))
+	writableOffsetCodes = offsetCodes.union(createdOffsetCodes)
 )
 
 func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
@@ -975,20 +977,34 @@ func (a *Analyzer) yielded(at ast.Span, key, value types.Type) {
 	a.yieldPart(at, a.fn.yields[0], key)
 }
 
+func (a *Analyzer) delegated(at ast.Span, from types.Type) {
+	if a.fn.returns.IsNil() || !a.enabled.has(InvalidDelegation) {
+		return
+	}
+	taken, sent := a.generatorPart(from, generatorSend), a.generatorPart(a.declaredReturn(), generatorSend)
+	if !taken.IsNil() && a.refused(taken, sent) {
+		a.breach(InvalidDelegation, at, msgDelegation, taken, a.fn.subject, sent)
+	}
+}
+
+func (a *Analyzer) refused(declared, given types.Type) bool {
+	switch a.accepts(declared, given) {
+	case acceptsAll:
+		return false
+	case acceptsSome:
+		return a.strict&StrictMaybes != 0
+	}
+	return true
+}
+
 func (a *Analyzer) yieldPart(at ast.Span, declared, given types.Type) {
 	if isUnknown(declared) || declared.Kind() == types.KindNever {
 		return
 	}
 	a.sentTo(declared, given)
-	switch a.accepts(declared, given) {
-	case acceptsAll:
-		return
-	case acceptsSome:
-		if a.strict&StrictMaybes == 0 {
-			return
-		}
+	if a.refused(declared, given) {
+		a.report(Issue{Code: InvalidYield, Span: at, subject: a.fn.subject, types: [2]types.Type{given, declared}})
 	}
-	a.report(Issue{Code: InvalidYield, Span: at, subject: a.fn.subject, types: [2]types.Type{given, declared}})
 }
 
 func (a *Analyzer) echoed(e ast.Expr, s *scope) {

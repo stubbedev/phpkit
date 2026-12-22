@@ -18,6 +18,7 @@ const (
 	inParameter           = "in parameter $%s of %s"
 	inReturn              = "in the return type of %s"
 	inProperty            = "in property %s"
+	inDeclaration         = "in the declaration of %s"
 	inAncestor            = "in the ancestor type %s of %s"
 )
 

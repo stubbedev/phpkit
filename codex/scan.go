@@ -50,6 +50,7 @@ type scanner struct {
 	owner        []byte
 	lower        []byte
 	scope        scope
+	declaring    declaredTemplates
 	visit        func(ast.Node) bool
 	base         base
 	table        *symbols.Table

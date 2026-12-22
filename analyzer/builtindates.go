@@ -45,6 +45,7 @@ const (
 	durationDateUnits    = "YMWD"
 	durationTimeUnits    = "HMS"
 	dateNumberDigits     = 4
+	durationNumberDigits = 12
 	dateYearDigits       = 4
 	dateFieldDigits      = 2
 	dateMonths           = 12
@@ -157,7 +158,7 @@ func durationParts(s, units string, required bool) bool {
 		for end < len(s) && token.IsDigit(s[end]) {
 			end++
 		}
-		if end == 0 || end > dateNumberDigits || end == len(s) {
+		if end == 0 || end > durationNumberDigits || end == len(s) {
 			return false
 		}
 		at := strings.IndexByte(units[next:], s[end])

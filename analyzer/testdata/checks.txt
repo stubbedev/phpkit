@@ -524,6 +524,7 @@ offsetwrites.php:112:16 invalid-step-operand ++ on string
 offsetwrites.php:113:17 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:117:16 invalid-offset-write offset 1 cannot be written to Checks\OffsetWrites\Native
 offsetwrites.php:118:15 undefined-array-index offset 'a' does not exist on string
+offsetwrites.php:119:15 append-read $s2[] reads from an offset that only a write can create
 offsetwrites.php:120:22 invalid-offset-unset offset 1 cannot be unset on Checks\OffsetWrites\Native
 offsetwrites.php:121:17 invalid-offset-write offset 'x' cannot be written to array<int, string>|ArrayAccess<int, string>
 offsetwrites.php:122:17 invalid-offset-value array<int, string>|ArrayAccess<int, string> does not accept 5

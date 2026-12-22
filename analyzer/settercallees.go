@@ -182,7 +182,7 @@ func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]co
 	case ast.KindVariable:
 		name := ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](object))
 		uses, kept := site.receiverUses(name)
-		param, isParam := site.param(name)
+		param, isParam := parameterNamed(site.member, name)
 		switch {
 		case !kept:
 			return nil, false
@@ -231,8 +231,8 @@ type setterReceiverUses struct {
 	assignments int
 }
 
-func (site setterSite) param(name string) (codex.Param, bool) {
-	for p := range site.member.Params() {
+func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
+	for p := range m.Params() {
 		if p.Name() == name {
 			return p, true
 		}

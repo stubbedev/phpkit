@@ -339,6 +339,23 @@ const (
 	MixedAssignment
 	PossiblyNullConcatenation
 	PossiblyFalseConcatenation
+	CircularTemplate
+	TemplateDefaultOutOfBound
+	InvalidCallSiteVariance
+	ConflictingTemplateArguments
+	RedundantConditionalType
+	ImpossibleConditionalType
+	ForeignConditionalSubject
+	ForeachReferenceOverwrite
+	UnassignedSetHook
+	InvalidDate
+	InvalidDuration
+	ConflictingFilterFlags
+	ReturnChangedByFinally
+	AppendRead
+	ClassNameOfString
+	InvalidDelegation
+	DuplicateFunction
 	numCodes
 )
 
@@ -668,6 +685,23 @@ const (
 	codeMixedAssignment                        = "mixed-assignment"
 	codePossiblyNullConcatenation              = "possibly-null-concatenation"
 	codePossiblyFalseConcatenation             = "possibly-false-concatenation"
+	codeCircularTemplate                       = "circular-template"
+	codeTemplateDefaultOutOfBound              = "template-default-out-of-bound"
+	codeInvalidCallSiteVariance                = "invalid-call-site-variance"
+	codeConflictingTemplateArguments           = "conflicting-template-arguments"
+	codeRedundantConditionalType               = "redundant-conditional-type"
+	codeImpossibleConditionalType              = "impossible-conditional-type"
+	codeForeignConditionalSubject              = "foreign-conditional-subject"
+	codeForeachReferenceOverwrite              = "foreach-reference-overwrite"
+	codeUnassignedSetHook                      = "unassigned-set-hook"
+	codeInvalidDate                            = "invalid-date"
+	codeInvalidDuration                        = "invalid-duration"
+	codeConflictingFilterFlags                 = "conflicting-filter-flags"
+	codeReturnChangedByFinally                 = "return-changed-by-finally"
+	codeAppendRead                             = "append-read"
+	codeClassNameOfString                      = "class-name-of-string"
+	codeInvalidDelegation                      = "invalid-delegation"
+	codeDuplicateFunction                      = "duplicate-function"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -969,6 +1003,23 @@ const (
 	psalmUnsupportedTemplateBound               = ""
 	psalmMismatchedVarTag                       = ""
 	psalmMixedAssignment                        = "MixedAssignment"
+	psalmCircularTemplate                       = ""
+	psalmTemplateDefaultOutOfBound              = ""
+	psalmInvalidCallSiteVariance                = ""
+	psalmConflictingTemplateArguments           = ""
+	psalmRedundantConditionalType               = ""
+	psalmImpossibleConditionalType              = ""
+	psalmForeignConditionalSubject              = ""
+	psalmForeachReferenceOverwrite              = "ReferenceReusedFromConfusingScope"
+	psalmUnassignedSetHook                      = ""
+	psalmInvalidDate                            = ""
+	psalmInvalidDuration                        = ""
+	psalmConflictingFilterFlags                 = ""
+	psalmReturnChangedByFinally                 = ""
+	psalmAppendRead                             = ""
+	psalmClassNameOfString                      = ""
+	psalmInvalidDelegation                      = ""
+	psalmDuplicateFunction                      = "DuplicateFunction"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1530,6 +1581,23 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedAssignment:                        {codeMixedAssignment, psalmMixedAssignment, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyNullConcatenation:              {codePossiblyNullConcatenation, psalmPossiblyNullOperand, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyFalseConcatenation:             {codePossiblyFalseConcatenation, psalmPossiblyFalseOperand, psalmRules, shapeFormatted, msgSpecific},
+	CircularTemplate:                       {codeCircularTemplate, psalmCircularTemplate, 2, shapeFormatted, msgSpecific},
+	TemplateDefaultOutOfBound:              {codeTemplateDefaultOutOfBound, psalmTemplateDefaultOutOfBound, 2, shapeFormatted, msgSpecific},
+	InvalidCallSiteVariance:                {codeInvalidCallSiteVariance, psalmInvalidCallSiteVariance, 2, shapeFormatted, msgSpecific},
+	ConflictingTemplateArguments:           {codeConflictingTemplateArguments, psalmConflictingTemplateArguments, 2, shapeFormatted, msgSpecific},
+	RedundantConditionalType:               {codeRedundantConditionalType, psalmRedundantConditionalType, 2, shapeFormatted, msgSpecific},
+	ImpossibleConditionalType:              {codeImpossibleConditionalType, psalmImpossibleConditionalType, 2, shapeFormatted, msgSpecific},
+	ForeignConditionalSubject:              {codeForeignConditionalSubject, psalmForeignConditionalSubject, 2, shapeFormatted, msgSpecific},
+	ForeachReferenceOverwrite:              {codeForeachReferenceOverwrite, psalmForeachReferenceOverwrite, 1, shapeFormatted, msgSpecific},
+	UnassignedSetHook:                      {codeUnassignedSetHook, psalmUnassignedSetHook, 3, shapeFormatted, msgSpecific},
+	InvalidDate:                            {codeInvalidDate, psalmInvalidDate, 5, shapeFormatted, msgSpecific},
+	InvalidDuration:                        {codeInvalidDuration, psalmInvalidDuration, 5, shapeFormatted, msgSpecific},
+	ConflictingFilterFlags:                 {codeConflictingFilterFlags, psalmConflictingFilterFlags, 0, shapeFormatted, msgSpecific},
+	ReturnChangedByFinally:                 {codeReturnChangedByFinally, psalmReturnChangedByFinally, 3, shapeFormatted, msgSpecific},
+	AppendRead:                             {codeAppendRead, psalmAppendRead, 0, shapeFormatted, msgSpecific},
+	ClassNameOfString:                      {codeClassNameOfString, psalmClassNameOfString, 0, shapeFormatted, msgSpecific},
+	InvalidDelegation:                      {codeInvalidDelegation, psalmInvalidDelegation, 3, shapeFormatted, msgSpecific},
+	DuplicateFunction:                      {codeDuplicateFunction, psalmDuplicateFunction, psalmRules, shapeFormatted, msgSpecific},
 }
 
 const (

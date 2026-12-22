@@ -424,6 +424,8 @@ var psalmIssueTypes = []identifier{
 	{psalmExternalEntities, []Code{ExternalEntities}},
 	{psalmStringAsClass, []Code{StringAsClass}},
 	{psalmMixedAssignment, []Code{MixedAssignment}},
+	{psalmForeachReferenceOverwrite, []Code{ForeachReferenceOverwrite}},
+	{psalmDuplicateFunction, []Code{DuplicateFunction}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

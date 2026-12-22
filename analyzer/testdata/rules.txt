@@ -35,6 +35,22 @@ ancestortags.php:147:5 invalid-docblock-tag @phpstan-assert-if-true needs Ancest
 ancestortags.php:174:5 invalid-docblock-tag @phpstan-assert-if-true needs AncestorTags\Cell::anything to return bool, not mixed
 ancestortags.php:180:5 invalid-docblock-tag @phpstan-assert-if-true needs AncestorTags\Cell::nothing to return bool, not void
 ancestortags.php:186:1 invalid-docblock-tag @phpstan-assert-if-true needs AncestorTags\checks to return bool, not int
+appendreads.php:7:8 append-read $a[] reads from an offset that only a write can create
+appendreads.php:7:8 array-to-string-conversion echo converts array<mixed> to a string
+appendreads.php:8:8 append-read $a[] reads from an offset that only a write can create
+appendreads.php:10:10 append-read $a[] reads from an offset that only a write can create
+appendreads.php:13:3 non-existent-property property object::$p does not exist
+appendreads.php:16:12 append-read $a[] reads from an offset that only a write can create
+appendreads.php:21:3 append-read $a[] reads from an offset that only a write can create
+appendreads.php:21:3 invalid-operand . on 1|array and 'x'
+appendreads.php:22:3 append-read $a[] reads from an offset that only a write can create
+appendreads.php:22:3 invalid-step-operand ++ on 1|array|non-falsy-string
+appendreads.php:24:11 append-read $a[] reads from an offset that only a write can create
+appendreads.php:24:3 non-existent-function function unknown does not exist
+appendreads.php:16:20 unused-foreach-value foreach value $z is never read
+appendreads.php:20:10 unread-variable variable $q is never read
+appendreads.php:26:1 missing-iterable-value-type Rules\AppendReads\r has parameter $a with no value type in iterable type array
+appendreads.php:26:40 append-read $a[] reads from an offset that only a write can create
 arrays.php:19:1 missing-iterable-value-type Arrays\duplicates has parameter $list with no value type in iterable type array
 arrays.php:21:11 duplicate-array-key the array has more than one item with key 'a'
 arrays.php:22:14 duplicate-array-key the array has more than one item with key 1
@@ -212,6 +228,49 @@ coalesces.php:30:5 unnecessary-coalesce ??= null is unnecessary: $shape['a'] is 
 coalesces.php:36:14 unnecessary-coalesce ?? null is unnecessary: $n is always set
 coalesces.php:30:5 unused-assignment value assigned to $shape['a'] is never read
 coalesces.php:33:21 unread-variable variable $x is never read
+conditionaltypes.php:41:2 non-existent-class class Rules\ConditionalTypes\Nope does not exist
+conditionaltypes.php:62:2 non-existent-class class Rules\ConditionalTypes\Nope does not exist
+conditionaltypes.php:52:2 missing-parameter-type Rules\ConditionalTypes\C::k has parameter $b with no type
+conditionaltypes.php:60:2 missing-iterable-value-type Rules\ConditionalTypes\C::o has parameter $a with no value type in iterable type array
+conditionaltypes.php:62:2 missing-iterable-value-type Rules\ConditionalTypes\C::p has parameter $a with no value type in iterable type array
+conditionaltypes.php:66:2 missing-parameter-type Rules\ConditionalTypes\C::r has parameter $a with no type
+conditionaltypes.php:13:2 redundant-conditional-type the condition (T is int ? 1 : 2) in a type of Rules\ConditionalTypes\C::a is always true
+conditionaltypes.php:19:2 impossible-conditional-type the condition (T is string ? 1 : 2) in a type of Rules\ConditionalTypes\C::b is always false
+conditionaltypes.php:29:2 impossible-conditional-type the condition ($a is string ? 1 : 2) in a type of Rules\ConditionalTypes\C::d is always false
+conditionaltypes.php:33:2 redundant-conditional-type the condition ($a is not string ? 1 : 2) in a type of Rules\ConditionalTypes\C::e is always true
+conditionaltypes.php:37:2 foreign-conditional-subject a conditional type of Rules\ConditionalTypes\C::f tests int, which is not a template
+conditionaltypes.php:41:2 foreign-conditional-subject a conditional type of Rules\ConditionalTypes\C::g tests Rules\ConditionalTypes\Nope, which is not a template
+conditionaltypes.php:45:2 unknown-param-tag @param references $b, which is not a parameter
+conditionaltypes.php:50:2 redundant-conditional-type the condition ($b is int ? string : int) in a type of Rules\ConditionalTypes\C::i is always true
+conditionaltypes.php:52:2 redundant-conditional-type the condition ($a is int ? 1 : ($b is int ? 2 : 3)) in a type of Rules\ConditionalTypes\C::k is always true
+conditionaltypes.php:54:2 redundant-conditional-type the condition ($a is int|string ? 1 : 2) in a type of Rules\ConditionalTypes\C::l is always true
+conditionaltypes.php:58:2 redundant-conditional-type the condition ($a is Rules\ConditionalTypes\H ? 1 : 2) in a type of Rules\ConditionalTypes\C::n is always true
+conditionaltypes.php:60:2 redundant-conditional-type the condition ($a is array ? 1 : 2) in a type of Rules\ConditionalTypes\C::o is always true
+conditionaltypes.php:62:2 impossible-conditional-type the condition ($a is Rules\ConditionalTypes\Nope ? 1 : 2) in a type of Rules\ConditionalTypes\C::p is always false
+conditionaltypes.php:66:2 redundant-conditional-type the condition ($a is mixed ? 1 : 2) in a type of Rules\ConditionalTypes\C::r is always true
+conditionaltypes.php:68:2 redundant-conditional-type the condition ($a is int ? 1 : 2) in a type of Rules\ConditionalTypes\C::s is always true
+conditionaltypes.php:73:1 redundant-conditional-type the condition ($a is int ? 1 : 2) in a type of Rules\ConditionalTypes\checked is always true
+conditionaltypes.php:79:39 impossible-condition $a === '' is always false
+constructedvalues.php:7:17 invalid-date "2020-13-45" is not a date DateTime can read
+constructedvalues.php:8:26 invalid-date "2020-01-32 10:00" is not a date DateTimeImmutable can read
+constructedvalues.php:9:17 invalid-date "2020-01-02 25:00" is not a date DateTime can read
+constructedvalues.php:10:17 invalid-date "2020-01-02T10:60" is not a date DateTime can read
+constructedvalues.php:15:21 invalid-duration "x" is not an ISO 8601 duration
+constructedvalues.php:16:21 invalid-duration "" is not an ISO 8601 duration
+constructedvalues.php:17:21 invalid-duration "P" is not an ISO 8601 duration
+constructedvalues.php:18:21 invalid-duration "P1D1Y" is not an ISO 8601 duration
+constructedvalues.php:19:21 invalid-duration "P1DT" is not an ISO 8601 duration
+constructedvalues.php:20:21 invalid-duration "1 day" is not an ISO 8601 duration
+constructedvalues.php:21:21 invalid-duration "P1X" is not an ISO 8601 duration
+constructedvalues.php:31:8 class-name-of-string ::class is read from $s, which holds the string type string and not an object
+constructedvalues.php:32:8 class-name-of-string ::class is read from 'a' . $s, which holds the string type non-falsy-string and not an object
+constructedvalues.php:33:8 possibly-null-class-constant-fetch constant class fetched on string|null, which might be null
+constructedvalues.php:38:48 conflicting-filter-flags filter_var is told both to return null and to throw when the value is rejected
+constructedvalues.php:39:48 conflicting-filter-flags filter_var is told both to return null and to throw when the value is rejected
+constructedvalues.php:47:16 return-changed-by-finally $x is returned by reference from Rules\ConstructedValues\replaced, and the finally block changes it to 1, declared array<int>
+constructedvalues.php:57:32 unused-assignment value assigned to $x is never read
+constructedvalues.php:63:35 invalid-delegation the delegated generator expects to be sent string, but Rules\ConstructedValues\integers is sent int
+constructedvalues.php:67:33 invalid-delegation the delegated generator expects to be sent string, but Rules\ConstructedValues\either is sent int|string
 doctags.php:12:19 unread-property private property DocTags\Misplaced::$held is never read
 doctags.php:6:1 invalid-docblock-tag the @var tag above a class has no effect
 doctags.php:15:5 invalid-docblock-tag the @var tag above a method has no effect
@@ -248,6 +307,7 @@ doctags.php:104:5 invalid-docblock-tag the @var tag above a function has no effe
 doctags.php:122:1 invalid-template-declaration @template Alias of DocTags\Shadowed has the name of a type alias
 doctags.php:131:5 invalid-template-declaration @template T of DocTags\Shadowed::shadow shadows the one of class DocTags\Shadowed
 doctags.php:131:5 undetermined-template @template T of DocTags\Shadowed::shadow is not used by any parameter
+doctags.php:141:5 redundant-conditional-type the condition ($w is string ? W : T) in a type of DocTags\Shadowed::named is always true
 doctags.php:122:1 invalid-docblock-tag @mixin needs an object type, not int
 doctags.php:122:1 invalid-docblock-tag @phpstan-require-extends is only valid on a trait or an interface, not on class DocTags\Shadowed
 doctags.php:143:9 possibly-invalid-return-statement DocTags\Shadowed::named returns null, declared T|W
@@ -339,6 +399,50 @@ exits.php:99:9 overwritten-exit-point this return is overwritten by a different 
 exits.php:102:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:104:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:102:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+foreachreferences.php:3:1 missing-iterable-value-type Rules\ForeachReferences\a has parameter $rows with no value type in iterable type array
+foreachreferences.php:6:1 missing-iterable-value-type Rules\ForeachReferences\b has parameter $rows with no value type in iterable type array
+foreachreferences.php:9:1 missing-iterable-value-type Rules\ForeachReferences\c has parameter $rows with no value type in iterable type array
+foreachreferences.php:12:3 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:14:1 missing-iterable-value-type Rules\ForeachReferences\d has parameter $rows with no value type in iterable type array
+foreachreferences.php:19:1 missing-iterable-value-type Rules\ForeachReferences\e has parameter $rows with no value type in iterable type array
+foreachreferences.php:21:13 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:22:3 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:23:3 invalid-array-access offset 'a' accessed on 1
+foreachreferences.php:23:3 foreach-reference-overwrite $x['a']['b'] still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:24:21 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:25:28 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:26:4 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:26:9 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:27:17 dead-catch Exception is caught, but the try block never throws it
+foreachreferences.php:25:21 unused-foreach-key foreach key $k is never read
+foreachreferences.php:25:32 unread-variable variable $z is never read
+foreachreferences.php:31:1 missing-iterable-value-type Rules\ForeachReferences\f has parameter $rows with no value type in iterable type array
+foreachreferences.php:32:21 unused-foreach-key foreach key $k is never read
+foreachreferences.php:36:1 missing-iterable-value-type Rules\ForeachReferences\g has parameter $rows with no value type in iterable type array
+foreachreferences.php:40:1 missing-iterable-value-type Rules\ForeachReferences\h has parameter $rows with no value type in iterable type array
+foreachreferences.php:42:3 foreach-reference-overwrite $y still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:43:22 unread-variable variable $y is never read
+foreachreferences.php:44:31 unread-variable variable $y is never read
+foreachreferences.php:45:17 foreach-reference-overwrite $y still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:43:3 unread-variable variable $f is never read
+foreachreferences.php:44:3 unread-variable variable $g is never read
+foreachreferences.php:45:3 unread-variable variable $h is never read
+foreachreferences.php:48:65 foreach-reference-overwrite $this->p still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:48:114 foreach-reference-overwrite self::$s still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:48:169 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:48:177 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:49:79 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:50:80 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:51:70 possibly-undefined-variable variable $x might not be defined
+foreachreferences.php:51:70 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:51:78 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:51:82 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:51:92 non-nullable-coalesce $x on the left side of ?? is always set and never null
+foreachreferences.php:51:92 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:51:125 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:52:59 unused-foreach-key foreach key $k is never read
+foreachreferences.php:52:118 unread-variable variable $y is never read
+foreachreferences.php:55:1 foreach-reference-overwrite $top still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 formats.php:13:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given
 formats.php:14:10 mismatched-placeholders the format of sprintf contains 1 placeholders, 2 values given
 formats.php:16:10 mismatched-placeholders the format of sprintf contains 0 placeholders, 1 values given
@@ -386,11 +490,14 @@ generators.php:58:16 invalid-iterator foreach over int, which is not iterable
 generators.php:59:16 possibly-invalid-iterator foreach over array|null, which might not be iterable
 generators.php:62:5 invalid-yield Generators\from yields 1|2, declared string
 generators.php:63:5 invalid-yield Generators\from yields 'a', declared int
+generators.php:65:10 invalid-delegation the delegated generator expects to be sent void, but Generators\from is sent int
 generators.php:65:10 void-expression-used the result of yield from inner() is used, but it returns void
+generators.php:66:5 invalid-delegation the delegated generator expects to be sent void, but Generators\from is sent int
 generators.php:64:5 unread-variable variable $x is never read
 generators.php:65:5 unread-variable variable $y is never read
 generators.php:72:10 void-expression-used the result of yield 'x' is used, but it returns void
 generators.php:72:5 unread-variable variable $a is never read
+generators.php:79:10 invalid-delegation the delegated generator expects to be sent int, but Generators\sends is sent string
 generators.php:79:10 void-expression-used the result of yield from from(1, null, 1, new \ArrayIterator([])) is used, but it returns void
 generators.php:79:5 unread-variable variable $x is never read
 generators.php:85:5 misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
@@ -598,12 +705,16 @@ referencesleft.php:143:1 missing-iterable-value-type Rules\Ends\refs has paramet
 referencesleft.php:146:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'a' given
 referencesleft.php:149:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'x' given
 referencesleft.php:152:10 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'z' given
+referencesleft.php:152:10 foreach-reference-overwrite $i still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 referencesleft.php:153:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'zz' given
+referencesleft.php:153:9 foreach-reference-overwrite $i still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 referencesleft.php:153:9 redundant-condition $i = 'zz' is always true
 referencesleft.php:156:5 invalid-step-operand -- on 'zz'
 referencesleft.php:156:7 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'zz' given
+referencesleft.php:156:7 foreach-reference-overwrite $i still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 referencesleft.php:157:5 non-nullable-coalesce $i on the left side of ?? is always set and never null
 referencesleft.php:157:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'q'|'zz' given
+referencesleft.php:157:5 foreach-reference-overwrite $i still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 referencesleft.php:148:20 unused-foreach-key foreach key $k is never read
 referencesleft.php:164:16 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
 referencesleft.php:165:5 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
@@ -614,6 +725,36 @@ replacements.php:18:10 too-few-replacements preg_replace replaces array{'/a/', '
 replacements.php:19:10 too-few-replacements preg_filter replaces array{'/a/', '/b/'} with only array{'c'}
 replacements.php:22:10 too-few-replacements str_replace replaces array{'a', 'b', 'c'} with only array{0: string, 1?: string}
 replacements.php:24:10 too-few-replacements str_replace replaces array{'a', 'b'} with only array{'c'}
+selfouttypes.php:13:2 invalid-docblock-tag @phpstan-self-out of Rules\SelfOutTypes\G::c is Rules\SelfOutTypes\Plain, which is not a Rules\SelfOutTypes\G
+selfouttypes.php:15:2 invalid-trait-use Rules\SelfOutTypes\Tr is a trait, not a class
+selfouttypes.php:15:2 invalid-docblock-tag @phpstan-self-out of Rules\SelfOutTypes\G::d is Rules\SelfOutTypes\Tr, which is not a Rules\SelfOutTypes\G
+selfouttypes.php:21:2 invalid-docblock-tag @phpstan-self-out of Rules\SelfOutTypes\G::g is Rules\SelfOutTypes\G<int>|null, which is not a Rules\SelfOutTypes\G
+selfouttypes.php:25:2 invalid-trait-use Rules\SelfOutTypes\Tr is a trait, not a class
+selfouttypes.php:29:2 invalid-docblock-tag @phpstan-self-out of Rules\SelfOutTypes\G::k is object, which is not a Rules\SelfOutTypes\G
+selfouttypes.php:31:2 invalid-docblock-tag @phpstan-self-out of Rules\SelfOutTypes\G::l is int, which is not a Rules\SelfOutTypes\G
+selfouttypes.php:40:1 invalid-docblock-tag Rules\SelfOutTypes\Tr is a trait, not a class
+selfouttypes.php:44:3 invalid-docblock-tag Rules\SelfOutTypes\Tr is a trait, not a class
+selfouttypes.php:46:3 invalid-docblock-tag Rules\SelfOutTypes\Tr is a trait, not a class
+sethooks.php:13:15 missing-iterable-value-type Rules\SetHooks\A::$j type with no value type in iterable type array
+sethooks.php:15:16 missing-iterable-value-type Rules\SetHooks\A::$data type with no value type in iterable type array
+sethooks.php:16:15 missing-iterable-value-type Rules\SetHooks\A::$l type with no value type in iterable type array
+sethooks.php:20:15 missing-iterable-value-type Rules\SetHooks\A::$p type with no value type in iterable type array
+sethooks.php:6:18 unassigned-set-hook the set hook of Rules\SetHooks\A::$c does not assign the property on every path
+sethooks.php:8:18 unassigned-set-hook the set hook of Rules\SetHooks\A::$e does not assign the property on every path
+sethooks.php:17:35 unassigned-set-hook the set hook of Rules\SetHooks\A::$m does not assign the property on every path
+sethooks.php:21:48 redundant-condition true is always true
+sethooks.php:27:35 unassigned-set-hook the set hook of Rules\SetHooks\A::$x does not assign the property on every path
+sethooks.php:28:41 unread-variable variable $f is never read
+sethooks.php:28:35 unassigned-set-hook the set hook of Rules\SetHooks\A::$y does not assign the property on every path
+sethooks.php:29:35 unassigned-set-hook the set hook of Rules\SetHooks\A::$z does not assign the property on every path
+sethooks.php:34:15 missing-iterable-value-type Rules\SetHooks\Parented::$c type with no value type in iterable type array
+sethooks.php:35:14 unread-property private property Rules\SetHooks\Parented::$d is never read
+sethooks.php:40:15 missing-iterable-value-type Rules\SetHooks\Child::$c type with no value type in iterable type array
+sethooks.php:41:15 missing-iterable-value-type Rules\SetHooks\Child::$j type with no value type in iterable type array
+sethooks.php:38:19 invalid-property-declaration the get hook of Rules\SetHooks\Child::$a returns by reference, which a backed property with a set hook does not allow
+sethooks.php:40:20 get-hook-no-read the get hook of non-virtual property Rules\SetHooks\Child::$c does not read its value
+sethooks.php:40:21 invalid-property-declaration the get hook of Rules\SetHooks\Child::$c returns by reference, which a backed property with a set hook does not allow
+sethooks.php:40:46 unassigned-set-hook the set hook of Rules\SetHooks\Child::$c does not assign the property on every path
 sorts.php:17:5 sort-without-effect sort sorts array{}, which is empty
 sorts.php:19:5 sort-without-effect ksort sorts array{}, which is empty
 sorts.php:20:5 sort-without-effect ksort sorts list<int>, whose keys are already in order
@@ -678,6 +819,7 @@ syntax.php:78:29 unread-variable variable $a is never read
 syntax.php:78:37 unread-variable variable $x is never read
 syntax.php:84:1 nested-function function g is declared inside another function
 syntax.php:88:7 trait-unused trait Syntax\generics_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:90:23 invalid-docblock-tag Syntax\generics_trait\T2 is a trait, not a class
 syntax.php:91:7 trait-unused trait Syntax\generics_trait\T2 is used by no analysed class, so its methods are not analysed
 syntax.php:95:22 invalid-variable-name $this cannot be a global statement
 syntax.php:99:22 invalid-jump label a does not exist
@@ -693,6 +835,7 @@ syntax.php:126:6 empty-magic-constant __TRAIT__ is always empty here
 syntax.php:130:7 trait-unused trait Syntax\methodTag_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:131:22 invalid-docblock-tag Syntax\methodTag_trait\T is a trait, not a class
 syntax.php:135:7 trait-unused trait Syntax\mixin_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:136:17 invalid-docblock-tag Syntax\mixin_trait\T is a trait, not a class
 syntax.php:140:7 trait-unused trait Syntax\new_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:141:1 invalid-trait-use Syntax\new_trait\T is a trait, not a class
 syntax.php:141:1 unused-pure-result calling Syntax\new_trait\T on its own has no effect: it is pure and its result is not used
@@ -724,6 +867,8 @@ syntax.php:211:23 invalid-docblock-tag Syntax\propertyTag_trait\T is a trait, no
 syntax.php:215:7 trait-unused trait Syntax\return_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:216:15 invalid-trait-use Syntax\return_trait\T is a trait, not a class
 syntax.php:220:7 trait-unused trait Syntax\selfOut_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:222:28 invalid-trait-use Syntax\selfOut_trait\T is a trait, not a class
+syntax.php:222:28 invalid-docblock-tag @phpstan-self-out of Syntax\selfOut_trait\A::f is Syntax\selfOut_trait\T, which is not a Syntax\selfOut_trait\A
 syntax.php:226:22 invalid-variable-name $this cannot be a static variable
 syntax.php:232:35 unsafe-static-access constant Syntax\staticClassAccess_privateConstant\A::X is private, so static:: may not reach it
 syntax.php:238:35 unsafe-static-access method Syntax\staticClassAccess_privateMethod\A::x is private, so static:: may not reach it
@@ -738,7 +883,25 @@ syntax.php:278:29 invalid-property-declaration property Syntax\unset_readOnlyPro
 syntax.php:279:32 invalid-unset readonly property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a cannot be unset
 syntax.php:283:28 undefined-variable variable $a is not defined
 syntax.php:292:7 trait-unused trait Syntax\varTag_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:294:18 invalid-docblock-tag Syntax\varTag_trait\T is a trait, not a class
 syntax.php:294:18 unread-variable variable $a is never read
+templateancestors.php:13:1 conflicting-template-arguments AncestorA gives template T of AncestorBox as int through AncestorWrap<int> and as string through AncestorWrap2<string>
+templateancestors.php:16:1 conflicting-template-arguments AncestorB gives template T of AncestorBox as int through AncestorWrap<int> and as string through AncestorWrap2<string>
+templateancestors.php:32:1 conflicting-template-arguments AncestorH gives template T of AncestorBox as int through AncestorF<int> and as string through AncestorWrap<string>
+templateancestors.php:37:1 invalid-template-declaration @template ArrayObject of SameName has the name of the class ArrayObject
+templateancestors.php:39:1 invalid-template-declaration @template AncestorBox of SameName2 has the name of the class AncestorBox
+templateancestors.php:42:1 invalid-template-declaration @template ArrayObject of same has the name of the class ArrayObject
+templateancestors.php:45:1 missing-template-parameter AncestorWrap is generic but its type arguments are not given
+templateancestors.php:45:1 invalid-docblock-tag @phpstan-implements names Iterator, which class AncestorK does not directly extend or implement
+templateancestors.php:50:1 template-default-out-of-bound the default array{a: string} of template T of D1 is not accepted by its bound array{a: int}
+templateancestors.php:56:1 template-default-out-of-bound the default null of template T of D4 is not accepted by its bound string
+templateancestors.php:62:1 template-default-out-of-bound the default Iterator of template T of D7 is not accepted by its bound Countable
+templateancestors.php:66:1 template-default-out-of-bound the default string of template T of D8 is not accepted by its bound array
+templateancestors.php:66:1 template-default-out-of-bound the default T of template U of D8 is not accepted by its bound string
+templateancestors.php:66:1 template-default-out-of-bound the default U of template V of D8 is not accepted by its bound int
+templateancestors.php:74:1 circular-template the bound of template X of CB3 refers back to it
+templateancestors.php:80:1 circular-template the bound of template T of CB5 refers back to it
+templateancestors.php:80:1 circular-template the bound of template X of CB5 refers back to it
 templatebounds.php:16:5 unsupported-template-bound template T of Rules\Bounds\Types::classString is bound by class-string, which cannot be a bound
 templatebounds.php:21:5 unsupported-template-bound template T of Rules\Bounds\Types::genericClassString is bound by class-string<stdClass>, which cannot be a bound
 templatebounds.php:26:5 unsupported-template-bound template T of Rules\Bounds\Types::callable is bound by callable, which cannot be a bound
@@ -753,6 +916,44 @@ templatebounds.php:86:5 unsupported-template-bound template T of Rules\Bounds\Ty
 templatebounds.php:96:5 unsupported-template-bound template T of Rules\Bounds\Types::alias is bound by Handler, which cannot be a bound
 templatebounds.php:140:1 unsupported-template-bound template T of Rules\Bounds\Holder is bound by callable, which cannot be a bound
 templatebounds.php:146:1 unsupported-template-bound template T of Rules\Bounds\named is bound by interface-string, which cannot be a bound
+templatedeclarations.php:62:19 invalid-docblock phpdoc: expected "<", found the end of the tag
+templatedeclarations.php:24:1 circular-template the bound of template A of Rules\TemplateDeclarations\Circular refers back to it
+templatedeclarations.php:24:1 circular-template the bound of template B of Rules\TemplateDeclarations\Circular refers back to it
+templatedeclarations.php:29:1 circular-template the bound of template A of Rules\TemplateDeclarations\SelfCircular refers back to it
+templatedeclarations.php:35:1 circular-template the default of template A of Rules\TemplateDeclarations\CircularDefault refers back to it
+templatedeclarations.php:35:1 circular-template the default of template B of Rules\TemplateDeclarations\CircularDefault refers back to it
+templatedeclarations.php:41:1 invalid-docblock-tag Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:44:1 invalid-docblock-tag Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:47:1 template-default-out-of-bound the default string of template T of Rules\TemplateDeclarations\BadDefault is not accepted by its bound int
+templatedeclarations.php:50:1 template-default-out-of-bound the default Rules\TemplateDeclarations\Box<string> of template T of Rules\TemplateDeclarations\BadDefault2 is not accepted by its bound Rules\TemplateDeclarations\Box<int>
+templatedeclarations.php:53:1 template-default-out-of-bound the default stdClass of template T of Rules\TemplateDeclarations\BadDefault3 is not accepted by its bound Rules\TemplateDeclarations\Plain
+templatedeclarations.php:56:1 invalid-docblock-tag Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:76:1 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\Box<covariant int> has a call-site variance, which @implements does not allow
+templatedeclarations.php:79:1 invalid-call-site-variance * in Rules\TemplateDeclarations\Box<*> has a call-site variance, which @implements does not allow
+templatedeclarations.php:100:27 invalid-trait-use Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:114:35 invalid-trait-use Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:84:12 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\Out<covariant int> is redundant: template T of Rules\TemplateDeclarations\Out has the same variance
+templatedeclarations.php:86:12 invalid-call-site-variance contravariant int in Rules\TemplateDeclarations\Out<contravariant int> conflicts with the covariant template T of Rules\TemplateDeclarations\Out
+templatedeclarations.php:88:12 invalid-call-site-variance contravariant int in Rules\TemplateDeclarations\In<contravariant int> is redundant: template T of Rules\TemplateDeclarations\In has the same variance
+templatedeclarations.php:90:12 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\In<covariant int> conflicts with the contravariant template T of Rules\TemplateDeclarations\In
+templatedeclarations.php:100:5 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\Out<covariant int> is redundant: template T of Rules\TemplateDeclarations\Out has the same variance
+templatedeclarations.php:100:5 invalid-call-site-variance contravariant int in Rules\TemplateDeclarations\Out<contravariant int> conflicts with the covariant template T of Rules\TemplateDeclarations\Out
+templatedeclarations.php:114:5 circular-template the bound of template X of Rules\TemplateDeclarations\Uses::t refers back to it
+templatedeclarations.php:114:5 circular-template the bound of template Y of Rules\TemplateDeclarations\Uses::t refers back to it
+templatedeclarations.php:114:5 invalid-docblock-tag Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:114:5 template-default-out-of-bound the default string of template Q of Rules\TemplateDeclarations\Uses::t is not accepted by its bound int
+templatedeclarations.php:121:5 invalid-template-variance template type V is declared covariant but occurs in invariant position in the declaration of Rules\TemplateDeclarations\Uses::v
+templatedeclarations.php:140:24 invalid-trait-use Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:140:1 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\Out<covariant int> is redundant: template T of Rules\TemplateDeclarations\Out has the same variance
+templatedeclarations.php:140:1 invalid-call-site-variance covariant int in Rules\TemplateDeclarations\In<covariant int> conflicts with the contravariant template T of Rules\TemplateDeclarations\In
+templatedeclarations.php:140:1 circular-template the bound of template X of Rules\TemplateDeclarations\f refers back to it
+templatedeclarations.php:140:1 circular-template the bound of template Y of Rules\TemplateDeclarations\f refers back to it
+templatedeclarations.php:140:1 invalid-docblock-tag Rules\TemplateDeclarations\Tr is a trait, not a class
+templatedeclarations.php:140:1 template-default-out-of-bound the default string of template Q of Rules\TemplateDeclarations\f is not accepted by its bound int
+templatedeclarations.php:140:1 required-template-after-optional template type C of Rules\TemplateDeclarations\f has no default but follows Q, which has one
+templatedeclarations.php:140:1 invalid-template-variance template type C is declared covariant but occurs in invariant position in the declaration of Rules\TemplateDeclarations\f
+templatedeclarations.php:140:70 array-to-string-conversion interpolation converts Z to a string
+templatedeclarations.php:140:76 array-to-string-conversion interpolation converts Rules\TemplateDeclarations\Out<covariant int> to a string
 toowide.php:27:13 non-existent-class class Missing\Client does not exist
 toowide.php:17:24 unread-property private property Rules\TooWide\Properties::$number is never read
 toowide.php:18:24 unread-property private property Rules\TooWide\Properties::$either is never read

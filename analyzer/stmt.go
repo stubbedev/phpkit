@@ -444,6 +444,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.ifStmt(ast.Narrow[ast.If](st), s)
 	case ast.KindWhile, ast.KindDoWhile, ast.KindFor, ast.KindForeach:
 		a.loop(st, s)
+		a.foreachReferenceLeft(st, s)
 	case ast.KindSwitch:
 		a.switchStmt(ast.Narrow[ast.Switch](st), s)
 	case ast.KindTry:
@@ -486,6 +487,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.checkUnsetOffsets(vars, s)
 		for _, v := range vars.All() {
 			a.unsetProperty(v, s)
+			a.foreachReferenceUnset(v, s)
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				a.unsetVariable(variable, s)
 				name := ast.VariableName(a.src.Text, variable)
@@ -664,8 +666,10 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	a.release(body)
 	if finally {
 		left, final := len(a.flow.leaving), a.leaveFinal()
+		returned := a.referencesReturned(a.flow.leaving[leaving:], final)
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
+		a.returnedReferencesChanged(returned, final)
 		a.flow.finallies--
 		a.overwrittenExits(leaving, left, exited)
 		if a.flow.finallies == 0 {
@@ -686,6 +690,39 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.leaveCover()
 	}
 	a.replace(s, after)
+}
+
+func (a *Analyzer) referencesReturned(leaving []exitPoint, s *scope) []ast.Variable {
+	if a.quiet > 0 || !a.fn.head.returnsRef || a.fn.returns.IsNil() || !a.enabled.has(ReturnChangedByFinally) || !a.checksReturns() {
+		return nil
+	}
+	var returned []ast.Variable
+	for _, p := range leaving {
+		r, ok := ast.As[ast.Return](p.stmt)
+		if !ok {
+			continue
+		}
+		v, ok := ast.As[ast.Variable](r.Value())
+		if !ok {
+			continue
+		}
+		if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok && a.accepts(a.declaredReturn(), held.typ) == acceptsAll {
+			returned = append(returned, v)
+		}
+	}
+	return returned
+}
+
+func (a *Analyzer) returnedReferencesChanged(returned []ast.Variable, s *scope) {
+	if s.exited {
+		return
+	}
+	for _, v := range returned {
+		name := ast.VariableName(a.src.Text, v)
+		if held, ok := s.get(name); ok && !held.maybe && a.accepts(a.declaredReturn(), held.typ) == acceptsNone {
+			a.breach(ReturnChangedByFinally, v.Span(), msgReturnChanged, name, a.fn.subject, held.typ, a.declaredReturn())
+		}
+	}
 }
 
 func (a *Analyzer) thrownFrom(entry, body, states *scope) *scope {

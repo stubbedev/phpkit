@@ -127,6 +127,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		if current, ok := s.get(name); ok {
 			s.set(name, current.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
 			a.referenceWritten(name, operand.Span(), s)
+			a.foreachReferenceWritten(name, operand.Span(), s)
 		}
 		return
 	}

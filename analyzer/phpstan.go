@@ -663,6 +663,36 @@ const (
 	idWhitespaceFileEnd                              = "whitespace.fileEnd"
 	idGenericsNotSupportedBound                      = "generics.notSupportedBound"
 	idVarTagType                                     = "varTag.type"
+	idGenericsCircularBound                          = "generics.circularBound"
+	idGenericsCircularDefault                        = "generics.circularDefault"
+	idGenericsExistingClass                          = "generics.existingClass"
+	idGenericsInterfaceConflict                      = "generics.interfaceConflict"
+	idGenericsTemplateDefaultOutOfBounds             = "generics.templateDefaultOutOfBounds"
+	idGenericsTrait                                  = "generics.trait"
+	idGenericsTraitBound                             = "generics.traitBound"
+	idGenericsCallSiteVarianceConflict               = "generics.callSiteVarianceConflict"
+	idGenericsCallSiteVarianceNotAllowed             = "generics.callSiteVarianceNotAllowed"
+	idGenericsCallSiteVarianceRedundant              = "generics.callSiteVarianceRedundant"
+	idFunctionVariance                               = "function.variance"
+	idMethodVariance                                 = "method.variance"
+	idConditionalTypeAlwaysTrue                      = "conditionalType.alwaysTrue"
+	idConditionalTypeAlwaysFalse                     = "conditionalType.alwaysFalse"
+	idConditionalTypeSubjectNotFound                 = "conditionalType.subjectNotFound"
+	idAssignByRefForeachExpr                         = "assign.byRefForeachExpr"
+	idSelfOutType                                    = "selfOut.type"
+	idSelfOutTrait                                   = "selfOut.trait"
+	idMixinTrait                                     = "mixin.trait"
+	idVarTagTrait                                    = "varTag.trait"
+	idOffsetAccessNoDim                              = "offsetAccess.noDim"
+	idPropertySetHookNoAssign                        = "propertySetHook.noAssign"
+	idPropertyBackedGetHookByRef                     = "property.backedGetHookByRef"
+	idReturnByRefFinally                             = "return.byRefFinally"
+	idGeneratorSendType                              = "generator.sendType"
+	idFilterVarNullOnFailureAndThrowOnFailure        = "filterVar.nullOnFailureAndThrowOnFailure"
+	idClassConstantDynamicString                     = "classConstant.dynamicString"
+	idNewDateTime                                    = "new.dateTime"
+	idNewDateTimeImmutable                           = "new.dateTimeImmutable"
+	idNewDateInterval                                = "new.dateInterval"
 )
 
 type identifier struct {
@@ -1345,6 +1375,36 @@ var phpstanIdentifiers = []identifier{
 	{idWhitespaceFileEnd, []Code{FileWhitespace}},
 	{idGenericsNotSupportedBound, []Code{UnsupportedTemplateBound}},
 	{idVarTagType, []Code{MismatchedVarTag}},
+	{idGenericsCircularBound, []Code{CircularTemplate}},
+	{idGenericsCircularDefault, []Code{CircularTemplate}},
+	{idGenericsExistingClass, []Code{InvalidTemplateDeclaration}},
+	{idGenericsInterfaceConflict, []Code{ConflictingTemplateArguments}},
+	{idGenericsTemplateDefaultOutOfBounds, []Code{TemplateDefaultOutOfBound}},
+	{idGenericsTrait, []Code{InvalidDocblockTag}},
+	{idGenericsTraitBound, []Code{InvalidDocblockTag}},
+	{idGenericsCallSiteVarianceConflict, []Code{InvalidCallSiteVariance}},
+	{idGenericsCallSiteVarianceNotAllowed, []Code{InvalidCallSiteVariance}},
+	{idGenericsCallSiteVarianceRedundant, []Code{InvalidCallSiteVariance}},
+	{idFunctionVariance, []Code{TemplateVarianceViolation}},
+	{idMethodVariance, []Code{TemplateVarianceViolation}},
+	{idConditionalTypeAlwaysTrue, []Code{RedundantConditionalType}},
+	{idConditionalTypeAlwaysFalse, []Code{ImpossibleConditionalType}},
+	{idConditionalTypeSubjectNotFound, []Code{ForeignConditionalSubject}},
+	{idAssignByRefForeachExpr, []Code{ForeachReferenceOverwrite}},
+	{idSelfOutType, []Code{InvalidDocblockTag}},
+	{idSelfOutTrait, []Code{InvalidTraitUse}},
+	{idMixinTrait, []Code{InvalidDocblockTag}},
+	{idVarTagTrait, []Code{InvalidDocblockTag}},
+	{idOffsetAccessNoDim, []Code{AppendRead}},
+	{idPropertySetHookNoAssign, []Code{UnassignedSetHook}},
+	{idPropertyBackedGetHookByRef, []Code{InvalidPropertyDeclaration}},
+	{idReturnByRefFinally, []Code{ReturnChangedByFinally}},
+	{idGeneratorSendType, []Code{InvalidDelegation}},
+	{idFilterVarNullOnFailureAndThrowOnFailure, []Code{ConflictingFilterFlags}},
+	{idClassConstantDynamicString, []Code{ClassNameOfString}},
+	{idNewDateTime, []Code{InvalidDate}},
+	{idNewDateTimeImmutable, []Code{InvalidDate}},
+	{idNewDateInterval, []Code{InvalidDuration}},
 }
 
 var identifierCodes = func() map[string]codeSet {

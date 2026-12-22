@@ -8,6 +8,7 @@ import (
 )
 
 const (
+	msgFilterFailures      = "%s is told both to return null and to throw when the value is rejected"
 	msgRedundantFilterFlag = "%s ignores %s: %s"
 	filterExtraFlags       = "some of the flags"
 	filterUnsupported      = "the filter does not support it"
@@ -30,13 +31,17 @@ var filterConflicts = [...]filterConflict{
 	{filterRequireScalar, filterRequireArray},
 }
 
-func (a *Analyzer) redundantFilter(c callee, matched []pairing) {
-	if c.subject.name != functionFilterVar || !a.reports(codes(RedundantFilterFlag)) || !a.builtin(c) {
+func (a *Analyzer) checkFilter(c callee, matched []pairing) {
+	if c.subject.name != functionFilterVar || !a.reports(codes(RedundantFilterFlag, ConflictingFilterFlags)) || !a.builtin(c) {
 		return
 	}
-	filter := argumentFor(matched, paramFilter)
 	options := slices.IndexFunc(matched, func(m pairing) bool { return m.param.name == paramOptions })
-	if options < 0 || filter.IsNil() || filter.Kind() != types.KindIntLit {
+	if options < 0 {
+		return
+	}
+	a.filterFailures(c, matched[options].arg)
+	filter := argumentFor(matched, paramFilter)
+	if filter.IsNil() || filter.Kind() != types.KindIntLit {
 		return
 	}
 	f := filtering{call: Call{from: a, Arena: a.arena}, filter: filter.IntValue()}
@@ -45,6 +50,20 @@ func (a *Analyzer) redundantFilter(c callee, matched []pairing) {
 	}
 	if s, ok := f.redundant(matched[options].arg.typ); ok {
 		a.breach(RedundantFilterFlag, matched[options].arg.span, msgRedundantFilterFlag, c.subject, s.ignored, s.because)
+	}
+}
+
+func (a *Analyzer) filterFailures(c callee, options argument) {
+	flags := options.typ
+	if flags.Kind() == types.KindShape {
+		flags, _ = shapeItem(flags, a.arena.StringLit(filterFlagsKey))
+	}
+	if flags.IsNil() || flags.Kind() != types.KindIntLit {
+		return
+	}
+	f := filtering{call: Call{from: a, Arena: a.arena}, flags: flags.IntValue()}
+	if f.has(filterNullOnFailure) && f.has(filterThrowOnFailure) {
+		a.breach(ConflictingFilterFlags, options.span, msgFilterFailures, c.subject)
 	}
 }
 

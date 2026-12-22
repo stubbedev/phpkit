@@ -526,7 +526,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
 			}
-		case v.path && !isObjectAliasKey(v.name):
+		case v.path && !survivesJoin(v.name):
 			continue
 		default:
 			v.maybe = true
@@ -536,7 +536,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	dst.vars = kept
 	in = scopeCursor{scope: dst}
 	for _, v := range src.vars {
-		if (!v.path || isObjectAliasKey(v.name)) && in.find(v.name) < 0 {
+		if (!v.path || survivesJoin(v.name)) && in.find(v.name) < 0 {
 			v.maybe = true
 			dst.vars = append(dst.vars, v)
 		}

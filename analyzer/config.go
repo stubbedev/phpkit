@@ -57,6 +57,8 @@ const (
 	FeatureSealShapes
 	FeatureReportCastKeys
 	FeatureIgnoreClosedResources
+	FeatureCheckForeachReferences
+	FeatureCheckDurations
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -65,7 +67,8 @@ const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignatures
 	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides |
 	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
 	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools |
-	FeatureKeepArraysApart | FeatureSealShapes
+	FeatureKeepArraysApart | FeatureSealShapes |
+	FeatureCheckForeachReferences | FeatureCheckDurations
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
 	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys
@@ -83,6 +86,8 @@ var featureCodes = [...]struct {
 	{FeatureCheckReplacementCounts, codes(TooFewReplacements)},
 	{FeatureCheckHaystackValues, codes(ImpossibleHaystackValue)},
 	{FeatureReportTooWideBools, codes(TooWideBool)},
+	{FeatureCheckForeachReferences, codes(ForeachReferenceOverwrite)},
+	{FeatureCheckDurations, codes(InvalidDuration)},
 }
 
 type Plugin func() Extensions
@@ -124,7 +129,7 @@ func (c *Config) EnableStrictRules() {
 }
 
 func (c *Config) EnablePsalmRules() {
-	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources
+	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences
 	c.enableGroup(psalmRules)
 }
 

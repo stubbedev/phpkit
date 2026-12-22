@@ -202,6 +202,8 @@ precision string-as-class                         0 / 0       100.0%
 precision mixed-assignment                        0 / 0       100.0%
 precision possibly-null-concatenation             0 / 0       100.0%
 precision possibly-false-concatenation            0 / 0       100.0%
+precision foreach-reference-overwrite             0 / 0       100.0%
+precision duplicate-function                      0 / 0       100.0%
 precision all                                     3 / 3       100.0%
 recall    UndefinedVariable                       0 / 0       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%
@@ -472,6 +474,8 @@ recall    InsecureCookie                          0 / 0       100.0%
 recall    XmlExternalEntity                       0 / 0       100.0%
 recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
+recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
+recall    DuplicateFunction                       0 / 0       100.0%
 recall    all                                     3 / 4        75.0%
 
 

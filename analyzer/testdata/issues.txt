@@ -647,6 +647,7 @@ excessdoctypes.php:23:5 excess-type-arguments App\ExcessDocTypes\Plain<int> give
 excessdoctypes.php:28:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:45:5 excess-type-arguments App\ExcessDocTypes\Box<int, int> gives 2 type arguments, but App\ExcessDocTypes\Box takes 1
 excessdoctypes.php:20:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<int> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:28:5 invalid-docblock-tag @phpstan-self-out of App\ExcessDocTypes\Host::selfOut is App\ExcessDocTypes\Box<int, int>, which is not a App\ExcessDocTypes\Host
 excessdoctypes.php:45:5 undetermined-template @template W of App\ExcessDocTypes\Host::bounded is not used by any parameter
 excessdoctypes.php:35:9 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0

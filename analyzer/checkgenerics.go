@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"fmt"
 	"iter"
 	"slices"
 	"strings"
@@ -21,6 +22,19 @@ var (
 	}
 )
 
+var templateTagCodes = codes(RequiredTemplateAfterOptional, UnsupportedTemplateBound, InvalidTemplateDeclaration, CircularTemplate, TemplateDefaultOutOfBound, TemplateVarianceViolation)
+
+const (
+	msgClassTemplate       = "@template %s of %s has the name of the class %s"
+	msgCircularBound       = "the bound of template %s of %s refers back to it"
+	msgCircularDefault     = "the default of template %s of %s refers back to it"
+	msgDefaultOutOfBound   = "the default %s of template %s of %s is not accepted by its bound %s"
+	msgVarianceConflict    = "%s in %s conflicts with the %s template %s of %s"
+	msgVarianceRedundant   = "%s in %s is redundant: template %s of %s has the same variance"
+	msgVarianceNotAllowed  = "%s in %s has a call-site variance, which @%s does not allow"
+	msgConflictingArgument = "%s gives template %s of %s as %s through %s and as %s through %s"
+)
+
 func generic(c codex.ClassLike) bool {
 	for t := range c.Templates() {
 		if t.Default().IsNil() {
@@ -31,7 +45,7 @@ func generic(c codex.ClassLike) bool {
 }
 
 func (a *Analyzer) classTemplateTags(decl codex.ClassLike, contexts []codex.Class) {
-	if !a.enabled.intersects(codes(RequiredTemplateAfterOptional, UnsupportedTemplateBound)) {
+	if !a.enabled.intersects(templateTagCodes) {
 		return
 	}
 	a.templateTags(decl.Templates(), subject{name: decl.Name()}, headOf(decl))
@@ -47,6 +61,7 @@ func (a *Analyzer) classTemplateTags(decl codex.ClassLike, contexts []codex.Clas
 			at = headOf(decl)
 		}
 		a.templateTags(m.Templates(), subject{class: decl.Name(), name: m.Name()}, at)
+		a.variantTemplates(m, subject{class: decl.Name(), name: m.Name()}, at)
 	}
 }
 
@@ -56,11 +71,45 @@ func (a *Analyzer) templateTags(templates iter.Seq[codex.Template], owner subjec
 		if a.enabled.has(UnsupportedTemplateBound) && a.unsupportedBound(t.Bound()) {
 			a.reportFormatted(UnsupportedTemplateBound, at, []any{t.Name(), owner.String(), t.Bound().String()})
 		}
+		a.templateTag(t, owner, at)
 		switch {
 		case !t.Default().IsNil():
 			optional = t.Name()
 		case optional != token.TextNone:
 			a.reportFormatted(RequiredTemplateAfterOptional, at, []any{t.Name(), owner.String(), optional})
+		}
+	}
+}
+
+func (a *Analyzer) templateTag(t codex.Template, owner subject, at ast.Span) {
+	if a.enabled.has(InvalidTemplateDeclaration) {
+		if k, ok := a.classNamed(t.Name()); ok {
+			a.breach(InvalidTemplateDeclaration, at, msgClassTemplate, t.Name(), owner, k.Name())
+		}
+	}
+	if t.Circular() != 0 && a.enabled.has(CircularTemplate) {
+		if t.Circular()&codex.CircularBound != 0 {
+			a.breach(CircularTemplate, at, msgCircularBound, t.Name(), owner)
+		}
+		if t.Circular()&codex.CircularDefault != 0 {
+			a.breach(CircularTemplate, at, msgCircularDefault, t.Name(), owner)
+		}
+	}
+	a.docClasses(owner, t.Bound(), InvalidDocblockTag, at)
+	a.docClasses(owner, t.Default(), InvalidDocblockTag, at)
+	if bound, def := t.Bound(), t.Default(); a.enabled.has(TemplateDefaultOutOfBound) && !bound.IsNil() && !def.IsNil() && !a.anyOf(def, isUnknown) &&
+		a.accepts(a.arena.Import(bound), a.templateBounds(a.arena.Import(def))) == acceptsNone {
+		a.breach(TemplateDefaultOutOfBound, at, msgDefaultOutOfBound, def, t.Name(), owner, bound)
+	}
+}
+
+func (a *Analyzer) variantTemplates(m codex.Member, owner subject, at ast.Span) {
+	if !a.enabled.has(TemplateVarianceViolation) {
+		return
+	}
+	for t := range m.Templates() {
+		if t.Variance() != types.Invariant {
+			a.reportFormatted(TemplateVarianceViolation, at, []any{t.Name(), varianceNames[t.Variance()], varianceNames[types.Invariant], fmt.Sprintf(inDeclaration, owner)})
 		}
 	}
 }
@@ -363,6 +412,7 @@ func assertedParameter(m codex.Member, target string) bool {
 
 func (a *Analyzer) typeArguments(t types.Type, at ast.Span) {
 	a.excessTypeArguments(ExcessTypeArguments, t, at)
+	a.callSiteVariances(t, at)
 	if t.IsNil() || !a.enabled.has(IncompleteTypeArguments) {
 		return
 	}
@@ -372,6 +422,110 @@ func (a *Analyzer) typeArguments(t types.Type, at ast.Span) {
 		}
 		return true
 	})
+}
+
+func (a *Analyzer) callSiteVariances(t types.Type, at ast.Span) {
+	if t.IsNil() || !a.enabled.has(InvalidCallSiteVariance) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return true
+		}
+		for i := range atom.Len() {
+			a.callSiteVariance(atom, i, at)
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) callSiteVariance(named types.Type, i int, at ast.Span) {
+	given, inner, projected := named.At(i).Projection()
+	if !projected || inner.IsNil() {
+		return
+	}
+	g, ok := a.classNamed(named.Class())
+	if !ok || i >= g.Decl().NumTemplates() {
+		return
+	}
+	switch declared := g.Decl().Template(i); declared.Variance() {
+	case types.Invariant:
+	case given:
+		if i > 0 || !strings.EqualFold(g.Name(), token.TextReflectionClass) {
+			a.breach(InvalidCallSiteVariance, at, msgVarianceRedundant, named.At(i), named, declared.Name(), g.Name())
+		}
+	default:
+		a.breach(InvalidCallSiteVariance, at, msgVarianceConflict, named.At(i), named, varianceNames[declared.Variance()], declared.Name(), g.Name())
+	}
+}
+
+func (a *Analyzer) ancestorVariance(named types.Type, tag string, at ast.Span) {
+	if !a.enabled.has(InvalidCallSiteVariance) {
+		return
+	}
+	for i := range named.Len() {
+		if _, _, projected := named.At(i).Projection(); projected {
+			a.breach(InvalidCallSiteVariance, at, msgVarianceNotAllowed, named.At(i), named, tag)
+		}
+	}
+}
+
+func (a *Analyzer) conflictingArguments(decl codex.ClassLike, at ast.Span) {
+	if !a.enabled.has(ConflictingTemplateArguments) {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for h := range decl.Inherits() {
+		if h.NumArgs() > 0 && a.directAncestor(decl, h) {
+			a.typeBuf = append(a.typeBuf, a.arena.Named(h.Name(), types.Exact, slices.Collect(h.Args())...))
+		}
+	}
+	routes := a.typeBuf[mark:]
+	for i, route := range routes {
+		for _, other := range routes[:i] {
+			a.conflictingRoutes(decl, other, route, at)
+		}
+	}
+}
+
+func (a *Analyzer) directAncestor(decl codex.ClassLike, h codex.Inherit) bool {
+	if h.Kind() == codex.InheritExtends && decl.Kind() != symbols.Interface {
+		return strings.EqualFold(decl.Parent(), h.Name())
+	}
+	if parent, ok := a.classNamed(decl.Parent()); ok && parent.Extends(h.Name()) {
+		return false
+	}
+	declared := false
+	for name := range decl.Interfaces() {
+		if strings.EqualFold(name, h.Name()) {
+			declared = true
+			continue
+		}
+		if other, ok := a.classNamed(name); ok && other.Extends(h.Name()) {
+			return false
+		}
+	}
+	return declared
+}
+
+func (a *Analyzer) conflictingRoutes(decl codex.ClassLike, first, second types.Type, at ast.Span) {
+	k, ok := a.classNamed(first.Class())
+	if !ok {
+		return
+	}
+	for ancestor := range k.Ancestors() {
+		if ancestor.Kind() != symbols.Interface || ancestor.NumTemplates() == 0 || !a.cb.Extends(second.Class(), ancestor.Name()) {
+			continue
+		}
+		x, _ := a.cb.Lift(a.arena, first, ancestor.Name())
+		y, _ := a.cb.Lift(a.arena, second, ancestor.Name())
+		for i := range min(x.Len(), y.Len(), ancestor.NumTemplates()) {
+			if l, r := a.expand(x.At(i)), a.expand(y.At(i)); !types.Equal(l, r) {
+				a.breach(ConflictingTemplateArguments, at, msgConflictingArgument, decl.Name(), ancestor.Template(i).Name(), ancestor.Name(), l, first, r, second)
+			}
+		}
+	}
 }
 
 func (a *Analyzer) excessTypeArguments(excess Code, t types.Type, at ast.Span) {
@@ -407,12 +561,18 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike, contexts []codex
 			}
 			a.templateArguments(TemplateArgumentOutOfBound, named, head)
 			a.typeArguments(named, head)
+			a.ancestorVariance(named, tag, head)
+			for arg := range h.Args() {
+				a.docClasses(subject{class: decl.Name()}, arg, InvalidDocblockTag, head)
+			}
 		}
 	}
+	a.conflictingArguments(decl, head)
 	a.templateTypeArguments(decl.Templates(), head)
 	if decl.Kind() != symbols.Trait {
 		for mixin := range decl.Mixins() {
 			a.typeArguments(mixin, head)
+			a.docClasses(subject{class: decl.Name()}, mixin, InvalidDocblockTag, head)
 		}
 	}
 	for m := range decl.Members() {

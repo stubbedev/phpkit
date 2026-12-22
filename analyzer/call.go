@@ -357,7 +357,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		}
 	case d.byRef(i, at.name):
 		a.passedByReference(d, i, arg, s)
-		outer := a.silence(offsetCodes)
+		outer := a.silence(writableOffsetCodes)
 		at.valued = a.createdBy(arg.Value(), s)
 		a.silent = outer
 	default:
@@ -742,7 +742,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	a.literalSearched(c, matched)
-	a.redundantFilter(c, matched)
+	a.checkFilter(c, matched)
 	a.insecureCall(c, matched, at)
 	if a.reports(argumentCodes) {
 		for _, m := range matched {
@@ -2438,6 +2438,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	args := a.arguments(codex.ConstructorArgs(n), s, d)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
+	a.constructedDate(k, args)
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()
@@ -4115,6 +4116,9 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) && !codex.ClassKeyword(c.Class(), a.src.Text) {
 		object := a.expr(c.Class(), s)
+		if !object.IsNil() && a.allOf(object, stringLike) && c.Class().Kind() != ast.KindLiteral {
+			a.breach(ClassNameOfString, c.Span(), msgClassNameOfString, c.Class().Span().Text(a.src.Text), object)
+		}
 		a.constantFetchedOn(name, object, c.Span())
 		return a.orMixed(a.classOfObject(object))
 	}

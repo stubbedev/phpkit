@@ -31,6 +31,9 @@ const (
 	msgUnusedLabel       = "label %s is never jumped to"
 	msgOutsideClass      = "%s is used outside of a class"
 	msgWithoutParent     = "parent is used in %s, which does not extend a class"
+	msgAppendRead        = "%s reads from an offset that only a write can create"
+	msgClassNameOfString = "::class is read from %s, which holds the string type %s and not an object"
+	msgDuplicateFunction = "function %s is already declared in this file"
 	msgNestedFunction    = "function %s is declared inside another function"
 	msgStrictTypesValue  = "strict_types can be 0 or 1 only, not %s"
 	msgStrictTypesFirst  = "strict_types must be declared by the first statement"
@@ -319,6 +322,28 @@ func (a *Analyzer) catchable(k codex.Class, at ast.Span) {
 	if k.Decl().Kind() != symbols.Interface && !k.Extends(token.TextThrowable) {
 		a.breach(InvalidCatch, at, msgCatch, k.Name())
 	}
+}
+
+func (a *Analyzer) repeatedFunctions(stmts ast.Nodes[ast.Stmt]) {
+	for i, st := range stmts.All() {
+		switch st.Kind() {
+		case ast.KindNamespace:
+			a.repeatedFunctions(ast.Narrow[ast.Namespace](st).Stmts())
+		case ast.KindFunctionDecl:
+			if name := ast.Narrow[ast.FunctionDecl](st).Name(); !name.IsNil() && a.functionBefore(stmts, i, name.Span().Text(a.src.Text)) {
+				a.breach(DuplicateFunction, name.Span(), msgDuplicateFunction, name.Span().Text(a.src.Text))
+			}
+		}
+	}
+}
+
+func (a *Analyzer) functionBefore(stmts ast.Nodes[ast.Stmt], end int, name string) bool {
+	for i := range end {
+		if fd, ok := ast.As[ast.FunctionDecl](stmts.At(i)); ok && !fd.Name().IsNil() && strings.EqualFold(fd.Name().Span().Text(a.src.Text), name) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) namesInUse(stmts ast.Nodes[ast.Stmt]) {

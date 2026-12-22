@@ -31,6 +31,9 @@ doctypes.php:26:5 unresolvable-constant the type of read names the constant App\
 doctypes.php:15:1 undefined-type-alias App\DocTypes\Types declares no type alias Unknown to import
 doctypes.php:18:12 invalid-property-default the default of property $mode of App\DocTypes\Imports is 1, which App\DocTypes\Imports::MISSING does not accept
 doctypes.php:24:8 invalid-return-declaration App\DocTypes\Imports::read declares the return type value-of<App\DocTypes\Types::ABSENT> but returns int
+functions.php:6:10 duplicate-function function One is already declared in this file
+functions.php:19:5 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+functions.php:25:23 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor never sets it
 initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor never sets it
 initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor never sets it

@@ -6,8 +6,14 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	msgUnassignedSetHook = "the set hook of %s::$%s does not assign the property on every path"
+	msgBackedGetByRef    = "the get hook of %s::$%s returns by reference, which a backed property with a set hook does not allow"
 )
 
 type hookedProperty struct {
@@ -42,6 +48,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 	}
 	if trait == (codex.Class{}) {
 		a.getHookReads(k, p)
+		a.referencedBacking(k, p)
 	}
 	typ := a.memberType(look)
 	this := a.ownType(k, types.This)
@@ -63,10 +70,24 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 			s.set(a.hookValue(h), a.setHookValue(k, look, this, typ))
 		}
 		block, isBlock := ast.As[ast.Block](body)
+		exit := (*scope)(nil)
+		if set && isBlock && a.enabled.has(UnassignedSetHook) && a.backed(k, p) && !catches(block) {
+			exit = a.fresh()
+			exit.exited, f.exit, f.assigns = true, exit, true
+		}
 		e := ast.Narrow[ast.Expr](body)
 		switch {
 		case isBlock:
+			assigned := len(a.assigned)
 			a.body(f, block, s)
+			a.assigned = a.assigned[:assigned]
+			if exit != nil {
+				a.absorb(exit, s)
+				if !exit.exited && exit.find(referenceWrittenKey+p.name) < 0 {
+					a.breach(UnassignedSetHook, h.Name().Span(), msgUnassignedSetHook, k.Name(), p.name)
+				}
+				a.release(exit)
+			}
 		case set:
 			a.inFunction(f, func() {
 				a.assignable(k, a.propertyType(k, look, this), access{name: p.name, at: body.Span(), value: a.expr(e, s)})
@@ -128,11 +149,68 @@ func (a *Analyzer) inFunction(f function, run func()) {
 	a.voidThrows(a.flow.points[throws.from:])
 }
 
+func (a *Analyzer) hookedAssigned(target ast.Expr, s *scope) {
+	if !a.fn.assigns {
+		return
+	}
+	for target.Kind() == ast.KindArrayDimFetch {
+		target = ast.Narrow[ast.ArrayDimFetch](target).Array()
+	}
+	if _, ok := codex.BackingFetch(target.Node(), a.fn.hooked, a.src.Text); ok {
+		s.put(variable{name: referenceWrittenKey + a.fn.hooked, path: true})
+	}
+}
+
+func (a *Analyzer) overriddenBy(k codex.Class, name string) (codex.Lookup, bool) {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok {
+		return codex.Lookup{}, false
+	}
+	look, ok := parent.Property(name)
+	return look, ok && look.Visibility() != symbols.Private
+}
+
+func (a *Analyzer) backed(k codex.Class, p hookedProperty) bool {
+	if overridden, ok := a.overriddenBy(k, p.name); ok && overridden.Member().Body()&codex.HookedProperty == 0 {
+		return true
+	}
+	for _, h := range p.hooks.All() {
+		body := h.Body()
+		if body.IsNil() {
+			continue
+		}
+		if body.Kind() != ast.KindBlock && codex.IsHook(h, token.TextHookSet, a.src.Text) || a.backingUses(body, p.name).fetches > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) referencedBacking(k codex.Class, p hookedProperty) {
+	get, set := a.hooksOf(p)
+	if get.IsNil() || set.IsNil() || !get.ByRef() || !a.enabled.has(InvalidPropertyDeclaration) {
+		return
+	}
+	if _, ok := a.overriddenBy(k, p.name); ok && a.backed(k, p) {
+		a.breach(InvalidPropertyDeclaration, get.Name().Span(), msgBackedGetByRef, k.Name(), p.name)
+	}
+}
+
 func (a *Analyzer) getHookReads(k codex.Class, p hookedProperty) {
 	if !a.enabled.has(GetHookNoRead) {
 		return
 	}
-	var get, set ast.PropertyHook
+	get, _ := a.hooksOf(p)
+	if get.IsNil() || get.Body().IsNil() {
+		return
+	}
+	if a.backingUses(get.Body(), p.name).reads > 0 || !a.backed(k, p) {
+		return
+	}
+	a.report(member(GetHookNoRead, get.Span(), k.Name(), p.name))
+}
+
+func (a *Analyzer) hooksOf(p hookedProperty) (get, set ast.PropertyHook) {
 	for _, h := range p.hooks.All() {
 		switch {
 		case codex.IsHook(h, token.TextHookGet, a.src.Text):
@@ -141,15 +219,18 @@ func (a *Analyzer) getHookReads(k codex.Class, p hookedProperty) {
 			set = h
 		}
 	}
-	if get.IsNil() || get.Body().IsNil() {
-		return
-	}
-	backed := !set.IsNil() && !set.Body().IsNil() && (set.Body().Kind() != ast.KindBlock || a.backingUses(set.Body(), p.name).fetches > 0)
-	uses := a.backingUses(get.Body(), p.name)
-	if uses.reads > 0 || !backed && uses.fetches == 0 {
-		return
-	}
-	a.report(member(GetHookNoRead, get.Span(), k.Name(), p.name))
+	return get, set
+}
+
+func catches(body ast.Block) bool {
+	found := false
+	ast.Walk(body.Node(), func(n ast.Node) bool {
+		if t, ok := ast.As[ast.Try](n); ok && t.Catches().Len() > 0 {
+			found = true
+		}
+		return !found
+	})
+	return found
 }
 
 type backingUses struct {

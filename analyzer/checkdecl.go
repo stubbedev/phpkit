@@ -296,6 +296,12 @@ func (a *Analyzer) typeClasses(where subject, at ast.Span, native, doc types.Typ
 	a.reportUnknownClasses(where, at, a.unknownClasses(native, doc), traitUse)
 }
 
+func (a *Analyzer) docClasses(where subject, doc types.Type, traitUse Code, at ast.Span) {
+	if !doc.IsNil() && a.reports(codes(NonExistentClass)) && a.enabled.has(traitUse) {
+		a.typeClasses(where, at, types.Type{}, doc, traitUse)
+	}
+}
+
 func (a *Analyzer) unknownClasses(native, doc types.Type) []types.Type {
 	a.unknownFrom = len(a.typeBuf)
 	native.Walk(a.visitUnknown)

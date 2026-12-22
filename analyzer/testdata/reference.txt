@@ -836,6 +836,7 @@ compoundoffsets.php:8:30 invalid-array-access offset int accessed on list<string
 compoundoffsets.php:8:66 invalid-array-access offset int accessed on list<string>|false
 compoundoffsets.php:10:18 invalid-array-access offset int accessed on list<string>|false
 compoundoffsets.php:11:45 invalid-array-access offset int accessed on list<string>|false
+compoundoffsets.php:12:18 append-read $e[] reads from an offset that only a write can create
 compoundoffsets.php:12:18 invalid-array-access offset  accessed on list<string>|false
 compoundoffsets.php:13:18 invalid-array-access offset 'q' accessed on list<string>|false
 compoundoffsets.php:13:18 invalid-operand . on mixed and 'x'

@@ -19,6 +19,7 @@ const (
 	msgTagKind           = "@phpstan-%s cannot name the %s %s"
 	msgTagAncestor       = "@phpstan-%s names %s, which %s %s does not directly extend or implement"
 	msgStaticSelfOut     = "@phpstan-%s has no effect on the static method %s"
+	msgForeignSelfOut    = "@phpstan-%s of %s is %s, which is not a %s"
 	msgAssertReturn      = "@phpstan-%s needs %s to return bool, not %s"
 	msgTagFinal          = "@phpstan-%s cannot name the final class %s"
 	msgMixinType         = "@mixin needs an object type, not %s"
@@ -139,24 +140,40 @@ func (a *Analyzer) inheritTag(decl codex.ClassLike, h codex.Inherit, first bool)
 }
 
 func (a *Analyzer) memberTags(m codex.Member, class codex.ClassLike, at ast.Span) {
+	owner := subject{name: m.Name()}
+	if class != (codex.ClassLike{}) {
+		owner.class = class.Name()
+	}
+	a.selfOutTag(m, owner, at)
+	a.conditionalTypes(m, owner, at)
 	if !a.enabled.has(InvalidDocblockTag) {
 		return
-	}
-	if m.Flags()&symbols.Static != 0 && !m.SelfOut().IsNil() {
-		a.breach(InvalidDocblockTag, at, msgStaticSelfOut, phpdoc.TagSelfOut, subject{class: class.Name(), name: m.Name()})
 	}
 	if returns := m.Type(); a.features&FeatureCheckAssertTags == 0 || m.NumAssertions() == 0 || returns.IsNil() || a.allOf(a.expand(a.branches(returns)), isBoolean) {
 		return
 	}
 	for i := range m.NumAssertions() {
 		if tag := conditionalAssertTags[m.Assertion(i).Kind()]; tag != phpdoc.TagAssert {
-			owner := subject{name: m.Name()}
-			if class != (codex.ClassLike{}) {
-				owner.class = class.Name()
-			}
 			a.breach(InvalidDocblockTag, at, msgAssertReturn, tag, owner, m.Type().Describe())
 			return
 		}
+	}
+}
+
+func (a *Analyzer) selfOutTag(m codex.Member, owner subject, at ast.Span) {
+	out := m.SelfOut()
+	if out.IsNil() {
+		return
+	}
+	a.docClasses(owner, out, InvalidTraitUse, at)
+	if !a.enabled.has(InvalidDocblockTag) {
+		return
+	}
+	if m.Flags()&symbols.Static != 0 {
+		a.breach(InvalidDocblockTag, at, msgStaticSelfOut, phpdoc.TagSelfOut, owner)
+	}
+	if t := a.expand(out); !a.check.Contains(a.arena.Class(owner.class), t) {
+		a.breach(InvalidDocblockTag, at, msgForeignSelfOut, phpdoc.TagSelfOut, owner, out, owner.class)
 	}
 }
 

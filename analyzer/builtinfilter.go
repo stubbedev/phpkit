@@ -32,6 +32,7 @@ const (
 	filterSanitizeQuotes      = "FILTER_SANITIZE_MAGIC_QUOTES"
 	filterSanitizeSlashes     = "FILTER_SANITIZE_ADD_SLASHES"
 	filterNullOnFailure       = "FILTER_NULL_ON_FAILURE"
+	filterThrowOnFailure      = "FILTER_THROW_ON_FAILURE"
 	filterRequireArray        = "FILTER_REQUIRE_ARRAY"
 	filterForceArray          = "FILTER_FORCE_ARRAY"
 	filterRequireScalar       = "FILTER_REQUIRE_SCALAR"

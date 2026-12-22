@@ -192,7 +192,8 @@ type templateRecord struct {
 	lower    types.ID
 	def      types.ID
 	variance types.Variance
-	_        [3]uint8
+	circular CircularParts
+	_        [2]uint8
 }
 
 type inheritRecord struct {
@@ -559,6 +560,7 @@ func (t Template) Bound() types.Type        { return t.f.typ(t.r().bound) }
 func (t Template) Lower() types.Type        { return t.f.typ(t.r().lower) }
 func (t Template) Default() types.Type      { return t.f.typ(t.r().def) }
 func (t Template) Variance() types.Variance { return t.r().variance }
+func (t Template) Circular() CircularParts  { return t.r().circular }
 
 type Inherit struct {
 	f *File

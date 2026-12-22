@@ -207,6 +207,8 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 	a.assignTracked(target, value, s)
 	a.referenceAssigned(target, s)
+	a.foreachReferenceAssigned(target, s)
+	a.hookedAssigned(target, s)
 }
 
 func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {
