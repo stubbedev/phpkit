@@ -30,14 +30,17 @@ func (exact) Property(*Arena, string, string) (Type, bool) { return Type{}, fals
 
 func (a *Arena) normalizer() *Checker {
 	if a.norm == nil {
-		a.norm = NewChecker(exact{})
+		a.norm = &Checker{h: exact{}}
+	}
+	if a.norm.scratch == nil {
+		a.norm.prepare()
 	}
 	return a.norm
 }
 
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.norm == nil || a.norm.h != h {
-		a.norm = NewChecker(h)
+		a.norm = &Checker{h: h}
 	}
 }
 

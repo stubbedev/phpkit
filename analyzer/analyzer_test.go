@@ -174,6 +174,35 @@ func TestReusedAnalyzer(t *testing.T) {
 	}
 }
 
+func inspected(f codextest.File, r analyzer.Result) []string {
+	lines := appendIssues(nil, f, r.Issues())
+	for id := range f.Tree.NumNodes() {
+		n := ast.NodeID(id)
+		vars, _ := r.Variables(n)
+		paths, _ := r.Paths(n)
+		lines = append(lines, fmt.Sprint(r.TypeOf(n), r.NativeTypeOf(n), vars, paths, r.Callees(n)))
+	}
+	return lines
+}
+
+func TestInspectionOutlivesTheNextFile(t *testing.T) {
+	for _, project := range [...]string{featuresProject, inspectProject} {
+		cb, files := codextest.Load(t, filepath.Join(testdata, project))
+		a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+		want := make([][]string, len(files))
+		results := make([]analyzer.Result, len(files))
+		for i, f := range files {
+			results[i] = a.Inspect(f.Input(), types.NewArena())
+			want[i] = inspected(f, results[i])
+		}
+		for i, f := range files {
+			if got := inspected(f, results[i]); !slices.Equal(got, want[i]) {
+				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
+			}
+		}
+	}
+}
+
 func TestVersions(t *testing.T) {
 	for _, c := range casefile.Fixed(t, versionsFile, versionFields) {
 		version, err := token.ParseVersion(c[1])

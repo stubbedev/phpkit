@@ -25,7 +25,6 @@ type Input struct {
 type Analyzer struct {
 	cb         *codex.Codebase
 	check      *types.Checker
-	own        *types.Arena
 	arena      *types.Arena
 	cases      closedClasses
 	severities [MaxCodes]Severity
@@ -40,7 +39,8 @@ type Analyzer struct {
 	file           *codex.File
 	issues         []Issue
 	pragmas        pragmas
-	rec            *inspection
+	rec            *recorder
+	recording      recorder
 	calleeSite     calleeSite
 	sources        nativeSources
 	sourced        nativeSources
@@ -174,10 +174,10 @@ const (
 )
 
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
-	own := types.NewArena()
-	own.NormalizeAgainst(cb)
+	arena := types.NewArena()
+	arena.NormalizeAgainst(cb)
 	a := &Analyzer{
-		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: closedClasses{cb: cb},
+		cb: cb, check: types.NewChecker(cb), arena: arena, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
@@ -192,22 +192,22 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 }
 
 func (a *Analyzer) File(in Input) Result {
-	a.own.Reset()
-	a.arena = a.own
+	a.arena.Reset()
 	a.run(in)
 	return Result{issues: a.issues}
 }
 
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	dst.NormalizeAgainst(a.cb)
-	a.arena = dst
-	defer func() { a.arena = a.own }()
-	rec := &inspection{tree: in.Tree, arena: dst, types: make([]types.ID, in.Tree.NumNodes()), natives: make([]types.ID, in.Tree.NumNodes()), facts: make([]nodeFact, in.Tree.NumNodes())}
-	a.rec = rec
-	defer func() { a.rec = nil }()
+	a.arena.Reset()
+	a.rec = &a.recording
+	defer func() {
+		a.recording.release()
+		a.rec = nil
+	}()
+	a.rec.begin(in.Tree, a.arena, dst)
 	a.run(in)
-	rec.finish()
-	return Result{issues: append([]Issue(nil), a.issues...), inspection: rec}
+	return a.rec.finish(a.issues)
 }
 
 func (a *Analyzer) run(in Input) {

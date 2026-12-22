@@ -60,8 +60,14 @@ func knownIn(s *Arena) wellKnown {
 }
 
 func NewChecker(h Hierarchy) *Checker {
-	s := NewArena()
-	return &Checker{h: h, scratch: s, known: knownIn(s)}
+	c := &Checker{h: h}
+	c.prepare()
+	return c
+}
+
+func (c *Checker) prepare() {
+	c.scratch = NewArena()
+	c.known = knownIn(c.scratch)
 }
 
 func (c *Checker) Contains(container, input Type) bool {

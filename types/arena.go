@@ -100,6 +100,8 @@ func (a *Arena) Type(id ID) Type { return Type{a, id} }
 
 func (a *Arena) str(at, length uint32) string { return packed.Text(a.text[at : at+length]) }
 
+func (a *Arena) Text(s string) string { return a.str(a.intern(s)) }
+
 func (a *Arena) intern(s string) (uint32, uint32) { return a.internJoined(s, token.TextNone) }
 
 func (a *Arena) internJoined(x, y string) (uint32, uint32) {

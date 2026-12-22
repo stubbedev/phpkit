@@ -35,12 +35,63 @@ type inspection struct {
 	natives []types.ID
 	facts   []nodeFact
 	scopes  []statementScope
-	vars    []Variable
-	paths   []Variable
-	sites   []resolution
-	passes  uint32
+	names   []string
+	vars    []scopeEntry
+	paths   []scopeEntry
 	calls   []callRange
 	callees []Callee
+}
+
+type scopeEntry struct {
+	name     uint32
+	typ      types.ID
+	possibly bool
+}
+
+type recorder struct {
+	inspection
+	imports types.Importer
+	nameIDs map[string]uint32
+	sites   []resolution
+	passes  uint32
+}
+
+func (in *recorder) begin(tree *ast.File, from, to *types.Arena) {
+	in.tree, in.arena = tree, to
+	in.types, in.natives, in.facts = make([]types.ID, tree.NumNodes()), make([]types.ID, tree.NumNodes()), make([]nodeFact, tree.NumNodes())
+	in.imports.Reset(from, to)
+}
+
+func (in *recorder) finish(issues []Issue) Result {
+	in.finishScopes()
+	in.finishCalls()
+	kept := in.inspection
+	kept.scopes, kept.names, kept.vars, kept.paths = slices.Clone(in.scopes), slices.Clone(in.names), slices.Clone(in.vars), slices.Clone(in.paths)
+	kept.calls, kept.callees = slices.Clone(in.calls), slices.Clone(in.callees)
+	issues = slices.Clone(issues)
+	for i := range issues {
+		issues[i] = in.issue(issues[i])
+	}
+	return Result{issues: issues, inspection: &kept}
+}
+
+func (in *recorder) release() {
+	clear(in.names)
+	clear(in.callees)
+	clear(in.sites)
+	clear(in.nameIDs)
+	in.imports.Reset(nil, nil)
+	in.inspection = inspection{scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
+	in.sites, in.passes = in.sites[:0], 0
+}
+
+func (in *recorder) issue(i Issue) Issue {
+	i.name = in.arena.Text(i.name)
+	i.subject = subject{class: in.arena.Text(i.subject.class), name: in.arena.Text(i.subject.name), value: in.imports.Import(i.subject.value)}
+	for t := range i.types {
+		i.types[t] = in.imports.Import(i.types[t])
+	}
+	return i
 }
 
 type calleeSite struct {
@@ -85,7 +136,7 @@ func (a *Analyzer) noteCallee(c Callee) {
 	}
 }
 
-func (in *inspection) finishCalls() {
+func (in *recorder) finishCalls() {
 	slices.SortStableFunc(in.sites, func(x, y resolution) int {
 		return cmp.Or(cmp.Compare(x.site.node, y.site.node), cmp.Compare(x.site.pass, y.site.pass))
 	})
@@ -98,7 +149,7 @@ func (in *inspection) finishCalls() {
 		first := uint32(len(in.callees))
 		for _, r := range in.sites[start:end] {
 			if r.callee != (Callee{}) && !slices.Contains(in.callees[first:], r.callee) {
-				in.callees = append(in.callees, r.callee)
+				in.callees = append(in.callees, Callee{Class: in.arena.Text(r.callee.Class), Name: in.arena.Text(r.callee.Name)})
 			}
 		}
 		if last := uint32(len(in.callees)); last > first {
@@ -108,7 +159,6 @@ func (in *inspection) finishCalls() {
 		}
 	}
 	slices.Reverse(in.calls)
-	in.sites = nil
 }
 
 type nodeFact uint8
@@ -121,26 +171,26 @@ const (
 	factEvaluated
 )
 
-func (in *inspection) evaluated(e ast.Expr, t valued) {
+func (in *recorder) evaluated(e ast.Expr, t valued) {
 	in.facts[e.ID()] |= factEvaluated
 	in.expr(e, t)
 }
 
-func (in *inspection) reevaluated(e ast.Expr, t valued) {
+func (in *recorder) reevaluated(e ast.Expr, t valued) {
 	if in.facts[e.ID()]&factEvaluated == 0 {
 		in.expr(e, t)
 	}
 }
 
-func (in *inspection) expr(e ast.Expr, t valued) {
-	in.types[e.ID()] = in.arena.Import(t.typ).ID()
+func (in *recorder) expr(e ast.Expr, t valued) {
+	in.types[e.ID()] = in.imports.Import(t.typ).ID()
 	switch {
 	case t.certain():
 		in.natives[e.ID()] = in.types[e.ID()]
 	case t.native.IsNil():
 		in.natives[e.ID()] = in.arena.Mixed(types.MixedAny).ID()
 	default:
-		in.natives[e.ID()] = in.arena.Import(t.native).ID()
+		in.natives[e.ID()] = in.imports.Import(t.native).ID()
 	}
 }
 
@@ -172,7 +222,7 @@ func (r Result) OffsetExists(n ast.NodeID) bool {
 
 func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
 
-func (in *inspection) stmt(st ast.Stmt, s *scope) {
+func (in *recorder) stmt(st ast.Stmt, s *scope) {
 	var vars, paths entryRange
 	if n := len(in.scopes); n > 0 {
 		vars, paths = in.scopes[n-1].vars, in.scopes[n-1].paths
@@ -188,7 +238,7 @@ func inspectedPath(v variable) bool {
 	return v.path && v.name != extractedKey && v.name != bufferKey && !isObjectAliasKey(v.name)
 }
 
-func (in *inspection) recordEntries(entries []Variable, previous entryRange, vars []variable, keep func(variable) bool) ([]Variable, entryRange) {
+func (in *recorder) recordEntries(entries []scopeEntry, previous entryRange, vars []variable, keep func(variable) bool) ([]scopeEntry, entryRange) {
 	end := uint32(len(entries))
 	first, shared := end, uint32(0)
 	if previous.last == end {
@@ -198,7 +248,7 @@ func (in *inspection) recordEntries(entries []Variable, previous entryRange, var
 		if !keep(v) {
 			continue
 		}
-		item := Variable{Name: v.name, Type: in.arena.Import(v.typ), Possibly: v.maybe}
+		item := scopeEntry{name: in.name(v.name), typ: in.imports.Import(v.typ).ID(), possibly: v.maybe}
 		if first+shared < end {
 			if entries[first+shared] == item {
 				shared++
@@ -216,7 +266,19 @@ func (in *inspection) recordEntries(entries []Variable, previous entryRange, var
 	return entries, entryRange{first: first, last: last}
 }
 
-func (in *inspection) finish() {
+func (in *recorder) name(name string) uint32 {
+	if id, ok := in.nameIDs[name]; ok {
+		return id
+	}
+	if in.nameIDs == nil {
+		in.nameIDs = map[string]uint32{}
+	}
+	id := uint32(len(in.names))
+	in.names, in.nameIDs[name] = append(in.names, in.arena.Text(name)), id
+	return id
+}
+
+func (in *recorder) finishScopes() {
 	slices.SortStableFunc(in.scopes, func(x, y statementScope) int { return cmp.Compare(x.stmt, y.stmt) })
 	kept := in.scopes[:0]
 	for i, s := range in.scopes {
@@ -226,7 +288,6 @@ func (in *inspection) finish() {
 		kept = append(kept, s)
 	}
 	in.scopes = kept
-	in.finishCalls()
 }
 
 func (r Result) Callees(n ast.NodeID) []Callee {
@@ -256,10 +317,17 @@ func (r Result) NativeTypeOf(n ast.NodeID) types.Type {
 }
 
 func (in *inspection) recorded(ids []types.ID, n ast.NodeID) types.Type {
-	if int(n) >= len(ids) || ids[n] == 0 {
+	if int(n) >= len(ids) {
 		return types.Type{}
 	}
-	return in.arena.Type(ids[n])
+	return in.typ(ids[n])
+}
+
+func (in *inspection) typ(id types.ID) types.Type {
+	if id == 0 {
+		return types.Type{}
+	}
+	return in.arena.Type(id)
 }
 
 func (r Result) TypeAt(offset uint32) (ast.Node, types.Type) {
@@ -274,36 +342,52 @@ func (r Result) TypeAt(offset uint32) (ast.Node, types.Type) {
 }
 
 func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
-	if r.inspection == nil {
-		return nil, false
-	}
-	return r.inspection.scopeEntries(stmt, r.inspection.vars, func(s statementScope) entryRange { return s.vars })
-}
-
-func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {
-	if r.inspection == nil {
-		return nil, false
-	}
-	return r.inspection.scopeEntries(stmt, r.inspection.paths, func(s statementScope) entryRange { return s.paths })
-}
-
-func (in *inspection) scopeEntries(stmt ast.NodeID, entries []Variable, of func(statementScope) entryRange) ([]Variable, bool) {
-	i, ok := slices.BinarySearchFunc(in.scopes, stmt, func(s statementScope, id ast.NodeID) int { return cmp.Compare(s.stmt, id) })
+	s, ok := r.scope(stmt)
 	if !ok {
 		return nil, false
 	}
-	span := of(in.scopes[i])
-	return entries[span.first:span.last:span.last], true
+	return r.inspection.variables(r.inspection.vars, s.vars), true
+}
+
+func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {
+	s, ok := r.scope(stmt)
+	if !ok {
+		return nil, false
+	}
+	return r.inspection.variables(r.inspection.paths, s.paths), true
+}
+
+func (r Result) scope(stmt ast.NodeID) (statementScope, bool) {
+	if r.inspection == nil {
+		return statementScope{}, false
+	}
+	scopes := r.inspection.scopes
+	i, ok := slices.BinarySearchFunc(scopes, stmt, func(s statementScope, id ast.NodeID) int { return cmp.Compare(s.stmt, id) })
+	if !ok {
+		return statementScope{}, false
+	}
+	return scopes[i], true
+}
+
+func (in *inspection) variables(entries []scopeEntry, span entryRange) []Variable {
+	vars := make([]Variable, 0, span.last-span.first)
+	for _, e := range entries[span.first:span.last] {
+		vars = append(vars, Variable{Name: in.names[e.name], Type: in.typ(e.typ), Possibly: e.possibly})
+	}
+	return vars
 }
 
 func (r Result) VariablesAt(offset uint32) []Variable {
-	var vars []Variable
+	var at statementScope
 	r.innermost(offset, func(n ast.Node) {
-		if v, ok := r.Variables(n.ID()); ok {
-			vars = v
+		if s, ok := r.scope(n.ID()); ok {
+			at = s
 		}
 	})
-	return vars
+	if r.inspection == nil {
+		return nil
+	}
+	return r.inspection.variables(r.inspection.vars, at.vars)
 }
 
 func (r Result) innermost(offset uint32, visit func(ast.Node)) {
