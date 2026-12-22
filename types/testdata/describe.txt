@@ -21,3 +21,6 @@ positive-float "float<5.0E-324, max>" "float<5.0E-324, max>"
 "list{int, ...<string>}" "list{int, ...<string>}" "array{int, ...<string>}"
 "list{0: int, 1?: string, ...}" "list{0: int, 1?: string, ...}" "list{0: int, 1?: string, ...}"
 "list{0: int, 1?: string}" "list{0: int, 1?: string}" "list{0: int, 1?: string}"
+Foo::class Foo::class 'Foo'
+`Foo::class|'bar'` `'bar'|Foo::class` `'bar'|'Foo'`
+"array{Foo::class}" "array{Foo::class}" "array{'Foo'}"

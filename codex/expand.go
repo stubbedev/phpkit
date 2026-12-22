@@ -75,7 +75,7 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 	case types.KindOperator:
 		return c.operator(dst, atom, e)
 	case types.KindNamed:
-		return c.namedConstant(atom)
+		return c.namedConstant(dst, atom)
 	case types.KindShapeItem:
 		return c.constKey(dst, atom)
 	}
@@ -99,7 +99,7 @@ func (c *Codebase) constKey(dst *types.Arena, item types.Type) (types.Type, bool
 	return types.Type{}, false
 }
 
-func (c *Codebase) namedConstant(atom types.Type) (types.Type, bool) {
+func (c *Codebase) namedConstant(dst *types.Arena, atom types.Type) (types.Type, bool) {
 	name := atom.Class()
 	if atom.Len() > 0 || atom.Late() != types.Exact || !constantShaped(name) {
 		return types.Type{}, false
@@ -107,12 +107,15 @@ func (c *Codebase) namedConstant(atom types.Type) (types.Type, bool) {
 	if _, ok := c.index.Class(name); ok {
 		return types.Type{}, false
 	}
-	return c.constantType(name, lexer.LastSegment(name))
+	return c.constantType(dst, name, lexer.LastSegment(name))
 }
 
-func (c *Codebase) constantType(candidates ...string) (types.Type, bool) {
+func (c *Codebase) constantType(dst *types.Arena, candidates ...string) (types.Type, bool) {
 	for _, name := range candidates {
 		if k, ok := c.Constant(name); ok {
+			if t, ok := PredefinedConstant(dst, k.Name()); ok {
+				return t, true
+			}
 			return k.Type(), !k.Type().IsNil()
 		}
 	}
@@ -185,9 +188,9 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 	switch {
 	case class != token.TextNone:
 	case atom.Fallback():
-		return c.constantType(pattern, lexer.LastSegment(pattern))
+		return c.constantType(dst, pattern, lexer.LastSegment(pattern))
 	default:
-		return c.constantType(pattern)
+		return c.constantType(dst, pattern)
 	}
 	k, ok := c.Class(class)
 	if !ok {

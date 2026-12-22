@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -89,19 +90,14 @@ func (a *Analyzer) voidUsed(e ast.Expr) {
 }
 
 func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
-	switch c.Token() {
-	case token.ClassConst:
-		if a.fn.inClass && !a.inTrait() {
-			return a.arena.ClassStringLit(a.fn.class.Name())
-		}
-	case token.NamespaceConst:
-		namespace := a.src.Names.Namespace(c.Span().Start)
-		if a.traitScope() {
-			return a.arena.Prefixed(a.arena.String(types.Literal), namespace)
-		}
-		return a.arena.StringLit(namespace)
+	if c.Token() == token.ClassConst && a.fn.inClass && !a.inTrait() {
+		return a.arena.ClassStringLit(a.fn.class.Name())
 	}
-	return codex.MagicConstType(a.arena, c.Token())
+	src := a.src
+	if a.traitScope() {
+		src.In.Kind = symbols.Trait
+	}
+	return codex.MagicConstType(a.arena, c, src)
 }
 
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
@@ -1142,6 +1138,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	l, r := a.expr(left, s), a.expr(right, s)
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	a.operands(op, l, r, at)
+	a.comparedOperands(op, l, r, at)
 	switch op {
 	case token.Dot:
 		a.implicitToString(l)
@@ -1150,6 +1147,11 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	case token.Slash, token.Percent:
 		a.divisionThrows(r, at)
 	}
+	return a.operation(op, l, r)
+}
+
+func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
+	ar := a.arena
 	if a.hasNoResult(op, l, r) {
 		return types.Type{}
 	}
@@ -1723,10 +1725,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		}
 		return ar.Map(operand, a.bitwiseNot)
 	case token.Increment, token.Decrement:
-		if next := a.stepped(u.Op(), operand); !next.IsNil() {
-			return next
-		}
-		return ar.WithoutPrefix(operand)
+		return a.stepped(u.Op(), operand)
 	}
 	return operand
 }

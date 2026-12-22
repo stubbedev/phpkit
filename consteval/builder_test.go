@@ -15,6 +15,8 @@ const (
 	copyCases    = "copy.txt"
 	mergeCases   = "merge.txt"
 	scalarCases  = "scalars.txt"
+	stepCases    = "steps.txt"
+	refusedStep  = "!"
 	numberBase   = 10
 	numberBits   = 64
 	errBuilder   = "%s: %s, then %s => %s\n got %s\nwant %s"
@@ -23,6 +25,7 @@ const (
 	errScalar    = "%s %s: got %s, PHP %s gives %s"
 	errScalarArg = "%s %s: %v"
 	errKind      = "unknown scalar kind %q"
+	errStep      = "%s%s: got %s, %t, want %s"
 )
 
 func phpValue(t *testing.T, expr string) consteval.Value {
@@ -104,6 +107,22 @@ func TestScalarConstructors(t *testing.T) {
 		got, want := constevaltest.Show(v), constevaltest.Show(phpValue(t, expr))
 		if got != want {
 			t.Errorf(errScalar, kind, text, got, expr, want)
+		}
+	}
+}
+
+func TestSteps(t *testing.T) {
+	steps := [...]struct {
+		op    token.Kind
+		apply func(consteval.Value) (consteval.Value, bool)
+	}{{token.Increment, consteval.Increment}, {token.Decrement, consteval.Decrement}}
+	for _, c := range casefile.Fixed(t, stepCases, 1+len(steps)) {
+		for i, step := range steps {
+			got, ok := step.apply(phpValue(t, c[0]))
+			want := c[1+i]
+			if ok != (want != refusedStep) || ok && constevaltest.Show(got) != constevaltest.Show(phpValue(t, want)) {
+				t.Errorf(errStep, step.op.Text(), c[0], constevaltest.Show(got), ok, want)
+			}
 		}
 	}
 }

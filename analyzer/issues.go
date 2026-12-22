@@ -93,6 +93,7 @@ const (
 	InvalidThrow
 	PossiblyInvalidThrow
 	InvalidUnaryOperand
+	InvalidComparison
 	NonNullableCoalesce
 	AbsentCoalescedOffset
 	InvalidParamDefault
@@ -237,6 +238,7 @@ const (
 	codeInvalidThrow                           = "invalid-throw"
 	codePossiblyInvalidThrow                   = "possibly-invalid-throw"
 	codeInvalidUnaryOperand                    = "invalid-unary-operand"
+	codeInvalidComparison                      = "invalid-comparison"
 	codeNonNullableCoalesce                    = "non-nullable-coalesce"
 	codeAbsentCoalescedOffset                  = "absent-coalesced-offset"
 	codeInvalidParamDefault                    = "invalid-param-default"
@@ -376,6 +378,7 @@ const (
 	psalmInvalidThrow                           = "InvalidThrow"
 	psalmPossiblyInvalidThrow                   = "InvalidThrow"
 	psalmInvalidUnaryOperand                    = "InvalidOperand"
+	psalmInvalidComparison                      = "InvalidOperand"
 	psalmNonNullableCoalesce                    = "TypeDoesNotContainNull"
 	psalmAbsentCoalescedOffset                  = "TypeDoesNotContainType"
 	psalmInvalidParamDefault                    = "InvalidParamDefault"
@@ -519,6 +522,7 @@ const (
 	msgInvalidThrow                    = "throwing %s, which is not Throwable"
 	msgPossiblyInvalidThrow            = "throwing %s, which might not be Throwable"
 	msgInvalidUnaryOperand             = "unary %s on %s"
+	msgInvalidComparison               = "%s compares %s with %s"
 	msgNonNullableCoalesce             = "%s on the left side of ?? is always set and never null"
 	msgAbsentCoalescedOffset           = "%s on the left side of ?? is never set"
 	msgInvalidParamDefault             = "the default of $%s of %s is %s, which %s does not accept"
@@ -667,6 +671,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 0, shapeName, msgInvalidThrow},
 	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeName, msgPossiblyInvalidThrow},
 	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
+	InvalidComparison:                      {codeInvalidComparison, psalmInvalidComparison, 2, shapeReturn, msgInvalidComparison},
 	NonNullableCoalesce:                    {codeNonNullableCoalesce, psalmNonNullableCoalesce, 1, shapeName, msgNonNullableCoalesce},
 	AbsentCoalescedOffset:                  {codeAbsentCoalescedOffset, psalmAbsentCoalescedOffset, 1, shapeName, msgAbsentCoalescedOffset},
 	InvalidParamDefault:                    {codeInvalidParamDefault, psalmInvalidParamDefault, 2, shapeArgument, msgInvalidParamDefault},

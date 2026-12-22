@@ -596,6 +596,73 @@ var numericOperators = [token.NumKinds]bool{
 	token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true,
 }
 
+var comparisonOperators = [token.NumKinds]bool{
+	token.IsEqual: true, token.IsNotEqual: true, token.LessThan: true, token.IsSmallerOrEqual: true,
+	token.GreaterThan: true, token.IsGreaterOrEqual: true, token.Spaceship: true,
+}
+
+func (a *Analyzer) comparedOperands(op token.Kind, l, r types.Type, at ast.Span) {
+	if !comparisonOperators[op] || !a.enabled.has(InvalidComparison) {
+		return
+	}
+	left, right := a.unbound(l), a.unbound(r)
+	if !a.known(left) || !a.known(right) {
+		return
+	}
+	numberLeft, numberRight := a.comparesAsNumber(left), a.comparesAsNumber(right)
+	if numberLeft == numberRight {
+		return
+	}
+	other := right
+	if numberRight {
+		other = left
+	}
+	if !a.nullableArrayOrObject(other) || a.numberObjectCompares(left, right) || a.numberObjectCompares(right, left) {
+		return
+	}
+	a.report(Issue{Code: InvalidComparison, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}})
+}
+
+func (a *Analyzer) comparesAsNumber(t types.Type) bool {
+	switch {
+	case isUnknown(t), a.strict&StrictNulls == 0 && a.anyOf(t, isNull):
+		return false
+	case a.anyOf(t, overlapsNumber):
+		return a.strict&StrictMaybes != 0 && !t.Benevolent() || a.allOf(t, isNumber)
+	}
+	return a.anyOf(t, a.convertsToAnyNumber) && a.allOf(t, func(atom types.Type) bool {
+		return a.convertsToAnyNumber(atom) || isNull(atom) || isBoolean(atom)
+	})
+}
+
+func overlapsNumber(atom types.Type) bool {
+	return isNumber(atom) || atom.Kind() == types.KindScalar || atom.Kind() == types.KindNumeric
+}
+
+func (a *Analyzer) convertsToAnyNumber(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindString:
+		return atom.StringFlags()&(types.Numeric|types.DecimalInt) == types.Numeric
+	case types.KindNamed:
+		return a.convertsToNumber(atom.Class())
+	}
+	return false
+}
+
+func (a *Analyzer) nullableArrayOrObject(t types.Type) bool {
+	if isUnknown(t) || isNull(t) {
+		return false
+	}
+	ar := a.arena
+	return a.check.Contains(ar.Union(casts[token.ArrayCast](ar), ar.Null()), t) || a.check.Contains(ar.Union(ar.Object(), ar.Null()), t)
+}
+
+func (a *Analyzer) numberObjectCompares(object, other types.Type) bool {
+	return slices.ContainsFunc(numberObjects[:], func(o numberObject) bool {
+		return a.cb.Version() >= o.since && a.allNumberObjects(o, object) && (o.comparesFloats || !a.allOf(other, isFloat))
+	})
+}
+
 func (a *Analyzer) operandOf(op token.Kind) func(types.Type) bool {
 	if op != token.Plus {
 		return a.arithmeticOperand
@@ -641,10 +708,11 @@ func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
 }
 
 type numberObject struct {
-	class    string
-	since    token.Version
-	ops      [token.NumKinds]bool
-	unaryOps [token.NumKinds]bool
+	class          string
+	since          token.Version
+	ops            [token.NumKinds]bool
+	unaryOps       [token.NumKinds]bool
+	comparesFloats bool
 }
 
 var numberObjects = [...]numberObject{
@@ -654,7 +722,8 @@ var numberObjects = [...]numberObject{
 			token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Pow: true, token.Percent: true,
 			token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true,
 		},
-		unaryOps: [token.NumKinds]bool{token.Minus: true, token.Plus: true, token.Tilde: true},
+		unaryOps:       [token.NumKinds]bool{token.Minus: true, token.Plus: true, token.Tilde: true},
+		comparesFloats: true,
 	},
 	{
 		class: classBcNumber,

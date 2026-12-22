@@ -69,6 +69,7 @@ precision possibly-invalid-function-call          0 / 0       100.0%
 precision invalid-throw                           0 / 0       100.0%
 precision possibly-invalid-throw                  0 / 0       100.0%
 precision invalid-unary-operand                   0 / 0       100.0%
+precision invalid-comparison                      0 / 0       100.0%
 precision non-nullable-coalesce                   0 / 0       100.0%
 precision absent-coalesced-offset                 0 / 0       100.0%
 precision invalid-param-default                   0 / 0       100.0%
@@ -267,6 +268,13 @@ recall    foreach.nonIterable                     0 / 0       100.0%
 recall    callable.nonCallable                    0 / 0       100.0%
 recall    throw.notThrowable                      0 / 0       100.0%
 recall    unaryOp.invalid                         0 / 0       100.0%
+recall    equal.invalid                           0 / 0       100.0%
+recall    notEqual.invalid                        0 / 0       100.0%
+recall    smaller.invalid                         0 / 0       100.0%
+recall    smallerOrEqual.invalid                  0 / 0       100.0%
+recall    greater.invalid                         0 / 0       100.0%
+recall    greaterOrEqual.invalid                  0 / 0       100.0%
+recall    spaceship.invalid                       0 / 0       100.0%
 recall    nullCoalesce.variable                   0 / 0       100.0%
 recall    nullCoalesce.offset                     0 / 0       100.0%
 recall    nullCoalesce.expr                       0 / 0       100.0%

@@ -12,6 +12,8 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+const anonymousConstruction = "new class"
+
 var usageCodes = codes(DeprecatedUsage, InternalUsage)
 
 type usage struct {
@@ -83,7 +85,7 @@ func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument)
 	if !a.discardedConstruction(n, args) || !a.pureConstructor(k, args) {
 		return
 	}
-	a.report(named(UnusedPureResult, n.Span(), k.Name()))
+	a.report(named(UnusedPureResult, n.Span(), constructed(k)))
 }
 
 func (a *Analyzer) unusedDynamicConstruction(n ast.New, k codex.Class, args []argument) {
@@ -91,7 +93,14 @@ func (a *Analyzer) unusedDynamicConstruction(n ast.New, k codex.Class, args []ar
 	if !a.discardedConstruction(n, args) || !a.sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) {
 		return
 	}
-	a.report(named(UnusedPureResult, n.Span(), k.Name()))
+	a.report(named(UnusedPureResult, n.Span(), constructed(k)))
+}
+
+func constructed(k codex.Class) string {
+	if _, _, anonymous := codex.ParseAnonymousClassName(k.Name()); anonymous {
+		return anonymousConstruction
+	}
+	return k.Name()
 }
 
 func (a *Analyzer) discardedConstruction(n ast.New, args []argument) bool {

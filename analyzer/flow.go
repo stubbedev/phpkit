@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -113,13 +114,32 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 }
 
 func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
-	if t.IsNil() || !a.allOf(t, isNumber) {
-		return types.Type{}
-	}
+	one := a.arena.IntLit(1)
+	by, step := token.Plus, consteval.Increment
 	if op == token.Decrement {
-		return a.arithmetic(token.Minus, t, a.arena.IntLit(1))
+		by, step = token.Minus, consteval.Decrement
 	}
-	return a.arithmetic(token.Plus, t, a.arena.IntLit(1))
+	if a.allOf(t, isNumber) {
+		return a.arithmetic(by, t, one)
+	}
+	if next, constant := a.arena.MapConstants(t, step); constant {
+		return next
+	}
+	if !a.allOf(t, stringLike) {
+		return a.operation(by, t, one)
+	}
+	switch {
+	case a.allOf(t, literalString):
+		return a.arena.String(types.Literal)
+	case a.allOf(t, numericString):
+		return a.arena.Benevolent(a.arena.Int(), a.arena.Float())
+	}
+	return a.arena.Benevolent(a.arena.String(0), a.arena.Int(), a.arena.Float())
+}
+
+func literalString(t types.Type) bool {
+	flags, _ := types.StringFlagsOf(t)
+	return flags&types.Literal != 0
 }
 
 func (a *Analyzer) extracts(e ast.Expr) bool {

@@ -35,7 +35,7 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 	case ast.KindInterpolatedString:
 		return a.String(0)
 	case ast.KindMagicConst:
-		return MagicConstType(a, ast.Narrow[ast.MagicConst](e).Token())
+		return MagicConstType(a, ast.Narrow[ast.MagicConst](e), s.source())
 	case ast.KindConstFetch:
 		return s.constFetch(ast.Narrow[ast.ConstFetch](e))
 	case ast.KindClassConstFetch:
@@ -56,9 +56,16 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 	return types.Type{}
 }
 
-func MagicConstType(a *types.Arena, k token.Kind) types.Type {
-	if k == token.LineConst {
+func MagicConstType(a *types.Arena, c ast.MagicConst, src Source) types.Type {
+	switch c.Token() {
+	case token.LineConst:
 		return a.IntRange(types.Range{Min: 1, HasMin: true})
+	case token.NamespaceConst:
+		namespace := src.Names.Namespace(c.Span().Start)
+		if src.In.Kind == symbols.Trait {
+			return a.Prefixed(a.String(types.Literal), namespace)
+		}
+		return a.StringLit(namespace)
 	}
 	return a.String(0)
 }

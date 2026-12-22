@@ -1,9 +1,7 @@
-package analyzer
+package codex
 
 import (
 	"math"
-	"slices"
-	"strings"
 
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/token"
@@ -84,14 +82,6 @@ const (
 	shlibSuffixUnix    = "so"
 	shlibSuffixWindows = "dll"
 
-	classMemcached        = "Memcached"
-	memcachedHaveEncoding = "HAVE_ENCODING"
-	memcachedHaveIgbinary = "HAVE_IGBINARY"
-	memcachedHaveJSON     = "HAVE_JSON"
-	memcachedHaveMsgpack  = "HAVE_MSGPACK"
-	memcachedHaveSASL     = "HAVE_SASL"
-	memcachedHaveSession  = "HAVE_SESSION"
-
 	minAnalyzableVersionID = 50207
 	minMajorVersion        = 5
 	minWindowsMajor        = 4
@@ -99,15 +89,7 @@ const (
 	int64Size              = 8
 )
 
-var memcachedDynamicConstants = []string{
-	memcachedHaveEncoding, memcachedHaveIgbinary, memcachedHaveJSON, memcachedHaveMsgpack, memcachedHaveSASL, memcachedHaveSession,
-}
-
-func dynamicClassConstant(class, name string) bool {
-	return strings.EqualFold(class, classMemcached) && slices.Contains(memcachedDynamicConstants, name)
-}
-
-func predefinedConstant(a *types.Arena, name string) (types.Type, bool) {
+func PredefinedConstant(a *types.Arena, name string) (types.Type, bool) {
 	switch name {
 	case constantPHPVersion, constantPHPBuildDate, constantPHPOS, constantPHPExtensionDir, constantPHPPrefix,
 		constantPHPBinDir, constantPHPSBinDir, constantPHPBinary, constantPHPManDir, constantPHPLibDir,

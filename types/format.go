@@ -135,6 +135,9 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 		}
 		return b
 	case KindClassStringLit:
+		if v == valueLevel {
+			return appendQuoted(b, t.Class())
+		}
 		return append(append(append(b, t.Class()...), token.TextDoubleColon...), token.TextClass...)
 	case KindResource:
 		return append(b, resourceWords[t.Resource()]...)

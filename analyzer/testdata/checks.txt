@@ -60,6 +60,40 @@ castable.php:52:5 uncastable-array-values argument #1 of array_fill_keys expects
 castable.php:53:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 castable.php:54:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
 castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
+comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $array with no value type in iterable type array
+comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $maybeArray with no value type in iterable type array
+comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $iterable with no value type in iterable type iterable
+comparisons.php:44:10 invalid-comparison == compares float with array
+comparisons.php:44:10 impossible-condition $float == $array is always false
+comparisons.php:45:10 invalid-comparison != compares float with array
+comparisons.php:45:10 redundant-condition $float != $array is always true
+comparisons.php:46:10 invalid-comparison < compares float with array
+comparisons.php:47:10 invalid-comparison <= compares float with array
+comparisons.php:48:10 invalid-comparison > compares float with array
+comparisons.php:49:10 invalid-comparison >= compares float with array
+comparisons.php:50:10 invalid-comparison <=> compares float with array
+comparisons.php:51:10 invalid-comparison == compares array with float
+comparisons.php:51:10 impossible-condition $array == $float is always false
+comparisons.php:52:10 invalid-comparison == compares int with object
+comparisons.php:53:10 invalid-comparison == compares int with array|null
+comparisons.php:54:10 invalid-comparison == compares int with object|null
+comparisons.php:55:10 invalid-comparison == compares int with list<int>|null
+comparisons.php:56:10 invalid-comparison < compares int with DateTime
+comparisons.php:57:10 invalid-comparison == compares T with array
+comparisons.php:58:10 invalid-comparison == compares int with U
+comparisons.php:59:10 invalid-comparison == compares numeric-string with array
+comparisons.php:59:10 impossible-condition $numeric == $array is always false
+comparisons.php:60:10 invalid-comparison == compares SimpleXMLElement with array
+comparisons.php:61:10 invalid-comparison == compares SimpleXMLElement with object
+comparisons.php:62:10 invalid-comparison == compares float with BcMath\Number
+comparisons.php:63:10 invalid-comparison == compares int|null with array
+comparisons.php:64:10 invalid-comparison == compares int|string with array
+comparisons.php:64:10 impossible-condition $intOrString == $array is always false
+comparisons.php:65:10 invalid-comparison == compares bool|int with array
+comparisons.php:66:10 invalid-comparison == compares numeric-string|null with array
+comparisons.php:67:10 invalid-comparison == compares GMP|null with array
+comparisons.php:68:10 impossible-condition $string == $array is always false
+comparisons.php:83:10 impossible-condition $float === $array is always false
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
 declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden
@@ -180,6 +214,7 @@ looseequal.php:29:9 impossible-condition NAN == NAN is always false
 looseequal.php:32:9 redundant-condition $f != NAN is always true
 looseequal.php:39:9 impossible-condition $i == 'abc' is always false
 looseequal.php:42:9 impossible-condition $s == [] is always false
+looseequal.php:45:9 invalid-comparison == compares float with array{1}
 looseequal.php:45:9 impossible-condition $f == [1] is always false
 looseequal.php:60:9 impossible-condition $i == 'abc' is always false
 negations.php:7:9 impossible-condition ! $object is always false

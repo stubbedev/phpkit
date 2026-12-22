@@ -140,6 +140,13 @@ const (
 	idCallableNonCallable               = "callable.nonCallable"
 	idThrowNotThrowable                 = "throw.notThrowable"
 	idUnaryOpInvalid                    = "unaryOp.invalid"
+	idEqualInvalid                      = "equal.invalid"
+	idNotEqualInvalid                   = "notEqual.invalid"
+	idSmallerInvalid                    = "smaller.invalid"
+	idSmallerOrEqualInvalid             = "smallerOrEqual.invalid"
+	idGreaterInvalid                    = "greater.invalid"
+	idGreaterOrEqualInvalid             = "greaterOrEqual.invalid"
+	idSpaceshipInvalid                  = "spaceship.invalid"
 	idNullCoalesceVariable              = "nullCoalesce.variable"
 	idNullCoalesceOffset                = "nullCoalesce.offset"
 	idNullCoalesceExpr                  = "nullCoalesce.expr"
@@ -369,6 +376,13 @@ var phpstanIdentifiers = []identifier{
 	{idCallableNonCallable, []Code{InvalidFunctionCall, PossiblyInvalidFunctionCall}},
 	{idThrowNotThrowable, []Code{InvalidThrow, PossiblyInvalidThrow}},
 	{idUnaryOpInvalid, []Code{InvalidUnaryOperand}},
+	{idEqualInvalid, []Code{InvalidComparison}},
+	{idNotEqualInvalid, []Code{InvalidComparison}},
+	{idSmallerInvalid, []Code{InvalidComparison}},
+	{idSmallerOrEqualInvalid, []Code{InvalidComparison}},
+	{idGreaterInvalid, []Code{InvalidComparison}},
+	{idGreaterOrEqualInvalid, []Code{InvalidComparison}},
+	{idSpaceshipInvalid, []Code{InvalidComparison}},
 	{idNullCoalesceVariable, []Code{NonNullableCoalesce, ImpossibleCoalesce}},
 	{idNullCoalesceOffset, []Code{NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce}},
 	{idNullCoalesceExpr, []Code{NonNullableCoalesce, ImpossibleCoalesce}},

@@ -69,6 +69,46 @@ func (a *Arena) fold(op Operator, l, r Type) (Type, bool) {
 	return a.Union(a.parts[mark:]...), true
 }
 
+func (a *Arena) MapConstants(t Type, apply func(consteval.Value) (consteval.Value, bool)) (mapped Type, constant bool) {
+	if t.IsNil() || !allAtoms(t, constantScalar) {
+		return Type{}, false
+	}
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for i := range t.NumAtoms() {
+		values := [2]consteval.Value{consteval.BoolValue(false), consteval.BoolValue(true)}
+		held := values[:]
+		if atom := t.Atom(i); atom.Kind() != KindBool {
+			held = held[:1]
+			held[0], _ = atom.constantValue()
+		}
+		for _, value := range held {
+			v, ok := apply(value)
+			if !ok {
+				return Type{}, true
+			}
+			literal, ok := a.scalarLiteral(v)
+			if !ok {
+				return Type{}, true
+			}
+			a.parts = append(a.parts, literal)
+		}
+	}
+	return a.Union(a.parts[mark:]...), true
+}
+
+func constantScalar(t Type) bool {
+	_, ok := t.constantValue()
+	return ok || t.Kind() == KindBool
+}
+
+func (t Type) constantValue() (consteval.Value, bool) {
+	if t.Kind() == KindClassStringLit {
+		return consteval.StringValue(t.Class()), true
+	}
+	return t.ScalarValue()
+}
+
 func (t Type) ScalarValue() (consteval.Value, bool) {
 	switch t.Kind() {
 	case KindNull:

@@ -420,6 +420,7 @@ nonlitloops.php:14:110 undefined-array-index offset 'x'|'y' does not exist on ar
 nonlitloops.php:16:71 possibly-undefined-array-index offset 'a'|'x' might not exist on array{a: int}
 nonlitloops.php:18:95 undefined-array-index offset 'x'|'y' does not exist on array{a: int}
 nonlitloops.php:27:59 undefined-array-index offset 1 does not exist on array{a: int}
+nonlitloops.php:27:88 undefined-array-index offset 'b' does not exist on array{a: int}
 nonlitloops.php:29:57 undefined-array-index offset '1' does not exist on array{a: int}
 nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
 nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
@@ -919,7 +920,7 @@ vartagnativeconstants.php:50:5 mismatching-docblock-var-type @var of $typed is s
 vartagnativeconstants.php:52:5 mismatching-docblock-var-type @var of $alias is string, which the assigned 1 does not allow
 vartagnativeconstants.php:54:5 mismatching-docblock-var-type @var of $case is string, which the assigned VarTagNativeConstants\Suit::Hearts does not allow
 vartagnativeconstants.php:56:5 mismatching-docblock-var-type @var of $suit is VarTagNativeConstants\Suit, which the assigned VarTagNativeConstants\Suit::Hearts does not allow
-vartagnativeconstants.php:60:5 mismatching-docblock-var-type @var of $wrongName is int, which the assigned VarTagNativeConstants\Limits::class does not allow
+vartagnativeconstants.php:60:5 mismatching-docblock-var-type @var of $wrongName is int, which the assigned 'VarTagNativeConstants\\Limits' does not allow
 vartagnativekinds.php:16:5 mismatching-docblock-var-type @var of $b is class-string, which the assigned 'nope' does not allow
 vartagnativekinds.php:22:5 mismatching-docblock-var-type @var of $e is numeric-string, which the assigned 'abc' does not allow
 vartagnativekinds.php:24:5 mismatching-docblock-var-type @var of $f is non-empty-string, which the assigned '' does not allow

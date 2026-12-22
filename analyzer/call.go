@@ -3289,7 +3289,7 @@ func (a *Analyzer) globalConstant(name string) (types.Type, bool) {
 	if !found {
 		return types.Type{}, false
 	}
-	if t, ok := predefinedConstant(a.arena, k.Name()); ok {
+	if t, ok := codex.PredefinedConstant(a.arena, k.Name()); ok {
 		return t, true
 	}
 	return a.expand(k.Type()), true
