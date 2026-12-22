@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @template-covariant TKey
+ * @template-covariant TValue
+ */
+interface IteratorAggregate
+{
+    /**
+     * @return Traversable<TKey, TValue>
+     */
+    public function getIterator();
+}
+
+class Kept
+{
+    /**
+     * @param int|string $offset
+     * @return static|null
+     */
+    public function stubbed($offset) {}
+}
+
+/**
+ * @template-covariant TNode
+ * @implements IteratorAggregate<int, TNode>
+ */
+class Nodes {}

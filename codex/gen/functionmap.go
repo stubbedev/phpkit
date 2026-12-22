@@ -57,6 +57,7 @@ type mapParam struct {
 	byRef     bool
 	writeOnly bool
 	variadic  bool
+	optional  bool
 }
 
 type entryKind uint8
@@ -434,7 +435,7 @@ func readEntry(v consteval.Value) (mapEntry, error) {
 
 func readMapParam(name, typ string) mapParam {
 	p := mapParam{typ: typ}
-	name = strings.TrimSuffix(name, optionalSuffix)
+	name, p.optional = strings.CutSuffix(name, optionalSuffix)
 	name, p.byRef = strings.CutPrefix(name, string(rune(token.CharAmpersand)))
 	name, p.variadic = strings.CutPrefix(name, token.TextEllipsis)
 	if p.byRef {

@@ -1,0 +1,289 @@
+7.4/added/testdata
+<?php
+
+namespace {
+
+class Breaks
+{
+    /**
+     * @return \Traversable
+     */
+    public function getIterator() {}
+}
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+    /**
+     * @param string $value
+     * @return static|null
+     */
+    public function tentative($value) {}
+    /**
+     * @param int $at
+     * @return bool
+     */
+    final public static function typed($at = 0) {}
+    public function earlier() {}
+}
+
+/**
+ * @template-covariant TNode
+ */
+class Nodes
+{
+    /**
+     * @return \Traversable<int, TNode>
+     */
+    public function getIterator() {}
+}
+}
+8.0+/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    final public static function typed(int $at = 0): bool {}
+}
+}
+8.0/added/testdata
+<?php
+
+namespace {
+
+class Breaks
+{
+    /**
+     * @return \Traversable
+     */
+    public function getIterator() {}
+}
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+    /**
+     * @param string $value
+     * @return static|null
+     */
+    public function tentative($value) {}
+}
+
+/**
+ * @template-covariant TNode
+ */
+class Nodes
+{
+    /**
+     * @return \Traversable<int, TNode>
+     */
+    public function getIterator() {}
+}
+
+class PDOStatement
+{
+    /**
+     * @return \Traversable
+     */
+    public function getIterator() {}
+}
+}
+8.1+/added/testdata
+<?php
+
+namespace {
+
+class Breaks
+{
+    public function getIterator(): Traversable {}
+}
+
+class Kept
+{
+    /**
+     * @param string $value
+     */
+    public function tentative($value): ?static {}
+}
+
+/**
+ * @template-covariant TNode
+ */
+class Nodes
+{
+    /**
+     * @return \Traversable<int, TNode>
+     */
+    public function getIterator(): Traversable {}
+}
+
+class PDOStatement
+{
+    public function getIterator(): Traversable {}
+}
+}
+8.1/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+8.2/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+8.3+/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    public function later() {}
+}
+}
+8.3/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+8.4/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+8.5+/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     * @deprecated
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param int|string $offset
+     * @return static|null
+     */
+    public function stubbed($offset) {}
+}
+}
+testdata
+<?php
+
+namespace {
+
+/**
+ * @template-covariant TKey
+ * @template-covariant TValue
+ */
+interface IteratorAggregate
+{
+    /**
+     * @return \Traversable<TKey, TValue>
+     */
+    public function getIterator();
+}
+
+/**
+ * @template-covariant TNode
+ * @implements \IteratorAggregate<int, TNode>
+ */
+class Nodes
+{
+}
+}

@@ -20,9 +20,22 @@ const (
 	effectsGolden     = "testdata/effects.txt"
 )
 
+func readMapFixture(t *testing.T, path string) functionMap {
+	t.Helper()
+	signatures, err := evalFile(genfile.Files{path: []byte(readFixture(t, path))}, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fm := functionMap{}
+	if err := fm.add(path, signatures, map[string]bool{}); err != nil {
+		t.Fatal(err)
+	}
+	return fm
+}
+
 func TestSideEffectTags(t *testing.T) {
 	files := genfile.Files{}
-	for name, path := range map[string]string{functionMetadata: effectsMetadata, sideEffectsFile: effectsKinds, effectsMap: effectsMap, effectsReflection: effectsReflection} {
+	for name, path := range map[string]string{functionMetadata: effectsMetadata, sideEffectsFile: effectsKinds, effectsReflection: effectsReflection} {
 		src, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -33,14 +46,7 @@ func TestSideEffectTags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	signatures, err := evalFile(files, effectsMap)
-	if err != nil {
-		t.Fatal(err)
-	}
-	fm := functionMap{}
-	if err := fm.add(effectsMap, signatures, map[string]bool{}); err != nil {
-		t.Fatal(err)
-	}
+	fm := readMapFixture(t, effectsMap)
 	fm.classify(purities)
 	index := project.New(nil, target)
 	f, err := scanInto(index, codex.New(index, target), effectsReflection, string(files[effectsReflection]))

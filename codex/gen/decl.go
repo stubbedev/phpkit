@@ -60,18 +60,24 @@ type param struct {
 }
 
 type callable struct {
-	name         string
-	head         string
-	params       []param
-	tail         string
-	nativeReturn bool
-	documented   bool
-	readsState   bool
-	tags         []tag
-	base         codex.Member
+	name       string
+	head       string
+	params     []param
+	tail       string
+	native     string
+	documented bool
+	tentative  bool
+	deprecated bool
+	private    bool
+	introduced bool
+	inherited  bool
+	added      bool
+	readsState bool
+	tags       []tag
+	base       codex.Member
 }
 
-func (c *callable) overlaid() bool { return len(c.tags) > 0 || c.readsState }
+func (c *callable) overlaid() bool { return c.added || len(c.tags) > 0 || c.readsState }
 
 type member struct {
 	kind    symbols.MemberKind
@@ -84,6 +90,7 @@ type member struct {
 
 type class struct {
 	header  string
+	parents []string
 	tags    []tag
 	members []member
 	methods []callable
@@ -97,6 +104,32 @@ type decl struct {
 	class     *class
 	fn        *callable
 	other     *member
+}
+
+func (d *decl) owner() string {
+	owner, _, _ := strings.Cut(d.key, token.TextDoubleColon)
+	return owner
+}
+
+func (d *decl) extends(prev *decl) bool {
+	return d.class != nil && prev.class != nil && d.owner() == prev.owner() && d.class.header == prev.class.header &&
+		d.namespace == prev.namespace && slices.Equal(d.uses, prev.uses) && slices.Equal(d.class.tags, prev.class.tags)
+}
+
+func joinClasses(decls []*decl) []*decl {
+	var out []*decl
+	for _, d := range decls {
+		if len(out) == 0 || !d.extends(out[len(out)-1]) {
+			out = append(out, d)
+			continue
+		}
+		joined, class := *out[len(out)-1], *out[len(out)-1].class
+		class.members = slices.Concat(class.members, d.class.members)
+		class.methods = slices.Concat(class.methods, d.class.methods)
+		joined.class = &class
+		out[len(out)-1] = &joined
+	}
+	return out
 }
 
 func (t *tag) String() string {

@@ -1,0 +1,30 @@
+builtinmethods.php:29:5 incompatible-return-type App\BuiltinMethods\Connection::pgsqlGetPid returns string, which the overridden int does not cover
+builtinmethods.php:42:5 override-final-method method PDO::__sleep() is final and cannot be overridden
+builtinmethods.php:47:5 override-final-method method PDO::__wakeup() is final and cannot be overridden
+builtinmethods.php:54:5 override-final-method method PDOStatement::__wakeup() is final and cannot be overridden
+builtinmethods.php:82:9 too-few-arguments SoapHeader::__construct expects at least 2 arguments, 1 given
+builtinmethods.php:105:5 too-few-arguments PDO::pgsqlCopyFromArray expects at least 2 arguments, 1 given
+builtinmethods.php:107:36 invalid-argument argument $filename of PDO::pgsqlCopyToFile expects string, 1 given
+builtinmethods.php:113:5 too-few-arguments PDO::sqliteCreateAggregate expects at least 3 arguments, 2 given
+builtinmethods.php:114:44 invalid-argument argument $callback of PDO::sqliteCreateCollation expects callable, 'missing_function' given
+builtinmethods.php:115:5 non-existent-method method PDO::pgsqlCopyFromNowhere() does not exist
+builtinmethods.php:121:5 invalid-return-statement App\BuiltinMethods\copied returns array, declared list<string>
+builtinmethods.php:127:51 invalid-argument argument $timeoutMilliseconds of PDO::pgsqlGetNotify expects int, 'soon' given
+builtinmethods.php:137:5 invalid-return-statement App\BuiltinMethods\processId returns int, declared string
+builtinmethods.php:143:5 too-few-arguments SoapClient::__construct expects at least 1 arguments, 0 given
+builtinmethods.php:144:5 too-many-arguments SoapClient::__construct expects at most 2 arguments, 3 given
+builtinmethods.php:146:5 too-few-arguments SoapServer::__construct expects at least 1 arguments, 0 given
+builtinmethods.php:148:56 invalid-argument argument $actor of SoapHeader::__construct expects string|null, 1 given
+builtinmethods.php:149:5 too-few-arguments SoapHeader::__construct expects at least 2 arguments, 1 given
+builtinmethods.php:151:5 too-few-arguments SoapParam::__construct expects at least 2 arguments, 1 given
+builtinmethods.php:154:26 invalid-argument argument $encoding of SoapVar::__construct expects int|null, 'string' given
+builtinmethods.php:159:15 invalid-argument argument $flags of finfo::__construct expects int, 'mime' given
+builtinmethods.php:172:31 invalid-argument argument $value of SimpleXMLElement::offsetSet expects bool|float|int|SimpleXMLElement|string, array{} given
+builtinmethods.php:174:5 too-few-arguments SimpleXMLElement::offsetUnset expects at least 1 arguments, 0 given
+builtinmethods.php:178:9 non-existent-method method SimpleXMLElement::missing() does not exist
+builtinmethods.php:188:5 invalid-return-statement App\BuiltinMethods\identifier returns SimpleXMLElement|null, declared int
+builtinmethods.php:215:5 too-many-arguments DOMElement::remove expects at most 0 arguments, 1 given
+builtinmethods.php:222:5 non-existent-method method DOMElement::replaceChildren() does not exist
+builtinmethods.php:235:9 non-existent-method method DOMElement::missing() does not exist
+builtinmethods.php:257:5 non-existent-method method SplObjectStorage::seek() does not exist
+builtinmethods.php:263:5 non-existent-method method PDOStatement::disconnect() does not exist

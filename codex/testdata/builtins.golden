@@ -313,3 +313,123 @@ class SoapFault [] doc= parent="Exception" interfaces=[Stringable Throwable] tra
     param $headerFault [optional] native=mixed doc-type=- out=- default=null doc=
   method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   property faultname public/public [] doc= origin=0 native=string doc-type=string value=- self-out=- throws=
+class SimpleXMLElement [] doc= parent="" interfaces=[Countable Traversable] traits=[] backing=-
+  inherit 1 Traversable<string, static(SimpleXMLElement)>
+  inherit 1 ArrayAccess<int|string, static(SimpleXMLElement)>
+  inherit 1 Iterator<string, static(SimpleXMLElement)>
+  inherit 1 RecursiveIterator<string, static(SimpleXMLElement)>
+  method __construct public/public [final] doc=pure origin=0 native=void doc-type=- value=- self-out=- throws=Exception
+    param $data [] native=- doc-type=- out=- default=- doc=
+    param $options [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $data_is_url [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method addAttribute public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
+    param $name [] native=- doc-type=- out=- default=- doc=
+    param $value [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method addChild public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
+    param $name [] native=- doc-type=- out=- default=- doc=
+    param $value [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method asXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
+    param $filename [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method attributes public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
+    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method children public/public [] doc=pure origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
+    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method count public/public [] doc=pure origin=0 native=- doc-type=int<0, max> value=- self-out=- throws=
+  method getDocNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string>|false value=- self-out=- throws=
+    param $recursve [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $from_root [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method getName public/public [] doc=pure origin=0 native=- doc-type=- value=- self-out=- throws=
+  method getNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string> value=- self-out=- throws=
+    param $recursve [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method registerXPathNamespace public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
+    param $prefix [] native=- doc-type=- out=- default=- doc=
+    param $ns [] native=- doc-type=- out=- default=- doc=
+  method saveXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
+    param $filename [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method xpath public/public [] doc= origin=0 native=- doc-type=array<static(SimpleXMLElement)>|false|null value=- self-out=- throws=
+    param $path [] native=- doc-type=- out=- default=- doc=
+  method offsetExists public/public [] doc=pure origin=0 native=- doc-type=bool value=- self-out=- throws=
+    param $offset [] native=- doc-type=int|string out=- default=- doc=
+  method offsetGet public/public [] doc=pure origin=0 native=- doc-type=static(SimpleXMLElement)|null value=- self-out=- throws=
+    param $offset [] native=- doc-type=int|string out=- default=- doc=
+  method offsetSet public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+    param $offset [] native=- doc-type=int|string|null out=- default=- doc=
+    param $value [] native=- doc-type=bool|float|int|SimpleXMLElement|string out=- default=- doc=
+  method offsetUnset public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+    param $offset [] native=- doc-type=int|string out=- default=- doc=
+  method rewind public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+  method valid public/public [] doc=pure origin=0 native=- doc-type=bool value=- self-out=- throws=
+  method current public/public [] doc=pure origin=0 native=- doc-type=static(SimpleXMLElement) value=- self-out=- throws=
+  method key public/public [] doc= origin=0 native=- doc-type=string value=- self-out=- throws=
+  method next public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+class DOMNodeList [] doc= parent="" interfaces=[Countable Traversable] traits=[] backing=-
+  template TNode of DOMNameSpaceNode|DOMNode super - = - variance=1
+  inherit 1 IteratorAggregate<int, TNode>
+  method count public/public [] doc= origin=0 native=- doc-type=int<0, max> value=- self-out=- throws=
+  method item public/public [] doc= origin=0 native=- doc-type=TNode|null value=- self-out=- throws=
+    param $index [] native=- doc-type=- out=- default=- doc=
+  property length public/public [] doc= origin=0 native=- doc-type=int value=- self-out=- throws=
+  method getIterator public/public [] doc= origin=0 native=- doc-type=Traversable<int, TNode> value=- self-out=- throws=
+class PDOStatement [] doc= parent="" interfaces=[IteratorAggregate Traversable] traits=[] backing=-
+  inherit 1 Traversable<mixed, mixed>
+  inherit 1 IteratorAggregate<mixed, mixed>
+  property queryString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method bindColumn public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+    param $column [] native=int|string doc-type=- out=- default=- doc=
+    param $var [byref] native=mixed doc-type=- out=mixed default=- doc=
+    param $type [optional] native=int doc-type=- out=- default=PDO::PARAM_STR doc=
+    param $maxLength [optional] native=int doc-type=- out=- default=0 doc=
+    param $driverOptions [optional] native=mixed doc-type=- out=- default=null doc=
+  method bindParam public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+    param $param [] native=int|string doc-type=- out=- default=- doc=
+    param $var [byref] native=mixed doc-type=- out=mixed default=- doc=
+    param $type [optional] native=int doc-type=- out=- default=PDO::PARAM_STR doc=
+    param $maxLength [optional] native=int doc-type=- out=- default=0 doc=
+    param $driverOptions [optional] native=mixed doc-type=- out=- default=null doc=
+  method bindValue public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+    param $param [] native=int|string doc-type=- out=- default=- doc=
+    param $value [] native=mixed doc-type=- out=- default=- doc=
+    param $type [optional] native=int doc-type=- out=- default=PDO::PARAM_STR doc=
+  method closeCursor public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+  method columnCount public/public [] doc= origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=PDOException
+  method debugDumpParams public/public [] doc= origin=0 native=bool|null doc-type=- value=- self-out=- throws=
+  method errorCode public/public [] doc= origin=0 native=string|null doc-type=- value=- self-out=- throws=
+  method errorInfo public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  method execute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+    param $params [optional] native=array|null doc-type=- out=- default=null doc=
+  method fetch public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=PDOException
+    param $mode [optional] native=int doc-type=- out=- default=PDO::FETCH_DEFAULT doc=
+    param $cursorOrientation [optional] native=int doc-type=- out=- default=PDO::FETCH_ORI_NEXT doc=
+    param $cursorOffset [optional] native=int doc-type=- out=- default=0 doc=
+  method fetchAll public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=PDOException
+    param $mode [optional] native=int doc-type=- out=- default=PDO::FETCH_DEFAULT doc=
+    param $args [variadic,optional] native=mixed doc-type=- out=- default=- doc=
+  method fetchColumn public/public [] doc= origin=0 native=mixed doc-type=int|string|false|null value=- self-out=- throws=PDOException
+    param $column [optional] native=int doc-type=- out=- default=0 doc=
+  method fetchObject public/public [] doc= origin=0 native=object|false doc-type=T|false value=- self-out=- throws=
+    template T of object super - = - variance=0
+    param $class [optional] native=string|null doc-type=class-string<T>|null out=- default='stdClass' doc=
+    param $constructorArgs [optional] native=array doc-type=array<mixed> out=- default=array{} doc=
+  method getAttribute public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+    param $name [] native=int doc-type=- out=- default=- doc=
+  method getColumnMeta public/public [] doc= origin=0 native=array|false doc-type=array{name: string, table?: string, native_type?: string, len: int, flags: array<int, string>, precision: int<0, max>, pdo_type: PDO::PARAM_*}|false value=- self-out=- throws=
+    param $column [] native=int doc-type=- out=- default=- doc=
+  method getIterator public/public [] doc= origin=0 native=Iterator doc-type=Iterator<mixed, mixed> value=- self-out=- throws=
+  method nextRowset public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+  method rowCount public/public [] doc= origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=PDOException
+  method setAttribute public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=PDOException
+    param $attribute [] native=int doc-type=- out=- default=- doc=
+    param $value [] native=mixed doc-type=- out=- default=- doc=
+  method setFetchMode public/public [] doc= origin=0 native=true doc-type=- value=- self-out=- throws=PDOException
+    param $mode [] native=int doc-type=- out=- default=- doc=
+    param $args [variadic,optional] native=mixed doc-type=- out=- default=- doc=
+  method __wakeup public/public [final] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  method __sleep public/public [final] doc= origin=0 native=array<int, string> doc-type=list<string> value=- self-out=- throws=
+  method connect public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=

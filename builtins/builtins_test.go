@@ -23,7 +23,6 @@ const (
 	tableConstants    = "constants"
 	coreExtension     = "Core"
 	releaseSeparator  = "."
-	unknownConstant   = "UNKNOWN"
 	allErrors         = "E_ALL"
 	logUser           = "LOG_USER"
 	errStubError      = "PHP %s: %v"
@@ -111,11 +110,11 @@ func TestHostConstantsHaveNoValue(t *testing.T) {
 	for c := range builtins.Table(token.Latest).Constants() {
 		switch {
 		case slices.Contains(hostConstants, c.Name()):
-			if len(c.Parts()) != 1 || c.Parts()[0].Text != unknownConstant {
+			if len(c.Parts()) != 1 || c.Parts()[0].Text != builtins.UnknownDefault {
 				t.Errorf(errHostConstant, c.Name(), c.Parts())
 			}
 		case c.Name() == allErrors:
-			if len(c.Parts()) != 1 || c.Parts()[0].Text == unknownConstant {
+			if len(c.Parts()) != 1 || c.Parts()[0].Text == builtins.UnknownDefault {
 				t.Errorf(errAllErrors, c.Parts())
 			}
 		}

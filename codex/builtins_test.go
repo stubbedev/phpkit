@@ -3,6 +3,7 @@ package codex_test
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,14 +16,15 @@ import (
 )
 
 const (
-	builtinCases    = "builtins.txt"
-	builtinsGolden  = "testdata/builtins.golden"
-	digestGolden    = "testdata/builtins_digest.golden"
-	lineDigest      = "%s %x\n"
-	builtinClass    = "class"
-	builtinFunction = "function"
-	errNoFunction   = "function %s is not in the codebase"
-	errBuiltinKind  = "unknown builtin kind %q"
+	errRedeclaredMember = "PHP %s: %s declares %s twice"
+	builtinCases        = "builtins.txt"
+	builtinsGolden      = "testdata/builtins.golden"
+	digestGolden        = "testdata/builtins_digest.golden"
+	lineDigest          = "%s %x\n"
+	builtinClass        = "class"
+	builtinFunction     = "function"
+	errNoFunction       = "function %s is not in the codebase"
+	errBuiltinKind      = "unknown builtin kind %q"
 )
 
 func TestBuiltins(t *testing.T) {
@@ -62,4 +64,19 @@ func TestBuiltinsDigest(t *testing.T) {
 		fmt.Fprintf(&b, lineDigest, v, sha256.Sum256([]byte(strings.Join(decls, token.TextNewline))))
 	}
 	golden.Check(t, digestGolden, b.String())
+}
+
+func TestBuiltinsDeclareEachMemberOnce(t *testing.T) {
+	for v := token.PHP74; v <= token.Latest; v++ {
+		for c := range codex.Builtins(v).Classes() {
+			members := slices.Collect(c.Members())
+			for i, m := range members {
+				if slices.ContainsFunc(members[:i], func(have codex.Member) bool {
+					return have.Kind() == m.Kind() && m.Kind().CompareName(have.Name(), m.Name()) == 0
+				}) {
+					t.Errorf(errRedeclaredMember, v, c.Name(), m.Name())
+				}
+			}
+		}
+	}
 }

@@ -4,10 +4,12 @@ import (
 	"cmp"
 	"errors"
 	"maps"
+	"path"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -59,7 +61,7 @@ func useful(tags []tag) bool {
 	return slices.ContainsFunc(tags, func(t tag) bool { return !t.dropped && t.role != roleHead })
 }
 
-func (c *callable) useful() bool { return c.readsState || useful(c.tags) }
+func (c *callable) useful() bool { return c.added || c.readsState || useful(c.tags) }
 
 func live(tags []tag) bool {
 	return slices.ContainsFunc(tags, func(t tag) bool { return !t.dropped })
@@ -100,6 +102,7 @@ type overlays struct {
 	groups  stormMap
 	ranker  narrower
 	used    map[string]bool
+	added   map[string]bool
 	classes map[string]*decl
 	decls   []*decl
 	stats   overlayStats
@@ -107,7 +110,11 @@ type overlays struct {
 }
 
 func buildOverlays(b base, g stormMap, src sources, n narrower) ([]*decl, overlayStats, error) {
-	o := &overlays{base: b, src: src, groups: g, ranker: n, used: map[string]bool{}, classes: map[string]*decl{}}
+	o := &overlays{base: b, src: src, groups: g, ranker: n, used: map[string]bool{}, added: map[string]bool{}, classes: map[string]*decl{}}
+	added := make([]*decl, len(src.added))
+	for i, d := range src.added {
+		added[i] = o.documentMethods(d)
+	}
 	for _, d := range src.stubs {
 		switch {
 		case d.fn != nil:
@@ -116,7 +123,7 @@ func buildOverlays(b base, g stormMap, src sources, n narrower) ([]*decl, overla
 			o.class(d.key, d.class)
 		}
 	}
-	for _, d := range src.added {
+	for _, d := range added {
 		o.addMembers(d)
 	}
 	keys := slices.Concat(slices.Collect(maps.Keys(src.fm)), slices.Collect(maps.Keys(src.docs)), slices.Collect(maps.Keys(src.throws)))
@@ -140,7 +147,9 @@ func buildOverlays(b base, g stormMap, src sources, n narrower) ([]*decl, overla
 	}
 	decls := slices.Collect(maps.Values(o.classes))
 	decls = append(decls, o.decls...)
-	slices.SortFunc(decls, func(a, b *decl) int { return cmp.Or(strings.Compare(a.group, b.group), strings.Compare(a.key, b.key)) })
+	slices.SortStableFunc(decls, func(a, b *decl) int {
+		return cmp.Or(strings.Compare(a.group, b.group), strings.Compare(a.owner(), b.owner()))
+	})
 	return decls, o.stats, o.err
 }
 
@@ -196,15 +205,115 @@ func (b base) has(cl codex.ClassLike, kind symbols.MemberKind, name string) bool
 	return false
 }
 
+func (o *overlays) documentMethods(d *decl) *decl {
+	if len(d.class.methods) == 0 {
+		return d
+	}
+	var p printer
+	p.file([]*decl{d})
+	f, err := scanRendered(d.key, d.group, p.b.String())
+	if err != nil {
+		o.err = errors.Join(o.err, err)
+		return d
+	}
+	documented, out := *d.class, *d
+	documented.methods = nil
+	for cl := range f.Classes() {
+		for i := range d.class.methods {
+			documented.methods = append(documented.methods, o.addedMethod(cl, &d.class.methods[i]))
+		}
+	}
+	out.class = &documented
+	return &out
+}
+
+func (o *overlays) addedMethod(cl codex.ClassLike, storm *callable) callable {
+	class := strings.ToLower(cl.Name())
+	key := methodKey(class, storm.name)
+	o.added[key] = true
+	m, _ := declaredMember(cl, symbols.Method, storm.name)
+	var stub *callable
+	if !storm.inherited {
+		stub = o.src.stubMethod(class, storm.name)
+	}
+	c := o.callable(m, key, stub, cl.Name())
+	for i := range c.params {
+		c.params[i].text = storm.params[i].text
+	}
+	entry := o.src.fm[key]
+	for i, at := range match(mappedParams(entry), c.params) {
+		if at >= 0 && entry.params[i].optional && !c.params[at].variadic && !c.params[at].optional {
+			c.params[at].text += assign + builtins.UnknownDefault
+		}
+	}
+	if stub == nil {
+		o.narrowSignature(cl.Name(), &c, storm.tags)
+	}
+	_, resolved := declaredMember(o.base.classes[class], symbols.Method, storm.name)
+	for _, t := range storm.tags {
+		if t.kind == phpdoc.TagThrows && resolved || t.typesSignature() && c.has(t.role, t.index) {
+			continue
+		}
+		c.tags = append(c.tags, t)
+	}
+	c.head, c.tail, c.added = storm.head, storm.tail, true
+	return c
+}
+
+func (o *overlays) narrowSignature(owner string, c *callable, docs []tag) {
+	for i := range c.tags {
+		signed := &c.tags[i]
+		if !signed.typesSignature() {
+			continue
+		}
+		doc := tagText(docs, signed.role, signed.index)
+		if doc == token.TextNone {
+			continue
+		}
+		narrower, err := o.ranker.prefers(owner, signed.text, doc)
+		o.err = errors.Join(o.err, err)
+		if narrower {
+			signed.text = doc
+		}
+	}
+}
+
+func (s sources) stubClass(key string) *class {
+	i := slices.IndexFunc(s.stubs, func(d *decl) bool { return d.class != nil && d.key == key })
+	if i < 0 {
+		return nil
+	}
+	return s.stubs[i].class
+}
+
+func (s sources) stubMethod(class, method string) *callable {
+	c := s.stubClass(class)
+	if c == nil {
+		return nil
+	}
+	i := slices.IndexFunc(c.methods, func(m callable) bool { return strings.EqualFold(m.name, method) })
+	if i < 0 {
+		return nil
+	}
+	return &c.methods[i]
+}
+
 func (o *overlays) addMembers(d *decl) {
-	class := *d.class
+	added := *d.class
 	if documented, ok := o.classes[d.key]; ok {
-		class.members = slices.DeleteFunc(slices.Clone(class.members), func(m member) bool {
+		added.members = slices.DeleteFunc(slices.Clone(added.members), func(m member) bool {
 			return slices.ContainsFunc(documented.class.members, func(have member) bool { return have.kind == m.kind && have.name == m.name })
 		})
 	}
-	if len(class.members) > 0 {
-		o.decls = append(o.decls, &decl{namespace: d.namespace, uses: d.uses, key: methodKey(d.key, token.TextNone), group: o.groups.class(d.key), class: &class})
+	group := path.Join(codex.AddedStubs, o.groups.class(d.key))
+	add := func(key string, one class) {
+		o.decls = append(o.decls, &decl{namespace: d.namespace, uses: d.uses, key: d.key + token.TextDoubleColon + key, group: group, class: &one})
+	}
+	for _, m := range added.members {
+		add(m.kind.String()+space+m.name, class{header: added.header, members: []member{m}})
+	}
+	for _, m := range added.methods {
+		add(symbols.Method.String()+space+strings.ToLower(m.name), class{header: added.header, tags: added.tags, methods: []callable{m}})
 	}
 }
 
@@ -227,12 +336,15 @@ func (o *overlays) classDecl(cl codex.ClassLike) *decl {
 }
 
 func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
+	key := methodKey(strings.ToLower(cl.Name()), name)
+	if o.added[key] {
+		return
+	}
 	m, ok := declaredMember(cl, symbols.Method, name)
 	if !ok {
 		o.stats.missing++
 		return
 	}
-	key := methodKey(strings.ToLower(cl.Name()), name)
 	c := o.callable(m, key, stub, cl.Name())
 	if !c.overlaid() {
 		return
@@ -280,19 +392,15 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	var doc []tag
 	if d, ok := o.src.docs[key]; ok {
 		doc = slices.DeleteFunc(stubTags(d, c.params), func(t tag) bool {
-			return t.role != roleParam && (t.role != roleReturn || entry.kind == signedEntry && !d.nativeReturn)
+			return t.role != roleParam && (t.role != roleReturn || entry.kind == signedEntry && d.native == token.TextNone)
 		})
 	}
 	baseParams := slices.Collect(m.Params())
-	fmParams := make([]param, len(entry.params))
-	for i, p := range entry.params {
-		fmParams[i] = param{name: p.name, variadic: p.variadic}
-	}
 	fmAt := make([]int, len(c.params))
 	for i := range fmAt {
 		fmAt[i] = -1
 	}
-	for i, at := range match(fmParams, c.params) {
+	for i, at := range match(mappedParams(entry), c.params) {
 		if at < 0 {
 			continue
 		}
@@ -322,6 +430,14 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: text})
 	}
 	return c
+}
+
+func mappedParams(entry mapEntry) []param {
+	out := make([]param, len(entry.params))
+	for i, p := range entry.params {
+		out[i] = param{name: p.name, variadic: p.variadic}
+	}
+	return out
 }
 
 func tagText(tags []tag, r role, index int) string {
@@ -398,19 +514,37 @@ func namespaceOf(name string) string {
 }
 
 func qualifyGlobal(typ string) string {
-	src := token.TextDocCommentStart + space + string(rune(token.CharAt)) + phpdoc.TagReturn.String() + space
-	start := len(src)
-	src += typ + space + token.TextBlockCommentEnd
-	var doc phpdoc.Doc
-	doc.Parse(src, ast.Span{Start: 0, End: uint32(len(src))})
+	return resolveNames(typ, func(name string, _ uint32) string { return token.TextNamespaceSeparator + name })
+}
+
+func resolveNames(typ string, resolve func(name string, at uint32) string) string {
+	src, span, doc := parseType(typ)
 	if len(doc.Errors) > 0 {
 		return typ
 	}
-	text := docText{src: src, doc: &doc, resolve: globalName}
-	return text.qualify(ast.Span{Start: uint32(start), End: uint32(start + len(typ))})
+	return docText{src: src, doc: doc, resolve: resolve}.qualify(span)
 }
 
-func globalName(name string, _ uint32) string { return name }
+func genericArgs(typ string) (string, []string) {
+	_, _, doc := parseType(typ)
+	if len(doc.Tags) == 0 {
+		return token.TextNone, nil
+	}
+	var args []string
+	for arg := range doc.Tags[0].Type.Elems() {
+		args = append(args, arg.Text())
+	}
+	return doc.Tags[0].Type.Base().Text(), args
+}
+
+func parseType(typ string) (string, ast.Span, *phpdoc.Doc) {
+	src := token.TextDocCommentStart + space + string(rune(token.CharAt)) + phpdoc.TagReturn.String() + space
+	start := len(src)
+	src += typ + space + token.TextBlockCommentEnd
+	doc := &phpdoc.Doc{}
+	doc.Parse(src, ast.Span{Start: 0, End: uint32(len(src))})
+	return src, ast.Span{Start: uint32(start), End: uint32(start + len(typ))}, doc
+}
 
 type versioned struct {
 	onwards [target + 1][]*decl
@@ -514,7 +648,7 @@ func voidTags(entry mapEntry, m codex.Member, stub *callable) []tag {
 	switch {
 	case entry.purity.writesNothing && (declared || mapped):
 		return []tag{{role: roleTail, name: phpdoc.TagMutationFree.String()}}
-	case !entry.purity.listed && mapped && !declared && (stub == nil || !stub.nativeReturn) && !strings.EqualFold(m.Name(), token.TextConstructor):
+	case !entry.purity.listed && mapped && !declared && (stub == nil || stub.native == token.TextNone) && !strings.EqualFold(m.Name(), token.TextConstructor):
 		return []tag{{role: roleTail, name: phpdoc.TagImpure.String()}}
 	}
 	return nil

@@ -74,7 +74,9 @@ type docText struct {
 }
 
 func (r *reader) qualify(s ast.Span) string {
-	return docText{src: r.src, doc: &r.doc, skip: r.templates, resolve: r.names.Class}.qualify(s)
+	return docText{src: r.src, doc: &r.doc, skip: r.templates, resolve: func(name string, at uint32) string {
+		return token.TextNamespaceSeparator + r.names.Class(name, at)
+	}}.qualify(s)
 }
 
 func (d docText) qualify(s ast.Span) string {
@@ -90,7 +92,7 @@ func (d docText) qualify(s ast.Span) string {
 	at := s.Start
 	for _, n := range found {
 		b.WriteString(d.src[at:n.Start])
-		b.WriteString(token.TextNamespaceSeparator + d.resolve(n.Text(d.src), n.Start))
+		b.WriteString(d.resolve(n.Text(d.src), n.Start))
 		at = n.End
 	}
 	b.WriteString(d.src[at:s.End])

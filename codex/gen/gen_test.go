@@ -14,6 +14,7 @@ import (
 const (
 	generatedGlob = "*" + gzExtension
 	versionedGlob = "*/" + generatedGlob
+	nestedGlob    = "*/" + versionedGlob
 	errNoFiles    = "no generated stubs in %s"
 	errAt         = "%s at %d: %s"
 )
@@ -21,7 +22,7 @@ const (
 func TestGeneratedStubsParseAndScanCleanly(t *testing.T) {
 	for _, dir := range [...]string{defaultFunctions, defaultExtensions} {
 		var paths []string
-		for _, pattern := range [...]string{generatedGlob, versionedGlob} {
+		for _, pattern := range [...]string{generatedGlob, versionedGlob, nestedGlob} {
 			matched, err := filepath.Glob(filepath.Join(token.TextParentDir, dir, pattern))
 			if err != nil {
 				t.Fatal(err)

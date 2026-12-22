@@ -7,6 +7,8 @@ its stubs are taken from php-src and used under the PHP License below.
 The files keep the doc types of the signatures only. A declaration whose types differ
 between PHP versions is instead in the directory of the version it applies to, or, when
 it applies to that version and every later one, in the directory named by the version and +.
+The files in the added directories declare members PHP's own stubs lack, taken from
+JetBrains/phpstorm-stubs v2026.3.1 and used under its Apache-2.0 license, which builtins/stubs/extensions/NOTICE contains.
 
 MIT License
 

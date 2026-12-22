@@ -19,3 +19,6 @@ latest function var_dump
 latest class DateInterval
 7.4 class DatePeriod
 8.4 class SoapFault
+7.4 class SimpleXMLElement
+7.4 class DOMNodeList
+latest class PDOStatement

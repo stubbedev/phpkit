@@ -43,6 +43,17 @@ func scan(path, src string) (*codex.File, []ast.Error, error) {
 	return f, syntax, err
 }
 
+func scanRendered(key, path, src string) (*codex.File, error) {
+	f, syntax, err := scan(path, src)
+	if err != nil {
+		return nil, err
+	}
+	if len(syntax) > 0 {
+		return nil, fmt.Errorf(errRendered, key, syntax[0].Message, syntax[0].Start, src)
+	}
+	return f, nil
+}
+
 func validate(d *decl) (*codex.File, []drop, error) {
 	var drops []drop
 	for {
@@ -52,12 +63,9 @@ func validate(d *decl) (*codex.File, []drop, error) {
 		if p.dropLeftovers(d.key, &drops) {
 			continue
 		}
-		f, syntax, err := scan(d.group, src)
+		f, err := scanRendered(d.key, d.group, src)
 		if err != nil {
 			return nil, nil, err
-		}
-		if len(syntax) > 0 {
-			return nil, nil, fmt.Errorf(errRendered, d.key, syntax[0].Message, syntax[0].Start, src)
 		}
 		clean := true
 		for issue := range f.Issues() {
@@ -207,12 +215,9 @@ func (n narrower) prefers(owner, outer, inner string) (bool, error) {
 	var p printer
 	p.file([]*decl{d})
 	src := p.b.String()
-	f, syntax, err := scan(probePath, src)
+	f, err := scanRendered(probePath, probePath, src)
 	if err != nil {
 		return false, err
-	}
-	if len(syntax) > 0 {
-		return false, fmt.Errorf(errRendered, probePath, syntax[0].Message, syntax[0].Start, src)
 	}
 	for issue := range f.Issues() {
 		if t, ok := p.tagAt(int(issue.Span().Start)); ok {

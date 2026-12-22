@@ -30,36 +30,38 @@ func readFixture(t *testing.T, path string) string {
 	return string(src)
 }
 
-func scanBase(t *testing.T, path string) base {
+func scanBase(t *testing.T, path string) (base, *codex.Codebase) {
 	t.Helper()
 	index := project.New(nil, target)
-	f, err := scanInto(index, codex.New(index, target), path, readFixture(t, path))
+	cb := codex.New(index, target)
+	f, err := scanInto(index, cb, path, readFixture(t, path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return newBase(f)
+	return newBase(f), cb
+}
+
+func readStubFixture(t *testing.T, path string) []*decl {
+	t.Helper()
+	decls, err := readStubs(path, readFixture(t, path), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decls
 }
 
 func readStormFixture(t *testing.T, path string) (genfile.Files, stormMap) {
 	t.Helper()
-	src := readFixture(t, path)
-	decls, err := readStubs(path, src, target)
-	if err != nil {
-		t.Fatal(err)
-	}
 	m := stormMap{classes: map[string]string{}}
-	for _, d := range decls {
+	for _, d := range readStubFixture(t, path) {
 		m.classes[d.key] = path
 	}
-	return genfile.Files{path: []byte(src)}, m
+	return genfile.Files{path: []byte(readFixture(t, path))}, m
 }
 
 func TestResolveMethodThrows(t *testing.T) {
-	b := scanBase(t, methodThrowsReflection)
-	stubs, err := readStubs(methodThrowsStub, readFixture(t, methodThrowsStub), target)
-	if err != nil {
-		t.Fatal(err)
-	}
+	b, _ := scanBase(t, methodThrowsReflection)
+	stubs := readStubFixture(t, methodThrowsStub)
 	files, m := readStormFixture(t, methodThrowsStorm)
 	methods, err := readStormMethods(files, m, b.classes)
 	if err != nil {

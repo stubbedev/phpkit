@@ -21,6 +21,7 @@ import (
 
 const (
 	Path           = "php://builtins.php"
+	UnknownDefault = "UNKNOWN"
 	Syntax         = token.Latest
 	stubsDir       = "stubs"
 	extensionsGlob = stubsDir + "/extensions/*" + stubExtension

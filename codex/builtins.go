@@ -22,6 +22,7 @@ import (
 const (
 	coreStubs    = "stubs/core.php"
 	functionsDir = "stubs/functions"
+	AddedStubs   = "added"
 	stubsPattern = "*.php.gz"
 	errBuiltins  = "scanning the embedded PHP %s %s: %v"
 )
@@ -58,33 +59,41 @@ func scanBuiltins(v token.Version) *File {
 		ast.Walk(t.Program(), s.visit)
 	})
 	s.markBase()
-	patterns := make([]string, 0, v+2)
-	patterns = append(patterns, path.Join(functionsDir, stubsPattern))
-	for from := token.PHP80; from <= v; from++ {
-		patterns = append(patterns, path.Join(functionsDir, from.Onwards(), stubsPattern))
-	}
-	patterns = append(patterns, path.Join(functionsDir, v.String(), stubsPattern))
-	var functions []string
-	for _, pattern := range patterns {
-		matched, err := fs.Glob(stubs, pattern)
-		if err != nil {
-			panic(fmt.Sprintf(errBuiltins, v, pattern, err))
-		}
-		functions = append(functions, matched...)
-	}
-	overlay, err := genfile.PHP(stubs, functions...)
-	if err != nil {
-		panic(fmt.Sprintf(errBuiltins, v, functionsDir, err))
-	}
-	s.scanSource(v, functionsDir, overlay)
-	s.overlay()
+	s.scanStubs(v, token.TextNone)
+	s.overlay(documenting)
+	s.scanStubs(v, AddedStubs)
+	s.overlay(adding)
+	s.redeclare()
 	core, err := stubs.ReadFile(coreStubs)
 	if err != nil {
 		panic(fmt.Sprintf(errBuiltins, v, coreStubs, err))
 	}
 	s.scanSource(v, coreStubs, string(core))
-	s.overlay()
+	s.overlay(documenting)
+	s.redeclare()
 	return s.finish(v, mode)
+}
+
+func (s *scanner) scanStubs(v token.Version, dir string) {
+	patterns := make([]string, 0, v+2)
+	patterns = append(patterns, path.Join(functionsDir, dir, stubsPattern))
+	for from := token.PHP80; from <= v; from++ {
+		patterns = append(patterns, path.Join(functionsDir, from.Onwards(), dir, stubsPattern))
+	}
+	patterns = append(patterns, path.Join(functionsDir, v.String(), dir, stubsPattern))
+	var files []string
+	for _, pattern := range patterns {
+		matched, err := fs.Glob(stubs, pattern)
+		if err != nil {
+			panic(fmt.Sprintf(errBuiltins, v, pattern, err))
+		}
+		files = append(files, matched...)
+	}
+	src, err := genfile.PHP(stubs, files...)
+	if err != nil {
+		panic(fmt.Sprintf(errBuiltins, v, path.Join(functionsDir, dir), err))
+	}
+	s.scanSource(v, functionsDir, src)
 }
 
 func (s *scanner) scanSource(v token.Version, name, src string) {
@@ -124,7 +133,14 @@ func (s *scanner) find(in []byName, name text) (uint32, bool) {
 
 func (s *scanner) bytes(t text) []byte { return s.text[t.at : t.at+t.length] }
 
-func (s *scanner) overlay() {
+type overlayMode uint8
+
+const (
+	documenting overlayMode = iota
+	adding
+)
+
+func (s *scanner) overlay(mode overlayMode) {
 	b := &s.base
 	for _, stub := range s.f.classes[b.classes:] {
 		at, ok := s.find(b.classOrder, stub.name)
@@ -147,7 +163,7 @@ func (s *scanner) overlay() {
 				s.overlayMember(member, m)
 				continue
 			}
-			if m.kind != symbols.Method {
+			if m.kind != symbols.Method || mode == adding {
 				s.redeclared = append(s.redeclared, redeclared{class: at, member: m})
 			}
 		}
@@ -159,7 +175,6 @@ func (s *scanner) overlay() {
 	}
 	s.f.classes, s.f.functions, s.f.constants = s.f.classes[:b.classes], s.f.functions[:b.functions], s.f.constants[:b.constants]
 	s.f.members, s.f.params, s.f.issues = s.f.members[:b.members], s.f.params[:b.params], s.f.issues[:b.issues]
-	s.redeclare()
 }
 
 type redeclared struct {
@@ -171,6 +186,14 @@ func (s *scanner) redeclare() {
 	if len(s.redeclared) == 0 {
 		return
 	}
+	stubs := s.f.params[:cap(s.f.params)]
+	for i := range s.redeclared {
+		m := &s.redeclared[i].member
+		first := len(s.f.params)
+		s.f.params = append(s.f.params, cut(stubs, m.params)...)
+		m.params = s.since(first, len(s.f.params))
+	}
+	s.base.params = len(s.f.params)
 	slices.SortStableFunc(s.redeclared, func(x, y redeclared) int { return cmp.Compare(x.class, y.class) })
 	members := make([]memberRecord, 0, len(s.f.members)+len(s.redeclared))
 	next := 0

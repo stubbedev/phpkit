@@ -21,6 +21,8 @@ const (
 	attributeNamespace = `JetBrains\PhpStorm`
 	attributeTypeAware = attributeNamespace + `\Internal\LanguageLevelTypeAware`
 	attributeAvailable = attributeNamespace + `\Internal\PhpStormStubsElementAvailable`
+	attributeTentative = attributeNamespace + `\Internal\TentativeType`
+	attributeDeprecate = attributeNamespace + `\Deprecated`
 	attributeSince     = "Since"
 	attributeUntil     = "Until"
 	argFrom            = "from"
@@ -28,6 +30,7 @@ const (
 	argDefault         = "default"
 	argTypeMap         = "languageLevelTypeMap"
 	argVersion         = "version"
+	argSince           = "since"
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
 	errSyntax          = "%s:%d: %s"
@@ -47,20 +50,21 @@ var (
 )
 
 type reader struct {
-	version   token.Version
-	src       string
-	tree      *ast.File
-	names     *names.Table
-	eval      consteval.Evaluator
-	doc       phpdoc.Doc
-	namespace string
-	uses      []string
-	templates []string
-	out       []*decl
+	version     token.Version
+	unversioned bool
+	src         string
+	tree        *ast.File
+	names       *names.Table
+	eval        consteval.Evaluator
+	doc         phpdoc.Doc
+	namespace   string
+	uses        []string
+	templates   []string
+	out         []*decl
 }
 
 func readStubs(path, src string, version token.Version) ([]*decl, error) {
-	r := &reader{version: version, src: src}
+	r := &reader{version: version, unversioned: strings.HasPrefix(path, stormUnversioned), src: src}
 	var syntax error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		if i := slices.IndexFunc(tree.Errors, func(e ast.Error) bool { return !reservedName(src, e) }); i >= 0 {
@@ -174,7 +178,7 @@ func (r *reader) class(d symbols.ClassDecl) {
 	}
 	name := r.declared(d.Name)
 	r.templates = r.templates[:0]
-	c := &class{header: r.header(d)}
+	c := &class{header: r.header(d), parents: r.parents(d)}
 	c.tags = r.tags(d.Doc, nil)
 	classTemplates := len(r.templates)
 	seen := map[string]bool{}
@@ -183,6 +187,18 @@ func (r *reader) class(d symbols.ClassDecl) {
 		r.classMember(c, m, seen)
 	}
 	r.add(name, &decl{class: c})
+}
+
+func (r *reader) parents(d symbols.ClassDecl) []string {
+	list := d.Implements
+	if d.Kind == symbols.Interface {
+		list = d.Extends
+	}
+	var out []string
+	for _, n := range list.All() {
+		out = append(out, strings.ToLower(names.NameOf(r.names, n, r.src)))
+	}
+	return out
 }
 
 func (r *reader) header(d symbols.ClassDecl) string {
@@ -310,7 +326,13 @@ func (r *reader) callable(sig signature) callable {
 		head.WriteString(ampersand)
 	}
 	head.WriteString(r.text(sig.name))
-	c := callable{name: r.text(sig.name), head: head.String(), documented: sig.doc.End != sig.doc.Start}
+	c := callable{
+		name: r.text(sig.name), head: head.String(), documented: sig.doc.End != sig.doc.Start,
+		private: private(sig.mods), introduced: r.introduced(sig.doc), deprecated: r.deprecated(sig.attrs),
+	}
+	for range r.attributes(sig.attrs, attributeTentative) {
+		c.tentative = true
+	}
 	for _, p := range sig.params.All() {
 		if r.available(p.Attrs(), p.Doc()) {
 			c.params = append(c.params, r.param(p))
@@ -318,7 +340,7 @@ func (r *reader) callable(sig signature) callable {
 	}
 	if typ := r.nativeType(sig.attrs, sig.returns); typ != token.TextNone {
 		c.tail = typeSep + typ
-		c.nativeReturn = true
+		c.native = typ
 	}
 	if sig.body.IsNil() {
 		c.tail += statementEnd
@@ -404,8 +426,16 @@ func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) b
 	return true
 }
 
+func (r *reader) deprecated(groups ast.Nodes[ast.AttributeGroup]) bool {
+	for a := range r.attributes(groups, attributeDeprecate) {
+		since, ok := version(r.args(a, nil)[argSince])
+		return !ok || !since.after(r.version)
+	}
+	return false
+}
+
 func (r *reader) introduced(doc ast.Span) bool {
-	if doc.End == doc.Start {
+	if r.unversioned || doc.End == doc.Start {
 		return true
 	}
 	r.doc.Parse(r.src, doc)
@@ -415,9 +445,11 @@ func (r *reader) introduced(doc ast.Span) bool {
 
 func (r *reader) taggedVersion(kind phpdoc.TagKind) (token.Version, bool) {
 	for t := range r.doc.TagsOf(kind) {
-		text, _, _ := strings.Cut(t.Description.Text(r.src), space)
-		if v, err := token.ParseVersion(text); err == nil {
-			return v, true
+		for text := range strings.FieldsSeq(t.Description.Text(r.src)) {
+			if v, err := token.ParseVersion(text); err == nil {
+				return v, true
+			}
+			break
 		}
 	}
 	return 0, false
