@@ -215,6 +215,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidParamDefault, []Code{InvalidParamDefault}},
 	{psalmRedundantNullsafeOperator, []Code{UnnecessaryNullsafe}},
 	{psalmStaticAsymmetricVisibility, []Code{StaticAsymmetricVisibility}},
+	{psalmUnresolvableArgument, []Code{UnresolvableArgument}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

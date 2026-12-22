@@ -892,11 +892,11 @@ func numericString(atom types.Type) bool {
 }
 
 func (a *Analyzer) yielded(y ast.Yield, key, value types.Type) {
-	if a.fn.returns.IsNil() || !a.enabled.has(InvalidYield) {
+	if a.fn.returns.IsNil() || !a.enabled.has(InvalidYield) && !a.observingTemplates() {
 		return
 	}
 	if a.fn.yields[0].IsNil() {
-		a.fn.yields[0], a.fn.yields[1] = a.keyValue(a.expand(a.fn.returns))
+		a.fn.yields[0], a.fn.yields[1] = a.keyValue(a.declaredReturn())
 	}
 	a.yieldPart(y, a.fn.yields[1], value)
 	a.yieldPart(y, a.fn.yields[0], key)
@@ -906,6 +906,7 @@ func (a *Analyzer) yieldPart(y ast.Yield, declared, given types.Type) {
 	if isUnknown(declared) || declared.Kind() == types.KindNever {
 		return
 	}
+	a.sentTo(declared, given)
 	switch a.accepts(declared, given) {
 	case acceptsAll:
 		return

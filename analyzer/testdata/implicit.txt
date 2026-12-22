@@ -75,6 +75,26 @@ scalarpropertyoffsets.php:18:5 invalid-offset-write offset 'a' cannot be written
 scalarpropertyoffsets.php:18:5 invalid-property-assignment-value property $label of Implicit\ScalarPropertyOffsets\Counter expects string, mixed given
 scalarpropertyoffsets.php:19:5 invalid-array-access offset 'a' accessed on int|null
 scalarpropertyoffsets.php:19:5 invalid-property-assignment-value property $limit of Implicit\ScalarPropertyOffsets\Counter expects int|null, mixed given
+strictmixedarguments.php:88:20 invalid-argument argument $box of StrictMixedArguments\Generic::own expects StrictMixedArguments\Box<T>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:88:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:89:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:104:11 invalid-argument argument $box of StrictMixedArguments\typed expects StrictMixedArguments\Box<int>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:104:26 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:104:32 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:105:11 invalid-argument argument $box of StrictMixedArguments\typed expects StrictMixedArguments\Box<int>, StrictMixedArguments\Sub<mixed> given
+strictmixedarguments.php:105:26 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:105:32 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:106:28 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:106:34 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:110:5 invalid-property-assignment-value property $box of StrictMixedArguments\Holder expects StrictMixedArguments\Box<int>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:125:14 invalid-argument argument $box of StrictMixedArguments\anything expects StrictMixedArguments\Box<mixed>, StrictMixedArguments\Box<int> given
+strictmixedarguments.php:125:29 invalid-argument argument $map of StrictMixedArguments\anything expects StrictMixedArguments\Map<string, mixed>, StrictMixedArguments\Map<string, int> given
+strictmixedarguments.php:126:14 invalid-argument argument $box of StrictMixedArguments\anything expects StrictMixedArguments\Box<mixed>, StrictMixedArguments\Sub<int> given
+strictmixedarguments.php:126:29 invalid-argument argument $map of StrictMixedArguments\anything expects StrictMixedArguments\Map<string, mixed>, StrictMixedArguments\Map<string, int> given
+strictmixedarguments.php:141:12 invalid-argument argument $callback of StrictMixedArguments\called expects callable(mixed): bool, Closure(string): bool given
+strictmixedarguments.php:143:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+strictmixedarguments.php:144:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+strictmixedarguments.php:145:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has parameter $error with no type
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:10:1 missing-parameter-type App\Implicit\ThrowMixed\invoked has parameter $callback with no type
@@ -118,3 +138,9 @@ unpacking.php:20:13 invalid-array-unpacking unpacking T into an array, which is 
 unpacking.php:20:23 invalid-array-unpacking unpacking mixed into an array, which is not iterable
 unpacking.php:20:37 invalid-array-unpacking unpacking mixed into an array, which is not iterable
 unpacking.php:20:5 invalid-return-statement App\Implicit\Unpacking\unpack returns array<mixed, mixed>, declared list<mixed>
+unresolvedtemplates.php:112:9 invalid-property-assignment-value property $box of UnresolvedTemplateArguments\Owner expects UnresolvedTemplateArguments\Box<int|null>, UnresolvedTemplateArguments\Box<'a'> given
+unresolvedtemplates.php:127:19 invalid-argument argument $value of UnresolvedTemplateArguments\Box::set expects int, 'a' given
+unresolvedtemplates.php:141:10 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<1> given
+unresolvedtemplates.php:147:10 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int|string> given
+unresolvedtemplates.php:150:15 invalid-argument argument $item of UnresolvedTemplateArguments\Bag::add expects int, 'x' given
+unresolvedtemplates.php:175:14 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int|string> given

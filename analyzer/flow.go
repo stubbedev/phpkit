@@ -434,11 +434,11 @@ func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
 	case declared.IsNil():
 		return inferred
 	case inferred.IsNil():
-		return declared
+		return a.ownStatics(declared)
 	case inferred.Kind() == types.KindNever:
 		return inferred
 	}
-	return a.narrowed(declared, inferred)
+	return a.ownStatics(a.narrowed(declared, inferred))
 }
 
 func (a *Analyzer) missingReturn(body ast.Block) {

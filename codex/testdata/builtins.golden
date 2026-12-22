@@ -174,9 +174,9 @@ class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] tra
     param $class [] native=object|string doc-type=- out=- default=- doc=
     param $property [] native=string doc-type=- out=- default=- doc=
   method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
-  method getAttributes public/public [] doc=pure origin=0 native=array doc-type=($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>) value=- self-out=- throws=
+  method getAttributes public/public [] doc=pure origin=0 native=array doc-type=($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>) value=- self-out=- throws=
     template TAttribute of object super - = - variance=0
-    param $name [optional] native=string|null doc-type=class-string<TAttribute>|string|null out=- default=null doc=
+    param $name [optional] native=string|null doc-type=- out=- default=null doc=
     param $flags [optional] native=int doc-type=- out=- default=0 doc=
   method getDeclaringClass public/public [] doc=pure origin=0 native=ReflectionClass doc-type=- value=- self-out=- throws=
   method getDefaultValue public/public [] doc=pure origin=0 native=mixed doc-type=- value=- self-out=- throws=

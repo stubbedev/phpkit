@@ -1644,7 +1644,7 @@ builtins.php:145:24 invalid-array-access offset 0 accessed on callable
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
-builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int, string>, list<string>|false given
+builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int<0, max>, string>, list<string>|false given
 builtins.php:353:32 array-values-of-list array_values of list{0: int, 1?: string}, which is already a list, has no effect
 builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -3808,17 +3808,17 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 51:5 $kept = [new Box($count), new Box($list), new Box($partly), new Box($text), new Number($count), new Number(5), new Producer($literal)] => array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
 51:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string
 52:25 $literal => 1|2
-52:17 new Box($literal) => InferredGeneralization\Box<int>
+52:17 new Box($literal) => InferredGeneralization\Box<1|2>
 52:44 $shape => array{int<0, 3>, 'x'}
-52:36 new Box($shape) => InferredGeneralization\Box<array{int, string}>
+52:36 new Box($shape) => InferredGeneralization\Box<array{int<0, 3>, 'x'}>
 52:61 Box::class => InferredGeneralization\Box::class
-52:53 new Box(Box::class) => InferredGeneralization\Box<string>
+52:53 new Box(Box::class) => InferredGeneralization\Box<InferredGeneralization\Box::class>
 52:84 $count => int<0, max>
-52:74 new Keyed($count) => InferredGeneralization\Keyed<int>
+52:74 new Keyed($count) => InferredGeneralization\Keyed<int<0, max>>
 52:103 $text => non-empty-string
-52:93 new Keyed($text) => InferredGeneralization\Keyed<string>
-52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<int>, InferredGeneralization\Box<array{int, string}>, InferredGeneralization\Box<string>, InferredGeneralization\Keyed<int>, InferredGeneralization\Keyed<string>}
-52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<int>, InferredGeneralization\Box<array{int, string}>, InferredGeneralization\Box<string>, InferredGeneralization\Keyed<int>, InferredGeneralization\Keyed<string>}
+52:93 new Keyed($text) => InferredGeneralization\Keyed<non-empty-string>
+52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
+52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:19 enforced int $number
@@ -10157,6 +10157,397 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 16:17 array_combine($values, $values) => array<TValue, TValue>
 16:5 $combined = array_combine($values, $values) => array<TValue, TValue>
 16:5 scope $items: array<TKey, TValue>, $values: list<TValue>, $preserve: bool, $chunks: list<non-empty-list<TValue>>, $kept: list<non-empty-array<TKey, TValue>>
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:39 $this => $this(TemplateInference\Box<T>)
+8:39 $this->v => T
+8:50 $v => T
+8:39 $this->v = $v => T
+8:39 scope $this: $this(TemplateInference\Box<T>), $v: T
+9:53 $this => $this(TemplateInference\Box<T>)
+9:53 $this->v => T
+9:46 scope $this: $this(TemplateInference\Box<T>)
+10:56 $this => $this(TemplateInference\Box<T>)
+10:56 $this->v => T
+10:67 $v => T
+10:56 $this->v = $v => T
+10:56 scope $this: $this(TemplateInference\Box<T>), $v: T
+14:60 $f => callable(T): U
+14:63 $this => $this(TemplateInference\Box<T>)
+14:63 $this->v => T
+14:60 $f($this->v) => U
+14:52 new Box($f($this->v)) => TemplateInference\Box<U>
+14:45 scope $this: $this(TemplateInference\Box<T>), $f: callable(T): U
+29:52 $x => iterable<TK, TV>
+29:41 new static($x) => static(TemplateInference\Coll<TK, TV>)
+29:34 scope $this: $this(TemplateInference\Coll<TKey, TValue>), $x: iterable<TK, TV>
+32:50 $this => $this(TemplateInference\Coll<TKey, TValue>)
+32:43 scope $this: $this(TemplateInference\Coll<TKey, TValue>), $k: TKey, $v: TValue
+42:34 $a => T
+42:27 scope $a: T, $b: T
+46:35 $a => T
+46:27 new Box($a) => TemplateInference\Box<T>
+46:20 scope $a: T
+51:31 $v => T
+51:24 scope $b: TemplateInference\Box<T>, $v: T
+56:32 $a => TemplateInference\Box<T>
+56:32 $a->v => T
+56:25 scope $a: TemplateInference\Box<T>, $b: TemplateInference\Box<T>
+60:29 new \Exception => Exception
+60:23 throw new \Exception => never
+60:23 scope $f: callable(T): void
+65:34 new \Exception => Exception
+65:28 throw new \Exception => never
+65:28 scope $f: callable(T): void, $t: T
+69:31 $f => callable(T): void
+69:24 scope $f: callable(T): void
+73:25 new \Exception => Exception
+73:19 throw new \Exception => never
+73:19 scope $t: T|null
+77:30 new \Exception => Exception
+77:24 throw new \Exception => never
+77:24 scope $t: array<T>|T
+81:27 $t => T
+81:20 scope $t: T
+85:27 new \Exception => Exception
+85:21 throw new \Exception => never
+85:21 scope $t: class-string<T>
+89:26 new \Exception => Exception
+89:20 throw new \Exception => never
+89:20 scope $t: T
+93:27 new \Exception => Exception
+93:21 throw new \Exception => never
+93:21 scope $t: T
+97:28 new \Exception => Exception
+97:22 throw new \Exception => never
+97:22 scope $t: array{a: T, b?: int}
+101:29 new \Exception => Exception
+101:23 throw new \Exception => never
+101:23 scope $t: object{a: T}
+108:36 new \Exception => Exception
+108:30 throw new \Exception => never
+108:30 scope $f: callable(T, U): T, $i: T, $xs: list<U>
+114:31 new \Exception => Exception
+114:25 throw new \Exception => never
+114:25 scope $t: T, $f: callable(T): U
+116:13 enforced int $i
+116:21 enforced ?string $s
+116:33 enforced mixed $m
+116:48 enforced int|string $is
+116:64 enforced \ArrayObject $ao
+116:82 enforced object $o
+116:93 enforced string $str
+117:12 1 => 1
+117:15 'a' => 'a'
+117:5 either(1, 'a') => 1|'a'
+117:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+118:12 $i => int
+118:16 $s => string|null
+118:5 either($i, $s) => int|string|null
+118:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+119:12 1 => 1
+119:15 $m => mixed
+119:5 either(1, $m) => mixed
+119:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+120:12 1 => 1
+120:15 $im => mixed
+120:5 either(1, $im) => mixed
+120:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+121:9 1 => 1
+121:5 box(1) => TemplateInference\Box<1>
+121:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+122:9 'a' => 'a'
+122:5 box('a') => TemplateInference\Box<'a'>
+122:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+123:10 1 => 1
+123:13 2 => 2
+123:9 [1, 2] => array{1, 2}
+123:5 box([1, 2]) => TemplateInference\Box<array{1, 2}>
+123:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+124:10 'a' => 'a'
+124:17 1 => 1
+124:9 ['a' => 1] => array{a: 1}
+124:5 box(['a' => 1]) => TemplateInference\Box<array{a: 1}>
+124:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+125:9 null => null
+125:5 box(null) => TemplateInference\Box<null>
+125:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+126:9 true => true
+126:5 box(true) => TemplateInference\Box<true>
+126:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+127:9 $s => string|null
+127:5 box($s) => TemplateInference\Box<string|null>
+127:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+128:9 $m => mixed
+128:5 box($m) => TemplateInference\Box<mixed>
+128:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+129:9 $im => mixed
+129:5 box($im) => TemplateInference\Box<mixed>
+129:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+130:17 1 => 1
+130:9 new Box(1) => TemplateInference\Box<1>
+130:5 box(new Box(1)) => TemplateInference\Box<TemplateInference\Box<1>>
+130:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+131:21 1 => 1
+131:13 new Box(1) => TemplateInference\Box<1>
+131:5 new Box(new Box(1)) => TemplateInference\Box<TemplateInference\Box<1>>
+131:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+132:13 [] => array{}
+132:5 new Box([]) => TemplateInference\Box<array{}>
+132:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+133:14 1 => 1
+133:17 'a' => 'a'
+133:32 2 => 2
+133:24 new Box(2) => TemplateInference\Box<2>
+133:13 [1, 'a' => new Box(2)] => array{0: 1, a: TemplateInference\Box<2>}
+133:5 new Box([1, 'a' => new Box(2)]) => TemplateInference\Box<array{0: 1, a: TemplateInference\Box<2>}>
+133:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+134:17 1 => 1
+134:9 new Box(1) => TemplateInference\Box<1|'a'>
+134:21 'a' => 'a'
+134:5 put(new Box(1), 'a') => 1|'a'
+134:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+135:18 1 => 1
+135:10 new Box(1) => TemplateInference\Box<1|'a'>
+135:30 'a' => 'a'
+135:22 new Box('a') => TemplateInference\Box<1|'a'>
+135:5 both(new Box(1), new Box('a')) => 1|'a'
+135:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+136:18 1 => 1
+136:10 new Box(1) => TemplateInference\Box<1|2>
+136:30 2 => 2
+136:22 new Box(2) => TemplateInference\Box<1|2>
+136:5 both(new Box(1), new Box(2)) => 1|2
+136:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+137:22 enforced int $i
+137:12 function (int $i): void {} => pure-Closure(int $i): void
+137:5 contra(function (int $i): void {}) => int
+137:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+138:13 function (int $i): void {} => pure-Closure(int $i): void
+138:41 5 => 5
+138:5 contra2(function (int $i): void {}, 5) => 5
+138:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+139:23 enforced int $i
+139:13 function (int $i): void {} => pure-Closure(int $i): void
+139:41 'a' => 'a'
+139:5 contra2(function (int $i): void {}, 'a') => 'a'
+139:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+140:23 enforced int $i
+140:13 function (int $i): void {} => pure-Closure(int $i): void
+140:5 contra3(function (int $i): void {}) => callable(int): void
+140:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+141:23 1 => 1
+141:12 fn ($x) => 1 => pure-Closure(mixed $x): 1
+141:5 contra(fn ($x) => 1) => mixed
+141:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+142:8 null => null
+142:5 nn(null) => mixed
+142:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+143:8 $s => string|null
+143:5 nn($s) => string
+143:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+144:8 $m => mixed
+144:5 nn($m) => mixed
+144:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+145:14 1 => 1
+145:17 2 => 2
+145:13 [1, 2] => array{1, 2}
+145:5 wrapped([1, 2]) => 1|2
+145:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+146:13 1 => 1
+146:5 wrapped(1) => 1
+146:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+147:14 'a' => 'a'
+147:22 1 => 1
+147:21 [1] => array{1}
+147:13 ['a' => [1]] => array{a: array{1}}
+147:5 wrapped(['a' => [1]]) => array{1}
+147:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+148:18 0 => 0
+148:21 1 => 1
+148:13 rand(0, 1) => int
+148:13 enforced rand(0, 1)
+148:26 1 => 1
+148:31 'x' => 'x'
+148:30 ['x'] => array{'x'}
+148:13 rand(0, 1) ? 1 : ['x'] => 1|array{'x'}
+148:5 wrapped(rand(0, 1) ? 1 : ['x']) => 1|'x'
+148:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+149:9 $ao => ArrayObject
+149:5 cnt($ao) => ArrayObject
+149:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+150:9 $o => object
+150:5 cnt($o) => Countable
+150:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+151:9 $m => mixed
+151:5 cnt($m) => Countable
+151:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+152:10 $str => string
+152:5 make($str) => object
+152:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+153:10 'Foo' => 'Foo'
+153:5 make('Foo') => Foo
+153:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+154:9 1 => 1
+154:5 key(1) => TemplateInference\Box<1>
+154:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+155:9 'a' => 'a'
+155:5 key('a') => TemplateInference\Box<'a'>
+155:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+156:9 $is => int|string
+156:5 key($is) => TemplateInference\Box<int|string>
+156:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+157:10 1 => 1
+157:5 int_(1) => TemplateInference\Box<1>
+157:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+158:12 'a' => 'a'
+158:19 1 => 1
+158:11 ['a' => 1] => array{a: 1}
+158:5 shape(['a' => 1]) => 1
+158:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+159:12 'a' => 'a'
+159:19 1 => 1
+159:22 'b' => 'b'
+159:29 2 => 2
+159:11 ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+159:5 shape(['a' => 1, 'b' => 2]) => 1
+159:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+160:25 $c => literal-string
+160:30 $x => int<1, 2>
+160:25 $c . $x => literal-string&non-falsy-string
+160:10 fn ($c, $x) => $c . $x => pure-Closure(literal-string $c, int<1, 2> $x): literal-string&non-falsy-string
+160:34 '' => ''
+160:39 1 => 1
+160:42 2 => 2
+160:38 [1, 2] => array{1, 2}
+160:5 fold(fn ($c, $x) => $c . $x, '', [1, 2]) => ''|(literal-string&non-falsy-string)
+160:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+161:25 $x => 1|2
+161:10 fn ($c, $x) => $x => pure-Closure(1|2|null $c, 1|2 $x): (1|2)
+161:29 null => null
+161:36 1 => 1
+161:39 2 => 2
+161:35 [1, 2] => array{1, 2}
+161:5 fold(fn ($c, $x) => $x, null, [1, 2]) => 1|2|null
+161:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+162:10 1 => 1
+162:25 $x => 1
+162:24 [$x] => array{1}
+162:13 fn ($x) => [$x] => pure-Closure(1 $x): array{1}
+162:5 pipe(1, fn ($x) => [$x]) => array{1}
+162:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+163:14 1 => 1
+163:6 new Box(1) => TemplateInference\Box<1>
+163:23 strval(...) => Closure(bool|float|GMP|int|resource|string|Stringable|null $value): string
+163:23 origin strval(...) => strval
+163:5 (new Box(1))->map(strval(...)) => TemplateInference\Box<string>
+163:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+164:14 'a' => 'a'
+164:6 new Box('a') => TemplateInference\Box<'a'>
+164:25 'strlen' => 'strlen'
+164:5 (new Box('a'))->map('strlen') => TemplateInference\Box<int<0, max>>
+164:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+165:12 1 => 1
+165:5 new Co(1) => TemplateInference\Co<1>
+165:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+166:5 new Contra() => TemplateInference\Contra<mixed>
+166:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+167:5 new Coll() => TemplateInference\Coll<never, never>
+167:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+168:14 [] => array{}
+168:5 new Coll([]) => TemplateInference\Coll<never, never>
+168:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+169:15 1 => 1
+169:18 2 => 2
+169:14 [1, 2] => array{1, 2}
+169:5 new Coll([1, 2]) => TemplateInference\Coll<0|1, 1|2>
+169:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+170:15 'a' => 'a'
+170:22 1 => 1
+170:14 ['a' => 1] => array{a: 1}
+170:5 new Coll(['a' => 1]) => TemplateInference\Coll<'a', 1>
+170:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+171:14 null => null
+171:5 new Coll(null) => TemplateInference\Coll<array-key, mixed>
+171:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+172:14 $m => mixed
+172:5 new Coll($m) => TemplateInference\Coll<array-key, mixed>
+172:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+173:16 1 => 1
+173:19 2 => 2
+173:15 [1, 2] => array{1, 2}
+173:6 new Coll([1, 2]) => TemplateInference\Coll<0|1, 1|2>
+173:33 'a' => 'a'
+173:40 'b' => 'b'
+173:32 ['a' => 'b'] => array{a: 'b'}
+173:5 (new Coll([1, 2]))->concat(['a' => 'b']) => TemplateInference\Coll<0|1|'a', 1|2|'b'>
+173:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+174:6 new Coll() => TemplateInference\Coll<never, never>
+174:27 'a' => 'a'
+174:34 'b' => 'b'
+174:26 ['a' => 'b'] => array{a: 'b'}
+174:5 (new Coll())->concat(['a' => 'b']) => TemplateInference\Coll<'a', 'b'>
+174:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+175:16 1 => 1
+175:19 2 => 2
+175:15 [1, 2] => array{1, 2}
+175:6 new Coll([1, 2]) => TemplateInference\Coll<0|1, 1|2>
+175:32 $im => mixed
+175:5 (new Coll([1, 2]))->concat($im) => TemplateInference\Coll<array-key, mixed>
+175:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+176:5 new Def() => TemplateInference\Def<object, string>
+176:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+177:13 $o => object
+177:5 new Def($o) => TemplateInference\Def<object, string>
+177:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+178:13 $ao => ArrayObject
+178:5 new Def($ao) => TemplateInference\Def<ArrayObject, string>
+178:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+179:5 new \ArrayObject() => ArrayObject<never, never>
+179:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+180:22 [] => array{}
+180:5 new \ArrayObject([]) => ArrayObject<never, never>
+180:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+181:23 1 => 1
+181:22 [1] => array{1}
+181:5 new \ArrayObject([1]) => ArrayObject<0, 1>
+181:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+182:23 'a' => 'a'
+182:30 1 => 1
+182:22 ['a' => 1] => array{a: 1}
+182:5 new \ArrayObject(['a' => 1]) => ArrayObject<'a', 1>
+182:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+183:5 new \ArrayIterator() => ArrayIterator<never, never>
+183:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+184:24 [] => array{}
+184:5 new \ArrayIterator([]) => ArrayIterator<never, never>
+184:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+185:5 new \SplObjectStorage() => SplObjectStorage<object, mixed>
+185:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+186:5 new \WeakMap() => WeakMap<object, mixed>
+186:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+187:5 new \SplQueue() => SplQueue<mixed>
+187:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+188:24 3 => 3
+188:5 new \SplFixedArray(3) => SplFixedArray<mixed>
+188:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+templateinference.php:29:41 unsafe-new-static new static() in TemplateInference\Coll is unsafe: a subclass can change the constructor
+templateinference.php:29:34 invalid-return-statement TemplateInference\Coll::concat returns static(TemplateInference\Coll<TK, TV>), declared static(TemplateInference\Coll<TK|TKey, TV|TValue>)
+templateinference.php:116:1 missing-type-arguments TemplateInference\t1 has parameter $ao with generic ArrayObject but no type arguments
+templateinference.php:116:1 missing-parameter-type TemplateInference\t1 has parameter $im with no type
+templateinference.php:139:13 invalid-argument argument $f of TemplateInference\contra2 expects callable('a'): void, Closure(int): void given
+templateinference.php:141:12 invalid-argument argument $f of TemplateInference\contra expects callable(mixed): void, Closure(mixed): 1 given
+templateinference.php:150:5 unresolvable-template-type TemplateInference\cnt cannot infer its template type T from the arguments
+templateinference.php:150:9 invalid-argument argument $t of TemplateInference\cnt expects Countable, object given
+templateinference.php:151:5 unresolvable-template-type TemplateInference\cnt cannot infer its template type T from the arguments
+templateinference.php:152:5 unresolvable-template-type TemplateInference\make cannot infer its template type T from the arguments
+templateinference.php:152:10 invalid-argument argument $t of TemplateInference\make expects class-string<object>, string given
+templateinference.php:153:10 invalid-argument argument $t of TemplateInference\make expects class-string<Foo>, 'Foo' given
+templateinference.php:166:5 unused-pure-result calling TemplateInference\Contra on its own has no effect: it is pure and its result is not used
+templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::concat cannot infer its template type TK from the arguments
+templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::concat cannot infer its template type TV from the arguments
+templateinference.php:185:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
+templateinference.php:186:5 unused-pure-result calling WeakMap on its own has no effect: it is pure and its result is not used
+templateinference.php:187:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:16 1 => 1
 17:9 scope $this: $this(Inspect\Repo)
@@ -10236,6 +10627,181 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 uniontemplates.php:15:1 required-template-after-optional template type V of UnionTemplates\items has no default but follows K, which has one
 uniontemplates.php:26:1 required-template-after-optional template type V of UnionTemplates\kind has no default but follows K, which has one
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:31 $this => $this(UnresolvedTemplates\Coll<X>)
+14:31 $this->a => array<X>
+14:54 $x => X
+14:47 scope $this: $this(UnresolvedTemplates\Coll<X>), $x: X
+14:22 scope $this: $this(UnresolvedTemplates\Coll<X>)
+14:64 new \Exception => Exception
+14:58 throw new \Exception => never
+14:58 scope $this: $this(UnresolvedTemplates\Coll<X>)
+18:31 $this => $this(UnresolvedTemplates\Coll<X>)
+18:31 $this->a => array<X>
+18:54 $x => X
+18:47 scope $this: $this(UnresolvedTemplates\Coll<X>), $x: X
+18:22 scope $this: $this(UnresolvedTemplates\Coll<X>)
+18:65 null => null
+18:58 scope $this: $this(UnresolvedTemplates\Coll<X>)
+28:57 $f => callable(X): M
+28:61 $this => $this(UnresolvedTemplates\Coll<X>)
+28:61 $this->a => array<X>
+28:47 array_map($f, $this->a) => array<M>|list<M>
+28:38 new Coll(array_map($f, $this->a)) => UnresolvedTemplates\Coll<M>
+28:31 scope $this: $this(UnresolvedTemplates\Coll<X>), $f: callable(X): M
+35:26 $a => T
+35:19 scope $a: T
+37:8 new Coll() => UnresolvedTemplates\Coll<never>
+37:3 $c = new Coll() => UnresolvedTemplates\Coll<never>
+37:3 scope 
+38:8 $c => UnresolvedTemplates\Coll<never>
+38:8 $c->first() => never
+38:3 $x = $c->first() => never
+38:3 scope $c: UnresolvedTemplates\Coll<never>
+39:3 $x => never
+39:3 scope $c: UnresolvedTemplates\Coll<never>, $x: never
+40:10 1 => 1
+40:3 scope $c: UnresolvedTemplates\Coll<never>, $x: never
+43:8 new Coll() => UnresolvedTemplates\Coll<never>
+43:3 $c = new Coll() => UnresolvedTemplates\Coll<never>
+43:3 scope 
+44:3 $c => UnresolvedTemplates\Coll<never>
+44:3 $c->first() => never
+44:3 scope $c: UnresolvedTemplates\Coll<never>
+48:8 new Coll() => UnresolvedTemplates\Coll<never>
+48:3 $c = new Coll() => UnresolvedTemplates\Coll<never>
+48:3 scope 
+49:3 $c => UnresolvedTemplates\Coll<never>
+49:23 $z => never
+49:12 fn ($z) => $z => pure-Closure(never $z): never
+49:3 $c->each(fn ($z) => $z) => void
+49:3 enforced $c->each(fn ($z) => $z)
+49:3 scope $c: UnresolvedTemplates\Coll<never>
+50:3 $c => UnresolvedTemplates\Coll<never>
+50:31 $z => never
+50:28 id($z) => never
+50:28 scope $z: never
+50:12 function ($z) { id($z); echo 1; return true; } => Closure(never $z): never
+50:3 $c->each(function ($z) { id($z); echo 1; return true; }) => void
+50:3 enforced $c->each(function ($z) { id($z); echo 1; return true; })
+50:3 scope $c: UnresolvedTemplates\Coll<never>
+51:3 $c => UnresolvedTemplates\Coll<never>
+51:22 $z => never
+51:11 fn ($z) => $z => pure-Closure(never $z): never
+51:3 $c->map(fn ($z) => $z) => UnresolvedTemplates\Coll<never>
+51:3 scope $c: UnresolvedTemplates\Coll<never>
+52:3 $c => UnresolvedTemplates\Coll<never>
+52:23 $z => never
+52:22 [$z] => array{never}
+52:11 fn ($z) => [$z] => pure-Closure(never $z): array{never}
+52:3 $c->map(fn ($z) => [$z]) => UnresolvedTemplates\Coll<array{never}>
+52:3 scope $c: UnresolvedTemplates\Coll<never>
+53:3 $c => UnresolvedTemplates\Coll<never>
+53:3 $c->maybe() => null
+53:3 scope $c: UnresolvedTemplates\Coll<never>
+54:7 $c => UnresolvedTemplates\Coll<never>
+54:7 $c->maybe() => null
+54:27 2 => 2
+54:22 scope $c: UnresolvedTemplates\Coll<never>
+54:22 paths $c->maybe(): never
+54:20 scope $c: UnresolvedTemplates\Coll<never>
+54:20 paths $c->maybe(): never
+54:3 scope $c: UnresolvedTemplates\Coll<never>
+55:7 $c => UnresolvedTemplates\Coll<never>
+55:7 $c->maybe() => null
+55:23 null => null
+55:7 $c->maybe() === null => true
+55:36 2 => 2
+55:31 scope $c: UnresolvedTemplates\Coll<never>
+55:31 paths $c->maybe(): null
+55:29 scope $c: UnresolvedTemplates\Coll<never>
+55:29 paths $c->maybe(): null
+55:3 scope $c: UnresolvedTemplates\Coll<never>
+55:3 paths $c->maybe(): null
+56:12 [] => array{}
+56:27 $k => never
+56:24 id($k) => never
+56:24 scope $c: UnresolvedTemplates\Coll<never>, $k: never
+56:24 paths $c->maybe(): null
+56:22 scope $c: UnresolvedTemplates\Coll<never>, $k: never
+56:22 paths $c->maybe(): null
+56:3 scope $c: UnresolvedTemplates\Coll<never>
+56:3 paths $c->maybe(): null
+57:10 1 => 1
+57:3 scope $c: UnresolvedTemplates\Coll<never>
+57:3 paths $c->maybe(): null
+60:4 new Coll() => UnresolvedTemplates\Coll<never>
+60:3 (new Coll())->first() => never
+60:3 scope 
+64:8 new \ArrayObject() => ArrayObject<'x', 1|2|3>
+64:3 $a = new \ArrayObject() => ArrayObject<'x', 1|2|3>
+64:3 scope 
+65:3 $a => ArrayObject<'x', 1|2|3>
+65:10 1 => 1
+65:3 $a[] = 1 => 1
+65:3 scope $a: ArrayObject<'x', 1|2|3>
+66:3 $a => ArrayObject<'x', 1|2|3>
+66:6 'x' => 'x'
+66:13 2 => 2
+66:3 $a['x'] = 2 => 2
+66:3 scope $a: ArrayObject<'x', 1|2|3>
+67:3 $a => ArrayObject<'x', 1|2|3>
+67:14 3 => 3
+67:3 $a->append(3) => void
+67:3 enforced $a->append(3)
+67:3 scope $a: ArrayObject<'x', 1|2|3>
+67:3 paths $a['x']: 2
+68:12 $a => ArrayObject<'x', 1|2|3>
+68:30 $k => 'x'
+68:30 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
+68:30 paths $a[$k]: 1|2|3
+68:34 $v => 1|2|3
+68:34 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
+68:34 paths $a[$k]: 1|2|3
+68:28 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
+68:28 paths $a[$k]: 1|2|3
+68:3 scope $a: ArrayObject<'x', 1|2|3>
+69:3 $a => ArrayObject<'x', 1|2|3>
+69:6 'x' => 'x'
+69:3 $a['x'] => 1|2|3
+69:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?
+70:8 new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
+70:3 $s = new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
+70:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?
+71:3 $s => SplObjectStorage<stdClass, 1>
+71:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+72:3 $s => SplObjectStorage<stdClass, 1>
+72:6 new \stdClass => stdClass
+72:23 1 => 1
+72:3 $s[new \stdClass] = 1 => 1
+72:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+73:8 new \SplStack() => SplStack<1>
+73:3 $q = new \SplStack() => SplStack<1>
+73:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+74:3 $q => SplStack<1>
+74:12 1 => 1
+74:3 $q->push(1) => void
+74:3 enforced $q->push(1)
+74:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+75:3 $q => SplStack<1>
+75:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+76:3 $q => SplStack<1>
+76:3 $q->pop() => 1
+76:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+77:28 [] => array{}
+77:9 new \ArrayIterator([]) => ArrayIterator<never, never>
+77:3 $it = new \ArrayIterator([]) => ArrayIterator<never, never>
+77:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+78:3 $it => ArrayIterator<never, never>
+78:3 $it->current() => never
+78:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
+unresolvedtemplates.php:50:36 unreachable-code code after id is unreachable
+unresolvedtemplates.php:55:7 redundant-condition $c->maybe() === null is always true
+unresolvedtemplates.php:56:12 empty-iterator foreach over array{}, which is always empty
+unresolvedtemplates.php:56:32 unreachable-code code after id is unreachable
+unresolvedtemplates.php:61:3 unreachable-code code after (new Coll())->first() is unreachable
+unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unreachable
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:5 $bag => ArrayAccess<string, int>
 11:10 'a' => 'a'

@@ -68,6 +68,9 @@ func (a *Analyzer) annotatedTarget(target ast.Expr, t types.Type) types.Type {
 }
 
 func (a *Analyzer) annotationOfAssigned(as ast.Assign, value types.Type, s *scope) {
+	if v, ok := ast.As[ast.Variable](as.Target()); ok && a.observingTemplates() {
+		a.sentTo(a.expand(a.annotated(ast.VariableName(a.src.Text, v), a.annotated(token.TextNone, types.Type{}))), value)
+	}
 	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
 		return
 	}
@@ -596,6 +599,9 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 }
 
 func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
+	if !a.fn.returns.IsNil() && a.observingTemplates() && a.checksReturns() {
+		a.sentTo(a.declaredReturn(), t)
+	}
 	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() {
 		return
 	}
@@ -640,6 +646,9 @@ func mayBeVoid(t types.Type) bool {
 func (a *Analyzer) declaredReturn() types.Type {
 	if a.fn.declared.IsNil() {
 		a.fn.declared = a.expand(a.branches(a.fn.returns))
+		if !a.fn.closure {
+			a.fn.declared = a.ownStatics(a.fn.declared)
+		}
 	}
 	return a.fn.declared
 }

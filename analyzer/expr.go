@@ -2030,6 +2030,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 		return
 	}
 	a.checkFailedContainers(d, s)
+	a.observeOffsetWrite(container, key, value)
 	a.checkOffsetWrite(d, container, key, value, s)
 	for i := range container.NumAtoms() {
 		if atom := container.Atom(i); atom.Kind() == types.KindNamed {
@@ -2300,6 +2301,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 				t = expected[i]
 			}
 			local = a.narrowed(t, expected[i])
+			if native.IsNil() && isUnknown(t) {
+				t = types.Type{}
+			}
 		}
 		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, a.paramType(local, variadic(p)))

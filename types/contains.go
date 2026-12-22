@@ -29,8 +29,16 @@ type Checker struct {
 	assumed     []assumption
 	accepting   bool
 	parameter   bool
-	strictMixed bool
+	strictMixed StrictMixed
 }
+
+type StrictMixed uint8
+
+const (
+	NoStrictMixed StrictMixed = iota
+	ExplicitStrictMixed
+	EveryStrictMixed
+)
 
 type assumption struct{ y, x Type }
 
@@ -70,9 +78,9 @@ func (c *Checker) Accepts(container, input Type) bool {
 	return c.Contains(container, input)
 }
 
-func (c *Checker) AcceptsStrictMixed(container, input Type) bool {
+func (c *Checker) AcceptsStrictMixed(container, input Type, strict StrictMixed) bool {
 	outer := c.strictMixed
-	c.strictMixed = true
+	c.strictMixed = strict
 	defer func() { c.strictMixed = outer }()
 	return c.Accepts(container, input)
 }
@@ -108,7 +116,7 @@ func (c *Checker) contains(container, input Type) bool {
 }
 
 func (c *Checker) atomIn(container, x Type) bool {
-	if x.Kind() == KindNever {
+	if x.Kind() == KindNever || c.accepting && container.Kind() == KindNever {
 		return true
 	}
 	for at := range container.NumAtoms() {
@@ -271,6 +279,8 @@ func intRange(x Type) bool {
 	r := x.Range()
 	return x.Kind() == KindInt && (r.HasMin || r.HasMax)
 }
+
+func isFreeTemplate(t Type) bool { return t.Kind() == KindTemplate && freeBound(t.Bound()) }
 
 func freeBound(b Type) bool { return b.IsNil() || b.Kind() == KindMixed }
 
@@ -474,7 +484,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() == This && x.Late() != This {
 		return false
 	}
-	if y.Late() == Static && y.Len() > 0 && !c.h.Final(y.Class()) && (x.Late() == This || x.Late() == Static && (x.Len() == 0 || x.OwnTemplates()) || c.accepting && x.Late() != Static) {
+	if y.Late() == Static && y.Len() > 0 && !y.OwnTemplates() && !c.h.Final(y.Class()) && (x.Late() == This || x.Late() == Static && (x.Len() == 0 || x.OwnTemplates()) || c.accepting && x.Late() != Static) {
 		return false
 	}
 	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact {
@@ -484,27 +494,32 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if !ok || lifted.Len() == 0 {
 		return true
 	}
-	strictLate := c.strictMixed && y.Late() == Static && x.Late() == Static
 	for i := range min(y.Len(), lifted.Len()) {
 		want, got := y.At(i), lifted.At(i)
 		if _, inner, ok := got.Projection(); ok {
 			got = inner
 		}
 		variance := c.h.Variance(y.Class(), i)
+		inherited := !hasArgument(x, got)
 		if projected, inner, ok := want.Projection(); ok {
 			if inner.IsNil() {
 				continue
 			}
 			want, variance = inner, projected
 		}
-		if isMixed(want) || isMixed(got) && (!strictLate || !got.Explicit()) || got.IsNil() || got.Kind() == KindNever {
+		if c.lenientMixed(want, variance) || inherited && isMixed(got) || c.lenientMixed(got, variance) || got.IsNil() || got.Kind() == KindNever {
 			continue
 		}
 		var fits bool
-		switch variance {
-		case Covariant:
+		switch {
+		case want.Kind() == KindNever:
+			fits = variance == Contravariant
+		case variance == Invariant && isMixed(want) && isFreeTemplate(got):
+			fits = true
+		case variance == Invariant && isFreeTemplate(want) && isMixed(got):
+		case variance == Covariant:
 			fits = c.contains(want, got)
-		case Contravariant:
+		case variance == Contravariant:
 			fits = c.contains(got, want)
 		default:
 			fits = c.contains(want, got) && c.contains(got, want) || c.BenevolentKey(want, got) || c.benevolentGiven(got, want)
@@ -514,6 +529,19 @@ func (c *Checker) inNamed(y, x Type) bool {
 		}
 	}
 	return true
+}
+
+func hasArgument(named, arg Type) bool {
+	for at := range named.Elems() {
+		if Equal(at, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Checker) lenientMixed(t Type, variance Variance) bool {
+	return isMixed(t) && (variance != Invariant || c.strictMixed == NoStrictMixed || c.strictMixed == ExplicitStrictMixed && !t.Explicit())
 }
 
 func (c *Checker) BenevolentKey(key, other Type) bool {
@@ -767,7 +795,7 @@ func (c *Checker) inCallable(y, x Type) bool {
 		return true
 	}
 	if !x.HasSignature() {
-		return false
+		return c.accepting
 	}
 	return c.signatureIn(y, x)
 }

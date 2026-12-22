@@ -32,6 +32,11 @@ var builtinClosureParams = map[string]closureParams{
 	functionArrayWalk:    walkedParams,
 }
 
+func passesItems(function string) bool {
+	_, ok := builtinClosureParams[function]
+	return ok || function == functionArrayMap
+}
+
 type builtinClosureTyping struct{}
 
 func (builtinClosureTyping) Callees() []Callee { return calleesOf(builtinClosureParams) }

@@ -269,7 +269,12 @@ func emptyShape(t types.Type) bool { return sealedShape(t) && t.Len() == 0 }
 func (a *Analyzer) unentered(f ast.Foreach, iterated types.Type, s *scope) {
 	key, value := a.iterate(iterated)
 	a.exits = append(a.exits, exit{loop: true, final: true, key: key, value: value})
+	outer := a.silent
+	if f.Subject().Kind() == ast.KindArray {
+		a.silence(codes(UnresolvableArgument))
+	}
 	body, entry := a.pass(f.Stmt(), s)
+	a.silent = outer
 	a.release(body)
 	a.release(entry)
 	last := a.exits[len(a.exits)-1]

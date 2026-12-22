@@ -164,6 +164,11 @@ comparisons.php:17:17 redundant-condition $count >= 0 is always true
 comparisons.php:18:12 impossible-condition $width > 5 is always false
 compoundoffsetkeys.php:10:5 invalid-offset-write offset 0 cannot be written to array<int>|ArrayAccess<string, int>
 compoundoffsetkeys.php:34:5 invalid-offset-write offset 0 cannot be written to ArrayAccess<string, int>|list<int>
+constructedtemplates.php:16:3 missing-type-arguments ConstructedTemplates\Lz::c return type with generic CachingIterator but no type arguments
+constructedtemplates.php:16:46 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
+constructedtemplates.php:17:51 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
+constructedtemplates.php:47:1 missing-return-type ConstructedTemplates\f has no return type
+constructedtemplates.php:57:23 invalid-argument argument $items of ConstructedTemplates\Coll::merge expects iterable<never>, ConstructedTemplates\Coll<string> given
 corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
 corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block never throws it
 corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
@@ -583,6 +588,12 @@ offsetproperties.php:16:9 invalid-property-assignment-value property $list of Ap
 offsetproperties.php:17:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<int<0, max>|string, int> given
 offsetproperties.php:18:9 invalid-property-assignment-value property $counts of App\OffsetProperties\Registry expects array<string, int>, non-empty-array<string, 'x'|int> given
 offsetproperties.php:19:9 possibly-invalid-property-assignment-value property $seen of App\OffsetProperties\Registry expects WeakMap<object, bool>|null, non-empty-array<mixed, true>|WeakMap<object, bool> given
+opaquecallables.php:6:24 unread-property private property OpaqueCallables\Stack::$h is never read
+opaquecallables.php:19:12 invalid-argument argument $m of OpaqueCallables\Stack::push expects callable(callable): callable, 1 given
+opaquecallables.php:21:13 invalid-argument argument $m of OpaqueCallables\Stack::count expects Countable, stdClass given
+opaquecallables.php:26:1 missing-type-arguments OpaqueCallables\run2 has parameter $x with generic OpaqueCallables\Stack but no type arguments
+opaquecallables.php:33:3 missing-type-arguments OpaqueCallables\Stack2::make return type with generic OpaqueCallables\Stack2 but no type arguments
+opaquecallables.php:30:24 unread-property private property OpaqueCallables\Stack2::$h is never read
 opaquetemplates.php:9:5 unread-property private property App\OpaqueTemplates\Box::$value is never read
 opaquetemplates.php:26:9 possibly-invalid-return-statement App\OpaqueTemplates\Box::literal returns 1, declared T
 opaquetemplates.php:31:20 possibly-invalid-argument argument $value of App\OpaqueTemplates\Box::set expects T, 1 given
@@ -749,6 +760,20 @@ staticthis.php:73:9 invalid-return-statement Issues\StaticThis\Pairs::widened re
 staticthis.php:79:9 invalid-return-statement Issues\StaticThis\Pairs::spelled returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<TKey, TValue>)
 staticthis.php:85:9 invalid-return-statement Issues\StaticThis\Pairs::made returns static(Issues\StaticThis\Pairs<TKey, TValue>), declared static(Issues\StaticThis\Pairs<array-key, mixed>)
 staticunionpurity.php:58:5 unused-pure-result calling pure on its own has no effect: it is pure and its result is not used
+templatebounds.php:84:1 missing-return-type TemplateBounds\run has no return type
+templatebounds.php:86:36 invalid-argument argument $x of TemplateBounds\wrap expects TemplateBounds\Dog, TemplateBounds\Cat given
+templatebounds.php:88:37 invalid-argument argument $g of TemplateBounds\merge expects callable(TemplateBounds\Cat): void, Closure(TemplateBounds\Dog): void given
+templatebounds.php:89:37 invalid-argument argument $g of TemplateBounds\merge expects callable(int): void, Closure(string): void given
+templatebounds.php:91:13 invalid-argument argument $x of TemplateBounds\sink expects TemplateBounds\Dog, TemplateBounds\Cat given
+templatebounds.php:93:14 invalid-argument argument $r of TemplateBounds\sinks expects TemplateBounds\Sink<TemplateBounds\Cat>, TemplateBounds\Sink<TemplateBounds\Dog> given
+templatebounds.php:96:3 unresolvable-template-type TemplateBounds\bsrc cannot infer its template type T from the arguments
+templatebounds.php:96:8 invalid-argument argument $s of TemplateBounds\bsrc expects TemplateBounds\Src<TemplateBounds\An>, TemplateBounds\Src<string> given
+templatebounds.php:98:8 invalid-argument argument $s of TemplateBounds\nest expects TemplateBounds\Inv<TemplateBounds\An>, TemplateBounds\Inv<string> given
+templatebounds.php:99:8 possibly-invalid-argument argument $s of TemplateBounds\scal expects int|string, float|int|string given
+templatebounds.php:100:3 unresolvable-template-type TemplateBounds\scal cannot infer its template type T from the arguments
+templatebounds.php:100:8 invalid-argument argument $s of TemplateBounds\scal expects int|string, 1.5 given
+templatebounds.php:101:3 unresolvable-template-type TemplateBounds\scal cannot infer its template type T from the arguments
+templatebounds.php:101:8 invalid-argument argument $s of TemplateBounds\scal expects int|string, null given
 templatekeyarguments.php:24:5 missing-iterable-value-type App\TemplateKeyArguments\Bag::run has parameter $plain with no value type in iterable type array
 templatekeyarguments.php:26:21 possibly-invalid-argument argument $key of App\TemplateKeyArguments\Bag::take expects TKey, array-key given
 templatekeyarguments.php:27:22 invalid-argument argument $pairs of App\TemplateKeyArguments\Bag::pairs expects iterable<TKey, mixed>, array given
@@ -767,6 +792,37 @@ templates.php:34:5 unused-pure-result calling getAttributes on its own has no ef
 templates.php:44:5 template-argument-out-of-bound type mixed in static(App\Templates\Map<mixed, TValue>) is not within the bound array-key of template type TKey of App\Templates\Map
 templates.php:55:5 template-argument-out-of-bound type float in App\Templates\Map<float, string> is not within the bound array-key of template type TKey of App\Templates\Map
 templates.php:46:9 invalid-return-statement App\Templates\Map::keys returns $this(App\Templates\Map<TKey, TValue>), declared static(App\Templates\Map<mixed, TValue>)
+templatestatics.php:43:3 missing-type-arguments TemplateStatics\Box::t return type with generic TemplateStatics\Box but no type arguments
+templatestatics.php:32:3 missing-return-type TemplateStatics\Box::m has no return type
+templatestatics.php:33:3 missing-return-type TemplateStatics\Box::n has no return type
+templatestatics.php:34:3 missing-return-type TemplateStatics\Box::o has no return type
+templatestatics.php:14:33 invalid-return-statement TemplateStatics\Box::b returns static(TemplateStatics\Box<int>), declared static(TemplateStatics\Box<T>)
+templatestatics.php:20:18 invalid-return-statement TemplateStatics\Box::e returns static(TemplateStatics\Box<string>), declared static(TemplateStatics\Box<int>)
+templatestatics.php:24:18 invalid-return-statement TemplateStatics\Box::g returns static(TemplateStatics\Box<T>), declared $this(TemplateStatics\Box)
+templatestatics.php:26:18 invalid-return-statement TemplateStatics\Box::h returns TemplateStatics\Box<T>, declared static(TemplateStatics\Box<T>)
+templatestatics.php:30:26 invalid-return-statement TemplateStatics\Box::k returns static(TemplateStatics\Box<string>), declared static(TemplateStatics\Box<T>)
+templatestatics.php:36:18 invalid-return-statement TemplateStatics\Box::p returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<T>)
+templatestatics.php:38:62 invalid-return-statement TemplateStatics\Box::q returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<T>)
+templatestatics.php:42:18 invalid-return-statement TemplateStatics\Box::s returns $this(TemplateStatics\Box<T>), declared static(TemplateStatics\Box<string>)
+templatestatics.php:46:82 invalid-argument argument $x of TemplateStatics\Box::u expects static(TemplateStatics\Box<T>), static(TemplateStatics\Box<int>) given
+templatestatics.php:46:107 invalid-argument argument $x of TemplateStatics\Box::u expects static(TemplateStatics\Box<T>), TemplateStatics\Box<T> given
+templatestatics.php:49:85 invalid-property-assignment-value property $w of TemplateStatics\Box expects static(TemplateStatics\Box<T>)|null, static(TemplateStatics\Box<int>) given
+templatestatics.php:54:18 unsafe-new-static new static() in TemplateStatics\NoCtor is unsafe: a subclass can change the constructor
+templatestatics.php:54:18 unused-pure-result calling TemplateStatics\NoCtor on its own has no effect: it is pure and its result is not used
+templatestatics.php:54:37 unsafe-new-static new static() in TemplateStatics\NoCtor is unsafe: a subclass can change the constructor
+templatestatics.php:56:25 unsafe-new-static new static() in TemplateStatics\NoCtor is unsafe: a subclass can change the constructor
+templatestatics.php:61:3 missing-parameter-type TemplateStatics\Fin::__construct has parameter $u with no type
+templatestatics.php:75:3 missing-return-type TemplateStatics\More::a has no return type
+templatestatics.php:79:18 invalid-return-statement TemplateStatics\More::c returns static(TemplateStatics\More<int>), declared static(TemplateStatics\More<T>)
+templatestatics.php:83:18 invalid-return-statement TemplateStatics\More::e returns array{static(TemplateStatics\More<int>)}, declared array<static(TemplateStatics\More<T>)>
+templatestatics.php:85:18 invalid-return-statement TemplateStatics\More::f returns static(TemplateStatics\More<int>), declared static(TemplateStatics\More<T>)|null
+templatestatics.php:87:59 invalid-yield TemplateStatics\More::g yields static(TemplateStatics\More<int>), declared static(TemplateStatics\More<T>)
+templatestatics.php:91:18 invalid-return-statement TemplateStatics\More::i returns static(TemplateStatics\More<int>), declared static(TemplateStatics\More<T>)
+templatestatics.php:97:25 invalid-return-statement TemplateStatics\More::m returns static(TemplateStatics\More<int>), declared static(TemplateStatics\More<T>)
+templatestatics.php:100:1 missing-template-parameter TemplateStatics\More is generic but its type arguments are not given
+templatestatics.php:113:36 invalid-argument argument $v of TemplateStatics\Leaf::__construct expects int, 'a' given
+templatestatics.php:133:3 missing-type-arguments TemplateStatics\Fin2::e return type with generic TemplateStatics\Fin2 but no type arguments
+templatestatics.php:142:18 invalid-return-statement TemplateStatics\Abs::a returns static(TemplateStatics\Abs<int>), declared static(TemplateStatics\Abs<T>)
 thisanonymous.php:29:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:36:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:69:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -933,6 +989,39 @@ unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: 
 unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
 unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack int, which is not iterable
 unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
+unresolvabletemplates.php:18:1 required-template-after-optional template type V of UnresolvableTemplates\wrap has no default but follows K, which has one
+unresolvabletemplates.php:30:20 invalid-return-statement UnresolvableTemplates\opt returns UnresolvableTemplates\Box<T|null>, declared UnresolvableTemplates\Box<T>
+unresolvabletemplates.php:46:1 missing-return-type UnresolvableTemplates\run has no return type
+unresolvabletemplates.php:47:7 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:48:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:49:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:50:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:51:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:52:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:53:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:54:12 empty-iterator foreach over array{}, which is always empty
+unresolvabletemplates.php:56:12 empty-iterator foreach over array{}, which is always empty
+unresolvabletemplates.php:56:29 unresolvable-argument-type argument $a of UnresolvableTemplates\wrap expects array<never>|null, which no value can satisfy, never given
+unresolvabletemplates.php:56:37 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
+unresolvabletemplates.php:58:3 unreachable-code code after id is unreachable
+unresolvabletemplates.php:63:1 missing-return-type UnresolvableTemplates\run2 has no return type
+unresolvabletemplates.php:64:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:65:7 impossible-condition is_int($s) is always false
+unresolvabletemplates.php:66:22 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:66:53 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
+unresolvabletemplates.php:71:1 missing-parameter-type UnresolvableTemplates\run3 has parameter $m with no type
+unresolvabletemplates.php:71:1 missing-return-type UnresolvableTemplates\run3 has no return type
+unresolvabletemplates.php:72:12 empty-iterator foreach over array{}, which is always empty
+unresolvabletemplates.php:72:38 unreachable-code code after id is unreachable
+unresolvabletemplates.php:73:51 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
+unresolvabletemplates.php:75:8 redundant-condition is_int($i) is always true
+unresolvabletemplates.php:75:25 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
+unresolvabletemplates.php:76:23 redundant-condition is_int($z) is always true
+unresolvabletemplates.php:77:26 redundant-condition is_string($u) is always true
+unresolvabletemplates.php:77:49 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
+unresolvabletemplates.php:78:26 redundant-condition is_string($u) is always true
+unresolvabletemplates.php:78:54 unresolvable-argument-type argument $v of UnresolvableTemplates\Box::__construct expects never, which no value can satisfy, never given
+unresolvabletemplates.php:79:26 redundant-condition is_string($u) is always true
 unrolledforeach.php:4:85 undefined-array-index offset 3 does not exist on array{a: int}
 unrolledforeach.php:5:83 undefined-array-index offset 2 does not exist on array{'a', 'b'}
 unrolledforeach.php:6:100 undefined-array-index offset 'z' does not exist on array{x: 1, y: 2}
@@ -1117,5 +1206,20 @@ memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on 
 memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 nodiscard.php:32:5 unused-pure-result calling App\NoDiscard\mustUse on its own has no effect: it is pure and its result is not used
 nodiscard.php:35:5 unused-pure-result calling acquire on its own has no effect: it is pure and its result is not used
+templatebounds.php:85:3 unused-pure-result calling TemplateBounds\wrap on its own has no effect: it is pure and its result is not used
+templatebounds.php:86:3 unused-pure-result calling TemplateBounds\wrap on its own has no effect: it is pure and its result is not used
+templatebounds.php:87:3 unused-pure-result calling TemplateBounds\merge on its own has no effect: it is pure and its result is not used
+templatebounds.php:88:3 unused-pure-result calling TemplateBounds\merge on its own has no effect: it is pure and its result is not used
+templatebounds.php:89:3 unused-pure-result calling TemplateBounds\merge on its own has no effect: it is pure and its result is not used
+templatebounds.php:90:3 unused-pure-result calling TemplateBounds\sink on its own has no effect: it is pure and its result is not used
+templatebounds.php:91:3 unused-pure-result calling TemplateBounds\sink on its own has no effect: it is pure and its result is not used
 unpacking.php:105:5 unused-pure-result calling App\Unpacking\Target on its own has no effect: it is pure and its result is not used
 unpacking.php:106:5 unused-pure-result calling App\Unpacking\Target on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:54:24 unused-pure-result calling UnresolvableTemplates\wrap on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:54:34 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:56:24 unused-pure-result calling UnresolvableTemplates\wrap on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:56:34 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:57:3 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:72:30 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:73:48 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used
+unresolvabletemplates.php:74:50 unused-pure-result calling UnresolvableTemplates\id on its own has no effect: it is pure and its result is not used

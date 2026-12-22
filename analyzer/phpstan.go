@@ -222,6 +222,7 @@ const (
 	idForeachEmptyArray                 = "foreach.emptyArray"
 	idArrayUnpackNonIterable            = "arrayUnpacking.nonIterable"
 	idArgumentUnpackNonIterable         = "argument.unpackNonIterable"
+	idArgumentUnresolvableType          = "argument.unresolvableType"
 )
 
 type identifier struct {
@@ -462,6 +463,7 @@ var phpstanIdentifiers = []identifier{
 	{idForeachEmptyArray, []Code{EmptyIterator}},
 	{idArrayUnpackNonIterable, []Code{InvalidArrayUnpacking}},
 	{idArgumentUnpackNonIterable, []Code{InvalidArgumentUnpacking}},
+	{idArgumentUnresolvableType, []Code{UnresolvableArgument}},
 }
 
 var identifierCodes = func() map[string]codeSet {

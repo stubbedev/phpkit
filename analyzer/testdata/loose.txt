@@ -70,5 +70,22 @@ unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: 
 unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
 unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack int, which is not iterable
 unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
+unresolvedtemplates.php:112:9 invalid-property-assignment-value property $box of UnresolvedTemplateArguments\Owner expects UnresolvedTemplateArguments\Box<int|null>, UnresolvedTemplateArguments\Box<string> given
+unresolvedtemplates.php:120:9 invalid-return-statement UnresolvedTemplateArguments\Owner::box returns UnresolvedTemplateArguments\Box<int>, declared UnresolvedTemplateArguments\Box<float|int>
+unresolvedtemplates.php:127:19 invalid-argument argument $value of UnresolvedTemplateArguments\Box::set expects int, 'a' given
+unresolvedtemplates.php:140:10 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:141:10 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:142:21 invalid-argument argument $value of UnresolvedTemplateArguments\put expects int, 'a' given
+unresolvedtemplates.php:143:10 invalid-argument argument $left of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:143:22 invalid-argument argument $right of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<string> given
+unresolvedtemplates.php:146:15 invalid-argument argument $left of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:146:23 invalid-argument argument $right of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<string> given
+unresolvedtemplates.php:147:10 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:156:5 invalid-offset-value ArrayObject<never, never> does not accept 1
+unresolvedtemplates.php:157:5 invalid-offset-write offset 'x' cannot be written to ArrayObject<never, never>
+unresolvedtemplates.php:157:5 invalid-offset-value ArrayObject<never, never> does not accept 2
+unresolvedtemplates.php:174:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:175:14 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
+unresolvedtemplates.php:176:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
 unpacking.php:105:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used
 unpacking.php:106:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used

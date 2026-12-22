@@ -136,6 +136,7 @@ precision invalid-array-unpacking 1.000
 precision invalid-argument-unpacking 1.000
 precision excess-alias-type-arguments 1.000
 precision alias-type-argument-out-of-bound 1.000
+precision unresolvable-argument-type 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.974
@@ -150,7 +151,7 @@ recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.923
-recall return.type 0.873
+recall return.type 0.876
 recall method.nonObject 0.853
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.850
@@ -286,7 +287,7 @@ recall nullCoalesce.offset 0.857
 recall nullCoalesce.expr 0.800
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
-recall argument.templateType 0.333
+recall argument.templateType 0.750
 recall generics.notSubtype 0.818
 recall offsetAccess.invalidOffset 0.276
 recall class.missingExtends 0.000
@@ -356,4 +357,5 @@ recall unset.offset 0.000
 recall foreach.emptyArray 0.000
 recall arrayUnpacking.nonIterable 0.750
 recall argument.unpackNonIterable 0.000
+recall argument.unresolvableType 0.000
 recall all 0.931

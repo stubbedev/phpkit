@@ -62,6 +62,7 @@ type Analyzer struct {
 	assigning      pendingAssignment
 	newProperty    types.Type
 	inferring      []closureSite
+	templates      *templateFrame
 	declaring      codex.Class
 	anonymous      []ast.ClassDecl
 	callScope      *scope
@@ -88,6 +89,7 @@ type Analyzer struct {
 	pairs           []pairing
 	argBuf          []argument
 	typeBuf         []types.Type
+	bindBuf         []bound
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
 	asserting       map[ast.NodeID]asserting
@@ -236,7 +238,7 @@ func (a *Analyzer) run(in Input) {
 var (
 	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, NonExistentProperty, UnnecessaryNullsafe).union(missingOffsetCodes)
 	silencedByIsset = issetReadCodes.union(offsetCodes)
-	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument)
+	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
 	classCodes      = codes(NonExistentClass)
@@ -616,7 +618,7 @@ func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
-		a.typeBuf = append(a.typeBuf, a.arena.Template(t.Name(), k.Name(), a.arena.Import(t.Bound())))
+		a.typeBuf = append(a.typeBuf, a.templateAtom(t, k.Name()))
 	}
 	if late == types.Static && len(a.typeBuf) > mark {
 		return a.arena.StaticOwnTemplates(k.Name(), a.typeBuf[mark:]...)
@@ -624,10 +626,30 @@ func (a *Analyzer) ownType(k codex.Class, late types.Late) types.Type {
 	return a.arena.Named(k.Name(), late, a.typeBuf[mark:]...)
 }
 
+func (a *Analyzer) ownStatics(t types.Type) types.Type {
+	if t.IsNil() || !a.fn.inClass || a.fn.class.Decl().NumTemplates() == 0 || a.finalClass(a.fn.class) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindNamed || atom.Late() != types.Static || atom.Len() > 0 || !strings.EqualFold(atom.Class(), a.fn.class.Name()) {
+			return types.Type{}, false
+		}
+		return a.ownType(a.fn.class, types.Static), true
+	})
+}
+
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
 	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.statics, f.closures = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil
 	a.fn = f
+	if !f.closure {
+		frame := a.templates
+		defer func() { a.templates = frame }()
+		a.templates = nil
+		if a.observesTemplates(body) {
+			a.templates = a.inferTemplates(body, s)
+		}
+	}
 	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {
 		a.fn.statics = a.inferStatics(body, s, sites)
 	}

@@ -345,8 +345,11 @@ func onlyClosure(t types.Type) bool {
 func opaqueCallable(t types.Type) bool { return t.Kind() == types.KindCallable && !t.HasSignature() }
 
 func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
-	if a.strict&StrictMixed != 0 {
-		return a.check.AcceptsStrictMixed(declared, given)
+	switch {
+	case a.strict&StrictImplicitMixed != 0:
+		return a.check.AcceptsStrictMixed(declared, given, types.EveryStrictMixed)
+	case a.strict&StrictMixed != 0:
+		return a.check.AcceptsStrictMixed(declared, given, types.ExplicitStrictMixed)
 	}
 	return a.check.Accepts(declared, given)
 }
@@ -600,12 +603,23 @@ func (a *Analyzer) withElems(t types.Type, build func([]types.Type) types.Type) 
 }
 
 func (a *Analyzer) looseCallables(t types.Type) types.Type {
+	return a.withParams(t, a.neverIfUnchecked)
+}
+
+func (a *Analyzer) withParams(t types.Type, param func(types.Type) types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindCallable || !atom.HasSignature() {
 			return types.Type{}, false
 		}
-		return a.arena.MapSignature(atom, a.neverIfUnknown, sameType), true
+		return a.arena.MapSignature(atom, param, sameType), true
 	})
+}
+
+func (a *Analyzer) neverIfUnchecked(t types.Type) types.Type {
+	if a.uncheckedMixed(t) {
+		return a.arena.Never()
+	}
+	return t
 }
 
 func (a *Analyzer) neverIfUnknown(t types.Type) types.Type {

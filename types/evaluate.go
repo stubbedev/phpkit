@@ -33,7 +33,7 @@ func (a *Arena) GeneralizeInferred(template, value Type) Type {
 	bound := template.Bound()
 	scalar := !bound.IsNil() && within(bound, scalarKinds)
 	switch {
-	case scalar && within(value, scalarKinds) && (bound.Kind() == KindArrayKey || Equal(bound, a.Union(a.Int(), a.String(0)))):
+	case scalar && within(value, scalarKinds) && bound.Kind() == KindArrayKey:
 		return a.GeneralizeLessSpecific(value)
 	case !scalar && within(value, constantKinds):
 		return a.GeneralizeTemplateArgument(value)
@@ -42,8 +42,8 @@ func (a *Arena) GeneralizeInferred(template, value Type) Type {
 }
 
 func within(t Type, of kindSet) bool {
-	for atom := range t.Atoms() {
-		if !of.has(atom.Kind()) {
+	for at := range t.NumAtoms() {
+		if !t.Atom(at).is(of) {
 			return false
 		}
 	}

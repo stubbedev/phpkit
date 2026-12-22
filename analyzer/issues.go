@@ -161,6 +161,7 @@ const (
 	InvalidArgumentUnpacking
 	ExcessAliasTypeArguments
 	AliasTypeArgumentOutOfBound
+	UnresolvableArgument
 	numCodes
 )
 
@@ -312,6 +313,7 @@ const (
 	codeInvalidArgumentUnpacking               = "invalid-argument-unpacking"
 	codeExcessAliasTypeArguments               = "excess-alias-type-arguments"
 	codeAliasTypeArgumentOutOfBound            = "alias-type-argument-out-of-bound"
+	codeUnresolvableArgument                   = "unresolvable-argument-type"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -450,6 +452,7 @@ const (
 	psalmInvalidArgumentUnpacking               = ""
 	psalmExcessAliasTypeArguments               = ""
 	psalmAliasTypeArgumentOutOfBound            = ""
+	psalmUnresolvableArgument                   = "NoValue"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -488,6 +491,7 @@ const (
 	msgInaccessibleClassConstant       = "constant %s::%s is not visible here"
 	msgStaticCallToInstanceMethod      = "method %s::%s() is not static"
 	msgStaticAsymmetricVisibility      = "static property $%s has asymmetric visibility, which needs PHP 8.5"
+	msgUnresolvableArgument            = "argument %s of %s expects %s, which no value can satisfy, %s given"
 	msgReadonlyPropertyWrite           = "property %s::$%s is readonly here"
 	msgInvalidPropertyAssignment       = "property $%s of %s expects %s, %s given"
 	msgAbstractInstantiation           = "class %s is abstract and cannot be instantiated"
@@ -763,6 +767,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
 	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
+	UnresolvableArgument:                   {codeUnresolvableArgument, psalmUnresolvableArgument, 5, shapeParameter, msgUnresolvableArgument},
 }
 
 const (

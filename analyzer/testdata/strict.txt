@@ -2,7 +2,7 @@ callableitems.php:24:14 invalid-argument argument $methods of Strict\CallableIte
 callableitems.php:26:15 invalid-argument argument $methods of Strict\CallableItems\Table::listed expects list<callable>, array{'strlen', 5} given
 callableitems.php:28:15 invalid-argument argument $methods of Strict\CallableItems\Table::shaped expects array{run: callable, all: list<callable>}, array{run: 'strlen', all: array{'noSuchFunction'}} given
 callables.php:82:18 mixed-iterator foreach over mixed, which is not iterable
-callables.php:83:72 invalid-argument argument $array of array_map expects array, mixed given
+callables.php:83:72 invalid-argument argument $array of array_map expects array<mixed>, mixed given
 castable.php:12:1 missing-iterable-value-type Strict\Castable\castable has parameter $implicit with no value type in iterable type array
 castable.php:14:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<mixed> given
 castable.php:16:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<T> given
@@ -109,6 +109,26 @@ staticnew.php:64:16 unsafe-new-static new static() in StaticNew\Typed is unsafe:
 staticnew.php:64:9 invalid-return-statement StaticNew\Typed::mismatched returns static(StaticNew\Typed<int>), declared static(StaticNew\Typed<string>)
 staticnew.php:78:16 unsafe-new-static new static() in StaticNew\Untyped is unsafe: a subclass can change the constructor
 staticnew.php:78:9 invalid-return-statement StaticNew\Untyped::unbound returns static(StaticNew\Untyped<mixed>), declared static(StaticNew\Untyped<int>)
+strictmixedarguments.php:88:20 invalid-argument argument $box of StrictMixedArguments\Generic::own expects StrictMixedArguments\Box<T>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:88:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:89:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:104:11 invalid-argument argument $box of StrictMixedArguments\typed expects StrictMixedArguments\Box<int>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:104:26 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:104:32 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:105:11 invalid-argument argument $box of StrictMixedArguments\typed expects StrictMixedArguments\Box<int>, StrictMixedArguments\Sub<mixed> given
+strictmixedarguments.php:105:26 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:105:32 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:106:28 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
+strictmixedarguments.php:106:34 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:110:5 invalid-property-assignment-value property $box of StrictMixedArguments\Holder expects StrictMixedArguments\Box<int>, StrictMixedArguments\Box<mixed> given
+strictmixedarguments.php:125:14 invalid-argument argument $box of StrictMixedArguments\anything expects StrictMixedArguments\Box<mixed>, StrictMixedArguments\Box<int> given
+strictmixedarguments.php:125:29 invalid-argument argument $map of StrictMixedArguments\anything expects StrictMixedArguments\Map<string, mixed>, StrictMixedArguments\Map<string, int> given
+strictmixedarguments.php:126:14 invalid-argument argument $box of StrictMixedArguments\anything expects StrictMixedArguments\Box<mixed>, StrictMixedArguments\Sub<int> given
+strictmixedarguments.php:126:29 invalid-argument argument $map of StrictMixedArguments\anything expects StrictMixedArguments\Map<string, mixed>, StrictMixedArguments\Map<string, int> given
+strictmixedarguments.php:141:12 invalid-argument argument $callback of StrictMixedArguments\called expects callable(mixed): bool, Closure(string): bool given
+strictmixedarguments.php:143:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
+strictmixedarguments.php:144:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+strictmixedarguments.php:145:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterable
 subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 subtractedmixed.php:20:5 possibly-invalid-function-call invoking mixed, which might not be callable

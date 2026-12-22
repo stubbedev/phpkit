@@ -92,8 +92,13 @@ type bound struct {
 	template types.Type
 	value    types.Type
 	raw      types.Type
+	upper    types.Type
 	weak     bool
 }
+
+func (b bound) absorbed() bool { return b.raw.IsNil() }
+
+const bindCapacity = 16
 
 type declared struct {
 	member   codex.Member
@@ -357,15 +362,19 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	if !ok {
 		return nil
 	}
-	var binds []bound
+	reserved := len(a.bindBuf)
+	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
+	binds := a.reserveBinds()
+	var pins []bound
 	passed := make([]string, 0, len(args))
 	for k, arg := range args {
 		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
-			a.infer(q.typ, arg.typ, &binds)
+			pins = a.inferArgument(q.typ, arg.typ, &binds, pins)
 			passed = append(passed, q.name)
 		}
 	}
 	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
+	a.pin(binds, pins)
 	expected, ok := signatureOf(c.params[j].typ)
 	if !ok || a.bind(c.params[j].typ, binds, c).Explicit() {
 		return nil
@@ -424,7 +433,7 @@ func accumulates(expected types.Type) bool {
 func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []types.Type {
 	params := make([]types.Type, expected.Len())
 	for k := range expected.Len() {
-		params[k] = a.expand(a.bind(expected.At(k).ParamType(), binds, c))
+		params[k] = a.unwrapped(a.expand(a.bind(expected.At(k).ParamType(), binds, c)))
 	}
 	return params
 }
@@ -432,7 +441,7 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 	binds := slices.Clone(seed)
 	l.expected.Return().Walk(func(t types.Type) bool {
-		if t.Kind() == types.KindTemplate && l.c.owns(t) && !slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, t) }) {
+		if t.Kind() == types.KindTemplate && l.c.owns(t) && !slices.ContainsFunc(binds, func(b bound) bool { return sameTemplate(b.template, t) && !b.absorbed() }) {
 			binds = append(binds, bound{template: t, value: a.arena.Never(), raw: a.arena.Never()})
 		}
 		return true
@@ -604,13 +613,19 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	defer func() { a.pairs = a.pairs[:mark] }()
 	a.namedArguments(c, args)
 	matched := a.pair(c, args, at)
-	var binds []bound
+	reserved := len(a.bindBuf)
+	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
+	binds := a.reserveBinds()
+	var pins []bound
 	for _, m := range matched {
-		a.infer(m.param.typ, m.arg.typ, &binds)
+		pins = a.inferArgument(m.param.typ, m.arg.typ, &binds, pins)
 	}
 	a.inferDefaults(c, func(name string) bool {
 		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
 	}, &binds)
+	a.pin(binds, pins)
+	a.inferCondition(c, matched, &binds)
+	a.widenContravariant(binds, c.returns)
 	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
 	for _, m := range matched {
 		if v, ok := ast.As[ast.Variable](m.arg.value); ok && !m.arg.unpack {
@@ -620,7 +635,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	var returns types.Type
 	if !c.returns.IsNil() {
 		returns = a.conditionals(c.returns, c, matched, binds)
-		if a.enabled.has(UnresolvableTemplate) && !spreads(args) {
+		if a.enabled.has(UnresolvableTemplate) && !spreads(args) && !a.builtin(c) {
 			a.unresolvedTemplates(c, returns, matched, binds, at)
 		}
 	}
@@ -639,9 +654,20 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				want = a.bindArgument(want, binds, c)
 			}
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
+			if a.builtin(c) && passesItems(c.subject.name) {
+				want = a.withParams(want, a.neverIfUnknown)
+			}
+			if a.unresolvable(m.param.typ, want, matched) {
+				issue.Code = UnresolvableArgument
+				a.report(issue)
+				continue
+			}
 			switch a.accepts(want, m.arg.typ) {
 			case acceptsNone:
 				issue.Code = InvalidArgument
+				if a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
+					issue.Code = PossiblyInvalidArgument
+				}
 			case acceptsSome:
 				issue.Code = PossiblyInvalidArgument
 			default:
@@ -675,19 +701,35 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 		a.outs = append(a.outs, written{m.arg.variable, out})
 	}
+	a.observeCall(c, matched, at)
+	binds = slices.DeleteFunc(binds, bound.absorbed)
 	if returns.IsNil() {
-		return types.Type{}, binds
+		return types.Type{}, slices.Clone(binds)
 	}
-	return a.expand(a.bind(returns, binds, c)), binds
+	binds = a.markReturn(c, returns, binds, at)
+	return a.unwrapped(a.expand(a.bind(returns, binds, c))), slices.Clone(binds)
+}
+
+func (a *Analyzer) reserveBinds() []bound {
+	mark := len(a.bindBuf)
+	a.bindBuf = slices.Grow(a.bindBuf, bindCapacity)[:mark+bindCapacity]
+	return a.bindBuf[mark : mark : mark+bindCapacity]
 }
 
 func rawBound(binds []bound, template types.Type) types.Type {
-	for _, b := range binds {
-		if sameTemplate(b.template, template) {
-			return b.raw
-		}
+	if i := indexBound(binds, template); i >= 0 {
+		return binds[i].raw
 	}
 	return types.Type{}
+}
+
+func indexBound(binds []bound, template types.Type) int {
+	for i := range binds {
+		if sameTemplate(binds[i].template, template) {
+			return i
+		}
+	}
+	return -1
 }
 
 func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds []bound) types.Type {
@@ -920,47 +962,187 @@ func yieldAll[T any](seq iter.Seq[T], yield func(T) bool) bool {
 func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner() == y.Owner() }
 
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
+	inner := (*binds)[len(*binds):]
+	a.infer(template.Bound(), value, &inner)
+	value = a.fitting(template, a.arena.WithoutInstances(value), inner)
+	a.mergeBounds(binds, inner)
 	if value.IsNil() {
-		return
-	}
-	value = a.arena.WithoutInstances(value)
-	if a.concreteBound(template) {
-		limit := a.expand(template.Bound())
-		if isUnknown(value) {
-			value = limit
-		}
-		value = a.filter(value, func(atom types.Type) bool {
-			if isTemplate(atom) {
-				atom = a.expand(atom.Bound())
-			}
-			return !isUnknown(atom) && a.check.Contains(limit, atom)
-		})
-	}
-	if value.Kind() == types.KindNever {
 		return
 	}
 	if lower := a.lowerBound(template); !lower.IsNil() {
 		value = a.arena.Union(value, lower)
 	}
-	raw := value
-	if !a.covariantTemplate(template) {
-		value = a.arena.GeneralizeInferred(template, value)
+	b := bound{template: template, raw: value, weak: a.contravariant}
+	if b.weak {
+		b.upper = value
 	}
-	weak := a.contravariant
-	for i, b := range *binds {
-		if !sameTemplate(b.template, template) {
-			continue
+	a.mergeBound(binds, b)
+}
+
+func (a *Analyzer) fitting(template, value types.Type, inner []bound) types.Type {
+	limit := a.expand(template.Bound())
+	if isUnknown(limit) || value.Kind() == types.KindNever {
+		return value
+	}
+	limit = a.expand(a.resolvedBound(limit, inner))
+	fits := func(atom types.Type) bool {
+		if isTemplate(atom) {
+			atom = a.expand(atom.Bound())
 		}
-		switch {
-		case weak && !b.weak:
-		case b.weak && !weak:
-			(*binds)[i] = bound{template: template, value: value, raw: raw}
-		default:
-			(*binds)[i].value, (*binds)[i].raw = a.arena.Union(b.value, value), a.arena.Union(b.raw, raw)
+		return !isUnknown(atom) && a.check.Contains(limit, atom)
+	}
+	if a.allOf(value, fits) {
+		return value
+	}
+	if value = a.filter(value, fits); isUnknown(value) || value.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	return value
+}
+
+func (a *Analyzer) resolvedBound(limit types.Type, inner []bound) types.Type {
+	if !types.HasTemplate(limit) {
+		return limit
+	}
+	return a.arena.Map(limit, func(atom types.Type) (types.Type, bool) {
+		if !isTemplate(atom) {
+			return types.Type{}, false
 		}
+		if raw := rawBound(inner, atom); !raw.IsNil() {
+			return raw, true
+		}
+		if own := atom.Bound(); !own.IsNil() && !types.HasTemplate(own) {
+			return own, true
+		}
+		return a.arena.Mixed(types.MixedAny), true
+	})
+}
+
+func (a *Analyzer) mergeBounds(binds *[]bound, from []bound) {
+	for _, b := range from {
+		a.mergeBound(binds, b)
+	}
+}
+
+func (a *Analyzer) mergeBound(binds *[]bound, next bound) {
+	i := indexBound(*binds, next.template)
+	if i < 0 {
+		if !next.absorbed() {
+			next.value = a.inferredArgument(next.template, next.raw)
+		}
+		*binds = append(*binds, next)
 		return
 	}
-	*binds = append(*binds, bound{template: template, value: value, raw: raw, weak: weak})
+	b := &(*binds)[i]
+	upper := a.met(b.upper, next.upper)
+	raw := b.raw
+	switch {
+	case next.absorbed():
+	case b.absorbed() || b.weak && !next.weak:
+		raw = next.raw
+	case b.weak:
+		raw = upper
+	case !next.weak:
+		raw = a.arena.Union(b.raw, next.raw)
+	}
+	if types.Equal(raw, b.raw) {
+		b.upper, b.weak = upper, b.weak && next.weak
+		return
+	}
+	*b = bound{template: b.template, value: a.inferredArgument(b.template, raw), raw: raw, upper: upper, weak: next.weak}
+}
+
+func (a *Analyzer) met(x, y types.Type) types.Type {
+	switch {
+	case x.IsNil():
+		return y
+	case y.IsNil():
+		return x
+	}
+	if met := a.check.Intersect(a.arena, x, y); met.Kind() != types.KindNever {
+		return met
+	}
+	return x
+}
+
+func (a *Analyzer) inferArgument(param, arg types.Type, binds *[]bound, pins []bound) []bound {
+	inner := (*binds)[len(*binds):]
+	a.infer(param, arg, &inner)
+	for _, b := range inner {
+		if !b.absorbed() && b.raw.Kind() != types.KindNever && a.occursOnly(param, b.template, types.Contravariant, types.Invariant) {
+			pins = append(pins, b)
+		}
+	}
+	a.mergeBounds(binds, inner)
+	return pins
+}
+
+func (a *Analyzer) pin(binds, pins []bound) {
+	for i, b := range binds {
+		var pin types.Type
+		agree := true
+		for _, p := range pins {
+			if !sameTemplate(p.template, b.template) {
+				continue
+			}
+			agree = agree && (pin.IsNil() || types.Equal(pin, p.raw))
+			pin = p.raw
+		}
+		if agree && !pin.IsNil() && !types.Equal(pin, b.raw) {
+			binds[i] = bound{template: b.template, value: a.inferredArgument(b.template, pin), raw: pin}
+		}
+	}
+}
+
+func (a *Analyzer) widenContravariant(binds []bound, returns types.Type) {
+	for i, b := range binds {
+		if !b.weak && !b.upper.IsNil() && types.HasTemplateNamed(returns, b.template) && a.occursOnly(returns, b.template, types.Covariant, types.Contravariant) {
+			binds[i].raw, binds[i].value = b.upper, a.inferredArgument(b.template, b.upper)
+		}
+	}
+}
+
+func (a *Analyzer) occursOnly(t, template types.Type, position, want types.Variance) bool {
+	if !types.HasTemplateNamed(t, template) {
+		return true
+	}
+	switch t.Kind() {
+	case types.KindNamed:
+		for i := range t.Len() {
+			arg, variance := t.At(i), a.cb.Variance(t.Class(), i)
+			if projected, inner, ok := arg.Projection(); ok {
+				arg, variance = inner, projected
+			}
+			if !a.occursOnly(arg, template, compose(position, variance), want) {
+				return false
+			}
+		}
+		return true
+	case types.KindUnion, types.KindIntersection:
+		for i := range t.Len() {
+			if !a.occursOnly(t.At(i), template, position, want) {
+				return false
+			}
+		}
+		return true
+	case types.KindArray, types.KindList, types.KindIterable:
+		return a.occursOnly(t.Key(), template, position, want) && a.occursOnly(t.Value(), template, position, want)
+	case types.KindCallable:
+		for p := range t.Elems() {
+			if !a.occursOnly(p.ParamType(), template, compose(position, types.Contravariant), want) {
+				return false
+			}
+		}
+		return a.occursOnly(t.Return(), template, position, want)
+	}
+	return position == want
+}
+
+func (a *Analyzer) inferredArgument(template, raw types.Type) types.Type {
+	if a.templates != nil || a.covariantTemplate(template) {
+		return raw
+	}
+	return a.arena.GeneralizeInferred(template, raw)
 }
 
 func (a *Analyzer) covariantTemplate(t types.Type) bool {
@@ -979,48 +1161,154 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 	switch param.Kind() {
 	case types.KindTemplate:
 		a.bindTo(binds, param, arg)
-		a.infer(param.Bound(), arg, binds)
 	case types.KindUnion:
 		a.inferUnion(param, arg, binds)
+	default:
+		for i := range arg.NumAtoms() {
+			a.inferAtom(param, arg.Atom(i), binds)
+		}
+	}
+}
+
+func (a *Analyzer) inferAtom(param, atom types.Type, binds *[]bound) {
+	if atom.Kind() == types.KindIntersection {
+		a.inferIntersection(param, atom, binds)
+		return
+	}
+	switch param.Kind() {
 	case types.KindNamed:
-		for i := range arg.NumAtoms() {
-			atom := arg.Atom(i)
-			if atom.Kind() != types.KindNamed {
-				continue
-			}
-			lifted, ok := a.cb.Lift(a.arena, atom, param.Class())
-			if !ok {
-				continue
-			}
-			for j := range min(param.Len(), lifted.Len()) {
-				a.infer(param.At(j), lifted.At(j), binds)
-			}
+		a.inferNamed(param, atom, binds)
+	case types.KindArray, types.KindList:
+		if isArray(atom) || atom.Kind() == types.KindRecursive {
+			a.inferIterable(param, atom, binds)
 		}
-	case types.KindArray, types.KindIterable, types.KindList:
-		iterable := a.filter(arg, a.iterable)
-		if iterable.Kind() == types.KindNever {
-			return
+	case types.KindIterable:
+		if a.iterable(atom) {
+			a.inferIterable(param, atom, binds)
 		}
-		key, value := a.keyValue(iterable)
-		if param.Kind() != types.KindList {
-			a.infer(param.Key(), key, binds)
+	case types.KindShape:
+		a.inferShape(param, atom, binds)
+	case types.KindObjectShape:
+		if atom.Kind() == types.KindObjectShape {
+			a.inferItems(param, atom, binds)
 		}
-		a.infer(param.Value(), value, binds)
 	case types.KindClassString:
-		for i := range arg.NumAtoms() {
-			switch atom := arg.Atom(i); atom.Kind() {
-			case types.KindClassStringLit:
-				a.infer(param.Of(), a.arena.Named(atom.Class(), types.Exact), binds)
-			case types.KindStringLit:
-				if k, ok := a.classNamed(atom.Literal()); ok {
-					a.infer(param.Of(), a.arena.Named(k.Name(), types.Exact), binds)
-				}
-			case types.KindClassString:
-				a.infer(param.Of(), atom.Of(), binds)
-			}
-		}
+		a.inferClassString(param, atom, binds)
 	case types.KindCallable:
-		a.inferCallable(param, arg, binds)
+		a.inferCallable(param, atom, binds)
+	}
+}
+
+func (a *Analyzer) inferIntersection(param, atom types.Type, binds *[]bound) {
+	met := (*binds)[len(*binds):]
+	for part := range atom.Elems() {
+		inner := met[len(met):]
+		a.infer(param, part, &inner)
+		for _, b := range inner {
+			i := indexBound(met, b.template)
+			if i < 0 {
+				met = append(met, b)
+				continue
+			}
+			met[i].raw = a.check.Intersect(a.arena, met[i].raw, b.raw)
+		}
+	}
+	a.mergeBounds(binds, met)
+}
+
+func (a *Analyzer) inferNamed(param, atom types.Type, binds *[]bound) {
+	if isTemplate(atom) {
+		a.infer(param, a.expand(atom.Bound()), binds)
+		return
+	}
+	if atom.Kind() != types.KindNamed {
+		return
+	}
+	lifted, ok := a.cb.Lift(a.arena, atom, param.Class())
+	if !ok {
+		return
+	}
+	outer := a.contravariant
+	for i := range min(param.Len(), lifted.Len()) {
+		want, variance := param.At(i), a.cb.Variance(param.Class(), i)
+		if projected, inner, ok := want.Projection(); ok {
+			want, variance = inner, projected
+		}
+		a.contravariant = outer != (variance == types.Contravariant)
+		given := lifted.At(i)
+		if _, inner, ok := given.Projection(); ok {
+			given = a.orMixed(inner)
+		}
+		a.infer(want, given, binds)
+	}
+	a.contravariant = outer
+}
+
+func (a *Analyzer) inferIterable(param, atom types.Type, binds *[]bound) {
+	key, value := a.keyValue(atom)
+	if param.Kind() != types.KindList {
+		a.infer(param.Key(), key, binds)
+	}
+	a.infer(param.Value(), value, binds)
+}
+
+func (a *Analyzer) inferShape(param, atom types.Type, binds *[]bound) {
+	if atom.Kind() != types.KindShape {
+		return
+	}
+	a.inferItems(param, atom, binds)
+	if !param.Unsealed() {
+		return
+	}
+	for item := range atom.Elems() {
+		if itemOf(param, item.Key()).IsNil() && a.check.Contains(param.Key(), item.Key()) {
+			a.infer(param.Key(), item.Key(), binds)
+			a.infer(param.Value(), item.Value(), binds)
+		}
+	}
+	if atom.Unsealed() {
+		a.infer(param.Key(), a.orArrayKey(atom.Key()), binds)
+		a.infer(param.Value(), a.orMixed(atom.Value()), binds)
+	}
+}
+
+func (a *Analyzer) inferItems(param, atom types.Type, binds *[]bound) {
+	for want := range param.Elems() {
+		if given := itemOf(atom, want.Key()); !given.IsNil() {
+			a.infer(want.Value(), given.Value(), binds)
+		}
+	}
+}
+
+func itemOf(shape, key types.Type) types.Type {
+	for item := range shape.Elems() {
+		if types.Equal(item.Key(), key) {
+			return item
+		}
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) inferClassString(param, atom types.Type, binds *[]bound) {
+	switch atom.Kind() {
+	case types.KindClassStringLit:
+		a.infer(param.Of(), a.arena.Named(atom.Class(), types.Exact), binds)
+	case types.KindStringLit:
+		name := atom.Literal()
+		if k, ok := a.classNamed(name); ok {
+			name = k.Name()
+		}
+		a.infer(param.Of(), a.arena.Named(name, types.Exact), binds)
+	case types.KindClassString:
+		of := atom.Of()
+		if of.IsNil() {
+			of = param.Of()
+			if isTemplate(of) {
+				of = a.expand(of.Bound())
+			}
+			of = a.check.Intersect(a.arena, a.arena.Object(), of)
+		}
+		a.infer(param.Of(), of, binds)
 	}
 }
 
@@ -1030,6 +1318,42 @@ func (a *Analyzer) inferDefaults(c callee, passed func(name string) bool, binds 
 			a.infer(p.typ, a.expand(p.def), binds)
 		}
 	}
+}
+
+func (a *Analyzer) inferCondition(c callee, matched []pairing, binds *[]bound) {
+	if c.returns.Kind() != types.KindConditional || c.returns.Negated() || c.returns.Subject().Kind() != types.KindParamRef {
+		return
+	}
+	inner := (*binds)[len(*binds):]
+	a.infer(c.returns.Target(), a.argumentOf(c.returns.Subject().Name(), c, matched), &inner)
+	for _, b := range inner {
+		if rawBound(*binds, b.template).IsNil() {
+			a.mergeBound(binds, b)
+		}
+	}
+}
+
+func (a *Analyzer) unresolvable(param, want types.Type, matched []pairing) bool {
+	return !a.fn.lambda && types.HasTemplate(param) && mentionsNever(want) && !mentionsNever(param) && slices.ContainsFunc(matched, func(m pairing) bool {
+		return m.arg.typ.Kind() == types.KindNever && m.arg.value.Kind() == ast.KindVariable && sharesTemplate(param, m.param.typ)
+	})
+}
+
+func mentionsNever(t types.Type) bool {
+	found := false
+	t.Walk(func(atom types.Type) bool {
+		found = found || atom.Kind() == types.KindNever
+		return !found && !isTemplate(atom)
+	})
+	return found
+}
+
+func (a *Analyzer) undecided(c callee, param types.Type, binds []bound) bool {
+	return isTemplate(param) && strings.EqualFold(c.subject.name, token.TextConstructor) && rawBound(binds, param).IsNil() && !a.receiverBinds(c, param)
+}
+
+func (a *Analyzer) builtin(c callee) bool {
+	return c.member != (codex.Member{}) && a.cb.Builtin(c.member.File())
 }
 
 func (a *Analyzer) argumentOf(name string, c callee, matched []pairing) types.Type {
@@ -1047,78 +1371,104 @@ func (a *Analyzer) argumentOf(name string, c callee, matched []pairing) types.Ty
 }
 
 func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
-	var template types.Type
-	templates := 0
-	for i := range param.NumAtoms() {
-		if atom := param.Atom(i); atom.Kind() == types.KindTemplate {
-			template, templates = atom, templates+1
-		}
-	}
-	if templates != 1 {
-		for i := range param.NumAtoms() {
-			a.infer(param.Atom(i), arg, binds)
-		}
-		return
-	}
-	rest := a.without(param, types.KindTemplate)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	inner := (*binds)[len(*binds):]
+	defer func() { a.mergeBounds(binds, inner) }()
 	for i := range arg.NumAtoms() {
 		atom := arg.Atom(i)
-		if shaped, ok := sameShape(param, atom); ok {
-			a.infer(shaped, atom, binds)
+		if member := a.absorber(param, atom); !member.IsNil() {
+			a.infer(member, atom, &inner)
 			continue
 		}
-		if !a.check.Contains(rest, atom) {
-			a.bindTo(binds, template, atom)
+		a.typeBuf = append(a.typeBuf, atom)
+	}
+	rest := len(a.typeBuf)
+	if rest == mark {
+		a.absorbNaked(param, &inner)
+		return
+	}
+	for i := mark; i < rest; i++ {
+		if !a.inferMembers(param, a.typeBuf[i], &inner) {
+			a.typeBuf = append(a.typeBuf, a.typeBuf[i])
 		}
 	}
-}
-
-func sameShape(param, atom types.Type) (types.Type, bool) {
+	if len(a.typeBuf) == rest {
+		return
+	}
+	given := a.arena.Union(a.typeBuf[rest:]...)
 	for i := range param.NumAtoms() {
-		p := param.Atom(i)
-		if p.Kind() == types.KindTemplate || !types.HasTemplate(p) || !sameKind(p, atom) || !infersFrom(p, atom) {
-			continue
-		}
-		if p.Kind() != types.KindNamed || strings.EqualFold(p.Class(), atom.Class()) {
-			return p, true
+		member := param.Atom(i)
+		if _, naked := nakedTemplate(member); naked {
+			a.infer(member, given, &inner)
 		}
 	}
-	return types.Type{}, false
 }
 
-func sameKind(param, atom types.Type) bool {
-	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape:
-		return param.Kind() == types.KindIterable || param.Kind() == types.KindArray || param.Kind() == atom.Kind()
+func (a *Analyzer) absorbNaked(param types.Type, binds *[]bound) {
+	for i := range param.NumAtoms() {
+		if template, ok := nakedTemplate(param.Atom(i)); ok {
+			a.mergeBound(binds, bound{template: template})
+		}
 	}
-	return param.Kind() == atom.Kind()
+}
+
+func (a *Analyzer) inferMembers(param, atom types.Type, binds *[]bound) bool {
+	inner := (*binds)[len(*binds):]
+	for i := range param.NumAtoms() {
+		member := param.Atom(i)
+		if _, naked := nakedTemplate(member); !naked {
+			a.infer(member, atom, &inner)
+		}
+	}
+	a.mergeBounds(binds, inner)
+	return len(inner) > 0
+}
+
+func (a *Analyzer) absorber(param, atom types.Type) types.Type {
+	if atom.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	for i := range param.NumAtoms() {
+		if member := param.Atom(i); a.check.Contains(member, atom) {
+			return member
+		}
+	}
+	return types.Type{}
+}
+
+func nakedTemplate(member types.Type) (types.Type, bool) {
+	if member.Kind() == types.KindClassString {
+		member = member.Of()
+	}
+	return member, isTemplate(member)
 }
 
 func infersFrom(param, atom types.Type) bool {
 	return param.Kind() != types.KindCallable || param.Form() != types.Closure || atom.Form() == types.Closure
 }
 
-func (a *Analyzer) inferCallable(param, arg types.Type, binds *[]bound) {
-	for i := range arg.NumAtoms() {
-		atom := arg.Atom(i)
-		if named, ok := a.namedCallable(atom); ok {
-			atom = named
-		}
-		if atom.Kind() != types.KindCallable || !atom.HasSignature() || !param.HasSignature() || !infersFrom(param, atom) {
-			continue
-		}
-		outer := a.contravariant
-		a.contravariant = !outer
-		for j := range min(param.Len(), atom.Len()) {
-			if given := atom.At(j).ParamType(); !isUnknown(given) || given.Explicit() {
-				a.infer(param.At(j).ParamType(), given, binds)
-			}
-		}
-		a.contravariant = outer
-		if returned := atom.Return(); !returned.IsNil() {
-			a.infer(param.Return(), returned, binds)
-		}
+func (a *Analyzer) inferCallable(param, atom types.Type, binds *[]bound) {
+	if named, ok := a.namedCallable(atom); ok {
+		atom = named
 	}
+	if !param.HasSignature() || !infersFrom(param, atom) {
+		return
+	}
+	switch {
+	case opaqueCallable(atom) || plainClosure(atom):
+		a.infer(param.Return(), a.arena.Mixed(types.MixedAny), binds)
+		return
+	case atom.Kind() != types.KindCallable:
+		return
+	}
+	outer := a.contravariant
+	a.contravariant = !outer
+	for i := range min(param.Len(), atom.Len()) {
+		a.infer(param.At(i).ParamType(), atom.At(i).ParamType(), binds)
+	}
+	a.contravariant = outer
+	a.infer(param.Return(), atom.Return(), binds)
 }
 
 func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
@@ -1137,7 +1487,7 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 		switch atom.Kind() {
 		case types.KindTemplate:
 			for _, b := range binds {
-				if sameTemplate(b.template, atom) {
+				if sameTemplate(b.template, atom) && !b.absorbed() {
 					return pick(b), true
 				}
 			}
@@ -1150,8 +1500,8 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 			if def := c.defaultOf(atom); !def.IsNil() {
 				return a.arena.Import(def), true
 			}
-			if bound := atom.Bound(); !bound.IsNil() {
-				return bound, true
+			if limit := atom.Bound(); !limit.IsNil() {
+				return a.resolvedBound(limit, binds), true
 			}
 			return a.arena.Mixed(types.MixedAny), true
 		case types.KindNamed:
@@ -1161,9 +1511,32 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 			if atom.Len() > 0 && types.HasTemplate(atom) {
 				return a.boundArguments(atom, atom.Class(), atom.Late(), binds, c), true
 			}
+		case types.KindIntersection:
+			if types.HasTemplate(atom) {
+				return a.boundIntersection(atom, binds, c, pick)
+			}
 		}
 		return types.Type{}, false
 	})
+}
+
+func (a *Analyzer) boundIntersection(atom types.Type, binds []bound, c callee, pick func(bound) types.Type) (types.Type, bool) {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for part := range atom.Elems() {
+		if t := a.substitute(part, binds, c, pick); !isUnknown(t) {
+			a.typeBuf = append(a.typeBuf, t)
+		}
+	}
+	switch len(a.typeBuf) - mark {
+	case atom.Len():
+		return types.Type{}, false
+	case 0:
+		return a.arena.Mixed(types.MixedAny), true
+	case 1:
+		return a.typeBuf[mark], true
+	}
+	return a.arena.Intersection(a.typeBuf[mark:]...), true
 }
 
 func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late, binds []bound, c callee) types.Type {
@@ -1176,9 +1549,6 @@ func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late
 }
 
 func (a *Analyzer) receiverBinds(c callee, template types.Type) bool {
-	if c.class == (codex.Class{}) || ownPart(c.receiver, c.class).Len() == 0 {
-		return false
-	}
 	_, ok := a.classArg(c, template)
 	return ok
 }
@@ -1188,12 +1558,17 @@ func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	own := ownPart(c.receiver, c.class)
+	raw := own.Len() == 0
 	if own.Kind() == types.KindNamed && !strings.EqualFold(own.Class(), c.class.Name()) {
 		if lifted, ok := a.cb.Lift(a.arena, own, c.class.Name()); ok {
 			own = lifted
 		}
 	}
-	return c.class.Bind(a.arena, own, atom)
+	arg, ok := c.class.Bind(a.arena, own, atom)
+	if raw {
+		arg = a.resolvedBound(arg, nil)
+	}
+	return arg, ok
 }
 
 func ownPart(receiver types.Type, k codex.Class) types.Type {
@@ -1814,10 +2189,15 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
 		value := a.unconstrained(t, unknown)
+		var inferred types.Type
 		for _, b := range binds {
 			if b.template.Name() == t.Name() && strings.EqualFold(b.template.Owner(), k.Name()) {
-				value = b.value
+				value, inferred = b.value, b.raw
 			}
+		}
+		if a.templates != nil {
+			atom := a.templateAtom(t, k.Name())
+			value = a.templateArgument(n.Span(), atom, t.Default(), inferred, value, a.covariantTemplate(atom))
 		}
 		a.typeBuf = append(a.typeBuf, value)
 	}
@@ -2226,6 +2606,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
+	if x.kind.calls() && a.strict&StrictMaybes != 0 && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
+		outer := a.silence(argumentCodes)
+		defer func() { a.silent = outer }()
+	}
 	for i := mark; i < end; i++ {
 		atom := a.typeBuf[i]
 		if a.subsumedAt(a.typeBuf[mark:end], atom) {
@@ -2350,6 +2734,16 @@ func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type
 
 func isStdClass(atom types.Type) bool {
 	return atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), token.TextStdClass)
+}
+
+func (a *Analyzer) lackedBySome(atoms []types.Type, x access) bool {
+	return slices.ContainsFunc(atoms, func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		return ok && !x.has(k)
+	})
 }
 
 func (a *Analyzer) uncallableUnion(atoms []types.Type, x access) bool {
@@ -2824,7 +3218,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
 		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
-		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.propertyType(k, look, receiver))), true
+		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.unwrapped(a.propertyType(k, look, receiver)))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
@@ -2948,6 +3342,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		a.readonlyWrite(k, look, x.object, x.at)
 	}
 	declared := a.propertyType(k, look, receiver)
+	a.sentTo(declared, x.value)
 	a.assignable(k, declared, x)
 	return declared, true
 }
@@ -3344,62 +3739,38 @@ func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []p
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, p := range c.params {
-		a.typeBuf = callTemplates(p.typ, c.subject, a.typeBuf, mark)
+		a.callTemplates(p.typ, c.subject, mark)
 	}
 	for _, t := range a.typeBuf[mark:] {
-		if !c.owns(t) || !c.defaultOf(t).IsNil() || !types.HasTemplateNamed(returns, t) || a.resolved(t, c, matched, binds) {
+		if !c.owns(t) || !c.defaultOf(t).IsNil() || !types.HasTemplateNamed(returns, t) || a.resolved(t, matched, binds) {
 			continue
 		}
 		a.report(Issue{Code: UnresolvableTemplate, Span: at, subject: c.subject, name: t.Name()})
 	}
 }
 
-func callTemplates(t types.Type, who subject, out []types.Type, from int) []types.Type {
+func (a *Analyzer) callTemplates(t types.Type, who subject, from int) {
 	t.Walk(func(atom types.Type) bool {
-		if atom.Kind() == types.KindTemplate && who.declares(atom) &&
-			!slices.ContainsFunc(out[from:], func(o types.Type) bool { return sameTemplate(o, atom) }) {
-			out = append(out, atom)
-		}
-		return true
-	})
-	return out
-}
-
-func (a *Analyzer) resolved(template types.Type, c callee, matched []pairing, binds []bound) bool {
-	if raw := rawBound(binds, template); !raw.IsNil() && raw.Kind() != types.KindNever {
-		return true
-	}
-	for _, p := range c.params {
-		if p.def.IsNil() || !types.HasTemplateNamed(p.typ, template) || slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == p.name }) {
-			continue
-		}
-		var fromDefault []bound
-		a.infer(p.typ, p.def, &fromDefault)
-		if !rawBound(fromDefault, template).IsNil() {
-			return true
-		}
-	}
-	for _, m := range matched {
-		if !types.HasTemplateNamed(m.param.typ, template) {
-			continue
-		}
-		if !a.anyOf(m.param.typ, func(atom types.Type) bool { return isTemplate(atom) && sameTemplate(atom, template) }) {
-			if m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
-				return true
+		if atom.IsUnion() {
+			for i := range atom.Len() {
+				if !a.absorbedMember(atom, i) {
+					a.callTemplates(atom.At(i), who, from)
+				}
 			}
-			continue
+			return false
 		}
-		if a.absorbed(m.param.typ, m.arg.typ) || isUnknown(m.arg.typ) || !a.concreteBound(template) && m.arg.typ.Kind() != types.KindNull && m.arg.typ.Kind() != types.KindNever {
-			return true
+		if isTemplate(atom) && who.declares(atom) && !slices.ContainsFunc(a.typeBuf[from:], func(o types.Type) bool { return sameTemplate(o, atom) }) {
+			a.typeBuf = append(a.typeBuf, atom)
 		}
-	}
-	return false
+		return !isTemplate(atom)
+	})
 }
 
-func (a *Analyzer) absorbed(param, arg types.Type) bool {
-	return arg.Kind() != types.KindNever && a.allOf(arg, func(x types.Type) bool {
-		return a.anyOf(param, func(y types.Type) bool { return !isTemplate(y) && a.check.Contains(y, x) })
-	})
+func (a *Analyzer) resolved(template types.Type, matched []pairing, binds []bound) bool {
+	return indexBound(binds, template) >= 0 ||
+		slices.ContainsFunc(matched, func(m pairing) bool {
+			return m.arg.typ.IsNil() && types.HasTemplateNamed(m.param.typ, template)
+		})
 }
 
 func (a *Analyzer) concreteBound(template types.Type) bool {
