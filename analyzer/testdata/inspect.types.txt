@@ -2435,12 +2435,15 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 7:10 $__key => string
 7:20 $__key => string
 7:30 $__value => mixed
-7:9 scope $post: , $attributes: , $__key: string, $__value: mixed
+7:9 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
 7:9 paths $attributes[$__key]: mixed
-6:49 scope $post: , $attributes: , $__key: string, $__value: mixed
+6:49 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
 6:49 paths $attributes[$__key]: mixed
 6:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>
-9:5 scope $post: , $attributes: , $__key: ?, $__value: ?
+9:12 $post => Inspect\DynamicAssign\Post
+9:12 $post->title => string
+9:12 enforced $post->title
+9:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string?, $__value: ?
 11:16 enforced Post $post
 11:28 enforced string $k
 11:39 enforced int $v
@@ -2458,8 +2461,279 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 16:12 $k => string
 16:18 1 => 1
 16:5 scope $post: Inspect\DynamicAssign\Post, $k: string
-17:5 scope $post: , $k: 
+17:12 $post => Inspect\DynamicAssign\Post
+17:12 $post->title => string
+17:12 enforced $post->title
+17:27 $k => string
+17:12 $post->title . $k => string
+17:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+19:15 enforced Post $post
+19:27 enforced ?Post $maybe
+19:41 enforced string $k
+19:52 enforced int $v
+20:6 $k => string
+20:12 $k => string
+20:18 $v => int
+20:5 scope $post: Inspect\DynamicAssign\Post, $maybe: Inspect\DynamicAssign\Post|null, $k: string, $v: int
+21:10 $post => Inspect\DynamicAssign\Post
+21:10 $post->title => string
+21:10 enforced $post->title
+21:40 $k => string
+21:5 scope $post: Inspect\DynamicAssign\Post, $maybe: , $k: string, $v: int
+23:19 enforced bool $b
+23:28 enforced string $k
+24:9 $b => bool
+25:17 new Post() => Inspect\DynamicAssign\Post
+25:9 $late = new Post() => Inspect\DynamicAssign\Post
+25:9 scope $b: true, $k: string
+24:13 scope $b: true, $k: string
+24:5 scope $b: bool, $k: string
+27:6 $k => string
+27:12 $k => string
+27:18 1 => 1
+27:5 scope $b: bool, $k: string, $late: Inspect\DynamicAssign\Post?
+28:5 var_dump($late) => void
+28:5 enforced var_dump($late)
+28:5 scope $b: bool, $k: string, $late: ?
+30:21 enforced Post $post
+30:33 enforced bool $b
+31:10 $b => bool
+31:15 'post' => 'post'
+31:24 'other' => 'other'
+31:10 $b ? 'post' : 'other' => 'other'|'post'
+31:5 $k = $b ? 'post' : 'other' => 'other'|'post'
+31:5 scope $post: Inspect\DynamicAssign\Post, $b: bool
+32:6 $k => 'other'|'post'
+32:12 $k => 'other'|'post'
+32:18 1 => 1
+32:5 scope $post: Inspect\DynamicAssign\Post, $b: bool, $k: 'other'|'post'
+33:14 $post => Inspect\DynamicAssign\Post
+33:21 $other => 1
+33:5 var_dump($post, $other) => void
+33:5 enforced var_dump($post, $other)
+33:5 scope $post: Inspect\DynamicAssign\Post, $b: bool, $k: 'other'|'post', $other: 1?
+35:18 enforced Post $post
+36:10 'post' => 'post'
+36:5 $k = 'post' => 'post'
+36:5 scope $post: Inspect\DynamicAssign\Post
+37:6 $k => 'post'
+37:12 $k => 'post'
+37:18 1 => 1
+37:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
+38:10 'missing' => 'missing'
+38:5 $j = 'missing' => 'missing'
+38:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
+39:6 $j => 'missing'
+39:12 $j => 'missing'
+39:18 2 => 2
+39:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post', $j: 'missing'
+40:14 $post => Inspect\DynamicAssign\Post
+40:21 $missing => 2
+40:5 var_dump($post, $missing) => void
+40:5 enforced var_dump($post, $missing)
+40:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post', $j: 'missing', $missing: 2
+44:25 enforced bool $b
+44:34 enforced int $n
+45:14 $b => bool
+45:19 'this' => 'this'
+45:28 'n' => 'n'
+45:14 $b ? 'this' : 'n' => 'n'|'this'
+45:9 $k = $b ? 'this' : 'n' => 'n'|'this'
+45:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int
+46:10 $k => 'n'|'this'
+46:16 $k => 'n'|'this'
+46:22 1 => 1
+46:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int, $k: 'n'|'this'
+47:14 $this => $this(Inspect\DynamicAssign\Holder)
+47:14 $this->size => int
+47:14 enforced $this->size
+47:27 $n => int
+47:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int, $k: 'n'|'this'
+50:21 enforced Post $post
+50:33 enforced string $k
+50:44 enforced string $j
+51:6 $k => string
+51:17 $j => string
+51:12 $k = $j => string
+51:24 $k => string
+51:11 ($k = $j) . $$k => non-falsy-string
+51:5 $$k = ($k = $j) . $$k => non-falsy-string
+51:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $j: string
+52:14 $post => Inspect\DynamicAssign\Post|non-falsy-string
+52:5 var_dump($post) => void
+52:5 enforced var_dump($post)
+52:5 scope $post: Inspect\DynamicAssign\Post|non-falsy-string, $k: string, $j: string
+54:20 enforced Post $post
+54:32 enforced string $k
+54:43 enforced string $j
+55:6 $k => string
+55:12 $j => string
+55:18 1 => 1
+55:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $j: string
+56:5 var_dump($post) => void
+56:5 enforced var_dump($post)
+56:5 scope $post: , $k: , $j: 
+58:22 enforced Post $post
+58:34 enforced string $k
+59:6 $k => string
+59:20 1 => 1
+59:12 $post = 1 => 1
+59:24 $k => string
+59:11 [$post = 1, $$k] => array{1, mixed}
+59:5 $$k = [$post = 1, $$k] => array{1, mixed}
+59:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+60:14 $post => 1|array{1, mixed}
+60:5 var_dump($post) => void
+60:5 enforced var_dump($post)
+60:5 scope $post: 1|array{1, mixed}, $k: array{1, mixed}|string
+62:19 enforced Post $post
+62:31 enforced string $k
+63:6 $k => string
+63:20 $post => Inspect\DynamicAssign\Post
+63:12 replace($post) => int
+63:12 enforced replace($post)
+63:29 $k => string
+63:11 [replace($post), $$k] => array{int, mixed}
+63:5 $$k = [replace($post), $$k] => array{int, mixed}
+63:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+64:14 $post => array{int, mixed}|int
+64:5 var_dump($post) => void
+64:5 enforced var_dump($post)
+64:5 scope $post: array{int, mixed}|int, $k: array{int, mixed}|string
+67:18 enforced mixed &$value
+67:56 1 => 1
+67:47 $value = 1 => 1
+67:40 scope $value: mixed
+68:18 enforced Post $post
+68:30 enforced string $k
+69:6 $k => string
+69:19 $fresh => mixed
+69:11 replace($fresh) => int
+69:11 enforced replace($fresh)
+69:31 $k => string
+69:37 1 => 1
+69:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+70:5 var_dump($fresh) => void
+70:5 enforced var_dump($fresh)
+70:5 scope $post: , $k: , $fresh: 
+72:17 enforced ?Post $post
+72:30 enforced string $k
+74:10 $k => string
+74:16 $k => string
+74:28 new \LogicException() => LogicException
+74:22 throw new \LogicException() => never
+74:9 scope $post: Inspect\DynamicAssign\Post|null, $k: string
+76:18 $post => Inspect\DynamicAssign\Post|null
+76:9 var_dump($post) => void
+76:9 enforced var_dump($post)
+76:9 scope $post: Inspect\DynamicAssign\Post|null, $k: string
+77:9 scope $post: Inspect\DynamicAssign\Post|null, $k: string
+73:5 scope $post: Inspect\DynamicAssign\Post|null, $k: string
+79:14 $post => Inspect\DynamicAssign\Post|null
+79:5 var_dump($post) => void
+79:5 enforced var_dump($post)
+79:5 scope $post: Inspect\DynamicAssign\Post|null, $k: string
+81:17 enforced Post $post
+81:29 enforced string $k
+82:6 $k => string
+82:22 $k => string
+82:12 fn () => $$k => pure-Closure(): mixed
+82:57 $k => string
+82:49 scope $k: string
+82:26 function () use ($k) { return $$k; } => pure-Closure(): mixed
+82:11 [fn () => $$k, function () use ($k) { return $$k; }] => array{pure-Closure(): mixed, pure-Closure(): mixed}
+82:5 $$k = [fn () => $$k, function () use ($k) { return $$k; }] => array{pure-Closure(): mixed, pure-Closure(): mixed}
+82:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+83:14 $post => array{pure-Closure(): mixed, pure-Closure(): mixed}|Inspect\DynamicAssign\Post
+83:5 var_dump($post) => void
+83:5 enforced var_dump($post)
+83:5 scope $post: array{pure-Closure(): mixed, pure-Closure(): mixed}|Inspect\DynamicAssign\Post, $k: array{pure-Closure(): mixed, pure-Closure(): mixed}|string
+85:17 enforced Post $post
+86:16 enforced string $k
+86:32 $k => string
+86:38 $k => string
+86:44 1 => 1
+86:30 [$$k = $$k ?? 1, $post] => array{mixed, mixed}
+86:12 fn (string $k) => [$$k = $$k ?? 1, $post] => pure-Closure(string $k): array{mixed, mixed}
+86:5 scope $post: Inspect\DynamicAssign\Post
+88:20 enforced Post $post
+88:32 enforced array $data
+89:13 $data => array
+89:5 extract($data) => int<0, max>
+89:5 scope $post: Inspect\DynamicAssign\Post, $data: array
+90:10 'name' => 'name'
+90:5 $k = 'name' => 'name'
+90:5 scope $post: Inspect\DynamicAssign\Post, $data: array
+91:6 $k => 'name'
+91:12 $k => 'name'
+91:18 1 => 1
+91:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name'
+92:21 $post => Inspect\DynamicAssign\Post
+92:5 var_dump($name, $post) => void
+92:5 enforced var_dump($name, $post)
+92:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name', $name: 
+95:16 enforced Post $post
+96:15 'post' => 'post'
+96:23 'width' => 'width'
+96:14 ['post', 'width'] => array{'post', 'width'}
+97:10 $k => 'post'|'width'
+97:16 $k => 'post'|'width'
+97:22 $sizes => array<string, int>
+97:29 $k => 'post'|'width'
+97:22 $sizes[$k] => int
+97:9 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
+96:39 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
+96:5 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>
+99:14 $post => Inspect\DynamicAssign\Post
+99:21 $width => int
+99:5 var_dump($post, $width) => void
+99:5 enforced var_dump($post, $width)
+99:5 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'width', $width: int
+101:19 enforced Post $post
+101:31 enforced string $k
+102:6 $k => string
+102:12 $k => string
+102:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+103:14 $post => Inspect\DynamicAssign\Post
+103:5 var_dump($post) => void
+103:5 enforced var_dump($post)
+103:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+105:18 enforced ?Post $post
+106:10 'post' => 'post'
+106:5 $k = 'post' => 'post'
+106:5 scope $post: Inspect\DynamicAssign\Post|null
+107:6 $k => 'post'
+107:12 $k => 'post'
+107:18 new Post() => Inspect\DynamicAssign\Post
+107:5 scope $post: Inspect\DynamicAssign\Post|null, $k: 'post'
+108:14 $post => Inspect\DynamicAssign\Post
+108:5 var_dump($post) => void
+108:5 enforced var_dump($post)
+108:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
+110:17 enforced Post $post
+110:29 enforced string $k
+111:14 $post => Inspect\DynamicAssign\Post
+111:5 $same = &$post => Inspect\DynamicAssign\Post
+111:5 scope $post: Inspect\DynamicAssign\Post, $k: string
+112:6 $k => string
+112:20 1 => 1
+112:12 $same = 1 => 1
+112:24 $k => string
+112:11 [$same = 1, $$k] => array{1, mixed}
+112:28 1 => 1
+112:11 [$same = 1, $$k][1] => mixed
+112:11 offset exists [$same = 1, $$k][1]
+112:5 $$k = [$same = 1, $$k][1] => mixed
+112:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $same: Inspect\DynamicAssign\Post
+113:14 $post => 1
+113:5 var_dump($post) => void
+113:5 enforced var_dump($post)
+113:5 scope $post: 1, $k: string, $same: 1
 dynamicassign.php:13:12 possibly-invalid-property-access property $title accessed on Inspect\DynamicAssign\Post|int, which might not be an object
+dynamicassign.php:28:14 possibly-undefined-variable variable $late might not be defined
+dynamicassign.php:33:21 possibly-undefined-variable variable $other might not be defined
+dynamicassign.php:88:1 missing-iterable-value-type Inspect\DynamicAssign\extracted has parameter $data with no value type in iterable type array
+dynamicassign.php:102:18 undefined-variable variable $undefined is not defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 min() => mixed
 7:12 enforced min()

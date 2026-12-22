@@ -3,6 +3,7 @@ package analyzer
 import (
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -107,7 +108,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindVariable:
 		return a.variable(ast.Narrow[ast.Variable](e), s)
 	case ast.KindVariableVariable:
-		a.expr(ast.Narrow[ast.VariableVariable](e).Name(), s)
+		v := ast.Narrow[ast.VariableVariable](e)
+		a.expr(v.Name(), s)
+		if key, ok := a.dynamicKey(v); ok {
+			held, _ := s.get(key)
+			return held.typ
+		}
 	case ast.KindAssign:
 		return a.assignExpr(ast.Narrow[ast.Assign](e), s)
 	case ast.KindArray:
@@ -290,11 +296,21 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.branchTarget = as.Target()
 		}
 		a.newForProperty(as, s)
+		var before *scope
+		dynamic, perName := a.readsOwnName(as)
+		if perName {
+			before = a.clone(s)
+		}
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		value := a.assignedValue(as, s)
 		a.assigning = outer
 		a.annotationOfAssigned(as, value, s)
+		if perName {
+			a.assignPerName(dynamic, dynamicValue{expr: as.Value(), typ: value, before: before}, s)
+			a.release(before)
+			return value
+		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
@@ -347,21 +363,106 @@ func (a *Analyzer) assignRead(target ast.Expr, value types.Type, s *scope) {
 	a.silent = outer
 }
 
-func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, value types.Type, s *scope) {
+func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valueOf func(name string) types.Type) {
 	a.quiet++
 	name := a.expr(v.Name(), s)
 	a.quiet--
 	names, named := literalStrings(name)
-	if named && len(names) == 1 {
-		s.set(names[0], a.annotated(names[0], value))
-		return
-	}
 	if !named {
 		names = s.names()
 	}
 	for _, n := range names {
-		a.assignPossibly(n, value, s)
+		switch {
+		case n == token.TextThis:
+		case named && len(names) == 1:
+			s.set(n, a.annotated(n, valueOf(n)))
+		default:
+			a.assignPossibly(n, valueOf(n), s)
+		}
 	}
+}
+
+func (a *Analyzer) dynamicKey(v ast.VariableVariable) (string, bool) {
+	variable, ok := ast.As[ast.Variable](v.Name())
+	if !ok || a.fn.lambda {
+		return token.TextNone, false
+	}
+	key := variable.Span().Text(a.src.Text)
+	name, prefixed := strings.CutPrefix(key, token.TextVariablePrefix)
+	return key, prefixed && name == ast.VariableName(a.src.Text, variable)
+}
+
+func (a *Analyzer) readsOwnName(as ast.Assign) (ast.VariableVariable, bool) {
+	target, ok := ast.As[ast.VariableVariable](as.Target())
+	if !ok || as.ByRef() {
+		return target, false
+	}
+	own, ok := a.dynamicKey(target)
+	reads := false
+	if ok {
+		ast.Walk(as.Value(), func(n ast.Node) bool {
+			switch n.Kind() {
+			case ast.KindClosure, ast.KindArrowFunction:
+				return false
+			case ast.KindVariableVariable:
+				key, keyed := a.dynamicKey(ast.Narrow[ast.VariableVariable](n))
+				reads = reads || keyed && key == own
+			}
+			return !reads && !isDeclaration(n)
+		})
+	}
+	return target, reads
+}
+
+type dynamicValue struct {
+	expr   ast.Expr
+	typ    types.Type
+	before *scope
+}
+
+func (a *Analyzer) assignPerName(target ast.VariableVariable, value dynamicValue, s *scope) {
+	key, _ := a.dynamicKey(target)
+	a.assignVariableVariable(target, s, func(name string) types.Type {
+		held, ok := a.heldBefore(name, value.before, s)
+		if !ok {
+			return value.typ
+		}
+		own := a.evaluatedWith(variable{name: key, typ: held.typ, alias: held.alias, path: true}, value)
+		current, defined := s.get(name)
+		if defined && (isUnknown(own) || isUnknown(current.typ) || !a.check.Contains(current.typ, own)) {
+			return value.typ
+		}
+		return own
+	})
+}
+
+func (a *Analyzer) heldBefore(name string, before, after *scope) (variable, bool) {
+	i := before.find(name)
+	if i < 0 {
+		return variable{typ: a.arena.Null()}, a.presenceOf(name, before) == absent && a.presenceOf(name, after) == absent
+	}
+	held := &before.vars[i]
+	if held.alias == 0 {
+		a.flow.aliases++
+		held.alias = a.flow.aliases
+	}
+	if held.maybe {
+		return variable{typ: a.either(held.typ, a.arena.Null()), alias: held.alias}, true
+	}
+	return *held, true
+}
+
+func (a *Analyzer) evaluatedWith(own variable, value dynamicValue) types.Type {
+	defer a.observing()()
+	fn, base, throws := a.fn, a.flow.base, a.openThrows()
+	a.flow.base = len(a.flow.catches)
+	s := a.clone(value.before)
+	s.vars = append(s.vars, own)
+	t := a.expr(value.expr, s)
+	a.release(s)
+	a.closeThrows(throws)
+	a.fn, a.flow.base = fn, base
+	return t
 }
 
 func literalStrings(t types.Type) ([]string, bool) {
@@ -399,7 +500,7 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		s.set(name, a.annotated(name, value))
 	case ast.KindVariableVariable:
-		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), value, s)
+		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) types.Type { return value })
 	case ast.KindArray, ast.KindList:
 		a.destructure(target, value, s)
 	case ast.KindPropertyFetch:
@@ -1005,11 +1106,13 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
 		r := a.orMixed(a.expr(right, s))
-		if held == neverSet {
+		switch {
+		case held == neverSet:
 			return r
-		}
-		if isUnknown(l) && !l.Explicit() {
+		case isUnknown(l) && !l.Explicit():
 			return types.Type{}
+		case held == alwaysSet:
+			return a.without(l, types.KindNull)
 		}
 		return ar.Union(a.without(l, types.KindNull), r)
 	case token.Pipe:
