@@ -1,8 +1,6 @@
 package doctrine_test
 
 import (
-	"path/filepath"
-	"slices"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -14,37 +12,26 @@ import (
 )
 
 const (
-	fixture     = "testdata/app"
-	repoDir     = "src/Repository"
-	serviceDir  = "src/Service"
-	xmlMappings = "config/doctrine/*.xml"
-	goldenFile  = "testdata/app.txt"
+	fixture    = "testdata/app"
+	repoDir    = "src/Repository"
+	serviceDir = "src/Service"
+	goldenFile = "testdata/app.txt"
 )
 
-func sources(tb testing.TB) (codextest.Project, []string) {
+func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *doctrine.App) {
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
-	mappings, err := filepath.Glob(filepath.Join(p.Root, xmlMappings))
+	mapping, err := doctrine.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
-	return p, append(slices.Clip(p.Sources), mappings...)
-}
-
-func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *doctrine.Mapping) {
-	tb.Helper()
-	p, paths := sources(tb)
 	cb, files := p.Load(tb, token.Latest, []string{repoDir, serviceDir})
-	mapping, err := doctrine.Discover(p.FS, paths)
-	if err != nil {
-		tb.Fatal(err)
-	}
 	return cb, files, mapping
 }
 
-func configured(cb *codex.Codebase, mapping *doctrine.Mapping) analyzer.Config {
+func configured(cb *codex.Codebase, mapping *doctrine.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{doctrine.Plugin(cb, mapping)}
+	cfg.Extenders = []analyzer.Extender{mapping.Extend(cb)}
 	return cfg
 }
 
@@ -59,10 +46,10 @@ func BenchmarkAnalyze(b *testing.B) {
 }
 
 func BenchmarkDiscover(b *testing.B) {
-	p, paths := sources(b)
+	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := doctrine.Discover(p.FS, paths); err != nil {
+		if _, err := doctrine.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}

@@ -2,11 +2,10 @@ package yii
 
 import (
 	"errors"
-	"io/fs"
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
 )
 
@@ -28,28 +27,23 @@ type App struct {
 	queries     map[string]string
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, error) {
-	packages, err := composer.Installed(fsys, autoload.VendorDir())
-	if err != nil {
-		return nil, err
-	}
-	yii2 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == PackageYii2 })
-	yii3 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == PackageDI })
-	if yii2 < 0 && yii3 < 0 {
+func Discover(p plugins.Project) (*App, error) {
+	yii2, yii3 := p.Installs(packageYii2), p.Installs(packageDI)
+	if !yii2 && !yii3 {
 		return nil, ErrNotYii
 	}
 	app := &App{
 		components: map[string][]string{}, core: map[string]map[string]string{}, definitions: map[string]string{}, behaviors: map[string][]string{},
 		relations: map[extension.Member]relation{}, finders: map[string]string{}, queries: map[string]string{},
 	}
-	r := newReader(fsys)
-	if yii2 >= 0 {
-		app.readApplications(r, autoload)
+	r := newReader(p.Host.FS)
+	if yii2 {
+		app.readApplications(r, p.Autoload)
 	}
-	if yii3 >= 0 {
-		app.readDefinitions(r, autoload, packages)
+	if yii3 {
+		app.readDefinitions(r, p.Autoload, p.Packages)
 	}
-	app.scanSources(r, sources)
+	app.scanSources(r, p.Sources)
 	return app, r.close()
 }
 

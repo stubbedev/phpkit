@@ -8,10 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/laravel"
@@ -33,6 +31,7 @@ const (
 	errCacheFile          = "%s: unknown bootstrap cache %q"
 	cachedManifestFixture = "packages.php"
 	errNoDefaults         = "no default providers in the corpus"
+	errManifestIgnored    = "with and without the cached manifest the providers are %q"
 )
 
 func checkResult[T any](t *testing.T, name string, got T, err, wantErr error, want T, equal func(T, T) bool) {
@@ -68,10 +67,10 @@ func TestProviders(t *testing.T) {
 		name, cache, wantErr, want := c[0], c[3], wantErrors[c[4]], c[5:]
 		env := cacheEnv(laravel.PackagesCacheVariable, cache)
 		fsys := fixture(t, c[1], c[2])
-		a, err := load(t, fsys)
+		installed, err := locate(t, fsys, env)
 		var got []string
 		if err == nil {
-			got, err = laravel.Providers(fsys, a, env)
+			got, err = installed.Providers()
 		}
 		checkResult(t, name, got, err, wantErr, want, slices.Equal)
 	}
@@ -79,23 +78,22 @@ func TestProviders(t *testing.T) {
 
 func TestProvidersReadTheManifestBeforeInstalledPackages(t *testing.T) {
 	fsys := fixture(t, laravel.PackagesCache, cachedManifestFixture)
-	a, err := load(t, fsys)
+	installed, err := locate(t, fsys, noEnv)
 	if err != nil {
 		t.Fatal(err)
 	}
-	installed, err := composer.Installed(fsys, a.VendorDir())
+	want, err := installed.Providers()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := laravel.Providers(fsys, a, noEnv)
+	delete(fsys, hostfs.Name(hostfstest.Path(path.Join(projectName, laravel.PackagesCache))))
+	got, err := installed.Providers()
 	if err != nil {
 		t.Fatal(err)
 	}
-	delete(fsys, hostfs.Name(hostfstest.Path(path.Join(projectName, installedFile))))
-	got, err := laravel.Providers(fsys, a, noEnv)
-	checkResult(t, laravel.PackagesCache, got, err, nil, want, slices.Equal)
-	got, err = laravel.ProvidersWith(fsys, a, noEnv, installed)
-	checkResult(t, laravel.PackagesCache, got, err, nil, want, slices.Equal)
+	if slices.Equal(got, want) {
+		t.Errorf(errManifestIgnored, got)
+	}
 }
 
 func TestBootstrapCachePaths(t *testing.T) {
@@ -115,10 +113,10 @@ func TestDefaultProviders(t *testing.T) {
 	for _, c := range casefile.Read(t, defaultProviderCases) {
 		name, wantErr, want := c[0], wantErrors[c[3]], c[4:]
 		fsys := fixture(t, c[1], c[2])
-		a, err := load(t, fsys)
+		installed, err := locate(t, fsys, noEnv)
 		var got []string
 		if err == nil {
-			got, err = laravel.DefaultProviders(fsys, a)
+			got, err = installed.DefaultProviders()
 		}
 		checkResult(t, name, got, err, wantErr, want, slices.Equal)
 	}
@@ -128,10 +126,10 @@ func TestConfiguredAliases(t *testing.T) {
 	for _, c := range casefile.Read(t, configuredAliasCases) {
 		name, wantErr, want := c[0], wantErrors[c[3]], pairs(c[4:])
 		fsys := fixture(t, c[1], c[2])
-		a, err := load(t, fsys)
+		installed, err := locate(t, fsys, noEnv)
 		var got laravel.Aliases
 		if err == nil {
-			got, err = laravel.ConfiguredAliases(fsys, a)
+			got, err = installed.ConfiguredAliases()
 		}
 		checkResult(t, name, got, err, wantErr, want, maps.Equal)
 	}
@@ -140,11 +138,11 @@ func TestConfiguredAliases(t *testing.T) {
 func TestCorpusDefaultProviders(t *testing.T) {
 	phpref.Corpus(t)
 	fsys := hostfs.OS()
-	a, err := composer.Load(composertest.Host(t, fsys), phpref.CorpusDir())
+	installed, err := locateIn(t, fsys, phpref.CorpusDir(), noEnv)
 	if err != nil {
 		t.Fatal(err)
 	}
-	providers, err := laravel.DefaultProviders(fsys, a)
+	providers, err := installed.DefaultProviders()
 	if err != nil {
 		t.Fatal(err)
 	}

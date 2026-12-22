@@ -8,7 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
-	"github.com/stubbedev/phpkit/plugins/detect"
+	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -19,7 +19,7 @@ func main() {
 	s, err := session.Open(
 		project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84},
 		analyzer.Configure(analyzer.DefaultLevel),
-		detect.Installed().Frameworks()...,
+		all.Plugins()...,
 	)
 	if err != nil {
 		log.Fatal(err)

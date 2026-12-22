@@ -2,10 +2,9 @@ package laravel
 
 import (
 	"path/filepath"
-
-	"github.com/stubbedev/phpkit/composer"
 )
 
-func ConfigPaths(autoload *composer.Autoload, frameworkDir, name string) [2]string {
-	return [...]string{filepath.Join(autoload.Dir(), configDir, name), filepath.Join(frameworkDir, configDir, name)}
+// ConfigPaths gives the project's configuration file, then the framework's.
+func (r Installation) ConfigPaths(name string) [2]string {
+	return [...]string{filepath.Join(r.autoload.Dir(), configDir, name), filepath.Join(r.Dir, configDir, name)}
 }

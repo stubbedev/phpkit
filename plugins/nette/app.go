@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -37,9 +37,9 @@ type App struct {
 	services map[string]service
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload) (*App, error) {
-	d := discovery{fsys: fsys, app: &App{services: map[string]service{}}, seen: map[string]bool{}}
-	root := autoload.Dir()
+func Discover(p plugins.Project) (*App, error) {
+	d := discovery{fsys: p.Host.FS, app: &App{services: map[string]service{}}, seen: map[string]bool{}}
+	root := p.Autoload.Dir()
 	for _, dir := range [...]string{filepath.Join(root, configDir), filepath.Join(root, appDir, configDir)} {
 		if err := d.dir(dir); err != nil {
 			return nil, err

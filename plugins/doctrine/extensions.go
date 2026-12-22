@@ -33,7 +33,7 @@ type owner struct {
 
 type resolver struct {
 	cb           *codex.Codebase
-	mapping      *Mapping
+	mapping      *App
 	arena        *types.Arena
 	index        map[string]int
 	byRepository map[string]int
@@ -45,7 +45,7 @@ type resolver struct {
 	lower        []byte
 }
 
-func Plugin(cb *codex.Codebase, m *Mapping) analyzer.Plugin {
+func (m *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		r := &resolver{
 			cb: cb, mapping: m, arena: types.NewArena(),

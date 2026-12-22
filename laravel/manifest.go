@@ -101,20 +101,10 @@ func decodeArray(d *json.Decoder, object bool) (consteval.Value, error) {
 	return b.Value(), err
 }
 
-type installedPackages func() ([]composer.Package, error)
-
-func knownPackages(packages []composer.Package) installedPackages {
-	return func() ([]composer.Package, error) { return packages, nil }
-}
-
-func readManifest(fsys fs.FS, autoload *composer.Autoload, env func(string) (string, bool), installed installedPackages) (packageManifest, error) {
-	f, err := phpfile.Open(fsys, PackagesCachePath(autoload.Dir(), env))
+func (r Installation) manifest() (packageManifest, error) {
+	f, err := phpfile.Open(r.fsys, PackagesCachePath(r.autoload.Dir(), r.env))
 	if errors.Is(err, fs.ErrNotExist) {
-		packages, err := installed()
-		if err != nil {
-			return nil, err
-		}
-		return discoveredPackages(autoload.Extra(), packages)
+		return discoveredPackages(r.autoload.Extra(), r.packages)
 	}
 	if err != nil {
 		return nil, err

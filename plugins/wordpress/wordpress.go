@@ -3,7 +3,6 @@ package wordpress
 import (
 	"embed"
 	"fmt"
-	"io/fs"
 	"path"
 	"path/filepath"
 	"slices"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/embedphp"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -61,12 +61,7 @@ var packages = [...]pkg{
 	{WPCLI, token.TextPathSeparator + cliMarker, []string{stubfile.WPCLI}, token.TextNone},
 }
 
-type Stub struct {
-	Path   string
-	Source string
-}
-
-type Site struct {
+type App struct {
 	present   Packages
 	excluded  []string
 	loadOrder []string
@@ -74,36 +69,36 @@ type Site struct {
 	arena     *types.Arena
 }
 
-func Discover(fsys fs.FS, sources []string) (*Site, error) {
-	s := &Site{hooks: map[string]types.Type{}, arena: types.NewArena()}
+func Discover(p plugins.Project) (*App, error) {
+	s := &App{hooks: map[string]types.Type{}, arena: types.NewArena()}
 	var h hookScanner
 	var entries []string
-	for _, p := range sources {
-		slashed := filepath.ToSlash(p)
+	for _, file := range p.Sources {
+		slashed := filepath.ToSlash(file)
 		for _, k := range packages {
 			if !strings.HasSuffix(slashed, k.marker) {
 				continue
 			}
 			s.present |= k.pkg
 			if k.entry != token.TextNone {
-				entries = append(entries, filepath.Join(p[:len(p)-len(k.marker)], k.entry))
+				entries = append(entries, filepath.Join(file[:len(file)-len(k.marker)], k.entry))
 			}
 		}
 		for _, suffix := range standalone {
 			if strings.HasSuffix(slashed, suffix) {
-				s.excluded = append(s.excluded, p)
+				s.excluded = append(s.excluded, file)
 			}
 		}
-		src, err := hostfs.ReadString(fsys, p)
+		src, err := hostfs.ReadString(p.Host.FS, file)
 		if err != nil {
-			return nil, hostfs.ReadError(p, err)
+			return nil, hostfs.ReadError(file, err)
 		}
-		if err := h.scan(s, p, src); err != nil {
+		if err := h.scan(s, file, src); err != nil {
 			return nil, err
 		}
 	}
 	for _, entry := range entries {
-		if slices.Contains(sources, entry) {
+		if slices.Contains(p.Sources, entry) {
 			s.loadOrder = append(s.loadOrder, entry)
 		}
 	}
@@ -111,12 +106,12 @@ func Discover(fsys fs.FS, sources []string) (*Site, error) {
 	return s, nil
 }
 
-func (s *Site) Excludes() []string { return s.excluded }
+func (s *App) Excludes() []string { return s.excluded }
 
-func (s *Site) LoadOrder() []string { return s.loadOrder }
+func (s *App) LoadOrder() []string { return s.loadOrder }
 
-func (s *Site) Stubs(want Packages) ([]Stub, error) {
-	var out []Stub
+func (s *App) Stubs(want Packages) ([]plugins.Source, error) {
+	var out []plugins.Source
 	for _, k := range packages {
 		if want&k.pkg == 0 || s.present&k.pkg != 0 {
 			continue
@@ -126,7 +121,7 @@ func (s *Site) Stubs(want Packages) ([]Stub, error) {
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, Stub{Path: Scheme + strings.TrimSuffix(name, gzExtension), Source: src})
+			out = append(out, plugins.Source{Path: Scheme + strings.TrimSuffix(name, gzExtension), Src: src})
 		}
 	}
 	return out, nil

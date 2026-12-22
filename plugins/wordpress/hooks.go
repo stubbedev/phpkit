@@ -69,7 +69,7 @@ func filterFunction(name string) bool {
 	return strings.EqualFold(name, applyFilters) || strings.EqualFold(name, applyFiltersRef) || strings.EqualFold(name, applyFiltersOld)
 }
 
-func (h *hookScanner) scan(s *Site, path, src string) error {
+func (h *hookScanner) scan(s *App, path, src string) error {
 	if !strings.Contains(src, applyFilters) {
 		return nil
 	}
@@ -106,7 +106,7 @@ func (h *hookScanner) significant(i, step int) (lexer.Token, int) {
 	return lexer.Token{}, -1
 }
 
-func (h *hookScanner) call(s *Site, src string, at int) {
+func (h *hookScanner) call(s *App, src string, at int) {
 	switch prev, _ := h.significant(at, -1); prev.Kind {
 	case token.ObjectOperator, token.NullsafeObjectOperator, token.DoubleColon, token.Function:
 		return
@@ -134,7 +134,7 @@ func (h *hookScanner) call(s *Site, src string, at int) {
 	}
 }
 
-func (h *hookScanner) record(s *Site, src string, scope types.Scope) {
+func (h *hookScanner) record(s *App, src string, scope types.Scope) {
 	for _, f := range h.found {
 		if _, seen := s.hooks[f.hook]; seen {
 			continue

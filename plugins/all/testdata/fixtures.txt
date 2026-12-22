@@ -2,7 +2,7 @@
 assert       assert/testdata/project   assert/testdata/project.txt    base      src
 cakephp      cakephp/testdata/app      cakephp/testdata/app.txt       base      src/Controller  src/View  src/Model/Table
 codeigniter  codeigniter/testdata/app  codeigniter/testdata/app.txt   base      app/Controllers
-doctrine     doctrine/testdata/app     detect/testdata/doctrine.txt   base      src/Repository  src/Service
+doctrine     doctrine/testdata/app     doctrine/testdata/app.txt     base      src/Repository  src/Service
 drupal       drupal/testdata/site      drupal/testdata/analysis.txt   relative  web/modules/custom/mymod/src/Usage  web/core/modules/node/src/Hook  web/core/includes/bootstrap.inc  web/core/modules/node/node.module  web/core/profiles/minimal/minimal.profile  web/core/themes/stark/stark.theme  web/modules/custom/mymod/includes/mymod.pages.inc  web/modules/custom/mymod/mymod.install  web/modules/custom/mymod/mymod.module  web/sites/default/modules/sitemod/sitemod.module
 laminas      laminas/testdata/app      laminas/testdata/app.txt       base      src/Checks
 laravel      laravel/testdata/app      laravel/testdata/app.txt       base      app/Http

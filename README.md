@@ -21,7 +21,7 @@ go get github.com/stubbedev/phpkit
 | Package | Use it to |
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
-| `plugins/detect` | Enable the plugins of the packages Composer installed |
+| `plugins/all` | List every plugin, each applied to the projects that install its packages |
 | `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
 | `lexer` | Turn source into tokens that cover every byte |
 | `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
@@ -60,7 +60,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
-	"github.com/stubbedev/phpkit/plugins/detect"
+	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -71,7 +71,7 @@ func main() {
 	s, err := session.Open(
 		project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84},
 		analyzer.Configure(analyzer.DefaultLevel),
-		detect.Installed().Frameworks()...,
+		all.Plugins()...,
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -134,21 +134,14 @@ fmt.Println("reanalyze users of", changed)
   the project again when they change.
 - `Config.Load` cannot be set.
 
-`detect.Installed()` uses each plugin whose package Composer installed.
-`.With(detect.WordPress)` adds one it cannot see, and
-`.Without(detect.Doctrine)` leaves one out. The package links every plugin; to
-link one, or to add your own, pass a `session.Framework`:
+`all.Plugins()` holds every plugin. Each applies to the projects whose Composer
+packages it names; `Always()` applies one regardless, for example to a WordPress
+theme without a `composer.json` entry for core. `.With(plugins...)` and
+`.Without(plugins...)` change the set. The package links every plugin; to link
+only some, name them:
 
 ```go
-func doctrineOnly(d session.Discovery) (session.Facts, error) {
-	mapping, err := doctrine.Discover(d.Host.FS, d.Sources)
-	if err != nil {
-		return session.Facts{}, err
-	}
-	return session.Facts{Plugin: func(cb *codex.Codebase) analyzer.Plugin {
-		return doctrine.Plugin(cb, mapping)
-	}}, nil
-}
+s, err := session.Open(root, cfg, laravel.Plugin(), phpunit.Plugin())
 ```
 
 A tool that only looks up where things are declared needs no session:
@@ -528,10 +521,15 @@ Calls such as `env('APP_NAME', 'x')` evaluate to their defaults.
 ## Laravel facade aliases
 
 No file declares `Route`, `DB` and the other facade aliases. Index the
-declarations `laravel.Discover` builds from the app's config:
+declarations the installation's `Aliases` builds from the app's config, as the
+Laravel plugin does in a session:
 
 ```go
-aliases, err := laravel.Discover(fsys, autoload, os.LookupEnv)
+installed, err := laravel.Locate(fsys, autoload, os.LookupEnv, packages)
+if err != nil {
+	return err
+}
+aliases, err := installed.Aliases()
 if err != nil {
 	return err
 }
@@ -542,12 +540,14 @@ if err != nil {
 index.Set(laravel.Path, aliasTable)
 ```
 
-`laravel.ConfiguredAliases` is `config('app.aliases')` alone,
-`laravel.Providers` the service providers package discovery registers (from
-the manifest at `laravel.PackagesCachePath` when it exists, which is
-`bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it; `ConfigCachePath`,
-`ServicesCachePath`, `RoutesCachePath` and `EventsCachePath` resolve the other
-bootstrap cache files the same way), `laravel.DefaultProviders`
+`packages` is what `composer.Installed` read, and `installed.Dir` the
+`laravel/framework` directory. `ConfiguredAliases` is `config('app.aliases')`
+alone, `Providers` the service providers package discovery registers (from the
+manifest at `laravel.PackagesCachePath` when it exists, which is
+`bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it;
+`ConfigCachePath`, `ServicesCachePath`, `RoutesCachePath` and `EventsCachePath`
+resolve the other bootstrap cache files the same way), `ConfigPaths(name)` the
+project's and the framework's configuration file, `DefaultProviders`
 `ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
 key, timestamp settings, fillable, guarded, casts and relations.
 `Model.Casts` and `Model.MethodCasts` hold the last cast the class itself writes for
@@ -557,9 +557,6 @@ listed cast written before it, or add others.
 `laravel.ReadMigrations` reads `database/migrations` as Larastan's schema
 aggregator does, and `Migrations.Schema` gives each column's type and
 nullability; `laravel.DefaultTable` names a model's table as Eloquent does.
-`laravel.Framework` finds the
-`laravel/framework` directory; `laravel.FrameworkDir` does the same over
-packages already read with `composer.Installed`.
 
 ## Types
 
@@ -724,7 +721,7 @@ fmt.Println(len(known.Filter(path, a.File(in).Issues())), "new issues")
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each
-`analyzer.Plugin` in `Config.Plugins` builds an `analyzer.Extensions` when
+`analyzer.Extender` in `Config.Extenders` builds an `analyzer.Extensions` when
 `analyzer.New` runs, so every `Analyzer` owns the state its extensions cache
 and one `Config` serves Analyzers on several goroutines. Each field of
 `Extensions` takes implementations of one interface:
@@ -796,7 +793,7 @@ func serviceID(call analyzer.Call, method string) (string, bool) {
 
 func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Config {
 	c := container{services}
-	cfg.Plugins = append(cfg.Plugins, func() analyzer.Extensions {
+	cfg.Extenders = append(cfg.Extenders, func() analyzer.Extensions {
 		return analyzer.Extensions{
 			ReturnTypes: []analyzer.ReturnTypeExtension{c},
 			Guards:      []analyzer.GuardingExtension{c},
@@ -814,52 +811,77 @@ func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Con
 
 ## Plugins
 
-Each plugin discovers a project once, without running PHP, and returns an
-`analyzer.Plugin` for one codebase. Every `Analyzer` built from it gets its
-own extensions; build the plugin again when the codebase changes, as a session
-does. List several plugins to combine them:
+A plugin is a `plugins.Plugin`: a name, the Composer packages it applies to and a
+function that reads a `plugins.Project` once, without running PHP, and returns
+`plugins.Facts`: sources to declare, add or leave out, classes to supply, and the
+analyzer extensions for a codebase. A session does the rest. Every package under
+`plugins/` has the same shape:
+
+- `Plugin(options...)` gives the `plugins.Plugin`.
+- Framework packages also have `Discover(project, options...)`, which returns an
+  `*App` with what it found, and `app.Extend(cb)`, its `analyzer.Extender`.
+  Library packages have `Extend(cb)`.
+
+Write your own the same way:
 
 ```go
-func newAnalyzer(cb *codex.Codebase, fsys fs.FS, sources []string) (*analyzer.Analyzer, error) {
-	mapping, err := doctrine.Discover(fsys, sources)
+func containerPlugin() plugins.Plugin {
+	return plugins.Plugin{
+		Name:     "acme",
+		Packages: []string{"acme/container"},
+		Discover: func(p plugins.Project) (plugins.Facts, error) {
+			services, err := readServices(p.Host.FS, p.Autoload.Dir())
+			if err != nil {
+				return plugins.Facts{}, err
+			}
+			return plugins.Facts{Extend: func(*codex.Codebase) analyzer.Extender { return extender(services) }}, nil
+		},
+	}
+}
+```
+
+Without a session, read the project and give the extenders to the analyzer:
+
+```go
+func newAnalyzer(cb *codex.Codebase, root project.Root) (*analyzer.Analyzer, error) {
+	p, err := plugins.Read(root)
+	if err != nil {
+		return nil, err
+	}
+	app, err := doctrine.Discover(p)
 	if err != nil {
 		return nil, err
 	}
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{doctrine.Plugin(cb, mapping), phpunit.Plugin(cb)}
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb), phpunit.Extend(cb)}
 	return analyzer.New(cb, cfg), nil
 }
 ```
 
-Each package is `plugins/<name>`; `app` is what its `Discover` returned.
+`Extend` is called again when the codebase changes, as a session does. The other
+`Facts` a plugin returns must then be applied by hand too, before analyzing:
+index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pass
+`LoadOrder` to `index.SetLoadOrder` and `Classes(index)` to `cb.SupplyClasses`.
 
-| Plugin | Calls | Types and reports |
-| --- | --- | --- |
-| Laravel | `laravel.Discover(fsys, autoload, sources)`, `laravel.Plugin(cb, app)`, `laravel.Plugin(cb, app, laravel.ParseModelCastsMethod)` | auth users, Eloquent builders, scopes, relations, model columns from the migrations with their casts (`$casts`, a constant array declared as `casts()`'s return, or with `ParseModelCastsMethod` the array it returns), factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
-| Symfony | `symfony.Discover(symfony.Project{FS, Autoload, Sources, Container})`, `symfony.Plugin(cb, app)` | container services, parameters, console input, forms, messenger; unknown options and private services |
-| Doctrine | `doctrine.Discover(fsys, sources)`, `doctrine.Plugin(cb, mapping)` | repositories, magic finders, query results; unknown fields and DQL classes |
-| WordPress | `wordpress.Discover(fsys, sources)`, `wordpress.Plugin(cb, site)` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
-| Drupal | `drupal.Discover(fsys, autoload)`, `drupal.Plugin(cb, site)` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |
-| Magento 2 | `magento.Discover(fsys, autoload)`, `magento.Plugin(cb, app)` | generated factories and proxies, ObjectManager, `DataObject` magic |
-| CakePHP | `cakephp.Discover(fsys, autoload, sources)`, `cakephp.Plugin(cb, app)` | tables, finders, associations, behaviors, entity properties |
-| CodeIgniter 4 | `codeigniter.Discover(fsys, sources)`, `codeigniter.Plugin(cb, app)` | `model()`, `config()`, `service()`, model results, entities |
-| Yii 2 and 3 | `yii.Discover(fsys, autoload, sources)`, `yii.Plugin(cb, app)` | `Yii::$app` components, containers, ActiveRecord, relations |
-| Laminas, Mezzio | `laminas.Discover(fsys, autoload)`, `laminas.Plugin(cb, app)` | service and plugin managers, controller plugins, view helpers |
-| Nette | `nette.Discover(fsys, autoload)`, `nette.Plugin(cb, app)` | DI services, components, validators, `Html` magic |
-| PHPUnit, Mockery, Prophecy | `phpunit.Plugin(cb)`, `mockery.Plugin(cb)`, `prophecy.Plugin(cb)` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
-| Assert | `assert.Plugin(cb)` | narrowing after webmozart/assert and beberlei/assert |
+| Package | Types and reports |
+| --- | --- |
+| `laravel` | auth users, Eloquent builders, scopes, relations, model columns from the migrations with their casts (`$casts`, a constant array declared as `casts()`'s return, or with the option `ParseModelCastsMethod` the array it returns), factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
+| `symfony` | container services, parameters, console input, forms, messenger; unknown options and private services |
+| `doctrine` | repositories, magic finders, query results; unknown fields and DQL classes |
+| `wordpress` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
+| `drupal` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |
+| `magento` | generated factories and proxies, ObjectManager, `DataObject` magic |
+| `cakephp` | tables, finders, associations, behaviors, entity properties |
+| `codeigniter` | `model()`, `config()`, `service()`, model results, entities |
+| `yii` | `Yii::$app` components, containers, ActiveRecord, relations |
+| `laminas` | service and plugin managers, controller plugins, view helpers |
+| `nette` | DI services, components, validators, `Html` magic |
+| `phpunit`, `mockery`, `prophecy` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
+| `assert` | narrowing after webmozart/assert and beberlei/assert |
 
-Extra steps, before analyzing, which `plugins/detect` takes for you:
+`symfony.Container(path)` reads that compiled container in place of the one in
+`var/cache/dev`.
 
-- Laravel: index the facade aliases ([above](#laravel-facade-aliases)).
-- WordPress: index and scan each of `site.Stubs(wordpress.Core |
-  wordpress.WooCommerce)` at its `Path` (a plugin or theme lacks core), call
-  `index.SetLoadOrder(site.LoadOrder())`, and pass `site.Excludes()` as
-  `Workspace.Excludes`.
-- Drupal: `site.Register(autoload)` adds extension namespaces, and
-  `site.Sources(fsys)` lists files Drupal loads itself; add them to `sources`.
-- Magento: `cb.SupplyClasses(app.Classes(index))` serves the classes
-  `setup:di:compile` would generate.
 
 ## Development
 

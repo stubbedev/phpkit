@@ -1,0 +1,31 @@
+// Package all lists every plugin. It links them all, so a program that wants a
+// few names those instead.
+package all
+
+import (
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/assert"
+	"github.com/stubbedev/phpkit/plugins/cakephp"
+	"github.com/stubbedev/phpkit/plugins/codeigniter"
+	"github.com/stubbedev/phpkit/plugins/doctrine"
+	"github.com/stubbedev/phpkit/plugins/drupal"
+	"github.com/stubbedev/phpkit/plugins/laminas"
+	"github.com/stubbedev/phpkit/plugins/laravel"
+	"github.com/stubbedev/phpkit/plugins/magento"
+	"github.com/stubbedev/phpkit/plugins/mockery"
+	"github.com/stubbedev/phpkit/plugins/nette"
+	"github.com/stubbedev/phpkit/plugins/phpunit"
+	"github.com/stubbedev/phpkit/plugins/prophecy"
+	"github.com/stubbedev/phpkit/plugins/symfony"
+	"github.com/stubbedev/phpkit/plugins/wordpress"
+	"github.com/stubbedev/phpkit/plugins/yii"
+)
+
+// Plugins gives every plugin. Each applies to the projects that install its
+// packages.
+func Plugins() plugins.Set {
+	return plugins.Set{
+		assert.Plugin(), cakephp.Plugin(), codeigniter.Plugin(), doctrine.Plugin(), drupal.Plugin(), laminas.Plugin(), laravel.Plugin(),
+		magento.Plugin(), mockery.Plugin(), nette.Plugin(), phpunit.Plugin(), prophecy.Plugin(), symfony.Plugin(), wordpress.Plugin(), yii.Plugin(),
+	}
+}

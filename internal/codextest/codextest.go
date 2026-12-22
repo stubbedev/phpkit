@@ -16,6 +16,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -147,10 +148,8 @@ func LoadAt(tb testing.TB, dir string, version token.Version) (*codex.Codebase, 
 }
 
 type Project struct {
-	Root     string
-	FS       fs.FS
-	Autoload *composer.Autoload
-	Sources  []string
+	plugins.Project
+	Root string
 }
 
 func Composer(tb testing.TB, dir string) Project {
@@ -159,16 +158,11 @@ func Composer(tb testing.TB, dir string) Project {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	fsys := hostfs.OS()
-	autoload, err := composer.Load(composertest.Host(tb, fsys), root)
+	read, err := plugins.Read(project.Root{Host: composertest.Host(tb, hostfs.OS()), Dir: root, Version: token.Latest})
 	if err != nil {
 		tb.Fatal(err)
 	}
-	sources, err := project.Workspace{FS: fsys, Dir: root, Autoload: autoload}.Sources()
-	if err != nil {
-		tb.Fatal(err)
-	}
-	return Project{Root: root, FS: fsys, Autoload: autoload, Sources: sources}
+	return Project{Project: read, Root: root}
 }
 
 func (p Project) Load(tb testing.TB, version token.Version, dirs []string, files ...string) (*codex.Codebase, []File) {

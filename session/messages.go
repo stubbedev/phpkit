@@ -3,10 +3,9 @@ package session
 import "errors"
 
 const (
-	errPackages    = "reading the installed packages of %s: %w"
-	errDiscover    = "discovering the frameworks of %s: %w"
+	errDiscover    = "discovering the plugins of %s: %w"
 	errScan        = "scanning the sources of %s: %w"
-	errDeclare     = "declaring the framework sources of %s: %w"
+	errDeclare     = "declaring the plugin sources of %s: %w"
 	errOpen        = "opening %s: %w"
 	errSet         = "setting %s: %w"
 	errRemove      = "removing %s: %w"

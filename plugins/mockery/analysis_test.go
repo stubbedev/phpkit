@@ -24,7 +24,7 @@ func load(tb testing.TB) (*codex.Codebase, []codextest.File) {
 
 func configured(cb *codex.Codebase) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{mockery.Plugin(cb)}
+	cfg.Extenders = []analyzer.Extender{mockery.Extend(cb)}
 	return cfg
 }
 

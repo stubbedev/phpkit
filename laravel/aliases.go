@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpfile"
@@ -51,59 +50,6 @@ var (
 
 type Aliases map[string]string
 
-func Discover(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool)) (Aliases, error) {
-	packages, err := composer.Installed(fsys, autoload.VendorDir())
-	if err != nil {
-		return nil, err
-	}
-	return DiscoverWith(fsys, autoload, env, packages)
-}
-
-func DiscoverWith(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), packages []composer.Package) (Aliases, error) {
-	dir, err := FrameworkDir(packages)
-	if err != nil {
-		return nil, err
-	}
-	aliases, err := reader{fsys: fsys, autoload: autoload}.configured(dir)
-	if err != nil {
-		return nil, err
-	}
-	manifest, err := readManifest(fsys, autoload, env, knownPackages(packages))
-	if err != nil {
-		return nil, err
-	}
-	discovered, err := manifest.aliases()
-	if err != nil {
-		return nil, err
-	}
-	maps.Copy(aliases, discovered)
-	return aliases, nil
-}
-
-func ConfiguredAliases(fsys fs.FS, autoload *composer.Autoload) (Aliases, error) {
-	dir, err := Framework(fsys, autoload)
-	if err != nil {
-		return nil, err
-	}
-	return reader{fsys: fsys, autoload: autoload}.configured(dir)
-}
-
-func Framework(fsys fs.FS, autoload *composer.Autoload) (string, error) {
-	packages, err := composer.Installed(fsys, autoload.VendorDir())
-	if err != nil {
-		return token.TextNone, err
-	}
-	return FrameworkDir(packages)
-}
-
-func FrameworkDir(packages []composer.Package) (string, error) {
-	i := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == FrameworkPackage })
-	if i < 0 {
-		return token.TextNone, ErrNotLaravel
-	}
-	return packages[i].Dir, nil
-}
-
 func (a Aliases) Source() string {
 	var b strings.Builder
 	b.WriteString(sourceHeader)
@@ -113,13 +59,9 @@ func (a Aliases) Source() string {
 	return b.String()
 }
 
-type reader struct {
-	fsys     fs.FS
-	autoload *composer.Autoload
-}
-
-func (r reader) configured(frameworkDir string) (Aliases, error) {
-	for _, path := range ConfigPaths(r.autoload, frameworkDir, appConfig) {
+// ConfiguredAliases gives config('app.aliases') alone.
+func (r Installation) ConfiguredAliases() (Aliases, error) {
+	for _, path := range r.ConfigPaths(appConfig) {
 		f, err := phpfile.Open(r.fsys, path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
@@ -135,7 +77,7 @@ func (r reader) configured(frameworkDir string) (Aliases, error) {
 	return Aliases{}, nil
 }
 
-func (r reader) configAliases(f *phpfile.File) (Aliases, error) {
+func (r Installation) configAliases(f *phpfile.File) (Aliases, error) {
 	config, err := f.Returned()
 	if err != nil {
 		return nil, err
@@ -146,7 +88,7 @@ func (r reader) configAliases(f *phpfile.File) (Aliases, error) {
 	return nil, fmt.Errorf(errIn, f.Name, errNoAliases)
 }
 
-func (r reader) aliases(f *phpfile.File, x ast.Expr) (Aliases, error) {
+func (r Installation) aliases(f *phpfile.File, x ast.Expr) (Aliases, error) {
 	switch x.Kind() {
 	case ast.KindArray:
 		return literal(f, x)
@@ -171,7 +113,7 @@ func (r reader) aliases(f *phpfile.File, x ast.Expr) (Aliases, error) {
 	return nil, f.NotStatic(x.Node())
 }
 
-func (r reader) method(f *phpfile.File, call ast.MethodCall) (Aliases, error) {
+func (r Installation) method(f *phpfile.File, call ast.MethodCall) (Aliases, error) {
 	on, err := r.aliases(f, call.Object())
 	if err != nil {
 		return nil, err
@@ -194,7 +136,7 @@ func (r reader) method(f *phpfile.File, call ast.MethodCall) (Aliases, error) {
 	return nil, f.NotStatic(call.Node())
 }
 
-func (r reader) argument(f *phpfile.File, args ast.ArgList, x ast.Expr) (Aliases, error) {
+func (r Installation) argument(f *phpfile.File, args ast.ArgList, x ast.Expr) (Aliases, error) {
 	list := args.Args()
 	if list.Len() != 1 || list.At(0).Unpack() || !list.At(0).Name().IsNil() {
 		return nil, f.NotStatic(x.Node())
@@ -241,7 +183,7 @@ func literal(f *phpfile.File, x ast.Expr) (Aliases, error) {
 	return aliases, nil
 }
 
-func (r reader) defaults() (Aliases, error) {
+func (r Installation) defaults() (Aliases, error) {
 	f, err := phpfile.OpenClass(r.fsys, r.autoload, ClassFacade)
 	if err != nil {
 		return nil, err
@@ -250,7 +192,7 @@ func (r reader) defaults() (Aliases, error) {
 	return aliases, errors.Join(err, f.Close())
 }
 
-func (r reader) defaultsIn(f *phpfile.File) (Aliases, error) {
+func (r Installation) defaultsIn(f *phpfile.File) (Aliases, error) {
 	m, ok := f.Method(defaultAliases)
 	if !ok || m.Body().IsNil() {
 		return nil, phpfile.MissingMethod(f.Name, ClassFacade, defaultAliases)

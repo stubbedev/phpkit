@@ -21,7 +21,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *nette.App) {
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
 	cb, files := p.Load(tb, token.Latest, []string{analysedDir})
-	app, err := nette.Discover(p.FS, p.Autoload)
+	app, err := nette.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *nette.App) {
 
 func configured(cb *codex.Codebase, app *nette.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{nette.Plugin(cb, app)}
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb)}
 	return cfg
 }
 
@@ -48,7 +48,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := nette.Discover(p.FS, p.Autoload); err != nil {
+		if _, err := nette.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}

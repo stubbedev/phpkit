@@ -11,11 +11,13 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/wordpress"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -48,7 +50,7 @@ type loaded struct {
 	root  string
 	cb    *codex.Codebase
 	files []codextest.File
-	site  *wordpress.Site
+	site  *wordpress.App
 }
 
 func (fx fixture) root(tb testing.TB) string {
@@ -60,11 +62,15 @@ func (fx fixture) root(tb testing.TB) string {
 	return root
 }
 
+func located(sources []string) plugins.Project {
+	return plugins.Project{Host: composer.Host{FS: hostfs.OS()}, Sources: sources}
+}
+
 func load(tb testing.TB, fx fixture) loaded {
 	tb.Helper()
 	root := fx.root(tb)
 	paths := codextest.Sources(tb, root)
-	site, err := wordpress.Discover(hostfs.OS(), paths)
+	site, err := wordpress.Discover(located(paths))
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -75,7 +81,7 @@ func load(tb testing.TB, fx fixture) loaded {
 	b := codextest.NewBuilder(tb, nil, token.Latest)
 	b.Index.SetLoadOrder(site.LoadOrder())
 	for _, s := range stubs {
-		b.Declare(s.Path, s.Source)
+		b.Declare(s.Path, s.Src)
 	}
 	paths = slices.DeleteFunc(paths, func(p string) bool { return slices.Contains(site.Excludes(), p) })
 	analysed := filepath.Join(root, fx.analysed)
@@ -85,7 +91,7 @@ func load(tb testing.TB, fx fixture) loaded {
 
 func configured(l loaded) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{wordpress.Plugin(l.cb, l.site)}
+	cfg.Extenders = []analyzer.Extender{l.site.Extend(l.cb)}
 	return cfg
 }
 
@@ -105,7 +111,7 @@ func TestGlobals(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := load(t, fixtures[0])
-	globals := wordpress.Plugin(l.cb, l.site)().Globals
+	globals := l.site.Extend(l.cb)().Globals
 	arena := types.NewArena()
 	var lines []string
 	for name := range strings.Lines(string(in)) {
@@ -123,7 +129,7 @@ func TestGlobals(t *testing.T) {
 }
 
 func TestStubsScanCleanly(t *testing.T) {
-	site, err := wordpress.Discover(hostfs.OS(), nil)
+	site, err := wordpress.Discover(located(nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,12 +138,12 @@ func TestStubsScanCleanly(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, s := range stubs {
-		err := parser.Inspect(s.Source, token.Latest, func(tree *ast.File) {
+		err := parser.Inspect(s.Src, token.Latest, func(tree *ast.File) {
 			for _, e := range tree.Errors {
 				t.Errorf(errStubIssue, s.Path, e.Message, e.Span)
 			}
-			resolved := names.Resolve(tree, s.Source)
-			for issue := range codex.Scan(s.Path, tree, s.Source, resolved, symbols.Build(tree, s.Source, resolved)).Issues() {
+			resolved := names.Resolve(tree, s.Src)
+			for issue := range codex.Scan(s.Path, tree, s.Src, resolved, symbols.Build(tree, s.Src, resolved)).Issues() {
 				t.Errorf(errStubIssue, s.Path, issue.Message(), issue.Span())
 			}
 		})
@@ -162,7 +168,7 @@ func BenchmarkDiscover(b *testing.B) {
 		b.Run(fx.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := wordpress.Discover(hostfs.OS(), paths); err != nil {
+				if _, err := wordpress.Discover(located(paths)); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -171,7 +177,7 @@ func BenchmarkDiscover(b *testing.B) {
 }
 
 func BenchmarkStubs(b *testing.B) {
-	site, err := wordpress.Discover(hostfs.OS(), nil)
+	site, err := wordpress.Discover(located(nil))
 	if err != nil {
 		b.Fatal(err)
 	}

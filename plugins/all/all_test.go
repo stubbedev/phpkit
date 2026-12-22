@@ -1,4 +1,4 @@
-package detect_test
+package all_test
 
 import (
 	"errors"
@@ -16,7 +16,8 @@ import (
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/laravel"
-	"github.com/stubbedev/phpkit/plugins/detect"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -24,6 +25,8 @@ import (
 
 const (
 	pluginsRoot  = ".."
+	nameDrupal   = "drupal"
+	nameLaravel  = "laravel"
 	fixtureCases = "fixtures.txt"
 	packageCases = "packages.txt"
 	manifest     = "composer.json"
@@ -36,30 +39,22 @@ const (
 )
 
 type fixture struct {
-	plugin   detect.Plugin
+	plugin   plugins.Plugin
 	dir      string
 	golden   string
 	base     bool
 	analysed []string
 }
 
-func plugins() []detect.Plugin {
-	var out []detect.Plugin
-	for p := range detect.NumPlugins {
-		out = append(out, p)
-	}
-	return out
-}
-
-func named(tb testing.TB, name string) detect.Plugin {
+func named(tb testing.TB, name string) plugins.Plugin {
 	tb.Helper()
-	for _, p := range plugins() {
-		if p.String() == name {
+	for _, p := range all.Plugins() {
+		if p.Name == name {
 			return p
 		}
 	}
 	tb.Fatalf(errUnknown, name)
-	return 0
+	return plugins.Plugin{}
 }
 
 func fixtures(tb testing.TB) []fixture {
@@ -99,7 +94,7 @@ func (f fixture) root(tb testing.TB) string {
 
 func (f fixture) config(root string) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	if f.plugin == detect.Drupal {
+	if f.plugin.Name == nameDrupal {
 		cfg.Severities[analyzer.UnusedParameter] = analyzer.Error
 	}
 	cfg.Analysed = func(path string) bool {
@@ -134,8 +129,7 @@ func TestSessionReportsWhatTheHandWiredPluginDoes(t *testing.T) {
 		t.Run(f.golden, func(t *testing.T) {
 			root := f.root(t)
 			p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
-			selected := detect.Installed().Without(plugins()...).With(f.plugin)
-			s, err := session.Open(p, f.config(root), selected.Frameworks()...)
+			s, err := session.Open(p, f.config(root), f.plugin.Always())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -152,24 +146,31 @@ func installed(names string) []composer.Package {
 	return out
 }
 
-func selection(tb testing.TB, with, without string) detect.Selection {
-	tb.Helper()
-	s := detect.Installed()
-	for name := range strings.FieldsSeq(with) {
-		s = s.With(named(tb, name))
+func recorded(into *[]string, set plugins.Set) plugins.Set {
+	out := slices.Clone(set)
+	for i, p := range out {
+		out[i].Discover = func(plugins.Project) (plugins.Facts, error) {
+			*into = append(*into, p.Name)
+			return plugins.Facts{}, nil
+		}
 	}
-	for name := range strings.FieldsSeq(without) {
-		s = s.Without(named(tb, name))
-	}
-	return s
+	return out
 }
 
 func TestSelection(t *testing.T) {
 	for _, c := range casefile.Fixed(t, packageCases, 4) {
-		var got []string
-		for _, p := range selection(t, c[1], c[2]).Selected(installed(c[0])) {
-			got = append(got, p.String())
+		set := all.Plugins()
+		for name := range strings.FieldsSeq(c[1]) {
+			set = set.With(named(t, name).Always())
 		}
+		for name := range strings.FieldsSeq(c[2]) {
+			set = set.Without(named(t, name))
+		}
+		var got []string
+		if _, err := recorded(&got, set).Discover(plugins.Project{Packages: installed(c[0])}); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(got)
 		if text := strings.Join(got, separator); text != c[3] {
 			t.Errorf(errSelected, c[0], c[1], c[2], text, c[3])
 		}
@@ -182,8 +183,9 @@ func TestAPluginThatCannotBeDiscoveredIsNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
-	_, err = session.Open(p, analyzer.Configure(analyzer.DefaultLevel), detect.Installed().With(detect.Laravel).Frameworks()...)
-	if !errors.Is(err, laravel.ErrNotLaravel) || !strings.Contains(err.Error(), detect.Laravel.String()) || !strings.Contains(err.Error(), root) {
+	application := named(t, nameLaravel).Always()
+	_, err = session.Open(p, analyzer.Configure(analyzer.DefaultLevel), application)
+	if !errors.Is(err, laravel.ErrNotLaravel) || !strings.Contains(err.Error(), application.Name) || !strings.Contains(err.Error(), root) {
 		t.Error(err)
 	}
 }

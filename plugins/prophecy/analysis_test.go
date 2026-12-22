@@ -24,7 +24,7 @@ func load(tb testing.TB) (*codex.Codebase, []codextest.File) {
 
 func configured(cb *codex.Codebase) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{prophecy.Plugin(cb)}
+	cfg.Extenders = []analyzer.Extender{prophecy.Extend(cb)}
 	return cfg
 }
 

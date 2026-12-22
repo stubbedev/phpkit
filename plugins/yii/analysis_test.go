@@ -38,7 +38,7 @@ func discover(tb testing.TB, name, analysed string) (*codex.Codebase, []codextes
 	tb.Helper()
 	p := project(tb, name)
 	cb, files := p.Load(tb, token.Latest, []string{analysed})
-	app, err := yii.Discover(p.FS, p.Autoload, p.Sources)
+	app, err := yii.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func discover(tb testing.TB, name, analysed string) (*codex.Codebase, []codextes
 
 func configured(cb *codex.Codebase, app *yii.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{yii.Plugin(cb, app)}
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb)}
 	return cfg
 }
 
@@ -63,7 +63,7 @@ func TestExtensions(t *testing.T) {
 
 func TestNotYii(t *testing.T) {
 	p := project(t, plainApp)
-	if _, err := yii.Discover(p.FS, p.Autoload, p.Sources); !errors.Is(err, yii.ErrNotYii) {
+	if _, err := yii.Discover(p.Project); !errors.Is(err, yii.ErrNotYii) {
 		t.Fatalf(errNotYii, err)
 	}
 }
@@ -83,7 +83,7 @@ func BenchmarkDiscover(b *testing.B) {
 		b.Run(fixture.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := yii.Discover(p.FS, p.Autoload, p.Sources); err != nil {
+				if _, err := yii.Discover(p.Project); err != nil {
 					b.Fatal(err)
 				}
 			}

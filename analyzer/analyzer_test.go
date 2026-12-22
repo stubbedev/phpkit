@@ -753,7 +753,7 @@ func (forwarder) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.Res
 func TestCallees(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, calleesProject))
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{func() analyzer.Extensions {
+	cfg.Extenders = []analyzer.Extender{func() analyzer.Extensions {
 		return analyzer.Extensions{Methods: []analyzer.MethodsExtension{forwarder{}}}
 	}}
 	golden.Check(t, filepath.Join(testdata, calleesProject+goldenExt), codextest.CalleeReport(analyzer.New(cb, cfg), files, codextest.Base))
@@ -763,7 +763,7 @@ func TestExtensions(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, extProject))
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Severities[analyzer.UnusedParameter] = analyzer.Error
-	cfg.Plugins = []analyzer.Plugin{func() analyzer.Extensions {
+	cfg.Extenders = []analyzer.Extender{func() analyzer.Extensions {
 		return analyzer.Extensions{
 			ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}},
 			Checks:        []analyzer.CallCheckExtension{dumper{}},

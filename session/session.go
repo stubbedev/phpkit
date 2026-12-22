@@ -15,11 +15,11 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -36,7 +36,7 @@ import (
 type Session struct {
 	version token.Version
 	config  analyzer.Config
-	plugins []func(*codex.Codebase) analyzer.Plugin
+	extend  []plugins.Extend
 
 	mu       sync.RWMutex
 	index    *project.Index
@@ -60,11 +60,11 @@ type analyzers struct {
 	idle     []*analyzer.Analyzer
 }
 
-func newAnalyzers(cb *codex.Codebase, cfg analyzer.Config, plugins []func(*codex.Codebase) analyzer.Plugin) *analyzers {
+func newAnalyzers(cb *codex.Codebase, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
 	return &analyzers{codebase: cb, config: sync.OnceValue(func() analyzer.Config {
-		cfg.Plugins = slices.Clone(cfg.Plugins)
-		for _, plugin := range plugins {
-			cfg.Plugins = append(cfg.Plugins, plugin(cb))
+		cfg.Extenders = slices.Clone(cfg.Extenders)
+		for _, e := range extend {
+			cfg.Extenders = append(cfg.Extenders, e(cb))
 		}
 		return cfg
 	})}
@@ -95,28 +95,24 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 	p.idle = append(p.idle, a)
 }
 
-// Open reads the project at root with what the frameworks add to it. The
-// files cfg.Analysed accepts are analysed, by default those outside Composer's
-// vendor directory. Facts of the frameworks are read once: open the project
-// again when the files they come from or Composer's autoload rules change.
-func Open(root project.Root, cfg analyzer.Config, frameworks ...Framework) (*Session, error) {
+// Open reads the project at root with what the plugins add to it. A plugin
+// applies when Composer installed one of its packages. The files cfg.Analysed
+// accepts are analysed, by default those outside Composer's vendor directory.
+// Plugins read a project once: open it again when the files they read or
+// Composer's autoload rules change.
+func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
 	if cfg.Load != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
-	autoload, sources, err := root.Sources()
+	read, err := plugins.Read(root)
 	if err != nil {
 		return nil, err
 	}
-	added := additions{sources: sources}
-	if len(frameworks) > 0 {
-		packages, err := composer.Installed(root.Host.FS, autoload.VendorDir())
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return nil, fmt.Errorf(errPackages, root.Dir, err)
-		}
-		if added, err = discover(Discovery{Host: root.Host, Autoload: autoload, Packages: packages, Sources: sources, Version: root.Version}, frameworks); err != nil {
-			return nil, fmt.Errorf(errDiscover, root.Dir, err)
-		}
+	found, err := plugins.Set(use).Discover(read)
+	if err != nil {
+		return nil, fmt.Errorf(errDiscover, root.Dir, err)
 	}
+	added, autoload := combine(read.Sources, found), read.Autoload
 	analysed := cfg.Analysed
 	if analysed == nil {
 		vendor := autoload.VendorDir()
@@ -126,7 +122,7 @@ func Open(root project.Root, cfg analyzer.Config, frameworks ...Framework) (*Ses
 		}
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, config: cfg, plugins: added.plugins, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}}
+	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}}
 	s.config.Analysed = s.analysed
 	if len(added.loadOrder) > 0 {
 		index.SetLoadOrder(added.loadOrder)
@@ -135,11 +131,11 @@ func Open(root project.Root, cfg analyzer.Config, frameworks ...Framework) (*Ses
 		s.codebase.SupplyClasses(added.classSource(index))
 	}
 	for _, src := range added.declared {
-		read, err := declare(src.Path, src.Src, root.Version)
+		declared, err := declare(src.Path, src.Src, root.Version)
 		if err != nil {
 			return nil, fmt.Errorf(errDeclare, root.Dir, err)
 		}
-		s.set(src.Path, read)
+		s.set(src.Path, declared)
 	}
 	if err := s.scan(root.Host.FS, added.sources, analysed); err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)
@@ -259,8 +255,8 @@ func (s *Session) analysed(path string) bool {
 }
 
 func (s *Session) renewAnalyzers() {
-	if s.pool == nil || len(s.config.Plugins)+len(s.plugins) > 0 {
-		s.pool = newAnalyzers(s.codebase, s.config, s.plugins)
+	if s.pool == nil || len(s.config.Extenders)+len(s.extend) > 0 {
+		s.pool = newAnalyzers(s.codebase, s.config, s.extend)
 	}
 }
 

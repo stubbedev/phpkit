@@ -95,13 +95,13 @@ var featureCodes = [...]struct {
 	{FeatureCheckAssertTags, codes(WeakerAssertTag)},
 }
 
-type Plugin func() Extensions
+type Extender func() Extensions
 
 type Config struct {
 	Severities [MaxCodes]Severity
 	Strict     Strictness
 	Features   Feature
-	Plugins    []Plugin
+	Extenders  []Extender
 	Analysed   func(path string) bool
 	Load       func(path string) Input
 }
@@ -190,9 +190,9 @@ func codes(cs ...Code) codeSet {
 }
 
 func (c *Config) extensions() Extensions {
-	sets := make([]Extensions, len(c.Plugins))
-	for i, p := range c.Plugins {
-		sets[i] = p()
+	sets := make([]Extensions, len(c.Extenders))
+	for i, extend := range c.Extenders {
+		sets[i] = extend()
 	}
 	return join(sets...)
 }

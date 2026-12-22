@@ -20,7 +20,7 @@ type resolver struct {
 	lower    []byte
 }
 
-func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.Memo[types.Type]{}}
 		r.commands, r.consoles = commandIndex(app.commands), map[string]*console{}

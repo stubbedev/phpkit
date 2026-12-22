@@ -18,12 +18,14 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
+	pluginName   = "facts"
 	fixture      = "testdata/project"
 	edits        = "testdata/edits"
 	openGolden   = "testdata/opened.txt"
@@ -85,9 +87,9 @@ func located(tb testing.TB) project.Root {
 	return project.Root{Host: composertest.Host(tb, hostfs.OS()), Dir: at(tb, token.TextNone), Version: token.Latest}
 }
 
-func open(tb testing.TB, cfg analyzer.Config, frameworks ...session.Framework) *session.Session {
+func open(tb testing.TB, cfg analyzer.Config, use ...plugins.Plugin) *session.Session {
 	tb.Helper()
-	s, err := session.Open(located(tb), cfg, frameworks...)
+	s, err := session.Open(located(tb), cfg, use...)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -288,19 +290,19 @@ func TestIndex(t *testing.T) {
 	}
 }
 
-func TestFrameworkFacts(t *testing.T) {
+func TestPluginFacts(t *testing.T) {
 	built := 0
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	s := open(t, cfg, func(d session.Discovery) (session.Facts, error) {
-		return session.Facts{
-			Declared: []session.Source{{Path: addedFile, Src: edited(t, addedFile)}},
+	s := open(t, cfg, plugins.Plugin{Name: pluginName, Discover: func(plugins.Project) (plugins.Facts, error) {
+		return plugins.Facts{
+			Declared: []plugins.Source{{Path: addedFile, Src: edited(t, addedFile)}},
 			Excludes: []string{at(t, reportFile), filepath.Dir(at(t, clockFile))},
-			Plugin: func(cb *codex.Codebase) analyzer.Plugin {
+			Extend: func(*codex.Codebase) analyzer.Extender {
 				built++
 				return func() analyzer.Extensions { return analyzer.Extensions{} }
 			},
 		}, nil
-	})
+	}})
 	var files strings.Builder
 	for _, path := range s.Files() {
 		fmt.Fprintf(&files, lineFile, codextest.Rel(t, at(t, token.TextNone), path))
@@ -336,12 +338,10 @@ func TestUseMayUpdate(t *testing.T) {
 }
 
 func TestLookupsAndUpdatesRunConcurrently(t *testing.T) {
-	s := open(t, analyzer.Configure(analyzer.DefaultLevel), func(session.Discovery) (session.Facts, error) {
-		return session.Facts{Plugin: func(cb *codex.Codebase) analyzer.Plugin {
-			cb.Class(classEntity)
-			return func() analyzer.Extensions { return analyzer.Extensions{} }
-		}}, nil
-	})
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel), plugins.Library(pluginName, func(cb *codex.Codebase) analyzer.Extender {
+		cb.Class(classEntity)
+		return func() analyzer.Extensions { return analyzer.Extensions{} }
+	}))
 	original, err := os.ReadFile(at(t, entityFile))
 	if err != nil {
 		t.Fatal(err)

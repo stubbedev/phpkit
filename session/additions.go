@@ -1,0 +1,64 @@
+package session
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/token"
+)
+
+type additions struct {
+	declared  []plugins.Source
+	sources   []string
+	loadOrder []string
+	classes   []func(*project.Index) project.ClassSource
+	extend    []plugins.Extend
+}
+
+func combine(sources []string, found []plugins.Facts) additions {
+	out := additions{sources: sources}
+	var excludes, further []string
+	for _, facts := range found {
+		out.declared = append(out.declared, facts.Declared...)
+		out.loadOrder = append(out.loadOrder, facts.LoadOrder...)
+		further = append(further, facts.Sources...)
+		excludes = append(excludes, facts.Excludes...)
+		if facts.Classes != nil {
+			out.classes = append(out.classes, facts.Classes)
+		}
+		if facts.Extend != nil {
+			out.extend = append(out.extend, facts.Extend)
+		}
+	}
+	if len(further) > 0 {
+		out.sources = slices.Concat(out.sources, further)
+		slices.Sort(out.sources)
+		out.sources = slices.Compact(out.sources)
+	}
+	if len(excludes) > 0 {
+		out.sources = slices.DeleteFunc(slices.Clone(out.sources), func(path string) bool {
+			return slices.ContainsFunc(excludes, func(dir string) bool {
+				_, within := hostfs.Within(dir, path)
+				return within || hostfs.Same(dir, path)
+			})
+		})
+	}
+	return out
+}
+
+func (a additions) classSource(index *project.Index) project.ClassSource {
+	served := make([]project.ClassSource, len(a.classes))
+	for i, classes := range a.classes {
+		served[i] = classes(index)
+	}
+	return func(name string) (string, string, bool) {
+		for _, class := range served {
+			if path, src, ok := class(name); ok {
+				return path, src, true
+			}
+		}
+		return token.TextNone, token.TextNone, false
+	}
+}

@@ -52,7 +52,7 @@ const (
 
 type resolver struct {
 	cb        *codex.Codebase
-	site      *Site
+	site      *App
 	arena     *types.Arena
 	services  extension.Memo[types.Type]
 	byID      map[string]int
@@ -61,7 +61,7 @@ type resolver struct {
 	fields    extension.Memo[fieldRole]
 }
 
-func Plugin(cb *codex.Codebase, site *Site) analyzer.Plugin {
+func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		r := &resolver{
 			cb: cb, site: site, arena: types.NewArena(), services: extension.Memo[types.Type]{},

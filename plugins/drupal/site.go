@@ -13,6 +13,7 @@ import (
 
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -88,7 +89,7 @@ type namespace struct {
 	dir    string
 }
 
-type Site struct {
+type App struct {
 	root       string
 	extensions []Extension
 	files      []string
@@ -97,22 +98,22 @@ type Site struct {
 	hooks      hookSet
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload) (*Site, error) {
-	root, err := drupalRoot(fsys, autoload)
+func Discover(p plugins.Project) (*App, error) {
+	root, err := drupalRoot(p.Host.FS, p.Autoload)
 	if err != nil {
 		return nil, err
 	}
-	s := &Site{root: root}
-	found, err := s.scan(fsys)
+	s := &App{root: root}
+	found, err := s.scan(p.Host.FS)
 	if err != nil {
 		return nil, err
 	}
 	s.files = found.procedural(s.extensions, s.path(coreDir, includesDir))
-	files := reader{hostfs.NewReader(fsys)}
+	files := reader{hostfs.NewReader(p.Host.FS)}
 	if s.services, err = readServices(files, found.serviceFiles(s.path(coreDir, coreServices), s.extensions)); err != nil {
 		return nil, err
 	}
-	entityFiles, err := found.entityFiles(fsys, s.extensions)
+	entityFiles, err := found.entityFiles(p.Host.FS, s.extensions)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +123,7 @@ func Discover(fsys fs.FS, autoload *composer.Autoload) (*Site, error) {
 	if s.hooks, err = readHooks(files, found.apis, s.extensions); err != nil {
 		return nil, err
 	}
-	hookClasses, err := hookClassFiles(fsys, s.extensions)
+	hookClasses, err := hookClassFiles(p.Host.FS, s.extensions)
 	if err != nil {
 		return nil, err
 	}
@@ -142,13 +143,13 @@ func (r reader) read(path string) (string, error) {
 	return unsafe.String(unsafe.SliceData(data), len(data)), nil //nolint:gosec
 }
 
-func (s *Site) Root() string { return s.root }
+func (s *App) Root() string { return s.root }
 
-func (s *Site) Extensions() []Extension { return slices.Clone(s.extensions) }
+func (s *App) Extensions() []Extension { return slices.Clone(s.extensions) }
 
-func (s *Site) Files() []string { return slices.Clone(s.files) }
+func (s *App) Files() []string { return slices.Clone(s.files) }
 
-func (s *Site) namespaces() []namespace {
+func (s *App) namespaces() []namespace {
 	out := make([]namespace, 0, 2*len(s.extensions)+len(coreTestNamespaces))
 	for _, e := range s.extensions {
 		out = append(out,
@@ -162,7 +163,7 @@ func (s *Site) namespaces() []namespace {
 	return out
 }
 
-func (s *Site) Register(autoload *composer.Autoload) error {
+func (s *App) Register(autoload *composer.Autoload) error {
 	for _, ns := range s.namespaces() {
 		if err := autoload.AddPSR4(ns.prefix, ns.dir); err != nil {
 			return err
@@ -171,7 +172,7 @@ func (s *Site) Register(autoload *composer.Autoload) error {
 	return nil
 }
 
-func (s *Site) Sources(fsys fs.FS) ([]string, error) {
+func (s *App) Sources(fsys fs.FS) ([]string, error) {
 	files := slices.Clone(s.files)
 	for _, ns := range s.namespaces() {
 		err := hostfs.Walk(fsys, ns.dir, func(p string, dir bool) bool {
@@ -188,7 +189,7 @@ func (s *Site) Sources(fsys fs.FS) ([]string, error) {
 	return slices.Compact(files), nil
 }
 
-func (s *Site) path(parts ...string) string {
+func (s *App) path(parts ...string) string {
 	return filepath.Join(append([]string{s.root}, parts...)...)
 }
 
@@ -229,7 +230,7 @@ type found struct {
 	coreEntity  []string
 }
 
-func (s *Site) scan(fsys fs.FS) (found, error) {
+func (s *App) scan(fsys fs.FS) (found, error) {
 	var f found
 	visit := func(p string, dir bool) bool {
 		name := filepath.Base(p)

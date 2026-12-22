@@ -23,7 +23,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *cakephp.App) {
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
 	cb, files := p.Load(tb, token.Latest, []string{controllerDir, viewDir, tableDir})
-	app, err := cakephp.Discover(p.FS, p.Autoload, p.Sources)
+	app, err := cakephp.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -32,7 +32,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *cakephp.App) {
 
 func configured(cb *codex.Codebase, app *cakephp.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{cakephp.Plugin(cb, app)}
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb)}
 	return cfg
 }
 
@@ -50,7 +50,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := cakephp.Discover(p.FS, p.Autoload, p.Sources); err != nil {
+		if _, err := cakephp.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}

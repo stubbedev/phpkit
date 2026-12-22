@@ -41,17 +41,13 @@ type Option uint8
 
 const ParseModelCastsMethod Option = 1 << iota
 
-func Plugin(cb *codex.Codebase, app *App, options ...Option) analyzer.Plugin {
-	var set Option
-	for _, option := range options {
-		set |= option
-	}
+func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	concrete := concretes(cb, app)
 	models := eloquentModels{cb: cb, app: app}
 	schema := app.migrations.Schema(models.keys)
 	return func() analyzer.Extensions {
 		r := &resolver{
-			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: set, concrete: concrete,
+			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: app.options, concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
 			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{},
 		}

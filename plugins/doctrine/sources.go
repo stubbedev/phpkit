@@ -36,7 +36,7 @@ type source struct {
 	lower []byte
 }
 
-func (m *Mapping) readSource(path, src string) error {
+func (m *App) readSource(path, src string) error {
 	return phpfile.Inspect(path, src, func(f *phpfile.File) {
 		s := &source{f: f}
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {

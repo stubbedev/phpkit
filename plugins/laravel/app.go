@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -57,25 +58,31 @@ type App struct {
 	migrations   discovery.Migrations
 	arena        *types.Arena
 	version      token.Version
+	installed    discovery.Installation
+	options      Option
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string, version token.Version) (*App, error) {
-	framework, err := discovery.Framework(fsys, autoload)
+func Discover(p plugins.Project, options ...Option) (*App, error) {
+	fsys, autoload := p.Host.FS, p.Autoload
+	installed, err := discovery.Locate(fsys, autoload, p.Host.Environ.Lookup, p.Packages)
 	if err != nil {
 		return nil, err
 	}
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
-		models: map[string]discovery.Model{}, arena: types.NewArena(), version: version,
+		models: map[string]discovery.Model{}, arena: types.NewArena(), version: p.Version, installed: installed,
 	}
-	if err := app.readAuth(fsys, autoload, framework); err != nil {
+	for _, option := range options {
+		app.options |= option
+	}
+	if err := app.readAuth(fsys); err != nil {
 		return nil, err
 	}
 	if err := app.readBindings(fsys, autoload); err != nil {
 		return nil, err
 	}
-	if err := phpfile.Scan(hostfs.NewReader(fsys), sources, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(fsys), p.Sources, interesting, app.scan); err != nil {
 		return nil, err
 	}
 	if err := app.resolveFacades(fsys, autoload); err != nil {
@@ -95,8 +102,8 @@ func (app *App) guardOf(name string) (guard, bool) {
 
 func (app *App) defaultGuardOf() (guard, bool) { return app.guardOf(app.defaultGuard) }
 
-func (app *App) readAuth(fsys fs.FS, autoload *composer.Autoload, framework string) error {
-	for _, path := range discovery.ConfigPaths(autoload, framework, authConfig) {
+func (app *App) readAuth(fsys fs.FS) error {
+	for _, path := range app.installed.ConfigPaths(authConfig) {
 		f, err := phpfile.Open(fsys, path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue

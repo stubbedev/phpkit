@@ -21,7 +21,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *codeigniter.Ap
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
 	cb, files := p.Load(tb, token.Latest, []string{analysedDir})
-	app, err := codeigniter.Discover(p.FS, p.Sources)
+	app, err := codeigniter.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func discover(tb testing.TB) (*codex.Codebase, []codextest.File, *codeigniter.Ap
 
 func configured(cb *codex.Codebase, app *codeigniter.App) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{codeigniter.Plugin(cb, app)}
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb)}
 	return cfg
 }
 
@@ -48,7 +48,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := codeigniter.Discover(p.FS, p.Sources); err != nil {
+		if _, err := codeigniter.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}

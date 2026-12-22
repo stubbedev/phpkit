@@ -2,10 +2,8 @@ package laravel
 
 import (
 	"errors"
-	"io/fs"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/token"
@@ -17,24 +15,9 @@ const (
 	providersProperty     = "providers"
 )
 
-func Providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool)) ([]string, error) {
-	return providers(fsys, autoload, env, func() ([]composer.Package, error) { return composer.Installed(fsys, autoload.VendorDir()) })
-}
-
-func ProvidersWith(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), packages []composer.Package) ([]string, error) {
-	return providers(fsys, autoload, env, knownPackages(packages))
-}
-
-func providers(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), installed installedPackages) ([]string, error) {
-	manifest, err := readManifest(fsys, autoload, env, installed)
-	if err != nil {
-		return nil, err
-	}
-	return manifest.providers()
-}
-
-func DefaultProviders(fsys fs.FS, autoload *composer.Autoload) ([]string, error) {
-	f, err := phpfile.OpenClass(fsys, autoload, ClassDefaultProviders)
+// DefaultProviders gives what ServiceProvider::defaultProviders() returns.
+func (r Installation) DefaultProviders() ([]string, error) {
+	f, err := phpfile.OpenClass(r.fsys, r.autoload, ClassDefaultProviders)
 	if err != nil {
 		return nil, err
 	}

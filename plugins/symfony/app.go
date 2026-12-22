@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -21,18 +21,19 @@ const (
 	aliasOptionalTag = "?"
 )
 
-type Project struct {
-	FS        fs.FS
-	Autoload  *composer.Autoload
-	Sources   []string
-	Container string
-}
+// Option adjusts what Discover reads.
+type Option func(*App)
+
+// Container names the compiled container to read, in place of the one in
+// var/cache/dev.
+func Container(path string) Option { return func(app *App) { app.container = path } }
 
 type handler struct {
 	class, method, message string
 }
 
 type App struct {
+	container  string
 	arena      *types.Arena
 	compiled   bool
 	services   map[string]string
@@ -44,17 +45,20 @@ type App struct {
 	handlers   []handler
 }
 
-func Discover(p Project) (*App, error) {
+func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
 		arena: types.NewArena(), services: map[string]string{}, private: map[string]struct{}{},
 		parameters: map[string]types.Type{}, forms: map[string]string{},
+	}
+	for _, option := range options {
+		option(app)
 	}
 	aliases := map[string]string{}
 	if err := app.readConfig(p, aliases); err != nil {
 		return nil, err
 	}
 	app.resolveAliases(aliases)
-	if err := app.readApplication(p.FS, p.Autoload); err != nil {
+	if err := app.readApplication(p.Host.FS, p.Autoload); err != nil {
 		return nil, err
 	}
 	vendor := p.Autoload.VendorDir()
@@ -64,26 +68,26 @@ func Discover(p Project) (*App, error) {
 			own = append(own, path)
 		}
 	}
-	if err := phpfile.Scan(hostfs.NewReader(p.FS), own, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), own, interesting, app.scan); err != nil {
 		return nil, err
 	}
 	app.arena.Freeze()
 	return app, nil
 }
 
-func (app *App) readConfig(p Project, aliases map[string]string) error {
-	path := p.Container
+func (app *App) readConfig(p plugins.Project, aliases map[string]string) error {
+	path := app.container
 	if path == token.TextNone {
-		found, err := compiledContainer(p.FS, filepath.Join(p.Autoload.Dir(), filepath.FromSlash(cacheDir)))
+		found, err := compiledContainer(p.Host.FS, filepath.Join(p.Autoload.Dir(), filepath.FromSlash(cacheDir)))
 		if err != nil {
 			return err
 		}
 		path = found
 	}
 	if path == token.TextNone {
-		return app.readServicesFile(p.FS, filepath.Join(p.Autoload.Dir(), filepath.FromSlash(servicesYAML)), aliases)
+		return app.readServicesFile(p.Host.FS, filepath.Join(p.Autoload.Dir(), filepath.FromSlash(servicesYAML)), aliases)
 	}
-	src, err := hostfs.ReadString(p.FS, path)
+	src, err := hostfs.ReadString(p.Host.FS, path)
 	if err != nil {
 		return hostfs.ReadError(path, err)
 	}

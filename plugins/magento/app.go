@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -57,21 +58,21 @@ type App struct {
 	attributes  map[string][]attribute
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload) (*App, error) {
-	root := autoload.Dir()
-	paths, err := registrations(fsys, root, autoload)
+func Discover(p plugins.Project) (*App, error) {
+	root := p.Autoload.Dir()
+	paths, err := registrations(p.Host.FS, root, p.Autoload)
 	if err != nil {
 		return nil, err
 	}
 	modules := make([]module, len(paths))
 	errs := make([]error, len(paths))
 	parallel.For(len(paths), moduleGrain, func(int) func(int) {
-		return func(i int) { modules[i], errs[i] = readModule(fsys, paths[i]) }
+		return func(i int) { modules[i], errs[i] = readModule(p.Host.FS, paths[i]) }
 	})
 	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
-	global, err := readConfig(fsys, filepath.Join(root, appDir, etcDir))
+	global, err := readConfig(p.Host.FS, filepath.Join(root, appDir, etcDir))
 	if err != nil {
 		return nil, err
 	}

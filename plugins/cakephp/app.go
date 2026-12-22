@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 )
 
 const (
@@ -32,12 +32,12 @@ type App struct {
 	schemas   map[string]map[string]column
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, error) {
+func Discover(p plugins.Project) (*App, error) {
 	app := &App{tables: map[string]*table{}, schemas: map[string]map[string]column{}}
-	if err := app.readNamespace(fsys, filepath.Join(autoload.Dir(), configDir, appConfig)); err != nil {
+	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil {
 		return nil, err
 	}
-	if err := phpfile.Scan(hostfs.NewReader(fsys), sources, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, interesting, app.scan); err != nil {
 		return nil, err
 	}
 	return app, nil

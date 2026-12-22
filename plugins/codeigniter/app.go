@@ -2,11 +2,11 @@ package codeigniter
 
 import (
 	"errors"
-	"io/fs"
 	"slices"
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -16,9 +16,9 @@ type App struct {
 	schemas   map[string][]field
 }
 
-func Discover(fsys fs.FS, sources []string) (*App, error) {
+func Discover(p plugins.Project) (*App, error) {
 	app := &App{schemas: map[string][]field{}}
-	if err := phpfile.Scan(hostfs.NewReader(fsys), sources, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, interesting, app.scan); err != nil {
 		return nil, err
 	}
 	if app.namespace == token.TextNone {

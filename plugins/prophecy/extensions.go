@@ -26,7 +26,7 @@ type resolver struct {
 	method types.Type
 }
 
-func Plugin(cb *codex.Codebase) analyzer.Plugin {
+func Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		a := types.NewArena()
 		r := &resolver{cb: cb, method: extension.Variadic(a, extraArguments, a.Named(classMethodProphecy, types.Exact))}

@@ -43,7 +43,7 @@ func load(tb testing.TB) *workspace {
 		_, ok := hostfs.Within(analysed, path)
 		return ok
 	})
-	app, err := magento.Discover(p.FS, p.Autoload)
+	app, err := magento.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func load(tb testing.TB) *workspace {
 
 func configured(w *workspace) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Plugins = []analyzer.Plugin{magento.Plugin(w.builder.Codebase, w.app)}
+	cfg.Extenders = []analyzer.Extender{w.app.Extend(w.builder.Codebase)}
 	return cfg
 }
 
@@ -101,7 +101,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := magento.Discover(p.FS, p.Autoload); err != nil {
+		if _, err := magento.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -111,7 +111,7 @@ func BenchmarkClasses(b *testing.B) {
 	w := load(b)
 	names := classNames(b)
 	index := project.New(w.project.Autoload, token.Latest)
-	if err := index.Parse(w.project.FS, w.project.Sources); err != nil {
+	if err := index.Parse(w.project.Host.FS, w.project.Sources); err != nil {
 		b.Fatal(err)
 	}
 	b.ReportAllocs()

@@ -26,10 +26,10 @@ const (
 	fieldSeparator = " "
 )
 
-func discover(tb testing.TB) (codextest.Project, *drupal.Site) {
+func discover(tb testing.TB) (codextest.Project, *drupal.App) {
 	tb.Helper()
 	p := codextest.Composer(tb, fixture)
-	site, err := drupal.Discover(p.FS, p.Autoload)
+	site, err := drupal.Discover(p.Project)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func discover(tb testing.TB) (codextest.Project, *drupal.Site) {
 
 type loaded struct {
 	root  string
-	site  *drupal.Site
+	site  *drupal.App
 	cb    *codex.Codebase
 	files []codextest.File
 }
@@ -49,7 +49,7 @@ type loaded struct {
 func load(tb testing.TB) loaded {
 	tb.Helper()
 	p, site := discover(tb)
-	extra, err := site.Sources(p.FS)
+	extra, err := site.Sources(p.Host.FS)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -64,9 +64,9 @@ func plain() analyzer.Config {
 	return cfg
 }
 
-func configured(cb *codex.Codebase, site *drupal.Site) analyzer.Config {
+func configured(cb *codex.Codebase, site *drupal.App) analyzer.Config {
 	cfg := plain()
-	cfg.Plugins = []analyzer.Plugin{drupal.Plugin(cb, site)}
+	cfg.Extenders = []analyzer.Extender{site.Extend(cb)}
 	return cfg
 }
 
@@ -86,7 +86,7 @@ func TestDiscover(t *testing.T) {
 	for _, f := range site.Files() {
 		lines = append(lines, fmt.Sprintf(lineFile, path(f)))
 	}
-	sources, err := site.Sources(p.FS)
+	sources, err := site.Sources(p.Host.FS)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func BenchmarkDiscover(b *testing.B) {
 	p := codextest.Composer(b, fixture)
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, err := drupal.Discover(p.FS, p.Autoload); err != nil {
+		if _, err := drupal.Discover(p.Project); err != nil {
 			b.Fatal(err)
 		}
 	}

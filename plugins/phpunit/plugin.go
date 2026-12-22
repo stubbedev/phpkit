@@ -1,0 +1,10 @@
+package phpunit
+
+import "github.com/stubbedev/phpkit/plugins"
+
+const (
+	name           = "phpunit"
+	packagePHPUnit = "phpunit/phpunit"
+)
+
+func Plugin() plugins.Plugin { return plugins.Library(name, Extend, packagePHPUnit) }

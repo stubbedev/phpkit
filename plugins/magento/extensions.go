@@ -27,7 +27,7 @@ var objectManagerCallees = []analyzer.Callee{
 	{Class: classTestObjectManager, Name: getObjectMethod},
 }
 
-func Plugin(cb *codex.Codebase, app *App) analyzer.Plugin {
+func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		return analyzer.Extensions{
 			ReturnTypes: []analyzer.ReturnTypeExtension{&objectManager{cb: cb, app: app, resolved: map[string]string{}}},

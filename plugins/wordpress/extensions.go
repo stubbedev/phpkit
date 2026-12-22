@@ -15,7 +15,7 @@ const (
 	assertNotError    = "assertNotWPError"
 )
 
-func Plugin(cb *codex.Codebase, site *Site) analyzer.Plugin {
+func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		out := analyzer.Extensions{
 			Checks: extension.Checks(hookCallbacks{cb}.checks(), hookDocChecks()),
@@ -51,7 +51,7 @@ func firstItem(t types.Type) types.Type {
 	return types.Type{}
 }
 
-func (s *Site) filtered(value func(types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
+func (s *App) filtered(value func(types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
 		if len(c.Args) == 0 {
 			return types.Type{}, false

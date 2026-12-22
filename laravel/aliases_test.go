@@ -93,18 +93,31 @@ func pairs(fields []string) laravel.Aliases {
 
 func noEnv(string) (string, bool) { return token.TextNone, false }
 
-func load(t *testing.T, fsys fstest.MapFS) (*composer.Autoload, error) {
-	t.Helper()
-	return composer.Load(composertest.Host(t, fsys), hostfstest.Path(projectName))
-}
-
 func discover(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
 	t.Helper()
-	a, err := load(t, fsys)
+	installed, err := locate(t, fsys, noEnv)
 	if err != nil {
 		return nil, err
 	}
-	return laravel.Discover(fsys, a, noEnv)
+	return installed.Aliases()
+}
+
+func locate(t *testing.T, fsys fs.FS, env func(string) (string, bool)) (laravel.Installation, error) {
+	t.Helper()
+	return locateIn(t, fsys, hostfstest.Path(projectName), env)
+}
+
+func locateIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (laravel.Installation, error) {
+	t.Helper()
+	a, err := composer.Load(composertest.Host(t, fsys), dir)
+	if err != nil {
+		return laravel.Installation{}, err
+	}
+	packages, err := composer.Installed(fsys, a.VendorDir())
+	if err != nil {
+		return laravel.Installation{}, err
+	}
+	return laravel.Locate(fsys, a, env, packages)
 }
 
 func TestDiscover(t *testing.T) {
@@ -124,23 +137,7 @@ func TestDiscover(t *testing.T) {
 		if !maps.Equal(got, want) {
 			t.Errorf(errAliases, name, got, want)
 		}
-		if with, err := discoverWith(t, fixture(t, c[1], c[2])); err != nil || !maps.Equal(with, want) {
-			t.Errorf(errAliases, name, with, want)
-		}
 	}
-}
-
-func discoverWith(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
-	t.Helper()
-	a, err := load(t, fsys)
-	if err != nil {
-		return nil, err
-	}
-	packages, err := composer.Installed(fsys, a.VendorDir())
-	if err != nil {
-		return nil, err
-	}
-	return laravel.DiscoverWith(fsys, a, noEnv, packages)
 }
 
 func TestSourceDeclaresEveryAlias(t *testing.T) {
@@ -168,7 +165,11 @@ func TestCorpusFacadesResolve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	aliases, err := laravel.Discover(fsys, a, noEnv)
+	installed, err := locateIn(t, fsys, phpref.CorpusDir(), noEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	aliases, err := installed.Aliases()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -196,10 +197,10 @@ const (
 	installedFile    = "vendor/composer/installed.json"
 	noPackagesFile   = "no_packages.json"
 	frameworkFixture = "vendor/laravel/framework"
-	errFramework     = "%s: FrameworkDir = %q, %v; want %q, %v"
+	errFramework     = "%s: Locate = %q, %v; want %q, %v"
 )
 
-func TestFrameworkDir(t *testing.T) {
+func TestLocate(t *testing.T) {
 	for _, c := range [...]struct {
 		replaced    string
 		replacement string
@@ -210,17 +211,9 @@ func TestFrameworkDir(t *testing.T) {
 		{installedFile, noPackagesFile, token.TextNone, laravel.ErrNotLaravel},
 	} {
 		fsys := fixture(t, c.replaced, c.replacement)
-		a, err := load(t, fsys)
-		if err != nil {
-			t.Fatal(err)
-		}
-		packages, err := composer.Installed(fsys, a.VendorDir())
-		if err != nil {
-			t.Fatal(err)
-		}
-		dir, err := laravel.FrameworkDir(packages)
-		if dir != c.dir || !errors.Is(err, c.err) {
-			t.Errorf(errFramework, c.replacement, dir, err, c.dir, c.err)
+		installed, err := locate(t, fsys, noEnv)
+		if installed.Dir != c.dir || !errors.Is(err, c.err) {
+			t.Errorf(errFramework, c.replacement, installed.Dir, err, c.dir, c.err)
 		}
 	}
 }

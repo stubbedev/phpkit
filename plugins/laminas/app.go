@@ -9,9 +9,9 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -62,16 +62,16 @@ type App struct {
 	registries [numSections]registry
 }
 
-func Discover(fsys fs.FS, autoload *composer.Autoload) (*App, error) {
+func Discover(p plugins.Project) (*App, error) {
 	app := &App{}
-	r := &reader{fsys: fsys, autoload: autoload, app: app, files: map[string]*phpfile.File{}}
+	r := &reader{fsys: p.Host.FS, autoload: p.Autoload, app: app, files: map[string]*phpfile.File{}}
 	for s, spec := range sections {
 		r.properties(spec.manager, section(s), token.TextNone)
 	}
 	for _, d := range mvcDefaults {
 		r.properties(d.class, d.section, d.property)
 	}
-	root := filepath.Join(autoload.Dir(), configDir)
+	root := filepath.Join(p.Autoload.Dir(), configDir)
 	r.returned(filepath.Join(root, applicationConfig), r.modules)
 	r.providers(filepath.Join(root, aggregatorConfig))
 	if err := r.autoloaded(filepath.Join(root, autoloadDir)); err != nil {

@@ -8,7 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/plugins/extension"
 )
 
-func Plugin(cb *codex.Codebase) analyzer.Plugin {
+func Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		r := &resolver{cb: cb}
 		beberlei := r.beberlei()

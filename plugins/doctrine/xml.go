@@ -13,6 +13,7 @@ import (
 
 const (
 	xmlExtension        = ".xml"
+	mappingsDir         = "config/doctrine"
 	xmlEntity           = "entity"
 	xmlDocument         = "document"
 	xmlMappedSuperclass = "mapped-superclass"
@@ -45,7 +46,7 @@ var xmlElements = map[string]roleKind{
 	xmlOneToMany: roleToMany, xmlManyToMany: roleToMany, xmlReferenceMany: roleToMany, xmlEmbedMany: roleToMany,
 }
 
-func (m *Mapping) readXML(path, src string) error {
+func (m *App) readXML(path, src string) error {
 	d := xml.NewDecoder(strings.NewReader(src))
 	var current entity
 	kind := orm

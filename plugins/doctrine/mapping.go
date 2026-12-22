@@ -1,10 +1,14 @@
 package doctrine
 
 import (
+	"errors"
 	"io/fs"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -44,21 +48,40 @@ type entity struct {
 	fields     []field
 }
 
-type Mapping struct {
+type App struct {
 	entities []entity
 }
 
-func Discover(fsys fs.FS, sources []string) (*Mapping, error) {
-	m := &Mapping{}
-	for _, path := range sources {
-		if err := m.read(fsys, path); err != nil {
+func Discover(p plugins.Project) (*App, error) {
+	mappings, err := xmlMappings(p.Host.FS, filepath.Join(p.Autoload.Dir(), filepath.FromSlash(mappingsDir)))
+	if err != nil {
+		return nil, err
+	}
+	m := &App{}
+	for _, path := range slices.Concat(p.Sources, mappings) {
+		if err := m.read(p.Host.FS, path); err != nil {
 			return nil, err
 		}
 	}
 	return m, nil
 }
 
-func (m *Mapping) read(fsys fs.FS, path string) error {
+func xmlMappings(fsys fs.FS, dir string) ([]string, error) {
+	var out []string
+	err := hostfs.Walk(fsys, dir, func(path string, isDir bool) bool {
+		if !isDir && hostfs.HasSuffix(path, xmlExtension) {
+			out = append(out, strings.Clone(path))
+		}
+		return true
+	})
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, hostfs.ReadError(dir, err)
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+func (m *App) read(fsys fs.FS, path string) error {
 	src, err := hostfs.ReadString(fsys, path)
 	if err != nil {
 		return hostfs.ReadError(path, err)
@@ -111,7 +134,7 @@ func markerStart(src string, at int) bool {
 	return false
 }
 
-func (m *Mapping) add(e entity) {
+func (m *App) add(e entity) {
 	if e.class == token.TextNone {
 		return
 	}
