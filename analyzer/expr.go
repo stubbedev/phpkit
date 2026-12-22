@@ -1568,13 +1568,27 @@ func (a *Analyzer) stringKeysUnpacked(t types.Type, at ast.Span, into string, si
 
 func (a *Analyzer) lastByKey(items []types.Type) []types.Type {
 	out := items[:0]
+	var places map[types.Type]int
+	if len(items) > arrayCountLimit {
+		places = a.keyPlaces
+		clear(places)
+	}
 	for _, item := range items {
-		if at := slices.IndexFunc(out, func(earlier types.Type) bool { return types.Equal(earlier.Key(), item.Key()) }); at >= 0 {
+		key := a.arena.Import(item.Key())
+		at, repeated := places[key]
+		if places == nil {
+			at = slices.IndexFunc(out, func(earlier types.Type) bool { return types.Equal(earlier.Key(), key) })
+			repeated = at >= 0
+		}
+		if repeated {
 			if item.Optional() {
 				item = a.arena.ShapeItem(item.Key(), a.arena.Union(out[at].Value(), item.Value()), out[at].Optional())
 			}
 			out[at] = item
 			continue
+		}
+		if places != nil {
+			places[key] = len(out)
 		}
 		out = append(out, item)
 	}

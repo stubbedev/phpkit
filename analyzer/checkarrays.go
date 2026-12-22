@@ -13,22 +13,23 @@ func (a *Analyzer) duplicateKeys(entries []types.Type, spans []ast.Span) {
 	if len(spans) < 2 || !a.reportable(DuplicateArrayKey, spans[0]) {
 		return
 	}
-	if a.keysSeen == nil {
-		a.keysSeen = map[types.Type]ast.Span{}
+	seen := a.keysSeen
+	if len(spans) > arrayCountLimit {
+		seen = a.manyKeysSeen
 	}
-	clear(a.keysSeen)
+	clear(seen)
 	for i, at := range spans {
 		key := entries[i*arrayEntry+entryKey]
 		if at == (ast.Span{}) || !a.allOf(key, literalKey) {
 			continue
 		}
-		repeated := a.allOf(key, func(atom types.Type) bool { _, seen := a.keysSeen[atom]; return seen })
+		repeated := a.allOf(key, func(atom types.Type) bool { _, repeats := seen[atom]; return repeats })
 		if repeated {
 			for atom := range key.Atoms() {
-				a.breach(DuplicateArrayKey, a.keysSeen[atom], msgDuplicateKey, atom.Describe())
+				a.breach(DuplicateArrayKey, seen[atom], msgDuplicateKey, atom.Describe())
 			}
 		} else if key.NumAtoms() == 1 {
-			a.keysSeen[key] = at
+			seen[key] = at
 		}
 	}
 }
