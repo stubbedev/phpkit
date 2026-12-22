@@ -378,6 +378,11 @@ const (
 	ForbiddenDynamicCall
 	PrefixedClass
 	UnusedClosureParameter
+	PossibleIntegerOverflow
+	UnprovenOffset
+	PossiblyNumericKey
+	UnprovenVarTag
+	UnprovenReturn
 	numCodes
 )
 
@@ -746,6 +751,11 @@ const (
 	codeForbiddenDynamicCall                   = "forbidden-dynamic-call"
 	codePrefixedClass                          = "prefixed-class"
 	codeUnusedClosureParameter                 = "unused-closure-parameter"
+	codePossibleIntegerOverflow                = "possible-integer-overflow"
+	codeUnprovenOffset                         = "unproven-offset"
+	codePossiblyNumericKey                     = "possibly-numeric-key"
+	codeUnprovenVarTag                         = "unproven-var-tag"
+	codeUnprovenReturn                         = "unproven-return"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1083,6 +1093,11 @@ const (
 	psalmForbiddenDynamicCall                   = ""
 	psalmPrefixedClass                          = ""
 	psalmUnusedClosureParameter                 = "UnusedClosureParam"
+	psalmPossibleIntegerOverflow                = ""
+	psalmUnprovenOffset                         = ""
+	psalmPossiblyNumericKey                     = ""
+	psalmUnprovenVarTag                         = ""
+	psalmUnprovenReturn                         = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1685,6 +1700,11 @@ var codeTable = [MaxCodes]codeInfo{
 	ForbiddenDynamicCall:                   {codeForbiddenDynamicCall, psalmForbiddenDynamicCall, 0, shapeFormatted, msgSpecific},
 	PrefixedClass:                          {codePrefixedClass, psalmPrefixedClass, 0, shapeFormatted, msgSpecific},
 	UnusedClosureParameter:                 {codeUnusedClosureParameter, psalmUnusedClosureParameter, optional, shapeName, msgUnusedParameter},
+	PossibleIntegerOverflow:                {codePossibleIntegerOverflow, psalmPossibleIntegerOverflow, proofRules, shapeFormatted, msgSpecific},
+	UnprovenOffset:                         {codeUnprovenOffset, psalmUnprovenOffset, proofRules, shapeFormatted, msgSpecific},
+	PossiblyNumericKey:                     {codePossiblyNumericKey, psalmPossiblyNumericKey, proofRules, shapeFormatted, msgSpecific},
+	UnprovenVarTag:                         {codeUnprovenVarTag, psalmUnprovenVarTag, proofRules, shapeFormatted, msgSpecific},
+	UnprovenReturn:                         {codeUnprovenReturn, psalmUnprovenReturn, proofRules, shapeFormatted, msgSpecific},
 }
 
 const (

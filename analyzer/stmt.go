@@ -124,6 +124,7 @@ type taggedValue struct {
 
 func (a *Analyzer) checkVarTag(v taggedValue, tag types.Type, s *scope) {
 	annotated := a.expand(tag)
+	a.provenVarTag(v, annotated)
 	if !a.allOf(annotated, concreteAnnotation) {
 		return
 	}
@@ -799,6 +800,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	}
 	t := a.expand(a.annotated(token.TextNone, held.typ))
 	a.handed, a.closurePlace, a.closureParams = handed, lambdaPlace{}, nil
+	a.provenReturn(t, r.Span(), s)
 	a.exitPoint(r.Stmt(), outsideJumps, s)
 	a.flow.returned = append(a.flow.returned, t)
 	a.referencesLeft(s)

@@ -1,6 +1,6 @@
 checks/attributedproperties.php cannot be loaded
-checks/boundtemplates.php:12:12 $value => T
-checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T
+checks/boundtemplates.php:12:12 $value => T, and the proof rules report nothing in that function
+checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and the proof rules report nothing in that function
 checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
 checks/unreadproperties.php cannot be loaded
@@ -26,9 +26,9 @@ features/typedconstants.php cannot be loaded
 features/typedproperties.php cannot be loaded
 features/visibility.php cannot be loaded
 implicit/appendedkeys.php cannot be loaded
-implicit/calledproperties.php:8:45 $this->cb => callable(Throwable, static(Calledproperties\P)): bool
-implicit/calledproperties.php:17:45 $this->cb => callable(Throwable, static(Calledproperties\G<TA>)): bool
-implicit/calledproperties.php:29:45 $this->cb => callable(Throwable, static(Calledproperties\H<TA>)): bool
+implicit/calledproperties.php:8:45 $this->cb => callable(Throwable, static(Calledproperties\P)): bool, and the proof rules report nothing in that function
+implicit/calledproperties.php:17:45 $this->cb => callable(Throwable, static(Calledproperties\G<TA>)): bool, and the proof rules report nothing in that function
+implicit/calledproperties.php:29:45 $this->cb => callable(Throwable, static(Calledproperties\H<TA>)): bool, and the proof rules report nothing in that function
 implicit/closurereturns.php cannot be loaded
 implicit/countranges.php cannot be loaded
 implicit/failedoffsetwrites.php:97:12 $result => non-empty-array<string, non-empty-list<string>|string>
@@ -41,14 +41,14 @@ implicit/propertyoverwrites.php cannot be loaded
 implicit/steppedproperties.php cannot be loaded
 implicit/strictmixedarguments.php cannot be loaded
 implicit/thrownobjects.php cannot be loaded
-implicit/unresolvedtemplates.php:133:47 $this->box->value => int|null
-implicit/unresolvedtemplates.php:133:38 (string) $this->box->value => ''|decimal-int-string
+implicit/unresolvedtemplates.php:133:47 $this->box->value => int|null, and the proof rules report nothing in that function
+implicit/unresolvedtemplates.php:133:38 (string) $this->box->value => ''|decimal-int-string, and the proof rules report nothing in that function
 inspect/builtins.php:397:15 $lists => non-empty-array<string, list<int>>
 inspect/language.php:208:16 $lists => non-empty-array<string, list<int>>
 inspect/language.php:211:15 $lists => non-empty-array<string, list<int>>
 inspect/slotreferences.php:53:28 $slots->counts => non-empty-array<string, 1|null>
 inspect/slotreferences.php:53:12 [$slots->value, $slots->counts] => array{'z', non-empty-array<string, 1|null>}
 inspect/slotreferences.php:83:16 $this->stored => non-empty-array<string, mixed>
-inspect/uniontemplates.php:51:56 kind($iterable) => 'array'|'other'
-inspect/uniontemplates.php:51:86 kind($callback) => 'array'|'other'
-inspect/uniontemplates.php:51:14 [kind($either), kind($any), kind($mixed), kind($iterable), kind($item), kind($callback)] => array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
+inspect/uniontemplates.php:51:56 kind($iterable) => 'array'|'other', and the proof rules report nothing in that function
+inspect/uniontemplates.php:51:86 kind($callback) => 'array'|'other', and the proof rules report nothing in that function
+inspect/uniontemplates.php:51:14 [kind($either), kind($any), kind($mixed), kind($iterable), kind($item), kind($callback)] => array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}, and the proof rules report nothing in that function

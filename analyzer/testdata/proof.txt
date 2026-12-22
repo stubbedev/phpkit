@@ -1,0 +1,55 @@
+assumptions.php:14:14 unproven-offset nothing shows that the offset 0 exists on list<int>
+assumptions.php:16:14 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
+assumptions.php:17:14 unproven-offset nothing shows that the offset string exists on array<string, int>
+assumptions.php:19:15 unproven-offset nothing shows that the offset 0 exists on string
+assumptions.php:22:12 possible-integer-overflow int + 1 can leave the integer range and become a float
+assumptions.php:24:16 possible-integer-overflow int * 2 can leave the integer range and become a float
+assumptions.php:25:16 possible-integer-overflow 0 - int can leave the integer range and become a float
+assumptions.php:28:17 possible-integer-overflow int / -1 can leave the integer range and become a float
+assumptions.php:29:5 possible-integer-overflow int + 1 can leave the integer range and become a float
+assumptions.php:32:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+assumptions.php:33:14 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+assumptions.php:36:5 unproven-var-tag nothing shows that $claimed has the type int<1, max> of its @var: it is int<0, max>
+assumptions.php:38:5 mismatching-docblock-var-type @var of $wider is int, which the assigned int<0, max> does not allow
+assumptions.php:40:12 possible-integer-overflow int + int can leave the integer range and become a float
+assumptions.php:16:5 unread-variable variable $third is never read
+assumptions.php:17:5 unread-variable variable $count is never read
+assumptions.php:18:5 unread-variable variable $id is never read
+assumptions.php:19:5 unread-variable variable $letter is never read
+assumptions.php:20:5 unread-variable variable $known is never read
+assumptions.php:22:5 unread-variable variable $sum is never read
+assumptions.php:23:5 unread-variable variable $safe is never read
+assumptions.php:24:5 unread-variable variable $product is never read
+assumptions.php:25:5 unread-variable variable $negated is never read
+assumptions.php:26:5 unread-variable variable $power is never read
+assumptions.php:27:5 unread-variable variable $small is never read
+assumptions.php:28:5 unread-variable variable $quotient is never read
+assumptions.php:30:5 unused-step value of $percent after the step is never read
+assumptions.php:32:5 unused-assignment value assigned to $counts[$word] is never read
+assumptions.php:33:5 unread-variable variable $made is never read
+assumptions.php:36:5 unread-variable variable $claimed is never read
+assumptions.php:38:5 unread-variable variable $wider is never read
+assumptions.php:71:5 absent-coalesced-offset $groups['b']['c'] on the left side of ?? is never set
+assumptions.php:72:5 unproven-offset nothing shows that the offset 0 exists on list<int>
+assumptions.php:72:5 unproven-offset nothing shows that the offset 1 exists on list<int>
+assumptions.php:79:9 possible-integer-overflow int - 1 can leave the integer range and become a float
+assumptions.php:83:18 possible-integer-overflow 1 + int can leave the integer range and become a float
+assumptions.php:70:5 unused-assignment value assigned to $groups['a'][] is never read
+assumptions.php:71:5 unused-assignment value assigned to $groups['b']['c'] is never read
+assumptions.php:72:6 unread-variable variable $one is never read
+assumptions.php:72:12 unread-variable variable $two is never read
+assumptions.php:109:5 missing-parameter-type App\Proof\Counter::unknown has parameter $value with no type
+assumptions.php:109:5 missing-return-type App\Proof\Counter::unknown has no return type
+assumptions.php:98:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+assumptions.php:99:9 possible-integer-overflow int + 2 can leave the integer range and become a float
+assumptions.php:105:13 possible-integer-overflow int + 1 can leave the integer range and become a float
+assumptions.php:112:9 unproven-var-tag nothing shows that $other has the type App\Proof\Counter of its @var: it is mixed
+indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
+indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
+indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+indirect.php:42:22 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+indirect.php:43:36 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor never sets it
+indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
+indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float

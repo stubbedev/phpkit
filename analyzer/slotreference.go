@@ -62,7 +62,9 @@ func (a *Analyzer) referencedSlots(target string, source ast.Expr, s *scope) []s
 		d := ast.Narrow[ast.ArrayDimFetch](source)
 		var key types.Type
 		if !d.Dim().IsNil() {
-			key = a.arena.CastKey(a.quietly(d.Dim(), s).typ)
+			given := a.quietly(d.Dim(), s).typ
+			a.provenKey(given, d.Dim().Span())
+			key = a.arena.CastKey(given)
 		}
 		path, pathed := a.pathOf(source)
 		slots := a.referencedSlots(target, d.Array(), s)

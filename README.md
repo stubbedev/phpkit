@@ -658,12 +658,20 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.
+- `Config.EnableProofRules` reports what the analyzer otherwise takes on trust:
+  integer arithmetic that can overflow to a float, reads of array and string
+  offsets nothing shows to exist, string keys PHP may turn into integers,
+  `@var` tags the value does not bear out, returns that a conditional
+  `@return` type may not allow, and properties left unset. It also turns on
+  every `Strictness`, so `mixed` is reported wherever it is used. A bound, an
+  `isset`, a `count` comparison or a comparison with another integer counts as
+  proof.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony
   corpus with PHPStan 2.4 at level max with strict-rules and bleeding edge
-  (100% precision, 98.8% recall), at levels 5, 8 and 9 for the per-level
-  gating, and with Psalm 7 at errorLevel 1 (100% precision, 82.4% recall),
+  (100% precision, 99.1% recall), at levels 5, 8 and 9 for the per-level
+  gating, and with Psalm 7 at errorLevel 1 (100% precision, 91.3% recall),
   and checks each run per code and identifier.
 - `Input.Scan` must be the scan the codebase holds for that file. The same
   holds for what `Config.Load` returns; it is asked again once the codebase

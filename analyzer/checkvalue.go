@@ -33,8 +33,8 @@ var (
 	propertyCodes       = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
 	assignedCodes       = propertyCodes.union(codes(InvalidReferenceAssignment))
 	missingOffsetCodes  = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
-	offsetCodes         = missingOffsetCodes.union(codes(InvalidArrayAccess))
-	createdOffsetCodes  = missingOffsetCodes.union(codes(AppendRead))
+	offsetCodes         = missingOffsetCodes.union(codes(InvalidArrayAccess, UnprovenOffset))
+	createdOffsetCodes  = missingOffsetCodes.union(codes(AppendRead, UnprovenOffset))
 	writableOffsetCodes = offsetCodes.union(createdOffsetCodes)
 )
 
@@ -350,6 +350,8 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
 	case maybePresent:
 		a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
+	case present:
+		a.provenOffsets(l)
 	}
 }
 

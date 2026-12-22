@@ -1625,6 +1625,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		given := valueOf(item.Key())
 		a.literalKey(given, item.Key())
 		a.mixedItemKey(given, arr.Span())
+		a.provenKey(given, item.Key().Span())
 		key := ar.CastKey(given)
 		implicit = false
 		a.noteKey(item.Key(), key)
@@ -1814,6 +1815,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 			return s.vars[i].typ
 		}
 	}
+	a.provenOperation(op, left, right, l, r, s)
 	return a.operation(op, l, r)
 }
 
@@ -2339,6 +2341,9 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 			if u.Op() != token.Tilde {
 				a.numericOperand(u.Op(), operand, u.Span())
 			}
+			if u.Op() == token.Minus {
+				a.provenRange(u.Op(), a.arena.IntLit(0), operand, u.Span())
+			}
 		}
 	case token.Increment, token.Decrement:
 		a.stepOperand(u.Op(), operand, u.Span())
@@ -2491,6 +2496,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	a.coercedKey(array, key, d)
+	if a.creates(d.Expr()) {
+		a.provenKey(key, d.Dim().Span())
+	}
 	if a.rec != nil {
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}

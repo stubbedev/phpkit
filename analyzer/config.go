@@ -10,6 +10,7 @@ const (
 	optional                 = MaxLevel + 1
 	strictRules              = MaxLevel + 2
 	psalmRules               = MaxLevel + 3
+	proofRules               = MaxLevel + 4
 	maybesLevel        Level = 7
 	nullsLevel         Level = 8
 	mixedLevel         Level = 9

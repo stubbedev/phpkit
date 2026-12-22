@@ -775,6 +775,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 			a.narrowRange(b, s, truthy)
 			a.narrowCountedLess(b, s, truthy)
 		}
+		a.limitApart(b, s, truthy)
 		return
 	case token.Ampersand:
 		a.narrowMask(b, s, truthy)

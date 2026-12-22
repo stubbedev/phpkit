@@ -76,7 +76,8 @@ const (
 	pathVariable   = "PATH"
 	assignOperator = "="
 
-	unsoundLine  = "%s/%s:%d:%d %s => %s\n"
+	unsoundLine  = "%s/%s:%d:%d %s => %s%s\n"
+	silentProof  = ", and the proof rules report nothing in that function"
 	unloadedLine = "%s/%s cannot be loaded\n"
 	logUnsound   = "%s:%d %s => %s, but is %s"
 	logChecked   = "%s: %d values checked"
@@ -98,6 +99,7 @@ type program struct {
 	cb      *codex.Codebase
 	files   []codextest.File
 	results []analyzer.Result
+	proven  [][]ast.Span
 	m       *membership
 	g       *sampler
 }
@@ -130,10 +132,13 @@ func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase
 	cfg.Features = analyzer.BleedingEdge
 	cfg.Load = codextest.Loader(t, files)
 	a := analyzer.New(cb, cfg)
+	cfg.EnableProofRules()
+	prover := analyzer.New(cb, cfg)
 	p := &program{t: t, project: project, php: php, dir: t.TempDir(), cb: cb, files: files, m: &membership{t: t, cb: cb}}
 	p.g = newSampler(t, cb, p.m)
 	for _, f := range files {
 		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
+		p.proven = append(p.proven, reportedBodies(f, prover.File(f.Input())))
 		p.g.classes = slices.AppendSeq(p.g.classes, f.Scan.Classes())
 	}
 	return p
@@ -321,7 +326,11 @@ func (p *program) report() string {
 			}
 			line, column := lines.Position(at.Start)
 			p.t.Logf(logUnsound, name, line+1, at.Text(f.Src), typ, seen[id][outside])
-			fmt.Fprintf(&out, unsoundLine, p.project, name, line+1, column+1, at.Text(f.Src), typ)
+			proof := token.TextNone
+			if !covered(p.proven[i], at) {
+				proof = silentProof
+			}
+			fmt.Fprintf(&out, unsoundLine, p.project, name, line+1, column+1, at.Text(f.Src), typ, proof)
 		}
 	}
 	if checked == 0 {

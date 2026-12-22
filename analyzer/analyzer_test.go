@@ -61,6 +61,7 @@ const (
 	loopOverwrites     = "loop-overwrites"
 	strictRules        = "strict-rules"
 	psalmRules         = "psalm-rules"
+	proofRules         = "proof-rules"
 	reportMagic        = "report-magic-members"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
@@ -99,6 +100,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 			cfg.EnableStrictRules()
 		case psalmRules:
 			cfg.EnablePsalmRules()
+		case proofRules:
+			cfg.EnableProofRules()
 		case reportMagic:
 			cfg.Features |= analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties
 		default:
