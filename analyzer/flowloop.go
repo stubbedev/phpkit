@@ -341,6 +341,10 @@ func (a *Analyzer) widen(next, head *scope) {
 	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
 	for i := range next.vars {
 		if j := head.find(next.vars[i].name); j >= 0 && head.vars[j].typ != next.vars[i].typ && !next.vars[i].typ.IsNil() {
+			if types.Equal(head.vars[j].typ, next.vars[i].typ) {
+				next.vars[i].typ = a.arena.WithoutPrefix(next.vars[i].typ)
+				continue
+			}
 			next.vars[i].typ = a.widened(head.vars[j].typ, next.vars[i].typ)
 		}
 	}

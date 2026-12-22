@@ -49,6 +49,8 @@ const (
 	baselineGolden     = "baseline.txt"
 	inspectProject     = "inspect"
 	inspectGolden      = "inspect.types.txt"
+	prefixesProject    = "prefixes"
+	linePrefix         = "%s:%d:%d %s => %s starting with %q"
 	extProject         = "extensions"
 	anonProject        = "anonymous"
 	partialProject     = "partial"
@@ -270,6 +272,40 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 			line, col := positions.Position(issue.Span.Start)
 			lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 		}
+	}
+	return lines
+}
+
+func TestPrefixes(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, prefixesProject))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Features = analyzer.BleedingEdge
+	cfg.Load = codextest.Loader(t, files)
+	a := analyzer.New(cb, cfg)
+	var lines []string
+	for _, f := range files {
+		result := a.Inspect(f.Input(), types.NewArena())
+		lines = appendIssues(append(lines, prefixLines(f, result)...), f, result.Issues())
+		analysed, inspected := appendIssues(nil, f, a.File(f.Input()).Issues()), appendIssues(nil, f, result.Issues())
+		if !slices.Equal(analysed, inspected) {
+			t.Errorf(errMismatch, f.Path, inspected, analysed)
+		}
+	}
+	golden.Check(t, filepath.Join(testdata, prefixesProject+goldenExt), strings.Join(lines, token.TextNewline))
+}
+
+func prefixLines(f codextest.File, result analyzer.Result) []string {
+	var lines []string
+	positions := ast.NewLines(f.Src)
+	for id := range f.Tree.NumNodes() {
+		n := f.Tree.Node(ast.NodeID(id))
+		typ := result.TypeOf(n.ID())
+		if n.Kind() != ast.KindVariable || typ.IsNil() {
+			continue
+		}
+		prefix, _ := typ.Prefix()
+		line, col := positions.Position(n.Span().Start)
+		lines = append(lines, fmt.Sprintf(linePrefix, filepath.Base(f.Path), line+1, col+1, n.Span().Text(f.Src), typ, prefix))
 	}
 	return lines
 }

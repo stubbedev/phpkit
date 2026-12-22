@@ -256,7 +256,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 	}
 	a.flow.result = types.Type{}
-	if a.inClosure() {
+	if a.inClosure() || a.fn.followed {
 		ends := a.flow.returned[returned:]
 		if !s.exited && slices.ContainsFunc(ends, returnsValue) {
 			ends = ends[:len(ends)-1]

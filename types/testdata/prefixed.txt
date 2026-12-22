@@ -1,0 +1,9 @@
+# A type, a prefix given to it, then the prefix it holds.
+string `App\` `App\`
+non-falsy-string `App\` `App\`
+class-string `App\` `App\`
+`class-string<App\Model>` `App\` `App\`
+"class-string|lowercase-string" `App\` `App\`
+string aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+string|int `App\` ""
+int `App\` ""

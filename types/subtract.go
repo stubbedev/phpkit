@@ -165,7 +165,7 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		}
 		return dst.rangeMinus(rx, rr, dst.floatOrdinals)
 	case xk == KindString && rk == KindStringLit:
-		return dst.String(stringMinus(x.StringFlags(), r.Literal()))
+		return dst.prefixedString(stringMinus(x.StringFlags(), r.Literal()), x.typedPrefix(), token.TextNone)
 	case xk == KindString && rk == KindString:
 		return c.stringComplement(dst, x, r)
 	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull && x.Subtracted().IsNil():

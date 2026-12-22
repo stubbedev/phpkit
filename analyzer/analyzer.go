@@ -92,6 +92,8 @@ type Analyzer struct {
 	called          map[calledKey]calledExit
 	setterCallees   map[setterCalleeKey]setterCallees
 	setterUntolds   map[string]codex.BodyFlags
+	followedReturns map[followedKey]types.Type
+	followedCalls   []ast.NodeID
 	walking         walking
 	calledPaths     []written
 	assigned        []assignment
@@ -127,6 +129,7 @@ type function struct {
 	body         ast.Block
 	closure      bool
 	lambda       bool
+	followed     bool
 	generator    generator
 	exits        int
 	exit         *scope
@@ -158,7 +161,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), own: own, arena: own, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
-		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{},
+		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{},
 		load: cfg.Load, loaded: map[string]Input{},
 	}
@@ -196,6 +199,7 @@ func (a *Analyzer) run(in Input) {
 	clear(a.called)
 	clear(a.setterCallees)
 	clear(a.setterUntolds)
+	clear(a.followedReturns)
 	a.calledPaths = a.calledPaths[:0]
 	a.calledAssigned = a.calledAssigned[:0]
 	a.hooks.noted = a.hooks.noted[:0]
@@ -328,14 +332,19 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.implicitlyNullableParams(fd.Params())
 		a.templateOrder(fn.Templates(), fn.Name(), memberHead(fn))
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
-		s := a.fresh()
-		a.bindParams(a.memberParams(fn), fd.Params(), s)
-		effects := a.functionEffects(fn, fd.Body())
-		a.body(function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, effects: effects}, fd.Body(), s)
+		f, s := a.functionEntry(fn, fd)
+		f.effects = a.functionEffects(fn, fd.Body())
+		a.body(f, fd.Body(), s)
 		a.release(s)
-		a.declare(functionCallable(fn.Name()), effects)
+		a.declare(functionCallable(fn.Name()), f.effects)
 		return
 	}
+}
+
+func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
+	s := a.fresh()
+	a.bindParams(a.memberParams(fn), fd.Params(), s)
+	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {

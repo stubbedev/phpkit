@@ -57,7 +57,7 @@ func (a *Analyzer) walkSetterCallees(k codex.Class, look codex.Lookup) setterCal
 	}
 	in := a.fileInput(m.File())
 	src := codex.Source{Text: in.Src, Names: in.Names, In: enclosing(declaring)}
-	site := setterSite{class: k, declaring: declaring, member: m, body: methodAt(in.Tree, m.Span()).Body().Node(), src: src}
+	site := setterSite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}
 	var c setterCallees
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
@@ -278,11 +278,11 @@ func (a *Analyzer) callsAncestorMethod(site setterSite, call ast.StaticCall) boo
 	return !found || targets[0].Member().Flags()&symbols.Static == 0
 }
 
-func methodAt(tree *ast.File, at ast.Span) ast.Method {
-	var found ast.Method
+func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {
+	var found T
 	ast.Walk(tree.Program(), func(n ast.Node) bool {
-		if m, ok := ast.As[ast.Method](n); ok && m.Span() == at {
-			found = m
+		if decl, ok := ast.As[T](n); ok && decl.Span() == at {
+			found = decl
 		}
 		span := n.Span()
 		return found.IsNil() && span.Start <= at.Start && at.End <= span.End

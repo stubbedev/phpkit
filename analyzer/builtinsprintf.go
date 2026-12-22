@@ -322,10 +322,8 @@ func printed(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	formats := make([]printfFormat, 0, format.NumAtoms())
-	literal := true
 	for atom := range format.Atoms() {
 		if atom.Kind() != types.KindStringLit {
-			literal = false
 			continue
 		}
 		parsed, ok := parsePrintf(atom.Literal())
@@ -334,24 +332,68 @@ func printed(c Call) (types.Type, bool) {
 		}
 		formats = append(formats, parsed)
 	}
-	ar, call := c.Arena, c.printfValues()
+	call := c.printfValues()
+	return c.Arena.Prefixed(call.printed(format, formats), call.prefix(format, formats)), true
+}
+
+func (p printfCall) prefix(format types.Type, formats []printfFormat) string {
+	if format.Kind() != types.KindStringLit {
+		text, _ := format.Prefix()
+		if at := strings.IndexByte(text, token.CharPercent); at >= 0 {
+			text = text[:at]
+		}
+		return text
+	}
+	f := formats[0]
+	out := token.TextNone
+	for i, at := range f.placeholders {
+		text, whole := p.leading(at)
+		out += f.pieces[i] + text
+		if !whole {
+			return out
+		}
+	}
+	return out + f.pieces[len(f.pieces)-1]
+}
+
+func (p printfCall) leading(at placeholder) (string, bool) {
+	if !p.known || at.arg >= p.count {
+		return token.TextNone, false
+	}
+	value, ok := p.value(at.arg)
+	if !ok {
+		return token.TextNone, false
+	}
+	if v, ok := scalarOf(value); ok {
+		return at.print(v)
+	}
+	if at.specifier != printfString || at.width > 0 || at.precise {
+		return token.TextNone, false
+	}
+	text, _ := value.Prefix()
+	return text, false
+}
+
+func (p printfCall) printed(format types.Type, formats []printfFormat) types.Type {
+	literal := len(formats) == format.NumAtoms()
+	ar := p.c.Arena
 	if literal {
-		if t, ok := call.constant(formats); ok {
-			return t, true
+		if t, ok := p.constant(formats); ok {
+			return t
 		}
 	}
 	flags := types.StringFlags(0)
-	if lowercaseString(format) && !slices.ContainsFunc(formats, printsAnyByte) && call.all(printsLowercase) {
+	if lowercaseString(format) && !slices.ContainsFunc(formats, printsAnyByte) && p.all(printsLowercase) {
 		flags |= types.Lowercase
 	}
 	if literal {
-		if t, ok := call.single(formats, flags); ok {
-			return t, true
+		if t, ok := p.single(formats, flags); ok {
+			return t
 		}
 	}
 	nonEmpty, nonFalsy := literal, literal
 	for _, f := range formats {
-		constant, ok := f.constantParts(call)
+		constant, ok := f.constantParts(p)
 		switch {
 		case !ok, constant == token.TextNone:
 			nonEmpty, nonFalsy = false, false
@@ -361,13 +403,13 @@ func printed(c Call) (types.Type, bool) {
 	}
 	switch {
 	case nonFalsy:
-		return ar.String(flags | types.NonFalsy), true
+		return ar.String(flags | types.NonFalsy)
 	case nonEmpty:
-		return ar.String(flags | types.NonEmpty), true
-	case c.from.allOf(format, nonEmptyString) && !slices.ContainsFunc(formats, printfFormat.truncatesEveryValue) && call.all(printsNonEmpty):
-		return ar.String(flags | types.NonEmpty), true
+		return ar.String(flags | types.NonEmpty)
+	case p.c.from.allOf(format, nonEmptyString) && !slices.ContainsFunc(formats, printfFormat.truncatesEveryValue) && p.all(printsNonEmpty):
+		return ar.String(flags | types.NonEmpty)
 	}
-	return ar.String(flags), true
+	return ar.String(flags)
 }
 
 func printsAnyByte(f printfFormat) bool { return f.uses(printfChar) }

@@ -23,6 +23,7 @@ const (
 type stringSet struct {
 	constants      []string
 	typed          bool
+	typedPrefix    string
 	flags          StringFlags
 	digits         bool
 	whitespaceFree bool
@@ -33,9 +34,9 @@ func (a *Arena) Concat(l, r Type) Type {
 	right, okRight := stringSetOf(r)
 	if !okLeft || !okRight {
 		if Truthiness(l) == AlwaysTruthy || Truthiness(r) == AlwaysTruthy {
-			return a.String(NonEmpty)
+			return a.prefixedString(NonEmpty, left.prefix(), token.TextNone)
 		}
-		return a.String(0)
+		return a.prefixedString(0, left.prefix(), token.TextNone)
 	}
 	switch {
 	case left.emptyString():
@@ -52,7 +53,10 @@ func (a *Arena) Concat(l, r Type) Type {
 		}
 		return a.Union(a.parts[mark:]...)
 	}
-	return a.String(concatFlags(left, right))
+	if whole, ok := left.single(); ok {
+		return a.prefixedString(concatFlags(left, right), whole, right.prefix())
+	}
+	return a.prefixedString(concatFlags(left, right), left.prefix(), token.TextNone)
 }
 
 func (a *Arena) ToString(t Type) Type {
@@ -119,12 +123,12 @@ func stringSetOf(t Type) (stringSet, bool) {
 			s.add(token.TextInf)
 			s.add(minusInf)
 			s.add(token.TextNan)
-			s.addTyped(Numeric|Uppercase, false, true)
+			s.addTyped(Numeric|Uppercase, false, true, token.TextNone)
 		case KindString:
 			f := atom.StringFlags()
-			s.addTyped(f, false, f&DecimalInt != 0)
+			s.addTyped(f, false, f&DecimalInt != 0, atom.typedPrefix())
 		case KindClassString:
-			s.addTyped(NonFalsy, false, false)
+			s.addTyped(NonFalsy, false, false, atom.typedPrefix())
 		default:
 			return stringSet{}, false
 		}
@@ -145,7 +149,7 @@ func (s *stringSet) addInts(r Range) {
 	if r.HasMin && r.Min > 0 || r.HasMax && r.Max < 0 {
 		f |= NonFalsy
 	}
-	s.addTyped(f, r.HasMin && r.Min >= 0, true)
+	s.addTyped(f, r.HasMin && r.Min >= 0, true, token.TextNone)
 }
 
 func (s *stringSet) add(v string) {
@@ -154,15 +158,16 @@ func (s *stringSet) add(v string) {
 	}
 }
 
-func (s *stringSet) addTyped(f StringFlags, digits, whitespaceFree bool) {
+func (s *stringSet) addTyped(f StringFlags, digits, whitespaceFree bool, prefix string) {
 	f = normalFlags(f)
 	if !s.typed {
-		s.typed, s.flags, s.digits, s.whitespaceFree = true, f, digits, whitespaceFree
+		s.typed, s.flags, s.digits, s.whitespaceFree, s.typedPrefix = true, f, digits, whitespaceFree, prefix
 		return
 	}
 	s.flags &= f
 	s.digits = s.digits && digits
 	s.whitespaceFree = s.whitespaceFree && whitespaceFree
+	s.typedPrefix = commonPrefix(s.typedPrefix, prefix)
 }
 
 func (a *Arena) stringsOf(s stringSet) Type {
@@ -172,13 +177,32 @@ func (a *Arena) stringsOf(s stringSet) Type {
 		a.parts = append(a.parts, a.StringLit(c))
 	}
 	if s.typed {
-		a.parts = append(a.parts, a.String(s.flags))
+		a.parts = append(a.parts, a.prefixedString(s.flags, s.typedPrefix, token.TextNone))
 	}
 	return a.Union(a.parts[mark:]...)
 }
 
+func (s stringSet) single() (string, bool) {
+	if s.typed || len(s.constants) != 1 {
+		return token.TextNone, false
+	}
+	return s.constants[0], true
+}
+
 func (s stringSet) emptyString() bool {
-	return !s.typed && len(s.constants) == 1 && s.constants[0] == token.TextNone
+	text, ok := s.single()
+	return ok && text == token.TextNone
+}
+
+func (s stringSet) prefix() string {
+	common := s.typedPrefix
+	if !s.typed && len(s.constants) > 0 {
+		common = s.constants[0]
+	}
+	for _, c := range s.constants {
+		common = commonPrefix(common, c)
+	}
+	return common
 }
 
 func (s stringSet) has(f StringFlags) bool {

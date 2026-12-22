@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -89,11 +88,20 @@ func (a *Analyzer) voidUsed(e ast.Expr) {
 	a.report(named(VoidResultUsed, e.Span(), callee.Span().Text(a.src.Text)))
 }
 
-func (a *Analyzer) magicConst(k token.Kind) types.Type {
-	if k == token.ClassConst && a.fn.inClass && a.fn.class.Decl().Kind() != symbols.Trait {
-		return a.arena.ClassStringLit(a.fn.class.Name())
+func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
+	switch c.Token() {
+	case token.ClassConst:
+		if a.fn.inClass && !a.inTrait() {
+			return a.arena.ClassStringLit(a.fn.class.Name())
+		}
+	case token.NamespaceConst:
+		namespace := a.src.Names.Namespace(c.Span().Start)
+		if a.traitScope() {
+			return a.arena.Prefixed(a.arena.String(types.Literal), namespace)
+		}
+		return a.arena.StringLit(namespace)
 	}
-	return codex.MagicConstType(a.arena, k)
+	return codex.MagicConstType(a.arena, c.Token())
 }
 
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
@@ -104,7 +112,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindInterpolatedString:
 		return a.interpolated(ast.Narrow[ast.InterpolatedString](e), s)
 	case ast.KindMagicConst:
-		return a.magicConst(ast.Narrow[ast.MagicConst](e).Token())
+		return a.magicConst(ast.Narrow[ast.MagicConst](e))
 	case ast.KindVariable:
 		return a.variable(ast.Narrow[ast.Variable](e), s)
 	case ast.KindVariableVariable:
@@ -1718,6 +1726,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		if next := a.stepped(u.Op(), operand); !next.IsNil() {
 			return next
 		}
+		return ar.WithoutPrefix(operand)
 	}
 	return operand
 }

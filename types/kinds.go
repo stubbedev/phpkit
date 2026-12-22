@@ -211,4 +211,7 @@ const (
 	flagInstance
 	flagUnorderedKeys
 	flagOwnTemplates
+	flagPrefixed
+
+	derivedFlags = flagTemplate | flagPrefixed
 )

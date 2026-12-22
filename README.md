@@ -502,6 +502,12 @@ fmt.Println(maybeID, users, checker.Contains(maybeID, t.IntLit(5)))
 - A type belongs to its arena; `Import` copies it into another.
 - `Arena.FromDoc(tag.Type, scope)` converts a doc type; the `types.Scope`
   you pass resolves class names, templates and aliases.
+- `Type.Prefix()` gives the literal text every string of the type starts with
+  (up to `types.PrefixLimit` bytes): the text itself for a literal, and for a
+  built string such as `__NAMESPACE__ . '\\' . $name` or `sprintf('App\%s', $name)`
+  the known start. PHPStan does not keep it, so printing, comparing and
+  containment ignore it, and it is dropped when the string is put in an array
+  or a type argument.
 
 ## Codex
 
@@ -584,7 +590,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 - An `Analyzer` serves one goroutine: make one per goroutine over the same
   codebase.
 - `a.Inspect(in, arena)` also records every expression's type
-  (`TypeOf`, `TypeAt`), the variables in scope (`VariablesAt`), the
+  (`TypeOf`, `TypeAt`; a string returned by a function or static method has
+  the `Prefix()` its body builds, when the body is in the file or `Config.Load`
+  is set, unless a subclass may override a method called on `static`), the variables in scope (`VariablesAt`), the
   narrowed paths such as `$job->handler` or `$list[$key]` at a statement
   (`Paths`, named like variables, without the leading `$`; also the properties
   a setter called on the object leaves holding its arguments, until a call that

@@ -41,6 +41,14 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 }
 
 func (c *Checker) intersectAtoms(dst *Arena, x, y Type) Type {
+	t := c.intersectKinds(dst, x, y)
+	if (x.n().flags|y.n().flags)&flagPrefixed == 0 {
+		return t
+	}
+	return dst.Prefixed(dst.Prefixed(t, x.typedPrefix()), y.typedPrefix())
+}
+
+func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 	switch {
 	case x.Kind() == KindClassString && y.Kind() == KindClassString:
 		return c.intersectClassStrings(dst, x, y)

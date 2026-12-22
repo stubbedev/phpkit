@@ -59,7 +59,7 @@ func (a *Arena) mapped(t Type, m mapping) Type {
 		child := t.child(*field.at)
 		sub := a.mapped(child, m)
 		changed = changed || sub.a != child.a || sub.id != child.id
-		*field.at = uint32(sub.id)
+		*field.at = uint32(a.own(sub))
 	}
 	if f.has(originE) && n.e != 0 {
 		n.e = uint32(a.own(t.child(n.e)))
@@ -83,7 +83,7 @@ func (a *Arena) mapped(t Type, m mapping) Type {
 			n.a, n.b = a.intern(t.text())
 		}
 		if f.has(textCD) {
-			n.c, n.d = a.intern(t.second())
+			n.c, n.d = a.intern(t.a.str(src.c, src.d))
 		}
 		out = a.withList(n, a.parts[mark:])
 	}
@@ -102,7 +102,8 @@ func (a *Arena) rebuilt(from Type, n node) Type {
 		n.a, n.b = a.intern(from.text())
 	}
 	if f.has(textCD) {
-		n.c, n.d = a.intern(from.second())
+		held := from.n()
+		n.c, n.d = a.intern(from.a.str(held.c, held.d))
 	}
 	return a.add(n)
 }

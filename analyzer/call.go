@@ -1331,7 +1331,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.noteCallee(Callee{Name: fn.Name()})
 		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(fn.Type()))
 	}
-	return a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span())
+	return a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))
 }
 
 func (a *Analyzer) invokableObject(t types.Type) bool {
@@ -2587,6 +2587,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
 		t = closure
+	}
+	if ref, ok := codex.ClassOf(c.Class(), a.src); ok && (ref.Late == types.Exact || runsExactly(d)) {
+		t = a.prefixedReturn(c.Expr(), d, t)
 	}
 	if onThis {
 		held := slices.Clone(s.setters)

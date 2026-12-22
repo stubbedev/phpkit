@@ -38,7 +38,8 @@ const (
 var layouts = [numKinds]fields{
 	KindMixed:          typeA,
 	KindObject:         typeA,
-	KindClassString:    typeA,
+	KindClassString:    typeA | textCD,
+	KindString:         textCD,
 	KindStringLit:      textAB,
 	KindClassStringLit: textAB,
 	KindParamRef:       textAB,
@@ -102,6 +103,9 @@ func (a *Arena) str(at, length uint32) string { return packed.Text(a.text[at : a
 func (a *Arena) intern(s string) (uint32, uint32) { return a.internJoined(s, token.TextNone) }
 
 func (a *Arena) internJoined(x, y string) (uint32, uint32) {
+	if len(x)+len(y) == 0 {
+		return 0, 0
+	}
 	var at uint32
 	a.text, at = a.texts.Dedupe(append(append(a.text, x...), y...), len(a.text))
 	return at, uint32(len(x) + len(y))
@@ -148,25 +152,30 @@ func (a *Arena) same(x, y node) bool {
 	return x == y && bytes.Equal(packed.Bytes(a.lists[xc:xc+x.d]), packed.Bytes(a.lists[yc:yc+y.d]))
 }
 
-func (a *Arena) templated(n node) bool {
+func (a *Arena) inherited(n node) flag {
 	if n.kind == KindTemplate {
-		return true
+		return flagTemplate
 	}
 	f := layouts[n.kind]
-	switch {
-	case f.has(typeA) && a.nodes[n.a].flags&flagTemplate != 0,
-		f.has(typeB) && a.nodes[n.b].flags&flagTemplate != 0,
-		f.has(typeE) && a.nodes[n.e].flags&flagTemplate != 0:
-		return true
-	case !f.has(listCD):
-		return false
+	if f&(typeA|typeB|typeE|listCD) == 0 {
+		return 0
 	}
-	for _, id := range a.list(n) {
-		if a.nodes[id].flags&flagTemplate != 0 {
-			return true
+	var held flag
+	if f.has(typeA) {
+		held |= a.nodes[n.a].flags
+	}
+	if f.has(typeB) {
+		held |= a.nodes[n.b].flags
+	}
+	if f.has(typeE) {
+		held |= a.nodes[n.e].flags
+	}
+	if f.has(listCD) {
+		for _, id := range a.list(n) {
+			held |= a.nodes[id].flags
 		}
 	}
-	return false
+	return held & derivedFlags
 }
 
 type slot struct {
@@ -182,10 +191,7 @@ const (
 )
 
 func (a *Arena) add(n node) Type {
-	n.flags &^= flagTemplate
-	if a.templated(n) {
-		n.flags |= flagTemplate
-	}
+	n.flags = n.flags&^flagTemplate | a.inherited(n)
 	if loadDenom*len(a.nodes) >= loadNumer*len(a.seen) {
 		a.rehash()
 	}
@@ -227,10 +233,10 @@ func (a *Arena) rehash() {
 }
 
 func (a *Arena) own(t Type) ID {
-	if t.a == a || t.IsNil() {
+	if t.a == a && a.nodes[t.id].flags&flagPrefixed == 0 {
 		return t.id
 	}
-	return a.Import(t).id
+	return a.WithoutPrefix(t).id
 }
 
 func (a *Arena) withList(n node, items []Type) Type {
@@ -277,7 +283,7 @@ func (a *Arena) Import(t Type) Type {
 	}
 	mark := len(a.scratch)
 	for _, child := range t.a.list(src) {
-		id := a.own(t.a.Type(child))
+		id := a.Import(t.a.Type(child)).id
 		a.scratch = append(a.scratch, id)
 	}
 	out := a.withIDs(n, a.scratch[mark:])

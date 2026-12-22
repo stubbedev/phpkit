@@ -4,6 +4,8 @@ import (
 	"math"
 	"slices"
 	"strings"
+
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -291,12 +293,13 @@ func (a *Arena) insert(j joining, x Type) {
 		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed || ny.flags&flagTemplate != 0 {
 			continue
 		}
-		merged, ok := a.merge(j, a.Type(a.scratch[i]), x)
+		at := a.scratch[i]
+		merged, ok := a.merge(j, a.Type(at), x)
 		if !ok {
 			continue
 		}
 		a.scratch = slices.Delete(a.scratch, i, i+1)
-		a.insert(j, merged)
+		a.insert(j, a.sharedPrefix(merged, a.Type(at), x))
 		return
 	}
 	a.scratch = append(a.scratch, x.id)
@@ -305,6 +308,9 @@ func (a *Arena) insert(j joining, x Type) {
 func (a *Arena) absorbed(container, x Type) Type {
 	if container.Explicit() && x.Kind() == KindMixed && !x.Explicit() {
 		return a.implicitMixed(container)
+	}
+	if container.has(flagPrefixed) && x.Kind() != KindNever {
+		return a.sharedPrefix(container, container, x)
 	}
 	return a.absorbArray(container, x)
 }
@@ -676,7 +682,7 @@ func (a *Arena) capLiterals(j joining) {
 		a.widen(j, KindFloatLit, a.Float())
 	}
 	if strs > maxLiterals {
-		a.widen(j, KindStringLit, a.String(a.commonFlags(mark)))
+		a.widen(j, KindStringLit, a.prefixedString(a.commonFlags(mark), a.commonLiteral(mark), token.TextNone))
 	}
 }
 
@@ -705,6 +711,21 @@ func (a *Arena) commonFlags(mark int) StringFlags {
 		}
 	}
 	return common &^ (Lowercase | Uppercase | decimalFlags)
+}
+
+func (a *Arena) commonLiteral(mark int) string {
+	common, first := token.TextNone, true
+	for _, id := range a.scratch[mark:] {
+		t := a.Type(id)
+		switch {
+		case t.Kind() != KindStringLit:
+		case first:
+			common, first = t.Literal(), false
+		default:
+			common = commonPrefix(common, t.Literal())
+		}
+	}
+	return common
 }
 
 func (a *Arena) widen(j joining, k Kind, to Type) {

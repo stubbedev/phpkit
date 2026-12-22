@@ -308,6 +308,26 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 	return facts
 }
 
+func (a *Analyzer) sharedFacts(own, other []fact) []fact {
+	shared := own[:0]
+	for _, f := range own {
+		i := slices.IndexFunc(other, func(o fact) bool { return f.matches(o) })
+		if i < 0 {
+			continue
+		}
+		if other[i].typ != f.typ {
+			f.typ = a.arena.WithoutPrefix(f.typ)
+		}
+		shared = append(shared, f)
+	}
+	return shared
+}
+
+func (f fact) matches(o fact) bool {
+	return f == o || f.subject == o.subject && f.variable == o.variable && f.truthy == o.truthy && f.narrows == o.narrows && f.path == o.path &&
+		types.Equal(f.typ, o.typ) && types.Equal(f.guard, o.guard)
+}
+
 func (s *scope) when(subject string, truthy bool) {
 	for _, f := range s.facts {
 		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
@@ -389,7 +409,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	}
 	dst.setters = a.joinSetters(dst, src)
 	if len(dst.facts) > 0 {
-		dst.facts = slices.DeleteFunc(dst.facts, func(f fact) bool { return !slices.Contains(src.facts, f) })
+		dst.facts = a.sharedFacts(dst.facts, src.facts)
 	}
 	dst.facts = a.correlate(a.correlate(dst.facts, dst, src), src, dst)
 	kept := dst.vars[:0]

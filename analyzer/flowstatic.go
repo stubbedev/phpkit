@@ -56,6 +56,7 @@ func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) []s
 			if v, ok := exit.get(sites[i].name); ok {
 				next = a.join(next, v.typ)
 			}
+			next = a.arena.WithoutPrefix(next)
 			switch {
 			case sites[i].typ.IsNil():
 				sites[i].typ, changed = next, true
