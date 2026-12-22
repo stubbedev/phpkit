@@ -91,7 +91,9 @@ func (a *Arena) listsOfOneLengthRange(bigger, smaller Type) bool {
 		return false
 	}
 	minLength := min(biggerMin, smallerMin)
-	differing := make([]int, 0, smallerMax)
+	differing := a.places[:0]
+	a.places = nil
+	defer func() { a.places = differing[:0] }()
 	biggerHolds, smallerHolds := holding{holds: true}, holding{holds: true}
 	for length := 1; length <= biggerMax; length++ {
 		i := length - 1

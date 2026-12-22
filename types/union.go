@@ -34,7 +34,11 @@ func newNormalizer(h Hierarchy) *Checker {
 
 func (a *Arena) normalizer() *Checker {
 	if a.norm == nil {
-		a.norm = newNormalizer(exact{})
+		h := a.hierarchy
+		if h == nil {
+			h = exact{}
+		}
+		a.norm = newNormalizer(h)
 	}
 	if a.norm.scratch == nil {
 		a.norm.prepare()
@@ -43,8 +47,8 @@ func (a *Arena) normalizer() *Checker {
 }
 
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
-	if a.norm == nil || a.norm.h != h {
-		a.norm = newNormalizer(h)
+	if a.hierarchy != h {
+		a.hierarchy, a.norm = h, nil
 	}
 }
 

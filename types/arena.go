@@ -68,18 +68,20 @@ var layouts = [numKinds]fields{
 func (f fields) has(x fields) bool { return f&x != 0 }
 
 type Arena struct {
-	nodes    []node
-	lists    []ID
-	text     []byte
-	texts    intern.Set
-	seen     []slot
-	scratch  []ID
-	norm     *Checker
-	parts    []Type
-	keyIndex map[ID]keySlots
-	apart    bool
-	valueIDs map[uint64]ID
-	outlines map[ID]shapeOutline
+	nodes     []node
+	lists     []ID
+	text      []byte
+	texts     intern.Set
+	seen      []slot
+	scratch   []ID
+	hierarchy Hierarchy
+	norm      *Checker
+	parts     []Type
+	keyIndex  map[ID]keySlots
+	apart     bool
+	valueIDs  map[uint64]ID
+	outlines  map[ID]shapeOutline
+	places    []int
 }
 
 func NewArena() *Arena {
@@ -94,7 +96,7 @@ func (a *Arena) Reset() {
 
 func (a *Arena) Freeze() {
 	a.nodes, a.lists, a.text = slices.Clip(a.nodes), slices.Clip(a.lists), slices.Clip(a.text)
-	a.texts, a.seen, a.scratch, a.norm, a.parts, a.keyIndex, a.valueIDs, a.outlines = intern.Set{}, nil, nil, nil, nil, nil, nil, nil
+	a.texts, a.seen, a.scratch, a.places, a.hierarchy, a.norm, a.parts, a.keyIndex, a.valueIDs, a.outlines = intern.Set{}, nil, nil, nil, nil, nil, nil, nil, nil, nil
 }
 
 func (a *Arena) Len() int { return len(a.nodes) - 1 }
