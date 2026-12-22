@@ -225,9 +225,6 @@ func only[S any](decls []Decl[S], keep func(S) bool) (Decl[S], bool) {
 }
 
 func choose[S located](decls []Decl[S], p policy[S], order precedence) (Decl[S], bool) {
-	if len(decls) == 0 {
-		return Decl[S]{}, false
-	}
 	if !slices.ContainsFunc(decls, func(d Decl[S]) bool { return d.Path != decls[0].Path }) {
 		return decls[0], true
 	}
@@ -253,11 +250,9 @@ func choose[S located](decls []Decl[S], p policy[S], order precedence) (Decl[S],
 	return p.undecided(decls)
 }
 
-const lookupBuffer = 8
-
 func (x *Index) Classes(name string) []Decl[symbols.ClassSymbol] {
 	name = lexer.TrimLeadingSeparator(name)
-	if decls := x.declarations().classes.appendMatches(nil, x.files, name); len(decls) > 0 {
+	if decls := x.declarations().classes.matches(x.files, name); len(decls) > 0 {
 		return decls
 	}
 	if d, ok := x.supplied(name); ok {
@@ -271,10 +266,9 @@ func (x *Index) Class(name string) (Decl[symbols.ClassSymbol], bool) {
 }
 
 func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymbol], bool) {
-	var classes [lookupBuffer]Decl[symbols.ClassSymbol]
-	if decls := x.declarations().classes.appendMatches(classes[:0], x.files, name); len(decls) > 0 {
-		autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
-		return choose(decls, policy[symbols.ClassSymbol]{autoloaded, lastPath[symbols.ClassSymbol]}, x.precedence())
+	autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
+	if d, ok := chosen(&x.declarations().classes, x.files, name, policy[symbols.ClassSymbol]{autoloaded, lastPath[symbols.ClassSymbol]}, x.precedence()); ok {
+		return d, true
 	}
 	if d, ok := x.aliased(name, seen); ok {
 		return d, true
@@ -283,8 +277,7 @@ func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymb
 }
 
 func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSymbol], bool) {
-	var aliases [lookupBuffer]Decl[symbols.AliasSymbol]
-	alias, ok := choose(x.declarations().aliases.appendMatches(aliases[:0], x.files, name), aliasPolicy, x.precedence())
+	alias, ok := chosen(&x.declarations().aliases, x.files, name, aliasPolicy, x.precedence())
 	if !ok {
 		return Decl[symbols.ClassSymbol]{}, false
 	}
@@ -300,27 +293,21 @@ func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSy
 }
 
 func (x *Index) Aliases(name string) []Decl[symbols.AliasSymbol] {
-	return x.declarations().aliases.appendMatches(nil, x.files, lexer.TrimLeadingSeparator(name))
+	return x.declarations().aliases.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Functions(name string) []Decl[symbols.FunctionSymbol] {
-	return x.declarations().functions.appendMatches(nil, x.files, lexer.TrimLeadingSeparator(name))
+	return x.declarations().functions.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Function(name string) (Decl[symbols.FunctionSymbol], bool) {
-	var buf [lookupBuffer]Decl[symbols.FunctionSymbol]
-	return choose(x.declarations().functions.appendMatches(buf[:0], x.files, lexer.TrimLeadingSeparator(name)), functionPolicy, x.precedence())
+	return chosen(&x.declarations().functions, x.files, lexer.TrimLeadingSeparator(name), functionPolicy, x.precedence())
 }
 
 func (x *Index) Constants(name string) []Decl[symbols.ConstantSymbol] {
-	return x.appendConstants(nil, lexer.TrimLeadingSeparator(name))
+	return x.declarations().constants.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
 func (x *Index) Constant(name string) (Decl[symbols.ConstantSymbol], bool) {
-	var buf [lookupBuffer]Decl[symbols.ConstantSymbol]
-	return choose(x.appendConstants(buf[:0], lexer.TrimLeadingSeparator(name)), constantPolicy, x.precedence())
-}
-
-func (x *Index) appendConstants(dst []Decl[symbols.ConstantSymbol], name string) []Decl[symbols.ConstantSymbol] {
-	return x.declarations().constants.appendMatches(dst, x.files, name)
+	return chosen(&x.declarations().constants, x.files, lexer.TrimLeadingSeparator(name), constantPolicy, x.precedence())
 }

@@ -109,12 +109,11 @@ func (e evaluation) constantValue(name string) (string, bool) {
 	}
 	e.seen[key] = true
 	defer delete(e.seen, key)
-	var buf [lookupBuffer]Decl[symbols.ConstantSymbol]
-	decls := e.x.appendConstants(buf[:0], name)
-	if d, ok := choose(decls, constantPolicy, e.order); ok {
+	constants := &e.x.declarations().constants
+	if d, ok := chosen(constants, e.x.files, name, constantPolicy, e.order); ok {
 		return e.declared(d)
 	}
-	return e.agreed(decls)
+	return e.agreed(constants.matches(e.x.files, name))
 }
 
 func (e evaluation) declared(d Decl[symbols.ConstantSymbol]) (string, bool) {

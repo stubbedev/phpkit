@@ -14,6 +14,11 @@ type Decl[S any] struct {
 
 type named interface{ Name() string }
 
+type declaration interface {
+	named
+	located
+}
+
 const keyBuffer = 256
 
 type fileID uint32
@@ -114,13 +119,32 @@ func (d *declared[S]) remove(file fileID, name string) {
 	d.heads[h] = head
 }
 
-func (d *declared[S]) appendMatches(dst []Decl[S], files []indexed, name string) []Decl[S] {
-	for r := d.heads[d.hash(name)]; r != endOfList; r = d.entry(r).next {
+func (d *declared[S]) matching(files []indexed, r entryRef, name string) (Decl[S], entryRef, bool) {
+	for ; r != endOfList; r = d.entry(r).next {
 		e := d.entry(r)
 		f := files[e.file]
 		if s := d.symbol(f.table, e.symbol); names.SameName(d.sym, s.Name(), name) {
-			dst = append(dst, Decl[S]{f.path, s})
+			return Decl[S]{f.path, s}, e.next, true
 		}
 	}
-	return dst
+	return Decl[S]{}, endOfList, false
+}
+
+func (d *declared[S]) matches(files []indexed, name string) []Decl[S] {
+	var all []Decl[S]
+	for decl, next, ok := d.matching(files, d.heads[d.hash(name)], name); ok; decl, next, ok = d.matching(files, next, name) {
+		all = append(all, decl)
+	}
+	return all
+}
+
+func chosen[S declaration](d *declared[S], files []indexed, name string, p policy[S], order precedence) (Decl[S], bool) {
+	first, next, ok := d.matching(files, d.heads[d.hash(name)], name)
+	if !ok {
+		return Decl[S]{}, false
+	}
+	if _, _, several := d.matching(files, next, name); !several {
+		return first, true
+	}
+	return choose(d.matches(files, name), p, order)
 }
