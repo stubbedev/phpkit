@@ -50,7 +50,7 @@ func MissingMethod(name, class, method string) error {
 
 func OpenClass(fsys fs.FS, autoload *composer.Autoload, class string) (*File, error) {
 	for candidate := range autoload.Candidates(class) {
-		f, err := Open(fsys, candidate)
+		f, err := open(fsys, candidate, class)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
@@ -59,7 +59,9 @@ func OpenClass(fsys fs.FS, autoload *composer.Autoload, class string) (*File, er
 	return nil, MissingClass(class)
 }
 
-func Open(fsys fs.FS, name string) (*File, error) {
+func Open(fsys fs.FS, name string) (*File, error) { return open(fsys, name, token.TextNone) }
+
+func open(fsys fs.FS, name, class string) (*File, error) {
 	src, err := hostfs.ReadString(fsys, name)
 	if err != nil {
 		return nil, hostfs.ReadError(name, err)
@@ -68,11 +70,11 @@ func Open(fsys fs.FS, name string) (*File, error) {
 	if err != nil {
 		return nil, parser.FileError(name, err)
 	}
-	return newFile(name, src, tree), nil
+	return newFile(name, src, class, tree), nil
 }
 
 func Inspect(name, src string, use func(*File)) error {
-	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) { use(newFile(name, src, tree)) }); err != nil {
+	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) { use(newFile(name, src, token.TextNone, tree)) }); err != nil {
 		return parser.FileError(name, err)
 	}
 	return nil
@@ -115,9 +117,11 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 	return nil
 }
 
-func newFile(name, src string, tree *ast.File) *File {
+func newFile(name, src, class string, tree *ast.File) *File {
 	table := names.Resolve(tree, src)
-	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table, consteval.Symbolic(consteval.IndexRuleUnknown))}
+	opts := consteval.Symbolic(consteval.IndexRuleUnknown)
+	opts.Self = class
+	return &File{Name: name, Src: src, Tree: tree, Names: table, eval: consteval.New(src, table, opts)}
 }
 
 func (f *File) Close() error { return f.Tree.Close() }

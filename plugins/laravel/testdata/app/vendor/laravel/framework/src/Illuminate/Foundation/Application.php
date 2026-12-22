@@ -6,6 +6,7 @@ class Application extends \Illuminate\Container\Container
     public function registerCoreContainerAliases()
     {
         foreach ([
+            'app' => [self::class, \Illuminate\Contracts\Container\Container::class],
             'auth' => [\Illuminate\Auth\AuthManager::class, \Illuminate\Contracts\Auth\Factory::class],
             'auth.driver' => [\Illuminate\Contracts\Auth\Guard::class],
             'cache' => [\Illuminate\Cache\CacheManager::class, \Illuminate\Contracts\Cache\Factory::class],

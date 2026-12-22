@@ -1,4 +1,6 @@
 # Abstracts of the app and the class App.Concrete says the container builds for each, or "none".
+app Illuminate\Foundation\Application
+Illuminate\Contracts\Container\Container Illuminate\Foundation\Application
 clock App\Services\Clock
 mail App\Services\SmtpMailer
 App\Services\Mailer App\Services\SmtpMailer

@@ -18,7 +18,7 @@ type Program struct {
 
 func Prepare(tree *ast.File, src string, table *names.Table) *Program {
 	scratch := scratchCode.Get().(*code)
-	p := compiler{src, table, scratch}.program(tree)
+	p := compiler{src: src, names: table, code: scratch}.program(tree)
 	scratch.reset()
 	scratchCode.Put(scratch)
 	return p

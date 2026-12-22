@@ -22,6 +22,7 @@ var scopeWriters = map[string]bool{token.TextExtract: true, token.TextParseStr: 
 
 type Options struct {
 	File      Value
+	Self      string
 	Functions Functions
 	Constant  func(name names.Resolved) (Value, bool)
 	IndexRule IndexRule
@@ -102,7 +103,7 @@ func (e *Evaluator) assignment(s ast.Stmt) (string, ast.Expr, bool) {
 
 func (e *Evaluator) Eval(x ast.Expr) Value {
 	c := scratchCode.Get().(*code)
-	v := e.eval(c, compiler{e.src, e.names, c}.compile(x))
+	v := e.eval(c, compiler{e.src, e.names, e.opts.Self, c}.compile(x))
 	c.reset()
 	scratchCode.Put(c)
 	return v
@@ -156,12 +157,15 @@ func knownConstant(name string) (Value, bool) {
 	return Value{}, false
 }
 
-func classConstant(table *names.Table, src string, fetch ast.ClassConstFetch) Value {
+func (c compiler) classConstant(fetch ast.ClassConstFetch) Value {
 	id, ok := ast.As[ast.IdentifierExpr](fetch.Name())
-	if !ok || !strings.EqualFold(id.Span().Text(src), token.TextClass) {
+	if !ok || !strings.EqualFold(id.Span().Text(c.src), token.TextClass) {
 		return UnknownValue()
 	}
-	if class, ok := className(table, fetch.Class()); ok {
+	if class, ok := ast.As[ast.ConstFetch](fetch.Class()); ok && c.self != token.TextNone && strings.EqualFold(class.Span().Text(c.src), token.TextSelf) {
+		return StringValue(c.self)
+	}
+	if class, ok := className(c.names, fetch.Class()); ok {
 		return StringValue(class)
 	}
 	return UnknownValue()

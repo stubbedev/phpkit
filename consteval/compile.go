@@ -14,6 +14,7 @@ import (
 type compiler struct {
 	src   string
 	names *names.Table
+	self  string
 	code  *code
 }
 
@@ -100,7 +101,7 @@ func (c compiler) compile(x ast.Expr) int32 {
 	case ast.KindConstFetch:
 		return c.constFetch(ast.Narrow[ast.ConstFetch](x))
 	case ast.KindClassConstFetch:
-		return c.constant(classConstant(c.names, c.src, ast.Narrow[ast.ClassConstFetch](x)))
+		return c.constant(c.classConstant(ast.Narrow[ast.ClassConstFetch](x)))
 	case ast.KindArray:
 		return c.array(ast.Narrow[ast.Array](x))
 	case ast.KindVariable:
