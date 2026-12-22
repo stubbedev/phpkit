@@ -2,8 +2,10 @@ package lexer
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/token"
@@ -49,24 +51,26 @@ type lexer struct {
 	marking        bool
 }
 
-func Lex(src string, version token.Version) []Token {
-	return newLexer(src, version).run()
-}
+type scratch struct{ tokens []Token }
+
+var scratches = sync.Pool{New: func() any { return &scratch{} }}
+
+func Lex(src string, version token.Version) []Token { return exactly(AppendLex, src, version) }
 
 func LexCode(src string, version token.Version) []Token {
-	l := newLexer(src, version)
-	l.scripting(false)
-	return l.run()
+	return exactly(AppendLexCode, src, version)
+}
+
+func exactly(lex func(dst []Token, src string, version token.Version) []Token, src string, version token.Version) []Token {
+	s := scratches.Get().(*scratch)
+	defer scratches.Put(s)
+	s.tokens = lex(s.tokens[:0], src, version)
+	return slices.Clone(s.tokens)
 }
 
 const bytesPerToken = 5
 
 func expectedTokens(src string) int { return len(src)/bytesPerToken + 1 }
-
-func newLexer(src string, version token.Version) *lexer {
-	tokens := make([]Token, 0, expectedTokens(src))
-	return &lexer{version: version, src: src, tokens: tokens, fastUntil: cap(tokens)}
-}
 
 func (l *lexer) run() []Token {
 	for l.pos < len(l.src) {

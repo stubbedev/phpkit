@@ -53,6 +53,7 @@ const (
 	errAllocations = "%s: %v allocations, want at most %v more than the %v of code that fits"
 	errReserve     = "%s: %d tokens reserve %d more"
 	errCapacity    = "%d tokens reserve a capacity of %d, want at most %d"
+	errLexAllocs   = "lexing %d bytes again allocates %v times, want at most %d"
 	errTinyAllocs  = "lexing %q allocates %v times, want at most %d"
 )
 
@@ -160,12 +161,12 @@ func TestDenseCodeGrowsTheTokensOnceOrTwice(t *testing.T) {
 		{growthSparseThenDense, openTagAndNewline + token.TextBlockCommentStart + strings.Repeat(space, sparseCommentSpaces) + token.TextBlockCommentEnd + token.TextNewline + dense, 2},
 	} {
 		fits := openTagAndSpace + strings.Repeat(space, len(tc.src))
-		base := testing.AllocsPerRun(allocRuns, func() { Lex(fits, token.Latest) })
-		got := testing.AllocsPerRun(allocRuns, func() { Lex(tc.src, token.Latest) })
+		base := testing.AllocsPerRun(allocRuns, func() { AppendLex(nil, fits, token.Latest) })
+		got := testing.AllocsPerRun(allocRuns, func() { AppendLex(nil, tc.src, token.Latest) })
 		if got > base+tc.growth {
 			t.Errorf(errAllocations, tc.name, got, tc.growth, base)
 		}
-		toks := Lex(tc.src, token.Latest)
+		toks := AppendLex(nil, tc.src, token.Latest)
 		if spare := cap(toks) - len(toks); spare > len(toks)/4 {
 			t.Errorf(errReserve, tc.name, len(toks), spare)
 		}
@@ -177,9 +178,20 @@ func denseThenHTML() string {
 }
 
 func TestAGrowthStepNeverMoreThanDoublesTheTokens(t *testing.T) {
-	toks := Lex(denseThenHTML(), token.Latest)
+	toks := AppendLex(nil, denseThenHTML(), token.Latest)
 	if limit := 2*len(toks) + minTokenGrowth; cap(toks) > limit {
 		t.Errorf(errCapacity, len(toks), cap(toks), limit)
+	}
+}
+
+func TestLexKeepsOnlyTheTokens(t *testing.T) {
+	src := denseThenHTML()
+	if got := testing.AllocsPerRun(allocRuns, func() { Lex(src, token.Latest) }); got > maxTinyAllocs {
+		t.Errorf(errLexAllocs, len(src), got, maxTinyAllocs)
+	}
+	toks := Lex(src, token.Latest)
+	if spare := cap(toks) - len(toks); spare > len(toks)/8 {
+		t.Errorf(errReserve, t.Name(), len(toks), spare)
 	}
 }
 
