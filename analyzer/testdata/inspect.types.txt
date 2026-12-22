@@ -849,15 +849,15 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 40:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>
 41:23 '\\' => '\\'
 41:29 $parts => non-empty-list<non-empty-string>
-41:15 implode('\\', $parts) => non-falsy-string
-41:5 $joined = implode('\\', $parts) => non-falsy-string
+41:15 implode('\\', $parts) => non-empty-string
+41:5 $joined = implode('\\', $parts) => non-empty-string
 41:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>
 42:22 ',' => ','
 42:27 $words => list<string>
 42:14 implode(',', $words) => string
 42:14 enforced implode(',', $words)
 42:5 $glued = implode(',', $words) => string
-42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-falsy-string
+42:5 scope $name: non-empty-string, $parts: non-empty-list<non-empty-string>, $words: list<string>, $text: string, $lower: lowercase-string&non-empty-string, $upper: 'HELLO', $first: non-empty-string, $titled: 'Hello Big World', $split: non-empty-list<string>, $limited: list<string>, $joined: non-empty-string
 52:12 $value => T
 52:5 scope $value: T
 55:18 enforced string $text
@@ -1452,8 +1452,8 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 266:27 '/,/' => '/,/'
 266:34 $subject => string
 266:44 $limit => int
-266:16 preg_split('/,/', $subject, $limit) => list<string>|false
-266:5 $limited = preg_split('/,/', $subject, $limit) => list<string>|false
+266:16 preg_split('/,/', $subject, $limit) => non-empty-list<string>|false
+266:5 $limited = preg_split('/,/', $subject, $limit) => non-empty-list<string>|false
 266:5 scope $subject: string, $nullable: int|null, $limit: int, $unlimited: mixed
 269:28 enforced \PDOStatement $statement
 269:54 enforced string $id
@@ -1554,12 +1554,12 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 293:5 scope $names: array<int, string>, $kept: array<int, non-empty-string>, $byKey: array<int<1, max>, string>, $byBoth: array<int<1, max>, string>, $found: string|null
 298:17 enforced string $text
 300:34 '/\b./u' => '/\\b./u'
-300:88 $match => array{non-falsy-string}
+300:88 $match => array{non-empty-string}
 300:95 0 => 0
-300:88 $match[0] => non-falsy-string
+300:88 $match[0] => non-empty-string
 300:88 offset exists $match[0]
-300:80 ucfirst($match[0]) => non-falsy-string
-300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-Closure(array $match): non-falsy-string
+300:80 ucfirst($match[0]) => non-empty-string
+300:44 static fn (array $match): string => ucfirst($match[0]) => static-pure-Closure(array $match): non-empty-string
 300:100 $text => string
 300:12 preg_replace_callback('/\b./u', static fn (array $match): string => ucfirst($match[0]), $text) => string|null
 300:5 scope $text: string
@@ -1645,7 +1645,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 331:26 $headers => list<string>
 331:47 '/\s*,\s*/' => '/\\s*,\\s*/'
 331:60 $header => string
-331:36 preg_split('/\s*,\s*/', $header) => list<string>|false
+331:36 preg_split('/\s*,\s*/', $header) => non-empty-list<string>|false
 331:14 array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
 331:14 enforced array_merge($headers, preg_split('/\s*,\s*/', $header))
 331:5 $split = array_merge($headers, preg_split('/\s*,\s*/', $header)) => array
@@ -1951,14 +1951,14 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 442:5 $fromEither = min($either) => 1|7
 442:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5
 443:25 $optional => array{a?: 3, b: 2}
-443:21 max($optional) => 3
-443:5 $fromOptional = max($optional) => 3
+443:21 max($optional) => 2|3
+443:5 $fromOptional = max($optional) => 2|3
 443:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7
 444:20 NAN => NAN
 444:25 1 => 1
 444:16 max(NAN, 1) => 1|NAN
 444:5 $withNan = max(NAN, 1) => 1|NAN
-444:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7, $fromOptional: 3
+444:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7, $fromOptional: 2|3
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
 builtins.php:13:5 unread-variable variable $found is never read
 builtins.php:14:5 unread-variable variable $decoded is never read
@@ -2089,7 +2089,7 @@ builtins.php:322:9 unread-variable variable $seen is never read
 builtins.php:320:5 unread-variable variable $widest is never read
 builtins.php:321:5 unread-variable variable $labels is never read
 builtins.php:325:5 unread-variable variable $lines is never read
-builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int<0, max>, string>, list<string>|false given
+builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int<0, max>, string>, non-empty-list<string>|false given
 builtins.php:331:5 unread-variable variable $split is never read
 builtins.php:332:5 unread-variable variable $loose is never read
 builtins.php:333:5 unread-variable variable $kept is never read
@@ -8309,17 +8309,17 @@ keysort.php:20:5 unread-variable variable $d is never read
 569:5 $gapped => array{0: 1, 5?: 2}
 569:17 'x' => 'x'
 569:5 $gapped[] = 'x' => 'x'
-569:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+569:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
 570:5 $named => array{a: int}
 570:16 'x' => 'x'
 570:5 $named[] = 'x' => 'x'
-570:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
-571:15 $optional => array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}
-571:26 $gapped => array{0: 1, 5?: 2, 6: 'x'}
+570:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 1?: 'x', 6?: 'x'}, $named: array{a: int}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+571:15 $optional => array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}
+571:26 $gapped => array{0: 1, 5?: 2, 1?: 'x', 6?: 'x'}
 571:35 $named => array{a: int, 0: 'x'}
-571:14 [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
-571:5 $after = [$optional, $gapped, $named] => array{array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 6: 'x'}, array{a: int, 0: 'x'}}
-571:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 6: 'x'}, $named: array{a: int, 0: 'x'}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
+571:14 [$optional, $gapped, $named] => array{array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 1?: 'x', 6?: 'x'}, array{a: int, 0: 'x'}}
+571:5 $after = [$optional, $gapped, $named] => array{array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}, array{0: 1, 5?: 2, 1?: 'x', 6?: 'x'}, array{a: int, 0: 'x'}}
+571:5 scope $first: bool, $second: bool, $optional: array{0: 1, 1?: 2|'x', 2?: 3|'x', 3?: 'x'}, $gapped: array{0: 1, 5?: 2, 1?: 'x', 6?: 'x'}, $named: array{a: int, 0: 'x'}, $maybe: list{0: 1, 1?: 'x'}, $appended: list{0: 1, 1?: 'x'}, $built: array{}|array{2}|list{0: 1, 1?: 2}, $collected: array{}|array{2}|list{0: 1, 1?: 2}
 574:21 enforced int|string $either
 574:41 enforced int $number
 574:54 enforced ?bool $flag

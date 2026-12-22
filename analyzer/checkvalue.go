@@ -462,15 +462,10 @@ func generalArrays(atoms []types.Type) bool {
 	})
 }
 
-func onlyLists(atoms []types.Type) bool {
-	return !slices.ContainsFunc(atoms, func(atom types.Type) bool { return atom.Kind() != types.KindList })
-}
-
 func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (found, missing bool) {
-	lists := onlyLists(atoms)
 	for offset := range raw.Atoms() {
 		key := a.arena.CastKey(offset)
-		if slices.ContainsFunc(atoms, func(atom types.Type) bool { return !a.generalArrayLacks(atom, offset, key, lists) }) {
+		if slices.ContainsFunc(atoms, func(atom types.Type) bool { return !a.generalArrayLacks(atom, key) }) {
 			found = true
 		} else {
 			missing = true
@@ -481,15 +476,15 @@ func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (fou
 
 func (a *Analyzer) lacksLiteral(array, offset types.Type) bool {
 	key := a.arena.CastKey(offset)
-	return literalKey(key) && a.generalArrayLacks(array, offset, key, true)
+	return literalKey(key) && a.generalArrayLacks(array, key)
 }
 
-func (a *Analyzer) generalArrayLacks(atom, offset, key types.Type, lists bool) bool {
+func (a *Analyzer) generalArrayLacks(atom, key types.Type) bool {
 	if atom.Kind() == types.KindArray {
 		return a.keyTypeExcludes(atom.Key(), key)
 	}
 	natural := key.Kind() == types.KindIntLit && key.IntValue() >= 0
-	if lists && offset.Kind() != types.KindIntLit || !natural {
+	if !natural {
 		return true
 	}
 	bound := atom.KeyBound()

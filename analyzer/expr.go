@@ -1357,17 +1357,23 @@ func appendsItem(atom types.Type) bool {
 
 const spareIndexes = 4
 
-func nextIndexes(indexes []int64, shape types.Type) []int64 {
-	next := int64(0)
+func intKey(item types.Type) (int64, bool) {
+	key := item.Key()
+	return key.IntValue(), key.Kind() == types.KindIntLit
+}
+
+func (a *Analyzer) nextIndexes(indexes []int64, shape types.Type) []int64 {
+	afterNegative := a.cb.Version() >= token.PHP83
+	next, held := int64(0), false
 	for item := range shape.Elems() {
-		if key := item.Key(); !item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
-			next = key.IntValue() + 1
+		if key, ok := intKey(item); ok && !item.Optional() && (key >= 0 || afterNegative) && (!held || key >= next) {
+			next, held = key+1, true
 		}
 	}
 	indexes = append(indexes, next)
 	for item := range shape.Elems() {
-		if key := item.Key(); item.Optional() && key.Kind() == types.KindIntLit && key.IntValue() >= next {
-			indexes = append(indexes, key.IntValue()+1)
+		if key, ok := intKey(item); ok && item.Optional() && (key >= next || !held && afterNegative && key < 0) {
+			indexes = append(indexes, key+1)
 		}
 	}
 	return indexes
@@ -1376,19 +1382,26 @@ func nextIndexes(indexes []int64, shape types.Type) []int64 {
 func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	ar := a.arena
 	var buf [spareIndexes]int64
-	indexes := nextIndexes(buf[:0], shape)
+	indexes := a.nextIndexes(buf[:0], shape)
+	first, last := indexes[0], slices.Max(indexes)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	overwrites := false
 	for item := range shape.Elems() {
-		if key := item.Key(); key.Kind() == types.KindIntLit && slices.Contains(indexes, key.IntValue()) {
-			item = ar.ShapeItem(key, ar.Union(item.Value(), value), overwrites)
-			overwrites = true
+		if key, ok := intKey(item); ok && slices.Contains(indexes, key) {
+			filled := key == first && (shape.IsList() || last == first+1)
+			item, overwrites = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), !filled), true
+			indexes = slices.DeleteFunc(indexes, func(index int64) bool { return index == key })
 		}
 		a.typeBuf = append(a.typeBuf, item)
 	}
-	a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(slices.Max(indexes)), value, overwrites))
-	return ar.Shape(shape.SpecWith(a.typeBuf[mark:]))
+	slices.Sort(indexes)
+	for _, index := range slices.Compact(indexes) {
+		a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(index), value, first != last))
+	}
+	spec := shape.SpecWith(a.typeBuf[mark:])
+	spec.UnorderedKeys = spec.UnorderedKeys || overwrites && !shape.IsList()
+	return ar.Shape(spec)
 }
 
 func (a *Analyzer) appendedBound(lists types.Type) types.Type {

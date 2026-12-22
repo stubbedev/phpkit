@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -457,13 +458,9 @@ func (a *Analyzer) atomPresence(container, key types.Type) presence {
 	case types.KindShape:
 		return a.shapeHolds(container, a.arena.CastKey(key))
 	case types.KindList:
-		return a.keyPresence(a.arena.ListKey(container), a.arena.CastKey(key))
+		return a.castKeyPresence(a.arena.ListKey(container), key)
 	case types.KindArray:
-		held := a.keyPresence(container.Key(), a.arena.CastKey(key))
-		if held == absent && a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
-			return maybePresent
-		}
-		return held
+		return a.castKeyPresence(container.Key(), key)
 	case types.KindString:
 		if a.anyOf(key, mayBeStringOffset) {
 			return maybePresent
@@ -482,11 +479,24 @@ func (a *Analyzer) atomPresence(container, key types.Type) presence {
 	return maybePresent
 }
 
+func (a *Analyzer) castKeyPresence(held, key types.Type) presence {
+	if a.anyOf(key, mayCastToInt) {
+		return maybePresent
+	}
+	return a.keyPresence(held, a.arena.CastKey(key))
+}
+
+func mayCastToInt(t types.Type) bool {
+	return t.Kind() == types.KindString && t.StringFlags()&types.NonDecimalInt == 0
+}
+
 func mayBeStringOffset(t types.Type) bool {
 	switch t.Kind() {
-	case types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit, types.KindFloat, types.KindFloatLit,
-		types.KindNull, types.KindBool, types.KindTrue, types.KindFalse:
+	case types.KindClassString, types.KindClassStringLit:
 		return false
+	case types.KindStringLit:
+		_, err := strconv.ParseInt(strings.Trim(t.Literal(), token.TextSpaces), decimalBase, wordBits)
+		return err == nil
 	}
 	return true
 }
@@ -512,7 +522,7 @@ func (a *Analyzer) shapeHolds(shape, key types.Type) presence {
 	if a.allOf(key, literalKey) {
 		return a.shapePresence(shape, key)
 	}
-	if shape.Unsealed() && a.keyPresence(shape.Key(), key) != absent || shape.Len() > 0 && a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
+	if shape.Unsealed() && a.keyPresence(shape.Key(), key) != absent || shape.Len() > 0 && a.anyOf(key, mayCastToInt) {
 		return maybePresent
 	}
 	for item := range shape.Elems() {

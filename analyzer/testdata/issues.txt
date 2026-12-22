@@ -89,7 +89,7 @@ arrays.php:37:16 invalid-argument argument $shape of App\Arrays\takesShape expec
 arrays.php:38:17 invalid-argument argument $text of App\Arrays\takesString expects string, array<mixed> given
 arrays.php:46:17 invalid-array-access offset int accessed on list<string>|false
 arrays.php:55:33 possibly-invalid-argument argument $subject of preg_split expects string, string|false given
-arrays.php:55:14 possibly-invalid-iterator foreach over list<string>|false, which might not be iterable
+arrays.php:55:14 possibly-invalid-iterator foreach over non-empty-list<string>|false, which might not be iterable
 arrays.php:63:5 possibly-invalid-return-statement App\Arrays\unbuffered returns string|false, declared string
 arrayvalues.php:15:22 array-values-of-list array_values of list<int>, which is already a list, has no effect
 arrayvalues.php:17:22 array-values-of-empty array_values of the empty array array{} has no effect

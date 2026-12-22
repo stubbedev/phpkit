@@ -2180,10 +2180,10 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 	if i < 0 || s.vars[i].typ.IsNil() {
 		return
 	}
-	s.vars[i].valued = s.vars[i].each(func(array types.Type) types.Type { return a.holdingKey(array, offset, key) })
+	s.vars[i].valued = s.vars[i].each(func(array types.Type) types.Type { return a.holdingKey(array, key) })
 }
 
-func (a *Analyzer) holdingKey(array, offset, key types.Type) types.Type {
+func (a *Analyzer) holdingKey(array, key types.Type) types.Type {
 	if array.IsNil() {
 		return array
 	}
@@ -2192,8 +2192,7 @@ func (a *Analyzer) holdingKey(array, offset, key types.Type) types.Type {
 			(atom.Kind() != types.KindShape || a.shapePresence(atom, key) != absent)
 	})
 	if atoms := slices.Collect(holding.Atoms()); generalArrays(atoms) {
-		lists := onlyLists(atoms)
-		holding = a.filter(holding, func(atom types.Type) bool { return !a.generalArrayLacks(atom, offset, key, lists) })
+		holding = a.filter(holding, func(atom types.Type) bool { return !a.generalArrayLacks(atom, key) })
 	}
 	return a.arena.Map(holding, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindShape {

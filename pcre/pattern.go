@@ -440,10 +440,16 @@ func (w *walker) maybeEmpty(n int, nonFalsy *bool) bool {
 	var literals []string
 	constant := false
 	if value, ok := w.literal(n, &literals, &constant, false, false); ok {
-		if value != token.TextNone && value != digitText {
+		if value != token.TextNone && !w.mayBeZero(n, false) {
 			*nonFalsy = true
 		}
 		return value == token.TextNone
+	}
+	if nd.kind == kindClass || nd.kind == kindNegatedClass {
+		if !w.mayBeZero(n, false) {
+			*nonFalsy = true
+		}
+		return false
 	}
 	if nd.kind == kindAlternation {
 		empty, allNonFalsy := false, true
@@ -467,6 +473,37 @@ func (w *walker) maybeEmpty(n int, nonFalsy *bool) bool {
 	return true
 }
 
+func (w *walker) mayBeZero(n int, inClass bool) bool {
+	nd := w.nodes[n]
+	switch nd.kind {
+	case kindClass:
+		return slices.ContainsFunc(nd.children, func(c int) bool { return w.mayBeZero(c, true) })
+	case kindNegatedClass:
+		return !slices.ContainsFunc(nd.children, w.takesZero)
+	case kindRange:
+		low, high := w.nodes[nd.children[0]], w.nodes[nd.children[1]]
+		return low.token != tokenLiteral || high.token != tokenLiteral || low.value <= digitText && digitText <= high.value
+	case kindToken:
+		switch nd.token {
+		case tokenLiteral:
+			return nd.value == digitText || nd.value == anyChar && !nd.escaped && !inClass
+		case tokenCharacter:
+			return strings.IndexByte(characterEscapes, nd.value[1]) < 0
+		case tokenCharType:
+			return strings.IndexByte(typesWithoutDigits, nd.value[1]) < 0
+		case tokenPosix:
+			return !strings.Contains(posixWithoutDigits, nd.value)
+		}
+	}
+	return true
+}
+
+func (w *walker) takesZero(n int) bool {
+	nd := w.nodes[n]
+	return nd.kind == kindToken && (nd.token == tokenLiteral && nd.value == digitText || nd.token == tokenCharType && (nd.value == digitEscape || nd.value == wordEscape)) ||
+		nd.kind == kindRange && w.mayBeZero(n, true) && w.nodes[nd.children[0]].token == tokenLiteral && w.nodes[nd.children[1]].token == tokenLiteral
+}
+
 const (
 	posixDigit  = "[:digit:]"
 	posixBlank  = "[:blank:]"
@@ -480,7 +517,11 @@ const (
 	spaceText   = " \t\r\n\v\f"
 	punctText   = "!\"#$%&'()*+,\\-./:;<=>?@[\\]^_`{|}~"
 	digitEscape = "\\d"
-	anyChar     = "."
+	wordEscape  = "\\w"
+
+	typesWithoutDigits = "DWshvR"
+	posixWithoutDigits = "[:alpha:] [:upper:] [:lower:] [:blank:] [:cntrl:] [:space:] [:punct:]"
+	anyChar            = "."
 )
 
 func (w *walker) literal(n int, literals *[]string, constant *bool, appendLiterals, inClass bool) (string, bool) {

@@ -263,7 +263,7 @@ columnitems.php:8:32 possibly-invalid-argument argument $array of array_map expe
 columnitems.php:8:65 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
 columnitems.php:9:39 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
 columnitems.php:9:67 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
-columnitems.php:10:43 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, string>, list<string>|false given
+columnitems.php:10:43 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, string>, non-empty-list<string>|false given
 columnitems.php:13:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<ReflectionIntersectionType|ReflectionNamedType> given
 compacted.php:4:2 missing-parameter-type Agreed\Compacted\F1::g has parameter $x with no type
 compacted.php:4:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, mixed>|null given

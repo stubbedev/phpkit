@@ -67,7 +67,6 @@ const (
 	countCharsString       = 3
 	pregSplitLimitArg      = 2
 	pregSplitFlagsArg      = 3
-	pregSplitSubjectArg    = 1
 	mbEncodingArg          = 1
 )
 
@@ -792,9 +791,9 @@ func pregSplit(c Call) (types.Type, bool) {
 		items := []types.Type{ar.ShapeItem(ar.IntLit(0), piece, false), ar.ShapeItem(ar.IntLit(1), listKey(ar), false)}
 		piece = ar.Shape(types.ShapeSpec{Items: items, List: true})
 	}
-	size := types.MaybeEmpty
-	if subject, ok := c.arg(pregSplitSubjectArg); ok && c.from.allOf(subject, nonEmptyString) {
-		size = types.NonEmptySize
+	size := types.NonEmptySize
+	if flags&pregSplitNoEmpty != 0 {
+		size = types.MaybeEmpty
 	}
 	return ar.Union(ar.List(piece, size), ar.False()), true
 }
@@ -1023,9 +1022,9 @@ func implode(c Call) (types.Type, bool) {
 	var out types.StringFlags
 	if c.from.allOf(array, func(t types.Type) bool { return t.NonEmpty() }) {
 		switch {
-		case values&types.NonFalsy != 0 || sep&types.NonFalsy != 0:
+		case values&types.NonFalsy != 0:
 			out |= types.NonFalsy
-		case values&types.NonEmpty != 0 || sep&types.NonEmpty != 0:
+		case values&types.NonEmpty != 0:
 			out |= types.NonEmpty
 		}
 	}

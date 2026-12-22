@@ -1218,17 +1218,45 @@ func (c Call) extremeOfShapes(array types.Type, pick extreme) (types.Type, bool)
 		if shape.Kind() != types.KindShape || shape.Unsealed() || shape.Len() == 0 {
 			return types.Type{}, false
 		}
-		values := len(c.from.typeBuf)
-		for item := range shape.Elems() {
-			c.from.typeBuf = append(c.from.typeBuf, item.Value())
-		}
-		t, ok := c.extremeAmong(c.from.typeBuf[values:], pick)
-		if !ok {
+		if !c.addShapeExtremes(shape, pick) {
 			return types.Type{}, false
 		}
-		c.from.typeBuf = append(c.from.typeBuf[:values], t)
 	}
 	return c.Arena.Union(c.from.typeBuf[mark:]...), true
+}
+
+func (c Call) addShapeExtremes(shape types.Type, pick extreme) bool {
+	mark := len(c.from.typeBuf)
+	for item := range shape.Elems() {
+		if !item.Optional() {
+			c.from.typeBuf = append(c.from.typeBuf, item.Value())
+		}
+	}
+	var certain types.Type
+	if required := c.from.typeBuf[mark:]; len(required) > 0 {
+		held, ok := c.extremeAmong(required, pick)
+		if !ok {
+			return false
+		}
+		certain = held
+		c.from.typeBuf = append(c.from.typeBuf[:mark], certain)
+	}
+	for item := range shape.Elems() {
+		if !item.Optional() {
+			continue
+		}
+		if !certain.IsNil() {
+			order, ok := numberOrder(certain, item.Value())
+			if !ok {
+				return false
+			}
+			if order != 0 && order < 0 != (pick == extremeMax) {
+				continue
+			}
+		}
+		c.from.typeBuf = append(c.from.typeBuf, item.Value())
+	}
+	return true
 }
 
 func numberOrder(x, y types.Type) (int, bool) {

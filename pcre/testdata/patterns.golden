@@ -97,3 +97,24 @@
   error: the pattern is not valid
 no delimiters
   error: the pattern has no delimiters
+/(.)(..)/
+  subject: non-empty,non-falsy
+  1 "" optional=false: non-empty
+  2 "" optional=false: non-empty,non-falsy
+/([a-z])([0-9])([^0])([^a])([\w])(\W)(\s)(\D)/
+  subject: non-empty,non-falsy
+  1 "" optional=false: non-empty
+  2 "" optional=false: non-empty,numeric
+  3 "" optional=false: non-empty
+  4 "" optional=false: non-empty
+  5 "" optional=false: non-empty
+  6 "" optional=false: non-empty
+  7 "" optional=false: non-empty
+  8 "" optional=false: non-empty
+/([[:alpha:]])([[:alnum:]])(\x30)(\n)([a-z0])/
+  subject: non-empty,non-falsy
+  1 "" optional=false: non-empty
+  2 "" optional=false: non-empty
+  3 "" optional=false: non-empty
+  4 "" optional=false: non-empty
+  5 "" optional=false: non-empty

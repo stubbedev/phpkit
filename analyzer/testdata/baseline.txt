@@ -65,7 +65,7 @@
 1 possibly-invalid-argument "arrays.php" "argument $subject of preg_split expects string, string|false given"
 1 possibly-invalid-return-statement "arrays.php" "App\\Arrays\\unbuffered returns string|false, declared string"
 1 invalid-array-access "arrays.php" "offset int accessed on list<string>|false"
-1 possibly-invalid-iterator "arrays.php" "foreach over list<string>|false, which might not be iterable"
+1 possibly-invalid-iterator "arrays.php" "foreach over non-empty-list<string>|false, which might not be iterable"
 1 array-values-of-empty "arrayvalues.php" "array_values of the empty array array{} has no effect"
 1 array-values-of-list "arrayvalues.php" "array_values of array{1, 2}, which is already a list, has no effect"
 2 array-values-of-list "arrayvalues.php" "array_values of list<int>, which is already a list, has no effect"
