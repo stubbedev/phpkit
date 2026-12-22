@@ -534,7 +534,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 		then.exited, then.dead = true, s.dead
 	}
 	a.replace(s, then)
-	s.facts = append(s.facts, a.learned[mark:]...)
+	a.addFacts(s, a.learned[mark:])
 	a.learned = a.learned[:mark]
 }
 

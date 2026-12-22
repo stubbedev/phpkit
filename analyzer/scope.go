@@ -42,6 +42,8 @@ type variable struct {
 	bound  binding
 }
 
+const factsPerPairLimit = 16
+
 type fact struct {
 	subject  string
 	variable string
@@ -313,7 +315,7 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 		}
 	}
 	guards := a.guards[mark:]
-	facts = guardedFacts(facts, guards, own, other)
+	facts = a.guardedFacts(facts, guards, own, other)
 	for _, v := range own.vars {
 		if v.maybe || v.path && v.typ.IsNil() {
 			continue
@@ -332,21 +334,21 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 			}
 			mine, theirs := types.Truthiness(subject.typ), types.Truthiness(o.typ)
 			if mine != types.MaybeTruthy && theirs != types.MaybeTruthy && mine != theirs {
-				facts = append(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy, path: v.path})
+				facts = a.addFact(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy, path: v.path})
 			}
 		}
 	}
 	return facts
 }
 
-func guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
+func (a *Analyzer) guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
 	if len(guards) == 0 {
 		return facts
 	}
 	in := scopeCursor{scope: other}
 	for _, v := range own.vars {
 		if v.path && !v.maybe {
-			facts = pathFacts(facts, guards, v, other)
+			facts = a.pathFacts(facts, guards, v, other)
 		}
 		if v.path || v.maybe {
 			continue
@@ -357,51 +359,94 @@ func guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
 			continue
 		}
 		for _, g := range guards {
-			if f := (fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: defined}); g.subject != v.name && !slices.Contains(facts, f) {
-				facts = append(facts, f)
+			if g.subject != v.name {
+				facts = a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: defined})
 			}
 		}
 	}
 	return facts
 }
 
-func pathFacts(facts []fact, guards []guard, v variable, other *scope) []fact {
+func (a *Analyzer) pathFacts(facts []fact, guards []guard, v variable, other *scope) []fact {
 	i := slices.IndexFunc(guards, func(g guard) bool { return pathUnder(v.name, g.subject) })
 	if i < 0 || v.typ.IsNil() || other.find(v.name) >= 0 {
 		return facts
 	}
-	f := fact{subject: guards[i].subject, variable: v.name, typ: v.typ, guard: guards[i].typ, narrows: true, path: true}
-	if slices.Contains(facts, f) {
-		return facts
+	return a.addFact(facts, fact{subject: guards[i].subject, variable: v.name, typ: v.typ, guard: guards[i].typ, narrows: true, path: true})
+}
+
+func (a *Analyzer) addFact(facts []fact, f fact) []fact {
+	oldest, held := 0, 0
+	for i := range facts {
+		known := &facts[i]
+		if !known.about(f) {
+			continue
+		}
+		if held++; held == 1 {
+			oldest = i
+		}
+		switch {
+		case !types.Equal(known.typ, f.typ):
+			continue
+		case f.guard.IsNil(), a.check.Contains(known.guard, f.guard):
+			return facts
+		case a.check.Contains(f.guard, known.guard):
+			known.guard = f.guard
+			return facts
+		}
+	}
+	if held >= factsPerPairLimit {
+		facts = slices.Delete(facts, oldest, oldest+1)
 	}
 	return append(facts, f)
 }
 
+func (a *Analyzer) addFacts(s *scope, learned []fact) {
+	for _, f := range learned {
+		s.facts = a.addFact(s.facts, f)
+	}
+}
+
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
 	facts, held := own.facts, len(own.facts)
+	next := 0
 	for _, f := range other.facts {
-		if !slices.ContainsFunc(facts[:held], f.matches) && a.holdsAnyway(f, own) {
+		if i := f.in(facts[:held], next); i >= 0 {
+			next = i + 1
+		} else if a.outlivesJoin(f, other, own) {
 			facts = append(facts, f)
 		}
 	}
 	joined := facts[:0]
+	next = 0
 	for _, f := range facts[:held] {
-		i := slices.IndexFunc(other.facts, f.matches)
+		i := f.in(other.facts, next)
+		if i >= 0 {
+			next = i + 1
+		}
 		switch {
-		case i < 0 && !a.holdsAnyway(f, other):
+		case i < 0 && !a.outlivesJoin(f, own, other):
 			continue
 		case i >= 0 && other.facts[i].typ != f.typ:
 			f.typ = a.arena.WithoutPrefix(f.typ)
 		}
 		joined = append(joined, f)
 	}
-	return append(joined, facts[held:]...)
+	for _, f := range facts[held:] {
+		joined = a.addFact(joined, f)
+	}
+	return joined
 }
 
-func (a *Analyzer) holdsAnyway(f fact, s *scope) bool {
-	if subject, ok := s.get(f.subject); ok && !subject.maybe && !subject.typ.IsNil() && a.rulesOut(subject.typ, f) {
-		return true
+func (a *Analyzer) outlivesJoin(f fact, held, other *scope) bool {
+	if a.givenBy(f, other) {
+		return !a.givenBy(f, held)
 	}
+	subject, ok := other.get(f.subject)
+	return ok && !subject.maybe && !subject.typ.IsNil() && a.rulesOut(subject.typ, f)
+}
+
+func (a *Analyzer) givenBy(f fact, s *scope) bool {
 	held, ok := s.get(f.variable)
 	if !ok || held.maybe || held.typ.IsNil() || f.typ.IsNil() {
 		return false
@@ -417,8 +462,15 @@ func (a *Analyzer) rulesOut(held types.Type, f fact) bool {
 }
 
 func (f fact) matches(o fact) bool {
-	return f == o || f.subject == o.subject && f.variable == o.variable && f.truthy == o.truthy && f.narrows == o.narrows && f.path == o.path &&
-		types.Equal(f.typ, o.typ) && types.Equal(f.guard, o.guard)
+	return f == o || f.about(o) && types.Equal(f.typ, o.typ) && types.Equal(f.guard, o.guard)
+}
+
+func (f fact) about(o fact) bool {
+	return f.truthy == o.truthy && f.narrows == o.narrows && f.path == o.path && f.subject == o.subject && f.variable == o.variable && f.guard.IsNil() == o.guard.IsNil()
+}
+
+func (f fact) in(facts []fact, near int) int {
+	return nearest.Index(len(facts), near, func(at int) bool { return f.matches(facts[at]) })
 }
 
 func (a *Analyzer) when(s *scope, subject string, truthy bool) {

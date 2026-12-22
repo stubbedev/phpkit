@@ -3872,6 +3872,16 @@ reflectedtypes.php:14:162 invalid-argument argument $values of PHPStan\dumpType 
 reflectedtypes.php:15:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<ReflectionProperty> given
 reflectedtypes.php:4:227 unused-local-parameter Reflectedtypes\f never uses its parameter $pa
 reflectedtypes.php:4:257 unused-local-parameter Reflectedtypes\f never uses its parameter $cc
+rememberedflags.php:11:14 non-boolean-condition ! expects a boolean, int<0, 2> given
+rememberedflags.php:12:14 non-boolean-condition ! expects a boolean, int<0, 4> given
+rememberedflags.php:15:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
+rememberedflags.php:17:32 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
+rememberedflags.php:17:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
+rememberedflags.php:20:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
+rememberedflags.php:21:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
+rememberedflags.php:22:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 4> given
+rememberedflags.php:24:28 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
+rememberedflags.php:7:37 too-wide-property-type property Rememberedflags\P::$out is never assigned resource, so it can be removed from the property type
 rethrown.php:13:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr|null given

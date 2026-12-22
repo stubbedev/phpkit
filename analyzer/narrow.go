@@ -1372,12 +1372,12 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.keepMaybe(b, s, short, truthy)
 	mark := len(a.learned)
 	if identifies && !short.exited && !both.exited {
-		a.learned = guardedFacts(a.learned, []guard{held}, both, short)
+		a.learned = append(a.learned, a.guardedFacts(a.learned[mark:], []guard{held}, both, short)...)
 	}
 	a.absorb(short, both)
 	a.release(both)
 	a.replace(s, short)
-	s.facts = append(s.facts, a.learned[mark:]...)
+	a.addFacts(s, a.learned[mark:])
 	a.learned = a.learned[:mark]
 }
 
@@ -2077,7 +2077,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 			if ok && (before.maybe || before.typ == narrowed.typ) || !ok && !narrowed.path {
 				continue
 			}
-			s.facts = append(s.facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, truthy: truthy, narrows: true, path: narrowed.path})
+			s.facts = a.addFact(s.facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, truthy: truthy, narrows: true, path: narrowed.path})
 		}
 		a.release(branch)
 	}

@@ -1,0 +1,31 @@
+# name statement: @ is the number of the repetition
+ifsmix `if ($i > @ && $o !== null) { $m = $o->h; } elseif (is_string($m)) { $o = null; }`
+eachint `foreach ($l as $k => $v) { if (is_int($v)) { $t += $v; $l[$k] = $v; } }`
+ifnull `if ($m === @) { $o = null; }`
+iftypes `if (is_string($m)) { $m = @; } elseif (is_int($m)) { $m = 'x@'; }`
+iftwo `if ($o !== null && $p !== null) { $m = $o->n + $p->n + @; } else { $z = null; }`
+and `if ($b && $c && $o !== null && $i > @) { $m = $o->n; }`
+or `if ($o === null || $p === null || $i === @) { $m = @; }`
+early `if ($m === 'k@') { return @; }`
+earlynull `$v = $a['k@'] ?? null; if ($v === null) { return @; }`
+throwif `if (!isset($a['k@'])) { throw new Failure; }`
+try `try { $x = $this->g(); $m = $x->n; } catch (Failure $e) { $m = @; }`
+switch `switch ($i) { case @: $m = 'a'; break; case @1: $o = null; break; default: $m = $o; }`
+match `$m = match (true) { $i > @ => $o, is_string($m) => @, default => null };`
+whilebc `while ($i < @) { $i++; if ($i === 3) { continue; } if ($o === null) { break; } $o = $o->h; }`
+foreachbc `foreach ($a as $k => $v) { if ($v === @) { continue; } if (!is_string($v)) { $o = null; break; } $z = $v; }`
+for `for ($j = 0; $j < @; $j++) { if (isset($l[$j])) { $m = $l[$j]; } }`
+prop `if ($this->h !== null) { $this->n = $this->h->n + @; $this->q = $this->h; }`
+propif `if ($this->s === 'a@') { $this->h = null; } else { $this->q = $this->h; }`
+proppath `if ($o !== null && $o->h !== null && $o->h->q !== null) { $m = $o->h->q->n + @; }`
+offset `if (isset($a['k@']) && is_string($a['k@'])) { $z = $a['k@']; }`
+assert `self::s($a['k@']); $m = $a['k@'];`
+assertif `if (self::t($m) && $i > @) { $z = $m; } else { $m = $o; }`
+closure `$g = function () use ($o, &$m) { if ($o !== null) { $m = $o->n; } return $m; }; $g();`
+coalesce `$m = $o?->h?->s ?? $z ?? @;`
+ternary `$m = $o !== null ? $o->n : ($z !== null ? $z : @);`
+instof `if ($m instanceof A) { $m = $m->h; } elseif ($m instanceof Failure) { $m = @; }`
+count `if (count($l) > @) { $m = $l[@]; }`
+inarr `if (in_array($z, ['a@', 'b@'], true)) { $m = $z; }`
+dowhile `do { $o = $o?->h; if ($b) { $c = !$c; } } while ($o !== null && $i > @);`
+strcat `if ($z !== null) { $z .= 'a@'; }`
