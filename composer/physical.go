@@ -15,7 +15,14 @@ import (
 
 const maxSymlinks = 40
 
-func physicalPath(fsys fs.FS, base, p string) (string, error) {
+type physicalPaths struct {
+	fsys fs.FS
+	dirs map[string]bool
+}
+
+func newPhysicalPaths(fsys fs.FS) physicalPaths { return physicalPaths{fsys, map[string]bool{}} }
+
+func (r physicalPaths) resolve(base, p string) (string, error) {
 	resolved := base
 	if root, rest, ok := rootOf(p, base); ok {
 		resolved, p = root, rest
@@ -32,7 +39,11 @@ func physicalPath(fsys fs.FS, base, p string) (string, error) {
 			continue
 		}
 		next := filepath.Join(resolved, name)
-		info, err := fs.Lstat(fsys, hostfs.Name(next))
+		if r.dirs[next] {
+			resolved = next
+			continue
+		}
+		info, err := fs.Lstat(r.fsys, hostfs.Name(next))
 		switch {
 		case errors.Is(err, fs.ErrNotExist):
 			return unresolved(next, pending), nil
@@ -41,13 +52,14 @@ func physicalPath(fsys fs.FS, base, p string) (string, error) {
 		case info.Mode()&fs.ModeSymlink == 0 && !info.IsDir() && len(pending) > 0:
 			return unresolved(next, pending), nil
 		case info.Mode()&fs.ModeSymlink == 0:
+			r.dirs[next] = info.IsDir()
 			resolved = next
 			continue
 		}
 		if links++; links > maxSymlinks {
 			return unresolved(next, pending), nil
 		}
-		target, err := fs.ReadLink(fsys, hostfs.Name(next))
+		target, err := fs.ReadLink(r.fsys, hostfs.Name(next))
 		if err != nil {
 			return token.TextNone, fmt.Errorf(errResolving, next, err)
 		}

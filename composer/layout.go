@@ -92,11 +92,12 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 	if !filepath.IsAbs(dir) {
 		return Layout{}, manifest{}, fmt.Errorf(errNotAbsolute, dir)
 	}
-	dir, err := physicalPath(host.FS, dir, dir)
+	paths := newPhysicalPaths(host.FS)
+	dir, err := paths.resolve(dir, dir)
 	if err != nil {
 		return Layout{}, manifest{}, err
 	}
-	l := &locator{host: host, env: &envReads{env: host.Environ}, dir: dir}
+	l := &locator{host: host, paths: paths, env: &envReads{env: host.Environ}, dir: dir}
 	name, fromEnv, err := l.manifestName()
 	if err != nil {
 		return Layout{}, manifest{}, err
@@ -113,7 +114,7 @@ func locate(host Host, dir string) (Layout, manifest, error) {
 		return Layout{}, m, err
 	}
 	created := maps.Clone(l.config)
-	realManifest, err := physicalPath(host.FS, filepath.Dir(name), filepath.Base(name))
+	realManifest, err := paths.resolve(filepath.Dir(name), filepath.Base(name))
 	if err != nil {
 		return Layout{}, m, err
 	}
@@ -154,6 +155,7 @@ type factoryDirs struct {
 
 type locator struct {
 	host            Host
+	paths           physicalPaths
 	env             *envReads
 	dir             string
 	manifest        manifest
@@ -177,7 +179,7 @@ func (l *locator) manifestName() (string, bool, error) {
 		return filepath.Join(l.dir, defaultManifest), false, nil
 	}
 	at := strings.LastIndexFunc(v, isSeparator)
-	dir, err := physicalPath(l.host.FS, l.dir, v[:at+1])
+	dir, err := l.paths.resolve(l.dir, v[:at+1])
 	return filepath.Join(dir, v[at+1:]), true, err
 }
 
@@ -186,7 +188,7 @@ func (l *locator) vendorDir() (string, error) {
 	if err != nil || configURL().MatchString(dir) {
 		return dir, err
 	}
-	return physicalPath(l.host.FS, l.dir, dir)
+	return l.paths.resolve(l.dir, dir)
 }
 
 func (l *locator) createConfig() error {

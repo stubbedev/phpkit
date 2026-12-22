@@ -13,7 +13,7 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 	if err != nil {
 		return err
 	}
-	realHome, err := physicalPath(l.host.FS, l.dir, home)
+	realHome, err := l.paths.resolve(l.dir, home)
 	if err != nil || realHome == manifestDir {
 		return err
 	}
@@ -34,7 +34,7 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 			return fmt.Errorf(errDecoding, l.globalManifest, err)
 		}
 	}
-	global := &locator{host: l.host, env: l.env, dir: l.dir, config: maps.Clone(created)}
+	global := &locator{host: l.host, paths: l.paths, env: l.env, dir: l.dir, config: maps.Clone(created)}
 	if err := global.config.merge(withoutHome(settings)); err != nil {
 		return fmt.Errorf(errInFile, l.globalManifest, err)
 	}
@@ -49,7 +49,7 @@ func (l *locator) checkGlobalComposer(created config, manifestDir string) error 
 }
 
 func (l *locator) reachGlobalRootPackage(global *locator) (bool, error) {
-	realManifest, err := physicalPath(l.host.FS, filepath.Dir(l.globalManifest), filepath.Base(l.globalManifest))
+	realManifest, err := l.paths.resolve(filepath.Dir(l.globalManifest), filepath.Base(l.globalManifest))
 	if err != nil {
 		return false, err
 	}

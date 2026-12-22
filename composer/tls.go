@@ -50,7 +50,7 @@ func (l *locator) checkTLS() error {
 		return err
 	}
 	if cafile != token.TextNone {
-		if l.cafile, err = physicalPath(l.host.FS, l.dir, cafile); err != nil {
+		if l.cafile, err = l.paths.resolve(l.dir, cafile); err != nil {
 			return err
 		}
 		if err := checkCAFile(l.host.FS, l.cafile); err != nil {
@@ -60,7 +60,7 @@ func (l *locator) checkTLS() error {
 	if capath == token.TextNone {
 		return nil
 	}
-	if l.capath, err = physicalPath(l.host.FS, l.dir, capath); err != nil {
+	if l.capath, err = l.paths.resolve(l.dir, capath); err != nil {
 		return err
 	}
 	return checkCAPath(l.host.FS, l.capath)
