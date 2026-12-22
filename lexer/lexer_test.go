@@ -185,6 +185,7 @@ func TestAGrowthStepNeverMoreThanDoublesTheTokens(t *testing.T) {
 }
 
 func TestLexKeepsOnlyTheTokens(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
 	src := denseThenHTML()
 	if got := testing.AllocsPerRun(allocRuns, func() { Lex(src, token.Latest) }); got > maxTinyAllocs {
 		t.Errorf(errLexAllocs, len(src), got, maxTinyAllocs)
@@ -196,6 +197,7 @@ func TestLexKeepsOnlyTheTokens(t *testing.T) {
 }
 
 func TestTinySourcesGrowTheTokensOnce(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
 	if got := testing.AllocsPerRun(allocRuns, func() { Lex(tinySource, token.Latest) }); got > maxTinyAllocs {
 		t.Errorf(errTinyAllocs, tinySource, got, maxTinyAllocs)
 	}

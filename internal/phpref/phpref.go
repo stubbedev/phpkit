@@ -35,6 +35,7 @@ const (
 	maxResultLine    = 1 << 30
 	scriptPrologue   = "<?php\nregister_shutdown_function(function () use (&$path) { $e = error_get_last(); if ($e && $e['type'] === E_COMPILE_ERROR) { echo $path, \"" + resultSeparator + fatalPrefix + "\", str_replace(\"\\n\", ' ', $e['message']), \"\\n\"; } });\nwhile (($path = fgets(STDIN)) !== false) {\n    $path = rtrim($path, \"\\n\");\n    $length = (int) fgets(STDIN);\n    $source = $length > 0 ? stream_get_contents(STDIN, $length) : '';\n"
 	scriptEpilogue   = "\n}\n"
+	msgPoolSkip      = "sync.Pool drops items at random under -race"
 	msgRaceSkip      = "compared with PHP in a run without -race"
 	msgNoTokenizer   = "skipping %s: no PHP with the tokenizer extension: %v"
 	msgCommandFailed = "%s: %v"
@@ -53,6 +54,13 @@ var iniSettings = []string{iniShortOpenTag, iniMemoryLimit, iniDisplayErrors}
 type PHP struct {
 	Command []string
 	Version token.Version
+}
+
+func SkipPooledAllocs(t *testing.T) {
+	t.Helper()
+	if raceDetector {
+		t.Skip(msgPoolSkip)
+	}
 }
 
 // Versions are the PHPs to compare with, from PHP_TOKENIZERS. Under the

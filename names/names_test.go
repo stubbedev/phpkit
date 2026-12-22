@@ -124,6 +124,7 @@ func TestResolve(t *testing.T) {
 }
 
 func TestInspectDoesNotAllocate(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
 	tree, err := parser.Parse(classSource, token.Latest)
 	tree = treetest.Keep(t, tree, err)
 	if got := testing.AllocsPerRun(allocRuns, func() { names.Inspect(tree, classSource, func(*names.Table) {}) }); got != 0 {
