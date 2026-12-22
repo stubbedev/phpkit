@@ -1,0 +1,6 @@
+src/Entity.php changes app\entity app\invoice
+src/Added.php changes 
+src/Added.php:9:9 invalid-return-statement App\Added::label returns string, declared int
+src/Invoice.php:11 $now = $clock->now() => int
+src/Invoice.php:12:9 invalid-return-statement App\Invoice::due returns int, declared string
+src/Report.php:7 $id = $invoice->id() => string

@@ -33,8 +33,8 @@ func Discover(fsys fs.FS, autoload *composer.Autoload, sources []string) (*App, 
 	if err != nil {
 		return nil, err
 	}
-	yii2 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == packageYii2 })
-	yii3 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == packageDI })
+	yii2 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == PackageYii2 })
+	yii3 := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == PackageDI })
 	if yii2 < 0 && yii3 < 0 {
 		return nil, ErrNotYii
 	}

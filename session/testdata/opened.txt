@@ -1,0 +1,4 @@
+src/Invoice.php:11 $now = $clock->now() => int
+src/Invoice.php:12:9 invalid-return-statement App\Invoice::due returns int, declared string
+src/Report.php:7 $id = $invoice->id() => int
+src/Report.php:8:23 invalid-argument argument $string of strtoupper expects string, int given

@@ -48,27 +48,30 @@ func Report(a *analyzer.Analyzer, files []File, label func(File) string) string 
 func ReportFiltered(a *analyzer.Analyzer, files []File, label func(File) string, filter Filter) string {
 	var lines []string
 	for _, f := range files {
-		name := label(f)
 		result := a.Inspect(f.Input(), types.NewArena())
-		positions := ast.NewLines(f.Src)
-		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
-			if n.Kind() == ast.KindAssign {
-				line, _ := positions.Position(n.Span().Start)
-				lines = append(lines, fmt.Sprintf(lineType, name, line+1, n.Span().Text(f.Src), result.TypeOf(n.ID())))
-			}
-			return true
-		})
-		kept := filter(f, result.Issues())
-		for _, issue := range result.Issues() {
-			format := lineIssue
-			if !slices.Contains(kept, issue) {
-				format = lineFiltered
-			}
-			line, col := positions.Position(issue.Span.Start)
-			lines = append(lines, fmt.Sprintf(format, name, line+1, col+1, issue.Code, issue.Message()))
-		}
+		lines = AppendResult(lines, label(f), f.Tree, f.Src, result, filter(f, result.Issues()))
 	}
 	return strings.Join(lines, token.TextNewline)
+}
+
+func AppendResult(lines []string, name string, tree *ast.File, src string, result analyzer.Result, kept []analyzer.Issue) []string {
+	positions := ast.NewLines(src)
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if n.Kind() == ast.KindAssign {
+			line, _ := positions.Position(n.Span().Start)
+			lines = append(lines, fmt.Sprintf(lineType, name, line+1, n.Span().Text(src), result.TypeOf(n.ID())))
+		}
+		return true
+	})
+	for _, issue := range result.Issues() {
+		format := lineIssue
+		if !slices.Contains(kept, issue) {
+			format = lineFiltered
+		}
+		line, col := positions.Position(issue.Span.Start)
+		lines = append(lines, fmt.Sprintf(format, name, line+1, col+1, issue.Code, issue.Message()))
+	}
+	return lines
 }
 
 func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) string {

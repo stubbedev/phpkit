@@ -1,0 +1,5 @@
+testdata/project/src/Invoice.php:12:9 invalid-return-statement: App\Invoice::due returns int, declared string
+testdata/project/src/Report.php:8:23 invalid-argument: argument $string of strtoupper expects string, int given
+$id is int
+$invoice: App\Invoice
+$id: int

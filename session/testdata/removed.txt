@@ -1,0 +1,8 @@
+src/Entity.php changes app\entity app\added app\invoice
+src/Entity.php changes 
+src/Added.php changes 
+src/Invoice.php:11 $now = $clock->now() => int
+src/Invoice.php:7:1 non-existent-class class App\Entity does not exist
+src/Invoice.php:12:9 invalid-return-statement App\Invoice::due returns int, declared string
+src/Report.php:7 $id = $invoice->id() => mixed
+src/Report.php:7:11 non-existent-method method App\Invoice::id() does not exist

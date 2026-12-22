@@ -1,7 +1,7 @@
 package yii
 
 const (
-	msgNotYii = "neither " + packageYii2 + " nor " + packageDI + " is installed"
+	msgNotYii = "neither " + PackageYii2 + " nor " + PackageDI + " is installed"
 
 	errPlan    = "%s: %w"
 	errGlob    = "matching %s: %w"

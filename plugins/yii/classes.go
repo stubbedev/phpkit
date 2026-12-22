@@ -19,6 +19,6 @@ const (
 )
 
 const (
-	packageYii2 = "yiisoft/yii2"
-	packageDI   = "yiisoft/di"
+	PackageYii2 = "yiisoft/yii2"
+	PackageDI   = "yiisoft/di"
 )

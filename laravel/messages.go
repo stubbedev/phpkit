@@ -1,7 +1,7 @@
 package laravel
 
 const (
-	msgNotLaravel = frameworkPackage + " is not installed"
+	msgNotLaravel = FrameworkPackage + " is not installed"
 	msgNoAliases  = "no aliases entry"
 	msgNotClass   = "not a class name"
 

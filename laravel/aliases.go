@@ -19,7 +19,7 @@ import (
 const (
 	Path = "laravel://aliases.php"
 
-	frameworkPackage = "laravel/framework"
+	FrameworkPackage = "laravel/framework"
 	rootPackage      = "the root package"
 	configDir        = "config"
 	appConfig        = "app.php"
@@ -97,7 +97,7 @@ func Framework(fsys fs.FS, autoload *composer.Autoload) (string, error) {
 }
 
 func FrameworkDir(packages []composer.Package) (string, error) {
-	i := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == frameworkPackage })
+	i := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == FrameworkPackage })
 	if i < 0 {
 		return token.TextNone, ErrNotLaravel
 	}

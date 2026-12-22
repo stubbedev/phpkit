@@ -20,6 +20,8 @@ go get github.com/stubbedev/phpkit
 
 | Package | Use it to |
 | --- | --- |
+| `session` | Open a project, update its files and get issues, types and variables per file |
+| `plugins/detect` | Enable the plugins of the packages Composer installed |
 | `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
 | `lexer` | Turn source into tokens that cover every byte |
 | `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
@@ -32,7 +34,7 @@ go get github.com/stubbedev/phpkit
 | `consteval` | Evaluate constant expressions without running PHP |
 | `composer` | Read Composer's autoload rules and find a class's file |
 | `hostfs` | Read absolute host paths through an `fs.FS` and compare them as the host does |
-| `project` | Map every class, function and constant to the file PHP would load |
+| `project` | Map every class, function and constant to the file PHP would load; `project.Root` opens one from a directory |
 | `builtins` | Get what each PHP version and common extensions declare |
 | `phpfile` | Read the arrays config files return, as framework discovery needs |
 | `laravel` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
@@ -43,10 +45,9 @@ go get github.com/stubbedev/phpkit
 
 ## From a project to issues and types
 
-Index a Composer project, analyze every file and get the type at a line and
-column, as a language server would. Later sections refer to `fsys`,
-`autoload`, `sources`, `index`, `cb`, `a` and a file's `tree`, `src`,
-`resolved`, `table` and `scan` as set up here.
+Open a Composer project with the plugins of the frameworks it has installed,
+analyze every file and get the type at a line and column, as a language
+server would:
 
 ```go
 package main
@@ -58,78 +59,152 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
-	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/names"
-	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins/detect"
 	"github.com/stubbedev/phpkit/project"
-	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
-
-const version = token.PHP84
 
 func main() {
 	root, cursorFile := os.Args[1], os.Args[2]
-	fsys := hostfs.OS()
-	autoload, err := composer.Load(composer.OSHost(), root)
+	s, err := session.Open(
+		project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84},
+		analyzer.Configure(analyzer.DefaultLevel),
+		detect.Installed().Frameworks()...,
+	)
 	if err != nil {
 		log.Fatal(err)
 	}
-	sources, err := project.Workspace{FS: fsys, Dir: root, Autoload: autoload}.Sources()
+
+	for _, path := range s.Files() {
+		err := s.Issues(path, func(src string, issues []analyzer.Issue) {
+			lines := ast.NewLines(src)
+			for _, issue := range issues {
+				line, col := lines.Position(issue.Span.Start)
+				fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
+			}
+		})
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+
+	seen, err := s.Inspect(cursorFile)
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	index := project.New(autoload, version)
-	cb := codex.New(index, version)
-	inputs := make(map[string]analyzer.Input, len(sources))
-	for _, path := range sources {
-		src, err := hostfs.ReadString(fsys, path)
-		if err != nil {
-			log.Fatal(err)
-		}
-		tree, err := parser.Parse(src, version)
-		if err != nil {
-			log.Fatal(err)
-		}
-		defer tree.Close()
-		resolved := names.Resolve(tree, src)
-		table := symbols.Build(tree, src, resolved)
-		index.Set(path, table)
-		scan := codex.Scan(path, tree, src, resolved, table)
-		cb.Set(path, scan)
-		inputs[path] = analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}
-	}
-
-	a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
-	for _, path := range sources {
-		in := inputs[path]
-		lines := ast.NewLines(in.Src)
-		for _, issue := range a.File(in).Issues() {
-			line, col := lines.Position(issue.Span.Start)
-			fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
-		}
-	}
-
-	in := inputs[cursorFile]
-	offset, ok := ast.NewLines(in.Src).UTF16Offset(in.Src, 9, 15)
+	offset, ok := ast.NewLines(seen.Src).UTF16Offset(seen.Src, 7, 22)
 	if !ok {
 		log.Fatal("cursor is past the end of the line")
 	}
-	result := a.Inspect(in, types.NewArena())
-	node, typ := result.TypeAt(offset)
-	fmt.Printf("%s is %s\n", node.Span().Text(in.Src), typ)
-	for _, v := range result.VariablesAt(offset) {
+	node, typ := seen.TypeAt(offset)
+	fmt.Printf("%s is %s\n", node.Span().Text(seen.Src), typ)
+	for _, v := range seen.VariablesAt(offset) {
 		fmt.Printf("$%s: %s\n", v.Name, v.Type)
 	}
 }
 ```
 
-For an editor, keep the index and codebase and call `Set` or `Remove` on
-both as files change (see [Codex](#codex)).
+When a file changes, `Set` gives it its new source, and `Remove` drops a
+deleted one:
+
+```go
+changed, err := s.Set(path, src)
+if err != nil {
+	return err
+}
+fmt.Println("reanalyze users of", changed)
+```
+
+- `Config.Analysed` picks the files to analyze, by default those outside
+  Composer's vendor directory. Only these keep their source, tree and names in
+  memory; `Set` adds its file to them. Asking about another file gives
+  `session.ErrNotAnalysed`.
+- Every method may be called from any goroutine. Lookups run side by side, each
+  with an analyzer of its own from a pool; `Set` and `Remove` wait for the
+  running lookups and hold back the next.
+- `Issues` lends the issues until its callback returns. An `Inspection` is a
+  snapshot: it stays valid, and unchanged, after its file is updated or
+  removed.
+- `Read` lends the declarations for looking up classes, functions and
+  constants (see [Codex](#codex)). Its callback must not call other methods of
+  the session.
+- A session reads Composer's rules and the frameworks' configuration once. Open
+  the project again when they change.
+- `Config.Load` cannot be set.
+
+`detect.Installed()` uses each plugin whose package Composer installed.
+`.With(detect.WordPress)` adds one it cannot see, and
+`.Without(detect.Doctrine)` leaves one out. The package links every plugin; to
+link one, or to add your own, pass a `session.Framework`:
+
+```go
+func doctrineOnly(d session.Discovery) (session.Facts, error) {
+	mapping, err := doctrine.Discover(d.Host.FS, d.Sources)
+	if err != nil {
+		return session.Facts{}, err
+	}
+	return session.Facts{Plugin: func(cb *codex.Codebase) analyzer.Plugin {
+		return doctrine.Plugin(cb, mapping)
+	}}, nil
+}
+```
+
+A tool that only looks up where things are declared needs no session:
+
+```go
+index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}.Index()
+```
+
+## The pipeline by hand
+
+A session wires the packages below. Wire them yourself to choose the files or
+to keep other things about them. Later sections refer to `fsys`, `autoload`,
+`sources`, `index`, `cb`, `a` and a file's `tree`, `src`, `resolved`, `table`
+and `scan` as set up here:
+
+```go
+fsys := hostfs.OS()
+autoload, sources, err := project.Root{Host: composer.OSHost(), Dir: root, Version: version}.Sources()
+if err != nil {
+	log.Fatal(err)
+}
+
+index := project.New(autoload, version)
+cb := codex.New(index, version)
+inputs := make(map[string]analyzer.Input, len(sources))
+for _, path := range sources {
+	src, err := hostfs.ReadString(fsys, path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	tree, err := parser.Parse(src, version)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer tree.Close()
+	resolved := names.Resolve(tree, src)
+	table := symbols.Build(tree, src, resolved)
+	index.Set(path, table)
+	scan := codex.Scan(path, tree, src, resolved, table)
+	cb.Set(path, scan)
+	inputs[path] = analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: scan}
+}
+
+a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+for _, path := range sources {
+	in := inputs[path]
+	lines := ast.NewLines(in.Src)
+	for _, issue := range a.File(in).Issues() {
+		line, col := lines.Position(issue.Span.Start)
+		fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
+	}
+}
+```
+
+Keep the index and codebase and call `Set` or `Remove` on both as files change,
+the index first (see [Codex](#codex)).
 
 ## Conventions
 
@@ -733,8 +808,8 @@ func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Con
 
 Each plugin discovers a project once, without running PHP, and returns an
 `analyzer.Plugin` for one codebase. Every `Analyzer` built from it gets its
-own extensions; build the plugin again when the codebase changes. List several
-plugins to combine them:
+own extensions; build the plugin again when the codebase changes, as a session
+does. List several plugins to combine them:
 
 ```go
 func newAnalyzer(cb *codex.Codebase, fsys fs.FS, sources []string) (*analyzer.Analyzer, error) {
@@ -766,7 +841,7 @@ Each package is `plugins/<name>`; `app` is what its `Discover` returned.
 | PHPUnit, Mockery, Prophecy | `phpunit.Plugin(cb)`, `mockery.Plugin(cb)`, `prophecy.Plugin(cb)` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
 | Assert | `assert.Plugin(cb)` | narrowing after webmozart/assert and beberlei/assert |
 
-Extra steps, before analyzing:
+Extra steps, before analyzing, which `plugins/detect` takes for you:
 
 - Laravel: index the facade aliases ([above](#laravel-facade-aliases)).
 - WordPress: index and scan each of `site.Stubs(wordpress.Core |
