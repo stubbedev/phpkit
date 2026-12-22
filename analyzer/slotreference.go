@@ -195,8 +195,11 @@ func (a *Analyzer) slotValue(at slot, s *scope) valued {
 }
 
 func (a *Analyzer) keptAt(container, key types.Type) types.Type {
-	if container.IsNil() || !a.allOf(container, isArray) {
+	switch {
+	case container.IsNil() || container.Kind() == types.KindNull:
 		return types.Type{}
+	case !a.allOf(container, isArray):
+		return a.arena.ExplicitMixed()
 	}
 	if literalKey(key) && a.allOf(container, isShape) {
 		if a.offsetPresence(container, key) == absent {
@@ -481,10 +484,12 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 }
 
 func (r slotReference) settled(appended types.Type) slotReference {
-	r.keys = slices.Clone(r.keys)
-	for i, key := range r.keys {
-		if key.IsNil() {
-			r.keys[i] = appended
+	r.keys, r.beyond = slices.Clone(r.keys), slices.Clone(r.beyond)
+	for _, keys := range [...][]types.Type{r.keys, r.beyond} {
+		for i, key := range keys {
+			if key.IsNil() {
+				keys[i] = appended
+			}
 		}
 	}
 	return r
@@ -493,7 +498,7 @@ func (r slotReference) settled(appended types.Type) slotReference {
 func (a *Analyzer) register(r slotReference, s *scope) {
 	if len(r.keys) > slotDepthLimit {
 		r.keys = r.keys[:1]
-		a.fill(r.settled(a.arena.Int()), documented(a.arena.Mixed(types.MixedAny)), s)
+		a.fill(r.settled(a.arena.Int()), documented(a.arena.ExplicitMixed()), s)
 		return
 	}
 	held, ok := s.get(r.name)

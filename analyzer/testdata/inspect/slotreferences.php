@@ -68,3 +68,18 @@ function grownTree(array $path): array
 
     return [$tree];
 }
+
+final class SlotStore
+{
+    /** @var array<string, mixed> */
+    private array $stored = [];
+
+    public function append(string $name): array
+    {
+        $this->stored[$name] = [];
+        $last = &$this->stored[$name][];
+        $last = 5;
+
+        return $this->stored[$name];
+    }
+}

@@ -13786,26 +13786,53 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 63:22 $key => string
 63:30 [] => array{}
 63:13 $current[$key] = [] => array{}
-63:13 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string
-62:37 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string
-62:9 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string
+63:13 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+62:37 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+62:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
 65:21 $current => nonnull
 65:30 $key => string
 65:21 $current[$key] => nonnull
 65:9 $current = &$current[$key] => nonnull
-65:9 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string
+65:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
 65:9 paths $current[$key]: nonnull
-61:29 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string
+61:29 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
 61:5 scope $path: list<string>, $tree: array{}, $current: array{}
 67:16 'leaf' => 'leaf'
 67:5 $current = 'leaf' => 'leaf'
-67:5 scope $path: list<string>, $tree: array<string, mixed>, $current: nonnull, $key: string?
-69:13 $tree => 'leaf'|array<string, mixed>
-69:12 [$tree] => array{'leaf'|array<string, mixed>}
-69:5 scope $path: list<string>, $tree: 'leaf'|array<string, mixed>, $current: 'leaf', $key: string?
+67:5 scope $path: list<string>, $tree: nonnull, $current: nonnull, $key: string?
+69:13 $tree => nonnull
+69:12 [$tree] => array{nonnull}
+69:5 scope $path: list<string>, $tree: nonnull, $current: 'leaf', $key: string?
+77:28 enforced string $name
+79:9 $this => $this(SlotStore)
+79:9 $this->stored => array<string, mixed>
+79:23 $name => string
+79:9 $this->stored[$name] => array{}
+79:32 [] => array{}
+79:9 $this->stored[$name] = [] => array{}
+79:9 scope $this: $this(SlotStore), $name: string
+80:18 $this => $this(SlotStore)
+80:18 $this->stored => non-empty-array<string, mixed>
+80:32 $name => string
+80:18 $this->stored[$name] => array{}
+80:18 $this->stored[$name][] => never
+80:9 $last = &$this->stored[$name][] => never
+80:9 scope $this: $this(SlotStore), $name: string
+80:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{}
+81:17 5 => 5
+81:9 $last = 5 => 5
+81:9 scope $this: $this(SlotStore), $name: string, $last: null
+81:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{null}
+83:16 $this => $this(SlotStore)
+83:16 $this->stored => non-empty-array<string, mixed>
+83:30 $name => string
+83:16 $this->stored[$name] => non-empty-array<int, 5|null>
+83:9 scope $this: $this(SlotStore), $name: string, $last: 5
+83:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: non-empty-array<int, 5|null>
 slotreferences.php:10:1 missing-iterable-value-type referencedItems return type with no value type in iterable type array
 slotreferences.php:44:1 missing-iterable-value-type referencedProperties return type with no value type in iterable type array
 slotreferences.php:57:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
+slotreferences.php:77:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:27 enforced self $other
 21:17 static::PLAIN => mixed
