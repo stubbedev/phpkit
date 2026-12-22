@@ -13,8 +13,10 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+type loweredName uint32
+
 type callableKey struct {
-	class, name string
+	class, name loweredName
 }
 
 func (a *Analyzer) functionCallable(name string) callableKey {
@@ -25,19 +27,28 @@ func (a *Analyzer) methodCallable(class, name string) callableKey {
 	return callableKey{class: a.lowered(lexer.TrimLeadingSeparator(class)), name: a.lowered(name)}
 }
 
-func (a *Analyzer) lowered(name string) string {
-	lower, ok := a.lowerNames[name]
-	if !ok {
-		name = strings.Clone(name)
-		lower = strings.ToLower(name)
-		a.lowerNames[name] = lower
+func (a *Analyzer) lowered(name string) loweredName {
+	id, ok := a.lowerNames[name]
+	if ok {
+		return id
 	}
-	return lower
+	lower := strings.ToLower(name)
+	id, ok = a.lowerNames[lower]
+	if !ok {
+		a.numLowerNames++
+		id = a.numLowerNames
+		lower = strings.Clone(lower)
+		a.lowerNames[lower] = id
+	}
+	if name != lower {
+		a.lowerNames[strings.Clone(name)] = id
+	}
+	return id
 }
 
 type declaration struct {
 	key          callableKey
-	dependencies []callableKey
+	from, to     uint32
 	possiblyPure bool
 }
 
@@ -49,7 +60,12 @@ type unusedCall struct {
 
 type collectedFile struct {
 	declarations []declaration
+	dependencies []callableKey
 	calls        []unusedCall
+}
+
+func (f *collectedFile) dependsOnly(d declaration, on map[callableKey]bool) bool {
+	return !slices.ContainsFunc(f.dependencies[d.from:d.to], func(k callableKey) bool { return !on[k] })
 }
 
 type effects struct {
@@ -108,7 +124,7 @@ func (a *Analyzer) pureCallables() map[callableKey]bool {
 				if a.pure[d.key] || !d.possiblyPure || declared[d.key] > 1 {
 					continue
 				}
-				if !slices.ContainsFunc(d.dependencies, func(k callableKey) bool { return !a.pure[k] }) {
+				if f.dependsOnly(d, a.pure) {
 					a.pure[d.key] = true
 					changed = true
 				}
@@ -131,8 +147,11 @@ func (a *Analyzer) collectedFile() *collectedFile {
 func (a *Analyzer) declare(key callableKey, e *effects) {
 	d := declaration{key: key}
 	if e != nil && !e.impure && len(e.accepted) == e.calls {
-		d.dependencies, d.possiblyPure = e.dependencies, true
+		d.from = uint32(len(a.dependencyBuf))
+		a.dependencyBuf = append(a.dependencyBuf, e.dependencies...)
+		d.to, d.possiblyPure = uint32(len(a.dependencyBuf)), true
 	}
+	a.dropEffects(e)
 	a.declarationBuf = append(a.declarationBuf, d)
 }
 
@@ -140,8 +159,25 @@ func (a *Analyzer) keepDeclarations() {
 	if len(a.declarationBuf) == 0 {
 		return
 	}
-	a.collectedFile().declarations = slices.Clone(a.declarationBuf)
-	clear(a.declarationBuf)
+	f := a.collectedFile()
+	f.declarations, f.dependencies = slices.Clone(a.declarationBuf), slices.Clone(a.dependencyBuf)
+}
+
+func (a *Analyzer) freshEffects() *effects {
+	n := len(a.spareEffects)
+	if n == 0 {
+		return &effects{}
+	}
+	e := a.spareEffects[n-1]
+	a.spareEffects = a.spareEffects[:n-1]
+	*e = effects{accepted: e.accepted[:0], dependencies: e.dependencies[:0]}
+	return e
+}
+
+func (a *Analyzer) dropEffects(e *effects) {
+	if e != nil {
+		a.spareEffects = append(a.spareEffects, e)
+	}
 }
 
 func (a *Analyzer) functionEffects(fn codex.Member, body ast.Block) *effects {
@@ -212,7 +248,7 @@ func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *
 	if body.IsNil() || strings.Contains(body.Span().Text(a.src.Text), phpdoc.TextThrowsTag) {
 		return nil
 	}
-	e := &effects{}
+	e := a.freshEffects()
 	ast.Walk(body, func(n ast.Node) bool {
 		if !e.impure {
 			e.impure = !a.possiblyPureNode(n, assignable)
@@ -226,6 +262,7 @@ func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *
 		return !e.impure
 	})
 	if e.impure {
+		a.dropEffects(e)
 		return nil
 	}
 	return e
@@ -475,7 +512,7 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 	}
 	declaring := d.look.Declaring()
 	if declaring.Kind() == symbols.Trait {
-		user, ok := traitUser(d.class, a.cb.TraitUsersWithin(declaring.Name(), a.analysed))
+		user, ok := traitUser(d.class, a.analysedUsers(declaring.Name()))
 		if !ok {
 			return callableKey{}, false
 		}
@@ -489,6 +526,15 @@ func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
 		return key, constructor(d.member)
 	}
 	return key, true
+}
+
+func (a *Analyzer) analysedUsers(trait string) []codex.TraitUser {
+	users, ok := a.usersOf[trait]
+	if !ok {
+		users = a.cb.TraitUsersWithin(trait, a.analysed)
+		a.usersOf[trait] = users
+	}
+	return users
 }
 
 func traitUser(k codex.Class, users []codex.TraitUser) (codex.ClassLike, bool) {

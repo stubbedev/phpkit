@@ -142,10 +142,14 @@ type Analyzer struct {
 	loaded          map[string]Input
 	collected       map[string]*collectedFile
 	pure            map[callableKey]bool
-	lowerNames      map[string]string
+	lowerNames      map[string]loweredName
+	numLowerNames   loweredName
+	usersOf         map[string][]codex.TraitUser
 	targetBuf       []declared
 	targetKeys      []callableKey
 	declarationBuf  []declaration
+	dependencyBuf   []callableKey
+	spareEffects    []*effects
 	deferredUnrolls int
 }
 
@@ -206,7 +210,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
-		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]string{},
+		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{},
 	}
 	if a.analysed == nil {
@@ -257,7 +261,8 @@ func (a *Analyzer) run(in Input) {
 	clear(a.signatures)
 	a.signed = a.signed[:0]
 	delete(a.collected, in.Scan.Path())
-	a.declarationBuf = a.declarationBuf[:0]
+	a.declarationBuf, a.dependencyBuf = a.declarationBuf[:0], a.dependencyBuf[:0]
+	clear(a.usersOf)
 	a.pure = nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
@@ -603,7 +608,7 @@ func (a *Analyzer) methodBody(k, trait codex.Class, m ast.Method) {
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce)
 
 func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
-	users := a.cb.TraitUsersWithin(trait.Name(), a.analysed)
+	users := a.analysedUsers(trait.Name())
 	out := make([]codex.Class, len(users))
 	for i, u := range users {
 		out[i] = a.cb.Declared(u.Class)

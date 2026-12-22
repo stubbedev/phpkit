@@ -385,6 +385,9 @@ func (a *Analyzer) watched(f function, body ast.Block, s *scope) *effects {
 	a.body(f, body, s)
 	if idle {
 		a.idle(f)
+		if f.effects != declared {
+			a.dropEffects(f.effects)
+		}
 	}
 	return declared
 }
