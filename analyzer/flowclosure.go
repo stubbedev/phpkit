@@ -518,7 +518,7 @@ func (a *Analyzer) sentValue(container types.Type) types.Type {
 	return value
 }
 
-func (a *Analyzer) returnTarget() types.Type {
+func (a *Analyzer) sentToReturn() types.Type {
 	switch {
 	case a.fn.closure:
 		return a.fn.sentReturn

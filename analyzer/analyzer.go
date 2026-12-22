@@ -80,6 +80,7 @@ type Analyzer struct {
 	shorted        bool
 	unknownFrom    int
 	visitUnknown   func(types.Type) bool
+	returnTarget   func() types.Type
 	outs           []written
 	overwritten    []overwritten
 	learned        []fact
@@ -196,7 +197,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	if a.analysed == nil {
 		a.analysed = func(string) bool { return true }
 	}
-	a.visitUnknown = a.collectUnknown
+	a.visitUnknown, a.returnTarget = a.collectUnknown, a.sentToReturn
 	return a
 }
 
