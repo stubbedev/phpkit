@@ -22,14 +22,19 @@ const (
 
 type ownWrites struct {
 	properties []string
-	direct     []string
+	letOut     []string
 	escapes    bool
 	unknown    bool
 }
 
+func (w ownWrites) writes(property string) bool {
+	return slices.Contains(w.properties, property) || slices.Contains(w.letOut, property)
+}
+
 type ownWalk struct {
 	pending    []ownCall
-	visited    []codex.Member
+	visited    map[codex.Member]uint32
+	walk       uint32
 	properties []string
 }
 
@@ -70,13 +75,13 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	case effect == writesReceiver:
 		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
-			return !isProperty || slices.Contains(own.properties, property) || !a.preservable(property, own.escapes)
+			return !isProperty || own.writes(property) || !a.preservable(property, own.escapes)
 		})
 		a.forgetStaticState(a.fn.class, s)
 	default:
 		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
-			return isProperty && slices.Contains(own.direct, property)
+			return isProperty && slices.Contains(own.properties, property)
 		})
 	}
 	return !own.unknown
@@ -146,34 +151,35 @@ type ownCall struct {
 }
 
 func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
-	walk := &a.ownWalk
-	walk.pending, walk.visited = append(walk.pending[:0], ownCall{look: d.look, exact: exactly}), walk.visited[:0]
-	own := ownWrites{properties: walk.properties[:0]}
-	defer func() { walk.properties = own.properties }()
 	class := a.fn.class
 	if a.fn.lambda || a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
-		own.unknown = true
-		return own
+		return ownWrites{unknown: true}
 	}
-	followedOut := false
-	for {
-		if len(walk.pending) == 0 {
-			if !followedOut {
-				own.direct = own.properties
-			}
-			if !own.escapes || followedOut {
-				return own
-			}
-			followedOut = true
-			if !a.handedOutCalls(class, &own) {
-				own.unknown = true
-				return own
-			}
-			walk.thisLetOut(class)
-			continue
-		}
-		call := walk.pending[len(walk.pending)-1]
-		walk.pending = walk.pending[:len(walk.pending)-1]
+	walk := &a.ownWalk
+	walk.begin()
+	walk.pending = append(walk.pending, ownCall{look: d.look, exact: exactly})
+	own := ownWrites{properties: walk.properties[:0]}
+	walk.follow(class, &own)
+	walk.properties = own.properties
+	if own.escapes && !own.unknown {
+		letOut := a.letOutWrites(class)
+		own.letOut, own.unknown = letOut.properties, letOut.unknown
+	}
+	return own
+}
+
+func (w *ownWalk) begin() {
+	if w.visited == nil {
+		w.visited = map[codex.Member]uint32{}
+	}
+	w.pending = w.pending[:0]
+	w.walk++
+}
+
+func (w *ownWalk) follow(class codex.Class, own *ownWrites) {
+	for len(w.pending) > 0 {
+		call := w.pending[len(w.pending)-1]
+		w.pending = w.pending[:len(w.pending)-1]
 		m := call.look.Member()
 		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 {
 			own.escapes = true
@@ -182,20 +188,18 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 		if !call.exact && !runsExactly(declared{member: m, class: class}) {
 			own.escapes = true
 		}
-		if slices.Contains(walk.visited, m) {
+		if w.visited[m] == w.walk {
 			continue
 		}
-		walk.visited = append(walk.visited, m)
+		w.visited[m] = w.walk
 		body := m.Body()
 		if body&codex.WritesAnyProperty != 0 {
 			own.unknown = true
-			return own
+			return
 		}
 		own.escapes = own.escapes || body&codex.RunsOutside != 0
 		for property := range m.Writes() {
-			if !slices.Contains(own.properties, property) {
-				own.properties = append(own.properties, property)
-			}
+			own.properties = addName(own.properties, property)
 		}
 		for name := range m.Calls() {
 			called, ok := class.Method(name)
@@ -203,26 +207,38 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 				own.escapes = true
 				continue
 			}
-			walk.pending = append(walk.pending, ownCall{look: called})
+			w.pending = append(w.pending, ownCall{look: called})
 		}
 	}
 }
 
-func (a *Analyzer) handedOutCalls(k codex.Class, own *ownWrites) bool {
+func (a *Analyzer) letOutWrites(k codex.Class) ownWrites {
 	c := a.classScan()
+	if c.letOutKnown {
+		return c.letOut
+	}
+	c.letOutKnown = true
+	if c.handsOutClosures && c.closures.unknown {
+		c.letOut.unknown = true
+		return c.letOut
+	}
+	walk := &a.ownWalk
+	walk.begin()
+	walk.call(k, c.handedOut)
+	from := len(a.letOut)
+	own := ownWrites{properties: a.letOut[from:]}
 	if c.handsOutClosures {
-		if c.closures.unknown {
-			return false
-		}
 		for _, name := range c.closures.writes {
 			own.properties = addName(own.properties, name)
 		}
+		walk.call(k, c.closures.calls)
 	}
-	a.ownWalk.call(k, c.handedOut)
-	if c.handsOutClosures {
-		a.ownWalk.call(k, c.closures.calls)
-	}
-	return true
+	walk.thisLetOut(k)
+	walk.follow(k, &own)
+	a.letOut = append(a.letOut[:from], own.properties...)
+	own.properties = a.letOut[from:len(a.letOut):len(a.letOut)]
+	c.letOut = own
+	return own
 }
 
 func (w *ownWalk) call(k codex.Class, calls []scannedCall) {

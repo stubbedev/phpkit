@@ -124,6 +124,7 @@ type Analyzer struct {
 	setterUntolds   map[string]codex.BodyFlags
 	setterWalk      setterWalk
 	ownWalk         ownWalk
+	letOut          []string
 	followedReturns map[followedKey]types.Type
 	followedCalls   []ast.NodeID
 	walking         walking
@@ -243,6 +244,8 @@ func (a *Analyzer) run(in Input) {
 	clear(a.called)
 	clear(a.setterCallees)
 	clear(a.setterUntolds)
+	clear(a.ownWalk.visited)
+	a.letOut = a.letOut[:0]
 	clear(a.followedReturns)
 	a.calledPaths = a.calledPaths[:0]
 	a.calledAssigned = a.calledAssigned[:0]

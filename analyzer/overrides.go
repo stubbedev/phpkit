@@ -38,6 +38,8 @@ type classScan struct {
 	handsOutClosures bool
 	thisEscapes      bool
 	overrides        []overrideWrite
+	letOut           ownWrites
+	letOutKnown      bool
 }
 
 type overrideWrite struct {
