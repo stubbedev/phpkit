@@ -268,7 +268,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 			if atom.Kind() == types.KindNever {
 				continue
 			}
-			switch a.atomAccepted(declared, atom) {
+			switch a.atomAccepted(declared, atom, given.Atom(i)) {
 			case acceptsAll:
 				fits++
 			case acceptsSome:
@@ -289,9 +289,9 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	return acceptsSome
 }
 
-func (a *Analyzer) atomAccepted(declared, atom types.Type) acceptance {
+func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 	if a.anyOf(declared, callableKind) {
-		if fit, named := a.nameAccepted(declared, atom); named {
+		if fit, named := a.nameAccepted(declared, atom, given); named {
 			return fit
 		}
 	}
@@ -302,7 +302,7 @@ func (a *Analyzer) atomAccepted(declared, atom types.Type) acceptance {
 		callable = a.literalCallable(atom.Literal())
 	}
 	switch {
-	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom), atom.Kind() == types.KindShape && a.anyOf(declared, anyCallable) && a.callableArray(atom),
+	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom),
 		a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
 		return acceptsAll
 	case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
@@ -340,8 +340,6 @@ func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {
 }
 
 func callableKind(t types.Type) bool { return t.Kind() == types.KindCallable }
-
-func anyCallable(t types.Type) bool { return callableKind(t) && t.Form() == types.AnyCallable }
 
 func onlyClosure(t types.Type) bool {
 	return callableKind(t) && t.Form() == types.Closure || plainClosure(t)
@@ -771,10 +769,10 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 		return namedCallee{member: fn}, ok
 	case types.KindShape:
 		target, method, ok := callableParts(atom)
-		if !ok {
+		if !ok || method.Kind() != types.KindStringLit {
 			return namedCallee{}, false
 		}
-		_, class, ok := callTarget(target)
+		class, ok := calledClass(target)
 		if !ok {
 			return namedCallee{}, false
 		}
@@ -815,75 +813,6 @@ func (c namedCallee) origin() types.CallableOrigin {
 		return types.CallableOrigin{Function: c.member.Name()}
 	}
 	return types.CallableOrigin{Class: c.class.Name(), Function: c.look.Name()}
-}
-
-const (
-	callableTarget = iota
-	callableMethod
-	callableArrayLen
-)
-
-func callableParts(shape types.Type) (types.Type, types.Type, bool) {
-	if shape.Len() != callableArrayLen || shape.Unsealed() {
-		return types.Type{}, types.Type{}, false
-	}
-	var parts [callableArrayLen]types.Type
-	for item := range shape.Elems() {
-		key := item.Key()
-		if item.Optional() || key.Kind() != types.KindIntLit || key.IntValue() < callableTarget || key.IntValue() > callableMethod {
-			return types.Type{}, types.Type{}, false
-		}
-		parts[key.IntValue()] = item.Value()
-	}
-	method := parts[callableMethod]
-	return parts[callableTarget], method, method.Kind() == types.KindStringLit
-}
-
-func (a *Analyzer) callableArray(shape types.Type) bool {
-	target, method, ok := callableParts(shape)
-	return ok && a.allOf(target, func(atom types.Type) bool { return a.callsMethod(atom, method) })
-}
-
-func (a *Analyzer) callsMethod(target, method types.Type) bool {
-	switch target.Kind() {
-	case types.KindString, types.KindClassString:
-		return true
-	case types.KindTemplate:
-		return !isUnknown(target.Bound()) && a.allOf(target.Bound(), func(atom types.Type) bool { return a.callsMethod(atom, method) })
-	case types.KindIntersection:
-		for part := range target.Elems() {
-			if a.callsMethod(part, method) {
-				return true
-			}
-		}
-		return false
-	}
-	kind, class, ok := callTarget(target)
-	if !ok {
-		return false
-	}
-	k, ok := a.classNamed(class)
-	if !ok {
-		return false
-	}
-	look, ok := k.Method(method.Literal())
-	if !ok {
-		_, magic := k.Method(magicCalls[kind])
-		return magic
-	}
-	return a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility())
-}
-
-func callTarget(t types.Type) (CallKind, string, bool) {
-	switch t.Kind() {
-	case types.KindNamed:
-		return MethodCall, t.Class(), true
-	case types.KindClassStringLit:
-		return StaticCall, t.Class(), true
-	case types.KindStringLit:
-		return StaticCall, t.Literal(), true
-	}
-	return StaticCall, token.TextNone, false
 }
 
 func isConditional(t types.Type) bool { return t.Kind() == types.KindConditional }

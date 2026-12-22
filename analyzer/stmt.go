@@ -79,7 +79,7 @@ func (a *Analyzer) annotatedTarget(target ast.Expr, t valued) valued {
 }
 
 func (a *Analyzer) annotationOfAssigned(as ast.Assign, value valued, s *scope) {
-	if v, ok := ast.As[ast.Variable](as.Target()); ok && a.observingTemplates() {
+	if v, ok := ast.As[ast.Variable](as.Target()); ok && (a.observingTemplates() || a.observesClosures()) {
 		a.sentTo(a.expand(a.annotated(ast.VariableName(a.src.Text, v), a.annotated(token.TextNone, types.Type{}))), value.typ)
 	}
 	if as.Expr().ID() != a.flow.statement || len(a.declared)-a.declaredFrom != 1 {
@@ -409,7 +409,10 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.checkUnsetOffsets(vars, s)
 		for _, v := range vars.All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
-				s.unset(ast.VariableName(a.src.Text, variable))
+				name := ast.VariableName(a.src.Text, variable)
+				held, _ := s.get(name)
+				a.noteReleased(v, held.typ)
+				s.unset(name)
 				continue
 			}
 			a.unsetOffset(v, s)
@@ -547,6 +550,8 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 }
 
 func (a *Analyzer) try(t ast.Try, s *scope) {
+	a.flow.notes.tries++
+	defer func() { a.flow.notes.tries-- }()
 	catching := a.enterTry(t)
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)

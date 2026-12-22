@@ -106,6 +106,8 @@ func (a *Analyzer) memberGenerics(in codex.Class, m codex.Member, at ast.Span) {
 			a.typeGenerics(look.ParamType(a.arena, i), missingType{where, whereParameter + m.Param(i).Name(), at})
 		}
 		a.typeGenerics(look.Type(a.arena), missingType{where, whereReturn, at})
+	case m.Kind() == symbols.Constant:
+		a.typeGenerics(m.DocType(), missingType{subject{class: in.Name(), name: m.Name()}, whereType, at})
 	case m.Kind() == symbols.Property:
 		typ := m.Type()
 		if look, ok := in.Property(m.Name()); ok && look.Member() == m {
@@ -155,7 +157,7 @@ func seenClass(ts []types.Type, class string) bool {
 func (a *Analyzer) bareGenerics(t types.Type, out []types.Type) []types.Type {
 	switch t.Kind() {
 	case types.KindNamed:
-		if t.Len() == 0 && t.Late() == types.Exact && a.genericsChecked(t.Class()) {
+		if (t.Len() == 0 || a.readsAsIterable(t)) && t.Late() == types.Exact && a.genericsChecked(t.Class()) {
 			if g, ok := a.classNamed(t.Class()); ok && generic(g.Decl()) {
 				out = append(out, t)
 			}
@@ -264,23 +266,25 @@ func checkedBound(bound types.Type) bool {
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
 	for p := range m.Params() {
 		a.templateArguments(TemplateArgumentOutOfBound, p.DocType(), at)
-		a.excessTypeArguments(ExcessTypeArguments, p.DocType(), at)
+		a.typeArguments(p.DocType(), at)
 	}
 	a.templateArguments(TemplateArgumentOutOfBound, m.DocType(), at)
-	a.excessTypeArguments(ExcessTypeArguments, m.DocType(), at)
-	a.templateExcessTypeArguments(m.Templates(), at)
+	a.typeArguments(m.DocType(), at)
+	a.templateTypeArguments(m.Templates(), at)
 	for assertion := range m.Assertions() {
 		if assertion.Member() == token.TextNone && assertedParameter(m, assertion.Target()) {
-			a.excessTypeArguments(ExcessTypeArguments, assertion.Type(), at)
+			a.typeArguments(assertion.Type(), at)
 		}
 	}
-	a.excessTypeArguments(ExcessTypeArguments, m.SelfOut(), at)
+	if m.Kind() == symbols.Method {
+		a.typeArguments(m.SelfOut(), at)
+	}
 }
 
-func (a *Analyzer) templateExcessTypeArguments(templates iter.Seq[codex.Template], at ast.Span) {
+func (a *Analyzer) templateTypeArguments(templates iter.Seq[codex.Template], at ast.Span) {
 	for t := range templates {
-		a.excessTypeArguments(ExcessTypeArguments, t.Bound(), at)
-		a.excessTypeArguments(ExcessTypeArguments, t.Default(), at)
+		a.typeArguments(t.Bound(), at)
+		a.typeArguments(t.Default(), at)
 	}
 }
 
@@ -294,6 +298,19 @@ func assertedParameter(m codex.Member, target string) bool {
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) typeArguments(t types.Type, at ast.Span) {
+	a.excessTypeArguments(ExcessTypeArguments, t, at)
+	if t.IsNil() || !a.enabled.has(IncompleteTypeArguments) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() == types.KindNamed && atom.Len() > 0 && !a.readsAsIterable(atom) {
+			a.lessTypeArguments(atom, at)
+		}
+		return true
+	})
 }
 
 func (a *Analyzer) excessTypeArguments(excess Code, t types.Type, at ast.Span) {
@@ -328,14 +345,13 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 				continue
 			}
 			a.templateArguments(TemplateArgumentOutOfBound, named, head)
-			a.excessTypeArguments(ExcessTypeArguments, named, head)
-			a.lessTypeArguments(named, tag, head)
+			a.typeArguments(named, head)
 		}
 	}
-	a.templateExcessTypeArguments(decl.Templates(), head)
+	a.templateTypeArguments(decl.Templates(), head)
 	if decl.Kind() != symbols.Trait {
 		for mixin := range decl.Mixins() {
-			a.excessTypeArguments(ExcessTypeArguments, mixin, head)
+			a.typeArguments(mixin, head)
 		}
 	}
 	for m := range decl.Members() {
@@ -371,10 +387,7 @@ func (a *Analyzer) readsAsIterable(named types.Type) bool {
 	return templates == 0 || named.Len() == 1 && templates > 1
 }
 
-func (a *Analyzer) lessTypeArguments(named types.Type, tag string, at ast.Span) {
-	if !a.enabled.has(IncompleteTypeArguments) {
-		return
-	}
+func (a *Analyzer) lessTypeArguments(named types.Type, at ast.Span) {
 	g, ok := a.classNamed(named.Class())
 	if !ok {
 		return
@@ -396,5 +409,5 @@ func (a *Analyzer) lessTypeArguments(named types.Type, tag string, at ast.Span) 
 	for i := range names {
 		names[i] = decl.Template(i).Name()
 	}
-	a.reportFormatted(IncompleteTypeArguments, at, []any{named, tag, g.Name(), strings.Join(names, phpdoc.TextListSeparator)})
+	a.reportFormatted(IncompleteTypeArguments, at, []any{named, g.Name(), strings.Join(names, phpdoc.TextListSeparator)})
 }

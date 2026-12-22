@@ -7,7 +7,11 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-func (a *Analyzer) nameAccepted(declared, name types.Type) (acceptance, bool) {
+func (a *Analyzer) nameAccepted(declared, atom, given types.Type) (acceptance, bool) {
+	name := atom
+	if given.Kind() == types.KindShape {
+		name = given
+	}
 	certainty, ok := a.nameCertainty(name)
 	if !ok {
 		return acceptsNone, false
@@ -19,7 +23,7 @@ func (a *Analyzer) nameAccepted(declared, name types.Type) (acceptance, bool) {
 		}
 	}
 	if others := a.filter(declared, func(d types.Type) bool { return !callableKind(d) }); others.Kind() != types.KindNever {
-		best = min(best, a.atomAccepted(others, name))
+		best = min(best, a.atomAccepted(others, atom, given))
 	}
 	return best, true
 }
@@ -36,76 +40,9 @@ func (a *Analyzer) nameCertainty(name types.Type) (trinary, bool) {
 	case types.KindClassString:
 		return trinaryMaybe, true
 	case types.KindShape:
-		return a.pairCertainty(name)
+		return a.callableArray(name), true
 	}
 	return trinaryNo, false
-}
-
-func (a *Analyzer) pairCertainty(shape types.Type) (trinary, bool) {
-	if shape.Unsealed() {
-		return trinaryNo, false
-	}
-	if shape.Len() != callableArrayLen {
-		return trinaryNo, true
-	}
-	target, method, _ := callableParts(shape)
-	if target.IsNil() || method.IsNil() {
-		return trinaryNo, false
-	}
-	yes, no := true, true
-	for t := range target.Atoms() {
-		for m := range method.Atoms() {
-			certainty, ok := a.methodCertainty(t, m)
-			if !ok {
-				return trinaryNo, false
-			}
-			yes, no = yes && certainty == trinaryYes, no && certainty == trinaryNo
-		}
-	}
-	switch {
-	case yes:
-		return trinaryYes, true
-	case no:
-		return trinaryNo, true
-	}
-	return trinaryMaybe, true
-}
-
-func (a *Analyzer) methodCertainty(target, method types.Type) (trinary, bool) {
-	switch {
-	case !mayNameMethod(method) || !mayNameTarget(target):
-		return trinaryNo, true
-	case target.Kind() == types.KindIntersection || target.Kind() == types.KindObjectShape || isTemplate(target):
-		return trinaryNo, false
-	case target.Kind() == types.KindClassString && target.Of().Kind() == types.KindNamed:
-		target = a.arena.ClassStringLit(target.Of().Class())
-	}
-	kind, class, named := callTarget(target)
-	if !named || method.Kind() != types.KindStringLit {
-		return trinaryMaybe, true
-	}
-	k, ok := a.classNamed(class)
-	if !ok {
-		return trinaryNo, false
-	}
-	look, found := k.Method(method.Literal())
-	switch {
-	case found && kind == StaticCall && look.Member().Flags()&symbols.Static == 0:
-		return trinaryNo, true
-	case found:
-		return trinaryYes, true
-	case final(k.Decl()):
-		return trinaryNo, true
-	}
-	return trinaryMaybe, true
-}
-
-func mayNameMethod(t types.Type) bool {
-	return stringLike(t) || isUnknown(t) || isTemplate(t) || t.Kind() == types.KindNever
-}
-
-func mayNameTarget(t types.Type) bool {
-	return !isScalar(t) && !isArray(t) && !isNull(t) || mayNameMethod(t)
 }
 
 func (a *Analyzer) nameAcceptedBy(callable, name types.Type, certainty trinary) acceptance {

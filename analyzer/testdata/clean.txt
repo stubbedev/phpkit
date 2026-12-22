@@ -1,17 +1,17 @@
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
-closurebind.php:7:5 unread-property private property ClosureBinding\Request::$format is never read
-closurebind.php:9:5 unread-property private property ClosureBinding\Request::$code is never read
-corpus.php:257:17 invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
+closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read
+closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read
+corpus.php:257:17 possibly-invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
 generics.php:98:23 possibly-invalid-array-offset array key $offset might have the invalid type string|null
 narrowedlisteners.php:20:32 redundant-condition is_string($listener[0]) is always true
 narrowedlisteners.php:29:38 redundant-isset $listener[0] in isset() is always set and never null
 narrowing.php:373:9 unknown-var-tag-variable @var names $self, which this statement neither assigns nor can read
 plugins.php:96:33 unread-property private property PluginFixes\ArrayCollection::$elements is never read
 plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getRepository returns PluginFixes\Repository<object>, declared PluginFixes\Repository<T>
-plugins.php:152:5 unread-property private property PluginFixes\Model::$attributes is never read
+plugins.php:152:17 unread-property private property PluginFixes\Model::$attributes is never read
 precision.php:348:15 possibly-invalid-argument argument $listener of Precision\subscribe expects callable, array{Precision\Forwarding, 'anything'} given
-thisescapes.php:35:5 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
-thisescapes.php:57:5 unread-property private property App\ThisEscapes\ThroughSelf::$count is never read
+thisescapes.php:35:17 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
+thisescapes.php:57:17 unread-property private property App\ThisEscapes\ThroughSelf::$count is never read
 calibration.php:158:5 unused-pure-result calling Calibration\variadicArgs on its own has no effect: it is pure and its result is not used
 features.php:95:5 unused-pure-result calling Features\covariantShelter on its own has no effect: it is pure and its result is not used
 plugins.php:25:5 unused-pure-result calling addArgument on its own has no effect: it is pure and its result is not used

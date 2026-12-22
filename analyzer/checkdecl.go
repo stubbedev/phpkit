@@ -26,6 +26,9 @@ func headOf(decl codex.ClassLike) ast.Span {
 }
 
 func memberHead(m codex.Member) ast.Span {
+	if m.Kind() == symbols.Property && m.Flags()&symbols.Promoted == 0 {
+		return m.NameSpan()
+	}
 	return ast.Span{Start: m.Span().Start, End: max(m.Span().Start, m.NameSpan().End)}
 }
 
@@ -95,6 +98,8 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 		}
 		switch {
 		case m.Origin() != codex.Declared:
+		case m.Kind() == symbols.Constant:
+			a.memberGenerics(in, m, memberHead(m))
 		case m.Kind() == symbols.Method:
 			look, ok := in.Method(m.Name())
 			if !ok || look.Member() != m {
@@ -233,6 +238,20 @@ func declaredReturn(n ast.Node) ast.Type {
 		return ast.Narrow[ast.FunctionDecl](n).ReturnType()
 	}
 	return ast.Type{}
+}
+
+func (a *Analyzer) lambdaClasses(ps ast.Nodes[ast.Param], returns ast.Type) {
+	if a.quiet > 0 || !a.enabled.has(NonExistentClass) {
+		return
+	}
+	for _, p := range ps.All() {
+		if !p.Type().IsNil() {
+			a.typeClasses(subject{name: ast.VariableName(a.src.Text, p.Var())}, p.Type().Span(), a.native(p.Type()), types.Type{})
+		}
+	}
+	if !returns.IsNil() {
+		a.typeClasses(subject{name: token.TextFunction}, returns.Span(), a.native(returns), types.Type{})
+	}
 }
 
 func (a *Analyzer) typeClasses(where subject, at ast.Span, native, doc types.Type) {

@@ -286,6 +286,9 @@ func (a *Analyzer) sentTo(declared, actual types.Type) {
 	if a.observingTemplates() {
 		a.observeSend(declared, actual, nil)
 	}
+	if !declared.IsNil() && a.observesClosures() {
+		a.sendClosures(declared, actual)
+	}
 }
 
 func (a *Analyzer) observeSend(declared, actual types.Type, call *ast.Span) {

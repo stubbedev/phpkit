@@ -68,6 +68,19 @@ absentkeys.php:18:10 undefined-array-index offset 0 does not exist on array<int<
 absentkeys.php:19:10 undefined-array-index offset -1 does not exist on list<int>
 absentkeys.php:20:10 undefined-array-index offset 'a' does not exist on list<int>
 absentkeys.php:21:10 absent-coalesced-offset $i['a'] on the left side of ?? is never set
+absentkeys.php:12:5 unread-variable variable $t is never read
+absentkeys.php:13:5 unread-variable variable $t is never read
+absentkeys.php:14:5 unread-variable variable $t is never read
+absentkeys.php:15:5 unread-variable variable $t is never read
+absentkeys.php:16:5 unread-variable variable $t is never read
+absentkeys.php:17:5 unread-variable variable $t is never read
+absentkeys.php:18:5 unread-variable variable $t is never read
+absentkeys.php:19:5 unread-variable variable $t is never read
+absentkeys.php:20:5 unread-variable variable $t is never read
+absentkeys.php:21:5 unread-variable variable $t is never read
+absentkeys.php:22:5 unused-assignment value assigned to $i['a']['b'] is never read
+absentkeys.php:23:5 unused-assignment value assigned to $s[1]['b'] is never read
+absentkeys.php:24:5 unused-assignment value assigned to $l['c']['b'] is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:18 enforced ?int $n
 5:27 enforced array $list
@@ -100,6 +113,7 @@ absentkeys.php:21:10 absent-coalesced-offset $i['a'] on the left side of ?? is n
 15:5 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key?, $value: mixed?
 app.php:5:1 missing-iterable-value-type Inspect\inspect has parameter $list with no value type in iterable type array
 app.php:15:10 possibly-undefined-variable variable $c might not be defined
+app.php:8:5 unread-variable variable $b is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:19 enforced string $text
 10:33 enforced ?string $nullable
@@ -156,6 +170,8 @@ arithmeticerrors.php:12:114 invalid-operand + on object and 1
 arithmeticerrors.php:12:127 invalid-operand + on 'x' and 1
 arithmeticerrors.php:13:43 invalid-operand + on 5|'x' and 1
 arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
+arithmeticerrors.php:12:5 unread-variable variable $errors is never read
+arithmeticerrors.php:13:5 unread-variable variable $numbers is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:27 $map => array<TKey, TValue>
 14:16 array_flip($map) => array<TValue, TKey>
@@ -169,6 +185,9 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 16:14 array_flip($filled) => non-empty-array<int, string>
 16:5 $names = array_flip($filled) => non-empty-array<int, string>
 16:5 scope $map: array<TKey, TValue>, $list: list<int>, $filled: non-empty-array<string, int>, $byValue: array<TValue, TKey>, $positions: array<int, int<0, max>>
+arrayflip.php:14:5 unread-variable variable $byValue is never read
+arrayflip.php:15:5 unread-variable variable $positions is never read
+arrayflip.php:16:5 unread-variable variable $names is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:10 $first => array{a: int, b?: string}
 14:19 $second => array{b: bool, c: float}
@@ -219,6 +238,13 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 20:10 $numbers + $numbers => list<int>
 20:5 $g = $numbers + $numbers => list<int>
 20:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}, $f: non-empty-array<string, int|string>
+arrayplus.php:14:5 unread-variable variable $a is never read
+arrayplus.php:15:5 unread-variable variable $b is never read
+arrayplus.php:16:5 unread-variable variable $c is never read
+arrayplus.php:17:5 unread-variable variable $d is never read
+arrayplus.php:18:5 unread-variable variable $e is never read
+arrayplus.php:19:5 unread-variable variable $f is never read
+arrayplus.php:20:5 unread-variable variable $g is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:33 enforced int $count
 12:21 $filled => non-empty-array<int, string>
@@ -245,6 +271,11 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 16:10 array_rand([]) => int|string
 16:5 $e = array_rand([]) => int|string
 16:5 scope $filled: non-empty-array<int, string>, $shape: array{a: 1, b: 2}, $count: int, $several: int<2, max>, $a: int|non-empty-list<int>, $b: non-empty-list<int>, $c: int, $d: 'a'|'b'|non-empty-list<'a'|'b'>
+arrayrand.php:12:5 unread-variable variable $a is never read
+arrayrand.php:13:5 unread-variable variable $b is never read
+arrayrand.php:14:5 unread-variable variable $c is never read
+arrayrand.php:15:5 unread-variable variable $d is never read
+arrayrand.php:16:5 unread-variable variable $e is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:16 null => null
 11:9 scope $this: $this(Inspect\AssignedNarrowing\Element)
@@ -355,6 +386,20 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 47:9 scope $element: Inspect\AssignedNarrowing\Element, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?, $moved: Inspect\AssignedNarrowing\Element
 45:48 scope $element: Inspect\AssignedNarrowing\Element, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?
 45:5 scope $element: Inspect\AssignedNarrowing\Element|null, $time: numeric-string|null, $kept: bool, $instance: Inspect\AssignedNarrowing\Element?, $before: DateTimeInterface|null, $missing: null?, $formatted: numeric-string?
+assignednarrowing.php:18:9 unread-variable variable $reached is never read
+assignednarrowing.php:20:9 unread-variable variable $perhaps is never read
+assignednarrowing.php:23:9 unread-variable variable $equal is never read
+assignednarrowing.php:26:9 unread-variable variable $absent is never read
+assignednarrowing.php:28:9 unread-variable variable $present is never read
+assignednarrowing.php:30:9 unread-variable variable $found is never read
+assignednarrowing.php:31:9 unread-variable variable $held is never read
+assignednarrowing.php:37:9 unread-variable variable $kept is never read
+assignednarrowing.php:38:9 unread-variable variable $instance is never read
+assignednarrowing.php:40:18 unread-variable variable $before is never read
+assignednarrowing.php:41:9 unread-variable variable $missing is never read
+assignednarrowing.php:43:9 unread-variable variable $formatted is never read
+assignednarrowing.php:46:9 unread-variable variable $moved is never read
+assignednarrowing.php:47:9 unread-variable variable $after is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:35 enforced string $text
 9:69 enforced float $number
@@ -378,6 +423,11 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 15:14 ~$number => int
 15:5 $whole = ~$number => int
 15:5 scope $filled: non-empty-string, $text: string, $either: int<1, 8>|string, $number: float, $stillFilled: non-empty-string, $string: string, $literal: -6, $both: int<-9, -2>|string
+bitwisenot.php:11:5 unread-variable variable $stillFilled is never read
+bitwisenot.php:12:5 unread-variable variable $string is never read
+bitwisenot.php:13:5 unread-variable variable $literal is never read
+bitwisenot.php:14:5 unread-variable variable $both is never read
+bitwisenot.php:15:5 unread-variable variable $whole is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:18 enforced string $plain
 10:13 '3' => '3'
@@ -425,6 +475,15 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 18:13 $plain & 'x' => string
 18:5 $seen = $plain & 'x' => string
 18:5 scope $plain: string, $pair: 'ab'|'c', $seen: 'yb'|'{'
+bitwisestrings.php:10:5 unread-variable variable $seen is never read
+bitwisestrings.php:11:5 unread-variable variable $seen is never read
+bitwisestrings.php:12:5 unread-variable variable $seen is never read
+bitwisestrings.php:13:5 unread-variable variable $seen is never read
+bitwisestrings.php:14:5 unread-variable variable $seen is never read
+bitwisestrings.php:15:5 unread-variable variable $seen is never read
+bitwisestrings.php:16:5 unread-variable variable $seen is never read
+bitwisestrings.php:17:5 unread-variable variable $seen is never read
+bitwisestrings.php:18:5 unread-variable variable $seen is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:19 enforced \DateInterval $interval
 9:44 enforced \DateTimeInterface $from
@@ -522,6 +581,11 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 46:54 $boundary => Random\IntervalBoundary
 46:54 $boundary->name => 'ClosedClosed'|'ClosedOpen'|'OpenClosed'|'OpenOpen'
 46:5 scope $unit: UnitEnum, $backed: BackedEnum, $boundary: Random\IntervalBoundary
+builtinproperties.php:30:5 unread-variable variable $written is never read
+builtinproperties.php:32:5 unread-variable variable $nested is never read
+builtinproperties.php:34:9 unread-variable variable $title is never read
+builtinproperties.php:40:5 unread-variable variable $encoding is never read
+builtinproperties.php:41:5 unread-variable variable $idle is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:80 enforced string $text
 13:27 'x' => 'x'
@@ -1718,15 +1782,187 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 444:5 $withNan = max(NAN, 1) => 1|NAN
 444:5 scope $either: array{1, 5}|array{7}, $optional: array{a?: 3, b: 2}, $larger: 2, $smaller: 1, $tiedMax: 1, $tiedMin: 1|1.0, $mixed: 1.5, $several: 3, $tiedSeveral: 1|1.0|2, $fromList: 5, $fromFloats: 1.5, $fromEither: 1|7, $fromOptional: 3
 builtins.php:11:1 missing-parameter-type Inspect\builtins has parameter $unknown with no type
+builtins.php:13:5 unread-variable variable $found is never read
+builtins.php:14:5 unread-variable variable $decoded is never read
+builtins.php:15:5 unread-variable variable $strictly is never read
+builtins.php:16:5 unread-variable variable $counted is never read
+builtins.php:17:5 unread-variable variable $counts is never read
+builtins.php:18:5 unread-variable variable $pieces is never read
+builtins.php:19:5 unread-variable variable $offsets is never read
+builtins.php:20:5 unread-variable variable $ord is never read
+builtins.php:21:5 unread-variable variable $copied is never read
+builtins.php:22:5 unread-variable variable $values is never read
+builtins.php:23:5 unread-variable variable $first is never read
+builtins.php:24:5 unread-variable variable $last is never read
+builtins.php:25:5 unread-variable variable $replaced is never read
+builtins.php:35:5 unread-variable variable $lower is never read
+builtins.php:36:5 unread-variable variable $upper is never read
+builtins.php:37:5 unread-variable variable $first is never read
+builtins.php:38:5 unread-variable variable $titled is never read
+builtins.php:39:5 unread-variable variable $split is never read
+builtins.php:40:5 unread-variable variable $limited is never read
+builtins.php:41:5 unread-variable variable $joined is never read
+builtins.php:42:5 unread-variable variable $glued is never read
+builtins.php:59:5 unread-variable variable $five is never read
 builtins.php:93:28 array-values-of-list array_values of list<string>, which is already a list, has no effect
 builtins.php:107:23 invalid-argument argument $separator of explode expects non-empty-string, string given
+builtins.php:70:5 unread-variable variable $sliced is never read
+builtins.php:71:5 unread-variable variable $kept is never read
+builtins.php:72:5 unread-variable variable $reversed is never read
+builtins.php:73:5 unread-variable variable $unique is never read
+builtins.php:74:5 unread-variable variable $combined is never read
+builtins.php:75:5 unread-variable variable $filledFrom is never read
+builtins.php:76:5 unread-variable variable $keyed is never read
+builtins.php:77:5 unread-variable variable $chunks is never read
+builtins.php:78:5 unread-variable variable $names is never read
+builtins.php:79:5 unread-variable variable $byId is never read
+builtins.php:80:5 unread-variable variable $replaced is never read
+builtins.php:81:5 unread-variable variable $popped is never read
+builtins.php:82:5 unread-variable variable $shifted is never read
+builtins.php:83:5 unread-variable variable $random is never read
+builtins.php:84:5 unread-variable variable $lowered is never read
+builtins.php:85:5 unread-variable variable $counted is never read
+builtins.php:86:5 unread-variable variable $sum is never read
+builtins.php:87:5 unread-variable variable $diff is never read
+builtins.php:88:5 unread-variable variable $found is never read
+builtins.php:89:5 unread-variable variable $first is never read
+builtins.php:90:5 unread-variable variable $next is never read
+builtins.php:91:5 unread-variable variable $key is never read
+builtins.php:92:5 unread-variable variable $firstKey is never read
+builtins.php:93:5 unread-variable variable $values is never read
+builtins.php:94:5 unread-variable variable $env is never read
+builtins.php:95:5 unread-variable variable $everything is never read
+builtins.php:96:5 unread-variable variable $extension is never read
+builtins.php:97:5 unread-variable variable $info is never read
+builtins.php:98:5 unread-variable variable $url is never read
+builtins.php:99:5 unread-variable variable $host is never read
+builtins.php:100:5 unread-variable variable $port is never read
+builtins.php:101:5 unread-variable variable $chars is never read
+builtins.php:102:5 unread-variable variable $now is never read
+builtins.php:103:5 unread-variable variable $order is never read
+builtins.php:104:5 unread-variable variable $older is never read
+builtins.php:105:5 unread-variable variable $dice is never read
+builtins.php:106:5 unread-variable variable $largest is never read
+builtins.php:107:5 unread-variable variable $pieces is never read
+builtins.php:108:5 unread-variable variable $doubled is never read
+builtins.php:109:5 unread-variable variable $same is never read
+builtins.php:133:5 unread-variable variable $after is never read
+builtins.php:134:5 unread-variable variable $listed is never read
+builtins.php:140:5 unread-variable variable $mapped is never read
 builtins.php:145:24 invalid-array-access offset 0 accessed on callable
+builtins.php:151:5 unread-variable variable $any is never read
+builtins.php:152:5 unread-variable variable $counted is never read
+builtins.php:153:5 unread-variable variable $parts is never read
+builtins.php:162:5 unread-variable variable $value is never read
+builtins.php:163:5 unread-variable variable $label is never read
 builtins.php:166:1 missing-iterable-value-type Inspect\filtered has parameter $values with no value type in iterable type array
+builtins.php:168:5 unread-variable variable $boolean is never read
+builtins.php:169:5 unread-variable variable $nullable is never read
+builtins.php:170:5 unread-variable variable $integer is never read
+builtins.php:171:5 unread-variable variable $kept is never read
+builtins.php:172:5 unread-variable variable $literal is never read
+builtins.php:173:5 unread-variable variable $address is never read
+builtins.php:174:5 unread-variable variable $raw is never read
+builtins.php:175:5 unread-variable variable $array is never read
+builtins.php:176:5 unread-variable variable $dynamic is never read
+builtins.php:182:9 unread-variable variable $enumClass is never read
+builtins.php:185:9 unread-variable variable $enum is never read
+builtins.php:188:9 unread-variable variable $named is never read
+builtins.php:191:9 unread-variable variable $countable is never read
+builtins.php:198:5 unread-variable variable $replaced is never read
+builtins.php:204:5 unread-variable variable $ofObject is never read
+builtins.php:205:5 unread-variable variable $ofName is never read
+builtins.php:206:5 unread-variable variable $loaded is never read
+builtins.php:207:5 unread-variable variable $ofText is never read
+builtins.php:213:5 unread-variable variable $convertedLines is never read
+builtins.php:214:5 unread-variable variable $convertedText is never read
+builtins.php:215:5 unread-variable variable $detected is never read
+builtins.php:216:5 unread-variable variable $listed is never read
+builtins.php:222:5 unread-variable variable $prefixed is never read
+builtins.php:223:5 unread-variable variable $plain is never read
+builtins.php:224:5 unread-variable variable $numeric is never read
+builtins.php:225:5 unread-variable variable $padded is never read
+builtins.php:226:5 unread-variable variable $zero is never read
+builtins.php:227:5 unread-variable variable $literal is never read
+builtins.php:228:5 unread-variable variable $joined is never read
+builtins.php:229:5 unread-variable variable $empty is never read
+builtins.php:230:5 unread-variable variable $dynamic is never read
+builtins.php:231:5 unread-variable variable $listed is never read
+builtins.php:232:5 unread-variable variable $lower is never read
+builtins.php:237:5 unread-variable variable $path is never read
+builtins.php:238:5 unread-variable variable $code is never read
 builtins.php:243:5 too-wide-return-type Inspect\Shortcut::shortcut never returns string, so it can be removed from the return type
+builtins.php:252:9 unread-variable variable $direct is never read
+builtins.php:256:9 unread-variable variable $remembered is never read
+builtins.php:259:9 unread-variable variable $cast is never read
 builtins.php:265:46 possibly-invalid-argument argument $limit of preg_split expects int, int|null given
+builtins.php:265:5 unread-variable variable $unlimited is never read
+builtins.php:266:5 unread-variable variable $limited is never read
+builtins.php:272:5 unread-variable variable $bound is never read
+builtins.php:274:5 unread-variable variable $imageInfo is never read
+builtins.php:294:9 unread-variable variable $labelled is never read
+builtins.php:289:5 unread-variable variable $kept is never read
+builtins.php:290:5 unread-variable variable $byKey is never read
+builtins.php:291:5 unread-variable variable $byBoth is never read
+builtins.php:292:5 unread-variable variable $found is never read
+builtins.php:307:5 unread-variable variable $found is never read
+builtins.php:322:9 unread-variable variable $seen is never read
+builtins.php:320:5 unread-variable variable $widest is never read
+builtins.php:321:5 unread-variable variable $labels is never read
+builtins.php:325:5 unread-variable variable $lines is never read
 builtins.php:331:36 possibly-invalid-argument argument $arrays of array_merge expects array<int<0, max>, string>, list<string>|false given
+builtins.php:331:5 unread-variable variable $split is never read
+builtins.php:332:5 unread-variable variable $loose is never read
+builtins.php:333:5 unread-variable variable $kept is never read
 builtins.php:353:32 array-values-of-list array_values of list{0: int, 1?: string}, which is already a list, has no effect
+builtins.php:344:5 unread-variable variable $values is never read
+builtins.php:345:5 unread-variable variable $keys is never read
+builtins.php:346:5 unread-variable variable $maybe is never read
+builtins.php:347:5 unread-variable variable $rest is never read
+builtins.php:348:5 unread-variable variable $restKeys is never read
+builtins.php:349:5 unread-variable variable $literal is never read
+builtins.php:350:5 unread-variable variable $literalKeys is never read
+builtins.php:351:5 unread-variable variable $windowed is never read
+builtins.php:352:5 unread-variable variable $listKeys is never read
+builtins.php:353:5 unread-variable variable $listValues is never read
 builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int given
+builtins.php:365:5 unread-variable variable $literal is never read
+builtins.php:366:5 unread-variable variable $nonEmpty is never read
+builtins.php:367:5 unread-variable variable $any is never read
+builtins.php:368:5 unread-variable variable $ranged is never read
+builtins.php:369:5 unread-variable variable $atLeast is never read
+builtins.php:370:5 unread-variable variable $either is never read
+builtins.php:371:5 unread-variable variable $recursive is never read
+builtins.php:372:5 unread-variable variable $flat is never read
+builtins.php:373:5 unread-variable variable $unknownMode is never read
+builtins.php:374:5 unread-variable variable $object is never read
+builtins.php:375:5 unread-variable variable $alias is never read
+builtins.php:387:5 unread-variable variable $descending is never read
+builtins.php:389:5 unread-variable variable $shuffled is never read
+builtins.php:391:5 unread-variable variable $ordered is never read
+builtins.php:394:5 unread-variable variable $sorted is never read
+builtins.php:397:5 unread-variable variable $nested is never read
+builtins.php:407:5 unread-variable variable $loose is never read
+builtins.php:408:5 unread-variable variable $anyThrowable is never read
+builtins.php:409:5 unread-variable variable $integer is never read
+builtins.php:410:5 unread-variable variable $database is never read
+builtins.php:411:5 unread-variable variable $tagged is never read
+builtins.php:412:5 unread-variable variable $joined is never read
+builtins.php:417:5 unread-variable variable $value is never read
+builtins.php:423:5 unread-variable variable $sum is never read
+builtins.php:424:5 unread-variable variable $typed is never read
+builtins.php:433:5 unread-variable variable $larger is never read
+builtins.php:434:5 unread-variable variable $smaller is never read
+builtins.php:435:5 unread-variable variable $tiedMax is never read
+builtins.php:436:5 unread-variable variable $tiedMin is never read
+builtins.php:437:5 unread-variable variable $mixed is never read
+builtins.php:438:5 unread-variable variable $several is never read
+builtins.php:439:5 unread-variable variable $tiedSeveral is never read
+builtins.php:440:5 unread-variable variable $fromList is never read
+builtins.php:441:5 unread-variable variable $fromFloats is never read
+builtins.php:442:5 unread-variable variable $fromEither is never read
+builtins.php:443:5 unread-variable variable $fromOptional is never read
+builtins.php:444:5 unread-variable variable $withNan is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 enforced mixed $value
 9:16 1 => 1
@@ -1850,6 +2086,15 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 39:21 rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
 39:9 $literals = rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
 39:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int, $choice: (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
+callableorigins.php:25:9 unread-variable variable $made is never read
+callableorigins.php:27:9 unread-variable variable $again is never read
+callableorigins.php:33:9 unread-variable variable $plain is never read
+callableorigins.php:34:9 unread-variable variable $method is never read
+callableorigins.php:35:9 unread-variable variable $function is never read
+callableorigins.php:36:9 unread-variable variable $static is never read
+callableorigins.php:37:9 unread-variable variable $wrapped is never read
+callableorigins.php:38:9 unread-variable variable $choice is never read
+callableorigins.php:39:9 unread-variable variable $literals is never read
 8:5 $wrap => Closure<T>(T $value): list<T>
 8:11 1 => 1
 8:5 $wrap(1) => list<1>
@@ -1922,6 +2167,10 @@ builtins.php:373:35 invalid-argument argument $mode of count expects 0|1, int gi
 52:5 scope $each: callable(callable(CallableValueRow, int): void): void, $jobs: array{run: Closure(callable(CallableValueRow): void): void}
 callables.php:16:5 missing-iterable-value-type Wrapper::__callStatic has parameter $args with no value type in iterable type array
 callables.php:28:1 missing-type-arguments referenced has parameter $iterator with generic Iterator but no type arguments
+callables.php:33:5 unread-variable variable $appended is never read
+callables.php:36:5 unread-variable variable $written is never read
+callables.php:50:9 unread-variable variable $seen is never read
+callables.php:53:9 unread-variable variable $ran is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:16 [] => array{}
 18:9 scope $body: callable(): void
@@ -2050,7 +2299,13 @@ callables.php:28:1 missing-type-arguments referenced has parameter $iterator wit
         return $n;
     } => Closure(int $n): int
 46:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>, $fresh: array{Closure(): void}, $other: (literal-string&lowercase-string&non-falsy-string)|null
+capturedreferences.php:31:9 unread-variable variable $itself is never read
+capturedreferences.php:34:9 unread-variable variable $earlier is never read
 capturedreferences.php:39:16 redundant-condition $n > 0 is always true
+capturedreferences.php:37:9 unread-variable variable $before is never read
+capturedreferences.php:42:9 unread-variable variable $unset is never read
+capturedreferences.php:43:9 unread-variable variable $created is never read
+capturedreferences.php:47:9 unread-variable variable $again is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 
@@ -2153,6 +2408,20 @@ capturedreferences.php:39:16 redundant-condition $n > 0 is always true
 62:28 $widget => Inspect\ClassExpr\Widget
 62:9 $gadget instanceof $widget => false
 62:5 scope $widget: Inspect\ClassExpr\Widget, $class: class-string<Inspect\ClassExpr\Widget>, $gadget: Inspect\ClassExpr\Gadget
+classexpr.php:23:5 unread-variable variable $fromObject is never read
+classexpr.php:24:5 unread-variable variable $fromClassString is never read
+classexpr.php:25:5 unread-variable variable $fromLiteral is never read
+classexpr.php:26:5 unread-variable variable $constOnObject is never read
+classexpr.php:27:5 unread-variable variable $constOnClassString is never read
+classexpr.php:28:5 unread-variable variable $propertyOnObject is never read
+classexpr.php:29:5 unread-variable variable $propertyOnClassString is never read
+classexpr.php:30:5 unread-variable variable $made is never read
+classexpr.php:32:9 unread-variable variable $guessed is never read
+classexpr.php:35:9 unread-variable variable $narrowedByObject is never read
+classexpr.php:38:9 unread-variable variable $narrowedByLiteral is never read
+classexpr.php:40:9 unread-variable variable $notLiteral is never read
+classexpr.php:43:9 unread-variable variable $narrowedByName is never read
+classexpr.php:45:9 unread-variable variable $notNamed is never read
 classexpr.php:58:10 non-existent-class-constant constant Inspect\ClassExpr\Widget::MISSING does not exist
 classexpr.php:60:10 non-existent-property property Inspect\ClassExpr\Widget::$missing does not exist
 classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always false
@@ -2202,6 +2471,14 @@ classexpr.php:62:9 impossible-condition $gadget instanceof $widget is always fal
 classunion.php:32:19 possibly-null-method-call method next() called on Inspect\ClassUnion\Counter|Inspect\ClassUnion\Label|null, which might be null
 classunion.php:33:17 non-existent-method method Inspect\ClassUnion\Blank::next() does not exist
 classunion.php:35:16 possibly-null-method-call method next() called on class-string<Inspect\ClassUnion\Counter>|null, which might be null
+classunion.php:31:5 unread-variable variable $onObjects is never read
+classunion.php:32:5 unread-variable variable $onNullable is never read
+classunion.php:33:5 unread-variable variable $onPartly is never read
+classunion.php:34:5 unread-variable variable $onClassStrings is never read
+classunion.php:35:5 unread-variable variable $onMaybe is never read
+classunion.php:36:5 unread-variable variable $fromObjects is never read
+classunion.php:37:5 unread-variable variable $fromClassStrings is never read
+classunion.php:38:5 unread-variable variable $fromMaybe is never read
 16:18 'a' => 'a'
 16:36 $a => DateTime
 16:25 fn ($a) => $a => pure-Closure(DateTime $a): DateTime
@@ -2434,6 +2711,10 @@ closurearrays.php:95:9 invalid-return-statement ClosureArrays::absorbed returns 
 19:17 fn (): string => 1 => pure-Closure(): string
 19:5 $disjoint = fn (): string => 1 => pure-Closure(): string
 19:5 scope $name: string, $keyed: array<string, stdClass>, $nullable: pure-Closure(): (1|null), $throwing: Closure(): never
+closurereturns.php:16:5 unread-variable variable $keyed is never read
+closurereturns.php:17:5 unread-variable variable $nullable is never read
+closurereturns.php:18:5 unread-variable variable $throwing is never read
+closurereturns.php:19:5 unread-variable variable $disjoint is never read
 15:71 $returned => DateTime
 15:64 scope $this: $this(ClosureSends), $returned: DateTime
 15:41 function ($returned) { return $returned; } => pure-Closure(DateTime $returned): DateTime
@@ -2546,6 +2827,1546 @@ closuresends.php:62:9 invalid-property-assignment-value property $one of Closure
 closuresends.php:63:9 invalid-property-assignment-value property $many of ClosureSends expects array<string, Closure(DateTime): int>, array{x: Closure(DateTime): DateTime} given
 closuresends.php:65:9 invalid-property-assignment-value property $shared of ClosureSends expects callable(DateTime): int, Closure(DateTime): DateTime given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:15 enforced mixed $v
+7:18 $v => mixed
+7:10 gettype($v) => string
+7:10 enforced gettype($v)
+7:5 scope $v: mixed
+11:12 'a' => 'a'
+12:14 $x => 1
+12:9 seen($x) => void
+12:9 enforced seen($x)
+12:9 scope $x: 1
+11:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+13:8 'b' => 'b'
+13:30 $y => 1
+13:25 seen($y) => void
+13:25 enforced seen($y)
+13:15 fn($y) => seen($y) => Closure(1 $y): void
+11:11 ['a' => function ($x) {
+        seen($x);
+    }, 'b' => fn($y) => seen($y)] => array{a: Closure(1 $x): void, b: Closure(1 $y): void}
+11:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }, 'b' => fn($y) => seen($y)] => array{a: Closure(1 $x): void, b: Closure(1 $y): void}
+11:5 scope 
+14:14 $fs => array{a: Closure(1 $x): void, b: Closure(1 $y): void}
+15:9 $f => Closure(1 $x): void
+15:12 1 => 1
+15:9 $f(1) => void
+15:9 scope $fs: array{a: Closure(1 $x): void, b: Closure(1 $y): void}, $f: Closure(1 $x): void
+14:25 scope $fs: array{a: Closure(1 $x): void, b: Closure(1 $y): void}, $f: Closure(1 $x): void
+14:5 scope $fs: array{a: Closure(1 $x): void, b: Closure(1 $y): void}
+20:12 'a' => 'a'
+21:14 $x => 1
+21:9 seen($x) => void
+21:9 enforced seen($x)
+21:9 scope $x: 1
+20:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+22:8 'b' => 'b'
+23:14 $x => 's'
+23:9 seen($x) => void
+23:9 enforced seen($x)
+23:9 scope $x: 's'
+22:15 function ($x) {
+        seen($x);
+    } => Closure('s' $x): void
+20:11 ['a' => function ($x) {
+        seen($x);
+    }, 'b' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+20:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }, 'b' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+20:5 scope 
+25:5 $fs => array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+25:9 'a' => 'a'
+25:5 $fs['a'] => Closure(1 $x): void
+25:5 offset exists $fs['a']
+25:14 1 => 1
+25:5 $fs['a'](1) => void
+25:5 scope $fs: array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+26:5 $fs => array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+26:9 'b' => 'b'
+26:5 $fs['b'] => Closure('s' $x): void
+26:5 offset exists $fs['b']
+26:14 's' => 's'
+26:5 $fs['b']('s') => void
+26:5 scope $fs: array{a: Closure(1 $x): void, b: Closure('s' $x): void}
+28:24 enforced string $k
+30:12 'a' => 'a'
+31:14 $x => 1
+31:9 seen($x) => void
+31:9 enforced seen($x)
+31:9 scope $x: 1
+30:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+32:8 'b' => 'b'
+33:14 $x => 1
+33:9 seen($x) => void
+33:9 enforced seen($x)
+33:9 scope $x: 1
+32:15 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+30:11 ['a' => function ($x) {
+        seen($x);
+    }, 'b' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void, b: Closure(1 $x): void}
+30:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }, 'b' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void, b: Closure(1 $x): void}
+30:5 scope $k: string
+35:5 $fs => array{a: Closure(1 $x): void, b: Closure(1 $x): void}
+35:9 $k => string
+35:5 $fs[$k] => Closure(1 $x): void
+35:13 1 => 1
+35:5 $fs[$k](1) => void
+35:5 scope $k: string, $fs: array{a: Closure(1 $x): void, b: Closure(1 $x): void}
+39:12 'a' => 'a'
+40:14 $x => 1
+40:9 seen($x) => void
+40:9 enforced seen($x)
+40:9 scope $x: 1
+39:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+39:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+39:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+39:5 scope 
+42:11 $fs => array{a: Closure(1 $x): void}
+42:5 $gs = $fs => array{a: Closure(1 $x): void}
+42:5 scope $fs: array{a: Closure(1 $x): void}
+43:5 $gs => array{a: Closure(1 $x): void}
+43:9 'a' => 'a'
+43:5 $gs['a'] => Closure(1 $x): void
+43:5 offset exists $gs['a']
+43:14 1 => 1
+43:5 $gs['a'](1) => void
+43:5 scope $fs: array{a: Closure(1 $x): void}, $gs: array{a: Closure(1 $x): void}
+48:14 $x => 1
+48:9 seen($x) => void
+48:9 enforced seen($x)
+48:9 scope $x: 1
+47:10 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+47:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+47:5 scope 
+50:10 $f => Closure(1 $x): void
+50:5 $g = $f => Closure(1 $x): void
+50:5 scope $f: Closure(1 $x): void
+51:5 $g => Closure(1 $x): void
+51:8 1 => 1
+51:5 $g(1) => void
+51:5 scope $f: Closure(1 $x): void, $g: Closure(1 $x): void
+55:12 'a' => 'a'
+56:14 $x => 1
+56:9 seen($x) => void
+56:9 enforced seen($x)
+56:9 scope $x: 1
+55:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+55:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+55:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+55:5 scope 
+58:15 $fs => array{a: Closure(1 $x): void}
+58:20 'c' => 'c'
+58:27 1 => 1
+58:11 [...$fs, 'c' => 1] => array{a: Closure(1 $x): void, c: 1}
+58:5 $gs = [...$fs, 'c' => 1] => array{a: Closure(1 $x): void, c: 1}
+58:5 scope $fs: array{a: Closure(1 $x): void}
+59:5 $gs => array{a: Closure(1 $x): void, c: 1}
+59:9 'a' => 'a'
+59:5 $gs['a'] => Closure(1 $x): void
+59:5 offset exists $gs['a']
+59:14 1 => 1
+59:5 $gs['a'](1) => void
+59:5 scope $fs: array{a: Closure(1 $x): void}, $gs: array{a: Closure(1 $x): void, c: 1}
+63:12 'a' => 'a'
+64:14 $x => 1
+64:9 seen($x) => void
+64:9 enforced seen($x)
+64:9 scope $x: 1
+63:19 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+63:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+63:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(1 $x): void}
+63:5 scope 
+67:9 $fs => array{a: Closure(1 $x): void}
+67:13 'a' => 'a'
+67:9 $fs['a'] => Closure(1 $x): void
+67:9 offset exists $fs['a']
+67:18 1 => 1
+67:9 $fs['a'](1) => void
+67:9 scope $fs: array{a: Closure(1 $x): void}
+66:10 function () use ($fs) {
+        $fs['a'](1);
+    } => Closure(): void
+66:5 $h = function () use ($fs) {
+        $fs['a'](1);
+    } => Closure(): void
+66:5 scope $fs: array{a: Closure(1 $x): void}
+69:5 $h => Closure(): void
+69:5 $h() => void
+69:5 scope $fs: array{a: Closure(1 $x): void}, $h: Closure(): void
+74:14 $x => 1
+74:9 seen($x) => void
+74:9 enforced seen($x)
+74:9 scope $x: 1
+73:10 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+73:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+73:5 scope 
+77:9 $f => Closure(1 $x): void
+77:12 1 => 1
+77:9 $f(1) => void
+77:9 scope $f: Closure(1 $x): void
+76:10 function () use ($f) {
+        $f(1);
+    } => Closure(): void
+76:5 $h = function () use ($f) {
+        $f(1);
+    } => Closure(): void
+76:5 scope $f: Closure(1 $x): void
+79:5 $h => Closure(): void
+79:5 $h() => void
+79:5 scope $f: Closure(1 $x): void, $h: Closure(): void
+84:14 $x => 1
+84:9 seen($x) => void
+84:9 enforced seen($x)
+84:9 scope $x: 1
+83:10 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+83:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+83:5 scope 
+86:18 $f => Closure(1 $x): void
+86:21 1 => 1
+86:18 $f(1) => void
+86:10 fn() => $f(1) => Closure(): void
+86:5 $h = fn() => $f(1) => Closure(): void
+86:5 scope $f: Closure(1 $x): void
+87:5 $h => Closure(): void
+87:5 $h() => void
+87:5 scope $f: Closure(1 $x): void, $h: Closure(): void
+89:20 enforced ?\Closure $f
+91:5 $f => Closure|null
+92:14 $x => mixed
+92:9 seen($x) => void
+92:9 enforced seen($x)
+92:9 scope $x: mixed
+91:12 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+91:5 $f ??= function ($x) {
+        seen($x);
+    } => Closure
+91:5 scope $f: Closure|null
+94:5 $f => Closure
+94:8 1 => 1
+94:5 scope $f: Closure
+99:5 $o => array<string, callable(int): void>
+99:8 'a' => 'a'
+99:5 $o['a'] => callable(int): void
+100:14 $x => mixed
+100:9 seen($x) => void
+100:9 enforced seen($x)
+100:9 scope $x: mixed
+99:17 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+99:5 $o['a'] ??= function ($x) {
+        seen($x);
+    } => callable(int): void
+99:5 scope $o: array<string, callable(int): void>
+102:5 $o => non-empty-array<string, callable(int): void>
+102:8 'a' => 'a'
+102:5 $o['a'] => callable(int): void
+102:13 1 => 1
+102:5 $o['a'](1) => void
+102:5 scope $o: non-empty-array<string, callable(int): void>
+102:5 paths $o['a']: callable(int): void
+108:14 $x => int
+108:9 seen($x) => void
+108:9 enforced seen($x)
+108:9 scope $x: int
+107:10 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+107:5 $f = function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+107:5 scope 
+111:12 'a' => 'a'
+112:14 $x => int
+112:9 seen($x) => void
+112:9 enforced seen($x)
+112:9 scope $x: int
+111:19 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+111:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+111:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+111:5 scope $f: callable(int): void
+116:14 $x => string
+116:9 seen($x) => void
+116:9 enforced seen($x)
+116:9 scope $x: string
+115:10 function ($x) {
+        seen($x);
+    } => Closure(string $x): void
+115:5 $g = function ($x) {
+        seen($x);
+    } => Closure(string $x): void
+115:5 scope $f: callable(int): void, $fs: array<string, callable(int): void>
+118:5 $f => callable(int): void
+118:8 1 => 1
+118:5 $f(1) => void
+118:5 scope $f: callable(int): void, $fs: array<string, callable(int): void>, $g: Closure(string): void
+119:5 $fs => array<string, callable(int): void>
+119:9 'a' => 'a'
+119:5 $fs['a'] => callable(int): void
+119:14 1 => 1
+119:5 $fs['a'](1) => void
+119:5 scope $f: callable(int): void, $fs: array<string, callable(int): void>, $g: Closure(string): void
+120:5 $g => Closure(string): void
+120:8 'a' => 'a'
+120:5 $g('a') => void
+120:5 scope $f: callable(int): void, $fs: array<string, callable(int): void>, $g: Closure(string): void
+133:14 $x => int
+133:9 seen($x) => void
+133:9 enforced seen($x)
+133:9 scope $x: int
+132:10 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+132:5 $f = function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+132:5 scope 
+135:11 $f => Closure(int $x): void
+135:5 takes($f) => void
+135:5 enforced takes($f)
+135:5 scope $f: Closure(int $x): void
+136:12 'a' => 'a'
+137:14 $x => int
+137:9 seen($x) => void
+137:9 enforced seen($x)
+137:9 scope $x: int
+136:19 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+136:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+136:5 $fs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+136:5 scope $f: Closure(int $x): void
+139:14 $fs => array{a: Closure(int $x): void}
+139:5 takesAll($fs) => void
+139:5 enforced takesAll($fs)
+139:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}
+140:12 'a' => 'a'
+141:14 $x => int
+141:9 seen($x) => void
+141:9 enforced seen($x)
+141:9 scope $x: int
+140:19 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+140:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+140:5 $gs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+140:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}
+143:11 $gs => array{a: Closure(int $x): void}
+143:15 'a' => 'a'
+143:11 $gs['a'] => Closure(int $x): void
+143:11 offset exists $gs['a']
+143:5 takes($gs['a']) => void
+143:5 enforced takes($gs['a'])
+143:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}
+144:12 'a' => 'a'
+145:14 $x => int
+145:9 seen($x) => void
+145:9 enforced seen($x)
+145:9 scope $x: int
+144:19 function ($x) {
+        seen($x);
+    } => Closure(int $x): void
+144:11 ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+144:5 $hs = ['a' => function ($x) {
+        seen($x);
+    }] => array{a: Closure(int $x): void}
+144:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}
+147:14 $hs => array{a: Closure(int $x): void}
+148:15 $h => Closure(int $x): void
+148:9 takes($h) => void
+148:9 enforced takes($h)
+148:9 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void
+147:25 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void
+147:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}
+151:14 $x => 1
+151:9 seen($x) => void
+151:9 enforced seen($x)
+151:9 scope $x: 1
+150:12 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+150:11 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+150:5 $is = [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+150:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void
+153:10 $is => array{Closure(1 $x): void}
+153:14 0 => 0
+153:10 $is[0] => Closure(1 $x): void
+153:10 offset exists $is[0]
+153:5 $i = $is[0] => Closure(1 $x): void
+153:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}
+154:5 $i => Closure(1 $x): void
+154:8 1 => 1
+154:5 $i(1) => void
+154:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void
+155:11 [] => array{}
+155:5 $js = [] => array{}
+155:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void
+156:5 $js => array{}
+157:14 $x => 1
+157:9 seen($x) => void
+157:9 enforced seen($x)
+157:9 scope $x: 1
+156:13 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+156:5 $js[] = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+156:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{}
+159:14 $js => array{Closure(1 $x): void}
+160:9 $j => Closure(1 $x): void
+160:12 1 => 1
+160:9 $j(1) => void
+160:9 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void
+159:25 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void
+159:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}
+162:11 [] => array{}
+162:5 $ks = [] => array{}
+162:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void
+163:5 $ks => array{}
+163:9 'a' => 'a'
+164:14 $x => 1
+164:9 seen($x) => void
+164:9 enforced seen($x)
+164:9 scope $x: 1
+163:16 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+163:5 $ks['a'] = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+163:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{}
+166:5 $ks => array{a: Closure(1 $x): void}
+166:9 'a' => 'a'
+166:5 $ks['a'] => Closure(1 $x): void
+166:5 offset exists $ks['a']
+166:14 1 => 1
+166:5 $ks['a'](1) => void
+166:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}
+166:5 paths $ks['a']: Closure(1 $x): void
+167:6 $l => Closure(1 $x): void
+167:5 [$l] => array{Closure(1 $x): void}
+168:14 $x => 1
+168:9 seen($x) => void
+168:9 enforced seen($x)
+168:9 scope $x: 1
+167:13 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+167:12 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+167:5 [$l] = [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+167:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}
+167:5 paths $ks['a']: Closure(1 $x): void
+170:5 $l => Closure(1 $x): void
+170:8 1 => 1
+170:5 $l(1) => void
+170:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void
+170:5 paths $ks['a']: Closure(1 $x): void
+172:14 $x => 1
+172:9 seen($x) => void
+172:9 enforced seen($x)
+172:9 scope $x: 1
+171:12 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+171:11 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+171:5 $ms = [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+171:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void
+171:5 paths $ks['a']: Closure(1 $x): void
+174:6 $m => Closure(1 $x): void
+174:5 [$m] => array{Closure(1 $x): void}
+174:12 $ms => array{Closure(1 $x): void}
+174:5 [$m] = $ms => array{Closure(1 $x): void}
+174:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}
+174:5 paths $ks['a']: Closure(1 $x): void
+175:5 $m => Closure(1 $x): void
+175:8 1 => 1
+175:5 $m(1) => void
+175:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void
+175:5 paths $ks['a']: Closure(1 $x): void
+177:14 $x => 1
+177:9 seen($x) => void
+177:9 enforced seen($x)
+177:9 scope $x: 1
+176:13 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+176:12 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+176:11 [[function ($x) {
+        seen($x);
+    }]] => array{array{Closure(1 $x): void}}
+176:5 $ns = [[function ($x) {
+        seen($x);
+    }]] => array{array{Closure(1 $x): void}}
+176:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void
+176:5 paths $ks['a']: Closure(1 $x): void
+179:5 $ns => array{array{Closure(1 $x): void}}
+179:9 0 => 0
+179:5 $ns[0] => array{Closure(1 $x): void}
+179:5 offset exists $ns[0]
+179:12 0 => 0
+179:5 $ns[0][0] => Closure(1 $x): void
+179:5 offset exists $ns[0][0]
+179:15 1 => 1
+179:5 $ns[0][0](1) => void
+179:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}
+179:5 paths $ks['a']: Closure(1 $x): void
+181:14 $x => 1
+181:9 seen($x) => void
+181:9 enforced seen($x)
+181:9 scope $x: 1
+180:13 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+180:12 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+180:11 [[function ($x) {
+        seen($x);
+    }]] => array{array{Closure(1 $x): void}}
+180:5 $os = [[function ($x) {
+        seen($x);
+    }]] => array{array{Closure(1 $x): void}}
+180:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}
+180:5 paths $ks['a']: Closure(1 $x): void
+183:14 $os => array{array{Closure(1 $x): void}}
+184:18 $o => array{Closure(1 $x): void}
+185:13 $p => Closure(1 $x): void
+185:16 1 => 1
+185:13 $p(1) => void
+185:13 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void
+185:13 paths $ks['a']: Closure(1 $x): void
+184:28 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void
+184:28 paths $ks['a']: Closure(1 $x): void
+184:9 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void?
+184:9 paths $ks['a']: Closure(1 $x): void
+183:25 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void?
+183:25 paths $ks['a']: Closure(1 $x): void
+183:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}
+183:5 paths $ks['a']: Closure(1 $x): void
+189:14 $x => mixed
+189:9 seen($x) => void
+189:9 enforced seen($x)
+189:9 scope $x: mixed
+188:12 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+188:11 [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+188:5 $rs = [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+188:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void
+188:5 paths $ks['a']: Closure(1 $x): void
+191:25 $r => Closure(mixed $x): void
+191:28 1 => 1
+191:25 $r(1) => void
+191:15 fn($r) => $r(1) => Closure(Closure(mixed $x): void $r): void
+191:32 $rs => array{Closure(mixed $x): void}
+191:5 array_map(fn($r) => $r(1), $rs) => non-empty-list<void>
+191:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}
+191:5 paths $ks['a']: Closure(1 $x): void
+193:14 $x => mixed
+193:9 seen($x) => void
+193:9 enforced seen($x)
+193:9 scope $x: mixed
+192:12 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+192:11 [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+192:5 $ss = [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+192:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}
+192:5 paths $ks['a']: Closure(1 $x): void
+195:20 $ss => array{Closure(mixed $x): void}
+195:24 0 => 0
+195:20 $ss[0] => Closure(mixed $x): void
+195:20 offset exists $ss[0]
+195:28 1 => 1
+195:5 call_user_func($ss[0], 1) => void
+195:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}
+195:5 paths $ks['a']: Closure(1 $x): void
+197:14 $x => 1
+197:9 seen($x) => void
+197:9 enforced seen($x)
+197:9 scope $x: 1
+196:12 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+196:11 [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+196:5 $ts = [function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void}
+196:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}
+196:5 paths $ks['a']: Closure(1 $x): void
+199:10 $ts => array{Closure(1 $x): void}
+199:14 0 => 0
+199:10 $ts[0] => Closure(1 $x): void
+199:10 offset exists $ts[0]
+199:20 null => null
+199:10 $ts[0] ?? null => Closure(1 $x): void
+199:5 $t = $ts[0] ?? null => Closure(1 $x): void
+199:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}, $ts: array{Closure(1 $x): void}
+199:5 paths $ks['a']: Closure(1 $x): void
+200:9 $t => Closure(1 $x): void
+201:9 $t => Closure(1 $x): void
+201:12 1 => 1
+201:9 $t(1) => void
+201:9 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}, $ts: array{Closure(1 $x): void}, $t: Closure(1 $x): void
+201:9 paths $ks['a']: Closure(1 $x): void
+200:13 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}, $ts: array{Closure(1 $x): void}, $t: Closure(1 $x): void
+200:13 paths $ks['a']: Closure(1 $x): void
+200:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}, $ss: array{Closure(mixed $x): void}, $ts: array{Closure(1 $x): void}, $t: Closure(1 $x): void
+200:5 paths $ks['a']: Closure(1 $x): void
+214:14 $x => 1|false
+214:9 seen($x) => void
+214:9 enforced seen($x)
+214:9 scope $d3: , $x: 1|false
+215:13 $x => 1|false
+216:17 false => false
+216:13 scope $d3: , $x: 1
+215:17 scope $d3: , $x: 1
+215:9 scope $d3: , $x: 1|false
+213:11 function ($x) use (&$d3) {
+        seen($x);
+        if ($x) {
+            $d3(false);
+        }
+    } => Closure(1|false $x): void
+213:5 $d3 = function ($x) use (&$d3) {
+        seen($x);
+        if ($x) {
+            $d3(false);
+        }
+    } => Closure(1|false $x): void
+213:5 scope 
+219:5 $d3 => Closure(1|false $x): void
+219:9 1 => 1
+219:5 $d3(1) => void
+219:5 scope $d3: Closure(1|false $x): void
+223:11 null => null
+223:5 $d3 = null => null
+223:5 scope 
+225:14 $x => __benevolent<float|int>
+225:9 seen($x) => void
+225:9 enforced seen($x)
+225:9 scope $d3: , $x: __benevolent<float|int>
+226:13 $x => __benevolent<float|int>
+226:18 0 => 0
+226:13 $x > 0 => bool
+227:17 $x => __benevolent<float<5.0E-324, max>|int<1, max>>
+227:22 1 => 1
+227:17 $x - 1 => __benevolent<float<-1.0, max>|int<0, max>>
+227:13 scope $d3: , $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:21 scope $d3: , $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:9 scope $d3: , $x: __benevolent<float|int>
+224:11 function ($x) use (&$d3) {
+        seen($x);
+        if ($x > 0) {
+            $d3($x - 1);
+        }
+    } => Closure(__benevolent<float|int> $x): void
+224:5 $d3 = function ($x) use (&$d3) {
+        seen($x);
+        if ($x > 0) {
+            $d3($x - 1);
+        }
+    } => Closure(__benevolent<float|int> $x): void
+224:5 scope $d3: null
+230:5 $d3 => Closure(__benevolent<float|int> $x): void
+230:9 1 => 1
+230:5 $d3(1) => void
+230:5 scope $d3: Closure(__benevolent<float|int> $x): void
+235:14 $x => mixed
+235:9 seen($x) => void
+235:9 enforced seen($x)
+235:9 scope $d3: , $x: mixed
+236:18 $x => mixed
+237:17 $y => mixed
+237:13 scope $d3: , $x: mixed, $y: mixed
+236:28 scope $d3: , $x: mixed, $y: mixed
+236:9 scope $d3: , $x: mixed
+234:11 function ($x) use (&$d3) {
+        seen($x);
+        foreach ($x as $y) {
+            $d3($y);
+        }
+    } => Closure(mixed $x): void
+234:5 $d3 = function ($x) use (&$d3) {
+        seen($x);
+        foreach ($x as $y) {
+            $d3($y);
+        }
+    } => Closure(mixed $x): void
+234:5 scope 
+240:5 $d3 => Closure(mixed $x): void
+240:11 1 => 1
+240:10 [1] => array{1}
+240:17 2 => 2
+240:16 [2] => array{2}
+240:15 [[2]] => array{array{2}}
+240:9 [[1], [[2]]] => array{array{1}, array{array{2}}}
+240:5 $d3([[1], [[2]]]) => void
+240:5 scope $d3: Closure(mixed $x): void
+242:13 enforced H $h
+245:14 $x => mixed
+245:9 seen($x) => void
+245:9 enforced seen($x)
+245:9 scope $x: mixed
+244:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+244:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+244:5 scope $h: Inspect\ClosureUsages\H
+247:5 $h => Inspect\ClosureUsages\H
+247:5 $h->a => array<mixed>
+247:5 $h->a[] => Closure(mixed $x): void
+247:15 $f => Closure(mixed $x): void
+247:5 $h->a[] = $f => Closure(mixed $x): void
+247:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void
+248:5 $f => Closure(mixed $x): void
+248:8 1 => 1
+248:5 $f(1) => void
+248:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void
+248:5 paths $h->a: non-empty-array
+250:13 enforced H $h
+253:14 $x => mixed
+253:9 seen($x) => void
+253:9 enforced seen($x)
+253:9 scope $x: mixed
+252:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+252:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+252:5 scope $h: Inspect\ClosureUsages\H
+255:5 $h => Inspect\ClosureUsages\H
+255:5 $h->a => array<mixed>
+255:11 'k' => 'k'
+255:5 $h->a['k'] => mixed
+255:16 'z' => 'z'
+255:5 $h->a['k']['z'] => Closure(mixed $x): void
+255:23 $f => Closure(mixed $x): void
+255:5 $h->a['k']['z'] = $f => Closure(mixed $x): void
+255:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void
+256:5 $f => Closure(mixed $x): void
+256:8 1 => 1
+256:5 $f(1) => void
+256:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void
+256:5 paths $h->a: non-empty-array<mixed>, $h->a['k']: mixed, $h->a['k']['z']: Closure(mixed $x): void
+258:13 enforced H $h
+261:14 $x => mixed
+261:9 seen($x) => void
+261:9 enforced seen($x)
+261:9 scope $x: mixed
+260:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+260:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+260:5 scope $h: Inspect\ClosureUsages\H
+263:6 $h => Inspect\ClosureUsages\H
+263:13 $z => 1
+263:5 [$h->p, $z] => array{Closure(mixed $x): void, 1}
+263:20 $f => Closure(mixed $x): void
+263:24 1 => 1
+263:19 [$f, 1] => array{Closure(mixed $x): void, 1}
+263:5 [$h->p, $z] = [$f, 1] => array{Closure(mixed $x): void, 1}
+263:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void
+264:5 $f => Closure(mixed $x): void
+264:8 1 => 1
+264:5 $f(1) => void
+264:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(mixed $x): void, $z: 1
+264:5 paths $h->p: Closure(mixed $x): void
+269:14 $x => mixed
+269:9 seen($x) => void
+269:9 enforced seen($x)
+269:9 scope $x: mixed
+268:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+268:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+268:5 scope 
+272:14 $y => 1
+272:9 seen($y) => void
+272:9 enforced seen($y)
+272:9 scope $f: Closure(mixed $x): void, $y: 1
+273:9 $f => Closure(mixed $x): void
+273:12 $y => 1
+273:9 $f($y) => void
+273:9 scope $f: Closure(mixed $x): void, $y: 1
+271:10 function ($y) use ($f) {
+        seen($y);
+        $f($y);
+    } => Closure(1 $y): void
+271:5 $g = function ($y) use ($f) {
+        seen($y);
+        $f($y);
+    } => Closure(1 $y): void
+271:5 scope $f: Closure(mixed $x): void
+275:5 $g => Closure(1 $y): void
+275:8 1 => 1
+275:5 $g(1) => void
+275:5 scope $f: Closure(mixed $x): void, $g: Closure(1 $y): void
+280:14 $x => 1
+280:9 seen($x) => void
+280:9 enforced seen($x)
+280:9 scope $x: 1
+281:16 $x => 1
+281:9 scope $x: 1
+279:10 function ($x) {
+        seen($x);
+        return $x;
+    } => Closure(1 $x): 1
+279:5 $f = function ($x) {
+        seen($x);
+        return $x;
+    } => Closure(1 $x): 1
+279:5 scope 
+284:14 $y => mixed
+284:9 seen($y) => void
+284:9 enforced seen($y)
+284:9 scope $y: mixed
+283:10 function ($y) {
+        seen($y);
+    } => Closure(mixed $y): void
+283:5 $g = function ($y) {
+        seen($y);
+    } => Closure(mixed $y): void
+283:5 scope $f: Closure(1 $x): 1
+286:5 $g => Closure(mixed $y): void
+286:8 $f => Closure(1 $x): 1
+286:11 1 => 1
+286:8 $f(1) => 1
+286:5 $g($f(1)) => void
+286:5 scope $f: Closure(1 $x): 1, $g: Closure(mixed $y): void
+291:14 $x => mixed
+291:9 seen($x) => void
+291:9 enforced seen($x)
+291:9 scope $x: mixed
+290:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+290:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+290:5 scope 
+293:5 $f => Closure(mixed $x): void
+293:16 null => null
+293:5 scope $f: Closure(mixed $x): void
+294:5 $f => Closure(mixed $x): void
+294:8 1 => 1
+294:5 $f(1) => void
+294:5 scope $f: Closure(mixed $x): void
+296:13 enforced array $l
+298:11 $l => array
+299:14 $x => mixed
+299:9 seen($x) => void
+299:9 enforced seen($x)
+299:9 scope $x: mixed, $y: mixed
+300:16 1 => 1
+300:9 scope $x: mixed, $y: mixed
+298:20 function ($x, $y) {
+        seen($x);
+        return 1;
+    } => Closure(mixed $x, mixed $y): 1
+298:15 $f = function ($x, $y) {
+        seen($x);
+        return 1;
+    } => Closure(mixed $x, mixed $y): 1
+298:5 usort($l, $f = function ($x, $y) {
+        seen($x);
+        return 1;
+    }) => true
+298:5 enforced usort($l, $f = function ($x, $y) {
+        seen($x);
+        return 1;
+    })
+298:5 scope $l: array
+302:5 $f => Closure(mixed $x, mixed $y): 1
+302:8 1 => 1
+302:11 2 => 2
+302:5 $f(1, 2) => 1
+302:5 scope $l: list, $f: Closure(mixed $x, mixed $y): 1
+308:14 $x => string
+308:9 seen($x) => void
+308:9 enforced seen($x)
+308:9 scope $x: string, $y: string
+309:16 1 => 1
+309:9 scope $x: string, $y: string
+307:10 function ($x, $y) {
+        seen($x);
+        return 1;
+    } => Closure(string $x, string $y): 1
+307:5 $f = function ($x, $y) {
+        seen($x);
+        return 1;
+    } => Closure(string $x, string $y): 1
+307:5 scope $l: array<int, string>
+311:11 $l => array<int, string>
+311:15 $f => Closure(string $x, string $y): 1
+311:5 usort($l, $f) => true
+311:5 enforced usort($l, $f)
+311:5 scope $l: array<int, string>, $f: Closure(string $x, string $y): 1
+316:14 $x => mixed
+316:9 seen($x) => void
+316:9 enforced seen($x)
+316:9 scope $x: mixed
+315:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+315:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+315:5 scope 
+318:11 $f => Closure(mixed $x): void
+318:5 scope $f: Closure(mixed $x): void
+319:5 $f => Closure(mixed $x): void
+319:8 1 => 1
+319:5 $f(1) => void
+319:5 scope $f: Closure(mixed $x): void
+324:14 $x => mixed
+324:9 seen($x) => void
+324:9 enforced seen($x)
+324:9 scope $x: mixed
+323:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+323:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+323:5 scope 
+326:5 $f => Closure(mixed $x): void
+326:8 1 => 1
+326:5 $f(1) => void
+326:5 scope $f: Closure(mixed $x): void
+327:13 'a' => 'a'
+327:20 $f => Closure(mixed $x): void
+327:12 ['a' => $f] => array{a: Closure(mixed $x): void}
+327:5 scope $f: Closure(mixed $x): void
+329:13 enforced H $h
+329:19 enforced bool $b
+331:10 $b => bool
+332:14 $x => mixed
+332:9 seen($x) => void
+332:9 enforced seen($x)
+332:9 scope $x: mixed
+331:15 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+333:9 $h => Inspect\ClosureUsages\H
+333:9 $h->m => mixed
+333:9 enforced $h->m
+331:10 $b ? function ($x) {
+        seen($x);
+    } : $h->m => mixed
+331:5 $f = $b ? function ($x) {
+        seen($x);
+    } : $h->m => mixed
+331:5 scope $h: Inspect\ClosureUsages\H, $b: bool
+334:5 $f => mixed
+334:8 1 => 1
+334:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: mixed
+336:13 enforced H $h
+336:19 enforced bool $b
+339:14 $x => mixed
+339:9 seen($x) => void
+339:9 enforced seen($x)
+339:9 scope $x: mixed
+338:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+338:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+338:5 scope $h: Inspect\ClosureUsages\H, $b: bool
+341:10 $b => bool
+341:15 $f => Closure(mixed $x): void
+341:20 $h => Inspect\ClosureUsages\H
+341:20 $h->m => mixed
+341:20 enforced $h->m
+341:10 $b ? $f : $h->m => mixed
+341:5 $g = $b ? $f : $h->m => mixed
+341:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void
+342:5 $g => mixed
+342:8 'a' => 'a'
+342:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void, $g: mixed
+343:5 $f => Closure(mixed $x): void
+343:8 1 => 1
+343:5 $f(1) => void
+343:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void, $g: mixed
+345:13 enforced H $h
+348:14 $x => 1
+348:9 seen($x) => void
+348:9 enforced seen($x)
+348:9 scope $x: 1
+347:10 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+347:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+347:5 scope $h: Inspect\ClosureUsages\H
+350:5 $f => Closure(1 $x): void
+350:8 1 => 1
+350:5 $f(1) => void
+350:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1 $x): void
+351:10 $f => Closure(1 $x): void
+351:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1 $x): void
+352:11 $f => Closure(1 $x): void
+352:5 throw $f => never
+352:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1 $x): void
+354:13 enforced H $h
+357:14 $x => 1|'a'
+357:9 seen($x) => void
+357:9 enforced seen($x)
+357:9 scope $x: 1|'a'
+356:10 function ($x) {
+        seen($x);
+    } => Closure(1|'a' $x): void
+356:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1|'a' $x): void
+356:5 scope $h: Inspect\ClosureUsages\H
+359:5 $f => Closure(1|'a' $x): void
+359:8 1 => 1
+359:5 $f(1) => void
+359:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1|'a' $x): void
+360:16 $f => Closure(1|'a' $x): void
+360:10 clone $f => Closure(1|'a' $x): void
+360:5 $g = clone $f => Closure(1|'a' $x): void
+360:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1|'a' $x): void
+361:5 $g => Closure(1|'a' $x): void
+361:8 'a' => 'a'
+361:5 $g('a') => void
+361:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1|'a' $x): void, $g: Closure(1|'a' $x): void
+362:10 $f => Closure(1|'a' $x): void
+362:10 $f instanceof \Closure => true
+362:5 $z = $f instanceof \Closure => true
+362:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1|'a' $x): void, $g: Closure(1|'a' $x): void
+363:10 $f => Closure(1|'a' $x): void
+363:17 $g => Closure(1|'a' $x): void
+363:10 $f === $g => bool
+363:5 $q = $f === $g => bool
+363:5 scope $h: Inspect\ClosureUsages\H, $f: Closure(1|'a' $x): void, $g: Closure(1|'a' $x): void, $z: true
+368:14 $x => mixed
+368:9 seen($x) => void
+368:9 enforced seen($x)
+368:9 scope $x: mixed
+367:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+367:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+367:5 scope 
+370:5 $f => Closure(mixed $x): void
+370:8 1 => 1
+370:5 $f(1) => void
+370:5 scope $f: Closure(mixed $x): void
+371:28 $f => Closure(mixed $x): void
+371:27 [$f] => array{Closure(mixed $x): void}
+371:10 new \ArrayObject([$f]) => ArrayObject<0, Closure(mixed $x): void>
+371:5 $o = new \ArrayObject([$f]) => ArrayObject<0, Closure(mixed $x): void>
+371:5 scope $f: Closure(mixed $x): void
+372:14 $o => ArrayObject<0, Closure(mixed $x): void>
+373:9 $z => Closure(mixed $x): void
+373:12 2 => 2
+373:9 $z(2) => void
+373:9 scope $f: Closure(mixed $x): void, $o: ArrayObject<0, Closure(mixed $x): void>, $z: Closure(mixed $x): void
+372:24 scope $f: Closure(mixed $x): void, $o: ArrayObject<0, Closure(mixed $x): void>, $z: Closure(mixed $x): void
+372:5 scope $f: Closure(mixed $x): void, $o: ArrayObject<0, Closure(mixed $x): void>
+379:14 $x => 1
+379:9 seen($x) => void
+379:9 enforced seen($x)
+379:9 scope $x: 1
+378:15 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+381:14 $x => 1
+381:9 seen($x) => void
+381:9 enforced seen($x)
+381:9 scope $x: 1
+380:8 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+378:14 [function ($x) {
+        seen($x);
+    }, function ($x) {
+        seen($x);
+    }] => array{Closure(1 $x): void, Closure(1 $x): void}
+383:9 $f => Closure(1 $x): void
+383:12 1 => 1
+383:9 $f(1) => void
+383:9 scope $f: Closure(1 $x): void
+382:15 scope $f: Closure(1 $x): void
+378:5 scope 
+388:11 [] => array{}
+388:5 $fs = [] => array{}
+388:5 scope 
+389:15 1 => 1
+389:18 2 => 2
+389:14 [1, 2] => array{1, 2}
+390:9 $fs => array{}|array{Closure('s' $x): void}
+391:18 $x => 's'
+391:13 seen($x) => void
+391:13 enforced seen($x)
+391:13 scope $i: 1|2, $x: 's'
+390:17 function ($x) use ($i) {
+            seen($x);
+        } => Closure('s' $x): void
+390:9 $fs[] = function ($x) use ($i) {
+            seen($x);
+        } => Closure('s' $x): void
+390:9 scope $fs: array{}|array{Closure('s' $x): void}, $i: 1|2
+389:28 scope $fs: array{}|array{Closure('s' $x): void}, $i: 1|2
+389:5 scope $fs: array{}
+394:14 $fs => array{Closure('s' $x): void, Closure('s' $x): void}
+395:9 $f => Closure('s' $x): void
+395:12 's' => 's'
+395:9 $f('s') => void
+395:9 scope $fs: array{Closure('s' $x): void, Closure('s' $x): void}, $i: 2, $f: Closure('s' $x): void
+394:25 scope $fs: array{Closure('s' $x): void, Closure('s' $x): void}, $i: 2, $f: Closure('s' $x): void
+394:5 scope $fs: array{Closure('s' $x): void, Closure('s' $x): void}, $i: 2
+400:20 enforced int $a
+400:40 $b => 's'
+400:35 seen($b) => void
+400:35 enforced seen($b)
+400:10 static fn(int $a, $b) => seen($b) => static-Closure(int $a, 's' $b): void
+400:5 $f = static fn(int $a, $b) => seen($b) => static-Closure(int $a, 's' $b): void
+400:5 scope 
+401:5 $f => static-Closure(int $a, 's' $b): void
+401:8 1 => 1
+401:11 's' => 's'
+401:5 $f(1, 's') => void
+401:5 scope $f: static-Closure(int $a, 's' $b): void
+406:14 $x => 1
+406:9 seen($x) => void
+406:9 enforced seen($x)
+406:9 scope $x: 1
+405:10 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+405:5 $f = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+405:5 scope 
+409:9 $f => Closure(int $x): void
+409:12 1 => 1
+409:9 $f(1) => void
+409:9 scope $f: Closure(int $x): void
+408:10 function () use (&$f) {
+        $f(1);
+    } => Closure(): void
+408:5 $c = function () use (&$f) {
+        $f(1);
+    } => Closure(): void
+408:5 scope $f: Closure(1 $x): void
+411:5 $c => Closure(): void
+411:5 $c() => void
+411:5 scope $f: Closure(int $x): void, $c: Closure(): void
+416:14 $x => int<0, 2>
+416:9 seen($x) => void
+416:9 enforced seen($x)
+416:9 scope $x: int<0, 2>
+415:10 function ($x) {
+        seen($x);
+    } => Closure(int<0, 2> $x): void
+415:5 $f = function ($x) {
+        seen($x);
+    } => Closure(int<0, 2> $x): void
+415:5 scope 
+418:15 0 => 0
+418:10 $i = 0 => 0
+418:18 $i => int<1, 3>
+418:23 3 => 3
+418:18 $i < 3 => bool
+418:26 $i => int<0, 2>
+418:26 $i++ => int<0, 2>
+419:9 $f => Closure(int<0, 2> $x): void
+419:12 $i => int<0, 2>
+419:9 $f($i) => void
+419:9 scope $f: Closure(int<0, 2> $x): void, $i: int<0, 2>
+418:32 scope $f: Closure(int<0, 2> $x): void, $i: int<0, 2>
+418:5 scope $f: Closure(int<0, 2> $x): void
+424:11 'f' => 'f'
+425:14 $x => mixed
+425:9 seen($x) => void
+425:9 enforced seen($x)
+425:9 scope $x: mixed
+424:18 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+424:10 ['f' => function ($x) {
+        seen($x);
+    }] => array{f: Closure(mixed $x): void}
+424:5 $a = ['f' => function ($x) {
+        seen($x);
+    }] => array{f: Closure(mixed $x): void}
+424:5 scope 
+427:5 $a => array{f: Closure(mixed $x): void}
+427:8 'f' => 'f'
+427:15 1 => 1
+427:5 $a['f'] = 1 => 1
+427:5 scope $a: array{f: Closure(mixed $x): void}
+428:5 $a => array{f: 1}
+428:8 'g' => 'g'
+429:14 $x => 1
+429:9 seen($x) => void
+429:9 enforced seen($x)
+429:9 scope $x: 1
+428:15 function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+428:5 $a['g'] = function ($x) {
+        seen($x);
+    } => Closure(1 $x): void
+428:5 scope $a: array{f: 1}
+428:5 paths $a['f']: 1
+431:5 $a => array{f: 1, g: Closure(1 $x): void}
+431:8 'g' => 'g'
+431:5 $a['g'] => Closure(1 $x): void
+431:5 offset exists $a['g']
+431:13 1 => 1
+431:5 $a['g'](1) => void
+431:5 scope $a: array{f: 1, g: Closure(1 $x): void}
+431:5 paths $a['f']: 1, $a['g']: Closure(1 $x): void
+436:14 $x => mixed
+436:9 seen($x) => void
+436:9 enforced seen($x)
+436:9 scope $x: mixed
+435:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+435:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+435:5 scope 
+438:5 scope $f: Closure(mixed $x): void
+439:5 $f => Closure(mixed $x): void
+439:8 1 => 1
+439:5 $f(1) => void
+439:5 scope $f: Closure(mixed $x): void, $z: mixed
+441:13 enforced \Closure $o
+444:14 $x => mixed
+444:9 seen($x) => void
+444:9 enforced seen($x)
+444:9 scope $x: mixed
+443:11 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+443:10 [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+443:5 $a = [function ($x) {
+        seen($x);
+    }] => array{Closure(mixed $x): void}
+443:5 scope $o: Closure
+446:5 $a => array{Closure(mixed $x): void}
+446:12 $o => Closure
+446:5 $a[] = $o => Closure
+446:5 scope $o: Closure, $a: array{Closure(mixed $x): void}
+447:14 $a => array{Closure(mixed $x): void, Closure}
+448:9 $f => Closure
+448:12 1 => 1
+448:9 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}, $f: Closure
+447:24 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}, $f: Closure
+447:5 scope $o: Closure, $a: array{Closure(mixed $x): void, Closure}
+454:14 $x => mixed
+454:9 seen($x) => void
+454:9 enforced seen($x)
+454:9 scope $x: mixed
+453:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+453:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+453:5 scope 
+456:5 $f => Closure(mixed $x): void
+456:5 $f() => void
+456:5 scope $f: Closure(mixed $x): void
+461:14 $x => mixed
+461:9 seen($x) => void
+461:9 enforced seen($x)
+461:9 scope $x: mixed
+460:10 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+460:5 $f = function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+460:5 scope 
+463:14 0 => 0
+463:17 1 => 1
+463:9 rand(0, 1) => int
+463:9 enforced rand(0, 1)
+464:14 null => null
+464:9 $f = null => null
+464:9 scope $f: Closure(mixed $x): void
+463:21 scope $f: Closure(mixed $x): void
+463:5 scope $f: Closure(mixed $x): void
+466:5 $f => (Closure(mixed $x): void)|null
+466:8 1 => 1
+466:5 scope $f: (Closure(mixed $x): void)|null
+467:5 $f => (Closure(mixed $x): void)|null
+467:15 1 => 1
+467:5 $f?->call(1) => null
+467:5 scope $f: (Closure(mixed $x): void)|null
+469:13 enforced ?callable $c
+471:10 $c => callable|null
+472:14 $x => mixed
+472:9 seen($x) => void
+472:9 enforced seen($x)
+472:9 scope $x: mixed
+471:16 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+471:10 $c ?? function ($x) {
+        seen($x);
+    } => callable
+471:5 $f = $c ?? function ($x) {
+        seen($x);
+    } => callable
+471:5 scope $c: callable|null
+474:5 $f => callable
+474:8 1 => 1
+474:5 scope $c: callable|null, $f: callable
+476:13 enforced ?callable $c
+478:10 $c => callable|null
+479:14 $x => mixed
+479:9 seen($x) => void
+479:9 enforced seen($x)
+479:9 scope $x: mixed
+478:16 function ($x) {
+        seen($x);
+    } => Closure(mixed $x): void
+478:10 $c ?: function ($x) {
+        seen($x);
+    } => callable
+478:5 $c = $c ?: function ($x) {
+        seen($x);
+    } => callable
+478:5 scope $c: callable|null
+481:5 $c => callable
+481:8 1 => 1
+481:5 scope $c: callable
+486:14 $x => 1|'s'
+486:9 seen($x) => void
+486:9 enforced seen($x)
+486:9 scope $x: 1|'s'
+485:15 function ($x) {
+        seen($x);
+    } => Closure(1|'s' $x): void
+485:10 $g = function ($x) {
+        seen($x);
+    } => Closure(1|'s' $x): void
+485:5 $f = $g = function ($x) {
+        seen($x);
+    } => Closure(1|'s' $x): void
+485:5 scope 
+488:5 $f => Closure(1|'s' $x): void
+488:8 1 => 1
+488:5 $f(1) => void
+488:5 scope $g: Closure(1|'s' $x): void, $f: Closure(1|'s' $x): void
+489:5 $g => Closure(1|'s' $x): void
+489:8 's' => 's'
+489:5 $g('s') => void
+489:5 scope $g: Closure(1|'s' $x): void, $f: Closure(1|'s' $x): void
+499:9 $this => $this(Inspect\ClosureUsages\K)
+499:9 $this->h => array<string, callable(int): void>
+499:20 $h => array<string, callable(int): void>
+499:9 $this->h = $h => array<string, callable(int): void>
+499:9 scope $this: $this(Inspect\ClosureUsages\K), $h: array<string, callable(int): void>
+503:15 'a' => 'a'
+504:18 $x => int
+504:13 seen($x) => void
+504:13 enforced seen($x)
+504:13 scope $this: $this(Inspect\ClosureUsages\K), $x: int
+503:22 function ($x) {
+            seen($x);
+        } => Closure(int $x): void
+503:14 ['a' => function ($x) {
+            seen($x);
+        }] => array{a: Closure(int $x): void}
+503:9 $a = ['a' => function ($x) {
+            seen($x);
+        }] => array{a: Closure(int $x): void}
+503:9 scope $this: $this(Inspect\ClosureUsages\K)
+506:9 $this => $this(Inspect\ClosureUsages\K)
+506:9 $this->h => array<string, callable(int): void>
+506:20 $a => array{a: Closure(int $x): void}
+506:9 $this->h = $a => array{a: Closure(int $x): void}
+506:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}
+507:15 'b' => 'b'
+507:37 $x => int
+507:32 seen($x) => void
+507:32 enforced seen($x)
+507:22 fn($x) => seen($x) => Closure(int $x): void
+507:14 ['b' => fn($x) => seen($x)] => array{b: Closure(int $x): void}
+507:9 $b = ['b' => fn($x) => seen($x)] => array{b: Closure(int $x): void}
+507:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}
+507:9 paths $this->h: array{a: Closure(int $x): void}
+508:18 $b => array{b: Closure(int $x): void}
+508:9 new self($b) => Inspect\ClosureUsages\K
+508:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}, $b: array{b: Closure(int $x): void}
+508:9 paths $this->h: array{a: Closure(int $x): void}
+509:29 $x => string
+509:24 seen($x) => void
+509:24 enforced seen($x)
+509:14 fn($x) => seen($x) => Closure(string $x): void
+509:9 $c = fn($x) => seen($x) => Closure(string $x): void
+509:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}, $b: array{b: Closure(int $x): void}
+509:9 paths $this->h: array{a: Closure(int $x): void}
+510:17 $c => Closure(string $x): void
+510:9 self::t($c) => void
+510:9 enforced self::t($c)
+510:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}, $b: array{b: Closure(int $x): void}, $c: Closure(string $x): void
+510:9 paths $this->h: array{a: Closure(int $x): void}
+511:9 $this => $this(Inspect\ClosureUsages\K)
+511:21 'z' => 'z'
+511:43 $x => mixed
+511:38 seen($x) => void
+511:38 enforced seen($x)
+511:28 fn($x) => seen($x) => Closure(mixed $x): void
+511:20 ['z' => fn($x) => seen($x)] => array{z: Closure(mixed $x): void}
+511:9 $this->u = ['z' => fn($x) => seen($x)] => array{z: Closure(mixed $x): void}
+511:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}, $b: array{b: Closure(int $x): void}, $c: Closure(string $x): void
+511:9 paths $this->h: array{a: Closure(int $x): void}
+520:29 $x => int|string
+520:24 seen($x) => void
+520:24 enforced seen($x)
+520:14 fn($x) => seen($x) => Closure(int|string $x): void
+520:9 $a = fn($x) => seen($x) => Closure(int|string $x): void
+520:9 scope $this: $this(Inspect\ClosureUsages\K)
+521:15 'a' => 'a'
+521:22 $a => Closure(int|string $x): void
+521:26 'b' => 'b'
+521:48 $x => int|string
+521:43 seen($x) => void
+521:43 enforced seen($x)
+521:33 fn($x) => seen($x) => Closure(int|string $x): void
+521:14 ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+521:9 $r = ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+521:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void
+522:16 $r => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+522:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void, $r: array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+closureusages.php:199:10 non-nullable-coalesce $ts[0] on the left side of ?? is always set and never null
+closureusages.php:200:9 redundant-condition $t is always true
+closureusages.php:206:12 missing-property-type property Inspect\ClosureUsages\H::$p has no type
+closureusages.php:263:13 unread-variable variable $z is never read
+closureusages.php:296:1 missing-iterable-value-type Inspect\ClosureUsages\b5 has parameter $l with no value type in iterable type array
+closureusages.php:313:1 missing-type-arguments Inspect\ClosureUsages\b8 return type with generic Generator but no type arguments
+closureusages.php:321:1 missing-iterable-value-type Inspect\ClosureUsages\b9 return type with no value type in iterable type array
+closureusages.php:351:10 array-to-string-conversion echo converts Closure(1): void to a string
+closureusages.php:352:11 invalid-throw throwing Closure(1): void, which is not Throwable
+closureusages.php:362:10 redundant-condition $f instanceof \Closure is always true
+closureusages.php:362:5 unread-variable variable $z is never read
+closureusages.php:363:5 unread-variable variable $q is never read
+closureusages.php:424:11 overwritten-array-item offset 'f' of the assigned array is overwritten before it is read
+closureusages.php:427:5 unused-assignment value assigned to $a['f'] is never read
+closureusages.php:456:5 too-few-arguments Closure(mixed): void expects at least 1 arguments, 0 given
+closureusages.php:466:5 possibly-invalid-function-call invoking (Closure(mixed): void)|null, which might not be callable
+closureusages.php:495:13 missing-property-type property Inspect\ClosureUsages\K::$u has no type
+closureusages.php:494:19 unread-property private property Inspect\ClosureUsages\K::$h is never read
+closureusages.php:495:13 unread-property private property Inspect\ClosureUsages\K::$u is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\CoalescedProperties\Tracer)
 18:9 $this->calls => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>|null
 18:26 new \SplObjectStorage() => SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
@@ -2568,7 +4389,9 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 21:9 $plain = $this->plain => SplObjectStorage
 21:9 scope $this: $this(Inspect\CoalescedProperties\Tracer), $calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>
 21:9 paths $this->calls: SplObjectStorage<Inspect\CoalescedProperties\Listener, array{string, int}>, $this->plain: SplObjectStorage
-coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\Tracer::$plain type with generic SplObjectStorage but no type arguments
+coalescedproperties.php:14:32 missing-type-arguments Inspect\CoalescedProperties\Tracer::$plain type with generic SplObjectStorage but no type arguments
+coalescedproperties.php:19:9 unread-variable variable $calls is never read
+coalescedproperties.php:21:9 unread-variable variable $plain is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:34 enforced int $limit
 8:9 $counts => non-empty-array<string, int>
@@ -2592,6 +4415,10 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 18:14 $counts => array<string, int>
 18:5 $maybe = $counts => array<string, int>
 18:5 scope $counts: array<string, int>, $read: int
+comparedoffsets.php:9:9 unread-variable variable $over is never read
+comparedoffsets.php:11:5 unread-variable variable $always is never read
+comparedoffsets.php:17:5 unread-variable variable $read is never read
+comparedoffsets.php:18:5 unread-variable variable $maybe is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:15 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -2637,6 +4464,15 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 27:16 enforced constant($name)
 27:5 $unknown = constant($name) => mixed
 27:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed, $missingMember: mixed
+constantcalls.php:19:5 unread-variable variable $extension is never read
+constantcalls.php:20:5 unread-variable variable $namespaced is never read
+constantcalls.php:21:5 unread-variable variable $member is never read
+constantcalls.php:22:5 unread-variable variable $case is never read
+constantcalls.php:23:5 unread-variable variable $class is never read
+constantcalls.php:24:5 unread-variable variable $either is never read
+constantcalls.php:25:5 unread-variable variable $missing is never read
+constantcalls.php:26:5 unread-variable variable $missingMember is never read
+constantcalls.php:27:5 unread-variable variable $unknown is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:14 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -2715,6 +4551,18 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 37:15 Folded::GLOBAL => 10
 37:5 $global = Folded::GLOBAL => 10
 37:5 scope $product: 6, $quotient: 1.5, $whole: 4, $remainder: 1, $power: 27, $negativePower: 0.5, $shifted: 48, $mask: 11, $both: 1, $either: 2, $chained: 17
+constantfold.php:26:5 unread-variable variable $product is never read
+constantfold.php:27:5 unread-variable variable $quotient is never read
+constantfold.php:28:5 unread-variable variable $whole is never read
+constantfold.php:29:5 unread-variable variable $remainder is never read
+constantfold.php:30:5 unread-variable variable $power is never read
+constantfold.php:31:5 unread-variable variable $negativePower is never read
+constantfold.php:32:5 unread-variable variable $shifted is never read
+constantfold.php:33:5 unread-variable variable $mask is never read
+constantfold.php:34:5 unread-variable variable $both is never read
+constantfold.php:35:5 unread-variable variable $either is never read
+constantfold.php:36:5 unread-variable variable $chained is never read
+constantfold.php:37:5 unread-variable variable $global is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval
@@ -2789,6 +4637,20 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 27:16 enforced $at->format($any)
 27:5 $unknown = $at->format($any) => string
 27:5 scope $at: DateTimeInterface, $any: string, $flag: bool, $seconds: numeric-string, $micro: non-falsy-string&numeric-string, $wholeMicro: '000000', $weekday: '1'|'2'|'3'|'4'|'5'|'6'|'7', $month: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12', $half: 'AM'|'PM', $either: 'Fri'|'Mon'|'Sat'|'Sun'|'Thu'|'Tue'|'Wed'|numeric-string, $dashed: non-falsy-string, $twoDots: non-falsy-string, $literal: '-'
+dateformats.php:9:9 unread-variable variable $added is never read
+dateformats.php:10:9 unread-variable variable $modified is never read
+dateformats.php:11:9 unread-variable variable $moved is never read
+dateformats.php:17:5 unread-variable variable $seconds is never read
+dateformats.php:18:5 unread-variable variable $micro is never read
+dateformats.php:19:5 unread-variable variable $wholeMicro is never read
+dateformats.php:20:5 unread-variable variable $weekday is never read
+dateformats.php:21:5 unread-variable variable $month is never read
+dateformats.php:22:5 unread-variable variable $half is never read
+dateformats.php:23:5 unread-variable variable $either is never read
+dateformats.php:24:5 unread-variable variable $dashed is never read
+dateformats.php:25:5 unread-variable variable $twoDots is never read
+dateformats.php:26:5 unread-variable variable $literal is never read
+dateformats.php:27:5 unread-variable variable $unknown is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
@@ -2837,8 +4699,14 @@ coalescedproperties.php:14:5 missing-type-arguments Inspect\CoalescedProperties\
 105:19 enforced $this->names()
 105:9 $listed = $this->names() => array
 105:9 scope $this: $this(Inspect\Docs\Revealing), $names: array
-docs.php:95:5 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
+docs.php:35:9 unread-variable variable $all is never read
+docs.php:51:5 unread-variable variable $flags is never read
+docs.php:52:5 unread-variable variable $named is never read
+docs.php:78:5 unread-variable variable $level is never read
+docs.php:95:19 missing-iterable-value-type Inspect\Docs\Revealing::$names type with no value type in iterable type array
 docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return type with no value type in iterable type array
+docs.php:104:9 unread-variable variable $names is never read
+docs.php:105:9 unread-variable variable $listed is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:33 enforced bool $flag
 17:17 $a => DocUnions\Model
@@ -2859,6 +4727,11 @@ docs.php:97:5 missing-iterable-value-type Inspect\Docs\Revealing::names return t
 21:20 $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
 21:5 $constructed = $flag ? new Model() : new Sub() => DocUnions\Model|DocUnions\Sub
 21:5 scope $a: DocUnions\Model, $b: DocUnions\Shape, $c: DocUnions\Model|null, $d: array<DocUnions\Model>, $flag: bool, $declared: DocUnions\Model, $implemented: DocUnions\Shape, $nullable: DocUnions\Model|null, $nested: array<DocUnions\Model>
+docunions.php:17:5 unread-variable variable $declared is never read
+docunions.php:18:5 unread-variable variable $implemented is never read
+docunions.php:19:5 unread-variable variable $nullable is never read
+docunions.php:20:5 unread-variable variable $nested is never read
+docunions.php:21:5 unread-variable variable $constructed is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:16 enforced Post $post
 6:14 $attributes => array<string, mixed>
@@ -3175,6 +5048,8 @@ dynamicassign.php:102:18 undefined-variable variable $undefined is not defined
 8:5 scope $low: mixed
 emptyextremes.php:7:12 too-few-arguments min expects at least 1 arguments, 0 given
 emptyextremes.php:8:13 too-few-arguments max expects at least 1 arguments, 0 given
+emptyextremes.php:7:5 unread-variable variable $low is never read
+emptyextremes.php:8:5 unread-variable variable $high is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:16 1 => 1
 19:9 scope $this: $this(Inspect\EnforcedMembers\Holder)
@@ -3239,6 +5114,16 @@ emptyextremes.php:8:13 too-few-arguments max expects at least 1 arguments, 0 giv
 57:5 $narrowed = $holder->native => 5
 57:5 scope $holder: Inspect\EnforcedMembers\Holder, $native: int, $refined: int<1, max>, $documented: int, $shared: string, $returned: int, $list: list<int>, $docReturned: int, $self: Inspect\EnforcedMembers\Holder, $length: int
 57:5 paths $holder->native: 5
+enforcedmembers.php:47:5 unread-variable variable $native is never read
+enforcedmembers.php:48:5 unread-variable variable $refined is never read
+enforcedmembers.php:49:5 unread-variable variable $documented is never read
+enforcedmembers.php:50:5 unread-variable variable $shared is never read
+enforcedmembers.php:51:5 unread-variable variable $returned is never read
+enforcedmembers.php:52:5 unread-variable variable $list is never read
+enforcedmembers.php:53:5 unread-variable variable $docReturned is never read
+enforcedmembers.php:54:5 unread-variable variable $self is never read
+enforcedmembers.php:55:5 unread-variable variable $length is never read
+enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:19 enforced int $any
 9:44 enforced string $text
@@ -3288,6 +5173,13 @@ emptyextremes.php:8:13 too-few-arguments max expects at least 1 arguments, 0 giv
 17:13 max($mixed, 5) => int<1, 9>|string
 17:5 $kept = max($mixed, 5) => int<1, 9>|string
 17:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>, $above: int<1, max>, $atMost: int, $capped: int<0, 5>
+extremes.php:11:5 unread-variable variable $floor is never read
+extremes.php:12:5 unread-variable variable $clamped is never read
+extremes.php:13:5 unread-variable variable $between is never read
+extremes.php:14:5 unread-variable variable $above is never read
+extremes.php:15:5 unread-variable variable $atMost is never read
+extremes.php:16:5 unread-variable variable $capped is never read
+extremes.php:17:5 unread-variable variable $kept is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 $size => int<1, max>
 14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
@@ -3611,6 +5503,7 @@ failingoperations.php:40:11 invalid-operand + on string and 1
 failingoperations.php:41:51 invalid-operand * on string and 2
 failingoperations.php:42:5 invalid-offset-value ArrayObject<string, int> does not accept float
 failingoperations.php:42:33 invalid-operand + on string and 1
+failingoperations.php:41:34 unused-foreach-key foreach key $k is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:19 enforced float $f
 5:29 enforced int|float $n
@@ -4001,6 +5894,83 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 139:14 FOLDED_MIXED => 3.5
 139:5 $mixed = FOLDED_MIXED => 3.5
 139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
+floats.php:8:9 unread-variable variable $positive is never read
+floats.php:10:9 unread-variable variable $rest is never read
+floats.php:13:9 unread-variable variable $atMostOne is never read
+floats.php:16:9 unread-variable variable $below is never read
+floats.php:19:9 unread-variable variable $nonNegative is never read
+floats.php:21:9 unread-variable variable $negativeInt is never read
+floats.php:24:9 unread-variable variable $nullableBelow is never read
+floats.php:27:9 unread-variable variable $never is never read
+floats.php:40:5 unread-variable variable $plain is never read
+floats.php:41:5 unread-variable variable $int is never read
+floats.php:42:5 unread-variable variable $literal is never read
+floats.php:43:5 unread-variable variable $smallest is never read
+floats.php:44:5 unread-variable variable $float is never read
+floats.php:45:5 unread-variable variable $kept is never read
+floats.php:46:5 unread-variable variable $spanned is never read
+floats.php:47:5 unread-variable variable $flipped is never read
+floats.php:48:5 unread-variable variable $intSpan is never read
+floats.php:49:5 unread-variable variable $intFlip is never read
+floats.php:50:5 unread-variable variable $union is never read
+floats.php:62:5 unread-variable variable $hrFloat is never read
+floats.php:63:5 unread-variable variable $hrParts is never read
+floats.php:64:5 unread-variable variable $hrEither is never read
+floats.php:65:5 unread-variable variable $microFloat is never read
+floats.php:66:5 unread-variable variable $microText is never read
+floats.php:67:5 unread-variable variable $microEither is never read
+floats.php:68:5 unread-variable variable $microUnknown is never read
+floats.php:69:5 unread-variable variable $root is never read
+floats.php:70:5 unread-variable variable $rootPositive is never read
+floats.php:71:5 unread-variable variable $rootBounded is never read
+floats.php:72:5 unread-variable variable $rootFour is never read
+floats.php:73:5 unread-variable variable $rootNegative is never read
+floats.php:74:5 unread-variable variable $rootInts is never read
+floats.php:75:5 unread-variable variable $rootNonNegative is never read
+floats.php:76:5 unread-variable variable $rootSpanning is never read
+floats.php:77:5 unread-variable variable $mod is never read
+floats.php:78:5 unread-variable variable $modPositive is never read
+floats.php:79:5 unread-variable variable $modBounded is never read
+floats.php:80:5 unread-variable variable $modLiteral is never read
+floats.php:81:5 unread-variable variable $modSpanning is never read
+floats.php:82:5 unread-variable variable $modZero is never read
+floats.php:83:5 unread-variable variable $rounded is never read
+floats.php:84:5 unread-variable variable $roundedBounded is never read
+floats.php:85:5 unread-variable variable $roundedPrecision is never read
+floats.php:86:5 unread-variable variable $roundedLiteral is never read
+floats.php:87:5 unread-variable variable $roundedInts is never read
+floats.php:88:5 unread-variable variable $roundedPositive is never read
+floats.php:89:5 unread-variable variable $roundedInt is never read
+floats.php:90:5 unread-variable variable $ceiled is never read
+floats.php:91:5 unread-variable variable $floored is never read
+floats.php:92:5 unread-variable variable $ceiledLiteral is never read
+floats.php:105:5 unread-variable variable $plusOne is never read
+floats.php:106:5 unread-variable variable $sum is never read
+floats.php:107:5 unread-variable variable $difference is never read
+floats.php:108:5 unread-variable variable $product is never read
+floats.php:109:5 unread-variable variable $quotient is never read
+floats.php:110:5 unread-variable variable $half is never read
+floats.php:111:5 unread-variable variable $positivePlus is never read
+floats.php:112:5 unread-variable variable $square is never read
+floats.php:113:5 unread-variable variable $positiveMinus is never read
+floats.php:114:5 unread-variable variable $mixedSum is never read
+floats.php:115:5 unread-variable variable $doubled is never read
+floats.php:116:5 unread-variable variable $negated is never read
+floats.php:117:5 unread-variable variable $power is never read
+floats.php:118:5 unread-variable variable $plain is never read
+floats.php:119:5 unread-variable variable $nonNegativeSum is never read
+floats.php:120:5 unread-variable variable $unbounded is never read
+floats.php:121:5 unread-variable variable $literals is never read
+floats.php:122:5 unread-variable variable $byInts is never read
+floats.php:123:5 unread-variable variable $pairs is never read
+floats.php:124:5 unread-variable variable $plainProduct is never read
+floats.php:125:5 unread-variable variable $negatedPlain is never read
+floats.php:126:5 unread-variable variable $infinite is never read
+floats.php:127:5 unread-variable variable $intByFloat is never read
+floats.php:128:5 unread-variable variable $intMinusFloat is never read
+floats.php:137:5 unread-variable variable $min is never read
+floats.php:138:5 unread-variable variable $over is never read
+floats.php:139:5 unread-variable variable $mixed is never read
 6:11 'a' => 'a'
 6:18 1 => 1
 6:5 yield 'a' => 1 => mixed
@@ -4045,6 +6015,14 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 17:14 fn () => yield 'a' => 1 => Closure(): Generator<'a', 1, mixed, void>
 17:5 $arrow = fn () => yield 'a' => 1 => Closure(): Generator<'a', 1, mixed, void>
 17:5 scope $items: array<string, int>, $delegating: Closure(): Generator<string, int, mixed, void>, $keyed: Closure(): Generator<'k'|int, 1|2.0, mixed, 'x'>, $received: Closure(): Generator<int, null, mixed, void>, $fromArray: Closure(): Generator<0|1, 1|2, mixed, void>, $declared: Closure(): Generator<int, 1, mixed, void>
+generators.php:12:65 unused-foreach-value foreach value $item is never read
+generators.php:14:31 unread-variable variable $sent is never read
+generators.php:12:5 unread-variable variable $delegating is never read
+generators.php:13:5 unread-variable variable $keyed is never read
+generators.php:14:5 unread-variable variable $received is never read
+generators.php:15:5 unread-variable variable $fromArray is never read
+generators.php:16:5 unread-variable variable $declared is never read
+generators.php:17:5 unread-variable variable $arrow is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\GenericStatic\Box<mixed>)
 13:9 scope $this: $this(Inspect\GenericStatic\Box<T>)
@@ -4072,6 +6050,10 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 24:9 scope $this: $this(Inspect\GenericStatic\Box<T>), $f: pure-Closure(): $this(Inspect\GenericStatic\Box<T>), $probe: static(Inspect\GenericStatic\Box<mixed>)
 genericstatic.php:13:16 unsafe-new-static new static() in Inspect\GenericStatic\Box is unsafe: a subclass can change the constructor
 genericstatic.php:23:18 unsafe-new-static new static() in Inspect\GenericStatic\Box is unsafe: a subclass can change the constructor
+genericstatic.php:21:9 unread-variable variable $probe is never read
+genericstatic.php:22:9 unread-variable variable $probe is never read
+genericstatic.php:23:9 unread-variable variable $probe is never read
+genericstatic.php:24:9 unread-variable variable $probe is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:27 $this => $this(Inspect\GetClass\Plain)
 9:17 get_class($this) => class-string<$this(Inspect\GetClass\Plain)>
@@ -4116,7 +6098,17 @@ genericstatic.php:23:18 unsafe-new-static new static() in Inspect\GenericStatic\
 46:13 get_class($unknown) => class-string|false
 46:5 $name = get_class($unknown) => class-string|false
 46:5 scope $plain: Inspect\GetClass\Plain, $any: object, $sealed: Inspect\GetClass\Sealed, $bounded: T, $free: U, $maybe: Inspect\GetClass\Plain|null, $unknown: mixed, $name: class-string<Inspect\GetClass\Plain>|false
+getclass.php:9:9 unread-variable variable $name is never read
+getclass.php:10:9 unread-variable variable $name is never read
+getclass.php:22:9 unread-variable variable $name is never read
 getclass.php:45:23 possibly-invalid-argument argument $object of get_class expects object, Inspect\GetClass\Plain|null given
+getclass.php:40:5 unread-variable variable $name is never read
+getclass.php:41:5 unread-variable variable $name is never read
+getclass.php:42:5 unread-variable variable $name is never read
+getclass.php:43:5 unread-variable variable $name is never read
+getclass.php:44:5 unread-variable variable $name is never read
+getclass.php:45:5 unread-variable variable $name is never read
+getclass.php:46:5 unread-variable variable $name is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:17 enforced mixed $value
 21:31 enforced Gadget $gadget
@@ -4140,6 +6132,8 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 27:15 $pick ? $base : $derived => Inspect\HierarchyUnion\Base
 27:5 $family = $pick ? $base : $derived => Inspect\HierarchyUnion\Base
 27:5 scope $value: mixed~Inspect\HierarchyUnion\Wrapped, $gadget: Inspect\HierarchyUnion\Gadget, $base: Inspect\HierarchyUnion\Base, $derived: Inspect\HierarchyUnion\Derived, $pick: bool, $either: mixed~Inspect\HierarchyUnion\Wrapped
+hierarchyunion.php:26:5 unread-variable variable $either is never read
+hierarchyunion.php:27:5 unread-variable variable $family is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 51:22 $count => int<0, max>
 51:14 new Box($count) => InferredGeneralization\Box<int<0, max>>
@@ -4171,6 +6165,8 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+inferredgeneralization.php:51:5 unread-variable variable $kept is never read
+inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:15 7 => 7
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -4234,6 +6230,10 @@ getclass.php:45:23 possibly-invalid-argument argument $object of get_class expec
 42:9 $map = self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
 42:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647, $names: array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
+initialisers.php:39:9 unread-variable variable $values is never read
+initialisers.php:40:9 unread-variable variable $lowest is never read
+initialisers.php:41:9 unread-variable variable $names is never read
+initialisers.php:42:9 unread-variable variable $map is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:19 enforced int $number
 14:32 enforced bool $flag
@@ -4592,6 +6592,76 @@ initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
 131:16 null | 4 => 4
 131:5 $nothing = null | 4 => 4
 131:5 scope $any: int, $digits: '3'|'5', $flag: bool, $numericAnd: 1, $numericOr: 7, $fraction: 1, $exponent: 1000, $literals: 1, $masked: int<0, 3>, $truth: 1, $flagged: 2|3, $floating: 1
+intarith.php:16:5 unread-variable variable $a is never read
+intarith.php:17:5 unread-variable variable $b is never read
+intarith.php:18:5 unread-variable variable $c is never read
+intarith.php:19:5 unread-variable variable $d is never read
+intarith.php:20:5 unread-variable variable $e is never read
+intarith.php:21:5 unread-variable variable $f is never read
+intarith.php:22:5 unread-variable variable $g is never read
+intarith.php:23:5 unread-variable variable $h is never read
+intarith.php:24:5 unread-variable variable $i is never read
+intarith.php:25:5 unread-variable variable $j is never read
+intarith.php:26:5 unread-variable variable $k is never read
+intarith.php:27:5 unread-variable variable $l is never read
+intarith.php:28:5 unread-variable variable $m is never read
+intarith.php:38:5 unread-variable variable $a is never read
+intarith.php:39:5 unread-variable variable $b is never read
+intarith.php:40:5 unread-variable variable $c is never read
+intarith.php:41:5 unread-variable variable $d is never read
+intarith.php:42:5 unread-variable variable $e is never read
+intarith.php:43:5 unread-variable variable $f is never read
+intarith.php:44:5 unread-variable variable $g is never read
+intarith.php:45:5 unread-variable variable $h is never read
+intarith.php:59:5 unread-variable variable $a is never read
+intarith.php:60:5 unread-variable variable $b is never read
+intarith.php:61:5 unread-variable variable $c is never read
+intarith.php:62:5 unread-variable variable $d is never read
+intarith.php:63:5 unread-variable variable $e is never read
+intarith.php:64:5 unread-variable variable $f is never read
+intarith.php:65:5 unread-variable variable $g is never read
+intarith.php:66:5 unread-variable variable $h is never read
+intarith.php:67:5 unread-variable variable $i is never read
+intarith.php:68:5 unread-variable variable $k is never read
+intarith.php:69:5 unread-variable variable $l is never read
+intarith.php:70:5 unread-variable variable $m is never read
+intarith.php:71:5 unread-variable variable $n is never read
+intarith.php:72:5 unread-variable variable $o is never read
+intarith.php:80:5 unread-variable variable $a is never read
+intarith.php:81:5 unread-variable variable $b is never read
+intarith.php:82:5 unread-variable variable $c is never read
+intarith.php:83:5 unread-variable variable $d is never read
+intarith.php:84:5 unread-variable variable $e is never read
+intarith.php:85:5 unread-variable variable $f is never read
+intarith.php:86:5 unread-variable variable $g is never read
+intarith.php:87:5 unread-variable variable $h is never read
+intarith.php:88:5 unread-variable variable $i is never read
+intarith.php:89:5 unread-variable variable $j is never read
+intarith.php:90:5 unread-variable variable $k is never read
+intarith.php:91:5 unread-variable variable $l is never read
+intarith.php:92:5 unread-variable variable $m is never read
+intarith.php:93:5 unread-variable variable $n is never read
+intarith.php:94:5 unread-variable variable $o is never read
+intarith.php:105:5 unread-variable variable $halved is never read
+intarith.php:106:5 unread-variable variable $byAny is never read
+intarith.php:107:5 unread-variable variable $anyByAny is never read
+intarith.php:108:5 unread-variable variable $bySigned is never read
+intarith.php:109:5 unread-variable variable $byRange is never read
+intarith.php:110:5 unread-variable variable $byEven is never read
+intarith.php:111:5 unread-variable variable $negated is never read
+intarith.php:112:5 unread-variable variable $byOne is never read
+intarith.php:113:5 unread-variable variable $byNumber is never read
+intarith.php:114:5 unread-variable variable $overflow is never read
+intarith.php:122:5 unread-variable variable $numericAnd is never read
+intarith.php:123:5 unread-variable variable $numericOr is never read
+intarith.php:124:5 unread-variable variable $fraction is never read
+intarith.php:125:5 unread-variable variable $exponent is never read
+intarith.php:126:5 unread-variable variable $literals is never read
+intarith.php:127:5 unread-variable variable $masked is never read
+intarith.php:128:5 unread-variable variable $truth is never read
+intarith.php:129:5 unread-variable variable $flagged is never read
+intarith.php:130:5 unread-variable variable $floating is never read
+intarith.php:131:5 unread-variable variable $nothing is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:17 $large => 3|4
 11:26 $small => 1|2
@@ -4663,6 +6733,18 @@ initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
 24:5 $compound /= 4 => 2.5
 24:5 scope $small: 1|2, $large: 3|4, $quotient: 1.5|2|3|4, $fraction: 0.25|0.3333333333333333|0.5|0.6666666666666666, $remainder: 0|1, $negative: -1, $power: 1|8|16, $inverse: 0.5, $overflow: 9.223372036854776E+18, $shifted: 8|16|32, $wide: 0, $sign: -1, $minimum: 2147483648, $byZero: , $compound: 10
 intfold.php:22:15 invalid-operand / on 7 and 0
+intfold.php:11:5 unread-variable variable $quotient is never read
+intfold.php:12:5 unread-variable variable $fraction is never read
+intfold.php:13:5 unread-variable variable $remainder is never read
+intfold.php:14:5 unread-variable variable $negative is never read
+intfold.php:15:5 unread-variable variable $power is never read
+intfold.php:16:5 unread-variable variable $inverse is never read
+intfold.php:17:5 unread-variable variable $overflow is never read
+intfold.php:18:5 unread-variable variable $shifted is never read
+intfold.php:19:5 unread-variable variable $wide is never read
+intfold.php:20:5 unread-variable variable $sign is never read
+intfold.php:21:5 unread-variable variable $minimum is never read
+intfold.php:22:5 unread-variable variable $byZero is never read
 intfold.php:24:5 unused-assignment value assigned to $compound is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 4:40 enforced int $n
@@ -4757,7 +6839,11 @@ invokedobjects.php:35:40 too-many-arguments InvokedObjects\Typed::__invoke expec
 invokedobjects.php:35:61 invalid-named-argument InvokedObjects\Typed::__invoke has no parameter $m
 invokedobjects.php:35:54 missing-argument InvokedObjects\Typed::__invoke is called without its required parameter $n
 invokedobjects.php:35:77 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given
+invokedobjects.php:33:5 unread-variable variable $results is never read
+invokedobjects.php:34:5 unread-variable variable $closure is never read
+invokedobjects.php:35:5 unread-variable variable $results is never read
 invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it returns void
+invokedobjects.php:40:5 unread-variable variable $result is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:11 $numbers => list<int>
 13:5 asort($numbers) => true
@@ -4793,6 +6879,10 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 20:10 $map => array<string, int>
 20:5 $d = $map => array<string, int>
 20:5 scope $numbers: array<int<0, max>, int>, $words: non-empty-array<int<0, max>, string>, $shape: array{a: int, b: string}, $map: array<string, int>, $a: array<int<0, max>, int>, $b: non-empty-array<int<0, max>, string>, $c: array{a: int, b: string}
+keysort.php:14:5 unread-variable variable $a is never read
+keysort.php:16:5 unread-variable variable $b is never read
+keysort.php:18:5 unread-variable variable $c is never read
+keysort.php:20:5 unread-variable variable $d is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
@@ -5491,31 +7581,31 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 378:5 scope $text: string, $callback: static-pure-Closure(array{non-empty-string} $matches): non-empty-string
 385:18 $items => list<int>
 386:19 [] => array{}
-386:23 $prefix => lowercase-string&non-falsy-string
+386:23 $prefix => string
 386:33 $item => int
-386:23 $prefix . $item => lowercase-string&non-falsy-string
-386:13 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string, $item: int
-385:35 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string, $item: int
-385:9 scope $walk: , $items: list<int>, $prefix: lowercase-string&non-falsy-string
+386:23 $prefix . $item => non-empty-string
+386:13 scope $walk: , $items: list<int>, $prefix: string, $item: int
+385:35 scope $walk: , $items: list<int>, $prefix: string, $item: int
+385:9 scope $walk: , $items: list<int>, $prefix: string
 384:13 static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);
         }
-    } => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
+    } => static-Closure(list<int> $items, string $prefix): void
 384:5 $walk = static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);
         }
-    } => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
+    } => static-Closure(list<int> $items, string $prefix): void
 384:5 scope $values: list<int>
-389:5 $walk => static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
+389:5 $walk => static-Closure(list<int> $items, string $prefix): void
 389:11 $values => list<int>
 389:20 'p' => 'p'
 389:5 $walk($values, 'p') => void
-389:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
+389:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, string $prefix): void
 390:13 null => null
 390:5 $walk = null => null
-390:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, lowercase-string&non-falsy-string $prefix): void
+390:5 scope $values: list<int>, $walk: static-Closure(list<int> $items, string $prefix): void
 403:9 $this => $this(Inspect\Language\Storage)
 403:9 $this->seen => SplObjectStorage<stdClass, int>|null
 403:23 new \SplObjectStorage() => SplObjectStorage<stdClass, int>
@@ -6081,22 +8171,126 @@ invokedobjects.php:40:15 void-result-used the result of $nothing is used, but it
 667:16 [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
 667:5 $widened = [$grown, $zeros] => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-empty-string&uppercase-string}
 667:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+language.php:21:5 unread-variable variable $from is never read
+language.php:22:5 unread-variable variable $tried is never read
+language.php:23:5 unread-variable variable $cases is never read
+language.php:24:5 unread-variable variable $name is never read
+language.php:25:5 unread-variable variable $value is never read
+language.php:26:5 unread-variable variable $onName is never read
+language.php:27:5 unread-variable variable $length is never read
+language.php:28:5 unread-variable variable $label is never read
+language.php:29:5 unread-variable variable $spread is never read
+language.php:30:5 unread-variable variable $overwritten is never read
+language.php:31:5 unread-variable variable $piped is never read
+language.php:46:9 unread-variable variable $collected is never read
 language.php:52:5 too-wide-return-type Inspect\Language\Optional::pattern never returns string, so it can be removed from the return type
+language.php:60:13 unread-variable variable $pattern is never read
+language.php:72:5 unread-variable variable $written is never read
 language.php:77:5 too-wide-return-type Inspect\Language\Named::name never returns string, so it can be removed from the return type
+language.php:88:13 unread-variable variable $matched is never read
+language.php:89:13 unread-variable variable $matchedKey is never read
 language.php:97:5 invalid-array-access offset int accessed on list<string>|false
+language.php:98:5 unread-variable variable $written is never read
 language.php:108:9 invalid-array-access offset int<0, max> accessed on array<int<0, max>, string>|false
+language.php:106:13 unread-variable variable $previous is never read
+language.php:115:5 unread-variable variable $needleList is never read
+language.php:116:5 unread-variable variable $countList is never read
+language.php:117:5 unread-variable variable $anythingList is never read
+language.php:124:5 unread-variable variable $written is never read
 language.php:130:5 invalid-destructuring destructuring array{int, string}|null, which might be no array
-language.php:143:5 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
+language.php:131:5 unread-variable variable $named is never read
+language.php:136:5 unread-variable variable $fail is never read
+language.php:143:26 missing-iterable-value-type Inspect\Language\LoadedTable::$rows type with no value type in iterable type array
 language.php:154:5 too-wide-return-type Inspect\Language\DelayedJobs::delayOf never returns int, so it can be removed from the return type
+language.php:168:13 unread-variable variable $queued is never read
+language.php:176:13 unread-variable variable $delayed is never read
 language.php:184:33 absent-coalesced-offset $options['type'] on the left side of ?? is never set
 language.php:190:5 impossible-coalesce $class on the left side of ?? is always null or undefined
+language.php:208:5 unread-variable variable $written is never read
+language.php:211:5 unread-variable variable $sorted is never read
+language.php:213:5 unread-variable variable $removed is never read
+language.php:221:5 unread-variable variable $stepped is never read
+language.php:227:5 unread-variable variable $scaled is never read
+language.php:228:5 unread-variable variable $both is never read
+language.php:229:5 unread-variable variable $remainder is never read
+language.php:230:5 unread-variable variable $shifted is never read
+language.php:231:5 unread-variable variable $positive is never read
+language.php:248:9 unread-variable variable $before is never read
+language.php:291:13 unread-variable variable $first is never read
 language.php:303:15 invalid-clone cloning $either, which is int|stdClass and not an object
-language.php:396:5 unread-property private property Inspect\Language\Storage::$seen is never read
-language.php:399:5 unread-property private property Inspect\Language\Storage::$shared is never read
+language.php:302:5 unread-variable variable $copy is never read
+language.php:303:5 unread-variable variable $object is never read
+language.php:310:9 unread-variable variable $found is never read
+language.php:319:9 unread-variable variable $items is never read
+language.php:329:5 unread-variable variable $cases is never read
+language.php:336:5 unread-variable variable $stepped is never read
+language.php:367:5 unread-variable variable $counts is never read
+language.php:396:32 unread-property private property Inspect\Language\Storage::$seen is never read
+language.php:399:38 unread-property private property Inspect\Language\Storage::$shared is never read
+language.php:411:5 unread-variable variable $known is never read
+language.php:412:5 unread-variable variable $joined is never read
+language.php:422:9 unread-variable variable $many is never read
+language.php:424:9 unread-variable variable $one is never read
+language.php:432:9 unread-variable variable $held is never read
+language.php:436:9 unread-variable variable $path is never read
+language.php:443:9 unread-variable variable $target is never read
+language.php:444:9 unread-variable variable $method is never read
+language.php:456:9 unread-variable variable $written is never read
+language.php:466:5 unread-variable variable $trimmed is never read
+language.php:472:9 unread-variable variable $digits is never read
+language.php:474:9 unread-variable variable $other is never read
+language.php:480:5 unread-variable variable $picked is never read
+language.php:492:5 unread-variable variable $joined is never read
+language.php:494:9 unread-variable variable $filled is never read
+language.php:497:9 unread-variable variable $counted is never read
 language.php:505:9 impossible-condition $literal === ['b' => $i, 'a' => $i] is always false
+language.php:508:5 unread-variable variable $first is never read
+language.php:510:5 unread-variable variable $anyFirst is never read
+language.php:511:5 unread-variable variable $known is never read
+language.php:522:17 unused-array-item offset 1 of the assigned array is never read
+language.php:524:5 unread-variable variable $last is never read
+language.php:525:19 unused-array-item offset 1 of the assigned array is never read
+language.php:527:5 unread-variable variable $gapped is never read
+language.php:529:5 unread-variable variable $shifted is never read
+language.php:531:5 unread-variable variable $mapped is never read
+language.php:538:19 unused-array-item offset 0 of the assigned array is never read
+language.php:538:22 unused-array-item offset 1 of the assigned array is never read
+language.php:538:25 unused-array-item offset 2 of the assigned array is never read
 language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
+language.php:545:5 unread-variable variable $kept is never read
+language.php:559:5 unread-variable variable $appended is never read
+language.php:567:5 unread-variable variable $collected is never read
+language.php:571:5 unread-variable variable $after is never read
+language.php:577:9 unread-variable variable $digitsOrNumeric is never read
+language.php:579:9 unread-variable variable $negativeOrString is never read
+language.php:582:9 unread-variable variable $unchanged is never read
+language.php:584:9 unread-variable variable $negative is never read
+language.php:587:9 unread-variable variable $set is never read
+language.php:589:9 unread-variable variable $unset is never read
 language.php:593:1 missing-parameter-type Inspect\Language\mixedWrites has parameter $implicit with no type
+language.php:596:5 unread-variable variable $written is never read
+language.php:599:5 unread-variable variable $nested is never read
 language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrites has parameter $rows with no value type in iterable type array
+language.php:605:5 unread-variable variable $cell is never read
+language.php:612:5 unread-variable variable $first is never read
+language.php:615:5 unread-variable variable $grown is never read
+language.php:633:5 unread-variable variable $unbound is never read
+language.php:634:5 unread-variable variable $storage is never read
+language.php:647:5 unread-variable variable $digits is never read
+language.php:648:5 unread-variable variable $signed is never read
+language.php:649:5 unread-variable variable $spaced is never read
+language.php:650:5 unread-variable variable $suffixed is never read
+language.php:651:5 unread-variable variable $flagged is never read
+language.php:652:5 unread-variable variable $pairs is never read
+language.php:653:5 unread-variable variable $optional is never read
+language.php:654:5 unread-variable variable $cased is never read
+language.php:655:5 unread-variable variable $mixedCase is never read
+language.php:656:5 unread-variable variable $zero is never read
+language.php:657:5 unread-variable variable $finite is never read
+language.php:658:5 unread-variable variable $floating is never read
+language.php:660:24 overwritten-foreach-value foreach value $part is overwritten before it is read
+language.php:664:24 unused-foreach-value foreach value $part is never read
+language.php:667:5 unread-variable variable $widened is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:26 enforced bool $flag
 8:18 'i' => 'i'
@@ -6242,6 +8436,8 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 46:5 var_dump($lazy) => void
 46:5 enforced var_dump($lazy)
 46:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+loopshapes.php:18:21 overwritten-foreach-value foreach value $x is overwritten before it is read
+loopshapes.php:40:21 unused-foreach-value foreach value $x is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:17 enforced mixed $m
 8:27 enforced int $x
@@ -6297,6 +8493,16 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 19:13 $m % $m => int
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+modulo.php:10:5 unread-variable variable $seen is never read
+modulo.php:11:5 unread-variable variable $seen is never read
+modulo.php:12:5 unread-variable variable $seen is never read
+modulo.php:13:5 unread-variable variable $seen is never read
+modulo.php:14:5 unread-variable variable $seen is never read
+modulo.php:15:5 unread-variable variable $seen is never read
+modulo.php:16:5 unread-variable variable $seen is never read
+modulo.php:17:5 unread-variable variable $seen is never read
+modulo.php:18:5 unread-variable variable $seen is never read
+modulo.php:19:5 unread-variable variable $seen is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:15 'iv' => 'iv'
 8:21 'value' => 'value'
@@ -6342,6 +8548,7 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 16:12 $iv . $value => string
 16:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
 16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
+namedoffsets.php:15:5 unread-variable variable $mac is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:37 enforced int $value
 9:16 new static => static(Inspect\NamedStatic\Number)
@@ -6399,6 +8606,13 @@ language.php:602:1 missing-iterable-value-type Inspect\Language\nestedMixedWrite
 33:9 $forwarded = [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
 33:9 scope $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal
 namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Number is unsafe: a subclass can change the constructor
+namedstatic.php:23:9 unread-variable variable $ancestor is never read
+namedstatic.php:24:9 unread-variable variable $own is never read
+namedstatic.php:25:9 unread-variable variable $forwarded is never read
+namedstatic.php:26:9 unread-variable variable $instance is never read
+namedstatic.php:31:9 unread-variable variable $ancestor is never read
+namedstatic.php:32:9 unread-variable variable $own is never read
+namedstatic.php:33:9 unread-variable variable $forwarded is never read
 6:30 __NAMESPACE__ => literal-string
 11:22 __NAMESPACE__ => 'App\\Constants'
 16:22 __NAMESPACE__ => 'App\\Constants'
@@ -6606,6 +8820,14 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 54:32 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x'
 54:32 paths $rows['x']: string
 54:9 scope $this: $this(NarrowedOffsets), $rows: array<string, string|null>, $name: 'x'
+narrowedoffsets.php:35:40 unread-variable variable $copy is never read
+narrowedoffsets.php:36:35 unread-variable variable $copy is never read
+narrowedoffsets.php:37:54 unread-variable variable $copy is never read
+narrowedoffsets.php:44:13 unread-variable variable $read is never read
+narrowedoffsets.php:46:13 unread-variable variable $read is never read
+narrowedoffsets.php:55:13 unread-variable variable $read is never read
+narrowedoffsets.php:57:13 unread-variable variable $read is never read
+narrowedoffsets.php:59:13 unread-variable variable $read is never read
 3:24 enforced GMP $gmp
 3:34 enforced BcMath\Number $number
 5:16 $gmp => GMP
@@ -6622,6 +8844,9 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 7:16 -$gmp => GMP
 7:5 $negated = -$gmp => GMP
 7:5 scope $gmp: GMP, $number: BcMath\Number, $product: GMP, $sum: BcMath\Number
+numberobjects.php:5:5 unread-variable variable $product is never read
+numberobjects.php:6:5 unread-variable variable $sum is never read
+numberobjects.php:7:5 unread-variable variable $negated is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:25 enforced object $o
 13:36 enforced ?object $n
@@ -6654,6 +8879,10 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 24:13 $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 $back = $flag ? $o : new Widget() => object~App\Inspect\Shape
 24:5 scope $o: object~(App\Inspect\Shape|App\Inspect\Widget), $n: object~App\Inspect\Widget|null, $flag: bool, $once: object~App\Inspect\Widget, $nullable: object~App\Inspect\Widget|null, $twice: object~(App\Inspect\Shape|App\Inspect\Widget)
+objectsubtract.php:18:5 unread-variable variable $once is never read
+objectsubtract.php:19:5 unread-variable variable $nullable is never read
+objectsubtract.php:23:5 unread-variable variable $twice is never read
+objectsubtract.php:24:5 unread-variable variable $back is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:9 $token => array{int, string, int}|string
 11:16 0 => 0
@@ -6760,6 +8989,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 offsetcontainers.php:17:9 possibly-undefined-array-index offset 0 might not exist on array{int}|null
 offsetcontainers.php:17:9 redundant-condition $maybe[0] !== null is always true
 offsetcontainers.php:20:9 impossible-condition $maybe[0] === null is always false
+offsetcontainers.php:30:9 unused-step value of $tokens[$i + 1][2] after the step is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:27 enforced string $k
 8:38 enforced ?string $ns
@@ -7000,6 +9230,12 @@ offsetwritesunion.php:14:5 invalid-array-access offset 0 accessed on int|string
 offsetwritesunion.php:16:5 invalid-array-access offset 'x' accessed on ArrayObject|false
 offsetwritesunion.php:18:5 invalid-array-access offset 'x' accessed on array{a: int}|false
 offsetwritesunion.php:22:5 invalid-array-access offset [] accessed on list<int>|false
+offsetwritesunion.php:13:5 unread-variable variable $textAfter is never read
+offsetwritesunion.php:15:5 unread-variable variable $eitherAfter is never read
+offsetwritesunion.php:17:5 unread-variable variable $objectAfter is never read
+offsetwritesunion.php:19:5 unread-variable variable $shapeAfter is never read
+offsetwritesunion.php:21:5 unread-variable variable $nullableAfter is never read
+offsetwritesunion.php:23:5 unread-variable variable $listAfter is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:9 $this => $this(Inspect\Overrides\Before)
 18:9 $this->value => int|string
@@ -7083,6 +9319,10 @@ offsetwritesunion.php:22:5 invalid-array-access offset [] accessed on list<int>|
 94:17 $this->value => int|list<int>
 94:9 $seen = $this->value => int|list<int>
 94:9 scope $this: $this(Inspect\Overrides\NonPlain)
+overrides.php:29:9 unread-variable variable $seen is never read
+overrides.php:45:9 unread-variable variable $seen is never read
+overrides.php:71:9 unread-variable variable $seen is never read
+overrides.php:94:9 unread-variable variable $seen is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:16 $this => $this(Inspect\Overrides2\Base)
 9:9 scope $this: $this(Inspect\Overrides2\Base)
@@ -7212,8 +9452,14 @@ offsetwritesunion.php:22:5 invalid-array-access offset [] accessed on list<int>|
 130:9 $seen = $this->value => 1|'c'
 130:9 scope $this: $this(Inspect\Overrides2\NotFinal)
 130:9 paths $this->value: 1|'c'
+overrides2.php:35:9 unread-variable variable $seen is never read
 overrides2.php:51:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+overrides2.php:62:9 unread-variable variable $seen is never read
 overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+overrides2.php:79:9 unread-variable variable $f is never read
+overrides2.php:87:9 unread-variable variable $seen is never read
+overrides2.php:109:9 unread-variable variable $seen is never read
+overrides2.php:130:9 unread-variable variable $seen is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:9 $this => $this(Paths\Job)
 21:9 $this->own => Paths\FooHandler|null
@@ -7407,7 +9653,16 @@ overrides2.php:73:9 unused-pure-result calling strlen on its own has no effect: 
 80:38 scope $this: $this(Paths\PropertyOffsets)
 82:43 1 => 1
 82:36 scope $this: $this(Paths\PropertyOffsets)
-paths.php:13:5 unread-property private property Paths\Job::$own is never read
+paths.php:13:25 unread-property private property Paths\Job::$own is never read
+paths.php:46:13 unread-variable variable $kept is never read
+paths.php:48:13 unread-variable variable $lost is never read
+paths.php:51:9 unread-variable variable $written is never read
+paths.php:59:13 unread-variable variable $kept is never read
+paths.php:61:13 unread-variable variable $lost is never read
+paths.php:69:13 unread-variable variable $kept is never read
+paths.php:71:13 unread-variable variable $lost is never read
+paths.php:74:13 unread-variable variable $kept is never read
+paths.php:76:13 unread-variable variable $lost is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 PHP_INT_MAX => 2147483647|9223372036854775807
 7:42 2 => 2
@@ -7499,6 +9754,26 @@ paths.php:13:5 unread-property private property Paths\Job::$own is never read
 34:14 \Memcached::OPT_COMPRESSION => -1001
 34:5 $fixed = \Memcached::OPT_COMPRESSION => -1001
 34:5 scope $json: bool, $lowercase: bool, $inherited: false
+predefined.php:7:5 unread-variable variable $max is never read
+predefined.php:8:5 unread-variable variable $size is never read
+predefined.php:9:5 unread-variable variable $separator is never read
+predefined.php:10:5 unread-variable variable $family is never read
+predefined.php:11:5 unread-variable variable $version is never read
+predefined.php:12:5 unread-variable variable $os is never read
+predefined.php:13:5 unread-variable variable $written is never read
+predefined.php:14:5 unread-variable variable $extra is never read
+predefined.php:15:5 unread-variable variable $epsilon is never read
+predefined.php:16:5 unread-variable variable $largest is never read
+predefined.php:17:5 unread-variable variable $debug is never read
+predefined.php:18:5 unread-variable variable $all is never read
+predefined.php:19:5 unread-variable variable $include is never read
+predefined.php:20:5 unread-variable variable $nan is never read
+predefined.php:21:5 unread-variable variable $stillNan is never read
+predefined.php:22:5 unread-variable variable $nanText is never read
+predefined.php:31:5 unread-variable variable $json is never read
+predefined.php:32:5 unread-variable variable $lowercase is never read
+predefined.php:33:5 unread-variable variable $inherited is never read
+predefined.php:34:5 unread-variable variable $fixed is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:73 enforced int $i
 14:81 enforced float $f
@@ -7819,6 +10094,64 @@ paths.php:13:5 unread-property private property Paths\Job::$own is never read
 73:5 scope $one: 1|2, $letter: 'a'|'b', $numeric: numeric-string, $text: non-empty-string, $span: int<-5, 10>, $mixed: 1|'x', $floats: float<1.0, 2.0>, $i: int, $f: float, $is: int|string, $ni: int|null, $b: bool, $letters: array{'a', 'b', 'c', 'd', 'e'}, $ints: array{1, 2, 3, 4, 5}, $long: non-empty-list<int<0, 100>>, $open: non-empty-list<int>, $halves: array{1.5, 2.5}, $floatLong: non-empty-list<float<0.0, 100.0>>, $skipping: array{'a', 'c', 'e', 'g', 'i', 'k', 'm', 'o', 'q', 's', 'u', 'w', 'y'}, $wide: non-empty-list<literal-string&non-empty-string>, $unionStart: array{1, 2, 3, 4}|array{2, 3, 4}, $letterUnion: array{'a', 'b', 'c'}|array{'b', 'c'}, $numericString: non-empty-list<float|int>, $numericInt: non-empty-list<__benevolent<float|int|string>>, $texts: non-empty-list<string>, $spanned: non-empty-list<int<-5, 20>>, $intOrString: non-empty-list<__benevolent<float|int|string>>, $floatInt: non-empty-list<float|int>, $floatFloat: non-empty-list<float>, $nullable: non-empty-list<__benevolent<float|int|string>>, $unionEnd: list{0: 1, 1?: 2}, $unionEndStep: array{1}, $unionStep: array{1, 2}, $mixedStart: array{0, 1, 2, 3}|array{1, 2, 3}, $floatRange: non-empty-list<float|int>, $boolean: non-empty-list<__benevolent<float|int|string>>, $zeroStep: never, $negativeStep: never, $down: array{5, 4, 3, 2, 1}, $tooWide: never, $integralFloats: array{1.0, 2.0, 3.0}, $integralStep: array{1, 2, 3}, $digits: array{'1', '2', '3'}, $numericStrings: array{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13}, $letterNumber: array{0, 1, 2, 3, 4, 5}, $tenths: array{0.0, 0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6000000000000001, 0.7000000000000001, 0.8, 0.9, 1.0}, $longStep: non-empty-list<int<0, 1000>>, $longFractionStep: non-empty-list<float<0.0, 1000.0>>, $letterFraction: array{0.0}, $empty: array{0}, $huge: non-empty-list<int<1, 10000000000>>, $countdown: array{10, 9, 8, 7, 6, 5, 4, 3, 2, 1}, $backwards: array{'z', 'w', 't', 'q', 'n', 'k', 'h', 'e', 'b'}, $spaced: array{1, 2, 3}, $sixty: non-empty-list<float<1.0, 60.0>>, $fiftyOne: non-empty-list<int<1, 51>>, $fifty: array{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50}, $letterNegative: never, $letterIntegral: non-empty-list<literal-string&non-empty-string>, $letterTwo: array{'A', 'C', 'E', 'G', 'I', 'K', 'M', 'O', 'Q', 'S', 'U', 'W', 'Y', '[', ']', '_', 'a', 'c', 'e', 'g', 'i', 'k', 'm', 'o', 'q', 's', 'u', 'w', 'y'}, $longIntegral: non-empty-list<int<0, 300>>, $halfLong: non-empty-list<float<0.5, 300.0>>, $allDigits: array{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'}, $digitLetters: non-empty-list<literal-string&non-empty-string>, $fiveToA: array{'5', '6', '7', '8', '9', ':', ';', '<', '=', '>', '?', '@', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '[', '\\', ']', '^', '_', '`', 'a'}, $negatives: array{-3, -2, -1}, $letterLong: non-empty-list<int|(literal-string&lowercase-string&non-falsy-string)>, $exponent: array{10.0, 11.0, 12.0}, $wordStart: array{'a', 'b', 'c'}
 ranges.php:33:23 possibly-invalid-argument argument $start of range expects float|int|string, int|null given
 ranges.php:39:22 invalid-argument argument $start of range expects float|int|string, bool given
+ranges.php:16:5 unread-variable variable $letters is never read
+ranges.php:17:5 unread-variable variable $ints is never read
+ranges.php:18:5 unread-variable variable $long is never read
+ranges.php:19:5 unread-variable variable $open is never read
+ranges.php:20:5 unread-variable variable $halves is never read
+ranges.php:21:5 unread-variable variable $floatLong is never read
+ranges.php:22:5 unread-variable variable $skipping is never read
+ranges.php:23:5 unread-variable variable $wide is never read
+ranges.php:24:5 unread-variable variable $unionStart is never read
+ranges.php:25:5 unread-variable variable $letterUnion is never read
+ranges.php:26:5 unread-variable variable $numericString is never read
+ranges.php:27:5 unread-variable variable $numericInt is never read
+ranges.php:28:5 unread-variable variable $texts is never read
+ranges.php:29:5 unread-variable variable $spanned is never read
+ranges.php:30:5 unread-variable variable $intOrString is never read
+ranges.php:31:5 unread-variable variable $floatInt is never read
+ranges.php:32:5 unread-variable variable $floatFloat is never read
+ranges.php:33:5 unread-variable variable $nullable is never read
+ranges.php:34:5 unread-variable variable $unionEnd is never read
+ranges.php:35:5 unread-variable variable $unionEndStep is never read
+ranges.php:36:5 unread-variable variable $unionStep is never read
+ranges.php:37:5 unread-variable variable $mixedStart is never read
+ranges.php:38:5 unread-variable variable $floatRange is never read
+ranges.php:39:5 unread-variable variable $boolean is never read
+ranges.php:40:5 unread-variable variable $zeroStep is never read
+ranges.php:41:5 unread-variable variable $negativeStep is never read
+ranges.php:42:5 unread-variable variable $down is never read
+ranges.php:43:5 unread-variable variable $tooWide is never read
+ranges.php:44:5 unread-variable variable $integralFloats is never read
+ranges.php:45:5 unread-variable variable $integralStep is never read
+ranges.php:46:5 unread-variable variable $digits is never read
+ranges.php:47:5 unread-variable variable $numericStrings is never read
+ranges.php:48:5 unread-variable variable $letterNumber is never read
+ranges.php:49:5 unread-variable variable $tenths is never read
+ranges.php:50:5 unread-variable variable $longStep is never read
+ranges.php:51:5 unread-variable variable $longFractionStep is never read
+ranges.php:52:5 unread-variable variable $letterFraction is never read
+ranges.php:53:5 unread-variable variable $empty is never read
+ranges.php:54:5 unread-variable variable $huge is never read
+ranges.php:55:5 unread-variable variable $countdown is never read
+ranges.php:56:5 unread-variable variable $backwards is never read
+ranges.php:57:5 unread-variable variable $spaced is never read
+ranges.php:58:5 unread-variable variable $sixty is never read
+ranges.php:59:5 unread-variable variable $fiftyOne is never read
+ranges.php:60:5 unread-variable variable $fifty is never read
+ranges.php:61:5 unread-variable variable $letterNegative is never read
+ranges.php:62:5 unread-variable variable $letterIntegral is never read
+ranges.php:63:5 unread-variable variable $letterTwo is never read
+ranges.php:64:5 unread-variable variable $longIntegral is never read
+ranges.php:65:5 unread-variable variable $halfLong is never read
+ranges.php:66:5 unread-variable variable $allDigits is never read
+ranges.php:67:5 unread-variable variable $digitLetters is never read
+ranges.php:68:5 unread-variable variable $fiveToA is never read
+ranges.php:69:5 unread-variable variable $negatives is never read
+ranges.php:70:5 unread-variable variable $letterLong is never read
+ranges.php:71:5 unread-variable variable $exponent is never read
+ranges.php:72:5 unread-variable variable $wordStart is never read
+ranges.php:73:5 unread-variable variable $single is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:17 $tree => array<string, int|Tree>
 14:23 'a' => 'a'
@@ -7864,6 +10197,14 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 28:18 offset exists $pair['value']
 28:9 $value = $pair['value'] => int
 28:9 scope $this: $this(Inspect\Recursive\Trees), $pair: array{left: Pair|null, value: int}, $left: array{left: Pair|null, value: int}|null
+recursive.php:14:9 unread-variable variable $leaf is never read
+recursive.php:15:27 unused-foreach-key foreach key $key is never read
+recursive.php:16:13 unread-variable variable $each is never read
+recursive.php:18:17 unread-variable variable $named is never read
+recursive.php:19:9 unread-variable variable $values is never read
+recursive.php:21:9 unread-variable variable $written is never read
+recursive.php:27:9 unread-variable variable $left is never read
+recursive.php:28:9 unread-variable variable $value is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:18 enforced string $text
 8:36 '/a/' => '/a/'
@@ -7891,6 +10232,11 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 12:19 mb_str_split($text) => list<non-empty-string>
 12:5 $characters = mb_str_split($text) => list<non-empty-string>
 12:5 scope $text: string, $list: list<int>, $found: int<0, max>, $size: int<0, max>, $token: non-empty-string|false, $bytes: list<non-empty-string>
+refinedbuiltins.php:8:5 unread-variable variable $found is never read
+refinedbuiltins.php:9:5 unread-variable variable $size is never read
+refinedbuiltins.php:10:5 unread-variable variable $token is never read
+refinedbuiltins.php:11:5 unread-variable variable $bytes is never read
+refinedbuiltins.php:12:5 unread-variable variable $characters is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:16 enforced string $text
 7:20 '/^(\d+)-(?<word>\w+)?$/' => '/^(\\d+)-(?<word>\\w+)?$/'
@@ -7978,6 +10324,14 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 29:13 offset exists $assigned[1]
 29:5 $word = $assigned[1] => non-empty-string
 29:5 scope $text: string, $versioned: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $kept: array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}?, $either: array{}|array{0: non-falsy-string, 1: numeric-string, word?: non-empty-string, 2?: non-empty-string}, $literal: array{}|array{non-falsy-string, 'bar'|'foo'}, $nulls: array{}|array{non-falsy-string, 'a', 'b'|null}, $nullable: array{non-falsy-string, 'a', 'b'|null}?, $offsets: array{}|list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}, $positioned: list{0: array{non-falsy-string, int<-1, max>}, 1: array{'a', int<-1, max>}, 2?: array{'b', int<-1, max>}}?, $all: array{list<string>, list<'a'>, list<''|'b'>}, $patterns: array{non-empty-list<string>, non-empty-list<'a'>, non-empty-list<''|'b'>}?, $sets: list<list{0: string, 1: 'a', 2?: 'b'}>, $ordered: non-empty-list<list{0: string, 1: 'a', 2?: 'b'}>?, $alternatives: array{}|array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}, $branches: array{non-empty-string, '', 'b'}|array{non-empty-string, 'a'}?, $assigned: array{non-empty-string, non-empty-string}, $result: 1
+regex.php:8:9 unread-variable variable $kept is never read
+regex.php:10:5 unread-variable variable $either is never read
+regex.php:13:9 unread-variable variable $nullable is never read
+regex.php:16:9 unread-variable variable $positioned is never read
+regex.php:19:9 unread-variable variable $patterns is never read
+regex.php:22:9 unread-variable variable $ordered is never read
+regex.php:25:9 unread-variable variable $branches is never read
+regex.php:29:5 unread-variable variable $word is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:12 $matches => array{string, string}
 8:21 1 => 1
@@ -8063,6 +10417,9 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
         return $m[0];
     }, $text) => string|null
 25:5 scope $pattern: string, $text: string, $count: int<0, max>
+replacedmatches.php:14:9 unread-variable variable $all is never read
+replacedmatches.php:20:9 unread-variable variable $offsets is never read
+replacedmatches.php:26:9 unread-variable variable $unknown is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:16 enforced int $number
 15:29 enforced float $ratio
@@ -8203,6 +10560,38 @@ ranges.php:39:22 invalid-argument argument $start of range expects float|int|str
 57:5 $g = boolval($small) => true
 57:5 scope $small: int<1, 5>, $texts: ''|'0'|'a', $filled: non-empty-string, $text: string, $a: int<1, 5>, $b: 0, $c: int, $d: float<1.0, 5.0>, $e: 0.0, $f: bool
 scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has parameter $list with no value type in iterable type array
+scalarcast.php:17:5 unread-variable variable $a is never read
+scalarcast.php:18:5 unread-variable variable $b is never read
+scalarcast.php:19:5 unread-variable variable $c is never read
+scalarcast.php:20:5 unread-variable variable $d is never read
+scalarcast.php:21:5 unread-variable variable $e is never read
+scalarcast.php:22:5 unread-variable variable $f is never read
+scalarcast.php:23:5 unread-variable variable $g is never read
+scalarcast.php:24:5 unread-variable variable $h is never read
+scalarcast.php:25:5 unread-variable variable $i is never read
+scalarcast.php:26:5 unread-variable variable $j is never read
+scalarcast.php:27:5 unread-variable variable $k is never read
+scalarcast.php:28:5 unread-variable variable $l is never read
+scalarcast.php:29:5 unread-variable variable $m is never read
+scalarcast.php:30:5 unread-variable variable $n is never read
+scalarcast.php:31:5 unread-variable variable $o is never read
+scalarcast.php:32:5 unread-variable variable $p is never read
+scalarcast.php:33:5 unread-variable variable $q is never read
+scalarcast.php:34:5 unread-variable variable $r is never read
+scalarcast.php:35:5 unread-variable variable $s is never read
+scalarcast.php:36:5 unread-variable variable $t is never read
+scalarcast.php:37:5 unread-variable variable $u is never read
+scalarcast.php:38:5 unread-variable variable $v is never read
+scalarcast.php:39:5 unread-variable variable $w is never read
+scalarcast.php:40:5 unread-variable variable $x is never read
+scalarcast.php:41:5 unread-variable variable $y is never read
+scalarcast.php:51:5 unread-variable variable $a is never read
+scalarcast.php:52:5 unread-variable variable $b is never read
+scalarcast.php:53:5 unread-variable variable $c is never read
+scalarcast.php:54:5 unread-variable variable $d is never read
+scalarcast.php:55:5 unread-variable variable $e is never read
+scalarcast.php:56:5 unread-variable variable $f is never read
+scalarcast.php:57:5 unread-variable variable $g is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 26:16 enforced Figure $figure
 28:9 $figure => Inspect\Sealed\Figure
@@ -8229,6 +10618,9 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 39:13 $figure => Inspect\Sealed\Blob
 39:5 $last = $figure => Inspect\Sealed\Blob
 39:5 scope $figure: Inspect\Sealed\Blob, $whole: Inspect\Sealed\Figure, $two: Inspect\Sealed\Blob|Inspect\Sealed\Square
+sealed.php:31:5 unread-variable variable $whole is never read
+sealed.php:35:5 unread-variable variable $two is never read
+sealed.php:39:5 unread-variable variable $last is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 true => true
 14:9 scope $this: $this(Setters\Fast)
@@ -8630,7 +11022,7 @@ scalarcast.php:15:1 missing-iterable-value-type Inspect\ScalarCast\casts has par
 235:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
 236:5 $either => Setters\Context|Setters\Limited
 236:5 scope $either: Setters\Context|Setters\Limited, $ctx: Setters\Context|null
-setters.php:28:5 unread-property private property Setters\Base::$hidden is never read
+setters.php:28:23 unread-property private property Setters\Base::$hidden is never read
 setters.php:103:9 unused-expression the result of this expression is not used
 setters.php:105:9 unused-expression the result of this expression is not used
 setters.php:129:5 unused-expression the result of this expression is not used
@@ -8650,8 +11042,8 @@ setters.php:181:5 unused-expression the result of this expression is not used
 setters.php:185:5 unused-expression the result of this expression is not used
 setters.php:192:9 unused-expression the result of this expression is not used
 setters.php:195:5 unused-expression the result of this expression is not used
-setters.php:210:5 unread-property private property Setters\Limited::$limit is never read
-setters.php:212:5 unread-property private property Setters\Limited::$strategy is never read
+setters.php:210:17 unread-property private property Setters\Limited::$limit is never read
+setters.php:212:23 unread-property private property Setters\Limited::$strategy is never read
 setters.php:236:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:32 enforced ?Handler $handler
@@ -10243,9 +12635,21 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 41:33 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 41:33 paths $mixed['a']: string
 41:5 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+siblingoffsets.php:14:13 unread-variable variable $kept is never read
 siblingoffsets.php:19:1 missing-type-arguments Inspect\SiblingOffsets\writes has parameter $object with generic ArrayAccess but no type arguments
 siblingoffsets.php:19:1 missing-iterable-value-type Inspect\SiblingOffsets\writes has parameter $e with no value type in iterable type array
 siblingoffsets.php:34:9 invalid-offset-write offset 'x' cannot be written to 'x'
+siblingoffsets.php:22:9 unused-assignment value assigned to $e['c'] is never read
+siblingoffsets.php:23:9 unread-variable variable $keptLiteral is never read
+siblingoffsets.php:25:9 unread-variable variable $keptUnknown is never read
+siblingoffsets.php:27:9 unread-variable variable $keptUnset is never read
+siblingoffsets.php:29:9 unread-variable variable $replaced is never read
+siblingoffsets.php:31:9 unread-variable variable $requoted is never read
+siblingoffsets.php:33:9 unread-variable variable $renumbered is never read
+siblingoffsets.php:35:9 unread-variable variable $nested is never read
+siblingoffsets.php:39:9 unread-variable variable $forgotten is never read
+siblingoffsets.php:43:9 unread-variable variable $keptMixed is never read
+siblingoffsets.php:45:9 unread-variable variable $overwritten is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:57 enforced int $n
 20:26 1 => 1
@@ -10439,6 +12843,32 @@ siblingoffsets.php:34:9 invalid-offset-write offset 'x' cannot be written to 'x'
 slicechunk.php:42:34 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
+slicechunk.php:20:5 unread-variable variable $head is never read
+slicechunk.php:21:5 unread-variable variable $constants is never read
+slicechunk.php:22:5 unread-variable variable $tail is never read
+slicechunk.php:23:5 unread-variable variable $past is never read
+slicechunk.php:24:5 unread-variable variable $keyed is never read
+slicechunk.php:25:5 unread-variable variable $named is never read
+slicechunk.php:26:5 unread-variable variable $fromEnd is never read
+slicechunk.php:27:5 unread-variable variable $bothEnds is never read
+slicechunk.php:28:5 unread-variable variable $reversedEmpty is never read
+slicechunk.php:29:5 unread-variable variable $mixedKeys is never read
+slicechunk.php:30:5 unread-variable variable $unknownOffset is never read
+slicechunk.php:31:5 unread-variable variable $first is never read
+slicechunk.php:32:5 unread-variable variable $all is never read
+slicechunk.php:33:5 unread-variable variable $toNull is never read
+slicechunk.php:34:5 unread-variable variable $bounded is never read
+slicechunk.php:35:5 unread-variable variable $rest is never read
+slicechunk.php:36:5 unread-variable variable $lastOne is never read
+slicechunk.php:37:5 unread-variable variable $keptList is never read
+slicechunk.php:38:5 unread-variable variable $none is never read
+slicechunk.php:39:5 unread-variable variable $listHead is never read
+slicechunk.php:40:5 unread-variable variable $mapHead is never read
+slicechunk.php:41:5 unread-variable variable $mapAll is never read
+slicechunk.php:42:5 unread-variable variable $zero is never read
+slicechunk.php:43:5 unread-variable variable $constantZero is never read
+slicechunk.php:44:5 unread-variable variable $negative is never read
+slicechunk.php:45:5 unread-variable variable $pairs is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:27 enforced self $other
 21:17 static::PLAIN => mixed
@@ -10504,6 +12934,25 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 61:13 $any => 1|2|3|4|5
 61:5 $seen = $any => 1|2|3|4|5
 61:5 scope $documented: 2, $typed: 3, $any: 1|2|3|4|5, $seen: 3
+staticconstants.php:21:9 unread-variable variable $seen is never read
+staticconstants.php:22:9 unread-variable variable $seen is never read
+staticconstants.php:23:9 unread-variable variable $seen is never read
+staticconstants.php:24:9 unread-variable variable $seen is never read
+staticconstants.php:25:9 unread-variable variable $seen is never read
+staticconstants.php:26:9 unread-variable variable $seen is never read
+staticconstants.php:27:9 unread-variable variable $seen is never read
+staticconstants.php:28:9 unread-variable variable $seen is never read
+staticconstants.php:29:9 unread-variable variable $seen is never read
+staticconstants.php:30:9 unread-variable variable $seen is never read
+staticconstants.php:31:9 unread-variable variable $seen is never read
+staticconstants.php:32:9 unread-variable variable $seen is never read
+staticconstants.php:33:9 unread-variable variable $seen is never read
+staticconstants.php:46:9 unread-variable variable $seen is never read
+staticconstants.php:47:9 unread-variable variable $seen is never read
+staticconstants.php:48:9 unread-variable variable $seen is never read
+staticconstants.php:59:5 unread-variable variable $seen is never read
+staticconstants.php:60:5 unread-variable variable $seen is never read
+staticconstants.php:61:5 unread-variable variable $seen is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:15 new \LogicException() => LogicException
 11:9 throw new \LogicException() => never
@@ -10519,6 +12968,9 @@ slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects in
 18:17 static::class => class-string<static(Inspect\StaticTemplates\Box<T>)>
 18:9 $name = static::class => class-string<static(Inspect\StaticTemplates\Box<T>)>
 18:9 scope $made: static(Inspect\StaticTemplates\Box<T>)
+statictemplates.php:16:9 unread-variable variable $made is never read
+statictemplates.php:17:9 unread-variable variable $made is never read
+statictemplates.php:18:9 unread-variable variable $name is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 16:100 enforced string $any
 16:113 enforced ?int $count
@@ -10658,6 +13110,7 @@ steps.php:41:65 invalid-step-operand ++ on string
 steps.php:41:91 invalid-step-operand ++ on bool
 steps.php:41:100 invalid-step-operand ++ on int|string
 steps.php:49:9 invalid-step-operand ++ on literal-string
+steps.php:48:23 unused-foreach-value foreach value $row is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:16 enforced int $number
 10:56 enforced float $ratio
@@ -10767,7 +13220,31 @@ steps.php:49:9 invalid-step-operand ++ on literal-string
 40:10 `ls $text` => string|false|null
 40:5 $j = `ls $text` => string|false|null
 40:5 scope $number: int, $small: int<1, 3>, $text: string, $flag: bool, $object: Stringable, $a: lowercase-string&non-falsy-string, $b: 'a1b'|'a2b'|'a3b', $c: string, $d: non-falsy-string, $e: ''|'1', $f: non-falsy-string, $g: lowercase-string&non-falsy-string&uppercase-string, $h: lowercase-string&non-falsy-string, $i: lowercase-string&non-falsy-string&uppercase-string
+stringcast.php:12:5 unread-variable variable $a is never read
+stringcast.php:13:5 unread-variable variable $b is never read
+stringcast.php:14:5 unread-variable variable $c is never read
+stringcast.php:15:5 unread-variable variable $d is never read
+stringcast.php:16:5 unread-variable variable $e is never read
+stringcast.php:17:5 unread-variable variable $f is never read
+stringcast.php:18:5 unread-variable variable $g is never read
+stringcast.php:19:5 unread-variable variable $h is never read
+stringcast.php:20:5 unread-variable variable $i is never read
+stringcast.php:21:5 unread-variable variable $j is never read
+stringcast.php:22:5 unread-variable variable $k is never read
+stringcast.php:23:5 unread-variable variable $l is never read
+stringcast.php:24:5 unread-variable variable $m is never read
+stringcast.php:25:5 unread-variable variable $n is never read
 stringcast.php:40:10 deprecated-syntax the backtick operator is deprecated since PHP 8.5
+stringcast.php:31:5 unread-variable variable $a is never read
+stringcast.php:32:5 unread-variable variable $b is never read
+stringcast.php:33:5 unread-variable variable $c is never read
+stringcast.php:34:5 unread-variable variable $d is never read
+stringcast.php:35:5 unread-variable variable $e is never read
+stringcast.php:36:5 unread-variable variable $f is never read
+stringcast.php:37:5 unread-variable variable $g is never read
+stringcast.php:38:5 unread-variable variable $h is never read
+stringcast.php:39:5 unread-variable variable $i is never read
+stringcast.php:40:5 unread-variable variable $j is never read
 3:26 enforced mixed $value
 5:16 $value => mixed
 5:9 is_int($value) => bool
@@ -10782,6 +13259,7 @@ stringcast.php:40:10 deprecated-syntax the backtick operator is deprecated since
 8:13 $value => mixed~(array<mixed>|int)
 8:5 $rest = $value => mixed~(array<mixed>|int)
 8:5 scope $value: mixed~(array<mixed>|int)
+subtractedmixed.php:8:5 unread-variable variable $rest is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>
@@ -10801,6 +13279,9 @@ stringcast.php:40:10 deprecated-syntax the backtick operator is deprecated since
 16:17 array_combine($values, $values) => array<TValue, TValue>
 16:5 $combined = array_combine($values, $values) => array<TValue, TValue>
 16:5 scope $items: array<TKey, TValue>, $values: list<TValue>, $preserve: bool, $chunks: list<non-empty-list<TValue>>, $kept: list<non-empty-array<TKey, TValue>>
+templatearrays.php:14:5 unread-variable variable $chunks is never read
+templatearrays.php:15:5 unread-variable variable $kept is never read
+templatearrays.php:16:5 unread-variable variable $combined is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:39 $this => $this(TemplateInference\Box<T>)
 8:39 $this->v => T
@@ -11228,8 +13709,11 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 48:17 $this->repo => mixed
 48:9 $repo = $this->repo => mixed
 48:9 scope $this: $this(Inspect\Uninferred), $declared: string, $untyped: mixed
-uninferred.php:23:5 missing-property-type property Inspect\Uninferred::$repo has no type
+uninferred.php:23:13 missing-property-type property Inspect\Uninferred::$repo has no type
 uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no return type
+uninferred.php:46:9 unread-variable variable $declared is never read
+uninferred.php:47:9 unread-variable variable $untyped is never read
+uninferred.php:48:9 unread-variable variable $repo is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 17:12 [] => array{}
 17:5 scope $value: array<K, V>|V|null
@@ -11275,6 +13759,9 @@ uninferred.php:35:5 missing-return-type Inspect\Uninferred::untyped has no retur
 52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 uniontemplates.php:15:1 required-template-after-optional template type V of UnionTemplates\items has no default but follows K, which has one
 uniontemplates.php:26:1 required-template-after-optional template type V of UnionTemplates\kind has no default but follows K, which has one
+uniontemplates.php:50:5 unread-variable variable $items is never read
+uniontemplates.php:51:5 unread-variable variable $kinds is never read
+uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:31 $this => $this(UnresolvedTemplates\Coll<X>)
 14:31 $this->a => array<X>
@@ -11503,7 +13990,11 @@ unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unrea
 19:19 ['k' => true] => array{k: true}
 19:5 ['k' => $k] = ['k' => true] => array{k: true}
 19:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int?, $s: string?
+written.php:13:14 unused-array-item offset 0 of the assigned array is never read
 written.php:14:5 unused-assignment value assigned to $list[] is never read
+written.php:15:6 unread-variable variable $a is never read
+written.php:15:11 unread-variable variable $b is never read
+written.php:19:13 unread-variable variable $k is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:37 enforced Handler $handler
 15:9 $this => $this(WrittenBack\Context)
@@ -11896,6 +14387,7 @@ writtenback.php:217:5 unused-expression the result of this expression is not use
 41:5 scope 
 42:5 yield => mixed
 42:5 scope 
+yields.php:13:1 incomplete-type-arguments Generator<int, string, int|string> does not give all template types of Generator: TKey, TValue, TSend, TReturn
 yields.php:41:5 invalid-yield Yields\omitted yields int, declared string
 yields.php:42:5 invalid-yield Yields\omitted yields null, declared string
 yields.php:42:5 invalid-yield Yields\omitted yields int, declared string

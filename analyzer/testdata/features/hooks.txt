@@ -18,8 +18,8 @@
 85:5 [8.4, 8.6] invalid-property-assignment-value property $backed of Features\Hooks\Hooked expects string, 5 given
 87:5 [8.4, 8.6] invalid-property-assignment-value property $wider of Features\Hooks\Hooked expects int|string, array{} given
 89:5 [8.4, 8.6] invalid-property-assignment-value property $writeOnly of Features\Hooks\Hooked expects int, 'x' given
-102:5 [8.4, 8.6] incompatible-property-override property Features\Hooks\Implements_::$both overrides property Features\Hooks\HasName::$both, which can be written
-113:5 [8.4, 8.6] incompatible-property-override property Features\Hooks\WrongType::$name overrides property Features\Hooks\HasName::$name, which has the type string
+102:16 [8.4, 8.6] incompatible-property-override property Features\Hooks\Implements_::$both overrides property Features\Hooks\HasName::$both, which can be written
+113:16 [8.4, 8.6] incompatible-property-override property Features\Hooks\WrongType::$name overrides property Features\Hooks\HasName::$name, which has the type string
 137:14 [8.4, 8.6] $n->name => string
 138:5 [8.4, 8.6] unwritable-property property Features\Hooks\HasName::$name cannot be written
 140:5 [8.4, 8.6] invalid-property-assignment-value property $both of Features\Hooks\HasName expects int, 'x' given

@@ -1000,7 +1000,7 @@ func (a *Analyzer) lacksOffset(container, key types.Type) bool {
 
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	outer := a.enterUndefinedRead(unsetRead)
-	a.expr(e, s)
+	a.noteReleased(e, a.expr(e, s))
 	a.leaveUndefinedRead(outer)
 	if path, ok := a.pathOf(e); ok {
 		s.dropPath(path)
@@ -1219,10 +1219,7 @@ func (a *Analyzer) callability(atom types.Type) types.Truth {
 	case types.KindStringLit:
 		return a.literalCallable(atom.Literal()).truth()
 	case types.KindShape:
-		if a.callableArray(atom) {
-			return types.AlwaysTruthy
-		}
-		return types.MaybeTruthy
+		return a.callableArray(atom).truth()
 	case types.KindTemplate:
 		if isUnknown(atom.Bound()) {
 			return types.MaybeTruthy

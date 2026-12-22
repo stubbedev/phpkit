@@ -197,6 +197,25 @@ const (
 	InvalidClone
 	PipedReference
 	UnresolvableNativeType
+	UnusedAssignmentFlow
+	UnreadVariable
+	RedundantAssignment
+	UnusedStep
+	OverwrittenStep
+	UnusedStepFlow
+	UnusedForeachValue
+	OverwrittenForeachValue
+	UnusedForeachValueFlow
+	UnusedForeachKey
+	OverwrittenForeachKey
+	UnusedForeachKeyFlow
+	UnusedCaughtFlow
+	UnusedArrayItem
+	OverwrittenArrayItem
+	UnusedArrayItemFlow
+	ForeachValueOverwrite
+	ForeachKeyOverwrite
+	ForOverwrite
 	numCodes
 )
 
@@ -384,6 +403,25 @@ const (
 	codeInvalidStepOperand                     = "invalid-step-operand"
 	codeEmptyMagicConstant                     = "empty-magic-constant"
 	codeUnusedExpression                       = "unused-expression"
+	codeUnusedAssignmentFlow                   = "unused-assignment-flow"
+	codeUnreadVariable                         = "unread-variable"
+	codeRedundantAssignment                    = "redundant-assignment"
+	codeUnusedStep                             = "unused-step"
+	codeOverwrittenStep                        = "overwritten-step"
+	codeUnusedStepFlow                         = "unused-step-flow"
+	codeUnusedForeachValue                     = "unused-foreach-value"
+	codeOverwrittenForeachValue                = "overwritten-foreach-value"
+	codeUnusedForeachValueFlow                 = "unused-foreach-value-flow"
+	codeUnusedForeachKey                       = "unused-foreach-key"
+	codeOverwrittenForeachKey                  = "overwritten-foreach-key"
+	codeUnusedForeachKeyFlow                   = "unused-foreach-key-flow"
+	codeUnusedCaughtFlow                       = "unused-caught-flow"
+	codeUnusedArrayItem                        = "unused-array-item"
+	codeOverwrittenArrayItem                   = "overwritten-array-item"
+	codeUnusedArrayItemFlow                    = "unused-array-item-flow"
+	codeForeachValueOverwrite                  = "foreach-value-overwrite"
+	codeForeachKeyOverwrite                    = "foreach-key-overwrite"
+	codeForOverwrite                           = "for-overwrite"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -545,6 +583,25 @@ const (
 	psalmInvalidStepOperand                     = ""
 	psalmEmptyMagicConstant                     = ""
 	psalmUnusedExpression                       = ""
+	psalmUnusedAssignmentFlow                   = ""
+	psalmUnreadVariable                         = ""
+	psalmRedundantAssignment                    = ""
+	psalmUnusedStep                             = ""
+	psalmOverwrittenStep                        = ""
+	psalmUnusedStepFlow                         = ""
+	psalmUnusedForeachValue                     = ""
+	psalmOverwrittenForeachValue                = ""
+	psalmUnusedForeachValueFlow                 = ""
+	psalmUnusedForeachKey                       = ""
+	psalmOverwrittenForeachKey                  = ""
+	psalmUnusedForeachKeyFlow                   = ""
+	psalmUnusedCaughtFlow                       = ""
+	psalmUnusedArrayItem                        = ""
+	psalmOverwrittenArrayItem                   = ""
+	psalmUnusedArrayItemFlow                    = ""
+	psalmForeachValueOverwrite                  = ""
+	psalmForeachKeyOverwrite                    = ""
+	psalmForOverwrite                           = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -654,7 +711,7 @@ const (
 	msgTraitUnused                     = "trait %s is used by no analysed class, so its methods are not analysed"
 	msgTooWideReturnType               = "%s never returns %s, so it can be removed from the return type"
 	msgUnnecessaryNullsafe             = "?-> on %s is unnecessary: use -> instead"
-	msgIncompleteTypeArguments         = "%s in the @%s tag does not give all template types of %s: %s"
+	msgIncompleteTypeArguments         = "%s does not give all template types of %s: %s"
 	msgDeadCatch                       = "%s is caught, but the try block never throws it"
 	msgTooWideThrowsType               = "%s never throws %s, so it can be removed from the @throws tag"
 	msgInvalidThrowsTag                = "@throws of %s is %s, which is not Throwable"
@@ -720,6 +777,25 @@ const (
 	msgInvalidClone                    = "cloning %s, which is %s and not an object"
 	msgPipedReference                  = "|> cannot pass a value to $%s by reference"
 	msgUnresolvableNativeType          = "%s has the type %s, which no value has"
+	msgUnusedAssignmentFlow            = "value assigned to %s only flows into values that are never used"
+	msgUnreadVariable                  = "variable %s is never read"
+	msgRedundantAssignment             = "%s is assigned the value it already has"
+	msgUnusedStep                      = "value of %s after the step is never read"
+	msgOverwrittenStep                 = "value of %s after the step is overwritten before it is read"
+	msgUnusedStepFlow                  = "value of %s after the step only flows into values that are never used"
+	msgUnusedForeachValue              = "foreach value %s is never read"
+	msgOverwrittenForeachValue         = "foreach value %s is overwritten before it is read"
+	msgUnusedForeachValueFlow          = "foreach value %s only flows into values that are never used"
+	msgUnusedForeachKey                = "foreach key %s is never read"
+	msgOverwrittenForeachKey           = "foreach key %s is overwritten before it is read"
+	msgUnusedForeachKeyFlow            = "foreach key %s only flows into values that are never used"
+	msgUnusedCaughtFlow                = "caught %s only flows into values that are never used"
+	msgUnusedArrayItem                 = "offset %s of the assigned array is never read"
+	msgOverwrittenArrayItem            = "offset %s of the assigned array is overwritten before it is read"
+	msgUnusedArrayItemFlow             = "offset %s of the assigned array only flows into values that are never used"
+	msgForeachValueOverwrite           = "foreach value %s replaces a variable that is read after the loop"
+	msgForeachKeyOverwrite             = "foreach key %s replaces a variable that is read after the loop"
+	msgForOverwrite                    = "for loop replaces %s, which is read after the loop"
 )
 
 type shape uint8
@@ -930,6 +1006,25 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidClone:                           {codeInvalidClone, psalmInvalidClone, 3, shapeNameType, msgInvalidClone},
 	PipedReference:                         {codePipedReference, psalmInvalidPassByReference, 0, shapeName, msgPipedReference},
 	UnresolvableNativeType:                 {codeUnresolvableNativeType, psalmReservedWord, 0, shapeFormatted, msgUnresolvableNativeType},
+	UnusedAssignmentFlow:                   {codeUnusedAssignmentFlow, psalmUnusedAssignmentFlow, 4, shapeName, msgUnusedAssignmentFlow},
+	UnreadVariable:                         {codeUnreadVariable, psalmUnreadVariable, 4, shapeName, msgUnreadVariable},
+	RedundantAssignment:                    {codeRedundantAssignment, psalmRedundantAssignment, 4, shapeName, msgRedundantAssignment},
+	UnusedStep:                             {codeUnusedStep, psalmUnusedStep, 4, shapeName, msgUnusedStep},
+	OverwrittenStep:                        {codeOverwrittenStep, psalmOverwrittenStep, 4, shapeName, msgOverwrittenStep},
+	UnusedStepFlow:                         {codeUnusedStepFlow, psalmUnusedStepFlow, 4, shapeName, msgUnusedStepFlow},
+	UnusedForeachValue:                     {codeUnusedForeachValue, psalmUnusedForeachValue, 4, shapeName, msgUnusedForeachValue},
+	OverwrittenForeachValue:                {codeOverwrittenForeachValue, psalmOverwrittenForeachValue, 4, shapeName, msgOverwrittenForeachValue},
+	UnusedForeachValueFlow:                 {codeUnusedForeachValueFlow, psalmUnusedForeachValueFlow, 4, shapeName, msgUnusedForeachValueFlow},
+	UnusedForeachKey:                       {codeUnusedForeachKey, psalmUnusedForeachKey, 4, shapeName, msgUnusedForeachKey},
+	OverwrittenForeachKey:                  {codeOverwrittenForeachKey, psalmOverwrittenForeachKey, 4, shapeName, msgOverwrittenForeachKey},
+	UnusedForeachKeyFlow:                   {codeUnusedForeachKeyFlow, psalmUnusedForeachKeyFlow, 4, shapeName, msgUnusedForeachKeyFlow},
+	UnusedCaughtFlow:                       {codeUnusedCaughtFlow, psalmUnusedCaughtFlow, 4, shapeName, msgUnusedCaughtFlow},
+	UnusedArrayItem:                        {codeUnusedArrayItem, psalmUnusedArrayItem, 4, shapeName, msgUnusedArrayItem},
+	OverwrittenArrayItem:                   {codeOverwrittenArrayItem, psalmOverwrittenArrayItem, 4, shapeName, msgOverwrittenArrayItem},
+	UnusedArrayItemFlow:                    {codeUnusedArrayItemFlow, psalmUnusedArrayItemFlow, 4, shapeName, msgUnusedArrayItemFlow},
+	ForeachValueOverwrite:                  {codeForeachValueOverwrite, psalmForeachValueOverwrite, 0, shapeName, msgForeachValueOverwrite},
+	ForeachKeyOverwrite:                    {codeForeachKeyOverwrite, psalmForeachKeyOverwrite, 0, shapeName, msgForeachKeyOverwrite},
+	ForOverwrite:                           {codeForOverwrite, psalmForOverwrite, 0, shapeName, msgForOverwrite},
 }
 
 const (

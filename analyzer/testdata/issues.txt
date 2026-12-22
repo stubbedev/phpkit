@@ -1,7 +1,7 @@
-aliasclasses.php:10:19 non-existent-class class App\AliasClasses\Missing does not exist
+aliasclasses.php:10:32 non-existent-class class App\AliasClasses\Missing does not exist
 aliasclasses.php:15:44 non-existent-class class App\AliasClasses\Missing does not exist
 aliasclasses.php:8:1 non-existent-class class App\AliasClasses\Missing does not exist
-aliasclasses.php:10:19 invalid-property-default the default of property $b of App\AliasClasses\Own is array{}, which Bad does not accept
+aliasclasses.php:10:32 invalid-property-default the default of property $b of App\AliasClasses\Own is array{}, which Bad does not accept
 aliasclasses.php:14:40 invalid-return-statement App\AliasClasses\Own::m returns array{id: 'a'}, declared array{id: int}
 aliasscopes.php:27:24 non-existent-class class App\AliasScopes\One does not exist
 aliasscopes.php:12:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
@@ -370,20 +370,20 @@ callablenames.php:380:8 invalid-argument argument $c of App\CallableNames\tm exp
 callablenames.php:381:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{a: 1} given
 callablenames.php:382:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{a: 1} given
 callablenames.php:383:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{a: 1} given
-callablenames.php:384:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:385:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:386:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:387:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:388:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:384:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:385:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:386:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:387:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:388:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
 callablenames.php:389:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:390:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{0: App\CallableNames\Holder7, 1?: 'vd'} given
-callablenames.php:391:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'vd', ...} given
-callablenames.php:392:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'vd', ...} given
-callablenames.php:393:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'vd', ...} given
-callablenames.php:394:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Holder7, 'vd', ...} given
-callablenames.php:395:8 invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:390:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{0: App\CallableNames\Holder7, 1?: 'vd'} given
+callablenames.php:391:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:392:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:393:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:394:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:395:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Holder7, 'vd', ...} given
 callablenames.php:396:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Holder7, 'vd', ...} given
-callablenames.php:397:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'vd', ...} given
+callablenames.php:397:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Holder7, 'vd', ...} given
 callablenames.php:398:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{} given
 callablenames.php:399:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{} given
 callablenames.php:400:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{} given
@@ -647,7 +647,7 @@ excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Pair<
 excesstypearguments.php:45:1 excess-type-arguments App\ExcessTypeArguments\Plain<int> gives 1 type arguments, but App\ExcessTypeArguments\Plain takes 0
 excesstypearguments.php:45:1 excess-type-arguments Exception<int> gives 1 type arguments, but Exception takes 0
 excesstypearguments.php:52:1 excess-type-arguments App\ExcessTypeArguments\Box<int, string> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
-excesstypearguments.php:59:5 excess-type-arguments App\ExcessTypeArguments\Box<int, int> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
+excesstypearguments.php:59:17 excess-type-arguments App\ExcessTypeArguments\Box<int, int> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
 extraoffsets.php:10:76 invalid-array-access offset 0 accessed on DOMElement
 falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
 functionnames.php:10:21 possibly-invalid-argument argument $callback of call_user_func expects callable, non-falsy-string given
@@ -722,8 +722,8 @@ iteration.php:24:14 invalid-iterator foreach over int, which is not iterable
 keywordclass.php:11:5 non-existent-class class string does not exist
 keywordclass.php:8:5 missing-return-type App\Sales\Messages::addMessage has no return type
 keywordclass.php:19:29 invalid-argument argument $message of App\Sales\Messages::addMessage expects string, \string given
-lesstypes.php:39:1 incomplete-type-arguments App\LessTypes\Couple<int> in the @extends tag does not give all template types of App\LessTypes\Couple: TKey, TValue
-lesstypes.php:56:1 incomplete-type-arguments App\LessTypes\Four<int> in the @extends tag does not give all template types of App\LessTypes\Four: TFirst, TSecond, TThird, TFourth
+lesstypes.php:39:1 incomplete-type-arguments App\LessTypes\Couple<int> does not give all template types of App\LessTypes\Couple: TKey, TValue
+lesstypes.php:56:1 incomplete-type-arguments App\LessTypes\Four<int> does not give all template types of App\LessTypes\Four: TFirst, TSecond, TThird, TFourth
 looseequality.php:24:9 impossible-condition DEBUG === true is always false
 looseequality.php:27:9 impossible-condition DEBUG == true is always false
 looseequality.php:30:9 impossible-condition NAME === 'y' is always false
@@ -819,8 +819,8 @@ missedreports.php:46:5 invalid-method-call method sm() called on null
 missedreports.php:47:5 invalid-method-call method sm() called on int|string
 missedreports.php:48:5 possibly-invalid-method-call method sm() called on int|MissedReports\Fin, which might not be an object
 missedreports.php:49:10 possibly-invalid-property-access property $s accessed on int|MissedReports\Fin, which might not be an object
-missingtypes.php:11:5 missing-iterable-value-type App\MissingTypes\Declarations::$plain type with no value type in iterable type array
-missingtypes.php:12:5 missing-property-type property App\MissingTypes\Declarations::$untyped has no type
+missingtypes.php:11:18 missing-iterable-value-type App\MissingTypes\Declarations::$plain type with no value type in iterable type array
+missingtypes.php:12:12 missing-property-type property App\MissingTypes\Declarations::$untyped has no type
 missingtypes.php:16:5 missing-iterable-value-type App\MissingTypes\Declarations::__construct has parameter $promoted with no value type in iterable type array
 missingtypes.php:16:5 missing-parameter-type App\MissingTypes\Declarations::__construct has parameter $noType with no type
 missingtypes.php:20:5 missing-iterable-value-type App\MissingTypes\Declarations::iterables has parameter $traversable with no value type in iterable type Traversable
@@ -972,7 +972,7 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
-nullsafeunions.php:5:11 missing-property-type property App\NullsafeUnions\H::$untyped has no type
+nullsafeunions.php:5:18 missing-property-type property App\NullsafeUnions\H::$untyped has no type
 nullsafeunions.php:8:13 non-existent-property property App\NullsafeUnions\B::$shape does not exist
 nullsafeunions.php:8:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 nullsafeunions.php:8:13 invalid-argument argument $string of strlen expects string, array{a: int}|null given
@@ -1053,7 +1053,7 @@ opaquecallables.php:21:13 invalid-argument argument $m of OpaqueCallables\Stack:
 opaquecallables.php:26:1 missing-type-arguments OpaqueCallables\run2 has parameter $x with generic OpaqueCallables\Stack but no type arguments
 opaquecallables.php:33:3 missing-type-arguments OpaqueCallables\Stack2::make return type with generic OpaqueCallables\Stack2 but no type arguments
 opaquecallables.php:30:24 unread-property private property OpaqueCallables\Stack2::$h is never read
-opaquetemplates.php:9:5 unread-property private property App\OpaqueTemplates\Box::$value is never read
+opaquetemplates.php:9:13 unread-property private property App\OpaqueTemplates\Box::$value is never read
 opaquetemplates.php:26:9 possibly-invalid-return-statement App\OpaqueTemplates\Box::literal returns 1, declared T
 opaquetemplates.php:31:20 possibly-invalid-argument argument $value of App\OpaqueTemplates\Box::set expects T, 1 given
 opaquetemplates.php:36:9 possibly-invalid-property-assignment-value property $value of App\OpaqueTemplates\Box expects T, 2 given
@@ -1078,7 +1078,7 @@ operators.php:33:10 non-nullable-coalesce $row['id'] on the left side of ?? is a
 operators.php:35:10 absent-coalesced-offset $row['missing'] on the left side of ?? is never set
 operators.php:36:10 non-nullable-coalesce strtolower($text) on the left side of ?? is always set and never null
 operators.php:37:12 impossible-coalesce $undefined on the left side of ?? is always null or undefined
-operators.php:43:5 invalid-property-default the default of property $environments of App\Operators\Defaults is array{}, which non-empty-array<int, string> does not accept
+operators.php:43:18 invalid-property-default the default of property $environments of App\Operators\Defaults is array{}, which non-empty-array<int, string> does not accept
 operators.php:48:29 invalid-param-default the default of $depth of App\Operators\Defaults::flatten is INF, which int does not accept
 operators.php:59:15 invalid-array-offset array key $ratio has the invalid type float
 operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type array<string>|string
@@ -1103,7 +1103,7 @@ propertyhooks.php:22:38 invalid-argument argument $string of strlen expects stri
 propertyhooks.php:34:13 missing-return-statement App\PropertyHooks\Box::missing can end without returning int
 propertyhooks.php:41:16 undefined-variable variable $nope is not defined
 propertyhooks.php:45:39 invalid-return-statement App\PropertyHooks\Box::promoted returns 'y', declared int
-propertyoffsetwrites.php:15:5 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
+propertyoffsetwrites.php:15:19 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
 propertyoffsetwrites.php:19:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: 'q', b: array{c: string}} given
 propertyoffsetwrites.php:20:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 5}} given
 propertyoffsetwrites.php:21:33 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'str'|int>> given
@@ -1128,17 +1128,17 @@ propertyoffsetwrites.php:41:41 invalid-property-assignment-value property $shape
 propertyoffsetwrites.php:42:68 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: string|null}} given
 propertyoffsetwrites.php:42:97 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, int|string>> given
 propertyoffsetwrites.php:43:49 invalid-property-assignment-value property $ints of App\PropertyOffsetWrites\Holder expects array<int, array<int, string>>, non-empty-array<int, array<'a'|int, array{b: 'x'}|string>> given
-propertyuses.php:7:5 missing-property-type property App\PropertyUses\Plain::$untyped has no type
-propertyuses.php:7:5 unwritten-property private property App\PropertyUses\Plain::$untyped is never written
-propertyuses.php:8:5 unwritten-property private property App\PropertyUses\Plain::$typed is never written
-propertyuses.php:10:5 unwritten-property private property App\PropertyUses\Plain::$shared is never written
-propertyuses.php:11:5 unread-property private property App\PropertyUses\Plain::$written is never read
-propertyuses.php:12:5 unwritten-property private property App\PropertyUses\Plain::$unsetOnly is never written
-propertyuses.php:13:5 unread-property private property App\PropertyUses\Plain::$unused is never read
-propertyuses.php:66:5 unread-property private property App\PropertyUses\Hooks::$virtualGet is never read
-propertyuses.php:69:5 unread-property private property App\PropertyUses\Hooks::$shortSet is never read
-propertyuses.php:72:5 unread-property private property App\PropertyUses\Hooks::$backed is never read
-propertyuses.php:84:5 unwritten-property private property App\PropertyUses\Hooks::$neverSet is never written
+propertyuses.php:7:13 missing-property-type property App\PropertyUses\Plain::$untyped has no type
+propertyuses.php:7:13 unwritten-property private property App\PropertyUses\Plain::$untyped is never written
+propertyuses.php:8:17 unwritten-property private property App\PropertyUses\Plain::$typed is never written
+propertyuses.php:10:24 unwritten-property private property App\PropertyUses\Plain::$shared is never written
+propertyuses.php:11:17 unread-property private property App\PropertyUses\Plain::$written is never read
+propertyuses.php:12:17 unwritten-property private property App\PropertyUses\Plain::$unsetOnly is never written
+propertyuses.php:13:17 unread-property private property App\PropertyUses\Plain::$unused is never read
+propertyuses.php:66:17 unread-property private property App\PropertyUses\Hooks::$virtualGet is never read
+propertyuses.php:69:17 unread-property private property App\PropertyUses\Hooks::$shortSet is never read
+propertyuses.php:72:17 unread-property private property App\PropertyUses\Hooks::$backed is never read
+propertyuses.php:84:17 unwritten-property private property App\PropertyUses\Hooks::$neverSet is never written
 purity.php:20:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 purity.php:21:5 unused-pure-result calling str_pad on its own has no effect: it is pure and its result is not used
 purity.php:23:5 unused-pure-result calling add on its own has no effect: it is pure and its result is not used
@@ -1345,9 +1345,9 @@ templatestatics.php:142:18 invalid-return-statement TemplateStatics\Abs::a retur
 thisanonymous.php:29:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:36:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:69:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
-thisescapes.php:82:5 unread-property private property App\ThisEscapes\FluentThis::$count is never read
+thisescapes.php:82:17 unread-property private property App\ThisEscapes\FluentThis::$count is never read
 thisescapes.php:97:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
-thisescapes.php:105:5 unread-property private property App\ThisEscapes\Kept::$count is never read
+thisescapes.php:105:17 unread-property private property App\ThisEscapes\Kept::$count is never read
 thisescapes.php:121:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thishandedout.php:20:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thishandedout.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -1414,20 +1414,20 @@ throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingFirst do
 throwunknown.php:15:15 non-existent-class class App\ThrowUnknown\MissingSecond does not exist
 throwunknown.php:27:27 non-existent-class class App\ThrowUnknown\Missing does not exist
 throwunknown.php:29:11 non-existent-class class App\ThrowUnknown\Missing does not exist
-traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\First::$bare type with generic ArrayAccess but no type arguments
+traitdeclarations.php:11:12 missing-type-arguments App\TraitDeclarations\First::$bare type with generic ArrayAccess but no type arguments
 traitdeclarations.php:18:29 non-existent-class class App\TraitDeclarations\Absent does not exist
-traitdeclarations.php:11:5 missing-type-arguments App\TraitDeclarations\Second::$bare type with generic ArrayAccess but no type arguments
-traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::$items type with no value type in iterable type array
+traitdeclarations.php:11:12 missing-type-arguments App\TraitDeclarations\Second::$bare type with generic ArrayAccess but no type arguments
+traitmissingtypes.php:8:12 missing-iterable-value-type App\TraitMissingTypes\Overriding::$items type with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Overriding::keep has parameter $values with no value type in iterable type array
-traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Direct::$items type with no value type in iterable type array
+traitmissingtypes.php:8:12 missing-iterable-value-type App\TraitMissingTypes\Direct::$items type with no value type in iterable type array
 traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Direct::take has parameter $values with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Direct::keep has parameter $values with no value type in iterable type array
-traitmissingtypes.php:8:5 missing-iterable-value-type App\TraitMissingTypes\Nested::$items type with no value type in iterable type array
+traitmissingtypes.php:8:12 missing-iterable-value-type App\TraitMissingTypes\Nested::$items type with no value type in iterable type array
 traitmissingtypes.php:10:5 missing-iterable-value-type App\TraitMissingTypes\Nested::take has parameter $values with no value type in iterable type array
 traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nested::keep has parameter $values with no value type in iterable type array
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
-traitpropertyuses.php:20:5 unread-property private property App\TraitPropertyUses\UsesTrait::$onlyWritten is never read
-traitpropertyuses.php:21:5 unwritten-property private property App\TraitPropertyUses\UsesTrait::$onlyRead is never written
+traitpropertyuses.php:20:17 unread-property private property App\TraitPropertyUses\UsesTrait::$onlyWritten is never read
+traitpropertyuses.php:21:17 unwritten-property private property App\TraitPropertyUses\UsesTrait::$onlyRead is never written
 traitselfname.php:40:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\Second::put
@@ -1474,7 +1474,7 @@ unionpurity.php:24:5 unused-pure-result calling m on its own has no effect: it i
 unionpurity.php:26:5 possibly-null-method-call method m() called on App\UnionPurity\A|null, which might be null
 unionpurity.php:27:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
 unionpurity.php:28:5 unused-pure-result calling m on its own has no effect: it is pure and its result is not used
-unknown.php:7:5 non-existent-class class Missing\Parser does not exist
+unknown.php:7:30 non-existent-class class Missing\Parser does not exist
 unknown.php:11:31 non-existent-class class Missing\Parser does not exist
 unknown.php:12:16 non-existent-class class Missing\Parser does not exist
 unknownancestors.php:5:1 non-existent-class class App\UnknownAncestors\MissingParent does not exist
@@ -1681,7 +1681,7 @@ unusedexpressions.php:113:5 non-existent-function function unknown_fn does not e
 unusedexpressions.php:114:5 unused-expression the result of this expression is not used
 unusedexpressions.php:117:5 unused-expression the result of this expression is not used
 variance.php:18:1 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in the ancestor type App\Variance\Store of App\Variance\Box
-variance.php:21:5 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
+variance.php:21:18 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property App\Variance\Box::$items
 variance.php:43:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\Variance\Box::contains
 vartagarrayconstants.php:19:9 mismatching-docblock-var-type @var of $widened is list<int>, which the assigned array{1, 2} does not allow
 vartagarrayconstants.php:21:9 mismatching-docblock-var-type @var of $iterable is iterable<string>, which the assigned array{1, 2} does not allow

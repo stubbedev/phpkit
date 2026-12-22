@@ -374,6 +374,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.assigning = a.assignmentOf(as)
 		value := a.after(as.Value(), a.assignedValue(as, s))
 		a.assigning = outer
+		a.noteSame(as.Target(), value, branched && a.branchTarget.IsNil(), s)
 		a.annotationOfAssigned(as, value, s)
 		if perName {
 			a.assignPerName(dynamic, dynamicValue{expr: as.Value(), valued: value, before: before}, s)
@@ -581,6 +582,9 @@ func cloned(e ast.Expr) ast.Expr {
 }
 
 func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
+	if a.observesClosures() {
+		a.storeClosures(target, value.typ, s)
+	}
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
@@ -605,6 +609,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 			outer := a.silence(missingOffsetCodes)
 			container := a.createdBy(d.Array(), s)
 			key := a.evaluate(d.Dim(), s)
+			a.noteKey(d.Dim(), key.typ)
 			a.silent = outer
 			a.offsetWrite(d, container.typ, key.typ, value.typ, s)
 			if a.rec != nil {
@@ -676,6 +681,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		var key valued
 		if !d.Dim().IsNil() {
 			key = a.evaluate(d.Dim(), s)
+			a.noteKey(d.Dim(), key.typ)
 		}
 		_, tracked := a.pathType(target, s)
 		a.offsetWrite(d, current.typ, key.typ, value.typ, s)
@@ -1182,6 +1188,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 			given := valueOf(item.Key())
 			a.literalKey(given, item.Key())
 			key, implicit = ar.CastKey(given), false
+			a.noteKey(item.Key(), key)
 		}
 		if key.Kind() == types.KindIntLit {
 			next = max(next, key.IntValue()+1)
@@ -1221,7 +1228,7 @@ func (a *Analyzer) guardedPair(target ast.Expr, shape types.Type, s *scope) type
 	if target.IsNil() || shape.Len() != callableArrayLen {
 		return shape
 	}
-	if _, method, ok := callableParts(shape); !ok || !a.methodGuarded(target, method.Literal(), s) {
+	if _, method, ok := callableParts(shape); !ok || method.Kind() != types.KindStringLit || !a.methodGuarded(target, method.Literal(), s) {
 		return shape
 	}
 	return a.arena.Intersection(shape, a.arena.Callable(types.CallableSpec{}))
@@ -2003,6 +2010,7 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 
 func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) types.Type {
 	key := a.expr(d.Dim(), s)
+	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	if a.rec != nil {
 		a.rec.note(d.ID(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
@@ -2280,7 +2288,7 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
-	expected, sent := a.closureParams, a.closureReturn
+	expected, sent, site := a.closureParams, a.closureReturn, a.closureSite
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
@@ -2302,7 +2310,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 			})
 		}
 	}
-	a.closureParams = expected
+	a.closureParams, a.closureSite = expected, site
 	t, _ := a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	for _, ref := range refs {
 		s.set(ref.variable, ref.valued)
@@ -2339,6 +2347,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.lambdaClasses(c.Params(), c.ReturnType())
 	params := a.signature(c.Params(), inner)
 	returns := a.native(c.ReturnType())
 	outer := a.enterLambda()
@@ -2372,6 +2381,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.lambdaClasses(f.Params(), f.ReturnType())
 	params := a.signature(f.Params(), inner)
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()
@@ -2396,8 +2406,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
-	expected := a.closureParams
-	a.closureParams = nil
+	expected, site := a.closureParams, a.closureSite
+	a.closureParams, a.closureSite = nil, nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
 		native := codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
@@ -2415,6 +2425,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {
 		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
+		}
+		if marker := a.closureMarker(site, i); !marker.IsNil() {
+			t = marker
 		}
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
 			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil() || p.Variadic(),

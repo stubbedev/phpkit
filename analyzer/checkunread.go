@@ -53,7 +53,6 @@ type propertyUses struct {
 	offsets    []ast.NodeID
 	dynamic    []dynamicUse
 	hook       ownHook
-	inTrait    bool
 	untracked  bool
 }
 
@@ -95,7 +94,7 @@ func (a *Analyzer) propertyUses(k codex.Class, decl symbols.ClassDecl) propertyU
 		uses.member(m)
 	}
 	for name := range k.Decl().Traits() {
-		uses.trait(name)
+		uses.trait(name, decl.Members)
 	}
 	return uses
 }
@@ -113,8 +112,8 @@ func (u *propertyUses) report() {
 
 func (u *propertyUses) awaitsNames() bool { return !u.untracked && len(u.dynamic) > 0 }
 
-func (u *propertyUses) resolve(names map[ast.NodeID]types.Type) {
-	for _, use := range u.dynamic {
+func (u *propertyUses) resolve(uses []dynamicUse, names map[ast.NodeID]types.Type) {
+	for _, use := range uses {
 		name, evaluated := names[use.name]
 		if !evaluated {
 			u.untracked = true
@@ -131,10 +130,6 @@ func (u *propertyUses) resolve(names map[ast.NodeID]types.Type) {
 }
 
 func (u *propertyUses) unnamed(name ast.Expr, kind useKind) {
-	if u.inTrait {
-		u.untracked = true
-		return
-	}
 	u.dynamic = append(u.dynamic, dynamicUse{name.ID(), kind})
 }
 
@@ -232,18 +227,51 @@ func (u *propertyUses) open() bool {
 	return !u.untracked && slices.ContainsFunc(u.properties, func(p usedProperty) bool { return !p.read || !p.written })
 }
 
-func (u *propertyUses) trait(name string) {
+func (u *propertyUses) trait(name string, members ast.Nodes[ast.Member]) {
 	trait, ok := u.a.cb.Class(name)
 	if !ok || !u.open() {
 		return
 	}
-	defer u.a.enterFile(trait.Decl().File())()
-	u.inTrait = true
-	defer func() { u.inTrait = false }()
-	decl := classDeclAt(u.a.tree, trait.Decl().Span())
-	for _, m := range decl.Members.All() {
-		u.member(m)
+	mark := len(u.dynamic)
+	naming := u.traitMembers(trait)
+	if len(naming) > 0 && !u.untracked {
+		u.nameTraitUses(naming, u.dynamic[mark:], members)
 	}
+	u.dynamic = u.dynamic[:mark]
+}
+
+func (u *propertyUses) traitMembers(trait codex.Class) []*scannedMethod {
+	file := trait.Decl().File()
+	defer u.a.enterFile(file)()
+	var naming []*scannedMethod
+	for _, m := range classDeclAt(u.a.tree, trait.Decl().Span()).Members.All() {
+		before := len(u.dynamic)
+		u.member(m)
+		if len(u.dynamic) == before {
+			continue
+		}
+		method, ok := ast.As[ast.Method](m)
+		if !ok {
+			u.untracked = true
+			return nil
+		}
+		naming = append(naming, &scannedMethod{method: method, name: method.Name().Span().Text(u.src()), trait: trait, file: file})
+	}
+	return naming
+}
+
+func (u *propertyUses) nameTraitUses(naming []*scannedMethod, uses []dynamicUse, members ast.Nodes[ast.Member]) {
+	a := u.a
+	outer, outerNames := a.walking, a.memberNames
+	defer func() { a.walking, a.memberNames = outer, outerNames }()
+	a.walking = walking{class: u.class, members: members}
+	a.classScan()
+	defer a.enterFile(naming[0].file)()
+	a.memberNames = map[ast.NodeID]types.Type{}
+	for _, m := range naming {
+		a.walkCalled(m)
+	}
+	u.resolve(uses, a.memberNames)
 }
 
 func (u *propertyUses) src() string { return u.a.src.Text }

@@ -21,6 +21,238 @@ flow.php:185:13 unused-assignment value assigned to $y is never read
 flow.php:190:34 unused-assignment value assigned to $z is never read
 flow.php:193:9 unused-assignment value assigned to $z is never read
 flow.php:232:9 overwritten-assignment value assigned to $x is overwritten before it is read
+flow.php:241:9 overwritten-assignment value assigned to $x is overwritten before it is read
 flow.php:275:5 unused-assignment value assigned to $x is never read
+kinds.php:14:24 unused-foreach-key foreach key $k is never read
+kinds.php:17:24 unused-foreach-value foreach value $v2 is never read
+kinds.php:20:24 overwritten-foreach-key foreach key $k3 is overwritten before it is read
+kinds.php:24:24 overwritten-foreach-value foreach value $v4 is overwritten before it is read
+kinds.php:29:13 unread-variable variable $z is never read
+kinds.php:40:9 unused-step value of $i after the step is never read
+kinds.php:43:11 unused-step value of $j after the step is never read
+kinds.php:46:9 overwritten-step value of $k after the step is overwritten before it is read
+kinds.php:51:9 unread-variable variable $c is never read
+kinds.php:53:9 unused-step value of $q after the step is never read
+kinds.php:54:16 unused-step value of $n after the step is never read
+kinds.php:58:9 unused-assignment-flow value assigned to $a only flows into values that are never used
+kinds.php:60:13 unused-assignment-flow value assigned to $a only flows into values that are never used
+kinds.php:62:9 unused-assignment-flow value assigned to $b only flows into values that are never used
+kinds.php:64:13 unused-step-flow value of $b after the step only flows into values that are never used
+kinds.php:66:9 unused-assignment-flow value assigned to $c only flows into values that are never used
+kinds.php:67:28 unused-foreach-value-flow foreach value $x only flows into values that are never used
+kinds.php:68:13 unused-assignment-flow value assigned to $c only flows into values that are never used
+kinds.php:70:9 unused-assignment-flow value assigned to $s only flows into values that are never used
+kinds.php:71:28 unused-foreach-value-flow foreach value $x only flows into values that are never used
+kinds.php:72:13 unused-assignment-flow value assigned to $s only flows into values that are never used
+kinds.php:78:9 overwritten-assignment value assigned to $x is overwritten before it is read
+kinds.php:80:13 redundant-assignment $x is assigned the value it already has
+kinds.php:83:9 redundant-assignment $x is assigned the value it already has
+kinds.php:85:17 overwritten-array-item offset 'a' of the assigned array is overwritten before it is read
+kinds.php:86:9 redundant-assignment $arr['a'] is assigned the value it already has
+kinds.php:90:13 redundant-assignment $n is assigned the value it already has
+kinds.php:93:9 overwritten-assignment value assigned to $e is overwritten before it is read
+kinds.php:94:9 redundant-assignment $e is assigned the value it already has
+kinds.php:106:25 overwritten-array-item offset 'y' of the assigned array is overwritten before it is read
+kinds.php:106:35 unused-array-item offset 'z' of the assigned array is never read
+kinds.php:109:18 unused-array-item offset 1 of the assigned array is never read
+kinds.php:109:21 unused-array-item offset 2 of the assigned array is never read
+kinds.php:111:9 unread-variable variable $un is never read
+kinds.php:112:15 unused-array-item offset 'q' of the assigned array is never read
+kinds.php:119:9 foreach-value-overwrite foreach value $v replaces a variable that is read after the loop
+kinds.php:122:9 foreach-key-overwrite foreach key $k replaces a variable that is read after the loop
+kinds.php:127:9 for-overwrite for loop replaces $i, which is read after the loop
+kinds.php:130:9 foreach-value-overwrite foreach value $p replaces a variable that is read after the loop
+kinds.php:161:13 unread-variable variable $g is never read
+kinds.php:150:13 unread-variable variable $m is never read
+kinds.php:152:14 unread-variable variable $b is never read
+kinds.php:154:14 overwritten-assignment value assigned to $d is overwritten before it is read
+kinds.php:158:9 unread-variable variable $never is never read
+kinds.php:159:9 unread-variable variable $never is never read
+kinds.php:164:14 unread-variable variable $x is never read
+kinds.php:166:14 unread-variable variable $y is never read
+loops.php:31:46 unused-foreach-value foreach value $item is never read
+loops.php:39:46 unused-foreach-value foreach value $item is never read
+loops.php:62:38 unread-variable variable $node is never read
+loops.php:58:13 foreach-key-overwrite foreach key $vi replaces a variable that is read after the loop
+loops.php:89:28 overwritten-foreach-key foreach key $i is overwritten before it is read
+loops.php:91:13 foreach-key-overwrite foreach key $vi replaces a variable that is read after the loop
+offsets.php:17:14 absent-coalesced-offset $b['x'] on the left side of ?? is never set
+offsets.php:12:15 unused-array-item offset 'x' of the assigned array is never read
+offsets.php:15:15 unused-array-item offset 'x' of the assigned array is never read
+offsets.php:15:25 unused-array-item offset 'y' of the assigned array is never read
+offsets.php:18:9 unread-variable variable $c is never read
+offsets.php:24:9 unused-assignment value assigned to $f is never read
+offsets.php:28:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
+offsets.php:35:9 unused-assignment value assigned to $i[$s] is never read
+offsets.php:36:15 unused-array-item offset 'x' of the assigned array is never read
+offsets.php:39:15 overwritten-array-item offset 'z' of the assigned array is overwritten before it is read
+offsets.php:51:9 overwritten-step value of $r['x'] after the step is overwritten before it is read
+offsets.php:55:9 overwritten-assignment value assigned to $t['a'] is overwritten before it is read
+offsets.php:56:9 redundant-assignment $t['a'] is assigned the value it already has
+offsets.php:63:13 unused-assignment value assigned to $v[$w] is never read
+offsets.php:96:13 redundant-condition $c is always true
+offsets.php:111:18 dead-catch Throwable is caught, but the try block never throws it
+offsets.php:70:13 unread-variable variable $last is never read
+offsets.php:75:13 unread-variable variable $y is never read
+offsets.php:77:9 unused-assignment-flow value assigned to $total only flows into values that are never used
+offsets.php:78:28 unused-foreach-key-flow foreach key $k only flows into values that are never used
+offsets.php:78:34 unused-foreach-value-flow foreach value $v only flows into values that are never used
+offsets.php:79:13 unused-assignment-flow value assigned to $total only flows into values that are never used
+offsets.php:83:9 unused-assignment value assigned to $t is never read
+offsets.php:91:9 unread-variable variable $arr3 is never read
+offsets.php:93:16 unused-array-item offset 'p' of the assigned array is never read
+offsets.php:100:9 unread-variable variable $u2 is never read
+offsets.php:102:9 unread-variable variable $m2 is never read
+offsets.php:103:13 unread-variable variable $z is never read
+offsets.php:106:9 unread-variable variable $w1 is never read
+offsets.php:106:15 unread-variable variable $w2 is never read
+offsets.php:107:9 unread-variable variable $ff is never read
+offsets.php:110:13 unread-variable variable $r is never read
+redundant.php:16:13 redundant-assignment $x is assigned the value it already has
+redundant.php:18:9 overwritten-assignment value assigned to $y is overwritten before it is read
+redundant.php:19:9 redundant-assignment $y is assigned the value it already has
+redundant.php:31:15 overwritten-array-item offset 'a' of the assigned array is overwritten before it is read
+redundant.php:32:9 redundant-assignment $a['a'] is assigned the value it already has
+redundant.php:33:9 redundant-assignment $a['b']['c'] is assigned the value it already has
+redundant.php:45:13 redundant-assignment $items is assigned the value it already has
+redundant.php:63:13 redundant-assignment $last is assigned the value it already has
+skipped.php:15:13 impossible-condition $n < 0 is always false
+skipped.php:12:9 unread-variable variable $y is never read
+skipped.php:31:9 unread-variable variable $u is never read
+skipped.php:38:13 impossible-condition $n < 0 is always false
+skipped.php:43:13 impossible-condition $n < 0 is always false
+skipped.php:42:9 unread-variable variable $y is never read
+skipped.php:52:13 impossible-condition $n < 0 is always false
+skipped.php:51:9 unread-variable variable $x is never read
+skipped.php:55:13 unread-variable variable $x is never read
+throwing.php:34:9 overwritten-assignment value assigned to $x is overwritten before it is read
+throwing.php:37:13 unused-assignment value assigned to $x is never read
+throwing.php:62:18 dead-catch Exception is caught, but the try block never throws it
+throwing.php:58:9 unread-variable variable $x is never read
+throwing.php:60:13 unread-variable variable $x is never read
+throwing.php:61:13 unread-variable variable $x is never read
+throwing.php:71:13 overwritten-assignment value assigned to $x is overwritten before it is read
+throwing.php:74:13 overwritten-assignment value assigned to $x is overwritten before it is read
+throwing.php:78:9 unused-assignment value assigned to $x is never read
+throwing.php:83:9 overwritten-assignment value assigned to $e is overwritten before it is read
+throwing.php:86:17 overwritten-assignment value assigned to $e is overwritten before it is read
+throwing.php:100:9 foreach-value-overwrite foreach value $v replaces a variable that is read after the loop
+throwing.php:115:9 overwritten-assignment value assigned to $tag is overwritten before it is read
+throwing.php:116:30 overwritten-foreach-key foreach key $tag is overwritten before it is read
+throwing.php:126:9 unread-variable variable $x is never read
+throwing.php:127:27 unread-variable variable $x is never read
+throwing.php:128:9 unread-variable variable $x is never read
+throwing.php:140:24 unused-foreach-key foreach key $k is never read
+throwing.php:135:9 foreach-value-overwrite foreach value $v replaces a variable that is read after the loop
+throwing.php:153:9 foreach-value-overwrite foreach value $c replaces a variable that is read after the loop
+throwing.php:157:9 foreach-value-overwrite foreach value $i replaces a variable that is read after the loop
+throwing.php:164:9 unread-variable variable $x is never read
+throwing.php:168:13 unread-variable variable $x is never read
+throwing.php:173:9 overwritten-assignment value assigned to $r is overwritten before it is read
+throwing.php:187:9 unread-variable variable $w is never read
+throwing.php:190:13 unread-variable variable $w is never read
+throwing.php:192:9 overwritten-assignment value assigned to $z is overwritten before it is read
+throwing.php:198:17 overwritten-assignment value assigned to $z is overwritten before it is read
+throwing.php:207:9 unread-variable variable $m is never read
+throwing.php:213:13 unread-variable variable $m is never read
+throwing.php:215:9 unread-variable variable $t is never read
+throwing.php:216:20 unread-variable variable $t is never read
+throwing.php:221:9 overwritten-assignment value assigned to $last is overwritten before it is read
+throwing.php:227:9 unused-assignment value assigned to $i is never read
+throwing.php:233:9 unused-assignment value assigned to $a[] is never read
+throwing.php:234:9 unused-assignment value assigned to $b['x'][] is never read
+throwing.php:237:12 unread-variable variable $d is never read
+throwing.php:238:17 unread-variable variable $e is never read
+throwing.php:239:11 unread-variable variable $f1 is never read
+unreachable.php:10:13 impossible-condition $n < 0 is always false
+unreachable.php:13:9 overwritten-assignment value assigned to $x is overwritten before it is read
+unreachable.php:15:28 unused-foreach-value foreach value $i is never read
+unreachable.php:24:13 impossible-condition $n < 0 is always false
+unreachable.php:27:9 unused-assignment value assigned to $y is never read
+unreachable.php:34:13 impossible-condition $n < 0 is always false
+unreachable.php:44:13 impossible-condition $n < 0 is always false
+unreachable.php:43:9 unread-variable variable $y is never read
+unreachable.php:47:13 unread-variable variable $y is never read
+unreachable.php:55:13 redundant-condition $n >= 0 is always true
+unreachable.php:58:9 unreachable-code code after if is unreachable
+unreachable.php:54:9 unread-variable variable $y is never read
+unreachable.php:65:13 redundant-condition $n >= 0 is always true
+unreachable.php:74:16 impossible-condition $n < 0 is always false
+unreachable.php:77:9 overwritten-assignment value assigned to $u is overwritten before it is read
+valueflow.php:17:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
+valueflow.php:18:9 redundant-assignment $a['x'] is assigned the value it already has
+valueflow.php:19:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
+valueflow.php:20:9 redundant-assignment $b['x'] is assigned the value it already has
+valueflow.php:25:13 redundant-assignment $c['x'] is assigned the value it already has
+valueflow.php:29:9 overwritten-assignment value assigned to $d['x'] is overwritten before it is read
+valueflow.php:30:9 redundant-assignment $d['x'] is assigned the value it already has
+valueflow.php:31:9 unused-assignment value assigned to $d['y'] is never read
+valueflow.php:34:9 redundant-assignment $e['n']['m'] is assigned the value it already has
+valueflow.php:37:9 unused-assignment value assigned to $f[] is never read
+valueflow.php:38:9 redundant-assignment $f[0] is assigned the value it already has
+valueflow.php:42:13 unused-assignment value assigned to $g[$i] is never read
+valueflow.php:48:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
+valueflow.php:49:9 redundant-assignment $l[$k] is assigned the value it already has
+valueflow.php:63:15 non-nullable-coalesce $u on the left side of ?? is always set and never null
+valueflow.php:65:9 impossible-coalesce $v on the left side of ?? is always null or undefined
+valueflow.php:66:20 redundant-condition $u is always true
+valueflow.php:61:9 unread-variable variable $t is never read
+valueflow.php:63:9 unread-variable variable $u2 is never read
+valueflow.php:65:9 unused-assignment value assigned to $v is never read
+valueflow.php:67:9 unused-assignment value assigned to $w is never read
+valueflow.php:69:9 unread-variable variable $s2 is never read
+valueflow.php:71:9 unread-variable variable $o2 is never read
+valueflow.php:73:9 unread-variable variable $h2 is never read
+valueflow.php:74:9 unread-variable variable $mm is never read
+valueflow.php:79:9 unread-variable variable $z2 is never read
+valueflow.php:81:9 unread-variable variable $c2 is never read
+valueflow.php:85:9 unread-variable variable $i4 is never read
+valueflow.php:119:17 redundant-condition $s is always true
+valueflow.php:91:9 unread-variable variable $b is never read
+valueflow.php:91:14 unread-variable variable $c is never read
+valueflow.php:93:14 unread-variable variable $e is never read
+valueflow.php:95:15 unused-array-item offset 0 of the assigned array is never read
+valueflow.php:97:9 unread-variable variable $h is never read
+valueflow.php:99:9 unread-variable variable $h is never read
+valueflow.php:99:14 unused-step value of $i after the step is never read
+valueflow.php:101:14 unused-step value of $j after the step is never read
+valueflow.php:103:9 unread-variable variable $l is never read
+valueflow.php:105:9 unused-assignment value assigned to $m is never read
+valueflow.php:107:9 overwritten-assignment value assigned to $o is overwritten before it is read
+valueflow.php:112:9 unused-assignment value assigned to $p is never read
+valueflow.php:118:13 unread-variable variable $t is never read
+valueflow.php:126:13 overwritten-assignment value assigned to $u is overwritten before it is read
+valueflow.php:130:13 unused-assignment value assigned to $u is never read
+valueflow.php:135:9 unread-variable variable $w is never read
+valueflow.php:137:9 unread-variable variable $w is never read
+valueflow.php:140:14 unused-assignment-flow value assigned to $ii only flows into values that are never used
+valueflow.php:140:24 unused-step-flow value of $ii after the step only flows into values that are never used
+valueflow.php:157:31 invalid-destructuring destructuring int, which might be no array
+valueflow.php:171:25 invalid-destructuring destructuring int, which might be no array
+valueflow.php:174:32 invalid-destructuring destructuring int, which might be no array
+valueflow.php:151:9 unread-variable variable $v is never read
+valueflow.php:157:32 unread-variable variable $v is never read
+valueflow.php:161:25 overwritten-foreach-key foreach key $z is overwritten before it is read
+valueflow.php:171:31 unread-variable variable $bb is never read
+valueflow.php:174:25 unused-foreach-key foreach key $cc is never read
+valueflow.php:174:40 unread-variable variable $dd is never read
+valueflow.php:181:25 unused-foreach-value foreach value $arr['x'] is never read
+valueflow.php:153:13 for-overwrite for loop replaces $i, which is read after the loop
+valueflow.php:157:9 foreach-key-overwrite foreach key $k replaces a variable that is read after the loop
+valueflow.php:161:9 foreach-key-overwrite foreach key $z replaces a variable that is read after the loop
+valueflow.php:166:9 foreach-value-overwrite foreach value $w replaces a variable that is read after the loop
+valueflow.php:167:13 foreach-value-overwrite foreach value $w replaces a variable that is read after the loop
+valueflow.php:196:9 unused-pure-result calling compact on its own has no effect: it is pure and its result is not used
+valueflow.php:188:9 unread-variable variable $y is never read
+valueflow.php:189:9 unread-variable variable $z is never read
+valueflow.php:192:9 unread-variable variable $f is never read
+valueflow.php:193:9 unread-variable variable $f2 is never read
+valueflow.php:202:9 unused-assignment value assigned to $x is never read
+valueflow.php:204:9 unused-assignment value assigned to $y is never read
+valueflow.php:205:9 overwritten-assignment value assigned to $a is overwritten before it is read
+valueflow.php:206:18 unused-array-item offset 1 of the assigned array is never read
+valueflow.php:210:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
+valueflow.php:212:9 unused-step value of $c['x'] after the step is never read
+valueflow.php:213:9 overwritten-assignment value assigned to $d['z'] is overwritten before it is read
 flow.php:129:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 flow.php:131:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used

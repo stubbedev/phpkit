@@ -1,3 +1,4 @@
+callablearrays.php:33:10 invalid-argument argument $c of Loose\CallableArrays\take expects callable, array{'Loose\\CallableArrays\\Actions', 'run'} given
 callablenames.php:22:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, 'time' given
 callablenames.php:24:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, 'time' given
 callablenames.php:27:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 'time' given
@@ -258,7 +259,7 @@ nullableoffsets.php:25:10 undefined-array-index offset 1 does not exist on int
 nullableoffsets.php:33:10 undefined-array-index offset int does not exist on bool|int
 nullableoffsets.php:34:11 invalid-offset-unset offset int cannot be unset on bool|int|null
 nullablepurity.php:16:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-propertyoffsetwrites.php:15:5 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
+propertyoffsetwrites.php:15:19 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
 propertyoffsetwrites.php:19:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: 'q', b: array{c: string}} given
 propertyoffsetwrites.php:20:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 5}} given
 propertyoffsetwrites.php:21:33 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'str'|int>> given

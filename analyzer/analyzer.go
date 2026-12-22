@@ -63,6 +63,7 @@ type Analyzer struct {
 	assigning      pendingAssignment
 	newProperty    types.Type
 	inferring      []closureSite
+	closureSite    *closureSite
 	templates      *templateFrame
 	memberNames    map[ast.NodeID]types.Type
 	writeFlow      writeFlow
@@ -128,6 +129,7 @@ type function struct {
 	throws       codex.Member
 	voidThrows   bool
 	class        codex.Class
+	outer        codex.Class
 	trait        codex.Class
 	inClass      bool
 	static       bool
@@ -432,7 +434,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		a.methodBodies(k, codex.Class{}, decl)
 	}
 	if uses.awaitsNames() {
-		uses.resolve(a.memberNames)
+		uses.resolve(uses.dynamic, a.memberNames)
 		uses.report()
 	}
 	a.memberNames = outerNames
@@ -447,12 +449,15 @@ func (a *Analyzer) rescoped(k codex.Class) func() {
 	if k == (codex.Class{}) {
 		return func() {}
 	}
-	in, declaring, class, inClass := a.src.In, a.declaring, a.fn.class, a.fn.inClass
+	in, declaring, class, outer, inClass := a.src.In, a.declaring, a.fn.class, a.fn.outer, a.fn.inClass
 	a.src.In, a.declaring = enclosing(k), k
+	if inClass {
+		a.fn.outer = class
+	}
 	a.fn.class, a.fn.inClass = k, true
 	return func() {
 		a.src.In, a.declaring = in, declaring
-		a.fn.class, a.fn.inClass = class, inClass
+		a.fn.class, a.fn.outer, a.fn.inClass = class, outer, inClass
 	}
 }
 
@@ -837,8 +842,13 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	a.declared = a.inlineVars(a.declared)
 	if st.Kind() != ast.KindConst {
 		for _, v := range a.declared[mark:] {
-			a.iterableValues(v.typ, varTagMissingType(v.variable, st.Span()))
-			a.excessTypeArguments(ExcessTypeArguments, v.typ, st.Span())
+			where := varTagMissingType(v.variable, st.Span())
+			a.iterableValues(v.typ, where)
+			if a.enabled.has(MissingTypeArguments) {
+				a.typeGenerics(v.typ, where)
+			}
+			a.typeArguments(v.typ, st.Span())
+			a.templateArguments(TemplateArgumentOutOfBound, v.typ, st.Span())
 		}
 	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {

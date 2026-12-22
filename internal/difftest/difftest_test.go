@@ -47,8 +47,14 @@ const (
 	errNotReproduced       = "%s does not reproduce %s at level %d of run %s"
 	corpusPHP              = token.PHP84
 	includePrefix          = "- "
-	bleedingEdgeInclude    = "bleedingEdge.neon"
+	bleedingEdgeInclude    = "conf/bleedingEdge.neon"
+	strictRulesInclude     = "phpstan-strict-rules/rules.neon"
 )
+
+var includedFeatures = map[string]analyzer.Feature{
+	bleedingEdgeInclude: analyzer.BleedingEdge,
+	strictRulesInclude:  analyzer.FeatureReportLoopOverwrites,
+}
 
 func TestSample(t *testing.T) {
 	cb, files := codextest.Load(t, sampleDir)
@@ -231,8 +237,13 @@ func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyz
 	cfg.Features = run.Tool.Features()
 	for line := range strings.Lines(readFile(t, filepath.Join(repoRoot, run.Config))) {
 		include, ok := strings.CutPrefix(strings.TrimSpace(line), includePrefix)
-		if ok && filepath.Base(include) == bleedingEdgeInclude {
-			cfg.Features |= analyzer.BleedingEdge
+		if !ok {
+			continue
+		}
+		for suffix, features := range includedFeatures {
+			if strings.HasSuffix(include, suffix) {
+				cfg.Features |= features
+			}
 		}
 	}
 	return cfg

@@ -28,6 +28,7 @@ type argument struct {
 	valued
 	unpack   bool
 	lambda   bool
+	sent     bool
 	span     ast.Span
 	value    ast.Expr
 	variable string
@@ -277,7 +278,23 @@ func (a *Analyzer) frameLambda(d declared, i int, args []argument) {
 		a.closureThis, a.closureScope = this, scope
 		return
 	}
-	a.closureThis = a.boundThis(d, i, args[i].name, args)
+	a.frameThis(a.boundThis(d, i, args[i].name, args))
+}
+
+func (a *Analyzer) frameThis(this types.Type) {
+	a.closureThis = this
+	if this.Kind() == types.KindNamed {
+		a.closureScope, _ = a.classNamed(this.Class())
+	}
+}
+
+func (a *Analyzer) frameCalled(m ast.MethodCall, s *scope) {
+	if !isLambda(m.Object()) || m.Args().Args().Len() == 0 {
+		return
+	}
+	if name, ok := codex.MemberName(m.Name(), a.src.Text); ok && strings.EqualFold(name, methodClosureCall) {
+		a.frameThis(a.quietly(m.Args().Args().At(0).Value(), s).typ)
+	}
 }
 
 func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declared) {
@@ -303,6 +320,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 
 const (
 	methodBind         = "bind"
+	methodClosureCall  = "call"
 	bindScopeArg       = 2
 	methodFromCallable = "fromCallable"
 )
@@ -619,6 +637,13 @@ func (a *Analyzer) reference(v ast.Variable, name string, s *scope) valued {
 }
 
 func (a *Analyzer) dropArguments(args []argument) {
+	if a.observesClosures() {
+		for _, arg := range args {
+			if !arg.sent {
+				a.releaseClosures(arg.typ)
+			}
+		}
+	}
 	a.argBuf = a.argBuf[:len(a.argBuf)-len(args)]
 }
 
@@ -651,9 +676,12 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	a.inferCondition(c, matched, &binds)
 	a.widenContravariant(binds, c.returns)
 	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
-	for _, m := range matched {
-		if v, ok := ast.As[ast.Variable](m.arg.value); ok && !m.arg.unpack {
-			a.sent(ast.VariableName(a.src.Text, v), func() types.Type { return a.expand(a.bind(m.param.typ, binds, c)) })
+	if a.observesClosures() {
+		for _, m := range matched {
+			if !m.arg.unpack && a.holdsClosure(m.arg.typ) {
+				a.sendClosures(a.expand(a.bind(m.param.typ, binds, c)), m.arg.typ)
+				args[m.position-1].sent = true
+			}
 		}
 	}
 	var returns types.Type
@@ -1727,7 +1755,8 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		}
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		defer a.dropArguments(args)
-		a.invoked(c.Callee(), args)
+		a.invoked(callable, args)
+		a.recursed(c.Callee(), args)
 		if a.allOf(callable, pureCallable) {
 			a.pureCallee = c.Expr().ID()
 			a.invokedPure(c)
@@ -2477,7 +2506,11 @@ func (a *Analyzer) receivers(object types.Type, out []types.Type) []types.Type {
 func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
 	link := a.enterLink()
+	a.frameCalled(m, s)
 	object := a.receiver(m.Object(), s)
+	if a.observesClosures() {
+		a.releaseClosures(object)
+	}
 	return a.leaveLink(link, a.methodCallOn(m, object, link.linked, s))
 }
 
@@ -3574,7 +3607,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 	writable := a.propertyWritable(k, look, x.at)
 	a.writeHook(look.Member())
 	if writable && x.kind != propertyReplace {
-		a.readonlyWrite(k, look, x.object, x.at)
+		a.readonlyWrite(k, look, receiver, x.at)
 	}
 	a.sources.resolved++
 	a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))

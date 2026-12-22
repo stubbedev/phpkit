@@ -13,5 +13,5 @@ staticsetvisibility.php:76:5 inaccessible-property property StaticSetVisibility\
 staticsetvisibility.php:77:5 inaccessible-property property StaticSetVisibility\Retallied::$own is not visible here
 staticsetvisibility.php:78:10 inaccessible-property property StaticSetVisibility\Tallied::$guarded is not visible here
 staticsetvisibility.php:93:42 static-asymmetric-visibility static property $kept has asymmetric visibility, which needs PHP 8.5
-staticsetvisibility.php:87:5 unread-property private property StaticSetVisibility\OtherwiseInvalid::$sealed is never read
+staticsetvisibility.php:87:43 unread-property private property StaticSetVisibility\OtherwiseInvalid::$sealed is never read
 staticsetvisibility.php:82:38 static-asymmetric-visibility static property $nameless has asymmetric visibility, which needs PHP 8.5

@@ -26,8 +26,6 @@ func (a *Analyzer) vantage() vantage {
 		return vantageUnknown
 	case a.fn.inClass:
 		return vantageClass
-	case a.fn.subject.name == token.TextFunction:
-		return vantageUnknown
 	}
 	return vantageOutside
 }
@@ -49,7 +47,10 @@ func (a *Analyzer) visible(q visibilityQuery, v symbols.Visibility) bool {
 	case vantageOutside:
 		return false
 	}
-	scope := a.fn.class
+	return a.visibleFrom(a.fn.class, q, v) || a.fn.outer != (codex.Class{}) && a.visibleFrom(a.fn.outer, q, v)
+}
+
+func (a *Analyzer) visibleFrom(scope codex.Class, q visibilityQuery, v symbols.Visibility) bool {
 	if q.owner.Kind() == symbols.Trait {
 		return scope.Extends(q.owner.Name()) || q.receiver.Extends(scope.Name())
 	}
@@ -153,7 +154,7 @@ func (a *Analyzer) staticAccess(k codex.Class, look codex.Lookup, at ast.Span, s
 	a.report(member(StaticCallToInstanceMethod, at, k.Name(), look.Name()))
 }
 
-func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Expr, at ast.Span) {
+func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) {
 	m := look.Member()
 	if m.Flags()&symbols.Readonly == 0 || !a.reportable(ReadonlyPropertyWrite, at) {
 		return
@@ -165,7 +166,7 @@ func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, object ast.Ex
 		if !a.readonlyInitializer(look) {
 			break
 		}
-		if a.initializing(object) || a.runsOnlyInConstructor() {
+		if isThisType(receiver) && (a.initializing() || a.runsOnlyInConstructor()) {
 			return
 		}
 	}
@@ -183,13 +184,13 @@ func (a *Analyzer) readonlyInitializer(look codex.Lookup) bool {
 	return false
 }
 
-func (a *Analyzer) initializing(object ast.Expr) bool {
-	v, ok := ast.As[ast.Variable](object)
-	if !ok || ast.VariableName(a.src.Text, v) != token.TextThis {
-		return true
-	}
+func (a *Analyzer) initializing() bool {
 	name := a.fn.subject.name
-	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextCloneMethod) || strings.EqualFold(name, token.TextUnserializeMethod) || name == token.TextFunction
+	if name == token.TextFunction {
+		name = a.walking.current
+	}
+	return strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextUnserializeMethod) ||
+		a.cb.Version() >= token.PHP83 && strings.EqualFold(name, token.TextCloneMethod)
 }
 
 var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, DuplicateArgument, DisallowedNamedArgument)

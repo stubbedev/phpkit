@@ -10,7 +10,7 @@
 42:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Whole::$id is readonly here
 46:1 [8.2, 8.3, 8.6] readonly-mismatch Features\Readonlys\ExtendsReadonly extends Features\Readonlys\Whole, but only one of them is readonly
 50:1 [8.2, 8.3, 8.6] readonly-mismatch Features\Readonlys\ExtendsMutable extends Features\Readonlys\Mutable, but only one of them is readonly
-65:5 [8.2, 8.3, 8.6] incompatible-property-override property Features\Readonlys\OverridesReadonly::$id overrides property Features\Readonlys\Props::$id, which is readonly
+65:16 [8.2, 8.3, 8.6] incompatible-property-override property Features\Readonlys\OverridesReadonly::$id overrides property Features\Readonlys\Props::$id, which is readonly
 70:5 [8.6] inaccessible-property property Features\Readonlys\Whole::$id is not visible here
 70:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Whole::$id is readonly here
 71:14 [8.2, 8.3, 8.6] $whole->id => 5

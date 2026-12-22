@@ -20,6 +20,7 @@ failedoffsetwrites.php:28:5 mixed-array-access offset 'b' accessed on mixed
 failedoffsetwrites.php:29:5 invalid-offset-write offset 'a' cannot be written to string
 failedoffsetwrites.php:30:5 mixed-array-access offset 'b' accessed on mixed
 failedoffsetwrites.php:31:5 invalid-array-access offset 'a' accessed on int|null
+failedoffsetwrites.php:31:5 unused-assignment value assigned to $limit['a'] is never read
 failedoffsetwrites.php:32:5 unused-assignment value assigned to $limit['b'] is never read
 failedoffsetwrites.php:37:5 invalid-offset-write offset [] cannot be written to string
 failedoffsetwrites.php:38:5 mixed-array-access offset [] accessed on mixed
@@ -57,9 +58,9 @@ mixed.php:167:9 mixed-method-call method call() called on mixed
 mixed.php:168:18 mixed-property-access property $read accessed on mixed
 mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
-mixedmembers.php:6:12 missing-property-type property App\MixedMembers\U4::$un has no type
-mixedmembers.php:6:45 missing-property-type property App\MixedMembers\U4::$pr has no type
-mixedmembers.php:6:58 missing-property-type property App\MixedMembers\U4::$st has no type
+mixedmembers.php:6:19 missing-property-type property App\MixedMembers\U4::$un has no type
+mixedmembers.php:6:53 missing-property-type property App\MixedMembers\U4::$pr has no type
+mixedmembers.php:6:72 missing-property-type property App\MixedMembers\U4::$st has no type
 mixedmembers.php:6:77 missing-parameter-type App\MixedMembers\U4::m has parameter $p with no type
 mixedmembers.php:6:77 missing-return-type App\MixedMembers\U4::m has no return type
 mixedmembers.php:6:102 missing-return-type App\MixedMembers\U4::r has no return type
@@ -173,9 +174,14 @@ mixedmembers.php:49:14 mixed-array-access offset 'c' accessed on mixed
 mixedmembers.php:49:14 mixed-array-access offset 'b' accessed on mixed
 mixedmembers.php:50:22 absent-coalesced-offset $s['q']['b'] on the left side of ?? is never set
 mixedmembers.php:50:22 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:44:14 unused-assignment value assigned to $x['a']['b'] is never read
 mixedmembers.php:45:14 unused-assignment value assigned to $y['a']['b'] is never read
 mixedmembers.php:46:14 unused-assignment value assigned to $z['a']['b'] is never read
+mixedmembers.php:47:14 unused-step value of $w['a']['b'] after the step is never read
 mixedmembers.php:48:14 unused-assignment value assigned to $v['a'] is never read
+mixedmembers.php:49:14 unused-assignment value assigned to $t['a']['b']['c'] is never read
+mixedmembers.php:50:11 unused-array-item offset 'a' of the assigned array is never read
+mixedmembers.php:50:22 unused-assignment value assigned to $s['q']['b'] is never read
 mixedmembers.php:55:46 invalid-step-operand ++ on non-falsy-string
 mixedmembers.php:56:5 mixed-array-access offset 'a' accessed on mixed
 mixedmembers.php:56:5 mixed-array-access offset 'b' accessed on mixed
@@ -187,7 +193,12 @@ mixedmembers.php:60:14 mixed-array-access offset [] accessed on mixed
 mixedmembers.php:61:16 undefined-array-index offset 'a' does not exist on array{}
 mixedmembers.php:61:16 mixed-array-access offset 'b' accessed on mixed
 mixedmembers.php:62:15 mixed-array-access offset 'b' accessed on mixed
+mixedmembers.php:55:46 unused-step value of $g['a']['b'] after the step is never read
+mixedmembers.php:58:5 unused-assignment value assigned to $is['a']['b'] is never read
+mixedmembers.php:59:14 overwritten-assignment value assigned to $x[$k]['b'] is overwritten before it is read
 mixedmembers.php:60:14 overwritten-assignment value assigned to $x['a'][] is overwritten before it is read
+mixedmembers.php:61:16 overwritten-step value of $x['a']['b'] after the step is overwritten before it is read
+mixedmembers.php:62:15 unused-assignment value assigned to $x['a']['b'] is never read
 mixedmembers.php:65:13 mixed-array-access offset 'a' accessed on mixed
 mixedmembers.php:65:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 mixedmembers.php:65:13 invalid-argument argument $string of strlen expects string, mixed given
@@ -210,7 +221,15 @@ nestedoffsetwrites.php:21:13 invalid-array-access offset 'a' accessed on 5
 nestedoffsetwrites.php:21:13 mixed-array-access offset 'b' accessed on mixed
 nestedoffsetwrites.php:22:17 mixed-array-access offset 'b' accessed on mixed
 nestedoffsetwrites.php:22:17 invalid-offset-write offset 'a' cannot be written to string
+nestedoffsetwrites.php:12:17 overwritten-assignment value assigned to $x['k']['z']['y'] is overwritten before it is read
+nestedoffsetwrites.php:13:14 overwritten-assignment value assigned to $x['a']['b'] is overwritten before it is read
+nestedoffsetwrites.php:14:14 overwritten-assignment value assigned to $x[$key]['b'] is overwritten before it is read
 nestedoffsetwrites.php:15:14 overwritten-assignment value assigned to $x['a'][] is overwritten before it is read
+nestedoffsetwrites.php:16:18 overwritten-assignment value assigned to $x['q']['b'] is overwritten before it is read
+nestedoffsetwrites.php:17:18 overwritten-assignment value assigned to $x['b']['c'] is overwritten before it is read
+nestedoffsetwrites.php:18:19 overwritten-assignment value assigned to $x[$key]['b'] is overwritten before it is read
+nestedoffsetwrites.php:19:23 overwritten-assignment value assigned to $x['a']['b'] is overwritten before it is read
+nestedoffsetwrites.php:20:16 overwritten-assignment value assigned to $x['a']['b'] is overwritten before it is read
 nestedoffsetwrites.php:23:5 unused-assignment value assigned to $created['a']['b'] is never read
 objectcasts.php:10:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 objectcasts.php:10:13 invalid-argument argument $string of strlen expects string, 0 given
@@ -225,6 +244,8 @@ scalarelementwrites.php:13:5 invalid-array-access offset [] accessed on int
 scalarelementwrites.php:13:5 invalid-property-assignment-value property $si of App\ScalarElementWrites\Held expects array<string, int>, non-empty-array<string, mixed> given
 scalarelementwrites.php:17:5 invalid-array-access offset [] accessed on int
 scalarelementwrites.php:18:21 invalid-offset-write offset [] cannot be written to string
+scalarelementwrites.php:17:5 unused-assignment value assigned to $w[$k][] is never read
+scalarelementwrites.php:18:21 unused-assignment value assigned to $z[$k][] is never read
 scalarelementwrites.php:21:5 invalid-array-access offset [] accessed on Closure|string
 scalarelementwrites.php:21:5 invalid-property-assignment-value property $w of App\ScalarElementWrites\Held expects array<string, Closure|string>, non-empty-array<string, mixed> given
 scalarelementwrites.php:24:5 invalid-array-access offset [] accessed on int
@@ -264,6 +285,40 @@ stepoperands.php:39:15 invalid-step-operand ++ on bool|int
 stepoperands.php:40:17 invalid-step-operand -- on 'abc'
 stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
 stepoperands.php:43:14 invalid-step-operand -- on array{}
+stepoperands.php:11:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:12:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:13:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:14:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:15:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:16:17 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:17:17 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:18:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:19:16 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:20:16 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:21:18 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:22:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:23:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:24:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:25:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:26:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:27:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:28:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:29:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:30:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:31:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:32:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:33:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:34:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:35:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:36:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:37:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:38:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:39:15 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:40:17 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:41:16 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:42:17 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:43:14 overwritten-step value of $t after the step is overwritten before it is read
+stepoperands.php:44:21 unused-step value of $t after the step is never read
 strictmixedarguments.php:88:20 invalid-argument argument $box of StrictMixedArguments\Generic::own expects StrictMixedArguments\Box<T>, StrictMixedArguments\Box<mixed> given
 strictmixedarguments.php:88:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given
 strictmixedarguments.php:89:26 invalid-argument argument $map of StrictMixedArguments\Generic::own expects StrictMixedArguments\Map<string, T>, StrictMixedArguments\Map<string, mixed> given

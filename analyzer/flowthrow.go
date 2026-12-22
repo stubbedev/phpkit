@@ -178,7 +178,7 @@ func (a *Analyzer) closeThrows(f throwFrame) {
 	a.flow.points, a.flow.anything = a.flow.points[:f.from], f.anything
 }
 
-func (a *Analyzer) throwsAnything() { a.flow.anything = true }
+func (a *Analyzer) throwsAnything() { a.flow.anything, a.flow.threw = true, true }
 
 func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 	if origin != thrownImplicitly {
@@ -191,6 +191,7 @@ func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 			return
 		}
 	}
+	a.flow.threw = true
 	if a.enabled.intersects(throwPointCodes) {
 		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
 	}
@@ -400,6 +401,7 @@ func (a *Analyzer) inert(t types.Type) bool {
 }
 
 func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
+	defer a.noteThrown(f.Stmt().ID(), a.entersThrowing())
 	if !a.inert(iterated) {
 		a.impureAt()
 	}
@@ -487,6 +489,7 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) unreachable {
 				a.report(named(DeadCatch, name.Span(), caught.Class()))
 			}
 		}
+		a.noteUncaught(c, !reached)
 		if !reached && at < unreachableClauses {
 			dead |= 1 << at
 		}

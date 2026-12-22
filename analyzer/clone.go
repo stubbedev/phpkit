@@ -67,7 +67,7 @@ func (a *Analyzer) clonedAs(object types.Type) types.Type {
 }
 
 func (a *Analyzer) clonedObject(t types.Type, c ast.Clone) {
-	if a.uncheckedMixed(t) || !a.enabled.has(InvalidClone) || !isUnknown(t) && !a.misfits(t, isObject) {
+	if a.uncheckedMixed(t) || !a.enabled.has(InvalidClone) || !isUnknown(t) && !a.misfits(t, func(atom types.Type) bool { return a.check.Contains(a.arena.Object(), atom) }) {
 		return
 	}
 	a.report(typed(InvalidClone, c.Span(), c.Operand().Span().Text(a.src.Text), t))

@@ -33,6 +33,7 @@ const (
 	FeatureReportMagicMethods
 	FeatureUnresolvedTemplateArguments
 	FeatureReportDeadWrites
+	FeatureReportLoopOverwrites
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |

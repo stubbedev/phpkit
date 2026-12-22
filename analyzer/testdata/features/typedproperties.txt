@@ -1,5 +1,5 @@
-13:5 [7.4, 8.6] invalid-property-default the default of property $wrong of Features\Properties\Typed is 'text', which int does not accept
-14:5 [7.4, 8.6] invalid-property-default the default of property $nullable of Features\Properties\Typed is 'x', which int|null does not accept
+13:16 [7.4, 8.6] invalid-property-default the default of property $wrong of Features\Properties\Typed is 'text', which int does not accept
+14:17 [7.4, 8.6] invalid-property-default the default of property $nullable of Features\Properties\Typed is 'x', which int|null does not accept
 21:18 [7.4, 8.6] $this->ratio => float
 22:18 [7.4, 8.6] $this->next => Features\Properties\Typed
 30:9 [7.4, 8.6] invalid-property-assignment-value property $next of Features\Properties\Typed expects Features\Properties\Typed, null given

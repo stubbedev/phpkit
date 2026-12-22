@@ -33,6 +33,7 @@ type flow struct {
 	thrown    []throwSite
 	points    []throwPoint
 	anything  bool
+	threw     bool
 	natively  bool
 	noted     []ast.NodeID
 	throwing  ast.NodeID
@@ -46,6 +47,7 @@ type flow struct {
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
+	threw := a.entersThrowing()
 	outer := a.sources
 	t := a.exprType(e, s)
 	a.sources = outer
@@ -76,6 +78,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
+	a.noteThrown(e.ID(), threw)
 	undeclared := a.undeclaredProperty(e, mark)
 	a.flow.evaluated = append(a.flow.evaluated[:mark], evaluation{e.ID(), v, truth, undeclared})
 	return t
@@ -106,9 +109,13 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	}
 	if d, ok := ast.As[ast.ArrayDimFetch](operand); ok {
 		a.checkFailedContainers(d, s)
-		a.quiet++
-		defer func() { a.quiet-- }()
-		if next := a.evaluate(operand, s).each(func(t types.Type) types.Type { return a.stepped(op, t) }); !next.typ.IsNil() {
+		current := a.quietly(operand, s)
+		if a.quiet == 0 {
+			current = a.mixedOr(current)
+		}
+		if next := current.each(func(t types.Type) types.Type { return a.stepped(op, t) }); !next.typ.IsNil() {
+			a.quiet++
+			defer func() { a.quiet-- }()
 			a.assign(operand, next, s)
 			return
 		}
@@ -314,8 +321,10 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 
 func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 	live := !s.exited
-	if !live && stmts.Len() > 0 {
-		a.noteSkipped(stmts.At(0), true)
+	if !live {
+		for _, st := range stmts.All() {
+			a.noteSkipped(st, true)
+		}
 	}
 	var last ast.Stmt
 	for i, st := range stmts.All() {

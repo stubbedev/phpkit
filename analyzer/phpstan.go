@@ -340,6 +340,35 @@ const (
 	idPropertyAssignByRef                 = "property.assignByRef"
 	idReturnUnresolvableNativeType        = "return.unresolvableNativeType"
 	idPropertyUnresolvableNativeType      = "property.unresolvableNativeType"
+	idReadOnlyNotOnThis                   = "property.readOnlyAssignNotOnThis"
+	idAssignUnusedFlow                    = "assign.unusedFlow"
+	idVariableUnused                      = "variable.unused"
+	idAssignRedundant                     = "assign.redundant"
+	idPreIncUnused                        = "preInc.unused"
+	idPostIncUnused                       = "postInc.unused"
+	idPreDecUnused                        = "preDec.unused"
+	idPostDecUnused                       = "postDec.unused"
+	idPreIncOverwritten                   = "preInc.overwritten"
+	idPostIncOverwritten                  = "postInc.overwritten"
+	idPreDecOverwritten                   = "preDec.overwritten"
+	idPostDecOverwritten                  = "postDec.overwritten"
+	idPreIncUnusedFlow                    = "preInc.unusedFlow"
+	idPostIncUnusedFlow                   = "postInc.unusedFlow"
+	idPreDecUnusedFlow                    = "preDec.unusedFlow"
+	idPostDecUnusedFlow                   = "postDec.unusedFlow"
+	idForeachUnusedValue                  = "foreach.unusedValue"
+	idForeachValueOverwritten             = "foreach.valueOverwritten"
+	idForeachUnusedValueFlow              = "foreach.unusedValueFlow"
+	idForeachUnusedKey                    = "foreach.unusedKey"
+	idForeachKeyOverwritten               = "foreach.keyOverwritten"
+	idForeachUnusedKeyFlow                = "foreach.unusedKeyFlow"
+	idCatchUnusedVariableFlow             = "catch.unusedVariableFlow"
+	idArrayUnusedOffset                   = "array.unusedOffset"
+	idArrayOffsetOverwritten              = "array.offsetOverwritten"
+	idArrayUnusedOffsetFlow               = "array.unusedOffsetFlow"
+	idForeachValueOverwrite               = "foreach.valueOverwrite"
+	idForeachKeyOverwrite                 = "foreach.keyOverwrite"
+	idForVariableOverwrite                = "for.variableOverwrite"
 )
 
 type identifier struct {
@@ -447,6 +476,7 @@ var phpstanIdentifiers = []identifier{
 	{idStaticMethodNonStatic, []Code{StaticCallToInstanceMethod}},
 	{idReadOnlyOutOfClass, []Code{ReadonlyPropertyWrite}},
 	{idReadOnlyNotInConstructor, []Code{ReadonlyPropertyWrite}},
+	{idReadOnlyNotOnThis, []Code{ReadonlyPropertyWrite}},
 	{idAssignPropertyType, []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue}},
 	{idNewAbstract, []Code{AbstractInstantiation}},
 	{idNewInterface, []Code{InterfaceInstantiation}},
@@ -698,6 +728,34 @@ var phpstanIdentifiers = []identifier{
 	{idPropertyAssignByRef, []Code{InaccessibleProperty}},
 	{idReturnUnresolvableNativeType, []Code{UnresolvableNativeType}},
 	{idPropertyUnresolvableNativeType, []Code{UnresolvableNativeType}},
+	{idAssignUnusedFlow, []Code{UnusedAssignmentFlow}},
+	{idVariableUnused, []Code{UnreadVariable}},
+	{idAssignRedundant, []Code{RedundantAssignment}},
+	{idPreIncUnused, []Code{UnusedStep}},
+	{idPostIncUnused, []Code{UnusedStep}},
+	{idPreDecUnused, []Code{UnusedStep}},
+	{idPostDecUnused, []Code{UnusedStep}},
+	{idPreIncOverwritten, []Code{OverwrittenStep}},
+	{idPostIncOverwritten, []Code{OverwrittenStep}},
+	{idPreDecOverwritten, []Code{OverwrittenStep}},
+	{idPostDecOverwritten, []Code{OverwrittenStep}},
+	{idPreIncUnusedFlow, []Code{UnusedStepFlow}},
+	{idPostIncUnusedFlow, []Code{UnusedStepFlow}},
+	{idPreDecUnusedFlow, []Code{UnusedStepFlow}},
+	{idPostDecUnusedFlow, []Code{UnusedStepFlow}},
+	{idForeachUnusedValue, []Code{UnusedForeachValue}},
+	{idForeachValueOverwritten, []Code{OverwrittenForeachValue}},
+	{idForeachUnusedValueFlow, []Code{UnusedForeachValueFlow}},
+	{idForeachUnusedKey, []Code{UnusedForeachKey}},
+	{idForeachKeyOverwritten, []Code{OverwrittenForeachKey}},
+	{idForeachUnusedKeyFlow, []Code{UnusedForeachKeyFlow}},
+	{idCatchUnusedVariableFlow, []Code{UnusedCaughtFlow}},
+	{idArrayUnusedOffset, []Code{UnusedArrayItem}},
+	{idArrayOffsetOverwritten, []Code{OverwrittenArrayItem}},
+	{idArrayUnusedOffsetFlow, []Code{UnusedArrayItemFlow}},
+	{idForeachValueOverwrite, []Code{ForeachValueOverwrite}},
+	{idForeachKeyOverwrite, []Code{ForeachKeyOverwrite}},
+	{idForVariableOverwrite, []Code{ForOverwrite}},
 }
 
 var identifierCodes = func() map[string]codeSet {

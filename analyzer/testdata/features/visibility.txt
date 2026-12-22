@@ -1,4 +1,4 @@
-13:5 [8.4, 8.6] missing-iterable-value-type Features\Visibility\Asymmetric::$list type with no value type in iterable type array
+13:31 [8.4, 8.6] missing-iterable-value-type Features\Visibility\Asymmetric::$list type with no value type in iterable type array
 27:9 [8.4, 8.6] inaccessible-property property Features\Visibility\Child::$a is not visible here
 29:9 [8.4, 8.6] inaccessible-property property Features\Visibility\Child::$c is not visible here
 30:18 [8.4, 8.6] $this->a => 5
@@ -16,6 +16,6 @@
 48:6 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$a is not visible here
 48:13 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$b is not visible here
 49:21 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$a is not visible here
-55:5 [8.4, 8.6] incompatible-property-override property Features\Visibility\Wider::$b overrides property Features\Visibility\Asymmetric::$b, which has the type string
-65:5 [8.4, 8.6] incompatible-property-override property Features\Visibility\NarrowerChild::$n overrides property Features\Visibility\Narrower::$n, which is public for writes
-70:5 [8.4, 8.6] incompatible-property-override property Features\Visibility\FinalSet::$a overrides property Features\Visibility\Asymmetric::$a, which is final
+55:16 [8.4, 8.6] incompatible-property-override property Features\Visibility\Wider::$b overrides property Features\Visibility\Asymmetric::$b, which has the type string
+65:29 [8.4, 8.6] incompatible-property-override property Features\Visibility\NarrowerChild::$n overrides property Features\Visibility\Narrower::$n, which is public for writes
+70:29 [8.4, 8.6] incompatible-property-override property Features\Visibility\FinalSet::$a overrides property Features\Visibility\Asymmetric::$a, which is final

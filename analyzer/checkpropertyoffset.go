@@ -32,7 +32,7 @@ func (a *Analyzer) writeBackOffset(w offsetWritten, held valued, s *scope) {
 	}
 	if a.quiet == a.writing.depth {
 		switch {
-		case a.writeFails(w.at, w.container.typ, w.key.typ):
+		case a.writeFails(w.at, w.container.typ, w.key.typ, w.value.typ):
 			a.writing.checked = a.arena.Mixed(types.MixedAny)
 		case types.Equal(a.writing.checked, w.value.typ):
 			a.writing.checked = stored.typ
@@ -47,13 +47,21 @@ func (a *Analyzer) writeBackOffset(w offsetWritten, held valued, s *scope) {
 	a.writing = outer
 }
 
-func (a *Analyzer) writeFails(at ast.ArrayDimFetch, container, key types.Type) bool {
+func (a *Analyzer) writeFails(at ast.ArrayDimFetch, container, key, value types.Type) bool {
 	return a.anyOf(container, func(atom types.Type) bool {
 		if isString(atom) {
-			return at.Dim().IsNil() || !isUnknown(key) && !a.allOf(key, isInt)
+			return at.Dim().IsNil() || !isUnknown(key) && !a.allOf(key, isInt) || characterWriteFails(atom, key, value)
 		}
 		return isScalar(atom)
 	})
+}
+
+func characterWriteFails(text, key, value types.Type) bool {
+	if isArray(value) {
+		return true
+	}
+	character, constant := value.StringValue()
+	return text.Kind() == types.KindStringLit && isIntLit(key) && constant && (key.IntValue() < 0 || len(character) != 1)
 }
 
 func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *scope) {
@@ -79,7 +87,7 @@ func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *
 		leaf, value, checked = a.writing.leaf, a.writing.value, a.writing.checked
 	}
 	written := a.arena.Mixed(types.MixedAny)
-	if !a.writeFails(w.at, base, w.key.typ) {
+	if !a.writeFails(w.at, base, w.key.typ, checked) {
 		written = a.stored(w.at, base, w.key.typ, checked)
 	}
 	fit := a.accepts(declared, written)

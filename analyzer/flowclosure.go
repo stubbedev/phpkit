@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
@@ -11,33 +12,25 @@ import (
 type closureSite struct {
 	name      string
 	at        uint32
-	depth     int
+	marked    uint32
 	arity     int
 	recursive bool
-	reached   bool
 	resolved  bool
 	span      ast.Span
 	params    []types.Type
-	prev      []types.Type
 }
 
-type heldVariable struct {
-	name    string
-	calls   int
-	sends   int
-	assigns int
-	array   bool
-	written bool
-	escapes bool
-	rebound bool
-	merges  bool
-	unknown bool
-}
+const (
+	closureOwner   = token.TextFunction
+	maxClosureArgs = 32
+)
 
 type closureSites struct {
-	a         *Analyzer
-	variables []heldVariable
-	sites     []closureSite
+	a       *Analyzer
+	sites   []closureSite
+	written []string
+	byRef   []string
+	open    bool
 }
 
 func (a *Analyzer) closureSites(body ast.Block) []closureSite {
@@ -46,346 +39,164 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	}
 	c := closureSites{a: a}
 	ast.Walk(body.Node(), c.visit)
-	sites := c.sites[:0]
-	for _, site := range c.sites {
-		if c.variable(site.name).followed() {
-			sites = append(sites, site)
-		}
-	}
-	if len(sites) == 0 {
+	if len(c.sites) == 0 || !c.closed(body) {
 		return nil
 	}
-	u := variableUses{a: a}
-	ast.Walk(body.Node(), u.visit)
-	if u.opaque {
-		return nil
-	}
-	return sites
-}
-
-func (v *heldVariable) followed() bool {
-	return !v.escapes && v.assigns <= 1 && v.calls+v.sends > 0 && (v.calls == 0 || !v.array) && !(v.merges && v.unknown)
-}
-
-func (c *closureSites) variable(name string) *heldVariable {
-	for i := range c.variables {
-		if c.variables[i].name == name {
-			return &c.variables[i]
-		}
-	}
-	c.variables = append(c.variables, heldVariable{name: name})
-	return &c.variables[len(c.variables)-1]
-}
-
-func (c *closureSites) named(v ast.Variable) *heldVariable {
-	return c.variable(ast.VariableName(c.a.src.Text, v))
+	return c.sites
 }
 
 func (c *closureSites) visit(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindExprStmt:
 		if as, ok := ast.As[ast.Assign](ast.Narrow[ast.ExprStmt](n).Expr()); ok {
-			c.assign(as)
-			return false
+			c.assigned(as)
 		}
-	case ast.KindAssign:
-		as := ast.Narrow[ast.Assign](n)
-		c.assign(as)
-		if v, ok := ast.As[ast.Variable](as.Target()); ok {
-			c.named(v).escapes = true
-		}
-		return false
-	case ast.KindCall:
-		c.call(ast.Narrow[ast.Call](n))
-		return false
-	case ast.KindMethodCall:
-		m := ast.Narrow[ast.MethodCall](n)
-		c.walk(m.Object())
-		c.walk(m.Name())
-		c.sentArguments(m.Args())
-		return false
-	case ast.KindStaticCall:
-		m := ast.Narrow[ast.StaticCall](n)
-		c.walk(m.Class())
-		c.walk(m.Name())
-		c.sentArguments(m.Args())
-		return false
-	case ast.KindReturn:
-		c.send(ast.Narrow[ast.Return](n).Value())
-		return false
-	case ast.KindYield:
-		y := ast.Narrow[ast.Yield](n)
-		c.walk(y.Key())
-		c.send(y.Value())
-		return false
-	case ast.KindIsset:
-		for _, e := range ast.Narrow[ast.Isset](n).Vars().All() {
-			c.probe(e)
-		}
-		return false
-	case ast.KindEmpty:
-		c.probe(ast.Narrow[ast.Empty](n).Operand())
-		return false
-	case ast.KindVariable:
-		c.named(ast.Narrow[ast.Variable](n)).escapes = true
-	case ast.KindClosure:
-		c.captured(ast.Narrow[ast.Closure](n), token.TextNone)
-		return false
-	case ast.KindFunctionDecl:
+	case ast.KindForeach:
+		c.hold(ast.Narrow[ast.Foreach](n).Subject(), token.TextNone)
+	case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 		return false
 	}
 	return !isDeclaration(n)
 }
 
-func (c *closureSites) walk(e ast.Expr) { ast.Walk(e.Node(), c.visit) }
-
-func (c *closureSites) assign(as ast.Assign) {
-	value, plain := as.Value(), as.Op() == token.Equals && !as.ByRef()
-	if plain && isPropertyFetch(as.Target()) {
-		c.walk(as.Target())
-		c.send(value)
-		return
-	}
-	base, depth := offsetBase(as.Target())
-	v, ok := ast.As[ast.Variable](base)
+func (c *closureSites) assigned(as ast.Assign) {
+	v, variable := ast.As[ast.Variable](as.Target())
 	switch {
-	case !ok:
-		c.walk(as.Target())
-		c.walk(value)
-	case depth > 0:
-		c.assignOffset(as, v, depth, plain)
+	case as.ByRef() || as.Op() != token.Equals && (as.Op() != token.CoalesceEqual || !variable):
+	case variable:
+		c.hold(as.Value(), ast.VariableName(c.a.src.Text, v))
 	default:
-		c.assignVariable(value, v, plain)
+		c.hold(as.Value(), token.TextNone)
 	}
 }
 
-func (c *closureSites) assignOffset(as ast.Assign, v ast.Variable, depth int, plain bool) {
-	held := c.named(v)
-	if !plain || !held.array || held.rebound {
-		c.walk(as.Target())
-		c.walk(as.Value())
-		return
-	}
-	held.written = true
-	held.merges = held.merges || !fixedOffsets(as.Target())
-	c.walkOffsets(as.Target())
-	c.hold(held.name, as.Value(), depth, token.TextNone)
-}
-
-func (c *closureSites) assignVariable(value ast.Expr, v ast.Variable, plain bool) {
-	held := c.named(v)
-	name, array, isArray := held.name, ast.Array{}, false
-	if plain {
-		array, isArray = ast.As[ast.Array](value)
-	}
-	switch {
-	case plain && !isLambda(value) && (held.assigns > 0 || held.written):
-		held.rebound = true
-		c.walk(value)
-		return
-	case isArray && array.Items().Len() == 0:
-		held.array = true
-		return
-	case !plain || !isArray && !isLambda(value):
-		held.assigns++
-		held.escapes = true
-		c.walk(value)
-		return
-	}
-	held.assigns++
-	held.escapes = held.escapes || held.written
-	held.array = held.array || isArray
-	c.hold(name, value, 0, name)
-}
-
-func (c *closureSites) hold(name string, value ast.Expr, depth int, self string) {
+func (c *closureSites) hold(value ast.Expr, self string) {
 	switch value.Kind() {
 	case ast.KindClosure, ast.KindArrowFunction:
-		c.site(name, value, depth, self)
+		c.site(value, self)
+	case ast.KindAssign:
+		c.assigned(ast.Narrow[ast.Assign](value))
 	case ast.KindArray:
-		if unpacks(ast.Narrow[ast.Array](value)) {
-			held := c.variable(name)
-			held.merges, held.unknown = true, true
-		}
-		c.items(value, func(item ast.ArrayItem) {
-			if !fixedKey(item.Key()) {
-				c.variable(name).merges = true
+		for _, item := range ast.Narrow[ast.Array](value).Items().All() {
+			if !item.IsNil() {
+				c.hold(item.Value(), token.TextNone)
 			}
-			c.hold(name, item.Value(), depth+1, token.TextNone)
-		})
+		}
 	case ast.KindTernary:
-		c.variable(name).merges = true
-		c.branches(value, func(branch ast.Expr) { c.hold(name, branch, depth, token.TextNone) })
-	case ast.KindLiteral, ast.KindConstFetch:
-	default:
-		c.variable(name).unknown = true
-		c.walk(value)
-	}
-}
-
-func unpacks(array ast.Array) bool {
-	for _, item := range array.Items().All() {
-		if !item.IsNil() && item.Unpack() {
-			return true
+		t := ast.Narrow[ast.Ternary](value)
+		if !t.Then().IsNil() {
+			c.hold(t.Then(), token.TextNone)
 		}
-	}
-	return false
-}
-
-func (c *closureSites) site(name string, value ast.Expr, depth int, self string) {
-	params, generator, _ := lambdaParams(value)
-	recursive := false
-	if closure, ok := ast.As[ast.Closure](value); ok {
-		recursive = c.captured(closure, self)
-	} else {
-		c.walk(value)
-	}
-	site := closureSite{name: name, at: value.Span().Start, span: value.Span(), depth: depth, recursive: recursive}
-	for _, p := range params.All() {
-		if generator || p.ByRef() || p.Variadic() {
-			return
+		c.hold(t.Else(), token.TextNone)
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
+			c.hold(arm.Body(), token.TextNone)
 		}
-		if p.Type().IsNil() {
-			site.arity = params.Len()
-		}
-	}
-	if site.arity > 0 {
-		c.sites = append(c.sites, site)
-	}
-}
-
-func (c *closureSites) send(value ast.Expr) {
-	switch value.Kind() {
-	case ast.KindVariable:
-		c.used(ast.Narrow[ast.Variable](value)).sends++
-	case ast.KindArray:
-		c.items(value, func(item ast.ArrayItem) { c.send(item.Value()) })
-	case ast.KindTernary:
-		c.branches(value, c.send)
-	default:
-		c.walk(value)
-	}
-}
-
-func (c *closureSites) items(array ast.Expr, item func(ast.ArrayItem)) {
-	for _, it := range ast.Narrow[ast.Array](array).Items().All() {
-		switch {
-		case it.IsNil():
-		case it.Unpack() || it.ByRef():
-			ast.Walk(it.Node(), c.visit)
-		default:
-			c.walk(it.Key())
-			item(it)
+	case ast.KindCast:
+		c.hold(ast.Narrow[ast.Cast](value).Operand(), token.TextNone)
+	case ast.KindBinary:
+		if b := ast.Narrow[ast.Binary](value); b.Op() == token.Coalesce {
+			c.hold(b.Left(), token.TextNone)
+			c.hold(b.Right(), token.TextNone)
 		}
 	}
 }
 
-func (c *closureSites) branches(ternary ast.Expr, branch func(ast.Expr)) {
-	t := ast.Narrow[ast.Ternary](ternary)
-	c.walk(t.Cond())
-	if !t.Then().IsNil() {
-		branch(t.Then())
+func (c *closureSites) site(value ast.Expr, self string) {
+	params := lambdaParams(value)
+	site := closureSite{name: self, at: value.Span().Start, span: value.Span()}
+	for i, p := range params.All() {
+		if i < maxClosureArgs && p.Type().IsNil() && !p.ByRef() && !p.Variadic() {
+			site.arity, site.marked = i+1, site.marked|1<<i
+		}
 	}
-	branch(t.Else())
-}
-
-func (c *closureSites) probe(e ast.Expr) {
-	base, depth := offsetBase(e)
-	if v, ok := ast.As[ast.Variable](base); ok && depth > 0 && c.named(v).array {
-		c.walkOffsets(e)
+	if site.arity == 0 {
 		return
 	}
-	c.walk(e)
-}
-
-func (c *closureSites) walkOffsets(e ast.Expr) {
-	for e.Kind() == ast.KindArrayDimFetch {
-		d := ast.Narrow[ast.ArrayDimFetch](e)
-		c.walk(d.Dim())
-		e = d.Array()
-	}
-}
-
-func fixedOffsets(e ast.Expr) bool {
-	for e.Kind() == ast.KindArrayDimFetch {
-		d := ast.Narrow[ast.ArrayDimFetch](e)
-		if d.Dim().IsNil() || !fixedKey(d.Dim()) {
-			return false
+	if closure, ok := ast.As[ast.Closure](value); ok && self != token.TextNone {
+		for _, use := range closure.Uses().All() {
+			site.recursive = site.recursive || use.ByRef() && ast.VariableName(c.a.src.Text, use.Var()) == self
 		}
-		e = d.Array()
 	}
-	return true
+	c.sites = append(c.sites, site)
 }
 
-func offsetBase(e ast.Expr) (ast.Expr, int) {
-	depth := 0
-	for e.Kind() == ast.KindArrayDimFetch {
-		e = ast.Narrow[ast.ArrayDimFetch](e).Array()
-		depth++
-	}
-	return e, depth
+func (c *closureSites) closed(body ast.Block) bool {
+	c.referenced(c.a.fn.head.params)
+	c.captured(c.a.fn.head.uses)
+	ast.Walk(body.Node(), c.scan)
+	return !c.open && !slices.ContainsFunc(c.written, func(name string) bool { return slices.Contains(c.byRef, name) })
 }
 
-func (c *closureSites) captured(closure ast.Closure, self string) bool {
-	recursive := false
-	for _, use := range closure.Uses().All() {
-		held := c.named(use.Var())
-		if held.name == self && use.ByRef() {
-			recursive = true
-			continue
+func (c *closureSites) referenced(params ast.Nodes[ast.Param]) {
+	for _, p := range params.All() {
+		if p.ByRef() {
+			c.byRef = append(c.byRef, ast.VariableName(c.a.src.Text, p.Var()))
 		}
-		held.escapes = true
 	}
-	return recursive
 }
 
-func (c *closureSites) used(v ast.Variable) *heldVariable {
-	held := c.named(v)
-	if held.rebound {
-		held.escapes = true
+func (c *closureSites) captured(uses ast.Nodes[ast.ClosureUse]) {
+	for _, use := range uses.All() {
+		if use.ByRef() {
+			c.byRef = append(c.byRef, ast.VariableName(c.a.src.Text, use.Var()))
+		}
 	}
-	return held
 }
 
-func lambdaParams(e ast.Expr) (ast.Nodes[ast.Param], bool, bool) {
-	generator := generates(e.Node()) == generatorYes
+func (c *closureSites) scan(n ast.Node) bool {
+	switch n.Kind() {
+	case ast.KindVariableVariable, ast.KindInclude, ast.KindEval, ast.KindGlobal:
+		c.open = true
+	case ast.KindVariable:
+		c.open = c.open || ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n)) == superGlobals
+	case ast.KindCall:
+		call := ast.Narrow[ast.Call](n)
+		c.open = c.open || c.a.callsNamed(call, functionCompact) || c.a.callsNamed(call, token.TextExtract) || c.a.callsNamed(call, functionGetDefinedVars)
+	case ast.KindClosure, ast.KindArrowFunction:
+		params := lambdaParams(ast.Narrow[ast.Expr](n))
+		c.referenced(params)
+	case ast.KindAssign:
+		c.target(ast.Narrow[ast.Assign](n).Target())
+	case ast.KindForeach:
+		loop := ast.Narrow[ast.Foreach](n)
+		c.target(loop.Key())
+		c.target(loop.Value())
+	case ast.KindFunctionDecl:
+		return false
+	}
+	return !c.open && !isDeclaration(n)
+}
+
+func (c *closureSites) target(e ast.Expr) {
+	switch e.Kind() {
+	case ast.KindVariable:
+		c.written = append(c.written, ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](e)))
+	case ast.KindArrayDimFetch:
+		c.target(ast.Narrow[ast.ArrayDimFetch](e).Array())
+	case ast.KindArray:
+		c.targets(ast.Narrow[ast.Array](e).Items())
+	case ast.KindList:
+		c.targets(ast.Narrow[ast.List](e).Items())
+	}
+}
+
+func (c *closureSites) targets(items ast.Nodes[ast.ArrayItem]) {
+	for _, item := range items.All() {
+		if !item.IsNil() {
+			c.target(item.Value())
+		}
+	}
+}
+
+func lambdaParams(e ast.Expr) ast.Nodes[ast.Param] {
 	switch e.Kind() {
 	case ast.KindClosure:
-		return ast.Narrow[ast.Closure](e).Params(), generator, true
+		return ast.Narrow[ast.Closure](e).Params()
 	case ast.KindArrowFunction:
-		return ast.Narrow[ast.ArrowFunction](e).Params(), generator, true
+		return ast.Narrow[ast.ArrowFunction](e).Params()
 	}
-	return ast.Nodes[ast.Param]{}, false, false
-}
-
-func (c *closureSites) sentArguments(args ast.ArgList) {
-	for _, arg := range args.Args().All() {
-		if v, ok := ast.As[ast.Variable](arg.Value()); ok && !arg.Unpack() {
-			c.used(v).sends++
-			continue
-		}
-		c.walk(arg.Value())
-	}
-}
-
-func (c *closureSites) call(call ast.Call) {
-	v, ok := ast.As[ast.Variable](call.Callee())
-	if !ok {
-		c.walk(call.Callee())
-		c.sentArguments(call.Args())
-		return
-	}
-	held := c.used(v)
-	held.calls++
-	if call.Args().RestPlaceholder() {
-		held.escapes = true
-	}
-	for _, arg := range call.Args().Args().All() {
-		if arg.Unpack() || !arg.Name().IsNil() {
-			c.named(v).escapes = true
-		}
-		c.walk(arg.Value())
-	}
+	return ast.Nodes[ast.Param]{}
 }
 
 func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) []closureSite {
@@ -395,14 +206,9 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	}
 	f, inferring := a.fn, a.inferring
 	a.fn.closures, a.inferring = sites, sites
-	for round := range maxPasses {
-		pass := a.clone(s)
-		a.walkBody(body, pass)
-		a.release(pass)
-		if !a.recurred(sites, round) {
-			break
-		}
-	}
+	pass := a.clone(s)
+	a.walkBody(body, pass)
+	a.release(pass)
 	a.fn, a.inferring = f, inferring
 	for i := range sites {
 		sites[i].resolved = true
@@ -410,57 +216,175 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	return sites
 }
 
-func (a *Analyzer) recurred(sites []closureSite, round int) bool {
-	changed := false
-	for i := range sites {
-		site := &sites[i]
-		if !site.recursive {
-			continue
-		}
-		if round >= widenAfter {
-			for j := range site.params {
-				site.params[j] = a.widened(site.prev[j], site.params[j])
-			}
-		}
-		changed = changed || site.prev == nil || !slices.EqualFunc(site.prev, site.params, types.Equal)
+func (a *Analyzer) observesClosures() bool { return len(a.inferring) > 0 && !a.inferring[0].resolved }
+
+func (a *Analyzer) closureMarker(site *closureSite, i int) types.Type {
+	if site == nil || i >= site.arity || site.marked&(1<<i) == 0 {
+		return types.Type{}
 	}
-	if !changed || round == maxPasses-1 {
+	return a.arena.Template(strconv.Itoa(int(site.at)), closureOwner, types.Type{})
+}
+
+func isClosureMarker(t types.Type) bool {
+	return t.Kind() == types.KindTemplate && t.Owner() == closureOwner
+}
+
+func holdsClosureMarker(t types.Type) bool {
+	if t.IsNil() || !types.HasTemplate(t) {
 		return false
 	}
-	for i := range sites {
-		if site := &sites[i]; site.recursive {
-			site.prev, site.params = site.params, make([]types.Type, site.arity)
-		}
-	}
-	return true
+	found := false
+	t.Walk(func(atom types.Type) bool {
+		found = found || isClosureMarker(atom)
+		return !found
+	})
+	return found
 }
 
-func (a *Analyzer) invoked(callee ast.Expr, args []argument) {
-	v, ok := ast.As[ast.Variable](callee)
+func (a *Analyzer) markedClosure(t types.Type) *closureSite {
+	if t.Kind() != types.KindCallable || !t.HasSignature() {
+		return nil
+	}
+	for i := range t.Len() {
+		param := t.At(i).ParamType()
+		if !isClosureMarker(param) {
+			continue
+		}
+		at, err := strconv.Atoi(param.Name())
+		if err != nil {
+			panic(err)
+		}
+		for j := range a.inferring {
+			if a.inferring[j].at == uint32(at) {
+				return &a.inferring[j]
+			}
+		}
+	}
+	return nil
+}
+
+func (a *Analyzer) holdsClosure(t types.Type) bool {
+	if t.IsNil() || !types.HasTemplate(t) {
+		return false
+	}
+	found := false
+	t.Walk(func(atom types.Type) bool {
+		found = found || a.markedClosure(atom) != nil
+		return !found
+	})
+	return found
+}
+
+func (a *Analyzer) releaseClosures(t types.Type) {
+	if t.IsNil() || !types.HasTemplate(t) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if site := a.markedClosure(atom); site != nil {
+			a.observe(site, nil)
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) sendClosures(declared, given types.Type) {
+	switch {
+	case !a.holdsClosure(given):
+		return
+	case a.anyOf(given, func(atom types.Type) bool {
+		return callableKind(atom) && a.markedClosure(atom) == nil || plainClosure(atom)
+	}):
+		a.releaseClosures(given)
+		return
+	}
+	for atom := range given.Atoms() {
+		site := a.markedClosure(atom)
+		switch {
+		case site != nil:
+			params, _ := a.sentSignature(declared)
+			a.observe(site, params)
+		case isArray(atom) || atom.Kind() == types.KindIterable:
+			_, value := a.keyValue(atom)
+			a.sendClosures(a.sentValue(declared), value)
+		default:
+			a.releaseClosures(atom)
+		}
+	}
+}
+
+func (a *Analyzer) storeClosures(target ast.Expr, value types.Type, s *scope) {
+	if !a.holdsClosure(value) {
+		return
+	}
+	if isPropertyFetch(target) {
+		a.sendClosures(a.targetPropertyType(target, s), value)
+		return
+	}
+	if target.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	v, ok := dimRoot(target)
+	if ok {
+		held, found := s.get(ast.VariableName(a.src.Text, v))
+		ok = !found || a.allOf(held.typ, func(atom types.Type) bool { return isArray(atom) || isNull(atom) })
+	}
 	if !ok {
-		return
+		a.releaseClosures(value)
 	}
-	a.observed(ast.VariableName(a.src.Text, v), func(int) []types.Type {
-		params := make([]types.Type, len(args))
-		for i, arg := range args {
-			params[i] = arg.typ
-		}
-		return params
-	})
 }
 
-func (a *Analyzer) sent(variable string, param func() types.Type) {
-	if !a.observes(variable) {
+func (a *Analyzer) invoked(callee types.Type, args []argument) {
+	if !a.observesClosures() || !a.holdsClosure(callee) {
 		return
 	}
-	a.observed(variable, func(depth int) []types.Type {
-		target := param()
-		for range depth {
-			target = a.sentValue(target)
+	absorbed := a.anyOf(callee, func(atom types.Type) bool { return a.markedClosure(atom) == nil })
+	for atom := range callee.Atoms() {
+		site := a.markedClosure(atom)
+		if site == nil || absorbed {
+			a.releaseClosures(atom)
+			continue
 		}
-		params, _ := a.sentSignature(target)
-		return params
-	})
+		a.observe(site, a.passedParams(atom, args))
+	}
+}
+
+func (a *Analyzer) passedParams(closure types.Type, args []argument) []types.Type {
+	params := make([]types.Type, closure.Len())
+	for i, arg := range args {
+		if arg.unpack {
+			break
+		}
+		for j := range params {
+			if param := closure.At(j); arg.name == token.TextNone && i == j || arg.name != token.TextNone && param.Name() == arg.name {
+				params[j] = arg.typ
+			}
+		}
+	}
+	for j := range params {
+		if params[j].IsNil() && closure.At(j).Optional() {
+			params[j] = a.arena.Never()
+		}
+	}
+	return params
+}
+
+func (a *Analyzer) recursed(callee ast.Expr, args []argument) {
+	v, ok := ast.As[ast.Variable](callee)
+	if !ok || !a.fn.closure || !a.observesClosures() {
+		return
+	}
+	name, body := ast.VariableName(a.src.Text, v), a.fn.body.Span()
+	for i := range a.inferring {
+		site := &a.inferring[i]
+		if site.name != name || !site.recursive || site.span.Start > body.Start || body.End > site.span.End {
+			continue
+		}
+		params := make([]types.Type, len(args))
+		for j, arg := range args {
+			params[j] = arg.typ
+		}
+		a.observe(site, params)
+	}
 }
 
 func (a *Analyzer) sentSignature(target types.Type) ([]types.Type, types.Type) {
@@ -485,37 +409,19 @@ func (a *Analyzer) sentSignature(target types.Type) ([]types.Type, types.Type) {
 	return params, a.arena.Union(returns...)
 }
 
-func (a *Analyzer) observes(name string) bool {
-	return slices.ContainsFunc(a.fn.closures, func(site closureSite) bool { return site.name == name && !site.resolved })
-}
-
-func (a *Analyzer) observed(name string, params func(depth int) []types.Type) {
-	for i := range a.fn.closures {
-		if site := &a.fn.closures[i]; site.name == name && site.reached && !site.resolved {
-			a.observe(site, params(site.depth))
-		}
-	}
-	if !a.fn.closure {
-		return
-	}
-	body := a.fn.body.Span()
-	for i := range a.inferring {
-		if site := &a.inferring[i]; site.name == name && site.recursive && site.prev != nil && site.span.Start <= body.Start && body.End <= site.span.End {
-			a.observe(site, params(site.depth))
-		}
-	}
-}
-
 func (a *Analyzer) observe(site *closureSite, params []types.Type) {
 	for j := range site.arity {
+		if site.marked&(1<<j) == 0 {
+			continue
+		}
 		t := a.arena.Mixed(types.MixedAny)
-		if j < len(params) {
+		if j < len(params) && !holdsClosureMarker(params[j]) {
 			t = a.orMixed(params[j])
 		}
-		if !site.params[j].IsNil() {
-			t = a.arena.Union(site.params[j], t)
+		if t.Kind() == types.KindNever && site.params[j].IsNil() {
+			continue
 		}
-		site.params[j] = t
+		site.params[j] = a.joined(site.params[j], t)
 	}
 }
 
@@ -526,16 +432,13 @@ func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
 		case site.at != lambda.Span().Start:
 		case site.resolved:
 			a.closureParams = a.withDefaults(site.params, params)
-		case site.recursive:
-			site.reached = true
-			a.closureParams = site.prev
 		default:
-			site.reached = true
+			a.closureSite = site
 		}
 	}
 	for _, sent := range a.sends {
 		if sent.lambda == lambda.ID() {
-			a.closureParams, a.closureReturn = sent.params, sent.returns
+			a.closureParams, a.closureReturn, a.closureSite = sent.params, sent.returns, nil
 		}
 	}
 }
@@ -575,16 +478,17 @@ func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) 
 	a.send(value, target)
 	t := a.expr(value, s)
 	a.sends = a.sends[:mark]
+	if a.observesClosures() && a.holdsClosure(t) {
+		a.sendClosures(target(), t)
+	}
 	return t
 }
 
 func (a *Analyzer) send(value ast.Expr, target func() types.Type) {
 	switch value.Kind() {
-	case ast.KindVariable:
-		a.sent(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](value)), target)
 	case ast.KindClosure, ast.KindArrowFunction:
 		params, returns := a.sentSignature(target())
-		declared, _, _ := lambdaParams(value)
+		declared := lambdaParams(value)
 		params = a.withDefaults(params, declared)
 		a.sends = append(a.sends, lambdaSend{value.ID(), params, returns})
 	case ast.KindArray:

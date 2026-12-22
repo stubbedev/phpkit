@@ -14,13 +14,30 @@ access.php:91:5 unused-pure-result calling strlen on its own has no effect: it i
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
 access.php:92:5 missing-argument strlen is called without its required parameter $string
+access.php:97:12 inaccessible-method method Checks\Access\Vault::hidden() is not visible here
 ancestortypes.php:24:1 invalid-ancestor-type Checks\AncestorTypes\Lines<string> in @extends is no generic class
 ancestortypes.php:29:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
 ancestortypes.php:34:1 invalid-ancestor-type Checks\AncestorTypes\Texts<string> in @extends is no generic class
 ancestortypes.php:39:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
 ancestortypes.php:44:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
 ancestortypes.php:49:1 invalid-ancestor-type ArrayObject<string> in @extends is no generic class
-ancestortypes.php:64:1 incomplete-type-arguments ArrayAccess<int> in the @implements tag does not give all template types of ArrayAccess: TKey, TValue
+ancestortypes.php:64:1 incomplete-type-arguments ArrayAccess<int> does not give all template types of ArrayAccess: TKey, TValue
+attributedproperties.php:7:18 non-existent-class class Checks\AttributedProperties\Missing does not exist
+attributedproperties.php:25:5 non-existent-class class Checks\AttributedProperties\Missing does not exist
+attributedproperties.php:25:5 non-existent-class class Checks\AttributedProperties\Missing does not exist
+attributedproperties.php:11:10 missing-property-type property Checks\AttributedProperties\T::$nt has no type
+attributedproperties.php:13:16 missing-iterable-value-type Checks\AttributedProperties\T::$arr type with no value type in iterable type array
+attributedproperties.php:15:14 invalid-property-default the default of property $def of Checks\AttributedProperties\T is 'x', which int does not accept
+attributedproperties.php:18:5 invalid-property-default the default of property $x of Checks\AttributedProperties\T is 'x', which int does not accept
+attributedproperties.php:20:5 missing-property-type property Checks\AttributedProperties\T::$y has no type
+attributedproperties.php:22:5 invalid-property-default the default of property $p2 of Checks\AttributedProperties\T is 'x', which int does not accept
+attributedproperties.php:24:3 missing-iterable-value-type Checks\AttributedProperties\T::__construct has parameter $arr2 with no value type in iterable type array
+attributedproperties.php:32:3 missing-parameter-type Checks\AttributedProperties\T::m has parameter $q with no type
+attributedproperties.php:32:3 missing-return-type Checks\AttributedProperties\T::m has no return type
+attributedproperties.php:9:15 unread-property private property Checks\AttributedProperties\T::$u is never read
+attributedproperties.php:20:5 unread-property private property Checks\AttributedProperties\T::$y is never read
+attributedproperties.php:25:5 unread-property private property Checks\AttributedProperties\T::$prom is never read
+attributedproperties.php:27:5 unread-property private property Checks\AttributedProperties\T::$unread is never read
 boundtemplates.php:62:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
 boundtemplates.php:62:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, string given
 boundtemplates.php:63:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
@@ -32,13 +49,76 @@ boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
 boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
+callablearrays.php:24:14 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{$this(Checks\CallableArrays\G), 'nope'} given
+callablearrays.php:26:14 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'm'} given
+callablearrays.php:27:14 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<static(Checks\CallableArrays\G)>, 'm'} given
+callablearrays.php:28:14 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<static(Checks\CallableArrays\G)>, 'nope'} given
+callablearrays.php:29:14 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'self', 'm'} given
+callablearrays.php:43:5 missing-iterable-value-type Checks\CallableArrays\Inv::__call has parameter $a with no value type in iterable type array
+callablearrays.php:53:5 missing-iterable-value-type Checks\CallableArrays\SInv::__callStatic has parameter $a with no value type in iterable type array
+callablearrays.php:78:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<T>, 'm'} given
+callablearrays.php:80:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<T>, 'nope'} given
+callablearrays.php:82:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{T, 'nope'} given
+callablearrays.php:104:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:106:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'nope'} given
+callablearrays.php:107:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'p'} given
+callablearrays.php:109:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{string, 'm'} given
+callablearrays.php:110:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{non-empty-string, 'm'} given
+callablearrays.php:111:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string, 'm'} given
+callablearrays.php:112:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\FG>, 'm'} given
+callablearrays.php:114:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\FG>, 'nope'} given
+callablearrays.php:115:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\Inv>, 'x'} given
+callablearrays.php:116:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\Inv>, 'k'} given
+callablearrays.php:117:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\SInv>, 'x'} given
+callablearrays.php:118:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{object, 'm'} given
+callablearrays.php:119:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|string, 'm'} given
+callablearrays.php:120:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|string, 'nope'} given
+callablearrays.php:121:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|string, 's'} given
+callablearrays.php:122:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\FG|Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:125:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G, 'nope'|'s'} given
+callablearrays.php:127:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\FG, 'nope'|'s'} given
+callablearrays.php:129:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'nope'|'s'} given
+callablearrays.php:132:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\If_>, 'm'} given
+callablearrays.php:135:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G&Countable, 'nope'} given
+callablearrays.php:136:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{object{a: int}, 'm'} given
+callablearrays.php:138:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Closure, 'nope'} given
+callablearrays.php:140:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{mixed, 'm'} given
+callablearrays.php:142:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\FG|Checks\CallableArrays\G, 'nope'} given
+callablearrays.php:143:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|null, 'm'} given
+callablearrays.php:144:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\FG, 'nope'} given
+callablearrays.php:145:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|class-string<Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:146:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G|class-string<Checks\CallableArrays\G>, 's'} given
+callablearrays.php:147:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\Inv, 'x'} given
+callablearrays.php:149:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\SInv, 'x'} given
+callablearrays.php:150:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\SInv', 'x'} given
+callablearrays.php:151:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\Inv', 'x'} given
+callablearrays.php:152:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\If_', 'm'} given
+callablearrays.php:154:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'm'} given
+callablearrays.php:156:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'nope'} given
+callablearrays.php:157:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\FG', 'm'} given
+callablearrays.php:158:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\FG', 'nope'} given
+callablearrays.php:159:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Unknown', 'm'} given
+callablearrays.php:160:15 non-existent-class class Checks\CallableArrays\Unknown does not exist
+callablearrays.php:160:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\Unknown, 'm'} given
+callablearrays.php:162:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G, 'nope'} given
+callablearrays.php:165:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{1, 'm'} given
+callablearrays.php:166:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'G', 1} given
+callablearrays.php:167:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{null, 'm'} given
+callablearrays.php:168:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{string, string} given
+callablearrays.php:169:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, string} given
+callablearrays.php:170:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'M'} given
+callablearrays.php:172:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'parent::s'} given
+callablearrays.php:173:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G, 'G::m'} given
+callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(int, never ...): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:175:11 invalid-argument argument $array of usort expects array, object given
+callablearrays.php:175:15 possibly-invalid-argument argument $callback of usort expects callable(mixed, mixed): int, array{class-string<Checks\CallableArrays\G>, 'nope'} given
 callablepairs.php:24:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablepairs.php:25:19 possibly-invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
 callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(int, never ...): mixed)|null, array{object, 'm'} given
 callablepairs.php:27:5 possibly-invalid-function-call invoking array{object, 'm'}, which might not be callable
-callablepairs.php:28:10 invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
+callablepairs.php:28:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
 callablepairs.php:34:5 possibly-invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
-callablepairs.php:43:10 invalid-argument argument $c of CallablePairs\take expects callable, array{T, 'm'} given
+callablepairs.php:43:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{T, 'm'} given
 callablepairs.php:50:14 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'n'} given
 callablepairs.php:71:14 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{CallablePairs\Named, 'n'} given
 callablepairs.php:80:5 non-existent-property property object::$foo does not exist
@@ -73,6 +153,10 @@ castable.php:52:5 uncastable-array-values argument #1 of array_fill_keys expects
 castable.php:53:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 castable.php:54:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
 castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
+cloning.php:21:22 invalid-clone cloning $callable, which is callable(int): int and not an object
+cloning.php:25:22 invalid-clone cloning $values, which is iterable<int> and not an object
+cloning.php:26:22 invalid-clone cloning $maybe, which is Checks\Cloning\I|null and not an object
+cloning.php:27:22 invalid-clone cloning $mixed, which is Checks\Cloning\I|int and not an object
 closureitems.php:30:1 missing-iterable-value-type Checks\ClosureItems\undescribed has parameter $closures with no value type in iterable type array
 closureitems.php:34:32 non-existent-method method DateTime::one() does not exist
 closureitems.php:34:73 non-existent-method method ArrayObject::many() does not exist
@@ -190,15 +274,15 @@ destructuringtargets.php:54:12 invalid-destructuring destructuring string, which
 destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
 destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
 destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
-dynamicproperties.php:9:5 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
-dynamicproperties.php:10:5 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
-dynamicproperties.php:11:5 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read
-dynamicproperties.php:25:5 unread-property private property Checks\DynamicProperties\DocumentedNames::$other is never read
-dynamicproperties.php:56:5 unread-property private property Checks\DynamicProperties\NumericName::$first is never read
-dynamicproperties.php:67:5 unread-property private property Checks\DynamicProperties\StaticNames::$second is never read
-dynamicproperties.php:79:5 unwritten-property private property Checks\DynamicProperties\ReadOnlyNames::$first is never written
-dynamicproperties.php:92:5 unread-property private property Checks\DynamicProperties\AppendedNames::$first is never read
-dynamicproperties.php:104:5 unread-property private property Checks\DynamicProperties\NarrowedNames::$second is never read
+dynamicproperties.php:9:17 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
+dynamicproperties.php:10:17 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
+dynamicproperties.php:11:17 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read
+dynamicproperties.php:25:17 unread-property private property Checks\DynamicProperties\DocumentedNames::$other is never read
+dynamicproperties.php:56:17 unread-property private property Checks\DynamicProperties\NumericName::$first is never read
+dynamicproperties.php:67:24 unread-property private property Checks\DynamicProperties\StaticNames::$second is never read
+dynamicproperties.php:79:17 unwritten-property private property Checks\DynamicProperties\ReadOnlyNames::$first is never written
+dynamicproperties.php:92:19 unread-property private property Checks\DynamicProperties\AppendedNames::$first is never read
+dynamicproperties.php:104:17 unread-property private property Checks\DynamicProperties\NarrowedNames::$second is never read
 filenames.php:36:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
 filenames.php:38:20 possibly-invalid-argument argument $filename of unlink expects string, string|null given
 filenames.php:48:40 possibly-invalid-argument argument $filename of file_get_contents expects string, string|null given
@@ -207,6 +291,56 @@ filenames.php:59:19 invalid-argument argument $name of Checks\FileNames\named ex
 filenames.php:66:13 invalid-method-call method onString() called on string
 filenames.php:68:13 invalid-method-call method onInt() called on int
 filenames.php:72:13 invalid-method-call method onInt() called on int
+generictags.php:33:3 missing-type-arguments Checks\GenericTags\Tags::E type with generic Checks\GenericTags\One but no type arguments
+generictags.php:23:1 missing-type-arguments Checks\GenericTags\Tags has PHPDoc tag @property for property $pe with generic Checks\GenericTags\One but no type arguments
+generictags.php:23:1 missing-type-arguments Checks\GenericTags\Tags has PHPDoc tag @method for method f() return type with generic Checks\GenericTags\One but no type arguments
+generictags.php:25:3 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:27:3 excess-type-arguments Checks\GenericTags\One<int, string> gives 2 type arguments, but Checks\GenericTags\One takes 1
+generictags.php:29:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:31:3 template-argument-out-of-bound type string in Checks\GenericTags\Two<string, int> is not within the bound int of template type K of Checks\GenericTags\Two
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\One<int, string> gives 2 type arguments, but Checks\GenericTags\One takes 1
+generictags.php:23:1 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:23:1 template-argument-out-of-bound type string in Checks\GenericTags\Two<string, int> is not within the bound int of template type K of Checks\GenericTags\Two
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\One<int, string> gives 2 type arguments, but Checks\GenericTags\One takes 1
+generictags.php:23:1 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:23:1 template-argument-out-of-bound type string in Checks\GenericTags\Two<string, int> is not within the bound int of template type K of Checks\GenericTags\Two
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:23:1 excess-type-arguments Checks\GenericTags\One<int, int> gives 2 type arguments, but Checks\GenericTags\One takes 1
+generictags.php:36:5 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:38:5 excess-type-arguments Checks\GenericTags\One<int, string> gives 2 type arguments, but Checks\GenericTags\One takes 1
+generictags.php:40:5 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:42:5 template-argument-out-of-bound type string in Checks\GenericTags\Two<string, int> is not within the bound int of template type K of Checks\GenericTags\Two
+generictags.php:44:5 missing-type-arguments PHPDoc tag @var for variable $x with generic Checks\GenericTags\One but no type arguments
+generictags.php:46:5 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:48:5 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:48:14 invalid-iterator foreach over Checks\GenericTags\Plain<int>, which is not iterable
+generictags.php:50:5 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:54:1 excess-type-arguments Checks\GenericTags\Plain<int> gives 1 type arguments, but Checks\GenericTags\Plain takes 0
+generictags.php:65:30 missing-type-arguments Checks\GenericTags\M::$i type with generic Checks\GenericTags\It<int> but no type arguments
+generictags.php:67:40 missing-type-arguments Checks\GenericTags\M::$ao type with generic ArrayObject<int> but no type arguments
+generictags.php:68:51 missing-type-arguments Checks\GenericTags\M::$so type with generic SplObjectStorage<stdClass> but no type arguments
+generictags.php:75:25 missing-type-arguments Checks\GenericTags\M::C type with generic Checks\GenericTags\One but no type arguments
+generictags.php:62:31 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:63:38 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:72:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:72:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:3 template-argument-out-of-bound type string in Checks\GenericTags\Two<string> is not within the bound int of template type K of Checks\GenericTags\Two
+generictags.php:74:3 incomplete-type-arguments Checks\GenericTags\Two<string> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:76:29 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:57 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:87 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:119 missing-type-arguments PHPDoc tag @var for variable $w with generic Checks\GenericTags\It<int> but no type arguments
+generictags.php:74:157 missing-iterable-value-type PHPDoc tag @var for variable $tr with no value type in iterable type Traversable
+generictags.php:74:196 missing-type-arguments PHPDoc tag @var for variable $a2 with generic ArrayObject but no type arguments
+generictags.php:74:232 missing-type-arguments PHPDoc tag @var for variable $lo with generic Checks\GenericTags\One but no type arguments
+generictags.php:74:263 missing-type-arguments PHPDoc tag @var type with generic Checks\GenericTags\One but no type arguments
+generictags.php:80:1 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:80:1 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:81:32 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:82:24 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
 inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
@@ -234,13 +368,13 @@ inarray.php:116:9 impossible-condition in_array(null, ['a'], true) is always fal
 inarray.php:117:9 redundant-condition in_array(null, [null], true) is always true
 inarray.php:121:9 impossible-condition in_array(true, [false], true) is always false
 inarray.php:122:9 redundant-condition in_array('a', ['a', null], true) is always true
-inheritedpropertydocs.php:4:71 mismatching-docblock-property-type @var of property Checks\InheritedPropertyDocs\UsesTr::$x is string, which its native type int does not allow
+inheritedpropertydocs.php:4:85 mismatching-docblock-property-type @var of property Checks\InheritedPropertyDocs\UsesTr::$x is string, which its native type int does not allow
 inheritedpropertydocs.php:5:7 trait-unused trait Checks\InheritedPropertyDocs\Unused is used by no analysed class, so its methods are not analysed
 inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\InheritedPropertyDocs\Promo::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:7:25 missing-parameter-type Checks\InheritedPropertyDocs\Promo::__construct has parameter $html with no type
 inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which is not within the overridden string
-inheritedpropertydocs.php:12:41 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
-inheritedpropertydocs.php:15:44 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:12:51 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
+inheritedpropertydocs.php:15:54 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
 instanceoftargets.php:20:1 missing-parameter-type Checks\Instanceof\f has parameter $im with no type
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
 instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
@@ -258,6 +392,29 @@ instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
+lambdaaccess.php:58:5 missing-iterable-value-type Checks\LambdaAccess\R::__unserialize has parameter $d with no value type in iterable type array
+lambdaaccess.php:35:13 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
+lambdaaccess.php:37:22 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
+lambdaaccess.php:40:9 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
+lambdaaccess.php:45:13 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
+lambdaaccess.php:46:13 readonly-property-write property Checks\LambdaAccess\R::$b is readonly here
+lambdaaccess.php:74:9 inaccessible-property property Checks\LambdaAccess\R::$b is not visible here
+lambdaaccess.php:77:5 inaccessible-property property Checks\LambdaAccess\R::$b is not visible here
+lambdaaccess.php:81:5 missing-type-arguments Checks\LambdaAccess\W::__construct has parameter $ao with generic ArrayObject but no type arguments
+lambdaaccess.php:83:9 readonly-property-write property Checks\LambdaAccess\W::$a is readonly here
+lambdaaccess.php:88:13 readonly-property-write property Checks\LambdaAccess\W::$a is readonly here
+lambdaaccess.php:108:9 readonly-property-write property Checks\LambdaAccess\W::$a is readonly here
+lambdaaccess.php:127:13 readonly-property-write property Checks\LambdaAccess\Sub::$z is readonly here
+lambdaaccess.php:133:12 inaccessible-property property Checks\LambdaAccess\Base::$priv is not visible here
+lambdaaccess.php:135:22 inaccessible-property property Checks\LambdaAccess\Base::$priv is not visible here
+lambdaaccess.php:141:12 undefined-variable variable $this is not defined
+lambdaaccess.php:147:14 inaccessible-property property Checks\LambdaAccess\Base::$priv is not visible here
+lambdaaccess.php:151:14 inaccessible-property property Checks\LambdaAccess\Base::$priv is not visible here
+lambdaaccess.php:157:19 undefined-variable variable $this is not defined
+lambdaaccess.php:184:18 non-existent-property property Checks\LambdaAccess\InB::$priv does not exist
+lambdaaccess.php:195:10 inaccessible-method method Checks\LambdaAccess\Base::__construct() is not visible here
+lambdaaccess.php:197:10 undefined-variable variable $this is not defined
+lambdaaccess.php:198:12 inaccessible-method method Checks\LambdaAccess\Base::__construct() is not visible here
 lateclass.php:38:17 redundant-condition static::class === Child::class is always true
 lateclass.php:41:17 impossible-condition static::class === Other::class is always false
 lateclass.php:44:17 impossible-condition static::class !== Child::class is always false
@@ -394,42 +551,42 @@ propertyconditions.php:42:13 redundant-condition null !== $this->options is alwa
 propertyconditions.php:50:13 impossible-condition $this->callback is always false
 propertyconditions.php:54:13 redundant-condition $this->callback is always true
 propertyconditions.php:64:13 redundant-condition self::$shared is always true
-propertydocs.php:9:5 missing-property-type property Checks\PropertyDocs\Base::$none has no type
-propertydocs.php:10:5 missing-property-type property Checks\PropertyDocs\Base::$none2 has no type
-propertydocs.php:20:23 missing-iterable-value-type Checks\PropertyDocs\Base::$plain type with no value type in iterable type array
-propertydocs.php:15:24 unread-property private property Checks\PropertyDocs\Base::$priv is never read
-propertydocs.php:29:28 incompatible-property-type property Checks\PropertyDocs\Child::$html is int|string, which is not within the overridden string
-propertydocs.php:31:21 incompatible-property-type property Checks\PropertyDocs\Child::$narrow is int, which is not within the overridden string
-propertydocs.php:39:24 incompatible-property-type property Checks\PropertyDocs\Child::$tv is string, which is not within the overridden int
-propertydocs.php:40:28 incompatible-property-type property Checks\PropertyDocs\Child::$arr is array<int>, which is not within the overridden array<string, int>
-propertydocs.php:41:28 incompatible-property-type property Checks\PropertyDocs\Child::$list is array<int>, which is not within the overridden list<int>
-propertydocs.php:42:27 incompatible-property-type property Checks\PropertyDocs\Child::$st is Checks\PropertyDocs\Child|null, which is not within the overridden static(Checks\PropertyDocs\Child)|null
-propertydocs.php:45:24 incompatible-property-type property Checks\PropertyDocs\Child::$cs is string, which is not within the overridden class-string
-propertydocs.php:46:33 incompatible-property-type property Checks\PropertyDocs\Child::$stat is array<int, int>, which is not within the overridden array<int, string>
-propertydocs.php:47:24 incompatible-property-type property Checks\PropertyDocs\Child::$pub is string, which is not within the overridden int
-propertydocs.php:33:5 missing-property-type property Checks\PropertyDocs\Child::$none2 has no type
-propertydocs.php:38:21 unread-property private property Checks\PropertyDocs\Child::$priv is never read
-propertydocs.php:51:27 incompatible-property-type property Checks\PropertyDocs\GrandChild::$html is float|int, which is not within the overridden int|string
-propertydocs.php:57:29 incompatible-property-type property Checks\PropertyDocs\Raw::$html is string|null, which is not within the overridden string
+propertydocs.php:9:15 missing-property-type property Checks\PropertyDocs\Base::$none has no type
+propertydocs.php:10:15 missing-property-type property Checks\PropertyDocs\Base::$none2 has no type
+propertydocs.php:20:33 missing-iterable-value-type Checks\PropertyDocs\Base::$plain type with no value type in iterable type array
+propertydocs.php:15:32 unread-property private property Checks\PropertyDocs\Base::$priv is never read
+propertydocs.php:29:38 incompatible-property-type property Checks\PropertyDocs\Child::$html is int|string, which is not within the overridden string
+propertydocs.php:31:31 incompatible-property-type property Checks\PropertyDocs\Child::$narrow is int, which is not within the overridden string
+propertydocs.php:39:34 incompatible-property-type property Checks\PropertyDocs\Child::$tv is string, which is not within the overridden int
+propertydocs.php:40:44 incompatible-property-type property Checks\PropertyDocs\Child::$arr is array<int>, which is not within the overridden array<string, int>
+propertydocs.php:41:44 incompatible-property-type property Checks\PropertyDocs\Child::$list is array<int>, which is not within the overridden list<int>
+propertydocs.php:42:37 incompatible-property-type property Checks\PropertyDocs\Child::$st is Checks\PropertyDocs\Child|null, which is not within the overridden static(Checks\PropertyDocs\Child)|null
+propertydocs.php:45:34 incompatible-property-type property Checks\PropertyDocs\Child::$cs is string, which is not within the overridden class-string
+propertydocs.php:46:50 incompatible-property-type property Checks\PropertyDocs\Child::$stat is array<int, int>, which is not within the overridden array<int, string>
+propertydocs.php:47:31 incompatible-property-type property Checks\PropertyDocs\Child::$pub is string, which is not within the overridden int
+propertydocs.php:33:15 missing-property-type property Checks\PropertyDocs\Child::$none2 has no type
+propertydocs.php:38:29 unread-property private property Checks\PropertyDocs\Child::$priv is never read
+propertydocs.php:51:37 incompatible-property-type property Checks\PropertyDocs\GrandChild::$html is float|int, which is not within the overridden int|string
+propertydocs.php:57:39 incompatible-property-type property Checks\PropertyDocs\Raw::$html is string|null, which is not within the overridden string
 propertydocs.php:55:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
-propertydocs.php:59:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\Impl::$hp is string, which its native type int does not allow
-propertydocs.php:59:52 invalid-property-default the default of property $hp of Checks\PropertyDocs\Impl is 1, which string does not accept
-propertydocs.php:62:24 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$a is string, which its native type int does not allow
-propertydocs.php:63:28 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$b is int|string, which its native type int does not allow
-propertydocs.php:65:29 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$d is string|null, which its native type int|null does not allow
-propertydocs.php:66:22 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$e is Checks\PropertyDocs\D, which its native type stdClass does not allow
-propertydocs.php:67:28 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$f is Countable, which its native type Iterator does not allow
-propertydocs.php:68:33 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$g is array<int>|null, which its native type array does not allow
-propertydocs.php:69:26 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$h is int|null, which its native type int does not allow
-propertydocs.php:73:21 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$l is int, which its native type float does not allow
-propertydocs.php:74:26 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
-propertydocs.php:75:27 non-existent-class class Checks\PropertyDocs\Undefined does not exist
+propertydocs.php:59:63 mismatching-docblock-property-type @var of property Checks\PropertyDocs\Impl::$hp is string, which its native type int does not allow
+propertydocs.php:59:63 invalid-property-default the default of property $hp of Checks\PropertyDocs\Impl is 1, which string does not accept
+propertydocs.php:62:35 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$a is string, which its native type int does not allow
+propertydocs.php:63:39 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$b is int|string, which its native type int does not allow
+propertydocs.php:65:41 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$d is string|null, which its native type int|null does not allow
+propertydocs.php:66:39 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$e is Checks\PropertyDocs\D, which its native type stdClass does not allow
+propertydocs.php:67:45 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$f is Countable, which its native type Iterator does not allow
+propertydocs.php:68:46 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$g is array<int>|null, which its native type array does not allow
+propertydocs.php:69:37 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$h is int|null, which its native type int does not allow
+propertydocs.php:73:34 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$l is int, which its native type float does not allow
+propertydocs.php:74:42 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
+propertydocs.php:75:38 non-existent-class class Checks\PropertyDocs\Undefined does not exist
 propertydocs.php:76:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$p is string, which its native type int does not allow
-propertydocs.php:62:24 invalid-property-default the default of property $a of Checks\PropertyDocs\D is 1, which string does not accept
-propertydocs.php:73:21 invalid-property-default the default of property $l of Checks\PropertyDocs\D is 1.0, which int does not accept
-propertydocs.php:75:27 invalid-property-default the default of property $n of Checks\PropertyDocs\D is 1, which Checks\PropertyDocs\Undefined does not accept
+propertydocs.php:62:35 invalid-property-default the default of property $a of Checks\PropertyDocs\D is 1, which string does not accept
+propertydocs.php:73:34 invalid-property-default the default of property $l of Checks\PropertyDocs\D is 1.0, which int does not accept
+propertydocs.php:75:38 invalid-property-default the default of property $n of Checks\PropertyDocs\D is 1, which Checks\PropertyDocs\Undefined does not accept
 propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
-propertydocs.php:81:57 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
+propertydocs.php:81:74 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
 readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exist
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
@@ -459,9 +616,9 @@ returnlines.php:18:8 non-existent-class class Checks\ReturnLines\MissingDoc does
 returnlines.php:23:5 non-existent-class class Checks\ReturnLines\MissingUntyped does not exist
 returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingLeft does not exist
 returnlines.php:31:4 non-existent-class class Checks\ReturnLines\MissingRight does not exist
-setness.php:20:5 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
-setness.php:10:5 missing-property-type property Checks\Setness\P::$none has no type
-setness.php:20:5 unread-property private property Checks\Setness\P::$aa is never read
+setness.php:20:26 missing-type-arguments Checks\Setness\P::$aa type with generic ArrayAccess but no type arguments
+setness.php:10:12 missing-property-type property Checks\Setness\P::$none has no type
+setness.php:20:26 unread-property private property Checks\Setness\P::$aa is never read
 setness.php:28:20 redundant-isset $this->ctor in isset() is always set and never null
 setness.php:30:20 redundant-isset $this->int in isset() is always set and never null
 setness.php:31:20 redundant-isset $this->promoted in isset() is always set and never null
@@ -587,63 +744,82 @@ throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: i
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
 throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
+traitpropertynames.php:14:15 unread-property private property Checks\TraitPropertyNames\A::$w is never read
+traitpropertynames.php:15:15 unread-property private property Checks\TraitPropertyNames\A::$u is never read
+traitpropertynames.php:17:18 unread-property private property Checks\TraitPropertyNames\A::$s is never read
+traitpropertynames.php:23:15 unwritten-property private property Checks\TraitPropertyNames\B::$u is never written
+traitpropertynames.php:24:15 unread-property private property Checks\TraitPropertyNames\B::$z is never read
+traitpropertynames.php:29:15 unread-property private property Checks\TraitPropertyNames\C::$w is never read
+traitpropertynames.php:30:15 unread-property private property Checks\TraitPropertyNames\C::$u is never read
+traitpropertynames.php:34:15 unwritten-property private property Checks\TraitPropertyNames\E::$u is never written
+traitpropertynames.php:35:15 unread-property private property Checks\TraitPropertyNames\E::$z is never read
 unknown.php:15:5 non-existent-method method Unknown\Payments::charge() does not exist
 unknown.php:22:17 non-existent-class class Unknown\Missing\Gateway does not exist
 unknown.php:22:28 non-existent-class class Unknown\Missing\Receipt does not exist
 unknown.php:24:5 non-existent-class class Unknown\Missing\Gateway does not exist
-unknown.php:35:5 non-existent-class class Unknown\Missing\Cache does not exist
+unknown.php:35:13 non-existent-class class Unknown\Missing\Cache does not exist
 unknown.php:37:33 non-existent-class class Unknown\Missing\Logger does not exist
 unknown.php:37:33 non-existent-class class Unknown\Missing\Logger does not exist
 unknown.php:32:1 non-existent-class class Unknown\Missing\Connection does not exist
 unknown.php:32:1 non-existent-class class Unknown\Missing\Builder does not exist
-unknown.php:35:5 unread-property private property Unknown\Repository::$cache is never read
+unknown.php:35:13 unread-property private property Unknown\Repository::$cache is never read
 unknown.php:37:33 unread-property private property Unknown\Repository::$logger is never read
-unreadproperties.php:6:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimWritten type with no value type in iterable type array
-unreadproperties.php:8:5 missing-property-type property Checks\UnreadProperties\A::$dimUntyped has no type
-unreadproperties.php:9:5 missing-property-type property Checks\UnreadProperties\A::$dimUntyped2 has no type
-unreadproperties.php:19:5 missing-property-type property Checks\UnreadProperties\A::$refLocal has no type
-unreadproperties.php:20:5 missing-property-type property Checks\UnreadProperties\A::$refSource has no type
-unreadproperties.php:24:5 missing-iterable-value-type Checks\UnreadProperties\A::$unsetDim type with no value type in iterable type array
-unreadproperties.php:27:5 missing-iterable-value-type Checks\UnreadProperties\A::$staticDim type with no value type in iterable type array
-unreadproperties.php:38:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimAccess type with no value type in iterable type array
-unreadproperties.php:40:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimCompound type with no value type in iterable type array
-unreadproperties.php:41:5 missing-iterable-value-type Checks\UnreadProperties\A::$dimInc type with no value type in iterable type array
-unreadproperties.php:42:5 missing-iterable-value-type Checks\UnreadProperties\A::$spreadAppend type with no value type in iterable type array
+unknownlambdaclasses.php:5:13 non-existent-class class Checks\UnknownLambdaClasses\Missing does not exist
+unknownlambdaclasses.php:7:10 non-existent-class class Checks\UnknownLambdaClasses\MissingDoc does not exist
+unknownlambdaclasses.php:10:5 mismatching-docblock-property-type @var of property Checks\UnknownLambdaClasses\T::$c is int, which its native type Checks\UnknownLambdaClasses\MissingTwo|null does not allow
+unknownlambdaclasses.php:10:5 non-existent-class class Checks\UnknownLambdaClasses\MissingTwo does not exist
+unknownlambdaclasses.php:12:20 non-existent-class class Checks\UnknownLambdaClasses\NoParam does not exist
+unknownlambdaclasses.php:12:33 non-existent-class class Checks\UnknownLambdaClasses\NoRet does not exist
+unknownlambdaclasses.php:13:17 non-existent-class class Checks\UnknownLambdaClasses\NoArrow does not exist
+unknownlambdaclasses.php:14:17 non-existent-class class Checks\UnknownLambdaClasses\NoArrow does not exist
+unknownlambdaclasses.php:15:30 non-existent-class class Checks\UnknownLambdaClasses\NoA does not exist
+unknownlambdaclasses.php:15:30 non-existent-class class Checks\UnknownLambdaClasses\NoB does not exist
+unreadproperties.php:6:19 missing-iterable-value-type Checks\UnreadProperties\A::$dimWritten type with no value type in iterable type array
+unreadproperties.php:8:13 missing-property-type property Checks\UnreadProperties\A::$dimUntyped has no type
+unreadproperties.php:9:13 missing-property-type property Checks\UnreadProperties\A::$dimUntyped2 has no type
+unreadproperties.php:19:13 missing-property-type property Checks\UnreadProperties\A::$refLocal has no type
+unreadproperties.php:20:13 missing-property-type property Checks\UnreadProperties\A::$refSource has no type
+unreadproperties.php:24:19 missing-iterable-value-type Checks\UnreadProperties\A::$unsetDim type with no value type in iterable type array
+unreadproperties.php:27:26 missing-iterable-value-type Checks\UnreadProperties\A::$staticDim type with no value type in iterable type array
+unreadproperties.php:38:19 missing-iterable-value-type Checks\UnreadProperties\A::$dimAccess type with no value type in iterable type array
+unreadproperties.php:40:19 missing-iterable-value-type Checks\UnreadProperties\A::$dimCompound type with no value type in iterable type array
+unreadproperties.php:41:19 missing-iterable-value-type Checks\UnreadProperties\A::$dimInc type with no value type in iterable type array
+unreadproperties.php:42:19 missing-iterable-value-type Checks\UnreadProperties\A::$spreadAppend type with no value type in iterable type array
 unreadproperties.php:44:5 missing-iterable-value-type Checks\UnreadProperties\A::__construct has parameter $promotedDim with no value type in iterable type array
 unreadproperties.php:50:5 missing-iterable-value-type Checks\UnreadProperties\A::m has parameter $in with no value type in iterable type array
-unreadproperties.php:4:5 unread-property private property Checks\UnreadProperties\A::$unused is never read
-unreadproperties.php:5:5 unread-property private property Checks\UnreadProperties\A::$assigned is never read
-unreadproperties.php:6:5 unread-property private property Checks\UnreadProperties\A::$dimWritten is never read
-unreadproperties.php:7:28 unread-property private property Checks\UnreadProperties\A::$dimDoc is never read
-unreadproperties.php:15:5 unread-property private property Checks\UnreadProperties\A::$destructured is never read
-unreadproperties.php:16:5 unread-property private property Checks\UnreadProperties\A::$destructuredKey is never read
-unreadproperties.php:17:5 unread-property private property Checks\UnreadProperties\A::$looped is never read
-unreadproperties.php:18:5 unread-property private property Checks\UnreadProperties\A::$loopKey is never read
-unreadproperties.php:25:5 unread-property private property Checks\UnreadProperties\A::$static is never read
-unreadproperties.php:27:5 unread-property private property Checks\UnreadProperties\A::$staticDim is never read
-unreadproperties.php:28:5 unread-property private property Checks\UnreadProperties\A::$viaOther is never read
-unreadproperties.php:29:5 unread-property private property Checks\UnreadProperties\A::$chained is never read
-unreadproperties.php:30:5 unread-property private property Checks\UnreadProperties\A::$usedValue is never read
-unreadproperties.php:31:5 unwritten-property private property Checks\UnreadProperties\A::$nested is never written
-unreadproperties.php:32:5 unread-property private property Checks\UnreadProperties\A::$inClosure is never read
-unreadproperties.php:35:5 unread-property private property Checks\UnreadProperties\A::$static2 is never read
-unreadproperties.php:36:5 unread-property private property Checks\UnreadProperties\A::$ro is never read
-unreadproperties.php:39:5 unread-property private property Checks\UnreadProperties\A::$caught is never read
+unreadproperties.php:4:17 unread-property private property Checks\UnreadProperties\A::$unused is never read
+unreadproperties.php:5:17 unread-property private property Checks\UnreadProperties\A::$assigned is never read
+unreadproperties.php:6:19 unread-property private property Checks\UnreadProperties\A::$dimWritten is never read
+unreadproperties.php:7:36 unread-property private property Checks\UnreadProperties\A::$dimDoc is never read
+unreadproperties.php:15:17 unread-property private property Checks\UnreadProperties\A::$destructured is never read
+unreadproperties.php:16:17 unread-property private property Checks\UnreadProperties\A::$destructuredKey is never read
+unreadproperties.php:17:17 unread-property private property Checks\UnreadProperties\A::$looped is never read
+unreadproperties.php:18:17 unread-property private property Checks\UnreadProperties\A::$loopKey is never read
+unreadproperties.php:25:24 unread-property private property Checks\UnreadProperties\A::$static is never read
+unreadproperties.php:27:26 unread-property private property Checks\UnreadProperties\A::$staticDim is never read
+unreadproperties.php:28:17 unread-property private property Checks\UnreadProperties\A::$viaOther is never read
+unreadproperties.php:29:17 unread-property private property Checks\UnreadProperties\A::$chained is never read
+unreadproperties.php:30:17 unread-property private property Checks\UnreadProperties\A::$usedValue is never read
+unreadproperties.php:31:23 unwritten-property private property Checks\UnreadProperties\A::$nested is never written
+unreadproperties.php:32:17 unread-property private property Checks\UnreadProperties\A::$inClosure is never read
+unreadproperties.php:35:17 unread-property private property Checks\UnreadProperties\A::$static2 is never read
+unreadproperties.php:36:26 unread-property private property Checks\UnreadProperties\A::$ro is never read
+unreadproperties.php:39:17 unread-property private property Checks\UnreadProperties\A::$caught is never read
 unreadproperties.php:44:33 unread-property private property Checks\UnreadProperties\A::$promoted is never read
 unreadproperties.php:44:111 unread-property private property Checks\UnreadProperties\A::$promotedAssigned is never read
 unreadproperties.php:44:142 unread-property private property Checks\UnreadProperties\A::$promotedDim is never read
 unreadproperties.php:66:20 redundant-isset $this->isset in isset() is always set and never null
-unreadproperties.php:91:34 unread-property private property Checks\UnreadProperties\Dyn2::$b is never read
+unreadproperties.php:91:46 unread-property private property Checks\UnreadProperties\Dyn2::$b is never read
 unreadproperties.php:92:34 missing-iterable-value-type Checks\UnreadProperties\Vars::m return type with no value type in iterable type array
 unreadproperties.php:93:33 missing-iterable-value-type Checks\UnreadProperties\Arr::m return type with no value type in iterable type array
-unreadproperties.php:93:13 unread-property private property Checks\UnreadProperties\Arr::$a is never read
-unreadproperties.php:95:44 unread-property private property Checks\UnreadProperties\UsesTr::$d is never read
+unreadproperties.php:93:25 unread-property private property Checks\UnreadProperties\Arr::$a is never read
+unreadproperties.php:95:56 unread-property private property Checks\UnreadProperties\UsesTr::$d is never read
 unreadproperties.php:98:58 unread-property private property Checks\UnreadProperties\Copy::$q is never read
 unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other::m has parameter $m with no type
 unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type
-unreadproperties.php:101:22 unread-property private property Checks\UnreadProperties\Abs::$h is never read
-unreadproperties.php:101:51 unread-property private property Checks\UnreadProperties\Abs::$k is never read
-unreadproperties.php:97:18 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
+unreadproperties.php:101:34 unread-property private property Checks\UnreadProperties\Abs::$h is never read
+unreadproperties.php:101:63 unread-property private property Checks\UnreadProperties\Abs::$k is never read
+unreadproperties.php:97:30 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:44:5 unused-pure-result calling Checks\Usage\Old on its own has no effect: it is pure and its result is not used
@@ -753,7 +929,7 @@ vartagnativeiterables.php:25:21 mismatching-docblock-var-type @var of $a is VarT
 vartagnativeiterables.php:26:23 missing-iterable-value-type PHPDoc tag @var for variable $a with no value type in iterable type array
 vartagnativeiterables.php:26:23 mismatching-docblock-var-type @var of $a is array, which the assigned VarTagNativeIterables\Sub does not allow
 vartagnativeiterables.php:27:24 mismatching-docblock-var-type @var of $a is object, which the assigned VarTagNativeIterables\Sub does not allow
-vartagnativevalues.php:3:40 missing-iterable-value-type VarTagNativeValues\P::$a type with no value type in iterable type array
+vartagnativevalues.php:3:53 missing-iterable-value-type VarTagNativeValues\P::$a type with no value type in iterable type array
 vartagnativevalues.php:3:236 missing-iterable-value-type VarTagNativeValues\P::it return type with no value type in iterable type iterable
 vartagnativevalues.php:6:36 missing-iterable-value-type VarTagNativeValues\arr return type with no value type in iterable type array
 vartagnativevalues.php:6:96 missing-type-arguments VarTagNativeValues\bx return type with generic VarTagNativeValues\Box but no type arguments
@@ -763,6 +939,7 @@ vartagnativevalues.php:7:1 missing-iterable-value-type VarTagNativeValues\f has 
 vartagnativevalues.php:8:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
 vartagnativevalues.php:10:26 mismatching-docblock-var-type @var of $a is int|null, which the assigned int does not allow
 vartagnativevalues.php:12:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\R, which the assigned VarTagNativeValues\P|null does not allow
+vartagnativevalues.php:16:30 missing-type-arguments PHPDoc tag @var for variable $a with generic ArrayObject but no type arguments
 vartagnativevalues.php:16:30 mismatching-docblock-var-type @var of $a is ArrayObject, which the assigned array does not allow
 vartagnativevalues.php:18:24 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
 vartagnativevalues.php:19:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
@@ -821,7 +998,7 @@ vartagnativevalues.php:117:21 mismatching-docblock-var-type @var of $a is int, w
 vartagnativevalues.php:119:28 mismatching-docblock-var-type @var of $a is array<int>, which the assigned VarTagNativeValues\P|null does not allow
 vartagnativevalues.php:120:80 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\Q does not allow
 vartagvariables.php:7:5 missing-iterable-value-type Checks\VarTags\C::m has parameter $arr with no value type in iterable type array
-vartagvariables.php:6:5 unread-property private property Checks\VarTags\C::$p is never read
+vartagvariables.php:6:17 unread-property private property Checks\VarTags\C::$p is never read
 vartagvariables.php:9:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:11:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:17:9 unknown-var-tag-variable @var names $q, which this statement neither assigns nor can read

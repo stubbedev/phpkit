@@ -573,7 +573,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   are off until given a severity.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
-  body assigns to it instead of `mixed`.
+  body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports
+  a value that only the next iteration of the loop overwrites.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony

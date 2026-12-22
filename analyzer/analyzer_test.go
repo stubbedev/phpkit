@@ -58,6 +58,7 @@ const (
 	lineDump           = "%s => %s"
 	lineCode           = "%s %s"
 	bleedingEdge       = "bleeding-edge"
+	loopOverwrites     = "loop-overwrites"
 	reportMagic        = "report-magic-methods"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
@@ -89,6 +90,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 	case noCodes:
 	case bleedingEdge:
 		cfg.Features = analyzer.BleedingEdge
+	case loopOverwrites:
+		cfg.Features = analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
 	case reportMagic:
 		cfg.Features = analyzer.FeatureReportMagicMethods
 	default:
