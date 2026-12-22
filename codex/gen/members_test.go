@@ -2,10 +2,12 @@ package main
 
 import (
 	"maps"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/internal/genfile"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -20,6 +22,9 @@ const (
 	methodsStub       = "testdata/methods.stub"
 	methodsMap        = "testdata/methods_map.php"
 	methodsGolden     = "testdata/methods.txt"
+	extensionsFixture = "testdata/extensions.php"
+	extensionsGolden  = "testdata/extensions.txt"
+	fixtureExtension  = "amqp/"
 )
 
 func TestMissingMembers(t *testing.T) {
@@ -60,4 +65,28 @@ func TestAddedMethods(t *testing.T) {
 		out.WriteString(group + token.TextNewline + rendered[group])
 	}
 	golden.Check(t, methodsGolden, out.String())
+}
+
+func TestExtensionMembersByVersion(t *testing.T) {
+	files := genfile.Files{fixtureExtension + filepath.Base(extensionsFixture): []byte(readFixture(t, extensionsFixture))}
+	e, err := readExtensions(files, newPresence())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	print := func(title string, decls []*decl) string {
+		var p printer
+		p.file(decls)
+		out.WriteString(title + token.TextNewline + p.b.String())
+		return p.b.String()
+	}
+	lasting, _, err := scan(extensionsFixture, print(extensionsGolden, e.lasting()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := newBase(lasting)
+	for v := token.PHP74; v <= target; v++ {
+		print(v.String(), e.added(b, v))
+	}
+	golden.Check(t, extensionsGolden, out.String())
 }

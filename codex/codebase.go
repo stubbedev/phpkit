@@ -764,16 +764,26 @@ func (s *memberSet) excluded(trait, method string) bool {
 }
 
 func (s *memberSet) documented(r resolved) resolved {
-	if documented(s.cl.memberOf(&r)) {
+	m := s.cl.memberOf(&r)
+	if documented(m) {
 		return r
 	}
 	for _, a := range s.cl.ancestors {
-		if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && documented(a.cls.docsOf(inherited)) {
+		if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && s.documents(a.cls.docsOf(inherited), m) {
 			r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
 			break
 		}
 	}
 	return r
+}
+
+func (s *memberSet) documents(inherited, m Member) bool {
+	return documented(inherited) || s.cl.cb.Builtin(inherited.File()) && !s.cl.cb.Builtin(m.File()) && typed(inherited)
+}
+
+func typed(m Member) bool {
+	r := m.r()
+	return r.native != 0 || slices.ContainsFunc(cut(m.f.params, r.params), func(p paramRecord) bool { return p.native != 0 })
 }
 
 func documented(m Member) bool {
@@ -916,13 +926,21 @@ func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
 
 func (l Lookup) Type(dst *types.Arena) types.Type {
 	m := l.Member()
-	if doc := l.c.docsOf(&l.r).DocType(); !doc.IsNil() {
+	if doc := l.docType(); !doc.IsNil() {
 		return l.decided(dst, m.Native(), l.inClass(dst, doc, l.r.docsOwner))
 	}
 	if native := m.Native(); !native.IsNil() || l.r.kind != symbols.Constant {
 		return l.inClass(dst, native, l.r.owner)
 	}
 	return l.inClass(dst, m.Value(), l.r.owner)
+}
+
+func (l Lookup) docType() types.Type {
+	docs := l.c.docsOf(&l.r)
+	if doc := docs.DocType(); !doc.IsNil() || l.r.docsOwner == l.r.owner || !l.c.cb.Builtin(docs.File()) {
+		return doc
+	}
+	return docs.Native()
 }
 
 func (l Lookup) ValueType(dst *types.Arena) types.Type {
@@ -971,7 +989,7 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) {
 	byName := strings.EqualFold(l.r.name, token.TextConstructor)
 	if l.r.docsOwner != l.r.owner {
-		if doc, ok := paramDoc(l.c.docsOf(&l.r), i, name, byName); ok {
+		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), i, name, byName); ok {
 			return doc, l.r.docsOwner, true
 		}
 	}
@@ -980,7 +998,7 @@ func (l Lookup) inheritedParamDoc(i int, name string) (types.Type, owner, bool) 
 		if !ok || byName && l.c.cb.Builtin(a.cls.decl.File()) {
 			continue
 		}
-		if doc, ok := paramDoc(a.cls.docsOf(r), i, name, byName); ok {
+		if doc, ok := l.paramDoc(a.cls.docsOf(r), i, name, byName); ok {
 			return doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name())), true
 		}
 	}
@@ -1049,21 +1067,19 @@ func (cl *class) parentThrows(parent, name string) (Member, bool) {
 	return p.methodThrows(name)
 }
 
-func paramDoc(m Member, i int, name string, byName bool) (types.Type, bool) {
-	if !byName {
-		if i >= m.NumParams() {
-			return types.Type{}, false
-		}
-		doc := m.Param(i).DocType()
-		return doc, !doc.IsNil()
+func (l Lookup) paramDoc(m Member, i int, name string, byName bool) (types.Type, bool) {
+	if byName {
+		i = slices.IndexFunc(cut(m.f.params, m.r().params), func(p paramRecord) bool { return m.f.str(p.name) == name })
 	}
-	for p := range m.Params() {
-		if p.Name() == name {
-			doc := p.DocType()
-			return doc, !doc.IsNil()
-		}
+	if i < 0 || i >= m.NumParams() {
+		return types.Type{}, false
 	}
-	return types.Type{}, false
+	p := m.Param(i)
+	doc := p.DocType()
+	if doc.IsNil() && l.c.cb.Builtin(m.File()) && !l.c.cb.Builtin(l.Member().File()) {
+		doc = p.Native()
+	}
+	return doc, !doc.IsNil()
 }
 
 func (l Lookup) ParamClosureThis(dst *types.Arena, i int) types.Type {

@@ -192,6 +192,8 @@ precision unused-array-item-flow 1.000
 precision foreach-value-overwrite 1.000
 precision foreach-key-overwrite 1.000
 precision for-overwrite 1.000
+precision incompatible-override 1.000
+precision less-visible-override 1.000
 precision all 1.000
 recall variable.undefined 0.290
 recall class.notFound 0.974
@@ -205,9 +207,9 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.885
-recall return.type 0.670
-recall method.nonObject 0.809
+recall argument.type 0.887
+recall return.type 0.675
+recall method.nonObject 0.810
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.960
 recall staticProperty.nonObject 0.000
@@ -228,7 +230,7 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.800
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.692
+recall booleanAnd.alwaysFalse 0.769
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanAnd.leftAlwaysTrue 0.500
@@ -243,7 +245,7 @@ recall booleanOr.rightAlwaysTrue 0.000
 recall booleanOr.rightAlwaysFalse 0.000
 recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.000
-recall identical.alwaysTrue 0.000
+recall identical.alwaysTrue 0.500
 recall match.alwaysTrue 0.000
 recall identical.alwaysFalse 0.833
 recall match.alwaysFalse 0.000
@@ -280,7 +282,7 @@ recall staticMethod.nonStatic 0.000
 recall property.readOnlyAssignOutOfClass 0.000
 recall property.readOnlyAssignNotInConstructor 0.000
 recall property.readOnlyAssignNotOnThis 0.000
-recall assign.propertyType 0.701
+recall assign.propertyType 0.710
 recall new.abstract 0.000
 recall new.interface 0.000
 recall new.enum 0.000
@@ -322,7 +324,7 @@ recall return.empty 0.800
 recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
-recall smaller.alwaysFalse 0.625
+recall smaller.alwaysFalse 0.777
 recall smallerOrEqual.alwaysTrue 0.250
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
@@ -330,7 +332,7 @@ recall greater.alwaysFalse 0.000
 recall greaterOrEqual.alwaysTrue 0.000
 recall greaterOrEqual.alwaysFalse 0.500
 recall foreach.nonIterable 0.839
-recall callable.nonCallable 0.700
+recall callable.nonCallable 0.715
 recall throw.notThrowable 0.399
 recall unaryOp.invalid 0.111
 recall equal.invalid 0.000
@@ -519,10 +521,10 @@ recall class.serializable 0.000
 recall method.tentativeReturnType 0.000
 recall method.finalPrivate 0.000
 recall argument.unused 0.000
-recall clone.nonObject 0.000
+recall clone.nonObject 0.500
 recall pipe.byRef 0.000
 recall parameter.unresolvableNativeType 0.000
-recall attribute.notFound 0.000
+recall attribute.notFound 0.909
 recall attribute.noConstructor 0.000
 recall attribute.constructorNotPublic 0.000
 recall property.override 0.000
@@ -559,4 +561,15 @@ recall array.unusedOffsetFlow 0.000
 recall foreach.valueOverwrite 0.000
 recall foreach.keyOverwrite 0.500
 recall for.variableOverwrite 0.750
-recall all 0.897
+recall parameter.missing 0.000
+recall parameter.byRef 0.000
+recall parameter.notByRef 0.000
+recall parameter.notOptional 0.000
+recall parameter.notVariadic 0.000
+recall parameter.variadic 0.000
+recall method.static 0.000
+recall method.nonStatic 0.000
+recall method.abstractOverridingNonAbstract 0.000
+recall method.returnByRef 0.000
+recall method.visibility 0.000
+recall all 0.898

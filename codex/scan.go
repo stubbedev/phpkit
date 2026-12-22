@@ -65,6 +65,7 @@ type scanner struct {
 	chained      []string
 	chainedBy    []chainedReturn
 	redeclared   []redeclared
+	moved        []movedParams
 }
 
 var scanners = sync.Pool{New: func() any {

@@ -43,7 +43,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 	if trait == (codex.Class{}) {
 		a.getHookReads(k, p)
 	}
-	typ := look.Type(a.arena)
+	typ := a.memberType(look)
 	this := a.ownType(k, types.This)
 	for _, h := range p.hooks.All() {
 		body := h.Body()

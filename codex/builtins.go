@@ -75,14 +75,9 @@ func scanBuiltins(v token.Version) *File {
 }
 
 func (s *scanner) scanStubs(v token.Version, dir string) {
-	patterns := make([]string, 0, v+2)
-	patterns = append(patterns, path.Join(functionsDir, dir, stubsPattern))
-	for from := token.PHP80; from <= v; from++ {
-		patterns = append(patterns, path.Join(functionsDir, from.Onwards(), dir, stubsPattern))
-	}
-	patterns = append(patterns, path.Join(functionsDir, v.String(), dir, stubsPattern))
 	var files []string
-	for _, pattern := range patterns {
+	for _, versions := range rangesOver(v) {
+		pattern := path.Join(functionsDir, versions.Dir(), dir, stubsPattern)
 		matched, err := fs.Glob(stubs, pattern)
 		if err != nil {
 			panic(fmt.Sprintf(errBuiltins, v, pattern, err))
@@ -161,6 +156,7 @@ func (s *scanner) overlay(mode overlayMode) {
 		for _, m := range cut(s.f.members, stub.members) {
 			if member, ok := s.matching(cut(s.f.members, into.members), m); ok {
 				s.overlayMember(member, m)
+				s.complete(member, m, mode)
 				continue
 			}
 			if m.kind != symbols.Method || mode == adding {
@@ -171,6 +167,7 @@ func (s *scanner) overlay(mode overlayMode) {
 	for _, stub := range s.f.functions[b.functions:] {
 		if at, ok := s.find(b.functionOrder, stub.name); ok {
 			s.overlayMember(&s.f.functions[at], stub)
+			s.complete(&s.f.functions[at], stub, mode)
 		}
 	}
 	s.f.classes, s.f.functions, s.f.constants = s.f.classes[:b.classes], s.f.functions[:b.functions], s.f.constants[:b.constants]
@@ -182,18 +179,34 @@ type redeclared struct {
 	member memberRecord
 }
 
+type movedParams struct {
+	into *list
+	from list
+}
+
+func (s *scanner) complete(into *memberRecord, stub memberRecord, mode overlayMode) {
+	if mode == adding && stub.params.count > into.params.count {
+		s.moved = append(s.moved, movedParams{into: &into.params, from: stub.params})
+	}
+}
+
 func (s *scanner) redeclare() {
+	for i := range s.redeclared {
+		params := &s.redeclared[i].member.params
+		s.moved = append(s.moved, movedParams{into: params, from: *params})
+	}
+	slices.SortFunc(s.moved, func(x, y movedParams) int { return cmp.Compare(x.from.first, y.from.first) })
+	stubs := s.f.params[:cap(s.f.params)]
+	for _, m := range s.moved {
+		first := len(s.f.params)
+		s.f.params = append(s.f.params, cut(stubs, m.from)...)
+		*m.into = s.since(first, len(s.f.params))
+	}
+	clear(s.moved)
+	s.base.params, s.moved = len(s.f.params), s.moved[:0]
 	if len(s.redeclared) == 0 {
 		return
 	}
-	stubs := s.f.params[:cap(s.f.params)]
-	for i := range s.redeclared {
-		m := &s.redeclared[i].member
-		first := len(s.f.params)
-		s.f.params = append(s.f.params, cut(stubs, m.params)...)
-		m.params = s.since(first, len(s.f.params))
-	}
-	s.base.params = len(s.f.params)
 	slices.SortStableFunc(s.redeclared, func(x, y redeclared) int { return cmp.Compare(x.class, y.class) })
 	members := make([]memberRecord, 0, len(s.f.members)+len(s.redeclared))
 	next := 0

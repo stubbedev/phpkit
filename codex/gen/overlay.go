@@ -94,6 +94,7 @@ type sources struct {
 	throws throwTags
 	stubs  []*decl
 	added  []*decl
+	at     base
 }
 
 type overlays struct {
@@ -160,6 +161,9 @@ func (o *overlays) function(key string, stub *callable) {
 		return
 	}
 	c := o.callable(m, key, stub, token.TextNone)
+	if full, ok := o.completed(c, key, o.src.at.functions[key]); ok {
+		o.decls = append(o.decls, &decl{namespace: namespaceOf(m.Name()), key: key, group: path.Join(codex.AddedStubs, o.groups.function(key)), fn: &full})
+	}
 	if !c.overlaid() {
 		return
 	}
@@ -313,8 +317,32 @@ func (o *overlays) addMembers(d *decl) {
 		add(m.kind.String()+space+m.name, class{header: added.header, members: []member{m}})
 	}
 	for _, m := range added.methods {
-		add(symbols.Method.String()+space+strings.ToLower(m.name), class{header: added.header, tags: added.tags, methods: []callable{m}})
+		add(symbols.Method.String()+space+strings.ToLower(m.name), class{header: added.header, tags: added.tags, methods: []callable{o.signed(d, m)}})
 	}
+}
+
+func (o *overlays) signed(cl *decl, c callable) callable {
+	entry := o.src.fm[methodKey(cl.key, c.name)]
+	if entry.kind == overloadedEntry || o.src.stubMethod(cl.key, c.name) != nil {
+		return c
+	}
+	c.tags = slices.Clone(c.tags)
+	for i, at := range match(mappedParams(entry), c.params) {
+		if at >= 0 {
+			o.sign(&c, tag{kind: phpdoc.TagParam, role: roleParam, index: at, text: entry.params[i].typ, decisive: true}, cl.key, entry.changes(i))
+		}
+	}
+	o.sign(&c, tag{kind: phpdoc.TagReturn, role: roleReturn, text: entry.returns}, cl.key, false)
+	return c
+}
+
+func (o *overlays) sign(c *callable, t tag, owner string, changed bool) {
+	text, fromFM := o.rank(owner, tagText(c.tags, t.role, t.index), t.text, changed)
+	if !fromFM {
+		return
+	}
+	t.name, t.text = t.kind.String(), text
+	c.tags = append(slices.DeleteFunc(c.tags, func(have tag) bool { return have.role == t.role && have.index == t.index }), t)
 }
 
 func headTags(tags []tag) []tag {
@@ -345,7 +373,15 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 		o.stats.missing++
 		return
 	}
+	if stub == nil {
+		stub = o.src.implemented(strings.ToLower(cl.Name()), name)
+	}
 	c := o.callable(m, key, stub, cl.Name())
+	if cl.Kind() != symbols.Interface {
+		if full, ok := o.completed(c, key, o.src.at.method(cl.Name(), name)); ok {
+			o.addMembers(&decl{namespace: namespaceOf(cl.Name()), key: strings.ToLower(cl.Name()), class: &class{header: bareHeader(cl), methods: []callable{full}}})
+		}
+	}
 	if !c.overlaid() {
 		return
 	}
@@ -357,6 +393,41 @@ func (o *overlays) method(cl codex.ClassLike, name string, stub *callable) {
 		return
 	}
 	d.class.methods = append(d.class.methods, c)
+}
+
+func (o *overlays) completed(c callable, key string, reflected codex.Member) (callable, bool) {
+	entry := o.src.fm[key]
+	if reflected.File() == nil || entry.kind == unsignedEntry {
+		return callable{}, false
+	}
+	params := slices.Clone(c.params)
+	if entry.kind == signedEntry {
+		params = params[:min(len(params), len(entry.params))]
+	}
+	if len(params) <= reflected.NumParams() || slices.ContainsFunc(params, func(p param) bool { return p.variadic }) && variadic(reflected) {
+		return callable{}, false
+	}
+	for i := range params {
+		optional := params[i].optional
+		if entry.kind == signedEntry {
+			optional = entry.params[i].optional
+		}
+		if optional && !params[i].variadic {
+			params[i].text += assign + builtins.UnknownDefault
+		}
+	}
+	c.params, c.added = params, true
+	c.tags = slices.DeleteFunc(slices.Clone(c.tags), func(t tag) bool { return (t.role == roleParam || t.role == roleOut) && t.index >= len(params) })
+	return c, true
+}
+
+func variadic(m codex.Member) bool {
+	for p := range m.Params() {
+		if p.Flags()&symbols.Variadic != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func (o *overlays) callable(m codex.Member, key string, stub *callable, owner string) callable {
@@ -387,6 +458,9 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	c.tags = append(c.tags, voidTags(entry, m, o.src.docs[key])...)
 	c.readsState = entry.purity.readsStateOnly
 	if entry.kind == overloadedEntry {
+		if entry.returns != token.TextNone && !c.has(roleReturn, 0) {
+			c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: qualifyGlobal(entry.returns)})
+		}
 		return c
 	}
 	var doc []tag
@@ -546,85 +620,41 @@ func parseType(typ string) (string, ast.Span, *phpdoc.Doc) {
 	return src, ast.Span{Start: uint32(start), End: uint32(start + len(typ))}, doc
 }
 
-type versioned struct {
-	onwards [target + 1][]*decl
-	only    [target + 1][]*decl
-}
-
 type inputs struct {
 	fms    *functionMaps
 	docs   [target + 1]php8Docs
 	throws [target + 1]throwTags
 	stubs  []*decl
 	added  [target + 1][]*decl
+	at     [target + 1]base
 }
 
-func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (versioned, error) {
+func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (versionedStubs, error) {
 	var built [target + 1][]*decl
-	var rendered [target + 1]map[identity]string
 	for back := range target - token.PHP74 + 1 {
 		v := target - back
 		into := &report{}
 		if v == target {
 			into = rep
 		}
-		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs, added: in.added[v]}, n)
+		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs, added: in.added[v], at: in.at[v]}, n)
 		if err != nil {
-			return versioned{}, err
+			return nil, err
 		}
 		files, err := validateAll(decls, into)
 		if err != nil {
-			return versioned{}, err
+			return nil, err
 		}
 		for i, d := range decls {
-			into.narrowed += n.filter(d, files[i])
+			into.narrowed += n.filter(d, files[i], in.at[v])
 		}
 		built[v] = prune(decls, &stats)
 		into.overlay = stats
-		rendered[v] = make(map[identity]string, len(built[v]))
-		for _, d := range built[v] {
-			var p printer
-			p.file([]*decl{d})
-			rendered[v][d.identity()] = p.b.String()
-		}
 	}
-	var out versioned
-	for _, d := range built[target] {
-		from, _ := onwardsFrom(&rendered, d.identity())
-		out.onwards[from] = append(out.onwards[from], d)
-	}
-	for v := token.PHP74; v <= target; v++ {
-		for _, d := range built[v] {
-			if from, ok := onwardsFrom(&rendered, d.identity()); !ok || from > v {
-				out.only[v] = append(out.only[v], d)
-			}
-		}
-		rep.versioned += len(out.only[v])
-		if v > token.PHP74 {
-			rep.versioned += len(out.onwards[v])
-		}
-	}
+	out := splitByVersion(&built)
+	rep.versioned = out.limited()
 	return out, nil
 }
-
-func onwardsFrom(rendered *[target + 1]map[identity]string, id identity) (token.Version, bool) {
-	text, ok := rendered[target][id]
-	if !ok {
-		return 0, false
-	}
-	from := target
-	for from > token.PHP74 {
-		if other, ok := rendered[from-1][id]; !ok || other != text {
-			break
-		}
-		from--
-	}
-	return from, true
-}
-
-type identity struct{ group, key string }
-
-func (d *decl) identity() identity { return identity{d.group, d.key} }
 
 func benevolent(t string) bool {
 	return len(t) > len(phpdoc.KeywordBenevolent) && strings.EqualFold(t[:len(phpdoc.KeywordBenevolent)], phpdoc.KeywordBenevolent)

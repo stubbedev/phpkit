@@ -281,12 +281,13 @@ class DatePeriod [] doc= parent="" interfaces=[Traversable] traits=[] backing=-
   constant EXCLUDE_START_DATE public/public [] doc= origin=0 native=- doc-type=- value=1 self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $start [] native=- doc-type=- out=- default=- doc=
-    param $interval [] native=- doc-type=- out=- default=- doc=
-    param $end [] native=- doc-type=- out=- default=- doc=
+    param $interval [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $end [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $options [optional] native=- doc-type=- out=- default=UNKNOWN doc=
   method __set_state public/public [static] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
     param $array [] native=array doc-type=- out=- default=- doc=
   method __wakeup public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-  method getDateInterval public/public [] doc=pure origin=0 native=- doc-type=- value=- self-out=- throws=
+  method getDateInterval public/public [] doc=pure origin=0 native=- doc-type=DateInterval value=- self-out=- throws=
   method getEndDate public/public [] doc=pure origin=0 native=- doc-type=TEnd value=- self-out=- throws=
   method getRecurrences public/public [] doc=pure origin=0 native=- doc-type=TRecurrences value=- self-out=- throws=
   method getStartDate public/public [] doc=pure origin=0 native=- doc-type=TDate value=- self-out=- throws=
@@ -325,36 +326,41 @@ class SimpleXMLElement [] doc= parent="" interfaces=[Countable Traversable] trai
     param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
     param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
   method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
-  method addAttribute public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
-    param $name [] native=- doc-type=- out=- default=- doc=
-    param $value [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+  method addAttribute public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+    param $name [] native=- doc-type=string out=- default=- doc=
+    param $value [optional] native=- doc-type=string out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
   method addChild public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
-    param $name [] native=- doc-type=- out=- default=- doc=
-    param $value [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $name [] native=- doc-type=string out=- default=- doc=
+    param $value [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
   method asXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
-    param $filename [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $filename [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
   method attributes public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
-    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $is_prefix [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
   method children public/public [] doc=pure origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
-    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $is_prefix [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
   method count public/public [] doc=pure origin=0 native=- doc-type=int<0, max> value=- self-out=- throws=
   method getDocNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string>|false value=- self-out=- throws=
-    param $recursve [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $from_root [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-  method getName public/public [] doc=pure origin=0 native=- doc-type=- value=- self-out=- throws=
+    param $recursve [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+    param $from_root [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+  method getName public/public [] doc=pure origin=0 native=- doc-type=string value=- self-out=- throws=
   method getNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string> value=- self-out=- throws=
-    param $recursve [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-  method registerXPathNamespace public/public [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
-    param $prefix [] native=- doc-type=- out=- default=- doc=
-    param $ns [] native=- doc-type=- out=- default=- doc=
+    param $recursve [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+  method registerXPathNamespace public/public [] doc= origin=0 native=- doc-type=bool value=- self-out=- throws=
+    param $prefix [] native=- doc-type=string out=- default=- doc=
+    param $ns [] native=- doc-type=string out=- default=- doc=
   method saveXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
     param $filename [optional] native=- doc-type=- out=- default=UNKNOWN doc=
   method xpath public/public [] doc= origin=0 native=- doc-type=array<static(SimpleXMLElement)>|false|null value=- self-out=- throws=
-    param $path [] native=- doc-type=- out=- default=- doc=
+    param $path [] native=- doc-type=string out=- default=- doc=
+  method rewind public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
+  method valid public/public [] doc=pure origin=0 native=- doc-type=bool value=- self-out=- throws=
+  method current public/public [] doc=pure origin=0 native=- doc-type=static(SimpleXMLElement) value=- self-out=- throws=
+  method key public/public [] doc= origin=0 native=- doc-type=string value=- self-out=- throws=
+  method next public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
   method offsetExists public/public [] doc=pure origin=0 native=- doc-type=bool value=- self-out=- throws=
     param $offset [] native=- doc-type=int|string out=- default=- doc=
   method offsetGet public/public [] doc=pure origin=0 native=- doc-type=static(SimpleXMLElement)|null value=- self-out=- throws=
@@ -364,19 +370,14 @@ class SimpleXMLElement [] doc= parent="" interfaces=[Countable Traversable] trai
     param $value [] native=- doc-type=bool|float|int|SimpleXMLElement|string out=- default=- doc=
   method offsetUnset public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
     param $offset [] native=- doc-type=int|string out=- default=- doc=
-  method rewind public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
-  method valid public/public [] doc=pure origin=0 native=- doc-type=bool value=- self-out=- throws=
-  method current public/public [] doc=pure origin=0 native=- doc-type=static(SimpleXMLElement) value=- self-out=- throws=
-  method key public/public [] doc= origin=0 native=- doc-type=string value=- self-out=- throws=
-  method next public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
 class DOMNodeList [] doc= parent="" interfaces=[Countable Traversable] traits=[] backing=-
   template TNode of DOMNameSpaceNode|DOMNode super - = - variance=1
   inherit 1 IteratorAggregate<int, TNode>
   method count public/public [] doc= origin=0 native=- doc-type=int<0, max> value=- self-out=- throws=
   method item public/public [] doc= origin=0 native=- doc-type=TNode|null value=- self-out=- throws=
-    param $index [] native=- doc-type=- out=- default=- doc=
-  property length public/public [] doc= origin=0 native=- doc-type=int value=- self-out=- throws=
+    param $index [] native=- doc-type=int out=- default=- doc=
   method getIterator public/public [] doc= origin=0 native=- doc-type=Traversable<int, TNode> value=- self-out=- throws=
+  property length public/public [] doc= origin=0 native=- doc-type=int value=- self-out=- throws=
 class PDOStatement [] doc= parent="" interfaces=[IteratorAggregate Traversable] traits=[] backing=-
   inherit 1 Traversable<mixed, mixed>
   inherit 1 IteratorAggregate<mixed, mixed>

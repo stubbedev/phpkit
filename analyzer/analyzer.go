@@ -373,7 +373,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
 	s := a.fresh()
 	a.bindParams(a.memberParams(fn), fd.Params(), s)
-	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: fn.Type(), pure: fn.Doc()&codex.Pure != 0, head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
+	return function{subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: fn.Doc()&codex.Pure != 0, head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
@@ -621,7 +621,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	throws := a.inheritedThrows(look)
 	f := function{
 		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
-		returns: look.Type(a.arena), pure: look.Member().Doc()&codex.Pure != 0,
+		returns: a.memberType(look), pure: look.Member().Doc()&codex.Pure != 0,
 	}
 	s := a.fresh()
 	switch {

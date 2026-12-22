@@ -1792,7 +1792,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Name: fn.Name()})
-		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(fn.Type()))
+		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(a.functionReturnType(fn)))
 	}
 	return a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))
 }
@@ -1830,7 +1830,7 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 		return a.firstClass()
 	}
 	c := callee{receiver: d.receiver, class: d.class}
-	return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(d.look.Type(a.arena), nil, c)))
+	return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
 }
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
@@ -1841,7 +1841,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: fn.Type(), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.functionReturnType(fn), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
@@ -3052,7 +3052,7 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 	if !ok {
 		return t, false
 	}
-	call.Returns = a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: x.Receiver, class: x.Class}))
+	call.Returns = a.expand(a.bind(a.memberType(look), nil, callee{receiver: x.Receiver, class: x.Class}))
 	t = a.methodHooks(call, x.Class, args, at)
 	return t, !t.IsNil()
 }
@@ -3098,7 +3098,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.impure(look.Member(), args, at)
 	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
-		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: look.Type(a.arena), member: look.Member(),
+		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.memberType(look), member: look.Member(),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	t, binds := a.invoke(c, args, at)
@@ -3242,7 +3242,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.staticAccess(k, look, c.Span(), s)
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
-		return a.closureFrom(types.CallableOrigin{Class: k.Name(), Function: look.Name()}, a.lookupParams(k, look), a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})))
+		return a.closureFrom(types.CallableOrigin{Class: k.Name(), Function: look.Name()}, a.lookupParams(k, look), a.expand(a.bind(a.memberType(look), nil, callee{receiver: receiver, class: k})))
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
@@ -3512,7 +3512,7 @@ func (a *Analyzer) refinedProperty(x MemberAccess, declared types.Type) types.Ty
 }
 
 func (a *Analyzer) propertyType(k codex.Class, look codex.Lookup, receiver types.Type) types.Type {
-	t := look.Type(a.arena)
+	t := a.memberType(look)
 	return a.bind(t, nil, callee{receiver: receiver, class: k})
 }
 
@@ -3901,7 +3901,7 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 	if a.overridable(k, look.Member()) {
 		return a.arena.Mixed(types.MixedAny), true
 	}
-	return a.constantResolved(k, look, look.Type(a.arena)), true
+	return a.constantResolved(k, look, a.memberType(look)), true
 }
 
 func (a *Analyzer) onObject(target classTarget) bool {

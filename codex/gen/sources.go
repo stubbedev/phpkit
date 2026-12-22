@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"path"
 	"slices"
 	"strings"
@@ -161,20 +162,21 @@ func readStormMethods(files genfile.Files, m stormMap, classes map[string]codex.
 	return out, nil
 }
 
-func readStormMembers(files genfile.Files, m stormMap, stubs []*decl) ([target + 1][]*decl, error) {
+func readStormMembers(files genfile.Files, m stormMap, stubs []*decl) ([target + 1][]*decl, [target + 1]base, error) {
 	var out [target + 1][]*decl
+	var at [target + 1]base
 	for v := token.PHP74; v <= target; v++ {
 		index := project.New(nil, v)
 		reflection, err := scanInto(index, codex.New(index, v), builtins.Path, builtins.Reflection(v))
 		if err != nil {
-			return out, err
+			return out, at, err
 		}
-		b := newBase(reflection)
-		if out[v], err = missingMembers(files, m, b, stubs, v); err != nil {
-			return out, err
+		at[v] = newBase(reflection)
+		if out[v], err = missingMembers(files, m, at[v], stubs, v); err != nil {
+			return out, at, err
 		}
 	}
-	return out, nil
+	return out, at, nil
 }
 
 type adoption struct {
@@ -300,22 +302,31 @@ func (r missing) inheritDoc(cl codex.ClassLike, c *callable, out *class, generic
 	if !c.inherited && r.stubs.stubMethod(class, c.name) != nil {
 		return
 	}
-	stub := r.stubs.stubClass(class)
-	for _, t := range stub.tagsOf(phpdoc.TagImplements) {
-		name, args := genericArgs(t.text)
-		parent := strings.ToLower(strings.TrimPrefix(name, token.TextNamespaceSeparator))
-		method := r.stubs.stubMethod(parent, c.name)
-		if method == nil {
-			continue
-		}
+	if bound := r.stubs.implemented(class, c.name); bound != nil {
 		c.dropTypes()
-		c.tags = append(c.tags, method.boundTypes(r.stubs.stubClass(parent).templates(), args)...)
-		out.tags = stub.tagsOf(phpdoc.TagTemplate)
+		c.tags = append(c.tags, bound.tags...)
+		out.tags = r.stubs.stubClass(class).tagsOf(phpdoc.TagTemplate)
 		return
 	}
 	if generic {
 		c.dropTypes()
 	}
+}
+
+func (s sources) implemented(class, method string) *callable {
+	for _, t := range s.stubClass(class).tagsOf(phpdoc.TagImplements) {
+		name, args := genericArgs(t.text)
+		parent := strings.ToLower(strings.TrimPrefix(name, token.TextNamespaceSeparator))
+		if from := s.stubMethod(parent, method); from != nil {
+			bound := *from
+			bound.tags = from.boundTypes(s.stubClass(parent).templates(), args)
+			for i := range bound.tags {
+				bound.tags[i].decisive = bound.tags[i].role == roleReturn
+			}
+			return &bound
+		}
+	}
+	return nil
 }
 
 func (c *callable) dropTypes() {
@@ -451,7 +462,114 @@ func readPHPStanStubs(files genfile.Files) ([]*decl, error) {
 	return out, nil
 }
 
-func readExtensions(files genfile.Files, present presence) ([]*decl, error) {
+type memberKey struct {
+	class string
+	kind  symbols.MemberKind
+	name  string
+}
+
+type extensions struct {
+	at     [target + 1][]*decl
+	counts map[memberKey]int
+}
+
+func readExtensions(files genfile.Files, present presence) (extensions, error) {
+	e := extensions{counts: map[memberKey]int{}}
+	for v := token.PHP74; v <= target; v++ {
+		decls, err := readExtensionsAt(files, present, v)
+		if err != nil {
+			return e, err
+		}
+		e.at[v] = decls
+		for _, d := range decls {
+			if d.class == nil {
+				continue
+			}
+			d.class.methods = slices.DeleteFunc(d.class.methods, func(c callable) bool { return !c.introduced })
+			e.counts[memberKey{class: d.key}]++
+			for key := range d.memberKeys() {
+				e.counts[key]++
+			}
+		}
+	}
+	return e, nil
+}
+
+func (d *decl) memberKeys() iter.Seq[memberKey] {
+	return func(yield func(memberKey) bool) {
+		for i := range d.class.members {
+			if key := d.memberKey(&d.class.members[i]); key.name != token.TextNone && !yield(key) {
+				return
+			}
+		}
+		for i := range d.class.methods {
+			if !yield(d.methodKey(&d.class.methods[i])) {
+				return
+			}
+		}
+	}
+}
+
+func (d *decl) memberKey(m *member) memberKey {
+	return memberKey{class: d.key, kind: m.kind, name: m.name}
+}
+
+func (d *decl) methodKey(c *callable) memberKey {
+	return memberKey{class: d.key, kind: symbols.Method, name: strings.ToLower(c.name)}
+}
+
+func (e extensions) partial(key memberKey) bool {
+	return key.name != token.TextNone && e.counts[key] < e.counts[memberKey{class: key.class}]
+}
+
+func (e extensions) lasting() []*decl {
+	out := make([]*decl, len(e.at[target]))
+	for i, d := range e.at[target] {
+		out[i] = d
+		if d.class == nil {
+			continue
+		}
+		class, kept := *d.class, *d
+		class.members = slices.DeleteFunc(slices.Clone(class.members), func(m member) bool { return e.partial(d.memberKey(&m)) })
+		class.methods = slices.DeleteFunc(slices.Clone(class.methods), func(c callable) bool { return e.partial(d.methodKey(&c)) })
+		for i := range class.methods {
+			m := &class.methods[i]
+			m.tags = slices.DeleteFunc(slices.Clone(m.tags), func(t tag) bool { return t.kind == phpdoc.TagThrows })
+		}
+		kept.class = &class
+		out[i] = &kept
+	}
+	return out
+}
+
+func (e extensions) added(b base, v token.Version) []*decl {
+	r := missing{base: b, version: v}
+	var out []*decl
+	for _, d := range e.at[v] {
+		cl, ok := b.classes[d.key]
+		if d.class == nil || !ok {
+			continue
+		}
+		c := &class{header: bareHeader(cl)}
+		for _, m := range d.class.members {
+			if e.partial(d.memberKey(&m)) {
+				m.added = true
+				c.members = append(c.members, m)
+			}
+		}
+		for _, m := range d.class.methods {
+			if e.partial(d.methodKey(&m)) {
+				c.methods = append(c.methods, r.method(cl, m))
+			}
+		}
+		if len(c.members)+len(c.methods) > 0 {
+			out = append(out, &decl{namespace: d.namespace, uses: d.uses, key: d.key, class: c})
+		}
+	}
+	return out
+}
+
+func readExtensionsAt(files genfile.Files, present presence, v token.Version) ([]*decl, error) {
 	seen := newPresence()
 	paths := slices.Sorted(func(yield func(string) bool) {
 		for p := range files {
@@ -467,7 +585,7 @@ func readExtensions(files genfile.Files, present presence) ([]*decl, error) {
 			if !strings.HasPrefix(p, prefix) {
 				continue
 			}
-			decls, err := readStubs(p, string(files[p]), target)
+			decls, err := readStubs(p, string(files[p]), v)
 			if err != nil {
 				return nil, err
 			}
@@ -477,12 +595,6 @@ func readExtensions(files genfile.Files, present presence) ([]*decl, error) {
 				}
 				seen.of(d)[d.key] = true
 				d.group = groupName(dir)
-				if d.class != nil {
-					for i := range d.class.methods {
-						m := &d.class.methods[i]
-						m.tags = slices.DeleteFunc(m.tags, func(t tag) bool { return t.kind == phpdoc.TagThrows })
-					}
-				}
 				out = append(out, d)
 			}
 		}

@@ -192,6 +192,8 @@ precision unused-array-item-flow                  0 / 0       100.0%
 precision foreach-value-overwrite                 0 / 0       100.0%
 precision foreach-key-overwrite                   0 / 0       100.0%
 precision for-overwrite                           0 / 0       100.0%
+precision incompatible-override                   0 / 0       100.0%
+precision less-visible-override                   0 / 0       100.0%
 precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -559,6 +561,17 @@ recall    array.unusedOffsetFlow                  0 / 0       100.0%
 recall    foreach.valueOverwrite                  0 / 0       100.0%
 recall    foreach.keyOverwrite                    0 / 0       100.0%
 recall    for.variableOverwrite                   0 / 0       100.0%
+recall    parameter.missing                       0 / 0       100.0%
+recall    parameter.byRef                         0 / 0       100.0%
+recall    parameter.notByRef                      0 / 0       100.0%
+recall    parameter.notOptional                   0 / 0       100.0%
+recall    parameter.notVariadic                   0 / 0       100.0%
+recall    parameter.variadic                      0 / 0       100.0%
+recall    method.static                           0 / 0       100.0%
+recall    method.nonStatic                        0 / 0       100.0%
+recall    method.abstractOverridingNonAbstract      0 / 0       100.0%
+recall    method.returnByRef                      0 / 0       100.0%
+recall    method.visibility                       0 / 0       100.0%
 recall    all                                    23 / 23      100.0%
 
 

@@ -945,6 +945,16 @@ nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array
 nonlitoffsets.php:51:58 impossible-isset $a['x'] in isset() is never set
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
+nullabledocs.php:8:1 too-wide-return-type App\NullableDocs\lost never returns string, so it can be removed from the return type
+nullabledocs.php:11:1 too-wide-return-type App\NullableDocs\united never returns string, so it can be removed from the return type
+nullabledocs.php:29:1 too-wide-return-type App\NullableDocs\any never returns string, so it can be removed from the return type
+nullabledocs.php:74:12 possibly-invalid-argument argument $string of strlen expects string, string|null given
+nullabledocs.php:74:21 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+nullabledocs.php:74:28 invalid-argument argument $string of strlen expects string, null given
+nullabledocs.php:74:43 possibly-invalid-argument argument $string of strlen expects string, non-empty-string|null given
+nullabledocs.php:74:63 possibly-invalid-argument argument $string of strlen expects string, int|string given
+nullabledocs.php:75:9 redundant-condition $p->a === null is always true
+nullabledocs.php:76:29 possibly-invalid-argument argument $string of strlen expects string, string|null given
 nullableoffsets.php:10:10 invalid-array-access offset 1 accessed on int|null
 nullableoffsets.php:11:10 invalid-array-access offset 1 accessed on float|null
 nullableoffsets.php:12:10 invalid-array-access offset 1 accessed on bool|null
@@ -1824,6 +1834,7 @@ memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on 
 memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 nodiscard.php:32:5 unused-pure-result calling App\NoDiscard\mustUse on its own has no effect: it is pure and its result is not used
 nodiscard.php:35:5 unused-pure-result calling acquire on its own has no effect: it is pure and its result is not used
+nullabledocs.php:71:44 unused-pure-result calling App\NullableDocs\P on its own has no effect: it is pure and its result is not used
 templatebounds.php:85:3 unused-pure-result calling TemplateBounds\wrap on its own has no effect: it is pure and its result is not used
 templatebounds.php:86:3 unused-pure-result calling TemplateBounds\wrap on its own has no effect: it is pure and its result is not used
 templatebounds.php:87:3 unused-pure-result calling TemplateBounds\merge on its own has no effect: it is pure and its result is not used

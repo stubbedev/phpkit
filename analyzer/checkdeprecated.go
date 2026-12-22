@@ -17,7 +17,6 @@ const (
 	paramCaseInsensitive  = "case_insensitive"
 	defineCaseInsensitive = 2
 	placeReturn           = "the return value"
-	undeclaredReturn      = "an undeclared type"
 )
 
 func (a *Analyzer) signatureDeclared(params ast.Nodes[ast.Param], returns ast.Type) {
@@ -168,36 +167,6 @@ func (a *Analyzer) finalPrivate(k codex.Class, m codex.Member) {
 	if a.cb.Version() >= token.PHP80 && m.Flags()&symbols.Final != 0 && m.Visibility() == symbols.Private && !strings.EqualFold(m.Name(), token.TextConstructor) {
 		a.report(member(FinalPrivateMethod, memberHead(m), k.Name(), m.Name()))
 	}
-}
-
-func (a *Analyzer) tentativeReturn(k codex.Class, look codex.Lookup, head ast.Span) {
-	m := look.Member()
-	if a.cb.Version() < token.PHP81 || !a.enabled.has(IncompatibleTentativeReturn) || m.Doc()&codex.ReturnTypeWillChange != 0 {
-		return
-	}
-	for parent := range a.prototypes(k, m) {
-		if parent.Member().Doc()&codex.ReturnTypeWillChange != 0 {
-			if a.cb.Builtin(parent.Declaring().File()) {
-				a.compatibleTentative(k, look, parent, head)
-			}
-			return
-		}
-	}
-}
-
-func (a *Analyzer) compatibleTentative(k codex.Class, look, parent codex.Lookup, head ast.Span) {
-	own, tentative := look.Member().Native(), parent.Member().Native()
-	if !own.IsNil() {
-		given, declared := a.expand(a.arena.Import(own)), a.expand(a.arena.Import(tentative))
-		if a.anyOf(given, a.unknownClass) || a.anyOf(declared, a.unknownClass) || a.check.Contains(declared, given) {
-			return
-		}
-	}
-	returned := undeclaredReturn
-	if !own.IsNil() {
-		returned = own.Describe()
-	}
-	a.reportFormatted(IncompatibleTentativeReturn, head, []any{subject{class: k.Name(), name: look.Name()}, returned, tentative})
 }
 
 type defineChecking struct{}

@@ -43,12 +43,13 @@ const (
 )
 
 type tag struct {
-	kind    phpdoc.TagKind
-	role    role
-	index   int
-	name    string
-	text    string
-	dropped bool
+	kind     phpdoc.TagKind
+	role     role
+	index    int
+	name     string
+	text     string
+	dropped  bool
+	decisive bool
 }
 
 type param struct {
@@ -114,19 +115,32 @@ func (d *decl) owner() string {
 
 func (d *decl) extends(prev *decl) bool {
 	return d.class != nil && prev.class != nil && d.owner() == prev.owner() && d.class.header == prev.class.header &&
-		d.namespace == prev.namespace && slices.Equal(d.uses, prev.uses) && slices.Equal(d.class.tags, prev.class.tags)
+		d.namespace == prev.namespace && slices.Equal(d.uses, prev.uses) &&
+		(slices.Equal(d.class.tags, prev.class.tags) || !d.class.adds() && !prev.class.adds())
 }
 
-func joinClasses(decls []*decl) []*decl {
+func joinDecls(decls []*decl) []*decl {
 	var out []*decl
 	for _, d := range decls {
-		if len(out) == 0 || !d.extends(out[len(out)-1]) {
+		if len(out) == 0 {
+			out = append(out, d)
+			continue
+		}
+		if last := out[len(out)-1]; d.fn != nil && last.fn != nil && d.namespace == last.namespace && d.fn.joins(last.fn) {
+			whole, fn := *last, *last.fn
+			fn.join(d.fn)
+			whole.fn = &fn
+			out[len(out)-1] = &whole
+			continue
+		}
+		if !d.extends(out[len(out)-1]) {
 			out = append(out, d)
 			continue
 		}
 		joined, class := *out[len(out)-1], *out[len(out)-1].class
+		class.tags = joinTags(class.tags, d.class.tags)
 		class.members = slices.Concat(class.members, d.class.members)
-		class.methods = slices.Concat(class.methods, d.class.methods)
+		class.methods = joinMethods(slices.Concat(class.methods, d.class.methods))
 		joined.class = &class
 		out[len(out)-1] = &joined
 	}

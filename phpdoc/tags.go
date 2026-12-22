@@ -206,6 +206,7 @@ func (p *parser) methodTag(t *Tag) {
 		}
 	case p.plainName(named):
 		t.Ident = p.d.nodes[named].span
+		p.d.nodes[named].kind = KindNone
 		if static {
 			ret = first
 		}

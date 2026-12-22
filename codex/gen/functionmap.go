@@ -102,7 +102,7 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 	if err != nil {
 		return nil, err
 	}
-	m, overloaded := functionMap{}, map[string]bool{}
+	m, overloaded := functionMap{}, map[string][]string{}
 	if err := m.add(functionMapBase, base, overloaded); err != nil {
 		return nil, err
 	}
@@ -115,7 +115,7 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		}
 		replaced := functionMap{}
 		if old, ok := delta.Lookup(deltaOld); ok {
-			if err := replaced.add(name, old, map[string]bool{}); err != nil {
+			if err := replaced.add(name, old, map[string][]string{}); err != nil {
 				return nil, err
 			}
 			for key := range replaced {
@@ -142,9 +142,12 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		return nil, err
 	}
 	for _, m := range out {
-		for name := range overloaded {
+		for name, returns := range overloaded {
 			if e, ok := m[name]; ok {
 				e.kind = overloadedEntry
+				if slices.ContainsFunc(returns, func(other string) bool { return other != e.returns }) {
+					e.returns = token.TextNone
+				}
 				m[name] = e
 			}
 		}
@@ -392,19 +395,20 @@ func evalFile(files genfile.Files, name string) (consteval.Value, error) {
 	return value, nil
 }
 
-func (m functionMap) add(file string, entries consteval.Value, overloaded map[string]bool) error {
+func (m functionMap) add(file string, entries consteval.Value, overloaded map[string][]string) error {
 	for _, item := range entries.Items().All() {
 		key, ok := item.Key.Text()
 		if !ok || item.Value.Kind() != consteval.Array {
 			return fmt.Errorf(errMapEntry, file, key)
 		}
-		if name, _, alternative := strings.Cut(key, alternativeMarker); alternative {
-			overloaded[strings.ToLower(name)] = true
-			continue
-		}
 		entry, err := readEntry(item.Value)
 		if err != nil {
 			return fmt.Errorf(errMapSignature, file, key, err)
+		}
+		if name, _, alternative := strings.Cut(key, alternativeMarker); alternative {
+			name = strings.ToLower(name)
+			overloaded[name] = append(overloaded[name], entry.returns)
+			continue
 		}
 		m[strings.ToLower(key)] = entry
 	}

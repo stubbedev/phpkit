@@ -1,4 +1,4 @@
-7.4/added/testdata
+7.4-8.0/added/testdata
 <?php
 
 namespace {
@@ -14,26 +14,10 @@ class Breaks
 class Kept
 {
     /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-    /**
      * @param string $value
      * @return static|null
      */
     public function tentative($value) {}
-    /**
-     * @param int $at
-     * @return bool
-     */
-    final public static function typed($at = 0) {}
-    public function earlier() {}
 }
 
 /**
@@ -45,6 +29,40 @@ class Nodes
      * @return \Traversable<int, TNode>
      */
     public function getIterator() {}
+}
+}
+7.4-8.4/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param string $table
+     * @param array $rows
+     * @param int $count
+     * @param string $flags
+     * @param mixed $rest
+     * @return array
+     * @throws \Failure
+     */
+    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
+}
+}
+7.4/added/testdata
+<?php
+
+namespace {
+
+class Kept
+{
+    /**
+     * @param int $at
+     * @return bool
+     */
+    final public static function typed($at = 0) {}
+    public function earlier() {}
 }
 }
 8.0+/added/testdata
@@ -61,44 +79,6 @@ class Kept
 <?php
 
 namespace {
-
-class Breaks
-{
-    /**
-     * @return \Traversable
-     */
-    public function getIterator() {}
-}
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-    /**
-     * @param string $value
-     * @return static|null
-     */
-    public function tentative($value) {}
-}
-
-/**
- * @template-covariant TNode
- */
-class Nodes
-{
-    /**
-     * @return \Traversable<int, TNode>
-     */
-    public function getIterator() {}
-}
 
 class PDOStatement
 {
@@ -142,44 +122,6 @@ class PDOStatement
     public function getIterator(): Traversable {}
 }
 }
-8.1/added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-}
-}
-8.2/added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-}
-}
 8.3+/added/testdata
 <?php
 
@@ -188,44 +130,6 @@ namespace {
 class Kept
 {
     public function later() {}
-}
-}
-8.3/added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-}
-}
-8.4/added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
 }
 }
 8.5+/added/testdata

@@ -1,0 +1,127 @@
+testdata/extensions.txt
+<?php
+
+namespace {
+
+/**
+ * @method clone()
+ * @method \Handle copy()
+ */
+class Handle
+{
+    public const LASTING = 1;
+    public function lasting(): int {}
+}
+
+class HandleException extends Exception
+{
+}
+}
+7.4
+<?php
+
+namespace {
+
+class Handle
+{
+    public function withdrawn() {}
+}
+}
+8.0
+<?php
+8.1
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}
+8.2
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}
+8.3
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}
+8.4
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @var bool
+     */
+    public $later;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}
+8.5
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @var bool
+     */
+    public $later;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}
+8.6
+<?php
+
+namespace {
+
+class Handle
+{
+    public const LATER = 2;
+    /**
+     * @var bool
+     */
+    public $later;
+    /**
+     * @throws \HandleException
+     */
+    public function later(): int {}
+}
+}

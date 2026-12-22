@@ -192,6 +192,8 @@ precision unused-array-item-flow 1.000
 precision foreach-value-overwrite 1.000
 precision foreach-key-overwrite 1.000
 precision for-overwrite 1.000
+precision incompatible-override 1.000
+precision less-visible-override 1.000
 precision all 1.000
 recall variable.undefined 0.800
 recall class.notFound 0.974
@@ -228,7 +230,7 @@ recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.800
 recall ternary.alwaysFalse 0.000
 recall booleanAnd.alwaysTrue 0.000
-recall booleanAnd.alwaysFalse 0.692
+recall booleanAnd.alwaysFalse 0.769
 recall booleanOr.alwaysTrue 0.000
 recall booleanOr.alwaysFalse 0.000
 recall booleanAnd.leftAlwaysTrue 0.500
@@ -243,7 +245,7 @@ recall booleanOr.rightAlwaysTrue 0.000
 recall booleanOr.rightAlwaysFalse 0.000
 recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.000
-recall identical.alwaysTrue 0.000
+recall identical.alwaysTrue 0.500
 recall match.alwaysTrue 0.000
 recall identical.alwaysFalse 0.833
 recall match.alwaysFalse 0.000
@@ -288,7 +290,7 @@ recall new.noConstructor 0.000
 recall new.privateConstructor 0.000
 recall new.protectedConstructor 0.000
 recall method.childParameterType 0.000
-recall method.childReturnType 0.857
+recall method.childReturnType 0.875
 recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
@@ -322,7 +324,7 @@ recall return.empty 0.800
 recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
-recall smaller.alwaysFalse 0.625
+recall smaller.alwaysFalse 0.777
 recall smallerOrEqual.alwaysTrue 0.250
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
@@ -522,7 +524,7 @@ recall argument.unused 0.000
 recall clone.nonObject 0.000
 recall pipe.byRef 0.000
 recall parameter.unresolvableNativeType 0.000
-recall attribute.notFound 0.000
+recall attribute.notFound 0.909
 recall attribute.noConstructor 0.000
 recall attribute.constructorNotPublic 0.000
 recall property.override 0.000
@@ -559,4 +561,15 @@ recall array.unusedOffsetFlow 0.000
 recall foreach.valueOverwrite 0.000
 recall foreach.keyOverwrite 0.000
 recall for.variableOverwrite 0.000
+recall parameter.missing 0.000
+recall parameter.byRef 0.000
+recall parameter.notByRef 0.000
+recall parameter.notOptional 0.000
+recall parameter.notVariadic 0.000
+recall parameter.variadic 0.000
+recall method.static 0.000
+recall method.nonStatic 0.000
+recall method.abstractOverridingNonAbstract 0.000
+recall method.returnByRef 0.000
+recall method.visibility 0.000
 recall all 0.943

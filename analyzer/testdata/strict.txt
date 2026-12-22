@@ -150,5 +150,7 @@ traitdocs.php:39:5 missing-return-type TraitDocs\Unrelated::detach has no return
 traitdocs.php:30:5 missing-iterable-value-type TraitDocs\Base::names return type with no value type in iterable type array
 traitdocs.php:35:5 missing-iterable-value-type TraitDocs\Base::take has parameter $sizes with no value type in iterable type array
 traitdocs.php:39:5 missing-return-type TraitDocs\Base::detach has no return type
+traitdocs.php:27:9 invalid-return-statement TraitDocs\Unrelated::with returns $this(TraitDocs\Unrelated), declared TraitDocs\Message
+traitdocs.php:27:9 invalid-return-statement TraitDocs\Base::with returns $this(TraitDocs\Base), declared TraitDocs\Message
 traitdocs.php:73:5 invalid-return-statement TraitDocs\declaredOnParent returns array, declared list<string>
 unserialized.php:21:9 readonly-property-write property Unserialized\Amount::$value is readonly here

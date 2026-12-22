@@ -27,7 +27,7 @@ func readMapFixture(t *testing.T, path string) functionMap {
 		t.Fatal(err)
 	}
 	fm := functionMap{}
-	if err := fm.add(path, signatures, map[string]bool{}); err != nil {
+	if err := fm.add(path, signatures, map[string][]string{}); err != nil {
 		t.Fatal(err)
 	}
 	return fm

@@ -28,16 +28,11 @@
 51:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] overwritten-return this return in the finally block overwrites the one before it
 55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __serialize(), which PHP 8.1 deprecates
 55:1 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-magic-serialization Features\Deprecations\OldSerializable implements Serializable without __unserialize(), which PHP 8.1 deprecates
-62:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-parameter-type Features\Deprecations\OldSerializable::unserialize has parameter $data with no type
 67:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-template-parameter ArrayAccess is generic but its type arguments are not given
 67:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-template-parameter IteratorAggregate is generic but its type arguments are not given
 69:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetExists returns an undeclared type, which the tentative return type bool does not cover
-69:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetExists has no return type
 74:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetGet returns an undeclared type, which the tentative return type mixed does not cover
-79:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetSet has no return type
-80:5 [7.4] missing-return-type Features\Deprecations\Tentative::offsetSet has no return type
 84:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::offsetUnset returns an undeclared type, which the tentative return type void does not cover
-84:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-return-type Features\Deprecations\Tentative::offsetUnset has no return type
 88:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::getIterator returns an undeclared type, which the tentative return type Traversable does not cover
 93:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::count returns an undeclared type, which the tentative return type int does not cover
 101:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] final-private-method private method Features\Deprecations\FinalPrivate::f() cannot be final: no class can override it

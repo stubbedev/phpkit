@@ -130,9 +130,9 @@ recall NullArgument 0.000
 recall PossiblyInvalidArgument 0.452
 recall PossiblyNullArgument 0.614
 recall PossiblyFalseArgument 0.707
-recall ArgumentTypeCoercion 0.485
-recall MixedArgument 0.840
-recall MixedArgumentTypeCoercion 0.398
+recall ArgumentTypeCoercion 0.491
+recall MixedArgument 0.841
+recall MixedArgumentTypeCoercion 0.406
 recall InvalidReturnStatement 0.681
 recall NullableReturnStatement 0.769
 recall FalsableReturnStatement 0.815
@@ -170,8 +170,8 @@ recall InvalidPropertyAssignmentValue 0.238
 recall PossiblyInvalidPropertyAssignmentValue 0.500
 recall PossiblyNullPropertyAssignmentValue 0.818
 recall PossiblyFalsePropertyAssignmentValue 0.888
-recall PropertyTypeCoercion 0.264
-recall MixedPropertyTypeCoercion 0.576
+recall PropertyTypeCoercion 0.294
+recall MixedPropertyTypeCoercion 0.595
 recall AbstractInstantiation 0.000
 recall InterfaceInstantiation 0.000
 recall UnimplementedAbstractMethod 0.000
@@ -188,7 +188,7 @@ recall PossiblyUndefinedArrayOffset 0.052
 recall PossiblyUndefinedIntArrayOffset 0.000
 recall PossiblyUndefinedStringArrayOffset 0.000
 recall InvalidArrayOffset 0.125
-recall PossiblyInvalidArrayOffset 0.111
+recall PossiblyInvalidArrayOffset 0.142
 recall MixedArrayOffset 0.000
 recall InvalidArrayAccess 0.974
 recall PossiblyInvalidArrayAccess 0.777

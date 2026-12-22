@@ -369,6 +369,17 @@ const (
 	idForeachValueOverwrite               = "foreach.valueOverwrite"
 	idForeachKeyOverwrite                 = "foreach.keyOverwrite"
 	idForVariableOverwrite                = "for.variableOverwrite"
+	idParameterMissing                    = "parameter.missing"
+	idParameterByRef                      = "parameter.byRef"
+	idParameterNotByRef                   = "parameter.notByRef"
+	idParameterNotOptional                = "parameter.notOptional"
+	idParameterNotVariadic                = "parameter.notVariadic"
+	idParameterVariadic                   = "parameter.variadic"
+	idMethodStatic                        = "method.static"
+	idMethodNonStatic                     = "method.nonStatic"
+	idMethodAbstractOverridingNonAbstract = "method.abstractOverridingNonAbstract"
+	idMethodReturnByRef                   = "method.returnByRef"
+	idMethodVisibility                    = "method.visibility"
 )
 
 type identifier struct {
@@ -484,8 +495,8 @@ var phpstanIdentifiers = []identifier{
 	{idNewNoConstructor, []Code{TooManyArguments}},
 	{idNewPrivateConstructor, []Code{InaccessibleMethod}},
 	{idNewProtectedConstructor, []Code{InaccessibleMethod}},
-	{idChildParameterType, []Code{IncompatibleParameterType}},
-	{idChildReturnType, []Code{IncompatibleReturnType}},
+	{idChildParameterType, []Code{IncompatibleParameterType, IncompatibleOverride}},
+	{idChildReturnType, []Code{IncompatibleReturnType, IncompatibleOverride}},
 	{idParentMethodFinal, []Code{OverrideFinalMethod}},
 	{idExtendsFinalClass, []Code{ExtendFinalClass}},
 	{idArgumentUnknown, []Code{InvalidNamedArgument}},
@@ -756,6 +767,17 @@ var phpstanIdentifiers = []identifier{
 	{idForeachValueOverwrite, []Code{ForeachValueOverwrite}},
 	{idForeachKeyOverwrite, []Code{ForeachKeyOverwrite}},
 	{idForVariableOverwrite, []Code{ForOverwrite}},
+	{idParameterMissing, []Code{IncompatibleOverride}},
+	{idParameterByRef, []Code{IncompatibleOverride}},
+	{idParameterNotByRef, []Code{IncompatibleOverride}},
+	{idParameterNotOptional, []Code{IncompatibleOverride}},
+	{idParameterNotVariadic, []Code{IncompatibleOverride}},
+	{idParameterVariadic, []Code{IncompatibleOverride}},
+	{idMethodStatic, []Code{IncompatibleOverride}},
+	{idMethodNonStatic, []Code{IncompatibleOverride}},
+	{idMethodAbstractOverridingNonAbstract, []Code{IncompatibleOverride}},
+	{idMethodReturnByRef, []Code{IncompatibleOverride}},
+	{idMethodVisibility, []Code{LessVisibleOverride}},
 }
 
 var identifierCodes = func() map[string]codeSet {

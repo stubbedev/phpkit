@@ -2254,14 +2254,14 @@ func (a *Analyzer) capturedReference(name string, s *scope) valued {
 		return t
 	}
 	c, _ := a.expectingCallee(d, nil)
-	return t.with(documented(a.templateBounds(a.branches(a.bind(a.expand(d.returnType(a.arena)), nil, c)))), a.either)
+	return t.with(documented(a.templateBounds(a.branches(a.bind(a.expand(a.returnType(d)), nil, c)))), a.either)
 }
 
-func (d declared) returnType(arena *types.Arena) types.Type {
+func (a *Analyzer) returnType(d declared) types.Type {
 	if d.kind == FunctionCall {
-		return d.member.Type()
+		return a.functionReturnType(d.member)
 	}
-	return d.look.Type(arena)
+	return a.memberType(d.look)
 }
 
 type lambdaFrame struct {

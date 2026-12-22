@@ -1,4 +1,6 @@
 builtinmethods.php:29:5 incompatible-return-type App\BuiltinMethods\Connection::pgsqlGetPid returns string, which the overridden int does not cover
+builtinmethods.php:34:5 incompatible-override App\BuiltinMethods\Connection::sqliteCreateCollation() takes int as parameter #1 $name, which does not cover mixed, unlike the overridden method of PDO
+builtinmethods.php:34:5 incompatible-override App\BuiltinMethods\Connection::sqliteCreateCollation() misses parameter #2 $callback, unlike the overridden method of PDO
 builtinmethods.php:42:5 override-final-method method PDO::__sleep() is final and cannot be overridden
 builtinmethods.php:47:5 override-final-method method PDO::__wakeup() is final and cannot be overridden
 builtinmethods.php:54:5 override-final-method method PDOStatement::__wakeup() is final and cannot be overridden
@@ -18,9 +20,45 @@ builtinmethods.php:149:5 too-few-arguments SoapHeader::__construct expects at le
 builtinmethods.php:151:5 too-few-arguments SoapParam::__construct expects at least 2 arguments, 1 given
 builtinmethods.php:154:26 invalid-argument argument $encoding of SoapVar::__construct expects int|null, 'string' given
 builtinmethods.php:159:15 invalid-argument argument $flags of finfo::__construct expects int, 'mime' given
+builtinmethods.php:170:5 invalid-offset-value SimpleXMLElement does not accept array{}
 builtinmethods.php:172:31 invalid-argument argument $value of SimpleXMLElement::offsetSet expects bool|float|int|SimpleXMLElement|string, array{} given
 builtinmethods.php:174:5 too-few-arguments SimpleXMLElement::offsetUnset expects at least 1 arguments, 0 given
 builtinmethods.php:178:9 non-existent-method method SimpleXMLElement::missing() does not exist
 builtinmethods.php:188:5 invalid-return-statement App\BuiltinMethods\identifier returns SimpleXMLElement|null, declared int
 builtinmethods.php:215:5 too-many-arguments DOMElement::remove expects at most 0 arguments, 1 given
+builtinmethods.php:235:9 non-existent-method method DOMElement::missing() does not exist
 builtinmethods.php:263:5 non-existent-method method PDOStatement::disconnect() does not exist
+overrides.php:43:5 missing-iterable-value-type App\Overrides\Base::borrowed return type with no value type in iterable type array
+overrides.php:76:5 incompatible-override App\Overrides\Child::missing() misses parameter #2 $b, unlike the overridden method of App\Overrides\Base
+overrides.php:80:5 incompatible-override App\Overrides\Child::reference() takes parameter #1 $a by value, not by reference, unlike the overridden method of App\Overrides\Base
+overrides.php:80:5 incompatible-override App\Overrides\Child::reference() takes parameter #2 $b by reference, unlike the overridden method of App\Overrides\Base
+overrides.php:84:5 incompatible-override App\Overrides\Child::variadic() makes parameter #1 $items not variadic, unlike the overridden method of App\Overrides\Base
+overrides.php:92:5 incompatible-override App\Overrides\Child::optional() requires parameter #1 $a, unlike the overridden method of App\Overrides\Base
+overrides.php:96:5 incompatible-override App\Overrides\Child::narrowed() takes int as parameter #1 $a, which does not cover int|null, unlike the overridden method of App\Overrides\Base
+overrides.php:100:5 incompatible-override App\Overrides\Child::widened() returns int|null, which int does not cover, unlike the overridden method of App\Overrides\Base
+overrides.php:105:5 incompatible-override App\Overrides\Child::borrowed() returns by value, not by reference, unlike the overridden method of App\Overrides\Base
+overrides.php:110:5 incompatible-override App\Overrides\Child::shared() is not static, unlike the overridden method of App\Overrides\Base
+overrides.php:114:5 incompatible-override App\Overrides\Child::own() is static, unlike the overridden method of App\Overrides\Base
+overrides.php:118:5 less-visible-override App\Overrides\Child::concealed() is private, but the overridden method of App\Overrides\Base is protected
+overrides.php:122:5 incompatible-override App\Overrides\Child::concrete() is abstract, unlike the overridden method of App\Overrides\Base
+overrides.php:128:5 incompatible-override App\Overrides\Child::extended() requires parameter #2 $b, unlike the overridden method of App\Overrides\Base
+overrides.php:105:5 missing-iterable-value-type App\Overrides\Child::borrowed return type with no value type in iterable type array
+overrides.php:135:5 incompatible-override App\Overrides\Square::area() takes float as parameter #1 $scale, which does not cover int, unlike the overridden method of App\Overrides\Shape
+overrides.php:140:5 incompatible-override App\Overrides\Square::unit() is not static, unlike the overridden method of App\Overrides\Shape
+overrides.php:160:5 incompatible-override App\Overrides\Measured::size() takes string as parameter #1 $scale, which does not cover int, unlike the overridden method of App\Overrides\Measures
+overrides.php:174:5 incompatible-tentative-return App\Overrides\Cursor::current returns an undeclared type, which the tentative return type mixed does not cover
+overrides.php:189:5 incompatible-tentative-return App\Overrides\Cursor::rewind returns int, which the tentative return type void does not cover
+overrides.php:202:5 incompatible-override App\Overrides\Connection::quote() misses parameter #2 $type, unlike the overridden method of PDO
+overrides.php:215:5 override-final-method method Exception::getMessage() is final and cannot be overridden
+overrides.php:220:5 less-visible-override App\Overrides\Failure::__toString() is protected, but the overridden method of Exception is public
+overrides.php:233:5 incompatible-tentative-return App\Overrides\Document::getElementsByTagName returns an undeclared type, which the tentative return type DOMNodeList does not cover
+overrides.php:228:42 invalid-param-default the default of $value of App\Overrides\Document::createElement is 1, which string does not accept
+overrides.php:235:9 invalid-return-statement App\Overrides\Document::getElementsByTagName returns 1, declared DOMNodeList<DOMElement>
+versions.php:20:5 non-existent-method method SNMP::setOidOutputFormat() does not exist
+versions.php:21:5 non-existent-method method SNMP::setStringOutputFormat() does not exist
+versions.php:37:5 too-few-arguments PDO::query expects at least 1 arguments, 0 given
+versions.php:39:25 invalid-argument argument $node of DOMDocument::saveHTML expects DOMNode|null, 'html' given
+versions.php:40:5 too-many-arguments DOMDocument::saveHTML expects at most 1 arguments, 2 given
+versions.php:51:12 invalid-argument argument $format of printf expects string, Traversable<int, DOMElement> given
+versions.php:52:12 invalid-argument argument $format of printf expects string, int|null given
+versions.php:53:12 invalid-argument argument $format of printf expects string, int|null given

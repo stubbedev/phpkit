@@ -216,6 +216,8 @@ const (
 	ForeachValueOverwrite
 	ForeachKeyOverwrite
 	ForOverwrite
+	IncompatibleOverride
+	LessVisibleOverride
 	numCodes
 )
 
@@ -422,6 +424,8 @@ const (
 	codeForeachValueOverwrite                  = "foreach-value-overwrite"
 	codeForeachKeyOverwrite                    = "foreach-key-overwrite"
 	codeForOverwrite                           = "for-overwrite"
+	codeIncompatibleOverride                   = "incompatible-override"
+	codeLessVisibleOverride                    = "less-visible-override"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -602,6 +606,8 @@ const (
 	psalmForeachValueOverwrite                  = ""
 	psalmForeachKeyOverwrite                    = ""
 	psalmForOverwrite                           = ""
+	psalmIncompatibleOverride                   = psalmIncompatibleParameterType
+	psalmLessVisibleOverride                    = "OverriddenMethodAccess"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -796,6 +802,8 @@ const (
 	msgForeachValueOverwrite           = "foreach value %s replaces a variable that is read after the loop"
 	msgForeachKeyOverwrite             = "foreach key %s replaces a variable that is read after the loop"
 	msgForOverwrite                    = "for loop replaces %s, which is read after the loop"
+	msgIncompatibleOverride            = "%s::%s() %s, unlike the overridden method of %s"
+	msgLessVisibleOverride             = "%s::%s() is %s, but the overridden method of %s is %s"
 )
 
 type shape uint8
@@ -1025,6 +1033,8 @@ var codeTable = [MaxCodes]codeInfo{
 	ForeachValueOverwrite:                  {codeForeachValueOverwrite, psalmForeachValueOverwrite, 0, shapeName, msgForeachValueOverwrite},
 	ForeachKeyOverwrite:                    {codeForeachKeyOverwrite, psalmForeachKeyOverwrite, 0, shapeName, msgForeachKeyOverwrite},
 	ForOverwrite:                           {codeForOverwrite, psalmForOverwrite, 0, shapeName, msgForOverwrite},
+	IncompatibleOverride:                   {codeIncompatibleOverride, psalmIncompatibleOverride, 0, shapeFormatted, msgIncompatibleOverride},
+	LessVisibleOverride:                    {codeLessVisibleOverride, psalmLessVisibleOverride, 0, shapeFormatted, msgLessVisibleOverride},
 }
 
 const (

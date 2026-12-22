@@ -17,7 +17,7 @@ var (
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
 		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility,
 		InvalidEnumMember, DuplicateEnumValue, InvalidAncestorKind, ReadonlyMismatch, DuplicateMember, IncompatiblePropertyOverride, IncompatibleConstantOverride,
-		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod)
+		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride)
 	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
@@ -110,8 +110,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				continue
 			}
 			a.finalPrivate(in, m)
-			a.overrides(in, look, memberHead(m))
-			a.tentativeReturn(in, look, memberHead(m))
+			a.overrides(in, look, memberHead(m), a.overrideSignature(in, look, memberHead(m)))
 			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
@@ -168,7 +167,7 @@ func (a *Analyzer) overriddenProperty(k codex.Class, look codex.Lookup) {
 	if !ok {
 		return
 	}
-	own, inherited := look.Type(a.arena), a.inContext(k, owner, overridden.Type(a.arena))
+	own, inherited := a.memberType(look), a.inContext(k, owner, a.memberType(overridden))
 	if isUnknown(inherited) || a.anyOf(own, a.unknownClass) || a.anyOf(inherited, a.unknownClass) || a.check.Contains(a.expand(inherited), a.expand(own)) {
 		return
 	}
@@ -326,7 +325,7 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 	return ak, look, true
 }
 
-func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span) {
+func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span, broken bool) {
 	ctor := strings.EqualFold(look.Name(), token.TextConstructor)
 	nearest := a.inheritedFrom(k, look.Name())
 	for anc := range k.Ancestors() {
@@ -337,7 +336,7 @@ func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span) {
 		if parent.Member().Flags()&symbols.Final != 0 {
 			a.report(member(OverrideFinalMethod, head, ak.Name(), look.Name()))
 		}
-		if anc.Kind() == symbols.Class && (!strings.EqualFold(anc.Name(), nearest) || ctor && parent.Member().Flags()&symbols.Abstract == 0) {
+		if broken || anc.Kind() == symbols.Class && (!strings.EqualFold(anc.Name(), nearest) || ctor && parent.Member().Flags()&symbols.Abstract == 0) {
 			continue
 		}
 		a.compatible(k, look, ak, parent, head)
@@ -388,19 +387,18 @@ func (a *Analyzer) unknownClass(atom types.Type) bool {
 	return !ok
 }
 
-func (a *Analyzer) disjoint(x, y types.Type) bool {
-	if !a.checkable(x) || !a.checkable(y) {
+func (a *Analyzer) unrelated(x, y types.Type) bool {
+	if !a.checkable(x) || !a.checkable(y) || x.Kind() == types.KindNever || y.Kind() == types.KindNever {
 		return false
 	}
-	x, y = a.expand(x), a.expand(y)
-	return a.accepts(x, y) == acceptsNone && a.accepts(y, x) == acceptsNone
+	return a.check.Intersect(a.arena, a.expand(x), a.expand(y)).Kind() == types.KindNever
 }
 
 func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, parent codex.Lookup, head ast.Span) {
 	subject := subject{class: k.Name(), name: look.Name()}
 	if a.enabled.has(IncompatibleReturnType) {
-		child, inherited := look.Type(a.arena), a.inContext(k, ak, parent.Type(a.arena))
-		if a.disjoint(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever {
+		child, inherited := a.memberType(look), a.inContext(k, ak, a.memberType(parent))
+		if inherited.Kind() != types.KindVoid && a.unrelated(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
 	}
@@ -410,7 +408,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	m, p := look.Member(), parent.Member()
 	for i := range min(m.NumParams(), p.NumParams()) {
 		child, inherited := look.ParamType(a.arena, i), a.inContext(k, ak, parent.ParamType(a.arena, i))
-		if a.disjoint(child, inherited) {
+		if a.unrelated(child, inherited) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
@@ -605,7 +603,7 @@ func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	}
 	declared := m.Type()
 	if look, ok := k.Property(m.Name()); ok && look.Member() == m {
-		declared = look.Type(a.arena)
+		declared = a.memberType(look)
 	}
 	if isUnknown(declared) || a.accepts(a.templateBounds(declared), def) == acceptsAll {
 		return

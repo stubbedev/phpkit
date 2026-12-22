@@ -215,9 +215,9 @@ constructorhelpers.php:200:9 readonly-property-write property ConstructorHelpers
 constructorhelpers.php:215:9 readonly-property-write property ConstructorHelpers\UsesInitializes::$a is readonly here
 constructorhelpers.php:239:9 readonly-property-write property ConstructorHelpers\Hooked::$a is readonly here
 declarations.php:37:10 invalid-enum-case-value case Spades has a value of type 1, which the backing type does not allow
-declarations.php:52:5 incompatible-return-type Checks\Declarations\Square::name returns int, which the overridden string does not cover
+declarations.php:52:5 incompatible-override Checks\Declarations\Square::name() returns int, which string does not cover, unlike the overridden method of Checks\Declarations\Shape
 declarations.php:57:5 override-final-method method Checks\Declarations\Shape::id() is final and cannot be overridden
-declarations.php:62:5 incompatible-parameter-type parameter $canvas of Checks\Declarations\Square::draw accepts int, which does not cover the overridden string
+declarations.php:62:5 incompatible-override Checks\Declarations\Square::draw() takes int as parameter #1 $canvas, which does not cover string, unlike the overridden method of Checks\Declarations\Drawable
 declarations.php:73:21 invalid-override-attribute method Checks\Declarations\Square::nothing() is marked #[Override] but overrides nothing
 declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Circle does not implement method area()
 declarations.php:78:1 unimplemented-abstract-method class Checks\Declarations\Circle does not implement method draw()
@@ -233,7 +233,6 @@ declarations.php:91:5 unused-pure-result calling Checks\Declarations\Plain on it
 declarations.php:92:5 unused-pure-result calling Checks\Declarations\Square on its own has no effect: it is pure and its result is not used
 declarations.php:99:1 mismatching-docblock-param-type @param of $value in Checks\Declarations\mismatch is int, which the native string does not allow
 declarations.php:99:1 mismatching-docblock-return-type @return of Checks\Declarations\mismatch is string, which the native int does not allow
-declarations.php:101:5 invalid-return-statement Checks\Declarations\mismatch returns 1, declared string
 declarations.php:112:5 missing-type-arguments Checks\Declarations\Bag::add has parameter $other with generic Checks\Declarations\Bag but no type arguments
 declarations.php:112:5 missing-type-arguments Checks\Declarations\Bag::add return type with generic Checks\Declarations\Bag but no type arguments
 declarations.php:125:1 missing-template-parameter Checks\Declarations\Bag is generic but its type arguments are not given
@@ -570,7 +569,6 @@ propertydocs.php:51:37 incompatible-property-type property Checks\PropertyDocs\G
 propertydocs.php:57:39 incompatible-property-type property Checks\PropertyDocs\Raw::$html is string|null, which is not within the overridden string
 propertydocs.php:55:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
 propertydocs.php:59:63 mismatching-docblock-property-type @var of property Checks\PropertyDocs\Impl::$hp is string, which its native type int does not allow
-propertydocs.php:59:63 invalid-property-default the default of property $hp of Checks\PropertyDocs\Impl is 1, which string does not accept
 propertydocs.php:62:35 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$a is string, which its native type int does not allow
 propertydocs.php:63:39 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$b is int|string, which its native type int does not allow
 propertydocs.php:65:41 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$d is string|null, which its native type int|null does not allow
@@ -582,9 +580,6 @@ propertydocs.php:73:34 mismatching-docblock-property-type @var of property Check
 propertydocs.php:74:42 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
 propertydocs.php:75:38 non-existent-class class Checks\PropertyDocs\Undefined does not exist
 propertydocs.php:76:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$p is string, which its native type int does not allow
-propertydocs.php:62:35 invalid-property-default the default of property $a of Checks\PropertyDocs\D is 1, which string does not accept
-propertydocs.php:73:34 invalid-property-default the default of property $l of Checks\PropertyDocs\D is 1.0, which int does not accept
-propertydocs.php:75:38 invalid-property-default the default of property $n of Checks\PropertyDocs\D is 1, which Checks\PropertyDocs\Undefined does not accept
 propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
 propertydocs.php:81:74 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
 readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exist

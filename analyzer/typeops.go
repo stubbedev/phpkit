@@ -200,7 +200,7 @@ func (a *Analyzer) iteratorReturn(k codex.Class, receiver types.Type, method str
 	if !ok {
 		return fallback
 	}
-	if t := a.expand(a.bind(look.Type(a.arena), nil, callee{receiver: receiver, class: k})); !isUnknown(t) {
+	if t := a.expand(a.bind(a.memberType(look), nil, callee{receiver: receiver, class: k})); !isUnknown(t) {
 		return t
 	}
 	return fallback
@@ -803,9 +803,9 @@ func (a *Analyzer) namedCallable(atom types.Type) (types.Type, bool) {
 
 func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.Type {
 	if c.class == (codex.Class{}) {
-		return a.callableFrom(spec, a.memberParams(c.member), a.expand(c.member.Type()))
+		return a.callableFrom(spec, a.memberParams(c.member), a.expand(a.functionReturnType(c.member)))
 	}
-	return a.callableFrom(spec, a.lookupParams(c.class, c.look), a.expand(a.bind(c.look.Type(a.arena), nil, callee{receiver: a.arena.Named(c.class.Name(), types.Exact), class: c.class})))
+	return a.callableFrom(spec, a.lookupParams(c.class, c.look), a.expand(a.bind(a.memberType(c.look), nil, callee{receiver: a.arena.Named(c.class.Name(), types.Exact), class: c.class})))
 }
 
 func (c namedCallee) origin() types.CallableOrigin {

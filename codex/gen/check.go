@@ -105,11 +105,11 @@ type narrower struct {
 	arena   *types.Arena
 }
 
-func (n narrower) filter(d *decl, f *codex.File) int {
+func (n narrower) filter(d *decl, f *codex.File, at base) int {
 	dropped := 0
 	if d.fn != nil {
 		for m := range f.Functions() {
-			dropped += n.callable(d.fn, m)
+			dropped += n.callable(d.fn, m, at.functions[strings.ToLower(m.Name())])
 		}
 		return dropped
 	}
@@ -123,7 +123,7 @@ func (n narrower) filter(d *decl, f *codex.File) int {
 			}
 			for i := range d.class.methods {
 				if strings.EqualFold(d.class.methods[i].name, m.Name()) {
-					dropped += n.callable(&d.class.methods[i], m)
+					dropped += n.callable(&d.class.methods[i], m, at.method(c.Name(), m.Name()))
 				}
 			}
 		}
@@ -131,13 +131,13 @@ func (n narrower) filter(d *decl, f *codex.File) int {
 	return dropped
 }
 
-func (n narrower) callable(c *callable, scanned codex.Member) int {
+func (n narrower) callable(c *callable, scanned, at codex.Member) int {
 	native := c.base
 	if native.File() == nil {
 		native = scanned
 	}
 	dropped := 0
-	if !n.narrows(native.Native(), scanned.DocType()) {
+	if !untyped(at) && !n.narrows(native.Native(), scanned.DocType()) && (!c.decides(roleReturn, 0) || equalText(native.Native(), scanned.DocType())) {
 		dropped += c.drop(roleReturn, 0)
 	}
 	nativeParams := slices.Collect(native.Params())
@@ -148,10 +148,14 @@ func (n narrower) callable(c *callable, scanned codex.Member) int {
 		doc := p.DocType()
 		nativeType := nativeParams[i].Native()
 		if n.dropsNull(nativeType, doc) {
+			if c.decides(roleParam, i) {
+				c.params[i].dropNative()
+				continue
+			}
 			doc = n.arena.Union(doc, n.arena.Null())
 			c.admitNull(i)
 		}
-		if !n.narrows(nativeType, doc) {
+		if !untypedParam(at, i) && !n.narrows(nativeType, doc) {
 			dropped += c.drop(roleParam, i)
 		}
 	}
@@ -165,6 +169,18 @@ func (n narrower) dropsNull(native, doc types.Type) bool {
 	null := n.arena.Null()
 	return n.checker.Contains(native, null) && !n.checker.Contains(doc, null)
 }
+
+func (c *callable) decides(r role, index int) bool {
+	return slices.ContainsFunc(c.tags, func(t tag) bool { return t.role == r && t.index == index && t.decisive })
+}
+
+func (p *param) dropNative() {
+	if _, name, typed := strings.Cut(p.text, space); typed && !strings.HasPrefix(p.text, token.TextVariablePrefix) {
+		p.text = name
+	}
+}
+
+func equalText(x, y types.Type) bool { return x.String() == y.String() }
 
 func (c *callable) admitNull(index int) {
 	for i := range c.tags {
@@ -181,7 +197,7 @@ func (n narrower) narrows(native, doc types.Type) bool {
 	if native.IsNil() {
 		return true
 	}
-	return doc.String() != native.String() && n.checker.Contains(native, doc)
+	return !equalText(native, doc) && n.checker.Contains(native, doc)
 }
 
 func (c *callable) drop(r role, index int) int {
@@ -250,4 +266,19 @@ func probed(f *codex.File, owner string) codex.Member {
 		}
 	}
 	return codex.Member{}
+}
+
+func (b base) method(class, name string) codex.Member {
+	c := b.classes[strings.ToLower(class)]
+	if c.File() == nil {
+		return codex.Member{}
+	}
+	m, _ := declaredMember(c, symbols.Method, name)
+	return m
+}
+
+func untyped(m codex.Member) bool { return m.File() != nil && m.Native().IsNil() }
+
+func untypedParam(m codex.Member, i int) bool {
+	return m.File() != nil && (i >= m.NumParams() || m.Param(i).Native().IsNil())
 }
