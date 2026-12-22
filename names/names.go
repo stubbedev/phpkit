@@ -60,6 +60,7 @@ type resolver struct {
 	interned intern.Set
 	out      []byte
 	key      []byte
+	lent     Table
 }
 
 var resolvers = sync.Pool{New: func() any { return &resolver{interned: intern.New()} }}
@@ -75,7 +76,8 @@ func Inspect(tree *ast.File, src string, use func(*Table)) {
 	r := resolvers.Get().(*resolver)
 	defer r.release()
 	r.resolve(nil, tree, src, nil)
-	use(&Table{entries: r.entries, text: packed.Text(r.text), scopes: r.scopes, imports: r.imports, shapeLength: uint32(len(r.scoped.text))})
+	r.lent = Table{entries: r.entries, text: packed.Text(r.text), scopes: r.scopes, imports: r.imports, shapeLength: uint32(len(r.scoped.text))}
+	use(&r.lent)
 }
 
 func Update(prev *Table, tree *ast.File, src string, reused []ast.Relocation) *Table {
@@ -109,7 +111,7 @@ func (r *resolver) pack() *Table {
 
 func (r *resolver) release() {
 	r.interned.Reset()
-	r.tree, r.src, r.scoped = nil, token.TextNone, view{}
+	r.tree, r.src, r.scoped, r.lent = nil, token.TextNone, view{}, Table{}
 	r.scopes, r.imports, r.claimed, r.entries, r.text = r.scopes[:0], r.imports[:0], r.claimed[:0], r.entries[:0], r.text[:0]
 	resolvers.Put(r)
 }

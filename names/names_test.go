@@ -21,10 +21,11 @@ import (
 const (
 	resolveCases    = "resolve.txt"
 	classAtCases    = "class_at.txt"
-	classAllocRuns  = 100
+	allocRuns       = 100
 	errClassAllocs  = "Class(%s, %d) allocates %v times, want at most %d"
 	namespaceCases  = "namespace_at.txt"
 	keyCases        = "keys.txt"
+	errInspectAlloc = "Inspect allocates %v times, want none"
 	errKey          = "%s %q: key %q, want %q"
 	errSameName     = "SameName(%s, %q, %q) = %t, want %t"
 	resolveTag      = "resolve"
@@ -122,6 +123,14 @@ func TestResolve(t *testing.T) {
 	}
 }
 
+func TestInspectDoesNotAllocate(t *testing.T) {
+	tree, err := parser.Parse(classSource, token.Latest)
+	tree = treetest.Keep(t, tree, err)
+	if got := testing.AllocsPerRun(allocRuns, func() { names.Inspect(tree, classSource, func(*names.Table) {}) }); got != 0 {
+		t.Errorf(errInspectAlloc, got)
+	}
+}
+
 func TestClassResolvesWhereItIsWritten(t *testing.T) {
 	tree, err := parser.Parse(classSource, token.Latest)
 	tree = treetest.Keep(t, tree, err)
@@ -131,7 +140,7 @@ func TestClassResolvesWhereItIsWritten(t *testing.T) {
 		if got := table.Class(name, at); got != want {
 			t.Errorf(errClassAt, name, at, got, want)
 		}
-		if got := testing.AllocsPerRun(classAllocRuns, func() { table.Class(name, at) }); got > float64(allocs) {
+		if got := testing.AllocsPerRun(allocRuns, func() { table.Class(name, at) }); got > float64(allocs) {
 			t.Errorf(errClassAllocs, name, at, got, allocs)
 		}
 	}
