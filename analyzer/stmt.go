@@ -735,7 +735,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	}
 	a.flow.returnedTest = returnedTest(r.Value())
 	handed := a.handed
-	a.handed, a.closurePlace = true, a.returnedPlace(r.Value())
+	a.handed, a.closurePlace = handedBack, a.returnedPlace(r.Value())
 	held := a.after(r.Value(), a.sendExpr(r.Value(), s, a.returnTarget))
 	if tag, ok := a.loneVarTag(); ok && a.quiet == 0 {
 		a.checkVarTag(taggedValue{expr: r.Value(), of: msgReturnedValue, at: r.Span(), held: held}, tag, s)
@@ -748,6 +748,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	s.exited = true
 	a.returnedReference(r.Value())
 	a.hiddenReturn(t, r.Value())
+	a.returnsMixed(r.Value(), t, s)
 	a.returnsUndeclared(r.Value(), t)
 	a.returnsConverted(r.Value(), t)
 	a.returnedValue(t, r.Span())

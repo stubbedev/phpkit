@@ -90,6 +90,10 @@ func capabilities(doc *phpdoc.Doc, src string) Capabilities {
 			return t.allows | Restricted
 		}
 	}
+	return namedCapabilities(doc, src)
+}
+
+func namedCapabilities(doc *phpdoc.Doc, src string) Capabilities {
 	var allows Capabilities
 	for t := range doc.TagsOf(phpdoc.TagCapabilities) {
 		listed, ok := listedCapabilities(src[t.Name.End:t.Span.End])

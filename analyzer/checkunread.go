@@ -546,12 +546,12 @@ func (u *memberUses) call(c ast.Call) {
 		u.untracked = true
 		return
 	}
-	name, ok := ast.As[ast.Name](c.Callee())
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
 		u.passed(c.Args(), nil)
 		return
 	}
-	fn, _, found := u.a.function(name)
+	fn, _, found := u.a.function(fetch.Name())
 	if !found {
 		u.passed(c.Args(), nil)
 		return

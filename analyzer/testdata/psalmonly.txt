@@ -1,3 +1,6 @@
+capabilities.php:23:5 immutable-dependency App\Capabilities\Loosened::first may change more than App\Capabilities\Reading::first, which it overrides, allows
+capabilities.php:46:1 immutable-dependency App\Capabilities\Unstated::read may change more than App\Capabilities\Source::read, which it overrides, allows
+capabilities.php:46:1 immutable-dependency App\Capabilities\Unstated::size may change more than App\Capabilities\Source::size, which it overrides, allows
 classes.php:17:1 ambiguous-constant-inheritance App\Classes\Both inherits the constant LABEL from both App\Classes\Labelled and App\Classes\Named
 classes.php:22:5 missing-override-attribute constant App\Classes\Settled::LABEL overrides an inherited member but is not marked #[Override]
 classes.php:26:1 invalid-traversable-implementation App\Classes\Walk implements Traversable, which only Iterator and IteratorAggregate can
@@ -15,9 +18,10 @@ classes.php:151:16 unsafe-generic-instantiation new static() in generic App\Clas
 classes.php:188:36 if-this-is-mismatch App\Classes\Box::increment may only be called on App\Classes\Box<int>, called on App\Classes\Box<string>
 contracts.php:8:16 invalid-property-declaration property App\Contracts\Point::$x is readonly, so it cannot have a default value
 contracts.php:22:1 immutable-dependency App\Contracts\Movable may change more than its parent App\Contracts\Point allows
+contracts.php:28:5 immutable-dependency App\Contracts\Fixed::x may change more than App\Contracts\Point::x, which it overrides, allows
 contracts.php:41:1 mutable-dependency App\Contracts\Tight promises to change less than App\Contracts\Loose, which it inherits from
 contracts.php:44:1 mutable-dependency App\Contracts\Tighter promises to change less than App\Contracts\Loose, which it inherits from
-contracts.php:54:5 immutable-dependency App\Contracts\Reader::read may change more than App\Contracts\Readable::read, which it overrides, allows
+contracts.php:52:1 immutable-dependency App\Contracts\Reader::read may change more than App\Contracts\Readable::read, which it overrides, allows
 contracts.php:52:1 immutable-dependency App\Contracts\Reader may change more than its parent App\Contracts\Readable allows
 contracts.php:69:5 missing-method-contract abstract method App\Contracts\Undecided::decide() does not say what its implementations may change
 contracts.php:67:1 missing-interface-contract interface App\Contracts\Undecided does not say what its implementations may change
@@ -26,6 +30,10 @@ doctypes.php:26:54 unresolvable-constant the type of absent names the constant A
 doctypes.php:26:5 unresolvable-constant the type of read names the constant App\DocTypes\Types::ABSENT, which does not exist
 doctypes.php:15:1 undefined-type-alias App\DocTypes\Types declares no type alias Unknown to import
 doctypes.php:18:12 invalid-property-default the default of property $mode of App\DocTypes\Imports is 1, which App\DocTypes\Imports::MISSING does not accept
+initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor never sets it
+initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor never sets it
+initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor never sets it
+initialized.php:120:1 unset-property property App\Initialized\Overriding::$kept has no default value and the constructor never sets it
 insecure.php:7:10 weak-hash md5 hashes with md5, which collisions break
 insecure.php:7:22 weak-hash sha1_file hashes with sha1, which collisions break
 insecure.php:7:40 weak-hash hash hashes with MD5, which collisions break
@@ -40,6 +48,21 @@ insecure.php:29:5 insecure-cookie setcookie sets the cookie without the secure f
 insecure.php:30:5 insecure-cookie setrawcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
 insecure.php:37:5 external-entities simplexml_load_string is given LIBXML_NOENT, so the parser loads the external entities of the document
 insecure.php:38:5 external-entities DOMDocument::loadXML is given LIBXML_DTDLOAD, so the parser loads the external entities of the document
+mixed.php:17:9 mixed-assignment $item takes a value that is declared as mixed
+mixed.php:19:9 mixed-assignment $made takes a value that is declared as mixed
+mixed.php:21:9 mixed-assignment $read takes a value that is declared as mixed
+mixed.php:22:9 mixed-assignment $said takes a value that is declared as mixed
+mixed.php:24:28 mixed-assignment $each takes a value that is declared as mixed
+mixed.php:61:26 missing-closure-parameter-type closure has parameter $next with no type
+mixed.php:62:30 missing-closure-parameter-type closure has parameter $request with no type
+mixed.php:62:20 missing-closure-return-type closure has no return type, and returns mixed
+mixed.php:77:26 missing-closure-parameter-type closure has parameter $next with no type
+mixed.php:88:34 missing-closure-parameter-type closure has parameter $one with no type
+mixed.php:90:17 missing-closure-parameter-type closure has parameter $two with no type
+mixed.php:118:14 possibly-false-concatenation non-empty-string|false is joined to a string, and false becomes an empty string
+mixed.php:118:31 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+mixed.php:119:15 possibly-false-concatenation int<0, max>|false is joined to a string, and false becomes an empty string
+mixed.php:121:21 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor never sets it
 properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor never sets it
 properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
@@ -65,6 +88,7 @@ values.php:15:14 risky-cast (int) of array{'hello'} gives 0 or 1, depending on w
 values.php:17:22 implicit-float-to-int-cast | converts 1.5 to an int, which loses part of its value
 values.php:17:42 implicit-float-to-int-cast % converts 5.5 to an int, which loses part of its value
 values.php:22:19 invalid-literal-argument strpos searches the literal '.': its arguments might be swapped
+values.php:29:5 mixed-assignment $text[0] takes a value that is declared as mixed
 values.php:29:5 mixed-string-offset-assignment $text[0] stores a value of unknown type in a string
 values.php:41:12 array-key-coercion the key array-key may not be one that array<string, int> holds
 values.php:50:17 continue-targeting-switch continue targets a switch, which makes it a break

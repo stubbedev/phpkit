@@ -279,5 +279,8 @@ func (s *scanner) mergeSignature(into, from uint32) uint32 {
 	if stub.ifThisIs != 0 {
 		merged.ifThisIs = stub.ifThisIs
 	}
+	if stub.allows != 0 {
+		merged.allows = stub.allows
+	}
 	return into
 }

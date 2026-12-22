@@ -48,7 +48,7 @@ type Analyzer struct {
 	strictTypes    bool
 	fn             function
 	impurity       impurity
-	handed         bool
+	handed         handing
 	pureCallee     pureCall
 	throwingCall   ast.NodeID
 	explicitThrows int

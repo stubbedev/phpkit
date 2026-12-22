@@ -66,12 +66,19 @@ func (a *Analyzer) overrideContract(o *overriding) {
 		if !ok || m == o.look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) || contractOf(m, ancestor).Allows(own) {
 			continue
 		}
-		a.breach(ImmutableDependency, o.head, msgLooserThanMethod, subject{class: o.k.Name(), name: o.look.Name()}, subject{class: ancestor.Name(), name: m.Name()})
+		at := o.head
+		if ancestor.Kind() == symbols.Interface {
+			at = headOf(o.k.Decl())
+		}
+		a.breach(ImmutableDependency, at, msgLooserThanMethod, subject{class: o.k.Name(), name: o.look.Name()}, subject{class: ancestor.Name(), name: m.Name()})
 		return
 	}
 }
 
 func contractOf(m codex.Member, owner codex.ClassLike) codex.Capabilities {
+	if allows := m.Capabilities(); allows != 0 {
+		return allows
+	}
 	switch doc := m.Doc(); {
 	case doc&codex.Pure != 0:
 		return codex.Restricted
@@ -91,7 +98,7 @@ func (a *Analyzer) missingContract(decl codex.ClassLike, head ast.Span) {
 	}
 	unstated := false
 	for m := range decl.Members() {
-		if m.Origin() != codex.Declared || m.Kind() != symbols.Method || m.Doc()&statedContract != 0 || decl.Kind() != symbols.Interface && m.Flags()&symbols.Abstract == 0 {
+		if m.Origin() != codex.Declared || m.Kind() != symbols.Method || m.Doc()&statedContract != 0 || m.Capabilities() != 0 || decl.Kind() != symbols.Interface && m.Flags()&symbols.Abstract == 0 {
 			continue
 		}
 		unstated = true

@@ -1,4 +1,5 @@
 closures.php:23:22 missing-closure-parameter-type closure has parameter $i with no type
+closures.php:23:12 missing-closure-return-type closure has no return type, and returns mixed
 closures.php:37:35 missing-closure-parameter-type closure has parameter $self with no type
 closures.php:37:42 missing-closure-parameter-type closure has parameter $at with no type
 closures.php:37:18 missing-closure-return-type closure has no return type, and returns void

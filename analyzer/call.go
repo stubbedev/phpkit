@@ -265,7 +265,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		a.assigning.callee = d
 	}
 	handed := a.handed
-	a.handed = true
+	a.handed = handedOver
 	defer func() { a.handed = handed }()
 	lambdas := false
 	for i, arg := range list.Args().All() {

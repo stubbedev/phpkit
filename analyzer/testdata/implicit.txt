@@ -1640,6 +1640,7 @@ mixedmembers.php:6:72 missing-property-type property App\MixedMembers\U4::$st ha
 mixedmembers.php:6:77 missing-parameter-type App\MixedMembers\U4::m has parameter $p with no type
 mixedmembers.php:6:77 missing-return-type App\MixedMembers\U4::m has no return type
 mixedmembers.php:6:102 missing-return-type App\MixedMembers\U4::r has no return type
+mixedmembers.php:6:53 unwritten-property private property App\MixedMembers\U4::$pr is never written
 mixedmembers.php:9:7 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 mixedmembers.php:9:15 invalid-argument argument $string of strlen expects string, mixed given
 mixedmembers.php:9:35 mixed-array-access offset 'a' accessed on mixed

@@ -284,6 +284,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			a.iterationVarTags(f, held, body)
 		}
 		a.bindIteration(f, held, body)
+		a.mixedAssigned(f.Value(), f.Subject(), e.value.typ, head)
 		a.stmt(f.Body(), body)
 		a.continued(body)
 		return body, a.clone(head)

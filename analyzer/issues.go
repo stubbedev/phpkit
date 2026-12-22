@@ -336,6 +336,9 @@ const (
 	FileWhitespace
 	UnsupportedTemplateBound
 	MismatchedVarTag
+	MixedAssignment
+	PossiblyNullConcatenation
+	PossiblyFalseConcatenation
 	numCodes
 )
 
@@ -662,6 +665,9 @@ const (
 	codeFileWhitespace                         = "file-whitespace"
 	codeUnsupportedTemplateBound               = "unsupported-template-bound"
 	codeMismatchedVarTag                       = "mismatched-var-tag"
+	codeMixedAssignment                        = "mixed-assignment"
+	codePossiblyNullConcatenation              = "possibly-null-concatenation"
+	codePossiblyFalseConcatenation             = "possibly-false-concatenation"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -962,6 +968,7 @@ const (
 	psalmFileWhitespace                         = ""
 	psalmUnsupportedTemplateBound               = ""
 	psalmMismatchedVarTag                       = ""
+	psalmMixedAssignment                        = "MixedAssignment"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1520,6 +1527,9 @@ var codeTable = [MaxCodes]codeInfo{
 	FileWhitespace:                         {codeFileWhitespace, psalmFileWhitespace, 0, shapeFormatted, msgSpecific},
 	UnsupportedTemplateBound:               {codeUnsupportedTemplateBound, psalmUnsupportedTemplateBound, 2, shapeFormatted, msgUnsupportedTemplateBound},
 	MismatchedVarTag:                       {codeMismatchedVarTag, psalmMismatchedVarTag, strictRules, shapeNameTypes, msgMismatchingDocblockVarType},
+	MixedAssignment:                        {codeMixedAssignment, psalmMixedAssignment, psalmRules, shapeFormatted, msgSpecific},
+	PossiblyNullConcatenation:              {codePossiblyNullConcatenation, psalmPossiblyNullOperand, psalmRules, shapeFormatted, msgSpecific},
+	PossiblyFalseConcatenation:             {codePossiblyFalseConcatenation, psalmPossiblyFalseOperand, psalmRules, shapeFormatted, msgSpecific},
 }
 
 const (

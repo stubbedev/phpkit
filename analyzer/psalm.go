@@ -253,8 +253,8 @@ var psalmIssueTypes = []identifier{
 	{psalmMixedArrayAssignment, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{psalmInvalidOperand, []Code{InvalidOperand}},
 	{psalmPossiblyInvalidOperand, []Code{InvalidOperand}},
-	{psalmPossiblyNullOperand, []Code{InvalidOperand}},
-	{psalmPossiblyFalseOperand, []Code{InvalidOperand}},
+	{psalmPossiblyNullOperand, []Code{InvalidOperand, PossiblyNullConcatenation}},
+	{psalmPossiblyFalseOperand, []Code{InvalidOperand, PossiblyFalseConcatenation}},
 	{psalmMixedOperand, []Code{InvalidOperand}},
 	{psalmMismatchingDocblockParamType, []Code{MismatchingDocblockParamType}},
 	{psalmMismatchingDocblockReturnType, []Code{MismatchingDocblockReturnType}},
@@ -422,6 +422,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInsecureCookie, []Code{InsecureCookie}},
 	{psalmExternalEntities, []Code{ExternalEntities}},
 	{psalmStringAsClass, []Code{StringAsClass}},
+	{psalmMixedAssignment, []Code{MixedAssignment}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

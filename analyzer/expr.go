@@ -470,6 +470,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		value := a.after(as.Value(), a.assignedValue(as, s))
 		a.counterReassigned(as.Target(), value.typ)
 		a.assigning = outer
+		a.mixedAssigned(as.Target(), as.Value(), value.typ, s)
 		a.noteSame(as.Target(), value, branched && a.branchTarget.IsNil(), s)
 		a.annotationOfAssigned(as, value, s)
 		if perName {
@@ -1546,6 +1547,8 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	a.operands(op, l, r, at)
 	a.numericOperands(op, l, r, at)
 	if op == token.Dot {
+		a.joinedToString(l, left)
+		a.joinedToString(r, right)
 		a.objectToString(a.arena.String(0), l, left.Span())
 		a.objectToString(a.arena.String(0), r, right.Span())
 	}
@@ -2544,16 +2547,17 @@ func (a *Analyzer) returnType(d declared) types.Type {
 }
 
 type lambdaFrame struct {
-	assigning            pendingAssignment
-	pure, lambda, handed bool
-	impurity             impurity
-	exit                 *scope
-	effects              *effects
+	assigning    pendingAssignment
+	pure, lambda bool
+	handed       handing
+	impurity     impurity
+	exit         *scope
+	effects      *effects
 }
 
 func (a *Analyzer) enterLambda() lambdaFrame {
 	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.handed, a.impurity, a.fn.exit, a.fn.effects}
-	a.assigning, a.handed = pendingAssignment{}, false
+	a.assigning, a.handed = pendingAssignment{}, notHanded
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, true, nil, nil
 	return outer
 }
@@ -2698,6 +2702,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
+	a.flow.mixedResult = false
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.release(inner)
 	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})

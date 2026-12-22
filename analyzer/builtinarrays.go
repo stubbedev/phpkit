@@ -36,6 +36,7 @@ const (
 	functionArrayIntersectAssoc = "array_intersect_assoc"
 	functionArrayFind           = "array_find"
 	functionArrayFindKey        = "array_find_key"
+	functionArrayReduce         = "array_reduce"
 	functionArrayFirst          = "array_first"
 	functionArrayLast           = "array_last"
 	functionArrayPad            = "array_pad"
@@ -326,7 +327,7 @@ func arrayCombine(c Call) (types.Type, bool) {
 }
 
 func (c Call) withFalse(t types.Type) types.Type {
-	if c.from.anyOf(c.Returns, func(atom types.Type) bool { return atom.Kind() == types.KindFalse }) {
+	if c.from.anyOf(c.Returns, isFalseAtom) {
 		return c.Arena.Union(t, c.Arena.False())
 	}
 	return t

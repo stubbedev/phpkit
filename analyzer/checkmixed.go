@@ -17,9 +17,17 @@ var untypedLambdaCodes = codes(MissingClosureParameterType, MissingClosureReturn
 
 const msgArrayKeyCoercion = "the key %s may not be one that %s holds"
 
+type handing uint8
+
+const (
+	notHanded handing = iota
+	handedOver
+	handedInArray
+	handedBack
+)
+
 type lambdaPlace struct {
 	hinted   int
-	direct   bool
 	assigned uint32
 }
 
@@ -34,11 +42,11 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 	}
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
-		return lambdaPlace{}
+		return lambdaPlace{hinted: math.MaxInt}
 	}
 	j, ok := c.paramIndex(i, args[i].name)
 	if !ok {
-		return lambdaPlace{direct: true}
+		return lambdaPlace{}
 	}
 	return a.typedPlace(c.params[j].typ, !d.ok || d.member.File().Path() != builtins.Path)
 }
@@ -52,9 +60,12 @@ func (a *Analyzer) returnedPlace(value ast.Expr) lambdaPlace {
 
 func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
 	if signature, ok := signatureOf(t); ok {
-		return lambdaPlace{direct: true, hinted: signature.Len()}
+		return lambdaPlace{hinted: signature.Len()}
 	}
-	return lambdaPlace{direct: complete && a.anyOf(t, isCallable)}
+	if complete && a.anyOf(t, isCallable) {
+		return lambdaPlace{}
+	}
+	return lambdaPlace{hinted: math.MaxInt}
 }
 
 func isCallable(t types.Type) bool { return t.Kind() == types.KindCallable }
@@ -66,7 +77,7 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 		return lambdaHead{}
 	}
 	head := lambdaHead{hinted: place.hinted}
-	if a.handed && !place.direct {
+	if a.handed == handedInArray {
 		head.hinted = math.MaxInt
 	}
 	doc, ok := a.tree.DocBefore(lambda.Span().Start)
@@ -87,7 +98,7 @@ func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {
 }
 
 func (a *Analyzer) untypedLambdaReturn(declared ast.Type, head lambdaHead, inferred types.Type, at ast.Span) {
-	if declared.IsNil() && !a.handed && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
+	if declared.IsNil() && (a.handed == notHanded || a.handed == handedBack && a.flow.mixedResult) && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
 		a.report(named(MissingClosureReturnType, at, inferred.Describe()))
 	}
 }
@@ -128,7 +139,20 @@ func (a *Analyzer) restsOnUntyped(e ast.Expr, s *scope) bool {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
 		held, ok := s.get(name)
-		return ok && isUnknown(held.typ) && a.takesParameter(name) && !a.provenOffset(name)
+		return ok && isUnknown(held.typ) && a.keepsArgument(name)
+	}
+	return false
+}
+
+func (a *Analyzer) keepsArgument(name string) bool {
+	return (a.takesParameter(name) || a.captures(name)) && !a.provenOffset(name)
+}
+
+func (a *Analyzer) captures(name string) bool {
+	for _, use := range a.fn.head.uses.All() {
+		if ast.VariableName(a.src.Text, use.Var()) == name {
+			return true
+		}
 	}
 	return false
 }

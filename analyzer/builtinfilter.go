@@ -262,6 +262,8 @@ func (f filtering) exact(in types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func isFalseOrNull(t types.Type) bool { return t.Kind() == types.KindFalse || isNull(t) }
+func isFalseAtom(t types.Type) bool { return t.Kind() == types.KindFalse }
+
+func isFalseOrNull(t types.Type) bool { return isFalseAtom(t) || isNull(t) }
 
 func nonFalsyText(t types.Type) bool { return isString(t) && types.Truthiness(t) == types.AlwaysTruthy }

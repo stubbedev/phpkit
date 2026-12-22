@@ -45,7 +45,7 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, head ast.Span) {
 	if constructed && constructor.Member().Flags()&symbols.Abstract != 0 || k.Decl().Flags()&symbols.Abstract != 0 && !own {
 		return
 	}
-	run := constructorReach{class: k}
+	run := constructorReach{class: k, sealed: a.cb.Final(k.Name()), ownOnly: a.awaitsPrivately(k)}
 	if constructed = constructed && !a.cb.Builtin(constructor.Declaring().File()); constructed {
 		run.follow(constructor.Member())
 	}
@@ -83,14 +83,29 @@ func (a *Analyzer) readBeforeSet(k codex.Class, members ast.Nodes[ast.Member]) {
 
 func (a *Analyzer) awaitsValue(look codex.Lookup) bool {
 	m := look.Member()
-	if m.Origin() != codex.Declared || m.Flags()&neverAwaitsValue != 0 || !m.Value().IsNil() || readonlyMember(look) || a.cb.Builtin(look.Declaring().File()) {
+	if m.Origin() != codex.Declared || !startsUnset(m) || readonlyMember(look) || a.cb.Builtin(look.Declaring().File()) {
 		return false
 	}
 	return !m.Native().IsNil() || !m.DocType().IsNil() && !isUnknown(m.DocType()) && !a.anyOf(m.DocType(), isNull)
 }
 
+func startsUnset(m codex.Member) bool { return m.Flags()&neverAwaitsValue == 0 && m.Value().IsNil() }
+
+func (a *Analyzer) awaitsPrivately(k codex.Class) bool {
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() == symbols.Property && look.Visibility() == symbols.Private && (look.Declaring().Name() == k.Name() || look.Declaring().Kind() == symbols.Trait) &&
+			startsUnset(m) && (!m.Native().IsNil() || m.DocType().IsNil() || !a.anyOf(m.DocType(), isNull)) {
+			return true
+		}
+	}
+	return false
+}
+
 type constructorReach struct {
 	class    codex.Class
+	sealed   bool
+	ownOnly  bool
 	followed []codex.Member
 }
 
@@ -101,15 +116,19 @@ func (r *constructorReach) follow(m codex.Member) {
 	r.followed = append(r.followed, m)
 	for name := range m.CallsAnywhere() {
 		if look, ok := r.class.Method(name); ok {
+			if r.ownOnly && !r.settles(look) {
+				continue
+			}
 			r.follow(look.Member())
-		}
-		if !strings.EqualFold(name, token.TextConstructor) {
-			r.followAncestors(name)
 		}
 	}
 	for name := range m.ParentCalls() {
 		r.followAncestors(name)
 	}
+}
+
+func (r *constructorReach) settles(look codex.Lookup) bool {
+	return look.Visibility() == symbols.Private || look.Member().Flags()&symbols.Final != 0 || r.sealed && look.Declaring().Name() == r.class.Name()
 }
 
 func (r *constructorReach) followAncestors(name string) {

@@ -571,7 +571,10 @@ func (a *Analyzer) lambdaLiteral(d declared, i int, args []argument, s *scope) {
 		a.expectItems(args[i].value, a.expand(a.bind(c.params[j].typ, a.withUnbound(binds, c.params[j].typ, c), c)), s)
 	}
 	a.params, a.bindBuf = a.params[:params], a.bindBuf[:reserved]
+	handed := a.handed
+	a.handed = handedInArray
 	args[i].typ, args[i].lambda = a.expr(args[i].value, s), true
+	a.handed = handed
 	a.sends = a.sends[:mark]
 }
 

@@ -169,6 +169,8 @@ type signatureRecord struct {
 	asserts   list
 	selfOut   types.ID
 	ifThisIs  types.ID
+	allows    Capabilities
+	_         [2]uint8
 }
 
 type paramRecord struct {
@@ -466,13 +468,14 @@ func (m Member) WritesAnywhere() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes, m.body().lambdaWrites) }
 }
 
-func (m Member) Span() ast.Span       { return m.r().span }
-func (m Member) NameSpan() ast.Span   { return m.r().nameSpan }
-func (m Member) Native() types.Type   { return m.f.typ(m.r().native) }
-func (m Member) DocType() types.Type  { return m.f.typ(m.r().docType) }
-func (m Member) Value() types.Type    { return m.f.typ(m.r().value) }
-func (m Member) IfThisIs() types.Type { return m.f.typ(m.signature().ifThisIs) }
-func (m Member) SelfOut() types.Type  { return m.f.typ(m.signature().selfOut) }
+func (m Member) Span() ast.Span             { return m.r().span }
+func (m Member) NameSpan() ast.Span         { return m.r().nameSpan }
+func (m Member) Native() types.Type         { return m.f.typ(m.r().native) }
+func (m Member) DocType() types.Type        { return m.f.typ(m.r().docType) }
+func (m Member) Value() types.Type          { return m.f.typ(m.r().value) }
+func (m Member) Capabilities() Capabilities { return m.signature().allows }
+func (m Member) IfThisIs() types.Type       { return m.f.typ(m.signature().ifThisIs) }
+func (m Member) SelfOut() types.Type        { return m.f.typ(m.signature().selfOut) }
 
 func (m Member) Throws() iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) { m.f.typeList(m.signature().throws)(yield) }
