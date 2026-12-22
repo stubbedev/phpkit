@@ -542,7 +542,7 @@ func distinctIssues(issues []Issue) []Issue {
 	var out []Issue
 	for _, issue := range issues {
 		if !slices.ContainsFunc(out, func(other Issue) bool {
-			return other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
+			return other == issue || other.Span == issue.Span && other.Code == issue.Code && other.Message() == issue.Message()
 		}) {
 			out = append(out, issue)
 		}

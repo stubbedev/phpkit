@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"iter"
 	"slices"
 	"strings"
 
@@ -128,12 +127,10 @@ func handsThisOut(k codex.Class) bool {
 }
 
 func (a *Analyzer) laterWritten(k codex.Class, m codex.Member, property string, untold codex.BodyFlags, writer codex.Member) bool {
-	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
-		for name := range calls {
-			called, ok := k.Method(name)
-			if !ok || called.Member() != writer && (&propertyWrites{a: a, class: k, property: property, untold: untold}).in(called) {
-				return true
-			}
+	for name := range m.CallsAnywhere() {
+		called, ok := k.Method(name)
+		if !ok || called.Member() != writer && (&propertyWrites{a: a, class: k, property: property, untold: untold}).in(called) {
+			return true
 		}
 	}
 	return false
@@ -216,34 +213,33 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 	if m.Body()&w.untold != 0 || abstract(look) || m.Origin() != codex.Declared || writesHooked(w.class, m) || writesNamed(m, w.property) || w.a.setterCalleesOf(w.class, look).writes(w.property) {
 		return true
 	}
-	for _, calls := range [...]iter.Seq[string]{m.Calls(), m.LambdaCalls()} {
-		for name := range calls {
-			called, ok := w.class.Method(name)
-			if !ok || w.in(called) {
-				return true
-			}
+	for name := range m.CallsAnywhere() {
+		called, ok := w.class.Method(name)
+		if !ok || w.in(called) {
+			return true
 		}
 	}
 	return false
 }
 
 func writesNamed(m codex.Member, property string) bool {
-	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites(), m.Lends()} {
-		for name := range written {
-			if name == property {
-				return true
-			}
+	for name := range m.WritesAnywhere() {
+		if name == property {
+			return true
+		}
+	}
+	for name := range m.Lends() {
+		if name == property {
+			return true
 		}
 	}
 	return false
 }
 
 func writesHooked(k codex.Class, m codex.Member) bool {
-	for _, written := range [...]iter.Seq[string]{m.Writes(), m.LambdaWrites()} {
-		for name := range written {
-			if look, ok := k.Property(name); ok && look.Member().Body()&codex.HookedProperty != 0 {
-				return true
-			}
+	for name := range m.WritesAnywhere() {
+		if look, ok := k.Property(name); ok && look.Member().Body()&codex.HookedProperty != 0 {
+			return true
 		}
 	}
 	return false
