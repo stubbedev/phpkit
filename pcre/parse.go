@@ -3,6 +3,7 @@ package pcre
 import (
 	"errors"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/token"
@@ -111,8 +112,18 @@ type parser struct {
 	nodes    []node
 }
 
+var parsers = sync.Pool{New: func() any { return &parser{} }}
+
 func newParser(body, modifiers string) *parser {
-	return &parser{src: body, extended: strings.IndexByte(modifiers, modifierExtended) >= 0}
+	p := parsers.Get().(*parser)
+	p.src, p.extended = body, strings.IndexByte(modifiers, modifierExtended) >= 0
+	return p
+}
+
+func (p *parser) release() {
+	clear(p.nodes)
+	*p = parser{nodes: p.nodes[:0]}
+	parsers.Put(p)
 }
 
 func (p *parser) pattern() (int, error) {

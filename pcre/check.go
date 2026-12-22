@@ -17,6 +17,7 @@ func Check(pattern string) error {
 		return err
 	}
 	p := newParser(body, modifiers)
+	defer p.release()
 	if _, err := p.pattern(); err != nil {
 		if errors.Is(err, ErrUnsupported) {
 			return nil

@@ -68,6 +68,7 @@ func Parse(pattern string) (*Pattern, error) {
 		return nil, ErrUnsupported
 	}
 	p := newParser(body, modifiers)
+	defer p.release()
 	root, err := p.pattern()
 	if err != nil {
 		return nil, err
