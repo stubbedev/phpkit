@@ -3,6 +3,7 @@ package project
 import (
 	"hash/maphash"
 
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 )
@@ -143,7 +144,14 @@ func chosen[S declaration](d *declared[S], files []indexed, name string, p polic
 	if !ok {
 		return Decl[S]{}, false
 	}
-	if _, _, several := d.matching(files, next, name); !several {
+	onePath := true
+	for decl, more := first, true; more; decl, next, more = d.matching(files, next, name) {
+		if decl.Path == builtins.Path {
+			return decl, true
+		}
+		onePath = onePath && decl.Path == first.Path
+	}
+	if onePath {
 		return first, true
 	}
 	return choose(d.matches(files, name), p, order)

@@ -100,6 +100,9 @@ const (
 	errChosen     = "%s first: %s in %s, want %s"
 	errRegistered = "%s registered %t: in %s, want %s"
 	errOutlived   = "a long name outlived its file"
+
+	lookupRuns      = 10
+	errLookupAllocs = "PHP %s: finding %s allocates %v times"
 )
 
 var projectDir = hostfstest.Path(projectName)
@@ -314,6 +317,9 @@ func TestBuiltinsWinOverPolyfills(t *testing.T) {
 		x, _ := index(t, version, polyfillsDir, nil)
 		if got, ok := find(x, name); !ok || got != want {
 			t.Errorf(errPolyfill, version, name, got, want)
+		}
+		if got := testing.AllocsPerRun(lookupRuns, func() { find(x, name) }); got > 0 {
+			t.Errorf(errLookupAllocs, version, name, got)
 		}
 	}
 }

@@ -225,12 +225,6 @@ func only[S any](decls []Decl[S], keep func(S) bool) (Decl[S], bool) {
 }
 
 func choose[S located](decls []Decl[S], p policy[S], order precedence) (Decl[S], bool) {
-	if !slices.ContainsFunc(decls, func(d Decl[S]) bool { return d.Path != decls[0].Path }) {
-		return decls[0], true
-	}
-	if i := slices.IndexFunc(decls, func(d Decl[S]) bool { return d.Path == builtins.Path }); i >= 0 {
-		return decls[i], true
-	}
 	if file, ok := p.autoloaded(); ok {
 		if i := slices.IndexFunc(decls, func(d Decl[S]) bool { return d.Path == file }); i >= 0 {
 			return decls[i], true
