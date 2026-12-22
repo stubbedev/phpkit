@@ -1,0 +1,20 @@
+# Models and the Eloquent builder class BuilderOf says Model::newEloquentBuilder() builds, or "none".
+App\Models\Built\ByProperty App\Builders\TrendingBuilder
+App\Models\Built\ByPropertyChild App\Builders\TrendingBuilder
+App\Models\Built\ByAttribute App\Builders\TrendingBuilder
+App\Models\Built\ByAttributeChild App\Builders\TrendingBuilder
+App\Models\Built\ByNamedArgument App\Builders\ModelBuilder
+App\Models\Built\ByString App\Builders\ModelBuilder
+App\Models\Built\ByTrait App\Builders\TrendingBuilder
+App\Models\Built\AttributeOverProperty App\Builders\ModelBuilder
+App\Models\Built\NotABuilder App\Builders\TrendingBuilder
+App\Models\Built\ByHasBuilder App\Builders\TrendingBuilder
+App\Models\Built\ByHasBuilderChild App\Builders\TrendingBuilder
+App\Models\Built\ByGenericHasBuilder App\Builders\ModelBuilder
+App\Models\Built\ByBareHasBuilder App\Builders\TrendingBuilder
+App\Models\Built\HasBuilderOverAttribute App\Builders\TrendingBuilder
+App\Models\Built\MethodOverAttribute App\Builders\ModelBuilder
+App\Models\Built\UntypedMethod Illuminate\Database\Eloquent\Builder
+App\Models\Post App\Builders\PostBuilder
+App\Models\User Illuminate\Database\Eloquent\Builder
+App\Services\Clock none

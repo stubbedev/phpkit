@@ -6,7 +6,6 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/extension"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -70,8 +69,8 @@ func (r *resolver) declaredFactory(k codex.Class) string {
 		if !ok {
 			continue
 		}
-		if t := look.Type(r.arena); t.Kind() == types.KindNamed && !strings.EqualFold(t.Class(), classFactory) && r.cb.Extends(t.Class(), classFactory) {
-			return strings.Clone(t.Class())
+		if f, ok := subclassNamed(r.cb, look.Type(r.arena), classFactory); ok {
+			return f
 		}
 	}
 	f, _ := conventionalFactory(r.cb, k)
@@ -96,40 +95,15 @@ func FactoryOf(cb *codex.Codebase, model string) (string, bool) {
 		return token.TextNone, false
 	}
 	if look, ok := k.Method(newFactoryMethod); ok && !strings.EqualFold(look.Declaring().Name(), classHasFactory) {
-		return factoryClass(cb, look.Type(types.NewArena()))
+		return subclassNamed(cb, look.Type(types.NewArena()), classFactory)
 	}
-	if look, ok := k.Property(factoryProperty); ok && look.Member().Flags()&symbols.Static != 0 {
-		return factoryClass(cb, look.Member().Value())
+	if f, ok := staticValue(k, factoryProperty); ok {
+		return subclassNamed(cb, f, classFactory)
 	}
-	if f, ok := useFactory(k.Decl()); ok {
-		return factoryClass(cb, f)
+	if f, ok := attributeArg(k.Decl(), classUseFactory, useFactoryParam); ok {
+		return subclassNamed(cb, f, classFactory)
 	}
 	return conventionalFactory(cb, k)
-}
-
-func factoryClass(cb *codex.Codebase, t types.Type) (string, bool) {
-	if t.Kind() != types.KindNamed && t.Kind() != types.KindClassStringLit {
-		return token.TextNone, false
-	}
-	f, ok := cb.Class(t.Class())
-	if !ok || !f.Extends(classFactory) {
-		return token.TextNone, false
-	}
-	return f.Name(), true
-}
-
-func useFactory(decl codex.ClassLike) (types.Type, bool) {
-	for attr := range decl.Attributes() {
-		if !strings.EqualFold(attr.Name(), classUseFactory) {
-			continue
-		}
-		for arg := range attr.Args().Elems() {
-			if key, named := arg.Key().StringValue(); arg.Key().Kind() == types.KindIntLit || named && key == useFactoryParam {
-				return arg.Value(), true
-			}
-		}
-	}
-	return types.Type{}, false
 }
 
 func (r *resolver) countFactory(c analyzer.Call) (types.Type, bool) {

@@ -1,0 +1,3 @@
+# The same on a framework whose resolveCustomBuilderClass() reads the attribute of the model class alone, as before Laravel 13.31.
+App\Models\Review App\Builders\ReviewBuilder
+App\Models\FeaturedReview Illuminate\Database\Eloquent\Builder

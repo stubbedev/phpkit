@@ -14,6 +14,41 @@ auth.php:21 $namedRequest = $req->user(guard: 'admin') => App\Models\Admin|null
 auth.php:22:19 possibly-invalid-argument argument $user of Illuminate\Contracts\Auth\Factory::login expects Illuminate\Contracts\Auth\Authenticatable, App\Models\Admin|null given
 auth.php:23:5 non-existent-method method Illuminate\Contracts\Auth\Factory::missing() does not exist
 auth.php:24:5 possibly-null-method-call method isAdmin() called on App\Models\User|null, which might be null
+built.php:8 $byProperty = Built\ByProperty::query() => App\Builders\TrendingBuilder
+built.php:9 $byPropertyChild = Built\ByPropertyChild::query() => App\Builders\TrendingBuilder
+built.php:10 $byAttribute = Built\ByAttribute::query() => App\Builders\TrendingBuilder
+built.php:11 $byAttributeChild = Built\ByAttributeChild::query() => App\Builders\TrendingBuilder
+built.php:12 $byNamedArgument = Built\ByNamedArgument::query() => App\Builders\ModelBuilder<App\Models\Built\ByNamedArgument>
+built.php:13 $byString = Built\ByString::query() => App\Builders\ModelBuilder<App\Models\Built\ByString>
+built.php:14 $byTrait = Built\ByTrait::query() => App\Builders\TrendingBuilder
+built.php:15 $attributeOverProperty = Built\AttributeOverProperty::query() => App\Builders\ModelBuilder<App\Models\Built\AttributeOverProperty>
+built.php:16 $notABuilder = Built\NotABuilder::query() => App\Builders\TrendingBuilder
+built.php:17 $byHasBuilder = Built\ByHasBuilder::query() => App\Builders\TrendingBuilder
+built.php:18 $byHasBuilderChild = Built\ByHasBuilderChild::query() => App\Builders\TrendingBuilder
+built.php:19 $byGenericHasBuilder = Built\ByGenericHasBuilder::query() => App\Builders\ModelBuilder<App\Models\Built\ByGenericHasBuilder>
+built.php:20 $byBareHasBuilder = Built\ByBareHasBuilder::query() => App\Builders\TrendingBuilder
+built.php:21 $hasBuilderOverAttribute = Built\HasBuilderOverAttribute::query() => App\Builders\TrendingBuilder
+built.php:22 $methodOverAttribute = Built\MethodOverAttribute::query() => App\Builders\ModelBuilder<App\Models\Built\MethodOverAttribute>
+built.php:23 $untypedMethod = Built\UntypedMethod::query() => Illuminate\Database\Eloquent\Builder<App\Models\Built\UntypedMethod>
+built.php:24 $static = Built\ByAttribute::where('a', 1) => App\Builders\TrendingBuilder
+built.php:25 $staticProperty = Built\ByProperty::where('a', 1) => App\Builders\TrendingBuilder
+built.php:26 $trending = Built\ByProperty::trending() => App\Builders\TrendingBuilder
+built.php:27 $trendingFirst = Built\ByNamedArgument::trending()->first() => App\Models\Built\ByNamedArgument|null
+built.php:28 $own = Built\ByAttribute::popular() => int
+built.php:29 $scopeOverProtected = Built\ByAttribute::hidden() => App\Builders\TrendingBuilder
+built.php:30 $scopeOverQuery = Built\ByAttribute::count() => App\Builders\TrendingBuilder
+built.php:31 $dynamic = Built\ByAttribute::whereTitle('x') => App\Builders\TrendingBuilder
+built.php:32 $newQuery = $attributed->newQuery() => App\Builders\TrendingBuilder
+built.php:33 $newModelQuery = $attributed->newModelQuery() => App\Builders\TrendingBuilder
+built.php:34 $newQueryWithoutRelationships = $attributed->newQueryWithoutRelationships() => App\Builders\TrendingBuilder
+built.php:35 $newQueryWithoutScopes = $attributed->newQueryWithoutScopes() => App\Builders\TrendingBuilder
+built.php:36 $newQueryWithoutScope = $attributed->newQueryWithoutScope('x') => App\Builders\TrendingBuilder
+built.php:37 $newQueryForRestoration = $attributed->newQueryForRestoration([1]) => App\Builders\TrendingBuilder
+built.php:38 $on = Built\ByAttribute::on('x') => App\Builders\TrendingBuilder
+built.php:39 $onWrite = Built\ByAttribute::onWriteConnection() => App\Builders\TrendingBuilder
+built.php:40 $with = Built\ByAttribute::with('x') => App\Builders\TrendingBuilder
+built.php:41 $traitQuery = $hasBuilder->newQuery() => App\Builders\TrendingBuilder
+built.php:42 $traitWith = Built\ByHasBuilder::with('x') => App\Builders\TrendingBuilder
 chunks.php:13 $typedRows = $rows => Illuminate\Support\Collection<int, stdClass>
 chunks.php:16 $byId = $rows => Illuminate\Support\Collection<int, stdClass>
 chunks.php:19 $eachRow = $row => stdClass

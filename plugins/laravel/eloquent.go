@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	newEloquentBuilder = "newEloquentBuilder"
 	scopePrefix        = "scope"
 	wherePrefix        = "where"
 	accessorPrefix     = "get"
@@ -30,6 +29,11 @@ const (
 	newModelQuery      = "newModelQuery"
 	newQueryNoScopes   = "newQueryWithoutScopes"
 	newQueryNoRelation = "newQueryWithoutRelationships"
+	newQueryNoScope    = "newQueryWithoutScope"
+	newQueryToRestore  = "newQueryForRestoration"
+	withMethod         = "with"
+	onMethod           = "on"
+	onWriteConnection  = "onWriteConnection"
 	getMethod          = "get"
 	findMethod         = "find"
 	findManyMethod     = "findMany"
@@ -135,9 +139,14 @@ var castTypes = map[string]castOf{
 	discovery.ClassAsStringable: stringableCast,
 }
 
+var modelQueries = [...]string{
+	queryMethod, newQueryMethod, newModelQuery, newQueryNoScopes, newQueryNoRelation, newQueryNoScope, newQueryToRestore,
+	withMethod, onMethod, onWriteConnection,
+}
+
 func (r *resolver) eloquentReturns() []extension.Return {
 	return []extension.Return{
-		{On: extension.Callees(classModel, queryMethod, newQueryMethod, newModelQuery, newQueryNoScopes, newQueryNoRelation), Of: r.query},
+		{On: extension.Callees(classModel, modelQueries[:]...), Of: r.query},
 		{On: slices.Concat(
 			extension.Callees(classEloquentBuilder, collectedFinds[:]...),
 			extension.Callees(classEloquentBuilder, hydrateMethod, fromQueryMethod),
@@ -295,17 +304,15 @@ func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 }
 
 func collectionAttribute(decl codex.ClassLike) (string, bool) {
-	for attr := range decl.Attributes() {
-		if !strings.EqualFold(attr.Name(), classCollectedBy) {
-			continue
-		}
-		for arg := range attr.Args().Elems() {
-			if arg.Key().Kind() == types.KindIntLit {
-				collection, _ := arg.Value().StringValue()
-				return collection, true
-			}
-		}
+	attr, ok := attributeNamed(decl, classCollectedBy)
+	if !ok {
 		return token.TextNone, false
+	}
+	for arg := range attr.Args().Elems() {
+		if arg.Key().Kind() == types.KindIntLit {
+			collection, _ := arg.Value().StringValue()
+			return collection, true
+		}
 	}
 	return token.TextNone, false
 }
@@ -339,12 +346,7 @@ func (r *resolver) builder(k codex.Class) types.Type {
 
 func (r *resolver) builderOf(k codex.Class) types.Type {
 	model := r.arena.Named(k.Name(), types.Exact)
-	class := classEloquentBuilder
-	if look, ok := k.Method(newEloquentBuilder); ok && !strings.EqualFold(look.Declaring().Name(), classModel) {
-		if t := look.Member().Type(); t.Kind() == types.KindNamed && r.cb.Extends(t.Class(), classEloquentBuilder) {
-			class = t.Class()
-		}
-	}
+	class := modelBuilder(r.cb, k, r.arena)
 	if b, ok := r.cb.Class(class); ok && extension.Generic(b) {
 		return r.arena.Named(b.Name(), types.Exact, model)
 	}
@@ -354,10 +356,11 @@ func (r *resolver) builderOf(k codex.Class) types.Type {
 func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMethod {
 	model := r.arena.Named(k.Name(), types.Exact)
 	b := r.builder(k)
-	if look, ok := k.Method(scopePrefix + name); ok {
+	target, typed := r.cb.Class(b.Class())
+	if look, ok := k.Method(scopePrefix + name); ok && (!typed || !declaresPublic(target, name)) {
 		return extension.Forwarded(k, look, r.arena.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: r.params(look, r.plain(k), 1), Return: b}))
 	}
-	if target, ok := r.cb.Class(b.Class()); ok {
+	if typed {
 		if m, ok := r.forward(target, name, r.onBuilder(target, b, model)); ok {
 			return m
 		}
@@ -366,6 +369,11 @@ func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMeth
 		return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, dynamicWhereParam, b)}
 	}
 	return analyzer.ResolvedMethod{}
+}
+
+func declaresPublic(k codex.Class, method string) bool {
+	look, ok := k.Method(method)
+	return ok && look.Member().Origin() != codex.PseudoMethod && look.Visibility() == symbols.Public
 }
 
 func (r *resolver) relationMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {

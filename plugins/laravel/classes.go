@@ -39,5 +39,7 @@ const (
 	classFactory         = `Illuminate\Database\Eloquent\Factories\Factory`
 	classHasFactory      = `Illuminate\Database\Eloquent\Factories\HasFactory`
 	classUseFactory      = `Illuminate\Database\Eloquent\Attributes\UseFactory`
+	classUseBuilder      = `Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder`
+	classHasBuilder      = `Illuminate\Database\Eloquent\HasBuilder`
 	classMacroable       = `Illuminate\Support\Traits\Macroable`
 )

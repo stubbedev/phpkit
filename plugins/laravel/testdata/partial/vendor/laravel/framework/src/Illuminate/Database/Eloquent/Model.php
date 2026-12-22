@@ -11,4 +11,12 @@ abstract class Model
     public function __get($key)
     {
     }
+
+    /** @return class-string<\Illuminate\Database\Eloquent\Builder>|false */
+    protected function resolveCustomBuilderClass()
+    {
+        $attributes = (new \ReflectionClass($this))->getAttributes(Attributes\UseEloquentBuilder::class);
+
+        return ! empty($attributes) ? $attributes[0]->newInstance()->builderClass : false;
+    }
 }

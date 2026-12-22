@@ -34,6 +34,8 @@ const (
 	castCases     = "cast_types.txt"
 	casterCases   = "casters.txt"
 	factoryCases  = "model_factories.txt"
+	builderCases  = "model_builders.txt"
+	partialBuilds = "partial_builders.txt"
 	appModelCases = "app_models.txt"
 	bindingsFile  = "testdata/bindings.txt"
 	lineBinding   = "%s => %q settled=%t shared=%t extended=%t\n"
@@ -43,6 +45,7 @@ const (
 	errCastType   = "%s casts to %s, want %s"
 	errCaster     = "%s has caster %s, want %s"
 	errFactoryOf  = "%s has factory %s, want %s"
+	errBuilderOf  = "%s has builder %s, want %s"
 	errAppModel   = "App.Model(%s) = %v, %v; want relation %v"
 	errNamedRoot  = "facade %s has root %q by name, want %q"
 
@@ -163,6 +166,21 @@ func TestFactoryOf(t *testing.T) {
 		}
 		if got != c[1] {
 			t.Errorf(errFactoryOf, c[0], got, c[1])
+		}
+	}
+}
+
+func TestBuilderOf(t *testing.T) {
+	for dir, cases := range map[string]string{fixture: builderCases, partial: partialBuilds} {
+		cb, _, _ := discover(t, dir)
+		for _, c := range casefile.Fixed(t, cases, 2) {
+			got, ok := laravel.BuilderOf(cb, c[0])
+			if !ok {
+				got = textUnknown
+			}
+			if got != c[1] {
+				t.Errorf(errBuilderOf, c[0], got, c[1])
+			}
 		}
 	}
 }
