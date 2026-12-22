@@ -347,6 +347,12 @@ func (a *Arena) List(value Type, s Size) Type {
 	return a.add(node{kind: KindList, flags: sizeFlag(s), b: uint32(a.own(value))})
 }
 
+func (a *Arena) nonEmptyArray(array Type) Type {
+	n := *a.Import(array).n()
+	n.flags |= flagNonEmpty
+	return a.add(n)
+}
+
 func (a *Arena) BoundedList(key, value Type, s Size) Type {
 	return a.add(node{kind: KindList, flags: sizeFlag(s), a: a.listBound(key), b: uint32(a.own(value))})
 }
@@ -410,8 +416,10 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 	return a.withList(n, s.Items)
 }
 
-func (t Type) Spec() ShapeSpec {
-	return ShapeSpec{Items: slices.Collect(t.Elems()), List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), RestKey: t.Key(), RestValue: t.Value()}
+func (t Type) Spec() ShapeSpec { return t.SpecWith(slices.Collect(t.Elems())) }
+
+func (t Type) SpecWith(items []Type) ShapeSpec {
+	return ShapeSpec{Items: items, List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), RestKey: t.Key(), RestValue: t.Value()}
 }
 
 func (a *Arena) forgetKeyOrder(shape Type) Type {

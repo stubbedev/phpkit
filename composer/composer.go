@@ -62,6 +62,7 @@ type Autoload struct {
 	source        Source
 	layout        Layout
 	authoritative bool
+	loader        string
 	psr4          []rule
 	psr4At        map[string]int
 	psr4Fallback  []string

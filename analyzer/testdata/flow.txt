@@ -45,6 +45,7 @@ app.php:382:5 missing-throws-docblock Flow\undeclared can throw Flow\Failure, wh
 app.php:387:5 missing-throws-docblock Flow\callsDeclared can throw Flow\Failure, which it does not declare
 app.php:445:16 invalid-argument argument $items of Flow\needsItems expects non-empty-array<int>, array<int> given
 app.php:466:15 invalid-argument argument $mode of Flow\needsMode expects 'a'|'b', string given
+app.php:475:15 impossible-isset $row['name'] in isset() is never set
 app.php:485:9 impossible-condition $i === 0 is always false
 app.php:505:16 redundant-condition $handler === null is always true
 app.php:501:1 too-wide-return-type Flow\byReference never returns null, so it can be removed from the return type

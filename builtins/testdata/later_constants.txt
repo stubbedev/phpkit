@@ -1,0 +1,5 @@
+# A constant, then the first PHP version that has it.
+M_PI 7.4
+CURLALTSVC_H1 8.2
+AI_CANONIDN 8.4
+AF_PACKET 8.5

@@ -30,6 +30,7 @@ doctypes.php:26:54 unresolvable-constant the type of absent names the constant A
 doctypes.php:26:5 unresolvable-constant the type of read names the constant App\DocTypes\Types::ABSENT, which does not exist
 doctypes.php:15:1 undefined-type-alias App\DocTypes\Types declares no type alias Unknown to import
 doctypes.php:18:12 invalid-property-default the default of property $mode of App\DocTypes\Imports is 1, which App\DocTypes\Imports::MISSING does not accept
+doctypes.php:24:8 invalid-return-declaration App\DocTypes\Imports::read declares the return type value-of<App\DocTypes\Types::ABSENT> but returns int
 initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor never sets it
 initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor never sets it
 initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor never sets it
@@ -59,7 +60,7 @@ mixed.php:62:20 missing-closure-return-type closure has no return type, and retu
 mixed.php:77:26 missing-closure-parameter-type closure has parameter $next with no type
 mixed.php:88:34 missing-closure-parameter-type closure has parameter $one with no type
 mixed.php:90:17 missing-closure-parameter-type closure has parameter $two with no type
-mixed.php:118:14 possibly-false-concatenation non-empty-string|false is joined to a string, and false becomes an empty string
+mixed.php:118:14 possibly-false-concatenation non-falsy-string|false is joined to a string, and false becomes an empty string
 mixed.php:118:31 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 mixed.php:119:15 possibly-false-concatenation int<0, max>|false is joined to a string, and false becomes an empty string
 mixed.php:121:21 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string

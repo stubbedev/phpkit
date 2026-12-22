@@ -79,6 +79,8 @@ func (a *Arena) castKeyAtom(t Type) Type {
 		return a.Import(t)
 	case KindBool:
 		return a.IntRange(Range{Min: 0, Max: 1, HasMin: true, HasMax: true})
+	case KindFloat, KindFloatLit:
+		return a.Int()
 	case KindArrayKey, KindMixed:
 		return a.ArrayKey()
 	case KindTemplate:

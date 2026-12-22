@@ -7,6 +7,7 @@ function copies($from, $to): int {}
 function decodes($value): mixed {}
 function encodes($value): string {}
 function every($first, $second): bool {}
+function fills(array &$array): bool {}
 function length($value): int {}
 function maps(callable $callback, array $items): array {}
 function mapped($value) {}

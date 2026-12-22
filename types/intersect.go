@@ -31,7 +31,7 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 	switch {
 	case x.IsNil():
 		return dst.Import(y)
-	case y.IsNil():
+	case y.IsNil(), x.NumAtoms() > 1 && Equal(x, y):
 		return dst.Import(x)
 	}
 	mark := len(dst.parts)
@@ -87,7 +87,7 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		parts := c.iterableParts(dst, y)
 		return c.intersectParts(dst, parts[:], x)
 	}
-	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) {
+	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {
 		return dst.Never()
 	}
 	if deferred.has(x.Kind()) || deferred.has(y.Kind()) {
@@ -116,6 +116,18 @@ func (c *Checker) rawOf(raw, generic Type) bool {
 func (c *Checker) boundExcludes(dst *Arena, template, other Type) bool {
 	bound := template.Bound()
 	return !bound.IsNil() && !deferred.has(other.Kind()) && c.intersect(dst, bound, other).Kind() == KindNever
+}
+
+func (c *Checker) memberExcludes(dst *Arena, intersection, other Type) bool {
+	if intersection.Kind() != KindIntersection || deferred.has(other.Kind()) {
+		return false
+	}
+	for member := range intersection.Elems() {
+		if c.intersect(dst, member, other).Kind() == KindNever {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Checker) intersectParts(dst *Arena, parts []Type, y Type) Type {

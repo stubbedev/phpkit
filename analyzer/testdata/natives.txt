@@ -200,7 +200,7 @@ flow.php:78:14 $nn ??= $ds => string, natively mixed~array<mixed, mixed>
 flow.php:78:36 $nn => string, natively mixed~array<mixed, mixed>
 flow.php:81:13 $f => callable(int<1, max>): void, natively mixed
 flow.php:81:13 $f(1) => void, natively mixed
-flow.php:81:8 $r = $f(1) => void, natively mixed
+flow.php:81:8 $r = $f(1) => null, natively mixed
 flow.php:82:8 $sh => array{a: int, b?: string, c: 1}, natively non-empty-array
 flow.php:82:8 $sh['a'] => int, natively mixed
 flow.php:82:28 $sh => array{b?: string, c: 1}, natively non-empty-array

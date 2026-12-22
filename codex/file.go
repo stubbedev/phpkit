@@ -38,6 +38,7 @@ const (
 	LaterInvoked
 	PureUnlessCallableIsImpure
 	PureUnlessParameterPassed
+	TypedByProperty
 )
 
 type BodyFlags uint32

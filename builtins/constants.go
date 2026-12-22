@@ -2,6 +2,7 @@ package builtins
 
 import (
 	"cmp"
+	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/consteval"
@@ -19,16 +20,32 @@ type constant struct {
 }
 
 func Constant(v token.Version, name string) (consteval.Value, bool) {
-	i, _ := slices.BinarySearchFunc(constantTable[:], name, func(c constant, name string) int { return cmp.Compare(c.name, name) })
-	for _, c := range constantTable[i:] {
-		if c.name != name {
-			break
-		}
+	for c := range constantsNamed(name) {
 		if v >= c.from && v <= c.to {
 			return c.value(), true
 		}
 	}
 	return consteval.Value{}, false
+}
+
+func LaterConstant(v token.Version, name string) bool {
+	for c := range constantsNamed(name) {
+		if v < c.from {
+			return true
+		}
+	}
+	return false
+}
+
+func constantsNamed(name string) iter.Seq[constant] {
+	return func(yield func(constant) bool) {
+		i, _ := slices.BinarySearchFunc(constantTable[:], name, func(c constant, name string) int { return cmp.Compare(c.name, name) })
+		for _, c := range constantTable[i:] {
+			if c.name != name || !yield(c) {
+				return
+			}
+		}
+	}
 }
 
 func (c constant) value() consteval.Value {

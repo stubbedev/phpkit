@@ -1,5 +1,6 @@
 # Statements before the return, the returned expression ("" for a file without a return), then the value as the test shows it.
 `$x = 'Z';` `"a{$x}b"` `"aZb"`
+`$x = ['k' => 'a', 5 => 'b', '05' => 'c', -1 => 'd'];` `"$x[k]$x[5]$x[05]$x[-1]"` `"abcd"`
 `` `"tab\there"` `"tab\there"`
 `` `match (true) { false => 'no' }` `unknown`
 `` `Foo::bar() ? 'same' : 'same'` `"same"`

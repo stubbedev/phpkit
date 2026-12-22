@@ -24,6 +24,8 @@ type exit struct {
 	key      valued
 	value    valued
 	counters ast.Nodes[ast.Expr]
+	dim      string
+	element  string
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -48,34 +50,43 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		if keys, ok := a.unrolledKeys(f, t); ok {
 			a.unroll(f, subject, keys, s)
 			if a.allOf(t, nonEmptyArray) {
-				a.isolateForeach(entry, s)
+				a.maybeIntroduced(entry, s)
 			}
 			return
 		}
 		e.key, e.value = a.iterateValue(subject)
+		e.dim, e.element = a.iterationDim(f, t), a.iterationElement(f)
 		iterates = a.allOf(t, nonEmptyArray)
 	}
 	a.exits = append(a.exits, e)
-	head := a.clone(s)
+	start := a.entered(st, s)
+	defer a.release(start)
+	head := a.clone(start)
 	a.quiet++
 	back, out := a.pass(st, head)
 	a.quiet--
 	var written iteration
 	iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 	a.release(out)
-	next := a.rejoin(s, back)
+	next := a.rejoin(start, back)
 	a.release(head)
 	head = next
 	deferred := a.deferredUnrolls
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		back, out = a.pass(st, head)
-		written = a.iterationWritten(st, back)
-		if iterates {
+		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
+		if iterates || st.Kind() == ast.KindForeach {
 			a.release(out)
 			out = a.exhausted(st, back)
 		}
-		next = a.rejoin(s, back)
+		if !iterates && st.Kind() == ast.KindForeach {
+			unentered := a.clone(s)
+			a.neverEntered(ast.Narrow[ast.Foreach](st).Subject(), unentered)
+			a.absorb(out, unentered)
+			a.release(unentered)
+		}
+		next = a.rejoin(start, back)
 		if round >= widenAfter {
 			a.widen(next, head)
 		}
@@ -97,11 +108,13 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	a.release(head)
 	a.replace(s, out)
-	if f, ok := ast.As[ast.Foreach](st); ok && a.exits[len(a.exits)-1].scope == nil {
-		a.rewrite(f, written, s)
+	f, iterating := ast.As[ast.Foreach](st)
+	broken := a.exits[len(a.exits)-1].scope != nil
+	if iterating && !broken {
+		a.rewrite(f, iteration{key: e.key, value: e.value}, written, s)
 	}
 	a.leave(s)
-	if f, ok := ast.As[ast.Foreach](st); ok && f.ByRef() {
+	if iterating && f.ByRef() && (broken || written.value.typ.IsNil()) {
 		a.writeBack(f, e.value, s)
 	}
 	switch {
@@ -109,7 +122,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case st.Kind() == ast.KindFor, st.Kind() == ast.KindWhile && !iterates:
 		a.absorb(s, entry)
 	case st.Kind() == ast.KindForeach && iterates:
-		a.isolateForeach(entry, s)
+		a.maybeIntroduced(entry, s)
 	}
 }
 
@@ -122,7 +135,7 @@ func (a *Analyzer) isolated(s *scope) *scope {
 	return entry
 }
 
-func (a *Analyzer) isolateForeach(entry, s *scope) {
+func (a *Analyzer) maybeIntroduced(entry, s *scope) {
 	if entry.exited {
 		return
 	}
@@ -138,62 +151,80 @@ type iteration struct {
 	value valued
 }
 
-func (a *Analyzer) iterationDim(f ast.Foreach) (string, string, bool) {
-	subject, ok := ast.As[ast.Variable](f.Subject())
-	if !ok || f.Key().IsNil() || f.ByRef() {
-		return token.TextNone, token.TextNone, false
-	}
+func (a *Analyzer) iterationDim(f ast.Foreach, iterated types.Type) string {
 	key, ok := ast.As[ast.Variable](f.Key())
-	if !ok {
-		return token.TextNone, token.TextNone, false
+	if !ok || f.ByRef() || !a.narrowable(f.Subject()) || !a.allOf(iterated, isArray) {
+		return token.TextNone
 	}
-	name := ast.VariableName(a.src.Text, subject)
-	return name, a.variableDim(name, key), true
+	return a.variableDim(a.pathKey(f.Subject()), key)
+}
+
+func (a *Analyzer) neverEntered(subject ast.Expr, s *scope) {
+	if !a.narrowable(subject) {
+		return
+	}
+	if a.atFileLevel() {
+		a.define(subject, s)
+	}
+	a.quiet++
+	t := a.expr(subject, s)
+	a.quiet--
+	if !a.anyOf(t, isArray) || a.anyOf(t, func(atom types.Type) bool { return !isArray(atom) && !isObject(atom) }) {
+		return
+	}
+	a.refine(subject, s, refinement{to: a.arena.Union(a.arena.Shape(types.ShapeSpec{}), a.arena.Object()), exact: true})
 }
 
 func (a *Analyzer) variableDim(array string, key ast.Variable) string {
 	return array + dimOpen + token.TextVariablePrefix + ast.VariableName(a.src.Text, key) + dimClose
 }
 
-func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
-	f, ok := ast.As[ast.Foreach](st)
-	if !ok || f.ByRef() {
-		return iteration{}
-	}
-	bound, held := a.unchangedElement(f, back)
-	if f.Key().IsNil() {
-		if !held || back.exited {
-			return iteration{}
-		}
-		return iteration{value: bound}
-	}
-	_, dim, ok := a.iterationDim(f)
-	if !ok {
-		return iteration{}
-	}
-	written, ok := back.get(dim)
-	back.dropPath(dim)
-	if !ok || back.exited || written.maybe || written.typ.IsNil() {
-		return iteration{}
-	}
-	if held {
-		written.valued = written.with(bound, a.narrower)
-	}
-	key, ok := back.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Key())))
-	if !ok || key.maybe || key.typ.IsNil() {
-		return iteration{}
-	}
-	return iteration{key: key.valued, value: written.valued}
-}
-
-func (a *Analyzer) unchangedElement(f ast.Foreach, back *scope) (valued, bool) {
+func (a *Analyzer) iterationElement(f ast.Foreach) string {
 	v, ok := ast.As[ast.Variable](f.Value())
 	if !ok {
+		return token.TextNone
+	}
+	return ast.VariableName(a.src.Text, v)
+}
+
+func (a *Analyzer) iterationWritten(st ast.Stmt, e *exit, back *scope) iteration {
+	f, ok := ast.As[ast.Foreach](st)
+	if !ok || back.exited || !a.narrowable(f.Subject()) {
+		return iteration{}
+	}
+	if e.dim == token.TextNone {
+		element, _ := back.iterated(e.element)
+		return iteration{value: element}
+	}
+	written, ok := back.get(e.dim)
+	back.dropPath(e.dim)
+	if !ok || written.maybe || written.typ.IsNil() {
+		return iteration{}
+	}
+	key, ok := back.iterated(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Key())))
+	if !ok {
+		return iteration{}
+	}
+	return iteration{key: key, value: written.valued}
+}
+
+func (s *scope) iterated(name string) (valued, bool) {
+	held, ok := s.get(name)
+	if !ok || held.maybe || held.typ.IsNil() || held.bound != boundByForeach {
 		return valued{}, false
 	}
-	name := ast.VariableName(a.src.Text, v)
-	held, ok := back.get(name)
-	return held.valued, ok && !held.maybe && !held.typ.IsNil() && held.bound == boundByForeach
+	return held.valued, true
+}
+
+func (a *Analyzer) settleElement(e *exit, s *scope) {
+	if s.exited || e.dim == token.TextNone || e.element == token.TextNone {
+		return
+	}
+	written, ok := s.get(e.dim)
+	element, held := s.iterated(e.element)
+	if ok && held && !written.maybe && !written.typ.IsNil() {
+		s.narrowPath(e.dim, written.with(element, a.narrower))
+	}
 }
 
 func (a *Analyzer) narrower(broad, narrow types.Type) types.Type {
@@ -203,22 +234,20 @@ func (a *Analyzer) narrower(broad, narrow types.Type) types.Type {
 	return narrow
 }
 
-func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
-	subject, ok := ast.As[ast.Variable](f.Subject())
-	if !ok || written.value.typ.IsNil() {
-		return
-	}
-	name := ast.VariableName(a.src.Text, subject)
-	array, ok := s.get(name)
-	if !ok || array.maybe || !a.allOf(array.typ, func(t types.Type) bool { return t.Kind() == types.KindArray || t.Kind() == types.KindList }) {
-		return
-	}
-	key, value := a.keyValue(array.typ)
+func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 	if written.key.typ.IsNil() {
-		nativeKey, _ := a.keyValue(array.native)
-		written.key = normalized(key, nativeKey)
+		written.key = before.key
 	}
-	if types.Equal(key, written.key.typ) && types.Equal(value, written.value.typ) {
+	if written.value.typ.IsNil() || types.Equal(before.key.typ, written.key.typ) && types.Equal(before.value.typ, written.value.typ) {
+		return
+	}
+	name := a.pathKey(f.Subject())
+	held, ok := s.get(name)
+	if held.maybe || !ok && f.Subject().Kind() == ast.KindVariable {
+		return
+	}
+	array := a.quietly(f.Subject(), s)
+	if !a.allOf(array.typ, generalArray) {
 		return
 	}
 	rewritten := func(array, key, value types.Type) types.Type {
@@ -233,12 +262,15 @@ func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
 			return a.arena.Array(key, value, size), true
 		})
 	}
-	t := rewritten(array.typ, written.key.typ, written.value.typ)
-	if array.certain() && written.key.certain() && written.value.certain() {
-		s.set(name, certain(t))
+	after := certain(rewritten(array.typ, written.key.typ, written.value.typ))
+	if !array.certain() || !written.key.certain() || !written.value.certain() {
+		after = normalized(after.typ, rewritten(array.native, a.orArrayKey(written.key.native), a.orMixed(written.value.native)))
+	}
+	if f.Subject().Kind() == ast.KindVariable {
+		s.set(name, after)
 		return
 	}
-	s.set(name, normalized(t, rewritten(array.native, a.orArrayKey(written.key.native), a.orMixed(written.value.native))))
+	s.rewritePath(name, after)
 }
 
 func (a *Analyzer) writeBack(f ast.Foreach, element valued, s *scope) {
@@ -282,13 +314,12 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	case ast.KindWhile:
 		w := ast.Narrow[ast.While](st)
 		at := a.clone(head)
-		body, held := a.enter(w.Cond(), at)
-		a.loopOperand(held, w.Span())
-		truth := a.truthAfter(w.Cond())
+		body, met := a.enter(w.Cond(), at)
+		a.loopOperand(met.held, w.Span())
 		a.stmt(w.Body(), body)
 		a.continued(body)
-		if truth.truth == types.AlwaysFalsy || !a.exits[len(a.exits)-1].escaped {
-			a.loopCondition(w.Cond(), truth)
+		if met.truth == types.AlwaysFalsy || !a.exits[len(a.exits)-1].escaped {
+			a.loopCondition(w.Cond(), met)
 		}
 		return body, at
 	case ast.KindFor:
@@ -326,11 +357,11 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	a.stmt(d.Body(), body)
 	a.continued(body)
 	reachable := !body.exited
-	back, held := a.enter(d.Cond(), body)
-	a.loopOperand(held, d.Span())
-	truth, e := a.truthAfter(d.Cond()), a.exits[len(a.exits)-1]
-	if reachable && !e.broken && (truth.truth == types.AlwaysFalsy || !e.escaped) {
-		a.loopCondition(d.Cond(), truth)
+	back, met := a.enter(d.Cond(), body)
+	a.loopOperand(met.held, d.Span())
+	e := a.exits[len(a.exits)-1]
+	if reachable && !e.broken && (met.truth == types.AlwaysFalsy || !e.escaped) {
+		a.loopCondition(d.Cond(), met)
 	}
 	return back, body
 }
@@ -389,24 +420,30 @@ func (a *Analyzer) forBody(f ast.For, body *scope) {
 	a.exprs(f.Loop(), body)
 }
 
-func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, types.Type) {
+type tested struct {
+	decision
+	held    types.Type
+	checked bool
+}
+
+func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 	if s.exited {
-		return a.clone(s), types.Type{}
+		return a.clone(s), tested{decision: undecidable}
 	}
 	held := a.expr(cond, s)
-	truth := a.truthAfter(cond)
+	condition := tested{decision: a.truthAfter(cond), held: held, checked: a.checked(cond)}
 	body := a.clone(s)
 	a.narrow(cond, body, true)
 	a.quiet++
 	a.narrow(cond, s, false)
 	a.quiet--
-	switch truth.truth {
+	switch condition.truth {
 	case types.AlwaysTruthy:
 		s.exited = true
 	case types.AlwaysFalsy:
 		body.exited = true
 	}
-	return body, held
+	return body, condition
 }
 
 func (a *Analyzer) loopOperand(held types.Type, at ast.Span) {
@@ -415,9 +452,9 @@ func (a *Analyzer) loopOperand(held types.Type, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) loopCondition(cond ast.Expr, truth decision) {
-	if !a.checked(cond) && (truth.truth != types.AlwaysTruthy || a.fn.returns.IsNil() || a.declaredReturn().Kind() != types.KindNever) {
-		a.condition(cond, truth)
+func (a *Analyzer) loopCondition(cond ast.Expr, m tested) {
+	if !m.checked && (m.truth != types.AlwaysTruthy || a.fn.returns.IsNil() || a.declaredReturn().Kind() != types.KindNever) {
+		a.condition(cond, m.decision)
 	}
 }
 
@@ -430,6 +467,7 @@ func (a *Analyzer) escapes(from int, broken bool) {
 
 func (a *Analyzer) continued(back *scope) {
 	e := &a.exits[len(a.exits)-1]
+	a.settleElement(e, back)
 	if e.next == nil {
 		return
 	}
@@ -525,6 +563,7 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 	if i := len(a.exits) - depth; i >= max(a.fn.exits, a.liveExits) && depth > 0 {
 		e := &a.exits[i]
 		if st.Kind() == ast.KindContinue && e.loop {
+			a.settleElement(e, s)
 			a.collect(&e.next, s)
 		} else {
 			a.collect(&e.scope, s)

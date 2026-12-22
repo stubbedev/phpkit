@@ -325,8 +325,8 @@ func (a *Analyzer) looseFilter(params []parameter, args []argument, at ast.Span)
 }
 
 func (a *Analyzer) filterable(item types.Type) bool {
-	if a.allOf(item, isBoolean) || a.allOf(item, isArray) {
-		return !item.IsNil()
+	if !item.IsUnion() {
+		return !item.IsNil() && (isBoolean(item) || isArray(item))
 	}
 	truthy, falsy := false, false
 	for atom := range item.Atoms() {

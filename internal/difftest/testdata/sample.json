@@ -1,7 +1,7 @@
 {
     "totals": {
         "errors": 0,
-        "file_errors": 25
+        "file_errors": 27
     },
     "files": {
         "testdata/sample/box.php": {
@@ -161,6 +161,23 @@
                     "line": 17,
                     "ignorable": true,
                     "identifier": "property.nonObject"
+                }
+            ]
+        },
+        "testdata/sample/sides.php": {
+            "errors": 2,
+            "messages": [
+                {
+                    "message": "Left side of && is always true.",
+                    "line": 12,
+                    "ignorable": true,
+                    "identifier": "booleanAnd.leftAlwaysTrue"
+                },
+                {
+                    "message": "Left side of && is always true.",
+                    "line": 12,
+                    "ignorable": true,
+                    "identifier": "booleanAnd.leftAlwaysTrue"
                 }
             ]
         },

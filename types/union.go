@@ -28,9 +28,13 @@ func (exact) Lift(_ *Arena, named Type, ancestor string) (Type, bool) {
 
 func (exact) Property(*Arena, string, string) (Type, bool) { return Type{}, false }
 
+func newNormalizer(h Hierarchy) *Checker {
+	return &Checker{h: h, sameArity: true}
+}
+
 func (a *Arena) normalizer() *Checker {
 	if a.norm == nil {
-		a.norm = &Checker{h: exact{}}
+		a.norm = newNormalizer(exact{})
 	}
 	if a.norm.scratch == nil {
 		a.norm.prepare()
@@ -40,7 +44,7 @@ func (a *Arena) normalizer() *Checker {
 
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.norm == nil || a.norm.h != h {
-		a.norm = &Checker{h: h}
+		a.norm = newNormalizer(h)
 	}
 }
 
@@ -93,11 +97,16 @@ func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
 			return t
 		}
 	}
-	u := a.withIDs(node{kind: KindUnion}, atoms)
+	joined := node{kind: KindUnion}
+	if a.apart && a.separated(atoms) {
+		joined.flags = flagApart
+	}
+	u := a.withIDs(joined, atoms)
 	if !a.absorbsBenevolent(u, ts) {
 		return u
 	}
-	return a.withIDs(node{kind: KindUnion, flags: flagBenevolent}, u.ids())
+	joined.flags |= flagBenevolent
+	return a.withIDs(joined, u.ids())
 }
 
 func (a *Arena) absorbsBenevolent(u Type, ts []Type) bool {
@@ -295,6 +304,17 @@ func (a *Arena) generalised(mark int, x Type) Type {
 	return x
 }
 
+func everything(t Type) bool {
+	return t.Kind() == KindMixed && t.Mixed() == MixedAny && t.Subtracted().IsNil()
+}
+
+func onlySizeApart(y, x Type) bool {
+	if !arrayKinds.has(y.Kind()) || !arrayKinds.has(x.Kind()) {
+		return false
+	}
+	return IsEmptyShape(y) || IsEmptyShape(x) || y.Kind() == x.Kind() && generalArrays.has(x.Kind()) && Equal(y.Key(), x.Key()) && Equal(y.Value(), x.Value())
+}
+
 func (a *Arena) insert(j joining, x Type) {
 	mark := j.mark
 	x = a.generalised(mark, x)
@@ -318,34 +338,34 @@ func (a *Arena) insert(j joining, x Type) {
 		}
 		ny := &nodes[id]
 		k := ny.kind
-		if (rel.within|same)&(1<<k) == 0 {
+		if (rel.within|same|1<<KindMixed)&(1<<k) == 0 {
 			continue
 		}
-		if k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
+		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
 			a.scratch[mark+i] = a.absorbed(a.Type(id), x).id
 			return
 		}
 	}
 	kept := a.scratch[:mark]
+	all := everything(x)
 	for _, id := range a.scratch[mark:] {
 		ny := &nodes[id]
-		if ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id)) {
+		if !all && ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id)) {
 			kept = append(kept, id)
 			continue
 		}
 		x = a.absorbed(x, a.Type(id))
 	}
 	a.scratch = kept
-	if generic {
-		a.scratch = append(a.scratch, x.id)
-		return
-	}
 	for i := mark; i < len(a.scratch); i++ {
 		ny := &a.nodes[a.scratch[i]]
-		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed || ny.flags&flagTemplate != 0 {
+		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed {
 			continue
 		}
 		at := a.scratch[i]
+		if (generic || ny.flags&flagTemplate != 0) && !onlySizeApart(a.Type(at), x) {
+			continue
+		}
 		merged, ok := a.merge(j, a.Type(at), x)
 		if !ok {
 			continue
@@ -410,6 +430,9 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 	case ky == KindShape && kx == KindShape:
 		return a.unionShapes(j, y, x)
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
+		if a.apart && toldApart(y, x) {
+			return Type{}, false
+		}
 		return a.mergeArrays(y, x), true
 	case ky == KindNamed && kx == KindNamed:
 		return a.mergeNamed(y, x)

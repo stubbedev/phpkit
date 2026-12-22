@@ -28,6 +28,7 @@ type Checker struct {
 	depth       int
 	assumed     []assumption
 	accepting   bool
+	sameArity   bool
 	strictMixed StrictMixed
 }
 
@@ -67,6 +68,7 @@ func NewChecker(h Hierarchy) *Checker {
 
 func (c *Checker) prepare() {
 	c.scratch = NewArena()
+	c.scratch.KeepArraysApart(true)
 	c.known = knownIn(c.scratch)
 }
 
@@ -120,6 +122,45 @@ func (c *Checker) contains(container, input Type) bool {
 	return !lenient
 }
 
+const (
+	splitShapes = 64
+	noItem      = -1
+)
+
+func (c *Checker) splitItemIn(container, shape Type) bool {
+	split, shapes := noItem, 1
+	for i := range shape.Len() {
+		value := shape.At(i).Value()
+		if !value.IsUnion() || !splittable(value) {
+			continue
+		}
+		if shapes *= value.NumAtoms(); shapes > splitShapes {
+			return false
+		}
+		if split == noItem {
+			split = i
+		}
+	}
+	if split == noItem {
+		return false
+	}
+	for member := range shape.At(split).Value().Atoms() {
+		if !c.atomIn(container, c.scratch.withItemValue(shape, split, member)) {
+			return false
+		}
+	}
+	return true
+}
+
+func splittable(union Type) bool {
+	for atom := range union.Atoms() {
+		if arrayKinds.has(atom.Kind()) {
+			return false
+		}
+	}
+	return true
+}
+
 func (c *Checker) atomIn(container, x Type) bool {
 	if x.Kind() == KindNever || c.accepting && container.Kind() == KindNever {
 		return true
@@ -142,6 +183,8 @@ func (c *Checker) atomIn(container, x Type) bool {
 		return true
 	}
 	switch x.Kind() {
+	case KindShape:
+		return c.accepting && container.IsUnion() && c.splitItemIn(container, x)
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
@@ -483,7 +526,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Instance() && (!strings.EqualFold(x.Class(), y.Class()) || !c.final(x)) {
 		return false
 	}
-	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) {
+	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) && (c.accepting || !x.Instance() || y.Len() > 0) {
 		return false
 	}
 	if y.Late() == This && x.Late() != This {
@@ -492,7 +535,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() == Static && y.Len() > 0 && !y.OwnTemplates() && !c.h.Final(y.Class()) && (x.Late() == This || x.Late() == Static && (x.Len() == 0 || x.OwnTemplates()) || c.accepting && x.Late() != Static) {
 		return false
 	}
-	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact {
+	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact || y.OwnTemplates() && x.Late() != Exact && c.h.Final(y.Class()) {
 		return true
 	}
 	lifted, ok := c.h.Lift(c.scratch, x, y.Class())
@@ -614,8 +657,21 @@ func (c *Checker) inArray(y, x Type) bool {
 	default:
 		return false
 	}
+	if c.accepting && x.Unsealed() {
+		return c.itemsIn(y, x)
+	}
 	key, value := c.arrayParams(x)
 	return c.arrayKeyIn(y.Key(), key) && c.contains(y.Value(), value)
+}
+
+func (c *Checker) itemsIn(array, shape Type) bool {
+	for at := range shape.Len() {
+		item := shape.At(at)
+		if !c.contains(array.Key(), item.Key()) || !c.contains(array.Value(), item.Value()) {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *Checker) arrayKeyIn(container, key Type) bool {
@@ -832,6 +888,9 @@ func (a *Arena) neverIfMixed(t Type) Type {
 }
 
 func (c *Checker) signatureIn(y, x Type) bool {
+	if c.sameArity && x.Len() < y.Len() {
+		return false
+	}
 	n := x.Len()
 	if lastVariadic(x) {
 		n = max(n, y.Len())

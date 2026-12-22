@@ -58,6 +58,7 @@ type mapParam struct {
 	typ       string
 	byRef     bool
 	writeOnly bool
+	readWrite bool
 	variadic  bool
 	optional  bool
 }
@@ -454,7 +455,8 @@ func readMapParam(name, typ string) mapParam {
 	name, p.variadic = strings.CutPrefix(name, token.TextEllipsis)
 	if p.byRef {
 		name, p.writeOnly = strings.CutPrefix(name, writeOnlyPrefix)
-		name = strings.TrimPrefix(strings.TrimPrefix(name, readWritePrefix), readOnlyPrefix)
+		name, p.readWrite = strings.CutPrefix(name, readWritePrefix)
+		name = strings.TrimPrefix(name, readOnlyPrefix)
 	}
 	p.name = name
 	return p

@@ -18,6 +18,7 @@ type closureSite struct {
 	resolved  bool
 	span      ast.Span
 	params    []types.Type
+	captures  []written
 }
 
 const (
@@ -29,6 +30,7 @@ type closureSites struct {
 	a       *Analyzer
 	sites   []closureSite
 	written []string
+	called  []string
 	byRef   []string
 	open    bool
 }
@@ -42,7 +44,17 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	if len(c.sites) == 0 || !c.closed(body) {
 		return nil
 	}
-	return c.sites
+	for i := range c.sites {
+		if site := &c.sites[i]; !c.calledOnly(site.name) {
+			site.captures = nil
+		}
+	}
+	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity == 0 && len(site.captures) == 0 })
+}
+
+func (c *closureSites) calledOnly(name string) bool {
+	first := slices.Index(c.written, name)
+	return first >= 0 && !slices.Contains(c.written[first+1:], name) && slices.Contains(c.called, name)
 }
 
 func (c *closureSites) visit(n ast.Node) bool {
@@ -110,13 +122,20 @@ func (c *closureSites) site(value ast.Expr, self string) {
 			site.arity, site.marked = i+1, site.marked|1<<i
 		}
 	}
-	if site.arity == 0 {
-		return
-	}
 	if closure, ok := ast.As[ast.Closure](value); ok && self != token.TextNone {
 		for _, use := range closure.Uses().All() {
-			site.recursive = site.recursive || use.ByRef() && ast.VariableName(c.a.src.Text, use.Var()) == self
+			name := ast.VariableName(c.a.src.Text, use.Var())
+			switch {
+			case !use.ByRef():
+			case name == self:
+				site.recursive = true
+			default:
+				site.captures = append(site.captures, written{variable: name})
+			}
 		}
+	}
+	if site.arity == 0 && len(site.captures) == 0 {
+		return
 	}
 	c.sites = append(c.sites, site)
 }
@@ -152,6 +171,9 @@ func (c *closureSites) scan(n ast.Node) bool {
 		c.open = c.open || ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n)) == superGlobals
 	case ast.KindCall:
 		call := ast.Narrow[ast.Call](n)
+		if v, ok := ast.As[ast.Variable](call.Callee()); ok {
+			c.called = append(c.called, ast.VariableName(c.a.src.Text, v))
+		}
 		c.open = c.open || c.a.callsNamed(call, functionCompact) || c.a.callsNamed(call, token.TextExtract) || c.a.callsNamed(call, functionGetDefinedVars)
 	case ast.KindClosure, ast.KindArrowFunction:
 		params := lambdaParams(ast.Narrow[ast.Expr](n))
@@ -368,6 +390,43 @@ func (a *Analyzer) passedParams(closure types.Type, args []argument) []types.Typ
 	return params
 }
 
+func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
+	v, ok := ast.As[ast.Variable](callee)
+	if !ok || a.pricing || !a.observesClosures() {
+		return
+	}
+	name := ast.VariableName(a.src.Text, v)
+	for i := range a.inferring {
+		site := &a.inferring[i]
+		if site.name != name || site.arity > 0 {
+			continue
+		}
+		for j := range site.captures {
+			if held, ok := s.get(site.captures[j].variable); ok {
+				site.captures[j].typ = a.arena.Union(site.captures[j].typ, a.orMixed(held.typ))
+			}
+		}
+	}
+}
+
+func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written) bool {
+	seeded := false
+	for _, site := range a.fn.closures {
+		if site.at != closure.Span().Start || !site.resolved {
+			continue
+		}
+		for _, capture := range site.captures {
+			for i := range refs {
+				if refs[i].variable == capture.variable && !refs[i].typ.IsNil() && !capture.typ.IsNil() {
+					refs[i].valued = refs[i].learned(a.arena.Union(refs[i].typ, capture.typ))
+					seeded = true
+				}
+			}
+		}
+	}
+	return seeded
+}
+
 func (a *Analyzer) recursed(callee ast.Expr, args []argument) {
 	v, ok := ast.As[ast.Variable](callee)
 	if !ok || !a.fn.closure || !a.observesClosures() {
@@ -413,6 +472,9 @@ func (a *Analyzer) sentSignature(target types.Type) ([]types.Type, types.Type) {
 }
 
 func (a *Analyzer) observe(site *closureSite, params []types.Type) {
+	if a.pricing {
+		return
+	}
 	for j := range site.arity {
 		if site.marked&(1<<j) == 0 {
 			continue
@@ -429,7 +491,7 @@ func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
 	for i := range a.fn.closures {
 		site := &a.fn.closures[i]
 		switch {
-		case site.at != lambda.Span().Start:
+		case site.at != lambda.Span().Start || site.arity == 0:
 		case site.resolved:
 			a.closureParams = a.withDefaults(site.params, params)
 		default:
@@ -506,6 +568,10 @@ func (a *Analyzer) send(value ast.Expr, target func() types.Type) {
 	case ast.KindMatch:
 		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
 			a.send(arm.Body(), target)
+		}
+	case ast.KindAssign:
+		if as := ast.Narrow[ast.Assign](value); as.Op() == token.Equals {
+			a.send(as.Value(), target)
 		}
 	}
 }

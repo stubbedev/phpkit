@@ -40,6 +40,8 @@ var (
 	coalesceCheck = setCheck{always: NonNullableCoalesce, never: ImpossibleCoalesce, place: placeCoalesce, holds: (*Analyzer).nullness}
 )
 
+var existence = setCheck{holds: func(*Analyzer, types.Type) setness { return alwaysSet }}
+
 func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	a.quiet++
 	found := a.setness(e, check, maybeSet, s)
@@ -105,6 +107,20 @@ func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) exists(e ast.Expr, s *scope) bool {
+	switch e.Kind() {
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		if nullsafeFetch(e) {
+			return false
+		}
+		p, ok := a.fetchedProperty(e, s)
+		return ok && !p.look.Member().Native().IsNil() && (p.object.IsNil() || a.exists(p.object, s))
+	case ast.KindVariable, ast.KindArrayDimFetch:
+		return a.setness(e, existence, maybeSet, s) == alwaysSet
+	}
+	return false
 }
 
 func nullsafeFetch(e ast.Expr) bool {
@@ -177,8 +193,10 @@ func (a *Analyzer) variableSetness(v ast.Variable, check setCheck, found setness
 	return found
 }
 
+func (a *Analyzer) atFileLevel() bool { return a.fn.subject.name == token.TextNone && !a.fn.lambda }
+
 func (a *Analyzer) presenceOf(name string, s *scope) presence {
-	global := a.fn.subject.name == token.TextNone && !a.fn.lambda
+	global := a.atFileLevel()
 	found, ok := s.get(name)
 	switch {
 	case global && (name == argc || name == argv):
@@ -491,10 +509,10 @@ func (a *Analyzer) stringPresence(length int64, key types.Type) presence {
 }
 
 func (a *Analyzer) shapeHolds(shape, key types.Type) presence {
-	if a.allOf(key, literalKey) && !(shape.Unsealed() && a.anyOf(key, func(atom types.Type) bool { return !hasEntry(shape, atom) })) {
-		return shapePresence(shape, key)
+	if a.allOf(key, literalKey) {
+		return a.shapePresence(shape, key)
 	}
-	if shape.Unsealed() || shape.Len() > 0 && a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
+	if shape.Unsealed() && a.keyPresence(shape.Key(), key) != absent || shape.Len() > 0 && a.anyOf(key, func(atom types.Type) bool { return atom.Kind() == types.KindString }) {
 		return maybePresent
 	}
 	for item := range shape.Elems() {
@@ -503,11 +521,6 @@ func (a *Analyzer) shapeHolds(shape, key types.Type) presence {
 		}
 	}
 	return absent
-}
-
-func hasEntry(shape, key types.Type) bool {
-	_, ok := shapeEntry(shape, key)
-	return ok
 }
 
 func (a *Analyzer) keyPresence(held, key types.Type) presence {

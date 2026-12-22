@@ -73,6 +73,7 @@ type scanner struct {
 
 var scanners = sync.Pool{New: func() any {
 	s := &scanner{interned: intern.New(), arena: types.NewArena(), joining: types.NewArena(), spare: types.NewArena()}
+	s.arena.KeepArraysApart(true)
 	s.visit = s.node
 	return s
 }}
@@ -839,9 +840,7 @@ func (s *scanner) promoted(p ast.Param, param *paramRecord) {
 		r.docFlags = docFlags(doc)
 		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			r.docType = s.docType(t.Type)
-			if param.docType == 0 {
-				param.docType = r.docType
-			}
+			param.docType, param.docFlags = r.docType, param.docFlags|TypedByProperty
 		}
 	}
 	s.f.members = append(s.f.members, r)

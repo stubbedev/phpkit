@@ -45,7 +45,10 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 	}
 	if x.Kind() == KindIterable {
 		parts := c.iterableParts(dst, x)
-		return c.subtractParts(dst, x, parts[:], remove, cases)
+		if c.contains(remove, parts[0]) || c.contains(remove, parts[1]) {
+			return c.subtractParts(dst, x, parts[:], remove, cases)
+		}
+		return dst.Import(x)
 	}
 	if all, ok := membersOf(dst, x, remove, cases); ok {
 		return c.subtract(dst, all, remove, nil)
@@ -186,10 +189,9 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		spec.NonEmpty = true
 		return dst.Shape(spec)
 	case (xk == KindArray || xk == KindList) && !x.NonEmpty() && IsEmptyShape(r):
-		if xk == KindList {
-			return dst.List(x.Value(), NonEmptySize)
-		}
-		return dst.Array(x.Key(), x.Value(), NonEmptySize)
+		return dst.nonEmptyArray(x)
+	case (xk == KindArray || xk == KindList) && r.NonEmpty() && (rk == KindArray || rk == KindList) && c.contains(r, dst.nonEmptyArray(x)):
+		return dst.Shape(ShapeSpec{})
 	}
 	return dst.Import(x)
 }

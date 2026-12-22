@@ -261,7 +261,7 @@ scopes.php:72 $onAny = $any->active() => mixed
 scopes.php:73 $onContract = $contract->active() => mixed
 scopes.php:82 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
 scopes.php:83 $scopedFirst = $builder->active()->first() => T|null
-scopes.php:90 $native = $this->popular(Article::query(), 3) => void
+scopes.php:90 $native = $this->popular(Article::query(), 3) => null
 scopes.php:91 $queried = static::query()->popular(3) => Illuminate\Database\Eloquent\Builder<static(App\Http\Draft)>
 scopes.php:92 $badQueried = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:100 $long = $this->long() => $this(App\Http\DraftBuilder)

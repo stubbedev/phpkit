@@ -3,6 +3,7 @@ package analyzer
 import (
 	"strings"
 
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -21,7 +22,11 @@ func constantNamed(c Call) (types.Type, bool) {
 	}
 	values := make([]types.Type, len(constants))
 	for i, constant := range constants {
-		if values[i], ok = c.from.constantValue(strings.TrimPrefix(constant, token.TextNamespaceSeparator)); !ok {
+		constant = strings.TrimPrefix(constant, token.TextNamespaceSeparator)
+		if values[i], ok = c.from.constantValue(constant); !ok {
+			if builtins.LaterConstant(c.from.cb.Version(), constant) {
+				return types.Type{}, true
+			}
 			return c.Arena.Mixed(types.MixedAny), true
 		}
 	}

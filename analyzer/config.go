@@ -53,6 +53,10 @@ const (
 	FeatureCheckReplacementCounts
 	FeatureCheckHaystackValues
 	FeatureReportTooWideBools
+	FeatureKeepArraysApart
+	FeatureSealShapes
+	FeatureReportCastKeys
+	FeatureIgnoreClosedResources
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -60,10 +64,13 @@ const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignatures
 	FeatureUnresolvedTemplateArguments | FeatureReportDeadWrites | FeatureCheckInstantiatedTypes |
 	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides |
 	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
-	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools
+	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools |
+	FeatureKeepArraysApart | FeatureSealShapes
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
-	FeatureIsolateLoopScopes | FeatureReportDynamicProperties
+	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys
+
+const rejectsCastKeys = BleedingEdge | FeatureReportCastKeys
 
 var featureCodes = [...]struct {
 	feature Feature
@@ -117,7 +124,7 @@ func (c *Config) EnableStrictRules() {
 }
 
 func (c *Config) EnablePsalmRules() {
-	c.Features |= FeatureReportPurityOverrides
+	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources
 	c.enableGroup(psalmRules)
 }
 

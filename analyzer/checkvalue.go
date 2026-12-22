@@ -43,6 +43,7 @@ func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
 }
 
 func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit acceptance) {
+	a.coercedToString(declared, x.value, x.at)
 	issue := Issue{Span: x.at, subject: subject{name: k.Name()}, name: x.name, types: [2]types.Type{declared, x.value}}
 	switch fit {
 	case acceptsNone:
@@ -50,7 +51,6 @@ func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit
 	case acceptsSome:
 		issue.Code = PossiblyInvalidPropertyAssignmentValue
 	default:
-		a.coercedToString(declared, x.value, x.at)
 		return
 	}
 	a.report(issue)
@@ -168,6 +168,7 @@ func (a *Analyzer) destructurableAtom(atom types.Type) bool {
 }
 
 func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool {
+	t = a.openly(t)
 	if !a.checkedMixed(t) {
 		return false
 	}
@@ -269,6 +270,7 @@ const (
 )
 
 func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
+	array = a.openly(array)
 	if isUnknown(array) {
 		if !a.uncheckedMixed(array) {
 			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
@@ -295,7 +297,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	a.typeBuf = a.receivers(array, a.typeBuf)
+	a.typeBuf = a.receivers(a.toCheck(array, a.offsetAccessible), a.typeBuf)
 	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
 }
 
@@ -312,7 +314,7 @@ func (a *Analyzer) offsetInaccessible(array types.Type) bool {
 			inaccessible++
 		}
 	}
-	return inaccessible > 0 && (a.strict&StrictMaybes != 0 || accessible == 0)
+	return inaccessible > 0 && (a.strict&StrictMaybes != 0 && !array.Benevolent() || accessible == 0)
 }
 
 type offsetLookup struct {
@@ -331,7 +333,17 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 	}
 }
 
+func (a *Analyzer) classNamesAsText(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindClassStringLit {
+			return types.Type{}, false
+		}
+		return a.arena.StringLit(atom.Class()), true
+	})
+}
+
 func (a *Analyzer) readOffsetPresence(atoms []types.Type, offset types.Type) presence {
+	offset = a.classNamesAsText(offset)
 	key := a.arena.CastKey(offset)
 	if !a.allOf(key, literalKey) {
 		return a.unknownKeyPresence(atoms, offset)
@@ -369,7 +381,7 @@ func (a *Analyzer) readPresence(atoms []types.Type, key types.Type) (found, miss
 	for _, atom := range atoms {
 		switch atom.Kind() {
 		case types.KindShape:
-			switch shapePresence(atom, key) {
+			switch a.shapePresence(atom, key) {
 			case present:
 				found = true
 			case maybePresent:
@@ -543,15 +555,15 @@ func classPattern(name string) bool {
 }
 
 func (a *Analyzer) classStringKeyExcludes(atom, key types.Type) bool {
-	if atom.Filter() != types.AnyClass {
-		return false
-	}
 	name, ok := key.StringValue()
 	if !ok {
 		return true
 	}
 	k, known := a.classNamed(name)
-	return !known || !a.check.Contains(atom, a.arena.ClassStringLit(k.Name()))
+	if !known {
+		return anyObject(atom.Of())
+	}
+	return !a.check.Contains(a.arena.ClassString(types.AnyClass, atom.Of()), a.arena.ClassStringLit(k.Name()))
 }
 
 func constant(e ast.Expr) bool {
@@ -591,13 +603,13 @@ func (a *Analyzer) offsetExists(array, key types.Type) bool {
 	})
 }
 
-func shapePresence(shape, key types.Type) presence {
+func (a *Analyzer) shapePresence(shape, key types.Type) presence {
 	seen, missing, optional := false, false, false
 	for i := range key.NumAtoms() {
 		item, ok := shapeEntry(shape, key.Atom(i))
 		switch {
-		case !ok && shape.Unsealed():
-			seen = true
+		case !ok && shape.Unsealed() && a.keyPresence(shape.Key(), key.Atom(i)) != absent:
+			optional = true
 		case !ok:
 			missing = true
 		case item.Optional():
@@ -1345,7 +1357,9 @@ func (a *Analyzer) unaryOperand(u ast.Unary, t types.Type) {
 	}
 	check := a.arithmeticOperand
 	if u.Op() == token.Tilde {
-		check = func(atom types.Type) bool { return isNumber(atom) || isString(atom) }
+		check = func(atom types.Type) bool {
+			return isNumber(atom) || isString(atom) || atom.Kind() == types.KindArrayKey
+		}
 	}
 	if !a.anyOf(a.toCheck(t, check), check) {
 		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), t))
@@ -1608,15 +1622,19 @@ func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
 	return acceptsSome, true
 }
 
+func (a *Analyzer) castsKeys() bool { return a.features&rejectsCastKeys != rejectsCastKeys }
+
 func (a *Analyzer) validArrayKey(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindInt, types.KindIntLit, types.KindString, types.KindStringLit, types.KindClassString, types.KindClassStringLit,
-		types.KindArrayKey, types.KindBool, types.KindTrue, types.KindFalse, types.KindNever:
+		types.KindArrayKey, types.KindNever:
 		return true
+	case types.KindBool, types.KindTrue, types.KindFalse:
+		return a.castsKeys()
 	case types.KindFloat, types.KindFloatLit:
-		return a.cb.Version() < token.PHP81
+		return a.castsKeys() && a.cb.Version() < token.PHP81
 	case types.KindNull:
-		return a.cb.Version() < token.PHP85
+		return a.castsKeys() && a.cb.Version() < token.PHP85
 	case types.KindTemplate:
 		return atom.Bound().IsNil() || atom.Bound().NumAtoms() > 0 && allAtoms(atom.Bound(), a.validArrayKey)
 	case types.KindIntersection:

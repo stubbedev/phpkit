@@ -37,7 +37,7 @@ string "non-empty-string|''" never
 string "''|non-empty-string" never
 "iterable<int, string>" "array<int, string>" "Traversable<int, string>"
 "iterable<int, string>" "Traversable<int, string>" "array<int, string>"
-"iterable<int, string>" array{} "non-empty-array<int, string>|Traversable<int, string>"
+"iterable<int, string>" array{} "iterable<int, string>"
 iterable null iterable
 non-negative-float 0.0 positive-float
 non-positive-float 0.0 negative-float

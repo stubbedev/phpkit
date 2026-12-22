@@ -14,6 +14,7 @@ type Finding struct {
 	Line       int
 	Identifier string
 	Message    string
+	Repeats    int
 }
 
 type phpstanReport struct {
@@ -74,7 +75,15 @@ func parsePsalm(r io.Reader) ([]Finding, error) {
 
 func sortFindings(findings []Finding) []Finding {
 	slices.SortFunc(findings, compareFindings)
-	return slices.Compact(findings)
+	distinct := findings[:0]
+	for _, f := range findings {
+		if last := len(distinct) - 1; last >= 0 && compareFindings(distinct[last], f) == 0 {
+			distinct[last].Repeats++
+			continue
+		}
+		distinct = append(distinct, f)
+	}
+	return distinct
 }
 
 func compareFindings(a, b Finding) int {

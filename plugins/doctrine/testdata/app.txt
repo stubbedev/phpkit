@@ -37,7 +37,7 @@ dbal.php:23 $first = $matched->first() => App\Entity\User|false
 dbal.php:24 $posts = $user->getPosts() => Doctrine\Common\Collections\Collection<int, App\Entity\Post>
 dbal.php:25 $matchedPosts = $posts->matching($criteria) => Doctrine\Common\Collections\ReadableCollection<int, App\Entity\Post>
 dbal.php:26 $values = $matchedPosts->getValues() => list<App\Entity\Post>
-dbal.php:27 $inMemory = $loaded->matching($criteria) => Doctrine\Common\Collections\Collection<int, App\Entity\User>&Doctrine\Common\Collections\Selectable<int, App\Entity\User>
+dbal.php:27 $inMemory = $loaded->matching($criteria) => Doctrine\Common\Collections\Collection<int, App\Entity\User>
 dbal.php:28 $memoryFirst = $inMemory->first() => App\Entity\User|false
 queries.php:14 $qb = $users->createQueryBuilder('u') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
 queries.php:15 $filtered = $users->createQueryBuilder('u')->where('u.active = true')->andWhere('u.email LIKE :e')->setParameter('e', 'x')->orderBy('u.email') => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>

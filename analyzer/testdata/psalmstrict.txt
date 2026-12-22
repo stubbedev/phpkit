@@ -1,0 +1,26 @@
+reach.php:45:9 invalid-property-assignment-value property $exit of Reach\Exits expects int|null, mixed given
+reach.php:47:9 possibly-invalid-return-statement Reach\Exits::fromMixed returns int|null, declared int
+reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int
+reach.php:50:34 invalid-return-declaration Reach\Exits::fromOther declares the return type int but returns int|null
+reach.php:60:9 invalid-return-statement Reach\Exits::difference returns int, declared int<0, max>
+reach.php:57:9 invalid-return-declaration Reach\Exits::difference declares the return type int<0, max> but returns int
+reach.php:66:9 invalid-return-statement Reach\Exits::share returns int, declared int<0, 100>
+reach.php:63:9 invalid-return-declaration Reach\Exits::share declares the return type int<0, 100> but returns int
+reach.php:77:9 invalid-return-statement Reach\Counted::count returns int, declared int<0, max>
+reach.php:87:21 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:87:21 possibly-invalid-argument argument $string of trim expects string, string|Stringable|false given
+reach.php:87:36 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:87:36 possibly-invalid-argument argument $string of trim expects string, int|Stringable given
+reach.php:87:52 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:87:68 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:93:9 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:93:9 possibly-invalid-property-assignment-value property $text of Reach\Converted expects string, list<int>|Stringable given
+reach.php:98:9 possibly-invalid-return-statement Reach\Converted::falsy returns string|Stringable|false, declared string
+reach.php:96:61 implicit-string-cast Stringable is converted to a string by its __toString() method
+reach.php:96:61 invalid-return-declaration Reach\Converted::falsy declares the return type string but returns string|Stringable|false
+reach.php:103:9 possibly-invalid-return-statement Reach\Converted::number returns int|string|Stringable, declared string
+reach.php:101:60 invalid-return-declaration Reach\Converted::number declares the return type string but returns int|string|Stringable
+reach.php:111:19 uninitialized-property property Reach\Started::$shown has no default value and the constructor never sets it
+reach.php:163:16 useless-cast  converts a value that is already string
+reach.php:168:16 disallowed-construct the short ternary operator is not allowed
+reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1

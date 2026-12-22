@@ -16,7 +16,7 @@ alternativeassignments.php:10:93 redundant-condition $tag = $v->t() is always tr
 alternativeassignments.php:10:126 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Alternativeassignments\L1 given
 alternativeassignments.php:11:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<1, max> given
 appendedrows.php:4:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, 1}> given
-appendedrows.php:6:135 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, string}> given
+appendedrows.php:6:135 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{}|list{0: array{string, string}, 1?: array{string, string}, 2?: array{string, string}, 3?: array{string, string}, 4?: array{string, string}, 5?: array{string, string}, 6?: array{string, string}} given
 appendedrows.php:8:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, string}> given
 appendedrows.php:10:108 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string}> given
 appendedrows.php:12:127 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<array{'a', 1}|array{'b', 2}|array{string, 3}> given
@@ -44,7 +44,7 @@ arrayfilters.php:28:17 invalid-argument argument $type of Agreed\shown expects A
 arrayfilters.php:29:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int<min, -1>|int<1, max>|non-falsy-string> given
 arrayfilters.php:30:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int<min, -1>|int<1, max>|non-falsy-string> given
 arrayfilters.php:31:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int<min, -1>|int<1, max>|non-falsy-string> given
-arrayfilters.php:32:34 invalid-argument argument $callback of array_filter expects (callable(never, never): bool)|null, 'strlen' given
+arrayfilters.php:32:34 invalid-argument argument $callback of array_filter expects (callable(int|string|null): bool)|null, 'strlen' given
 arrayfilters.php:32:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, int|string|null> given
 arrayfilters.php:33:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<Agreed\Arrayfilters\B|Agreed\Arrayfilters\C2> given
 arrayfilters.php:34:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<0, max>, string> given
@@ -367,7 +367,7 @@ listkeeping.php:91:18 invalid-argument argument $type of Agreed\shown expects Ag
 listkeeping.php:92:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: 1|2, k?: 2, 1?: 3} given
 loopedshapes.php:5:91 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, stdClass}> given
 loopedshapes.php:8:242 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<array{string, stdClass}>, array<int<0, max>, array{string, stdClass}>} given
-loopedshapes.php:10:364 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<array{'k'|'s'|'z', string}> given
+loopedshapes.php:10:364 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{'k'|'s'|'z', ''}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}, array{'k'|'s'|'z', string}}|list{0: array{'k'|'s'|'z', string}, 1?: array{'k'|'s'|'z', string}, 2?: array{'k'|'s'|'z', string}, 3?: array{'k'|'s'|'z', string}, 4?: array{'k'|'s'|'z', string}, 5?: array{'k'|'s'|'z', string}, 6?: array{'k'|'s'|'z', string}} given
 loopedshapes.php:13:257 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int, list<array{string, non-empty-string}>> given
 loopedshapes.php:14:28 missing-iterable-value-type Agreed\Loopedshapes\C::$n type with no value type in iterable type array
 loopedshapes.php:15:2 missing-iterable-value-type Agreed\Loopedshapes\C::g1 return type with no value type in iterable type array

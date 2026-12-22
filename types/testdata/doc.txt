@@ -127,7 +127,7 @@ __benevolent<int> int
 __benevolent<mixed[]|false> __benevolent<array<mixed>|false>
 iterable<mixed> iterable<mixed>
 list<mixed> list<mixed>
-array|int[] array<mixed>
+array|int[] array<int>
 "Box<covariant Foo>" "Box<covariant Foo>"
 "Box<contravariant Foo, *>" "Box<contravariant Foo, *>"
 "int-mask<1, 2, 4>" "int-mask<1, 2, 4>"
@@ -181,3 +181,14 @@ static-pure-closure static-pure-Closure
 "non-empty-array{a?: int}" "array{a: int}"
 "non-empty-list{0?: int, 1?: int}" "list{0: int, 1?: int}"
 "non-empty-array{a?: int, b?: string}|array{}" "array{a?: int, b?: string}"
+"array{...<string, int>}" "array<string, int>"
+array{...} array
+"array{...<int>}" array<int>
+"non-empty-array{...<int>}" non-empty-array<int>
+list{...<int>} list<int>
+non-empty-list{...<int>} non-empty-list<int>
+Foo[]|array<Foo|null> array<Foo>
+iterable<Foo>|Foo[] iterable<Foo>
+int[]|string[] array<int|string>
+"array<string, Foo>|Foo[]" array<Foo>
+"(callable(int): bool)|(callable(int, int): bool)" "(callable(int): bool)|(callable(int, int): bool)"

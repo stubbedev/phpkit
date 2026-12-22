@@ -3,69 +3,69 @@
 12:13 'a' => 'a'
 12:10 $i['a'] => mixed
 12:5 $t = $i['a'] => mixed
-12:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>
+12:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>
 13:10 $i => array<int, string>
 13:13 '1' => '1'
 13:10 $i['1'] => string
 13:5 $t = $i['1'] => string
-13:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+13:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 14:10 $s => array<string, int>
 14:13 1 => 1
 14:10 $s[1] => mixed
 14:5 $t = $s[1] => mixed
-14:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: string
+14:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: string
 15:10 $s => array<string, int>
 15:13 '1' => '1'
 15:10 $s['1'] => mixed
 15:5 $t = $s['1'] => mixed
-15:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
-16:10 $u => array<int|string, int|string>
+15:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+16:10 $u => array<int, string>|array<string, int>
 16:13 'a' => 'a'
-16:10 $u['a'] => int|string
-16:5 $t = $u['a'] => int|string
-16:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+16:10 $u['a'] => int
+16:5 $t = $u['a'] => int
+16:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 17:10 $l => array<'a'|'b', int>
 17:13 'c' => 'c'
 17:10 $l['c'] => mixed
 17:5 $t = $l['c'] => mixed
-17:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: int|string
+17:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: int
 18:10 $p => array<int<1, max>, int>
 18:13 0 => 0
 18:10 $p[0] => mixed
 18:5 $t = $p[0] => mixed
-18:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+18:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 19:10 $li => list<int>
 19:15 1 => 1
 19:14 -1 => -1
 19:10 $li[-1] => mixed
 19:5 $t = $li[-1] => mixed
-19:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+19:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 20:10 $li => list<int>
 20:14 'a' => 'a'
 20:10 $li['a'] => mixed
 20:5 $t = $li['a'] => mixed
-20:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+20:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 21:10 $i => array<int, string>
 21:13 'a' => 'a'
 21:10 $i['a'] => mixed
 21:21 5 => 5
 21:10 $i['a'] ?? 5 => 5
 21:5 $t = $i['a'] ?? 5 => 5
-21:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
+21:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: mixed
 22:5 $i => array<int, string>
 22:8 'a' => 'a'
 22:13 'b' => 'b'
 22:5 $i['a']['b'] => 1
 22:20 1 => 1
 22:5 $i['a']['b'] = 1 => 1
-22:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+22:5 scope $i: array<int, string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
 23:5 $s => array<string, int>
 23:8 1 => 1
 23:11 'b' => 'b'
 23:5 $s[1]['b'] => 1
 23:18 1 => 1
 23:5 $s[1]['b'] = 1 => 1
-23:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: array<string, int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+23:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: array<string, int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
 23:5 paths $i['a']: array{b: 1}, $i['a']['b']: 1
 24:5 $l => array<'a'|'b', int>
 24:8 'c' => 'c'
@@ -73,7 +73,7 @@
 24:5 $l['c']['b'] => 1
 24:20 1 => 1
 24:5 $l['c']['b'] = 1 => 1
-24:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: non-empty-array<1|string, array{b: 1}|int>, $u: array<int|string, int|string>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
+24:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: non-empty-array<1|string, array{b: 1}|int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
 24:5 paths $i['a']: array{b: 1}, $i['a']['b']: 1, $s[1]: array{b: 1}, $s[1]['b']: 1
 absentkeys.php:12:10 undefined-array-index offset 'a' does not exist on array<int, string>
 absentkeys.php:14:10 undefined-array-index offset 1 does not exist on array<string, int>
@@ -259,14 +259,14 @@ arrayflip.php:16:5 unread-variable variable $names is never read
 18:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}
 19:10 $first => array{a: int, b?: string}
 19:19 $map => array<string, int>
-19:10 $first + $map => non-empty-array<string, int|string>
-19:5 $f = $first + $map => non-empty-array<string, int|string>
+19:10 $first + $map => array{a: int, b?: int|string, ...<string, int>}
+19:5 $f = $first + $map => array{a: int, b?: int|string, ...<string, int>}
 19:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}
 20:10 $numbers => list<int>
 20:21 $numbers => list<int>
 20:10 $numbers + $numbers => list<int>
 20:5 $g = $numbers + $numbers => list<int>
-20:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}, $f: non-empty-array<string, int|string>
+20:5 scope $first: array{a: int, b?: string}, $second: array{b: bool, c: float}, $numbers: list<int>, $map: array<string, int>, $pair: array{int, string}, $a: array{a: int, b: bool|string, c: float}, $b: array{b: bool, c: float, a: int}, $c: array{a: 1, b: 2}, $d: array{1, 2, 5}, $e: array{int, string, 9}, $f: array{a: int, b?: int|string, ...<string, int>}
 arrayplus.php:14:5 unread-variable variable $a is never read
 arrayplus.php:15:5 unread-variable variable $b is never read
 arrayplus.php:16:5 unread-variable variable $c is never read
@@ -1442,8 +1442,8 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 307:14 $match('/\w+/', $text, $matches) => int<0, max>|false
 307:5 $found = $match('/\w+/', $text, $matches) => int<0, max>|false
 307:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all'
-308:12 $matches => array<list<string>|string>
-308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<list<string>|string>, $found: int<0, max>|false
+308:12 $matches => array<string>|array<list<string>>
+308:5 scope $text: string, $all: bool, $match: 'preg_match'|'preg_match_all', $matches: array<string>|array<list<string>>, $found: int<0, max>|false
 311:20 enforced \SplFileObject $file
 311:42 enforced string $path
 313:18 $path => string
@@ -2302,13 +2302,13 @@ callables.php:53:9 unread-variable variable $ran is never read
 36:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>
 42:18 $fresh => null
 42:9 $unset = $fresh => null
-42:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null
-43:20 $other => (literal-string&lowercase-string&non-falsy-string)|null
-43:9 $created = $other => (literal-string&lowercase-string&non-falsy-string)|null
-43:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null, $unset: null
+42:9 scope $fresh: null, $other: 'x'|null
+43:20 $other => 'x'|null
+43:9 $created = $other => 'x'|null
+43:9 scope $fresh: null, $other: 'x'|null, $unset: null
 44:18 'x' => 'x'
 44:9 $other = 'x' => 'x'
-44:9 scope $fresh: null, $other: (literal-string&lowercase-string&non-falsy-string)|null, $unset: null, $created: (literal-string&lowercase-string&non-falsy-string)|null
+44:9 scope $fresh: null, $other: 'x'|null, $unset: null, $created: 'x'|null
 41:15 function () use (&$fresh, &$other): void {
         $unset = $fresh;
         $created = $other;
@@ -2341,7 +2341,7 @@ callables.php:53:9 unread-variable variable $ran is never read
 
         return $n;
     } => Closure(int $n): int
-46:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>, $fresh: array{Closure(): void}, $other: (literal-string&lowercase-string&non-falsy-string)|null
+46:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>, $fresh: array{Closure(): void}, $other: 'x'|null
 capturedreferences.php:31:9 unread-variable variable $itself is never read
 capturedreferences.php:34:9 unread-variable variable $earlier is never read
 capturedreferences.php:39:16 redundant-condition $n > 0 is always true
@@ -3927,33 +3927,33 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 334:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: mixed
 336:13 enforced H $h
 336:19 enforced bool $b
-339:14 $x => mixed
+339:14 $x => 1
 339:9 seen($x) => void
 339:9 enforced seen($x)
-339:9 scope $x: mixed
+339:9 scope $x: 1
 338:10 function ($x) {
         seen($x);
-    } => Closure(mixed $x): void
+    } => Closure(1 $x): void
 338:5 $f = function ($x) {
         seen($x);
-    } => Closure(mixed $x): void
+    } => Closure(1 $x): void
 338:5 scope $h: Inspect\ClosureUsages\H, $b: bool
 341:10 $b => bool
-341:15 $f => Closure(mixed $x): void
+341:15 $f => Closure(1 $x): void
 341:20 $h => Inspect\ClosureUsages\H
 341:20 $h->m => mixed
 341:20 enforced $h->m
 341:10 $b ? $f : $h->m => mixed
 341:5 $g = $b ? $f : $h->m => mixed
-341:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void
+341:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(1 $x): void
 342:5 $g => mixed
 342:8 'a' => 'a'
 342:5 $g('a') => mixed
-342:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void, $g: mixed
-343:5 $f => Closure(mixed $x): void
+342:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(1 $x): void, $g: mixed
+343:5 $f => Closure(1 $x): void
 343:8 1 => 1
 343:5 $f(1) => void
-343:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(mixed $x): void, $g: mixed
+343:5 scope $h: Inspect\ClosureUsages\H, $b: bool, $f: Closure(1 $x): void, $g: mixed
 345:13 enforced H $h
 348:14 $x => 1
 348:9 seen($x) => void
@@ -4110,10 +4110,10 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
         seen($x);
     } => Closure(1 $x): void
 405:5 scope 
-409:9 $f => Closure(int $x): void
+409:9 $f => (Closure(1 $x): void)|(Closure(6501 $x): void)
 409:12 1 => 1
 409:9 $f(1) => void
-409:9 scope $f: Closure(int $x): void
+409:9 scope $f: (Closure(1 $x): void)|(Closure(6501 $x): void)
 408:10 function () use (&$f) {
         $f(1);
     } => Closure(): void
@@ -4123,7 +4123,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 408:5 scope $f: Closure(1 $x): void
 411:5 $c => Closure(): void
 411:5 $c() => void
-411:5 scope $f: Closure(int $x): void, $c: Closure(): void
+411:5 scope $f: Closure(1 $x): void, $c: Closure(): void
 416:14 $x => int<0, 2>
 416:9 seen($x) => void
 416:9 enforced seen($x)
@@ -5642,7 +5642,7 @@ facts.php:44:5 unused-pure-result calling array_map on its own has no effect: it
 48:28 scope $t: T, $u: U
 48:47 $u => U
 48:52 1 => 1
-48:47 $u + 1 => float|int
+48:47 $u + 1 => __benevolent<float|int>
 48:42 show($u + 1) => void
 48:42 enforced show($u + 1)
 48:42 scope $t: T, $u: U
@@ -7015,7 +7015,7 @@ intfold.php:24:5 unused-assignment value assigned to $compound is never read
 40:15 $nothing => InvokedObjects\Nothing
 40:15 $nothing() => void
 40:15 enforced $nothing()
-40:5 $result = $nothing() => void
+40:5 $result = $nothing() => null
 40:5 scope $nothing: InvokedObjects\Nothing
 invokedobjects.php:6:16 unused-method private method InvokedObjects\Hidden::__invoke() is never called
 invokedobjects.php:33:59 possibly-invalid-function-call invoking InvokedObjects\Typed|null, which might not be callable
@@ -7727,6 +7727,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 357:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial
 360:16 $result => TInitial|TResult
 360:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue?
+360:9 paths $this->items: list<TValue>
 367:15 $bag => Inspect\Language\Bag<int>
 368:9 $carry => array{0, int<0, max>}
 368:16 1 => 1
@@ -7854,7 +7855,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 434:24 $url => string
 434:14 parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 434:5 $parts = parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
-434:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?
+434:5 scope $maybe: array{}|array{a: int}|int|false, $url: string, $held: array{a: int}?
 435:15 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 435:22 'path' => 'path'
 435:15 $parts['path'] => string
@@ -7864,11 +7865,11 @@ keysort.php:20:5 unread-variable variable $d is never read
 436:17 $parts['path'] => string
 436:17 offset exists $parts['path']
 436:9 $path = $parts['path'] => string
-436:9 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+436:9 scope $maybe: array{}|array{a: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 436:9 paths $parts['path']: string
-435:32 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:32 scope $maybe: array{}|array{a: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
 435:32 paths $parts['path']: string
-435:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+435:5 scope $maybe: array{}|array{a: int}|int|false, $url: string, $held: array{a: int}?, $parts: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 440:24 enforced callable $callback
 442:18 $callback => callable
 442:9 is_array($callback) => bool
@@ -7973,7 +7974,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 497:20 $optional => non-empty-array{a?: int, b?: string}
 497:9 $counted = $optional => non-empty-array{a?: int, b?: string}
 497:9 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
+497:9 paths $count($optional): int<1, 2>
 496:31 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: non-empty-array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}
+496:31 paths $count($optional): int<1, 2>
 496:5 scope $either: non-empty-array{b?: int, a?: int, ...<string>}, $optional: array{a?: int, b?: string}, $joined: non-empty-array{b?: int, a?: int, ...<string>}, $filled: non-empty-array{a?: int, b?: string}?
 502:36 enforced int $i
 502:44 enforced bool $c
@@ -8527,26 +8530,26 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 10:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
 9:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
 9:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0}
-16:16 $branches => array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}
+16:16 $branches => array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}
 16:10 count($branches) => int<1, 3>
-16:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?
+16:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?
 17:17 0 => 0
 17:20 0 => 0
 17:16 [0, 0] => array{0, 0}
 17:5 $counter = [0, 0] => array{0, 0}
-17:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?
+17:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?
 18:14 $xs => array<int>
 19:9 $counter => array{0, int<0, max>}
 19:18 1 => 1
 19:9 $counter[1] => int<0, max>
 19:9 offset exists $counter[1]
 19:9 $counter[1]++ => int<0, max>
-19:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
-18:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
-18:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, 0}
+19:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<0, max>}
+18:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<0, max>}
+18:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, 0}
 21:16 $counter => array{0, int<0, max>}
 21:10 count($counter) => 2
-21:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}
+21:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}
 22:16 'i' => 'i'
 22:23 0 => 0
 22:26 'l' => 'l'
@@ -8555,14 +8558,15 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 22:44 null => null
 22:15 ['i' => 0, 'l' => [], 'n' => null] => array{i: 0, l: array{}, n: null}
 22:5 $record = ['i' => 0, 'l' => [], 'n' => null] => array{i: 0, l: array{}, n: null}
-22:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}
+22:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}
 23:14 $xs => array<int>
 24:9 $record => array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 24:17 'i' => 'i'
 24:9 $record['i'] => int<0, max>
 24:9 offset exists $record['i']
 24:9 $record['i']++ => int<0, max>
-24:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+24:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+24:9 paths $counter[1]: int<1, max>
 25:9 $record => array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 25:17 'l' => 'l'
 25:9 $record['l'] => list<int>
@@ -8570,8 +8574,8 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 25:9 $record['l'][] => int
 25:26 $x => int
 25:9 $record['l'][] = $x => int
-25:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
-25:9 paths $record['i']: int<1, max>
+25:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+25:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>
 26:9 $record => array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
 26:17 'n' => 'n'
 26:24 $record => array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
@@ -8579,22 +8583,24 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 26:24 $record['i'] => int<1, max>
 26:24 offset exists $record['i']
 26:9 $record['n'] = $record['i'] => int<1, max>
-26:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
-26:9 paths $record['i']: int<1, max>, $record['l']: non-empty-list<int>
-23:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
-23:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}
+26:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
+26:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>
+23:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+23:25 paths $counter[1]: int<1, max>
+23:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}
 28:16 $record => array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 28:10 count($record) => 3
-28:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+28:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 29:15 [] => array{}
 29:5 $filled = [] => array{}
-29:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+29:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 30:14 $xs => array<int>
 31:9 $filled => array{}|array{k: int, j: int<0, max>}
 31:17 'k' => 'k'
 31:24 $x => int
 31:9 $filled['k'] = $x => int
-31:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+31:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+31:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>
 32:19 $filled => array{k: int, j?: int<0, max>}
 32:27 'j' => 'j'
 32:19 $filled['j'] => int<0, max>
@@ -8603,28 +8609,29 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 33:21 'j' => 'j'
 33:13 $filled['j'] => int<0, max>
 33:13 $filled['j']++ => int<0, max>
-33:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
-33:13 paths $filled['k']: int, $filled['j']: int<0, max>
-32:34 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
-32:34 paths $filled['k']: int, $filled['j']: int<0, max>
-35:13 $filled => array{k: int, j?: int<0, max>}
+33:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
+33:13 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+32:34 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
+32:34 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+35:13 $filled => array{k: int}
 35:21 'j' => 'j'
 35:28 0 => 0
 35:13 $filled['j'] = 0 => 0
-35:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
-35:13 paths $filled['k']: int
-34:16 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
-34:16 paths $filled['k']: int
-32:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
-32:9 paths $filled['k']: int
-30:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
-30:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}
+35:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int}
+35:13 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int
+34:16 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int}
+34:16 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int
+32:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
+32:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int
+30:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+30:25 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>
+30:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}
 38:16 $filled => array{}|array{k: int, j: int<0, max>}
 38:10 count($filled) => 0|2
-38:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+38:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
 39:13 null => null
 39:5 $lazy = null => null
-39:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+39:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
 40:14 $xs => array<int>
 41:13 $lazy => array{a: int<1, max>}|null
 41:23 null => null
@@ -8633,21 +8640,26 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 42:29 0 => 0
 42:21 ['a' => 0] => array{a: 0}
 42:13 $lazy = ['a' => 0] => array{a: 0}
-42:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
-41:29 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
-41:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+42:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}, $lazy: null
+42:13 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+41:29 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}, $lazy: null
+41:29 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+41:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+41:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
 44:9 $lazy => array{a: int<0, max>}
 44:15 'a' => 'a'
 44:9 $lazy['a'] => int<0, max>
 44:9 offset exists $lazy['a']
 44:9 $lazy['a']++ => int<0, max>
-44:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<0, max>}
-40:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
-40:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
+44:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}, $lazy: array{a: int<0, max>}
+44:9 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+40:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}, $x: int, $counter: array{0, int<1, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+40:25 paths $counter[1]: int<1, max>, $record['i']: int<1, max>, $record['l']: non-empty-list<int>, $record['n']: int<1, max>, $filled['k']: int, $filled['j']: int<0, max>
+40:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
 46:14 $lazy => array{a: int<1, max>}|null
 46:5 var_dump($lazy) => void
 46:5 enforced var_dump($lazy)
-46:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+46:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
 loopshapes.php:18:21 overwritten-foreach-value foreach value $x is overwritten before it is read
 loopshapes.php:40:21 unused-foreach-value foreach value $x is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -12857,18 +12869,18 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 38:17 'b' => 'b'
 38:24 1 => 1
 38:9 $object['b'] = 1 => 1
-38:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+38:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 38:9 paths $object['a']: string
 39:22 $object => ArrayAccess
 39:30 'a' => 'a'
 39:22 $object['a'] => mixed
 39:22 enforced $object['a']
 39:9 $forgotten = $object['a'] => mixed
-39:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+39:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 39:9 paths $object['b']: 1
-37:34 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+37:34 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 37:34 paths $object['a']: string
-37:5 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
+37:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?
 41:19 $mixed => mixed
 41:26 'a' => 'a'
 41:19 $mixed['a'] => mixed
@@ -12878,29 +12890,29 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 42:16 'b' => 'b'
 42:23 1 => 1
 42:9 $mixed['b'] = 1 => 1
-42:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+42:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 42:9 paths $mixed['a']: string
 43:22 $mixed => mixed
 43:29 'a' => 'a'
 43:22 $mixed['a'] => string
 43:9 $keptMixed = $mixed['a'] => string
-43:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+43:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 43:9 paths $mixed['a']: string, $mixed['b']: 1
 44:9 $mixed => mixed
 44:16 $key => string
 44:24 1 => 1
 44:9 $mixed[$key] = 1 => 1
-44:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+44:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
 44:9 paths $mixed['a']: string, $mixed['b']: 1
 45:24 $mixed => mixed
 45:31 'a' => 'a'
 45:24 $mixed['a'] => mixed
 45:9 $overwritten = $mixed['a'] => mixed
-45:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
+45:9 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?, $keptMixed: string
 45:9 paths $mixed[$key]: 1
-41:33 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+41:33 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 41:33 paths $mixed['a']: string
-41:5 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
+41:5 scope $e: array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string?, $keptUnknown: string?, $keptUnset: string?, $replaced: 'x'?, $requoted: mixed?, $renumbered: mixed?, $nested: mixed?, $forgotten: mixed?
 siblingoffsets.php:14:13 unread-variable variable $kept is never read
 siblingoffsets.php:19:1 missing-type-arguments Inspect\SiblingOffsets\writes has parameter $object with generic ArrayAccess but no type arguments
 siblingoffsets.php:19:1 missing-iterable-value-type Inspect\SiblingOffsets\writes has parameter $e with no value type in iterable type array
@@ -14056,6 +14068,7 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 14:64 new \Exception => Exception
 14:58 throw new \Exception => never
 14:58 scope $this: $this(UnresolvedTemplates\Coll<X>)
+14:58 paths $this->a: array{}
 18:31 $this => $this(UnresolvedTemplates\Coll<X>)
 18:31 $this->a => array<X>
 18:54 $x => X
@@ -14064,6 +14077,7 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 18:22 scope $this: $this(UnresolvedTemplates\Coll<X>)
 18:65 null => null
 18:58 scope $this: $this(UnresolvedTemplates\Coll<X>)
+18:58 paths $this->a: array{}
 28:57 $f => callable(X): M
 28:61 $this => $this(UnresolvedTemplates\Coll<X>)
 28:61 $this->a => array<X>

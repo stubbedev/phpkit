@@ -24,6 +24,7 @@ const (
 	filesFile           = "autoload_files.php"
 	includePathsFile    = "include_paths.php"
 	realFile            = "autoload_real.php"
+	loaderFile          = "ClassLoader.php"
 	authoritativeMethod = "setClassMapAuthoritative"
 )
 
@@ -90,6 +91,7 @@ func (a *Autoload) readGenerated(fsys fs.FS, dir string) error {
 	if err := g.includePaths(a); err != nil {
 		return err
 	}
+	a.loader = filepath.Join(dir, loaderFile)
 	a.authoritative, err = g.authoritative()
 	return err
 }

@@ -16,16 +16,28 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !a.statedElsewhere(value) {
 		return
 	}
-	if declared := a.declaredReturn(); !boundLater(declared) && a.accepts(declared, t) != acceptsAll {
+	if declared := a.declaredReturn(); !boundLater(declared) && a.accepts(declared, t) != acceptsAll && !a.returnsAsBuiltin() {
 		a.flow.undeclared = t
 	}
+}
+
+func (a *Analyzer) returnsAsBuiltin() bool {
+	if a.fn.class == (codex.Class{}) || !a.fn.member.DocType().IsNil() {
+		return false
+	}
+	for ancestor := range a.fn.class.Ancestors() {
+		if _, ok := ancestor.DeclaredMethod(a.fn.member.Name()); ok && a.cb.Builtin(ancestor.File()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) returnsConverted(value ast.Expr, t types.Type) {
 	if a.quiet > 0 || !a.enabled.has(ImplicitStringCast) || a.strictTypes || !a.declaresReturn() || !a.anyOf(a.declaredReturn(), isPlainString) {
 		return
 	}
-	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.statedElsewhere(value) {
+	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.accepts(a.declaredReturn(), a.filter(t, isPresent)) == acceptsAll && a.statedElsewhere(value) {
 		a.flow.converted = object
 	}
 }
@@ -42,8 +54,10 @@ func (a *Analyzer) statedElsewhere(value ast.Expr) bool {
 	switch value.Kind() {
 	case ast.KindMethodCall:
 		return a.statedElsewhere(ast.Narrow[ast.MethodCall](value).Object())
-	case ast.KindStaticCall, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindClassConstFetch, ast.KindConstFetch, ast.KindLiteral,
-		ast.KindArrayDimFetch, ast.KindInclude, ast.KindUnary, ast.KindThrow:
+	case ast.KindPropertyFetch:
+		return !a.flow.storesMixed
+	case ast.KindStaticCall, ast.KindStaticPropertyFetch, ast.KindClassConstFetch, ast.KindConstFetch, ast.KindLiteral,
+		ast.KindArrayDimFetch, ast.KindInclude, ast.KindUnary, ast.KindThrow, ast.KindCast:
 		return true
 	case ast.KindArray:
 		return !a.anyOf(a.declaredReturn(), isCallable)
@@ -58,7 +72,7 @@ func (a *Analyzer) statedElsewhere(value ast.Expr) bool {
 		return a.statedElsewhere(choice.Else()) && (choice.Then().IsNil() || a.statedElsewhere(choice.Then()))
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](value)
-		return b.Op() == token.Dot || b.Op() == token.Coalesce && a.statedElsewhere(b.Left()) && a.statedElsewhere(b.Right())
+		return b.Op() == token.Dot || (b.Op() == token.Coalesce || arithmeticOperators[b.Op()]) && a.statedElsewhere(b.Left()) && a.statedElsewhere(b.Right())
 	case ast.KindCall:
 		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](value).Callee())
 		if !ok {

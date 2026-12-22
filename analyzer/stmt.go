@@ -16,7 +16,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		return
 	}
 	constants := a.inheritConstants(s)
-	declares := a.declaration(st.Node())
+	declares := a.declaration(st.Node(), s)
 	a.constants = a.constants[:constants]
 	if declares {
 		return
@@ -626,7 +626,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.flow.finallies++
 		a.enterFinal()
 	}
-	catching := a.enterTry(t)
+	catching := a.enterTry(t, s)
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body

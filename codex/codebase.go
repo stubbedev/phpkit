@@ -511,6 +511,7 @@ func (c *Codebase) inherit(cl *class, name string) *class {
 func (cl *class) ownArena() *types.Arena {
 	if cl.arena == nil {
 		cl.arena = types.NewArena()
+		cl.arena.KeepArraysApart(true)
 	}
 	return cl.arena
 }

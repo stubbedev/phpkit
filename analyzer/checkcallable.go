@@ -58,7 +58,7 @@ func (a *Analyzer) nameAcceptedBy(callable, name types.Type, certainty trinary) 
 	if !ok || c.class != (codex.Class{}) && c.look.Visibility() != symbols.Public {
 		return acceptsAll
 	}
-	fit := a.accepts(callable, a.calleeCallable(c, types.CallableSpec{}))
+	fit := a.accepts(callable, a.arena.MapSignature(a.calleeCallable(c, types.CallableSpec{}), sameType, a.neverIfUnknown))
 	if fit == acceptsSome && a.cb.Builtin(c.member.File()) {
 		return acceptsAll
 	}

@@ -70,13 +70,15 @@ BlogController.php:68 $headerDefault = $request->headers->get('accept', 'text/ht
 BlogController.php:69 $body = $request->getContent() => string
 BlogController.php:70 $stream = $request->getContent(true) => resource
 BlogController.php:76 $optional = $container->get('app.optional') => object|null
-BlogController.php:81 $other = $this->container->get('app.other') => mixed
-BlogController.php:83 $flagged = $container->get('app.flagged') => object|null
-BlogController.php:85 $unguarded = $container->get('app.flagged') => object|null
+BlogController.php:81 $other = $this->container->get('app.other') => 
+BlogController.php:83 $flagged = $container->get('app.flagged') => 
+BlogController.php:85 $unguarded = $container->get('app.flagged') => 
 BlogController.php:23:20 symfony-unknown-service service "App\Service\Mailer" is not registered in the container
 BlogController.php:26:20 symfony-unknown-service service "app.missing" is not registered in the container
 BlogController.php:59:14 possibly-null-property-access property $title accessed on App\Entity\Post|null, which might be null
-BlogController.php:85:22 symfony-unknown-service service "app.flagged" is not registered in the container
+BlogController.php:75:13 impossible-condition $container->has('app.optional') is always false
+BlogController.php:78:13 redundant-condition !$this->container->has('app.other') is always true
+BlogController.php:81:9 unreachable-code code after if is unreachable
 Integration.php:16 $envelope = $bus->dispatch(new SendEmail('a')) => Symfony\Component\Messenger\Envelope
 Integration.php:17 $handled = $envelope->last(HandledStamp::class) => Symfony\Component\Messenger\Stamp\HandledStamp|null
 Integration.php:18 $stamps = $envelope->all(HandledStamp::class) => list<Symfony\Component\Messenger\Stamp\HandledStamp>
@@ -93,3 +95,4 @@ Locator.php:12 $unknown = $container->get('app.unknown') => object|null
 Locator.php:14 $guarded = $container->get('app.optional') => object|null
 Locator.php:11:36 symfony-private-service service "app.clock" is private
 Locator.php:12:20 symfony-unknown-service service "app.unknown" is not registered in the container
+Locator.php:13:13 impossible-condition $container->has('app.optional') is always false

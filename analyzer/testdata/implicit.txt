@@ -326,8 +326,8 @@ checkedkeys.php:23:19 possibly-invalid-array-offset array key $e might have the 
 checkedkeys.php:23:32 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, mixed given
 checkedkeys.php:24:24 possibly-invalid-array-offset array key $e might have the invalid type mixed
 checkedkeys.php:25:10 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, 'a'|'b' given
-checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array<2, 1> given
-checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, non-empty-array<2, 1> given
+checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
+checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{2: 1} given
 checkedkeys.php:30:55 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array given
 checkedkeys.php:30:63 possibly-invalid-array-offset array key $key might have the invalid type mixed
 checkedkeys.php:32:73 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array given
@@ -2943,7 +2943,7 @@ unsetoffsets.php:40:118 invalid-argument argument $type of Unsetoffsets\show exp
 unsetoffsets.php:43:56 invalid-property-assignment-value property $l of Unsetoffsets\Ct expects list<int>, array<int<0, max>, int> given
 unsetoffsets.php:43:93 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<int<0, max>, int> given
 unsetoffsets.php:44:89 invalid-property-assignment-value property $l of Unsetoffsets\Ct expects list<int>, array<int<0, max>, int> given
-unsetoffsets.php:44:111 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, list<int> given
+unsetoffsets.php:44:111 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<int<0, max>, int> given
 unsetoffsets.php:53:3 missing-parameter-type Unsetoffsets\Un::a has parameter $m with no type
 unsetoffsets.php:54:29 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<string, array<string, int>> given
 unsetoffsets.php:55:30 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<string, array<string, int>> given

@@ -202,6 +202,18 @@ var builtinReturns = map[string]builtinReturn{
 	functionMbInternalEncoding:  currentEncoding,
 	functionMbHTTPOutput:        currentEncoding,
 	functionMbRegexEncoding:     currentEncoding,
+
+	functionCurlGetinfo:           curlGetinfo,
+	functionArrayDiffUassoc:       arrayKeptFirst,
+	functionArrayIntersectUassoc:  arrayKeptFirst,
+	functionArrayDiffUkey:         arrayKeptFirst,
+	functionArrayUdiff:            arrayKeptFirst,
+	functionArrayUdiffAssoc:       arrayKeptFirst,
+	functionArrayUdiffUassoc:      arrayKeptFirst,
+	functionArrayIntersectUkey:    arrayKeptFirst,
+	functionArrayUintersect:       arrayKeptFirst,
+	functionArrayUintersectAssoc:  arrayKeptFirst,
+	functionArrayUintersectUassoc: arrayKeptFirst,
 }
 
 type builtinReturning struct{}

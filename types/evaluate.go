@@ -66,8 +66,8 @@ func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
 		for item := range atom.Elems() {
 			a.parts = append(a.parts, a.ShapeItem(item.Key(), a.GeneralizeTemplateArgument(item.Value()), item.Optional()))
 		}
-		spec := atom.Spec()
-		spec.Items, spec.UnorderedKeys = a.parts[mark:], true
+		spec := atom.SpecWith(a.parts[mark:])
+		spec.UnorderedKeys = true
 		if spec.Unsealed {
 			spec.RestKey, spec.RestValue = a.GeneralizeTemplateArgument(spec.RestKey), a.GeneralizeTemplateArgument(spec.RestValue)
 		}

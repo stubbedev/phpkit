@@ -56,6 +56,15 @@ const (
 	countNormal                 = 0
 	columnIndexArg              = 2
 	mappedItemsLimit            = 32
+
+	functionArrayDiffUkey         = "array_diff_ukey"
+	functionArrayUdiff            = "array_udiff"
+	functionArrayUdiffAssoc       = "array_udiff_assoc"
+	functionArrayUdiffUassoc      = "array_udiff_uassoc"
+	functionArrayIntersectUkey    = "array_intersect_ukey"
+	functionArrayUintersect       = "array_uintersect"
+	functionArrayUintersectAssoc  = "array_uintersect_assoc"
+	functionArrayUintersectUassoc = "array_uintersect_uassoc"
 )
 
 const (
@@ -627,8 +636,11 @@ func mergeable(atom types.Type) bool {
 
 func arrayTake(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
-	if !ok {
-		return types.Type{}, len(c.Args) > 0 && !c.Args[0].Explicit()
+	if !ok && len(c.Args) > 0 {
+		if read, ok := c.partlyRead(c.Args[0], c.Arena.Null()); ok && !c.from.allOf(read, isArray) {
+			return read, true
+		}
+		return types.Type{}, !c.Args[0].Explicit()
 	}
 	if a.nonEmpty {
 		return a.value, true
@@ -789,12 +801,31 @@ type edgeRead struct {
 	always  bool
 }
 
+func (c Call) partlyRead(t, missing types.Type) (types.Type, bool) {
+	switch {
+	case c.from.allOf(t, scalarOrNull):
+		return missing, true
+	case !c.from.allOf(t, func(atom types.Type) bool { return isArray(atom) || scalarOrNull(atom) }):
+		return types.Type{}, false
+	case t.Benevolent():
+		return c.from.filter(t, isArray), true
+	}
+	return c.Arena.UnresolvedMixed(), true
+}
+
 func (r edgeRead) returns(c Call) (types.Type, bool) {
 	t, ok := c.arg(0)
-	if !ok || !c.from.allOf(t, isArray) {
+	if !ok {
 		return types.Type{}, false
 	}
-	missing := r.missing(c.Arena)
+	missing, nonEmpty := r.missing(c.Arena), c.from.allOf(t, types.Type.NonEmpty)
+	if !c.from.allOf(t, isArray) {
+		read, ok := c.partlyRead(t, missing)
+		if !ok || !c.from.allOf(read, isArray) {
+			return read, ok
+		}
+		t = read
+	}
 	if t.Kind() == types.KindShape && t.Len() == 0 {
 		return missing, true
 	}
@@ -802,7 +833,7 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 	if r.key {
 		found = c.edgeKey(t, r.at)
 	}
-	if !r.always && c.from.allOf(t, types.Type.NonEmpty) {
+	if !r.always && nonEmpty {
 		return found, true
 	}
 	return c.Arena.Union(found, missing), true

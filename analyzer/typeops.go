@@ -725,6 +725,20 @@ func (a *Analyzer) neverIfUnknown(t types.Type) types.Type {
 
 func sameType(t types.Type) types.Type { return t }
 
+func (a *Analyzer) openly(t types.Type) types.Type {
+	if a.strict&StrictMixed == 0 {
+		return t
+	}
+	return a.templatesAsMixed(t)
+}
+
+func (a *Analyzer) templatesAsMixed(t types.Type) types.Type {
+	if !a.anyOf(t, unboundTemplate) {
+		return t
+	}
+	return a.arena.ExplicitMixed()
+}
+
 func unboundTemplate(t types.Type) bool { return isTemplate(t) && isUnknown(t.Bound()) }
 
 func plainClosure(t types.Type) bool {
@@ -926,12 +940,16 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 		return (a.anyOf(declared, isStringable) || !a.strictTypes && a.anyOf(declared, isPlainString)) && a.convertible(atom)
 	case types.KindClassString:
 		return anyObject(atom.Of()) && a.anyOf(declared, func(d types.Type) bool { return d.Kind() == types.KindClassString && anyObject(d.Of()) })
-	case types.KindShape:
-		return a.anyOf(declared, func(d types.Type) bool {
-			return d.Kind() == types.KindShape && !d.Unsealed() && !d.IsList() && a.check.Contains(d, a.keysOf(atom, d))
+	case types.KindShape, types.KindArray, types.KindList:
+		return a.features&FeatureSealShapes == 0 && a.anyOf(declared, func(d types.Type) bool {
+			if !sealedShape(d) || d.IsList() {
+				return false
+			}
+			if atom.Kind() == types.KindShape {
+				return a.checkAccepts(d, a.keysOf(atom, d))
+			}
+			return a.itemsAccept(d, atom)
 		})
-	case types.KindArray, types.KindList:
-		return a.anyOf(declared, func(d types.Type) bool { return sealedShape(d) && a.itemsAccept(d, atom) })
 	}
 	return false
 }
@@ -963,7 +981,7 @@ func (a *Analyzer) keysOf(given, declared types.Type) types.Type {
 			}
 		}
 	}
-	return a.arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:], UnorderedKeys: !given.KeyOrderKnown()})
+	return a.arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:], UnorderedKeys: true})
 }
 
 func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t.StringFlags() == 0 }

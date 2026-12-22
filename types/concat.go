@@ -101,7 +101,7 @@ func (a *Arena) ToString(t Type) Type {
 		return t
 	}
 	s, ok := stringSetOf(t)
-	if t.IsNil() || !ok {
+	if !ok {
 		return a.String(0)
 	}
 	return a.stringsOf(s)
@@ -136,6 +136,9 @@ func concatFlags(left, right stringSet) StringFlags {
 }
 
 func stringSetOf(t Type) (stringSet, bool) {
+	if t.IsNil() {
+		return stringSet{typed: true}, false
+	}
 	var s stringSet
 	for i := range t.NumAtoms() {
 		switch atom := t.Atom(i); atom.Kind() {
@@ -167,7 +170,7 @@ func stringSetOf(t Type) (stringSet, bool) {
 		case KindClassString:
 			s.addTyped(NonFalsy, false, false, atom.typedPrefix())
 		default:
-			return stringSet{}, false
+			return stringSet{typed: true}, false
 		}
 	}
 	return s, true

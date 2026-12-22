@@ -20,6 +20,9 @@ const (
 	sampleDir              = "testdata/sample"
 	sampleReport           = "testdata/sample.json"
 	sampleGolden           = "testdata/sample.txt"
+	documentedDir          = "testdata/documented"
+	documentedReport       = "testdata/documented.json"
+	documentedGolden       = "testdata/documented.txt"
 	pathsFile              = "testdata/paths.txt"
 	runsFile               = "testdata/runs.txt"
 	confirmationsFile      = "testdata/confirmations.txt"
@@ -51,36 +54,49 @@ const (
 	strictRulesInclude     = "phpstan-strict-rules/rules.neon"
 )
 
-func TestSample(t *testing.T) {
-	cb, files := codextest.Load(t, sampleDir)
-	findings := readReport(t, difftest.PHPStan, sampleReport)
+type sample struct {
+	tool                difftest.Tool
+	dir, report, golden string
+}
+
+var samples = [...]sample{
+	{difftest.PHPStan, sampleDir, sampleReport, sampleGolden},
+	{difftest.Psalm, documentedDir, documentedReport, documentedGolden},
+}
+
+func (s sample) issues(t *testing.T) []difftest.Issue {
+	t.Helper()
+	cb, files := codextest.Load(t, s.dir)
 	issues := difftest.Analyze(analyzer.New(cb, configure(t, analyzer.DefaultLevel, files)), files)
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
-	result := difftest.PHPStan.Compare(issues, findings, nil, nil)
-	got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
-		difftest.FormatIssues(result.Unexpected, listLimit) + sectionBreak +
-		difftest.FormatFindings(result.Missed, listLimit) + sectionBreak +
-		difftest.FormatUnmapped(result.Unmapped)
-	golden.Check(t, sampleGolden, got)
-	metrics := result.Metrics()
-	thresholds, err := difftest.ParseThresholds(difftest.FormatThresholds(metrics, thresholdMargin, nil))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := thresholds.Check(metrics); err != nil {
-		t.Error(err)
+	return issues
+}
+
+func TestSample(t *testing.T) {
+	for _, s := range samples {
+		t.Run(s.tool.String(), func(t *testing.T) {
+			result := s.tool.Compare(s.issues(t), readReport(t, s.tool, s.report), nil, nil)
+			got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
+				difftest.FormatIssues(result.Unexpected, listLimit) + sectionBreak +
+				difftest.FormatFindings(result.Missed, listLimit) + sectionBreak +
+				difftest.FormatUnmapped(result.Unmapped)
+			golden.Check(t, s.golden, got)
+			metrics := result.Metrics()
+			thresholds, err := difftest.ParseThresholds(difftest.FormatThresholds(metrics, thresholdMargin, nil))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := thresholds.Check(metrics); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 }
 
 func TestConfirmed(t *testing.T) {
-	cb, files := codextest.Load(t, sampleDir)
-	findings := readReport(t, difftest.PHPStan, sampleReport)
-	issues := difftest.Analyze(analyzer.New(cb, configure(t, analyzer.DefaultLevel, files)), files)
-	for i := range issues {
-		issues[i].Path = filepath.ToSlash(issues[i].Path)
-	}
+	issues, findings := samples[0].issues(t), readReport(t, difftest.PHPStan, sampleReport)
 	own := difftest.PHPStan.Compare(issues, findings, nil, nil)
 	confirmed := difftest.PHPStan.Compare(issues, nil, nil, []difftest.Reference{{Tool: difftest.PHPStan, Findings: findings}})
 	if got, want := difftest.FormatIssues(confirmed.Unexpected, listLimit), difftest.FormatIssues(own.Unexpected, listLimit); got != want {

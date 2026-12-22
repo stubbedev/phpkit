@@ -146,6 +146,14 @@ func literal(lit ast.Literal, src string) Value {
 		if f, err := strconv.ParseFloat(literalDigits(lit, src), floatBits); err == nil {
 			return FloatValue(f)
 		}
+	case token.Identifier:
+		return StringValue(lit.Span().Text(src))
+	case token.NumString:
+		offset := lit.Span().Text(src)
+		if n, ok := canonicalInt(offset); ok {
+			return IntValue(n)
+		}
+		return StringValue(offset)
 	}
 	return UnknownValue()
 }

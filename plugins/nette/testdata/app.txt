@@ -26,7 +26,7 @@ services.php:70 $kept = Helpers::falseToNull($plain) => string
 services.php:75 $name = $account->name => string
 services.php:76 $isActive = $account->active => bool
 services.php:77 $none = $account->missing => mixed
-services.php:78 $login = $account->onLogin($account) => void
+services.php:78 $login = $account->onLogin($account) => null
 services.php:79 $element = $html->setHref('/') => Nette\Utils\Html
 services.php:80 $added = Html::el('div')->addClass('x') => Nette\Utils\Html
 services.php:81 $attribute = $html->getHref() => mixed
@@ -42,5 +42,5 @@ HomePresenter.php:26 $byOffset = $this->offsetGet('signInForm') => Nette\Forms\F
 HomePresenter.php:27 $vote = $this->getComponent('poll-vote') => Nette\Forms\Form
 HomePresenter.php:28 $field = $this->getComponent('signInForm-email') => Nette\Forms\Controls\BaseControl
 HomePresenter.php:29 $unknown = $this->getComponent('nothing') => Nette\ComponentModel\IComponent
-HomePresenter.php:30 $started = $this->onStartup($this) => void
+HomePresenter.php:30 $started = $this->onStartup($this) => null
 HomePresenter.php:30:20 void-result-used the result of onStartup is used, but it returns void

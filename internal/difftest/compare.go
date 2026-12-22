@@ -82,7 +82,7 @@ func (t Tool) Compare(ours []Issue, theirs []Finding, verified []Verified, confi
 	for path := range paths {
 		issues, findings := oursByPath[path], theirsByPath[path]
 		matchOf := r.mapping.match(issues, findings)
-		r.unexpected(issues, matchOf)
+		r.unexpected(issues, findings, matchOf)
 		r.found(findings, matchOf)
 	}
 	slices.SortFunc(r.Unexpected, func(a, b Issue) int {
@@ -125,8 +125,12 @@ func (r *Result) isConfirmed(issue Issue) bool {
 	})
 }
 
-func (r *Result) unexpected(issues []Issue, matchOf []int) {
+func (r *Result) unexpected(issues []Issue, findings []Finding, matchOf []int) {
 	matched := make([]bool, len(issues))
+	repeats := make([]int, len(findings))
+	for j, f := range findings {
+		repeats[j] = f.Repeats
+	}
 	for _, i := range matchOf {
 		if i >= 0 {
 			matched[i] = true
@@ -135,7 +139,7 @@ func (r *Result) unexpected(issues []Issue, matchOf []int) {
 	for i, issue := range issues {
 		p := r.precision[issue.Code]
 		p.Total++
-		if matched[i] || repeatsMatched(issue, issues, matched) || r.isVerified(issue) || r.isConfirmed(issue) {
+		if matched[i] || repeatsMatched(issue, issues, matched) || r.mapping.repeated(issue, findings, repeats) || r.isVerified(issue) || r.isConfirmed(issue) {
 			p.Matched++
 		} else {
 			r.Unexpected = append(r.Unexpected, issue)
@@ -151,6 +155,16 @@ func (i Issue) repeats(other Issue) bool {
 func repeatsMatched(issue Issue, issues []Issue, matched []bool) bool {
 	for j, other := range issues {
 		if matched[j] && other.repeats(issue) {
+			return true
+		}
+	}
+	return false
+}
+
+func (m mapping) repeated(issue Issue, findings []Finding, repeats []int) bool {
+	for j, f := range findings {
+		if repeats[j] > 0 && m.compatible(issue, f) {
+			repeats[j]--
 			return true
 		}
 	}

@@ -19,7 +19,7 @@ const undecided = types.AlwaysFalsy + 1
 
 var undecidable = decision{types.MaybeTruthy, types.MaybeTruthy}
 
-func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, decision) {
+func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
 	open := decision{undecided, undecided}
 	var truth decision
 	switch e.Kind() {
@@ -37,9 +37,12 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, dec
 		truth = a.sideTruth(u.Operand(), mark).negated()
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark) })
-		if truth.truth != types.MaybeTruthy && a.checked(e) && !a.judgedNegated(e, truth) {
+		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })
+		if truth.truth != types.MaybeTruthy && a.checked(e) {
 			a.condition(e, truth)
+		}
+		if call, ok := a.asserting[e.ID()]; ok && !a.cb.Builtin(call.declared.member.File()) {
+			return t, open
 		}
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
@@ -102,39 +105,10 @@ func (a *Analyzer) traitScope() bool {
 }
 
 func (a *Analyzer) ownTruth(e ast.Expr, mark int) decision {
-	truth := a.sideTruth(e, mark)
-	if a.checked(e) && !a.judgedNegated(e, truth) {
+	if a.checked(e) {
 		return undecidable
 	}
-	return truth
-}
-
-func (a *Analyzer) introduces(call ast.Expr, s *scope) bool {
-	if call.Kind() != ast.KindCall {
-		return false
-	}
-	args := ast.Narrow[ast.Call](call).Args().Args()
-	if args.Len() == 0 {
-		return false
-	}
-	as, ok := ast.As[ast.Assign](args.At(0).Value())
-	if !ok {
-		return false
-	}
-	v, ok := ast.As[ast.Variable](as.Target())
-	if !ok {
-		return false
-	}
-	held, ok := s.get(ast.VariableName(a.src.Text, v))
-	return !ok || held.maybe || as.Op() == token.CoalesceEqual
-}
-
-func (a *Analyzer) judgedNegated(e ast.Expr, d decision) bool {
-	if e.ID() != a.flow.negated || d.truth != types.AlwaysTruthy {
-		return false
-	}
-	_, _, member := a.membershipCall(e)
-	return !member
+	return a.sideTruth(e, mark)
 }
 
 func checkedApart(e ast.Expr) bool {
@@ -157,11 +131,12 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 	if !isCall(e) {
 		return checkedApart(e)
 	}
-	if _, _, ok := a.membershipCall(e); ok {
-		return true
+	call := a.asserting[e.ID()]
+	if call.held {
+		return false
 	}
-	call, ok := a.asserting[e.ID()]
-	return ok && call.asserts && !testsProperty(e)
+	_, _, member := a.membershipCall(e)
+	return member || call.asserts && !testsProperty(e)
 }
 
 func testsProperty(call ast.Expr) bool {
@@ -637,7 +612,7 @@ func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
 	return truth != types.MaybeTruthy && (!a.checked(e) || isCall(e))
 }
 
-func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
+func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	if name, args, ok := a.calledFunction(e); ok && name == functionInArray {
 		return a.membershipTruth(args, mark)
 	}
@@ -660,13 +635,21 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		}
 		seen = true
 		arg := argTypes[target.index]
-		if !a.known(arg) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
+		if target.unresolved || !a.known(arg) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
 			truth = types.MaybeTruthy
 			continue
+		}
+		if d, ok := ast.As[ast.ArrayDimFetch](target.arg); ok && !call.held {
+			_, call.held = a.pathType(d.Expr(), s)
+			a.asserting[e.ID()] = call
 		}
 		relation := a.relation(arg, target.typ)
 		if target.negated {
 			relation = negate(relation)
+		}
+		if as, ok := ast.As[ast.Assign](target.arg); ok && !call.held {
+			call.held = a.assignmentDecides(as, relation, s)
+			a.asserting[e.ID()] = call
 		}
 		if relation == types.AlwaysFalsy {
 			truth = types.AlwaysFalsy
@@ -677,6 +660,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		}
 	}
 	a.flow.asserted = a.flow.asserted[:assertedMark]
+	member, membered := a.memberTruth(call, site, argTypes, s)
+	truth, seen = both(truth, member), seen || membered
 	a.typeBuf = a.typeBuf[:typeMark]
 	kindExists, autoloads := classExistsKinds[token.ToLowerASCII(call.declared.member.Name())]
 	if autoloads && len(argTypes) > 0 && a.namesOtherKind(argTypes[0], kindExists) {
@@ -686,6 +671,35 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		return types.MaybeTruthy
 	}
 	return truth
+}
+
+func both(x, y types.Truth) types.Truth {
+	switch {
+	case x == types.AlwaysFalsy || y == types.AlwaysFalsy:
+		return types.AlwaysFalsy
+	case x == types.AlwaysTruthy:
+		return y
+	}
+	return x
+}
+
+func (a *Analyzer) memberTruth(call asserting, site callSite, argTypes []types.Type, s *scope) (truth types.Truth, seen bool) {
+	truth = types.AlwaysTruthy
+	for target := range a.memberTargets(call, site, argTypes, codex.AssertsIfTrue) {
+		if target.equality {
+			continue
+		}
+		seen = true
+		relation := types.MaybeTruthy
+		if current, narrowed := a.heldMember(target.arg, target.member, s); !target.unresolved && !narrowed && a.known(current.typ) {
+			relation = a.relation(current.typ, target.typ)
+		}
+		if target.negated {
+			relation = negate(relation)
+		}
+		truth = both(truth, relation)
+	}
+	return truth, seen
 }
 
 func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
@@ -896,4 +910,13 @@ func (a *Analyzer) namesOtherKind(t types.Type, exists func(symbols.ClassKind) b
 
 func constantText(t types.Type) bool {
 	return t.Kind() == types.KindStringLit || t.Kind() == types.KindClassStringLit
+}
+
+func (a *Analyzer) assignmentDecides(as ast.Assign, relation types.Truth, s *scope) bool {
+	if as.Op() != token.Equals {
+		return true
+	}
+	introduced := as.ID() == a.flow.introduced
+	_, remembered := a.pathType(assigned(as.Value()), s)
+	return relation == types.AlwaysTruthy && (introduced || remembered) || relation == types.AlwaysFalsy && introduced && remembered
 }

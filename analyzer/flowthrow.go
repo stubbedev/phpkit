@@ -89,14 +89,14 @@ var (
 	throwsTagCodes  = codes(InvalidThrowsTag)
 )
 
-func (a *Analyzer) enterTry(t ast.Try) bool {
+func (a *Analyzer) enterTry(t ast.Try, s *scope) bool {
 	if t.Catches().Len() == 0 {
 		return false
 	}
 	mark := len(a.typeBuf)
 	for _, c := range t.Catches().All() {
 		for _, name := range c.Types().All() {
-			if class, ok := a.className(name); ok {
+			if class, ok := a.className(name, s); ok {
 				a.typeBuf = append(a.typeBuf, a.arena.Named(class, types.Exact))
 			}
 		}

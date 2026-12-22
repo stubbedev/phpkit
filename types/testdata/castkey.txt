@@ -8,3 +8,5 @@ true 1
 int|string int|string
 '5'|true 5|1
 mixed array-key
+1.5 int
+float int

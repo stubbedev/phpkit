@@ -266,4 +266,6 @@ func isFalseAtom(t types.Type) bool { return t.Kind() == types.KindFalse }
 
 func isFalseOrNull(t types.Type) bool { return isFalseAtom(t) || isNull(t) }
 
+func isPresent(t types.Type) bool { return !isFalseOrNull(t) }
+
 func nonFalsyText(t types.Type) bool { return isString(t) && types.Truthiness(t) == types.AlwaysTruthy }

@@ -55,57 +55,56 @@ func (builtinClosureTyping) ClosureParams(c Call, arg int) ([]types.Type, bool) 
 	return typing.types(c)
 }
 
-func mappedParams(c Call) ([]types.Type, bool) {
-	if len(c.args) <= mappedArgs+1 || len(c.args) != len(c.Args) {
-		return nil, false
-	}
-	params, longest, padded := make([]types.Type, 0, len(c.args)-mappedArgs), 0, true
-	for i, t := range c.Args[mappedArgs:] {
-		if c.args[mappedArgs+i].unpack {
-			return nil, false
-		}
-		size, sized := c.greatestSize(t)
-		longest, padded = max(longest, size), padded && sized
-		params = append(params, c.itemOf(t))
-	}
-	for i, t := range params {
-		if size, _ := c.greatestSize(c.Args[mappedArgs+i]); padded && size != longest {
-			params[i] = c.Arena.Union(t, c.Arena.Null())
-		}
-	}
-	return params, true
-}
-
-func (c Call) itemOf(t types.Type) types.Type {
-	if isUnknown(t) {
-		return c.from.orMixed(t)
-	}
-	_, value := c.from.keyValue(t)
-	return value
-}
-
-func (c Call) greatestSize(t types.Type) (int, bool) {
-	if t.IsNil() || !c.from.allOf(t, sealedShape) {
-		return 0, false
-	}
-	greatest := 0
-	for atom := range t.Atoms() {
-		greatest = max(greatest, atom.Len())
-	}
-	return greatest, true
-}
-
 func (c Call) iterated() (key, value types.Type, ok bool) {
-	if len(c.Args) <= iteratedArg {
+	if iteratedArg >= len(c.Args) {
 		return types.Type{}, types.Type{}, false
 	}
-	t := c.Args[iteratedArg]
-	if isUnknown(t) {
-		held := c.from.orMixed(t)
-		return held, held, true
-	}
-	key, value = c.from.keyValue(t)
+	key, value = c.from.iterate(c.from.orMixed(c.Args[iteratedArg]))
 	return key, value, true
+}
+
+func mappedParams(c Call) ([]types.Type, bool) {
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := mappedArgs; i < len(c.Args); i++ {
+		if !c.args[i].unpack {
+			a.typeBuf = append(a.typeBuf, c.Args[i])
+			continue
+		}
+		for atom := range c.Args[i].Atoms() {
+			if sealedShape(atom) {
+				for item := range atom.Elems() {
+					a.typeBuf = append(a.typeBuf, item.Value())
+				}
+			}
+		}
+	}
+	arrays := a.typeBuf[mark:]
+	longest, sized := 0, true
+	for _, array := range arrays {
+		size, ok := a.largestSize(array)
+		longest, sized = max(longest, size), sized && ok
+	}
+	values := make([]types.Type, len(arrays))
+	for i, array := range arrays {
+		_, values[i] = a.iterate(a.orMixed(array))
+		if size, _ := a.largestSize(array); sized && size < longest {
+			values[i] = a.arena.Union(values[i], a.arena.Null())
+		}
+	}
+	return values, true
+}
+
+func (a *Analyzer) largestSize(array types.Type) (int, bool) {
+	if array.IsNil() || !a.allOf(array, sealedShape) {
+		return 0, false
+	}
+	size := 0
+	for shape := range array.Atoms() {
+		size = max(size, shape.Len())
+	}
+	return size, true
 }
 
 func filteredParams(c Call) ([]types.Type, bool) {
@@ -142,4 +141,25 @@ func walkedParams(c Call) ([]types.Type, bool) {
 		params = append(params, extra)
 	}
 	return params, true
+}
+
+func (a *Analyzer) itemCallback(declared types.Type, c Call, args []argument, callback pairing) types.Type {
+	c = a.hookCall(c, args, callback.arg.span)
+	defer a.dropCall(c)
+	passed, ok := builtinClosureTyping{}.ClosureParams(c, callback.position-1)
+	if !ok {
+		return declared
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, item := range passed {
+		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{Type: item}))
+	}
+	params := a.typeBuf[mark:]
+	return a.arena.Map(declared, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindCallable {
+			return types.Type{}, false
+		}
+		return a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: atom.Return()}), true
+	})
 }

@@ -53,6 +53,7 @@ type Analyzer struct {
 	throwingCall   ast.NodeID
 	explicitThrows int
 	quiet          int
+	disjuncts      int
 	silent         codeSet
 	undefinedRead  undefinedRead
 	outsideRead    codeSet
@@ -61,6 +62,8 @@ type Analyzer struct {
 	closureParams  []types.Type
 	closurePlace   lambdaPlace
 	closureReturn  types.Type
+	closurePriced  types.Type
+	pricing        bool
 	sends          []lambdaSend
 	branchTarget   ast.Expr
 	assigning      pendingAssignment
@@ -191,6 +194,7 @@ const (
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	arena := types.NewArena()
 	arena.NormalizeAgainst(cb)
+	arena.KeepArraysApart(cfg.Features&FeatureKeepArraysApart != 0)
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: arena, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
@@ -214,6 +218,7 @@ func (a *Analyzer) File(in Input) Result {
 
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	dst.NormalizeAgainst(a.cb)
+	dst.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
 	a.arena.Reset()
 	a.rec = &a.recording
 	defer func() {
@@ -277,7 +282,7 @@ func (a *Analyzer) run(in Input) {
 var (
 	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
 	unsetReadCodes  = missingOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
-	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, UnnecessaryNullsafe).union(missingOffsetCodes)
+	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(missingOffsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument, ImplicitStringCast)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
@@ -382,9 +387,10 @@ func (a *Analyzer) argumentKey() types.Type {
 	return a.arena.Union(a.arena.IntRange(types.Range{HasMin: true}), a.arena.String(0))
 }
 
-func (a *Analyzer) declaration(n ast.Node) bool {
+func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok {
 		if !decl.Name.IsNil() {
+			a.unknownAncestors(decl.Span, s)
 			a.classDecl(n, decl)
 		}
 		return true
@@ -979,6 +985,10 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 			a.typeArguments(v.typ, st.Span())
 			a.templateArguments(TemplateArgumentOutOfBound, v.typ, st.Span())
 		}
+	}
+	for i := range a.declared[mark:] {
+		tag := &a.declared[mark+i]
+		tag.valued = tag.each(a.branches)
 	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {
 		a.throwsAnything()

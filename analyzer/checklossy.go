@@ -62,7 +62,7 @@ func (a *Analyzer) objectToString(accepted, given types.Type, at ast.Span) {
 
 func (a *Analyzer) convertedObject(accepted, given types.Type) (types.Type, bool) {
 	for atom := range given.Atoms() {
-		if atom.Kind() == types.KindNamed && !isStringable(atom) && !a.check.Contains(accepted, atom) && a.convertible(atom) {
+		if atom.Kind() == types.KindNamed && !a.check.Contains(accepted, atom) && a.convertible(atom) {
 			return atom, true
 		}
 	}

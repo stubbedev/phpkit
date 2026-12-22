@@ -111,12 +111,12 @@ callablearrays.php:169:10 possibly-invalid-argument argument $c of Checks\Callab
 callablearrays.php:170:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'M'} given
 callablearrays.php:172:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'parent::s'} given
 callablearrays.php:173:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G, 'G::m'} given
-callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(1, never ...): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(1): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
 callablearrays.php:175:11 invalid-argument argument $array of usort expects array, object given
 callablearrays.php:175:15 possibly-invalid-argument argument $callback of usort expects callable(mixed, mixed): int, array{class-string<Checks\CallableArrays\G>, 'nope'} given
 callablepairs.php:24:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablepairs.php:25:19 possibly-invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
-callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(1, never ...): mixed)|null, array{object, 'm'} given
+callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(1): mixed)|null, array{object, 'm'} given
 callablepairs.php:27:5 possibly-invalid-function-call invoking array{object, 'm'}, which might not be callable
 callablepairs.php:28:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
 callablepairs.php:34:5 possibly-invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
@@ -588,7 +588,6 @@ propertydocs.php:69:37 mismatching-docblock-property-type @var of property Check
 propertydocs.php:73:34 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$l is int, which its native type float does not allow
 propertydocs.php:74:42 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
 propertydocs.php:75:38 non-existent-class class Checks\PropertyDocs\Undefined does not exist
-propertydocs.php:76:5 mismatching-docblock-param-type @param of $p in __construct is string, which the native int does not allow
 propertydocs.php:76:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$p is string, which its native type int does not allow
 propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
 propertydocs.php:81:74 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
@@ -913,7 +912,7 @@ values.php:190:10 invalid-operand << on int|string and 1
 values.php:191:10 array-to-string-conversion echo converts array to a string
 values.php:192:10 array-to-string-conversion echo converts array to a string
 values.php:193:10 array-to-string-conversion echo converts array<int>|int to a string
-values.php:194:10 array-to-string-conversion echo converts array to a string
+values.php:194:10 array-to-string-conversion echo converts array<int>|int|string to a string
 values.php:195:10 array-to-string-conversion echo converts array to a string
 values.php:196:10 invalid-operand + on array<int>|int and 1
 values.php:197:10 invalid-operand + on array<int>|null and array<int>|null

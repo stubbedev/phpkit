@@ -238,6 +238,9 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
 	edges := s.objectAliases()
+	if s.holdsBinding(key, boundByForeach) {
+		s.bind(key, boundByWrite)
+	}
 	forgotten = keepingMethodGuards(forgotten)
 	s.forgetPaths(key, forgotten)
 	if len(edges) == 0 {
@@ -342,5 +345,5 @@ func cannotHoldObject(t types.Type) bool {
 	case types.KindNull, types.KindResource, types.KindNever, types.KindVoid, types.KindScalar, types.KindNumeric, types.KindArrayKey:
 		return true
 	}
-	return isScalar(t) || isArray(t)
+	return isScalar(t) || isArray(t) || isIntersection(t) && anyPart(t, cannotHoldObject)
 }

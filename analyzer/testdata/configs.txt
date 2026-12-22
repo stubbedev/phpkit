@@ -17,3 +17,5 @@ strictest 10 strict-rules,bleeding-edge -
 psalmrules 4 psalm-rules -
 purity 2 - -
 psalmonly 4 psalm-rules unused-constructor,missing-interface-contract,missing-method-contract,unnecessary-var-annotation
+reference 10 strict-rules,bleeding-edge -
+psalmstrict 10 strict-rules,bleeding-edge,psalm-rules -

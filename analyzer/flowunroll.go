@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -90,14 +91,16 @@ func (a *Analyzer) mentions(e ast.Expr, names []string) bool {
 }
 
 func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
-	a.exits = append(a.exits, exit{loop: true, unrolled: true})
+	a.exits = append(a.exits, exit{loop: true, unrolled: true, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
 	outer := a.fn.unrollFactor
 	a.fn.unrollFactor = max(outer, 1) * keys
 	defer func() { a.fn.unrollFactor = outer }()
 	thrown, points := len(a.flow.thrown), len(a.flow.points)
+	start := a.entered(f.Stmt(), s)
+	defer a.release(start)
 	var body, ends *scope
 	for shape := range iterated.typ.Atoms() {
-		entries, end := a.unrolledShape(f, shape, iterated.native, s)
+		entries, end := a.unrolledShape(f, shape, iterated.native, start)
 		if entries == nil {
 			continue
 		}
@@ -133,6 +136,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
 		ends.exited = true
 	}
 	if !a.allOf(iterated.typ, nonEmptyArray) {
+		a.neverEntered(f.Subject(), s)
 		a.absorb(ends, s)
 	}
 	a.replace(s, ends)
@@ -209,12 +213,19 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *sco
 
 var iterationTargetCodes = offsetWriteCodes.union(arrayKeyCodes)
 
-func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
-	if a.narrowable(f.Subject()) {
-		if held := a.quietly(f.Subject(), body).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
-			a.refineNonEmpty(f.Subject(), body)
-		}
+func (a *Analyzer) entered(st ast.Stmt, s *scope) *scope {
+	start := a.clone(s)
+	f, ok := ast.As[ast.Foreach](st)
+	if !ok || a.features&FeatureIsolateLoopScopes != 0 || !a.narrowable(f.Subject()) {
+		return start
 	}
+	if held := a.quietly(f.Subject(), s).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
+		a.refineNonEmpty(f.Subject(), start)
+	}
+	return start
+}
+
+func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	outer := a.silence(iterationTargetCodes)
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
@@ -234,15 +245,7 @@ func (a *Analyzer) trackIteration(f ast.Foreach, value valued, body *scope) {
 		return
 	}
 	body.bind(ast.VariableName(a.src.Text, key), boundByForeach)
-	if value.typ.IsNil() || f.ByRef() || !a.narrowable(f.Subject()) {
-		return
-	}
-	name, dim, ok := a.iterationDim(f)
-	if !ok {
-		name = a.pathKey(f.Subject())
-		dim = a.variableDim(name, key)
-	}
-	if array, held := body.get(name); held && a.allOf(array.typ, isArray) || !held && a.allOf(a.quietly(f.Subject(), body).typ, isArray) {
+	if dim := a.exits[len(a.exits)-1].dim; dim != token.TextNone && !value.typ.IsNil() {
 		body.narrowPath(dim, value)
 	}
 }

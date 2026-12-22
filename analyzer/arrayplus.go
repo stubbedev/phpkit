@@ -8,11 +8,20 @@ import (
 
 const shapePlusLimit = 256
 
-func isSealedShape(t types.Type) bool { return t.Kind() == types.KindShape && !t.Unsealed() }
+func keyedShape(t types.Type) bool {
+	return t.Kind() == types.KindShape && (!t.Unsealed() || !t.IsList())
+}
+
+func itemized(t types.Type) bool { return keyedShape(t) && t.Len() > 0 }
 
 func (a *Analyzer) arrayPlus(l, r types.Type) types.Type {
 	ar := a.arena
-	if a.allOf(l, isSealedShape) && a.allOf(r, isSealedShape) && l.NumAtoms()+r.NumAtoms() < shapePlusLimit {
+	if a.features&FeatureSealShapes != 0 && a.allOf(l, itemized) && !a.allOf(r, keyedShape) {
+		rest := types.ShapeSpec{Unsealed: true}
+		rest.RestKey, rest.RestValue = a.keyValue(r)
+		r = ar.Shape(rest)
+	}
+	if a.allOf(l, keyedShape) && a.allOf(r, keyedShape) && l.NumAtoms()+r.NumAtoms() < shapePlusLimit {
 		mark := len(a.typeBuf)
 		defer func() { a.typeBuf = a.typeBuf[:mark] }()
 		for right := range r.Atoms() {
@@ -34,6 +43,24 @@ func (a *Analyzer) arrayPlus(l, r types.Type) types.Type {
 	return ar.Array(ar.Union(kl, kr), ar.Union(vl, vr), size)
 }
 
+func addable(atom types.Type) bool {
+	return isArray(atom) || isNumber(atom) || isBoolean(atom) || isString(atom)
+}
+
+func (a *Analyzer) partlyArrayPlus(l, r types.Type) types.Type {
+	if a.allOf(l, isArray) || a.allOf(r, isArray) {
+		size := types.MaybeEmpty
+		if a.allOf(l, nonEmptyArray) || a.allOf(r, nonEmptyArray) {
+			size = types.NonEmptySize
+		}
+		return a.arena.MixedArray(size)
+	}
+	if !a.allOf(l, addable) || !a.allOf(r, addable) {
+		return a.arena.Mixed(types.MixedAny)
+	}
+	return a.arena.Union(l, r)
+}
+
 func (a *Analyzer) shapePlus(left, right types.Type) types.Type {
 	ar := a.arena
 	spec := left.Spec()
@@ -45,6 +72,7 @@ func (a *Analyzer) shapePlus(left, right types.Type) types.Type {
 		}
 		at := slices.IndexFunc(rightItems, func(other types.Type) bool { return types.Equal(other.Key(), item.Key()) })
 		if at < 0 {
+			items[i] = a.orRest(right, item)
 			continue
 		}
 		other := rightItems[at]
@@ -52,8 +80,31 @@ func (a *Analyzer) shapePlus(left, right types.Type) types.Type {
 	}
 	for _, other := range rightItems {
 		if !slices.ContainsFunc(spec.Items, func(item types.Type) bool { return types.Equal(item.Key(), other.Key()) }) {
-			items = append(items, other)
+			items = append(items, a.orRest(left, other))
 		}
 	}
-	return ar.Shape(types.ShapeSpec{Items: items, NonEmpty: left.NonEmpty() || right.NonEmpty()})
+	plus := types.ShapeSpec{Items: items, NonEmpty: left.NonEmpty() || right.NonEmpty(), Unsealed: left.Unsealed() || right.Unsealed()}
+	switch {
+	case !left.Unsealed():
+		plus.RestKey, plus.RestValue = right.Key(), right.Value()
+	case !right.Unsealed():
+		plus.RestKey, plus.RestValue = left.Key(), left.Value()
+	default:
+		plus.RestKey, plus.RestValue = a.withRest(left, right.Key(), right.Value())
+	}
+	return ar.Shape(plus)
+}
+
+func (a *Analyzer) orRest(shape, item types.Type) types.Type {
+	if !shape.Unsealed() || !a.unsetsKey(a.orArrayKey(shape.Key()), item.Key()) {
+		return item
+	}
+	return a.arena.ShapeItem(item.Key(), a.arena.Union(a.orMixed(shape.Value()), item.Value()), item.Optional())
+}
+
+func (a *Analyzer) withRest(shape, key, value types.Type) (types.Type, types.Type) {
+	if shape.Value().IsNil() || value.IsNil() {
+		return types.Type{}, types.Type{}
+	}
+	return a.arena.Union(shape.Key(), key), a.arena.Union(shape.Value(), value)
 }

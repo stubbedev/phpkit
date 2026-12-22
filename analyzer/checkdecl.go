@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -50,7 +51,6 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	}
 	a.readBeforeSet(k, decl.Members)
 	head := headOf(k.Decl())
-	a.unknownAncestors(k.Decl(), head)
 	a.aliasClasses(k.Decl(), head)
 	a.importedAliases(k.Decl(), head)
 	a.finalParent(k, head)
@@ -190,15 +190,21 @@ func (a *Analyzer) overriddenProperty(k codex.Class, look codex.Lookup) {
 	a.report(Issue{Code: IncompatiblePropertyType, Span: memberHead(look.Member()), subject: where, types: [2]types.Type{own, inherited}})
 }
 
-func (a *Analyzer) unknownAncestors(decl codex.ClassLike, head ast.Span) {
-	if !a.enabled.has(NonExistentClass) {
+func (a *Analyzer) unknownAncestors(at ast.Span, s *scope) {
+	if !a.reports(classCodes) {
 		return
 	}
+	k, ok := a.declaredClass(at)
+	if !ok {
+		return
+	}
+	decl := k.Decl()
+	head := headOf(decl)
 	if parent := decl.Parent(); parent != token.TextNone {
-		a.knownAncestor(parent, head)
+		a.knownAncestor(parent, head, s)
 	}
 	for name := range decl.Interfaces() {
-		a.knownAncestor(name, head)
+		a.knownAncestor(name, head, s)
 		// PHPStan's ExistingClassesInInterfaceExtendsRule returns after the first extended interface.
 		if decl.Kind() == symbols.Interface {
 			return
@@ -206,10 +212,12 @@ func (a *Analyzer) unknownAncestors(decl codex.ClassLike, head ast.Span) {
 	}
 }
 
-func (a *Analyzer) knownAncestor(name string, head ast.Span) {
+func (a *Analyzer) knownAncestor(name string, head ast.Span, s *scope) {
 	k, ok := a.classNamed(name)
 	if !ok {
-		a.report(named(NonExistentClass, head, name))
+		if !guarded(s, names.Class, name) {
+			a.report(named(NonExistentClass, head, name))
+		}
 		return
 	}
 	a.classNameCase(k, name, head)
@@ -435,12 +443,36 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.features&FeatureReportMaybesInSignatures == 0 {
 		return false
 	}
+	if a.missesConditional(wide, narrow) {
+		return true
+	}
 	wide, narrow = a.expand(a.boundsOnly(wide)), a.expand(a.boundsOnly(narrow))
-	conditional := func(atom types.Type) bool { return atom.Kind() == types.KindConditional }
-	if a.anyOf(wide, conditional) || a.anyOf(narrow, conditional) {
+	if a.anyOf(wide, isConditional) || a.anyOf(narrow, isConditional) {
 		return false
 	}
 	return !a.anyOf(wide, a.unknownClass) && !a.anyOf(narrow, a.unknownClass) && !a.check.Contains(wide, narrow)
+}
+
+func (a *Analyzer) missesConditional(wide, narrow types.Type) bool {
+	return wide.Kind() == types.KindNamed && a.anyOf(narrow, func(atom types.Type) bool {
+		switch atom.Kind() {
+		case types.KindConditional:
+			return a.missesConditional(wide, atom.Then()) || a.missesConditional(wide, atom.Else())
+		case types.KindNamed:
+		default:
+			return false
+		}
+		lifted, ok := a.cb.Lift(a.arena, atom, wide.Class())
+		if !ok {
+			return false
+		}
+		for i := range min(wide.Len(), lifted.Len()) {
+			if a.cb.Variance(wide.Class(), i) == types.Invariant && a.anyOf(wide.At(i), isConditional) && !a.anyOf(lifted.At(i), isConditional) {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 func (a *Analyzer) boundsOnly(t types.Type) types.Type {
@@ -456,6 +488,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	subject := subject{class: k.Name(), name: look.Name()}
 	m, p := look.Member(), parent.Member()
 	nativeOnly := m.Flags()&symbols.Static != 0 && a.features&FeatureReportMaybesInSignatures == 0
+	constructs := strings.EqualFold(look.Name(), token.TextConstructor)
 	if a.enabled.has(IncompatibleReturnType) {
 		child, inherited := a.memberType(look), a.inContext(k, ak, a.memberType(parent))
 		if nativeOnly {
@@ -474,7 +507,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
 		}
-		if a.unrelated(child, inherited) || !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
+		if a.unrelated(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
@@ -617,7 +650,7 @@ func (a *Analyzer) docblockSignature(m codex.Member, inClass func(types.Type) ty
 	subject := subject{name: m.Name()}
 	for i := range m.NumParams() {
 		p := m.Param(i)
-		if doc := inClass(p.DocType()); a.mismatched(p.Native(), doc) {
+		if doc := inClass(p.DocType()); p.Doc()&codex.TypedByProperty == 0 && a.mismatched(p.Native(), doc) {
 			a.report(Issue{Code: MismatchingDocblockParamType, Span: head, subject: subject, name: p.Name(), types: [2]types.Type{doc, p.Native()}})
 		}
 	}
@@ -700,7 +733,7 @@ func (a *Analyzer) defaults(where subject, declared types.Type, p codex.Param) {
 	if def.IsNil() || def.Kind() == types.KindNull || !a.enabled.has(InvalidParamDefault) || isUnknown(declared) || unresolved(def) {
 		return
 	}
-	if a.accepts(a.templateBounds(declared), def) != acceptsAll {
+	if a.accepts(a.templateBounds(declared), def) != acceptsAll && !a.mismatched(p.Native(), declared) {
 		a.report(Issue{Code: InvalidParamDefault, Span: p.Span(), subject: where, name: p.Name(), types: [2]types.Type{def, declared}})
 	}
 }

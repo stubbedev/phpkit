@@ -48,7 +48,7 @@ records.php:35 $wrong = $user->softDelete('yes') => bool
 records.php:36 $isDeleted = $user->isDeleted => bool
 records.php:37 $attribute = $user->deletedAttribute => string
 records.php:38 $created = $user->createdAtAttribute => string
-records.php:39 $touched = $user->touch('updated_at') => void
+records.php:39 $touched = $user->touch('updated_at') => null
 records.php:40 $inherited = $archive->softDelete() => bool
 records.php:41 $order = (new Order())->softDelete() => mixed
 records.php:35:32 invalid-argument argument $force of app\models\User::softDelete expects bool, 'yes' given

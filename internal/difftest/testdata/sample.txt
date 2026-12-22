@@ -22,7 +22,7 @@ precision invalid-property-access                 0 / 0       100.0%
 precision unused-pragma                           0 / 0       100.0%
 precision missing-return-statement                0 / 0       100.0%
 precision unreachable-code                        0 / 0       100.0%
-precision redundant-condition                     0 / 0       100.0%
+precision redundant-condition                     2 / 2       100.0%
 precision impossible-condition                    0 / 0       100.0%
 precision match-not-exhaustive                    0 / 0       100.0%
 precision inaccessible-method                     2 / 2       100.0%
@@ -274,7 +274,7 @@ precision too-wide-bool                           0 / 0       100.0%
 precision file-whitespace                         0 / 0       100.0%
 precision unsupported-template-bound              0 / 0       100.0%
 precision mismatched-var-tag                      0 / 0       100.0%
-precision all                                    24 / 24      100.0%
+precision all                                    26 / 26      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
 recall    interface.notFound                      0 / 0       100.0%
@@ -313,7 +313,7 @@ recall    booleanAnd.alwaysTrue                   0 / 0       100.0%
 recall    booleanAnd.alwaysFalse                  0 / 0       100.0%
 recall    booleanOr.alwaysTrue                    0 / 0       100.0%
 recall    booleanOr.alwaysFalse                   0 / 0       100.0%
-recall    booleanAnd.leftAlwaysTrue               0 / 0       100.0%
+recall    booleanAnd.leftAlwaysTrue               1 / 1       100.0%
 recall    arrayValues.empty                       0 / 0       100.0%
 recall    arrayValues.list                        0 / 0       100.0%
 recall    booleanAnd.leftAlwaysFalse              0 / 0       100.0%
@@ -935,7 +935,7 @@ recall    whitespace.bom                          0 / 0       100.0%
 recall    whitespace.fileEnd                      0 / 0       100.0%
 recall    generics.notSupportedBound              0 / 0       100.0%
 recall    varTag.type                             0 / 0       100.0%
-recall    all                                    23 / 23      100.0%
+recall    all                                    24 / 24      100.0%
 
 
 

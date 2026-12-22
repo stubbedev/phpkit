@@ -89,9 +89,12 @@ func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *
 	if a.quiet > 0 {
 		leaf, value, checked = a.writing.leaf, a.writing.value, a.writing.checked
 	}
-	written := a.arena.Mixed(types.MixedAny)
+	written, key := a.arena.Mixed(types.MixedAny), w.key.typ
+	if a.holdsOffset(w.at.ArrayDimFetch, s) && a.allOf(base, generalArray) {
+		key, _ = a.keyValue(base)
+	}
 	if !a.writeFails(w.at.ArrayDimFetch, base, w.key.typ, checked) {
-		written = a.stored(w.at, base, w.key.typ, checked)
+		written = a.stored(w.at, base, key, checked)
 	}
 	fit := a.accepts(declared, written)
 	if fit == acceptsSome && !a.anyOf(w.container.typ, isNull) && a.missedLiteralOffset(leaf, p.fetch, declared, value, s) {
@@ -101,6 +104,15 @@ func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *
 	a.quiet = 0
 	a.misassigned(p.class, declared, access{kind: propertyWrite, name: p.name, at: p.fetch.Span(), value: written}, fit)
 	a.quiet = outer
+}
+
+func (a *Analyzer) holdsOffset(d ast.ArrayDimFetch, s *scope) bool {
+	path, ok := a.pathOf(d.Expr())
+	if !ok {
+		return false
+	}
+	held, ok := s.get(path)
+	return ok && !held.maybe
 }
 
 func (a *Analyzer) missedLiteralOffset(leaf ast.ArrayDimFetch, property ast.Expr, declared, value types.Type, s *scope) bool {

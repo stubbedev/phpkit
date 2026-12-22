@@ -158,6 +158,9 @@ func (a *Autoload) Files() []string { return slices.Clone(a.files) }
 
 func (a *Autoload) Roots() []string {
 	all := slices.Concat(a.psr4Fallback, a.psr0Fallback, a.classPaths, a.files)
+	if a.loader != token.TextNone {
+		all = append(all, a.loader)
+	}
 	for _, r := range a.psr4 {
 		all = append(all, r.dirs...)
 	}

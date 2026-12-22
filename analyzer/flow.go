@@ -21,7 +21,7 @@ type evaluation struct {
 type flow struct {
 	evaluated    []evaluation
 	last         ast.NodeID
-	negated      ast.NodeID
+	introduced   ast.NodeID
 	statement    ast.NodeID
 	voided       ast.NodeID
 	unused       []ast.NodeID
@@ -35,8 +35,10 @@ type flow struct {
 	anything     bool
 	threw        bool
 	natively     bool
+	storesMixed  bool
 	noted        []ast.NodeID
 	throwing     ast.NodeID
+	escaped      ast.NodeID
 	returnedTest ast.NodeID
 	asserted     []assertedArg
 	uses         []variableUse
@@ -72,7 +74,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.sources = outer
 	sources := a.takeSourced()
 	v := normalized(t, a.nativeOf(e, t, sources, mark, s))
-	t, truth := a.conclude(e, t, mark)
+	t, truth := a.conclude(e, t, mark, s)
 	v = a.concluded(v, t, truth)
 	if a.rec != nil && sources.resolved > 0 {
 		a.noteFact(e, factEnforced, factDocumented, sources.declares(t))
@@ -94,7 +96,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	if canThrow(e) {
+	if canThrow(e) && a.flow.escaped != e.ID() {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
@@ -294,8 +296,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned, mixedReturns := a.flow.base, len(a.flow.thrown), len(a.flow.returned), a.flow.mixedReturns
-	undeclared, converted := a.flow.undeclared, a.flow.converted
-	a.flow.base, a.flow.undeclared, a.flow.converted = a.covering(), types.Type{}, types.Type{}
+	undeclared, converted, storesMixed := a.flow.undeclared, a.flow.converted, a.flow.storesMixed
+	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.storesMixed = a.covering(), types.Type{}, types.Type{}, false
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
@@ -321,7 +323,8 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.tooWideReturn(a.flow.returned[returned:])
 		a.returnDeclaration(a.flow.returned[returned:])
 	}
-	a.flow.returned, a.flow.undeclared, a.flow.converted, a.flow.mixedReturns = a.flow.returned[:returned], undeclared, converted, mixedReturns
+	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
+	a.flow.mixedReturns, a.flow.storesMixed = mixedReturns, storesMixed
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])
@@ -360,7 +363,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			a.report(named(UnreachableCode, st.Span(), terminator(last, a.src.Text)))
 			live = false
 		}
-		a.declaration(st.Node())
+		a.declaration(st.Node(), s)
 	}
 }
 

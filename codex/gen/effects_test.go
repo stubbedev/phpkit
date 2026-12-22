@@ -17,6 +17,7 @@ const (
 	effectsMetadata   = "testdata/effects_metadata.php"
 	effectsKinds      = "testdata/effects_kinds.php"
 	effectsMap        = "testdata/effects_map.php"
+	effectsStub       = "testdata/effects_stub.php"
 	effectsGolden     = "testdata/effects.txt"
 )
 
@@ -53,10 +54,18 @@ func TestSideEffectTags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	decls, err := readStubs(effectsStub, readFixture(t, effectsStub), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stubs := map[string]*callable{}
+	for _, d := range decls {
+		stubs[d.fn.name] = d.fn
+	}
 	o := overlays{src: sources{fm: fm}, used: map[string]bool{}}
 	var out strings.Builder
 	for m := range f.Functions() {
-		c := o.callable(m, m.Name(), nil, token.TextNone)
+		c := o.callable(m, m.Name(), stubs[m.Name()], token.TextNone)
 		var p printer
 		p.callable(token.TextNone, &c)
 		out.WriteString(p.b.String())

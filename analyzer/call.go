@@ -26,12 +26,20 @@ func notObject(k types.Kind) bool {
 type argument struct {
 	name string
 	valued
+	priced   types.Type
 	unpack   bool
 	lambda   bool
 	sent     bool
 	span     ast.Span
 	value    ast.Expr
 	variable string
+}
+
+func (g argument) inferred() types.Type {
+	if g.priced.IsNil() {
+		return g.typ
+	}
+	return g.priced
 }
 
 type written struct {
@@ -303,7 +311,10 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		a.frameLambda(d, i, args)
 		a.closureParams, a.closurePlace = params, a.argumentPlace(d, i, args)
 		a.argument(&args[i], arg, i, s, d)
-		a.closureParams, a.closurePlace = nil, lambdaPlace{}
+		if arg.Value().Kind() == ast.KindClosure {
+			args[i].priced = a.closurePriced
+		}
+		a.closureParams, a.closurePlace, a.closurePriced = nil, lambdaPlace{}, types.Type{}
 	}
 	return args
 }
@@ -403,7 +414,7 @@ func (a *Analyzer) boundThis(d declared, i int, name string, prior []argument) t
 	var binds []bound
 	for j, arg := range prior {
 		if q, ok := c.paramFor(j, arg.name); ok && !arg.unpack {
-			a.infer(q.typ, arg.typ, &binds)
+			a.infer(q.typ, arg.inferred(), &binds)
 		}
 	}
 	return a.expand(a.bind(this, binds, c))
@@ -450,7 +461,7 @@ func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int,
 	passed := make([]string, 0, len(args))
 	for k, arg := range args {
 		if q, ok := c.paramFor(k, arg.name); ok && !arg.unpack {
-			pins = a.inferArgument(q.typ, arg.typ, &binds, pins)
+			pins = a.inferArgument(q.typ, arg.inferred(), &binds, pins)
 			passed = append(passed, q.name)
 		}
 	}
@@ -544,7 +555,10 @@ func (a *Analyzer) probeClosure(value ast.Expr, params []types.Type, s *scope) t
 	a.quiet++
 	closure := a.expr(value, probe)
 	a.quiet--
-	a.closureParams = nil
+	if inferred := a.closurePriced; value.Kind() == ast.KindClosure && !inferred.IsNil() {
+		closure = inferred
+	}
+	a.closureParams, a.closurePriced = nil, types.Type{}
 	a.release(probe)
 	a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 	return closure
@@ -703,7 +717,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	binds := a.reserveBinds()
 	var pins []bound
 	for _, m := range matched {
-		pins = a.inferArgument(m.param.typ, m.arg.typ, &binds, pins)
+		pins = a.inferArgument(m.param.typ, m.arg.inferred(), &binds, pins)
 	}
 	a.inferDefaults(c, func(name string) bool {
 		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
@@ -742,7 +756,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			want = a.bindArgument(want, binds, c)
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
 			if a.builtin(c) && passesItems(c.subject.name) {
-				want = a.withParams(want, a.neverIfUnknown)
+				want = a.itemCallback(want, Call{Kind: FunctionCall, Callee: Callee{Name: c.subject.name}}, args, m)
 			}
 			if a.unresolvable(m.param.typ, want, matched) {
 				issue.Code = UnresolvableArgument
@@ -755,8 +769,8 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				continue
 			}
 			code, rejected := a.argumentCode(want, m.arg.typ)
+			a.coercedToString(want, m.arg.typ, m.arg.span)
 			if !rejected {
-				a.coercedToString(want, m.arg.typ, m.arg.span)
 				continue
 			}
 			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
@@ -1449,15 +1463,18 @@ func (a *Analyzer) inferCondition(c callee, matched []pairing, binds *[]bound) {
 }
 
 func (a *Analyzer) unresolvable(param, want types.Type, matched []pairing) bool {
-	return !a.fn.lambda && types.HasTemplate(param) && mentionsNever(want) && !mentionsNever(param) && slices.ContainsFunc(matched, func(m pairing) bool {
+	if a.fn.lambda || !types.HasTemplate(param) || !mentions(want, types.KindNever) || mentions(param, types.KindNever) {
+		return false
+	}
+	return mentions(param, types.KindIntersection) || slices.ContainsFunc(matched, func(m pairing) bool {
 		return m.arg.typ.Kind() == types.KindNever && m.arg.value.Kind() == ast.KindVariable && sharesTemplate(param, m.param.typ)
 	})
 }
 
-func mentionsNever(t types.Type) bool {
+func mentions(t types.Type, kind types.Kind) bool {
 	found := false
 	t.Walk(func(atom types.Type) bool {
-		found = found || atom.Kind() == types.KindNever
+		found = found || atom.Kind() == kind
 		return !found && !isTemplate(atom)
 	})
 	return found
@@ -1652,15 +1669,15 @@ func (a *Analyzer) boundIntersection(atom types.Type, binds []bound, c callee, a
 			a.typeBuf = append(a.typeBuf, t)
 		}
 	}
-	switch len(a.typeBuf) - mark {
-	case atom.Len():
-		return types.Type{}, false
-	case 0:
+	parts := a.typeBuf[mark:]
+	if len(parts) == 0 {
 		return a.arena.Mixed(types.MixedAny), true
-	case 1:
-		return a.typeBuf[mark], true
 	}
-	return a.arena.Intersection(a.typeBuf[mark:]...), true
+	met := parts[0]
+	for _, part := range parts[1:] {
+		met = a.check.Intersect(a.arena, met, part)
+	}
+	return met, true
 }
 
 func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late, binds []bound, c callee, as substitution) types.Type {
@@ -1815,7 +1832,10 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(s))
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
+		handed := a.handed
+		a.handed = handedOver
 		callable := a.expr(c.Callee(), s)
+		a.handed = handed
 		a.invocable(callable, c.Callee().Span())
 		if object := a.without(callable, types.KindNull); a.allOf(object, a.invokableObject) {
 			return a.invokeObject(c, object, s)
@@ -1829,6 +1849,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		}
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		defer a.dropArguments(args)
+		a.observeCaptures(c.Callee(), s)
 		a.invoked(callable, args)
 		a.discardedCallable(c, callable)
 		a.impureInvocation(c.Callee(), callable, c.Span())
@@ -2234,14 +2255,14 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func (a *Analyzer) className(name ast.Name) (string, bool) {
+func (a *Analyzer) className(name ast.Name, s *scope) (string, bool) {
 	r, ok := codex.ClassNamed(name, a.src)
 	if !ok {
 		return token.TextNone, false
 	}
 	if k, found := a.classNamed(r.Name); found {
 		a.classNameCase(k, r.Name, name.Span())
-	} else {
+	} else if !guarded(s, names.Class, r.Name) {
 		a.report(named(NonExistentClass, name.Span(), r.Name))
 	}
 	return r.Name, true
@@ -2403,6 +2424,7 @@ func (a *Analyzer) newAnonymous(n ast.New, anonymous ast.ClassDecl, s *scope) ty
 		a.args(anonymous.Args(), s)
 		return types.Type{}
 	}
+	a.unknownAncestors(anonymous.Span(), s)
 	if !slices.ContainsFunc(a.anonymous, func(c ast.ClassDecl) bool { return c.ID() == anonymous.ID() }) {
 		a.anonymous = append(a.anonymous, anonymous)
 	}
@@ -2675,7 +2697,7 @@ func (a *Analyzer) leaveLink(link chainLink, t types.Type) types.Type {
 func (a *Analyzer) receiver(object ast.Expr, s *scope) types.Type {
 	k := object.Kind()
 	a.chained = k == ast.KindMethodCall || k == ast.KindPropertyFetch || k == ast.KindArrayDimFetch
-	t := a.expr(object, s)
+	t := a.resultOf(object, s)
 	a.chained = false
 	return t
 }
@@ -2738,6 +2760,8 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.reassign(m.Object(), documented(out), s)
 	}
 	a.receiverOut = types.Type{}
+	a.mayThrow(s)
+	defer func() { a.flow.escaped = m.ID() }()
 	held := slices.Clone(s.setters)
 	if d.ok {
 		a.receiverWritten(m.Object(), d, s)
@@ -2917,6 +2941,7 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 
 func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x access, s *scope) types.Type {
 	c := accessCodesOf[x.kind]
+	object = a.openly(object)
 	if isUnknown(object) {
 		if !a.uncheckedMixed(object) {
 			a.report(typed(c.mixed, at, x.name, object))
@@ -3120,7 +3145,21 @@ func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
+func isIntersection(t types.Type) bool { return t.Kind() == types.KindIntersection }
+
+func anyPart(intersection types.Type, is func(types.Type) bool) bool {
+	for part := range intersection.Elems() {
+		if is(part) {
+			return true
+		}
+	}
+	return false
+}
+
 func isStdClass(atom types.Type) bool {
+	if isIntersection(atom) {
+		return anyPart(atom, isStdClass)
+	}
 	return atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), token.TextStdClass)
 }
 
@@ -3482,6 +3521,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t = a.prefixedReturn(c.Expr(), d, t)
 	}
 	if onThis {
+		a.mayThrow(s)
+		defer func() { a.flow.escaped = c.ID() }()
 		held := slices.Clone(s.setters)
 		a.calledOnThis(d, target.late == types.Static, s)
 		if a.rec != nil {
@@ -3915,6 +3956,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		a.rec.expr(p.Expr(), normalized(t, declared.common()))
 	}
 	a.assignedProperty(p, value.typ)
+	a.flow.storesMixed = a.flow.storesMixed || isUnknown(value.typ)
 	if key, ok := a.pathOf(p.Expr()); ok {
 		s.setPath(key, value.each(func(t types.Type) types.Type { return a.storedProperty(object, p, t) }))
 		a.wroteProperty(p, key)

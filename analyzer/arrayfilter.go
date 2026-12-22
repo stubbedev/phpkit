@@ -176,7 +176,7 @@ func (c Call) assertionFilter(d declared, by filteredBy) entryFilter {
 		always := false
 		for n := range d.member.NumAssertions() {
 			assertion := d.member.Assertion(n)
-			negated, applies := applying(assertion, codex.AssertsIfTrue)
+			negated, applies := a.applying(d.member, assertion, codex.AssertsIfTrue)
 			if !applies || memberTarget(assertion) {
 				continue
 			}
@@ -224,8 +224,8 @@ func (c Call) filteredEntries(atom types.Type, filter entryFilter) types.Type {
 			c.from.typeBuf = append(c.from.typeBuf, c.Arena.ShapeItem(item.Key(), kept.value, item.Optional() || !always))
 		}
 	}
-	spec := atom.Spec()
-	spec.Items, spec.List, spec.NonEmpty = c.from.typeBuf[mark:], false, false
+	spec := atom.SpecWith(c.from.typeBuf[mark:])
+	spec.List, spec.NonEmpty = false, false
 	if spec.Unsealed {
 		rest, _ := filter(arrayEntryType{spec.RestKey, spec.RestValue})
 		spec.RestKey, spec.RestValue = rest.key, rest.value

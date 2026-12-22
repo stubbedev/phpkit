@@ -374,6 +374,12 @@ function preg_match_all(string $pattern, string $subject, &$matches = null, int 
 function strlen(string $string): int {}
 
 /**
+ * @return non-falsy-string|false
+ * @pure
+ */
+function getcwd(): string|false {}
+
+/**
  * @return ($start is int ? ($end is int ? ($step is int ? non-empty-list<int> : non-empty-list<int|float>) : non-empty-list<int|float|string>) : non-empty-list<int|float|string>)
  */
 function range(string|int|float $start, string|int|float $end, int|float $step = 1): array {}
@@ -559,4 +565,16 @@ interface BackedEnum extends UnitEnum
 
     /** @return static|null */
     public static function tryFrom(int|string $value): ?static;
+}
+
+class ReflectionUnionType extends ReflectionType
+{
+    /** @return array<ReflectionNamedType|ReflectionIntersectionType> */
+    public function getTypes(): array {}
+}
+
+class ReflectionIntersectionType extends ReflectionType
+{
+    /** @return array<ReflectionNamedType> */
+    public function getTypes(): array {}
 }

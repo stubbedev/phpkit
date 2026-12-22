@@ -20,6 +20,11 @@ function encodes($value) {}
  */
 function every($first, $second) {}
 /**
+ * @param-out non-empty-array $array
+ * @return bool
+ */
+function fills(&$array) {}
+/**
  * @pure
  */
 function length($value) {}
@@ -43,6 +48,8 @@ function reads($handle) {}
  */
 function resets($socket) {}
 /**
+ * @param array $array
+ * @return bool
  * @weakly-pure
  */
 function sorts(&$array) {}

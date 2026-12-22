@@ -77,6 +77,7 @@ type Arena struct {
 	norm     *Checker
 	parts    []Type
 	keyIndex map[ID]keySlots
+	apart    bool
 }
 
 func NewArena() *Arena {
@@ -258,6 +259,17 @@ func (a *Arena) withIDs(n node, ids []ID) Type {
 	return a.add(n)
 }
 
+func (a *Arena) withItemValue(shape Type, i int, value Type) Type {
+	shape = a.Import(shape)
+	mark := len(a.scratch)
+	defer a.truncate(mark)
+	a.scratch = append(a.scratch, shape.ids()...)
+	item := *shape.At(i).n()
+	item.b = uint32(a.own(value))
+	a.scratch[mark+i] = a.add(item).id
+	return a.withIDs(*shape.n(), a.scratch[mark:])
+}
+
 func (a *Arena) Import(t Type) Type {
 	if t.a == a || t.IsNil() {
 		return t
@@ -288,7 +300,9 @@ func (a *Arena) Import(t Type) Type {
 		id := a.Import(t.a.Type(child)).id
 		a.scratch = append(a.scratch, id)
 	}
-	out := a.withIDs(n, a.scratch[mark:])
-	a.scratch = a.scratch[:mark]
-	return out
+	defer a.truncate(mark)
+	if n.flags&flagApart != 0 && !a.apart {
+		return a.rejoined(n, a.scratch[mark:])
+	}
+	return a.withIDs(n, a.scratch[mark:])
 }

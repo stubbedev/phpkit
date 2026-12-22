@@ -27,7 +27,7 @@ function array_filter public/public [] doc= origin=0 native=array doc-type=array
   template TKey of array-key super - = - variance=0
   template TValue of - super - = - variance=0
   param $array [] native=array doc-type=array<TKey, TValue> out=- default=- doc=
-  param $callback [optional] native=callable|null doc-type=(callable(mixed, mixed): bool)|null out=- default=null doc=pure-unless-callable-is-impure
+  param $callback [optional] native=callable|null doc-type=(callable(mixed): bool)|(callable(mixed, mixed): bool)|null out=- default=null doc=pure-unless-callable-is-impure
   param $mode [optional] native=int doc-type=- out=- default=ARRAY_FILTER_USE_VALUE doc=
 function explode public/public [] doc=pure origin=0 native=array doc-type=list<string> value=- self-out=- throws=
   param $separator [] native=string doc-type=non-empty-string out=- default=- doc=

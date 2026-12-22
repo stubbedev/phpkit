@@ -174,7 +174,7 @@ func (a *Analyzer) compoundOffsetMaybeHeld(target ast.Expr, s *scope) bool {
 func (a *Analyzer) arrayMayHold(atom, key types.Type) bool {
 	switch atom.Kind() {
 	case types.KindShape:
-		return !a.allOf(key, literalKey) || shapePresence(atom, key) != absent
+		return !a.allOf(key, literalKey) || a.shapePresence(atom, key) != absent
 	case types.KindList:
 		return a.listPresence(atom, key) != absent
 	case types.KindArray:

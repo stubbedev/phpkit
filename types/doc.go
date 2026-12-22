@@ -105,7 +105,7 @@ func (r *docReader) read(t phpdoc.Type) (Type, error) {
 		return a.Union(inner, a.Null()), nil
 	case phpdoc.KindUnion:
 		if hasElem(t, phpdoc.KindArray) {
-			return r.joined(t, (*Arena).unionWithSuffixedArray)
+			return r.unionWithSuffixedArray(t)
 		}
 		return r.joined(t, (*Arena).Union)
 	case phpdoc.KindIntersection:
@@ -211,7 +211,13 @@ func hasElem(t phpdoc.Type, k phpdoc.TypeKind) bool {
 	return false
 }
 
-func (a *Arena) unionWithSuffixedArray(parts ...Type) Type {
+func (r *docReader) unionWithSuffixedArray(t phpdoc.Type) (Type, error) {
+	a := r.a
+	defer a.drop(len(a.parts))
+	parts, err := r.all(t)
+	if err != nil {
+		return Type{}, err
+	}
 	for i, part := range parts {
 		switch {
 		case part.Kind() == KindArray && isImplicitMixed(part.Value()):
@@ -220,7 +226,59 @@ func (a *Arena) unionWithSuffixedArray(parts ...Type) Type {
 			parts[i] = a.Iterable(part.Key(), a.ExplicitMixed())
 		}
 	}
-	return a.Union(parts...)
+	suffixed, i := noItem, 0
+	for e := range t.Elems() {
+		switch {
+		case e.Kind() != phpdoc.KindArray:
+		case suffixed == noItem:
+			suffixed = i
+		default:
+			parts[suffixed] = a.mergeArrays(parts[suffixed], parts[i])
+			parts[i] = parts[suffixed]
+		}
+		i++
+	}
+	return a.Union(r.withElements(t, parts, parts[suffixed].Value())...), nil
+}
+
+func (r *docReader) withElements(t phpdoc.Type, parts []Type, element Type) []Type {
+	a := r.a
+	named, i := false, 0
+	for e := range t.Elems() {
+		if e.Kind() != phpdoc.KindArray {
+			if held, ok := a.iteratingOnly(parts[i], element); ok {
+				parts[i], named = held, true
+			}
+		}
+		i++
+	}
+	if !named {
+		return parts
+	}
+	kept := parts[:0]
+	i = 0
+	for e := range t.Elems() {
+		if e.Kind() != phpdoc.KindArray {
+			kept = append(kept, parts[i])
+		}
+		i++
+	}
+	return kept
+}
+
+func (a *Arena) iteratingOnly(t, element Type) (Type, bool) {
+	switch t.Kind() {
+	case KindArray, KindShape:
+		_, value := a.arrayParams(t)
+		if (t.Kind() == KindShape || !t.NonEmpty()) && !t.IsList() && a.normalizer().Contains(value, element) {
+			return a.Array(a.ArrayKey(), element, MaybeEmpty), true
+		}
+	case KindIterable:
+		if a.normalizer().Contains(t.Value(), element) {
+			return a.Iterable(a.Mixed(MixedAny), element), true
+		}
+	}
+	return Type{}, false
 }
 
 func sizeOf(t Type) Size {
@@ -608,7 +666,24 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	if word == token.TextObject {
 		return r.a.ObjectShape(spec.Items, spec.Unsealed), nil
 	}
+	if spec.Unsealed && len(spec.Items) == 0 {
+		return r.a.openArray(spec), nil
+	}
 	return r.a.Shape(spec), nil
+}
+
+func (a *Arena) openArray(spec ShapeSpec) Type {
+	key, value := spec.RestKey, spec.RestValue
+	if key.IsNil() {
+		key = a.ArrayKey()
+	}
+	if value.IsNil() {
+		value = a.Mixed(MixedAny)
+	}
+	if spec.List {
+		return a.List(value, size(spec.NonEmpty))
+	}
+	return a.Array(key, value, size(spec.NonEmpty))
 }
 
 func (r *docReader) shapeKey(key phpdoc.Type, next int64) (Type, error) {

@@ -1,0 +1,38 @@
+[
+    {
+        "severity": "error",
+        "line_from": 10,
+        "line_to": 10,
+        "type": "UndefinedDocblockClass",
+        "message": "Docblock-defined class, interface or enum named Sample\\Absent does not exist",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 19,
+        "line_to": 19,
+        "type": "InvalidReturnType",
+        "message": "The declared return type 'Sample\\Missing' for Sample\\Documented::counted is incorrect, got 'int<0, max>'",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 19,
+        "line_to": 19,
+        "type": "UndefinedDocblockClass",
+        "message": "Docblock-defined class, interface or enum named Sample\\Missing does not exist",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 23,
+        "line_to": 23,
+        "type": "InvalidReturnStatement",
+        "message": "The inferred type 'int<0, max>' does not match the declared return type 'Sample\\Missing' for Sample\\Documented::counted",
+        "file_name": "testdata/documented/documented.php",
+        "file_path": "testdata/documented/documented.php"
+    }
+]

@@ -556,7 +556,7 @@ destructuredoffsets.php:28:47 undefined-array-index offset 'b' does not exist on
 destructuredoffsets.php:30:35 undefined-array-index offset 'x' does not exist on list<int>
 destructuredoffsets.php:30:53 undefined-array-index offset -1 does not exist on list<int>
 destructuredoffsets.php:32:68 undefined-array-index offset 5 does not exist on array{a: 1}
-destructuredoffsets.php:32:82 undefined-array-index offset 'b' does not exist on non-empty-array<'a', 1>
+destructuredoffsets.php:32:82 undefined-array-index offset 'b' does not exist on array{a: 1}
 destructuredoffsets.php:34:90 undefined-array-index offset 'b' does not exist on non-empty-array<'a', 1|2>
 destructuredoffsets.php:36:73 undefined-array-index offset 'x' does not exist on list<int>
 docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
@@ -923,6 +923,7 @@ nonlitloops.php:27:77 invalid-step-operand ++ on 'a'
 nonlitloops.php:27:88 undefined-array-index offset 'b' does not exist on array{a: int}
 nonlitloops.php:29:57 undefined-array-index offset '1' does not exist on array{a: int}
 nonlitloops.php:29:83 invalid-array-offset array key $f has the invalid type 1.0
+nonlitloops.php:29:80 undefined-array-index offset 1.0 does not exist on array{a: int}
 nonlitloops.php:29:104 undefined-array-index offset true does not exist on array{a: int}
 nonlitloops.php:29:131 invalid-array-offset array key $n has the invalid type null
 nonlitloops.php:29:128 undefined-array-index offset null does not exist on array{a: int}
@@ -1621,7 +1622,7 @@ unresolvabletemplates.php:71:1 missing-parameter-type UnresolvableTemplates\run3
 unresolvabletemplates.php:71:1 missing-return-type UnresolvableTemplates\run3 has no return type
 unresolvabletemplates.php:72:12 empty-iterator foreach over array{}, which is always empty
 unresolvabletemplates.php:72:38 unreachable-code code after id is unreachable
-unresolvabletemplates.php:73:29 invalid-argument argument $callback of array_filter expects (callable(never, never): bool)|null, 'strlen' given
+unresolvabletemplates.php:73:29 invalid-argument argument $callback of array_filter expects (callable(never): bool)|null, 'strlen' given
 unresolvabletemplates.php:73:51 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given
 unresolvabletemplates.php:75:8 redundant-condition is_int($i) is always true
 unresolvabletemplates.php:75:25 unresolvable-argument-type argument $a of UnresolvableTemplates\id expects never, which no value can satisfy, never given

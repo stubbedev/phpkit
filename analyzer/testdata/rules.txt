@@ -490,7 +490,7 @@ members.php:62:5 unused-method private method Members\Uses::recursive() is never
 members.php:68:5 unused-method private method Members\Uses::unusedStatic() is never called
 members.php:38:5 unused-class-constant private constant Members\Uses::UNUSED is never used
 members.php:39:5 unused-class-constant private constant Members\Uses::DOC_ONLY is never used
-members.php:105:19 invalid-argument argument $callback of array_map expects (callable(never, never ...): void)|null, array{'Members\\Uses', 'viaStaticArray'} given
+members.php:105:19 invalid-argument argument $callback of array_map expects (callable(never): void)|null, array{'Members\\Uses', 'viaStaticArray'} given
 members.php:112:16 unsafe-static-access method Members\Uses::viaStatic is private, so static:: may not reach it
 members.php:123:5 unused-class-constant private constant Members\Other::X is never used
 members.php:142:5 unused-class-constant private constant Members\Dynamic::A is never used
@@ -592,7 +592,7 @@ referencesleft.php:59:1 missing-iterable-value-type Rules\Ends\matched has param
 referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array<string> given
 referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array{}|array{non-empty-string} given
 referencesleft.php:93:5 invalid-reference-assignment parameter &$i of Rules\Ends\switched expects int, 1|string given
-referencesleft.php:114:5 invalid-reference-assignment parameter &$i of Rules\Ends\closing expects int, int|string given
+referencesleft.php:114:5 invalid-reference-assignment parameter &$i of Rules\Ends\closing expects int, 1|string given
 referencesleft.php:139:25 invalid-reference-assignment parameter &$i of Rules\Ends\caught expects int, Exception given
 referencesleft.php:143:1 missing-iterable-value-type Rules\Ends\refs has parameter $a with no value type in iterable type array
 referencesleft.php:146:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'a' given

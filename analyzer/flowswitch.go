@@ -75,6 +75,10 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	case caseLiteral(value.typ) && a.narrowable(assigned(m.subject)):
 		a.narrowCase(m, value.typ, branch, rest)
 	}
+	if !m.conditions {
+		a.definesCompared(m.subject, c.Cond(), branch)
+		a.definesCompared(m.subject, c.Cond(), rest)
+	}
 	m.settled = m.settled || truth.truth == types.AlwaysTruthy
 	m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
 	return branch

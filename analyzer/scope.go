@@ -291,7 +291,39 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 		}
 	}
 	guards := a.guards[mark:]
+	facts = guardedFacts(facts, guards, own, other)
 	for _, v := range own.vars {
+		if v.maybe || v.path && v.typ.IsNil() {
+			continue
+		}
+		if o, ok := other.get(v.name); ok && !o.maybe {
+			continue
+		}
+		for _, subject := range own.vars {
+			if subject.maybe || subject.name == v.name || v.path && !fixedScalar(subject.typ) {
+				continue
+			}
+			o, ok := other.get(subject.name)
+			if !ok || o.maybe {
+				continue
+			}
+			mine, theirs := types.Truthiness(subject.typ), types.Truthiness(o.typ)
+			if mine != types.MaybeTruthy && theirs != types.MaybeTruthy && mine != theirs {
+				facts = append(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy, path: v.path})
+			}
+		}
+	}
+	return facts
+}
+
+func guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
+	if len(guards) == 0 {
+		return facts
+	}
+	for _, v := range own.vars {
+		if v.path && !v.maybe {
+			facts = pathFacts(facts, guards, v, other)
+		}
 		if v.path || v.maybe {
 			continue
 		}
@@ -305,24 +337,20 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 				facts = append(facts, f)
 			}
 		}
-		if defined {
-			continue
-		}
-		for _, subject := range own.vars {
-			if subject.maybe || subject.name == v.name {
-				continue
-			}
-			o, ok := other.get(subject.name)
-			if !ok || o.maybe {
-				continue
-			}
-			mine, theirs := types.Truthiness(subject.typ), types.Truthiness(o.typ)
-			if mine != types.MaybeTruthy && theirs != types.MaybeTruthy && mine != theirs {
-				facts = append(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy})
-			}
-		}
 	}
 	return facts
+}
+
+func pathFacts(facts []fact, guards []guard, v variable, other *scope) []fact {
+	i := slices.IndexFunc(guards, func(g guard) bool { return pathUnder(v.name, g.subject) })
+	if i < 0 || v.typ.IsNil() || other.find(v.name) >= 0 {
+		return facts
+	}
+	f := fact{subject: guards[i].subject, variable: v.name, typ: v.typ, guard: guards[i].typ, narrows: true, path: true}
+	if slices.Contains(facts, f) {
+		return facts
+	}
+	return append(facts, f)
 }
 
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
@@ -369,17 +397,16 @@ func (f fact) matches(o fact) bool {
 		types.Equal(f.typ, o.typ) && types.Equal(f.guard, o.guard)
 }
 
-func (s *scope) when(subject string, truthy bool) {
+func (a *Analyzer) when(s *scope, subject string, truthy bool) {
 	for _, f := range s.facts {
 		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
 			continue
 		}
-		i := s.find(f.variable)
-		switch {
+		switch i := s.find(f.variable); {
+		case i >= 0 && (s.vars[i].maybe || f.narrows):
+			a.learnedFrom(s, i, f.typ)
 		case i < 0 && f.path:
 			s.narrowPath(f.variable, documented(f.typ))
-		case i >= 0 && (s.vars[i].maybe || f.narrows):
-			s.vars[i].valued, s.vars[i].maybe = s.vars[i].learned(f.typ), false
 		}
 	}
 }
@@ -395,9 +422,9 @@ func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
 			s.narrowPath(f.variable, documented(f.typ))
 		case i < 0:
 		case s.vars[i].maybe:
-			s.vars[i].valued, s.vars[i].maybe = s.vars[i].learned(f.typ), false
+			a.learnedFrom(s, i, f.typ)
 		case f.narrows && !s.vars[i].typ.IsNil():
-			s.vars[i].valued = s.vars[i].learned(a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
+			a.learnedFrom(s, i, a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
 		}
 	}
 }

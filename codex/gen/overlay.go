@@ -487,6 +487,9 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 			continue
 		}
 		fmAt[at] = i
+		if entry.params[i].readWrite {
+			c.tags = slices.DeleteFunc(c.tags, func(t tag) bool { return t.role == roleOut && t.index == at })
+		}
 		if p := entry.params[i]; p.writeOnly && !c.has(roleOut, at) && baseParams[at].Out().IsNil() {
 			c.tags = append(c.tags, tag{kind: phpdoc.TagParamOut, role: roleOut, index: at, name: phpdoc.TagParamOut.String(), text: phpdoc.KeywordImplicitMixed})
 		}
