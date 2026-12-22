@@ -17,7 +17,7 @@ const (
 
 // DefaultProviders gives what ServiceProvider::defaultProviders() returns.
 func (r Installation) DefaultProviders() ([]string, error) {
-	f, err := phpfile.OpenClass(r.fsys, r.autoload, ClassDefaultProviders)
+	f, err := phpfile.OpenClass(r.FS, r.Autoload, ClassDefaultProviders)
 	if err != nil {
 		return nil, err
 	}

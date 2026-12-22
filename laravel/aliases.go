@@ -62,7 +62,7 @@ func (a Aliases) Source() string {
 // ConfiguredAliases gives config('app.aliases') alone.
 func (r Installation) ConfiguredAliases() (Aliases, error) {
 	for _, path := range r.ConfigPaths(appConfig) {
-		f, err := phpfile.Open(r.fsys, path)
+		f, err := phpfile.Open(r.FS, path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
@@ -184,7 +184,7 @@ func literal(f *phpfile.File, x ast.Expr) (Aliases, error) {
 }
 
 func (r Installation) defaults() (Aliases, error) {
-	f, err := phpfile.OpenClass(r.fsys, r.autoload, ClassFacade)
+	f, err := phpfile.OpenClass(r.FS, r.Autoload, ClassFacade)
 	if err != nil {
 		return nil, err
 	}

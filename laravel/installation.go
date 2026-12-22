@@ -8,23 +8,29 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 )
 
-// Installation is the laravel/framework a project installed, in Dir.
-type Installation struct {
-	Dir      string
-	fsys     fs.FS
-	autoload *composer.Autoload
-	env      func(name string) (string, bool)
-	packages []composer.Package
+// Project is what this package reads of a project. Packages are those Composer
+// installed.
+type Project struct {
+	FS       fs.FS
+	Autoload *composer.Autoload
+	Env      func(name string) (string, bool)
+	Packages []composer.Package
 }
 
-// Locate finds laravel/framework among the packages Composer installed. The
-// error is ErrNotLaravel when it is not one of them.
-func Locate(fsys fs.FS, autoload *composer.Autoload, env func(name string) (string, bool), packages []composer.Package) (Installation, error) {
-	i := slices.IndexFunc(packages, func(p composer.Package) bool { return p.Name == FrameworkPackage })
+// Installation is the laravel/framework a project installed, in Dir.
+type Installation struct {
+	Project
+	Dir string
+}
+
+// Installation finds laravel/framework among the packages. The error is
+// ErrNotLaravel when it is not one of them.
+func (p Project) Installation() (Installation, error) {
+	i := slices.IndexFunc(p.Packages, func(installed composer.Package) bool { return installed.Name == FrameworkPackage })
 	if i < 0 {
 		return Installation{}, ErrNotLaravel
 	}
-	return Installation{Dir: packages[i].Dir, fsys: fsys, autoload: autoload, env: env, packages: packages}, nil
+	return Installation{Project: p, Dir: p.Packages[i].Dir}, nil
 }
 
 // Aliases gives the configured aliases with those of the discovered packages.
@@ -45,9 +51,10 @@ func (r Installation) Aliases() (Aliases, error) {
 	return aliases, nil
 }
 
-// Providers gives the service providers package discovery registers.
-func (r Installation) Providers() ([]string, error) {
-	manifest, err := r.manifest()
+// Providers gives the service providers package discovery registers,
+// whether or not the project installed laravel/framework.
+func (p Project) Providers() ([]string, error) {
+	manifest, err := p.manifest()
 	if err != nil {
 		return nil, err
 	}

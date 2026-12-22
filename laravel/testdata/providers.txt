@@ -7,6 +7,7 @@
 "APP_PACKAGES_CACHE without a manifest" bootstrap/cache/packages.php packages.php storage/packages.php "" Acme\AProvider Acme\BProvider Acme\BExtraProvider
 "manifest built at run time" bootstrap/cache/packages.php packages_at_run_time.php "" not-static
 "providers given as one string" vendor/composer/installed.json installed_cast.json "" "" Acme\AProvider Shelved\KitProvider
+"providers without the framework" vendor/composer/installed.json installed_without_framework.json "" "" Acme\AProvider
 "cached providers given as one string" bootstrap/cache/packages.php packages_cast.php "" "" Shelved\KitProvider Shelved\ListProvider
 "no installed packages" vendor/composer/installed.json "" "" not-exist
 "providers filtered after merging" vendor/composer/installed.json installed_filtered.json "" "" Acme\AProvider Acme\CProvider

@@ -64,7 +64,7 @@ type App struct {
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
 	fsys, autoload := p.Host.FS, p.Autoload
-	installed, err := discovery.Locate(fsys, autoload, p.Host.Environ.Lookup, p.Packages)
+	installed, err := discovery.Project{FS: fsys, Autoload: autoload, Env: p.Host.Environ.Lookup, Packages: p.Packages}.Installation()
 	if err != nil {
 		return nil, err
 	}

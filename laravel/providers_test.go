@@ -67,10 +67,10 @@ func TestProviders(t *testing.T) {
 		name, cache, wantErr, want := c[0], c[3], wantErrors[c[4]], c[5:]
 		env := cacheEnv(laravel.PackagesCacheVariable, cache)
 		fsys := fixture(t, c[1], c[2])
-		installed, err := locate(t, fsys, env)
+		project, err := projectIn(t, fsys, hostfstest.Path(projectName), env)
 		var got []string
 		if err == nil {
-			got, err = installed.Providers()
+			got, err = project.Providers()
 		}
 		checkResult(t, name, got, err, wantErr, want, slices.Equal)
 	}

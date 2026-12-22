@@ -109,15 +109,24 @@ func locate(t *testing.T, fsys fs.FS, env func(string) (string, bool)) (laravel.
 
 func locateIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (laravel.Installation, error) {
 	t.Helper()
-	a, err := composer.Load(composertest.Host(t, fsys), dir)
+	project, err := projectIn(t, fsys, dir, env)
 	if err != nil {
 		return laravel.Installation{}, err
+	}
+	return project.Installation()
+}
+
+func projectIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (laravel.Project, error) {
+	t.Helper()
+	a, err := composer.Load(composertest.Host(t, fsys), dir)
+	if err != nil {
+		return laravel.Project{}, err
 	}
 	packages, err := composer.Installed(fsys, a.VendorDir())
 	if err != nil {
-		return laravel.Installation{}, err
+		return laravel.Project{}, err
 	}
-	return laravel.Locate(fsys, a, env, packages)
+	return laravel.Project{FS: fsys, Autoload: a, Env: env, Packages: packages}, nil
 }
 
 func TestDiscover(t *testing.T) {

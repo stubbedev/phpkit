@@ -1,0 +1,1 @@
+{"packages": [{"name": "acme/a", "install-path": "../acme/a", "extra": {"laravel": {"providers": ["Acme\\AProvider"]}}}]}

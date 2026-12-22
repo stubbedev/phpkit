@@ -525,7 +525,8 @@ declarations the installation's `Aliases` builds from the app's config, as the
 Laravel plugin does in a session:
 
 ```go
-installed, err := laravel.Locate(fsys, autoload, os.LookupEnv, packages)
+app := laravel.Project{FS: fsys, Autoload: autoload, Env: os.LookupEnv, Packages: packages}
+installed, err := app.Installation()
 if err != nil {
 	return err
 }
@@ -542,7 +543,7 @@ index.Set(laravel.Path, aliasTable)
 
 `packages` is what `composer.Installed` read, and `installed.Dir` the
 `laravel/framework` directory. `ConfiguredAliases` is `config('app.aliases')`
-alone, `Providers` the service providers package discovery registers (from the
+alone, `app.Providers()`, which needs no framework, the service providers package discovery registers (from the
 manifest at `laravel.PackagesCachePath` when it exists, which is
 `bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it;
 `ConfigCachePath`, `ServicesCachePath`, `RoutesCachePath` and `EventsCachePath`

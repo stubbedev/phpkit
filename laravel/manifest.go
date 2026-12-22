@@ -101,10 +101,10 @@ func decodeArray(d *json.Decoder, object bool) (consteval.Value, error) {
 	return b.Value(), err
 }
 
-func (r Installation) manifest() (packageManifest, error) {
-	f, err := phpfile.Open(r.fsys, PackagesCachePath(r.autoload.Dir(), r.env))
+func (p Project) manifest() (packageManifest, error) {
+	f, err := phpfile.Open(p.FS, PackagesCachePath(p.Autoload.Dir(), p.Env))
 	if errors.Is(err, fs.ErrNotExist) {
-		return discoveredPackages(r.autoload.Extra(), r.packages)
+		return discoveredPackages(p.Autoload.Extra(), p.Packages)
 	}
 	if err != nil {
 		return nil, err
