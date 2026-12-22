@@ -248,6 +248,7 @@ const (
 	opDropColumn
 	opRenameColumn
 	opUnknownTable
+	opRawTable
 	opUnknownSchema
 )
 
@@ -320,8 +321,15 @@ func (r *migrationReader) file(f *phpfile.File) {
 				continue
 			}
 			ast.Walk(m.Body().Node(), func(n ast.Node) bool {
-				if stmt, ok := ast.As[ast.ExprStmt](n); ok {
-					r.statement(stmt.Expr())
+				switch n.Kind() {
+				case ast.KindExprStmt:
+					r.statement(ast.Narrow[ast.ExprStmt](n).Expr())
+				case ast.KindStaticCall:
+					call := ast.Narrow[ast.StaticCall](n)
+					r.rawStatement(call.Name(), call.Args())
+				case ast.KindMethodCall:
+					call := ast.Narrow[ast.MethodCall](n)
+					r.rawStatement(call.Name(), call.Args())
 				}
 				return true
 			})
@@ -768,6 +776,8 @@ func (m Migrations) Schema(keys ModelKeys) Schema {
 			s.tables[o.table] = schemaTable{columns: map[string]Column{}}
 		case opDropTable:
 			delete(s.tables, o.table)
+		case opRawTable:
+			s.tables[o.table] = schemaTable{unknown: true}
 		case opRenameTable:
 			if t, ok := s.tables[o.table]; ok {
 				delete(s.tables, o.table)

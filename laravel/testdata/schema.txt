@@ -63,10 +63,25 @@ migrations named_to id present non-negative-int required
 migrations unknown_model id unknown
 migrations constant_column id unknown
 migrations untyped_closure id missing
-migrations raw id missing
+migrations raw id unknown
 migrations broken id missing
 migrations first pk present non-negative-int required
 migrations first label present string required
 migrations absent_table id missing
 migrations_constant known id unknown
 migrations_constant other id unknown
+migrations_raw kept id present non-negative-int required
+migrations_raw altered id unknown
+migrations_raw quoted id unknown
+migrations_raw qualified id unknown
+migrations_raw dropped id unknown
+migrations_raw also_dropped id unknown
+migrations_raw commented id unknown
+migrations_raw second id unknown
+migrations_raw conditional id unknown
+migrations_raw column_renamed id unknown
+migrations_raw created id unknown
+migrations_raw absent id missing
+migrations_raw_unknown kept id unknown
+migrations_raw_rename other id unknown
+migrations_raw_rename kept id unknown
