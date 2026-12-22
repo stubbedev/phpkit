@@ -26,7 +26,6 @@ const (
 
 const (
 	migrationsDir    = "migrations"
-	downMethod       = "down"
 	schemaFacade     = `Illuminate\Support\Facades\Schema`
 	schemaAlias      = "Schema"
 	blueprintClass   = `Illuminate\Database\Schema\Blueprint`
@@ -43,7 +42,6 @@ const (
 	foreignIDFor     = "foreignIdFor"
 	foreignUUIDFor   = "foreignUuidFor"
 	foreignULIDFor   = "foreignUlidFor"
-	dropColumnMethod = "dropColumn"
 	typeSuffix       = "_type"
 	keySeparator     = "_"
 	defaultKey       = "id"
@@ -75,100 +73,115 @@ const (
 	blueprintDropTimestamps       = "droptimestamps"
 	blueprintDropTimestampsTz     = "droptimestampstz"
 
-	blueprintAddColumn             = "addcolumn"
-	blueprintInteger               = "integer"
-	blueprintTinyInteger           = "tinyinteger"
-	blueprintSmallInteger          = "smallinteger"
-	blueprintMediumInteger         = "mediuminteger"
-	blueprintBigInteger            = "biginteger"
-	blueprintYear                  = "year"
-	blueprintIncrements            = "increments"
-	blueprintID                    = "id"
-	blueprintUnsignedBigInteger    = "unsignedbiginteger"
-	blueprintUnsignedInteger       = "unsignedinteger"
-	blueprintUnsignedMediumInteger = "unsignedmediuminteger"
-	blueprintUnsignedSmallInteger  = "unsignedsmallinteger"
-	blueprintUnsignedTinyInteger   = "unsignedtinyinteger"
-	blueprintIntegerIncrements     = "integerincrements"
-	blueprintMediumIncrements      = "mediumincrements"
-	blueprintSmallIncrements       = "smallincrements"
-	blueprintTinyIncrements        = "tinyincrements"
-	blueprintBigIncrements         = "bigincrements"
-	blueprintForeignID             = "foreignid"
-	blueprintChar                  = "char"
-	blueprintDateTimeTz            = "datetimetz"
-	blueprintDate                  = "date"
-	blueprintDateTime              = "datetime"
-	blueprintForeignULID           = "foreignulid"
-	blueprintForeignUUID           = "foreignuuid"
-	blueprintIPAddress             = "ipaddress"
-	blueprintJSON                  = "json"
-	blueprintJSONB                 = "jsonb"
-	blueprintLineString            = "linestring"
-	blueprintLongText              = "longtext"
-	blueprintMacAddress            = "macaddress"
-	blueprintMediumText            = "mediumtext"
-	blueprintMultiLineString       = "multilinestring"
-	blueprintString                = "string"
-	blueprintText                  = "text"
-	blueprintTime                  = "time"
-	blueprintTimestamp             = "timestamp"
-	blueprintTimestampTz           = "timestamptz"
-	blueprintTimeTz                = "timetz"
-	blueprintULID                  = "ulid"
-	blueprintUUID                  = "uuid"
-	blueprintBinary                = "binary"
-	blueprintBoolean               = "boolean"
-	blueprintGeometry              = "geometry"
-	blueprintGeometryCollection    = "geometrycollection"
-	blueprintMultiPoint            = "multipoint"
-	blueprintMultiPolygon          = "multipolygon"
-	blueprintMultiPolygonZ         = "multipolygonz"
-	blueprintPoint                 = "point"
-	blueprintPolygon               = "polygon"
-	blueprintComputed              = "computed"
-	blueprintDouble                = "double"
-	blueprintFloat                 = "float"
-	blueprintUnsignedDecimal       = "unsigneddecimal"
-	blueprintDecimal               = "decimal"
-	blueprintAfter                 = "after"
-	blueprintDropColumn            = "dropcolumn"
-	blueprintDropIfExists          = "dropifexists"
-	blueprintDropSoftDeletes       = "dropsoftdeletes"
-	blueprintDropSoftDeletesTz     = "dropsoftdeletestz"
-	blueprintRemoveColumn          = "removecolumn"
-	blueprintDrop                  = "drop"
-	blueprintDropForeign           = "dropforeign"
-	blueprintDropFullText          = "dropfulltext"
-	blueprintDropIndex             = "dropindex"
-	blueprintDropPrimary           = "dropprimary"
-	blueprintDropUnique            = "dropunique"
-	blueprintForeign               = "foreign"
-	blueprintFullText              = "fulltext"
-	blueprintIndex                 = "index"
-	blueprintPrimary               = "primary"
-	blueprintRawIndex              = "rawindex"
-	blueprintRenameIndex           = "renameindex"
-	blueprintSpatialIndex          = "spatialindex"
-	blueprintUnique                = "unique"
-	blueprintDropSpatialIndex      = "dropspatialindex"
-	blueprintVectorIndex           = "vectorindex"
-	blueprintDropMorphs            = "dropmorphs"
-	blueprintEnum                  = "enum"
-	blueprintMorphs                = "morphs"
-	blueprintNullableMorphs        = "nullablemorphs"
-	blueprintNullableNumericMorphs = "nullablenumericmorphs"
-	blueprintNullableULIDMorphs    = "nullableulidmorphs"
-	blueprintNullableUUIDMorphs    = "nullableuuidmorphs"
-	blueprintNumericMorphs         = "numericmorphs"
-	blueprintRename                = "rename"
-	blueprintRenameColumn          = "renamecolumn"
-	blueprintSet                   = "set"
-	blueprintSoftDeletesTz         = "softdeletestz"
-	blueprintSoftDeletesDatetime   = "softdeletesdatetime"
-	blueprintSoftDeletes           = "softdeletes"
-	blueprintULIDMorphs            = "ulidmorphs"
-	blueprintUUIDMorphs            = "uuidmorphs"
+	blueprintAddColumn                = "addcolumn"
+	blueprintInteger                  = "integer"
+	blueprintTinyInteger              = "tinyinteger"
+	blueprintSmallInteger             = "smallinteger"
+	blueprintMediumInteger            = "mediuminteger"
+	blueprintBigInteger               = "biginteger"
+	blueprintYear                     = "year"
+	blueprintIncrements               = "increments"
+	blueprintID                       = "id"
+	blueprintUnsignedBigInteger       = "unsignedbiginteger"
+	blueprintUnsignedInteger          = "unsignedinteger"
+	blueprintUnsignedMediumInteger    = "unsignedmediuminteger"
+	blueprintUnsignedSmallInteger     = "unsignedsmallinteger"
+	blueprintUnsignedTinyInteger      = "unsignedtinyinteger"
+	blueprintIntegerIncrements        = "integerincrements"
+	blueprintMediumIncrements         = "mediumincrements"
+	blueprintSmallIncrements          = "smallincrements"
+	blueprintTinyIncrements           = "tinyincrements"
+	blueprintBigIncrements            = "bigincrements"
+	blueprintForeignID                = "foreignid"
+	blueprintChar                     = "char"
+	blueprintDateTimeTz               = "datetimetz"
+	blueprintDate                     = "date"
+	blueprintDateTime                 = "datetime"
+	blueprintForeignULID              = "foreignulid"
+	blueprintForeignUUID              = "foreignuuid"
+	blueprintIPAddress                = "ipaddress"
+	blueprintJSON                     = "json"
+	blueprintJSONB                    = "jsonb"
+	blueprintLineString               = "linestring"
+	blueprintLongText                 = "longtext"
+	blueprintMacAddress               = "macaddress"
+	blueprintMediumText               = "mediumtext"
+	blueprintMultiLineString          = "multilinestring"
+	blueprintString                   = "string"
+	blueprintText                     = "text"
+	blueprintTime                     = "time"
+	blueprintTimestamp                = "timestamp"
+	blueprintTimestampTz              = "timestamptz"
+	blueprintTimeTz                   = "timetz"
+	blueprintULID                     = "ulid"
+	blueprintUUID                     = "uuid"
+	blueprintBinary                   = "binary"
+	blueprintBoolean                  = "boolean"
+	blueprintGeometry                 = "geometry"
+	blueprintGeometryCollection       = "geometrycollection"
+	blueprintMultiPoint               = "multipoint"
+	blueprintMultiPolygon             = "multipolygon"
+	blueprintMultiPolygonZ            = "multipolygonz"
+	blueprintPoint                    = "point"
+	blueprintPolygon                  = "polygon"
+	blueprintComputed                 = "computed"
+	blueprintDouble                   = "double"
+	blueprintFloat                    = "float"
+	blueprintUnsignedDecimal          = "unsigneddecimal"
+	blueprintDecimal                  = "decimal"
+	blueprintAfter                    = "after"
+	blueprintDropColumn               = "dropcolumn"
+	blueprintDropIfExists             = "dropifexists"
+	blueprintDropSoftDeletes          = "dropsoftdeletes"
+	blueprintDropSoftDeletesTz        = "dropsoftdeletestz"
+	blueprintRemoveColumn             = "removecolumn"
+	blueprintDrop                     = "drop"
+	blueprintDropForeign              = "dropforeign"
+	blueprintDropFullText             = "dropfulltext"
+	blueprintDropIndex                = "dropindex"
+	blueprintDropPrimary              = "dropprimary"
+	blueprintDropUnique               = "dropunique"
+	blueprintForeign                  = "foreign"
+	blueprintFullText                 = "fulltext"
+	blueprintIndex                    = "index"
+	blueprintPrimary                  = "primary"
+	blueprintRawIndex                 = "rawindex"
+	blueprintRenameIndex              = "renameindex"
+	blueprintSpatialIndex             = "spatialindex"
+	blueprintUnique                   = "unique"
+	blueprintDropSpatialIndex         = "dropspatialindex"
+	blueprintVectorIndex              = "vectorindex"
+	blueprintDropMorphs               = "dropmorphs"
+	blueprintEnum                     = "enum"
+	blueprintMorphs                   = "morphs"
+	blueprintNullableMorphs           = "nullablemorphs"
+	blueprintNullableNumericMorphs    = "nullablenumericmorphs"
+	blueprintNullableULIDMorphs       = "nullableulidmorphs"
+	blueprintNullableUUIDMorphs       = "nullableuuidmorphs"
+	blueprintNumericMorphs            = "numericmorphs"
+	blueprintRename                   = "rename"
+	blueprintRenameColumn             = "renamecolumn"
+	blueprintSet                      = "set"
+	blueprintSoftDeletesTz            = "softdeletestz"
+	blueprintSoftDeletesDatetime      = "softdeletesdatetime"
+	blueprintSoftDeletes              = "softdeletes"
+	blueprintULIDMorphs               = "ulidmorphs"
+	blueprintEngine                   = "engine"
+	blueprintCharset                  = "charset"
+	blueprintCollation                = "collation"
+	blueprintComment                  = "comment"
+	blueprintTemporary                = "temporary"
+	blueprintInnoDB                   = "innodb"
+	blueprintDropForeignIDFor         = "dropforeignidfor"
+	blueprintDropConstrainedForeignID = "dropconstrainedforeignid"
+	blueprintStartingValue            = "startingvalue"
+	blueprintTinyText                 = "tinytext"
+	blueprintGeography                = "geography"
+	blueprintVector                   = "vector"
+	blueprintTSVector                 = "tsvector"
+	blueprintRawColumn                = "rawcolumn"
+	blueprintDropDatetimes            = "dropdatetimes"
+	blueprintUUIDMorphs               = "uuidmorphs"
 )
 
 type ColumnType uint8
@@ -206,14 +219,20 @@ type ModelKey struct {
 
 type ModelKeys func(class string) (ModelKey, Presence)
 
-type schemaTable struct {
-	columns map[string]Column
+type schemaColumn struct {
+	Column
 	unknown bool
 }
 
+type schemaTable struct {
+	columns   map[string]schemaColumn
+	unknown   bool
+	createdIn runSlot
+}
+
 type Schema struct {
-	tables  map[string]schemaTable
-	unknown bool
+	tables map[string]schemaTable
+	open   bool
 }
 
 // Creates reports whether the migrations leave a table of that name.
@@ -225,22 +244,28 @@ func (s Schema) Creates(table string) bool {
 func (s Schema) Column(table, column string) (Column, Presence) {
 	t, ok := s.tables[table]
 	switch {
-	case s.unknown || ok && t.unknown:
+	case !ok && s.open || t.unknown:
 		return Column{}, Unknown
 	case !ok:
 		return Column{}, Missing
 	}
 	c, ok := t.columns[column]
-	if !ok {
+	switch {
+	case !ok:
 		return Column{}, Missing
+	case c.unknown:
+		return Column{}, Unknown
 	}
-	return c, Present
+	return c.Column, Present
 }
 
 type opKind uint8
 
 const (
 	opCreate opKind = iota
+	opCheck
+	opDropAllTables
+	opUnnamedTable
 	opDropTable
 	opRenameTable
 	opSetColumn
@@ -262,9 +287,15 @@ type op struct {
 	keyed    bool
 	byID     bool
 	unsigned bool
+	negated  bool
+	when     runSlot
+	slot     runSlot
 }
 
-type Migrations struct{ ops []op }
+type Migrations struct {
+	ops   []op
+	slots runSlot
+}
 
 func MigrationsDir(root string) string { return filepath.Join(root, databaseDir, migrationsDir) }
 
@@ -295,70 +326,81 @@ func ReadMigrations(fsys fs.FS, dir string) (Migrations, error) {
 			return Migrations{}, err
 		}
 	}
-	return Migrations{ops: r.ops}, nil
+	return Migrations{ops: r.ops, slots: r.slots}, nil
 }
 
 type migrationReader struct {
-	f   *phpfile.File
-	ops []op
+	f         *phpfile.File
+	ops       []op
+	methods   map[string]ast.Method
+	blueprint blueprint
+	when      runSlot
+	slots     runSlot
+	depth     int
 }
 
-func (r *migrationReader) emit(o op) { r.ops = append(r.ops, o) }
+func (r *migrationReader) emit(o op) {
+	o.when = r.when
+	r.ops = append(r.ops, o)
+}
 
 func (r *migrationReader) file(f *phpfile.File) {
+	r.when = alwaysRuns
 	if len(f.Tree.Errors) > 0 {
+		r.emit(op{kind: opUnknownSchema})
 		return
 	}
 	r.f = f
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-		c, ok := ast.As[ast.ClassDecl](n)
-		if !ok {
-			return true
-		}
-		for _, member := range c.Members().All() {
-			m, ok := ast.As[ast.Method](member)
-			if !ok || m.Name().Span().Text(f.Src) == downMethod || m.Body().IsNil() || m.Body().Stmts().Len() == 0 {
-				continue
-			}
-			ast.Walk(m.Body().Node(), func(n ast.Node) bool {
-				switch n.Kind() {
-				case ast.KindExprStmt:
-					r.statement(ast.Narrow[ast.ExprStmt](n).Expr())
-				case ast.KindStaticCall:
-					call := ast.Narrow[ast.StaticCall](n)
-					r.rawStatement(call.Name(), call.Args())
-				case ast.KindMethodCall:
-					call := ast.Narrow[ast.MethodCall](n)
-					r.rawStatement(call.Name(), call.Args())
-				}
-				return true
-			})
+		if c, ok := ast.As[ast.ClassDecl](n); ok {
+			r.migration(c)
+			return false
 		}
 		return true
 	})
 }
 
-func (r *migrationReader) statement(x ast.Expr) {
-	call, name, ok := r.schemaCall(x)
-	if !ok {
-		return
-	}
+func (r *migrationReader) statement(call ast.ArgList, name string) bool {
 	switch name {
 	case createMethod:
 		r.alterTable(call, true)
 	case tableMethod:
 		r.alterTable(call, false)
 	case dropMethod, dropIfExists:
-		if t, ok := r.literalArg(call, 0, schemaParamTable); ok {
-			r.emit(op{kind: opDropTable, table: t})
+		r.onTable(call, op{kind: opDropTable})
+	case dropAllTablesMethod:
+		r.emit(op{kind: opDropAllTables})
+	case dropColumnsMethod:
+		if table, ok := r.literalArg(call, 0, schemaParamTable); ok {
+			columns, _ := call.Find(1, schemaParamColumns, r.f.Src)
+			r.dropColumns(table, columns)
+		} else {
+			r.emit(op{kind: opUnknownSchema})
 		}
+	case whenHasColumn, whenDoesntHaveColumn:
+		r.onTable(call, op{kind: opUnknownTable})
 	case renameMethod:
 		from, fromOK := r.literalArg(call, 0, schemaParamFrom)
 		to, toOK := r.literalArg(call, 1, schemaParamTo)
-		if fromOK && toOK {
-			r.emit(op{kind: opRenameTable, table: from, to: to})
+		if !fromOK || !toOK {
+			r.emit(op{kind: opUnknownSchema})
+			return true
 		}
+		r.emit(op{kind: opRenameTable, table: from, to: to})
+	default:
+		return false
 	}
+	return true
+}
+
+func (r *migrationReader) onTable(call ast.ArgList, o op) {
+	table, ok := r.literalArg(call, 0, schemaParamTable)
+	if !ok {
+		r.emit(op{kind: opUnknownSchema})
+		return
+	}
+	o.table = table
+	r.emit(o)
 }
 
 func (r *migrationReader) schemaCall(x ast.Expr) (ast.ArgList, string, bool) {
@@ -369,14 +411,18 @@ func (r *migrationReader) schemaCall(x ast.Expr) (ast.ArgList, string, bool) {
 	if !ok {
 		return ast.ArgList{}, token.TextNone, false
 	}
-	conn, ok := ast.As[ast.StaticCall](call.Object())
-	if !ok || !r.isSchema(conn.Class()) {
-		return ast.ArgList{}, token.TextNone, false
-	}
-	if n := r.f.Identifier(conn.Name()); n != connectionMethod && n != setConnection {
+	if !r.buildsSchema(call.Object()) && !r.takesBlueprint(call.Args()) {
 		return ast.ArgList{}, token.TextNone, false
 	}
 	return call.Args(), r.f.Identifier(call.Name()), true
+}
+
+func (r *migrationReader) buildsSchema(x ast.Expr) bool {
+	if r.calls(x, getSchemaBuilderMethod) {
+		return true
+	}
+	conn, ok := ast.As[ast.StaticCall](x)
+	return ok && r.isSchema(conn.Class()) && (r.calls(x, connectionMethod) || r.calls(x, setConnection))
 }
 
 func (r *migrationReader) isSchema(class ast.Expr) bool {
@@ -397,106 +443,32 @@ func (r *migrationReader) literal(x ast.Expr) (string, bool) {
 	return strings.Clone(s), ok
 }
 
-type nameKind uint8
-
-const (
-	nameAbsent nameKind = iota
-	nameText
-	nameConstant
-)
-
-func (r *migrationReader) name(x ast.Expr) (string, nameKind) {
-	if x.IsNil() {
-		return token.TextNone, nameAbsent
-	}
-	if s, ok := r.literal(x); ok {
-		return s, nameText
-	}
-	if _, ok := ast.As[ast.ClassConstFetch](x); ok {
-		return token.TextNone, nameConstant
-	}
-	return token.TextNone, nameAbsent
-}
-
 func (r *migrationReader) alterTable(args ast.ArgList, creating bool) {
-	tableArg, ok := args.Find(0, schemaParamTable, r.f.Src)
+	table, ok := r.literalArg(args, 0, schemaParamTable)
 	if !ok {
-		return
-	}
-	table, kind := r.name(tableArg)
-	switch kind {
-	case nameConstant:
-		r.emit(op{kind: opUnknownSchema})
-		return
-	case nameAbsent:
+		kind := opUnknownSchema
+		if creating {
+			kind = opUnnamedTable
+		}
+		r.emit(op{kind: kind})
 		return
 	}
 	if creating {
 		r.emit(op{kind: opCreate, table: table})
 	}
-	callback, ok := args.Find(1, schemaParamCallback, r.f.Src)
-	if !ok {
-		return
-	}
-	param, stmts, ok := r.blueprintClosure(callback)
-	if !ok {
-		return
-	}
-	if class, typed := r.f.TypeName(param.Type()); typed && !strings.EqualFold(class, blueprintClass) {
-		return
-	}
-	r.columns(table, r.f.Variable(param.Var()), stmts)
+	callback, _ := args.Find(1, schemaParamCallback, r.f.Src)
+	r.altered(blueprint{table: table}, callback)
 }
 
-func (r *migrationReader) blueprintClosure(x ast.Expr) (ast.Param, []ast.Expr, bool) {
-	if fn, ok := ast.As[ast.ArrowFunction](x); ok {
-		return firstParam(fn.Params(), []ast.Expr{fn.Body()})
-	}
-	fn, ok := ast.As[ast.Closure](x)
-	if !ok {
-		return ast.Param{}, nil, false
-	}
-	var stmts []ast.Expr
-	for _, s := range fn.Body().Stmts().All() {
-		if s.Kind() != ast.KindIf {
-			stmts = appendExpr(stmts, s.Node())
-			continue
+func (r *migrationReader) altered(b blueprint, callback ast.Expr) string {
+	if !callback.IsNil() {
+		if param, ok := closureParam(callback); ok && (param.Type().IsNil() || r.declaresBlueprint(param)) {
+			b.param = r.f.Variable(param.Var())
+			return r.blueprintBody(b, callback)
 		}
-		ast.Walk(s.Node(), func(n ast.Node) bool {
-			stmts = appendExpr(stmts, n)
-			return true
-		})
 	}
-	return firstParam(fn.Params(), stmts)
-}
-
-func (r *migrationReader) afterClosure(x ast.Expr) (ast.Param, []ast.Expr, bool) {
-	if fn, ok := ast.As[ast.ArrowFunction](x); ok {
-		return firstParam(fn.Params(), []ast.Expr{fn.Body()})
-	}
-	fn, ok := ast.As[ast.Closure](x)
-	if !ok {
-		return ast.Param{}, nil, false
-	}
-	var stmts []ast.Expr
-	for _, s := range fn.Body().Stmts().All() {
-		stmts = appendExpr(stmts, s.Node())
-	}
-	return firstParam(fn.Params(), stmts)
-}
-
-func appendExpr(stmts []ast.Expr, n ast.Node) []ast.Expr {
-	if e, ok := ast.As[ast.ExprStmt](n); ok {
-		return append(stmts, e.Expr())
-	}
-	return stmts
-}
-
-func firstParam(params ast.Nodes[ast.Param], stmts []ast.Expr) (ast.Param, []ast.Expr, bool) {
-	if params.Len() == 0 {
-		return ast.Param{}, nil, false
-	}
-	return params.At(0), stmts, true
+	r.emit(op{kind: opUnknownTable, table: b.table})
+	return b.table
 }
 
 type columnCall struct {
@@ -509,42 +481,40 @@ type columnCall struct {
 	second   ast.Expr
 }
 
-func (r *migrationReader) columns(table, param string, stmts []ast.Expr) {
-	current := table
-	for _, x := range stmts {
-		outer, ok := ast.As[ast.MethodCall](x)
-		if !ok || r.f.Identifier(outer.Name()) == token.TextNone {
-			continue
-		}
-		c := columnCall{outer: outer, first: outer}
-		root := x
-		for {
-			call, ok := ast.As[ast.MethodCall](root)
-			if !ok {
-				break
-			}
-			switch r.f.Identifier(call.Name()) {
-			case nullableMethod:
-				c.nullable = c.nullable || nullableArgument(r.f, call)
-			case unsignedMethod:
-				c.unsigned = true
-			}
-			c.first = call
-			root = call.Object()
-		}
-		v, ok := ast.As[ast.Variable](root)
-		c.method = r.f.Identifier(c.first.Name())
-		if !ok || r.f.Variable(v) != param || c.method == token.TextNone {
-			continue
-		}
-		if args := c.first.Args().Args(); args.Len() > 0 {
-			c.first0 = args.At(0).Value()
-			if args.Len() > 1 {
-				c.second = args.At(1).Value()
-			}
-		}
-		current = r.column(table, current, c)
+func (r *migrationReader) columnCall(x ast.Expr) bool {
+	outer, ok := ast.As[ast.MethodCall](x)
+	if !ok {
+		return false
 	}
+	c := columnCall{outer: outer, first: outer}
+	root := x
+	for {
+		call, ok := ast.As[ast.MethodCall](root)
+		if !ok {
+			break
+		}
+		switch r.f.Identifier(call.Name()) {
+		case nullableMethod:
+			c.nullable = c.nullable || nullableArgument(r.f, call)
+		case unsignedMethod:
+			c.unsigned = true
+		}
+		c.first = call
+		root = call.Object()
+	}
+	v, ok := ast.As[ast.Variable](root)
+	if !ok || r.f.Variable(v) != r.blueprint.param {
+		return false
+	}
+	c.method = r.f.Identifier(c.first.Name())
+	if args := c.first.Args().Args(); args.Len() > 0 {
+		c.first0 = args.At(0).Value()
+		if args.Len() > 1 {
+			c.second = args.At(1).Value()
+		}
+	}
+	r.blueprint.table = r.column(r.blueprint.table, c)
+	return true
 }
 
 func nullableArgument(f *phpfile.File, call ast.MethodCall) bool {
@@ -556,57 +526,72 @@ func nullableArgument(f *phpfile.File, call ast.MethodCall) bool {
 	return !ok || strings.EqualFold(fetch.Span().Text(f.Src), trueConstant)
 }
 
-func (r *migrationReader) column(table, current string, c columnCall) string {
-	switch c.method {
-	case foreignIDFor, foreignUUIDFor, foreignULIDFor:
-		r.foreignKey(current, c)
-		return current
-	}
-	name, kind := r.name(c.first0)
-	switch kind {
-	case nameConstant:
-		r.emit(op{kind: opUnknownTable, table: current})
-		return current
-	case nameAbsent:
-		if c.method == dropColumnMethod {
-			r.dropColumns(current, c.first0)
-		}
-		if r.unnamed(current, strings.ToLower(c.method)) {
-			return current
-		}
-		named, ok := defaultColumns[c.method]
-		if !ok {
-			return current
-		}
-		name = named
-	}
+func (r *migrationReader) column(table string, c columnCall) string {
 	method := strings.ToLower(c.method)
-	if method == blueprintAddColumn {
-		method, name = r.addedColumn(c.first.Args())
+	switch {
+	case c.method == foreignIDFor || c.method == foreignUUIDFor || c.method == foreignULIDFor:
+		r.foreignKey(table, c)
+		return table
+	case slices.Contains(keepsColumns[:], method):
+		return table
+	case c.first0.IsNil() && (method == blueprintDrop || method == blueprintDropIfExists):
+		r.emit(op{kind: opDropTable, table: table})
+		return table
+	case method == blueprintDropColumn || method == blueprintRemoveColumn:
+		for _, arg := range c.first.Args().Args().All() {
+			r.dropColumns(table, arg.Value())
+		}
+		return table
+	case r.unnamed(table, method):
+		return table
+	case method == blueprintAfter:
+		return r.altered(blueprint{table: table}, c.second)
+	case method == blueprintRename:
+		to, ok := r.literalArg(c.outer.Args(), 0, schemaParamTo)
+		if !ok {
+			r.emit(op{kind: opUnknownSchema})
+			return table
+		}
+		r.emit(op{kind: opRenameTable, table: table, to: to})
+		return to
 	}
-	return r.alter(table, current, method, name, c)
+	name, ok := r.literal(c.first0)
+	if c.first0.IsNil() {
+		name, ok = defaultColumns[c.method]
+	}
+	if method == blueprintAddColumn {
+		method, name, ok = r.addedColumn(c.first.Args())
+	}
+	if !ok || !r.alter(table, method, name, c) {
+		r.emit(op{kind: opUnknownTable, table: table})
+	}
+	return table
 }
 
-func (r *migrationReader) addedColumn(args ast.ArgList) (string, string) {
-	method, _ := r.literalArg(args, 0, schemaParamType)
-	name, _ := r.literalArg(args, 1, schemaParamName)
-	method = strings.ToLower(method)
-	if method == blueprintAddColumn {
-		method = token.TextNone
-	}
-	return method, name
+func (r *migrationReader) addedColumn(args ast.ArgList) (string, string, bool) {
+	method, typed := r.literalArg(args, 0, schemaParamType)
+	name, named := r.literalArg(args, 1, schemaParamName)
+	return strings.ToLower(method), name, typed && named
 }
 
 func (r *migrationReader) dropColumns(table string, x ast.Expr) {
 	list, ok := ast.As[ast.Array](x)
 	if !ok {
+		r.dropColumn(table, x)
 		return
 	}
 	for _, item := range list.Items().All() {
-		if name, ok := r.literal(item.Value()); ok {
-			r.emit(op{kind: opDropColumn, table: table, name: name})
-		}
+		r.dropColumn(table, item.Value())
 	}
+}
+
+func (r *migrationReader) dropColumn(table string, x ast.Expr) {
+	name, ok := r.literal(x)
+	if !ok {
+		r.emit(op{kind: opUnknownTable, table: table})
+		return
+	}
+	r.emit(op{kind: opDropColumn, table: table, name: name})
 }
 
 func (r *migrationReader) unnamed(table, method string) bool {
@@ -618,7 +603,7 @@ func (r *migrationReader) unnamed(table, method string) bool {
 	case blueprintTimestamps, blueprintTimestampsTz, blueprintDatetimes, blueprintNullableTimestamps, blueprintNullableTimestampsTz:
 		r.emit(op{kind: opSetColumn, table: table, name: createdAtColumn, column: Column{Type: ColumnString, Nullable: true}})
 		r.emit(op{kind: opSetColumn, table: table, name: updatedAtColumn, column: Column{Type: ColumnString, Nullable: true}})
-	case blueprintDropTimestamps, blueprintDropTimestampsTz:
+	case blueprintDropTimestamps, blueprintDropTimestampsTz, blueprintDropDatetimes:
 		r.emit(op{kind: opDropColumn, table: table, name: createdAtColumn})
 		r.emit(op{kind: opDropColumn, table: table, name: updatedAtColumn})
 	default:
@@ -642,6 +627,7 @@ func (r *migrationReader) foreignKey(table string, c columnCall) {
 		o.model = s
 	}
 	if o.model == token.TextNone {
+		r.emit(op{kind: opUnknownTable, table: table})
 		return
 	}
 	o.model = strings.Clone(strings.TrimPrefix(o.model, token.TextNamespaceSeparator))
@@ -673,16 +659,20 @@ var columnTypes = map[string]ColumnType{
 	blueprintGeometry: ColumnMixed, blueprintGeometryCollection: ColumnMixed, blueprintMultiPoint: ColumnMixed,
 	blueprintMultiPolygon: ColumnMixed, blueprintMultiPolygonZ: ColumnMixed, blueprintPoint: ColumnMixed,
 	blueprintPolygon: ColumnMixed, blueprintComputed: ColumnMixed,
-	blueprintDouble: ColumnFloat, blueprintFloat: ColumnFloat, blueprintUnsignedDecimal: ColumnFloat, blueprintDecimal: ColumnFloat,
+	blueprintTinyText: ColumnMixed, blueprintGeography: ColumnMixed, blueprintVector: ColumnMixed, blueprintTSVector: ColumnMixed,
+	blueprintRawColumn: ColumnMixed,
+	blueprintDouble:    ColumnFloat, blueprintFloat: ColumnFloat, blueprintUnsignedDecimal: ColumnFloat, blueprintDecimal: ColumnFloat,
 }
 
 var integerTypes = [...]string{blueprintInteger, blueprintTinyInteger, blueprintSmallInteger, blueprintMediumInteger, blueprintBigInteger, blueprintYear}
 
 var droppers = [...]string{
-	blueprintDropColumn, blueprintDropIfExists, blueprintDropSoftDeletes, blueprintDropSoftDeletesTz, blueprintRemoveColumn, blueprintDrop,
+	blueprintDropSoftDeletes, blueprintDropSoftDeletesTz, blueprintDropConstrainedForeignID,
 }
 
-var indexes = [...]string{
+var keepsColumns = [...]string{
+	blueprintEngine, blueprintCharset, blueprintCollation, blueprintComment, blueprintTemporary, blueprintInnoDB,
+	blueprintDropForeignIDFor, blueprintStartingValue,
 	blueprintDropForeign, blueprintDropFullText, blueprintDropIndex, blueprintDropPrimary, blueprintDropUnique, blueprintForeign,
 	blueprintFullText, blueprintIndex, blueprintPrimary, blueprintRawIndex, blueprintRenameIndex, blueprintSpatialIndex,
 	blueprintUnique, blueprintDropSpatialIndex, blueprintVectorIndex,
@@ -704,8 +694,18 @@ var morphs = map[string]morph{
 	blueprintUUIDMorphs:            {id: ColumnString},
 }
 
-func (r *migrationReader) alter(table, current, method, name string, c columnCall) string {
-	set := func(column Column) { r.emit(op{kind: opSetColumn, table: current, name: name, column: column}) }
+func (r *migrationReader) alter(table, method, name string, c columnCall) bool {
+	set := func(column Column) { r.emit(op{kind: opSetColumn, table: table, name: name, column: column}) }
+	if m, ok := morphs[method]; ok {
+		nullable := c.nullable || m.nullable
+		r.emit(op{kind: opSetColumn, table: table, name: name + typeSuffix, column: Column{Type: ColumnString, Nullable: nullable}})
+		r.emit(op{kind: opSetColumn, table: table, name: name + keySeparator + defaultKey, column: Column{Type: m.id, Nullable: nullable}})
+		return true
+	}
+	if t, ok := columnTypes[method]; ok {
+		set(Column{Type: t, Nullable: c.nullable})
+		return true
+	}
 	switch {
 	case slices.Contains(integerTypes[:], method):
 		t := ColumnInt
@@ -715,41 +715,25 @@ func (r *migrationReader) alter(table, current, method, name string, c columnCal
 		set(Column{Type: t, Nullable: c.nullable})
 	case method == blueprintSoftDeletes || method == blueprintSoftDeletesTz || method == blueprintSoftDeletesDatetime:
 		set(Column{Type: ColumnString, Nullable: true})
-	case method == blueprintAfter:
-		if param, stmts, ok := r.afterClosure(c.second); ok {
-			r.columns(table, r.f.Variable(param.Var()), stmts)
-		}
 	case slices.Contains(droppers[:], method):
-		r.emit(op{kind: opDropColumn, table: current, name: name})
-	case slices.Contains(indexes[:], method):
+		r.emit(op{kind: opDropColumn, table: table, name: name})
 	case method == blueprintDropMorphs:
-		r.emit(op{kind: opDropColumn, table: current, name: name + typeSuffix})
-		r.emit(op{kind: opDropColumn, table: current, name: name + keySeparator + defaultKey})
-	case method == blueprintEnum || method == blueprintSet:
-		t := ColumnEnum
-		if method == blueprintSet {
-			t = ColumnSet
-		}
-		set(Column{Type: t, Nullable: c.nullable, Options: r.options(c.second)})
-	case method == blueprintRename:
-		if to, ok := r.literalArg(c.outer.Args(), 0, schemaParamTo); ok {
-			r.emit(op{kind: opRenameTable, table: current, to: to})
-			return to
-		}
+		r.emit(op{kind: opDropColumn, table: table, name: name + typeSuffix})
+		r.emit(op{kind: opDropColumn, table: table, name: name + keySeparator + defaultKey})
+	case method == blueprintEnum:
+		set(Column{Type: ColumnEnum, Nullable: c.nullable, Options: r.options(c.second)})
+	case method == blueprintSet:
+		set(Column{Type: ColumnSet, Nullable: c.nullable, Options: r.options(c.second)})
 	case method == blueprintRenameColumn:
-		if to, ok := r.literal(c.second); ok {
-			r.emit(op{kind: opRenameColumn, table: current, name: name, to: to})
+		to, ok := r.literal(c.second)
+		if ok {
+			r.emit(op{kind: opRenameColumn, table: table, name: name, to: to})
 		}
+		return ok
 	default:
-		if m, ok := morphs[method]; ok {
-			nullable := c.nullable || m.nullable
-			r.emit(op{kind: opSetColumn, table: current, name: name + typeSuffix, column: Column{Type: ColumnString, Nullable: nullable}})
-			r.emit(op{kind: opSetColumn, table: current, name: name + keySeparator + defaultKey, column: Column{Type: m.id, Nullable: nullable}})
-			return current
-		}
-		set(Column{Type: columnTypes[method], Nullable: c.nullable})
+		return false
 	}
-	return current
+	return true
 }
 
 func (r *migrationReader) options(x ast.Expr) []string {
@@ -759,89 +743,13 @@ func (r *migrationReader) options(x ast.Expr) []string {
 	}
 	out := make([]string, 0, list.Items().Len())
 	for _, item := range list.Items().All() {
-		if s, ok := r.literal(item.Value()); ok {
-			out = append(out, s)
+		s, ok := r.literal(item.Value())
+		if !ok {
+			return nil
 		}
+		out = append(out, s)
 	}
 	return out
-}
-
-func (m Migrations) Schema(keys ModelKeys) Schema {
-	s := Schema{tables: map[string]schemaTable{}}
-	for _, o := range m.ops {
-		switch o.kind {
-		case opUnknownSchema:
-			s.unknown = true
-		case opCreate:
-			s.tables[o.table] = schemaTable{columns: map[string]Column{}}
-		case opDropTable:
-			delete(s.tables, o.table)
-		case opRawTable:
-			s.tables[o.table] = schemaTable{unknown: true}
-		case opRenameTable:
-			if t, ok := s.tables[o.table]; ok {
-				delete(s.tables, o.table)
-				s.tables[o.to] = t
-			}
-		default:
-			s.alterColumn(o, keys)
-		}
-	}
-	return s
-}
-
-func (s Schema) alterColumn(o op, keys ModelKeys) {
-	t, ok := s.tables[o.table]
-	if !ok || t.unknown {
-		return
-	}
-	switch o.kind {
-	case opSetColumn:
-		t.columns[o.name] = o.column
-	case opDropColumn:
-		delete(t.columns, o.name)
-	case opRenameColumn:
-		if c, ok := t.columns[o.name]; ok {
-			delete(t.columns, o.name)
-			t.columns[o.to] = c
-		}
-	case opUnknownTable:
-		s.tables[o.table] = schemaTable{unknown: true}
-	case opForeignKey:
-		s.setForeignKey(t, o, keys)
-	}
-}
-
-func (s Schema) setForeignKey(t schemaTable, o op, keys ModelKeys) {
-	key, presence := keys(o.model)
-	if presence == Unknown {
-		s.tables[o.table] = schemaTable{unknown: true}
-		return
-	}
-	name, named := o.name, true
-	switch {
-	case o.keyed:
-	case presence == Present:
-		name = key.ForeignKey
-	default:
-		name, named = ForeignKey(o.model, defaultKey)
-	}
-	if !named {
-		s.tables[o.table] = schemaTable{unknown: true}
-		return
-	}
-	column := o.column
-	if o.byID {
-		column.Type = ColumnInt
-		ref, found := s.Column(key.Table, key.Key)
-		if presence == Present && found == Present {
-			column.Type = ref.Type
-		}
-		if o.unsigned && (presence != Present || found != Present || ref.Type == ColumnInt) {
-			column.Type = ColumnNonNegativeInt
-		}
-	}
-	t.columns[name] = column
 }
 
 func ForeignKey(class, key string) (string, bool) {

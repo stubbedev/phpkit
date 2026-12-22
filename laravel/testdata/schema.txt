@@ -1,4 +1,4 @@
-# A migrations directory under testdata, a table and a column, then what the schema read from the migrations knows of the column, as larastan's SchemaAggregator reads it: "missing", "unknown", or "present" with the column's type, "nullable" or "required", and its enum or set options.
+# A migrations directory under testdata, a table and a column, then what the schema read from the migrations knows of the column, as larastan's SchemaAggregator reads it, except that what a migration changes in a way the reader cannot follow is unknown: "missing", "unknown", or "present" with the column's type, "nullable" or "required", and its enum or set options.
 migrations items id present non-negative-int required
 migrations items count present int required
 migrations items maybe_count present int nullable
@@ -42,8 +42,8 @@ migrations links dropped missing
 migrations links dropped_a missing
 migrations links dropped_b missing
 migrations links changed present string nullable
-migrations links conditional present string required
-migrations links looped missing
+migrations links conditional unknown
+migrations links looped unknown
 migrations links not_the_blueprint missing
 migrations links after_column present string nullable
 migrations arrowed flag present bool required
@@ -62,9 +62,8 @@ migrations named_from id missing
 migrations named_to id present non-negative-int required
 migrations unknown_model id unknown
 migrations constant_column id unknown
-migrations untyped_closure id missing
+migrations untyped_closure id unknown
 migrations raw id unknown
-migrations broken id missing
 migrations first pk present non-negative-int required
 migrations first label present string required
 migrations absent_table id missing
@@ -93,3 +92,35 @@ migrations_raw_altered documents d unknown
 migrations_raw_altered files b missing
 migrations_raw_altered again a missing
 migrations_raw_altered again b present string required
+migrations_broken before id unknown
+migrations_broken after id present non-negative-int required
+migrations_broken broken id unknown
+migrations_unread ignored id unknown
+migrations_unread kept a present string required
+migrations_unread kept b missing
+migrations_unread helped a present string required
+migrations_unread uncalled a unknown
+migrations_unread committed a present string required
+migrations_unread named a unknown
+migrations_unread closure a unknown
+migrations_unread passed a unknown
+migrations_unread assigned a unknown
+migrations_unread built a present int required
+migrations_unread pdo a unknown
+migrations_unread macro a unknown
+migrations_unread dropped a missing
+migrations_unread dropped b missing
+migrations_unread dropped c present string required
+migrations_unread_table earlier a unknown
+migrations_unread_table later a present string required
+migrations_unread_table absent a unknown
+migrations_guarded users a present string required
+migrations_guarded users id missing
+migrations_guarded users added present int required
+migrations_guarded users added_too present int required
+migrations_guarded users b missing
+migrations_guarded users c unknown
+migrations_guarded users wide unknown
+migrations_guarded audits a present string required
+migrations_guarded audits b unknown
+migrations_guarded reached a unknown

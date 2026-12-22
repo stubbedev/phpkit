@@ -42,16 +42,24 @@ func (r *migrationReader) rawStatement(name ast.Expr, args ast.ArgList) {
 	if !ok {
 		return
 	}
+	if method == unpreparedMethod {
+		r.rawScript(query)
+		return
+	}
+	verb := strings.Fields(withoutSQLComments(r.leadingText(query)))
+	if _, readable := r.f.Text(query); readable || len(verb) == 0 || definesSchema(verb[0]) {
+		r.rawScript(query)
+	}
+}
+
+func (r *migrationReader) rawScript(query ast.Expr) {
 	if text, ok := r.f.Text(query); ok {
 		for statement := range strings.SplitSeq(withoutSQLComments(text), sqlStatementSeparator) {
 			r.rawDefinition(strings.Fields(statement))
 		}
 		return
 	}
-	verb := strings.Fields(withoutSQLComments(r.leadingText(query)))
-	if method == unpreparedMethod || len(verb) == 0 || definesSchema(verb[0]) {
-		r.emit(op{kind: opUnknownSchema})
-	}
+	r.emit(op{kind: opUnknownSchema})
 }
 
 func (r *migrationReader) leadingText(x ast.Expr) string {

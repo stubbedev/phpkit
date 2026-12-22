@@ -67,7 +67,7 @@ func columnFields(c laravel.Column, p laravel.Presence) []string {
 	return append([]string{presencePresent, columnTypeNames[c.Type], nullable}, c.Options...)
 }
 
-func TestMigrationsReadTheSchemaAsLarastanDoes(t *testing.T) {
+func TestMigrationsReadTheSchema(t *testing.T) {
 	schemas := map[string]laravel.Schema{}
 	for _, c := range casefile.Read(t, schemaCases) {
 		dir, table, column, want := c[0], c[1], c[2], c[3:]
