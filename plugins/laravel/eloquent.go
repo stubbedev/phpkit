@@ -534,6 +534,8 @@ func (t typing) castUsingObject(castable codex.Class, self, using types.Type) (c
 	return castable, self
 }
 
+// Caster gives the object that converts an attribute with the cast. It gives
+// none when castUsing() may return something other than a known class.
 func Caster(dst *types.Arena, cb *codex.Codebase, cast string) (types.Type, bool) {
 	t := typing{cb: cb, arena: dst}
 	k, ok := cb.Class(castName(cast))
@@ -544,23 +546,28 @@ func Caster(dst *types.Arena, cb *codex.Codebase, cast string) (types.Type, bool
 	if !ok {
 		return dst.Named(k.Name(), types.Exact), true
 	}
-	var casters []types.Type
+	casters := make([]types.Type, 0, using.NumAtoms())
 	for atom := range using.Atoms() {
-		switch atom.Kind() {
-		case types.KindNamed:
-			casters = append(casters, atom)
-		case types.KindClassStringLit:
-			casters = append(casters, dst.Named(atom.Class(), types.Exact))
-		case types.KindClassString:
-			if of := atom.Of(); !of.IsNil() && of.Kind() == types.KindNamed {
-				casters = append(casters, of)
-			}
+		caster, ok := casterObject(dst, atom)
+		if !ok {
+			return types.Type{}, false
 		}
-	}
-	if len(casters) == 0 {
-		return types.Type{}, false
+		casters = append(casters, caster)
 	}
 	return dst.Union(casters...), true
+}
+
+func casterObject(dst *types.Arena, using types.Type) (types.Type, bool) {
+	switch using.Kind() {
+	case types.KindNamed:
+		return using, true
+	case types.KindClassStringLit:
+		return dst.Named(using.Class(), types.Exact), true
+	case types.KindClassString:
+		of := using.Of()
+		return of, !of.IsNil() && of.Kind() == types.KindNamed
+	}
+	return types.Type{}, false
 }
 
 func (t typing) castUsing(castable codex.Class, arguments []string) (types.Type, bool) {
