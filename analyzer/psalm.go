@@ -83,6 +83,8 @@ const (
 	psalmOverriddenPropertyAccess             = "OverriddenPropertyAccess"
 	psalmOverriddenFinalProperty              = "OverriddenFinalProperty"
 	psalmNonInvariantDocblockPropertyType     = "NonInvariantDocblockPropertyType"
+	psalmOverriddenInterfaceConstant          = "OverriddenInterfaceConstant"
+	psalmReferenceConstraintViolation         = "ReferenceConstraintViolation"
 	psalmOverriddenFinalConstant              = "OverriddenFinalConstant"
 	psalmUndefinedAttributeClass              = "UndefinedAttributeClass"
 	psalmParentNotFound                       = "ParentNotFound"
@@ -281,7 +283,6 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidThrow, []Code{InvalidThrow, PossiblyInvalidThrow}},
 	{psalmInvalidParamDefault, []Code{InvalidParamDefault}},
 	{psalmRedundantNullsafeOperator, []Code{UnnecessaryNullsafe}},
-	{psalmStaticAsymmetricVisibility, []Code{StaticAsymmetricVisibility}},
 	{psalmUnresolvableArgument, []Code{UnresolvableArgument}},
 	{psalmInvalidEnumMethod, []Code{InvalidEnumMember}},
 	{psalmDuplicateEnumCaseValue, []Code{DuplicateEnumValue}},
@@ -312,6 +313,9 @@ var psalmIssueTypes = []identifier{
 	{psalmOverriddenFinalProperty, []Code{IncompatiblePropertyOverride}},
 	{psalmNonInvariantDocblockPropertyType, []Code{IncompatiblePropertyOverride}},
 	{psalmOverriddenFinalConstant, []Code{IncompatibleConstantOverride}},
+	{psalmOverriddenInterfaceConstant, []Code{IncompatibleConstantOverride}},
+	{psalmReferenceConstraintViolation, []Code{InvalidReferenceAssignment}},
+	{psalmUnusedForeachValue, []Code{UnusedForeachValue, UnusedForeachValueFlow, OverwrittenForeachValue}},
 	{psalmParentNotFound, []Code{OutsideClassScope}},
 	{psalmStringIncrement, []Code{InvalidOperand, NonNumericOperand}},
 	{psalmIncorrectNameCase, []Code{IncorrectNameCase}},

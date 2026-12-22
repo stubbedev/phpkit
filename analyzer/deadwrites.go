@@ -31,7 +31,7 @@ var deadWriteCodes = func() codeSet {
 	return all
 }()
 
-var writeFlowCodes = deadWriteCodes.union(loopOverwriteCodes).union(unusedParameterCodes)
+var writeFlowCodes = deadWriteCodes.union(loopOverwriteCodes).union(unusedInputCodes)
 
 type noteList[T comparable] struct {
 	all  []T
@@ -109,12 +109,14 @@ type bodyHead struct {
 	uses       ast.Nodes[ast.ClosureUse]
 	returnsRef bool
 	constructs bool
-	hinted     int
+	hinted     uint32
+	closure    ast.Span
 }
 
 func (a *Analyzer) tracksWrites() bool {
 	return a.reportsWrites(FeatureReportDeadWrites, deadWriteCodes) || a.reportsWrites(FeatureReportLoopOverwrites, loopOverwriteCodes) ||
-		a.reportsWrites(FeatureReportUnusedParameters, unusedParameterCodes) || a.fn.head.constructs && a.enabled.has(UnusedConstructorParameter)
+		a.reportsWrites(FeatureReportUnusedParameters, unusedInputCodes) || a.fn.head.constructs && a.enabled.has(UnusedConstructorParameter) ||
+		a.fn.head.uses.Len() > 0 && a.enabled.has(UnusedClosureUse)
 }
 
 func (a *Analyzer) reportsWrites(feature Feature, found codeSet) bool {
@@ -352,7 +354,7 @@ func (a *Analyzer) deadWrites(body ast.Block) {
 		}
 	}
 	w.settleUses()
-	a.unusedParameters(body, w)
+	a.unusedInputs(body, w)
 	if a.reportsWrites(FeatureReportDeadWrites, deadWriteCodes) {
 		a.reportDeadWrites(w)
 	}

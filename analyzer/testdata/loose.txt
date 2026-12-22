@@ -410,6 +410,7 @@ unusedexpressions.php:64:5 unused-expression the result of this expression is no
 unusedexpressions.php:68:5 unused-expression the result of this expression is not used
 unusedexpressions.php:69:5 unused-expression the result of this expression is not used
 unusedexpressions.php:70:5 unused-expression the result of this expression is not used
+unusedexpressions.php:72:6 unused-closure-use function never uses the $a it captures
 unusedexpressions.php:72:5 unused-expression the result of this expression is not used
 unusedexpressions.php:74:22 unused-expression the result of this expression is not used
 unusedexpressions.php:77:5 unreachable-code code after fn () => throw new \Exception is unreachable

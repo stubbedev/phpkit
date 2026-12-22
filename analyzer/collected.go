@@ -313,29 +313,17 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return false
 	case ast.KindCall:
 		c := ast.Narrow[ast.Call](n)
-		return !partial(c.Args())
+		return !c.Args().CreatesClosure()
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](n)
-		return m.Name().Kind() == ast.KindIdentifierExpr && !partial(m.Args())
+		return m.Name().Kind() == ast.KindIdentifierExpr && !m.Args().CreatesClosure()
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](n)
-		return a.namedClass(c.Class()) && c.Name().Kind() == ast.KindIdentifierExpr && !partial(c.Args())
+		return a.namedClass(c.Class()) && c.Name().Kind() == ast.KindIdentifierExpr && !c.Args().CreatesClosure()
 	case ast.KindNew:
 		nw := ast.Narrow[ast.New](n)
 		_, named := codex.ClassOf(nw.Class(), a.src)
 		return nw.Anonymous().IsNil() && named && !codex.ClassKeyword(nw.Class(), a.src.Text)
-	}
-	return false
-}
-
-func partial(args ast.ArgList) bool {
-	if args.RestPlaceholder() {
-		return true
-	}
-	for _, arg := range args.Args().All() {
-		if arg.Placeholder() {
-			return true
-		}
 	}
 	return false
 }
@@ -565,7 +553,7 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
 		return
 	}
 	d := targets[len(targets)-1]
-	if e.Kind() != ast.KindNew && (partial(callArgs(e)) || constructor(d.member)) {
+	if e.Kind() != ast.KindNew && (callArgs(e).CreatesClosure() || constructor(d.member)) {
 		return
 	}
 	if c, ok := ast.As[ast.StaticCall](e); ok && (!a.namedClass(c.Class()) || a.lateOverridable(c, d)) {

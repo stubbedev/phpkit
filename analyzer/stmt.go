@@ -469,7 +469,11 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			}
 		}
 	case ast.KindConst:
-		for _, item := range ast.Narrow[ast.Const](st).Items().All() {
+		constants := ast.Narrow[ast.Const](st)
+		if a.cb.Version() >= token.PHP85 {
+			a.attributesOn(constants.Attrs(), attributePlace{target: targetConstant, name: placeConstant})
+		}
+		for _, item := range constants.Items().All() {
 			a.constantDefined(names.NameOf(a.src.Names, item.Name(), a.src.Text), a.expr(item.Value(), s), s)
 		}
 	case ast.KindStatic:

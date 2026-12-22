@@ -57,12 +57,20 @@ func (a *Analyzer) usedTraits(k codex.Class, use ast.TraitUse) {
 			continue
 		}
 		trait, ok := a.classNamed(r.Name)
+		kind := symbols.Trait
+		if ok {
+			kind = trait.Decl().Kind()
+		}
+		if k.Decl().Kind() == symbols.Interface || kind != symbols.Trait {
+			a.reportFormatted(InvalidAncestorKind, use.Span(), []any{k.Name(), relationUses, kind, r.Name})
+		} else if !ok {
+			a.report(named(NonExistentClass, name.Span(), r.Name))
+		}
 		if !ok {
+			a.prefixedClass(r.Name, name.Span())
 			continue
 		}
-		if k.Decl().Kind() == symbols.Interface || trait.Decl().Kind() != symbols.Trait {
-			a.reportFormatted(InvalidAncestorKind, use.Span(), []any{k.Name(), relationUses, trait.Decl().Kind(), trait.Name()})
-		}
+		a.classNameCase(trait, r.Name, name.Span())
 		a.used(usage{doc: trait.Decl().Doc(), owner: trait.Name(), what: subject{name: trait.Name()}}, use.Span())
 	}
 }

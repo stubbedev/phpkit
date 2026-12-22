@@ -1929,6 +1929,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.nameCase(fn.Name(), fetch.Name().Span().Text(a.src.Text), fetch.Span())
 	d := declared{member: fn, name: fn.Name(), at: c.Span(), kind: FunctionCall, ok: true}
 	a.used(usage{doc: fn.Doc(), owner: fn.Name(), what: subject{name: fn.Name()}}, c.Span())
+	a.scopeBoundClosure(fn, c)
 	a.noteCall(c.Expr(), d)
 	outer := a.silence(a.silencedArguments(fn.Name()))
 	args := a.arguments(c.Args(), s, d)

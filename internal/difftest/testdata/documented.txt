@@ -85,7 +85,6 @@ precision possibly-invalid-property-access        0 / 0       100.0%
 precision array-values-of-list                    0 / 0       100.0%
 precision redundant-isset                         0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
-precision static-asymmetric-visibility            0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
 precision invalid-enum-member                     0 / 0       100.0%
 precision duplicate-enum-value                    0 / 0       100.0%
@@ -115,6 +114,9 @@ precision ignored-argument                        0 / 0       100.0%
 precision invalid-clone                           0 / 0       100.0%
 precision piped-reference                         0 / 0       100.0%
 precision unresolvable-native-type                0 / 0       100.0%
+precision unused-foreach-value                    0 / 0       100.0%
+precision overwritten-foreach-value               0 / 0       100.0%
+precision unused-foreach-value-flow               0 / 0       100.0%
 precision foreach-value-overwrite                 0 / 0       100.0%
 precision foreach-key-overwrite                   0 / 0       100.0%
 precision for-overwrite                           0 / 0       100.0%
@@ -199,6 +201,7 @@ precision weak-random                             0 / 0       100.0%
 precision insecure-cookie                         0 / 0       100.0%
 precision external-entities                       0 / 0       100.0%
 precision string-as-class                         0 / 0       100.0%
+precision invalid-reference-assignment            0 / 0       100.0%
 precision mixed-assignment                        0 / 0       100.0%
 precision possibly-null-concatenation             0 / 0       100.0%
 precision possibly-false-concatenation            0 / 0       100.0%
@@ -331,7 +334,6 @@ recall    MixedFunctionCall                       0 / 0       100.0%
 recall    InvalidThrow                            0 / 0       100.0%
 recall    InvalidParamDefault                     0 / 0       100.0%
 recall    RedundantNullsafeOperator               0 / 0       100.0%
-recall    ParseError                              0 / 0       100.0%
 recall    NoValue                                 0 / 0       100.0%
 recall    InvalidEnumMethod                       0 / 0       100.0%
 recall    DuplicateEnumCaseValue                  0 / 0       100.0%
@@ -362,6 +364,9 @@ recall    OverriddenPropertyAccess                0 / 0       100.0%
 recall    OverriddenFinalProperty                 0 / 0       100.0%
 recall    NonInvariantDocblockPropertyType        0 / 0       100.0%
 recall    OverriddenFinalConstant                 0 / 0       100.0%
+recall    OverriddenInterfaceConstant             0 / 0       100.0%
+recall    ReferenceConstraintViolation            0 / 0       100.0%
+recall    UnusedForeachValue                      0 / 0       100.0%
 recall    ParentNotFound                          0 / 0       100.0%
 recall    StringIncrement                         0 / 0       100.0%
 recall    WrongCaseFunction                       0 / 0       100.0%

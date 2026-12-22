@@ -99,3 +99,30 @@ function constructedArguments(): void
     count([new Assigning(1)]);
     count([new \ArrayObject([])]);
 }
+
+/** @deprecated */
+#[\Attribute]
+class OldMark
+{
+}
+
+/** @internal */
+#[\Attribute]
+class InnerMark
+{
+}
+
+#[OldMark]
+#[InnerMark]
+#[\ChecksOther\InnerMark]
+class Marked
+{
+}
+
+namespace ChecksOther;
+
+/** @internal */
+#[\Attribute]
+class InnerMark
+{
+}

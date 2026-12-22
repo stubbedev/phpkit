@@ -280,6 +280,7 @@ foreachreferences.php:27:17 dead-catch Exception is caught, but the try block ne
 foreachreferences.php:31:1 missing-iterable-value-type Rules\ForeachReferences\f has parameter $rows with no value type in iterable type array
 foreachreferences.php:36:1 missing-iterable-value-type Rules\ForeachReferences\g has parameter $rows with no value type in iterable type array
 foreachreferences.php:40:1 missing-iterable-value-type Rules\ForeachReferences\h has parameter $rows with no value type in iterable type array
+foreachreferences.php:44:8 unused-closure-use function never uses the $y it captures
 foreachreferences.php:51:70 possibly-undefined-variable variable $x might not be defined
 foreachreferences.php:51:92 non-nullable-coalesce $x on the left side of ?? is always set and never null
 formats.php:13:10 mismatched-placeholders the format of sprintf contains 2 placeholders, 1 values given

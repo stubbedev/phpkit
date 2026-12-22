@@ -4428,6 +4428,7 @@ closureusages.php:362:10 redundant-condition $f instanceof \Closure is always tr
 closureusages.php:354:15 unused-local-parameter Inspect\ClosureUsages\c4 never uses its parameter $h
 closureusages.php:362:5 unread-variable variable $z is never read
 closureusages.php:363:5 unread-variable variable $q is never read
+closureusages.php:390:36 unused-closure-use function never uses the $i it captures
 closureusages.php:424:11 overwritten-array-item offset 'f' of the assigned array is overwritten before it is read
 closureusages.php:427:5 unused-assignment value assigned to $a['f'] is never read
 closureusages.php:456:5 too-few-arguments Closure(mixed): void expects at least 1 arguments, 0 given

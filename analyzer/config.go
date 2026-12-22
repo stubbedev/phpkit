@@ -90,7 +90,7 @@ var featureCodes = [...]struct {
 	{FeatureReportTooWideBools, codes(TooWideBool)},
 	{FeatureCheckForeachReferences, codes(ForeachReferenceOverwrite)},
 	{FeatureCheckDurations, codes(InvalidDuration)},
-	{FeatureReportUnusedParameters, codes(UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameterFlow)},
+	{FeatureReportUnusedParameters, codes(UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameterFlow, UnusedClosureUseFlow)},
 	{FeatureCheckAssertTags, codes(WeakerAssertTag)},
 }
 

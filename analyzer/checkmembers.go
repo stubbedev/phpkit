@@ -261,7 +261,7 @@ func (a *Analyzer) constantOverrides(k codex.Class, m codex.Member) {
 	}
 	for parent := range a.prototypes(k, m) {
 		o := override{code: IncompatibleConstantOverride, class: k, member: m, parent: parent}
-		if parent.Member().Flags()&symbols.Final != 0 {
+		if parent.Member().Flags()&symbols.Final != 0 || a.cb.Version() < token.PHP81 && parent.Declaring().Kind() == symbols.Interface {
 			a.conflicts(o, conflictFinal)
 		}
 		a.visibilityConflict(o)

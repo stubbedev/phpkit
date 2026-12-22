@@ -845,6 +845,8 @@ usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure c
 usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used
 usage.php:97:16 invalid-argument argument $array of array_flip expects array<0, array-key>, array{Checks\Usage\Inert} given
 usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+usage.php:115:3 deprecated-usage Checks\Usage\OldMark is deprecated
+usage.php:117:3 internal-usage ChecksOther\InnerMark is internal
 values.php:13:33 unread-property private property Checks\Values\Box::$label is never read
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given

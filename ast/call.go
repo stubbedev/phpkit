@@ -29,6 +29,18 @@ func ArgsOf(n Node) ArgList {
 	return ArgList{}
 }
 
+func (l ArgList) CreatesClosure() bool {
+	if l.RestPlaceholder() {
+		return true
+	}
+	for _, arg := range l.Args().All() {
+		if arg.Placeholder() {
+			return true
+		}
+	}
+	return false
+}
+
 func (l ArgList) Find(position int, name string, src string) (Expr, bool) {
 	for at, arg := range l.Args().All() {
 		if !arg.Name().IsNil() {

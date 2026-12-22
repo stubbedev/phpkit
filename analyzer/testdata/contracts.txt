@@ -85,6 +85,29 @@ asserttags.php:258:5 weaker-assert-tag AssertTags\ChildAsserts::e does not narro
 asserttags.php:264:5 weaker-assert-tag AssertTags\ChildAsserts::f does not narrow $value as AssertTags\ParentAsserts::f, which it overrides, does
 asserttags.php:270:5 weaker-assert-tag AssertTags\ChildAsserts::g does not narrow $renamed as AssertTags\ParentAsserts::g, which it overrides, does
 asserttags.php:290:5 weaker-assert-tag AssertTags\Implementing::i does not narrow $value as AssertTags\AssertsInterface::i, which it overrides, does
+closureuses.php:6:27 unused-closure-use function never uses the $a it captures
+closureuses.php:7:27 unused-closure-use function never uses the $b it captures
+closureuses.php:8:28 unused-closure-use function never uses the $c it captures
+closureuses.php:10:38 unread-variable variable $z is never read
+closureuses.php:11:38 unused-step value of $e after the step is never read
+closureuses.php:12:27 unused-closure-use function never uses the $e it captures
+closureuses.php:18:67 unused-closure-use function never uses the $e it captures
+closureuses.php:20:38 unused-assignment value assigned to $e is never read
+closureuses.php:21:38 unused-closure-use function never uses the $b it captures
+closureuses.php:22:38 unused-assignment value assigned to $e is never read
+closureuses.php:23:27 unused-closure-use function never uses the $e it captures
+closureuses.php:25:28 unused-closure-use function never uses the $e it captures
+closureuses.php:26:28 unused-closure-use function never uses the $e it captures
+closureuses.php:27:52 redundant-isset $e in isset() is always set and never null
+closureuses.php:27:46 unused-expression the result of this expression is not used
+closureuses.php:30:77 unused-closure-use function never uses the $a it captures
+closureuses.php:32:24 unused-closure-use function never uses the $top it captures
+closureuses.php:33:25 undefined-variable variable $undefinedTop is not defined
+closureuses.php:33:25 unused-closure-use function never uses the $undefinedTop it captures
+closureuses.php:37:29 unused-closure-use-flow function only passes the $a it captures into values that are never used
+closureuses.php:37:33 unused-closure-use-flow function only passes the $b it captures into values that are never used
+closureuses.php:38:9 unused-assignment-flow value assigned to $c only flows into values that are never used
+closureuses.php:40:13 unused-assignment-flow value assigned to $c only flows into values that are never used
 docs.php:18:11 invalid-docblock class-string<self>: self outside a class
 docs.php:28:115 non-existent-class class Docs\Missing does not exist
 docs.php:28:1 invalid-docblock-tag @return of Docs\names has the type class-string<T>, which no value can have
@@ -184,6 +207,70 @@ phpstantags.php:189:1 invalid-docblock-tag @param-closure-this is for a callable
 phpstantags.php:203:1 invalid-docblock-tag @param-immediately-invoked-callable is for a callable parameter, but $b has the type int
 phpstantags.php:212:5 invalid-docblock-tag @param-later-invoked-callable is for a callable parameter, but $a has the type int
 phpstantags.php:219:5 invalid-docblock-tag @param-closure-this is for a callable parameter, but $a has the type int
+prefixedclasses.php:4:5 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:5:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:6:1 prefixed-class class _PHPStan_abc\I belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:7:1 prefixed-class class _PHPStan_abc\I belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:8:18 prefixed-class class _PHPStan_abc\T belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:9:1 prefixed-class class _PHPStan_abc\I belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:10:13 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:10:17 unused-local-parameter PrefixedUses\p1 never uses its parameter $a
+prefixedclasses.php:11:16 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:12:30 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:13:33 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:14:23 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:15:17 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:16:20 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:17:11 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:18:10 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:19:6 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:20:6 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:21:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:22:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:23:38 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:24:37 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:24:37 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:25:3 not-an-attribute _PHPStan_abc\Foo is used as an attribute but is not an attribute class
+prefixedclasses.php:28:13 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:28:13 unused-local-parameter PrefixedUses\d1 never uses its parameter $a
+prefixedclasses.php:30:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:33:8 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:35:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+prefixedclasses.php:35:1 invalid-docblock-tag @phpstan-extends names _PHPStan_abc\Foo, which class PrefixedUses\D4 does not directly extend or implement
+prefixedclasses.php:37:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:39:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:41:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:44:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:44:1 unread-variable variable $x is never read
+prefixedclasses.php:46:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:50:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:51:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:52:13 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:52:22 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:52:18 unused-local-parameter PrefixedUses\nn never uses its parameter $a
+prefixedclasses.php:52:30 unused-local-parameter PrefixedUses\nn never uses its parameter $b
+prefixedclasses.php:53:11 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:55:23 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:57:14 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:57:20 unused-local-parameter PrefixedUses\d12 never uses its parameter $a
+prefixedclasses.php:58:29 invalid-constant-value constant PrefixedUses\PC::A has the type _PHPStan_abc\Foo, which does not accept its value 1
+prefixedclasses.php:60:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:62:1 undefined-type-alias _PHPStan_abc\Foo declares no type alias X to import
+prefixedclasses.php:65:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:67:14 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:67:21 unused-local-parameter PrefixedUses\d16 never uses its parameter $a
+prefixedclasses.php:68:8 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:73:1 prefixed-class class RectorPrefix2024\Gone belongs to a tool that bundles it under the prefix RectorPrefix
+prefixedclasses.php:73:1 non-existent-class class RectorPrefix2024\Gone does not exist
+prefixedclasses.php:73:52 non-existent-class class PHPUnitPHAR\Gone does not exist
+prefixedclasses.php:73:52 prefixed-class class PHPUnitPHAR\Gone belongs to a tool that bundles it under the prefix PHPUnitPHAR
+prefixedclasses.php:75:18 prefixed-class class _PhpScoper1\Gone belongs to a tool that bundles it under the prefix _PhpScoper
+prefixedclasses.php:75:18 non-existent-class class _PhpScoper1\Gone does not exist
+prefixedclasses.php:75:40 prefixed-class class _HumbugBox2\Gone belongs to a tool that bundles it under the prefix _HumbugBox
+prefixedclasses.php:75:40 non-existent-class class _HumbugBox2\Gone does not exist
+prefixedclasses.php:75:62 non-existent-class class _phpstan_lower\Gone does not exist
+prefixedclasses.php:78:1 non-existent-class class RectorPrefix2024\Gone does not exist
+prefixedclasses.php:54:23 prefixed-class class _PHPStan_abc\T belongs to a tool that bundles it under the prefix _PHPStan_
 purity.php:54:13 impure-output pure Purity\Hooked::taggedHook writes output
 purity.php:89:12 impure-function-call pure Purity\concat calls impure code
 purity.php:95:15 impure-function-call pure Purity\interpolated calls impure code
@@ -305,6 +392,21 @@ typealiases.php:242:1 invalid-type-alias type alias Taken of TypeAliases\AliasTr
 typealiases.php:242:7 trait-unused trait TypeAliases\AliasTrait is used by no analysed class, so its methods are not analysed
 typealiases.php:247:1 invalid-type-alias type alias Taken of TypeAliases\AliasInterface has the name of the class TypeAliases\Taken
 typealiases.php:252:1 invalid-type-alias type alias Taken of TypeAliases\AliasEnum has the name of the class TypeAliases\Taken
+unknowntraits.php:3:21 non-existent-class class UnknownTraits\GoneT does not exist
+unknowntraits.php:5:16 non-existent-class class UnknownTraits\GoneU does not exist
+unknowntraits.php:6:52 non-existent-class class UnknownTraits\Guarded does not exist
+unknowntraits.php:8:16 incorrect-class-case UnknownTraits\Known is written as UnknownTraits\known
+unknowntraits.php:9:16 invalid-ancestor-kind UnknownTraits\I1 uses the trait UnknownTraits\GoneV
+unknowntraits.php:10:15 non-existent-class class UnknownTraits\GoneW does not exist
+unknowntraits.php:12:7 trait-unused trait UnknownTraits\Unused is used by no analysed class, so its methods are not analysed
+unknowntraits.php:14:1 non-existent-class class UnknownTraits\GoneE does not exist
+unknowntraits.php:16:1 non-existent-class class UnknownTraits\GoneI does not exist
+unknowntraits.php:18:1 invalid-docblock-tag @phpstan-require-extends is only valid on a trait or an interface, not on class UnknownTraits\RC
+unknowntraits.php:20:13 non-existent-class class UnknownTraits\GoneO does not exist
+unknowntraits.php:20:30 invalid-reference-assignment parameter &$a of UnknownTraits\po expects UnknownTraits\GoneO, int<0, 1> given
+unknowntraits.php:21:1 missing-required-ancestor trait UnknownTraits\RT requires the using class to extend UnknownTraits\GoneE, but it does not
+unknowntraits.php:21:1 missing-required-ancestor trait UnknownTraits\RI requires the using class to implement UnknownTraits\GoneI, but it does not
+unknowntraits.php:11:22 non-existent-class class UnknownTraits\GoneX does not exist
 unresolvable.php:97:12 invalid-docblock int<T, 1>|T: int range bound T is neither an integer, min nor max
 unresolvable.php:25:5 mismatching-docblock-constant-type constant Unresolvable\Tags::BAD has the value 1, which its documented type int&string does not cover
 unresolvable.php:28:5 mismatching-docblock-constant-type constant Unresolvable\Tags::BAD_RANGE has the value 1, which its documented type int<5, 1> does not cover
@@ -424,6 +526,7 @@ unusedparameters.php:37:26 unused-local-parameter UnusedParams\overwritten never
 unusedparameters.php:43:22 unused-local-parameter UnusedParams\counted never uses its parameter $a
 unusedparameters.php:53:21 unused-local-parameter UnusedParams\byRef never uses its parameter $a
 unusedparameters.php:59:21 unused-local-parameter UnusedParams\unsets never uses its parameter $a
+unusedparameters.php:79:29 unused-closure-use function never uses the $a it captures
 unusedparameters.php:77:31 unused-local-parameter UnusedParams\captured never uses its parameter $b
 unusedparameters.php:84:34 unused-local-parameter UnusedParams\variadic never uses its parameter $rest
 unusedparameters.php:89:23 unused-local-parameter UnusedParams\defaults never uses its parameter $a
@@ -463,5 +566,13 @@ unusedparameters.php:347:5 unused-assignment value assigned to $a is never read
 unusedparameters.php:353:9 impossible-condition false is always false
 unusedparameters.php:363:40 unused-local-parameter UnusedParams\Suits::hidden never uses its parameter $a
 unusedparameters.php:375:37 unused-constructor-parameter class@anonymoustestdata/contracts/unusedparameters.php:4992::__construct never uses its parameter $a
+prefixedclasses.php:24:7 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:48:24 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:50:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:52:42 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:57:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:67:33 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:69:1 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
+prefixedclasses.php:75:95 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 unusedparameters.php:138:9 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
 unusedparameters.php:139:9 unused-pure-result calling closedStatic on its own has no effect: it is pure and its result is not used

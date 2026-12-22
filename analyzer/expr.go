@@ -2787,11 +2787,12 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(c.Params(), c.ReturnType())
 	head := a.lambdaHead(c.Expr())
+	a.unusedClosureParameters(c.Params(), c.Body().Node())
 	params := a.signature(c.Params(), inner, head)
 	returns := a.native(c.ReturnType())
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted}
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span()}
 	writes, assigned := len(a.writes), len(a.assigned)
 	if len(cl.refs) > 0 {
 		f.exit = a.fresh()
@@ -2839,6 +2840,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(f.Params(), f.ReturnType())
 	head := a.lambdaHead(f.Expr())
+	a.unusedClosureParameters(f.Params(), f.Body().Node())
 	params := a.signature(f.Params(), inner, head)
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()

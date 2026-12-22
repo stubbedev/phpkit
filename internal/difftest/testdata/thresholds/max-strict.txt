@@ -47,6 +47,7 @@ precision possibly-undefined-array-index 1.000
 precision invalid-array-access 1.000
 precision invalid-operand 1.000
 precision array-to-string-conversion 1.000
+precision deprecated-usage 1.000
 precision internal-usage 1.000
 precision impure-function-call 1.000
 precision invalid-yield 1.000
@@ -133,7 +134,6 @@ precision invalid-ancestor-type 1.000
 precision invalid-regex 1.000
 precision unwritten-property 1.000
 precision excess-type-arguments 1.000
-precision static-asymmetric-visibility 1.000
 precision invalid-offset-unset 1.000
 precision empty-iterator 1.000
 precision invalid-array-unpacking 1.000
@@ -303,6 +303,10 @@ precision weaker-assert-tag 1.000
 precision static-closure-argument 1.000
 precision unescaped-pattern-delimiter 1.000
 precision unresolvable-return 1.000
+precision unused-closure-use 1.000
+precision unused-closure-use-flow 1.000
+precision forbidden-dynamic-call 1.000
+precision prefixed-class 1.000
 precision all 1.000
 recall variable.undefined 0.967
 recall class.notFound 0.974
@@ -523,7 +527,6 @@ recall offsetAssign.dimType 0.900
 recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
-recall property.staticAsymmetricVisibility 0.000
 recall unset.offset 0.000
 recall foreach.emptyArray 0.000
 recall arrayUnpacking.nonIterable 0.800
@@ -624,6 +627,8 @@ recall argument.duplicate 0.000
 recall argument.named 0.000
 recall parameter.requiredAfterOptional 0.000
 recall cast.deprecated 0.000
+recall attribute.deprecated 0.000
+recall attribute.internalClass 0.000
 recall backtick.deprecated 0.000
 recall finally.deprecatedReturn 0.000
 recall finally.exitPoint 0.000
@@ -1039,4 +1044,8 @@ recall staticMethod.internal 0.000
 recall staticProperty.internal 0.000
 recall new.internalClass 0.000
 recall traitUse.internalTrait 0.000
+recall closure.unusedUse 0.000
+recall closure.unusedUseFlow 0.000
+recall callable.notSupported 0.000
+recall class.prefixed 0.000
 recall all 0.969

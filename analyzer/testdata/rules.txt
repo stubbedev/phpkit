@@ -426,6 +426,7 @@ foreachreferences.php:36:1 missing-iterable-value-type Rules\ForeachReferences\g
 foreachreferences.php:40:1 missing-iterable-value-type Rules\ForeachReferences\h has parameter $rows with no value type in iterable type array
 foreachreferences.php:42:3 foreach-reference-overwrite $y still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 foreachreferences.php:43:22 unread-variable variable $y is never read
+foreachreferences.php:44:25 unused-closure-use function never uses the $y it captures
 foreachreferences.php:44:31 unread-variable variable $y is never read
 foreachreferences.php:45:17 foreach-reference-overwrite $y still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 foreachreferences.php:43:3 unread-variable variable $f is never read

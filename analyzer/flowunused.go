@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -14,7 +15,10 @@ const (
 	functionCompact        = "compact"
 	functionGetDefinedVars = "get_defined_vars"
 	ignoredPrefix          = "_"
+	unusedPrefix           = "unused"
 )
+
+var scopeBoundFunctions = [...]string{functionCompact, token.TextExtract, token.TextFuncGetArg, token.TextFuncGetArgs, token.TextFuncNumArgs, functionGetDefinedVars}
 
 var unusedCodes = codes(UnusedVariable, UnusedParameter)
 
@@ -128,12 +132,41 @@ func (a *Analyzer) unused(body ast.Block) {
 		switch {
 		case v.read || strings.HasPrefix(v.name, ignoredPrefix):
 		case i < params:
-			if v.param && !u.args && a.enabled.has(UnusedParameter) && !a.overridesAncestor() && !a.contracted() {
+			if v.param && !unusedByName(v.name) && !u.args && a.enabled.has(UnusedParameter) && !a.overridesAncestor() && !a.contracted() {
 				a.report(named(UnusedParameter, v.written, v.name))
 			}
 		case v.write && v.name != token.TextThis && !superglobals[v.name]:
 			a.report(named(UnusedVariable, v.written, v.name))
 		}
+	}
+}
+
+func unusedByName(name string) bool {
+	return strings.HasPrefix(name, ignoredPrefix) || len(name) > len(unusedPrefix) && strings.HasPrefix(name, unusedPrefix)
+}
+
+func (a *Analyzer) unusedClosureParameters(params ast.Nodes[ast.Param], body ast.Node) {
+	if params.Len() == 0 || !a.reports(codes(UnusedClosureParameter)) {
+		return
+	}
+	u := variableUses{a: a, list: a.flow.uses[:0]}
+	for _, p := range params.All() {
+		u.list = append(u.list, variableUse{name: ast.VariableName(a.src.Text, p.Var())})
+	}
+	declared := len(u.list)
+	ast.Walk(body, u.visit)
+	a.flow.uses = u.list[:0]
+	if u.opaque || u.args {
+		return
+	}
+	for i, v := range slices.Backward(u.list[:declared]) {
+		if unusedByName(v.name) {
+			continue
+		}
+		if v.read {
+			return
+		}
+		a.report(named(UnusedClosureParameter, params.At(i).Var().Span(), v.name))
 	}
 }
 

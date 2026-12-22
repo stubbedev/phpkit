@@ -429,6 +429,17 @@ func (a *Analyzer) resultUse(e ast.Expr, d declared) {
 	}
 }
 
+func (a *Analyzer) scopeBoundClosure(fn codex.Member, c ast.Call) {
+	args := c.Args()
+	since := token.PHP86
+	if args.Args().Len() == 0 {
+		since = token.PHP81
+	}
+	if a.cb.Version() >= since && args.CreatesClosure() && namedIn(scopeBoundFunctions[:], fn.Name()) {
+		a.breach(ForbiddenDynamicCall, c.Span(), msgScopeBoundClosure, fn.Name())
+	}
+}
+
 func (a *Analyzer) noDiscardTarget(m codex.Member, returns ast.Type, target subject) {
 	if m.Doc()&codex.NoDiscard == 0 || returns.IsNil() {
 		return

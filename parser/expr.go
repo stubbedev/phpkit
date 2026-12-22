@@ -814,7 +814,7 @@ func (p *parser) call(callee ast.Expr, start uint32) ast.Expr {
 
 func (p *parser) methodCall(object, name ast.Expr, nullsafe bool, start uint32) ast.Expr {
 	args := p.args()
-	if nullsafe && args.RestPlaceholder() {
+	if nullsafe && args.CreatesClosure() {
 		p.errorAt(args.Span(), msgNullsafeCallable)
 	}
 	return p.b.AddMethodCall(ast.MethodCallData{Object: object, Name: name, Nullsafe: nullsafe, Args: args, Span: p.span(start)}).Expr()
@@ -830,20 +830,31 @@ func (p *parser) args() ast.ArgList {
 	p.expect(token.LeftParen)
 	args := ast.StartNodes[ast.Arg](p.b)
 	rest, named, unpacked := false, false, false
+	settled := p.version < token.PHP86
 	for p.peek() != token.RightParen && p.peek() != eof {
-		if p.peek() == token.Ellipsis && p.peekAt(1) == token.RightParen {
-			restStart := p.start()
+		argStart := p.start()
+		if next := p.peekAt(1); p.peek() == token.Ellipsis && (next == token.RightParen || next == token.Comma) {
 			p.next()
-			if args.Len() == 0 {
-				p.requires(token.PHP81, restStart, featureFirstClassCallables)
-			} else {
-				p.requires(token.PHP86, restStart, featurePartialApplication)
+			switch {
+			case args.Len() == 0 && !rest && next == token.RightParen:
+				p.requires(token.PHP81, argStart, featureFirstClassCallables)
+			case rest && !settled:
+				p.errorAt(p.span(argStart), msgSecondPlaceholder)
+				settled = true
+			case !rest:
+				p.requires(token.PHP86, argStart, featurePartialApplication)
 			}
 			rest = true
-			break
+			if !p.accept(token.Comma) {
+				break
+			}
+			continue
 		}
 		arg := p.arg()
 		switch {
+		case rest && !settled:
+			p.errorAt(arg.Span(), msgPlaceholderNotLast)
+			settled = true
 		case !arg.Name().IsNil():
 			if unpacked && p.version < token.PHP81 {
 				p.errorAt(arg.Span(), msgNamedAfterUnpack)
@@ -866,7 +877,11 @@ func (p *parser) args() ast.ArgList {
 	}
 	list := args.Finish()
 	unclosed := !p.close(token.RightParen)
-	return p.b.AddArgList(ast.ArgListData{Args: list, RestPlaceholder: rest, Unclosed: unclosed, Span: p.span(start)})
+	created := p.b.AddArgList(ast.ArgListData{Args: list, RestPlaceholder: rest, Unclosed: unclosed, Span: p.span(start)})
+	if unpacked && p.version >= token.PHP86 && created.CreatesClosure() {
+		p.errorAt(created.Span(), msgUnpackInPartial)
+	}
+	return created
 }
 
 func (p *parser) arg() ast.Arg {
@@ -1057,7 +1072,7 @@ func (p *parser) newExpr() ast.Expr {
 	var args ast.ArgList
 	if p.peek() == token.LeftParen {
 		args = p.args()
-		if args.RestPlaceholder() {
+		if args.CreatesClosure() {
 			p.errorAt(args.Span(), msgNewCallable)
 		}
 	}

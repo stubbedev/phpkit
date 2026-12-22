@@ -85,7 +85,6 @@ precision possibly-invalid-property-access 1.000
 precision array-values-of-list 1.000
 precision redundant-isset 1.000
 precision excess-type-arguments 1.000
-precision static-asymmetric-visibility 1.000
 precision unresolvable-argument-type 1.000
 precision invalid-enum-member 1.000
 precision duplicate-enum-value 1.000
@@ -115,6 +114,9 @@ precision ignored-argument 1.000
 precision invalid-clone 1.000
 precision piped-reference 1.000
 precision unresolvable-native-type 1.000
+precision unused-foreach-value 1.000
+precision overwritten-foreach-value 1.000
+precision unused-foreach-value-flow 1.000
 precision foreach-value-overwrite 1.000
 precision foreach-key-overwrite 1.000
 precision for-overwrite 1.000
@@ -199,6 +201,7 @@ precision weak-random 1.000
 precision insecure-cookie 1.000
 precision external-entities 1.000
 precision string-as-class 1.000
+precision invalid-reference-assignment 1.000
 precision mixed-assignment 1.000
 precision possibly-null-concatenation 1.000
 precision possibly-false-concatenation 1.000
@@ -331,7 +334,6 @@ recall MixedFunctionCall 0.834
 recall InvalidThrow 0.666
 recall InvalidParamDefault 0.750
 recall RedundantNullsafeOperator 0.666
-recall ParseError 0.000
 recall NoValue 0.000
 recall InvalidEnumMethod 0.000
 recall DuplicateEnumCaseValue 0.000
@@ -362,6 +364,9 @@ recall OverriddenPropertyAccess 0.000
 recall OverriddenFinalProperty 0.000
 recall NonInvariantDocblockPropertyType 0.000
 recall OverriddenFinalConstant 0.000
+recall OverriddenInterfaceConstant 0.000
+recall ReferenceConstraintViolation 0.000
+recall UnusedForeachValue 0.000
 recall ParentNotFound 0.000
 recall StringIncrement 0.000
 recall WrongCaseFunction 0.000

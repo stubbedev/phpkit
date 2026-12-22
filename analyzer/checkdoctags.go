@@ -117,8 +117,12 @@ func (a *Analyzer) inheritTag(decl codex.ClassLike, h codex.Inherit, first bool)
 		}
 		return
 	}
-	named, ok := a.classNamed(h.Name())
-	if !ok || h.Kind() == codex.InheritSealed {
+	if h.Kind() == codex.InheritSealed {
+		return
+	}
+	known, ok := a.classNamed(h.Name())
+	if !ok {
+		a.report(named(NonExistentClass, headOf(decl), h.Name()))
 		return
 	}
 	wanted := symbols.Class
@@ -126,10 +130,12 @@ func (a *Analyzer) inheritTag(decl codex.ClassLike, h codex.Inherit, first bool)
 		wanted = symbols.Interface
 	}
 	switch {
-	case named.Decl().Kind() != wanted:
-		a.breach(InvalidDocblockTag, headOf(decl), msgTagKind, tag, named.Decl().Kind(), named.Name())
-	case wanted == symbols.Class && final(named.Decl()):
-		a.breach(InvalidDocblockTag, headOf(decl), msgTagFinal, tag, named.Name())
+	case known.Decl().Kind() != wanted:
+		a.breach(InvalidDocblockTag, headOf(decl), msgTagKind, tag, known.Decl().Kind(), known.Name())
+	case wanted == symbols.Class && final(known.Decl()):
+		a.breach(InvalidDocblockTag, headOf(decl), msgTagFinal, tag, known.Name())
+	default:
+		a.classNameCase(known, h.Name(), headOf(decl))
 	}
 }
 

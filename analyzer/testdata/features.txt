@@ -34,3 +34,6 @@ sethooks 8.4 8.6
 looseversions 7.4 8.0 8.6
 misplaced 7.4 8.2 8.6
 generators 7.4 8.6
+globalconstants 8.5 8.6
+interfaceconstants 8.0 8.1 8.6
+scopebound 8.1 8.5 8.6

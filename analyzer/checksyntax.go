@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -354,6 +355,7 @@ func (a *Analyzer) namesInUse(stmts ast.Nodes[ast.Stmt]) {
 		case ast.KindUse:
 			use := ast.Narrow[ast.Use](st)
 			for j, item := range use.Items().All() {
+				a.prefixedImport(use, item)
 				if name := a.importedClass(use, item); name != token.TextNone && (a.importedBefore(use, j, name) || a.nameTaken(stmts, i, name)) {
 					a.breach(DuplicateDeclaration, item.Span(), msgImportInUse, name)
 				}
@@ -365,6 +367,17 @@ func (a *Analyzer) namesInUse(stmts ast.Nodes[ast.Stmt]) {
 			}
 		}
 	}
+}
+
+func (a *Analyzer) prefixedImport(use ast.Use, item ast.UseItem) {
+	if isNonClassImport(use.Token()) || isNonClassImport(item.Token()) {
+		return
+	}
+	name := lexer.TrimLeadingSeparator(item.Name().Span().Text(a.src.Text))
+	if !use.Prefix().IsNil() {
+		name = lexer.TrimLeadingSeparator(use.Prefix().Span().Text(a.src.Text)) + token.TextNamespaceSeparator + name
+	}
+	a.prefixedClass(name, item.Span())
 }
 
 func (a *Analyzer) importedClass(use ast.Use, item ast.UseItem) string {

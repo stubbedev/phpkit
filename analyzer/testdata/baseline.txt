@@ -1395,6 +1395,7 @@
 42 unused-expression "unusedexpressions.php" "the result of this expression is not used"
 1 deprecated-syntax "unusedexpressions.php" "the backtick operator is deprecated since PHP 8.5"
 1 impure-without-effects "unusedexpressions.php" "App\\UnusedExpressions\\impure is marked as impure but has no effects"
+1 unused-closure-use "unusedexpressions.php" "function never uses the $i it captures"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\Variance\\Box::contains"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in property App\\Variance\\Box::$items"
 1 invalid-template-variance "variance.php" "template type TValue is declared covariant but occurs in invariant position in the ancestor type App\\Variance\\Store of App\\Variance\\Box"

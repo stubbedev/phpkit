@@ -27,12 +27,12 @@ const (
 )
 
 type lambdaPlace struct {
-	hinted   int
+	hinted   uint32
 	assigned uint32
 }
 
 type lambdaHead struct {
-	hinted int
+	hinted uint32
 	doc    ast.Span
 }
 
@@ -42,7 +42,7 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 	}
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
-		return lambdaPlace{hinted: math.MaxInt}
+		return lambdaPlace{hinted: math.MaxUint32}
 	}
 	j, ok := c.paramIndex(i, args[i].name)
 	if !ok {
@@ -60,12 +60,12 @@ func (a *Analyzer) returnedPlace(value ast.Expr) lambdaPlace {
 
 func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
 	if signature, ok := signatureOf(t); ok {
-		return lambdaPlace{hinted: signature.Len()}
+		return lambdaPlace{hinted: uint32(signature.Len())}
 	}
 	if complete && a.anyOf(t, isCallable) {
 		return lambdaPlace{}
 	}
-	return lambdaPlace{hinted: math.MaxInt}
+	return lambdaPlace{hinted: math.MaxUint32}
 }
 
 func isCallable(t types.Type) bool { return t.Kind() == types.KindCallable }
@@ -78,7 +78,7 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	}
 	head := lambdaHead{hinted: place.hinted}
 	if a.handed == handedInArray {
-		head.hinted = math.MaxInt
+		head.hinted = math.MaxUint32
 	}
 	doc, ok := a.tree.DocBefore(lambda.Span().Start)
 	if !ok {
@@ -89,7 +89,7 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 }
 
 func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {
-	if i < head.hinted || !p.Type().IsNil() || !a.enabled.has(MissingClosureParameterType) {
+	if uint32(i) < head.hinted || !p.Type().IsNil() || !a.enabled.has(MissingClosureParameterType) {
 		return
 	}
 	if name := ast.VariableName(a.src.Text, p.Var()); !a.documents(head.doc, token.TextVariablePrefix+name) {
@@ -159,7 +159,7 @@ func (a *Analyzer) captures(name string) bool {
 
 func (a *Analyzer) takesParameter(name string) bool {
 	for i, p := range a.fn.head.params.All() {
-		if i >= a.fn.head.hinted && ast.VariableName(a.src.Text, p.Var()) == name {
+		if uint32(i) >= a.fn.head.hinted && ast.VariableName(a.src.Text, p.Var()) == name {
 			return true
 		}
 	}

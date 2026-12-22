@@ -154,7 +154,6 @@ const (
 	InvalidRegex
 	UnwrittenProperty
 	ExcessTypeArguments
-	StaticAsymmetricVisibility
 	InvalidOffsetUnset
 	EmptyIterator
 	InvalidArrayUnpacking
@@ -368,6 +367,11 @@ const (
 	StaticClosureArgument
 	UnescapedPatternDelimiter
 	UnresolvableReturn
+	UnusedClosureUse
+	UnusedClosureUseFlow
+	ForbiddenDynamicCall
+	PrefixedClass
+	UnusedClosureParameter
 	numCodes
 )
 
@@ -512,7 +516,6 @@ const (
 	codeInvalidRegex                           = "invalid-regex"
 	codeUnwrittenProperty                      = "unwritten-property"
 	codeExcessTypeArguments                    = "excess-type-arguments"
-	codeStaticAsymmetricVisibility             = "static-asymmetric-visibility"
 	codeInvalidOffsetUnset                     = "invalid-offset-unset"
 	codeEmptyIterator                          = "empty-iterator"
 	codeInvalidArrayUnpacking                  = "invalid-array-unpacking"
@@ -726,6 +729,11 @@ const (
 	codeStaticClosureArgument                  = "static-closure-argument"
 	codeUnescapedPatternDelimiter              = "unescaped-pattern-delimiter"
 	codeUnresolvableReturn                     = "unresolvable-return"
+	codeUnusedClosureUse                       = "unused-closure-use"
+	codeUnusedClosureUseFlow                   = "unused-closure-use-flow"
+	codeForbiddenDynamicCall                   = "forbidden-dynamic-call"
+	codePrefixedClass                          = "prefixed-class"
+	codeUnusedClosureParameter                 = "unused-closure-parameter"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -857,7 +865,6 @@ const (
 	psalmInvalidRegex                           = "InvalidArgument"
 	psalmUnwrittenProperty                      = ""
 	psalmExcessTypeArguments                    = ""
-	psalmStaticAsymmetricVisibility             = "ParseError"
 	psalmInvalidEnumMethod                      = "InvalidEnumMethod"
 	psalmDuplicateEnumCaseValue                 = "DuplicateEnumCaseValue"
 	psalmDuplicateMethod                        = "DuplicateMethod"
@@ -893,7 +900,7 @@ const (
 	psalmUnusedStep                             = ""
 	psalmOverwrittenStep                        = ""
 	psalmUnusedStepFlow                         = ""
-	psalmUnusedForeachValue                     = ""
+	psalmUnusedForeachValue                     = "UnusedForeachValue"
 	psalmOverwrittenForeachValue                = ""
 	psalmUnusedForeachValueFlow                 = ""
 	psalmUnusedForeachKey                       = ""
@@ -1056,6 +1063,11 @@ const (
 	psalmStaticClosureArgument                  = ""
 	psalmUnescapedPatternDelimiter              = psalmStaticClosureArgument
 	psalmUnresolvableReturn                     = psalmStaticClosureArgument
+	psalmUnusedClosureUse                       = ""
+	psalmUnusedClosureUseFlow                   = ""
+	psalmForbiddenDynamicCall                   = ""
+	psalmPrefixedClass                          = ""
+	psalmUnusedClosureParameter                 = "UnusedClosureParam"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1092,7 +1104,6 @@ const (
 	msgInaccessibleProperty            = "property %s::$%s is not visible here"
 	msgInaccessibleClassConstant       = "constant %s::%s is not visible here"
 	msgStaticCallToInstanceMethod      = "method %s::%s() is not static"
-	msgStaticAsymmetricVisibility      = "static property $%s has asymmetric visibility, which needs PHP 8.5"
 	msgUnresolvableArgument            = "argument %s of %s expects %s, which no value can satisfy, %s given"
 	msgReadonlyPropertyWrite           = "property %s::$%s is readonly here"
 	msgInvalidPropertyAssignment       = "property $%s of %s expects %s, %s given"
@@ -1255,6 +1266,7 @@ const (
 	msgAbstractCall                    = "%s::%s() is abstract and cannot be called"
 	msgGenericEnum                     = "enum %s has a @template tag, but enums cannot be generic"
 	msgSpecific                        = "%s"
+	msgScopeBoundClosure               = "%s cannot be called through a closure: it works on the scope that calls it"
 	msgMissingClosureParameterType     = "closure has parameter $%s with no type"
 	msgMissingClosureReturnType        = "closure has no return type, and returns %s"
 	msgMixedArrayOffset                = "the key used on %s has an unknown type"
@@ -1433,7 +1445,6 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidRegex:                           {codeInvalidRegex, psalmInvalidRegex, 0, shapeFormatted, msgInvalidRegex},
 	UnwrittenProperty:                      {codeUnwrittenProperty, psalmUnwrittenProperty, 4, shapeMember, msgUnwrittenProperty},
 	ExcessTypeArguments:                    {codeExcessTypeArguments, psalmExcessTypeArguments, 2, shapeFormatted, msgExcessTypeArguments},
-	StaticAsymmetricVisibility:             {codeStaticAsymmetricVisibility, psalmStaticAsymmetricVisibility, 0, shapeName, msgStaticAsymmetricVisibility},
 	InvalidOffsetUnset:                     {codeInvalidOffsetUnset, psalmInvalidOffsetUnset, 0, shapeNameType, msgInvalidOffsetUnset},
 	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeName, msgEmptyIterator},
 	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeName, msgInvalidArrayUnpacking},
@@ -1647,6 +1658,11 @@ var codeTable = [MaxCodes]codeInfo{
 	StaticClosureArgument:                  {codeStaticClosureArgument, psalmStaticClosureArgument, 5, shapeFormatted, msgSpecific},
 	UnescapedPatternDelimiter:              {codeUnescapedPatternDelimiter, psalmUnescapedPatternDelimiter, 5, shapeFormatted, msgSpecific},
 	UnresolvableReturn:                     {codeUnresolvableReturn, psalmUnresolvableReturn, 0, shapeFormatted, msgSpecific},
+	UnusedClosureUse:                       {codeUnusedClosureUse, psalmUnusedClosureUse, 1, shapeFormatted, msgSpecific},
+	UnusedClosureUseFlow:                   {codeUnusedClosureUseFlow, psalmUnusedClosureUseFlow, 1, shapeFormatted, msgSpecific},
+	ForbiddenDynamicCall:                   {codeForbiddenDynamicCall, psalmForbiddenDynamicCall, 0, shapeFormatted, msgSpecific},
+	PrefixedClass:                          {codePrefixedClass, psalmPrefixedClass, 0, shapeFormatted, msgSpecific},
+	UnusedClosureParameter:                 {codeUnusedClosureParameter, psalmUnusedClosureParameter, optional, shapeName, msgUnusedParameter},
 }
 
 const (

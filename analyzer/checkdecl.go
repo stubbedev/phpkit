@@ -16,7 +16,7 @@ import (
 var (
 	declarationCodes = codes(ExtendFinalClass, OverrideFinalMethod, UnimplementedAbstractMethod, IncompatibleParameterType,
 		IncompatibleReturnType, InvalidOverrideAttribute, InvalidEnumCaseValue, MismatchingDocblockParamType, MismatchingDocblockReturnType,
-		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility,
+		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType,
 		InvalidEnumMember, DuplicateEnumValue, InvalidAncestorKind, ReadonlyMismatch, DuplicateMember, IncompatiblePropertyOverride, IncompatibleConstantOverride,
 		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride,
 		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType,
@@ -121,7 +121,6 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Property:
-			a.staticAsymmetricVisibility(in, m)
 			look, ok := in.Property(m.Name())
 			if !ok || look.Member() != m {
 				continue
@@ -148,15 +147,6 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.constantOverrides(in, m)
 		}
 	}
-}
-
-func (a *Analyzer) staticAsymmetricVisibility(k codex.Class, m codex.Member) {
-	const asymmetric = symbols.Static | symbols.ExplicitSet
-	if a.cb.Version() >= token.PHP85 || k.Decl().Kind() != symbols.Class || m.Flags()&(asymmetric|symbols.Abstract) != asymmetric || m.Body()&codex.HookedProperty != 0 ||
-		m.Flags()&symbols.Final != 0 && m.Visibility() == symbols.Private {
-		return
-	}
-	a.report(named(StaticAsymmetricVisibility, m.NameSpan(), m.Name()))
 }
 
 func (a *Analyzer) docblockProperty(k codex.Class, m codex.Member) {
@@ -216,6 +206,7 @@ func (a *Analyzer) unknownAncestors(at ast.Span, s *scope) {
 func (a *Analyzer) knownAncestor(name string, head ast.Span, s *scope) {
 	k, ok := a.classNamed(name)
 	if !ok {
+		a.prefixedClass(name, head)
 		if !guarded(s, names.Class, name) {
 			a.report(named(NonExistentClass, head, name))
 		}
@@ -238,7 +229,9 @@ func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 		if m.Origin() == codex.Declared || p.Flags()&symbols.Promoted != 0 {
 			where = p.Span()
 		}
-		a.typeClasses(subject{class: m.Name(), name: p.Name()}, where, p.Native(), p.DocType(), traitUse)
+		here := subject{class: m.Name(), name: p.Name()}
+		a.typeClasses(here, where, p.Native(), p.DocType(), traitUse)
+		a.docClasses(here, p.Out(), traitUse, where)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -317,6 +310,9 @@ func (a *Analyzer) reportUnknownClasses(where subject, at ast.Span, unknown []ty
 			a.traitAsClass(k, at, traitUse)
 			continue
 		}
+		if traitUse != InvalidDocblockTag {
+			a.prefixedClass(t.Class(), at)
+		}
 		a.report(Issue{Code: NonExistentClass, Span: at, subject: where, name: t.Class()})
 	}
 }
@@ -342,7 +338,7 @@ func (a *Analyzer) collectUnknown(t types.Type) bool {
 	if t.Kind() != types.KindNamed || seenClass(a.typeBuf[a.unknownFrom:], t.Class()) {
 		return true
 	}
-	if k, ok := a.classNamed(t.Class()); ok && (miscased(k.Name(), t.Class()) || k.Decl().Kind() == symbols.Trait) || !ok && a.expand(t).Kind() == types.KindNamed {
+	if k, ok := a.classNamed(t.Class()); ok && (miscased(k.Name(), t.Class()) || scoped(t.Class()) || k.Decl().Kind() == symbols.Trait) || !ok && a.expand(t).Kind() == types.KindNamed {
 		a.typeBuf = append(a.typeBuf, t)
 	}
 	return true

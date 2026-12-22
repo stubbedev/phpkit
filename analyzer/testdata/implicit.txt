@@ -1158,6 +1158,8 @@ flippedarrays.php:16:12 invalid-argument argument $type of Flippedarrays\show ex
 flippedarrays.php:18:14 invalid-argument argument $type of Flippedarrays\show expects Flippedarrays\Nothing, array<string, array-key|Flippedarrays\Cmd> given
 flippedarrays.php:19:54 possibly-null-method-call method get() called on Flippedarrays\L|null, which might be null
 flippedarrays.php:20:14 invalid-argument argument $type of Flippedarrays\show expects Flippedarrays\Nothing, array<string, array-key|Flippedarrays\Cmd> given
+flippedarrays.php:17:71 unused-closure-use function never uses the $cs it captures
+flippedarrays.php:17:77 unused-closure-use function never uses the $al it captures
 flippedarrays.php:23:12 invalid-argument argument $type of Flippedarrays\show expects Flippedarrays\Nothing, array<string, array-key|Flippedarrays\Cmd> given
 flippedarrays.php:25:10 possibly-undefined-variable variable $list might not be defined
 flippedarrays.php:25:10 invalid-argument argument $type of Flippedarrays\show expects Flippedarrays\Nothing, array<string, array-key|Flippedarrays\Cmd> given

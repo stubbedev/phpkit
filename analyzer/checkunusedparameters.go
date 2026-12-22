@@ -12,30 +12,36 @@ import (
 
 const (
 	msgUnusedOwnParameter     = "%s never uses its parameter $%s"
-	msgUnusedOwnParameterFlow = "parameter $%s of %s only flows into values that are never used"
+	msgUnusedOwnParameterFlow = "parameter $%[2]s of %[1]s only flows into values that are never used"
+	msgUnusedClosureUse       = "%s never uses the $%s it captures"
+	msgUnusedClosureUseFlow   = "%s only passes the $%s it captures into values that are never used"
 )
 
-var unusedParameterCodes = codes(UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameter, UnusedConstructorParameterFlow)
+var unusedInputCodes = codes(UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameter, UnusedConstructorParameterFlow, UnusedClosureUse, UnusedClosureUseFlow)
 
-type parameterCodes struct{ unused, flow Code }
+type unusedInput struct {
+	unused, flow       Code
+	msgUnused, msgFlow string
+}
 
 var (
-	localParameterCodes       = parameterCodes{UnusedLocalParameter, UnusedLocalParameterFlow}
-	constructorParameterCodes = parameterCodes{UnusedConstructorParameter, UnusedConstructorParameterFlow}
+	unusedLocalParameter       = unusedInput{UnusedLocalParameter, UnusedLocalParameterFlow, msgUnusedOwnParameter, msgUnusedOwnParameterFlow}
+	unusedConstructorParameter = unusedInput{UnusedConstructorParameter, UnusedConstructorParameterFlow, msgUnusedOwnParameter, msgUnusedOwnParameterFlow}
+	unusedClosureUse           = unusedInput{UnusedClosureUse, UnusedClosureUseFlow, msgUnusedClosureUse, msgUnusedClosureUseFlow}
 )
 
-func (a *Analyzer) ownParameterCodes(body ast.Block) (codes parameterCodes, checked bool) {
+func (a *Analyzer) checkedParameters(body ast.Block) (reported unusedInput, checked bool) {
 	m := a.fn.member
 	if a.fn.closure || m == (codex.Member{}) || a.fn.head.params.Len() == 0 {
-		return parameterCodes{}, false
+		return unusedInput{}, false
 	}
 	switch {
 	case a.fn.inClass && constructor(m):
-		return constructorParameterCodes, !a.dictatedConstructor(a.fn.class)
+		return unusedConstructorParameter, !a.dictatedConstructor(a.fn.class)
 	case a.fn.inClass && (m.Visibility() != symbols.Private || strings.HasPrefix(m.Name(), token.TextMagicPrefix)):
-		return parameterCodes{}, false
+		return unusedInput{}, false
 	}
-	return localParameterCodes, body.Stmts().Len() > 0
+	return unusedLocalParameter, body.Stmts().Len() > 0
 }
 
 func (a *Analyzer) dictatedConstructor(k codex.Class) bool {
@@ -53,12 +59,15 @@ func (a *Analyzer) dictatedConstructor(k codex.Class) bool {
 	return false
 }
 
-func (a *Analyzer) unusedParameters(body ast.Block, w *writeFlow) {
-	if !a.reports(unusedParameterCodes) {
+func (a *Analyzer) unusedInputs(body ast.Block, w *writeFlow) {
+	if !a.reports(unusedInputCodes) {
 		return
 	}
-	reported, checked := a.ownParameterCodes(body)
-	if !checked {
+	for _, use := range a.fn.head.uses.All() {
+		a.unusedInput(w, use.Var(), a.fn.head.closure, unusedClosureUse)
+	}
+	reported, checked := a.checkedParameters(body)
+	if !checked || w.argumentsRead {
 		return
 	}
 	for _, p := range a.fn.head.params.All() {
@@ -66,16 +75,20 @@ func (a *Analyzer) unusedParameters(body ast.Block, w *writeFlow) {
 		if p.Modifiers().Len() > 0 || strings.HasPrefix(name, ignoredPrefix) || namedInContract(a.fn.member, name) {
 			continue
 		}
-		at := memberHead(a.fn.member)
-		if a.features&FeatureReportUnusedParameters != 0 {
-			at = p.Var().Span()
-		}
-		switch w.valueUse(name, p.Var().ID()) {
-		case valueUnused:
-			a.breach(reported.unused, at, msgUnusedOwnParameter, a.fn.subject, name)
-		case valueFeedsUnused:
-			a.breach(reported.flow, at, msgUnusedOwnParameterFlow, name, a.fn.subject)
-		}
+		a.unusedInput(w, p.Var(), memberHead(a.fn.member), reported)
+	}
+}
+
+func (a *Analyzer) unusedInput(w *writeFlow, v ast.Variable, head ast.Span, reported unusedInput) {
+	if a.features&FeatureReportUnusedParameters != 0 {
+		head = v.Span()
+	}
+	name := ast.VariableName(a.src.Text, v)
+	switch w.valueUse(name, v.ID()) {
+	case valueUnused:
+		a.breach(reported.unused, head, reported.msgUnused, a.fn.subject, name)
+	case valueFeedsUnused:
+		a.breach(reported.flow, head, reported.msgFlow, a.fn.subject, name)
 	}
 }
 

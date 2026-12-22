@@ -1,0 +1,7 @@
+3:10 [8.1, 8.5, 8.6] forbidden-dynamic-call compact cannot be called through a closure: it works on the scope that calls it
+4:10 [8.1, 8.5, 8.6] forbidden-dynamic-call func_get_args cannot be called through a closure: it works on the scope that calls it
+5:10 [8.1, 8.5, 8.6] forbidden-dynamic-call extract cannot be called through a closure: it works on the scope that calls it
+6:10 [8.1, 8.5, 8.6] forbidden-dynamic-call get_defined_vars cannot be called through a closure: it works on the scope that calls it
+7:10 [8.1, 8.5, 8.6] forbidden-dynamic-call func_num_args cannot be called through a closure: it works on the scope that calls it
+8:10 [8.1, 8.5, 8.6] forbidden-dynamic-call func_get_arg cannot be called through a closure: it works on the scope that calls it
+9:10 [8.6] forbidden-dynamic-call compact cannot be called through a closure: it works on the scope that calls it

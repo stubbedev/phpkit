@@ -1741,6 +1741,7 @@ unusedexpressions.php:74:5 unused-expression the result of this expression is no
 unusedexpressions.php:75:5 unused-expression the result of this expression is not used
 unusedexpressions.php:79:5 unused-expression the result of this expression is not used
 unusedexpressions.php:81:5 unused-expression the result of this expression is not used
+unusedexpressions.php:83:5 unused-closure-use function never uses the $i it captures
 unusedexpressions.php:84:5 unused-expression the result of this expression is not used
 unusedexpressions.php:85:5 unused-expression the result of this expression is not used
 unusedexpressions.php:87:5 impossible-condition !print 'x' is always false

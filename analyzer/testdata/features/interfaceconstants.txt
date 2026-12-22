@@ -1,0 +1,2 @@
+3:47 [8.0] incompatible-constant-override constant IfaceConstChild::A overrides constant IfaceConst::A, which is final
+4:52 [8.0] incompatible-constant-override constant IfaceConstInterface::A overrides constant IfaceConst::A, which is final

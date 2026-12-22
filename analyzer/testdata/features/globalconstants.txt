@@ -1,0 +1,7 @@
+9:3 [8.5, 8.6] non-existent-class class Features\GlobalConstants\Missing does not exist
+13:8 [8.5, 8.6] invalid-argument argument $a of Features\GlobalConstants\Both::__construct expects int, 'a' given
+15:12 [8.5, 8.6] repeated-attribute #[Features\GlobalConstants\Both] is repeated but is not repeatable
+17:3 [8.5, 8.6] too-few-arguments Features\GlobalConstants\Both::__construct expects at least 1 arguments, 0 given
+19:3 [8.5, 8.6] invalid-attribute-target #[Override] cannot be used on a constant
+23:3 [8.5, 8.6] non-existent-class class Features\GlobalConstants\GlobConst does not exist
+25:3 [8.5, 8.6] not-an-attribute stdClass is used as an attribute but is not an attribute class

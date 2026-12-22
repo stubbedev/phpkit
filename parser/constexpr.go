@@ -151,12 +151,8 @@ func (p *parser) constClosure(e ast.Expr, independent bool) {
 }
 
 func (p *parser) constCallable(e ast.Expr, args ast.ArgList, name ast.Expr, scope constScope) {
-	partial := args.RestPlaceholder()
-	for _, arg := range args.Args().All() {
-		partial = partial || arg.Placeholder()
-	}
 	switch {
-	case !partial || name.Kind() != ast.KindConstFetch && name.Kind() != ast.KindIdentifierExpr && name.Kind() != ast.KindLiteral:
+	case !args.CreatesClosure() || name.Kind() != ast.KindConstFetch && name.Kind() != ast.KindIdentifierExpr && name.Kind() != ast.KindLiteral:
 		p.errorAt(e.Span(), msgNotConstant)
 		return
 	case p.version < token.PHP85:
@@ -169,7 +165,7 @@ func (p *parser) constCallable(e ast.Expr, args ast.ArgList, name ast.Expr, scop
 }
 
 func (p *parser) attributeArgs(args ast.ArgList) {
-	if args.RestPlaceholder() {
+	if args.CreatesClosure() {
 		p.errorAt(args.Span(), msgCallableAttribute)
 		return
 	}

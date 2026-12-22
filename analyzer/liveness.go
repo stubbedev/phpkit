@@ -131,14 +131,14 @@ func (w *writeFlow) valueUse(name string, bound ast.NodeID) valueUse {
 		switch {
 		case write.target != bound:
 			continue
-		case n.escaped || write.used || write.covered || w.argumentsRead:
+		case n.escaped || write.used || write.covered:
 			return valueUsed
 		case write.observed:
 			return valueFeedsUnused
 		}
 		return valueUnused
 	}
-	if n.named > 1 || w.argumentsRead {
+	if n.named > 1 {
 		return valueUsed
 	}
 	return valueUnused

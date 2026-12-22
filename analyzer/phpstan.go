@@ -219,7 +219,6 @@ const (
 	idOffsetAssignValue                              = "offsetAssign.valueType"
 	idGenericsNotCompatible                          = "generics.notCompatible"
 	idRegexpPattern                                  = "regexp.pattern"
-	idStaticAsymmetricVisibility                     = "property.staticAsymmetricVisibility"
 	idUnsetOffset                                    = "unset.offset"
 	idForeachEmptyArray                              = "foreach.emptyArray"
 	idArrayUnpackNonIterable                         = "arrayUnpacking.nonIterable"
@@ -323,6 +322,8 @@ const (
 	idArgumentNamed                                  = "argument.named"
 	idParameterRequiredAfterOptional                 = "parameter.requiredAfterOptional"
 	idCastDeprecated                                 = "cast.deprecated"
+	idAttributeDeprecated                            = "attribute.deprecated"
+	idAttributeInternalClass                         = "attribute.internalClass"
 	idBacktickDeprecated                             = "backtick.deprecated"
 	idFinallyDeprecatedReturn                        = "finally.deprecatedReturn"
 	idFinallyExitPoint                               = "finally.exitPoint"
@@ -738,6 +739,10 @@ const (
 	idStaticPropertyInternal                         = "staticProperty.internal"
 	idNewInternalClass                               = "new.internalClass"
 	idTraitUseInternalTrait                          = "traitUse.internalTrait"
+	idClosureUnusedUse                               = "closure.unusedUse"
+	idClosureUnusedUseFlow                           = "closure.unusedUseFlow"
+	idCallableNotSupported                           = "callable.notSupported"
+	idClassPrefixed                                  = "class.prefixed"
 )
 
 type identifier struct {
@@ -979,7 +984,6 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetAssignValue, []Code{InvalidOffsetValue}},
 	{idGenericsNotCompatible, []Code{InvalidAncestorType}},
 	{idRegexpPattern, []Code{InvalidRegex}},
-	{idStaticAsymmetricVisibility, []Code{StaticAsymmetricVisibility}},
 	{idUnsetOffset, []Code{InvalidOffsetUnset}},
 	{idForeachEmptyArray, []Code{EmptyIterator}},
 	{idArrayUnpackNonIterable, []Code{InvalidArrayUnpacking}},
@@ -1080,6 +1084,8 @@ var phpstanIdentifiers = []identifier{
 	{idArgumentNamed, []Code{DisallowedNamedArgument}},
 	{idParameterRequiredAfterOptional, []Code{RequiredAfterOptional}},
 	{idCastDeprecated, []Code{DeprecatedSyntax}},
+	{idAttributeDeprecated, []Code{DeprecatedUsage}},
+	{idAttributeInternalClass, []Code{InternalUsage}},
 	{idBacktickDeprecated, []Code{DeprecatedSyntax}},
 	{idFinallyDeprecatedReturn, []Code{DeprecatedSyntax}},
 	{idFinallyExitPoint, []Code{OverwrittenExitPoint}},
@@ -1495,6 +1501,10 @@ var phpstanIdentifiers = []identifier{
 	{idStaticPropertyInternal, []Code{InternalUsage}},
 	{idNewInternalClass, []Code{InternalUsage}},
 	{idTraitUseInternalTrait, []Code{InternalUsage}},
+	{idClosureUnusedUse, []Code{UnusedClosureUse}},
+	{idClosureUnusedUseFlow, []Code{UnusedClosureUseFlow}},
+	{idCallableNotSupported, []Code{ForbiddenDynamicCall}},
+	{idClassPrefixed, []Code{PrefixedClass}},
 }
 
 var identifierCodes = func() map[string]codeSet {
