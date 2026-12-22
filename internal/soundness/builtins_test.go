@@ -2,6 +2,7 @@ package soundness
 
 import (
 	"fmt"
+	"iter"
 	"os"
 	"strings"
 	"testing"
@@ -16,17 +17,23 @@ import (
 )
 
 const (
-	builtinsPath   = "testdata/builtins.txt"
-	builtinsGolden = "testdata/unsoundbuiltins.txt"
-	builtinsName   = "builtins"
-	builtinFile    = "%s.php"
+	builtinsPath    = "testdata/builtins.txt"
+	builtinsGolden  = "testdata/unsoundbuiltins.txt"
+	builtinsName    = "builtins"
+	builtinFile     = "%s.php"
+	objectsPath     = "testdata/objects.txt"
+	methodsGolden   = "testdata/unsoundmethods.txt"
+	methodsName     = "methods"
+	errUnknownClass = "class %s is unknown"
 
 	sourceOpen     = "<?php\n"
 	paramTag       = "/** @param %s %s */\n"
 	generalCaller  = "function general%d_%s(%s): array\n{\n    return [\\%s(%s), %[3]s];\n}\n"
 	literalCaller  = "function literal%d_%s(): array\n{\n%s    return [\\%s(%s), %[5]s];\n}\n"
 	assignedLine   = "    %s = %s;\n"
+	methodCaller   = "function method%d_%s(): array\n{\n    $o = %s;\n%s    return [$o->%s(%s), %[6]s];\n}\n"
 	literalsPerFn  = 24
+	callsPerObject = 6
 	generalsPerFn  = 3
 	argumentPrefix = "$a%d"
 )
@@ -52,6 +59,53 @@ func TestBuiltinTypesHoldAtRunTime(t *testing.T) {
 	golden.Check(t, builtinsGolden, newProgram(t, php, builtinsName, b.Codebase, files).unsound())
 }
 
+func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
+	php := phpref.LocalPHP(t, token.PHP85)
+	objects, err := os.ReadFile(objectsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := codextest.NewBuilder(t, nil, php.Version)
+	g := newSampler(t, b.Codebase, &membership{t: t, cb: b.Codebase})
+	sources := map[string]*strings.Builder{}
+	var names []string
+	for line := range strings.Lines(string(objects)) {
+		class, object, _ := strings.Cut(strings.TrimSuffix(line, token.TextNewline), fieldEnd)
+		k, ok := b.Codebase.Class(class)
+		if !ok {
+			t.Fatalf(errUnknownClass, class)
+		}
+		if sources[class] == nil {
+			sources[class] = &strings.Builder{}
+			sources[class].WriteString(sourceOpen)
+			names = append(names, class)
+		}
+		g.builtinMethodCalls(sources[class], k, object)
+	}
+	var files []codextest.File
+	for _, class := range names {
+		files = append(files, b.Add(fmt.Sprintf(builtinFile, class), sources[class].String()))
+	}
+	golden.Check(t, methodsGolden, newProgram(t, php, methodsName, b.Codebase, files).unsound())
+}
+
+func (g *sampler) builtinMethodCalls(b *strings.Builder, k codex.Class, object string) {
+	for l := range k.Members() {
+		m := l.Member()
+		if m.Kind() != symbols.Method || l.Visibility() != symbols.Public || strings.HasPrefix(l.Name(), token.TextMagicPrefix) {
+			continue
+		}
+		for range callsPerObject {
+			var assigned strings.Builder
+			names, ok := g.assigned(&assigned, g.arity(l.Params(), func(_ codex.Param, i int) types.Type { return l.ParamType(g.arena, i) }))
+			if !ok {
+				break
+			}
+			fmt.Fprintf(b, methodCaller, b.Len(), l.Name(), object, assigned.String(), l.Name(), strings.Join(names, itemSeparator))
+		}
+	}
+}
+
 func (g *sampler) callers(fn codex.Member) string {
 	var b strings.Builder
 	b.WriteString(sourceOpen)
@@ -64,34 +118,44 @@ func (g *sampler) callers(fn codex.Member) string {
 	return b.String()
 }
 
-func (g *sampler) arity(fn codex.Member) []types.Type {
+type paramTyping func(p codex.Param, i int) types.Type
+
+func (g *sampler) declared(p codex.Param, _ int) types.Type { return g.arena.Import(p.Type()) }
+
+func (g *sampler) arity(declared iter.Seq[codex.Param], typed paramTyping) []types.Type {
 	var params []types.Type
-	for p := range fn.Params() {
+	for p := range declared {
 		if p.Flags()&(symbols.Optional|symbols.Variadic) != 0 && g.rng.IntN(2) == 0 {
 			break
 		}
-		params = append(params, g.cb.Expand(g.arena, g.arena.Import(p.Type())))
+		params = append(params, g.cb.Expand(g.arena, typed(p, len(params))))
 	}
 	return params
 }
 
 func (g *sampler) literalCall(b *strings.Builder, fn codex.Member, at int) {
 	var assigned strings.Builder
-	params := g.arity(fn)
+	names, ok := g.assigned(&assigned, g.arity(fn.Params(), g.declared))
+	if ok {
+		fmt.Fprintf(b, literalCaller, at, fn.Name(), assigned.String(), fn.Name(), strings.Join(names, itemSeparator))
+	}
+}
+
+func (g *sampler) assigned(b *strings.Builder, params []types.Type) ([]string, bool) {
 	names := make([]string, len(params))
 	for i, p := range params {
 		s := g.samples(p, 0)
 		if len(s) == 0 {
-			return
+			return nil, false
 		}
 		names[i] = fmt.Sprintf(argumentPrefix, i)
-		fmt.Fprintf(&assigned, assignedLine, names[i], g.one(s))
+		fmt.Fprintf(b, assignedLine, names[i], g.one(s))
 	}
-	fmt.Fprintf(b, literalCaller, at, fn.Name(), assigned.String(), fn.Name(), strings.Join(names, itemSeparator))
+	return names, true
 }
 
 func (g *sampler) generalCall(b *strings.Builder, fn codex.Member, at int) {
-	params := g.arity(fn)
+	params := g.arity(fn.Params(), g.declared)
 	if len(params) == 0 {
 		return
 	}
