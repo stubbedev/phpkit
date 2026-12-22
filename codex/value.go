@@ -340,6 +340,14 @@ func (s *scanner) orMixed(t types.Type) types.Type {
 }
 
 func (s *scanner) generalArray(items ast.Nodes[ast.ArrayItem]) types.Type {
+	outer := s.arena
+	s.arena = s.joining
+	t := s.joinedArray(items)
+	s.arena = outer
+	return outer.Import(t)
+}
+
+func (s *scanner) joinedArray(items ast.Nodes[ast.ArrayItem]) types.Type {
 	a := s.arena
 	var key, value types.Type
 	list, size := true, types.MaybeEmpty

@@ -39,6 +39,7 @@ type scanner struct {
 	src          string
 	names        *names.Table
 	arena        *types.Arena
+	joining      *types.Arena
 	f            records
 	text         []byte
 	interned     intern.Set
@@ -70,7 +71,7 @@ type scanner struct {
 }
 
 var scanners = sync.Pool{New: func() any {
-	s := &scanner{interned: intern.New(), arena: types.NewArena()}
+	s := &scanner{interned: intern.New(), arena: types.NewArena(), joining: types.NewArena()}
 	s.visit = s.node
 	return s
 }}
@@ -149,6 +150,7 @@ func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
 func (s *scanner) release() {
 	s.interned.Reset()
 	s.arena.Reset()
+	s.joining.Reset()
 	s.path, s.src, s.names, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, s.defines[:0], 0
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
