@@ -133,3 +133,120 @@ class DOMElement [] doc= parent="DOMNode" interfaces=[DOMChildNode DOMParentNode
     param $qualifiedName [] native=string doc-type=- out=- default=- doc=
     param $force [optional] native=bool|null doc-type=- out=- default=null doc=
   property attributes public/public [] doc= origin=0 native=- doc-type=DOMNamedNodeMap<DOMAttr> value=- self-out=- throws=
+class SplHeap [abstract] doc= parent="" interfaces=[Countable Iterator Traversable] traits=[] backing=-
+  template TValue of - super - = - variance=0
+  inherit 1 Iterator<int, TValue>
+  method __debugInfo public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  method __serialize public/public [] doc= origin=0 native=array<mixed, mixed> doc-type=- value=- self-out=- throws=
+  method __unserialize public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $data [] native=array doc-type=- out=- default=- doc=
+  method compare protected/protected [abstract] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+    param $value1 [] native=mixed doc-type=- out=- default=- doc=
+    param $value2 [] native=mixed doc-type=- out=- default=- doc=
+  method count public/public [] doc=pure origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
+  method current public/public [] doc= origin=0 native=mixed doc-type=TValue value=- self-out=- throws=
+  method extract public/public [] doc=impure origin=0 native=mixed doc-type=TValue value=- self-out=- throws=RuntimeException
+  method insert public/public [] doc=impure origin=0 native=true doc-type=- value=- self-out=- throws=
+    param $value [] native=mixed doc-type=TValue out=- default=- doc=
+  method isCorrupted public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isEmpty public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method key public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  method next public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  method recoverFromCorruption public/public [] doc=impure origin=0 native=true doc-type=- value=- self-out=- throws=
+  method rewind public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  method top public/public [] doc=pure origin=0 native=mixed doc-type=TValue value=- self-out=- throws=RuntimeException
+  method valid public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] traits=[] backing=-
+  constant IS_ABSTRACT public/public [] doc= origin=0 native=int doc-type=- value=64 self-out=- throws=
+  constant IS_FINAL public/public [] doc= origin=0 native=int doc-type=- value=32 self-out=- throws=
+  constant IS_PRIVATE public/public [] doc= origin=0 native=int doc-type=- value=4 self-out=- throws=
+  constant IS_PRIVATE_SET public/public [] doc= origin=0 native=int doc-type=- value=4096 self-out=- throws=
+  constant IS_PROTECTED public/public [] doc= origin=0 native=int doc-type=- value=2 self-out=- throws=
+  constant IS_PROTECTED_SET public/public [] doc= origin=0 native=int doc-type=- value=2048 self-out=- throws=
+  constant IS_PUBLIC public/public [] doc= origin=0 native=int doc-type=- value=1 self-out=- throws=
+  constant IS_READONLY public/public [] doc= origin=0 native=int doc-type=- value=128 self-out=- throws=
+  constant IS_STATIC public/public [] doc= origin=0 native=int doc-type=- value=16 self-out=- throws=
+  constant IS_VIRTUAL public/public [] doc= origin=0 native=int doc-type=- value=512 self-out=- throws=
+  property class public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property name public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method __clone private/private [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=ReflectionException
+    param $class [] native=object|string doc-type=- out=- default=- doc=
+    param $property [] native=string doc-type=- out=- default=- doc=
+  method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method getAttributes public/public [] doc=pure origin=0 native=array doc-type=($name is null ? list<ReflectionAttribute<object>> : list<ReflectionAttribute<TAttribute>>) value=- self-out=- throws=
+    template TAttribute of object super - = - variance=0
+    param $name [optional] native=string|null doc-type=class-string<TAttribute>|string|null out=- default=null doc=
+    param $flags [optional] native=int doc-type=- out=- default=0 doc=
+  method getDeclaringClass public/public [] doc=pure origin=0 native=ReflectionClass doc-type=- value=- self-out=- throws=
+  method getDefaultValue public/public [] doc=pure origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  method getDocComment public/public [] doc=pure origin=0 native=string|false doc-type=- value=- self-out=- throws=
+  method getHook public/public [] doc=pure origin=0 native=ReflectionMethod|null doc-type=- value=- self-out=- throws=
+    param $type [] native=PropertyHookType doc-type=- out=- default=- doc=
+  method getHooks public/public [] doc=pure origin=0 native=array doc-type=array<string, ReflectionMethod> value=- self-out=- throws=
+  method getMangledName public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  method getModifiers public/public [] doc=pure origin=0 native=int doc-type=- value=- self-out=- throws=
+  method getName public/public [] doc=pure origin=0 native=string doc-type=non-empty-string value=- self-out=- throws=
+  method getRawValue public/public [] doc=pure origin=0 native=mixed doc-type=- value=- self-out=- throws=Error
+    param $object [] native=object doc-type=- out=- default=- doc=
+  method getSettableType public/public [] doc=pure origin=0 native=ReflectionType|null doc-type=- value=- self-out=- throws=
+  method getType public/public [] doc=pure origin=0 native=ReflectionType|null doc-type=- value=- self-out=- throws=
+  method getValue public/public [] doc=pure origin=0 native=mixed doc-type=- value=- self-out=- throws=
+    param $object [optional] native=object|null doc-type=- out=- default=null doc=
+  method hasDefaultValue public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method hasHook public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $type [] native=PropertyHookType doc-type=- out=- default=- doc=
+  method hasHooks public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method hasType public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+    assert 1 this->getType null negated=true call=true
+  method isAbstract public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isDefault public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isDynamic public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isFinal public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isInitialized public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=ReflectionException
+    param $object [optional] native=object|null doc-type=- out=- default=null doc=
+  method isLazy public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $object [] native=object doc-type=- out=- default=- doc=
+  method isPrivate public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isPrivateSet public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isPromoted public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isProtected public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isProtectedSet public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isPublic public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isReadOnly public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isReadable public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $scope [] native=string|null doc-type=- out=- default=- doc=
+    param $object [optional] native=object|null doc-type=- out=- default=null doc=
+  method isStatic public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isVirtual public/public [] doc=pure origin=0 native=bool doc-type=- value=- self-out=- throws=
+  method isWritable public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
+    param $scope [] native=string|null doc-type=- out=- default=- doc=
+    param $object [optional] native=object|null doc-type=- out=- default=null doc=
+  method setAccessible public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $accessible [] native=bool doc-type=- out=- default=- doc=
+  method setRawValue public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=Error
+    param $object [] native=object doc-type=- out=- default=- doc=pure-unless-parameter-passed
+    param $value [] native=mixed doc-type=- out=- default=- doc=
+  method setRawValueWithoutLazyInitialization public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $object [] native=object doc-type=- out=- default=- doc=
+    param $value [] native=mixed doc-type=- out=- default=- doc=
+  method setValue public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $objectOrValue [] native=mixed doc-type=- out=- default=- doc=
+    param $value [optional] native=mixed doc-type=- out=- default=UNKNOWN doc=
+  method skipLazyInitialization public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $object [] native=object doc-type=- out=- default=- doc=
+function iterator_count public/public [] doc=impure origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
+  param $iterator [] native=array|Traversable doc-type=- out=- default=- doc=
+function json_encode public/public [] doc= origin=0 native=string|false doc-type=non-empty-string|false value=- self-out=- throws=
+  param $value [] native=mixed doc-type=- out=- default=- doc=
+  param $flags [optional] native=int doc-type=- out=- default=0 doc=
+  param $depth [optional] native=int doc-type=int<1, max> out=- default=512 doc=
+function hash_update_stream public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  param $context [] native=HashContext doc-type=- out=- default=- doc=pure-unless-parameter-passed
+  param $stream [] native=- doc-type=resource out=- default=- doc=pure-unless-parameter-passed
+  param $length [optional] native=int doc-type=- out=- default=-1 doc=
+function readdir public/public [] doc= origin=0 native=string|false doc-type=non-empty-string|false value=- self-out=- throws=
+  param $dir_handle [optional] native=- doc-type=resource out=- default=null doc=
+function var_dump public/public [] doc=mutation-free origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $value [] native=mixed doc-type=- out=- default=- doc=
+  param $values [variadic,optional] native=mixed doc-type=- out=- default=- doc=

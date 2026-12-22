@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -232,11 +233,11 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	}
 	c := callable{name: m.Name(), head: head + lexer.LastSegment(m.Name()), tail: emptyBody, base: m}
 	for p := range m.Params() {
-		next := param{name: p.Name(), text: token.TextVariablePrefix + p.Name(), variadic: p.Flags()&symbols.Variadic != 0}
+		next := param{name: p.Name(), text: token.TextVariablePrefix + p.Name(), variadic: p.Flags()&symbols.Variadic != 0, byRef: p.Flags()&symbols.ByRef != 0, optional: p.Flags()&symbols.Optional != 0}
 		if next.variadic {
 			next.text = token.TextEllipsis + next.text
 		}
-		if p.Flags()&symbols.ByRef != 0 {
+		if next.byRef {
 			next.text = ampersand + next.text
 		}
 		c.params = append(c.params, next)
@@ -250,6 +251,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	entry := o.src.fm[key]
 	o.used[key] = true
 	c.tags = append(c.tags, purityTags(entry.purity, c.params)...)
+	c.tags = append(c.tags, voidTags(entry, m, o.src.docs[key])...)
 	c.readsState = entry.purity.readsStateOnly
 	if entry.kind == overloadedEntry {
 		return c
@@ -473,18 +475,34 @@ func benevolent(t string) bool {
 }
 
 func purityTags(p purity, params []param) []tag {
-	if p.pure() {
+	switch {
+	case p.writesAll:
+		return []tag{{role: roleTail, name: phpdoc.TagImpure.String()}}
+	case p.pure():
 		return []tag{{role: roleTail, name: phpdoc.TagPure.String()}}
+	case p.effectFree || p.readsStateOnly:
+		return append(paramTags(phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable, params), paramTags(phpdoc.TagPureUnlessParameterPassed, p.unlessPassed, params)...)
 	}
+	held := slices.DeleteFunc(slices.Clone(params), func(q param) bool { return q.byRef || q.optional })
+	return paramTags(phpdoc.TagPureUnlessParameterPassed, p.writes, held)
+}
+
+func voidTags(entry mapEntry, m codex.Member, stub *callable) []tag {
+	declared, mapped := m.Type().Kind() == types.KindVoid, strings.EqualFold(entry.returns, token.TextVoid)
+	switch {
+	case entry.purity.writesNothing && (declared || mapped):
+		return []tag{{role: roleTail, name: phpdoc.TagMutationFree.String()}}
+	case !entry.purity.listed && mapped && !declared && (stub == nil || !stub.nativeReturn) && !strings.EqualFold(m.Name(), token.TextConstructor):
+		return []tag{{role: roleTail, name: phpdoc.TagImpure.String()}}
+	}
+	return nil
+}
+
+func paramTags(kind phpdoc.TagKind, names []string, params []param) []tag {
 	var out []tag
-	for _, flagged := range []struct {
-		kind  phpdoc.TagKind
-		names []string
-	}{{phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable}, {phpdoc.TagPureUnlessParameterPassed, p.unlessPassed}} {
-		for _, name := range flagged.names {
-			if slices.ContainsFunc(params, func(q param) bool { return q.name == name }) {
-				out = append(out, tag{role: roleTail, name: flagged.kind.String(), text: token.TextVariablePrefix + name})
-			}
+	for _, name := range names {
+		if slices.ContainsFunc(params, func(q param) bool { return q.name == name }) {
+			out = append(out, tag{role: roleTail, name: kind.String(), text: token.TextVariablePrefix + name})
 		}
 	}
 	return out

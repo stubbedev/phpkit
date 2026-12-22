@@ -1,24 +1,22 @@
 package analyzer
 
 import (
-	"slices"
-
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/types"
 )
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
-	if !d.ok || a.cb.Builtin(d.member.File()) || keepsFluentArguments(d) {
+	if !d.ok || keepsFluentArguments(d) {
 		return
 	}
-	writes := writesArguments(d)
+	writes := a.writesArguments(d)
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
 		if ok && p.Flags()&symbols.ByRef != 0 || a.allOf(arg.typ, cannotHoldObject) {
 			continue
 		}
-		if !writes && (!ok || p.Doc()&codex.PureUnlessParameterPassed == 0) {
+		if !writes && (!ok || !passedWritten(p)) {
 			continue
 		}
 		if key, ok := a.stateKey(arg.value); ok {
@@ -27,18 +25,33 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	}
 }
 
-func writesArguments(d declared) bool {
+func (a *Analyzer) writesArguments(d declared) bool {
 	m := d.member
 	isConstructor := d.kind != FunctionCall && constructor(m)
 	returnsVoid := m.Type().Kind() == types.KindVoid
-	if !isConstructor && returnsVoid && !slices.ContainsFunc(slices.Collect(m.Params()), callablePure) {
-		return true
+	if !isConstructor && returnsVoid && !anyParam(m, callablePure) {
+		return !a.cb.Builtin(m.File()) || !listsWrites(m)
 	}
 	if pure, known := declaredPurity(d, isConstructor || !returnsVoid); known {
 		return !pure
 	}
 	return d.kind != FunctionCall && isThisType(m.Type())
 }
+
+func listsWrites(m codex.Member) bool {
+	return m.Doc()&codex.MutationFree != 0 || anyParam(m, passedWritten)
+}
+
+func anyParam(m codex.Member, is func(codex.Param) bool) bool {
+	for p := range m.Params() {
+		if is(p) {
+			return true
+		}
+	}
+	return false
+}
+
+func passedWritten(p codex.Param) bool { return p.Doc()&codex.PureUnlessParameterPassed != 0 }
 
 func keepsFluentArguments(d declared) bool {
 	if d.kind != MethodCall || !isThisType(d.member.Type()) {

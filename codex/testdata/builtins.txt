@@ -9,3 +9,10 @@ latest function preg_match
 8.4 function chr
 8.5 function chr
 latest class DOMElement
+latest class SplHeap
+latest class ReflectionProperty
+latest function iterator_count
+latest function json_encode
+latest function hash_update_stream
+latest function readdir
+latest function var_dump

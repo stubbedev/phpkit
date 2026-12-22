@@ -29,6 +29,10 @@ const (
 	sideEffectsClass  = `PHPStan\Reflection\SideEffects`
 	readsGlobalName   = "READS_GLOBAL"
 	nondeterministic  = "NONDETERMINISTIC"
+	writesArgsName    = "WRITES_ARGS"
+	writesThisName    = "WRITES_THIS"
+	writesGlobalName  = "WRITES_GLOBAL"
+	anyEffect         = asterisk
 	subEffectSep      = "."
 	errSideEffects    = "%s: no constant %s"
 	deltaNew          = "new"
@@ -72,8 +76,12 @@ type mapEntry struct {
 }
 
 type purity struct {
+	listed         bool
 	effectFree     bool
 	readsStateOnly bool
+	writesAll      bool
+	writesNothing  bool
+	writes         []string
 	unlessCallable []string
 	unlessPassed   []string
 }
@@ -139,13 +147,17 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 				m[name] = e
 			}
 		}
-		for name, p := range purities {
-			e := m[name]
-			e.purity = p
-			m[name] = e
-		}
+		m.classify(purities)
 	}
 	return &out, nil
+}
+
+func (m functionMap) classify(purities map[string]purity) {
+	for name, p := range purities {
+		e := m[name]
+		e.purity = p
+		m[name] = e
+	}
 }
 
 func changedParams(before, after mapEntry) []int {
@@ -163,14 +175,14 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 	if !ok {
 		return nil, phpstan.Missing(functionMetadata)
 	}
-	unobserved, err := readUnobservedEffects(files)
+	kinds, err := readEffectKinds(files)
 	if err != nil {
 		return nil, err
 	}
 	purities := map[string]purity{}
 	var bad error
 	err = parser.Inspect(string(src), target, func(tree *ast.File) {
-		m := metadataReader{src: string(src), names: names.Resolve(tree, string(src)), constants: unobserved.constants, unobserved: unobserved.effects}
+		m := metadataReader{src: string(src), names: names.Resolve(tree, string(src)), effectKinds: kinds}
 		for s := range tree.Program().TopLevel() {
 			ret, ok := ast.As[ast.Return](s)
 			if !ok {
@@ -188,9 +200,12 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 					bad = fmt.Errorf(errMetadata, functionMetadata, item.Key().Span().Text(m.src))
 					return
 				}
-				if p := m.purityOf(spec); p.effectFree || p.readsStateOnly {
-					purities[strings.ToLower(key)] = p
+				p, ok := m.purityOf(spec)
+				if !ok {
+					bad = fmt.Errorf(errMetadata, functionMetadata, key)
+					return
 				}
+				purities[strings.ToLower(key)] = p
 			}
 		}
 	})
@@ -200,15 +215,19 @@ func readPurity(files genfile.Files) (map[string]purity, error) {
 	return purities, bad
 }
 
-type unobservedEffects struct {
-	constants map[string]string
-	effects   [2]string
+type effectKinds struct {
+	constants    map[string]string
+	readsGlobal  string
+	varies       string
+	writesArgs   string
+	writesThis   string
+	writesGlobal string
 }
 
-func readUnobservedEffects(files genfile.Files) (unobservedEffects, error) {
+func readEffectKinds(files genfile.Files) (effectKinds, error) {
 	src, ok := files[sideEffectsFile]
 	if !ok {
-		return unobservedEffects{}, phpstan.Missing(sideEffectsFile)
+		return effectKinds{}, phpstan.Missing(sideEffectsFile)
 	}
 	constants := map[string]string{}
 	err := parser.Inspect(string(src), target, func(tree *ast.File) {
@@ -226,62 +245,102 @@ func readUnobservedEffects(files genfile.Files) (unobservedEffects, error) {
 		})
 	})
 	if err != nil {
-		return unobservedEffects{}, parser.FileError(sideEffectsFile, err)
+		return effectKinds{}, parser.FileError(sideEffectsFile, err)
 	}
-	out := unobservedEffects{constants: constants}
-	for i, name := range [...]string{readsGlobalName, nondeterministic} {
-		effect, ok := constants[name]
+	out := effectKinds{constants: constants}
+	for _, kind := range [...]struct {
+		into *string
+		name string
+	}{
+		{&out.readsGlobal, readsGlobalName},
+		{&out.varies, nondeterministic},
+		{&out.writesArgs, writesArgsName},
+		{&out.writesThis, writesThisName},
+		{&out.writesGlobal, writesGlobalName},
+	} {
+		effect, ok := constants[kind.name]
 		if !ok {
-			return unobservedEffects{}, fmt.Errorf(errSideEffects, sideEffectsFile, name)
+			return effectKinds{}, fmt.Errorf(errSideEffects, sideEffectsFile, kind.name)
 		}
-		out.effects[i] = effect
+		*kind.into = effect
 	}
 	return out, nil
 }
 
 type metadataReader struct {
-	src        string
-	names      *names.Table
-	constants  map[string]string
-	unobserved [2]string
+	src   string
+	names *names.Table
+	effectKinds
 }
 
-func (m metadataReader) purityOf(spec ast.Array) purity {
-	var p purity
+func (m metadataReader) purityOf(spec ast.Array) (purity, bool) {
+	p := purity{listed: true}
 	for _, item := range spec.Items().All() {
 		name, ok := literalText(item.Key(), m.src)
 		values, isArray := ast.As[ast.Array](item.Value())
 		if !ok || !isArray {
-			return purity{}
+			return purity{}, false
 		}
 		switch name {
 		case metadataEffects:
-			p.effectFree = values.Items().Len() == 0
-			p.readsStateOnly = !p.effectFree && m.onlyUnobserved(values)
+			effects, ok := m.effects(values)
+			if !ok {
+				return purity{}, false
+			}
+			p.effectFree = len(effects) == 0
+			p.readsStateOnly = !p.effectFree && !slices.ContainsFunc(effects, func(e string) bool { return !isEffect(e, m.readsGlobal) && !isEffect(e, m.varies) })
+			p.writesAll = slices.Equal(effects, []string{anyEffect}) || slices.Contains(effects, m.writesArgs)
+			p.writes = m.writtenParams(effects)
+			p.writesNothing = !p.effectFree && !slices.ContainsFunc(effects, func(e string) bool {
+				return e == anyEffect || strings.HasPrefix(e, m.writesArgs) || isEffect(e, m.writesThis) || isEffect(e, m.writesGlobal)
+			})
 		case metadataCallables:
 			p.unlessCallable = flaggedParams(values, m.src)
 		case metadataPassed:
 			p.unlessPassed = flaggedParams(values, m.src)
 		default:
-			return purity{}
+			return purity{}, false
 		}
 	}
-	return p
+	return p, true
 }
 
-func (m metadataReader) onlyUnobserved(effects ast.Array) bool {
-	for _, item := range effects.Items().All() {
+func isEffect(effect, kind string) bool {
+	return effect == kind || strings.HasPrefix(effect, kind+subEffectSep)
+}
+
+func (m metadataReader) effects(values ast.Array) ([]string, bool) {
+	out := make([]string, 0, values.Items().Len())
+	for _, item := range values.Items().All() {
 		effect, ok := m.effect(item.Value())
-		if !ok || !slices.ContainsFunc(m.unobserved[:], func(base string) bool {
-			return effect == base || strings.HasPrefix(effect, base+subEffectSep)
-		}) {
-			return false
+		if !ok {
+			return nil, false
+		}
+		out = append(out, effect)
+	}
+	return out, true
+}
+
+func (m metadataReader) writtenParams(effects []string) []string {
+	var out []string
+	for _, effect := range effects {
+		list, ok := strings.CutPrefix(effect, m.writesArgs)
+		if !ok || list == token.TextNone {
+			continue
+		}
+		for name := range strings.SplitSeq(strings.TrimSuffix(strings.TrimPrefix(list, token.TextLeftParen), closeParen), listSep) {
+			out = append(out, strings.TrimPrefix(name, token.TextVariablePrefix))
 		}
 	}
-	return true
+	return out
 }
 
 func (m metadataReader) effect(e ast.Expr) (string, bool) {
+	if concat, ok := ast.As[ast.Binary](e); ok {
+		left, okLeft := m.effect(concat.Left())
+		right, okRight := m.effect(concat.Right())
+		return left + right, okLeft && okRight && concat.Op() == token.Dot
+	}
 	fetch, ok := ast.As[ast.ClassConstFetch](e)
 	if !ok {
 		return literalText(e, m.src)

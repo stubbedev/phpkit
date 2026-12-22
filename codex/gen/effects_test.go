@@ -1,0 +1,59 @@
+package main
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/genfile"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	effectsReflection = "testdata/effects.php"
+	effectsMetadata   = "testdata/effects_metadata.php"
+	effectsKinds      = "testdata/effects_kinds.php"
+	effectsMap        = "testdata/effects_map.php"
+	effectsGolden     = "testdata/effects.txt"
+)
+
+func TestSideEffectTags(t *testing.T) {
+	files := genfile.Files{}
+	for name, path := range map[string]string{functionMetadata: effectsMetadata, sideEffectsFile: effectsKinds, effectsMap: effectsMap, effectsReflection: effectsReflection} {
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[name] = src
+	}
+	purities, err := readPurity(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signatures, err := evalFile(files, effectsMap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fm := functionMap{}
+	if err := fm.add(effectsMap, signatures, map[string]bool{}); err != nil {
+		t.Fatal(err)
+	}
+	fm.classify(purities)
+	index := project.New(nil, target)
+	f, err := scanInto(index, codex.New(index, target), effectsReflection, string(files[effectsReflection]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := overlays{src: sources{fm: fm}, used: map[string]bool{}}
+	var out strings.Builder
+	for m := range f.Functions() {
+		c := o.callable(m, m.Name(), nil, token.TextNone)
+		var p printer
+		p.callable(token.TextNone, &c)
+		out.WriteString(p.b.String())
+	}
+	golden.Check(t, effectsGolden, out.String())
+}

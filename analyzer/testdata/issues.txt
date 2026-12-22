@@ -49,6 +49,12 @@ arrayvalues.php:19:22 array-values-of-list array_values of array{1, 2}, which is
 arrowthrows.php:13:14 dead-catch App\ArrowThrows\Denied is caught, but the try block never throws it
 benevolentoffsets.php:4:1 missing-parameter-type App\BenevolentOffsets\difference has parameter $index with no type
 benevolentoffsets.php:11:15 invalid-array-offset array key $f has the invalid type float
+builtinargumentwrites.php:25:9 impossible-condition $flag->on is always false
+builtinargumentwrites.php:54:9 impossible-condition $flag->on is always false
+builtinargumentwrites.php:67:9 impossible-condition $value->on is always false
+builtinargumentwrites.php:85:9 impossible-condition $flag->on is always false
+builtinargumentwrites.php:94:9 impossible-condition $flag->on is always false
+builtinargumentwrites.php:130:9 impossible-condition $span->on is always false
 callablekeys.php:11:10 undefined-array-index offset 'nope_fn' does not exist on array<callable-string, int>
 callablekeys.php:12:10 undefined-array-index offset '' does not exist on array<callable-string, int>
 callablekeys.php:15:10 undefined-array-index offset 'App\\CallableKeys\\Open::inst' does not exist on array<callable-string, int>

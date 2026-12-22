@@ -55,6 +55,8 @@ type param struct {
 	name     string
 	text     string
 	variadic bool
+	byRef    bool
+	optional bool
 }
 
 type callable struct {

@@ -1,0 +1,44 @@
+/**
+ * @impure
+ */
+function anything($value) {}
+#[\JetBrains\PhpStorm\Pure(true)]
+function clock() {}
+function clears() {}
+/**
+ * @pure-unless-parameter-passed $from
+ * @pure-unless-parameter-passed $to
+ */
+function copies($from, $to) {}
+function encodes($value) {}
+/**
+ * @impure
+ */
+function every($first, $second) {}
+/**
+ * @pure
+ */
+function length($value) {}
+/**
+ * @pure-unless-callable-is-impure $callback
+ */
+function maps($callback, $items) {}
+/**
+ * @param mixed $value
+ * @return void
+ * @impure
+ */
+function mapped($value) {}
+/**
+ * @mutation-free
+ */
+function prints($value) {}
+function reads($handle) {}
+function resets($socket) {}
+function sorts(&$array) {}
+/**
+ * @param mixed $value
+ * @return void
+ */
+function unlisted($value) {}
+function writes($value) {}
