@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -19,13 +20,17 @@ func (a *Analyzer) prefixedReturn(call ast.Expr, d declared, returned types.Type
 	if a.rec == nil && !slices.Contains(a.followedCalls, call.ID()) || !a.anyOf(returned, stringLike) {
 		return returned
 	}
-	return a.arena.Prefixed(returned, a.returnedPrefix(a.followed(d), returned))
+	followed := a.followed(d)
+	if followed.IsNil() {
+		return returned
+	}
+	return a.arena.Prefixed(returned, a.returnedPrefix(followed, returned))
 }
 
 func (a *Analyzer) returnedPrefix(actual, declared types.Type) string {
 	var texts types.Type
-	for atom := range actual.Atoms() {
-		switch {
+	for i := range actual.NumAtoms() {
+		switch atom := actual.Atom(i); {
 		case stringLike(atom):
 			texts = a.arena.Union(texts, atom)
 		case !a.check.Contains(declared, atom):
@@ -143,7 +148,10 @@ func (p *prefixSources) ownCode(visit func(ast.Node)) {
 
 func (p *prefixSources) known(e ast.Expr) bool {
 	switch e.Kind() {
-	case ast.KindLiteral, ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindStringPart:
+	case ast.KindLiteral:
+		text, ok := lexer.Unquote(e.Span().Text(p.a.src.Text))
+		return ok && text != token.TextNone
+	case ast.KindMagicConst, ast.KindConstFetch, ast.KindClassConstFetch, ast.KindStringPart:
 		return true
 	case ast.KindInterpolatedString:
 		parts := ast.Narrow[ast.InterpolatedString](e).Parts()

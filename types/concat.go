@@ -100,8 +100,8 @@ func concatFlags(left, right stringSet) StringFlags {
 
 func stringSetOf(t Type) (stringSet, bool) {
 	var s stringSet
-	for atom := range t.Atoms() {
-		switch atom.Kind() {
+	for i := range t.NumAtoms() {
+		switch atom := t.Atom(i); atom.Kind() {
 		case KindStringLit, KindClassStringLit:
 			v, _ := atom.StringValue()
 			s.add(v)
