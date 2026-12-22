@@ -670,7 +670,7 @@ func (a *Arena) mergeItems(mark int, from, other Type, absorbed *restEntry) {
 		if slices.ContainsFunc(a.parts[mark:], func(t Type) bool { return Equal(t.Key(), item.Key()) }) {
 			continue
 		}
-		match, _ := findItem(other, item.Key())
+		match, _ := findItem(other, item.Key(), at)
 		a.mergeItem(item, match, other, absorbed)
 	}
 }

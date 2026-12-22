@@ -3,6 +3,8 @@ package types
 import (
 	"cmp"
 	"slices"
+
+	"github.com/stubbedev/phpkit/internal/nearest"
 )
 
 func ordersKeys(shape Type) bool { return shape.KeyOrderKnown() && shape.Len() > 1 && !shape.IsList() }
@@ -13,7 +15,7 @@ func sharesKeyOrder(x, y Type) bool {
 	}
 	last := -1
 	for item := range x.Elems() {
-		at, ok := keyPosition(y, item.Key())
+		at, ok := keyPosition(y, item.Key(), last+1)
 		if !ok {
 			continue
 		}
@@ -25,33 +27,34 @@ func sharesKeyOrder(x, y Type) bool {
 	return true
 }
 
-func keyPosition(shape, key Type) (int, bool) {
-	for at := range shape.Len() {
-		if Equal(shape.At(at).Key(), key) {
-			return at, true
-		}
-	}
-	return 0, false
+func keyPosition(shape, key Type, near int) (int, bool) {
+	at := nearest.Index(shape.Len(), near, func(at int) bool { return Equal(shape.At(at).Key(), key) })
+	return at, at >= 0
 }
 
 func listsKeys(shape Type, items []Type) bool {
-	return !slices.ContainsFunc(items, func(item Type) bool {
-		_, ok := keyPosition(shape, item.Key())
-		return !ok
-	})
+	near := 0
+	for _, item := range items {
+		at, ok := keyPosition(shape, item.Key(), near)
+		if !ok {
+			return false
+		}
+		near = at + 1
+	}
+	return true
 }
 
 func interleavedKeys(x, y Type) []Type {
 	keys := make([]Type, 0, x.Len()+y.Len())
 	for i, j := 0, 0; i < x.Len() || j < y.Len(); {
 		if i < x.Len() {
-			if key := x.At(i).Key(); !holdsKey(y, key) {
+			if key := x.At(i).Key(); !holdsKey(y, key, j) {
 				keys, i = append(keys, key), i+1
 				continue
 			}
 		}
 		if j < y.Len() {
-			if key := y.At(j).Key(); !holdsKey(x, key) {
+			if key := y.At(j).Key(); !holdsKey(x, key, i) {
 				keys, j = append(keys, key), j+1
 				continue
 			}
@@ -61,15 +64,46 @@ func interleavedKeys(x, y Type) []Type {
 	return keys
 }
 
-func holdsKey(shape, key Type) bool {
-	_, ok := keyPosition(shape, key)
+func holdsKey(shape, key Type, near int) bool {
+	_, ok := keyPosition(shape, key, near)
 	return ok
 }
 
+type orderedItem struct {
+	item Type
+	at   int
+}
+
 func inKeyOrder(items, keys []Type) {
-	slices.SortStableFunc(items, func(p, q Type) int {
-		return cmp.Compare(slices.IndexFunc(keys, func(k Type) bool { return Equal(k, p.Key()) }), slices.IndexFunc(keys, func(k Type) bool { return Equal(k, q.Key()) }))
-	})
+	if followsKeys(items, keys) {
+		return
+	}
+	order := make([]orderedItem, len(items))
+	near := 0
+	for i, item := range items {
+		at := keyIn(keys, item.Key(), near)
+		order[i], near = orderedItem{item, at}, at+1
+	}
+	slices.SortStableFunc(order, func(p, q orderedItem) int { return cmp.Compare(p.at, q.at) })
+	for i, o := range order {
+		items[i] = o.item
+	}
+}
+
+func followsKeys(items, keys []Type) bool {
+	next := 0
+	for _, item := range items {
+		at := keyIn(keys, item.Key(), next)
+		if at < next {
+			return false
+		}
+		next = at + 1
+	}
+	return true
+}
+
+func keyIn(keys []Type, key Type, near int) int {
+	return nearest.Index(len(keys), near, func(at int) bool { return Equal(keys[at], key) })
 }
 
 func shapeKeys(shape Type) []Type {

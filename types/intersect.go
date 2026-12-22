@@ -429,8 +429,9 @@ func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
 }
 
 func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool {
-	for item := range from.Elems() {
-		match, found := findItem(other, item.Key())
+	for at := range from.Len() {
+		item := from.At(at)
+		match, found := findItem(other, item.Key(), at)
 		if found && !shared {
 			continue
 		}

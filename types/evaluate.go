@@ -220,7 +220,7 @@ func (a *Arena) offsetAtom(container, key Type) (Type, bool) {
 		if k.Kind() != KindIntLit && k.Kind() != KindStringLit {
 			return Type{}, false
 		}
-		if item, ok := findItem(container, k); ok {
+		if item, ok := findItem(container, k, 0); ok {
 			return item.Value(), true
 		}
 		_, rest := a.restParams(container)

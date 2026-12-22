@@ -254,14 +254,14 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 		return this.Len() == 0
 	}
 	for at := range other.Len() {
-		if _, ok := findItem(this, other.At(at).Key()); !ok {
+		if _, ok := findItem(this, other.At(at).Key(), at); !ok {
 			return false
 		}
 	}
 	extraRequired := 0
 	for at := range this.Len() {
 		item := this.At(at)
-		if _, ok := findItem(other, item.Key()); ok || item.Optional() {
+		if _, ok := findItem(other, item.Key(), at); ok || item.Optional() {
 			continue
 		}
 		if extraRequired++; extraRequired > 1 {
@@ -271,7 +271,7 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 	failOnDifferent := this.Len() != other.Len() || this.Len() < 2
 	for at := range other.Len() {
 		item := other.At(at)
-		match, _ := findItem(this, item.Key())
+		match, _ := findItem(this, item.Key(), at)
 		if !a.disjoint(item.Value(), match.Value()) {
 			continue
 		}
@@ -319,7 +319,7 @@ func (a *Arena) release(index itemIndex) {
 
 func (index itemIndex) find(key Type) (Type, bool) {
 	if index.slots == nil {
-		return findItem(index.shape, key)
+		return findItem(index.shape, key, 0)
 	}
 	at := index.slots[key.id].y
 	if at == 0 || key.a != index.shape.a {
